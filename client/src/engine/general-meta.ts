@@ -23,7 +23,8 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     luyusheng: ['support', 'control'],
     wuban_zu: ['damage', 'core'],
     weizi: ['support', 'control'],
-    luxun_mou: ['control', 'damage'],
+    luxun_shan: ['control', 'damage'],
+    luxun_mou: ['control', 'core'],
     zhangyu: ['control', 'core'],
     zhaoyun_jie: ['tank', 'damage'],
     wangchen_zu: ['core', 'support'],
@@ -193,6 +194,10 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     zhurong_sp: ['damage', 'control'],
     liujinliupei: ['support', 'core'],
     luotong: ['tank', 'support'],
+    luotong_mou: ['support', 'control'],
+    chenlin_mou: ['support', 'damage'],
+    dianwei_mou: ['damage', 'tank'],
+    chenzhi: ['damage', 'support'],
     zhongyu: ['core', 'control'],
     lusu_mou: ['support', 'control'],
     caoying: ['damage', 'core'],
@@ -254,6 +259,18 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     caochong_shu: ['support', 'tank'],
     // SP关平：义继把红牌当【杀】打，龙吟替别人的【杀】减次数，输出兼辅助
     guanping_sp: ['damage', 'support'],
+    // 杨奉：血途每阶段回复/摸牌，威命使命改写为更强辅助形态
+    yangfeng: ['support', 'control'],
+    // SP程昱：设伏封牌、贲育根据手牌差补牌 / 封技能 / 反伤
+    chengyu_sp: ['control', 'support'],
+    // 谋张飞：咆哮无限杀，协击准备阶段多目标杀
+    zhangfei_mou: ['damage', 'core'],
+    // 谋赵云：龙胆转化补牌，积著准备阶段伤害 / 积著牌名加成
+    zhaoyun_mou: ['damage', 'support'],
+    // 杨婉：诱言丢失牌补花色，追还延迟伤害 / 弃牌
+    yangwan: ['support', 'control'],
+    // 谋杨婉：暝眩出牌阶段给牌换收益，陷仇受伤后借刀杀人
+    yangwan_mou: ['control', 'damage'],
 }
 
 /**
@@ -629,9 +646,6 @@ const SKILL_SYNERGY: Array<[string, string, number]> = [
     ['lvmeng_keji', 'zhouyu_yingzi', 6],
     ['lvmeng_keji', 'mizhu_jujia', 8],
     ['lvmeng_keji', 'lusu_haoshi', 6],
-    ['lvmeng_mou_keji', 'zhouyu_yingzi', 6],
-    ['lvmeng_mou_keji', 'mizhu_jujia', 8],
-    ['lvmeng_mou_keji', 'lusu_haoshi', 6],
     // 旋风：制衡主动丢装备 / 恪守造成伤害后弃牌再触发
     ['lingtong_xuanfeng', 'sunquan_zhiheng', 8],
     ['lingtong_xuanfeng', 'lukang_keshou', 8],

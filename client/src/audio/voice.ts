@@ -95,7 +95,8 @@ export function skillVoiceCandidates(generalId: string, skillRef: string): strin
     // 抵不上每条缺语音技能多发的十几个 HEAD 请求。
     for (const prefix of prefixesOf(form).slice(0, 4)) {
         for (const name of withNumberVariants(`${prefix}${base}`)) {
-            out.push(`${SKILL_DIR}/${name}.ogg`)
+            // 同名 ogg 优先，缺失时回退到官方 OL 补全的 mp3
+            out.push(`${SKILL_DIR}/${name}.ogg`, `${SKILL_DIR}/${name}.mp3`)
         }
     }
     return [...new Set(out)]
@@ -148,11 +149,15 @@ const WIN_DIR = 'win'
 const GENERAL_ID_RE = /^[a-z0-9_]+$/
 
 export function deathVoicePaths(generalId: string): string[] {
-    return GENERAL_ID_RE.test(generalId) ? [`${DEATH_DIR}/${generalId}.ogg`] : []
+    return GENERAL_ID_RE.test(generalId)
+        ? [`${DEATH_DIR}/${generalId}.ogg`, `${DEATH_DIR}/${generalId}.mp3`]
+        : []
 }
 
 export function winVoicePaths(generalId: string): string[] {
-    return GENERAL_ID_RE.test(generalId) ? [`${WIN_DIR}/${generalId}.ogg`] : []
+    return GENERAL_ID_RE.test(generalId)
+        ? [`${WIN_DIR}/${generalId}.ogg`, `${WIN_DIR}/${generalId}.mp3`]
+        : []
 }
 
 // ── 播放 ──────────────────────────────────────────────────────
@@ -163,6 +168,8 @@ let active: HTMLAudioElement | null = null
 let lastPath = ''
 let lastAt = 0
 let token = 0
+/** 连续台词排队（最多 2 句）：普通语音不互相腰斩，关键台词插队时清空 */
+const voiceQueue: { path: string; volume: number }[] = []
 /** 重要台词（阵亡 / 胜利）播完前的保护窗：期间普通技能 / 出牌语音让路，不抢话 */
 let highPriorityUntil = 0
 
@@ -174,6 +181,16 @@ function voiceOff(): boolean {
 function startVoice(path: string, volume: number): void {
     if (voiceOff()) return
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    const vol = volume * (getSettings().voiceVolume ?? 1)
+    // 当前有台词在播：普通拼接不抢断，排进队列等它说完
+    if (active && !active.paused && !active.ended
+        && Number.isFinite(active.duration) && active.duration > 0
+        && active.currentTime < active.duration - 0.25) {
+        if (voiceQueue.length < 2 && !voiceQueue.some((q) => q.path === path)) {
+            voiceQueue.push({ path, volume })
+        }
+        return
+    }
     if (path === lastPath && now - lastAt < 900) return
     lastPath = path
     lastAt = now
@@ -188,7 +205,12 @@ function startVoice(path: string, volume: number): void {
         el.preload = 'auto'
         audioCache.set(path, el)
     }
-    el.volume = volume
+    el.volume = Math.max(0, Math.min(1, vol))
+    el.onended = () => {
+        if (active === el) active = null
+        const next = voiceQueue.shift()
+        if (next) startVoice(next.path, next.volume)
+    }
     try {
         el.currentTime = 0
         void el.play().catch(() => {})
@@ -209,6 +231,7 @@ async function playFirst(paths: string[], volume: number, priority: 'normal' | '
         if (!ok) continue
         if (priority === 'high') {
             highPriorityUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 2200
+            voiceQueue.length = 0
         }
         startVoice(path, volume)
         return
@@ -236,6 +259,15 @@ export function playRecastVoice(generalId: string): void {
 
 export function playEquipVoice(cardName: string): void {
     void playFirst(equipVoicePaths(cardName), CARD_VOLUME)
+}
+
+/** 觉醒台词：优先按觉醒后获得的技能取语音；没有对应素材时静默降级 */
+export function playAwakenVoice(generalId: string, skillRef?: string): void {
+    if (skillRef) {
+        void playFirst(skillVoiceCandidates(generalId, skillRef), SKILL_VOLUME, 'high')
+        return
+    }
+    void playFirst(skillVoiceCandidates(generalId, 'awaken'), SKILL_VOLUME, 'high')
 }
 
 export function playDeathVoice(generalId: string): void {

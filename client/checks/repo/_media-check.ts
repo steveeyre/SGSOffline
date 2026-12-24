@@ -44,8 +44,8 @@ check('技能语音候选优先命中对应变体包', badFirst.length === 0, ba
 
 const badShape = samples
     .flatMap(({ generalId, skillId }) => skillVoiceCandidates(generalId, skillId))
-    .filter((path) => !path.startsWith('skill/') || !path.endsWith('.ogg'))
-check('技能语音候选是相对 audio/skill/*.ogg 的 id（拼路径由 audioUrl 负责）', badShape.length === 0, [...new Set(badShape)])
+    .filter((path) => !path.startsWith('skill/') || !/\.(ogg|mp3)$/.test(path))
+check('技能语音候选是相对 audio/skill/*.ogg|*.mp3 的 id（拼路径由 audioUrl 负责）', badShape.length === 0, [...new Set(badShape)])
 
 if (existsSync(audioDir)) {
     const skillFiles = new Set(readdirSync(join(audioDir, 'skill')))

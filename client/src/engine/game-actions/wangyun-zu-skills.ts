@@ -14,9 +14,10 @@ import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { pendingCtx } from '../pending-context'
 import {
-    currentPhaseKey, currentRound, detachCardFromHandOrEquip, generalAttackRange, hasCardInArea,
-    hasSkill, indexOfGeneral, isLimitedSkillSpent, sameClan,
+    clearCentralMark, currentPhaseKey, currentRound, detachCardFromHandOrEquip, generalAttackRange, getCentralCards, hasCardInArea,
+    hasSkill, indexOfGeneral, isLimitedSkillSpent, markCentralCard, sameClan,
 } from './base'
 import { askSkill, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -42,7 +43,7 @@ const isBlack = (c: Card) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CL
 
 /** 本回合弃牌堆中【杀】的数量（至少 1） */
 export function slashInDiscardThisTurn(state: GameState): number {
-    const n = state.discard.filter(c => isSlashLikeCard(c) && c.discardTurn === state.turnSerial).length
+    const n = getCentralCards(state).filter(c => isSlashLikeCard(c)).length
     return Math.max(1, n)
 }
 
@@ -103,17 +104,17 @@ function runWangyunZuMingjie(
                 { action: 'extra', label: '你使用牌可以额外选择其为目标直到其下个回合结束' },
                 { action: 'reuse', label: '其下个回合结束时，你可以使用弃牌堆中本回合使用过的牌和被抵消的牌' },
             ],
-            mingjieTargetIndex: targetIdx,
+            wangyun_zu_mingjie_targetIndex: targetIdx,
         },
     })
 }
 registerSkillHandler('wangyun_zu_mingjie', runWangyunZuMingjie)
 
 const confirmWangyunZuMingjie: ResponseHandler = (state, general, pending, data) => {
-    const ctx = (pending as { context: Record<string, unknown> }).context
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const action = data.action as string | undefined
-    const targetIdx = ctx.mingjieTargetIndex as number | undefined
+    const targetIdx = ctx.wangyun_zu_mingjie_targetIndex
     if (targetIdx === undefined) return
     if (action === 'extra') general.mingjieExtraIndex = targetIdx
     else if (action === 'reuse') general.mingjieTargetIndex = targetIdx
@@ -150,8 +151,7 @@ export function maybeMingjieEndUse(state: GameState, turnOwner: GeneralInstance)
         && g.mingjieTargetIndex === state.generals.indexOf(turnOwner))
     if (!owner) return
     owner.mingjieTargetIndex = undefined
-    const cands = state.discard.filter(c => c.discardTurn === state.turnSerial
-        && c.name !== TrickCardName.NEGATE)
+    const cands = getCentralCards(state).filter(c => c.name !== TrickCardName.NEGATE)
     if (cands.length === 0) return
     deps.askPickCard(state, owner, 'wangyun_zu_mingjie_reuse', '铭戒',
         '使用本回合使用过或被抵消的一张牌',
@@ -172,7 +172,7 @@ const MINGJIE_NO_TARGET = new Set<string>([
 const pickWangyunZuMingjie: ResponseHandler = (state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     const id = (data.cardIds?.[0] ?? data.cardId) as string | undefined
-    const card = id ? state.discard.find(c => c.id === id) : undefined
+    const card = id ? getCentralCards(state).find(c => c.id === id) : undefined
     if (!card) return
     const name = String(card.name)
     if (isSlashLikeCard(card) || MINGJIE_NEED_TARGET.has(name)) {
@@ -193,13 +193,15 @@ const pickWangyunZuMingjie: ResponseHandler = (state, general, pending, data) =>
                 skillName: '铭戒',
                 description: `为${cardFullName(card)}选择目标`,
                 candidateIndices: cands,
-                mingjieCardId: card.id,
+                wangyun_zu_mingjie_cardId: card.id,
             },
         })
         return
     }
     if (card.category === CardCategory.BASIC || MINGJIE_NO_TARGET.has(name)) {
-        state.discard.splice(state.discard.indexOf(card), 1)
+        const di = state.discard.indexOf(card)
+        if (di >= 0) state.discard.splice(di, 1)
+        clearCentralMark(card)
         addLog(state, `【${getGeneralName(general)}】【铭戒】使用弃牌堆中的${cardFullName(card)}`)
         if (card.category === CardCategory.BASIC) {
             return deps.handleBasicCard(state, general, card, -1, [general])
@@ -211,15 +213,17 @@ const pickWangyunZuMingjie: ResponseHandler = (state, general, pending, data) =>
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wangyun_zu_mingjie_reuse', pickWangyunZuMingjie)
 
 const pickWangyunZuMingjieTarget: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const cardId = ctx.mingjieCardId as string | undefined
-    const card = cardId ? state.discard.find(c => c.id === cardId) : undefined
+    const cardId = ctx.wangyun_zu_mingjie_cardId
+    const card = cardId ? getCentralCards(state).find(c => c.id === cardId) : undefined
     if (!card) return
     const targetIdx = data.targetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive) return
-    state.discard.splice(state.discard.indexOf(card), 1)
+    const di = state.discard.indexOf(card)
+    if (di >= 0) state.discard.splice(di, 1)
+    clearCentralMark(card)
     addLog(state, `【${getGeneralName(general)}】【铭戒】使用弃牌堆中的${cardFullName(card)}（目标【${getGeneralName(target)}】）`)
     if (isSlashLikeCard(card)) {
         return deps.useVirtualSlash(state, general, targetIdx!, { label: '【铭戒】' })
@@ -255,16 +259,16 @@ function runSunjianShanPingtao(
                 { action: 'give', label: '交给其一张牌，然后其本回合下一张【杀】可以多指定一个目标' },
                 { action: 'slash', label: '令其视为对你使用一张【杀】' },
             ],
-            pingtaoOwnerIndex: state.generals.indexOf(general),
+            sunjian_shan_pingtao_ownerIndex: state.generals.indexOf(general),
         },
     })
 }
 registerSkillHandler('sunjian_shan_pingtao', runSunjianShanPingtao)
 
 const respondSunjianShanPingtao: ResponseHandler = (state, general, pending, data) => {
-    const ctx = (pending as { context: Record<string, unknown> }).context
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const ownerIdx = ctx.pingtaoOwnerIndex as number | undefined
+    const ownerIdx = ctx.sunjian_shan_pingtao_ownerIndex
     const owner = ownerIdx === undefined ? undefined : state.generals[ownerIdx]
     if (!owner?.alive) return
     const action = data.action as string | undefined
@@ -323,14 +327,11 @@ export function maybeSunjianShanJuelie(
         })
 }
 
-const ctxOf = (pending: unknown): Record<string, unknown> =>
-    (pending as { context: Record<string, unknown> }).context
-
 const confirmSunjianShanJuelie: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data?.action === 'decline') return
-    const max = Math.min(JUELIE_MAX, (ctx.sunjian_shan_juelie_max as number | undefined) ?? JUELIE_MAX)
+    const max = Math.min(JUELIE_MAX, ctx.sunjian_shan_juelie_max ?? JUELIE_MAX)
     const ids = [
         ...general.hand.map(c => c.id),
         ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
@@ -340,7 +341,7 @@ const confirmSunjianShanJuelie: ResponseHandler = (state, general, pending, data
     const prePicked = [...new Set((data?.cardIds as string[] | undefined) ?? [])].filter(id => ids.includes(id))
     if (prePicked.length > 0) {
         startJuelie(state, general, String(ctx.sunjian_shan_juelie_cardId ?? ''),
-            (ctx.sunjian_shan_juelie_targetIndices as number[] | undefined) ?? [],
+            ctx.sunjian_shan_juelie_targetIndices ?? [],
             prePicked.slice(0, max))
         return
     }
@@ -399,8 +400,8 @@ function proceedJuelie(
         if (!target?.alive) { targetIndices = rest; continue }
         const pool = [...target.hand, ...Object.values(target.equip).filter((c): c is Card => !!c)]
         if (pool.length === 0) {
-            // 没有牌可弃：视作“高牌”（0 张）
-            resolveJuelieCompare(state, general, myCat, idx, [], rest, count)
+            // 没有牌可弃：目标未弃置牌 → 无牌型，闪孙坚的牌型视为较大（此【杀】伤害+1）
+            resolveJuelieCompare(state, general, myCat, idx, null, rest, count)
             return
         }
         const pickCount = Math.min(count, pool.length)
@@ -434,17 +435,21 @@ function resolveJuelieCompare(
     general: GeneralInstance,
     myCat: number,
     targetIdx: number,
-    targetCards: Card[],
+    /** null = 目标没有弃置任何牌（无牌型），不是 0 张的“高牌” */
+    targetCards: Card[] | null,
     rest: number[],
     count: number,
 ): void {
     const target = state.generals[targetIdx]
     if (general.alive && target?.alive) {
-        const tCat = pokerCategory(targetCards)
-        if (myCat > tCat) {
+        const noCards = targetCards === null
+        const tCat = noCards ? -1 : pokerCategory(targetCards)
+        if (noCards || myCat > tCat) {
             const bonus = general.juelieBonusTargets ?? []
             if (!bonus.includes(targetIdx)) general.juelieBonusTargets = [...bonus, targetIdx]
-            addLog(state, `【${getGeneralName(general)}】【绝烈】牌型${POKER_NAME(myCat)}＞【${getGeneralName(target)}】${POKER_NAME(tCat)}，此【杀】对其伤害+1`)
+            addLog(state, noCards
+                ? `【${getGeneralName(general)}】【绝烈】牌型${POKER_NAME(myCat)}＞【${getGeneralName(target)}】未弃置牌（无牌型），此【杀】对其伤害+1`
+                : `【${getGeneralName(general)}】【绝烈】牌型${POKER_NAME(myCat)}＞【${getGeneralName(target)}】${POKER_NAME(tCat)}，此【杀】对其伤害+1`)
         } else if (myCat === tCat) {
             const drawn = drawForGeneral(state, general, 1)
             general.hand.push(...drawn)
@@ -459,7 +464,7 @@ function resolveJuelieCompare(
 const POKER_NAME = (cat: number): string => POKER_CATEGORY_NAMES[cat] ?? '高牌'
 
 const pickSunjianShanJuelie: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const owner = state.generals[indexOfGeneral(state, general)]
     const ids = [...new Set((data.cardIds ?? []) as string[])]
     const pool = [
@@ -479,13 +484,13 @@ const pickSunjianShanJuelie: ResponseHandler = (state, general, pending, data) =
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, JUELIE_PICK, pickSunjianShanJuelie)
 
 const pickJuelieTargetCards: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const ownerIdx = ctx.sunjian_shan_juelie_owner as number | undefined
+    const ctx = pendingCtx(pending)
+    const ownerIdx = ctx.sunjian_shan_juelie_owner
     const owner = ownerIdx === undefined ? undefined : state.generals[ownerIdx]
-    const targetIdx = ctx.sunjian_shan_juelie_targetIdx as number | undefined
-    const myCat = (ctx.sunjian_shan_juelie_myCategory as number | undefined) ?? 0
-    const count = (ctx.sunjian_shan_juelie_count as number | undefined) ?? 0
-    const rest = (ctx.sunjian_shan_juelie_remaining as number[] | undefined) ?? []
+    const targetIdx = ctx.sunjian_shan_juelie_targetIdx
+    const myCat = ctx.sunjian_shan_juelie_myCategory ?? 0
+    const count = ctx.sunjian_shan_juelie_count ?? 0
+    const rest = ctx.sunjian_shan_juelie_remaining ?? []
     const cardId = String(ctx.sunjian_shan_juelie_cardId ?? '')
     const pool = [
         ...general.hand.map(c => c.id),
@@ -524,24 +529,26 @@ export function maybeZhujunShanFendi(
     if (alive.length !== 1) return
     const target = alive[0]
     if (target.hand.length === 0) return
+    const max = general.maxHp
+    if (max <= 0) return
     general.fendiSlashId = card.id
     general.zhujun_shan_fendi_targetIndex = state.generals.indexOf(target)
     general.fendiCardIds = []
     askSkill(state, general, 'zhujun_shan_fendi', '分敌',
-        `展示【${getGeneralName(target)}】至多${Math.max(1, general.maxHp)}张手牌（展示期间其只能使用或打出这些牌）`,
+        `展示【${getGeneralName(target)}】至多${max}张手牌（展示期间其只能使用或打出这些牌）`,
         {
             zhujun_shan_fendi_targetIndex: state.generals.indexOf(target),
-            zhujun_shan_fendi_max: Math.max(1, general.maxHp),
+            zhujun_shan_fendi_max: max,
         })
 }
 
 const confirmZhujunShanFendi: ResponseHandler = (state, general, pending) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const targetIdx = ctx.zhujun_shan_fendi_targetIndex as number | undefined
+    const targetIdx = ctx.zhujun_shan_fendi_targetIndex
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive || target.hand.length === 0) return
-    const max = (ctx.zhujun_shan_fendi_max as number | undefined) ?? 1
+    const max = ctx.zhujun_shan_fendi_max ?? 1
     // 展示必须在目标的【闪】询问之前完成（其只能用展示过的牌响应），因此插到队首
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
@@ -554,18 +561,23 @@ const confirmZhujunShanFendi: ResponseHandler = (state, general, pending) => {
             mode: 'show',
             candidateCardIds: target.hand.map(c => c.id),
             zhujun_shan_fendi_targetIndex: targetIdx,
+            zhujun_shan_fendi_max: max,
         },
     })
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhujun_shan_fendi', confirmZhujunShanFendi)
 
 const pickZhujunShanFendi: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const targetIdx = ctx.zhujun_shan_fendi_targetIndex as number | undefined
+    const targetIdx = ctx.zhujun_shan_fendi_targetIndex
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target) return
-    const ids = ((data.cardIds ?? []) as string[]).filter(id => target.hand.some(c => c.id === id))
+    // 上限拦截：至多展示 maxHp 张手牌
+    const max = ctx.zhujun_shan_fendi_max ?? general.maxHp
+    const ids = ((data.cardIds ?? []) as string[])
+        .filter(id => target.hand.some(c => c.id === id))
+        .slice(0, Math.max(0, max))
     general.fendiCardIds = ids
     if (ids.length === 0) {
         general.fendiSlashId = undefined
@@ -596,9 +608,9 @@ export function maybeZhujunShanJujiang(
 }
 
 const confirmZhujunShanJujiang: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const ids = (ctx.zhujun_shan_jujiang_cardIds as string[] | undefined) ?? []
+    const ids = ctx.zhujun_shan_jujiang_cardIds ?? []
     // 文本是「你可以弃置之」：拒绝就什么都不做，既不弃牌也不占掉本回合那一次。
     // 原来这里不看 action，点"不发动"反而会照弃牌、并把 jujiangTurn 记上，
     // 等于选一次不发动就废掉整回合的拒降（checks/engine/_checks-skills-25.ts 抓到的）。
@@ -610,6 +622,7 @@ const confirmZhujunShanJujiang: ResponseHandler = (state, general, pending, data
         if (idx < 0) continue
         const [card] = general.hand.splice(idx, 1)
         state.discard.push(card)
+        markCentralCard(state, card)
         count += 1
     }
     const current = state.generals[state.activeGeneralIndex]
@@ -710,8 +723,8 @@ export function maybeZhurongMouYalian(
     if (!hasSkill(general, 'zhurong_mou_yalian') || !general.alive) return
     const key = `${state.turnSerial ?? 0}:${endedPhase}`
     if (general.yalianPhaseKey === key) return
-    const lostSlash = state.discard.some(c => isSlashLikeCard(c)
-        && c.discardTurn === state.turnSerial && c.usedTurnSerial !== state.turnSerial)
+    const lostSlash = getCentralCards(state).some(c => isSlashLikeCard(c)
+        && c.usedTurnSerial !== state.turnSerial)
     if (!lostSlash) return
     general.yalianPhaseKey = key
     const x = slashInDiscardThisTurn(state)
@@ -795,6 +808,7 @@ export function resolveMiaoyanDamaged(state: GameState, general: GeneralInstance
             const di = state.discard.findIndex(c => c.id === id)
             if (di >= 0) {
                 const [c] = state.discard.splice(di, 1)
+                clearCentralMark(c)
                 general.hand.push(c)
                 gained++
             }
@@ -1003,7 +1017,7 @@ export function initCangzhuoRecordsState(state: GameState): void {
                     ...CANGZHUO_NAMES.map(name => ({ action: String(name), label: `记录【${cardNameOf(name)}】` })),
                     { action: 'done', label: '结束记录' },
                 ],
-                cangzhuoMax: x,
+                wolong_jie_cangzhuo_max: x,
             },
         })
         addLog(state, `【${getGeneralName(general)}】【藏拙】可记录至多${x}个牌名`)

@@ -26,7 +26,7 @@ import {
     TurnPhase,
     TrickCardName,
 } from 'sgsoffline-shared'
-import { addLog } from '../game-state'
+import { addLog, isSlashLikeCard } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
@@ -63,14 +63,12 @@ export function initWangbiSkills(injected: WangbiDeps): void {
 
 const DAMAGE_TRICKS: string[] = [
     TrickCardName.DUEL, TrickCardName.BARBARIANS, TrickCardName.ARROWS,
-    TrickCardName.FIRE_ATTACK, 'fire_slash',
+    TrickCardName.FIRE_ATTACK,
 ]
 
-/** 伤害牌粗判：【杀】类基本牌 + 决斗/南蛮/万箭/火攻/火杀 */
+/** 伤害牌粗判：【杀】类基本牌（含火杀/雷杀/冰杀/刺杀）+ 决斗/南蛮/万箭/火攻 */
 export function isDamageCard(card: Card): boolean {
-    if (card.category === CardCategory.BASIC) {
-        return card.name === BasicCardName.ATTACK || (card.name as string) === 'fire_slash'
-    }
+    if (card.category === CardCategory.BASIC) return isSlashLikeCard(card)
     return DAMAGE_TRICKS.includes(String(card.name))
 }
 

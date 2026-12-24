@@ -7,10 +7,10 @@ import { cardNameLength } from '../card-name-length'
 import { cardFullName } from '../card-utils'
 import { type DamageOpts } from '../damage-opts'
 import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
-import { getGeneralById, getGeneralName } from '../generals'
+import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha, skillBlockedReason } from '../skill-state'
-import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, findCardAnywhere, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom } from './base'
+import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, findCardAnywhere, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom } from './base'
 import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { maybeZhurongSpTanluanHit } from './liujinliupei-skills'
 import { maybeWeiziLieJie, maybeWeiziYuanziDamage } from './weizi-skills'
@@ -30,18 +30,21 @@ export interface DamageTriggersDeps {
     askSkill: typeof import('./damage').askSkill
     drawForGeneral: typeof import('./damage').drawForGeneral
     loseHp: typeof import('./damage').loseHp
+    resumeDeferredDamageTail: typeof import('./damage').resumeDeferredDamageTail
 }
 
 let askChooseTarget: DamageTriggersDeps['askChooseTarget']
 let askSkill: DamageTriggersDeps['askSkill']
 let drawForGeneral: DamageTriggersDeps['drawForGeneral']
 let loseHp: DamageTriggersDeps['loseHp']
+let resumeDeferredDamageTail: DamageTriggersDeps['resumeDeferredDamageTail']
 
 export function initDamageTriggers(deps: DamageTriggersDeps): void {
     askChooseTarget = deps.askChooseTarget
     askSkill = deps.askSkill
     drawForGeneral = deps.drawForGeneral
     loseHp = deps.loseHp
+    resumeDeferredDamageTail = deps.resumeDeferredDamageTail
 }
 
 export function triggerExpansionDamageHooks(
@@ -98,15 +101,17 @@ export function triggerExpansionDamageHooks(
         // 贲育（程昱）
         if (hasSkill(target, 'chengyu_benyu') && attacker) {
             const byX = attacker.hand.length
-            if (target.hand.length < byX) {
+            const drawTarget = Math.min(5, byX)
+            if (target.hand.length < byX && target.hand.length < drawTarget) {
                 askSkill(state, target, 'chengyu_benyu_draw', '贲育',
-                    `将手牌摸至${Math.min(5, byX)}张（至多摸五张）`, { chengyu_benyu_attackerHandCount: byX }, false)
+                    `将手牌摸至${drawTarget}张（至多摸至五）`, { chengyu_benyu_attackerHandCount: byX }, false)
             } else if (target.hand.length > byX) {
                 askSkill(state, target, 'chengyu_benyu_discard', '贲育',
-                    `弃置至少${byX + 1}张手牌，对【${getGeneralName(attacker)}】造成1点伤害`,
+                    `将手牌数调整至${byX}张（弃置${target.hand.length - byX}张），对【${getGeneralName(attacker)}】造成1点伤害`,
                     { chengyu_benyu_attackerHandCount: byX, chengyu_benyu_sourceIndex: state.generals.indexOf(attacker) }, false)
             }
         }
+        // 贲育（SP程昱）：由技能包 afterDamageSettled 锚点处理
         // 先辅（戏志才）
         triggerXianfuDamage(state, target, amount)
     }
@@ -131,7 +136,7 @@ export function triggerExpansionDamageHooks(
                 skillName: '利驭',
                 description: `获得【${getGeneralName(target)}】区域里至多${amount}张牌`,
                 lvbu_liyu_targetIndex: indexOfGeneral(state, target),
-                liyuGainCount: amount,
+                lvbu_mou_liyu_gainCount: amount,
                 options: [
                     { action: 'confirm', label: '发动【利驭】' },
                     { action: 'decline', label: '不发动' },
@@ -139,21 +144,6 @@ export function triggerExpansionDamageHooks(
             },
         })
         addLog(state, `【${getGeneralName(attacker)}】可发动【利驭】`)
-    }
-    // 夺首③（谋关羽）：每回合第一次造成伤害后摸一张
-    if (attacker && attacker.alive && attacker !== target && hasSkill(attacker, 'guanyu_mou_duoshou')) {
-        const duoshouTurn = state.turnSerial ?? 0
-        if (attacker.duoshouTurn !== duoshouTurn) {
-            attacker.duoshouTurn = duoshouTurn
-            attacker.duoshouMask = 0
-        }
-        const mask = attacker.duoshouMask ?? 0
-        if ((mask & 4) === 0) {
-            attacker.duoshouMask = mask | 4
-            const bonus = drawForGeneral(state, attacker, 1)
-            attacker.hand.push(...bonus)
-            addLog(state, `【${getGeneralName(attacker)}】【夺首】本回合首次造成伤害，摸${bonus.length}张牌`)
-        }
     }
     // 探乱（SP祝融）：因【探乱】使用的牌造成伤害后，“蛮后”视为未发动过
     maybeZhurongSpTanluanHit(state, attacker, target)
@@ -216,6 +206,31 @@ export function triggerXianfuDamage(state: GameState, damaged: GeneralInstance, 
     }
 }
 
+/** 焚心可获得的技能：死者当前实际持有的技能，排除限定/觉醒/使命/主公/持恒技 */
+export function fenxinGainableSkills(dead: GeneralInstance, killer: GeneralInstance) {
+    const def = getGeneralById(dead.generalId)
+    const ids: string[] = []
+    for (const s of def?.skills ?? []) ids.push(s.id)
+    for (const id of dead.acquiredSkills ?? []) ids.push(id)
+    const lost = new Set(dead.lostSkills ?? [])
+    const seen = new Set<string>()
+    const out: Array<{ id: string; name: string }> = []
+    for (const id of ids) {
+        if (seen.has(id) || lost.has(id)) continue
+        seen.add(id)
+        if ((killer.acquiredSkills ?? []).includes(id) || hasSkill(killer, id)) continue
+        const d = getSkillDefById(id)
+        if (!d) continue
+        if (d.commanderOnly) continue
+        const ts = String(d.type)
+        if (ts === 'limited' || ts === 'awakened' || ts === 'mission' || ts === 'lord') continue
+        const desc = (d.description ?? '').trim()
+        if (/^(?:使命技|持恒技)[，,：:]/.test(desc) || /^使命技/.test(desc) || /^持恒技/.test(desc)) continue
+        out.push({ id: d.id, name: d.name })
+    }
+    return out
+}
+
 export function triggerLingjuFenxin(
     state: GameState,
     killer: GeneralInstance | null,
@@ -224,10 +239,7 @@ export function triggerLingjuFenxin(
     if (!killer || killer === dead || !killer.alive) return
     if (!hasSkill(killer, 'lingju_fenxin')) return
     // 文本没有「限一次」：杀死第二个角色时同样可以再获得一次
-    const skip = ['limited', 'awakened', 'mission', 'lord']
-    const usable = (getGeneralById(dead.generalId)?.skills ?? [])
-        .filter(s => !skip.includes(String(s.type)))
-        .filter(s => !(killer.acquiredSkills ?? []).includes(s.id))
+    const usable = fenxinGainableSkills(dead, killer)
     if (usable.length === 0) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -246,7 +258,7 @@ export function triggerJiangJieDiscard(state: GameState, cards: Card[]): void {
         || (c.name === BasicCardName.ATTACK
             && (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)))
     if (!target) return
-    if (!state.discard.some(c => c.id === target.id)) return
+    if (!getCentralCards(state).some(c => c.id === target.id)) return
     for (const owner of state.generals) {
         if (!owner.alive || owner.generalId !== 'sunce_jie') continue
         if (!hasSkill(owner, 'sunce_jie_jiang')) continue
@@ -339,7 +351,8 @@ export function maybeZongxuan(state: GameState, discarder: GeneralInstance | und
     if (!discarder || cards.length === 0) return
     // 这个入口同时汇总「牌被弃置后」触发的其他技能（如谋夏侯惇的清俭）
     maybeMouQingjian(state, discarder, cards)
-    const ids = cards.filter((c) => state.discard.some((d) => d.id === c.id)).map((c) => c.id)
+    const centralIds = new Set(getCentralCards(state).map((c) => c.id))
+    const ids = cards.filter((c) => centralIds.has(c.id)).map((c) => c.id)
     if (ids.length === 0) return
     const discarderIdx = state.generals.indexOf(discarder)
     if (discarderIdx < 0) return
@@ -431,12 +444,34 @@ export function maybeXushuQianxin(state: GameState, attacker: GeneralInstance | 
     if (!attacker?.alive || !hasSkill(attacker, 'xushu_qianxin')) return
     if (attacker.awakened || attacker.hp >= attacker.maxHp) return
     attacker.awakened = true
-    attacker.maxHp = Math.max(1, attacker.maxHp - 1)
+    attacker.maxHp = Math.max(0, attacker.maxHp - 1)
     if (attacker.hp > attacker.maxHp) attacker.hp = attacker.maxHp
     if (!attacker.acquiredSkills.includes('xushu_jianyan')) {
         attacker.acquiredSkills.push('xushu_jianyan')
     }
     addLog(state, `【${getGeneralName(attacker)}】发动【潜心】觉醒！减1点体力上限，获得【荐言】`)
+}
+
+/** 役魂（界左慈）：受到伤害后获得一张指定花色的牌 */
+function maybeYihunAfterDamage(state: GameState, target: GeneralInstance): void {
+    if (hasSkill(target, 'zuoci_jie_yihun') && target.yihunSuit) {
+        gainYihunCard(state, target, '受到伤害后')
+    }
+}
+
+/** 精舟（蔡瑁）：受到伤害后，可选择至多体力值名角色，已横置则重置，否则横置 */
+function maybeCaimaoJingzhouAfterDamage(state: GameState, target: GeneralInstance): void {
+    if (!hasSkill(target, 'caimao_jingzhou') || target.hp <= 0) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(target),
+        context: {
+            skillId: 'caimao_jingzhou', skillName: '精舟',
+            description: `选择至多${target.hp}名角色：已横置则重置，否则横置`,
+            caimao_jingzhou_max: target.hp,
+        },
+    })
+    addLog(state, `【${getGeneralName(target)}】可发动【精舟】`)
 }
 
 export function triggerDamagePassiveSkills(
@@ -453,12 +488,27 @@ export function triggerDamagePassiveSkills(
     if (!target.alive || target.hp <= 0) return
     const tgtName = getGeneralName(target)
 
+    // 伤害在扣血后插入了濒死；这类伤害的剩余时点已挂到 pendingDamageTails，
+    // 救活后统一由 resumeDeferredDamageTail 续接（避免与 afterDamageAlive* 重复触发）。
+    const hasDeferredTail = state.pendingDamageTails?.some(t => t.targetIndex === state.generals.indexOf(target))
+    if (hasDeferredTail) {
+        // 仅执行不在伤害时点锚点里的补充触发
+        maybeYihunAfterDamage(state, target)
+        if (target.kuanshiSourceIndex !== undefined && (target.damageTakenThisTurn ?? 0) >= 2) {
+            target.kuanshiSourceIndex = undefined
+            recoverHp(state, target, 1)
+            addLog(state, `【宽释】【${tgtName}】本回合受到第2点伤害，回复1点体力`)
+        }
+        maybeCaozhenZhendi(state, target, 'damage')
+        maybeCaimaoJingzhouAfterDamage(state, target)
+        resumeDeferredDamageTail(state, target)
+        return
+    }
+
     // 狂暴（神吕布）的伤害侧记账已迁到 lvbu-shen-skills.ts 的 afterDamageAny 锚点：
     // 放在这里只有「伤害致濒死」这条管线会走到，非致命伤害永远不加标记。
     // 役魂（界左慈）：受到伤害后获得一张指定花色的牌
-    if (hasSkill(target, 'zuoci_jie_yihun') && target.yihunSuit) {
-        gainYihunCard(state, target, '受到伤害后')
-    }
+    maybeYihunAfterDamage(state, target)
     // 宽释（阚泽）：直到阚泽下个回合开始前，该角色于一回合内受到第2点伤害后回复1点体力
     if (target.kuanshiSourceIndex !== undefined && (target.damageTakenThisTurn ?? 0) >= 2) {
         target.kuanshiSourceIndex = undefined
@@ -542,19 +592,8 @@ export function triggerDamagePassiveSkills(
 
     // 潜心（界徐庶·觉醒技）：造成伤害后若已受伤 → 减1点体力上限，获得【荐言】
     maybeXushuQianxin(state, attacker)
-    // 精舟（蔡瑁）：受到伤害后，可选择至多体力值名角色，已横置则重置，否则横置
-    if (hasSkill(target, 'caimao_jingzhou') && target.hp > 0) {
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(target),
-            context: {
-                skillId: 'caimao_jingzhou', skillName: '精舟',
-                description: `选择至多${target.hp}名角色：已横置则重置，否则横置`,
-                caimao_jingzhou_max: target.hp,
-            },
-        })
-        addLog(state, `【${tgtName}】可发动【精舟】`)
-    }
+    // 精舟（蔡瑁）：受到伤害后可选择角色横置 / 重置（由技能包锚点或此处触发）
+    maybeCaimaoJingzhouAfterDamage(state, target)
 
 }
 
@@ -667,7 +706,8 @@ export function maybeWeishuDiscard(state: GameState, owner: GeneralInstance): vo
 }
 
 export function askLuoying(state: GameState, cards: Card[], owner: GeneralInstance | null): void {
-    const inPile = cards.filter((c) => state.discard.includes(c))
+    const central = getCentralCards(state)
+    const inPile = cards.filter((c) => central.includes(c))
     if (inPile.length === 0) return
     const ids = inPile.map((c) => c.id)
     for (const g of state.generals) {

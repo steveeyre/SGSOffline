@@ -1,13 +1,13 @@
 /**
  * 设伏（两版共用一套“扣置伏兵 / 移去伏兵令牌无效”的骨架）：
  *
- * - 程昱（chengyu_shefu）：结束阶段扣置一张【手牌】并记录一个非装备牌的牌名；
- *   其他角色使用同名牌时移去该“伏兵”，令之无效，然后摸一张牌；“伏兵”至多 5 张。
- * - ☆设伏（lvboshe_shefu / chengong_sp_shefu）：结束阶段扣置任意一张牌（手牌或装备），
- *   不记录牌名；其他角色于你的回合外使用【手牌】时，移去一张颜色与类别均与之相同的
- *   “伏兵”令之无效，不摸牌，张数不限。
+ * - 程昱（chengyu_shefu）：结束阶段记录一个非装备牌的牌名，称为“伏兵”（不再扣置手牌）；
+ *   其他角色使用同名牌时移去该“伏兵”，令之无效，然后摸一张牌；张数不限。
+ * - ☆设伏（lvboshe_shefu / chengong_sp_shefu / chengyu_sp_shefu）：结束阶段扣置任意一张牌
+ *   （手牌或装备），不记录牌名；其他角色于你的回合外使用【手牌】时，移去一张颜色与类别
+ *   均与之相同的“伏兵”令之无效，不摸牌，张数不限。
  *
- * 两版的差异集中在这三处，其余（扣置、令牌无效、放弃时重放原用牌）完全共用：
+ * 两版的差异集中在这三处，其余（令牌无效、放弃时重放原用牌）完全共用：
  *   1. 匹配口径：牌名 / 颜色+类别；
  *   2. 触发范围：任何用牌 / 仅使用手牌；
  *   3. 结算额外收益：摸一张牌 / 没有。
@@ -15,14 +15,16 @@
  * 依赖方向：本文件不 import index.ts 之外的结算入口，由 index.ts 侧的 triggerShefu /
  * shefuNegateApplies 委托进来，避免再用一份重复实现。
  */
-import { IntentUseCard, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
-import { cardDisplayName, cardFullName } from '../card-utils'
+import { BasicCardName, IntentUseCard, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName } from 'sgsoffline-shared'
+import { cardDisplayName, cardFullName, cardNameOf } from '../card-utils'
 import { drawCards } from '../deck'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx, type ShefuResumeContext } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { detachCardFromHandOrEquip, hasSkill, indexOfGeneral } from './base'
+import { askSkill } from './damage'
+import { registerDamageAftershock } from './damage-aftershock'
 
 /**
  * 选牌询问就地拼，不走 responses/shared 的 askPickCard。
@@ -84,16 +86,14 @@ function resumeAfterChain(state: GameState, ctx: Record<string, unknown>): void 
 }
 
 /** 拥有“设伏”的武将：程昱版在前 */
-export const SHEFU_SKILL_IDS = ['chengyu_shefu', 'lvboshe_shefu', 'chengong_sp_shefu'] as const
+export const SHEFU_SKILL_IDS = ['chengyu_shefu', 'lvboshe_shefu', 'chengong_sp_shefu', 'chengyu_sp_shefu'] as const
 export type ShefuSkillId = (typeof SHEFU_SKILL_IDS)[number]
-
-/** 程昱版的“伏兵”上限（☆设伏不限） */
-const NAME_SHEFU_FUBING_LIMIT = 5
 
 /** 该武将拥有的设伏技能 id（没有则 undefined） */
 export function shefuSkillIdOf(general: GeneralInstance | undefined): ShefuSkillId | undefined {
     if (!general?.alive) return undefined
     if (hasSkill(general, 'chengyu_shefu')) return 'chengyu_shefu'
+    if (hasSkill(general, 'chengyu_sp_shefu')) return 'chengyu_sp_shefu'
     if (hasSkill(general, 'lvboshe_shefu')) return 'lvboshe_shefu'
     if (hasSkill(general, 'chengong_sp_shefu')) return 'chengong_sp_shefu'
     return undefined
@@ -101,6 +101,22 @@ export function shefuSkillIdOf(general: GeneralInstance | undefined): ShefuSkill
 
 /** 程昱版：记录牌名匹配、令无效后摸一张牌 */
 const isNameShefu = (skillId: string): boolean => skillId === 'chengyu_shefu'
+
+/** 仅记录牌名的“伏兵”用虚拟卡占位，不进入任何实体牌流程 */
+const SHEFU_MARK_PREFIX = 'shefu-mark:'
+export function isShefuMarkCard(card: Card | undefined): boolean {
+    return !!card && card.id.startsWith(SHEFU_MARK_PREFIX)
+}
+function makeNameMarkCard(name: string): Card {
+    return {
+        id: `${SHEFU_MARK_PREFIX}${name}`,
+        suit: CardSuit.SPADE,
+        value: 1,
+        category: CardCategory.BASIC,
+        name: name as Card['name'],
+        virtual: true,
+    }
+}
 
 /** 牌的颜色（红 / 黑）；无花色的虚拟牌返回 undefined */
 function cardColorOf(card: Card): 'red' | 'black' | undefined {
@@ -115,25 +131,17 @@ function commonShefuMatches(fubingCard: Card, used: Card): boolean {
     return !!color && color === cardColorOf(used) && fubingCard.category === used.category
 }
 
+/** 程昱版可记录的全部非装备牌牌名 */
+const NON_EQUIP_NAMES: string[] = [
+    ...Object.values(BasicCardName),
+    ...Object.values(TrickCardName),
+].map(String)
+
 /** 程昱版可记录的牌名（非装备） */
-const NAME_OPTIONS: { action: string; label: string }[] = [
-    { action: 'attack', label: '杀' },
-    { action: 'dodge', label: '闪' },
-    { action: 'peach', label: '桃' },
-    { action: 'wine', label: '酒' },
-    { action: 'duel', label: '决斗' },
-    { action: 'dismantle', label: '过河拆桥' },
-    { action: 'steal', label: '顺手牵羊' },
-    { action: 'draw_two', label: '无中生有' },
-    { action: 'barbarians', label: '南蛮入侵' },
-    { action: 'arrows', label: '万箭齐发' },
-    { action: 'peach_garden', label: '桃园结义' },
-    { action: 'harvest', label: '五谷丰登' },
-    { action: 'iron_chain', label: '铁索连环' },
-    { action: 'negate', label: '无懈可击' },
-    { action: 'borrow_sword', label: '借刀杀人' },
-    { action: 'fire_attack', label: '火攻' },
-]
+const NAME_OPTIONS: { action: string; label: string }[] = NON_EQUIP_NAMES.map(name => ({
+    action: name,
+    label: cardNameOf(name),
+}))
 
 /**
  * 扣置“伏兵”的询问。
@@ -151,16 +159,15 @@ export function askShefuPlace(
     const nameShefu = isNameShefu(skillId)
     const handCount = general.hand.length
     const equipCount = Object.values(general.equip).filter(Boolean).length
-    // 程昱版只扣手牌；☆设伏手牌或装备都行
-    if (nameShefu ? handCount === 0 : handCount + equipCount === 0) return false
-    if (nameShefu && (general.fubing?.length ?? 0) >= NAME_SHEFU_FUBING_LIMIT) return false
+    // 程昱版只记录牌名，不需要扣置牌；☆设伏要扣置手牌或装备
+    if (!nameShefu && handCount + equipCount === 0) return false
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId, skillName: '设伏',
             description: nameShefu
-                ? '扣置一张手牌并记录一个非装备牌的牌名，称为“伏兵”'
+                ? '记录一个非装备牌的牌名，称为“伏兵”'
                 : '扣置一张牌称为“伏兵”：其他角色于你的回合外使用手牌时，可移去一张颜色与类别均相同的“伏兵”令其无效',
             ...(nameShefu ? { options: NAME_OPTIONS } : {}),
             shefuSkillId: skillId,
@@ -270,7 +277,7 @@ function scheduleShefuResume(state: GameState, resume: ShefuResume, negated: boo
     })
 }
 
-/** 扣置结算：程昱版记录牌名，☆设伏只记录牌本身 */
+/** 扣置结算：☆设伏记录牌本身（程昱版只记录牌名，走下面的直接记录分支） */
 const makePlaceHandler = (id: ShefuSkillId): ResponseHandler => (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
@@ -284,12 +291,9 @@ const makePlaceHandler = (id: ShefuSkillId): ResponseHandler => (state, general,
             resumeAfterChain(state, ctx)
             return
         }
-        const name = isNameShefu(id) ? String(ctx.fubingName ?? '') : ''
-        general.fubing = [...(general.fubing ?? []), { card: taken, name }]
-        // 扣置的牌与记录的牌名是仅设伏拥有者可见的私密信息，只写入其私有日志
-        addLog(state, isNameShefu(id)
-            ? `【${getGeneralName(general)}】【设伏】扣置${cardFullName(taken)}，记录牌名${cardDisplayName({ name } as Card)}`
-            : `【${getGeneralName(general)}】【设伏】扣置${cardFullName(taken)}为“伏兵”`, undefined, general.playerId)
+        general.fubing = [...(general.fubing ?? []), { card: taken, name: '' }]
+        // 扣置的牌不公开
+        addLog(state, `【${getGeneralName(general)}】【设伏】扣置${cardFullName(taken)}为“伏兵”`, undefined, general.playerId)
         // 莽伏（SP陈宫）的“发动等量次设伏”
         const remain = ((ctx.fubingCount as number) ?? 1) - 1
         if (remain > 0) {
@@ -301,9 +305,9 @@ const makePlaceHandler = (id: ShefuSkillId): ResponseHandler => (state, general,
             resumeAfterChain(state, ctx)
         }
 }
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chengyu_shefu', makePlaceHandler('chengyu_shefu'))
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'lvboshe_shefu', makePlaceHandler('lvboshe_shefu'))
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chengong_sp_shefu', makePlaceHandler('chengong_sp_shefu'))
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chengyu_sp_shefu', makePlaceHandler('chengyu_sp_shefu'))
 
 /** 令此牌无效的结算（两版共用；程昱版额外摸一张牌） */
 const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general, pending, data) => {
@@ -336,7 +340,8 @@ const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general
         if (idx < 0) return
         const removed = fubing[idx]
         general.fubing = fubing.filter((_, i) => i !== idx)
-        state.discard.push(removed.card)
+        // 程昱版“伏兵”只是记录牌名，没有实体牌可进弃牌堆
+        if (!isNameShefu(id)) state.discard.push(removed.card)
         const user = state.generals[ctx.shefuUserIndex as number]
         if (user?.alive) {
             const cardIdx = user.hand.findIndex((c) => c.id === (ctx.shefuCardId as string))
@@ -354,25 +359,23 @@ const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general
         if (resume) scheduleShefuResume(state, resume, true)
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengyu_shefu_negate', makeNegateHandler('chengyu_shefu'))
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengyu_sp_shefu_negate', makeNegateHandler('chengyu_sp_shefu'))
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lvboshe_shefu_negate', makeNegateHandler('lvboshe_shefu'))
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengong_sp_shefu_negate', makeNegateHandler('chengong_sp_shefu'))
 
-/** 选定记录牌名后选手牌扣置（仅程昱版） */
+/** 程昱：记录一个非装备牌的牌名作为“伏兵”（不扣置手牌） */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengyu_shefu', (state, general, pending, data) => {
     const action = data.action as string | undefined
     const cyCtx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    if (!action || action === 'decline' || action === 'confirm') {
+    if (!action || action === 'decline' || action === 'confirm' || !NON_EQUIP_NAMES.includes(action)) {
         resumeAfterChain(state, cyCtx)
         return
     }
-    askShefuPickCard(state, general, 'chengyu_shefu',
-        `扣置一张手牌作为记录【${cardDisplayName({ name: action } as Card)}】的“伏兵”`, {
-            fubingName: action,
-            prepSkill: cyCtx.prepSkill,
-            endPhaseSkill: cyCtx.endPhaseSkill,
-        })
-    return
+    general.fubing = [...(general.fubing ?? []), { card: makeNameMarkCard(action), name: action }]
+    // 记录的牌名是仅程昱可见的私密信息，只写入其私有日志
+    addLog(state, `【${getGeneralName(general)}】【设伏】记录牌名${cardDisplayName({ name: action } as Card)}为“伏兵”`, undefined, general.playerId)
+    resumeAfterChain(state, cyCtx)
 })
 
 /** ☆设伏：确认后直接选一张牌扣置 */
@@ -392,3 +395,22 @@ const makeCommonConfirmHandler = (id: ShefuSkillId): ResponseHandler => (state, 
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lvboshe_shefu', makeCommonConfirmHandler('lvboshe_shefu'))
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengong_sp_shefu', makeCommonConfirmHandler('chengong_sp_shefu'))
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengyu_sp_shefu', makeCommonConfirmHandler('chengyu_sp_shefu'))
+
+// ── 贲育（SP程昱）：受到伤害后按伤害来源手牌数摸牌 / 封技能 / 弃牌并反伤 ──
+registerDamageAftershock('afterDamageSettled', 90, ({ state, attacker, target }) => {
+    if (!attacker || !hasSkill(target, 'chengyu_sp_benyu')) return
+    const byX = attacker.hand.length
+    if (target.hand.length < byX) {
+        askSkill(state, target, 'chengyu_sp_benyu_draw', '贲育',
+            `将手牌摸至${byX}张`, { chengyu_benyu_attackerHandCount: byX }, false)
+    } else if (target.hand.length === byX) {
+        askSkill(state, target, 'chengyu_sp_benyu_seal', '贲育',
+            `令【${getGeneralName(attacker)}】所有技能无效直至本回合结束`,
+            { chengyu_benyu_attackerHandCount: byX, chengyu_benyu_sourceIndex: indexOfGeneral(state, attacker) }, false)
+    } else {
+        askSkill(state, target, 'chengyu_sp_benyu_discard', '贲育',
+            `将手牌数调整至${byX}张（弃置${target.hand.length - byX}张），对【${getGeneralName(attacker)}】造成1点伤害`,
+            { chengyu_benyu_attackerHandCount: byX, chengyu_benyu_sourceIndex: indexOfGeneral(state, attacker) }, false)
+    }
+})

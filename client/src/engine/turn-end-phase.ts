@@ -27,7 +27,7 @@ import { generalHasSkill as hasSkillById, skillBlockedReason } from './skill-sta
 import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
 import { chainGeneral } from './game-actions/damage'
-import { clearEquipSlot, isWithinDistanceOne, pushReplacedEquip } from './game-actions/base'
+import { clearEquipSlot, getCentralCards, isWithinDistanceOne, pushReplacedEquip } from './game-actions/base'
 import { maybeJinmingZhaobingXiangxuEndPhase } from './game-actions/laiyinger-skills'
 import { maybeJiangweiSpEndPhase } from './game-actions/jiangwei-sp-skills'
 import { takeCardFromArea } from './game-actions/skill-primitives'
@@ -138,7 +138,10 @@ import { maybeCaoyiMiyiEnd, maybeCaozhenShiSifengEndPhase, maybeCaozhenShiSifeng
 import { maybePanghongGangjianTurnEnd, maybeXiahoujieZhuangdanTurnEnd } from './game-actions/panghong-xiahoujie-skills'
 import { maybeZhugeguoYuhuaEnd } from './game-actions/zhugeguo-skills'
 import { maybeJijiangEndPhase } from './game-actions/lord-skills'
+import { maybeChenlinMouZhuanwenEnd } from './game-actions/five-new-generals-skills'
+import { maybeDianweiMouKangyongTurnEnd } from './game-actions/dianwei-mou-skills'
 import { maybeJibenZhishiEnd } from './game-actions/jiping-skills'
+import { maybeCoopEndPhase } from './game-actions/coop-new-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
@@ -149,6 +152,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     // 矜名结算 / 诏兵 / 襄戌
     maybeJinmingZhaobingXiangxuEndPhase(state, general)
     maybeJiangweiSpEndPhase(state, general)
+    maybeCoopEndPhase(state, general)
     // 羽化（诸葛果）：结束阶段观看牌堆顶
     maybeZhugeguoYuhuaEnd(state, general)
     // 伺锋（势曹真）：结束阶段分配“伺锋” / 目标回合结束时有“伺锋”未移去
@@ -219,7 +223,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         if (!yj.alive || !hasSkillById(yj, 'yuejin_jie_xiaoguo')) continue
         const equipDiscarded = state.discard.some(c =>
             c.category === CardCategory.EQUIPMENT
-            && (c.discardTurn === state.turnSerial || c.replacedEquipTurn === state.turnSerial))
+            && (c.centralTurn === state.turnSerial || c.replacedEquipTurn === state.turnSerial))
         if (!equipDiscarded) continue
         const xgDrawn = drawCards(state, 1)
         yj.hand.push(...xgDrawn)
@@ -676,8 +680,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     for (const jq of state.generals) {
         if (!jq.alive || jq === general) continue
         if (!hasSkillById(jq, 'jiangqin_jianyi')) continue
-        const jianyiCards = state.discard.filter(c => c.discardTurn === state.turnSerial
-            && c.category === CardCategory.EQUIPMENT && c.equipSlot === EquipSlot.ARMOR)
+        const jianyiCards = getCentralCards(state).filter(c =>
+            c.category === CardCategory.EQUIPMENT && c.equipSlot === EquipSlot.ARMOR)
         if (jianyiCards.length === 0) continue
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -1133,6 +1137,10 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     if (general.alive) discardWenjiCardsAtTurnEnd(state, general)
     // 激将（刘备 / 界刘备）：回合结束时，若本回合未使用过【杀】
     maybeJijiangEndPhase(state, general)
+    // 撰文（谋陈琳）：结束阶段可发动
+    if (general.alive) maybeChenlinMouZhuanwenEnd(state, general)
+    // 亢勇（谋典韦）：回合结束失去本回合开始时回复的体力（至少保留 1 点）
+    if (general.alive) maybeDianweiMouKangyongTurnEnd(state, general)
 }
 
 function isHandMinOverall(state: GameState, general: GeneralInstance): boolean {

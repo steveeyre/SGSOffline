@@ -14,12 +14,12 @@ import { noteDecline } from '../public-events'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
 import { wanshaSpConvertsCard } from './jiaxu-sp-skills'
+import { zhaoyunMouLongdanCan } from './zhaoyun-mou-skills'
 import { armorDisabledByWuqian } from './lvbu-shen-skills'
-import { yujinBlocks } from './luxun-mou-skills'
+import { yujinBlocks } from './luxun-shan-skills'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { maybeTriggerLeiji, performSkillJudge } from './judge'
-import { tryHujiaForDodge } from './zhugeguo-skills'
 
 /** 闪响应用到的 index.ts 私有函数 */
 export interface DodgeResponseDeps {
@@ -32,7 +32,7 @@ export interface DodgeResponseDeps {
     calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card, preview?: boolean) => number
     discardRandomHandCardOf: (state: GameState, picker: GeneralInstance, victim: GeneralInstance) => Card | undefined
     handleDodgeSucceededAfterRemoval: (state: GameState, general: GeneralInstance, ctx: PendingContext) => void
-    markPlayedBasic: (general: GeneralInstance, card: Card) => void
+    markPlayedBasic: (general: GeneralInstance, card: Card, conversionOutput?: string, state?: GameState) => void
     maybeZhongyong: (state: GameState, attackerIdx: number, targetIdx: number, ctx: PendingContext) => void
     noteSlashTargetResolved: (state: GameState, card: Card | undefined) => void
     /** 刺【杀】没被抵消时的结算（无手牌可弃 / 弃牌失败共用一份） */
@@ -66,7 +66,8 @@ export function dodgeDeclineWeight(
     const attacker = attackerIndex >= 0 ? state.generals[attackerIndex] : null
     const multiSlash = !!attacker && (
         attacker.equip.weapon?.name === EquipmentCardName.CROSSBOW
-        || hasSkill(attacker, 'zhangfei_paoxiao'))
+        || hasSkill(attacker, 'zhangfei_paoxiao')
+        || hasSkill(attacker, 'zhangfei_mou_paoxiao'))
     if (multiSlash && target.hp >= 2) return 0.35
     return 0.85
 }
@@ -309,14 +310,6 @@ export function handleDodgeResponse(
         return
     }
 
-    // ── 护驾（曹操 / 界曹操）：主公需要【闪】时，请魏势力其他角色代为打出【闪】
-    if (action === 'hujia') {
-        if (!tryHujiaForDodge(state, targetGeneral, ctx as unknown as Record<string, unknown>)) {
-            return { error: '没有可发动【护驾】的魏势力角色' }
-        }
-        return
-    }
-
     // ── 八卦阵判定 ──
     if (action === 'eight_trigrams') {
         if (!hasBaguaArmor(targetGeneral)) return { error: '未装备八卦阵' }
@@ -345,7 +338,7 @@ export function handleDodgeResponse(
         const card = targetGeneral.hand[cardIdx]
 
         if (!isCardUsableAsDodge(targetGeneral, card)) return { error: '此牌不能当【闪】使用' }
-        // 诱进（谋陆逊）：本回合不能打出点数小于拼点牌的手牌
+        // 诱进（闪陆逊）：本回合不能打出点数小于拼点牌的手牌
         const yujinDodge = yujinBlocks(targetGeneral, state, card)
         if (yujinDodge) return { error: yujinDodge }
         // 完杀（SP贾诩）：其回合内其他角色的红色基本牌均视为【杀】，不能当【闪】打出
@@ -363,8 +356,10 @@ export function handleDodgeResponse(
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
         } else if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
+        } else if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_mou_longdan')) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
         } else {
-            addLog(state, `【${getGeneralName(targetGeneral)}】出了【闪】（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
+            addLog(state, `【${getGeneralName(targetGeneral)}】出了${cardFullName(card)}（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
         }
 
         if (ctx.dodgesReceived >= ctx.requiredDodges) {
@@ -372,8 +367,10 @@ export function handleDodgeResponse(
             handleDodgeSucceeded(state, targetGeneral, ctx)
         }
         // 蒺藜（沙摩柯）：打出【闪】同样计入“使用或打出”的张数
-        noteExpansionCardUsed(state, targetGeneral, card, [], undefined, true)
-        deps.markPlayedBasic(targetGeneral, card)
+        // 规则：响应【杀】使用【闪】属于「使用」牌（不是打出）；只有响应【万箭齐发】/
+        // 【南蛮入侵】的【闪】/【杀】才是「打出」。所以这里 playedByResponse 必须为 false。
+        noteExpansionCardUsed(state, targetGeneral, card, [], undefined, false)
+        deps.markPlayedBasic(targetGeneral, card, BasicCardName.DODGE, state)
         // 冲阵（SP赵云）：以【龙胆】将【杀】当【闪】打出后
         if (card.name === BasicCardName.ATTACK) {
             deps.triggerChongzhen(state, targetGeneral, card, ctx.attackerGeneralIndex)
@@ -637,6 +634,7 @@ function handleDodgeFailed(
 export function isCardUsableAsDodge(general: GeneralInstance, card: Card): boolean {
     if (card.name === BasicCardName.DODGE) return true
     if (hasSkill(general, 'zhaoyun_longdan') && card.name === BasicCardName.ATTACK) return true
+    if (zhaoyunMouLongdanCan(general, card, BasicCardName.DODGE)) return true
     if (hasSkill(general, 'zhenji_qingguo') && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)) return true
     if (hasSkill(general, 'zhaoyun_shen_longhun') && card.suit === CardSuit.CLUB) return true
     return false

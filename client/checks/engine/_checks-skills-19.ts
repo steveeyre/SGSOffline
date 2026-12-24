@@ -11,6 +11,7 @@ import { BasicCardName, CardSuit, ResponseType } from 'sgsoffline-shared'
 import { applyKaigongSwap, handleRespond, liubei_sp_chengbian_bonus } from '../../src/engine/game-actions'
 import { maybePianchongPhaseEnd } from '../../src/engine/pianchong'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
 /** 本阶段失去一张牌 + 弃牌堆新进一张红牌：满足偏宠的发动条件 */
@@ -18,6 +19,7 @@ function armPianchong(s: any, holder: any): void {
     holder.pianchongPhaseIds = ['gone-1']
     holder.pianchongDiscardIds = []
     s.discard = [card('pc-red', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    s.discard.forEach((c: any) => markCentralCard(s, c))
 }
 
 console.log('[偏宠：每回合限一次 / 每阶段结束时]')

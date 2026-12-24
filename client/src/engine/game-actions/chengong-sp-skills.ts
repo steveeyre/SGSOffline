@@ -187,7 +187,9 @@ export function chengongSpMangfuTurnEnd(state: GameState): void {
         g.chengongMangfuTurn = undefined
         const fubing = g.fubing ?? []
         if (fubing.length === 0) continue
-        for (const f of fubing) state.discard.push(f.card)
+        for (const f of fubing) {
+            if (!f.card.virtual) state.discard.push(f.card)
+        }
         g.fubing = []
         addLog(state, `【${getGeneralName(g)}】【莽伏】本回合结束，移去剩余${fubing.length}张“伏兵”并失去${fubing.length}点体力`)
         loseHpImpl(state, g, fubing.length)

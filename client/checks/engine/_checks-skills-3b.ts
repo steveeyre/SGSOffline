@@ -853,7 +853,7 @@ console.log('[闪张郃：穷途]')
     const res = handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'zhanghe_shan_qiongtu' } as any)
     check('穷途：可视为使用无懈可击', !(res && 'error' in res), res)
     // 无懈打出要发一条舞台动效（界面据此播冷青光带 + 飞牌），普通无懈不带反制标记
-    const plainNegFx = s.fx && s.fx.length > 0 ? s.fx[s.fx.length - 1] : undefined
+    const plainNegFx = [...(s.fx ?? [])].reverse().find((f: any) => f.kind === 'use')
     check('无懈：打出无懈会发一条用牌动效',
         plainNegFx?.kind === 'use' && plainNegFx?.cardName === TrickCardName.NEGATE
         && plainNegFx?.counter === false, plainNegFx)
@@ -895,7 +895,7 @@ console.log('[闪张郃：穷途]')
     const counter = handleNegateRespond(s, AI_PLAYER_ID, { cardId: 'qk2-wp', generalIndex: 1 } as any)
     check('穷途：可被其他无懈反制', !(counter && 'error' in counter), counter)
     // 反制无懈（对无懈的无懈）动效要带反制标记：界面据它放全屏闪白与「反制」大字
-    const counterFx = s.fx && s.fx.length > 0 ? s.fx[s.fx.length - 1] : undefined
+    const counterFx = [...(s.fx ?? [])].reverse().find((f: any) => f.kind === 'use')
     check('反制无懈的动效带反制标记',
         counterFx?.kind === 'use' && counterFx?.cardName === TrickCardName.NEGATE
         && counterFx?.counter === true, counterFx)

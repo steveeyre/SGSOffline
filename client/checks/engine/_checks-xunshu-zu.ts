@@ -26,6 +26,7 @@ import {
 import { xiangfuItemOf, xiangfuItemWanted, fanceQuoteScore } from '../../src/engine/ai-quote-rules'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 const ME = 3
 const FOE = 0
@@ -229,7 +230,7 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
         card('yy-2', BasicCardName.DODGE, CardSuit.CLUB, 3),
         card('yy-3', BasicCardName.ATTACK, CardSuit.SPADE, 4),
     ]
-    for (const c of s.discard) c.discardTurn = 6
+    for (const c of s.discard) { c.discardTurn = 6; markCentralCard(s, c) }
     xg.hand = [card('yy-h', BasicCardName.PEACH, CardSuit.HEART, 5)]
     s.deck = Array.from({ length: 4 }, (_, i) => card('yy-d' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
     maybeYunyingEnd(s)

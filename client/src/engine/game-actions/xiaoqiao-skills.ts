@@ -11,6 +11,7 @@ import { ResponseType } from 'sgsoffline-shared'
 import type { Card } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
+import { pendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
 import { hasSkill, isHongyanHeart } from './base'
 import { registerDamagePreventHook, type DamagePreventCtx } from './damage-prevent-hooks'
@@ -20,7 +21,7 @@ import { registerDamagePreventHook, type DamagePreventCtx } from './damage-preve
  * 期望值由 setup.ts 的 `triggerHongyanChoose` 生成（选项 action 形如 `gain:<技能id>`）。
  */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xiaoqiao_jie_hongyan', (state, general, pending, data) => {
-    const ctx = pending.context ?? {}
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (!general?.alive) return
     general.hongyanSkillPicked = true

@@ -258,6 +258,12 @@ export interface Card {
     isShadow?: boolean
     /** 进入弃牌堆的回合序号（俭衣：本回合因弃置置入的防具牌） */
     discardTurn?: number
+    /**
+     * 中央区标记：本回合因使用、打出、弃置、判定而离场的牌进入中央区，
+     * 回合完全结束时才归入弃牌堆。值为进入中央区的回合序号。
+     * 注意：仍存放在 state.discard 数组中，查询弃牌堆/中央区必须走对应 helper。
+     */
+    centralTurn?: number
     /** 舰楼（闪王濬）已检视过这张进入弃牌堆的装备牌 */
     jianlouSeen?: boolean
     /** 因装备替换进入弃牌堆的回合序号：不算作“弃置” */
@@ -349,6 +355,8 @@ export interface Card {
      * 不能被方天画戟那套「默认 1 个目标」的上限卡住。
      */
     slashMaxTargetsOverride?: number
+    /** 举策 / 倨傲：本牌被强制追加的目标下标，单目标锦囊按额外目标单独再结算一次 */
+    forcedExtraTargetIndex?: number
     /** 振锋（SP太史慈）：本【杀】的使用者下标与触发的目标下标 */
     taishiciSpZhenfengOwnerIndex?: number
     taishiciSpZhenfengTargets?: number[]
@@ -362,6 +370,11 @@ export interface Card {
     jipingGainedOutsideDraw?: boolean
     /** 酖毒（吉平）：被“视为【毒】”前的原牌名；进入弃牌堆时恢复 */
     jipingDanduOriginalName?: BasicCardName | TrickCardName | EquipmentCardName
+    /** 英博（谋吕蒙）：本轮已有角色使用过同名牌，伤害改为火属性且 +1 */
+    yingboFire?: boolean
+    yingboBonus?: boolean
+    /** 英博：本轮首次使用此牌名，结算后可交给一名其他角色 */
+    yingboGiveOwner?: number
 }
 
 // ─────────────────────────────────────────────────────────────

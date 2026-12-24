@@ -96,7 +96,7 @@ console.log('[可选：限定技点不发动后的副作用检查]')
     st.turnSerial = 2423
     st.pendingResponseQueue = []
     const yh = st.generals[3]
-    const dead = st.generals[4]
+    const dead = st.generals[5]
     yh.hp = 2
     const maxBefore = yh.maxHp
     handleDeath(st, null, dead)

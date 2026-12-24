@@ -8,6 +8,7 @@ import { dealDamage } from '../../src/engine/game-actions/damage'
 import { maybeCaorenBangbeiPrep } from '../../src/engine/game-actions/caoren-skills'
 import { maybeDangchenActionStart, maybeFenweiEnd } from '../../src/engine/game-actions/zhugeliang-sp-skills'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 console.log('[可选：佯北 / 营图 / 荡尘 / 奋威 / 顽抗 点不发动后的副作用检查]')
 
@@ -86,6 +87,7 @@ console.log('[可选：佯北 / 营图 / 荡尘 / 奋威 / 顽抗 点不发动�
         card('op21-fw1', BasicCardName.ATTACK, CardSuit.CLUB, 4, CardCategory.BASIC, { discardTurn: 2 }),
         card('op21-fw2', BasicCardName.ATTACK, CardSuit.HEART, 9, CardCategory.BASIC, { discardTurn: 2 }),
     ]
+    st.discard.forEach((c: any) => markCentralCard(st, c))
     st.generals[0].hand = [card('op21-fw-t', BasicCardName.DODGE, CardSuit.HEART, 3)]
     maybeFenweiEnd(st, st.generals[3])
     const ask = findPending(st, 'ganning_sp_fenwei')

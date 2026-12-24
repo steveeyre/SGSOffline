@@ -28,7 +28,7 @@ import { GameState, GeneralInstance, ResponseType, SkillType, TurnPhase } from '
 import { addLog, getHandLimit } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
+import { currentPhaseKey, getCentralCards, hasSkill, indexOfGeneral, markCentralCard } from './base'
 import { askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { askPickCard } from './skill-primitives'
 import { skillPendingCtx } from '../pending-context'
@@ -48,9 +48,9 @@ function lowestHandCards(general: GeneralInstance, n: number) {
         .slice(0, Math.max(0, n))
 }
 
-/** 本回合进入弃牌堆的牌数（制衡的目标值） */
+/** 本回合进入弃牌堆（中央区）的牌数（制衡的目标值；范围是中央区） */
 export function discardCountThisTurn(state: GameState): number {
-    return state.discard.filter((c) => c.discardTurn === state.turnSerial).length
+    return getCentralCards(state).length
 }
 
 const runZhiheng: SkillHandler = (state, general) => {
@@ -171,8 +171,11 @@ function discardZhihengCards(state: GameState, general: GeneralInstance, ids: st
         const card = general.hand.find((c) => c.id === cid)
         const removed = removeCardFromHandOrEquip(state, general, cid)
         if ('error' in removed) continue
-        // 移除函数已把牌放进弃牌堆，只补 discardTurn 标记；再 push 会让同一张牌出现两份
-        if (card) card.discardTurn = state.turnSerial
+        // 移除函数已把牌放进弃牌堆，再补中央区标记；再 push 会让同一张牌出现两份
+        if (card) {
+            card.discardTurn = state.turnSerial
+            markCentralCard(state, card)
+        }
     }
 }
 
@@ -268,6 +271,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LVMENG_SP_KEJI}_pick`, ((
         const removed = removeCardFromHandOrEquip(state, general, id)
         if ('error' in removed) continue
         removed.discardTurn = state.turnSerial
+        markCentralCard(state, removed)
         dumped++
     }
     addLog(state, `【${getGeneralName(general)}】发动【克己】，弃置${dumped}张牌，将弃牌阶段改为摸牌阶段`)
@@ -286,6 +290,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LVMENG_SP_KEJI}_discard`,
         const removed = removeCardFromHandOrEquip(state, general, id)
         if ('error' in removed) continue
         removed.discardTurn = state.turnSerial
+        markCentralCard(state, removed)
         n++
     }
     if (n > 0) addLog(state, `【${getGeneralName(general)}】弃牌阶段弃置${n}张牌`)
@@ -301,8 +306,7 @@ export function maybeLvmengSpBotu(state: GameState, general: GeneralInstance): b
     const used = general.spBotuRound === round ? (general.spBotuUses ?? 0) : 0
     const limit = 1 + (general.jiejiangBoost ?? 0)
     if (used >= limit) return false
-    const base = new Set(general.discardBaseline ?? [])
-    const suits = new Set(state.discard.filter((c) => !base.has(c.id)).map((c) => c.suit))
+    const suits = new Set(getCentralCards(state).map((c) => c.suit))
     if (suits.size < 4) return false
     general.spBotuRound = round
     general.spBotuUses = used + 1
@@ -350,7 +354,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_JIEJIANG
         general.usedLimitedSkills = [...(general.usedLimitedSkills ?? []), LVMENG_SP_JIEJIANG]
     }
     general.jiejiangBoost = 1
-    general.maxHp = Math.max(1, general.maxHp - 1)
+    general.maxHp = Math.max(0, general.maxHp - 1)
     if (general.hp > general.maxHp) general.hp = general.maxHp
     addLog(state, `【${getGeneralName(general)}】发动【揭江】，减 1 点体力上限，“克己”“博图”中的“1”改为“2”`)
 }) as ResponseHandler)

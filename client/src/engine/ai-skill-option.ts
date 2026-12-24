@@ -518,8 +518,8 @@ function pickSkillOptionRaw(
         const zyOptions = ((ctx.options as { action: string }[] | undefined) ?? []).map((o) => o.action)
         return zyOptions[0] ?? 'decline'
     }
-    // 诱进（谋陆逊）：点数下限对自己也生效，手牌太少别开
-    if (skillId === 'luxun_mou_yujin') {
+    // 诱进（闪陆逊）：点数下限对自己也生效，手牌太少别开
+    if (skillId === 'luxun_shan_yujin') {
         return (self?.hand.length ?? 0) >= 2 ? 'activate' : 'decline'
     }
     // 烈节（卫兹）：弃三张重摸并拆源，净赚，受伤后一律发动
@@ -663,7 +663,7 @@ function pickSkillOptionRaw(
     // 对方是敌人时先给废牌；没有废牌、有闪且体力够，就宁可接这一刀。队友发动的则给牌——
     // 让他下一张【杀】多一个目标，比我们白挨一刀划算。
     if (skillId === 'sunjian_shan_pingtao_choice') {
-        const ptOwner = state.generals[(ctx.pingtaoOwnerIndex as number) ?? -1]
+        const ptOwner = state.generals[(ctx.sunjian_shan_pingtao_ownerIndex as number) ?? -1]
         const ownerIsEnemy = !!ptOwner?.alive && isEnemy(state, ptOwner, playerId)
         const hasDodge = (self?.hand ?? []).some((c) => isDodge(c))
         const hasJunk = (self?.hand ?? []).some((c) => keepValue(c) <= 64)
@@ -1045,9 +1045,8 @@ function pickSkillOptionRaw(
         if (has('mode2')) return 'mode2'
         return safeSkillFallback(options)
     }
-    if (skillId === 'chengyu_shefu_negate') {
-        if ((self?.hand.length ?? 0) >= 1) return 'confirm'
-        return 'decline'
+    if (skillId === 'chengyu_shefu_negate' || skillId === 'chengyu_sp_shefu_negate') {
+        return has('confirm') ? 'confirm' : 'decline'
     }
     // 急辩（谋蒋干）：手牌点数小才多摸；点数已经很大时只摸一张少减点
     if (skillId === 'jianggan_mou_jibian') {
@@ -1588,13 +1587,6 @@ function pickSkillOptionRaw(
             if ((self?.hp ?? 0) >= 2 && state.deck.length > 0 && anyNeed) return 'confirm'
             return 'decline'
         }
-        case 'lvmeng_mou_keji': {
-            // 克己：觉醒前尽量叠甲；体力充裕时用失血项换 2 点护甲，否则弃一张废牌
-            if (has('hp') && (self?.hp ?? 0) >= 3 && (self?.hand.length ?? 0) <= 3) return 'hp'
-            return has('discard') && (self?.hand.length ?? 0) > 0
-                ? 'discard'
-                : has('hp') && (self?.hp ?? 0) >= 2 ? 'hp' : safeSkillFallback(options)
-        }
         case 'chunyuqiong_mou_lingshu_pick': {
             // 领戍：能直接出【杀】就出，否则受伤时当【桃】，最后才当【酒】
             if (has('sha') && ((ctx.chunyuqiong_mou_lingshu_targetIndices as number[] | undefined) ?? []).length > 0) return 'sha'
@@ -1683,12 +1675,12 @@ function pickSkillOptionRaw(
         }
         case 'caoying_lingren_1': {
             // 凌人：手牌多的目标更可能有基本牌
-            const lrBasic = state.generals[(ctx.lingrenTargetIndex as number) ?? -1]
+            const lrBasic = state.generals[(ctx.caoying_lingren_targetIndex as number) ?? -1]
             return (lrBasic?.hand.length ?? 0) >= 1 ? 'yes' : 'no'
         }
         case 'caoying_lingren_2': {
             // 锦囊牌比基本牌稀有：手牌 3 张以上才押“有”
-            const lrTrick = state.generals[(ctx.lingrenTargetIndex as number) ?? -1]
+            const lrTrick = state.generals[(ctx.caoying_lingren_targetIndex as number) ?? -1]
             return (lrTrick?.hand.length ?? 0) >= 3 ? 'yes' : 'no'
         }
         case 'caoying_lingren_3': {

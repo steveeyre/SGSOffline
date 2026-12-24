@@ -230,21 +230,56 @@ function use(st: GameState, seat: number, skillName: string, origin: 'active' | 
         v.length === 1 && v[0].name === 'skill-phase-limit' && v[0].message.includes('已发动 2 次'), JSON.stringify(v))
 }
 
-// ── 3. 阶段时机（文本以阶段开头 ⇒ 实际发动阶段一致） ──────────────
+// ── 3. 阶段时机（语义解析：文本写明阶段约束 ⇒ 实际发动阶段在允许集合内） ──
 const Ph = (description: string) => parseSkillPhaseOpening(description)
+const allows = (description: string, phase: TurnPhase): boolean => !!Ph(description)?.phases.includes(phase)
 
 check('阶段时机文本：出牌阶段限一次，你可以… → action',
-    Ph('出牌阶段限一次，你可以摸两张牌。')?.phase === TurnPhase.ACTION)
+    allows('出牌阶段限一次，你可以摸两张牌。', TurnPhase.ACTION))
 check('阶段时机文本：结束阶段，你可以… → turn_end',
-    Ph('结束阶段，你可以摸一张牌。')?.phase === TurnPhase.TURN_END)
+    allows('结束阶段，你可以摸一张牌。', TurnPhase.TURN_END))
 check('阶段时机文本：准备阶段，你可… → turn_start',
-    Ph('准备阶段，你可令一名角色摸一张牌。')?.phase === TurnPhase.TURN_START)
-check('阶段时机文本：每回合限一次… → 跳过（不是阶段开头）',
+    allows('准备阶段，你可令一名角色摸一张牌。', TurnPhase.TURN_START))
+check('阶段时机文本：出牌阶段限一次，指定一名…（无「你可以」）→ action',
+    allows('出牌阶段限一次，指定一名你在其攻击范围内的角色，该角色须对你使用一张【杀】，否则你弃其一张牌。', TurnPhase.ACTION))
+check('阶段时机文本：出牌阶段开始时，你可以… → action（开始边界允许紧邻的摸牌阶段）',
+    allows('出牌阶段开始时，你可以令一名角色摸一张牌。', TurnPhase.ACTION)
+    && allows('出牌阶段开始时，你可以令一名角色摸一张牌。', TurnPhase.DRAW))
+check('阶段时机文本：准备阶段和结束阶段，你可以… → 两阶段均允许',
+    allows('准备阶段和结束阶段，你可以翻面并摸三张牌。', TurnPhase.TURN_START)
+    && allows('准备阶段和结束阶段，你可以翻面并摸三张牌。', TurnPhase.TURN_END))
+check('阶段时机文本：摸牌阶段，若…你可以…（条件句）→ draw',
+    allows('摸牌阶段，若你没有手牌或体力值为1，你可以改为获得每名其他角色区域内的一张牌。', TurnPhase.DRAW))
+check('阶段时机文本：出牌阶段，当你使用牌时…（阶段内触发）→ action',
+    allows('出牌阶段，当你使用牌指定目标后，你可以令此牌效果额外执行X次。', TurnPhase.ACTION))
+check('阶段时机文本：出牌阶段开始和结束时，你可以… → 开始/结束边界都允许',
+    allows('出牌阶段开始和结束时，你可以交给一名其他角色一张手牌。', TurnPhase.ACTION)
+    && allows('出牌阶段开始和结束时，你可以交给一名其他角色一张手牌。', TurnPhase.DRAW)
+    && allows('出牌阶段开始和结束时，你可以交给一名其他角色一张手牌。', TurnPhase.DISCARD))
+check('阶段时机文本：每回合限一次… → 跳过（不是阶段约束）',
     Ph('每回合限一次，当你受到伤害后，你可以摸一张牌。') === null)
-check('阶段时机文本：限定技，出牌阶段… → 跳过（不是首字符阶段开头）',
-    Ph('限定技，出牌阶段，你可令所有其他角色依次选择一项。') === null)
-check('阶段时机文本：①…②出牌阶段… → 跳过（多段技能）',
-    Ph('①当你于你的出牌阶段内使用牌时，你可以摸一张牌；②出牌阶段限一次，你可以将一张牌当任意一张基本牌使用。') === null)
+check('阶段时机文本：限定技，出牌阶段，你可… → 剥掉「限定技，」前缀后按 action 约束',
+    allows('限定技，出牌阶段，你可令所有其他角色依次选择一项。', TurnPhase.ACTION))
+check('阶段时机文本：出牌阶段或当你受到伤害后… → 跳过（任意阶段均可触发）',
+    Ph('出牌阶段或当你受到伤害后，你可以重铸任意张基本牌。') === null)
+check('阶段时机文本：出牌阶段限一次，或结束阶段，或当你受到伤害后… → 跳过',
+    Ph('出牌阶段限一次，或结束阶段，或当你受到伤害后，你可以从对应时机的技能池中随机抽取三个技能。') === null)
+check('阶段时机文本：后半段「然后当你…」另起触发 → 整条跳过',
+    Ph('当其他角色于其出牌阶段内第一次使用【杀】指定目标后，你可以弃置一张牌。若如此做，其可以视为对你使用一张【决斗】，然后当你以此法造成伤害后，其本阶段使用的下一张牌只能指定自己为目标。') === null)
+check('阶段时机文本：①② 多段都在出牌阶段（渐营）→ action',
+    allows('①当你于你的出牌阶段内使用牌时，若此牌与你本阶段使用的上一张牌点数或花色相同，你可以摸一张牌；②出牌阶段限一次，你可以将一张牌当任意一张基本牌使用。', TurnPhase.ACTION)
+    && Ph('①当你于你的出牌阶段内使用牌时，若此牌与你本阶段使用的上一张牌点数或花色相同，你可以摸一张牌；②出牌阶段限一次，你可以将一张牌当任意一张基本牌使用。')?.phases.length === 1)
+check('阶段时机文本：①② 多段各在不同阶段（雅俊：①摸牌阶段 ②出牌阶段开始时）→ draw/action 并集',
+    allows('①摸牌阶段，你多摸一张牌；②出牌阶段开始时，你可以与一名其他角色拼点。', TurnPhase.DRAW)
+    && allows('①摸牌阶段，你多摸一张牌；②出牌阶段开始时，你可以与一名其他角色拼点。', TurnPhase.ACTION))
+check('阶段时机文本：①② 多段有一段无阶段约束（利熏 ①受伤触发）→ 跳过',
+    Ph('锁定技，①当你受到伤害时，防止此伤害；②出牌阶段开始时，你进行一次判定。') === null)
+check('阶段时机文本：①② 多段有一段任意时机（据守 ②无懈可击）→ 跳过',
+    Ph('①出牌阶段限一次，若你的武将牌正面朝上，你可以翻面；②你可以将装备区里的一张牌当【无懈可击】使用。') === null)
+check('阶段时机文本：①② 是同一阶段技能的选项（整备）→ 仍约束到结束阶段',
+    allows('结束阶段开始时，你可以选择一项：①失去一点体力，然后摸两张牌；②弃置两张牌，若你已受伤，则恢复一点体力。', TurnPhase.TURN_END))
+check('阶段时机文本：前缀「每轮各限一次，」不挡 ①② 分段（雄进）→ action',
+    allows('每轮各限一次，①出牌阶段开始时，你可以摸X张牌；②其他角色的出牌阶段开始时，你可以令其摸X张牌。', TurnPhase.ACTION))
 
 {
     // 闭月：结束阶段，你可以摸一张牌 → 结束阶段发动不报；出牌阶段发动报 skill-phase-mismatch

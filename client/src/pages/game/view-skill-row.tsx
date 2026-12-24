@@ -19,8 +19,9 @@ import { suitSymbol, valueName } from '../../engine/card-utils'
 import { currentPhaseKey } from '../../engine/game-actions/base'
 import { generalHasSkill, skillBlockedReason } from '../../engine/skill-state'
 import { getLocalState } from '../../engine/local-dispatch'
-import { conversionTag } from '../../engine/conversion-skill'
+import { conversionTag, conversionYangOf } from '../../engine/conversion-skill'
 import type { SkillDef } from './skill-buttons'
+import { skillTraitsOf, traitKindsOf, type SkillTraitKind, type SkillTraits } from './skill-traits'
 import { BUTTON_PRIORITY, foldOrderOf, tagPriorityOf } from './skill-fold'
 import { skillMaxUses } from '../../engine/skill-max-uses'
 import { announceOverlayOpen } from '../../components/overlay'
@@ -118,12 +119,77 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
     return { disabled, disabledNote, stateKind, suffix, badge, useCount, maxUses }
 }
 
-/** 类型角标：锁定技、觉醒技、限定技、被动技各一个记号，名字前一眼可辨 */
-const SKILL_TYPE_MARK: Partial<Record<SkillType, string>> = {
-    [SkillType.LOCKED]: '🔒',
-    [SkillType.AWAKENED]: '✨',
-    [SkillType.LIMITED]: '⭐',
-    [SkillType.PASSIVE]: '◆',
+/** 技能类型角标：统一 14px 线性/剪影风格；锁与阴/阳沿用已保留的 OL 素材 */
+function SkillTraitIcon({ kind, convYang }: { kind: SkillTraitKind; convYang?: boolean }) {
+    if (kind === 'locked') {
+        return (
+            <img
+                className="skill-trait-icon skill-trait-img trait-locked"
+                src="/ui/sgsol/table/game__gamewindow/skill2025_option_lock.png"
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+            />
+        )
+    }
+    if (kind === 'conversion') {
+        const yang = convYang !== false
+        return (
+            <img
+                className={`skill-trait-icon skill-trait-img trait-conversion ${yang ? 'yang' : 'yin'}`}
+                src={yang
+                    ? '/ui/sgsol/table/game__seat/SeatSate_Yang.png'
+                    : '/ui/sgsol/table/game__seat/SeatSate_Yin.png'}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+            />
+        )
+    }
+    const title = kind === 'awakened' ? '觉醒技'
+        : kind === 'limited' ? '限定技'
+            : kind === 'lord' ? '主公技'
+                : kind === 'mission' ? '使命技' : '技能'
+    return (
+        <span className={`skill-trait-icon skill-trait-svg trait-${kind}`} title={title} aria-hidden="true">
+            {kind === 'awakened' && (
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round">
+                    <circle cx="8" cy="9.2" r="2.4" fill="currentColor" stroke="none" />
+                    <path d="M8 1.6v1.8M3.3 3.8l1.25 1.25M12.7 3.8l-1.25 1.25M1.8 8.2h1.7M12.5 8.2h1.7M3.2 13.2h9.6" />
+                </svg>
+            )}
+            {kind === 'limited' && (
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4.2 2.2h7.6M4.2 13.8h7.6M5.1 2.2c0 3 2.4 3.4 2.4 4.9S5.1 9.5 5.1 13.8M10.9 2.2c0 3-2.4 3.4-2.4 4.9s2.4 3.4 2.4 6.7" />
+                    <path d="M6.3 5.6c.6.6 1.1.8 1.7.8s1.1-.2 1.7-.8" opacity=".65" />
+                </svg>
+            )}
+            {kind === 'lord' && (
+                <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M2 12.4h12l-.9-7.3-3 2.3L8 2.6 5.9 7.4l-3-2.3z" />
+                    <rect x="3" y="13.2" width="10" height="1.1" rx=".4" opacity=".75" />
+                </svg>
+            )}
+            {kind === 'mission' && (
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3.6 14V2.2" />
+                    <path d="M3.8 3.1h8.4L10 6.1l2.2 3H3.8" fill="currentColor" fillOpacity=".25" />
+                    <circle cx="3.6" cy="14" r=".9" fill="currentColor" stroke="none" />
+                </svg>
+            )}
+        </span>
+    )
+}
+
+function SkillTraitIcons({ traits, convYang }: { traits: SkillTraits; convYang?: boolean }) {
+    // 只显示一个主要类型图标：如主公觉醒技同时带觉醒/主公两个类型时不再并排两个 icon
+    const kinds = traitKindsOf(traits).slice(0, 1)
+    if (kinds.length === 0) return null
+    return (
+        <span className="skill-trait-icons">
+            {kinds.map((kind) => <SkillTraitIcon key={kind} kind={kind} convYang={convYang} />)}
+        </span>
+    )
 }
 
 /**
@@ -145,10 +211,12 @@ interface RowItem {
     suffix?: string
     badge?: string
     label?: string
-    /** 技能标签上的状态点：限定技未用 / 已用、觉醒技未满足 */
-    tagState?: 'limited-unused' | 'limited-used' | 'awaken'
+    /** 技能标签上的状态点：限定技未用 / 已用、觉醒技未满足 / 已发动 */
+    tagState?: 'limited-unused' | 'limited-used' | 'awaken' | 'awaken-used'
     /** 装备主动入口（丈八蛇矛 / 木牛流马）：点了之后走各自的伪技能 id */
     equipAction?: 'zhangba' | 'muniu'
+    /** 按钮类别：统用于同一技能区的视觉分组（武将 / 装备 / 限定 / 觉醒） */
+    category?: 'general' | 'equip' | 'limited' | 'awaken'
 }
 
 export type ViewSkillRowProps = Omit<SkillButtonStateInput, 'skill'> & {    /** 已过滤好的可点技能（含 requireAcquired 判定） */
@@ -170,21 +238,22 @@ export type ViewSkillRowProps = Omit<SkillButtonStateInput, 'skill'> & {    /** 
 }
 
 export function ViewSkillRow(props: ViewSkillRowProps) {
-    const { skills, tags, interactive, general, generalIndex, gameState, rogueMode, onSkillClick, onZhangbaClick, onMuniuClick, activatingSkillId, activatingPickCounts } = props
-    // 势力技只画当前势力的那个：群势力看「整兵」、变更到魏之后才换「突围」
+    const { skills, tags, interactive, general, generalIndex, gameState, rogueMode, onSkillClick, onZhangbaClick, onMuniuClick, activatingSkillId } = props
+    // 势力技全部列出：当前势力的正常显示，不满足势力要求的保留并置灰（不再直接隐藏）
     const visibleSkills = useMemo(() => skills
         .filter((skill) => !skill.requireAcquired
-            || (general.acquiredSkills ?? []).includes(skill.id))
-        .filter((skill) => !skill.kingdomOnly || skill.kingdomOnly === general.kingdom), [skills, general.acquiredSkills, general.kingdom])
-    const visibleTags = useMemo(() => tags
-        .filter((t) => !t.kingdomOnly || t.kingdomOnly === general.kingdom), [tags, general.kingdom])
+            || (general.acquiredSkills ?? []).includes(skill.id)), [skills, general.acquiredSkills])
+    const visibleTags = useMemo(() => tags, [tags])
 
     const items = useMemo<RowItem[]>(() => {
         const out: RowItem[] = []
         for (const skill of visibleSkills) {
             const st = skillButtonStateOf({ skill, general, generalIndex, gameState, rogueMode })
-            const disabled = st.disabled || !interactive
-            const reason = st.disabledNote.replace(/^（|）$/g, '')
+            const traits = skillTraitsOf(skill, general)
+            const disabled = st.disabled || !interactive || traits.kingdomMismatch
+            const reason = traits.kingdomMismatch
+                ? `当前势力不符${traits.kingdom ? `（仅${traits.kingdom === 'wei' ? '魏' : traits.kingdom === 'shu' ? '蜀' : traits.kingdom === 'wu' ? '吴' : '群'}势力可用）` : ''}`
+                : st.disabledNote.replace(/^（|）$/g, '')
             out.push({
                 key: `b:${skill.id}`,
                 priority: BUTTON_PRIORITY,
@@ -192,12 +261,16 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 skill,
                 disabled,
                 state: st.stateKind,
-                title: interactive
-                    ? (st.disabled ? `${skill.desc}\n不可用：${reason}` : skill.desc)
-                    : `${skill.desc}\n（现在不是你出牌阶段，或正在结算中）`,
+                title: traits.kingdomMismatch
+                    ? `${skill.desc}\n不可用：${reason}`
+                    : interactive
+                        ? (st.disabled ? `${skill.desc}\n不可用：${reason}` : `${skill.desc}${conversionTag(general, skill.id)}`)
+                        : `${skill.desc}\n（现在不是你出牌阶段，或正在结算中）`,
                 suffix: interactive ? st.suffix : '',
                 badge: st.badge,
                 label: skill.name,
+                category: skill.type === SkillType.LIMITED ? 'limited'
+                    : skill.type === SkillType.AWAKENED ? 'awaken' : 'general',
             })
         }
         if (general.equip.weapon?.name === 'zhangba_spear') {
@@ -211,6 +284,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 suffix: '',
                 label: '丈八蛇矛',
                 equipAction: 'zhangba',
+                category: 'equip',
             })
         }
         // 木牛流马：扣置一张手牌 / 连同其下的牌移交给没有宝物的人 / 不选牌则为取回
@@ -228,13 +302,16 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 suffix: under > 0 ? `·${under}` : '',
                 label: '木牛流马',
                 equipAction: 'muniu',
+                category: 'equip',
             })
         }
         for (const tag of visibleTags) {
             const usedIds = tag.usedWith ? [tag.id, ...tag.usedWith] : [tag.id]
             const tagState = tag.type === SkillType.LIMITED
                 ? ((general.usedLimitedSkills ?? []).some((id) => usedIds.includes(id)) ? 'limited-used' : 'limited-unused')
-                : tag.type === SkillType.AWAKENED ? 'awaken' : undefined
+                : tag.type === SkillType.AWAKENED
+                    ? (general.awakened ? 'awaken-used' : 'awaken')
+                    : undefined
             out.push({ key: `t:${tag.id}`, priority: tagPriorityOf(tag, general), kind: 'tag', tag, tagState })
         }
         return out
@@ -319,19 +396,21 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                         : item.state === 'limited-used'
                             ? 'skill-dot-limited'
                             : 'skill-dot-blocked'
-        const pickText = activatingPickCounts && (activatingPickCounts.cards > 0 || activatingPickCounts.targets > 0)
-            ? [
-                activatingPickCounts.cards > 0 ? `牌${activatingPickCounts.cards}` : '',
-                activatingPickCounts.targets > 0 ? `目标${activatingPickCounts.targets}` : '',
-            ].filter(Boolean).join(' · ')
-            : '选牌 / 目标'
+        const cat = item.category ?? 'general'
+        const convYang = skill ? conversionYangOf(general, skill.id) : undefined
+        const traits: SkillTraits = skill
+            ? skillTraitsOf(skill, general)
+            : { awakened: false, limited: cat === 'limited', lord: false, locked: false, conversion: false, mission: false, kingdomMismatch: false }
+        const kingdomBlocked = traits.kingdomMismatch
+        const disabled = !!item.disabled || kingdomBlocked
+        const spent = item.state === 'limited-used' || item.state === 'used'
         return (
             <button
                 key={item.key}
-                className={`btn btn-skill ${item.disabled ? 'btn-disabled' : ''} ${activating ? 'btn-skill-activating' : ''}`}
-                disabled={item.disabled}
+                className={`btn btn-skill skill-kind-active skill-cat-${cat} ${disabled ? 'btn-disabled' : ''} ${spent ? 'skill-spent' : ''} ${kingdomBlocked ? 'skill-kingdom-locked' : ''} ${activating ? 'btn-skill-activating' : ''}`}
+                disabled={disabled}
                 aria-pressed={activating || undefined}
-                aria-label={`${item.label ?? ''}${item.suffix ?? ''}${item.disabled ? `（${item.title?.split('不可用：')[1] ?? '不可用'}）` : ''}`}
+                aria-label={`${item.label ?? ''}${item.suffix ?? ''}${disabled ? `（${kingdomBlocked ? '势力不符' : item.title?.split('不可用：')[1] ?? '不可用'}）` : ''}`}
                 data-skill-state={item.state ?? 'idle'}
                 onClick={() => {
                     if (inPanel) setOpenPanel(false)
@@ -341,32 +420,46 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 }}
                 title={item.title}
             >
-                <span className={`skill-state-dot ${dotClass}`} aria-hidden="true" />
-                <span className="skill-btn-label">{item.label}{skill ? conversionTag(general, skill.id) : ''}</span>
+                {!item.equipAction && <span className={`skill-state-dot ${dotClass}`} aria-hidden="true" />}
+                <SkillTraitIcons traits={traits} convYang={convYang} />
+                <span className="skill-btn-label">{item.label}</span>
                 {item.badge ? <span className="skill-badge">{item.badge}</span> : null}
                 {item.suffix ? <span className="skill-use">{item.suffix}</span> : null}
-                {activating ? <span className="skill-pick-chip">{pickText}</span> : null}
             </button>
         )
     }
 
     const renderTag = (item: RowItem) => {
         const tag = item.tag!
+        const traits = skillTraitsOf(tag, general)
+        const convYang = conversionYangOf(general, tag.id)
+        const spent = item.tagState === 'limited-used' || item.tagState === 'awaken-used'
+        const kingdomBlocked = traits.kingdomMismatch
         const stateNote = item.tagState === 'limited-unused' ? '\n限定技：尚未使用'
-            : item.tagState === 'limited-used' ? '\n限定技：已使用'
-                : item.tagState === 'awaken' ? '\n觉醒技：满足条件后觉醒'
-                    : ''
+            : item.tagState === 'limited-used' ? '\n限定技：已使用（置灰）'
+                : item.tagState === 'awaken-used' ? '\n觉醒技：已觉醒'
+                    : item.tagState === 'awaken' ? '\n觉醒技：满足条件后觉醒（被动触发）'
+                        : ''
+        const kingdomNote = kingdomBlocked ? '\n势力不符：当前势力不可用' : ''
+        const tagCat = traits.awakened ? 'awaken'
+            : traits.limited ? 'limited'
+                : traits.locked ? 'locked'
+                    : traits.lord ? 'lord'
+                        : traits.mission ? 'mission'
+                            : traits.conversion ? 'conversion' : 'passive'
         return (
-            <span key={item.key} className="view-skill-tag" title={`${tag.desc}${stateNote}`}>
+            <span
+                key={item.key}
+                className={`view-skill-tag skill-kind-passive tag-cat-${tagCat} ${spent ? 'is-spent' : ''} ${kingdomBlocked ? 'skill-kingdom-locked' : ''}`}
+                title={`${tag.desc}${conversionTag(general, tag.id)}${stateNote}${kingdomNote}`}
+            >
                 {item.tagState && (
                     <span
                         className={`skill-tag-state tag-state-${item.tagState}`}
                         aria-hidden="true"
                     />
                 )}
-                {tag.type && SKILL_TYPE_MARK[tag.type] && (
-                    <span className="view-skill-mark">{SKILL_TYPE_MARK[tag.type]}</span>
-                )}
+                <SkillTraitIcons traits={traits} convYang={convYang} />
                 {tag.name}
             </span>
         )

@@ -38,6 +38,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
+import { pendingCtx } from '../pending-context'
 import { askPickCard } from './skill-primitives'
 import { registerCardLostHook } from './card-loss-hooks'
 import { skillPendingCtx } from '../pending-context'
@@ -247,7 +248,7 @@ registerCardLostHook((state, owner, cards) => {
     addLog(state, `【${getGeneralName(owner)}】失去最后手牌，发动【矢志】摸 4 张牌`)
     drawCards(state, owner, 4)
     if (owner.maxHp > 1) {
-        owner.maxHp -= 1
+        owner.maxHp = Math.max(0, owner.maxHp - 1)
         if (owner.hp > owner.maxHp) owner.hp = owner.maxHp
         addLog(state, `【${getGeneralName(owner)}】【矢志】减 1 点体力上限（${owner.maxHp}）`)
     } else {
@@ -400,10 +401,14 @@ function askYingyingSlashTarget(state: GameState, general: GeneralInstance): voi
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MALUN_YINGYING}_down`, ((state, general, pending, data) => {
     const limit = getHandLimit(general, state.generals)
-    const excess = Math.max(0, general.hand.length - limit)
+    const ctx = pendingCtx(pending)
+    // 待选张数以询问时的 count 为准：响应前手牌可能已被别处改动，不能用当时的 excess 重算
+    const excess = typeof ctx.count === 'number' ? ctx.count : Math.max(0, general.hand.length - limit)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length !== excess) return { error: `请选择${excess}张手牌` }
     if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择手牌' }
+    // 成功选定后才出队；此前漏了 shift，选牌询问永远留在队首并反复结算
+    state.pendingResponseQueue.shift()
     const picked: Card[] = []
     for (const id of ids) {
         const removed = removeCardFromHandOrEquip(state, general, id)

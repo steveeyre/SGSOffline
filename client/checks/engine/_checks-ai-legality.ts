@@ -18,6 +18,7 @@ import { isEnemy } from '../../src/engine/local-ai'
 import { respondChooseTarget, respondSkillPickCard } from '../../src/engine/ai-respond-targets'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
 import { mengmoChainBlocked } from '../../src/engine/local-ai'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
 console.log('[AI 出招合法性]')
@@ -42,10 +43,14 @@ console.log('[AI 出招合法性]')
         s.generals[0].hand = [card('wl1', BasicCardName.WINE, CardSuit.SPADE, 2)]
         return s
     }
-    check('威临：正对照（出杀次数还有）会报价',
-        optionKeys(weilinState(0)).includes('skill:weilin'), optionKeys(weilinState(0)))
-    check('威临：出杀次数用完时不报价',
-        !optionKeys(weilinState(5)).includes('skill:weilin'), optionKeys(weilinState(5)))
+    const juaoKeys = (s: any): string[] => optionKeys(s)
+        .filter(k => k === 'guanyu_mou_juao' || k === 'skill:guanyu_mou_juao')
+    check('倨傲：正对照（有可弃的牌且在攻击范围内）会报价',
+        juaoKeys(weilinState(0)).length > 0, optionKeys(weilinState(0)))
+    const juaoEmpty = weilinState(0)
+    juaoEmpty.generals[0].hand = []
+    check('倨傲：没有可弃的牌时不报价',
+        juaoKeys(juaoEmpty).length === 0, optionKeys(juaoEmpty))
 
     /** SP祝融，弃牌堆里只有一张本回合弃置的【火攻】 */
     const tanluanState = (enemyHand: number): any => {
@@ -62,6 +67,7 @@ console.log('[AI 出招合法性]')
         const fire: any = card('tl_fire', TrickCardName.FIRE_ATTACK, CardSuit.HEART, 3)
         fire.discardTurn = s.turnSerial
         s.discard = [fire]
+        markCentralCard(s, fire)
         return s
     }
     check('探乱：正对照（有带手牌的目标）会报价【火攻】',
@@ -164,7 +170,9 @@ console.log('[AI 出招合法性]')
             s.generals[0].hand = [card('lj1', BasicCardName.DODGE, CardSuit.HEART, 4)]
             s.discard = []
             for (let i = 0; i < discards; i += 1) {
-                s.discard.push(card(`ljd${i}`, BasicCardName.ATTACK, CardSuit.SPADE, 7))
+                const c = card(`ljd${i}`, BasicCardName.ATTACK, CardSuit.SPADE, 7)
+                s.discard.push(c)
+                markCentralCard(s, c)
             }
             return s
         }
@@ -418,7 +426,9 @@ console.log('[杨仪：狷狭 / 定措的 AI 报价]')
             s.generals[0].hand = [card('jj_h', BasicCardName.DODGE, CardSuit.HEART, 4)]
             s.discard = []
             for (let i = 0; i < discards; i += 1) {
-                s.discard.push(card(`jj_d${i}`, BasicCardName.ATTACK, i % 2 ? CardSuit.SPADE : CardSuit.CLUB, 3 + i))
+                const c = card(`jj_d${i}`, BasicCardName.ATTACK, i % 2 ? CardSuit.SPADE : CardSuit.CLUB, 3 + i)
+                s.discard.push(c)
+                markCentralCard(s, c)
             }
             return s
         }

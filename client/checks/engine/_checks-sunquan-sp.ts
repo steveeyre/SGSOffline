@@ -12,6 +12,7 @@ import { card, check, buildMatch as build, finishChecks } from '../harness'
 import { getGeneralById } from '../../src/engine/generals'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { listPlayOptions } from '../../src/engine/local-ai'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import {
@@ -58,6 +59,7 @@ console.log('[SP孙权 / SP吕蒙]')
         const c = card(`d${i}`, 'slash', suits[i % 4], 6 + i)
         c.discardTurn = s.turnSerial
         s.discard.push(c)
+        markCentralCard(s, c)
     }
     for (let i = 0; i < 5; i++) s.deck.push(card(`p${i}`, 'dodge', suits[i % 4], 3 + i))
     handleUseSkill(s, 'me', { skillId: SUNQUAN_SP_ZHIHENG })
@@ -96,6 +98,7 @@ console.log('[SP孙权 / SP吕蒙]')
         const c = card(`e${i}`, 'slash', suits[i], 5 + i)
         c.discardTurn = s.turnSerial
         s.discard.push(c)
+        markCentralCard(s, c)
     }
     handleUseSkill(s, 'me', { skillId: SUNQUAN_SP_ZHIHENG })
     const opts = ((s.pendingResponseQueue[0]?.context as any)?.options ?? []).map((o: any) => o.action)
@@ -171,6 +174,7 @@ console.log('[SP孙权 / SP吕蒙]')
         const c = card(`b${i}`, 'slash', suits[i], 7)
         c.discardTurn = s.turnSerial
         s.discard.push(c)
+        markCentralCard(s, c)
     }
     const first = maybeLvmengSpBotu(s, me)
     check('博图：四种花色齐备时挂起额外回合询问', first && s.pendingResponseQueue.length === 1, String(first))
@@ -205,6 +209,7 @@ console.log('[SP孙权 / SP吕蒙]')
         const c = card(`spzd${i}`, 'slash', suits[i % 4], 6 + i)
         c.discardTurn = s.turnSerial
         s.discard.push(c)
+        markCentralCard(s, c)
     }
     const spKeys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
     check('制衡（AI）本回合弃牌堆多于手牌时进入出牌候选',

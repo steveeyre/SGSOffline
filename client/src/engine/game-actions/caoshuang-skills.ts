@@ -64,7 +64,7 @@ function maybeCaoshuangShanzhuan(state: GameState, attacker: GeneralInstance, ta
             skillId: 'caoshuang_shanzhuan',
             skillName: '擅专',
             description: `将【${getGeneralName(target)}】的一张牌置于其判定区`,
-            shanzhuanTargetIndex: indexOfGeneral(state, target),
+            caoshuang_shanzhuan_targetIndex: indexOfGeneral(state, target),
         },
     })
     addLog(state, `【${getGeneralName(attacker)}】可发动【擅专】`)
@@ -76,10 +76,10 @@ registerDamageAftershock('afterDamageAliveShanzhuan', 10, ({ state, attacker, ta
 })
 
 const confirmCaoshuangShanzhuan: ResponseHandler = (state, general, pending, data) => {
-    const ctx = (pending as { context: Record<string, unknown> }).context
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const target = state.generals[(ctx.shanzhuanTargetIndex as number | undefined) ?? -1]
+    const target = state.generals[(ctx.caoshuang_shanzhuan_targetIndex as number | undefined) ?? -1]
     if (!target?.alive || target.judgeZone.length > 0) return
     const pool = [
         ...target.hand,

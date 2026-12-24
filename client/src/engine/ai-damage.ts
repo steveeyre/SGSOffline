@@ -133,6 +133,7 @@ export function damageTriggerValue(g: GeneralView, ctx: DamageContext = {}): num
     add('xunyou_zhiyu', 7)
     add('xunyou_jie_zhiyu', 8)
     add('chengyu_benyu', 4)
+    add('chengyu_sp_benyu', 4)
     add('manchong_yuce', g.hand.length > 0 ? 5 : 0)
     add('zhonghui_quanji', 3)
     add('litong_tuifeng', 2)

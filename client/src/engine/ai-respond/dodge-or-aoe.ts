@@ -1,5 +1,5 @@
 /**
- * 「出闪」类响应的 AI 取值：自己/队友要不要出闪、出哪一张，以及护驾、看破、黠慧这类替代响应怎么选。
+ * 「出闪」类响应的 AI 取值：自己/队友要不要出闪、出哪一张，以及看破、黠慧这类替代响应怎么选。
  *
  * 依赖从 `./deps` 取（见该文件里的活绑定），本文件不自己 import 结算层。
  */
@@ -8,7 +8,7 @@ import { isEnemy, lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWo
 import { chainSplashValue, dodgeHoldValue, doomedFlankInfo, slashDamageAgainst, slashNature } from '../ai-forecast'
 import { damageSeverity } from '../ai-damage'
 import { keepValue } from '../ai-keep-context'
-import { aoeSourceCard, canWeijing, fendiDodgeLimit, holdsLastHandForAoe, hujiaDodgeCandidate, intentionalDamageDecline, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { aoeSourceCard, canWeijing, fendiDodgeLimit, holdsLastHandForAoe, intentionalDamageDecline, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
 import { armorIgnoredByHook } from '../game-actions/damage-hooks'
 import type { PendingContext } from '../pending-context'
@@ -108,20 +108,6 @@ export function respondDodgeOrAoe(
     const hold = cardId && pending.type === ResponseType.DODGE
         ? dodgeHoldValue(state, playerId, targetIndex, ctx.attackerGeneralIndex ?? -1)
         : null
-    // 护驾（曹操 / 界曹操）：自己没闪、想留闪或濒危时，请同阵营魏势力队友代出【闪】
-    if (pending.type === ResponseType.DODGE && !ctx.unavoidable) {
-        const hjSelf = state.generals[targetIndex]
-        if (hjSelf?.alive && (knowsSkill(hjSelf, 'caocao_hujia') || knowsSkill(hjSelf, 'caocao_jie_hujia'))
-            && (!cardId || hold?.hold || hjSelf.hp <= 1)) {
-            const hjCand = hujiaDodgeCandidate(state, targetIndex)
-            if (hjCand) {
-                traceCandidates.push({ key: `${pending.type}:hujia`, score: 87, note: '护驾：令魏势力队友代出闪' })
-                traceCandidates.push({ key: declineKey, score: 15 })
-                payload.action = 'hujia'
-                return
-            }
-        }
-    }
     // 队友主动用属性杀触发铁索传导：不闪，吃下伤害让铁索把同点数伤害传给敌人（藤甲或健康队友均可）。
     if (pending.type === ResponseType.DODGE && cardId && !ctx.unavoidable) {
         const attackCard = ctx.attackCard
@@ -233,7 +219,7 @@ export function respondDodgeOrAoe(
     }
     // 瑰杰（田丰）：弃两张同色手牌 + 摸一张，视为打出【闪】—— 摸牌补回半张成本，优先于义烈
     const gjDodgeSelf = state.generals[targetIndex]
-    const gjDodgePair = pickGuijiePair(gjDodgeSelf)
+    const gjDodgePair = pickGuijiePair(gjDodgeSelf, state)
     if (gjDodgePair) {
         const gjCost = keepValue(gjDodgePair[0]) + keepValue(gjDodgePair[1])
         if ((gjDodgeSelf?.hp ?? 0) <= 2 || gjCost <= 60) {

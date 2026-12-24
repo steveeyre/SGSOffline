@@ -7,6 +7,7 @@ import { handleRespond, handleUseCard, negateWindowTimeout } from '../../src/eng
 import { dealDamage } from '../../src/engine/game-actions/damage'
 import { handleEndTurn } from '../../src/engine/turn-manager'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 console.log('[可选：领戍 / 龙吟 / 渐营 / 典财 / 恃才 点不发动后的副作用检查]')
 
@@ -21,6 +22,7 @@ console.log('[可选：领戍 / 龙吟 / 渐营 / 典财 / 恃才 点不发动�
     st.deck = Array.from({ length: 10 }, (_, i) => card(`op11-cyq-d${i}`, BasicCardName.PEACH, CardSuit.HEART, 3))
     st.pendingResponseQueue = []
     st.discard = [{ ...card('op11-ls2', TrickCardName.STEAL, CardSuit.CLUB, 6, CardCategory.TRICK), discardTurn: 8 } as any]
+    st.discard.forEach((c: any) => markCentralCard(st, c))
     const handBefore = cyq.hand.length
     dealDamage(st, cyq, foe, 1)
     const ask = findPending(st, 'chunyuqiong_mou_lingshu')

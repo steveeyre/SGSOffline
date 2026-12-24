@@ -24,7 +24,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, registerSkillHandler, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { askChooseTarget, dealDamage, drawForGeneral } from './damage'
+import { askChooseTarget, dealDamage, drawForGeneral, registerDamageHook } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import {
     discardCardsOf, findCardAnywhere, hasSkill, indexOfGeneral, registerDiscardBatchHook, virtualCardRegistry,
@@ -49,6 +49,8 @@ export function initZhujiSkills(d: ZhujiSkillDeps): void {
     deps = d
     // 兼虑：挂在统一弃牌原语上，任何「一次性弃置」都会回调
     registerDiscardBatchHook((state, general, count) => maybeJianlvDiscard(state, general, count))
+    // 还施①：本回合第一张【杀】伤害 +1
+    registerDamageHook(huanshiDamageBonus)
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -195,7 +197,7 @@ export function noteHuanshiSlash(state: GameState, general: GeneralInstance, car
     addLog(state, `【${getGeneralName(general)}】【还施】本回合第一张【杀】伤害+1`)
 }
 
-/** 还施①：伤害钩子（由 index.ts 注册）：本回合第一张【杀】的伤害 +1 */
+/** 还施①：伤害钩子（在 initZhujiSkills 里登记）：本回合第一张【杀】的伤害 +1 */
 export function huanshiDamageBonus(
     state: GameState,
     _attacker: GeneralInstance | null,

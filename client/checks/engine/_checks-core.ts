@@ -74,6 +74,7 @@ import {
 import { noteDecline } from '../../src/engine/public-events'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 console.log('[乱斗池武将]')
 
@@ -518,6 +519,7 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
             ...card('qz-used', BasicCardName.PEACH, CardSuit.CLUB, 8),
             discardTurn: bg.turnSerial, discardedByIndex: qzOwnerIdx,
         }]
+        markCentralCard(bg, bg.discard[0])
         runEndPhaseSkills(bg, beigeOwner)
         const qzAsk = findPending(bg, 'caiwenji_jie_qvzhong')
         check('曲终：结束阶段询问是否把本回合弃置的牌当【杀】', !!qzAsk, queue(bg))
@@ -876,6 +878,7 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
         card('bt3', BasicCardName.ATTACK, CardSuit.CLUB, 8),
         card('bt4', BasicCardName.DODGE, CardSuit.DIAMOND, 9),
     ]
+    bt.discard.forEach(c => markCentralCard(bt, c))
     finishTurn(bt)
     check('凑齐四种花色时询问博图', !!findPending(bt, 'lvmeng_jie_botu'), queue(bt))
     {
@@ -898,6 +901,7 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
         card('bt3-2', BasicCardName.DODGE, CardSuit.HEART, 2),
         card('bt3-3', BasicCardName.ATTACK, CardSuit.CLUB, 8),
     ]
+    bt3.discard.forEach(c => markCentralCard(bt3, c))
     finishTurn(bt3)
     check('花色不足四种时不询问博图', !findPending(bt3, 'lvmeng_jie_botu'), queue(bt3))
     const bt4 = build(['lvmeng_jie', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 92)
@@ -915,6 +919,7 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
         card('bt4-3', BasicCardName.ATTACK, CardSuit.CLUB, 8),
         card('bt4-4', BasicCardName.DODGE, CardSuit.DIAMOND, 9),
     ]
+    bt4.discard.forEach(c => markCentralCard(bt4, c))
     finishTurn(bt4)
     check('本轮已达次数上限时不询问博图', !findPending(bt4, 'lvmeng_jie_botu'), queue(bt4))
 }
@@ -1538,7 +1543,7 @@ console.log('[濒死入口锚点：赍志 / 还阴 / 完杀]')
     const ask4 = s4.pendingResponseQueue.find((p: any) => p.type === ResponseType.PEACH_SAVE_ASK) as any
     const askers4 = ask4 ? (pendingCtx(ask4).remainingAskers as number[]) : []
     check('完杀：只保留濒死者本人与完杀拥有者',
-        !!ask4 && ask4.targetGeneralIndex === 4 && askers4.length === 1 && askers4[0] === 3,
+        !!ask4 && ask4.targetGeneralIndex === 3 && askers4.length === 1 && askers4[0] === 4,
         `${queue(s4)} askers=${JSON.stringify(askers4)}`)
 
     // 极略·完杀（神司马懿，新版）：不再于濒死时自动发动，也不消耗“忍”
@@ -1795,11 +1800,19 @@ console.log('[失去体力与受伤前锚点：矢北 / 诈降]')
     jsj.hp = 1
     jsj.armorPoints = 0
     jsj.damageTakenThisTurn = 0
+    const shibeiPeach = card('shibei-peach', BasicCardName.PEACH, CardSuit.HEART, 9)
+    jsj.hand = [shibeiPeach]
     dealDamage(sbj, sbj.generals[0], jsj, 1)
     const jiePeach = sbj.pendingResponseQueue.filter((p: any) => p.type === ResponseType.PEACH_SAVE_ASK).length
-    check('矢北（界沮授）：首次受到致命伤害后回复1点体力且不进入濒死',
-        jsj.hp === 1 && jsj.alive && jiePeach === 0,
+    check('矢北（界沮授）：首次受到致命伤害先进入濒死询问救援',
+        jiePeach > 0 && jsj.hp <= 0 && jsj.alive,
         `hp=${jsj.hp} alive=${jsj.alive} peach=${jiePeach} ${queue(sbj)}`)
+    // 被桃救回 1 点后，伤害尾段的矢北再回复 1 点
+    const shibeiAsker = sbj.generals[sbj.pendingResponseQueue[0].targetGeneralIndex]
+    handleRespond(sbj, shibeiAsker.playerId, { action: 'peach', cardId: 'shibei-peach' } as any)
+    check('矢北（界沮授）：濒死救活后回复1点体力',
+        jsj.hp === 2 && jsj.alive,
+        `hp=${jsj.hp} alive=${jsj.alive} ${queue(sbj)}`)
 
     const sb2 = build(['jushou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3672)
     const js2 = sb2.generals[3]
@@ -1849,7 +1862,7 @@ console.log('[擅专 / 分敌：存活段的中间锚点]')
     dealDamage(cz, cs, cz.generals[0], 1)
     const czAsk = cz.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'caoshuang_shanzhuan') as any
     check('擅专：造成伤害后询问（目标座位=0）',
-        !!czAsk && (pendingCtx(czAsk) as any).shanzhuanTargetIndex === 0, queue(cz))
+        !!czAsk && (pendingCtx(czAsk) as any).caoshuang_shanzhuan_targetIndex === 0, queue(cz))
 
     const cz2 = build(['caoshuang', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3682)
     cz2.generals[0].hand = [card('czh2', BasicCardName.ATTACK, CardSuit.HEART, 3)]
@@ -1865,6 +1878,7 @@ console.log('[擅专 / 分敌：存活段的中间锚点]')
     const fdDiscard = card('fdd1', BasicCardName.DODGE, CardSuit.DIAMOND, 6)
     fd.generals[0].hand = [fdHand]
     fd.discard = [fdDiscard]
+    markCentralCard(fd, fdDiscard)
     zj.fendiSlashId = 'dmg-card-x'
     zj.zhujun_shan_fendi_targetIndex = 0
     zj.fendiCardIds = ['fdh1', 'fdd1']

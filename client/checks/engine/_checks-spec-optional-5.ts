@@ -16,6 +16,7 @@ import { dealDamage } from '../../src/engine/game-actions/damage'
 import { handleDiscard } from '../../src/engine/turn-manager'
 import { maybeWangjiJieJinquEnd } from '../../src/engine/game-actions/wangji-jie-skills'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 console.log('[可选：触发型询问点不发动后的副作用检查]')
 
@@ -133,6 +134,8 @@ console.log('[可选：触发型询问点不发动后的副作用检查]')
     damage.discardTurn = 7
     damage.discardedByIndex = 1
     st.discard = [nonDamage, damage]
+    markCentralCard(st, nonDamage)
+    markCentralCard(st, damage)
     maybeWangjiJieJinquEnd(st, wj)
     const ask = findPending(st, 'wangji_jie_jinqu')
     check('进趋（界）：结束阶段挂出询问（前置条件成立）', !!ask, queue(st))

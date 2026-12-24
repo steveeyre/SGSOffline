@@ -74,10 +74,14 @@ export function inferLogMeta(state: GameState, text: string): LogMeta | undefine
     if (flags.length > 0) meta.flags = flags
 
     // 技能发动（含转化技）：先取技能名与发动者，供赛后统计使用
-    const skill = /^【([^】]+)】(?:对(?:【[^】]+】[、，]?)+)?发动【([^】]+)】/.exec(text)
+    const skill = /^【([^】]+)】(对(?:【[^】]+】[、，]?)+)?发动【([^】]+)】/.exec(text)
     if (skill) {
         meta.actorSeat = seatByName(state, skill[1])
-        meta.skillName = skill[2]
+        meta.skillName = skill[3]
+        if (skill[2]) meta.targetSeats = seatsIn(state, skill[2])
+        // 技能转化出的牌名（如「发动【奇策】，视为使用【顺手牵羊】」）
+        const conv = /发动【[^】]+】[，,]?(?:视为使用|转化)(?:【([^】]+)】)/.exec(text)
+        if (conv) meta.transformCardName = conv[1]
     } else {
         // 结算明细“【角色】【技能】…”：只认角色自己拥有的技能名，
         // 避免把牌名、装备名或他人技能的效果日志算成发动
@@ -89,6 +93,20 @@ export function inferLogMeta(state: GameState, text: string): LogMeta | undefine
                 meta.actorSeat = seat
                 meta.skillName = detail[2]
                 meta.skillDetail = true
+            }
+        }
+    }
+
+    // 「最近行动」的技能卡要能看出目标：文案里「发动【技能】」之后点到的其他角色
+    // （如「发动【强易】，获得【某某】的手牌」「令【某某】摸一张牌」）都算作目标。
+    if (meta.skillName && !meta.skillDetail) {
+        const seat = meta.actorSeat
+        if (seat !== undefined && (meta.targetSeats?.length ?? 0) === 0) {
+            const skillMark = `发动【${meta.skillName}】`
+            const at = text.indexOf(skillMark)
+            if (at >= 0) {
+                const rest = seatsIn(state, text.slice(at + skillMark.length)).filter((s) => s !== seat)
+                if (rest.length > 0) meta.targetSeats = rest
             }
         }
     }
@@ -116,7 +134,7 @@ export function inferLogMeta(state: GameState, text: string): LogMeta | undefine
             meta.visual = 'skill'
             meta.actorSeat = seatByName(state, skillCast[1])
             meta.skillName = meta.skillName ?? skillCast[2]
-            meta.targetSeats = seatsIn(state, skillCast[3])
+            if ((meta.targetSeats?.length ?? 0) === 0) meta.targetSeats = seatsIn(state, skillCast[3])
         } else {
             const selfUse = /^【(.+?)】(使用|装备|饮)(?:了)?(.+)$/.exec(text)
             if (selfUse) {

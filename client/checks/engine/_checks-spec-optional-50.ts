@@ -71,10 +71,7 @@ function notInvoked(genId: string, id: string, seed: number) {
     const r = notInvoked('luyusheng_zu', 'luyusheng_zu_shixi', 2760)
     check('拾昔：不发动（不转化）→ 不被系统代发、不置牌入弃牌堆、手牌保留、无残留询问', r.ok, r.detail)
 }
-{
-    const r = notInvoked('lvmeng_mou', 'lvmeng_mou_keji', 2761)
-    check('克己：不发动（不点技能）→ 不被系统代发、不弃牌不失体力、不获护甲、无残留询问', r.ok, r.detail)
-}
+
 {
     const r = notInvoked('sunxiu_jie', 'sunxiu_yanzhu', 2762)
     check('宴诛：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问', r.ok, r.detail)

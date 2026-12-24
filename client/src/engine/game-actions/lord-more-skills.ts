@@ -1,6 +1,6 @@
 /**
  * 主公技：
- * 若愚 / 勤王 / 兴衰 / 助势 / 制霸 / 诏缚（规则钩子见 game-state）/ 黄天 / 血裔（手牌上限）/ 暴虐。
+ * 若愚 / 勤王 / 兴衰 / 助势 / 立军 / 横槊 / 诏缚（规则钩子见 game-state）/ 黄天 / 血裔（手牌上限）/ 暴虐。
  */
 import {
     BasicCardName,
@@ -15,7 +15,7 @@ import {
 import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
-import { cardFullName } from '../card-utils'
+import { cardFullName, isSlashCard } from '../card-utils'
 import { skillPendingCtx } from '../pending-context'
 import {
     currentPhaseKey,
@@ -25,21 +25,25 @@ import {
     recoverHp,
     registerHealHook,
 } from './base'
-import { dealDamage } from './damage'
+import { dealDamage, drawForGeneral } from './damage'
 import { registerSlashSettledHook } from './card-used-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { performSkillJudge } from './judge'
-import { registerDyingQueueHook } from './dying-hooks'
+import { registerDeathRecordedHook, registerDyingQueueHook } from './dying-hooks'
 import { registerSkillResponse, registerSkillResponseMatched } from '../skill-registry'
 import { registerSkillUseCase } from './use-case-registry'
 import { engineDeps } from './generals-shared'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 
 export const LIUSHAN_RUOYU = 'liushan_jie_ruoyu'
 export const LIUCHEN_QINWANG = 'liuchen_qinwang'
 export const CAORUI_XINGSHUAI = 'caorui_xingshuai'
 export const CAOMAO_ZHUSHI_IDS = ['caomao_zhushi', 'caomao_sp_zhushi']
-export const SUNCE_ZHiba_IDS = ['sunce_zhiba', 'sunce_jie_zhiba']
+export const SUNCE_LIJUN_IDS = ['sunce_lijun', 'sunce_jie_lijun']
+export const CAOCAO_HENGSHUO_IDS = ['caocao_hengshuo', 'caocao_jie_hengshuo']
 export const ZHANGJIAO_HUANGTIAN = 'zhangjiao_jie_huangtian'
+export const LIUXIE_ZHUITING = 'liuxie_zhuiting'
+export const SUNJIAN_POLU = 'sunjian_polu'
 
 function drawToHand(state: GameState, general: GeneralInstance, count: number): Card[] {
     if (!general.alive || count <= 0) return []
@@ -71,7 +75,7 @@ export function maybeLiushanRuoyuStart(state: GameState, general: GeneralInstanc
 function qinwangAllies(state: GameState, owner: GeneralInstance): GeneralInstance[] {
     return state.generals.filter((g: GeneralInstance) => g.alive && g !== owner
         && kingdomOf(g) === 'shu'
-        && g.hand.some((c: Card) => c.name === BasicCardName.ATTACK))
+        && g.hand.some((c: Card) => isSlashCard(c)))
 }
 
 function qinwangAskNext(
@@ -87,7 +91,7 @@ function qinwangAskNext(
         return
     }
     const ally = state.generals[nextIdx]
-    if (!ally?.alive || !ally.hand.some((c: Card) => c.name === BasicCardName.ATTACK)) {
+    if (!ally?.alive || !ally.hand.some((c: Card) => isSlashCard(c))) {
         qinwangAskNext(state, owner, rest.slice(1), stage, extra)
         return
     }
@@ -135,7 +139,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIUCHEN_QINWANG, ((st
     const stage = String(ctx.liuchen_qinwang_stage ?? 'use')
     const rest = (ctx.liuchen_qinwang_allies ?? []).slice()
     if (String(data.action ?? '') === 'play') {
-        const slash = general.hand.find((c: Card) => c.name === BasicCardName.ATTACK)
+        const slash = general.hand.find((c: Card) => isSlashCard(c))
         if (slash) {
             general.hand.splice(general.hand.indexOf(slash), 1)
             state.discard.push(slash)
@@ -356,11 +360,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caomao_zhushi', ((st
 }) as any)
 
 // ═════════════════════════════════════════════════════════════
-// 制霸（孙策 / 界孙策）：其他吴势力角色出牌阶段限一次，使用【杀】结算后可交给主公并令其摸牌
+// 立军（孙策 / 界孙策）：其他吴势力角色出牌阶段限一次，使用【杀】结算后可交给主公并摸一张牌
 // ═════════════════════════════════════════════════════════════
-function findZhibaLord(state: GameState, user: GeneralInstance): GeneralInstance | undefined {
+function findLijunLord(state: GameState, user: GeneralInstance): GeneralInstance | undefined {
     return state.generals.find((g: GeneralInstance) => g.alive && g !== user
-        && SUNCE_ZHiba_IDS.some(id => hasSkill(g, id)))
+        && SUNCE_LIJUN_IDS.some(id => hasSkill(g, id)))
 }
 
 registerSlashSettledHook((state: GameState, card: Card) => {
@@ -368,70 +372,142 @@ registerSlashSettledHook((state: GameState, card: Card) => {
     const user = userIdx === undefined ? undefined : state.generals[Number(userIdx)]
     if (!user?.alive || kingdomOf(user) !== 'wu') return
     if (state.turnPhase !== TurnPhase.ACTION || state.generals[state.activeGeneralIndex] !== user) return
-    const lord = findZhibaLord(state, user)
+    const lord = findLijunLord(state, user)
     if (!lord) return
     const phaseKey = currentPhaseKey(state)
-    if ((user as any).sunceZhibaPhaseKey === phaseKey) return
+    if ((user as any).sunceLijunPhaseKey === phaseKey) return
     const discardIdx = state.discard.findIndex((c: Card) => c.id === card.id)
     if (discardIdx < 0) return
-    ;(user as any).sunceZhibaPhaseKey = phaseKey
+    ;(user as any).sunceLijunPhaseKey = phaseKey
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, user),
         context: {
-            skillId: 'sunce_zhiba',
-            skillName: '制霸',
-            description: `是否将此【杀】交给主公【${getGeneralName(lord)}】？`,
-            sunce_zhiba_stage: 'giver',
-            sunce_zhiba_lord_index: indexOfGeneral(state, lord),
-            sunce_zhiba_slash_id: card.id,
+            skillId: 'sunce_lijun',
+            skillName: '立军',
+            description: `是否将此【杀】交给主公【${getGeneralName(lord)}】并摸一张牌？`,
+            sunce_lijun_lord_index: indexOfGeneral(state, lord),
+            sunce_lijun_slash_id: card.id,
             options: [
-                { action: 'give', label: '交给主公' },
+                { action: 'give', label: '交给主公并摸一张牌' },
                 { action: 'decline', label: '不发动' },
             ],
         },
     })
-    addLog(state, `【${getGeneralName(user)}】使用【杀】结算结束，可发动【制霸】`)
+    addLog(state, `【${getGeneralName(user)}】使用【杀】结算结束，可发动【立军】`)
 })
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunce_zhiba', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = skillPendingCtx(pending, 'sunce_zhiba')
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunce_lijun', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
+    const ctx = skillPendingCtx(pending, 'sunce_lijun')
     state.pendingResponseQueue.shift()
-    const stage = String(ctx.sunce_zhiba_stage ?? 'giver')
-    if (stage === 'giver') {
-        if (String(data.action ?? '') === 'decline') return
-        const lord = state.generals[ctx.sunce_zhiba_lord_index ?? -1]
-        const slashId = String(ctx.sunce_zhiba_slash_id ?? '')
-        if (!lord?.alive) return
-        const i = state.discard.findIndex((c: Card) => c.id === slashId)
-        if (i < 0) return
-        const card = state.discard.splice(i, 1)[0]
-        lord.hand.push(card)
-        addLog(state, `【${getGeneralName(general)}】【制霸】将此${cardFullName(card)}交给【${getGeneralName(lord)}】`)
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: indexOfGeneral(state, lord),
-            context: {
-                skillId: 'sunce_zhiba',
-                skillName: '制霸',
-                description: `是否令【${getGeneralName(general)}】摸一张牌？`,
-                sunce_zhiba_stage: 'lord_draw',
-                sunce_zhiba_user_index: indexOfGeneral(state, general),
-                options: [
-                    { action: 'confirm', label: '令其摸一张牌' },
-                    { action: 'decline', label: '不摸牌' },
-                ],
-            },
-        })
-        return
+    if (String(data.action ?? '') === 'decline') return
+    const lord = state.generals[ctx.sunce_lijun_lord_index ?? -1]
+    const slashId = String(ctx.sunce_lijun_slash_id ?? '')
+    if (!lord?.alive) return
+    const i = state.discard.findIndex((c: Card) => c.id === slashId)
+    if (i < 0) return
+    const card = state.discard.splice(i, 1)[0]
+    lord.hand.push(card)
+    addLog(state, `【${getGeneralName(general)}】【立军】将此${cardFullName(card)}交给【${getGeneralName(lord)}】`)
+    const drawn = drawToHand(state, general, 1)
+    addLog(state, `【${getGeneralName(general)}】【立军】摸${drawn.length}张牌`)
+}) as any)
+
+// ═════════════════════════════════════════════════════════════
+// 横槊（曹操 / 界曹操）：准备阶段，对一名魏势力角色使用一张无距离限制的【杀】
+// ═════════════════════════════════════════════════════════════
+function hengshuoWeiTargetIndices(state: GameState, general: GeneralInstance): number[] {
+    return state.generals
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g, idx }) => g.alive && idx !== indexOfGeneral(state, general)
+            && kingdomOf(g) === 'wei')
+        .map(({ idx }) => idx)
+}
+
+export function maybeCaocaoHengshuoStart(state: GameState, general: GeneralInstance): boolean {
+    if (!general.alive || !CAOCAO_HENGSHUO_IDS.some(id => hasSkill(general, id))) return false
+    if (!general.hand.some(c => isSlashCard(c))) return false
+    const candidates = hengshuoWeiTargetIndices(state, general)
+    if (candidates.length === 0) return false
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'caocao_hengshuo',
+            skillName: '横槊',
+            description: '选择一张【杀】，对一名魏势力角色使用（无距离限制）？',
+            options: [
+                { action: 'confirm', label: '发动' },
+                { action: 'decline', label: '不发动' },
+            ],
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【横槊】`)
+    return true
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caocao_hengshuo', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') === 'decline') return
+    if (!general.alive || hengshuoWeiTargetIndices(state, general).length === 0) return
+    pushPickOwnCardAsk(state, general, {
+        skillId: 'caocao_hengshuo_pick',
+        skillName: '横槊',
+        description: '选择一张【杀】',
+        count: 1,
+        allowEquip: false,
+        mandatory: true,
+        filter: c => isSlashCard(c),
+    })
+}) as any)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caocao_hengshuo_pick', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
+    const taken = takePickedCardIds(general, pending, data, false)
+    if ('error' in taken) return taken
+    const slashId = taken.ids[0]
+    const slash = general.hand.find(c => c.id === slashId && isSlashCard(c))
+    if (!slash) return { error: '手牌中没有此【杀】' }
+    const candidates = hengshuoWeiTargetIndices(state, general)
+    if (candidates.length === 0) return { error: '没有可指定的魏势力角色' }
+    state.pendingResponseQueue.shift()
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'caocao_hengshuo_target',
+            skillName: '横槊',
+            description: `选择一名魏势力角色，对其使用${cardFullName(slash)}（无距离限制）`,
+            candidateIndices: candidates,
+            caocao_hengshuo_slash_id: slash.id,
+        },
+    })
+}) as any)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caocao_hengshuo_target', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
+    const ctx = skillPendingCtx(pending, 'caocao_hengshuo')
+    const candidates = ctx.candidateIndices ?? []
+    const rawTarget = data.targetIndex !== undefined
+        ? data.targetIndex
+        : (Array.isArray(data.targetIndices) ? data.targetIndices[0] : undefined)
+    const targetIdx = Number(rawTarget)
+    const target = state.generals[targetIdx]
+    if (!target?.alive || !candidates.includes(targetIdx) || kingdomOf(target) !== 'wei') {
+        return { error: '请选择一名魏势力角色' }
     }
-    if (stage === 'lord_draw') {
-        if (String(data.action ?? '') === 'decline') return
-        const user = state.generals[ctx.sunce_zhiba_user_index ?? -1]
-        if (!user?.alive) return
-        const drawn = drawToHand(state, user, 1)
-        addLog(state, `【${getGeneralName(general)}】【制霸】令【${getGeneralName(user)}】摸${drawn.length}张牌`)
+    state.pendingResponseQueue.shift()
+    if (!general.alive) return
+    const slashId = String(ctx.caocao_hengshuo_slash_id ?? '')
+    const cardIdx = general.hand.findIndex(c => c.id === slashId && isSlashCard(c))
+    if (cardIdx < 0) return { error: '手牌中没有此【杀】' }
+    const card = general.hand[cardIdx]
+    card.noRange = true
+    const res = engineDeps().dispatchCardUse(state, general, card, cardIdx, [target])
+    delete card.noRange
+    if (res && 'error' in res) {
+        addLog(state, `【${getGeneralName(general)}】【横槊】的${cardFullName(card)}未能使用（${res.error}）`)
+        return res
     }
+    addLog(state, `【${getGeneralName(general)}】【横槊】对【${getGeneralName(target)}】使用${cardFullName(card)}`)
 }) as any)
 
 // ═════════════════════════════════════════════════════════════
@@ -547,3 +623,56 @@ export function resolveBaonueJudge(
         addLog(state, `【${getGeneralName(lord)}】【暴虐】判定不为♠️，不回复体力`)
     }
 }
+
+/**
+ * 破虏（孙坚 / 界孙坚主公技）：
+ * 当吴势力角色杀死一名角色或死亡后，主公可令任意名角色各摸 X+1 张牌（X 为此前发动次数）。
+ */
+registerDeathRecordedHook(65, (state: GameState, dead: GeneralInstance, killer: GeneralInstance | null) => {
+    if (!dead) return
+    const deadIsWu = kingdomOf(dead) === 'wu'
+    const killerIsWu = !!killer && killer !== dead && killer.alive !== false && kingdomOf(killer) === 'wu'
+    if (!deadIsWu && !killerIsWu) return
+    const lord = state.generals.find(g => g.alive && hasSkill(g, SUNJIAN_POLU))
+    if (!lord) return
+    const candidates = state.generals.map((g, i) => (g.alive ? i : -1)).filter(i => i >= 0)
+    if (candidates.length === 0) return
+    const drawCount = (lord.poluCount ?? 0) + 1
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, lord),
+        context: {
+            skillId: SUNJIAN_POLU,
+            skillName: '破虏',
+            description: `是否发动【破虏】，令任意名角色各摸${drawCount}张牌？`,
+            candidateIndices: candidates,
+            multi: true,
+            sunjian_polu_lord_index: indexOfGeneral(state, lord),
+            sunjian_polu_draw: drawCount,
+        },
+    } as any)
+    addLog(state, `【${getGeneralName(lord)}】可发动【破虏】，令任意名角色各摸${drawCount}张牌`)
+})
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, SUNJIAN_POLU, ((state: GameState, _general: GeneralInstance, pending: any, data: any) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') === 'decline') return
+    const ctx = skillPendingCtx(pending, SUNJIAN_POLU)
+    const lord = state.generals[ctx.sunjian_polu_lord_index ?? -1]
+    if (!lord?.alive) return
+    const allowed: number[] = ctx.candidateIndices ?? []
+    const raw = data.targetIndices ?? (data.targetIndex !== undefined ? [data.targetIndex] : [])
+    const picks: number[] = (Array.isArray(raw) ? raw : [raw]).map(Number)
+        .filter(i => allowed.includes(i) && state.generals[i]?.alive)
+    if (picks.length === 0) return
+    const drawCount = (lord.poluCount ?? 0) + 1
+    lord.poluCount = drawCount
+    for (const i of picks) {
+        const target = state.generals[i]
+        if (!target?.alive) continue
+        const drawn = drawForGeneral(state, target, drawCount)
+        target.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(target)}】因【破虏】摸${drawn.length}张牌`)
+    }
+    addLog(state, `【${getGeneralName(lord)}】发动【破虏】（累计发动${drawCount}次）`)
+}) as any)

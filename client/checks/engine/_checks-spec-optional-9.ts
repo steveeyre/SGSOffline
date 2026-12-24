@@ -42,7 +42,7 @@ console.log('[可选：精策 / 托孤 / 雅俊 / 笔伐 / 骁果 / 诈夺 点�
     const st: any = build(['caoshuang', 'sunquan', 'huatuo'], ['liubei', 'huatuo', 'zhenji'], 2481)
     st.pendingResponseQueue = []
     const cs = st.generals[3]
-    const dead = st.generals[4]
+    const dead = st.generals[5]
     handleDeath(st, null, dead)
     const ask = findPending(st, 'caoshuang_tuogu')
     check('托孤：其他角色死亡时挂出询问（前置条件成立）', !!ask, queue(st))

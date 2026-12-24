@@ -66,8 +66,7 @@ export const DELAYED_EFFECT: Record<string, ClipDef> = {
     overindulgence: { dir: 'indulgence-effect', frames: 10, size: 300 },
     supply_shortage: { dir: 'supply_shortage-effect', frames: 12, size: 300 },
     lightning: { dir: 'lightning-effect', frames: 12, size: 280 },
-    /** 铁索连环：目标身上那一条「锁」链 */
-    iron_chain: { dir: 'chain', frames: 21, size: 320 },
+    // 铁索连环的横置改由评审保留的 InkFX「墨鎖」播放（见 use-play-fx）
 }
 
 /** 武器专属攻杀：持这把武器出【杀】命中时，落点放的是武器本身的动作（溅火星 / 龙形 / 横扫） */

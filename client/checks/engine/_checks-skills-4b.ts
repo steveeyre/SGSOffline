@@ -8,7 +8,7 @@ import { createGeneralInstance, getHandLimit, getAttackRange, toClientView } fro
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { positionRoleOf } from '../../src/engine/position-roles'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, processAutoExecutePending, maybeZongxuan, syncCardState, triggerZhimeng, triggerQiluan, xiaofanCardUsable } from '../../src/engine/game-actions'
-import { applyFieldMove, currentPhaseKey, discardCardsOf } from '../../src/engine/game-actions/base'
+import { applyFieldMove, currentPhaseKey, discardCardsOf, markCentralCard } from '../../src/engine/game-actions/base'
 import { resolvePindian } from '../../src/engine/game-actions/pindian'
 import { maybeChendengZhouxuanOnCard } from '../../src/engine/game-actions/huanjie-skills'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
@@ -784,6 +784,25 @@ console.log('[新增武将]')
 }
 
 {
+    // 绝烈（闪孙坚）：目标没有牌可弃（未弃置任何牌）→ 无牌型，闪孙坚的牌型视为较大
+    const s = build(['sunjian_shan', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1214)
+    const p = s.generals[3]
+    p.hp = 1
+    p.hand = [card('jl3-1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    const target = s.generals[0]
+    target.hand = []
+    target.equip = {} as any
+    target.judgeZone = []
+    maybeSunjianShanJuelie(s, p, card('jl3-sha', BasicCardName.ATTACK, CardSuit.SPADE, 8), [target])
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['jl3-1'] } as any)
+    const jl3Log = s.log.map((l: any) => String(l.text ?? '')).join('\n')
+    check('绝烈：目标无牌未弃置 → 无牌型，闪孙坚牌型较大（此【杀】伤害+1、不摸牌）',
+        (p.juelieBonusTargets ?? []).includes(0) && !jl3Log.includes('牌型相同') && jl3Log.includes('未弃置牌'),
+        jl3Log)
+    check('绝烈：目标无牌时不进入目标选牌询问', !findPending(s, 'sunjian_shan_juelie_target_pick'), queue(s))
+}
+
+{
     // 绝烈（闪孙坚）：询问顺序——「使用【杀】指定目标后」的询问必须排在目标的【闪】询问之前。
     // 旧实现把询问放在 handleBasicCard 之前，被【杀】自身的 DODGE unshift 挤到后面，
     // 表现为“先结算【杀】再问【绝烈】”（自对弈种子 2783780442 报出的问题）。
@@ -857,6 +876,7 @@ console.log('[新增武将]')
     const gain = card('ls-gain', BasicCardName.PEACH, CardSuit.HEART, 3)
     gain.discardTurn = 9
     s.discard = [gain]
+    markCentralCard(s, gain)
     dealDamage(s, cyq, tgt, 1)
     check('领戍②：首次伤害后先询问是否发动', !!findPending(s, 'chunyuqiong_mou_lingshu'), queue(s))
     check('领戍②：未确认前不拿牌', cyq.hand.length === 0, cyq.hand.length)
@@ -870,7 +890,7 @@ console.log('[新增武将]')
     const s = build(['caoshuang', 'sunquan', 'huatuo'], ['liubei', 'huatuo', 'zhenji'], 1706)
     s.pendingResponseQueue = []
     const cs = s.generals[3]
-    const dead = s.generals[4]
+    const dead = s.generals[5]
     const deadSkills = (getGeneralById(dead.generalId)?.skills ?? []).map(sk => sk.id)
     handleDeath(s, null, dead)
     const ask = findPending(s, 'caoshuang_tuogu')
@@ -946,6 +966,7 @@ console.log('[新增武将]')
     lost.discardTurn = s.turnSerial
     lost.usedTurnSerial = undefined
     s.discard.push(lost)
+    markCentralCard(s, lost)
     s.generals[0].hand = [card('yl-t1', BasicCardName.PEACH, CardSuit.HEART, 3)]
     maybeZhurongMouYalian(s, zrm, 'action')
     check('牙镰：失去过【杀】的阶段结束视为对合格角色使用火【杀】',
@@ -1738,6 +1759,7 @@ console.log('[技能实现：SP许靖 / 摧破 / 体力与改名]')
         card('zh-3', BasicCardName.ATTACK, CardSuit.SPADE, 4),
     ]
     s.discard = [{ ...card('zh-pile', BasicCardName.DODGE, CardSuit.HEART, 7), discardTurn: s.turnSerial }]
+    markCentralCard(s, s.discard[0])
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunquan_sp_zhiheng' } as any)
     const zhCtx = (toClientView(s, HUMAN_PLAYER_ID) as any).pendingResponse?.context ?? {}
     check('制衡：「弃至」这一项要求先点 3 张牌',
@@ -1779,6 +1801,23 @@ console.log('[技能实现：SP许靖 / 摧破 / 体力与改名]')
     check('矫诏：视为使用的【过河拆桥】落到点好的目标上',
         jzLog.includes('过河拆桥') && jzLog.includes(getGeneralById(s.generals[jzTarget].generalId)!.name),
         `${jzTarget}: ${jzLog}`)
+}
+
+{
+    // 矫诏（司马懿-竞·非修改二）：展示的实体牌即使是【影】，声明【杀】后也应按声明牌结算
+    const s = build(['simayi_jing', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1217)
+    const jz = s.generals[3]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.attackUsedThisTurn = 0
+    jz.hand = [{ ...card('jz-shadow', BasicCardName.SHADOW, CardSuit.NONE, 1), isShadow: true }]
+    jz.jiaozhaoCardId = 'jz-shadow'
+    jz.jiaozhaoAs = 'attack'
+    const shRes = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jz-shadow', targetIndices: [2] } as any)
+    check('矫诏：展示【影】声明【杀】不被「影没有效果」误拒',
+        !(shRes && 'error' in shRes) && !jz.hand.some((c: any) => c.id === 'jz-shadow')
+        && s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE),
+        shRes ?? `${jz.hand.map((c: any) => c.name)} / ${queue(s)}`)
 }
 
 {
@@ -1973,7 +2012,7 @@ console.log('[技能实现：羊徽瑜 / 奋剑 / 董承]')
     s.turnSerial = 1703
     s.pendingResponseQueue = []
     const yh = s.generals[3]
-    const dead = s.generals[4]
+    const dead = s.generals[5]
     yh.hp = 2
     const maxBefore = yh.maxHp
     handleDeath(s, null, dead)
@@ -2531,7 +2570,7 @@ console.log('[扫奸 / 佐练 / 伪溃：阶段额度与结算]')
     const sjCands = sjPick ? ((pendingCtx(sjPick).candidateCardIds as string[]) ?? []) : []
     check('扫奸：观看目标手牌，候选按手牌顺序给出并记下目标下标',
         !sjUse?.error && !!sjPick && sjCands.length === 6
-        && (pendingCtx(sjPick!) as any).saojianTargetIndex === 1 && yq.saojianUsed === true,
+        && (pendingCtx(sjPick!) as any).yangqiu_saojian_targetIndex === 1 && yq.saojianUsed === true,
         `err=${sjUse?.error} queue=${queue(s)} cands=${sjCands.join(',')}`)
     // 观看手牌：客户端里别人的手牌是脱敏的（只留张数），被观看的这几张必须随询问下发，
     // 否则界面上只有「选择一张牌」而没有牌可点——扫奸就是这样卡住的
@@ -2708,7 +2747,7 @@ console.log('[孤城 / 周旋：阶段额度与结算]')
     check('周旋：弃一张牌后询问记录，五个选项（两类牌类别 + 三个基本牌名）',
         !(zxUse && 'error' in zxUse) && !!zxAsk
         && ((pendingCtx(zxAsk!) as any).options as any[]).length === 5
-        && ((pendingCtx(zxAsk!) as any).zhouxuanTargetIndex === 1)
+        && ((pendingCtx(zxAsk!) as any).chendeng_zhouxuan_targetIndex === 1)
         && s.discard.some((c: any) => c.id === 'zx-b') && cd.hand.length === 1,
         `err=${(zxUse as any)?.error} queue=${queue(s)}`)
     handleRespond(s, AI_PLAYER_ID, { action: 'dodge' } as any)

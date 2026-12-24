@@ -114,9 +114,9 @@ registerCardUseInterceptHook((state, user, card, _cardIdx, targets) => {
                     { action: 'confirm', label: '摸一张牌' },
                     { action: 'decline', label: '不发动' },
                 ],
-                pibuCardId: card.id,
+                wuyi_shibian_cardId: card.id,
                 pibuUserIndex: ui,
-                pibuTargetIndices: targets.map(t => indexOfGeneral(state, t)),
+                wuyi_shibian_targetIndices: targets.map(t => indexOfGeneral(state, t)),
             },
         })
         addLog(state, `【${getGeneralName(wy)}】可发动【识变】`)
@@ -234,10 +234,10 @@ export function resumeWuyiShibianExtraTrick(state: GameState, ctx: Record<string
 export function handleWuyiAsk(
     state: GameState,
     general: GeneralInstance,
-    pending: { context?: unknown },
+    pending: { context?: Record<string, unknown> },
     data: any,
 ): { error: string } | void {
-    const ctx = (pending.context ?? {}) as Record<string, any>
+    const ctx = pendingCtx(pending)
     const skillId = String(ctx.skillId ?? '')
     if (skillId === ASK_BENXI) {
         state.pendingResponseQueue.shift()
@@ -285,7 +285,7 @@ export function handleWuyiAsk(
         const drawn = drawForGeneral(state, general, 1)
         general.hand.push(...drawn)
         addLog(state, `【${getGeneralName(general)}】【识变】摸${drawn.length}张牌`)
-        const card = state.discard.find(c => c.id === ctx.pibuCardId)
+        const card = state.discard.find(c => c.id === ctx.wuyi_shibian_cardId)
         if (!card) return
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -297,8 +297,8 @@ export function handleWuyiAsk(
                     { action: 'confirm', label: '视为使用' },
                     { action: 'decline', label: '不使用' },
                 ],
-                pibuCardId: card.id,
-                pibuTargetIndices: (ctx.pibuTargetIndices as number[]) ?? [],
+                wuyi_shibian_cardId: card.id,
+                wuyi_shibian_targetIndices: ctx.wuyi_shibian_targetIndices ?? [],
             },
         })
         return
@@ -306,9 +306,9 @@ export function handleWuyiAsk(
     if (skillId === ASK_SHIBIAN_COPY_USE) {
         state.pendingResponseQueue.shift()
         if (String(data.action ?? '') !== 'confirm') return
-        const card = state.discard.find(c => c.id === ctx.pibuCardId)
+        const card = state.discard.find(c => c.id === ctx.wuyi_shibian_cardId)
         if (!card) return
-        const targets: number[] = ((ctx.pibuTargetIndices as number[]) ?? []).filter(
+        const targets: number[] = (ctx.wuyi_shibian_targetIndices ?? []).filter(
             (i) => state.generals[i]?.alive && state.generals[i] !== general,
         )
         if (isSlashName(String(card.name))) {

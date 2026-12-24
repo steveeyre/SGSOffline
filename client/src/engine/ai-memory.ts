@@ -8,7 +8,7 @@ import {
 import { deckMetaOf, DECK_BLACK_RATIO, KEY_CARD_COUNTS, KIND_BLACK_SHARE, keyKindOf } from './deck-meta'
 import { getAttackRange } from './game-state'
 import { dodgeAliasOf, handTendencyOf, type HandTendency } from './hand-tendency'
-import { focusMargin } from './ai-taunt'
+import { focusMargin, tauntVector } from './ai-taunt'
 import { declineOf, surplusWeightOf, type DeclinedKind } from './public-events'
 import { SURPLUS_BOOST } from './hand-tendency'
 import { generalHasSkill as hasSkill } from './skill-state'
@@ -217,8 +217,8 @@ export function buildPoolView(state: GameState, playerId: string): PoolView {
         } else {
             for (const card of knownHand(state, index)) addKnown(card)
         }
-        // 扣置牌只公开张数，不读牌面
-        for (const entry of g.fubing ?? []) addHidden(entry.card)
+        // 扣置牌只公开张数，不读牌面（程昱版伏兵只是牌名记录，虚拟占位牌不算实体牌）
+        for (const entry of g.fubing ?? []) if (!entry.card.virtual) addHidden(entry.card)
         for (const card of g.liangCards ?? []) addHidden(card)
     })
 
@@ -622,7 +622,7 @@ export interface EnemyTurnPlan {
     reachesCommander: boolean
     /** 本大回合还没行动（马上就要动） */
     actsThisRound: boolean
-    /** 综合威胁：先贴延时、先集火都看这个值 */
+    /** 综合威胁（下回合预测）：先贴延时、先集火都看这个值 */
     threat: number
 }
 
@@ -745,10 +745,20 @@ export function predictEnemyTurn(
     if (g.judgeZone.some((c) => c.name === TrickCardName.SUPPLY_SHORTAGE)) tempoScale *= 0.5
     const damage = rawDamage * tempoScale
     const actsThisRound = !g.hasActed
-    const threat = Math.round(
-        (damage * 10 + guess.size * 1.5 + (crossbow || paoxiao ? 4 : 0) +
-            (isLordRole(g.seatRole) ? 3 : 0) + (actsThisRound ? 4 : 0)) * 10,
-    ) / 10
+    // 有主帅（斗地主地主 / 统率三军 / 4v4）：伤害预测能对上主帅，威胁看技能主动能力，
+    // 手牌数权重从 1.5 降到 1.0——更多手牌既可能是杀，也可能是闪/桃（防御）。
+    // 没有主帅（欢乐成双边锋对边锋）：damage 恒为 0，继续沿用原来的手牌数代理口径，避免破坏既有排序。
+    const taunt = tauntVector(state, g)
+    const threat = commander
+        ? Math.round(
+            (damage * 10 + guess.size * 1.0 + (crossbow || paoxiao ? 4 : 0) +
+                (isLordRole(g.seatRole) ? 3 : 0) + (actsThisRound ? 4 : 0) +
+                taunt.active * 0.04) * 10,
+        ) / 10
+        : Math.round(
+            (damage * 10 + guess.size * 1.5 + (crossbow || paoxiao ? 4 : 0) +
+                (isLordRole(g.seatRole) ? 3 : 0) + (actsThisRound ? 4 : 0)) * 10,
+        ) / 10
     return {
         index, rawDamage, damage, skillDamage: burst.damage,
         reachesCommander, actsThisRound, threat,

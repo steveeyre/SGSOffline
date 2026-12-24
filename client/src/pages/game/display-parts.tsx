@@ -19,6 +19,47 @@ import './card-face.css'
 export const GENERAL_NAMES: Record<string, string> = Object.fromEntries(GENERALS.map((def) => [def.id, def.name]))
 export const GENERAL_NAME_SET = new Set(Object.values(GENERAL_NAMES))
 
+/** 三国杀OL互通版装备类型图标：替代“武器 / 防具 / +1 / -1 / 宝物”文字 */
+export const EQUIP_TYPE_ICONS: Record<EquipSlot, string> = {
+    [EquipSlot.WEAPON]: '/ui/sgsol/table/game__seat/new_equip_type_3_new.png',
+    [EquipSlot.ARMOR]: '/ui/sgsol/table/game__seat/new_equip_type_4_new.png',
+    [EquipSlot.PLUS_HORSE]: '/ui/sgsol/table/game__seat/new_equip_type_5_new.png',
+    [EquipSlot.MINUS_HORSE]: '/ui/sgsol/table/game__seat/new_equip_type_6_new.png',
+    [EquipSlot.TREASURE]: '/ui/sgsol/table/game__seat/new_equip_type_7_new.png',
+}
+
+/** 延时锦囊判定图标：乐 / 雷 / 兵 */
+export const JUDGE_ICONS: Record<'le' | 'lei' | 'bing', string> = {
+    le: '/ui/sgsol/table/game__seat/DecideLeBuSiShu_new.png',
+    lei: '/ui/sgsol/table/game__seat/DecideShanDian_new.png',
+    bing: '/ui/sgsol/table/game__seat/DecideBingLiangCunDuan_new.png',
+}
+
+/** 图形化标记令牌：圆珠字形 + 可选进度点 + 数量徽标，替代纯文字「珠3」 */
+function MarkToken({ className, glyph, count, pips, attrs }: {
+    className: string
+    glyph: string
+    count: number
+    /** 有明确上限的小计数（如忍戒 4 枚）画出进度点 */
+    pips?: number
+    attrs?: Record<string, unknown>
+}) {
+    const total = pips ?? 0
+    return (
+        <span className={`chain-badge mark-token ${className}`} data-count={count} {...attrs}>
+            <i className="mark-glyph" aria-hidden="true">{glyph}</i>
+            {total > 0 && total <= 5 && (
+                <span className="mark-pips" aria-hidden="true">
+                    {Array.from({ length: total }, (_, i) => (
+                        <i key={i} className={i < Math.min(count, total) ? 'on' : ''} />
+                    ))}
+                </span>
+            )}
+            <b className="mark-count">{count}</b>
+        </span>
+    )
+}
+
 export function isRedSuit(suit: string) {
     return suit === CardSuit.HEART || suit === CardSuit.DIAMOND
 }
@@ -152,12 +193,14 @@ export function HandPeek({ cards, revealedIds, count, absolute = true }: {
 
 export function GeneralPanel({
     general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', identityLabel, showEquip = true,
-    isCandidate = false, isUnreachable = false,
+    isCandidate = false, isUnreachable = false, targetOrder, onRightClick, thinking = false,
     onTooltipEnter, onTooltipMove, onTooltipLeave, onEquipTooltip, onTextTooltip,
 }: {
     general: GeneralClientView
     index: number
     isActive: boolean
+    /** AI 深度搜索 / 较长时间没有新动静：把「行动中」改写成「思考中」 */
+    thinking?: boolean
     isTarget: boolean
     isDragAllowed?: boolean
     onSelect?: (i: number) => void
@@ -182,6 +225,9 @@ export function GeneralPanel({
     isCandidate?: boolean
     /** 手里正选着距离受限的牌（杀 / 顺手牵羊 / 兵粮寸断）却够不到这张卡：整张半透明 */
     isUnreachable?: boolean
+    /** 已选目标顺序（1 起）：多目标选择时按点选次序标号，再次点击 / 右键可取消 */
+    targetOrder?: number
+    onRightClick?: (index: number) => void
     onTooltipEnter?: (e: React.MouseEvent) => void
     onTooltipMove?: (e: React.MouseEvent) => void
     onTooltipLeave?: () => void
@@ -207,19 +253,24 @@ export function GeneralPanel({
             data-general-index={index}
             className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isCandidate ? 'targetable' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${isUnreachable ? 'unreachable' : ''} ${fx ? `fx-${fx}` : ''}`}
             onClick={() => onSelect?.(index)}
+            onContextMenu={(e) => {
+                if (!onRightClick) return
+                e.preventDefault()
+                onRightClick(index)
+            }}
             onMouseEnter={onTooltipEnter}
             onMouseMove={onTooltipMove}
             onMouseLeave={onTooltipLeave}
         >
-            {/* 手牌摞挂在卡左外侧（绝对定位，不参与行内布局，不改变座位间距） */}
+                        {/* 手牌摞挂在卡左外侧（绝对定位，不参与行内布局，不改变座位间距） */}
             <HandPeek cards={peekCards} revealedIds={revealedIds}
                 count={general.handCount ?? peekCards.length} />
             <div className="general-card-img">
                 <div className="general-marks">
                 {general.flipped && (
-                    <span className="chain-badge mark-flip"
+                    <span className="chain-badge mark-flip mark-status"
                         {...tip('翻面：下次回合开始时翻回正面并跳过该回合')}>
-                        翻面
+                        <i className="mark-glyph" aria-hidden="true">↻</i>翻面
                     </span>
                 )}
                 {general.generalId === 'yanyan' && (
@@ -229,42 +280,30 @@ export function GeneralPanel({
                     </span>
                 )}
                 {general.generalId === 'lisu' && (general.pearlMarks ?? 0) > 0 && (
-                    <span className="chain-badge mark-pearl"
-                        {...tip(`利熏：持有 ${general.pearlMarks} 个“珠”（出牌阶段开始时判定，点数小于“珠”数则弃置至多“珠”数张手牌并失去差额体力；馈珠获得多于一张牌时可移去1个）`)}>
-                        珠{general.pearlMarks}
-                    </span>
+                    <MarkToken className="mark-pearl" glyph="珠" count={general.pearlMarks!}
+                        attrs={tip(`利熏：持有 ${general.pearlMarks} 个“珠”（出牌阶段开始时判定，点数小于“珠”数则弃置至多“珠”数张手牌并失去差额体力；馈珠获得多于一张牌时可移去1个）`)} />
                 )}
                 {(general.orangeMarks ?? 0) > 0 && (
-                    <span className="chain-badge mark-orange"
-                        {...tip(`怀橘：持有 ${general.orangeMarks} 个“橘”，受伤时防止伤害并移去1个`)}>
-                        橘{general.orangeMarks}
-                    </span>
+                    <MarkToken className="mark-orange" glyph="橘" count={general.orangeMarks!}
+                        attrs={tip(`怀橘：持有 ${general.orangeMarks} 个“橘”，受伤时防止伤害并移去1个`)} />
                 )}
                 {/* SP曹髦的“决”与袭爵的“爵”共用 jueMarks 这一个计数位，标记名必须按武将分开 */}
                 {(general.jueMarks ?? 0) > 0 && (general.generalId === 'caomao_sp' ? (
-                    <span className="chain-badge mark-jue"
-                        {...tip(`潜龙：持有 ${general.jueMarks} 个“决”（获得一张牌 +1 / 受到 1 点伤害 +2 / 造成 1 点伤害 +3，至多 20 个；达 2/5/10/15 个时获得（或失去）清正 / 酒诗 / 放逐 / 决进）`)}>
-                        决{general.jueMarks}
-                    </span>
+                    <MarkToken className="mark-jue" glyph="决" count={general.jueMarks!}
+                        attrs={tip(`潜龙：持有 ${general.jueMarks} 个“决”（获得一张牌 +1 / 受到 1 点伤害 +2 / 造成 1 点伤害 +3，至多 20 个；达 2/5/10/15 个时获得（或失去）清正 / 酒诗 / 放逐 / 决进）`)} />
                 ) : (
-                    <span className="chain-badge mark-jue"
-                        {...tip(`袭爵：持有 ${general.jueMarks} 个“爵”，可移去1个发动【突袭】或【骁果】`)}>
-                        爵{general.jueMarks}
-                    </span>
+                    <MarkToken className="mark-jue" glyph="爵" count={general.jueMarks!}
+                        attrs={tip(`袭爵：持有 ${general.jueMarks} 个“爵”，可移去1个发动【突袭】或【骁果】`)} />
                 ))}
                 {/* 忍戒（神司马懿）：受伤与弃牌阶段攒“忍”，极略每发动一次移去一枚，拜印觉醒要四枚 */}
                 {(general.renjieMarks ?? 0) > 0 && (
-                    <span className="chain-badge mark-renjie"
-                        {...tip(`忍戒：持有 ${general.renjieMarks} 枚“忍”（【极略】每发动 1 次移去 1 枚；【拜印】觉醒需不少于 4 枚）`)}>
-                        忍{general.renjieMarks}
-                    </span>
+                    <MarkToken className="mark-renjie" glyph="忍" count={general.renjieMarks!} pips={4}
+                        attrs={tip(`忍戒：持有 ${general.renjieMarks} 枚“忍”（【极略】每发动 1 次移去 1 枚；【拜印】觉醒需不少于 4 枚）`)} />
                 )}
                 {/* 毒（加强版牌堆）：每个回合结束时弃置全部“毒”并失去等量体力 */}
                 {(general.poisonMarks ?? 0) > 0 && (
-                    <span className="chain-badge mark-poison"
-                        {...tip(`毒：持有 ${general.poisonMarks} 枚“毒”（每个回合结束时弃置全部“毒”并失去等量的体力）`)}>
-                        毒{general.poisonMarks}
-                    </span>
+                    <MarkToken className="mark-poison" glyph="毒" count={general.poisonMarks!}
+                        attrs={tip(`毒：持有 ${general.poisonMarks} 枚“毒”（每个回合结束时弃置全部“毒”并失去等量的体力）`)} />
                 )}
                 {general.jiaozhaoAs && (
                     <span className="chain-badge mark-jiaozhao"
@@ -273,7 +312,9 @@ export function GeneralPanel({
                     </span>
                 )}
                 {general.zhichiImmune && (
-                    <span className="chain-badge mark-zhichi" {...tip('智迟：本回合【杀】和普通锦囊牌对此武将无效')}>智迟</span>
+                    <span className="chain-badge mark-zhichi mark-status" {...tip('智迟：本回合【杀】和普通锦囊牌对此武将无效')}>
+                        <i className="mark-glyph" aria-hidden="true">盾</i>智迟
+                    </span>
                 )}
                 {(general.generalPile?.length ?? 0) > 0 && (() => {
                     const pileCards = general.generalPile!
@@ -306,32 +347,24 @@ export function GeneralPanel({
                                                         ? `周旋：武将牌上有 ${pileCards.length} 张“旋”——${pileNames}（使用牌后可摸等量的牌并移去一张“旋”，弃牌阶段开始时收回）`
                                                         : `武将牌上有 ${pileCards.length} 张牌——${pileNames}`
                     return (
-                        <span className="chain-badge mark-pile"
-                            {...tip(pileTip)}>
-                            {pileLabel}{pileCards.length}
-                        </span>
+                        <MarkToken key={pileLabel} className="mark-pile" glyph={pileLabel} count={pileCards.length}
+                            attrs={tip(pileTip)} />
                     )
                 })()}
                 {(general.liangCards ?? 0) > 0 && (
-                    <span className="chain-badge mark-liang"
-                        {...tip(`屯储：武将牌上有 ${general.liangCards} 张“粮”（可用于发动【输粮】）`)}>
-                        粮{general.liangCards}
-                    </span>
+                    <MarkToken className="mark-liang" glyph="粮" count={general.liangCards!}
+                        attrs={tip(`屯储：武将牌上有 ${general.liangCards} 张“粮”（可用于发动【输粮】）`)} />
                 )}
                 {(general.zhishiMarks ?? 0) > 0 && (
-                    <span className="chain-badge mark-zhishi"
-                        {...tip(`指誓：持有 ${general.zhishiMarks} 个“指”（出牌阶段使用【杀】的次数上限 +${general.zhishiMarks}）`)}>
-                        指{general.zhishiMarks}
-                    </span>
+                    <MarkToken className="mark-zhishi" glyph="指" count={general.zhishiMarks!}
+                        attrs={tip(`指誓：持有 ${general.zhishiMarks} 个“指”（出牌阶段使用【杀】的次数上限 +${general.zhishiMarks}）`)} />
                 )}
                 {(general.zhangliangFang?.length ?? 0) > 0 && (() => {
                     const fangCards = general.zhangliangFang!
                     const fangNames = fangCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
                     return (
-                        <span className="chain-badge mark-fang"
-                            {...tip(`集军：武将牌上有 ${fangCards.length} 张“方”——${fangNames}（方统可移去造成雷电伤害）`)}>
-                            方{fangCards.length}
-                        </span>
+                        <MarkToken key={fangCards.length} className="mark-fang" glyph="方" count={fangCards.length}
+                            attrs={tip(`集军：武将牌上有 ${fangCards.length} 张“方”——${fangNames}（方统可移去造成雷电伤害）`)} />
                     )
                 })()}
                 </div>
@@ -339,19 +372,15 @@ export function GeneralPanel({
                     与左下角自己攒的方角标记分开——"这是我的" 与 "这是别人给我的" 必须一眼分得开 */}
                 <div className="general-marks general-marks-given">
                 {(general.lieMarks ?? 0) > 0 && (
-                    <span className="chain-badge mark-lie"
-                        {...tip(`烈：受到伤害时防止此伤害并移去1个“烈”（剩余 ${general.lieMarks}）`)}>
-                        烈{general.lieMarks}
-                    </span>
+                    <MarkToken className="mark-lie" glyph="烈" count={general.lieMarks!}
+                        attrs={tip(`烈：受到伤害时防止此伤害并移去1个“烈”（剩余 ${general.lieMarks}）`)} />
                 )}
                 {(general.zhongyiCards?.length ?? 0) > 0 && (() => {
                     const zyCards = general.zhongyiCards!
                     const zyNames = zyCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
                     return (
-                        <span className="chain-badge mark-zhongyi"
-                            {...tip(`忠义：武将牌上有 ${zyCards.length} 张“忠义”牌——${zyNames}（使用【杀】无视防具且伤害+1，该【杀】结算完毕后置入弃牌堆）`)}>
-                            忠义{zyCards.length}
-                        </span>
+                        <MarkToken key={zyCards.length} className="mark-zhongyi" glyph="忠" count={zyCards.length}
+                            attrs={tip(`忠义：武将牌上有 ${zyCards.length} 张“忠义”牌——${zyNames}（使用【杀】无视防具且伤害+1，该【杀】结算完毕后置入弃牌堆）`)} />
                     )
                 })()}
                 </div>
@@ -395,8 +424,13 @@ export function GeneralPanel({
                     <div className="chain-overlay" {...tip('横置：受到火焰或雷电伤害时会传导给其他横置角色')} />
                 )}
                 {/* 挂在立绘右下：装备栏常驻后，信息条底部已经没有空位放它。
-                    当前行动者写「行动中」（所有模式都标）；「已行动」只有统率三军有行动单元概念，别的模式不挂 */}
-                {general.alive && isActive && <div className="general-active-badge" {...tip('当前行动者')}>行动中</div>}
+                    当前行动者写「行动中」（所有模式都标）；「已行动」只有统率三军有行动单元概念，别的模式不挂；
+                    AI 长时间没有新动作（深度搜索）时，「行动中」原地改写成「思考中」 */}
+                {general.alive && isActive && (
+                    <div className={`general-active-badge${thinking ? ' thinking' : ''}`} {...tip(thinking ? '对方正在搜索最佳行动' : '当前行动者')}>
+                        {thinking ? '思考中' : '行动中'}
+                    </div>
+                )}
                 {general.alive && isActive && (
                     <div className="general-turn-bar" aria-hidden="true">
                         <span className="general-turn-bar-fill" />
@@ -414,15 +448,15 @@ export function GeneralPanel({
                         )}
                         {general.judgeZone?.map((card) => {
                             const meta = card.name === 'overindulgence'
-                                ? { cls: 'judge-le', icon: '乐', label: '乐不思蜀' }
+                                ? { cls: 'judge-le', icon: JUDGE_ICONS.le, label: '乐不思蜀' }
                                 : card.name === 'lightning'
-                                    ? { cls: 'judge-lei', icon: '雷', label: '闪电' }
-                                    : { cls: 'judge-bing', icon: '兵', label: '兵粮寸断' }
+                                    ? { cls: 'judge-lei', icon: JUDGE_ICONS.lei, label: '闪电' }
+                                    : { cls: 'judge-bing', icon: JUDGE_ICONS.bing, label: '兵粮寸断' }
                             return (
                                 <div key={card.id}
                                     className={`judge-item ${meta.cls}`}
                                     {...tip(`${meta.label} ${suitSymbol(card.suit)}${valueName(card.value)}`)}>
-                                    <span className="judge-icon">{meta.icon}</span>
+                                    <img className="judge-icon" src={meta.icon} alt={meta.label} draggable={false} />
                                     <span className="judge-meta">{suitSymbol(card.suit)}{valueName(card.value)}</span>
                                 </div>
                             )
@@ -464,7 +498,12 @@ export function GeneralPanel({
                                 onMouseMove={card ? onTooltipMove : undefined}
                                 onMouseLeave={card ? onTooltipLeave : undefined}
                             >
-                                {badge && <span className="equip-badge">{badge}</span>}
+                                <img
+                                    className={`equip-type-icon${slot === EquipSlot.MINUS_HORSE ? ' minus-horse' : ''}`}
+                                    src={EQUIP_TYPE_ICONS[slot]}
+                                    alt={label}
+                                    draggable={false}
+                                />
                                 {abolished && <span className="equip-abolished-mark">废</span>}
                                 {card && !badge && <span className="equip-name">{equipShortName(card.name)}</span>}
                                 {card && <span className="equip-meta">{suitSymbol(card.suit)}{valueName(card.value)}</span>}
@@ -476,7 +515,7 @@ export function GeneralPanel({
             </div>
             {!general.alive && (
                 <div className="general-dead-overlay">
-                    <span className="dead-seal">阵亡</span>
+                    <img className="dead-stamp" src="/ui/sgsol/table/game__seatDead/Seat_Dead_0.png" alt="阵亡" draggable={false} />
                     {identityLabel && <span className="dead-role">{identityLabel}</span>}
                 </div>
             )}
@@ -491,6 +530,9 @@ export function GeneralPanel({
                     <i className="tl-corner tl-br" />
                 </span>
             )}
+            {/* 保留的 OL 座位光框：绿=当前可指定的目标，金=已选入目标集 */}
+            {isCandidate && !isTarget && <span className="seat-select-frame green" aria-hidden="true" />}
+            {isTarget && <span className="seat-select-frame gold" aria-hidden="true" />}
         </div>
     )
 }
@@ -508,10 +550,12 @@ function cardSkin(card: Card): 'basic' | 'trick' | 'equip' | 'delayed' {
 
 /** 牌名字号由 CSS 按字数收（--cf-name-len）：竖排只占一列，字数多的牌自动缩字号 */
 
-export function PlayingCard({ card, selected, dragging, onClick, dimmed, revealed, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
+export function PlayingCard({ card, selected, dragging, onClick, dimmed, revealed, visual, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
     card: Card; selected: boolean; dragging?: boolean; onClick?: () => void; dimmed?: boolean;
     /** 该手牌已被技能“明置”（会盟 / 义从）：对所有角色可见 */
     revealed?: boolean;
+    /** 出牌阶段牌面状态：可用 / 不可用 / 可经技能转化（光效与置灰分级） */
+    visual?: 'usable' | 'unusable' | 'convertible';
     onTooltipEnter?: (e: React.MouseEvent) => void;
     onTooltipMove?: (e: React.MouseEvent) => void;
     onTooltipLeave?: () => void;
@@ -527,7 +571,7 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, reveale
     const value = valueName(card.value)
     return (
         <div data-card-id={card.id}
-            className={`playing-card cf cf-${skin} ${art ? 'cf-has-art' : ''} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''} ${revealed ? 'revealed' : ''}`}
+            className={`playing-card cf cf-${skin} ${art ? 'cf-has-art' : ''} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''} ${revealed ? 'revealed' : ''} ${visual ? `card-visual-${visual}` : ''}`}
             style={{ '--cf-name-len': label.length } as React.CSSProperties}
             onClick={onClick}
             onPointerDown={onPointerDown}
@@ -559,6 +603,8 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, reveale
                 <SuitGlyph suit={card.suit} pip={pip} className="cf-pip" />
             </div>
             {revealed && <span className="cf-revealed-tag" title="已明置：对所有角色可见">明置</span>}
+            {visual === 'convertible' && <span className="cf-state-tag convertible" title="自身不能直接使用，但可经主动技能转化">转化</span>}
+            {visual === 'usable' && <span className="cf-state-glow" aria-hidden="true" />}
         </div>
     )
 }

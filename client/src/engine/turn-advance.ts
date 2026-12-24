@@ -23,6 +23,7 @@ import { getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { randomInt } from './rng'
 import { dealDamage } from './game-actions/damage'
+import { flushCentralZone } from './game-actions/base'
 import { beginActionPhase, beginExtraActionPhase } from './turn-action-phase'
 import { finishJudgePhaseAndContinue } from './turn-phase-flow'
 import { runTurnStart } from './turn-start-phase'
@@ -241,6 +242,8 @@ export function advanceAfterTurn(state: GameState): void {
     // 回合切换前按“当前回合角色”补一次失去牌检测：弃牌阶段的弃牌就发生在这之前，
     // 等下一回合的界面刷新再检测会把回合内的失去牌误判成回合外（屯田等技能依赖这个归属）
     syncCardState(state, state.activeGeneralIndex)
+    // 回合完全结束：本回合中央区（使用/打出/弃置/判定离场）的牌归入弃牌堆
+    flushCentralZone(state)
     // 评荐（许劭）：回合结束，失去此时机获得的技能
     const endingGeneral = state.generals[state.activeGeneralIndex]
     if (endingGeneral) {
@@ -385,6 +388,11 @@ export function resumeStalledTurn(state: GameState): boolean {
     if (state.negateWindow) return false
     const general = getActiveGeneral(state)
     if (!general) return false
+    // 角色在自己的回合内阵亡：其回合立即结束，跳完剩余阶段直接进入回合收尾
+    if (!general.alive) {
+        advanceAfterTurn(state)
+        return true
+    }
     // 4v4 开局先等 7/8 号位置换手牌，再补跑全部“游戏开始时”钩子与准备阶段
     if (state.mode === GameMode.FOUR_VS_FOUR && state.fourSetupResume) {
         state.fourSetupResume = false

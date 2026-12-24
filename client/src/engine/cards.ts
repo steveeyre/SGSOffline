@@ -77,14 +77,14 @@ function buildBaseCompetitiveDeck(): Card[] {
     const T = 'thunder' as const
 
     return [
-        // ══════════════════ 基本牌 (87) ══════════════════
+        // ══════════════════ 基本牌 (85) ══════════════════
 
-        // 普通杀 (32)：♣15（含 ♣2）/ ♠8 / ♥3 / ♦6
+        // 普通杀 (30)：♣14（含 ♣2）/ ♠7 / ♥3 / ♦6
         slash(C, 2, N), slash(C, 3, N), slash(C, 4, N), slash(C, 5, N), slash(C, 6, N),
-        slash(C, 7, N), slash(C, 7, N), slash(C, 8, N), slash(C, 8, N),
+        slash(C, 7, N), slash(C, 8, N), slash(C, 8, N),
         slash(C, 9, N), slash(C, 9, N), slash(C, 10, N), slash(C, 10, N),
         slash(C, 11, N), slash(C, 11, N),
-        slash(S, 7, N), slash(S, 7, N), slash(S, 8, N), slash(S, 8, N),
+        slash(S, 7, N), slash(S, 8, N), slash(S, 8, N),
         slash(S, 9, N), slash(S, 9, N), slash(S, 10, N), slash(S, 10, N),
         slash(H, 10, N), slash(H, 10, N), slash(H, 11, N),
         slash(D, 6, N), slash(D, 7, N), slash(D, 8, N),
@@ -118,7 +118,7 @@ function buildBaseCompetitiveDeck(): Card[] {
         basic(D, 9, WINE), basic(C, 3, WINE), basic(C, 9, WINE),
         basic(S, 3, WINE), basic(S, 9, WINE),
 
-        // ══════════════════ 锦囊牌 (48) ══════════════════
+        // ══════════════════ 锦囊牌 (50) ══════════════════
 
         // 过河拆桥 (6)
         trick(H, 12, TrickCardName.DISMANTLE),
@@ -141,7 +141,8 @@ function buildBaseCompetitiveDeck(): Card[] {
         trick(C, 12, TrickCardName.NEGATE), trick(C, 13, TrickCardName.NEGATE),
         trick(H, 13, TrickCardName.NEGATE), trick(S, 13, TrickCardName.NEGATE),
 
-        // 南蛮入侵 (1)
+        // 南蛮入侵 (3)：♣7 / ♠7 / ♠K
+        trick(C, 7, TrickCardName.BARBARIANS), trick(S, 7, TrickCardName.BARBARIANS),
         trick(S, 13, TrickCardName.BARBARIANS),
 
         // 决斗 (3)
@@ -240,7 +241,7 @@ export type DeckType = 'tongshuai161' | 'standard108'
  *
  * `withTreasures = false`（「牌堆优化」开关关闭）时剔除 5 张宝物、
  * 5 张【毒】和 2 张 EX 锦囊【以逸待劳】/【调虎离山】，共 160 张；
- * 开启时为 172 张（基本 92 / 锦囊 50 / 装备 30）。
+ * 开启时为 172 张（基本 90 / 锦囊 52 / 装备 30）。
  */
 export function createDeck(_deckType: DeckType = 'tongshuai161', withTreasures = true): Card[] {
     _cardId = 0

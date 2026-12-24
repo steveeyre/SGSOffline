@@ -12,6 +12,7 @@
 import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, maybeChenqunShiDingpinTurnEnd, maybeLvmengSpBotu } from '../../src/engine/game-actions'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
 const pendings = (s: any, skillId: string): number =>
@@ -36,6 +37,7 @@ console.log('[SP吕蒙·博图：每轮限一次，不是每回合一次]')
         card('bt-3', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
         card('bt-4', BasicCardName.WINE, CardSuit.CLUB, 5),
     ]
+    s.discard.forEach((c: any) => markCentralCard(s, c))
 
     check('博图：四花色齐备时询问', maybeLvmengSpBotu(s, lv) === true, s.pendingResponseQueue.length)
     check('博图：记下本轮已发动一次', lv.spBotuRound === 2 && lv.spBotuUses === 1,
@@ -57,6 +59,7 @@ console.log('[SP吕蒙·博图：每轮限一次，不是每回合一次]')
         card('bt-c', BasicCardName.DODGE, CardSuit.DIAMOND, 12),
         card('bt-d', BasicCardName.WINE, CardSuit.CLUB, 13),
     ]
+    s.discard.forEach((c: any) => markCentralCard(s, c))
     check('博图：同一轮换个回合仍受轮限约束（每轮限一次，不是每回合一次）',
         maybeLvmengSpBotu(s, lv) === false,
         `spBotuRound=${lv.spBotuRound} uses=${lv.spBotuUses} suits=${new Set(s.discard.map((c: any) => c.suit)).size}`)
@@ -73,6 +76,7 @@ console.log('[SP吕蒙·博图：每轮限一次，不是每回合一次]')
         card('bt-7', BasicCardName.DODGE, CardSuit.DIAMOND, 8),
         card('bt-8', BasicCardName.WINE, CardSuit.CLUB, 9),
     ]
+    s.discard.forEach((c: any) => markCentralCard(s, c))
     check('博图：换一轮后重新可发动', maybeLvmengSpBotu(s, lv) === true, `round=${lv.spBotuRound}`)
     check('博图：新轮计数从头算', lv.spBotuUses === 1, lv.spBotuUses)
 }

@@ -11,7 +11,7 @@ import {
     ResponseType,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { addLog, getActiveGeneral, getAttackRange } from './game-state'
+import { addFx, addLog, getActiveGeneral, getAttackRange } from './game-state'
 import { drawCards } from './deck'
 import { getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
@@ -48,7 +48,7 @@ import { newBatchTurnEnd } from './game-actions/brawl-passive-new-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { maybePianchongPhaseEnd } from './pianchong'
 import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
-import { currentPhaseKey } from './game-actions/base'
+import { currentPhaseKey, getCentralCards } from './game-actions/base'
 import {
     advanceAfterTurn, maybeTianfengGanggengEnd, triggerDianjun, triggerTuweiReturn,
 } from './turn-advance'
@@ -489,6 +489,8 @@ export function finishTurnTail(state: GameState): void {
         maybeYuanlvTurnEnd(state)
         maybeFuxiaoTurnEnd(state)
         addLog(state, `【${getGeneralName(general)}】回合结束`)
+        // 「最近行动」按角色回合做分隔：给动作流补一条回合结束事件
+        addFx(state, { kind: 'turn_end', actor: state.generals.indexOf(general) })
 
         // 博图（界吕蒙）：本回合置入弃牌堆的牌包含四种花色时，可执行一个额外回合
         if (hasSkillById(general, 'lvmeng_jie_botu')
@@ -498,9 +500,7 @@ export function finishTurnTail(state: GameState): void {
             const botuRound = state.roundSerial ?? 0
             const botuUsed = general.botuRound === botuRound ? (general.botuUses ?? 0) : 0
             const botuLimit = Math.min(3, state.generals.filter((g) => g.alive).length)
-            const botuBase = new Set(general.discardBaseline ?? [])
-            const botuSuits = new Set(
-                state.discard.filter((c) => !botuBase.has(c.id)).map((c) => c.suit))
+            const botuSuits = new Set(getCentralCards(state).map((c) => c.suit))
             const botuReady = botuUsed < botuLimit
                 && botuSuits.has(CardSuit.SPADE) && botuSuits.has(CardSuit.HEART)
                 && botuSuits.has(CardSuit.CLUB) && botuSuits.has(CardSuit.DIAMOND)
@@ -540,6 +540,10 @@ export function finishTurnTail(state: GameState): void {
 
 /** 回合结束的记账与推进：跳过结束阶段的回合（秘会）也走这里 */
 export function finishTurnMeta(state: GameState): void {
+    // 贲育（SP程昱）：所有技能无效直至本回合结束
+    for (const g of state.generals) {
+        if (g.allSkillsDisabled) g.allSkillsDisabled = false
+    }
     // 绮胄（势贺齐）：每名角色的回合结束后，所有角色将手牌中的“应机”牌置入弃牌堆
     clearHeqiYingjiAtTurnEnd(state)
     newBatchTurnEnd(state)

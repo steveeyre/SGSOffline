@@ -18,11 +18,13 @@ import { cardFullName } from './card-utils'
 import { drawCards, ensureDeck } from './deck'
 import { getGeneralName, getSkillDefById } from './generals'
 import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
+import { markCentralCard } from './game-actions/base'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { resetSkillUses } from './skill-limit'
 import { findJudgeIntervenor, judgeInterveneSkillName, maybeGuixiang, maybeQinxue, startJudgePhase } from './turn-judge-phase'
 import {
-    maybeChendengFengjiStart, maybeHuanjieQingzheng, maybeLiuliMarkTurnStart,
+    maybeChendengFengjiStart, maybeHuanjieQingzheng,
+    resolveDeferredBahu, shouldDeferBahuForGongmou,
     triggerHuanjieShiGongmou, triggerZhangliaoShenCuxi,
 } from './game-actions/huanjie-skills'
 import { expireLingrenSkills } from './game-actions/caoying-skills'
@@ -48,7 +50,6 @@ import { maybeChengbian } from './game-actions/liubei-sp-trigger'
 import { clearCaorenYinfengMarks, maybeCaorenBangbeiPrep } from './game-actions/caoren-skills'
 import { maybeHuaibingPrep } from './game-actions/liufeng-sp-skills'
 import { gainYihunCard, maybeBingquPrep, maybeFanxinTurnStart, expireGuqu } from './game-actions/zhugeliang-sp-skills'
-import { maybeLvmengMouDujiang } from './game-actions/lvmeng-mou-skills'
 import { maybeShenpeiBeizhanTurnStart } from './game-actions/shenpei-skills'
 import { maybeBixinPrep } from './game-actions/zhongyan-zu-skills'
 import { maybeMuruiTurnStart } from './game-actions/zhangyi-skills'
@@ -61,6 +62,7 @@ import { maybeJiaohaoPrepare } from './game-actions/zhangfei-sp-skills'
 import { maybeZhangrenFuniRoundStart } from './game-actions/zhangren-caofang-skills'
 import { maybeSimazhaoZhaoxiongPrepare } from './game-actions/simazhao-skills'
 import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
+import { clearShixieBili } from './game-actions/shixie-skills'
 import { maybeWuyiShibian } from './game-actions/wuyi-skills'
 import { maybeChenshiQingbeiRoundStart, clearNewBatchTurnState, maybeCaoyiMiyiStart, maybeXuxinYuxianRoundStart, maybeCaosongYizhengOwnerTurnStart } from './game-actions/brawl-passive-new-skills'
 import { maybeLiyanFuhanStart } from './game-actions/skill-hooks'
@@ -81,6 +83,10 @@ import { maybeJingleiAsk } from './game-actions/zhangjiao-shan-skills'
 import { maybeYangjuTurnStart } from './game-actions/machao-shan-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
 import { pendingCtx } from './pending-context'
+import { maybeFiveNewGeneralsTurnStart } from './game-actions/five-new-generals-skills'
+import { maybeDianweiMouKangyongTurnStart } from './game-actions/dianwei-mou-skills'
+import { maybeCoopTurnStart, resetCoopTurnState } from './game-actions/coop-new-skills'
+import { maybeCaocaoHengshuoStart } from './game-actions/lord-more-skills'
 
 export interface TurnStartPhaseDeps {
     advanceAfterTurn: typeof import('./turn-advance').advanceAfterTurn
@@ -159,6 +165,7 @@ export function beginLuoshen(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
     const judgeCard = state.deck.shift()!
     state.discard.push(judgeCard)
+    markCentralCard(state, judgeCard)
     addLog(state, `【${name}】的【洛神】判定：${cardFullName(judgeCard)}`)
 
     // 检查鬼才/缓释介入
@@ -654,9 +661,13 @@ export function runTurnStart(state: GameState): void {
     // 备战（审配）：上回合被备战补过牌的角色，若起手手牌最多则本回合只能指定自己
     maybeShenpeiBeizhanTurnStart(state, general)
 
-    // 渡江（谋吕蒙）：觉醒技，准备阶段若护甲不小于3，获得“夺荆”
-    // 判定与 index.ts 的主动触发共用 lvmeng-mou-skills.ts 里那一份
-    maybeLvmengMouDujiang(state, general)
+    // 新五将：冠武（谋关羽）/ 横野回血（谋吕蒙）/ 抗明解锁（谋骆统）
+    maybeFiveNewGeneralsTurnStart(state, general)
+    // 亢勇（谋典韦）：回合开始回满体力并记下回复量，回合结束失去等量体力
+    maybeDianweiMouKangyongTurnStart(state, general)
+    // 回合额度重置（谋赵云龙胆）与协力 / 追还相关回合钩子
+    resetCoopTurnState(state)
+    maybeCoopTurnStart(state, general)
 
     // 贵相（族吴苋）：第 X 个阶段改为出牌阶段
     // 暮锐（张翼）：你的回合开始时，可使用一张牌
@@ -672,7 +683,9 @@ export function runTurnStart(state: GameState): void {
     if (maybeBixinPrep(state, general)) return
 
     // 跋扈（斗地主地主技）：锁定技，准备阶段摸一张牌
-    if (state.mode === GameMode.DOUDIZHU && hasSkillById(general, 'doudizhu_bahu')) {
+    // 势桓阶同时有【共谋】：先共谋换手牌、再跋扈摸一张（否则会把跋扈摸到的牌一起换给对手）
+    if (state.mode === GameMode.DOUDIZHU && hasSkillById(general, 'doudizhu_bahu')
+        && !shouldDeferBahuForGongmou(state, general)) {
         const bahuDrawn = drawCards(state, 1)
         general.hand.push(...bahuDrawn)
         addLog(state, `【${name}】发动【跋扈】，摸${bahuDrawn.length}张牌`)
@@ -778,7 +791,7 @@ export function runTurnStart(state: GameState): void {
         if (!hasSkillById(zh, 'zhonghui_zili')) continue
         if ((zh.generalPile?.length ?? 0) < 3) continue
         zh.awakened = true
-        zh.maxHp -= 1
+        zh.maxHp = Math.max(0, zh.maxHp - 1)
         if (zh.hp > zh.maxHp) zh.hp = zh.maxHp
         zh.acquiredSkills.push('zhonghui_paiyi')
         addLog(state, `【${getGeneralName(zh)}】发动【自立】觉醒！减1点体力上限，获得【排异】`)
@@ -835,6 +848,8 @@ export function runTurnStart(state: GameState): void {
     maybeGuanyuSpYijue(state, general)
     // 覆阵（SP文鸯）：准备阶段失去1点体力，视为使用一张可多目标的雷【杀】
     maybeWenyangSpFuzhen(state, general)
+    // 横槊（曹操 / 界曹操）：准备阶段对一名魏势力角色使用一张无距离限制的【杀】
+    maybeCaocaoHengshuoStart(state, general)
     // 死志（SP貂蝉）：准备阶段可摸两张牌并拼点
     maybeDiaochanSpSizhi(state, general, 'prepare')
     // 龙烬（界赵云）：觉醒后的五个回合逐次递减，归零收回【龙胆】【冲阵】
@@ -914,7 +929,7 @@ export function runTurnStart(state: GameState): void {
     if (hasSkillById(general, 'dengai_zaoxian') && !general.awakened
         && (general.generalPile?.length ?? 0) >= 3) {
         general.awakened = true
-        general.maxHp -= 1
+        general.maxHp = Math.max(0, general.maxHp - 1)
         if (general.hp > general.maxHp) general.hp = general.maxHp
         general.acquiredSkills.push('dengai_jixi')
         addLog(state, `【${name}】发动【凿险】觉醒！减1体力上限，获得【急袭】`)
@@ -924,7 +939,7 @@ export function runTurnStart(state: GameState): void {
     if (hasSkillById(general, 'yanghu_dezhang') && !general.awakened
         && !(general.huaiyuanSui ?? []).some(id => general.hand.some(c => c.id === id))) {
         general.awakened = true
-        general.maxHp = Math.max(1, general.maxHp - 1)
+        general.maxHp = Math.max(0, general.maxHp - 1)
         if (general.hp > general.maxHp) general.hp = general.maxHp
         general.huaiyuanSui = []
         general.acquiredSkills.push('yanghu_weishu')
@@ -946,7 +961,7 @@ export function runTurnStart(state: GameState): void {
     if (hasSkillById(general, 'duyu_zhaotao') && !general.awakened
         && (general.sanchenTotal ?? 0) >= 3) {
         general.awakened = true
-        general.maxHp = Math.max(1, general.maxHp - 1)
+        general.maxHp = Math.max(0, general.maxHp - 1)
         if (general.hp > general.maxHp) general.hp = general.maxHp
         general.acquiredSkills.push('duyu_pozhou')
         addLog(state, `【${name}】发动【昭讨】觉醒！减1点体力上限，获得【破竹】`)
@@ -956,7 +971,7 @@ export function runTurnStart(state: GameState): void {
     if (hasSkillById(general, 'simayi_shen_baiyin') && !general.awakened
         && (general.renjieMarks ?? 0) >= 4) {
         general.awakened = true
-        general.maxHp = Math.max(1, general.maxHp - 1)
+        general.maxHp = Math.max(0, general.maxHp - 1)
         if (general.hp > general.maxHp) general.hp = general.maxHp
         grantJilue(state, general)
         addLog(state, `【${name}】发动【拜印】觉醒！减1点体力上限（${general.hp}/${general.maxHp}），获得【极略】`)
@@ -1080,7 +1095,7 @@ export function runTurnStart(state: GameState): void {
     // 志继（姜维觉醒技）：准备阶段无手牌→减1体力上限→获得观星→选择回1血或摸2牌
     if (hasSkillById(general, 'jiangwei_zhiji') && !general.awakened && general.hand.length === 0) {
         general.awakened = true
-        general.maxHp -= 1
+        general.maxHp = Math.max(0, general.maxHp - 1)
         if (general.hp > general.maxHp) general.hp = general.maxHp
         general.acquiredSkills.push(general.generalId === 'jiangwei_jie'
             ? 'zhugeliang_jie_guanxing'
@@ -1108,7 +1123,7 @@ export function runTurnStart(state: GameState): void {
         if (hunziJie) {
             general.maxHp += 1
         } else {
-            general.maxHp -= 1
+            general.maxHp = Math.max(0, general.maxHp - 1)
             if (general.hp > general.maxHp) general.hp = general.maxHp
         }
         general.acquiredSkills.push(hunziJie || sunyiHunzi ? 'zhouyu_jie_yingzi' : 'zhouyu_yingzi', 'sunjian_yinghun')
@@ -1143,6 +1158,8 @@ export function runTurnStart(state: GameState): void {
     maybeSimazhaoZhaoxiongPrepare(state, general)
     // 调虎离山只持续到上一回合结束：任何新回合开始时统一清除
     clearDiaohuShadows(state)
+    // 避乱（士燮）只持续到本回合结束：新回合开始时统一清除
+    clearShixieBili(state)
     maybeClearLixingAsked(state)
     // 识变（吴懿）：每轮开始时选一名其他角色（按轮去重）
     maybeWuyiShibian(state, general)
@@ -1276,11 +1293,11 @@ export function runTurnStart(state: GameState): void {
     // ── 如果准备阶段有待处理的技能（洛神/观星/英魂等），等待完成后再继续
     // 完成后由各响应 handler 中的 continueFromPrepPhase() 推进到判定阶段
     if (state.pendingResponseQueue.length > 0) {
+        // 前面的准备阶段询问把流程挡在【共谋】之前时，别把【跋扈】一起吞掉
+        resolveDeferredBahu(state, general)
         return
     }
 
-    // 流离标记（谋大乔）：标记拥有者的回合开始时补一个出牌阶段
-    maybeLiuliMarkTurnStart(state, general)
     // 共谋（势桓阶）：准备阶段与一名其他角色交换手牌并互相授予临时技能
     triggerHuanjieShiGongmou(state, general)
     // 丰积（陈登）：回合开始时手牌数不少于上回合结束即摸两张

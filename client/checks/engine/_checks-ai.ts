@@ -165,19 +165,19 @@ console.log('[选将]')
     roleDeploy.pickState = {
         pool: [],
         pickStep: 16,
-        warmPicked: picks(['zhanghe_xing', 'wuxian_zu', 'daqiao_mou']),
+        warmPicked: picks(['zhanghe_xing', 'wuxian_zu', 'zhonghui_jie']),
         coolPicked: [],
         waitingForPickYield: false,
         yieldedPick: false,
     }
     aiDraft(roleDeploy, AI_PLAYER_ID)
     const roleBySeat = (role: SeatRole) => roleDeploy.generals.find((g) => g.seatRole === role)?.generalId
-    check('布阵采纳角色先验（主帅换支援位）', roleBySeat(SeatRole.COMMANDER) === 'daqiao_mou',
+    check('布阵采纳角色先验（主帅换支援位）', roleBySeat(SeatRole.COMMANDER) === 'zhonghui_jie',
         roleDeploy.generals.map((g) => `${g.generalId}/${g.seatRole}`).join(' '))
     // 同一组人只用标签位置分排名时主帅是张郃-星：证明角色先验确实进了回调，不是空挂
     const plainCtx = {
         faction: Faction.COOL, pickStep: 16,
-        team: picks(['zhanghe_xing', 'wuxian_zu', 'daqiao_mou']), rival: [] as any[],
+        team: picks(['zhanghe_xing', 'wuxian_zu', 'zhonghui_jie']), rival: [] as any[],
     }
     const plainBest = rankDeployments(plainCtx.team, plainCtx, (def, position, groupCtx) =>
         positionScore(def, position, { ...groupCtx, matchupModel: 'worst' }).total)[0]
@@ -946,13 +946,13 @@ console.log('[牌序]')
             s.generals[2] = createGeneralInstance(getGeneralById('sunjian_shan')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
             // 敌人（0 号位）发动平讨，我们是被问的一方
             junk = pickSkillOption(s, s.generals[2] as never, AI_PLAYER_ID, 'sunjian_shan_pingtao_choice',
-                opts, { pingtaoOwnerIndex: 3 })
+                opts, { sunjian_shan_pingtao_ownerIndex: 3 })
         })
         actionState([card('pt4', BasicCardName.DODGE, CardSuit.HEART, 9)], (s) => {
             s.generals[2] = createGeneralInstance(getGeneralById('sunjian_shan')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
             s.generals[2].hand = [card('pt4', BasicCardName.DODGE, CardSuit.HEART, 9)]
             onlyDodge = pickSkillOption(s, s.generals[2] as never, AI_PLAYER_ID, 'sunjian_shan_pingtao_choice',
-                opts, { pingtaoOwnerIndex: 3 })
+                opts, { sunjian_shan_pingtao_ownerIndex: 3 })
         })
         return junk === 'give' && onlyDodge === 'slash'
     })())
@@ -1741,7 +1741,7 @@ console.log('[牌序]')
     check('keep_aggro 真的翻转了「杀 vs 闪」的留牌次序', (() => {
         const s = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'zhenji'])
         const active = s.generals[0]
-        const dctx = { enemyRun: 0, reachable: false, allyShort: 0 }
+        const dctx = { enemyRun: 0, reachable: true, allyShort: 0 }
         const slash = card('ka1', BasicCardName.ATTACK, CardSuit.SPADE, 7)
         const dodge = card('ka2', BasicCardName.DODGE, CardSuit.HEART, 4)
         const off = discardKeepScore(slash, active, dctx, false) < discardKeepScore(dodge, active, dctx, false)
@@ -1784,18 +1784,18 @@ console.log('[目标层]')
         g.hand = [card('mk1', BasicCardName.DODGE, CardSuit.HEART, 2)]
         return g
     }
-    check('主帅优先于同条件边锋',
-        enemyRankScore(foeOf(SeatRole.COMMANDER, 3), { threat: 2 })
-        > enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 2 }))
-    check('威胁度直接拉高排序',
-        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 3 })
-        > enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1 }))
+    check('主帅/主公身份分只来自嘲讽值，enemyRankScore 不重复加',
+        enemyRankScore(foeOf(SeatRole.COMMANDER, 3), { taunt: 50 })
+        === enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { taunt: 50 }))
+    check('嘲讽值直接拉高排序',
+        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { taunt: 60 })
+        > enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { taunt: 20 }))
     check('集火加权只差 10 分',
-        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1, focus: true })
-        - enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1 }) === 10)
+        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { taunt: 20, focus: true })
+        - enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { taunt: 20 }) === 10)
     check('卖血将的排序被压低',
-        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1, backfire: 40 })
-        < enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1 }))
+        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { taunt: 20, backfire: 40 })
+        < enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { taunt: 20 }))
 
     // 集火加权只在可达目标上生效：够不着的人继续加权只会把伤害摊薄
     check('够得着时保持首选', reachableFocus(4, [3, 4, 5]) === 4)
@@ -4135,6 +4135,8 @@ console.log('[留闪：将面口径]')
     // ① 敌方是酒杀将面、牌也够，自己又是队里最该挨打的人 ⇒ 这一刀只掉 1 点，留闪给后面。
     const wineFace = holdOf(['sunquan', 'zhaoyun_jie', 'huatuo'], (s) => {
         junk(s)
+        // 嘲讽值已把主帅/主公身份并入；本用例要验证「残血自己被集火」，把队友的主帅位摘下
+        s.generals[4].seatRole = SeatRole.FLANK_A
         s.generals[0].hand = [card('w1', BasicCardName.WINE, CardSuit.SPADE, 9),
             card('s3', BasicCardName.ATTACK, CardSuit.SPADE, 10),
             card('d2', BasicCardName.DODGE, CardSuit.DIAMOND, 4)]
@@ -5433,18 +5435,16 @@ console.log('[新校准规则：徐晃 / 孙策 / 曹操 / 夏侯惇]')
     check('激昂：敌人杀孙策优先黑杀',
         sunceSlashColorBonus(scState, 3, 0, scBlackSlash) > sunceSlashColorBonus(scState, 3, 0, scRedSlash))
 
-    // 曹操护驾：主公无闪且魏势力队友有闪时发动护驾
-    const hjState = build(['sunquan', 'guanyu', 'machao'], ['caocao', 'zhangliao', 'xiahoudun'])
-    hjState.generals[1].hand = [card('hj-md', BasicCardName.DODGE, CardSuit.HEART, 2)]
-    hjState.generals[0].hand = []
-    const hjSlash = card('hj-sl', BasicCardName.ATTACK, CardSuit.SPADE, 7)
-    hjState.pendingResponseQueue = [{
-        type: ResponseType.DODGE, targetGeneralIndex: 0,
-        context: { attackerGeneralIndex: 3, attackCard: hjSlash, requiredDodges: 1, dodgesReceived: 0 },
+    // 曹操横槊：准备阶段有【杀】且有敌方魏势力角色时发动
+    const hsState = build(['zhangliao', 'guanyu', 'machao'], ['caocao', 'xiahoudun', 'sunquan'])
+    hsState.generals[0].hand = [card('hs-sl', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    hsState.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0,
+        context: { skillId: 'caocao_hengshuo' },
     } as any]
-    aiRespond(hjState, AI_PLAYER_ID)
-    check('护驾：曹操无闪时请魏势力队友代出闪', !!findPending(hjState, 'hujia_play'),
-        queue(hjState).join(' '))
+    aiRespond(hsState, AI_PLAYER_ID)
+    check('横槊：曹操准备阶段有杀时发动并进入选杀询问', !!findPending(hsState, 'caocao_hengshuo_pick'),
+        queue(hsState).join(' '))
 
     // 曹操奸雄：可拿的伤害牌价值高且自己体力安全时，主动放弃出闪
     const jxState = build(['sunquan', 'guanyu', 'machao'], ['caocao', 'zhangliao', 'xiahoudun'])

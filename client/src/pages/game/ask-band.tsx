@@ -9,21 +9,18 @@
  *
  * 不编造倒计时：离线对局没有每步时限，进度感交给 CSS 的流光条。
  */
-import { cardNameOf } from '../../engine/card-utils'
+import { getGeneralById } from '../../engine/generals'
 import type { DockCtx } from './dock/context'
 import { pendingResponseDescOf } from './respond-desc'
 
-function skillNameOf(ctx: DockCtx, id: string): string {
-    const def = ctx.activeSkillDefs.find((s) => s.id === id)
-    if (def) return def.name
-    if (id === 'equip_zhangba_spear') return '丈八蛇矛'
-    if (id === 'equip_muniu_liuma') return '木牛流马'
-    return id
-}
-
-export function AskBand({ ctx }: { ctx: DockCtx }) {
-    const { selectedCardIds, selectedTargets, selectedCard } = ctx
+export function AskBand({ ctx, onRemoveTarget }: { ctx: DockCtx; onRemoveTarget?: (index: number) => void }) {
+    const { selectedTargets } = ctx
     const chips: string[] = []
+    const targetChips = selectedTargets.map((idx, ord) => {
+        const g = ctx.generals[idx]
+        const name = g ? (getGeneralById(g.generalId)?.name ?? g.generalId) : `座位${idx + 1}`
+        return { idx, ord: ord + 1, name }
+    })
     let label = ''
     let asking = false
 
@@ -40,35 +37,12 @@ export function AskBand({ ctx }: { ctx: DockCtx }) {
         })
         asking = true
     } else if (ctx.activeSkillId) {
-        const name = skillNameOf(ctx, ctx.activeSkillId)
-        label = `发动【${name}】`
-        asking = true
-        if (ctx.activationCardSelect && ctx.activationMaxCards > 0) {
-            chips.push(`选牌 ${selectedCardIds.length}/${ctx.activationMaxCards}`)
-        } else if (selectedCardIds.length > 0) {
-            chips.push(`已选牌 ${selectedCardIds.length}`)
-        }
-        if (ctx.activationTargetSelect && ctx.activationMaxTargets > 0) {
-            chips.push(`目标 ${selectedTargets.length}/${ctx.activationMaxTargets}`)
-        } else if (selectedTargets.length > 0) {
-            chips.push(`已选目标 ${selectedTargets.length}`)
-        }
-        if (chips.length === 0) chips.push('请选择目标或代价')
-    } else if (ctx.isDiscardPhase && ctx.isMyTurn && ctx.isViewingActive) {
-        label = '弃牌阶段'
-        asking = ctx.discardNeed > 0
-        chips.push(`已选 ${selectedCardIds.length} / 需弃 ${ctx.discardNeed}`)
-    } else if (ctx.isActionPhase && ctx.isMyTurn && ctx.isViewingActive) {
-        if (selectedCard) {
-            label = `准备使用【${cardNameOf(selectedCard.name)}】`
-            asking = true
-            if (selectedTargets.length > 0) chips.push(`已选目标 ${selectedTargets.length}`)
-        } else {
-            label = '出牌阶段'
-            if (selectedCardIds.length > 0) chips.push(`已选牌 ${selectedCardIds.length}`)
-            if (selectedTargets.length > 0) chips.push(`已选目标 ${selectedTargets.length}`)
-        }
+        // 技能已激活：右下角对应技能按钮已高亮，操作坞里也有确认/取消，
+        // 这里不再重复显示「发动【技能名】+ 已选牌/目标」那一整条
+        return null
     } else {
+        // 出牌阶段选牌、弃牌阶段进度等基础状态已由手牌工具行的胶囊呈现，
+        // 这里不再重复铺一条提示带
         return null
     }
 
@@ -77,6 +51,17 @@ export function AskBand({ ctx }: { ctx: DockCtx }) {
             <span className="ask-band-led" aria-hidden="true" />
             <span className="ask-band-label">{label}</span>
             {chips.map((chip) => <span key={chip} className="ask-band-chip">{chip}</span>)}
+            {targetChips.map((t) => (
+                <button
+                    key={t.idx}
+                    type="button"
+                    className="ask-band-chip ask-target-chip"
+                    title={`取消目标 ${t.name}（再次点击该武将卡或右键也可取消）`}
+                    onClick={() => onRemoveTarget?.(t.idx)}
+                >
+                    <b>{t.ord}</b>{t.name}<i aria-hidden="true">×</i>
+                </button>
+            ))}
             {asking && <span className="ask-band-strip" aria-hidden="true" />}
         </span>
     )

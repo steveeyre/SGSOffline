@@ -29,7 +29,7 @@ const OPTIONS_WITH_INPUTS = new Set([
 // 1) 本轮修掉的五条必须真的离开清单（修复前这几条会红）
 const REMOVED = [
     'huangzhong_shan_cuifeng', 'huangzhong_shan_dennan', 'xiangchong_weilv',
-    'lvmeng_mou_keji', 'wukuang_lianzhu',
+    'wukuang_lianzhu',
 ]
 const stillThere = REMOVED.filter(id => PRESELECT_TARGET_SKILL_IDS.has(id) || PRESELECT_CARD_SKILL_IDS.has(id))
 check('选项型技能的 id 不再登记进前置清单', stillThere.length === 0, `仍在前置清单：${stillThere.join('、')}`)
@@ -77,7 +77,7 @@ check(
 // 3) 这五条点开后必须直接拿到选项、且询问不带前置（修复前都带 target/card 前置）
 const MUST_SHOW_OPTIONS = [
     'huangzhong_shan_cuifeng', 'huangzhong_shan_dennan', 'xiangchong_weilv',
-    'lvmeng_mou_keji', 'wukuang_lianzhu',
+    'wukuang_lianzhu',
     // 第三批接线：只有按钮能发起、首步就是选项的两条
     'changxi_fance', 'malun_yingying',
 ]

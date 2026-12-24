@@ -27,7 +27,7 @@ function audioManifest() {
         for (const entry of readdirSync(dir, { withFileTypes: true })) {
             const rel = prefix ? `${prefix}/${entry.name}` : entry.name
             if (entry.isDirectory()) walk(join(dir, entry.name), rel)
-            else if (entry.name.endsWith('.ogg')) out.push(rel)
+            else if (entry.name.endsWith('.ogg') || entry.name.endsWith('.mp3')) out.push(rel)
         }
     }
     walk(root, '')

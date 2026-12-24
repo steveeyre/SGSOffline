@@ -49,7 +49,8 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     buzhi: ['buzhi_dingpan'],
     xusheng: ['xusheng_pojun'],
     caozhen: ['caozhen_mingfa'],
-    luxun_mou: ['luxun_mou_dailao'],
+    luxun_mou: ['luxun_mou_zhanyan'],
+    luxun_shan: ['luxun_shan_dailao'],
     zhangyu: ['zhangyu_xiangchen'],
     guanhai: ['guanhai_xiewan', 'guanhai_youque'],
     guanyu_sp: ['guanyu_sp_wusheng'],
@@ -203,7 +204,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     zhaoyan_sp: ['zhaoyan_sp_bingji'],
     jianggan: ['jianggan_daoshu'],
     pengyang: ['pengyang_xiaofan'],
-    lvmeng_mou: ['lvmeng_mou_keji'],
+    lvmeng_mou: [],
     chunyuqiong_mou: ['chunyuqiong_mou_lingshu'],
     wuguotai_jie: ['wuguotai_jie_ganlu'],
     zhuran_mou: ['zhuran_mou_jielu'],
@@ -215,12 +216,13 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     yanghuiyu: ['yanghuiyu_hongyi'],
     zhurong_mou: ['zhurong_mou_renche'],
     wangguan: ['wangguan_miaoyan'],
-    daqiao_mou: ['daqiao_mou_guose'],
     huanjie: ['huanjie_jianli'],
     huanjie_shi: ['huanjie_shi_zhengshuo'],
     yangqiu: ['yangqiu_saojian'],
     chendeng: ['chendeng_zhouxuan'],
-    guanyu_mou: ['guanyu_mou_weilin'],
+    guanyu_mou: ['guanyu_mou_juao'],
+    chenlin_mou: ['chenlin_mou_yaozuo'],
+    dianwei_mou: ['dianwei_mou_kuangzhan'],
     zhurong_sp: ['zhurong_sp_manhou', 'zhurong_sp_tanluan'],
     liujinliupei: ['liujinliupei_jiusi'],
     zhongyu: ['zhongyu_jiesi'],
@@ -234,6 +236,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     ganning_sp: ['ganning_sp_qixi'],
     zhugejin_xing: ['zhugejin_xing_zunjian'],
     zhaoyun_shi: ['zhaoyun_shi_zhenyi'],
+    yangfeng: ['yangfeng_xuetu'],
     dengai_shan: ['dengai_shan_piqi'],
     wangjun_shan: ['wangjun_shan_chengliu'],
     zhenji_shan: ['zhenji_shan_chengxian'],
@@ -432,7 +435,7 @@ export function acquiredSkillDefs(general: GeneralClientView): SkillDef[] {
         // （乱武、陷阵、绝进…）。只认 type 会让评荐授予的这类技能拿到手却没有按钮，
         // 玩家只能看着技能名干等——它们本来正是「该时机能发动」的那一批。
         if (!def || !(def.type === SkillType.ACTIVE || def.trigger === SkillTrigger.ACTIVE)) continue
-        out.push({ id: def.id, name: def.name, desc: def.description })
+        out.push({ id: def.id, name: def.name, desc: def.description, type: def.type, kingdomOnly: def.kingdomOnly })
     }
     return out
 }

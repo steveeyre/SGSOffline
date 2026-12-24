@@ -5,9 +5,9 @@
 
 ## 总览
 
-- 技能总数：**1064**
-- 已覆盖（有触发 + 有断言）：**891 / 1064**（83.7%）
-- 未覆盖：**173**（missing-id 173 / missing-assert 0 / both 0）
+- 技能总数：**1167**
+- 已覆盖（有触发 + 有断言）：**1005 / 1167**（86.1%）
+- 未覆盖：**162**（missing-id 162 / missing-assert 0 / both 0）
 
 ## 已覆盖技能
 
@@ -34,7 +34,9 @@
 | 清约 | cangci_qingyue | ✓ | ✓ |
 | 抑挫 | cangci_yicuo | ✓ | ✓ |
 | 慷忾 | caoang_kangkai | ✓ | ✓ |
+| 横槊 | caocao_hengshuo | ✓ | ✓ |
 | 奸雄 | caocao_jianxiong | ✓ | ✓ |
+| 横槊 | caocao_jie_hengshuo | ✓ | ✓ |
 | 奸雄 | caocao_jie_jianxiong | ✓ | ✓ |
 | 清正 | caocao_jie_qingzheng | ✓ | ✓ |
 | 述志 | caocao_jie_shuzhi | ✓ | ✓ |
@@ -43,11 +45,17 @@
 | 称象 | caochong_shu_chengxiang | ✓ | ✓ |
 | 仁心 | caochong_shu_renxin | ✓ | ✓ |
 | 缮甲 | caochun_shanjia | ✓ | ✓ |
+| 惊惧 | caofang_jingju | ✓ | ✓ |
+| 危坠 | caofang_weizhui | ✓ | ✓ |
+| 诏图 | caofang_zhaotu | ✓ | ✓ |
 | 决讨 | caomao_juetao | ✓ | ✓ |
 | 潜龙 | caomao_qianlong | ✓ | ✓ |
 | 决进 | caomao_sp_juejin | ✓ | ✓ |
 | 潜龙 | caomao_sp_qianlong | ✓ | ✓ |
+| 助势 | caomao_sp_zhushi | ✓ | ✓ |
+| 助势 | caomao_zhushi | ✓ | ✓ |
 | 放逐 | caopi_jie_fangzhu | ✓ | ✓ |
+| 举才 | caopi_jie_jucai | ✓ | ✓ |
 | 行殇 | caopi_jie_xingshang | ✓ | ✓ |
 | 佯北 | caoren_bangbei | ✓ | ✓ |
 | 励战 | caoren_lizhan | ✓ | ✓ |
@@ -57,6 +65,7 @@
 | 阴锋 | caoren_yinfeng | ✓ | ✓ |
 | 恢拓 | caorui_huituo | ✓ | ✓ |
 | 明鉴 | caorui_mingjian | ✓ | ✓ |
+| 兴衰 | caorui_xingshuai | ✓ | ✓ |
 | 覆斗 | caoshuang_mou_fudou | ✓ | ✓ |
 | 渐专 | caoshuang_mou_jianzhuan | ✓ | ✓ |
 | 擅专 | caoshuang_shanzhuan | ✓ | ✓ |
@@ -98,8 +107,13 @@
 | 督佐 | chengpu_shi_duzuo | ✓ | ✓ |
 | 从势 | chengui_congshi | ✓ | ✓ |
 | 营图 | chengui_yingtu | ✓ | ✓ |
+| 贲育 | chengyu_benyu | ✓ | ✓ |
 | 设伏 | chengyu_shefu | ✓ | ✓ |
+| 贲育 | chengyu_sp_benyu | ✓ | ✓ |
+| 设伏 | chengyu_sp_shefu | ✓ | ✓ |
 | 笔伐 | chenlin_bifa | ✓ | ✓ |
+| 邀作 | chenlin_mou_yaozuo | ✓ | ✓ |
+| 撰文 | chenlin_mou_zhuanwen | ✓ | ✓ |
 | 颂词 | chenlin_songci | ✓ | ✓ |
 | 法恩 | chenqun_faen | ✓ | ✓ |
 | 品第 | chenqun_pindi | ✓ | ✓ |
@@ -108,8 +122,11 @@
 | 法恩 | chenqun_sp_faen | ✓ | ✓ |
 | 革制 | chenqun_zu_gezhi | ✓ | ✓ |
 | 明典 | chenqun_zu_mingdian | ✓ | ✓ |
+| 擎北 | chenshi_qingbei | ✓ | ✓ |
 | 动虚 | chentai_zu_dongxu | ✓ | ✓ |
 | 奋剑 | chentai_zu_fenjian | ✓ | ✓ |
+| 仇隙 | chenzhi_chouxi | ✓ | ✓ |
+| 权势 | chenzhi_quanshi | ✓ | ✓ |
 | 领戍 | chunyuqiong_mou_lingshu | ✓ | ✓ |
 | 顽抗 | chunyuqiong_mou_wankang | ✓ | ✓ |
 | 雅俊 | cuiyan_yajun | ✓ | ✓ |
@@ -118,8 +135,6 @@
 | 国色 | daqiao_jie_guose | ✓ | ✓ |
 | 流离 | daqiao_jie_liuli | ✓ | ✓ |
 | 流离 | daqiao_liuli | ✓ | ✓ |
-| 国色 | daqiao_mou_guose | ✓ | ✓ |
-| 流离 | daqiao_mou_liuli | ✓ | ✓ |
 | 急袭 | dengai_jixi | ✓ | ✓ |
 | 辟奇 | dengai_shan_piqi | ✓ | ✓ |
 | 军屯 | dengai_sp_juntun | ✓ | ✓ |
@@ -128,11 +143,16 @@
 | 修好 | dengzhi_xiuhao | ✓ | ✓ |
 | 狞恶 | dianwei_jie_ninge | ✓ | ✓ |
 | 强袭 | dianwei_jie_qiangxi | ✓ | ✓ |
+| 亢勇 | dianwei_mou_kangyong | ✓ | ✓ |
+| 狂战 | dianwei_mou_kuangzhan | ✓ | ✓ |
 | 闭月 | diaochan_biyue | ✓ | ✓ |
 | 闭月 | diaochan_jie_biyue | ✓ | ✓ |
 | 离魂 | diaochan_jie_lihun | ✓ | ✓ |
 | 巧计 | diaochan_jie_qiaoji | ✓ | ✓ |
 | 离间 | diaochan_lijian | ✓ | ✓ |
+| 绯祸 | diaochan_shen_feihuo | ✓ | ✓ |
+| 迷朦 | diaochan_shen_mimeng | ✓ | ✓ |
+| 神魅 | diaochan_shen_shenmei | ✓ | ✓ |
 | 秘会 | diaochan_sp_mihui | ✓ | ✓ |
 | 死志 | diaochan_sp_sizhi | ✓ | ✓ |
 | 短兵 | dingfeng_duanbing | ✓ | ✓ |
@@ -149,8 +169,11 @@
 | 秉正 | dongyun_bingzheng | ✓ | ✓ |
 | 舍宴 | dongyun_sheyan | ✓ | ✓ |
 | 妙略 | dongzhao_miaolue | ✓ | ✓ |
+| 先略 | dongzhao_sp_xianlve | ✓ | ✓ |
+| 造王 | dongzhao_sp_zaowang | ✓ | ✓ |
 | 迎驾 | dongzhao_yingjia | ✓ | ✓ |
 | 崩坏 | dongzhuo_banghuai | ✓ | ✓ |
+| 暴虐 | dongzhuo_baonue | ✓ | ✓ |
 | 横征 | dongzhuo_hengzheng | ✓ | ✓ |
 | 酒色 | dongzhuo_jiuse | ✓ | ✓ |
 | 暴袭 | dongzhuo_xing_baoxi | ✓ | ✓ |
@@ -206,7 +229,8 @@
 | 雪恨 | guanyinping_xuehen | ✓ | ✓ |
 | 武圣 | guanyu_jie_wusheng | ✓ | ✓ |
 | 义绝 | guanyu_jie_yijue | ✓ | ✓ |
-| 威临 | guanyu_mou_weilin | ✓ | ✓ |
+| 倨傲 | guanyu_mou_juao | ✓ | ✓ |
+| 威势 | guanyu_mou_weishi | ✓ | ✓ |
 | 武圣 | guanyu_sp_wusheng | ✓ | ✓ |
 | 武圣 | guanyu_wusheng | ✓ | ✓ |
 | 忠义 | guanyu_zhongyi | ✓ | ✓ |
@@ -230,10 +254,18 @@
 | 勇略 | hanhaoshihuan_yonglue | ✓ | ✓ |
 | 整备 | haozhao_zhengbei | ✓ | ✓ |
 | 镇骨 | haozhao_zhengu | ✓ | ✓ |
+| 延祸 | hejin_yanhuo | ✓ | ✓ |
+| 诏兵 | hejin_zhaobing | ✓ | ✓ |
+| 诛宦 | hejin_zhuhuan | ✓ | ✓ |
 | 绮胄 | heqi_shi_qizhou | ✓ | ✓ |
 | 闪袭 | heqi_shi_shanxi | ✓ | ✓ |
 | 戚乱 | hetaihou_qiluan | ✓ | ✓ |
 | 鸩毒 | hetaihou_zhendu | ✓ | ✓ |
+| 清谈 | heyan_qingtan | ✓ | ✓ |
+| 崖柴 | heyan_yaichai | ✓ | ✓ |
+| 解阵 | huangchengyan_jiezhen | ✓ | ✓ |
+| 隐世 | huangchengyan_yinshi | ✓ | ✓ |
+| 择才 | huangchengyan_zecai | ✓ | ✓ |
 | 奋钺 | huangfusong_fenyue | ✓ | ✓ |
 | 焰靖 | huangfusong_yanjing | ✓ | ✓ |
 | 苦肉 | huanggai_jie_kurou | ✓ | ✓ |
@@ -266,6 +298,8 @@
 | 竭御 | huojun_jieyu | ✓ | ✓ |
 | 伺攻 | huojun_sigong | ✓ | ✓ |
 | 继锋 | huoyi_jifeng | ✓ | ✓ |
+| 安境 | huzun_anjing | ✓ | ✓ |
+| 斩涛 | huzun_zhantao | ✓ | ✓ |
 | 盗书 | jianggan_daoshu | ✓ | ✓ |
 | 急辩 | jianggan_mou_jibian | ✓ | ✓ |
 | 对辩 | jianggan_sp_duibian | ✓ | ✓ |
@@ -281,6 +315,8 @@
 | 困奋 | jiangwei_mou_kunfen | ✓ | ✓ |
 | 燃己 | jiangwei_mou_ranji | ✓ | ✓ |
 | 逐日 | jiangwei_mou_zhuri | ✓ | ✓ |
+| 暗计 | jiangwei_sp_anji | ✓ | ✓ |
+| 幽复 | jiangwei_sp_youfu | ✓ | ✓ |
 | 挑衅 | jiangwei_tiaoxin | ✓ | ✓ |
 | 志继 | jiangwei_zhiji | ✓ | ✓ |
 | 巧说 | jianyong_qiaoshuo | ✓ | ✓ |
@@ -292,6 +328,8 @@
 | 帷幕 | jiaxu_sp_weimu | ✓ | ✓ |
 | 完杀 | jiaxu_wansha | ✓ | ✓ |
 | 帷幕 | jiaxu_weimu | ✓ | ✓ |
+| 酖毒 | jiping_dandu | ✓ | ✓ |
+| 指誓 | jiping_zhishi | ✓ | ✓ |
 | 渐营 | jushou_jianying | ✓ | ✓ |
 | 渐营 | jushou_jie_jianying | ✓ | ✓ |
 | 矢北 | jushou_jie_shibei | ✓ | ✓ |
@@ -301,6 +339,9 @@
 | 下书 | kanze_xiashu | ✓ | ✓ |
 | 荐降 | kuailiang_jiandjiang | ✓ | ✓ |
 | 审时 | kuailiang_shenshi | ✓ | ✓ |
+| 化萍 | laiyinger_huaping | ✓ | ✓ |
+| ☆沙舞 | laiyinger_shawu | ✓ | ✓ |
+| 绡舞 | laiyinger_xiaowu | ✓ | ✓ |
 | 共护 | lechen_gonghu | ✓ | ✓ |
 | 破锐 | lechen_porui | ✓ | ✓ |
 | 催进 | lejiu_cuijin | ✓ | ✓ |
@@ -328,11 +369,13 @@
 | 流转 | liuba_liuzhuan | ✓ | ✓ |
 | 激将 | liubei_jie_jijiang | ✓ | ✓ |
 | 仁德 | liubei_jie_rende | ✓ | ✓ |
+| 激将 | liubei_jijiang | ✓ | ✓ |
 | 仁德 | liubei_rende | ✓ | ✓ |
 | 乘变 | liubei_sp_chengbian | ✓ | ✓ |
 | 辖命 | liubian_xiaming | ✓ | ✓ |
 | 自守 | liubiao_zishou | ✓ | ✓ |
 | 宗室 | liubiao_zongshi | ✓ | ✓ |
+| 勤王 | liuchen_qinwang | ✓ | ✓ |
 | 战绝 | liuchen_zhanjue | ✓ | ✓ |
 | 侵凌 | liufeng_qinling | ✓ | ✓ |
 | 怀兵 | liufeng_sp_huaibing | ✓ | ✓ |
@@ -345,10 +388,12 @@
 | 屯江 | liuqi_tunjiang | ✓ | ✓ |
 | 问计 | liuqi_wenji | ✓ | ✓ |
 | 放权 | liushan_jie_fangquan | ✓ | ✓ |
+| 若愚 | liushan_jie_ruoyu | ✓ | ✓ |
 | 享乐 | liushan_jie_xiangle | ✓ | ✓ |
 | 密诏 | liuxie_mizhao | ✓ | ✓ |
 | 天命 | liuxie_tianming | ✓ | ✓ |
 | 立牧 | liuyan_limu | ✓ | ✓ |
+| 通绝 | liuyan_tongjue | ✓ | ✓ |
 | 狭局 | liuyao_xiaju | ✓ | ✓ |
 | 野破 | liuyao_yepo | ✓ | ✓ |
 | 封乡 | liuyong_fengxiang | ✓ | ✓ |
@@ -372,6 +417,8 @@
 | 筑围 | lukang_shan_zhuwei | ✓ | ✓ |
 | 筑围 | lukang_zhuwei | ✓ | ✓ |
 | 孤城 | lukang_zu_gucheng | ✓ | ✓ |
+| 举策 | luotong_mou_juce | ✓ | ✓ |
+| 抗明 | luotong_mou_kangming | ✓ | ✓ |
 | 带砺 | luoxian_daili | ✓ | ✓ |
 | 果毅 | luoxian_sp_guoyi | ✓ | ✓ |
 | 缔盟 | lusu_jie_dimeng | ✓ | ✓ |
@@ -388,14 +435,17 @@
 | 泽烈 | lutan_zu_zelie | ✓ | ✓ |
 | 连营 | luxun_jie_lianying | ✓ | ✓ |
 | 谦逊 | luxun_jie_qianxun | ✓ | ✓ |
-| 待劳 | luxun_mou_dailao | ✓ | ✓ |
-| 诱进 | luxun_mou_yujin | ✓ | ✓ |
+| 隽谋 | luxun_mou_junmou | ✓ | ✓ |
+| 绽炎 | luxun_mou_zhanyan | ✓ | ✓ |
+| 待劳 | luxun_shan_dailao | ✓ | ✓ |
+| 诱进 | luxun_shan_yujin | ✓ | ✓ |
 | 谄谀 | luxun_sp_chanju | ✓ | ✓ |
 | 从风 | luxun_sp_congfeng | ✓ | ✓ |
 | 润微 | luyusheng_runwei | ✓ | ✓ |
 | 坚白 | luyusheng_zu_jianbai | ✓ | ✓ |
 | 拾昔 | luyusheng_zu_shixi | ✓ | ✓ |
 | 清忠 | luzhi_qingzhong | ✓ | ✓ |
+| 卫境 | luzhi_weijing | ✓ | ✓ |
 | 请君 | lvboshe_qingjun | ✓ | ✓ |
 | 设伏 | lvboshe_shefu | ✓ | ✓ |
 | 利驭 | lvbu_jie_liyu | ✓ | ✓ |
@@ -418,8 +468,8 @@
 | 攻心 | lvmeng_jie_gongxin | ✓ | ✓ |
 | 克己 | lvmeng_jie_keji | ✓ | ✓ |
 | 勤学 | lvmeng_jie_qinxue | ✓ | ✓ |
-| 夺荆 | lvmeng_mou_duojing | ✓ | ✓ |
-| 克己 | lvmeng_mou_keji | ✓ | ✓ |
+| 英博 | lvmeng_mou_yingbo | ✓ | ✓ |
+| 博图 | lvmeng_sp_botu | ✓ | ✓ |
 | 揭江 | lvmeng_sp_jiejiang | ✓ | ✓ |
 | 铁骑 | machao_jie_tieqi | ✓ | ✓ |
 | 马术 | machao_mashu | ✓ | ✓ |
@@ -455,6 +505,9 @@
 | 豪义 | mouzhangxiu_haoyi | ✓ | ✓ |
 | 鞬出 | pangde_jianchu | ✓ | ✓ |
 | 鞬出 | pangde_jie_jianchu | ✓ | ✓ |
+| 和洽 | pangdegong_heqia | ✓ | ✓ |
+| 隐逸 | pangdegong_yinyi | ✓ | ✓ |
+| 刚简 | panghong_gangjian | ✓ | ✓ |
 | 评骘 | panghong_pingzhi | ✓ | ✓ |
 | 覆火 | pangtong_fuhuo | ✓ | ✓ |
 | 连环 | pangtong_lianhuan | ✓ | ✓ |
@@ -490,6 +543,7 @@
 | 蒺藜 | shamoke_jili | ✓ | ✓ |
 | 狂暴 | shenlvbu_kuangbao | ✓ | ✓ |
 | 备战 | shenpei_beizhan | ✓ | ✓ |
+| 集军 | shu_zhangliang_jijun | ✓ | ✓ |
 | 去疾 | simalang_quji | ✓ | ✓ |
 | 反馈 | simayi_fankui | ✓ | ✓ |
 | 鬼才 | simayi_guicai | ✓ | ✓ |
@@ -503,11 +557,20 @@
 | 连破 | simayi_shen_lianpo | ✓ | ✓ |
 | 完杀 | simayi_shen_wansha | ✓ | ✓ |
 | 制衡 | simayi_shen_zhiheng | ✓ | ✓ |
+| 伏枭 | simayi_sp_fuxiao | ✓ | ✓ |
+| 蓄逆 | simayi_sp_xuying | ✓ | ✓ |
+| 荡异 | simazhao_dangyi | ✓ | ✓ |
+| 谦吞 | simazhao_qiantun | ✓ | ✓ |
+| 威肆 | simazhao_weisi | ✓ | ✓ |
+| 挟征 | simazhao_xiezheng | ✓ | ✓ |
+| 昭凶 | simazhao_zhaoxiong | ✓ | ✓ |
 | 良助 | sp_sunshangxiang_liangzhu | ✓ | ✓ |
 | 魂姿 | sunce_hunzi | ✓ | ✓ |
 | 激昂 | sunce_jiang | ✓ | ✓ |
 | 魂姿 | sunce_jie_hunzi | ✓ | ✓ |
 | 激昂 | sunce_jie_jiang | ✓ | ✓ |
+| 立军 | sunce_jie_lijun | ✓ | ✓ |
+| 立军 | sunce_lijun | ✓ | ✓ |
 | 戮连 | sunchen_shi_lulian | ✓ | ✓ |
 | 逆固 | sunchen_shi_nigu | ✓ | ✓ |
 | 自固 | sunchen_zigu | ✓ | ✓ |
@@ -519,18 +582,23 @@
 | 英魂 | sunjian_yinghun | ✓ | ✓ |
 | 掣政 | sunliang_jie_chezheng | ✓ | ✓ |
 | 溃诛 | sunliang_jie_kuizhu | ✓ | ✓ |
+| 骄矜 | sunluban_jie_jiaojin | ✓ | ✓ |
+| 谮毁 | sunluban_jie_zengling | ✓ | ✓ |
 | 魅步 | sunluyu_meibu | ✓ | ✓ |
 | 穆穆 | sunluyu_mumu | ✓ | ✓ |
 | 谦雅 | sunqian_jie_qianya | ✓ | ✓ |
 | 说盟 | sunqian_jie_shuomeng | ✓ | ✓ |
 | 谦雅 | sunqian_qianya | ✓ | ✓ |
 | 说盟 | sunqian_shuomeng | ✓ | ✓ |
+| 任能 | sunquan_jing_renneng | ✓ | ✓ |
 | 制衡 | sunquan_jing_zhiheng | ✓ | ✓ |
+| 任能 | sunquan_renneng | ✓ | ✓ |
 | 持纲 | sunquan_shen_chigang | ✓ | ✓ |
 | 帝力 | sunquan_shen_dianli | ✓ | ✓ |
 | 权道 | sunquan_shen_quandao | ✓ | ✓ |
 | 圣质 | sunquan_shen_shengzhi | ✓ | ✓ |
 | 驭衡 | sunquan_shen_yuheng | ✓ | ✓ |
+| 任能 | sunquan_sp_renneng | ✓ | ✓ |
 | 制衡 | sunquan_sp_zhiheng | ✓ | ✓ |
 | 承帆 | sunquan_zhi_chengfan | ✓ | ✓ |
 | 镇舷 | sunquan_zhi_zhenxian | ✓ | ✓ |
@@ -539,8 +607,11 @@
 | 枭姬 | sunshangxiang_jie_xiaoji | ✓ | ✓ |
 | 结姻 | sunshangxiang_jieyin | ✓ | ✓ |
 | 枭姬 | sunshangxiang_xiaoji | ✓ | ✓ |
+| 闺忌 | sunshangxiang_xing_guiji | ✓ | ✓ |
+| 骄豪 | sunshangxiang_xing_jiaohao | ✓ | ✓ |
 | 弼政 | sunshao_bizheng | ✓ | ✓ |
 | 佚典 | sunshao_yidian | ✓ | ✓ |
+| 诏缚 | sunxiu_jie_zhaofu | ✓ | ✓ |
 | 兴学 | sunxiu_xingxue | ✓ | ✓ |
 | 宴诛 | sunxiu_yanzhu | ✓ | ✓ |
 | 魂姿 | sunyi_hunzi | ✓ | ✓ |
@@ -574,6 +645,7 @@
 | 进趋 | wangji_jinqu | ✓ | ✓ |
 | 奇制 | wangji_qizhi | ✓ | ✓ |
 | 乘流 | wangjun_shan_chengliu | ✓ | ✓ |
+| 秘备 | wangling_mibei | ✓ | ✓ |
 | 驳龙 | wangling_zu_bolong | ✓ | ✓ |
 | 简远 | wanglun_zu_jianyuan | ✓ | ✓ |
 | 求心 | wanglun_zu_qiuxin | ✓ | ✓ |
@@ -582,6 +654,9 @@
 | 中流 | wangmingshan_zu_zhongliu | ✓ | ✓ |
 | 兵略 | wangping_binglue | ✓ | ✓ |
 | 飞军 | wangping_feijun | ✓ | ✓ |
+| 丰姿 | wangrong_fengzi | ✓ | ✓ |
+| 赋颂 | wangrong_fusong | ✓ | ✓ |
+| 吉占 | wangrong_jizhan | ✓ | ✓ |
 | 秘计 | wangyi_jie_miji | ✓ | ✓ |
 | 贞烈 | wangyi_jie_zhenlie | ✓ | ✓ |
 | 秘计 | wangyi_miji | ✓ | ✓ |
@@ -589,6 +664,8 @@
 | 率俭 | wangyuanji_shuaijian | ✓ | ✓ |
 | 解悬 | wangyun_zu_jiexuan | ✓ | ✓ |
 | 铭戒 | wangyun_zu_mingjie | ✓ | ✓ |
+| 惑众 | weifeng_huozhong | ✓ | ✓ |
+| 蛀国 | weifeng_zhuguo | ✓ | ✓ |
 | 神品 | weiguan_shenpin | ✓ | ✓ |
 | 忠允 | weiguan_zhongyun | ✓ | ✓ |
 | 奇谋 | weiyan_qimou | ✓ | ✓ |
@@ -596,6 +673,8 @@
 | 壮誓 | weiyan_shi_zhuangshi | ✓ | ✓ |
 | 烈节 | weizi_liejie | ✓ | ✓ |
 | 援资 | weizi_yuanzi | ✓ | ✓ |
+| 连战 | wenchou_xing_lianzhan | ✓ | ✓ |
+| 威名 | wenchou_xing_weiming | ✓ | ✓ |
 | 庇部 | wenpin_sp_bibu | ✓ | ✓ |
 | 金汤 | wenpin_sp_jintang | ✓ | ✓ |
 | 守御 | wenpin_yushou | ✓ | ✓ |
@@ -610,6 +689,8 @@
 | 火计 | wolong_jie_huoji | ✓ | ✓ |
 | 看破 | wolong_jie_kanpo | ✓ | ✓ |
 | 斩钉 | wuban_zu_zhanding | ✓ | ✓ |
+| 绝忾 | wufu_juekai | ✓ | ✓ |
+| 忠锷 | wufu_zhonge | ✓ | ✓ |
 | 补益 | wuguotai_jie_buyi | ✓ | ✓ |
 | 甘露 | wuguotai_jie_ganlu | ✓ | ✓ |
 | 合击 | wujing_heji | ✓ | ✓ |
@@ -625,6 +706,8 @@
 | 刚烈 | xiahoudun_mou_ganglie | ✓ | ✓ |
 | 清俭 | xiahoudun_mou_qingjian | ✓ | ✓ |
 | 清俭 | xiahoudun_qingjian | ✓ | ✓ |
+| 裂胆 | xiahoujie_liedan | ✓ | ✓ |
+| 壮胆 | xiahoujie_zhuangdan | ✓ | ✓ |
 | 奋剑 | xiahourong_fenjian | ✓ | ✓ |
 | 樵拾 | xiahoushi_qiaoshi | ✓ | ✓ |
 | 神速 | xiahouyuan_jie_shensu | ✓ | ✓ |
@@ -638,6 +721,8 @@
 | 天香 | xiaoqiao_tianxiang | ✓ | ✓ |
 | 锦帆 | xingganning_jinfan | ✓ | ✓ |
 | 射却 | xingganning_sheque | ✓ | ✓ |
+| 才鉴 | xinxianying_caijian | ✓ | ✓ |
+| 诫节 | xinxianying_jieji | ✓ | ✓ |
 | 耽意 | xizheng_danyi | ✓ | ✓ |
 | 文灿 | xizheng_wenkan | ✓ | ✓ |
 | 筹策 | xizhicai_chouce | ✓ | ✓ |
@@ -716,6 +801,8 @@
 | 轻袭 | xuyou_sp_qingxi | ✓ | ✓ |
 | 保城 | yanfuren_baocheng | ✓ | ✓ |
 | 长醉 | yanfuren_changzui | ✓ | ✓ |
+| 谗逆 | yanfuren_sp_channi | ✓ | ✓ |
+| 匿伏 | yanfuren_sp_nifu | ✓ | ✓ |
 | 去惑 | yang_zu_quhuo | ✓ | ✓ |
 | 间难 | yangbiao_zu_jiannan | ✓ | ✓ |
 | 去惑 | yangbiao_zu_quhuo | ✓ | ✓ |
@@ -726,6 +813,8 @@
 | 歧抉 | yangfeng_mou_qijue | ✓ | ✓ |
 | 挟势 | yangfeng_mou_xieshi | ✓ | ✓ |
 | 逐波 | yangfeng_mou_zhuobo | ✓ | ✓ |
+| 威命 | yangfeng_weiming | ✓ | ✓ |
+| 血途 | yangfeng_xuetu | ✓ | ✓ |
 | 崇信 | yanghu_chongxin | ✓ | ✓ |
 | 卫戍 | yanghu_weishu | ✓ | ✓ |
 | 弘仪 | yanghuiyu_hongyi | ✓ | ✓ |
@@ -739,8 +828,17 @@
 | 狷狭 | yangyi_xiaan | ✓ | ✓ |
 | 苦渡 | yangzhong_zu_kudu | ✓ | ✓ |
 | 双雄 | yanliang_shuangxiong | ✓ | ✓ |
+| 促狭 | yanliang_xing_cuxia | ✓ | ✓ |
+| 骁决 | yanliang_xing_xiaojue | ✓ | ✓ |
+| 仇讨 | yanrou_choutao | ✓ | ✓ |
+| 襄戌 | yanrou_xiangxu | ✓ | ✓ |
 | 拒战 | yanyan_jie_juzhan | ✓ | ✓ |
 | 拒战 | yanyan_juzhan | ✓ | ✓ |
+| 乱击 | yuanshao_jie_luanji | ✓ | ✓ |
+| 血裔 | yuanshao_jie_xueyi | ✓ | ✓ |
+| 矜名 | yuanshu_mou_jinming | ✓ | ✓ |
+| 伪帝 | yuanshu_mou_weidi | ✓ | ✓ |
+| 枭噬 | yuanshu_mou_xiaoshi | ✓ | ✓ |
 | 骁果 | yuejin_jie_xiaoguo | ✓ | ✓ |
 | 骁果 | yuejin_xiaoguo | ✓ | ✓ |
 | 直言 | yufan_jie_zhiyan | ✓ | ✓ |
@@ -754,6 +852,8 @@
 | 厉行 | yujin_sp_lixing | ✓ | ✓ |
 | 贪生 | yujin_sp_tansheng | ✓ | ✓ |
 | 积粟 | zaozhi_jisu | ✓ | ✓ |
+| 残肆 | zerong_cansi | ✓ | ✓ |
+| 佛宗 | zerong_fozong | ✓ | ✓ |
 | 惩凶 | zhangbu_chengxiong | ✓ | ✓ |
 | 妄专 | zhangbu_wangzhuan | ✓ | ✓ |
 | 翦灭 | zhangchunhua_jianmie | ✓ | ✓ |
@@ -761,6 +861,8 @@
 | 伤逝 | zhangchunhua_shangshi | ✓ | ✓ |
 | 咆哮 | zhangfei_jie_paoxiao | ✓ | ✓ |
 | 咆哮 | zhangfei_paoxiao | ✓ | ✓ |
+| 暴喝 | zhangfei_sp_baohe | ✓ | ✓ |
+| 虚势 | zhangfei_sp_xushi | ✓ | ✓ |
 | 替身 | zhangfei_tishen | ✓ | ✓ |
 | 巧变 | zhanghe_jing_qiaobian | ✓ | ✓ |
 | 穷途 | zhanghe_shan_qiongtu | ✓ | ✓ |
@@ -773,10 +875,13 @@
 | 剑合 | zhanghua_jianhe | ✓ | ✓ |
 | 鬼道 | zhangjiao_guidao | ✓ | ✓ |
 | 鬼道 | zhangjiao_jie_guidao | ✓ | ✓ |
+| 黄天 | zhangjiao_jie_huangtian | ✓ | ✓ |
 | 雷击 | zhangjiao_jie_leiji | ✓ | ✓ |
 | 雷击 | zhangjiao_leiji | ✓ | ✓ |
 | 天启 | zhangjiao_zhi_tianqi | ✓ | ✓ |
 | 众信 | zhangjiao_zhi_zhongxin | ✓ | ✓ |
+| 方统 | zhangliang_fangtong | ✓ | ✓ |
+| 集军 | zhangliang_jijun | ✓ | ✓ |
 | 突袭 | zhangliao_jie_tuxi | ✓ | ✓ |
 | 登锋 | zhangliao_mou_dengfeng | ✓ | ✓ |
 | 突袭 | zhangliao_mou_tuxi | ✓ | ✓ |
@@ -786,10 +891,14 @@
 | 夺锐 | zhangliao_shen_duorui | ✓ | ✓ |
 | 突袭 | zhangliao_tuxi | ✓ | ✓ |
 | 威风 | zhangliao_xing_weifeng | ✓ | ✓ |
+| 掠城 | zhangmancheng_luecheng | ✓ | ✓ |
+| 螽集 | zhangmancheng_zhongji | ✓ | ✓ |
 | 捐往 | zhangni_juanwang | ✓ | ✓ |
 | 滔乱 | zhangrang_taoluan | ✓ | ✓ |
 | 蠹害 | zhangrang_xing_duhai | ✓ | ✓ |
 | 令色 | zhangrang_xing_lingse | ✓ | ✓ |
+| 穿心 | zhangren_chuanxin | ✓ | ✓ |
+| 伏匿 | zhangren_funi | ✓ | ✓ |
 | 强识 | zhangsong_qiangshi | ✓ | ✓ |
 | 献图 | zhangsong_xiantu | ✓ | ✓ |
 | 枪舞 | zhangxingcai_qiangwu | ✓ | ✓ |
@@ -822,6 +931,7 @@
 | 强峙 | zhenghun_qiangzhi | ✓ | ✓ |
 | 洛神 | zhenji_jie_luoshen | ✓ | ✓ |
 | 洛神 | zhenji_luoshen | ✓ | ✓ |
+| 倾国 | zhenji_qingguo | ✓ | ✓ |
 | 称贤 | zhenji_shan_chengxian | ✓ | ✓ |
 | 排异 | zhonghui_paiyi | ✓ | ✓ |
 | 权计 | zhonghui_quanji | ✓ | ✓ |
@@ -856,6 +966,8 @@
 | 纷势 | zhuge_zu_fenshi | ✓ | ✓ |
 | 抚驭 | zhugedan_zu_fuyu | ✓ | ✓ |
 | 矫节 | zhugedan_zu_jiaojie | ✓ | ✓ |
+| 祈禳 | zhugeguo_qirang | ✓ | ✓ |
+| 羽化 | zhugeguo_yuhua | ✓ | ✓ |
 | 扶摇 | zhugeguo_zu_fuyao | ✓ | ✓ |
 | 弘援 | zhugejin_hongyuan | ✓ | ✓ |
 | 缓释 | zhugejin_huanshi | ✓ | ✓ |
@@ -891,6 +1003,8 @@
 | 摧破 | zhujun_cuipo | ✓ | ✓ |
 | 分敌 | zhujun_shan_fendi | ✓ | ✓ |
 | 拒降 | zhujun_shan_jujiang | ✓ | ✓ |
+| 辞虑 | zhupeilan_cilv | ✓ | ✓ |
+| 痛悼 | zhupeilan_tongdao | ✓ | ✓ |
 | 胆守 | zhuran_danshou | ✓ | ✓ |
 | 截路 | zhuran_mou_jielu | ✓ | ✓ |
 | 长标 | zhurong_changbiao | ✓ | ✓ |
@@ -920,9 +1034,7 @@
 | 丰积 | chendeng_fengji | missing-id |
 | 畜鸣 | chengji_chuming | missing-id |
 | 疠火 | chengpu_lihuo | missing-id |
-| 贲育 | chengyu_benyu | missing-id |
 | 定品 | chenqun_sp_dingpin | missing-id |
-| 擎北 | chenshi_qingbei | missing-id |
 | 骤临 | dengai_shan_zhoushuo | missing-id |
 | 凿险 | dengai_zaoxian | missing-id |
 | 翦羽 | dingfeng_xing_jianyu | missing-id |
@@ -933,7 +1045,7 @@
 | 剿狄 | gongsunzan_mou_jiaodi | missing-id |
 | 义从 | gongsunzan_yicong | missing-id |
 | 义继 | guanping_sp_yiji | missing-id |
-| 夺首 | guanyu_mou_duoshou | missing-id |
+| 冠武 | guanyu_mou_guanwu | missing-id |
 | 义绝 | guanyu_sp_yijue | missing-id |
 | 遗计 | guojia_mou_yiji | missing-id |
 | 芳踪 | huaman_fangzong | missing-id |
@@ -965,12 +1077,10 @@
 | 进谏 | luotong_jinjian | missing-id |
 | 仁政 | luotong_renzheng | missing-id |
 | 赈济 | lusu_sp_zhenji | missing-id |
-| 逐北 | luxun_mou_zhubei | missing-id |
+| 逐北 | luxun_shan_zhubei | missing-id |
 | 藏心 | luyusheng_cangxin | missing-id |
-| 卫境 | luzhi_weijing | missing-id |
 | 无双 | lvbu_mou_wushuang | missing-id |
-| 渡江 | lvmeng_mou_dujiang | missing-id |
-| 博图 | lvmeng_sp_botu | missing-id |
+| 横野 | lvmeng_mou_hengye | missing-id |
 | 克己 | lvmeng_sp_keji | missing-id |
 | 飏驹 | machao_shan_yangju | missing-id |
 | 誓仇 | machao_sp_shicou | missing-id |
@@ -979,7 +1089,6 @@
 | 蛮王 | menghuo_manwang | missing-id |
 | 巨贾 | mizhu_jujia | missing-id |
 | 马术 | pangde_mashu | missing-id |
-| 刚简 | panghong_gangjian | missing-id |
 | 寸目 | pengyang_cunmu | missing-id |
 | 侻失 | pengyang_tuishi | missing-id |
 | 嚣翻 | pengyang_xiaofan | missing-id |
@@ -994,9 +1103,6 @@
 | 鹰视 | simayi_shan_yingshi | missing-id |
 | 拜印 | simayi_shen_baiyin | missing-id |
 | 忍戒 | simayi_shen_renjie | missing-id |
-| 伏枭 | simayi_sp_fuxiao | missing-id |
-| 蓄谋 | simayi_sp_xumou | missing-id |
-| 蓄逆 | simayi_sp_xuying | missing-id |
 | 返乡 | sp_sunshangxiang_fanxiang | missing-id |
 | 备诛 | sunjun_beizhu | missing-id |
 | ☆止息 | sunluyu_zhixi | missing-id |
@@ -1020,8 +1126,6 @@
 | 流兵 | wujing_liubing | missing-id |
 | 贵相 | wuxian_zu_guixiang | missing-id |
 | 穆荫 | wuxian_zu_muyin | missing-id |
-| 裂胆 | xiahoujie_liedan | missing-id |
-| 壮胆 | xiahoujie_zhuangdan | missing-id |
 | 燕语 | xiahoushi_yanyu | missing-id |
 | 神速 | xiahouyuan_sp_shensu | missing-id |
 | 同裳 | xiangchong_tongshang | missing-id |
@@ -1057,7 +1161,6 @@
 | 救主 | zhaoyun_jiuzhu | missing-id |
 | 绝境 | zhaoyun_shen_juejing | missing-id |
 | 武翊 | zhaoyun_shi_wuyi | missing-id |
-| 倾国 | zhenji_qingguo | missing-id |
 | 济乡 | zhenji_shan_jixiang | missing-id |
 | 保族 | zhonghui_zu_baozu | missing-id |
 | 仪法 | zhongyan_yifa | missing-id |

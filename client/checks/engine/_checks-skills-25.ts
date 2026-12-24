@@ -101,6 +101,7 @@ console.log('[界全琮·邀名：询问即算发动，同回合第二次伤害�
         `pending=${pendings(s, 'quancong_yaoming')} yaomingTurn=${qc.yaomingTurn}`)
 
     s.turnSerial = 8
+    qc.hp = 3
     s.pendingResponseQueue = []
     dealDamage(s, cc, qc, 1)
     check('邀名：换一个回合恢复可问', pendings(s, 'quancong_yaoming') === 1,

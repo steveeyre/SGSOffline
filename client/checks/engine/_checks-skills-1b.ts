@@ -685,8 +685,6 @@ console.log('[作威与自固（孙綝）]')
             ['zhangliao_shan', 'zhangliao_shan_zhengbing', () => ({ zhengbinCount: 3 }), '本阶段【整兵】已发动三次'],
             ['yanghu', 'yanghu_chongxin', (key) => ({ chongxinPhaseKey: key }), '本阶段【崇信】已发动'],
             ['tianfeng_shi', 'tianfeng_shi_ganggeng', (key) => ({ ganggengPhaseKey: key }), '本阶段【刚鲠】已发动'],
-            ['lvmeng_mou', 'lvmeng_mou_keji', (key) => ({ kejiDiscardPhase: key, kejiHpPhase: key }),
-                '本阶段【克己】两项均已发动'],
         ]
         for (const [generalId, skillId, marks, want] of cases) {
             const s = build([generalId, 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 137)
@@ -695,7 +693,6 @@ console.log('[作威与自固（孙綝）]')
             const phaseKey = currentPhaseKey(s)
             const g = s.generals[3]
             Object.assign(g, marks(phaseKey))
-            if (skillId === 'lvmeng_mou_keji') g.hand = []
             const got = skillBlockedReason(g, skillId, { turnSerial: s.turnSerial, phaseKey })
             check(`${skillId}：用满后应判定「${want}」`, got === want, got)
         }

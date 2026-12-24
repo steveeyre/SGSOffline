@@ -1,6 +1,6 @@
 /**
  * 乱斗池：诸葛果 / 星文丑 / 星颜良 / 朱佩兰 / 笮融（10 技能）
- * 同时承载曹操/界曹操【护驾】、刘备/界刘备【激将】的主公响应辅助。
+ * 同时承载刘备/界刘备【激将】的主公响应辅助。
  *
  * 口径说明（写入条款表）：
  * - 祈禳获得牌堆中的锦囊时由系统从牌堆中检索一张锦囊牌（牌堆顺序不可见时按牌堆顶顺序取第一张）。
@@ -20,7 +20,7 @@ import {
     TrickType,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { cardFullName } from '../card-utils'
+import { cardFullName, isSlashCard } from '../card-utils'
 import { drawCards } from '../deck'
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
@@ -41,7 +41,6 @@ import { registerDamagePreventHook } from './damage-prevent-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDyingEntryHook } from './dying-hooks'
 import { handleUseCardImpl } from './card-use'
-import { afterDodgeCancelled } from './dodge-response'
 
 export const ZHUGEGUO_QIRANG = 'zhugeguo_qirang'
 export const ZHUGEGUO_YUHUA = 'zhugeguo_yuhua'
@@ -53,7 +52,6 @@ export const ZHUPEILAN_CILV = 'zhupeilan_cilv'
 export const ZHUPEILAN_TONGDAO = 'zhupeilan_tongdao'
 export const ZERONG_CANSI = 'zerong_cansi'
 export const ZERONG_FOZONG = 'zerong_fozong'
-export const CAOCAO_HUJIA_IDS = ['caocao_hujia', 'caocao_jie_hujia']
 export const LIUBEI_JIJIANG_IDS = ['liubei_jijiang', 'liubei_jie_jijiang']
 
 const ASK_QIRANG = 'zhugeguo_qirang_ask'
@@ -64,7 +62,6 @@ const ASK_TONGDAO_TARGET = 'zhupeilan_tongdao_target'
 const ASK_CANSI_TARGET = 'zerong_cansi_target'
 const ASK_FOZONG_PLACE = 'zerong_fozong_place'
 const ASK_FOZONG_CHOOSE = 'zerong_fozong_choose'
-const ASK_HUJIA_PLAY = 'hujia_play'
 const ASK_JIJIANG_PLAY = 'jijiang_play'
 
 function pushAsk(
@@ -705,89 +702,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FOZONG_CHOOSE, ((
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
-// 主公技响应：护驾（曹操/界曹操）与激将（刘备/界刘备）
+// 主公技响应：激将（刘备/界刘备）
 // ═════════════════════════════════════════════════════════════
-
-function findLordAllyCandidates(
-    state: GameState,
-    lord: GeneralInstance,
-    kingdom: string,
-    isDodge: boolean,
-): GeneralInstance[] {
-    return state.generals.filter(g => g.alive && g !== lord
-        && kingdomOf(g) === kingdom
-        && g.hand.some(c => isDodge
-            ? c.name === BasicCardName.DODGE || c.name === BasicCardName.ATTACK && (hasSkill(g, 'zhaoyun_longdan') || hasSkill(g, 'zhaoyun_shen_longhun'))
-            : c.name === BasicCardName.ATTACK))
-}
-
-/** 护驾：主公需要出闪时，询问魏势力其他角色是否为其打出【闪】。返回 true 表示已把后续排队。 */
-export function tryHujiaForDodge(
-    state: GameState,
-    lord: GeneralInstance,
-    ctx: Record<string, unknown>,
-): boolean {
-    const hasHujia = CAOCAO_HUJIA_IDS.some(id => hasSkill(lord, id))
-    if (!hasHujia) return false
-    const candidates = findLordAllyCandidates(state, lord, 'wei', true)
-    if (candidates.length === 0) return false
-    const ids = candidates.map(g => indexOfGeneral(state, g))
-    state.pendingResponseQueue.shift() // 移除当前的 DODGE 询问
-    pushAsk(state, candidates[0], ASK_HUJIA_PLAY, '护驾',
-        `主公【${getGeneralName(lord)}】需要【闪】：是否为其打出【闪】？`,
-        {
-            caocao_hujia_lord_index: indexOfGeneral(state, lord),
-            caocao_hujia_candidates: ids,
-            caocao_hujia_dodge_ctx: ctx,
-            candidateCardIds: candidates[0].hand.filter(c => c.name === BasicCardName.DODGE).map(c => c.id),
-        },
-        [
-            { action: 'play', label: '打出【闪】' },
-            { action: 'decline', label: '不打出' },
-        ],
-    )
-    addLog(state, `【${getGeneralName(lord)}】发动【护驾】，请魏势力角色打出【闪】`)
-    return true
-}
-
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HUJIA_PLAY, ((state, general, pending, data) => {
-    const ctx = skillPendingCtx(pending, 'caocao')
-    const lord = state.generals[ctx.caocao_hujia_lord_index ?? -1]
-    state.pendingResponseQueue.shift()
-    if (!lord?.alive) return
-    const action = actionOf(data)
-    if (action === 'play') {
-        const cardId = pickedIdsOf(data)[0]
-        const card = cardId ? general.hand.find(c => c.id === cardId) : general.hand.find(c => c.name === BasicCardName.DODGE)
-        if (card && card.name === BasicCardName.DODGE) {
-            general.hand.splice(general.hand.indexOf(card), 1)
-            state.discard.push(card)
-            addLog(state, `【${getGeneralName(general)}】为【${getGeneralName(lord)}】【护驾】打出${cardFullName(card)}`)
-            const dodgeCtx = ctx.caocao_hujia_dodge_ctx as any
-            afterDodgeCancelled(state, lord, {
-                attackerGeneralIndex: dodgeCtx?.attackerGeneralIndex ?? -1,
-                attackCard: dodgeCtx?.attackCard,
-            })
-            return
-        }
-    }
-    const rest = (ctx.caocao_hujia_candidates ?? []).filter(i => i !== indexOfGeneral(state, general))
-    const next = rest.map(i => state.generals[i]).find(g => g?.alive && g.hand.some(c => c.name === BasicCardName.DODGE))
-    if (next) {
-        pushAsk(state, next, ASK_HUJIA_PLAY, '护驾',
-            `主公【${getGeneralName(lord)}】需要【闪】：是否为其打出【闪】？`,
-            {
-                caocao_hujia_lord_index: indexOfGeneral(state, lord),
-                caocao_hujia_candidates: rest,
-                caocao_hujia_dodge_ctx: ctx.caocao_hujia_dodge_ctx,
-                candidateCardIds: next.hand.filter(c => c.name === BasicCardName.DODGE).map(c => c.id),
-            },
-            [{ action: 'play', label: '打出【闪】' }, { action: 'decline', label: '不打出' }],
-        )
-    } else {
-        addLog(state, `【${getGeneralName(lord)}】【护驾】没有魏势力角色打出【闪】`)
-    }
-}) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JIJIANG_PLAY, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, 'liubei')
@@ -797,8 +713,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JIJIANG_PLAY, ((s
     if (actionOf(data) === 'play') {
         const cardId = pickedIdsOf(data)[0]
         const card = cardId ? general.hand.find(c => c.id === cardId)
-            : general.hand.find(c => c.name === BasicCardName.ATTACK)
-        if (card && card.name === BasicCardName.ATTACK) {
+            : general.hand.find(c => isSlashCard(c))
+        if (card && isSlashCard(card)) {
             general.hand.splice(general.hand.indexOf(card), 1)
             state.discard.push(card)
             addLog(state, `【${getGeneralName(general)}】为【${getGeneralName(lord)}】【激将】打出${cardFullName(card)}`)
@@ -810,7 +726,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JIJIANG_PLAY, ((s
         }
     }
     const rest = ctx.liubei_jijiang_candidates ?? []
-    const nextIdx = rest.find(i => state.generals[i]?.alive && state.generals[i].hand.some(c => c.name === BasicCardName.ATTACK))
+    const nextIdx = rest.find(i => state.generals[i]?.alive && state.generals[i].hand.some(c => isSlashCard(c)))
     if (nextIdx !== undefined) {
         const next = state.generals[nextIdx]
         const restNext = rest.filter(i => i !== nextIdx)
@@ -820,7 +736,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JIJIANG_PLAY, ((s
                 liubei_jijiang_lord_index: indexOfGeneral(state, lord),
                 liubei_jijiang_candidates: restNext,
                 liubei_jijiang_next_pending: ctx.liubei_jijiang_next_pending,
-                candidateCardIds: next.hand.filter(c => c.name === BasicCardName.ATTACK).map(c => c.id),
+                candidateCardIds: next.hand.filter(c => isSlashCard(c)).map(c => c.id),
             },
             [{ action: 'play', label: '打出【杀】' }, { action: 'decline', label: '不打出' }],
         )

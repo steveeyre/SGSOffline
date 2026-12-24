@@ -23,7 +23,7 @@ import { ensureDeck } from './deck'
 import { getGeneralById, getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { dealDamage } from './game-actions/damage'
-import { hongyanSuit } from './game-actions/base'
+import { hongyanSuit, markCentralCard } from './game-actions/base'
 import { maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
 
 export interface TurnJudgePhaseDeps {
@@ -232,6 +232,7 @@ export function continueDelayedTrickJudge(
         addLog(state, `${cardFullName(card)}对【${getGeneralName(general)}】的效果被无懈可击抵消`)
         general.judgeZone = general.judgeZone.filter(c => c.id !== card.id)
         state.discard.push(card)
+        markCentralCard(state, card)
         resolveMoukuiJingAfter(state, card)
     } else {
         // 锦囊未被无懈 → 正常翻牌判定
@@ -242,6 +243,7 @@ export function continueDelayedTrickJudge(
 
         const judgeCard = state.deck.shift()!
         state.discard.push(judgeCard)
+        markCentralCard(state, judgeCard)
         const name = getGeneralName(general)
         addLog(state, `【${name}】的${cardFullName(card)}判定：${cardFullName(judgeCard)}`)
 
@@ -309,7 +311,7 @@ export function maybeQinxue(state: GameState, general: GeneralInstance): void {
     if (!hasSkillById(general, 'lvmeng_jie_qinxue') || general.awakened) return
     if (general.hand.length - general.hp < 2) return
     general.awakened = true
-    general.maxHp = Math.max(1, general.maxHp - 1)
+    general.maxHp = Math.max(0, general.maxHp - 1)
     if (general.hp > general.maxHp) general.hp = general.maxHp
     addLog(state, `【${getGeneralName(general)}】【勤学】觉醒！减1点体力上限`)
     state.pendingResponseQueue.push({
@@ -409,12 +411,15 @@ export function findJudgeIntervenor(state: GameState, judgingGeneral: GeneralIns
     const hasCards = (g: GeneralInstance) =>
         g.hand.length > 0 || Object.values(g.equip).some(Boolean)
 
-    const judgingIdx = state.generals.indexOf(judgingGeneral)
+    const active = getActiveGeneral(state)
+    const startGeneral = active && active.alive ? active : judgingGeneral
+    const startIdx = state.generals.indexOf(startGeneral)
     const n = state.generals.length
 
-    // 从判定者开始，逆时针遍历所有角色（包括判定者自身）；座次表按逆时针排列，逆时针 = 下标递增
+    // 同一时机的多角色响应统一从当前回合角色开始按逆时针遍历（规则集「结算原则」）。
+    // 判定通常发生在当前回合角色的回合内，但技能判定（刚烈等）的判定者可能不是当前回合角色。
     for (let i = 0; i < n; i++) {
-        const idx = (judgingIdx + i) % n
+        const idx = (startIdx + i) % n
         const g = state.generals[idx]
         if (!g.alive) continue
         if (!hasCards(g)) continue

@@ -29,7 +29,8 @@ export type LandlordSide = 'landlord' | 'farmers'
 
 /**
  * 创建斗地主单机对局。
- * 地主 = 暖方 + 主帅（1 号位），两名农民 = 冷方 + 边锋（2、3 号位），农民共用一个 playerId。
+ * 地主 = 暖方 + 主帅（1 号位），两名农民 = 冷方 + 边锋（2、3 号位）。
+ * 三名角色各有独立 playerId（两名农民不再共用），同阵营仍由同一侧控制。
  */
 export function createLandlordMatch(
     side: LandlordSide,
@@ -45,6 +46,7 @@ export function createLandlordMatch(
     setRandomSeed(seed)
     const landlordPlayerId = hotseat ? HUMAN_PLAYER_ID : (side === 'landlord' ? HUMAN_PLAYER_ID : AI_PLAYER_ID)
     const farmerPlayerId = hotseat ? HUMAN2_PLAYER_ID : (side === 'farmers' ? HUMAN_PLAYER_ID : AI_PLAYER_ID)
+    const secondFarmerPlayerId = `${farmerPlayerId}_f2`
     const players: Record<string, Player> = {
         [landlordPlayerId]: {
             id: landlordPlayerId,
@@ -53,7 +55,12 @@ export function createLandlordMatch(
         },
         [farmerPlayerId]: {
             id: farmerPlayerId,
-            nickname: hotseat ? '农民' : (side === 'farmers' ? '我（农民）' : 'AI（农民）'),
+            nickname: hotseat ? '农民一' : (side === 'farmers' ? '我（农民一）' : 'AI（农民一）'),
+            faction: Faction.COOL,
+        },
+        [secondFarmerPlayerId]: {
+            id: secondFarmerPlayerId,
+            nickname: hotseat ? '农民二' : (side === 'farmers' ? '我（农民二）' : 'AI（农民二）'),
             faction: Faction.COOL,
         },
     }
@@ -199,7 +206,11 @@ export function setupLandlordPlay(state: GameState): void {
             ?? getLandlordPointPickPool(state.poolVersion ?? LANDLORD_DEFAULT_POOL).find((g) => g.id === id)!
         const faction = i === 0 ? Faction.WARM : Faction.COOL
         const seatRole = i === 0 ? SeatRole.COMMANDER : i === 1 ? SeatRole.FLANK_A : SeatRole.FLANK_B
-        const playerId = state.factionPlayerIds[faction]
+        const playerId = i === 0
+            ? state.factionPlayerIds[Faction.WARM]
+            : i === 1
+                ? state.factionPlayerIds[Faction.COOL]
+                : `${state.factionPlayerIds[Faction.COOL]}_f2`
         const general = createGeneralInstance(def, playerId, faction, seatRole)
         applyLordSkillModeRule(general, GameMode.DOUDIZHU)
         const oddity = pick.oddityPicked?.[i]

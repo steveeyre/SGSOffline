@@ -30,7 +30,7 @@ import '../damage-opts'
 import { pushNegateCheck } from '../negate'
 import { applyNegateCanceledHooks } from '../rule-hooks'
 import { continueDelayedTrickJudge, advanceAfterTurn, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clanSkillIdOf, clearEquipSlot, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, fenjiActiveLoss, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, noteCardLoss, registerDiscardBatchHook, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clanSkillIdOf, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, fenjiActiveLoss, getCentralCards, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, markCentralCard, noteCardLoss, registerDiscardBatchHook, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp, maybeShangshi, maybeZongxuan, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -54,7 +54,7 @@ import { maybeBuzhiHongde } from './buzhi-skills'
 import { maybeJuntun } from './dengai-sp-skills'
 import { maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './weizi-skills'
 import { syncGuoyiLostKinds } from './luoxian-sp-skills'
-import { noteHandEmptied } from './luxun-mou-skills'
+import { noteHandEmptied } from './luxun-shan-skills'
 import { runCardStateSyncHooks } from './card-state-sync-hooks'
 import './target-registry'
 import './responses'
@@ -1046,6 +1046,31 @@ function maybeShangshiHandLosses(state: GameState): void {
 }
 
 
+const zoneCardsBaseline = new WeakMap<GameState, Set<string>>()
+
+/**
+ * 中央区兜底标记：上一轮同步时还在角色区域（手牌/装备区/判定区/武将牌上）的牌，
+ * 本回合若出现在弃牌堆中且不是装备替换，视为因使用/打出/弃置/判定离场 → 中央区。
+ * 主要覆盖技能内部直接 `state.discard.push()` 的路径；核心弃置原语另有显式标记。
+ */
+function noteCentralZoneEntries(state: GameState): void {
+    const cur = new Set<string>()
+    for (const g of state.generals) {
+        for (const c of g.hand) cur.add(c.id)
+        for (const c of Object.values(g.equip)) if (c) cur.add(c.id)
+        for (const c of g.judgeZone) cur.add(c.id)
+        if (g.generalPile) for (const c of g.generalPile) cur.add(c.id)
+    }
+    const prev = zoneCardsBaseline.get(state)
+    zoneCardsBaseline.set(state, cur)
+    if (!prev) return
+    for (const card of state.discard) {
+        if (card.centralTurn === (state.turnSerial ?? 0)) continue
+        if (card.replacedEquipTurn === state.turnSerial) continue
+        if (prev.has(card.id) && !cur.has(card.id)) markCentralCard(state, card)
+    }
+}
+
 const discardTurnBaseline = new WeakMap<GameState, Set<string>>()
 
 
@@ -1091,7 +1116,7 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
     maybeBuzhiHongde(state)
     // 军屯（SP邓艾）：累计失去手牌 / 装备达到阈值后调整摸牌数、加上限并封本回合
     maybeJuntun(state)
-    // 逐北（谋陆逊）：本回合打空手牌的记账
+    // 逐北（闪陆逊）：本回合打空手牌的记账
     noteHandEmptied(state)
     maybeShouchengLosses(state)
     syncPileChanges(state)
@@ -1100,6 +1125,7 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
     maybeQiejian(state)
     noteGainedHandCards(state)
     notePanqinDiscards(state)
+    noteCentralZoneEntries(state)
     noteDiscardTurns(state)
     // 进趋（界王基）：给本回合新进弃牌堆的牌补上弃置者，供“弃置过非伤害牌的角色”判定
     syncWangjiJieDiscardOwners(state)
@@ -1651,8 +1677,9 @@ function maybeMuwang(state: GameState): void {
         }
         if (g.muwangTurn === state.turnSerial) return
         const lost = [...before].filter(id => !after.has(id))
+        const central = getCentralCards(state)
         const discarded = lost
-            .map(id => state.discard.find(c => c.id === id))
+            .map(id => central.find(c => c.id === id))
             .filter((c): c is Card => !!c
                 && (c.category === CardCategory.BASIC
                     || (c.category === CardCategory.TRICK && c.trickType === TrickType.INSTANT)))
@@ -1662,6 +1689,7 @@ function maybeMuwang(state: GameState): void {
         const di = state.discard.indexOf(pick)
         if (di < 0) return
         state.discard.splice(di, 1)
+        clearCentralMark(pick)
         pick.muwangTagged = true
         g.hand.push(pick)
         g.muwangCardId = pick.id
@@ -1718,7 +1746,7 @@ function maybeBaoxiDiscards(state: GameState, fresh: Card[]): void {
     const nonBasicCount = nonUsed.length - basicCount
     for (const owner of state.generals) {
         if (!owner.alive || !hasSkill(owner, 'dongzhuo_xing_baoxi')) continue
-        if (owner.maxHp <= 1 || owner.hand.length === 0) continue
+        if (owner.maxHp <= 0 || owner.hand.length === 0) continue
         const ownerIdx = indexOfGeneral(state, owner)
         const round = currentRound(state)
         const tryAsk = (mode: 'duel' | 'slash', count: number) => {
@@ -1746,9 +1774,7 @@ function maybeBaoxiDiscards(state: GameState, fresh: Card[]): void {
 /** 本回合弃牌堆里出现的花色数 */
 export function turnDiscardSuitCount(state: GameState): number {
     const suits = new Set<CardSuit>()
-    for (const card of state.discard) {
-        if (card.discardTurn === state.turnSerial) suits.add(card.suit)
-    }
+    for (const card of getCentralCards(state)) suits.add(card.suit)
     return suits.size
 }
 

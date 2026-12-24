@@ -486,6 +486,8 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
     }
     // 玉玺（宝物，锁定）：摸牌阶段多摸一张牌
     count += yuxiDrawBonus(general)
+    // 横野①（谋吕蒙）：摸牌阶段额定摸牌数 +X（本局累加，最多+3）
+    if (hasSkillById(general, 'lvmeng_mou_hengye')) count += general.lvmengMouHengyeDraw ?? 0
     // ☆庸肆①（李严）：摸牌阶段多摸势力数张牌
     if (hasSkillById(general, 'liyan_yongsi')) {
         count += kingdomCount(state)

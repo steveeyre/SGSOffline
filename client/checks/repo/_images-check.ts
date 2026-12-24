@@ -58,8 +58,8 @@ check('共用表的目标文件都存在', fallbackTargetsMissing.length === 0, 
 // 或补图时存重了。它不会被任何地方引用，但会让人误以为这名武将有图，也让目录里长期堆残骸。
 // 例外只放「武将还没实装、原画先落位」的图：实装那天从这张表删掉、再补 `GENERAL_IMAGE` 条目，
 // 否则这张表就会退化成残骸收容所。
-/** 有图但武将尚未实装时的白名单；谋周瑜 / SP诸葛亮已实装接线，现只留谋黄权（原画先落位） */
-const PENDING_GENERAL_ART: ReadonlySet<string> = new Set<string>([])
+/** 有图但武将尚未实装时的白名单；谋周瑜 / SP诸葛亮已实装接线，现留谋黄权（原画先落位） */
+const PENDING_GENERAL_ART: ReadonlySet<string> = new Set<string>(['guanyu_shan', 'lvmeng_shan'])
 const knownArt = new Set<string>([...entries.map(([id]) => id), ...Object.values(GENERAL_ART_FALLBACK)])
 const orphanArt = [...files]
     .filter((f) => f.endsWith('.webp') && !knownArt.has(artKey(f)) && !PENDING_GENERAL_ART.has(artKey(f)))

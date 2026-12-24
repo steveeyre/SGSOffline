@@ -8,6 +8,7 @@ import { handleEndTurn } from '../../src/engine/turn-manager'
 import { finishTurn } from '../../src/engine/turn-finish'
 import { beginActionPhase } from '../../src/engine/turn-action-phase'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 console.log('[可选：生息 / 守成 / 博图 / 断津 / 调度 点不发动后的副作用检查]')
 
@@ -70,6 +71,7 @@ console.log('[可选：生息 / 守成 / 博图 / 断津 / 调度 点不发动�
         card('op12-bt3', BasicCardName.ATTACK, CardSuit.CLUB, 8),
         card('op12-bt4', BasicCardName.DODGE, CardSuit.DIAMOND, 9),
     ]
+    st.discard.forEach((c: any) => markCentralCard(st, c))
     finishTurn(st)
     const ask = findPending(st, 'lvmeng_jie_botu')
     check('博图：凑齐四种花色时挂出询问（前置条件成立）', !!ask, queue(st))

@@ -14,10 +14,11 @@ import { skillPendingCtx } from '../pending-context'
 import { engineDeps } from './generals-shared'
 import { askChooseTarget, askSkill, dealDamage, currentPhaseKey, drawToHand } from './damage'
 import { askPickCard } from './skill-primitives'
-import { discardCardsOf, hasSkill, indexOfGeneral, recoverHp } from './base'
+import { clearCentralMark, discardCardsOf, getCentralCards, hasSkill, indexOfGeneral, markCentralCard, recoverHp } from './base'
 import { flipGeneral } from './respond'
 import { ensureDeck } from '../deck'
 import { registerSkillUseCase } from './use-case-registry'
+import { noteSkillUsesReset } from '../rule-reconciler'
 
 const LINGLIE_SHOUHU = 'linglie_shouhu'
 const ZHANGRANG_TAOLUAN = 'zhangrang_taoluan'
@@ -388,8 +389,7 @@ registerSkillHandler(LIUYONG_ZHUNING, (state, general, data) => {
     if (state.turnPhase !== TurnPhase.ACTION) return { error: '只能在出牌阶段发动' }
     const phaseKey = currentPhaseKey(state)
     const used = general.liuyongZhuningPhaseKeys ?? []
-    const limit = general.liuyongZhuningDoublePhaseKey === phaseKey ? 2 : 1
-    if (used.filter(k => k === phaseKey).length >= limit) return { error: '本阶段发动【诛佞】次数已用完' }
+    if (used.includes(phaseKey)) return { error: '本阶段发动【诛佞】次数已用完' }
     const target = data.targetIndices?.[0] !== undefined ? state.generals[data.targetIndices[0]] : undefined
     if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
     const ids = data.cardIds ?? []
@@ -424,8 +424,12 @@ registerSkillHandler(LIUYONG_ZHUNING, (state, general, data) => {
         if (res && 'error' in res) addLog(state, `【诛佞】${res.error}`)
     }
     if ((general.damageDealtThisTurn ?? 0) <= beforeDealt) {
-        general.liuyongZhuningDoublePhaseKey = phaseKey
-        addLog(state, `【${getGeneralName(general)}】的【诛佞】未造成伤害，本阶段可再发动一次`)
+        const remaining = [...(general.liuyongZhuningPhaseKeys ?? [])]
+        const idx = remaining.lastIndexOf(phaseKey)
+        if (idx >= 0) remaining.splice(idx, 1)
+        general.liuyongZhuningPhaseKeys = remaining
+        noteSkillUsesReset(state, general, LIUYONG_ZHUNING)
+        addLog(state, `【${getGeneralName(general)}】的【诛佞】未造成伤害，此技能视为未发动过`)
     }
 })
 
@@ -444,6 +448,7 @@ export function performXuelingyunAnzhi(state: GameState, general: GeneralInstanc
     if (!ensureDeck(state)) return
     const top = state.deck.shift()!
     state.discard.push(top)
+    markCentralCard(state, top)
     addLog(state, `【${getGeneralName(general)}】【暗织】判定：${cardFullName(top)}`)
     if (isRedSuit(top.suit)) {
         general.xuelingyunXialeiCount = 0
@@ -470,16 +475,18 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ANZHI_BLACK_TARGET, 
     const target = tIdx === undefined ? undefined : state.generals[tIdx]
     if (!target?.alive) return { error: '请选择一名角色' }
     state.pendingResponseQueue.shift()
-    // 取本回合进入弃牌堆的牌（不含刚判定的黑色牌优先从尾部找两张）
+    // 取本回合进入中央区的牌（刚判定的黑色牌也在中央区，末尾优先）
+    const central = getCentralCards(state)
     const picks: Card[] = []
-    for (let i = state.discard.length - 1; i >= 0 && picks.length < 2; i--) {
-        const c = state.discard[i]
+    for (let i = central.length - 1; i >= 0 && picks.length < 2; i--) {
+        const c = central[i]
         if (c.id === '') continue
         picks.push(c)
     }
     for (const c of picks) {
         const di = state.discard.findIndex(x => x.id === c.id)
         if (di >= 0) state.discard.splice(di, 1)
+        clearCentralMark(c)
         target.hand.push(c)
     }
     addLog(state, `【${getGeneralName(owner)}】【暗织】令【${getGeneralName(target)}】获得${picks.length}张本回合进入弃牌堆的牌`)

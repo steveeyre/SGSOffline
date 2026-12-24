@@ -101,9 +101,9 @@ console.log('[张裕：相谶 / 命定]')
 
     // 点将（自对弈 / 复现用）：跳过选将，把指定武将钉进阵容
     const s4 = createLocalMatch(Faction.WARM, 1804, false, 'brawl')
-    const pointed = applyPointGenerals(s4, ['zhangyu', 'luxun_mou'], 'both')
+    const pointed = applyPointGenerals(s4, ['zhangyu', 'luxun_shan'], 'both')
     check('点将：both 时点名武将先塞暖色方（最多三个）',
-        !pointed && ['zhangyu', 'luxun_mou'].every(id => s4.pickState?.warmPicked.some(g => g.id === id)),
+        !pointed && ['zhangyu', 'luxun_shan'].every(id => s4.pickState?.warmPicked.some(g => g.id === id)),
         [s4.pickState?.warmPicked.map(g => g.id), s4.pickState?.coolPicked.map(g => g.id)])
     const s4b = createLocalMatch(Faction.WARM, 1806, false, 'brawl')
     applyPointGenerals(s4b, ['zhangyu'], 'cool')

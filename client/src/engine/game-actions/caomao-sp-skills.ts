@@ -19,8 +19,9 @@ import {
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
+import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { currentPhaseKey, hasSkill, indexOfGeneral, lowValueCard, recoverHp } from './base'
+import { currentPhaseKey, getDiscardPileCards, hasSkill, indexOfGeneral, lowValueCard, recoverHp } from './base'
 import { drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathBeforeDiscardHook } from './dying-hooks'
@@ -39,9 +40,6 @@ let deps: CaomaoSpDeps
 export function initCaomaoSpSkills(d: CaomaoSpDeps): void {
     deps = d
 }
-
-const ctxOf = (pending: unknown): Record<string, any> =>
-    (pending as { context: Record<string, any> }).context
 
 // ═════════════════════════════════════════════════════════════
 // SP曹髦 · 潜龙
@@ -191,7 +189,7 @@ const runQianlongJue: SkillHandler = (state, general) => {
 registerSkillHandler('caomao_sp_qianlong', runQianlongJue)
 
 registerSkillResponse(ResponseType.SKILL_QIANLONG_JUE, 'caomao_sp_qianlong', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const max = Math.max(0, (ctx.caomao_qianlong_jueMax as number) ?? 0)
     const amount = Number(data.amount)
     if (!Number.isFinite(amount) || amount < 1 || amount > max) {
@@ -232,7 +230,13 @@ const runJuejin: SkillHandler = (state, general) => {
         }
     }
     sweep(state.deck)
-    sweep(state.discard)
+    const discardPileIds = new Set(getDiscardPileCards(state).map(c => c.id))
+    for (let i = state.discard.length - 1; i >= 0; i--) {
+        const card = state.discard[i]
+        if (!discardPileIds.has(card.id) || !isJuejinCard(card)) continue
+        state.discard.splice(i, 1)
+        removed++
+    }
     for (const g of state.generals) {
         sweep(g.hand)
         for (const slot of Object.values(EquipSlot)) {
@@ -261,7 +265,7 @@ registerSkillHandler('caomao_sp_juejin', runJuejin)
 /** 放逐：受到伤害后，令一名其他角色二选一（X 为你的已损失体力值） */
 export function maybeFangzhuAfterDamage(state: GameState, target: GeneralInstance): void {
     if (!target.alive || !hasSkill(target, 'caopi_jie_fangzhu')) return
-    if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'caopi_jie_fangzhu')) return
+    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'caopi_jie_fangzhu')) return
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, target))
@@ -311,7 +315,7 @@ function pushFangzhuChoice(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_fangzhu', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const action = data.action as string | undefined
     // 兜底：伤害结算的 afterHp 入队后、回答之前已经阵亡的，不能再发动（handleDeath 也会撤掉这条询问）
     if (!general.alive) { state.pendingResponseQueue.shift(); return }
@@ -362,7 +366,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_fangzhu', 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caopi_jie_fangzhu', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const chosenIdx = data.targetIndex as number | undefined
     const candidates = (ctx.candidateIndices as number[]) ?? []
     if (chosenIdx === undefined || !candidates.includes(chosenIdx)) {
@@ -420,7 +424,7 @@ export function maybeCaopiXingshangOnDeath(state: GameState, dying: GeneralInsta
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_xingshang', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const action = data.action as string | undefined
     if (action === 'heal') {

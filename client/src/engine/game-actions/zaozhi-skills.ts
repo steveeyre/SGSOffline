@@ -24,11 +24,12 @@ import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { currentRound, hasSkill, indexOfGeneral, slashQuota, virtualCardRegistry, wineUsableThisTurn } from './base'
+import { clearCentralMark, currentRound, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, markCentralCard, slashQuota, virtualCardRegistry, wineUsableThisTurn } from './base'
 import { drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
+import { pendingCtx } from '../pending-context'
 
 export interface ZaozhiSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
@@ -175,6 +176,7 @@ function takeHandCard(state: GameState, general: GeneralInstance, cardId: string
 function restoreCardToHand(state: GameState, general: GeneralInstance, card: Card, index?: number): void {
     const at = state.discard.findIndex(c => c.id === card.id)
     if (at >= 0) state.discard.splice(at, 1)
+    clearCentralMark(card)
     if (index !== undefined && index >= 0 && index <= general.hand.length) general.hand.splice(index, 0, card)
     else general.hand.push(card)
 }
@@ -200,6 +202,7 @@ function tryTransformUse(
     if (originalIdx < 0) return 'skip'
     general.hand.splice(originalIdx, 1)
     state.discard.push(card)
+    markCentralCard(state, card)
     const effTargets = targetsForName(state, general, toName, targets, keepTargets)
     const outcome = deps.dispatchCardUse(state, general, vc, -1, effTargets, { __batch37Resume: true })
     if (outcome && 'error' in outcome) {
@@ -354,7 +357,9 @@ registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => 
     if (!xufurenSkillUsable(general, XUFUREN_DONGGANG)) return false
     if (state.activeGeneralIndex !== indexOfGeneral(state, general)) return false
     if (card.virtual || cardIdx < 0 || general.hand[cardIdx]?.id !== card.id) return false
-    const top = state.discard[state.discard.length - 1]
+    const central = getCentralCards(state)
+    const pile = getDiscardPileCards(state)
+    const top = central.length > 0 ? central[central.length - 1] : pile[pile.length - 1]
     if (!top) return false
     const topName = String(top.name)
     if (!metaOfName(topName)) return false
@@ -655,7 +660,7 @@ registerDamageAftershock('afterDamageSettled', 880, ({ state, attacker, amount }
                 { action: 'sigong', label: '翻倍【伺攻】数值' },
                 { action: 'decline', label: '不翻倍' },
             ],
-            huojunOwnerIndex: indexOfGeneral(state, attacker),
+            huojun_sigong_double_ownerIndex: indexOfGeneral(state, attacker),
         },
     })
     addLog(state, `【${getGeneralName(attacker)}】【伺攻】可翻倍一个技能的数值`)
@@ -663,8 +668,8 @@ registerDamageAftershock('afterDamageSettled', 880, ({ state, attacker, amount }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HUOJUN_DOUBLE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
-    const ownerIdx = typeof ctx.huojunOwnerIndex === 'number' ? ctx.huojunOwnerIndex : indexOfGeneral(state, general)
+    const ctx = pendingCtx(pending)
+    const ownerIdx = typeof ctx.huojun_sigong_double_ownerIndex === 'number' ? ctx.huojun_sigong_double_ownerIndex : indexOfGeneral(state, general)
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return
     const action = String(data.action ?? 'decline')

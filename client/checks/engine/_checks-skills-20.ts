@@ -17,6 +17,7 @@ import { getSkillDefById, skillBaseId } from '../../src/engine/generals'
 import { noteSkillUseInPhase, skillUsesInPhase } from '../../src/engine/skill-limit'
 import { skillMaxUses } from '../../src/engine/skill-max-uses'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
 console.log('[独断：每阶段限跳过一次]')
@@ -95,6 +96,7 @@ console.log('[应援：每种牌名的牌每回合限一次]')
     const useResolved = (id: string, name: string) => {
         const c = card(id, name as any, CardSuit.SPADE, 7)
         s.discard = [c]
+        markCentralCard(s, c)
         triggerUseCardResolvedHooks(s, yy, c, [0])
     }
     const yyPending = () => s.pendingResponseQueue.filter(

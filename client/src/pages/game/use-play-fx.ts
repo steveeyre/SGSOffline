@@ -10,7 +10,7 @@ import {
 } from '../../fx/effect-clips'
 import type { ClipDef } from '../../fx/effect-clips'
 import { cardNameOf } from '../../engine/card-utils'
-import { getGeneralById, getSkillDefById } from '../../engine/generals'
+import { getGeneralById, getSkillDefById, getSkillDefByName } from '../../engine/generals'
 import { GENERAL_IMAGE } from '../../data/generalImages'
 import { lineToneOf, hitTextureOf } from './card-tones'
 import { parseJudge } from './judge-parse'
@@ -42,6 +42,12 @@ function makePointCache(fxRoot: HTMLDivElement) {
         cache.set(i, point)
         return point
     }
+}
+
+/** 结构化技能事件里 skillName 可能是技能 id，也可能是日志里的中文技能名 */
+function skillDefOf(skillName: string | undefined) {
+    if (!skillName) return undefined
+    return getSkillDefById(skillName) ?? getSkillDefByName(skillName)
 }
 
 /** 武将原画：觉醒 / 击杀演出用；没有原画的武将返回 undefined，动画只播原有部分 */
@@ -149,6 +155,9 @@ export function usePlayFx({
             }
         }
 
+        // 同一批事件里，伤害紧跟技能还是用牌：技能伤害走评审保留的「半月斬」
+        let batchSource: 'card' | 'skill' | null = null
+
         for (const e of fresh) {
             const targets = (e.targets ?? []).filter((t) => t >= 0)
             const target = targets[0] ?? -1
@@ -210,7 +219,11 @@ export function usePlayFx({
                 const at = target >= 0 ? panelPoint(target) : null
                 if (at) {
                     const weapon = lastWeapon.current
-                    if (weapon) {
+                    if (batchSource === 'skill') {
+                        // 技能伤害：评审保留的「半月斬」
+                        fxRef.current?.inkClip({ key: 'crescentCut', at })
+                        void fxRef.current?.hit(at, 'damage')
+                    } else if (weapon) {
                         // 持武器打出的杀：落点直接放武器本身的动作（诸葛连弩溅火星、青龙刀龙形…）
                         fxRef.current?.clipAt(at, weapon, 0)
                         void fxRef.current?.hit(at, 'damage', flavorOf(lastCardName.current))
@@ -221,9 +234,10 @@ export function usePlayFx({
                             at, 'damage', flavorOf(lastCardName.current), hitTextureOf(lastCardName.current))
                     }
                 }
-                // 属性与武器只认作一次：一张火杀打出的连段伤害不至于每一段都是火焰/同一把刀
+                // 属性、武器与来源只认作一次：一张火杀打出的连段伤害不至于每一段都是火焰/同一把刀
                 lastCardName.current = undefined
                 lastWeapon.current = undefined
+                batchSource = null
                 continue
             }
             // 防具把整张牌挡掉（藤甲挡普通杀/万箭、仁王盾挡黑杀）：牌不结算、也没有伤害事件，
@@ -231,8 +245,10 @@ export function usePlayFx({
             if (e.kind === 'nullify') {
                 const at = target >= 0 ? panelPoint(target) : null
                 if (at) {
-                    fxRef.current?.clipAt(at, NULLIFY_CLIP, 0)
                     const armor = e.cardName ? cardNameOf(e.cardName) : undefined
+                    // 仁王盾用评审保留的「鏡壁」，其余防具仍走通用「无效」
+                    if (e.cardName === 'nioh_shield') fxRef.current?.inkClip({ key: 'mirrorWard', at })
+                    else fxRef.current?.clipAt(at, NULLIFY_CLIP, 0)
                     if (armor) fxRef.current?.skillTag({ x: at.x + 76, y: at.y - 44 }, armor)
                 }
                 sfx('skill')
@@ -242,6 +258,7 @@ export function usePlayFx({
             // 响应阶段打出的牌（闪 / 决斗·南蛮·借刀杀人里的杀 / 救人的桃）：不走引导线，
             // 直接在打出者面板上放这组牌自己的帧；救人的桃落在被救者身上
             if (e.kind === 'respond' && e.cardName) {
+                batchSource = 'card'
                 const at = (target >= 0 ? panelPoint(target) : null) ?? panelPoint(e.actor)
                 const clip = clipOfCard(e.cardName)
                 if (at && clip) fxRef.current?.clipAt(at, clip, 0)
@@ -250,6 +267,7 @@ export function usePlayFx({
             }
             if (e.kind === 'use' && e.cardName) {
                 const name = cardNameOf(e.cardName)
+                batchSource = 'card'
                 lastCardName.current = e.cardName
                 // 杀类记下出手者当前武器：命中那一下放武器动作，没有武器就维持普通命中贴图
                 lastWeapon.current = isSlashCard(e.cardName)
@@ -287,6 +305,20 @@ export function usePlayFx({
                     const at = panelPoint(target)
                     if (at) fxRef.current?.clipAt(at, delayed, 900)
                 }
+                // 评审保留的牌面专属动效
+                if (e.cardName === 'arrows') {
+                    // 萬劍雨：万箭齐发
+                    fxRef.current?.inkClip({ key: 'swordRain' })
+                } else if (e.cardName === 'peach_garden') {
+                    // 殘櫻飄落：桃园结义
+                    fxRef.current?.inkClip({ key: 'sakuraFall' })
+                } else if (e.cardName === 'iron_chain' && e.recast !== true) {
+                    // 墨鎖：铁索连环横置（重铸不横置，不播）
+                    for (const t of targets) {
+                        const at = panelPoint(t)
+                        if (at) fxRef.current?.inkClip({ key: 'inkChains', at, delay: 360 })
+                    }
+                }
                 // 火杀 / 火攻：牌落到正中之后整屏扫一道火弧，先起爆再铺火
                 if (e.cardName === 'fire_slash' || e.cardName === 'fire_attack') {
                     fxRef.current?.screenClip(FIRE_BOOM, 280, 'fire')
@@ -306,8 +338,9 @@ export function usePlayFx({
                     variant: clip ? 'ticker' : 'center',
                 })
             } else if (e.kind === 'awaken') {
+                batchSource = 'skill'
                 const at = e.actor !== undefined ? panelPoint(e.actor) : (fxRoot ? centerIn(fxRoot, fxRoot) : null)
-                const def = e.skillName ? getSkillDefById(e.skillName) : undefined
+                const def = skillDefOf(e.skillName)
                 fxRef.current?.awakenCast({
                     at: at ?? undefined,
                     label: def?.name ?? e.skillName,
@@ -315,13 +348,31 @@ export function usePlayFx({
                 })
                 sfx('skill')
             } else if (e.kind === 'skill' && e.skillName) {
-                const def = getSkillDefById(e.skillName)
+                batchSource = 'skill'
+                const def = skillDefOf(e.skillName)
                 const name = def?.name ?? e.skillName
+                const desc = def?.description ?? ''
                 castVisual(e.actor, target, name, 'skill', panelPoint)
                 // 技能横额压在牌名标签之上：牌名是小标签，技能才配书法大字
                 const category = categoryOfSkillDesc(def?.description)
                 if (category !== 'skill' || name.length <= 4) {
                     fxRef.current?.skillCalligraphy(name, category)
+                }
+                // ── 评审保留的 InkFX 技能动效 ──
+                const center = fxRoot ? centerIn(fxRoot, fxRoot) : null
+                if (name === '设伏') {
+                    // 天羅地網：设伏的无效效果（落在被无效的牌所在牌桌中央）
+                    const at = center ?? (target >= 0 ? panelPoint(target) : null)
+                    if (at) fxRef.current?.inkClip({ key: 'heavenNet', at })
+                } else if (/封锁|无效|不能使用|不能打出|无法使用|不能响应/.test(desc)) {
+                    // 十字劍氣：技能封锁 / 令牌无效类技能
+                    const at = (target >= 0 ? panelPoint(target) : null) ?? panelPoint(e.actor)
+                    if (at) fxRef.current?.inkClip({ key: 'crossSlash', at })
+                }
+                if (/观看/.test(desc)) {
+                    // 星斗：观星类技能（技能描述含“观看”）
+                    const at = panelPoint(e.actor)
+                    if (at) fxRef.current?.inkClip({ key: 'starChart', at })
                 }
                 sfx('skill')
             }
@@ -379,7 +430,7 @@ export function usePlayFx({
             return
         }
         if (meta.flags?.includes('awaken') && meta.actorSeat !== undefined) {
-            const def = meta.skillName ? getSkillDefById(meta.skillName) : undefined
+            const def = skillDefOf(meta.skillName)
             fxRef.current?.awakenCast({
                 at: logPoint(meta.actorSeat) ?? undefined,
                 label: def?.name ?? meta.skillName,
@@ -419,12 +470,19 @@ export function usePlayFx({
             const at = seat >= 0 ? logPoint(seat) : null
             if (at) {
                 fxRef.current?.judgeReveal({ x: at.x, y: at.y - 52 }, judge)
+                const isBaguaJudge = judge.judgeName === '八卦阵' || judge.judgeName === '八阵'
+                // 八卦陣：发动八卦阵判定时在判定者身上展开法阵
+                if (isBaguaJudge) fxRef.current?.inkClip({ key: 'baguaArray', at })
                 // 判定好坏：翻牌落定之后补一枚勾/叉；延时锦囊再在正中宣一句「赢 / 没赢」。
                 // 表里没有的技能不给勾叉（见 judge-verdict），宁可不动也不误判
                 const verdict = judgeVerdict(judge.judgeName, judge.suit, judge.value)
                 if (verdict) {
                     fxRef.current?.clipAt(
                         { x: at.x + 82, y: at.y - 40 }, verdict === 'good' ? JUDGE_GOOD : JUDGE_BAD, 600)
+                    // 五行輪轉：八卦阵判定生效（判红视为出闪）
+                    if (isBaguaJudge && verdict === 'good') {
+                        fxRef.current?.inkClip({ key: 'fiveElementWheel', at, delay: 620 })
+                    }
                     const center = logRoot ? centerIn(logRoot, logRoot) : null
                     if (center && isDelayedJudge(judge.judgeName)) {
                         fxRef.current?.clipAt(
@@ -453,7 +511,13 @@ export function usePlayFx({
         // 让「这一下是某个技能带来的」不用翻日志也能看见；发声交给结构化 skill 事件，这里不出声
         if (meta.skillDetail && meta.skillName && meta.actorSeat !== undefined) {
             const at = logPoint(meta.actorSeat)
-            if (at) fxRef.current?.skillTag({ x: at.x + 92, y: at.y - 48 }, meta.skillName)
+            if (at) {
+                fxRef.current?.skillTag({ x: at.x + 92, y: at.y - 48 }, meta.skillName)
+                // 五行輪：设伏发动（结束阶段扣置伏兵 / 记录牌名）
+                if (meta.skillName === '设伏' && /扣置|记录牌名/.test(latest.text)) {
+                    fxRef.current?.inkClip({ key: 'fiveElements', at })
+                }
+            }
         }
     }, [log])
 

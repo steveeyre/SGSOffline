@@ -12,7 +12,8 @@ import { atMostChance, DECK_SIZE, deckMetaOf, KEY_CARD_COUNTS } from './deck-met
 import { guessHand, teamResource } from './ai-memory'
 import { damageSeverity, damageTriggerValue, effectiveDamage, type DamageNature } from './ai-damage'
 import { slashDamageBonus } from './general-playbook'
-import { currentRound, hasWeimu } from './game-actions/base'
+import { armorIgnoredByHook } from './game-actions/damage-hooks'
+import { currentRound, hasWeimu, xianzhenIgnoresArmor } from './game-actions/base'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { focusMargin } from './ai-taunt'
 import { hasBaguaArmor, isBlackCard, isSlashCard } from './card-utils'
@@ -275,10 +276,13 @@ export function slashDamageAgainst(
     extra = 0,
 ): number {
     const bonus = slashDamageBonus(state, attacker, target, 'current')
+    const ignoresArmor = attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD
+        || xianzhenIgnoresArmor(state, attacker as any, target as any)
+        || armorIgnoredByHook(state, target as any)
     return effectiveDamage(target, {
         amount: 1 + bonus.amount + extra,
         nature: slashNature(slash),
-        ignoresArmor: attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD,
+        ignoresArmor,
     })
 }
 

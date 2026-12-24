@@ -7,7 +7,7 @@ import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, toClientView } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS } from '../../src/engine/generals'
 import { dealDamage, handleNegateRespond, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, triggerJiangJieDiscard, triggerQingzheng, triggerShuzhiChoose, syncCardState, kingdomOf, performSkillJudge, maybeHongyuan, triggerCongshi, triggerLipanTurnEnd } from '../../src/engine/game-actions'
-import { currentPhaseKey, discardCardsOf } from '../../src/engine/game-actions/base'
+import { currentPhaseKey, discardCardsOf, markCentralCard } from '../../src/engine/game-actions/base'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { finishTurn, chooseActionUnit, handleYieldChoice, runTurnStart, enterDiscardPhaseOrSkip, judgeInterveneSkillName } from '../../src/engine/turn-manager'
 import { runDrawPhase } from '../../src/engine/turn-phase-flow'
@@ -560,6 +560,7 @@ console.log('[第四类：界限突破效果]')
     sc.hand = []
     const redSlash = card('jj1', BasicCardName.ATTACK, CardSuit.HEART, 7)
     s.discard = [redSlash]
+    markCentralCard(s, redSlash)
     triggerJiangJieDiscard(s, [redSlash])
     const pend = findPending(s, 'sunce_jiang_jie')
     check('界孙策激昂②触发询问', !!pend, queue(s))
@@ -568,6 +569,7 @@ console.log('[第四类：界限突破效果]')
     const sc2 = s2.generals[3]
     const redSlash2 = card('jj2', BasicCardName.ATTACK, CardSuit.HEART, 8)
     s2.discard = [redSlash2]
+    markCentralCard(s2, redSlash2)
     triggerJiangJieDiscard(s2, [redSlash2])
     check('基础孙策没有激昂②', !findPending(s2, 'sunce_jiang_jie'))
 }
@@ -745,6 +747,30 @@ console.log('[界孙策 · 技能区省略顺序]')
 }
 
 {
+    // 明策给牌燃料按【杀】系判断：冰杀 / 刺杀 也不能因 name !== ATTACK 被拒
+    for (const [slot, [label, giftName]] of ([
+        ['冰杀', BasicCardName.ICE_SLASH], ['刺杀', BasicCardName.ASSASSINATE],
+    ] as const).entries()) {
+        const s = build(['chengong_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 8800 + slot)
+        const cg = s.generals[3]
+        const receiver = s.generals[0]
+        const gift = card(`mc-gift-${slot}`, giftName, CardSuit.SPADE, 7, CardCategory.BASIC)
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 3
+        s.activePlayerFaction = cg.faction
+        s.pendingResponseQueue = []
+        receiver.hand = []
+        cg.hand = [gift]
+        const res = handleUseSkill(s, cg.playerId, {
+            skillId: 'chengong_mingce', targetIndices: [0], cardIds: [gift.id],
+        } as any)
+        check(`明策：手牌为【${label}】时仍可作为给牌燃料`,
+            !(res && 'error' in res) && receiver.hand.some((c: any) => c.id === gift.id),
+            { res, receiverHand: receiver.hand.map((c: any) => c.id) })
+    }
+}
+
+{
     // 断粮②（界徐晃）：对手牌数不少于自己的角色无距离限制
     const jie = build(['xuhuang_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
     const xhJie = jie.generals[3]
@@ -880,6 +906,7 @@ console.log('[界孙策 · 技能区省略顺序]')
     sc.hand = []
     const redSlash = card('jj3', BasicCardName.ATTACK, CardSuit.DIAMOND, 9)
     s.discard = [redSlash]
+    markCentralCard(s, redSlash)
     triggerJiangJieDiscard(s, [redSlash])
     handleRespond(s, HUMAN_PLAYER_ID, { skillId: 'sunce_jiang_jie', action: 'confirm' } as any)
     check('界孙策激昂②失去1点体力并获得该牌',
@@ -1169,7 +1196,7 @@ console.log('[技能发动时一并选目标/选牌]')
 }
 
 {
-    // 界公孙渊：一种颜色 → 摸一张并把本阶段上限改为 2；两种颜色 → 弃色拿牌，多拿失 1 体力
+    // 界公孙渊：一种颜色 → 摸一张并视为未发动过；两种颜色 → 弃色拿牌，多拿失 1 体力
     check('公孙渊本体已删除，乱斗池保留界公孙渊',
         BRAWL_POOL_IDS.includes('gongsunyuan_jie') && getGeneralById('gongsunyuan') === undefined)
     const s = build(['gongsunyuan_jie', 'huatuo', 'caocao'], ['guojia', 'zhenji', 'xiahoudun'], 76)
@@ -1181,12 +1208,10 @@ console.log('[技能发动时一并选目标/选牌]')
     s.deck = Array.from({ length: 6 }, (_, i) => card('hyd' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'gongsunyuan_jie_huaiyi' } as any)
     check('怀异一种颜色：摸一张牌', gs.hand.length === 3, `hand=${gs.hand.length}`)
-    check('怀异一种颜色：本阶段改为限两次',
-        gs.huaiyiLimitPhase === 2 && gs.huaiyiUsesPhase === 1,
-        { limit: gs.huaiyiLimitPhase, used: gs.huaiyiUsesPhase })
+    check('怀异一种颜色：摸牌后视为未发动过', gs.huaiyiUsesPhase === 0, { used: gs.huaiyiUsesPhase })
     // 摸到的梅花让手牌变成两红一黑 → 第二次发动走两种颜色分支
     const second = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'gongsunyuan_jie_huaiyi' } as any)
-    check('怀异限两次：第二次仍可发动', !(second && 'error' in second), second)
+    check('怀异：出牌阶段限一次，视为未发动过后可再次发动', !(second && 'error' in second), second)
     const hyCtx = pendingCtx(findPending(s, 'gongsunyuan_jie_huaiyi'))
     check('怀异两种颜色：询问弃哪种颜色',
         hyCtx.gongsunyuan_jie_huaiyi_redCount === 2 && hyCtx.gongsunyuan_jie_huaiyi_blackCount === 1,
@@ -1209,7 +1234,21 @@ console.log('[技能发动时一并选目标/选牌]')
     check('怀异拿到两张牌', gs.hand.length === gsHand + 2, `hand=${gs.hand.length}`)
     check('怀异出牌阶段：获得两张不失去体力（改为大于两张才失去）', gs.hp === gsHp, `hp=${gs.hp} 队列=${queue(s)}`)
     const third = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'gongsunyuan_jie_huaiyi' } as any)
-    check('怀异本阶段最多两次', !!third && 'error' in third, third)
+    check('怀异：两种颜色分支后本阶段不可再发动', !!third && 'error' in third, third)
+
+    // 一直保持一种颜色时，每次摸完都视为未发动过，不局限于两次
+    const sm = build(['gongsunyuan_jie', 'huatuo', 'caocao'], ['guojia', 'zhenji', 'xiahoudun'], 77)
+    const gm = sm.generals[3]
+    gm.hand = [card('hm-r1', BasicCardName.DODGE, CardSuit.HEART, 3)]
+    sm.deck = Array.from({ length: 4 }, (_, i) => card('hmd' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
+    let monoOk = true
+    for (let i = 0; i < 3; i++) {
+        const res = handleUseSkill(sm, HUMAN_PLAYER_ID, { skillId: 'gongsunyuan_jie_huaiyi' } as any)
+        if (res && 'error' in res) monoOk = false
+    }
+    check('怀异：一种颜色摸牌后视为未发动过（连续三次均可发动）',
+        monoOk && gm.hand.length === 4 && gm.huaiyiUsesPhase === 0,
+        { monoOk, hand: gm.hand.length, used: gm.huaiyiUsesPhase })
 }
 
 {

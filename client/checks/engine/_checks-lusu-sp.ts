@@ -10,6 +10,7 @@ import { card, check, buildMatch as build, finishChecks } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { handleUseSkill, handleRespond } from '../../src/engine/game-actions'
 import { maybeZhenji, MENGMO, ZHENJI } from '../../src/engine/game-actions/lusu-sp-skills'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 console.log('[SP鲁肃]')
 
@@ -146,6 +147,7 @@ console.log('[SP鲁肃]')
     const old = card('d-0', BasicCardName.DODGE, CardSuit.HEART, 5)
     s.turnDiscardBaseline = ['d-0']
     s.discard = [old, fresh]
+    markCentralCard(s, fresh)
     s.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 3,

@@ -98,6 +98,27 @@ console.log('[张嶷 / 马伦 / 王濬]')
 }
 
 {
+    // 营盈：手牌超上限走弃牌分支，选牌响应成功后询问必须出队（旧实现漏 shift 导致卡死在队首）
+    const s = build(['malun', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 4305)
+    const me = s.generals[ME]
+    me.playerId = 'me'
+    me.hp = 1
+    me.hand = [card('d1', 'slash', CardSuit.SPADE, 7), card('d2', 'dodge', CardSuit.HEART, 8)]
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    handleUseSkill(s, 'me', { skillId: MALUN_YINGYING })
+    handleRespond(s, 'me', { action: 'yingying_down' })
+    const downCtx = s.pendingResponseQueue[0]?.context as any
+    check('营盈：超上限时弹出弃牌选牌询问', downCtx?.skillId === `${MALUN_YINGYING}_down` && downCtx?.count === 1,
+        `${downCtx?.skillId}/${downCtx?.count}`)
+    const pick = handleRespond(s, 'me', { cardIds: ['d1'], cardId: 'd1' })
+    check('营盈：弃牌选牌响应被接受并出队', !pick && s.pendingResponseQueue[0]?.context?.skillId === `${MALUN_YINGYING}_target`,
+        `error=${(pick as any)?.error ?? 'none'} queue=${s.pendingResponseQueue.map(q => q.context?.skillId).join(',')}`)
+    check('营盈：弃掉所选牌且累计弃牌数 +1', me.hand.length === 1 && (me.yingyingDiscard ?? 0) === 1,
+        `${me.hand.length}/${me.yingyingDiscard}`)
+}
+
+{
     // 踏浪：摸牌阶段改为与手牌多 1 张的角色换牌
     const s = build(['wangjun', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 4303)
     const me = s.generals[ME]

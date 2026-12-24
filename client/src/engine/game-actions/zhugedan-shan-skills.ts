@@ -19,7 +19,7 @@ import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerDeathAskHook } from './dying-hooks'
 import {
-    cardKeepValue, clearEquipSlot, discardCardsOf, hasSkill, indexOfGeneral,
+    cardKeepValue, clearCentralMark, clearEquipSlot, discardCardsOf, getDiscardPileCards, hasSkill, indexOfGeneral,
 } from './base'
 import { askChooseTarget, askSkill, drawForGeneral } from './damage'
 
@@ -156,7 +156,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZUOZHAN}_partner`, ((
 function takeTwoDifferentBasics(state: GameState, to: GeneralInstance): number {
     const used = new Set<string>()
     const picked: Card[] = []
-    for (const card of state.discard) {
+    for (const card of getDiscardPileCards(state)) {
         if (picked.length >= 2) break
         if (card.category !== CardCategory.BASIC) continue
         if (used.has(String(card.name))) continue
@@ -166,6 +166,7 @@ function takeTwoDifferentBasics(state: GameState, to: GeneralInstance): number {
     if (picked.length === 0) return 0
     const ids = new Set(picked.map((c) => c.id))
     state.discard = state.discard.filter((c) => !ids.has(c.id))
+    picked.forEach(clearCentralMark)
     to.hand.push(...picked)
     addLog(state, `【${getGeneralName(to)}】获得${picked.map((c) => cardFullName(c)).join('、')}`)
     return picked.length

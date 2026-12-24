@@ -8,7 +8,7 @@ import { addLog, getAttackRange } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { continueFromPrepPhase } from '../../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, detachCardFromHandOrEquip, aliveGeneralIndices, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan } from '../base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, clearCentralMark, detachCardFromHandOrEquip, aliveGeneralIndices, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
 import { duanchangSkillOptions } from '../damage'
 import { Card, GameState, GeneralInstance, ResponseType, TrickCardName } from 'sgsoffline-shared'
@@ -849,9 +849,11 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         if (data.action !== 'confirm') return
         const gained: Card[] = []
         for (const id of ctx.caozhi_jie_luoying_cardIds ?? []) {
-            const idx = state.discard.findIndex((c) => c.id === id)
+            const idx = state.discard.findIndex((c) => c.id === id && c.centralTurn === state.turnSerial)
             if (idx < 0) continue
-            gained.push(state.discard.splice(idx, 1)[0])
+            const got = state.discard.splice(idx, 1)[0]
+            clearCentralMark(got)
+            gained.push(got)
         }
         if (gained.length === 0) return
         targetGeneral.hand.push(...gained)

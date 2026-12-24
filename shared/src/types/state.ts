@@ -191,6 +191,19 @@ export function isSpireVariant(variant: GameVariant | undefined): boolean {
     return variant === 'roguelike' || variant === 'tower_defense'
 }
 
+export interface PendingDamageTail {
+    attackerIndex: number
+    targetIndex: number
+    amount: number
+    damageCardId?: string
+    nature: 'normal' | 'fire' | 'thunder'
+    /** damage-opts 的 DamageOpts（纯数据，可随存档序列化） */
+    opts?: Record<string, unknown>
+    jiushiFlippedAtDamage: boolean
+    preAdjustAmount: number
+    armorBroken: number
+}
+
 export interface GameState {
     variant: GameVariant
     phase: GamePhase
@@ -220,6 +233,17 @@ export interface GameState {
     fourSetupResume?: boolean
     /** 4v4 造王：敌方忠臣被己方击杀后，立即判此阵营获胜 */
     fourZaowangWinFaction?: Faction
+    /** 游戏结束时由引擎（主公/主帅阵亡）或路由写入的胜方 */
+    winnerFaction?: Faction
+    /** 游戏结束原因（用于结算页文案与日志） */
+    gameOverReason?: string
+    /** 本地路由是否已把本局结束写入战绩/对局日志 */
+    gameOverSettled?: boolean
+    /**
+     * 伤害扣血后、进入濒死时暂存的剩余结算：
+     * 濒死（求桃/阵亡）完整结算后才继续触发「受到伤害后」等时点。
+     */
+    pendingDamageTails?: PendingDamageTail[]
 
     players: Record<string, Player>
     /** 各阵营当前的操作玩家 id（本地玩家 / AI / 热座） */
@@ -330,6 +354,9 @@ export interface GameState {
     lastRecoverCardUserIndex?: number
     /** 上一名使用伤害牌（杀类 / 【决斗】/【南蛮入侵】/【万箭齐发】/【火攻】）的角色下标（刘繇【狭局】） */
     lastDamageCardUserIndex?: number
+    /** 英博（谋吕蒙）：本轮已被使用过的伤害牌牌名与对应轮次 */
+    yingboUsedNames?: string[]
+    yingboUsedRound?: number
     /**
      * 赏誉（SP许靖）：“赏誉”标记的【杀】牌 id。牌会在角色间流动，所以记在场上而不是武将身上。
      */
@@ -480,10 +507,23 @@ export interface BattleSideStats {
     healing: number
 }
 
+/** 单个座位的本局高光数据（用于结算页武将个人展示） */
+export interface BattleSeatStats {
+    seat: number
+    kills: number
+    damageToEnemy: number
+    healing: number
+    assists: number
+    selfDraws: number
+    skillUses: number
+}
+
 /** 本局双方累计战绩：赛后统计页直接读取 */
 export interface BattleStats {
     warm: BattleSideStats
     cool: BattleSideStats
+    /** 按座位拆分的个人数据（终局时写入存档，刷新结算页也能取到） */
+    bySeat?: Record<number, BattleSeatStats>
 }
 
 /** 无懈可击窗口（服务端完整版） */
@@ -492,6 +532,8 @@ export interface NegateWindow {
     trickUserIndex: number
     trickTargetIndex: number
     trickTargetName: string
+    /** 被响应锦囊的颜色（坠庭：其他群势力角色可用同色手牌当【无懈可击】） */
+    trickCardColor?: 'red' | 'black'
     isCurrentlyNegated: boolean
     deferredEffect?: any
     hasFollowUpResponse: boolean

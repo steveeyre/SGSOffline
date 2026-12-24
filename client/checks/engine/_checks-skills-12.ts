@@ -11,6 +11,7 @@ import { maybeLiuzhangMouJutuEnd } from '../../src/engine/game-actions/liuzhang-
 import { maybeYangfengMouXieshi } from '../../src/engine/game-actions/yangfeng-mou-skills'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[谋刘璋：据土 / 仁善]')
@@ -208,6 +209,7 @@ console.log('[谋杨奉：逐波 / 挟势 / 歧抉]')
         card('xs-discard-slash', BasicCardName.ATTACK, CardSuit.CLUB, 9),
         card('xs-discard-dodge', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
     ]
+    s.discard.forEach((c: any) => markCentralCard(s, c))
     s.turnDiscardBaseline = []
     maybeYangfengMouXieshi(s, foe)
     const xsAsk = findPending(s, 'yangfeng_mou_xieshi')

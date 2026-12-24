@@ -23,7 +23,7 @@ import { PIANCHONG } from '../pianchong'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { resumeShuomengPhase } from '../turn-manager'
 import {
-    applyFieldMove, cardKeepValue, currentPhaseKey, hasSkill, indexOfGeneral, movableFieldCards, recoverHp, equipCountOf
+    applyFieldMove, cardKeepValue, currentPhaseKey, hasSkill, indexOfGeneral, markCentralCard, movableFieldCards, recoverHp, equipCountOf
 } from './base'
 import { askChooseTarget, askSkill, drawForGeneral } from './damage'
 import { othersAlive } from './generals-shared'
@@ -58,6 +58,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, PIANCHONG, ((state, g
     }
     const judgeCard = state.deck.shift()!
     state.discard.push(judgeCard)
+    markCentralCard(state, judgeCard)
     const isRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
     const count = isRed ? red : black
     addLog(state, `【${name}】【偏宠】判定：${cardFullName(judgeCard)}（${isRed ? '红' : '黑'}色）`)

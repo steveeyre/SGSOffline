@@ -1,0 +1,1573 @@
+{
+  "frames": {
+    "sakura-fall-0000": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0001": {
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0002": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0003": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0004": {
+      "frame": {
+        "x": 896,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0005": {
+      "frame": {
+        "x": 1120,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0006": {
+      "frame": {
+        "x": 1344,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0007": {
+      "frame": {
+        "x": 1568,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0008": {
+      "frame": {
+        "x": 0,
+        "y": 224,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0009": {
+      "frame": {
+        "x": 224,
+        "y": 224,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0010": {
+      "frame": {
+        "x": 448,
+        "y": 224,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0011": {
+      "frame": {
+        "x": 672,
+        "y": 224,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0012": {
+      "frame": {
+        "x": 896,
+        "y": 224,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0013": {
+      "frame": {
+        "x": 1120,
+        "y": 224,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0014": {
+      "frame": {
+        "x": 1344,
+        "y": 224,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0015": {
+      "frame": {
+        "x": 1568,
+        "y": 224,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0016": {
+      "frame": {
+        "x": 0,
+        "y": 448,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0017": {
+      "frame": {
+        "x": 224,
+        "y": 448,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0018": {
+      "frame": {
+        "x": 448,
+        "y": 448,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0019": {
+      "frame": {
+        "x": 672,
+        "y": 448,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0020": {
+      "frame": {
+        "x": 896,
+        "y": 448,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0021": {
+      "frame": {
+        "x": 1120,
+        "y": 448,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0022": {
+      "frame": {
+        "x": 1344,
+        "y": 448,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0023": {
+      "frame": {
+        "x": 1568,
+        "y": 448,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0024": {
+      "frame": {
+        "x": 0,
+        "y": 672,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0025": {
+      "frame": {
+        "x": 224,
+        "y": 672,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0026": {
+      "frame": {
+        "x": 448,
+        "y": 672,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0027": {
+      "frame": {
+        "x": 672,
+        "y": 672,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0028": {
+      "frame": {
+        "x": 896,
+        "y": 672,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0029": {
+      "frame": {
+        "x": 1120,
+        "y": 672,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0030": {
+      "frame": {
+        "x": 1344,
+        "y": 672,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0031": {
+      "frame": {
+        "x": 1568,
+        "y": 672,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0032": {
+      "frame": {
+        "x": 0,
+        "y": 896,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0033": {
+      "frame": {
+        "x": 224,
+        "y": 896,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0034": {
+      "frame": {
+        "x": 448,
+        "y": 896,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0035": {
+      "frame": {
+        "x": 672,
+        "y": 896,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0036": {
+      "frame": {
+        "x": 896,
+        "y": 896,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0037": {
+      "frame": {
+        "x": 1120,
+        "y": 896,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0038": {
+      "frame": {
+        "x": 1344,
+        "y": 896,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0039": {
+      "frame": {
+        "x": 1568,
+        "y": 896,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0040": {
+      "frame": {
+        "x": 0,
+        "y": 1120,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0041": {
+      "frame": {
+        "x": 224,
+        "y": 1120,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0042": {
+      "frame": {
+        "x": 448,
+        "y": 1120,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0043": {
+      "frame": {
+        "x": 672,
+        "y": 1120,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0044": {
+      "frame": {
+        "x": 896,
+        "y": 1120,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0045": {
+      "frame": {
+        "x": 1120,
+        "y": 1120,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0046": {
+      "frame": {
+        "x": 1344,
+        "y": 1120,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0047": {
+      "frame": {
+        "x": 1568,
+        "y": 1120,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0048": {
+      "frame": {
+        "x": 0,
+        "y": 1344,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0049": {
+      "frame": {
+        "x": 224,
+        "y": 1344,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0050": {
+      "frame": {
+        "x": 448,
+        "y": 1344,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0051": {
+      "frame": {
+        "x": 672,
+        "y": 1344,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0052": {
+      "frame": {
+        "x": 896,
+        "y": 1344,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0053": {
+      "frame": {
+        "x": 1120,
+        "y": 1344,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0054": {
+      "frame": {
+        "x": 1344,
+        "y": 1344,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0055": {
+      "frame": {
+        "x": 1568,
+        "y": 1344,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0056": {
+      "frame": {
+        "x": 0,
+        "y": 1568,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0057": {
+      "frame": {
+        "x": 224,
+        "y": 1568,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0058": {
+      "frame": {
+        "x": 448,
+        "y": 1568,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0059": {
+      "frame": {
+        "x": 672,
+        "y": 1568,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0060": {
+      "frame": {
+        "x": 896,
+        "y": 1568,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0061": {
+      "frame": {
+        "x": 1120,
+        "y": 1568,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0062": {
+      "frame": {
+        "x": 1344,
+        "y": 1568,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0063": {
+      "frame": {
+        "x": 1568,
+        "y": 1568,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0064": {
+      "frame": {
+        "x": 0,
+        "y": 1792,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0065": {
+      "frame": {
+        "x": 224,
+        "y": 1792,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0066": {
+      "frame": {
+        "x": 448,
+        "y": 1792,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0067": {
+      "frame": {
+        "x": 672,
+        "y": 1792,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0068": {
+      "frame": {
+        "x": 896,
+        "y": 1792,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0069": {
+      "frame": {
+        "x": 1120,
+        "y": 1792,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0070": {
+      "frame": {
+        "x": 1344,
+        "y": 1792,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    },
+    "sakura-fall-0071": {
+      "frame": {
+        "x": 1568,
+        "y": 1792,
+        "w": 224,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 224
+      },
+      "duration": 33.333333333333336
+    }
+  },
+  "meta": {
+    "app": "inkfx",
+    "version": "1",
+    "image": "sheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1792,
+      "h": 2016
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "sakura-fall",
+        "from": 0,
+        "to": 71,
+        "direction": "forward"
+      }
+    ],
+    "inkfx": {
+      "id": "sakura-fall",
+      "seed": 1,
+      "palette": "songyan",
+      "paper": false,
+      "grain": 1,
+      "fps": 30,
+      "duration": 2.4,
+      "loop": true,
+      "origin": {
+        "x": 112,
+        "y": 112
+      },
+      "simulationHz": 120,
+      "act": {
+        "windup": 0,
+        "poses": [
+          [
+            0,
+            "gather",
+            "easeOut"
+          ],
+          [
+            0,
+            "release",
+            "snap"
+          ],
+          [
+            0.2,
+            "settle",
+            "easeOut"
+          ]
+        ],
+        "hits": [],
+        "recovery": 0.55,
+        "timeOrigin": "impact-relative"
+      }
+    }
+  }
+}

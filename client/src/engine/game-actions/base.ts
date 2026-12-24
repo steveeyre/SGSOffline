@@ -378,6 +378,14 @@ export function isLimitedSkillSpent(general: GeneralInstance, skillId: string): 
  * 陇骁（星马岱）是「一名角色的体力上限变化时，你摸一张牌」的锁定技，
  * 所以改变体力上限的地方都应走这里，不要直接写 maxHp。
  */
+// 注意：必须用 var 而不是 let。base → simayi-shan-skills → damage → base 存在循环依赖，
+// damage.ts 在模块顶层调用 initMaxHpZeroHook 时 base.ts 尚未执行到本行，let 会触发 TDZ 报错导致整站白屏。
+var maxHpZeroHook: ((state: GameState, general: GeneralInstance) => void) | undefined
+/** 由 damage.ts 注入：体力上限降到 0 压得体力为 0 时进入濒死（避免 base ↔ dying 循环依赖） */
+export function initMaxHpZeroHook(fn: (state: GameState, general: GeneralInstance) => void): void {
+    maxHpZeroHook = fn
+}
+
 export function changeMaxHp(state: GameState, general: GeneralInstance, delta: number): void {
     if (!general || !delta) return
     // 鹍浴（神庞统）：体力上限始终为 1，任何增减都压回 1
@@ -387,7 +395,12 @@ export function changeMaxHp(state: GameState, general: GeneralInstance, delta: n
         return
     }
     const before = general.maxHp
-    general.maxHp = Math.max(1, general.maxHp + delta)
+    const hpBefore = general.hp
+    // 体力上限可以降到 0（不是 1 封顶）
+    general.maxHp = Math.max(0, general.maxHp + delta)
+    if (general.hp > general.maxHp) general.hp = general.maxHp
+    if (general.hp !== hpBefore) notifyHpChanged(state, general, hpBefore)
+    if (hpBefore > 0 && general.hp <= 0 && general.alive) maxHpZeroHook?.(state, general)
     if (general.maxHp === before) return
     for (const g of state.generals) {
         if (!g.alive || !hasSkill(g, 'madai_xing_longxiao')) continue
@@ -437,11 +450,9 @@ export function inChengfanRange(general: GeneralInstance, card: Card): boolean {
     return !!range && card.value >= range.min && card.value <= range.max
 }
 
-/** 镇舷（志孙权）：“点数不为承帆区间”的牌不计入次数限制 */
-export function chengfanNoLimit(general: GeneralInstance, card: Card): boolean {
-    if (!hasSkill(general, 'sunquan_zhi_zhenxian')) return false
-    if (card.value <= 0) return false
-    return !inChengfanRange(general, card)
+/** 镇舷（志孙权）已改版：不再有“点数不在承帆区间不计次数限制”的效果（保留导出给旧调用方） */
+export function chengfanNoLimit(_general: GeneralInstance, _card: Card): boolean {
+    return false
 }
 
 /** 枪舞（张星彩）：点数不小于弃置牌的【杀】不计入次数限制 */
@@ -605,8 +616,8 @@ export function slashIgnoresQuota(
     if (hasSkill(general, 'guanyu_sp_wusheng')
         && general.guanyuSpTurn === state.turnSerial && (general.guanyuSpLeft ?? 0) > 0
         && targets.some(t => state.generals.indexOf(t) === general.guanyuSpTarget)) return true
-    // 逐北（谋陆逊）：对本回合受到过伤害 / 失去过最后手牌的角色使用牌无次数限制
-    if (hasSkill(general, 'luxun_mou_zhubei')
+    // 逐北（闪陆逊）：对本回合受到过伤害 / 失去过最后手牌的角色使用牌无次数限制
+    if (hasSkill(general, 'luxun_shan_zhubei')
         && targets.some(t => (t.damageTakenThisTurn ?? 0) > 0 || t.handEmptiedTurn === state.turnSerial)) {
         return true
     }
@@ -657,6 +668,7 @@ export function discardCardsOf(state: GameState, general: GeneralInstance | null
         if (!cards.length) return
     }
     state.discard.push(...cards)
+    for (const c of cards) markCentralCard(state, c)
     if (!general) return
     // 罪论（诸葛瞻）的选项「本回合未弃置过牌」：只判弃置者本人，别人的牌被别人弃置不算
     general.discardedCardThisTurn = true
@@ -899,7 +911,7 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
     // 雄望（SP袁绍）：使用基本牌与摸两张牌的次数相同 ⇒ 使用【杀】无次数限制
     if (hasSkill(general, 'yuanshao_sp_xiongwang')
         && (general.xiongwangBasic ?? 0) === (general.xiongwangDrawTwo ?? 0)) quota = unlimitedCap
-    else if (hasSkill(general, 'zhangfei_paoxiao')) quota = unlimitedCap
+    else if (hasSkill(general, 'zhangfei_paoxiao') || hasSkill(general, 'zhangfei_mou_paoxiao')) quota = unlimitedCap
     else if (general.equip.weapon?.name === EquipmentCardName.CROSSBOW) {
         // 加强版是锁定技：出牌阶段使用【杀】的上限改为**体力上限**（不是当前体力）。
         // 上面几条已经给出“无次数限制”的技能先行命中，诸葛连弩这条就不再生效。
@@ -917,6 +929,12 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
         + (hasSkill(general, 'lvbu_shen_wuqian') ? wushuangHolderCount(state) : 0)
         // 指誓（吉平）：出牌阶段使用【杀】的次数上限 +X（X 为“指”的数量）
         + (hasSkill(general, 'jiping_zhishi') ? (general.zhishiMarks ?? 0) : 0)
+        // 横野②（谋吕蒙）：出牌阶段使用【杀】次数 +X（本局累加，最多+3）
+        + (hasSkill(general, 'lvmeng_mou_hengye') ? (general.lvmengMouHengyeSha ?? 0) : 0)
+        // 积著（谋赵云）：出【杀】次数 +“积著”牌名数
+        + (hasSkill(general, 'zhaoyun_mou_jizhu')
+            ? new Set(((general as any).zhaoyunMouJizhuCards ?? []).map((c: Card) => String(c.name))).size
+            : 0)
 }
 
 /** 是否拥有任意形态的【无双】（吕布 / 谋吕布 / 吕玲绮） */
@@ -1148,6 +1166,41 @@ export function pushReplacedEquip(state: GameState, card: Card): void {
 }
 
 // ─────────────────────────────────────────────────────────────
+// 中央区（规则集 3.0）：本回合因使用、打出、弃置、判定而离场的牌先进入中央区，
+// 回合完全结束时统一归入弃牌堆。物理上仍存放在 state.discard，用 centralTurn 区分。
+// ─────────────────────────────────────────────────────────────
+
+export function markCentralCard(state: GameState, card: Card): void {
+    if (card.virtual) return
+    card.centralTurn = state.turnSerial ?? 0
+}
+
+/** 当前回合的中央区牌（不含已归入弃牌堆的往回合牌） */
+export function getCentralCards(state: GameState): Card[] {
+    const turn = state.turnSerial ?? 0
+    return state.discard.filter(c => c.centralTurn === turn)
+}
+
+/** 弃牌堆牌：排除仍在中央区的本回合牌 */
+export function getDiscardPileCards(state: GameState): Card[] {
+    const turn = state.turnSerial ?? 0
+    return state.discard.filter(c => c.centralTurn !== turn)
+}
+
+/** 回合完全结束时调用：本回合中央区牌全部归入弃牌堆 */
+export function flushCentralZone(state: GameState): void {
+    const turn = state.turnSerial ?? 0
+    for (const c of state.discard) {
+        if (c.centralTurn === turn) delete c.centralTurn
+    }
+}
+
+/** 从弃牌堆/中央区取走一张牌后清掉中央区标记，避免流转到别处后仍被当作中央区牌 */
+export function clearCentralMark(card: Card): void {
+    if (card.centralTurn !== undefined) delete card.centralTurn
+}
+
+// ─────────────────────────────────────────────────────────────
 // 移牌（巧变 / 尊嫡 / 知略）：三个技能共用的候选、合法性与结算
 // ─────────────────────────────────────────────────────────────
 
@@ -1220,8 +1273,11 @@ export function equipCountOf(general: GeneralInstance): number {
 /** 减 1 点体力上限（暴袭代价）；体力值随之压到上限 */
 export function reduceMaxHp(state: GameState, general: GeneralInstance, reason: string): void {
     if (!general.alive) return
-    general.maxHp = Math.max(1, general.maxHp - 1)
+    const hpBefore = general.hp
+    general.maxHp = Math.max(0, general.maxHp - 1)
     if (general.hp > general.maxHp) general.hp = general.maxHp
+    if (general.hp !== hpBefore) notifyHpChanged(state, general, hpBefore)
+    if (hpBefore > 0 && general.hp <= 0 && general.alive) maxHpZeroHook?.(state, general)
     addLog(state, `【${getGeneralName(general)}】${reason}：减1点体力上限（${general.hp}/${general.maxHp}）`)
 }
 

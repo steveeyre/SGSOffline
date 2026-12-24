@@ -32,14 +32,14 @@ import { cardNameOf, suitSymbol, valueName } from '../engine/card-utils'
 import { getGeneralById } from '../engine/generals'
 import { TACTICS } from '../modes/Roguelike/roguelike-run'
 import { getTdSession, isTdBattleActive, tdBattleBarInfo } from '../modes/TowerDefense/td-session'
-import { exitLocalMatch, exportLocalBugBundle, getCoachSuggestions, getLocalPace, getLocalState, getPoolStats, getRogueBattleStatus, isLocalMatchActive, setLocalPace, type CoachSuggestion, type PoolStats } from '../engine/local-dispatch'
+import { buildLocalBugReportMarkdown, exitLocalMatch, getCoachSuggestions, getLocalPace, getLocalState, getPoolStats, getRogueBattleStatus, isLocalMatchActive, setLocalPace, type CoachSuggestion, type PoolStats } from '../engine/local-dispatch'
 import { cardUseInfo, usableCardIds } from '../engine/legal-actions'
 import { pairBoardSeats } from '../modes/HappyPair/pair-match'
 import './GamePage.css'
 import './GamePagePair.css'
 import '../fx/fx.css'
 import { FxLayer, type FxHandle } from '../fx/FxLayer'
-import { fxEnabled, play, syncFxLevel } from '../fx/track'
+import { fxEnabled, play } from '../fx/track'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { EASE } from '../fx/ease'
 import { centerIn } from '../fx/measure'
@@ -47,7 +47,7 @@ import { playSfx, type SfxKind } from '../audio/sfx'
 import { LINE_TONE_COLOR, lineToneOf } from './game/card-tones'
 import { oppRowOrder } from './game/board-rows'
 import { GENERAL_NAMES, GeneralPanel, PlayingCard, equipTooltipContent } from './game/display-parts'
-import { LogRow, isKeyLogEntry, isMyFactionLogEntry } from './game/log-row'
+import { LogRow, condenseLogEntries, isMyFactionLogEntry, isEnemyLogEntry } from './game/log-row'
 import { noteRender } from '../perf/render-count'
 import { ACTIVE_SKILLS_FOR, acquiredSkillDefs, panelSkillDefsOf, rennengSkillDefsFor, huangtianSkillDefsFor } from './game/skill-buttons'
 import { respondPromptAllowed } from './game/respond-prompt'
@@ -61,12 +61,14 @@ import { ViewCard, roleLabelOf } from './game/view-card'
 import { EquipDock } from './game/equip-dock'
 import { ActionDock } from './game/dock/action-dock'
 import { AskBand } from './game/ask-band'
+import { PlayFeedList, usePlayFeed } from './game/play-feed'
 import { boardTargetPromptOf } from './game/dock/board-target'
 import type { DockCtx } from './game/dock/context'
 import { ActionUnitPanel } from './game/panels/action-unit-panel'
 import { usePlayFx, type HandFlight } from './game/use-play-fx'
 import { useHandCardAnims, useHpFloatAnims, useSeatDrawAnims } from './game/use-board-anims'
 import { useVoice } from './game/use-voice'
+import { AssetReviewOverlay } from './game/AssetReviewOverlay'
 import { generalHasSkillMaybe, generalIdHasSkill } from '../engine/skill-state'
 
 
@@ -176,8 +178,26 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 静音开关（含背景音乐），持久化在设置里
     const [muted, setMuted] = useState(() => getSettings().muted)
     const [voiceMuted, setVoiceMuted] = useState(() => getSettings().voiceMuted)
-    const [fxLite, setFxLite] = useState(() => getSettings().fxLite)
     const [boardRoomy, setBoardRoomy] = useState(() => getSettings().boardRoomy)
+    const [voiceVolume, setVoiceVolume] = useState(() => getSettings().voiceVolume)
+    // 右侧栏「菜单」：除「新开一局」外的功能都收在里面
+    const [menuOpen, setMenuOpen] = useState(false)
+    // 菜单内的「语音与音效」子面板（音效 / 语音 / 语音量合并成一项）
+    const [avPanelOpen, setAvPanelOpen] = useState(false)
+    const menuRef = useRef<HTMLDivElement | null>(null)
+    useEffect(() => {
+        if (!menuOpen) return
+        const onDocDown = (e: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false)
+        }
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+        document.addEventListener('mousedown', onDocDown)
+        document.addEventListener('keydown', onKey)
+        return () => {
+            document.removeEventListener('mousedown', onDocDown)
+            document.removeEventListener('keydown', onKey)
+        }
+    }, [menuOpen])
 
     // 手牌区宽度：按张数算负间距，牌面尺寸保持不变
     const handRef = useRef<HTMLDivElement | null>(null)
@@ -233,19 +253,34 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     }
     // 整理手牌：点一次只重排一次，牌序记在 handOrder 里，之后不再自动排序
     const [handSortMode, setHandSortMode] = useState<'default' | 'type' | 'suit' | 'rank'>('default')
-    const [handDimUnplayable, setHandDimUnplayable] = useState(true)
     const [handOrder, setHandOrder] = useState<string[]>([])
     // 日志面板默认只渲染最近若干条，超长对局里前面的日志可手动展开
     const [showAllLog, setShowAllLog] = useState(false)
     // 日志降噪：按事件类型筛选 + 折叠整个日志流（主视角卡仍常驻右栏底部）
-    const [logFilter, setLogFilter] = useState<'all' | 'key' | 'ally'>('all')
-    const [logCollapsed, setLogCollapsed] = useState(false)
+    const [logFilter, setLogFilter] = useState<'all' | 'brief' | 'ally' | 'enemy'>('all')
+    // 右侧栏主视图：常驻出牌动态；游戏日志作为备用标签页
+    const [sideTab, setSideTab] = useState<'feed' | 'log'>('feed')
+    const playFeed = usePlayFeed(
+        gameState?.fx,
+        gameState?.matchId,
+        gameState?.fx && gameState.fx.length > 0 ? gameState.fx[gameState.fx.length - 1].seq : 0,
+    )
 
     // 复盘：点日志复制 ID，并攒成本机清单，之后一次性粘给分析脚本
     const [reviewNotice, setReviewNotice] = useState('')
     const [reviewCount, setReviewCount] = useState(() => getReviewQueue().length)
     // 报 bug：点中的日志所在的操作步（报 bug 以它为准；没点过就是最近一步）
     const [bugAnchor, setBugAnchor] = useState<LogEntry | null>(null)
+    // 报 bug：先让用户填一句描述，再把描述 + 种子 + 对局上下文复制为 Markdown
+    const [bugDialogOpen, setBugDialogOpen] = useState(false)
+    const [bugDescription, setBugDescription] = useState('')
+    // 报 bug 弹窗：Esc 关闭
+    useEffect(() => {
+        if (!bugDialogOpen) return
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setBugDialogOpen(false) }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [bugDialogOpen])
     const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     const reviewNoticeTimer = useRef<number | null>(null)
     useEffect(() => () => {
@@ -276,11 +311,18 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         notifyReview(await copyText(id) ? `已复制 ${id}` : `剪贴板不可用，请手动记录 ${id}`)
     }
 
-    // 报 bug：导出点中日志所在步骤（未点时取最近一步）的现场包 JSON
-    function handleExportBug() {
+    // 报 bug：把「用户描述 + 种子 + 对局上下文 + 焦点附近日志」拼成 Markdown 复制到剪贴板
+    async function handleCopyBugReport() {
         const anchor = bugAnchor ? { actionSeq: bugAnchor.actionSeq, logSeq: bugAnchor.seq } : null
-        const file = exportLocalBugBundle(anchor)
-        notifyReview(file ? `已导出 ${file}，在对话里说一句哪里不对` : '没有可导出的对局现场（本局还没有操作记录）')
+        const report = buildLocalBugReportMarkdown(anchor, bugDescription)
+        if (!report) {
+            notifyReview('没有可导出的对局现场（本局还没有操作记录）')
+            return
+        }
+        setBugDialogOpen(false)
+        notifyReview(await copyText(report)
+            ? '已复制 bug 报告（描述 + 种子 + 对局上下文），直接粘贴到对话里即可'
+            : '剪贴板不可用，请重试或手动反馈')
     }
 
     // 日志行的点击回调用稳定引用包一层：函数每渲染都新建，直接传给 `memo(LogRow)`
@@ -383,6 +425,17 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // AI 思考提示：本地对局轮到对方、且不是瞬时节奏时给个动静
     const aiThinking = !isSpectator && !isMyTurn && !myPendingResponse
         && (isActionPhase || isDiscardPhase) && getLocalPace() > 0 && isLocalMatchActive()
+    // 行动中 / 思考中：默认写「行动中」，深度搜索导致较长时间没有新动静时才改写成「思考中」
+    const [slowThinking, setSlowThinking] = useState(false)
+    useEffect(() => {
+        if (!aiThinking) {
+            setSlowThinking(false)
+            return
+        }
+        setSlowThinking(false)
+        const timer = window.setTimeout(() => setSlowThinking(true), 600)
+        return () => window.clearTimeout(timer)
+    }, [aiThinking, gameState])
 
     // 爬塔战斗的关键信息（非爬塔对局为 undefined，不影响其他模式）
     const rogue = getRogueBattleStatus()
@@ -444,11 +497,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const displayGeneralIdx = viewingGeneralIdx ?? respondingIdx
         ?? (activeGeneral?.faction === myFaction ? activeGeneralIndex : ownFallbackIdx)
     const visibleLog = showAllLog || log.length <= LOG_RECENT_LIMIT ? log : log.slice(-LOG_RECENT_LIMIT)
-    const filteredLog = visibleLog.filter((entry) => {
-        if (logFilter === 'key') return isKeyLogEntry(entry)
-        if (logFilter === 'ally') return isMyFactionLogEntry(entry, generals, myFaction)
-        return true
-    })
+    const filteredLog = logFilter === 'brief'
+        ? condenseLogEntries(visibleLog)
+        : visibleLog.filter((entry) => {
+            if (logFilter === 'ally') return isMyFactionLogEntry(entry, generals, myFaction)
+            if (logFilter === 'enemy') return isEnemyLogEntry(entry, generals, myFaction)
+            return true
+        })
     const displayGeneral = displayGeneralIdx >= 0 ? generals[displayGeneralIdx] : null
     const isViewingActive = displayGeneralIdx === activeGeneralIndex
     const isViewingResponding = respondingIdx !== null && displayGeneralIdx === respondingIdx
@@ -477,19 +532,28 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const canDimUnplayable = isActionPhase && isMyTurn && isViewingActive && !activeSkillId
         && !gameState.pendingResponse && !gameState.negateWindow
     const playableCardIdSet = (() => {
-        if (!handDimUnplayable || !canDimUnplayable) return null
+        if (!canDimUnplayable) return null
         const st = getLocalState()
         const engActive = st?.generals[st.activeGeneralIndex]
         if (!st || !engActive) return null
         const ids = usableCardIds(st, engActive.playerId)
         return ids.length > 0 ? new Set(ids) : null
     })()
-    // 压暗只表示「当前选牌不收这张」；别人的回合（canSelectCards=false）手牌照常展示，不降透明度
+    // 当前是否有可把牌转化的主动技能（武圣 / 龙胆之类）：用于区分「可转化」与彻底不可用
+    const hasConversionSkill = activeSkillDefs.some((s) => /当【|视为|可当/.test(s.desc ?? ''))
+    const handCardVisual = (card: Card): 'usable' | 'unusable' | 'convertible' | undefined => {
+        if (selectedCardIds.includes(card.id)) return undefined
+        if (activeSkillId) return handCardDimmed(card) ? 'unusable' : 'usable'
+        if (!playableCardIdSet) return undefined
+        if (playableCardIdSet.has(card.id)) return 'usable'
+        return hasConversionSkill ? 'convertible' : 'unusable'
+    }
+    // 压暗只表示「当前选牌不收这张」（技能限牌名等场景）；出牌阶段「不可用牌」统一交给
+    // cardVisual（card-visual-unusable）分级，不能再叠加 .dimmed 的双重压暗。
     const handCardDimmed = (card: Card) => {
         if (canSelectCards
             && (activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce')
             && !isMingceCard(card)) return true
-        if (playableCardIdSet && !selectedCardIds.includes(card.id) && !playableCardIdSet.has(card.id)) return true
         return false
     }
 
@@ -668,6 +732,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (first || !fxEnabled()) return
         const label = PHASE_BANNER_LABEL[turnPhase]
         if (!label) return
+        // 卷軸展開：新的回合开始（评审保留动效）
+        if (turnPhase === TurnPhase.TURN_START) {
+            fxRef.current?.inkClip({ key: 'scrollOpen' })
+        }
         const sub = isMyTurn
             ? '你的回合'
             : GENERAL_NAMES[generals[activeGeneralIndex]?.generalId ?? ''] ?? ''
@@ -1647,10 +1715,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     }
 
     function handleEndTurn() {
-        if (hasUsableCardInAction()) {
+        const picked = selectedCardIds.length + selectedTargets.length
+        if (hasUsableCardInAction() || picked > 0) {
             setConfirmRequest({
                 title: '结束出牌',
-                message: '手上还有可以使用的牌，确定结束出牌吗？',
+                message: picked > 0
+                    ? `还有已选中的牌 / 目标（${picked} 项），确定结束出牌吗？`
+                    : '手上还有可以使用的牌，确定结束出牌吗？',
                 confirmLabel: '结束出牌',
                 onConfirm: () => emit.endTurn(),
             })
@@ -1756,8 +1827,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         <span className={`tsb-item tsb-actor${isMyTurn ? ' mine' : ''}`}>
                             <i className="tsb-dot" aria-hidden="true" />
                             {activeGeneral
-                                ? `${activeName}${isMyTurn ? '（你）' : aiThinking ? ' · 思考中' : ''}`
-                                : (aiThinking ? '对方思考中' : '等待行动')}
+                                ? `${activeName}${isMyTurn ? '（你）' : ''}`
+                                : '等待行动'}
                         </span>
                         <span className="tsb-sep" aria-hidden="true" />
                         <span className="tsb-item table-chip-deck">牌堆 <b>{gameState.deckCount}</b></span>
@@ -1799,6 +1870,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         <GeneralPanel
                             key={g.generalId} general={g} index={idx}
                             isActive={idx === activeGeneralIndex}
+                            thinking={aiThinking && slowThinking}
                             isTarget={selectedTargets.includes(idx)}
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
                             seatBadge={seatBadge}
@@ -1806,6 +1878,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
                             isCandidate={isBoardCandidate(idx)}
                             isUnreachable={distanceDimOf(idx)}
+                            targetOrder={selectedTargets.includes(idx) ? selectedTargets.indexOf(idx) + 1 : undefined}
+                            onRightClick={selectedTargets.includes(idx) ? () => { toggleTargetSelection(idx); sfx('tick') } : undefined}
                             onSelect={isSingleSelectSkill
                                 ? (i) => { if (boardPick(i)) return; if (handlePendingTargetPick(i)) return; if (canTargetWithSelectedCard(i)) setSelection({ selectedTargets: [i] }) }
                                 : (i) => { if (boardPick(i)) return; if (handlePendingTargetPick(i)) return; toggleTarget(i) }
@@ -1890,6 +1964,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             <GeneralPanel
                                 key={g.generalId} general={g} index={idx}
                             isActive={idx === activeGeneralIndex}
+                            thinking={aiThinking && slowThinking}
                             isTarget={selectedTargets.includes(idx)}
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
                             seatBadge={seatBadge}
@@ -1899,6 +1974,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
                             isCandidate={isBoardCandidate(idx)}
                             isUnreachable={distanceDimOf(idx)}
+                            targetOrder={selectedTargets.includes(idx) ? selectedTargets.indexOf(idx) + 1 : undefined}
+                            onRightClick={selectedTargets.includes(idx) ? () => { toggleTargetSelection(idx); sfx('tick') } : undefined}
                             onSelect={(needTargetPick)
                                 ? (i) => {
                                     if (boardPick(i)) return
@@ -1967,15 +2044,16 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     onToggleForceCardRow={() => setHandForceCardRow(v => !v)}
                     onArrange={arrangeHand}
                     sortMode={handSortMode}
-                    dimToggle={canDimUnplayable && !!playableCardIdSet
-                        ? { on: handDimUnplayable, onToggle: () => setHandDimUnplayable((v) => !v) }
-                        : undefined}
                     handRef={handRef}
                     selectable={canSelectCards}
                     activeSkillId={activeSkillId}
                     isMingceCard={isMingceCard}
                     selectedIds={selectedCardIds}
                     dimmed={handCardDimmed}
+                    cardVisual={handCardVisual}
+                    handLimit={viewHandLimit}
+                    discardNeed={isDiscardPhase && isMyTurn ? discardNeed : 0}
+                    discardStage={isDiscardPhase && isMyTurn && discardNeed > 0}
                     onClickCard={handleCardClick}
                     draggingCardId={dragVisual?.cardId}
                     onDragStart={startCardDrag}
@@ -1985,7 +2063,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     dock={(
                         <>
                             {/* 询问操作带：当前在等什么 + 已选牌/目标计数，紧贴按钮左侧 */}
-                            <AskBand ctx={dockCtx} />
+                            <AskBand ctx={dockCtx} onRemoveTarget={(idx) => {
+                                        toggleTargetSelection(idx)
+                                        sfx('tick')
+                                    }} />
                             <div className="action-btns action-dock">
                                 {/* 行动引导：用一句话回答「现在该我做什么」，不再让人从一堆按钮里猜 */}
                                 {/* 出牌按钮 / 技能询问面板 / 兜底响应：全在登记表里，见 game/dock/action-dock.tsx */}
@@ -2001,69 +2082,33 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
           <div className="game-log-sidebar">
             <div className="game-log-sidebar-header">
                 <span className={isSpectator ? 'log-sidebar-title log-sidebar-title-spectator' : 'log-sidebar-title'}>
-                    {isSpectator ? '观战中' : '游戏日志'}
+                    {isSpectator ? '观战中' : sideTab === 'feed' ? '牌局动态' : '游戏日志'}
                 </span>
-                <div className="log-sidebar-tools">
-                    <button className="log-sidebar-btn" {...hintTip('让规则 AI 评一下这一手')}
-                        onClick={openCoach}>
-                        教练
+                <div className="log-side-tabs" role="tablist" aria-label="右侧栏视图">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={sideTab === 'feed'}
+                        className={`log-side-tab${sideTab === 'feed' ? ' active' : ''}`}
+                        onClick={() => setSideTab('feed')}
+                    >
+                        最近行动
                     </button>
-                    {!isSpectator && (
-                        <button className="log-sidebar-btn" {...hintTip('正常：动画播完就走（下限 300ms）；快速：下限 160ms')}
-                            onClick={() => {
-                                const next = pace >= PAUSE_NORMAL ? PAUSE_FAST : PAUSE_NORMAL
-                                setLocalPace(next)
-                                setPace(next)
-                            }}>
-                            节奏：{pace >= PAUSE_NORMAL ? '正常' : '快速'}
-                        </button>
-                    )}
-                    {!isSpectator && (
-                        <button className="log-sidebar-btn" {...hintTip('开关全部音效')}
-                            onClick={() => {
-                                const next = saveSettings({ muted: !muted })
-                                setMuted(next.muted)
-                            }}>
-                            音效：{muted ? '关' : '开'}
-                        </button>
-                    )}
-                    {!isSpectator && (
-                        <button className="log-sidebar-btn" {...hintTip('只开关武将语音台词（技能 / 出牌 / 阵亡 / 胜利），音效不受影响')}
-                            onClick={() => {
-                                const next = saveSettings({ voiceMuted: !voiceMuted })
-                                setVoiceMuted(next.voiceMuted)
-                            }}>
-                            语音：{(muted || voiceMuted) ? '关' : '开'}
-                        </button>
-                    )}
-                    {!isSpectator && (
-                        <button className="log-sidebar-btn" {...hintTip('精简动效：关闭震屏、全屏层特效与桌面墨尘，动画组并发降为 1；适合连续快进或低配机器')}
-                            onClick={() => {
-                                const next = saveSettings({ fxLite: !fxLite })
-                                setFxLite(next.fxLite)
-                                syncFxLevel()
-                            }}>
-                            动效：{fxLite ? '精简' : '完整'}
-                        </button>
-                    )}
-                    {!isSpectator && (
-                        <button className="log-sidebar-btn" {...hintTip('牌桌留白：放宽武将行间距与中央出牌区留白，减少贴边拥挤')}
-                            onClick={() => {
-                                const next = saveSettings({ boardRoomy: !boardRoomy })
-                                setBoardRoomy(next.boardRoomy)
-                            }}>
-                            留白：{boardRoomy ? '宽松' : '标准'}
-                        </button>
-                    )}
-                    {!isSpectator && (
-                        <button className="log-sidebar-btn" {...hintTip('导出点中日志所在步骤的现场包（没点过则取最近一步），用于离线复现 bug')}
-                            onClick={handleExportBug}>
-                            报bug{bugAnchor?.actionSeq !== undefined ? `·a${bugAnchor.actionSeq}` : ''}
-                        </button>
-                    )}
-                    <button className="log-sidebar-btn" {...hintTip('点击日志复制复盘 ID；Shift+点击清空清单')}
-                        onClick={(ev) => { if (ev.shiftKey) handleClearReviewQueue(); else void handleCopyReviewQueue() }}>
-                        复盘 {reviewCount}
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={sideTab === 'log'}
+                        className={`log-side-tab${sideTab === 'log' ? ' active' : ''}`}
+                        onClick={() => setSideTab('log')}
+                    >
+                        日志
+                    </button>
+                </div>
+                <div className="log-sidebar-tools" ref={menuRef}>
+                    <button className="log-sidebar-btn" aria-haspopup="menu" aria-expanded={menuOpen}
+                        {...hintTip('教练 / 节奏 / 语音与音效 / 留白 / 报bug / 复盘')}
+                        onClick={() => setMenuOpen((v) => !v)}>
+                        菜单{menuOpen ? ' ▴' : ' ▾'}
                     </button>
                     {!isSpectator && (
                         <button className="log-sidebar-btn" {...hintTip('返回模式选择')} onClick={() => {
@@ -2076,16 +2121,116 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     navigate('/')
                                 },
                             })
-                        }}>新开一局</button>
+                        }}>
+                            <img className="log-sidebar-btn-icon" src="/ui/sgsol/table/game__gamewindow/skill_window_close.png" alt="" aria-hidden="true" draggable={false} />
+                            新开一局
+                        </button>
+                    )}
+                    {menuOpen && (
+                        <div className="log-sidebar-menu" role="menu">
+                            <button className="log-menu-item" role="menuitem"
+                                {...hintTip('让规则 AI 评一下这一手')}
+                                onClick={() => { setMenuOpen(false); openCoach() }}>
+                                <span>教练</span>
+                                <span className="log-menu-sub">评估这一手</span>
+                            </button>
+                            {!isSpectator && (
+                                <button className="log-menu-item" role="menuitem"
+                                    {...hintTip('正常：动画播完就走（下限 300ms）；快速：下限 160ms')}
+                                    onClick={() => {
+                                        const next = pace >= PAUSE_NORMAL ? PAUSE_FAST : PAUSE_NORMAL
+                                        setLocalPace(next)
+                                        setPace(next)
+                                        setMenuOpen(false)
+                                    }}>
+                                    <span>节奏</span>
+                                    <span className="log-menu-sub">{pace >= PAUSE_NORMAL ? '正常' : '快速'}</span>
+                                </button>
+                            )}
+                            {!isSpectator && (
+                                <div className="log-menu-group">
+                                    <button className="log-menu-item" role="menuitem" aria-expanded={avPanelOpen}
+                                        {...hintTip('音效 / 语音 / 语音量合并在这里调整')}
+                                        onClick={() => setAvPanelOpen((v) => !v)}>
+                                        <span>语音与音效</span>
+                                        <span className="log-menu-sub">
+                                            {muted ? '全部静音' : voiceMuted ? '音效开 · 语音关' : `音效开 · 语音${voiceVolume === 0.6 ? '低' : voiceVolume === 0.8 ? '中' : '高'}`}
+                                            {avPanelOpen ? ' ▴' : ' ▾'}
+                                        </span>
+                                    </button>
+                                    {avPanelOpen && (
+                                        <div className="log-menu-subpanel">
+                                            <button className="log-menu-subitem"
+                                                {...hintTip('开关全部音效（含背景音乐与语音）')}
+                                                onClick={() => {
+                                                    const next = saveSettings({ muted: !muted })
+                                                    setMuted(next.muted)
+                                                }}>
+                                                <span>音效</span><b>{muted ? '关' : '开'}</b>
+                                            </button>
+                                            <button className="log-menu-subitem"
+                                                {...hintTip('只开关武将语音台词（技能 / 出牌 / 阵亡 / 胜利），音效不受影响')}
+                                                onClick={() => {
+                                                    const next = saveSettings({ voiceMuted: !voiceMuted })
+                                                    setVoiceMuted(next.voiceMuted)
+                                                }}>
+                                                <span>语音</span><b>{(muted || voiceMuted) ? '关' : '开'}</b>
+                                            </button>
+                                            {!muted && !voiceMuted && (
+                                                <button className="log-menu-subitem"
+                                                    {...hintTip('武将台词音量（低 / 中 / 高），与音效音量相互独立')}
+                                                    onClick={() => {
+                                                        const next = saveSettings({ voiceVolume: voiceVolume === 1 ? 0.6 : voiceVolume === 0.6 ? 0.8 : 1 })
+                                                        setVoiceVolume(next.voiceVolume)
+                                                    }}>
+                                                    <span>语音量</span><b>{voiceVolume === 0.6 ? '低' : voiceVolume === 0.8 ? '中' : '高'}</b>
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                            {!isSpectator && (
+                                <button className="log-menu-item" role="menuitem"
+                                    {...hintTip('牌桌留白：放宽武将行间距与中央出牌区留白，减少贴边拥挤')}
+                                    onClick={() => {
+                                        const next = saveSettings({ boardRoomy: !boardRoomy })
+                                        setBoardRoomy(next.boardRoomy)
+                                        setMenuOpen(false)
+                                    }}>
+                                    <span>留白</span>
+                                    <span className="log-menu-sub">{boardRoomy ? '宽松' : '标准'}</span>
+                                </button>
+                            )}
+                            {!isSpectator && (
+                                <button className="log-menu-item" role="menuitem"
+                                    {...hintTip('导出点中日志所在步骤的现场包（没点过则取最近一步），用于离线复现 bug')}
+                                    onClick={() => { setMenuOpen(false); setBugDialogOpen(true) }}>
+                                    <span>报bug</span>
+                                    {bugAnchor?.actionSeq !== undefined && <span className="log-menu-sub">a{bugAnchor.actionSeq}</span>}
+                                </button>
+                            )}
+                            <button className="log-menu-item" role="menuitem"
+                                {...hintTip('点击日志复制复盘 ID；Shift+点击清空清单')}
+                                onClick={(ev) => {
+                                    setMenuOpen(false)
+                                    if (ev.shiftKey) handleClearReviewQueue(); else void handleCopyReviewQueue()
+                                }}>
+                                <span>复盘</span>
+                                <span className="log-menu-sub">{reviewCount}</span>
+                            </button>
+                        </div>
                     )}
                 </div>
             </div>
-            {/* 日志降噪条：按事件类型着色 + 筛选（全部 / 关键 / 我方）+ 折叠 */}
+            {/* 日志降噪条：按事件类型着色 + 筛选（全部 / 精简 / 我方 / 敌方） */}
+            {sideTab === 'log' && (
             <div className="log-filter-row" role="tablist" aria-label="日志筛选">
                 {([
                     ['all', '全部'],
-                    ['key', '关键'],
+                    ['brief', '精简'],
                     ['ally', '我方'],
+                    ['enemy', '敌方'],
                 ] as const).map(([key, label]) => (
                     <button
                         key={key}
@@ -2093,11 +2238,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         role="tab"
                         aria-selected={logFilter === key}
                         className={`log-filter-btn${logFilter === key ? ' active' : ''}`}
-                        {...hintTip(key === 'key'
-                            ? '只看关键事件：伤害、阵亡、觉醒、判定、无懈、拼点与技能发动'
+                        {...hintTip(key === 'brief'
+                            ? '精简显示：同一张牌 / 同一个技能 / 同一段结算产生的连续条目合并成一条，不丢信息'
                             : key === 'ally'
                                 ? '只看发起者或目标里有己方阵营的日志'
-                                : '显示全部日志')}
+                                : key === 'enemy'
+                                    ? '只看发起者或目标里有敌方阵营的日志'
+                                    : '显示全部日志')}
                         onClick={() => setLogFilter(key)}
                     >
                         {label}
@@ -2106,15 +2253,11 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 <span className="log-filter-count" {...hintTip('当前筛选下的条数 / 已载入条数')}>
                     {filteredLog.length}/{visibleLog.length}
                 </span>
-                <button
-                    type="button"
-                    className="log-filter-btn log-collapse-btn"
-                    {...hintTip(logCollapsed ? '展开日志' : '折叠日志，只保留主视角武将卡')}
-                    onClick={() => setLogCollapsed((v) => !v)}
-                >
-                    {logCollapsed ? '展开' : '折叠'}
-                </button>
             </div>
+            )}
+            {sideTab === 'feed' && (
+                <PlayFeedList items={playFeed} generals={generals} myFaction={myFaction} />
+            )}
             {reviewNotice && <div className="review-notice">{reviewNotice}</div>}
             {rogue && (
                 <details className="rogue-brief" open>
@@ -2279,17 +2422,17 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 </div>,
                 document.body,
             )}
-            {!logCollapsed && (
+            {sideTab === 'log' && (
                 <div className="action-log">
                     {filteredLog.length === 0 && (
                         <div className="log-empty">
-                            {logFilter === 'key' ? '当前没有关键事件日志' : logFilter === 'ally' ? '当前没有我方相关日志' : '暂无日志'}
+                            {logFilter === 'brief' ? '暂无日志' : logFilter === 'ally' ? '当前没有我方相关日志' : logFilter === 'enemy' ? '当前没有敌方相关日志' : '暂无日志'}
                         </div>
                     )}
                     {[...filteredLog].reverse().map((entry, i) => (
                         <LogRow key={entry.seq ?? `idx-${i}`} entry={entry} onClick={handleLogRowClick} />
                     ))}
-                    {log.length > LOG_RECENT_LIMIT && logFilter === 'all' && (
+                    {log.length > LOG_RECENT_LIMIT && (logFilter === 'all' || logFilter === 'brief') && (
                         <button className="btn btn-secondary log-expand-btn" onClick={() => setShowAllLog(v => !v)}>
                             {showAllLog ? `收起，只看最近 ${LOG_RECENT_LIMIT} 条` : `展开更早的日志（共 ${log.length} 条）`}
                         </button>
@@ -2323,9 +2466,6 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 gameState={gameState}
                                 rogueMode={rogueMode}
                                 activatingSkillId={activeSkillId}
-                                activatingPickCounts={activeSkillId
-                                    ? { cards: selectedCardIds.length, targets: selectedTargets.length }
-                                    : undefined}
                                 onSkillClick={(skill) => {
                                     clearSelection()
                                     // 经典黄盖【苦肉】不选牌不选目标，点了直接结算，不进「激活中」确认模式
@@ -2358,11 +2498,6 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     </ViewCard>
                 </div>
           </div>
-            {aiThinking && (
-                <div className="ai-thinking" {...hintTip('对方正在决策')}>
-                    <span className="dot" />对方思考中
-                </div>
-            )}
             {playBanner && (() => {
                 const actor = playBanner.actor !== undefined ? generals[playBanner.actor] : undefined
                 const actorDef = actor ? getGeneralById(actor.generalId) : undefined
@@ -2397,7 +2532,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 <div className="discard-modal" onClick={(ev) => ev.stopPropagation()}>
                     <div className="discard-modal-header">
                         <span>教练建议（与规则 AI 共用评分表）</span>
-                        <button className="btn" onClick={() => setShowCoach(false)}>关闭</button>
+                        <button className="discard-modal-close" aria-label="关闭" title="关闭" onClick={() => setShowCoach(false)}>
+                            <img src="/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
+                        </button>
                     </div>
                     <div className="discard-modal-list">
                         {coachTips.length === 0 && (
@@ -2422,7 +2559,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 <div className="discard-modal" onClick={(ev) => ev.stopPropagation()}>
                     <div className="discard-modal-header">
                         <span>记牌器 · 未露面 {poolStats.unseen} 张</span>
-                        <button className="btn" onClick={() => setShowPool(false)}>关闭</button>
+                        <button className="discard-modal-close" aria-label="关闭" title="关闭" onClick={() => setShowPool(false)}>
+                            <img src="/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
+                        </button>
                     </div>
                     <div className="discard-modal-list">
                         {poolStats.cards.map((c) => (
@@ -2451,7 +2590,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 <div className="discard-modal" onClick={(ev) => ev.stopPropagation()}>
                     <div className="discard-modal-header">
                         <span>弃牌堆（{discardPile.length} 张）</span>
-                        <button className="btn" onClick={() => setShowDiscard(false)}>关闭</button>
+                        <button className="discard-modal-close" aria-label="关闭" title="关闭" onClick={() => setShowDiscard(false)}>
+                            <img src="/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
+                        </button>
                     </div>
                     <div className="discard-modal-list">
                         {discardPile.length === 0 && <div className="discard-empty">暂无弃牌</div>}
@@ -2481,7 +2622,39 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             <div className="error-toast game-error-toast" onClick={() => setError(null)}>{error}</div>
         )}
         <ConfirmDialog request={confirmRequest} onCancel={() => setConfirmRequest(null)} />
+        {bugDialogOpen && (
+            <div className="discard-modal-backdrop" onClick={() => setBugDialogOpen(false)}>
+                <div className="discard-modal bug-report-dialog" role="dialog" aria-modal="true" aria-label="报bug"
+                    onClick={(ev) => ev.stopPropagation()}>
+                    <div className="discard-modal-header">
+                        <span>报bug</span>
+                    </div>
+                    <div className="bug-report-hint">
+                        用一句话描述哪里不对（例如「应该先 X 后 Y」或「XX 技能应该发动」）。会连同随机种子与对局上下文复制为 Markdown，直接粘贴到对话里即可。
+                    </div>
+                    <textarea
+                        className="bug-report-input"
+                        autoFocus
+                        rows={3}
+                        value={bugDescription}
+                        placeholder="这里输入问题描述…"
+                        onChange={(ev) => setBugDescription(ev.target.value)}
+                        onKeyDown={(ev) => {
+                            if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+                                ev.preventDefault()
+                                void handleCopyBugReport()
+                            }
+                        }}
+                    />
+                    <div className="confirm-actions">
+                        <button type="button" className="btn btn-secondary" onClick={() => setBugDialogOpen(false)}>取消</button>
+                        <button type="button" className="btn btn-primary" onClick={() => { void handleCopyBugReport() }}>复制 Markdown</button>
+                    </div>
+                </div>
+            </div>
+        )}
         <TooltipBubble tooltip={tooltip} />
+        <AssetReviewOverlay />
         </>
     )
 }

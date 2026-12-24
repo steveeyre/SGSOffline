@@ -2,9 +2,9 @@
  * 牌堆构成检查：把「标准 + EX + 军争」统一竞技牌表逐张写进断言。
  *
  * 全部竞技模式（统率三军 / 欢乐成双 / 斗地主 / 4v4，不含肉鸽）共用同一牌堆：
- *  - 关闭「牌堆优化」：160 张（基本 87 / 锦囊 48 / 装备 25），每花色 40 张；
+ *  - 关闭「牌堆优化」：160 张（基本 85 / 锦囊 50 / 装备 25），每花色 40 张；
  *  - 打开该开关：追加 5 张宝物 + 5 张毒 + 2 张 EX 锦囊 = 172 张
- *    （基本 92 / 锦囊 50 / 装备 30），每花色 43 张。
+ *    （基本 90 / 锦囊 52 / 装备 30），每花色 43 张。
  *
  * 牌堆是纯数据，写错花色点数不会报错、单局也未必暴露，所以按「牌名 → 全部花色点数」逐项比对。
  */
@@ -56,7 +56,7 @@ function deckTokens(cards: Card[]): string[] {
 /** 常驻 160 张（开关关闭）：每花色 40 张，其中 ♣2 / ♠2 / ♥Q / ♦Q 各 4 张，其余各 3 张 */
 const BASE_TABLE: Record<string, string> = {
     [BasicCardName.ATTACK]:
-        '♦6 ♦7 ♦8 ♦9 ♦10 ♦K ♣2 ♣3 ♣4 ♣5 ♣6 ♣7 ♣7 ♣8 ♣8 ♣9 ♣9 ♣10 ♣10 ♣J ♣J ♥10 ♥10 ♥J ♠7 ♠7 ♠8 ♠8 ♠9 ♠9 ♠10 ♠10',
+        '♦6 ♦7 ♦8 ♦9 ♦10 ♦K ♣2 ♣3 ♣4 ♣5 ♣6 ♣7 ♣8 ♣8 ♣9 ♣9 ♣10 ♣10 ♣J ♣J ♥10 ♥10 ♥J ♠7 ♠8 ♠8 ♠9 ♠9 ♠10 ♠10',
     [BasicCardName.FIRE_SLASH]: '♦4 ♦5 ♥4 ♥7 ♥10',
     [BasicCardName.THUNDER_SLASH]: '♣5 ♣6 ♣7 ♣8 ♠4 ♠5 ♠6 ♠7 ♠8',
     [BasicCardName.DODGE]:
@@ -77,7 +77,7 @@ const BASE_TABLE: Record<string, string> = {
     [TrickCardName.STEAL]: '♦3 ♦4 ♠3 ♠4 ♠J',
     [TrickCardName.SUPPLY_SHORTAGE]: '♣4 ♠10',
     [TrickCardName.BORROW_SWORD]: '♣Q ♣K',
-    [TrickCardName.BARBARIANS]: '♠K',
+    [TrickCardName.BARBARIANS]: '♣7 ♠7 ♠K',
     [EquipmentCardName.CROSSBOW]: '♦A ♣A',
     [EquipmentCardName.DOUBLE_SWORDS]: '♠2',
     [EquipmentCardName.ICE_SWORD]: '♠2',
@@ -152,7 +152,20 @@ function compareDeck(label: string, deck: Card[], expected: Map<string, string>,
 // 关闭「牌堆优化」：160 张，不含宝物 / 毒 / EX 锦囊
 const deckBase = createDeck('tongshuai161', false)
 check('关闭加强版开关：统一牌堆 160 张', deckBase.length === 160, [`实际 ${deckBase.length}`])
-compareDeck('统一牌堆 160', deckBase, expectedBase, [87, 48, 25])
+compareDeck('统一牌堆 160', deckBase, expectedBase, [85, 50, 25])
+check('统一牌堆 160：普通杀 30 张（9 红 21 黑）、南蛮入侵 3 张（全黑）', (() => {
+    const normals = deckBase.filter((c) => c.name === BasicCardName.ATTACK)
+    const isBlack = (c: Card) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB
+    const barbs = deckBase.filter((c) => c.name === TrickCardName.BARBARIANS)
+    return normals.length === 30
+        && normals.filter((c) => !isBlack(c)).length === 9
+        && normals.filter(isBlack).length === 21
+        && barbs.length === 3
+        && barbs.every(isBlack)
+})(), [
+    `普通杀 ${deckBase.filter((c) => c.name === BasicCardName.ATTACK).length} 张`,
+    `南蛮入侵 ${deckBase.filter((c) => c.name === TrickCardName.BARBARIANS).length} 张`,
+])
 check('关闭加强版开关：无宝物、无毒、无 EX 锦囊',
     !deckBase.some((c) => c.equipSlot === EquipSlot.TREASURE)
     && !deckBase.some((c) => c.name === BasicCardName.POISON)
@@ -162,7 +175,7 @@ check('关闭加强版开关：无宝物、无毒、无 EX 锦囊',
 // 打开开关：172 张
 const deckFull = createDeck('tongshuai161', true)
 check('打开加强版开关：统一牌堆 172 张', deckFull.length === 172, [`实际 ${deckFull.length}`])
-compareDeck('统一牌堆 172', deckFull, expectedFull, [92, 50, 30])
+compareDeck('统一牌堆 172', deckFull, expectedFull, [90, 52, 30])
 check('打开加强版开关：5 宝物 + 5 毒 + 2 EX 锦囊齐全',
     deckFull.filter((c) => c.equipSlot === EquipSlot.TREASURE).length === 5
     && deckFull.filter((c) => c.name === BasicCardName.POISON).length === 5

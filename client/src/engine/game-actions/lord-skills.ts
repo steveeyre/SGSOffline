@@ -16,7 +16,7 @@ import {
 import { addLog, getAttackRange } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
-import { cardFullName } from '../card-utils'
+import { cardFullName, isSlashCard } from '../card-utils'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import {
     detachCardFromHandOrEquip,
@@ -127,7 +127,7 @@ function askJijiangAllySlash(
     owner: GeneralInstance,
     ally: GeneralInstance,
 ): void {
-    const slash = ally.hand.find((c: Card) => c.name === BasicCardName.ATTACK)
+    const slash = ally.hand.find((c: Card) => isSlashCard(c))
     if (!slash) {
         addLog(state, `【${getGeneralName(ally)}】没有【杀】，【激将】无法令其使用【杀】`)
         return
@@ -181,7 +181,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIJIANG_RESPONSE_SKIL
         const victimIdx = Number(action.slice('slash:'.length))
         const victim = state.generals[victimIdx]
         const slashId = String(ctx.liubei_jijiang_slash_card_id ?? '')
-        const slash = ally.hand.find(c => c.id === slashId && c.name === BasicCardName.ATTACK)
+        const slash = ally.hand.find(c => c.id === slashId && isSlashCard(c))
         if (!victim?.alive || !slash) return
         const allyIdx = indexOfGeneral(state, ally)
         ally.hand.splice(ally.hand.indexOf(slash), 1)

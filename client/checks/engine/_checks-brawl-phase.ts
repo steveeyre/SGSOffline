@@ -970,6 +970,7 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     zz.hp = zz.maxHp - 2
     for (const g of s.generals) if (g !== zz) g.hand = []
     zz.hand = [card('cw-use', BasicCardName.ATTACK, CardSuit.HEART, 7)]
+    s.deck = [card('cw-draw', BasicCardName.PEACH, CardSuit.HEART, 6)]
     s.discard = [
         card('cw-d1', BasicCardName.DODGE, CardSuit.HEART, 2),
         card('cw-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 3),

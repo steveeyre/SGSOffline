@@ -16,6 +16,7 @@ import { addLog, createGeneralInstance } from './game-state'
 import { applyLordSkillModeRule } from './lord-skill-rules'
 import { initGameActions } from './game-actions/lifecycle'
 import { triggerDingfurenFudaoStart } from './game-actions/brawl-state-skills'
+import { triggerLuxunMouJunmouChoose } from './game-actions/luxun-mou-skills'
 import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart, triggerHongyanChoose } from './game-actions/setup'
 import { initDongzhaoMiaolueState } from './game-actions/dongzhao-skills'
 import { initCangzhuoRecordsState } from './game-actions/wangyun-zu-skills'
@@ -320,6 +321,8 @@ export function localDeployGenerals(
         triggerShuzhiChoose(state)
         // 巧计（界貂蝉）：游戏开始时从【离间】【离魂】中选择一个获得
         triggerQiaojiChoose(state)
+        // 隽谋（谋陆逊）：游戏开始时选择阴阳状态
+        triggerLuxunMouJunmouChoose(state)
         // 先辅（戏志才）：游戏开始时选择一名其他角色
         triggerXianfuChooseAll(state)
         // 技能实现：燔心（SP诸葛亮）指定对象、役魂（界左慈）选择花色

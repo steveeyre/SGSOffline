@@ -11,7 +11,7 @@ import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { hasSkill, indexOfGeneral } from './base'
+import { clearCentralMark, getCentralCards, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 
 function settleZhujunShanFendi(
@@ -34,8 +34,14 @@ function settleZhujunShanFendi(
             gained.push(...target.hand.splice(hi, 1))
             continue
         }
-        const di = state.discard.findIndex(c => c.id === id)
-        if (di >= 0) gained.push(...state.discard.splice(di, 1))
+        const centralCard = getCentralCards(state).find(c => c.id === id)
+        if (centralCard) {
+            const di = state.discard.findIndex(c => c.id === id)
+            if (di >= 0) {
+                gained.push(...state.discard.splice(di, 1))
+                clearCentralMark(centralCard)
+            }
+        }
     }
     if (gained.length === 0) return
     attacker.hand.push(...gained)

@@ -22,14 +22,14 @@ import { markPlayedBasic, flipGeneral } from '../../src/engine/game-actions/resp
 import { maybeLechenEmpowerExtraTrick, maybeLechenPoruiEnd } from '../../src/engine/game-actions/lechen-zhanghu-skills'
 import { lechenGonghuEmpowered, zhanghuTongyuanEmpowered } from '../../src/engine/game-actions/lechen-zhanghu-state'
 import { slashMaxTargets } from '../../src/engine/game-actions/card-play'
-import { recoverHp, currentRound, indexOfGeneral, kingdomOf, hasSkill } from '../../src/engine/game-actions/base'
+import { recoverHp, currentRound, indexOfGeneral, kingdomOf, hasSkill, markCentralCard } from '../../src/engine/game-actions/base'
 import { maybeGanfurenZhijieActionStart, maybeGanfurenZhijiePhaseEnd } from '../../src/engine/game-actions/ganfuren-skills'
 import { triggerDingfurenFudaoStart } from '../../src/engine/game-actions/brawl-state-skills'
 import { maybeFeihuoRoundStart, maybeJinmingXianlveTurnStart, maybeZhuhuanPrepPhase } from '../../src/engine/game-actions/laiyinger-skills'
 import { maybeJiangweiSpActionStart, maybeJiangweiSpEndPhase, maybeJiangweiSpTurnStart, triggerHuangchengyanZecaiRoundEnd, maybeHuangchengyanBaguaJudge } from '../../src/engine/game-actions/jiangwei-sp-skills'
 import { maybeFozongActionStart, maybeCansiPrep, maybeZhugeguoYuhuaEnd } from '../../src/engine/game-actions/zhugeguo-skills'
 import { maybeJijiangEndPhase, notifyLordJucaiOnSkip, SUNQUAN_RENNENG_SKILL } from '../../src/engine/game-actions/lord-skills'
-import { maybeLiushanRuoyuStart, ZHANGJIAO_HUANGTIAN, resolveBaonueJudge } from '../../src/engine/game-actions/lord-more-skills'
+import { maybeCaocaoHengshuoStart, maybeLiushanRuoyuStart, ZHANGJIAO_HUANGTIAN, resolveBaonueJudge } from '../../src/engine/game-actions/lord-more-skills'
 import { maybeHulieYitouActionStart, triggerHulieChuanyuRoundStart, triggerHulieChuanyuRoundEnd, maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from '../../src/engine/game-actions/brawl-phase-skills'
 import { maybeChenshiQingbeiRoundStart, maybeZhujiSpChengyeTurnEnd, maybeSunyiJiqiaoActionStart, clearSunyiJiqiaoPhaseEnd, maybeCaoyiMiyiStart, maybeCaoyiMiyiEnd, maybeXuxinYuxianRoundStart, maybeCaozhenShiSifengEndPhase, maybeCaozhenShiSifengTargetTurnEnd } from '../../src/engine/game-actions/brawl-passive-new-skills'
 import { maybeLvlingqiGuowuActionStart, maybeLvlingqiZhuangrongTurnEnd, maybeTaoqianYirangActionStart, maybeMouzhangxiuFuxiActionStart, maybeMouzhangxiuHaoyiEnd, maybeCaosongYizhengEnd, maybeCaosongYizhengOwnerTurnStart, maybeCaoxianLingxiStartPhase, maybeCaoxianLingxiEndPhase, maybeGuanningDunshiActionStart } from '../../src/engine/game-actions/brawl-passive-new-skills'
@@ -490,6 +490,29 @@ function declineResponses(state: any): void {
     } as any)
     check('诛佞：交出的牌标记为隙', !(res && 'error' in res) && foe.hand.some((c: any) => c.liuyongXi),
         { res, foeHand: foe.hand.map((c: any) => ({ id: c.id, xi: !!c.liuyongXi })) })
+
+    // 未造成伤害 → 视为未发动过，可反复发动（不限于两次）
+    const s2 = setup('liuyong', 5017)
+    const ly2 = s2.generals[3]
+    ly2.hand = [
+        card('zn2-a', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('zn2-b', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        card('zn2-c', BasicCardName.DODGE, CardSuit.CLUB, 2),
+    ] as never
+    s2.generals[5].hp = 4
+    let znOk = true
+    for (const id of ['zn2-a', 'zn2-b', 'zn2-c']) {
+        const r = handleUseSkill(s2, HUMAN_PLAYER_ID, {
+            skillId: 'liuyong_zhuning', targetIndices: [4, 5], cardIds: [id],
+            // 座位 3 到座位 5 距离 2，超出攻击范围：视为使用【杀】失败但不造成伤害
+            extra: { zhuningUse: 'slash' },
+        } as any)
+        if (r && 'error' in r) znOk = false
+    }
+    check('诛佞：未造成伤害视为未发动过（连续三次均可发动）',
+        znOk && s2.generals[4].hand.filter((c: any) => c.liuyongXi).length === 3
+        && (ly2.liuyongZhuningPhaseKeys ?? []).length === 0,
+        { znOk, keys: ly2.liuyongZhuningPhaseKeys, queue: s2.pendingResponseQueue.length })
 }
 
 {
@@ -675,6 +698,31 @@ function declineResponses(state: any): void {
     if (next) handleRespond(s, owner.playerId, { action: 'done' } as any)
     check('思泣：摸其中无法使用的牌', owner.hand.length === 1,
         { hand: owner.hand.map((c: Card) => c.id) })
+}
+
+{
+    // 思泣：在目标确认里点“取消使用”也要移出本轮候选，否则同一张牌会反复重问（seed 6033 死循环）
+    const s = setup('xuelingyun_sp', 5017)
+    const owner = s.generals[3]
+    owner.hp = 2
+    owner.hand = [] as Card[]
+    s.deck = [
+        card('sq-d-top', BasicCardName.ATTACK, CardSuit.SPADE, 1),
+        card('sq-d-peach', BasicCardName.PEACH, CardSuit.HEART, 4),
+    ] as Card[]
+    s.discard = []
+    dealDamage(s, s.generals[0], owner, 1)
+    const ask = findPending(s, 'xuelingyun_sp_siqi_use')
+    if (ask) handleRespond(s, owner.playerId, { action: 'use:sq-d-peach' } as any)
+    const tgt = findPending(s, 'xuelingyun_sp_siqi_target')
+    if (tgt) handleRespond(s, owner.playerId, { action: 'decline' } as any)
+    const next = findPending(s, 'xuelingyun_sp_siqi_use') as any
+    const nextCards = (next?.context ?? {}).xuelingyun_sp_siqi_cards ?? []
+    check('思泣：取消使用后不再重问同一张牌',
+        !next || !nextCards.includes('sq-d-peach'),
+        { cards: nextCards, options: next?.context?.options })
+    if (next) handleRespond(s, owner.playerId, { action: 'done' } as any)
+    check('思泣：无人可选后询问清空', !findPending(s, 'xuelingyun_sp_siqi_use'))
 }
 
 {
@@ -1294,6 +1342,9 @@ function declineResponses(state: any): void {
     const dodge = card('hy-dodge', BasicCardName.DODGE, CardSuit.HEART, 7, CardCategory.BASIC, { discardTurn: 5208 })
     const old = card('hy-old', BasicCardName.ATTACK, CardSuit.DIAMOND, 8, CardCategory.BASIC, { discardTurn: 5207 })
     s.discard = [good, hurt, dodge, old] as any
+    markCentralCard(s, good)
+    markCentralCard(s, hurt)
+    markCentralCard(s, dodge)
     maybeMouzhangxiuHaoyiEnd(s, owner)
     check('豪义：结束阶段询问获得本回合未造成伤害的伤害牌', !!findPending(s, 'mouzhangxiu_haoyi'),
         s.pendingResponseQueue.map((p: any) => p.context?.skillId))
@@ -1970,8 +2021,8 @@ check('佛宗：笮融锁定技定义存在', hasSkillDef('zerong', 'zerong_fozo
 check('通绝：出牌阶段限一次', hasSkillDef('liuyan', 'liuyan_tongjue')
     && getGeneralById('liuyan')?.skills.find(s => s.id === 'liuyan_tongjue')?.description.includes('出牌阶段限一次') === true)
 check('通绝：刘焉主公技定义存在', hasSkillDef('liuyan', 'liuyan_tongjue'))
-check('护驾：曹操主公技定义存在', hasSkillDef('caocao', 'caocao_hujia'))
-check('护驾：界曹操主公技定义存在', hasSkillDef('caocao_jie', 'caocao_jie_hujia'))
+check('横槊：曹操主公技定义存在', hasSkillDef('caocao', 'caocao_hengshuo'))
+check('横槊：界曹操主公技定义存在', hasSkillDef('caocao_jie', 'caocao_jie_hengshuo'))
 check('激将：刘备主公技定义存在', hasSkillDef('liubei', 'liubei_jijiang')
     && getGeneralById('liubei')?.skills.find(s => s.id === 'liubei_jijiang')?.description === '主公技，回合结束时，若你本回合未使用过【杀】，你可以选择一名其他蜀势力角色，其可以使用一张【杀】。')
 check('激将：界刘备主公技定义与响应存在', hasSkillDef('liubei_jie', 'liubei_jie_jijiang')
@@ -2110,6 +2161,41 @@ check('仁德：界刘备新版定义存在', (() => {
         check('激将：回合结束未出杀时弹出技能询问', false, '夹具缺少刘备或关平/蜀势力角色')
     }
 
+    // 激将出任意【杀】：火杀 / 雷杀 / 冰杀 / 刺杀 都属杀系，不能因为 name !== ATTACK 被漏掉
+    for (const [slot, [slashLabel, slashName]] of ([
+        ['火杀', BasicCardName.FIRE_SLASH], ['雷杀', BasicCardName.THUNDER_SLASH],
+        ['冰杀', BasicCardName.ICE_SLASH], ['刺杀', BasicCardName.ASSASSINATE],
+    ] as const).entries()) {
+        const sAny = build(['liubei', 'guanyu', 'sunquan'], ['zhangfei', 'machao', 'zhangjiao'], 5710 + slot)
+        const anyLord = sAny.generals.find((g: any) => g.generalId === 'liubei')
+        const anyAlly = sAny.generals.find((g: any) => g.generalId === 'guanyu')
+        const anyCard = card(`jj-any-${slot}`, slashName, CardSuit.DIAMOND, 5)
+        const label = `激将：忠臣手牌为【${slashLabel}】时仍可选择并打出`
+        if (!anyLord || !anyAlly) {
+            check(label, false, '夹具缺少刘备或蜀势力角色')
+            continue
+        }
+        sAny.turnPhase = TurnPhase.TURN_END
+        sAny.slashUsedThisTurn = 0
+        sAny.pendingResponseQueue = []
+        anyAlly.hand = [anyCard] as never
+        maybeJijiangEndPhase(sAny, anyLord)
+        handleRespond(sAny, anyLord.playerId, { action: `target:${indexOfGeneral(sAny, anyAlly)}` } as any)
+        const options = ((sAny.pendingResponseQueue[0]?.context?.options ?? []) as { action: string }[]).map(o => o.action)
+        const action = options.find(a => a.startsWith('slash:'))
+        if (!action) {
+            check(label, false, { options })
+            continue
+        }
+        handleRespond(sAny, anyAlly.playerId, { action } as any)
+        const dodgePending = sAny.pendingResponseQueue.find((p: any) => p.type === ResponseType.DODGE)
+        const attackName = (dodgePending?.context?.attackCard as { name?: string } | undefined)?.name
+        check(label,
+            attackName === slashName
+            && !anyAlly.hand.some((c: any) => c.id === anyCard.id),
+            { attack: attackName, options })
+    }
+
     const sRn = build(['sunquan', 'lvmeng_jie', 'huatuo'], ['zhangfei', 'machao', 'zhangjiao'], 5703)
     const rnLord = sRn.generals.find((g: any) => g.generalId === 'sunquan')
     const rnActor = sRn.generals.find((g: any) => g.generalId === 'lvmeng_jie')
@@ -2137,8 +2223,8 @@ check('勤王：界刘谌主公技定义存在', hasSkillDef('liuchen', 'liuchen
 check('兴衰：界曹叡主公技定义存在', hasSkillDef('caorui', 'caorui_xingshuai'))
 check('助势：曹髦主公技定义存在', hasSkillDef('caomao', 'caomao_zhushi'))
 check('助势：SP曹髦主公技定义存在', hasSkillDef('caomao_sp', 'caomao_sp_zhushi'))
-check('制霸：孙策主公技定义存在', hasSkillDef('sunce', 'sunce_zhiba'))
-check('制霸：界孙策主公技定义存在', hasSkillDef('sunce_jie', 'sunce_jie_zhiba'))
+check('立军：孙策主公技定义存在', hasSkillDef('sunce', 'sunce_lijun'))
+check('立军：界孙策主公技定义存在', hasSkillDef('sunce_jie', 'sunce_jie_lijun'))
 check('诏缚：界孙休主公技定义存在', hasSkillDef('sunxiu_jie', 'sunxiu_jie_zhaofu'))
 check('黄天：界张角主公技定义存在', hasSkillDef('zhangjiao_jie', 'zhangjiao_jie_huangtian'))
 check('血裔：界袁绍主公技定义存在', hasSkillDef('yuanshao_jie', 'yuanshao_jie_xueyi'))
@@ -2187,6 +2273,38 @@ check('暴虐：界董卓主公技定义存在', hasSkillDef('dongzhuo', 'dongzh
         }
     } else {
         check('勤王：出牌阶段发动后询问其他蜀势力角色是否打出【杀】', false, '夹具缺少界刘谌/关羽/曹操')
+    }
+
+    // 勤王打出的【杀】同样覆盖整个杀系
+    for (const [slot, [qwLabel, qwCardName]] of ([
+        ['火杀', BasicCardName.FIRE_SLASH], ['雷杀', BasicCardName.THUNDER_SLASH],
+        ['冰杀', BasicCardName.ICE_SLASH], ['刺杀', BasicCardName.ASSASSINATE],
+    ] as const).entries()) {
+        const sQwAny = build(['liuchen', 'guanyu', 'zhangfei'], ['caocao', 'liubei', 'sunquan'], 5810 + slot)
+        const qaOwner = sQwAny.generals.find((g: any) => g.generalId === 'liuchen')
+        const qaAlly = sQwAny.generals.find((g: any) => g.generalId === 'guanyu')
+        const qaFoe = sQwAny.generals.find((g: any) => g.generalId === 'caocao')
+        const qaSlash = card(`qw-any-${slot}`, qwCardName, CardSuit.DIAMOND, 6, CardCategory.BASIC)
+        const qaLabel = `勤王：忠臣手牌为【${qwLabel}】时仍可打出`
+        if (!qaOwner || !qaAlly || !qaFoe) {
+            check(qaLabel, false, '夹具缺少界刘谌/关羽/曹操')
+            continue
+        }
+        sQwAny.turnPhase = TurnPhase.ACTION
+        sQwAny.activeGeneralIndex = indexOfGeneral(sQwAny, qaOwner)
+        sQwAny.activePlayerFaction = qaOwner.faction
+        sQwAny.pendingResponseQueue = []
+        qaAlly.hand = [qaSlash]
+        sQwAny.deck.push(card(`qw-any-deck-${slot}`, BasicCardName.DODGE, CardSuit.HEART, 2, CardCategory.BASIC))
+        const res = handleUseSkill(sQwAny, qaOwner.playerId, { skillId: 'liuchen_qinwang', targetIndices: [indexOfGeneral(sQwAny, qaFoe)] } as any)
+        const ask = findPending(sQwAny, 'liuchen_qinwang')
+        if (!(res && 'error' in res) && ask) {
+            handleRespond(sQwAny, qaAlly.playerId, { action: 'play' } as any)
+            check(qaLabel, !qaAlly.hand.some((c: any) => c.id === qaSlash.id),
+                { hand: qaAlly.hand.map((c: any) => c.id) })
+        } else {
+            check(qaLabel, false, { res, q: sQwAny.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+        }
     }
 }
 
@@ -2257,36 +2375,71 @@ check('暴虐：界董卓主公技定义存在', hasSkillDef('dongzhuo', 'dongzh
     }
 }
 
-// 制霸：吴势力角色出牌阶段使用【杀】结算后可交给主公并令其摸牌
+// 立军：吴势力角色出牌阶段使用【杀】结算后可交给主公并摸一张牌
 {
-    const sZb = build(['sunce', 'sunquan', 'huatuo'], ['liubei', 'guanyu', 'zhangfei'], 5805)
-    const zbLord = sZb.generals.find((g: any) => g.generalId === 'sunce')
-    const zbActor = sZb.generals.find((g: any) => g.generalId === 'sunquan')
-    if (zbLord && zbActor) {
-        sZb.turnPhase = TurnPhase.ACTION
-        sZb.activeGeneralIndex = indexOfGeneral(sZb, zbActor)
-        sZb.activePlayerFaction = zbActor.faction
-        sZb.pendingResponseQueue = []
-        const zbSlash = card('zb-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC)
-        sZb.deck.push(card('zb-deck', BasicCardName.DODGE, CardSuit.HEART, 2, CardCategory.BASIC))
-        ;(zbSlash as any).usedByIndex = indexOfGeneral(sZb, zbActor)
-        sZb.discard.push(zbSlash)
-        const actorBefore = zbActor.hand.length
-        runSlashSettledHooks(sZb, zbSlash)
-        const zbAsk = findPending(sZb, 'sunce_zhiba')
-        check('制霸：吴势力角色使用【杀】结算后弹出是否交给主公询问', !!zbAsk)
-        if (zbAsk) {
-            handleRespond(sZb, zbActor.playerId, { action: 'give' } as any)
-            const lordDraw = findPending(sZb, 'sunce_zhiba')
-            if (lordDraw) handleRespond(sZb, zbLord.playerId, { action: 'confirm' } as any)
-            check('制霸：交给主公后主公获得此【杀】并可令使用者摸一张牌',
-                zbLord.hand.some((c: any) => c.id === zbSlash.id) && zbActor.hand.length === actorBefore + 1,
-                { lordHand: zbLord.hand.map((c: any) => c.id), actorBefore, actorNow: zbActor.hand.length })
+    const sLj = build(['sunce', 'sunquan', 'huatuo'], ['liubei', 'guanyu', 'zhangfei'], 5805)
+    const ljLord = sLj.generals.find((g: any) => g.generalId === 'sunce')
+    const ljActor = sLj.generals.find((g: any) => g.generalId === 'sunquan')
+    if (ljLord && ljActor) {
+        sLj.turnPhase = TurnPhase.ACTION
+        sLj.activeGeneralIndex = indexOfGeneral(sLj, ljActor)
+        sLj.activePlayerFaction = ljActor.faction
+        sLj.pendingResponseQueue = []
+        const ljSlash = card('lj-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC)
+        sLj.deck.push(card('lj-deck', BasicCardName.DODGE, CardSuit.HEART, 2, CardCategory.BASIC))
+        ;(ljSlash as any).usedByIndex = indexOfGeneral(sLj, ljActor)
+        sLj.discard.push(ljSlash)
+        const actorBefore = ljActor.hand.length
+        runSlashSettledHooks(sLj, ljSlash)
+        const ljAsk = findPending(sLj, 'sunce_lijun')
+        check('立军：吴势力角色使用【杀】结算后弹出是否交给主公询问', !!ljAsk)
+        if (ljAsk) {
+            handleRespond(sLj, ljActor.playerId, { action: 'give' } as any)
+            check('立军：交给主公后主公获得此【杀】且使用者摸一张牌',
+                ljLord.hand.some((c: any) => c.id === ljSlash.id)
+                && ljActor.hand.length === actorBefore + 1
+                && !findPending(sLj, 'sunce_lijun'),
+                { lordHand: ljLord.hand.map((c: any) => c.id), actorBefore, actorNow: ljActor.hand.length })
         } else {
-            check('制霸：交给主公后主公获得此【杀】并可令使用者摸一张牌', false, '未进入询问')
+            check('立军：交给主公后主公获得此【杀】且使用者摸一张牌', false, '未进入询问')
         }
     } else {
-        check('制霸：吴势力角色使用【杀】结算后弹出是否交给主公询问', false, '夹具缺少孙策/孙权')
+        check('立军：吴势力角色使用【杀】结算后弹出是否交给主公询问', false, '夹具缺少孙策/孙权')
+    }
+}
+
+// 横槊：曹操准备阶段对一名魏势力角色使用无距离限制的【杀】
+{
+    const sHs = build(['zhangliao', 'guanyu', 'machao'], ['caocao', 'xiahoudun', 'sunquan'], 5810)
+    const hsLord = sHs.generals.find((g: any) => g.generalId === 'caocao')
+    const hsTarget = sHs.generals.find((g: any) => g.generalId === 'zhangliao')
+    if (hsLord && hsTarget) {
+        const hsIdx = indexOfGeneral(sHs, hsLord)
+        const hsTargetIdx = indexOfGeneral(sHs, hsTarget)
+        const hsSlash = card('hs-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC)
+        hsLord.hand = [hsSlash] as never
+        sHs.pendingResponseQueue = []
+        const started = maybeCaocaoHengshuoStart(sHs, hsLord)
+        check('横槊：准备阶段有【杀】且有魏势力角色时弹出询问',
+            started && !!findPending(sHs, 'caocao_hengshuo'))
+        handleRespond(sHs, hsLord.playerId, { action: 'confirm' } as any)
+        const hsPick = findPending(sHs, 'caocao_hengshuo_pick')
+        check('横槊：确认后进入选择【杀】询问', !!hsPick, sHs.pendingResponseQueue.map((p: any) => p.context?.skillId))
+        if (hsPick) handleRespond(sHs, hsLord.playerId, { cardId: hsSlash.id, cardIds: [hsSlash.id] } as any)
+        const hsTargetAsk = findPending(sHs, 'caocao_hengshuo_target')
+        check('横槊：选择【杀】后进入选择魏势力角色询问', !!hsTargetAsk,
+            sHs.pendingResponseQueue.map((p: any) => p.context?.skillId))
+        if (hsTargetAsk) {
+            handleRespond(sHs, hsLord.playerId, { targetIndex: hsTargetIdx } as any)
+            check('横槊：选择距离外的魏势力角色后此【杀】仍可使用',
+                !hsLord.hand.some((c: any) => c.id === hsSlash.id)
+                && !findPending(sHs, 'caocao_hengshuo_target'),
+                { hand: hsLord.hand.map((c: any) => c.id), q: sHs.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+        } else {
+            check('横槊：选择距离外的魏势力角色后此【杀】仍可使用', false, '未进入选目标询问')
+        }
+    } else {
+        check('横槊：准备阶段有【杀】且有魏势力角色时弹出询问', false, '夹具缺少曹操/张辽')
     }
 }
 

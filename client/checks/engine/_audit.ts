@@ -11,7 +11,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { arenaVerdict } from './arena-verdict'
 import { buildArenaRecord } from './arena-record'
-import { eloOf, twoSidedP, wilson } from './arena-stats'
+import { eloOf, pairedSummary, segmentPaired, twoSidedP, wilson, type SwingRow } from './arena-stats'
 import { forcedLineup } from '../harness'
 import { Faction, GamePhase, type GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame, type SelfPlayResult } from '../../src/engine/selfplay'
@@ -113,6 +113,8 @@ interface SwingOptions {
     label?: string
     /** 追加一行检查点记录到该文件；不给则默认 .batch/arena-history.jsonl */
     recordPath?: string
+    /** 预注册的假设/预期方向，原样写进流水，避免事后改口径 */
+    hypothesis?: string
 }
 
 const SWING_USAGE = [
@@ -125,6 +127,7 @@ const SWING_USAGE = [
     '  --arena      竞技场模式：等价于 --fast + 默认 30 种子 + 记录 Elo 到 .batch/arena-history.jsonl',
     '  --label      检查点标签（写进历史流水，如 p2-value-net）',
     '  --record     历史流水路径，追加一行 JSON；默认 .batch/arena-history.jsonl',
+    '  --hypothesis 预注册假设（如「预期更强：某规则生效」），原样写进流水与 swing.json',
     '  --calibrate  基线对称性校验：空补丁下胜率应贴着 50%，跑偏说明种子/座位有系统偏差',
     '  --force-general  双方固定同一名武将（如 ganning），用于单项技能 A/B',
     '  --force-seat     该武将的位置：commander 或 flank（默认 flank）',
@@ -192,6 +195,7 @@ function parseSwingArgs(argv: string[]): SwingOptions {
         else if (key === '--same-patch') opts.samePatch = true
         else if (key === '--label') opts.label = next()
         else if (key === '--record') opts.recordPath = next()
+        else if (key === '--hypothesis') opts.hypothesis = next()
         else throw new Error(`未知参数：${key}`)
     }
     // 竞技场默认 30 个种子（60 局）：足够把 ±13pp 的区间压到 ±6pp 以内做方向判定
@@ -259,6 +263,27 @@ function tallyLine(label: string, tally: SwingTally): string {
     return `${label.padEnd(12)} ${tally.wins}胜 ${tally.losses}负 ${tally.draws}平  ` +
         `胜率 ${pct(rate)}  95%CI [${pct(rate - 1.96 * se)}, ${pct(rate + 1.96 * se)}]  ` +
         `z=${z.toFixed(2)} p=${twoSidedP(z).toFixed(3)}`
+}
+
+/** 配对口径的合计行：置信区间与 p 以种子为单位（两臂同种子相关，不能按 2N 独立局算） */
+function pairedLine(paired: {
+    seeds: number; decided: number; wins: number; losses: number; draws: number
+    rate: number; low: number; high: number; z: number; p: number
+    sweptWin: number; sweptLoss: number; split: number; idle: number
+}): string {
+    const pct = (v: number) => `${(Math.max(0, Math.min(1, v)) * 100).toFixed(1)}%`
+    if (paired.decided === 0) return '配对：无有效对局'
+    return `配对：${paired.seeds} 个有效种子（整对赢 ${paired.sweptWin} / 整对输 ${paired.sweptLoss} / 一胜一负 ${paired.split}` +
+        `${paired.idle > 0 ? ` / 无有效局 ${paired.idle}` : ''}）  ` +
+        `${paired.wins}胜 ${paired.losses}负 ${paired.draws}平  胜率 ${pct(paired.rate)}  ` +
+        `95%CI（配对）[${pct(paired.low)}, ${pct(paired.high)}]  z=${paired.z.toFixed(2)} p=${paired.p.toFixed(3)}`
+}
+
+function segmentText(segments: ReturnType<typeof segmentPaired>): string {
+    return segments.map((seg) => {
+        const pct = (v: number) => `${(Math.max(0, Math.min(1, v)) * 100).toFixed(1)}%`
+        return `种子 ${seg.from}–${seg.to}：${pct(seg.rate)} [${pct(seg.low)}–${pct(seg.high)}]`
+    }).join('　|　')
 }
 
 function runSwing(opts: SwingOptions): void {
@@ -337,7 +362,10 @@ function runSwing(opts: SwingOptions): void {
         }
     }
 
-    const n = total.wins + total.losses
+    const swingRows = rows as unknown as SwingRow[]
+    const paired = pairedSummary(swingRows)
+    const segments = segmentPaired(swingRows, 2)
+    const n = paired.decided
     // 分叉率：同一个种子在「补丁在暖方」与「补丁在冷方」两臂里结果是否不同。
     // 胜率只回答「改了会不会更强」，分叉率回答「这次改动有没有可能被量出来」——
     // 命中上百万次但分叉 0.9% 的改动，跑再多的局也是在测噪声（见 docs/design/ai-strength-roadmap.md）。
@@ -350,10 +378,11 @@ function runSwing(opts: SwingOptions): void {
     }
     const diverged = [...winnersBySeed.values()].filter((set) => set.size > 1).length
     const divergence = winnersBySeed.size > 0 ? diverged / winnersBySeed.size : 0
-    const rate = n > 0 ? total.wins / n : 0.5
-    const z = n > 0 ? (rate - 0.5) / Math.sqrt(0.25 / n) : 0
-    const pValue = twoSidedP(z)
-    const interval = wilson(total.wins, n)
+    const rate = paired.rate
+    const z = paired.z
+    const pValue = paired.p
+    const interval = { low: paired.low, high: paired.high }
+    const intervalWilson = wilson(total.wins, paired.decided)
     // 只认「处理组补丁自己」的命中：默认开启的代码开关（keep_* / gift_*）两侧都会记，
     // 算进来会让「补丁没生效」被误报成「生效了但无差异」
     const expectedKeys = new Set<string>([
@@ -388,6 +417,8 @@ function runSwing(opts: SwingOptions): void {
         `搜索 ${opts.fast ? 'off' : 'full'}，耗时 ${((Date.now() - startedAt) / 1000).toFixed(1)}s` +
         `（${((Date.now() - startedAt) / Math.max(1, seeds.length * 2) / 1000).toFixed(2)}s/局）`)
     console.log(tallyLine('合计', total))
+    console.log(pairedLine(paired))
+    if (segments.length > 1) console.log(`分段：${segmentText(segments)}（仅看稳定性，不作结论）`)
     console.log(tallyLine('  补丁在暖方', bySeat.warm))
     console.log(tallyLine('  补丁在冷方', bySeat.cool))
     if (n > 0) console.log(`强弱：${eloText(rate, interval.low, interval.high)}`)
@@ -405,7 +436,8 @@ function runSwing(opts: SwingOptions): void {
             patch: patch.id, note: patch.note ?? null, seeds, games: seeds.length * 2,
             fast: !!opts.fast, label: opts.label ?? null,
             total, bySeat, fires, failures, winRate: rate, z, p: pValue, verdict, rows,
-            divergence, diverged, interval, elo: eloOf(rate),
+            divergence, diverged, interval, ciWilson: intervalWilson, paired, segments,
+            hypothesis: opts.hypothesis ?? null, elo: eloOf(rate),
         }, null, 2))
         console.log(`明细已写入 ${outPath}`)
     }
@@ -425,6 +457,7 @@ function runSwing(opts: SwingOptions): void {
             wins: total.wins, losses: total.losses, draws: total.draws,
             winRate: rate, ci: [interval.low, interval.high],
             elo: eloOf(rate), pValue, verdict: verdictResult,
+            paired, segments, hypothesis: opts.hypothesis,
         }))}\n`)
         console.log(`检查点已记入 ${recordPath}`)
     }

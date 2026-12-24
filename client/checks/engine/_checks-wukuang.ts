@@ -16,6 +16,7 @@ import {
 } from '../../src/engine/game-actions/wukuang-skills'
 import { ZUODING_SP } from '../../src/engine/game-actions/zhongyao-sp-skills'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { listPlayOptions } from '../../src/engine/local-ai'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 
@@ -155,6 +156,7 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
     zgl.hand = []
     s.turnDiscardBaseline = []
     s.discard = [card('yl-1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    s.discard.forEach((c) => markCentralCard(s, c))
     maybeYuanlvTurnEnd(s)
     const ylAsk = s.pendingResponseQueue[0]?.context as any
     check('远虑：获得哪张牌由势诸葛亮自己选（不是引擎代选）',
@@ -164,6 +166,7 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
     check('远虑：拿到本回合进弃牌堆的牌', zgl.hand.some(c => c.id === 'yl-1'), zgl.hand.map(c => c.id))
     check('远虑：记录牌名', (zgl.yuanlvNames ?? []).includes(BasicCardName.PEACH), zgl.yuanlvNames)
     s.discard = [card('yl-2', BasicCardName.PEACH, CardSuit.DIAMOND, 4)]
+    s.discard.forEach((c) => markCentralCard(s, c))
     maybeYuanlvTurnEnd(s)
     check('远虑：同名牌本轮不再询问也不再获得',
         !s.pendingResponseQueue.some(q => (q.context as any)?.skillId === 'zhugeliang_shi_yuanlv_pick')

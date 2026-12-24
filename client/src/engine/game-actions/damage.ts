@@ -13,8 +13,10 @@ import {
     EquipmentCardName,
     Faction,
     GameMode,
+    GamePhase,
     GameState,
     GeneralInstance,
+    PendingDamageTail,
     PendingResponse,
     ResponseType,
     SeatRole,
@@ -52,7 +54,7 @@ import { noteDeckDraws, recordDamage, recordKill } from '../combat-stats'
 import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { BAOZU_SKILL_IDS, CLAN_PREFIXES, clanOf, sameColorPairAvailable } from './base'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, baozuSkillOf, cardCategoryLabel, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, noteFenjiActiveLoss, notifyHpChanged, renjieMarksOf, sameClan, seatOrderFrom, spendRenjie, tryResetChain, virtualCardRegistry, zhanshenEffect } from './base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, baozuSkillOf, cardCategoryLabel, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, initMaxHpZeroHook, lowValueCard, markCentralCard, markGoude, noteFenjiActiveLoss, notifyHpChanged, renjieMarksOf, sameClan, seatOrderFrom, spendRenjie, tryResetChain, virtualCardRegistry, zhanshenEffect } from './base'
 import { runDamageAftershocks, type DamageAftershockCtx } from './damage-aftershock'
 import { runDamagePreventHooks, type DamagePreventCtx } from './damage-prevent-hooks'
 import { notifyDamagePrevented } from './damage-prevented-hooks'
@@ -214,6 +216,7 @@ function removeCardFromHandOrEquip(
         // 本人主动弃置/移除：奋激不把这次失去算作被动
         if (state.generals[state.activeGeneralIndex] === general) noteFenjiActiveLoss(state, general)
         state.discard.push(card)
+        markCentralCard(state, card)
         maybeWeishuDiscard(state, general)
         askLuoying(state, [card], general)
         maybeChunlaoPickup(state, general, [card])
@@ -234,6 +237,7 @@ function removeCardFromHandOrEquip(
             const card = general.equip[slot]!
             clearEquipSlot(state, general, slot)
             state.discard.push(card)
+            markCentralCard(state, card)
             maybeWeishuDiscard(state, general)
             askLuoying(state, [card], general)
             maybeChunlaoPickup(state, general, [card])
@@ -565,7 +569,19 @@ export function dealDamage(
     }
     // 伤害属性（归一化）：原先在中段才取，现在提前到防止钩子的上下文定义之前——
     // 修好（`xiuhao` stage）比原来那处更早，而 `preventCtx()` 一取就会读到它
-    const nature = opts?.nature ?? 'normal'
+    let nature = opts?.nature ?? 'normal'
+    // 英博（谋吕蒙）：本轮已有角色使用过同名伤害牌 ⇒ 此牌改为火属性且伤害+1
+    if (amount > 0 && damageCardId && !staticDone.has('yingbo')) {
+        const yingboCard = findCardAnywhere(state, damageCardId) ?? virtualCardRegistry.get(damageCardId)
+        if (yingboCard?.yingboFire) {
+            staticDone.add('yingbo')
+            nature = 'fire'
+            if (yingboCard.yingboBonus) {
+                amount += 1
+                addLog(state, `【英博】${attacker ? getGeneralName(attacker) : '某角色'}的此牌改为火属性伤害且伤害+1`)
+            }
+        }
+    }
     // 奋钺（皇甫嵩）：记下「本回合有角色受到过属性伤害」，供每回合结束时判定
     if (amount > 0 && nature !== 'normal') {
         state.elementalDamageTurn = state.turnSerial ?? 0
@@ -912,7 +928,170 @@ export function dealDamage(
         }
     }
     notifyHpChanged(state, target, hpBeforeDamage)
-    // 扣血后效（潜龙 / 放逐 / 请君 / 隐锋 / 覆火）：各技能包登记，顺序由 damage-aftershock 的 order 固定
+    // 濒死插入：扣减体力后若体力值不大于 0，必须立即进入濒死结算；
+    // 「受到伤害后」等时点在濒死（求桃/阵亡）完整结算后才继续触发。
+    const tailDesc: PendingDamageTail = {
+        attackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
+        targetIndex: state.generals.indexOf(target),
+        amount,
+        damageCardId,
+        nature,
+        opts: opts as unknown as Record<string, unknown> | undefined,
+        jiushiFlippedAtDamage,
+        preAdjustAmount,
+        armorBroken,
+    }
+    if (target.hp <= 0) {
+        if (!state.pendingDamageTails) state.pendingDamageTails = []
+        state.pendingDamageTails.push(tailDesc)
+        enterDyingState(state, attacker, target, damageCardId, amount, true, jiushiFlippedAtDamage)
+        // 濒死可能在 enterDyingState 内被同步救活（龙烬/还阴等）或直接阵亡；
+        // 异步求桃路径由 triggerDamagePassiveSkills / handleDeath 负责续接。
+        if (!target.alive || target.hp > 0) resumeDeferredDamageTail(state, target)
+        return
+    }
+    runDamageTail(state, tailDesc)
+}
+
+
+
+/**
+ * 涅槃（谋庞统）的结算：限定技，弃置区域内所有牌，摸两张，体力回复至2，复原武将牌并修改【连环】。
+ * 发动即结束本次濒死，因此要作废其余针对该角色的救援询问，并补触发受伤后的被动技。
+ */
+/** 濒死已被技能救活：作废其余针对该角色的救援询问（桃 / 仁心 / 保族 / 陈情 / 酒诗） */
+/**
+ * 从濒死被救活后触发受伤被动技能（遗计/奸雄/反馈/刚烈）
+ * 在 dealDamage 中 target.hp <= 0 时被动不触发，被救后在此补充触发
+ */
+
+/** 断肠（界蔡文姬）：目标可失去的技能项（锁定/限定/觉醒技与已失去的技能不可选） */
+/** 处理角色死亡：弃置所有牌、击杀奖励 */
+/** 清俭（界夏侯惇）：摸牌阶段外获得牌后，可将一张牌交给其他角色，当前回合角色手牌上限+1 */
+
+
+/** 询问是否发动一个可选技能（immediate=true 时插到队首） */
+function askSkill(
+    state: GameState,
+    general: GeneralInstance,
+    skillId: string,
+    skillName: string,
+    description: string,
+    extra: Record<string, unknown> = {},
+    immediate = true,
+): void {
+    // 开局技能规则：同一技能每回合至多发动五次，达到上限后不再询问
+    if (!consumeSkillUse(state, general, skillId)) return
+    const pending: PendingResponse = {
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: { skillId, skillName, description, ...extra },
+    }
+    if (immediate) state.pendingResponseQueue.unshift(pending)
+    else state.pendingResponseQueue.push(pending)
+}
+
+
+function askChooseTarget(
+    state: GameState,
+    general: GeneralInstance,
+    skillId: string,
+    skillName: string,
+    description: string,
+    candidateIndices: number[],
+    extra: Record<string, unknown> = {},
+): void {
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: { skillId, skillName, description, candidateIndices, ...extra },
+    })
+}
+
+
+/** 伤害结算后的技能触发 */
+/** 伤逝（界张春华）：手牌数小于已损失的体力值时，可以将手牌摸至该值 */
+// ── 鲍信 ──────────────────────────────────────────────
+
+/** 毅谋（鲍信）：一名角色受到伤害后，距离1以内可令其执行一项 */
+/** 先辅：目标受到伤害后 */
+/** 焚心（灵雎）：被你杀死的角色亮出身份牌前，可获得其武将牌上的技能 */
+/**
+ * 激昂②（界孙策）：每回合首次有【决斗】或红色【杀】因弃置进入弃牌堆后，
+ * 孙策可失去1点体力并获得之
+ */
+/**
+ * 纵玄（界虞翻）：你距离 1 以内角色的牌每回合第一次因弃置而置入弃牌堆时，
+ * 可以将其中任意张牌置于牌堆顶。cards 必须已经进入 state.discard。
+ */
+/** 秉壹（界顾雍）：每阶段限一次，你的牌因弃置置入弃牌堆后，展示手牌，颜色均相同则你与至多X名角色各摸一张 */
+/** 绝境（神赵云）：进入/脱离濒死状态时摸一张牌 */
+/** 摸牌至手牌（返回实际摸到的张数）：技能结算的通用摸牌原语 */
+/** 横置（触发结营加值、法恩询问） */
+/** 镇胆②（闪赵云）：受伤后或轮末摸X张牌，然后本轮此技能失效 */
+/** 宽释的伤害防止（dealDamage 前置检查） */
+// ── SP蔡文姬 ──────────────────────────────────────────
+
+/** 陈情（SP蔡文姬）：一名角色进入濒死状态时 */
+/** 善断①：回合外受到伤害后，最小的可选数值+1（至多9） */
+/** 怀远②：死亡时把“以此法增加的加值”交给一名其他角色 */
+/** 卫戍②：自己的弃牌阶段外，弃置牌后弃置一名其他角色的一张牌 */
+/** 落英（界曹植）：其他角色的牌因判定或弃置置入弃牌堆后，询问是否获得 */
+/** 酒诗②：受到伤害后，若受伤时与现在均背面朝上，可翻面 */
+/** 酒诗①：濒死需要【酒】时，若正面朝上可翻面视为使用【酒】 */
+// ── 革制（族陈群）──
+
+// ── 明典（族陈群）──
+
+/** 族陈群 / 族陈泰：伤害结算后的触发 */
+/** 族钟会 / 族钟毓：伤害后的挟术 / 惶汗 */
+/** 探锋：造成伤害后按装备数差摸牌 */
+// ── 挟术（族钟会）──────────────────────────────────────────────
+
+/**
+ * 挟术：当你使用牌造成伤害后，或受到牌造成的伤害后，你可以横置并弃置
+ * 伤害牌名字数张牌，摸已损失体力值数张牌。若本回合有角色进入过濒死状态，本回合此技能失效。
+ */
+/**
+ * 挟术的失效条件：本回合有角色进入过濒死状态，则本回合此技能失效。
+ * 在 enterDyingState 里给场上持有【挟术】的角色打上本回合失效标记。
+ */
+// ── 惶汗（族钟毓）──────────────────────────────────────────────
+
+/**
+ * 惶汗：当你受到牌造成的伤害后，你可以摸伤害牌名字数张牌，弃置已损失体力值数张牌。
+ * 然后若你本回合发动此技能的次数大于 1，你复原技能“保族”。
+ */
+// ── 保族（三名族钟氏各一份）────────────────────────────────────
+
+/** 保族：当一名同族角色进入濒死状态时，你可以令其横置并回复 1 点体力（限定技） */
+/** 受到伤害后：询问四论 */
+// ── 赵俨：同协 ───────────────────────────────────────────────
+
+/** “协”标记是否仍有效：标记来源（赵俨）存活 */
+/** 同协②：逐个询问“协”角色是否防止伤害；返回是否还有询问排队 */
+/** 同协②：目标受到伤害时，其他未失去过体力的“协”角色可防止；返回是否已暂停伤害结算 */
+/** 受到伤害后：询问贤膺 */
+export type { TongxieDamageQueue }
+export { BAOZU_SKILL_IDS, CLAN_PREFIXES, GOUDE_DISCARD_HAND, GOUDE_DRAW, askChooseTarget, askJiushiAfterDamage, askJiushiDyingWine, askSkill, baozuSkillOf, cardCategoryLabel, checkMingzhe, clanOf, currentPhaseKey, drawForGeneral, enterDyingState, equipCardsOf, aliveGeneralIndices, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, handleDeath, handleZhongshiDamageHooks, handleZuDamageHooks, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, markXieshuDisabled, maybeBaozu, maybeBingyiDiscard, maybeGezhi, maybeHuanghan, maybeShangshi, maybeSilunDamage, maybeTanfengDamage, maybeTongxieDamage, maybeXianyingDamage, maybeXieshu, expireXuehenCards, mingdianAvailableNames, mingdianCandidates, noteFenjiActiveLoss, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, sameClan, sameColorPairAvailable, seatOrderFrom, tongxieMarkActive, triggerExpansionDamageHooks, askJizhiAfterNegate, askJizhiOnTrickUse, jizhiDrawOnce, virtualCardRegistry, zhanshenEffect }
+
+
+interface DamageTailRuntime {
+    amount: number
+    damageCardId?: string
+    nature: 'normal' | 'fire' | 'thunder'
+    opts?: DamageOpts
+    jiushiFlippedAtDamage: boolean
+    preAdjustAmount: number
+    armorBroken: number
+}
+
+function runDamageTail(state: GameState, tail: PendingDamageTail): void {
+    const attacker = tail.attackerIndex >= 0 ? (state.generals[tail.attackerIndex] ?? null) : null
+    const target = state.generals[tail.targetIndex]
+    if (!target) return
+    const { amount, damageCardId, nature, jiushiFlippedAtDamage, preAdjustAmount, armorBroken } = tail
+    const opts = tail.opts as unknown as DamageOpts | undefined
     runDamageAftershocks('afterHp', { state, attacker, target, amount, damageCardId, nature })
     // 领戍②（谋淳于琼）：每回合首次造成或受到伤害后，随机获得一张本回合进入弃牌堆的牌
     if (amount > 0) {
@@ -940,7 +1119,7 @@ export function dealDamage(
     }
     // 死志（SP貂蝉）：受到伤害后可摸两张牌并拼点。
     // 拼点流程所在的模块会反向 import 本文件，静态引入会把 damage 的顶层初始化拖进环里
-    // （luxun-mou 的伤害钩子注册会在 damageHooks 还没建好时执行），因此按 initXxx 口径注入。
+    // （luxun-shan 的伤害钩子注册会在 damageHooks 还没建好时执行），因此按 initXxx 口径注入。
     // 技能判定在 `maybeDiaochanSpSizhi` 内已有一份，这里不再重复判。
     if (amount > 0 && target.alive) {
         sizhiAskHook?.(state, target)
@@ -1075,7 +1254,12 @@ export function dealDamage(
     // 传导伤害排在濒死结算之后：伤害来源本身的濒死（含救援）先完整走完，再由 autoExecute 续接。
     if ((nature === 'fire' || nature === 'thunder') && target.chained && !opts?.chainTransmit) {
         // 结营（神刘备）取消重置：本角色仍横置，为避免同一伤害反复传导，本次不传导
-        if (!tryResetChain(state, target, '铁索连环')) return
+        if (target.alive) {
+            if (!tryResetChain(state, target, '铁索连环')) return
+        } else {
+            // 受到属性伤害后即便阵亡，连环状态仍会在伤害结算后向其他横置角色传导
+            target.chained = false
+        }
         const transmitters = state.generals.filter(g => g.alive && g.chained)
         for (const chainedTarget of transmitters) chainedTarget.chained = false
         state.pendingResponseQueue.push({
@@ -1098,10 +1282,6 @@ export function dealDamage(
         runDamageAftershocks('ninge', { state, attacker, target, amount, damageCardId, nature })
     }
 
-    if (target.hp <= 0 && !dyingHandledByShibei) {
-        // 进入濒死状态 —— 逆时针询问桃
-        enterDyingState(state, attacker, target, damageCardId, amount, true, jiushiFlippedAtDamage)
-    }
 
     // 本回合累计受到的伤害（矢北的“第一次受伤”判据在此累加，晚于技能判定）
     target.damageTakenThisTurn = (target.damageTakenThisTurn ?? 0) + Math.max(0, amount)
@@ -1133,133 +1313,30 @@ export function dealDamage(
     }
 }
 
-
-
-/**
- * 涅槃（谋庞统）的结算：限定技，弃置区域内所有牌，摸两张，体力回复至2，复原武将牌并修改【连环】。
- * 发动即结束本次濒死，因此要作废其余针对该角色的救援询问，并补触发受伤后的被动技。
- */
-/** 濒死已被技能救活：作废其余针对该角色的救援询问（桃 / 仁心 / 保族 / 陈情 / 酒诗） */
-/**
- * 从濒死被救活后触发受伤被动技能（遗计/奸雄/反馈/刚烈）
- * 在 dealDamage 中 target.hp <= 0 时被动不触发，被救后在此补充触发
- */
-
-/** 断肠（界蔡文姬）：目标可失去的技能项（锁定/限定/觉醒技与已失去的技能不可选） */
-/** 处理角色死亡：弃置所有牌、击杀奖励 */
-/** 清俭（界夏侯惇）：摸牌阶段外获得牌后，可将一张牌交给其他角色，当前回合角色手牌上限+1 */
-
-
-/** 询问是否发动一个可选技能（immediate=true 时插到队首） */
-function askSkill(
-    state: GameState,
-    general: GeneralInstance,
-    skillId: string,
-    skillName: string,
-    description: string,
-    extra: Record<string, unknown> = {},
-    immediate = true,
-): void {
-    // 开局技能规则：同一技能每回合至多发动五次，达到上限后不再询问
-    if (!consumeSkillUse(state, general, skillId)) return
-    const pending: PendingResponse = {
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: indexOfGeneral(state, general),
-        context: { skillId, skillName, description, ...extra },
-    }
-    if (immediate) state.pendingResponseQueue.unshift(pending)
-    else state.pendingResponseQueue.push(pending)
+/** 该角色是否有一笔伤害正在等待濒死结算完毕后继续 */
+export function hasDeferredDamageTail(state: GameState, target: GeneralInstance): boolean {
+    const idx = state.generals.indexOf(target)
+    return !!state.pendingDamageTails?.some(t => t.targetIndex === idx)
 }
 
-
-function askChooseTarget(
-    state: GameState,
-    general: GeneralInstance,
-    skillId: string,
-    skillName: string,
-    description: string,
-    candidateIndices: number[],
-    extra: Record<string, unknown> = {},
-): void {
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_CHOOSE_TARGET,
-        targetGeneralIndex: indexOfGeneral(state, general),
-        context: { skillId, skillName, description, candidateIndices, ...extra },
-    })
+/** 濒死结算完成（救活或阵亡）后，继续这笔伤害的剩余时点 */
+export function resumeDeferredDamageTail(state: GameState, target: GeneralInstance): void {
+    const list = state.pendingDamageTails
+    if (!list || list.length === 0) return
+    const idx = state.generals.indexOf(target)
+    const at = list.findIndex(t => t.targetIndex === idx)
+    if (at < 0) return
+    const [tail] = list.splice(at, 1)
+    if (state.phase === GamePhase.GAME_OVER) return
+    runDamageTail(state, tail)
 }
-
-
-/** 伤害结算后的技能触发 */
-/** 伤逝（界张春华）：手牌数小于已损失的体力值时，可以将手牌摸至该值 */
-// ── 鲍信 ──────────────────────────────────────────────
-
-/** 毅谋（鲍信）：一名角色受到伤害后，距离1以内可令其执行一项 */
-/** 先辅：目标受到伤害后 */
-/** 焚心（灵雎）：被你杀死的角色亮出身份牌前，可获得其武将牌上的技能 */
-/**
- * 激昂②（界孙策）：每回合首次有【决斗】或红色【杀】因弃置进入弃牌堆后，
- * 孙策可失去1点体力并获得之
- */
-/**
- * 纵玄（界虞翻）：你距离 1 以内角色的牌每回合第一次因弃置而置入弃牌堆时，
- * 可以将其中任意张牌置于牌堆顶。cards 必须已经进入 state.discard。
- */
-/** 秉壹（界顾雍）：每阶段限一次，你的牌因弃置置入弃牌堆后，展示手牌，颜色均相同则你与至多X名角色各摸一张 */
-/** 绝境（神赵云）：进入/脱离濒死状态时摸一张牌 */
-/** 摸牌至手牌（返回实际摸到的张数）：技能结算的通用摸牌原语 */
-/** 横置（触发结营加值、法恩询问） */
-/** 镇胆②（闪赵云）：受伤后或轮末摸X张牌，然后本轮此技能失效 */
-/** 宽释的伤害防止（dealDamage 前置检查） */
-// ── SP蔡文姬 ──────────────────────────────────────────
-
-/** 陈情（SP蔡文姬）：一名角色进入濒死状态时 */
-/** 善断①：回合外受到伤害后，最小的可选数值+1（至多9） */
-/** 怀远②：死亡时把“以此法增加的加值”交给一名其他角色 */
-/** 卫戍②：自己的弃牌阶段外，弃置牌后弃置一名其他角色的一张牌 */
-/** 落英（界曹植）：其他角色的牌因判定或弃置置入弃牌堆后，询问是否获得 */
-/** 酒诗②：受到伤害后，若受伤时与现在均背面朝上，可翻面 */
-/** 酒诗①：濒死需要【酒】时，若正面朝上可翻面视为使用【酒】 */
-// ── 革制（族陈群）──
-
-// ── 明典（族陈群）──
-
-/** 族陈群 / 族陈泰：伤害结算后的触发 */
-/** 族钟会 / 族钟毓：伤害后的挟术 / 惶汗 */
-/** 探锋：造成伤害后按装备数差摸牌 */
-// ── 挟术（族钟会）──────────────────────────────────────────────
-
-/**
- * 挟术：当你使用牌造成伤害后，或受到牌造成的伤害后，你可以横置并弃置
- * 伤害牌名字数张牌，摸已损失体力值数张牌。若本回合有角色进入过濒死状态，本回合此技能失效。
- */
-/**
- * 挟术的失效条件：本回合有角色进入过濒死状态，则本回合此技能失效。
- * 在 enterDyingState 里给场上持有【挟术】的角色打上本回合失效标记。
- */
-// ── 惶汗（族钟毓）──────────────────────────────────────────────
-
-/**
- * 惶汗：当你受到牌造成的伤害后，你可以摸伤害牌名字数张牌，弃置已损失体力值数张牌。
- * 然后若你本回合发动此技能的次数大于 1，你复原技能“保族”。
- */
-// ── 保族（三名族钟氏各一份）────────────────────────────────────
-
-/** 保族：当一名同族角色进入濒死状态时，你可以令其横置并回复 1 点体力（限定技） */
-/** 受到伤害后：询问四论 */
-// ── 赵俨：同协 ───────────────────────────────────────────────
-
-/** “协”标记是否仍有效：标记来源（赵俨）存活 */
-/** 同协②：逐个询问“协”角色是否防止伤害；返回是否还有询问排队 */
-/** 同协②：目标受到伤害时，其他未失去过体力的“协”角色可防止；返回是否已暂停伤害结算 */
-/** 受到伤害后：询问贤膺 */
-export type { TongxieDamageQueue }
-export { BAOZU_SKILL_IDS, CLAN_PREFIXES, GOUDE_DISCARD_HAND, GOUDE_DRAW, askChooseTarget, askJiushiAfterDamage, askJiushiDyingWine, askSkill, baozuSkillOf, cardCategoryLabel, checkMingzhe, clanOf, currentPhaseKey, drawForGeneral, enterDyingState, equipCardsOf, aliveGeneralIndices, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, handleDeath, handleZhongshiDamageHooks, handleZuDamageHooks, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, markXieshuDisabled, maybeBaozu, maybeBingyiDiscard, maybeGezhi, maybeHuanghan, maybeShangshi, maybeSilunDamage, maybeTanfengDamage, maybeTongxieDamage, maybeXianyingDamage, maybeXieshu, expireXuehenCards, mingdianAvailableNames, mingdianCandidates, noteFenjiActiveLoss, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, sameClan, sameColorPairAvailable, seatOrderFrom, tongxieMarkActive, triggerExpansionDamageHooks, askJizhiAfterNegate, askJizhiOnTrickUse, jizhiDrawOnce, virtualCardRegistry, zhanshenEffect }
 
 initDamageTriggers({
     askChooseTarget,
     askSkill,
     drawForGeneral,
     loseHp,
+    resumeDeferredDamageTail,
 })
 
 initDying({
@@ -1267,6 +1344,13 @@ initDying({
     askSkill,
     drawForGeneral,
     triggerNishou,
+    resumeDeferredDamageTail,
+})
+// 体力上限降到 0 导致当前体力压到 0 时，按失去体力（非伤害）进入濒死
+initMaxHpZeroHook((state, general) => {
+    if (general.alive && general.hp <= 0) {
+        enterDyingState(state, null, general, undefined, 1, false)
+    }
 })
 
 

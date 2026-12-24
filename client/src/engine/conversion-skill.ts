@@ -28,6 +28,9 @@ export interface ConversionStateHolder {
     pangtongShenFengliaoYang?: boolean
     guanguYang?: boolean
     feibaiYang?: boolean
+    chenzhiQuanShiYang?: boolean
+    luxunMouJunmouYang?: boolean
+    yangfengXuetuYang?: boolean
     /// 奋钺（皇甫嵩）/ 斗阵（李异谢旌）
     fenyueYang?: boolean
     douzhenYang?: boolean
@@ -57,6 +60,9 @@ const CONVERSION_READERS: Record<string, YangReader> = {
     zhugeguo_zu_fuyao: (g) => g.fuyaoYang !== false,
     pangtong_shen_fengliao: (g) => g.pangtongShenFengliaoYang !== false,
     panghong_pingzhi: (g) => g.panghongPingzhiYang !== false,
+    chenzhi_quanshi: (g) => g.chenzhiQuanShiYang !== false,
+    luxun_mou_junmou: (g) => g.luxunMouJunmouYang !== false,
+    yangfeng_xuetu: (g) => g.yangfengXuetuYang !== false,
 }
 
 /** 这个技能当前是不是阳形态；非转换技或没有形态字段时返回 undefined */

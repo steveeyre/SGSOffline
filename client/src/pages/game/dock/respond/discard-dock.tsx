@@ -9,9 +9,6 @@ export function DiscardDockBlock({ ctx: page }: { ctx: DockCtx }) {
     const canDiscard = dock.selectedCardIds.length > 0 && dock.selectedCardIds.length <= dock.discardNeed
     return (
     <>
-    <span className="action-hint">
-        需弃 {dock.discardNeed} 张 · 已选 {dock.selectedCardIds.length} 张（可分批弃置）
-    </span>
     {dock.discardNeed === 0 ? (
         // 已弃够（含「弃【杀】触发屯田判定」这类中途询问回来后）必须留出口，
         // 否则只剩一个永远禁用的「弃置所选」，玩家会卡在弃牌阶段出不去

@@ -48,8 +48,8 @@
  * 武翊（势赵云）：从手牌使用/打出过的基本牌牌名数达到 1/2/3/4 时依次获得
  *   【龙胆】/基本牌无次数限制/【龙魂】/手牌数始终为 4（按手牌上限恒为 4 实现）。
  *
- * 振翼（势赵云）：出牌阶段限两次，弃置一张牌，从牌堆或弃牌堆获取一张与本局
- *   已从手牌使用/打出过的牌牌名不同的非装备牌（由玩家在候选里选一张）。
+ * 振翼（势赵云）：出牌阶段限一次，弃置一张牌，从牌堆或弃牌堆获取一张与本局
+ *   已从手牌使用/打出过的牌牌名不同的基本牌或普通锦囊牌（由玩家在候选里选一张）。
  */
 import {
     BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance,
@@ -62,7 +62,7 @@ import { getGeneralById, getGeneralName, getMatchGeneralPool, getSkillDefById } 
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { drawCards } from '../deck'
-import { currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral, markWineUsed } from './base'
+import { clearCentralMark, currentPhaseKey, detachCardFromHandOrEquip, discardCardsOf, findCardInHandOrEquip, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, markCentralCard, markWineUsed } from './base'
 import { registerDeathAfterDiscardHook } from './dying-hooks'
 
 // ─────────────────────────────────────────────────────────────
@@ -122,9 +122,14 @@ export function initZhugeliangSpSkills(d: ZhugeliangSpDeps): void {
 function takeCardOfSuit(state: GameState, suit: CardSuit): Card | undefined {
     let idx = state.deck.findIndex(c => c.suit === suit)
     if (idx >= 0) return state.deck.splice(idx, 1)[0]
-    idx = state.discard.findIndex(c => c.suit === suit)
-    if (idx >= 0) return state.discard.splice(idx, 1)[0]
-    return undefined
+    const discardPile = getDiscardPileCards(state)
+    const picked = discardPile.find(c => c.suit === suit)
+    if (!picked) return undefined
+    const at = state.discard.findIndex(c => c.id === picked.id)
+    if (at < 0) return undefined
+    state.discard.splice(at, 1)
+    clearCentralMark(picked)
+    return picked
 }
 
 
@@ -876,7 +881,7 @@ export function maybeFenweiEnd(state: GameState, general: GeneralInstance): bool
 }
 
 function fenweiSlashes(state: GameState): Card[] {
-    return state.discard.filter(c => isSlashCard(c) && c.discardTurn === state.turnSerial)
+    return getCentralCards(state).filter(c => isSlashCard(c))
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'ganning_sp_fenwei', ((state, general, pending, data) => {
@@ -937,6 +942,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'ganning_sp_fenwei_targe
         return
     }
     state.discard.splice(di, 1)
+    clearCentralMark(slash)
     addLog(state, `【${getGeneralName(general)}】【奋威】使用本回合置入弃牌堆的${cardFullName(slash)}，目标【${getGeneralName(target)}】`)
     deps.useVirtualSlash(state, general, idx as number, { label: '（奋威）' })
     fenweiStep(state, general, (ctx.ganning_sp_fenwei_remaining ?? 1) - 1)
@@ -1107,6 +1113,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dingfeng_xing_dangch
     if (state.deck.length === 0) return
     const judge = state.deck.shift()!
     state.discard.push(judge)
+    markCentralCard(state, judge)
     judge.discardTurn = state.turnSerial ?? 0
     const ok = judge.value % x === 0
     addLog(state, `【${getGeneralName(general)}】【荡尘】判定${cardFullName(judge)}，${ok ? '为' : '不为'} X（${x}）的倍数`)
@@ -1408,22 +1415,29 @@ export function noteZhenyiUsedName(general: GeneralInstance, card: Card): void {
     if (!names.includes(card.name)) general.zhanyiUsedNames = [...names, card.name]
 }
 
-/** 振翼：出牌阶段限两次 */
+/** 振翼：出牌阶段限一次 */
 registerSkillHandler('zhaoyun_shi_zhenyi', (state, general, data) => {
     if (!hasSkill(general, 'zhaoyun_shi_zhenyi')) return { error: '你没有此技能' }
     const used = general.zhenyiUsesPhase ?? 0
-    if (used >= 2) return { error: '本阶段【振翼】已用满两次' }
+    if (used >= 1) return { error: '本阶段【振翼】已发动' }
     const cardId = (data.cardIds ?? [])[0]
-    const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
-    if (!card) return { error: '请弃置一张手牌' }
+    if (!cardId) return { error: '请弃置一张牌' }
+    const card = findCardInHandOrEquip(general, cardId)
+    if (!card) return { error: '请弃置一张牌' }
     const usedNames = new Set(general.zhanyiUsedNames ?? [])
+    const DELAYED_TRICK_NAMES: readonly string[] = [
+        TrickCardName.OVERINDULGENCE, TrickCardName.SUPPLY_SHORTAGE, TrickCardName.LIGHTNING,
+    ]
     const cands = [
         ...state.deck.map(c => ({ c, from: 'deck' as const })),
-        ...state.discard.map(c => ({ c, from: 'discard' as const })),
-    ].filter(({ c }) => c.category !== CardCategory.EQUIPMENT && !usedNames.has(c.name))
-    if (cands.length === 0) return { error: '没有牌名不同的非装备牌可获取' }
-    general.hand.splice(general.hand.indexOf(card), 1)
-    discardCardsOf(state, general, [card])
+        ...getDiscardPileCards(state).map(c => ({ c, from: 'discard' as const })),
+    ].filter(({ c }) => (c.category === CardCategory.BASIC
+        || (c.category === CardCategory.TRICK && c.trickType !== TrickType.DELAYED
+            && !DELAYED_TRICK_NAMES.includes(c.name))) && !usedNames.has(c.name))
+    if (cands.length === 0) return { error: '没有牌名不同的基本牌或普通锦囊牌可获取' }
+    const detached = detachCardFromHandOrEquip(state, general, cardId)
+    if ('error' in detached) return detached
+    discardCardsOf(state, general, [detached])
     general.zhenyiUsesPhase = used + 1
     addLog(state, `【${getGeneralName(general)}】【振翼】弃置${cardFullName(card)}`)
     state.pendingResponseQueue.push({
@@ -1432,7 +1446,7 @@ registerSkillHandler('zhaoyun_shi_zhenyi', (state, general, data) => {
         context: {
             skillId: 'zhaoyun_shi_zhenyi_pick',
             skillName: '振翼',
-            description: '从牌堆或弃牌堆获取一张牌名不同的非装备牌',
+            description: '从牌堆或弃牌堆获取一张牌名不同的基本牌或普通锦囊牌',
             candidateCardIds: cands.map(({ c }) => c.id),
             count: 1,
             mode: 'gain',
@@ -1452,8 +1466,11 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhaoyun_shi_zhenyi_pick', (
     if (card) {
         state.deck.splice(state.deck.indexOf(card), 1)
     } else {
-        card = state.discard.find(c => c.id === cardId)
-        if (card) state.discard.splice(state.discard.indexOf(card), 1)
+        card = getDiscardPileCards(state).find(c => c.id === cardId)
+        if (card) {
+            state.discard.splice(state.discard.indexOf(card), 1)
+            clearCentralMark(card)
+        }
     }
     if (!card) return { error: '找不到这张牌' }
     general.hand.push(card)

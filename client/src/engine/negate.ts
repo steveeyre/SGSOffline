@@ -1,8 +1,9 @@
-import { GameState, TrickCardName, type NegateWindow } from 'sgsoffline-shared'
+import { CardSuit, GameState, TrickCardName, type NegateWindow } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from './game-state'
 import { anyoneHasNegate, canRespondNegate, cardDisplayName } from './card-utils'
 import { getGeneralName } from './generals'
 import { generalHasSkill } from './skill-state'
+import { findCardAnywhere, virtualCardRegistry } from './game-actions/base'
 
 /**
  * 延迟锦囊效果的自定义附加参数。
@@ -77,12 +78,23 @@ export function pushNegateCheck(
         }
     }
 
+    // 坠庭（刘协）：记录被响应锦囊的颜色，供其他群势力角色用同色手牌当【无懈可击】
+    const trickCard = trickCardId
+        ? (findCardAnywhere(state, trickCardId) ?? virtualCardRegistry.get(trickCardId))
+        : undefined
+    const trickCardColor = trickCard
+        ? (trickCard.suit === CardSuit.HEART || trickCard.suit === CardSuit.DIAMOND
+            ? 'red'
+            : trickCard.suit === CardSuit.SPADE || trickCard.suit === CardSuit.CLUB ? 'black' : undefined)
+        : undefined
+
     // 无论有没有人有无懈都要开窗口（没人有时3秒后自动结算）
     const nextWindow: NegateWindow = {
         trickCardName,
         trickUserIndex,
         trickTargetIndex,
         trickTargetName,
+        trickCardColor,
         isCurrentlyNegated: false,
         deferredEffect,
         hasFollowUpResponse: hasFollowUpResponse ?? false,

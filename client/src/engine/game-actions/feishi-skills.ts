@@ -29,6 +29,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { currentRound, indexOfGeneral, recoverHp, registerHpChangeHook } from './base'
 import { registerCardLostHook } from './card-loss-hooks'
+import { pendingCtx } from '../pending-context'
 
 export const ZANHE = 'feishi_zanhe'
 export const ANZUO = 'feishi_anzuo'
@@ -112,7 +113,7 @@ registerSkillHandler(ZANHE, (state, general) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZANHE}_target`, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
@@ -179,7 +180,7 @@ registerSkillHandler(ANZUO, (state, general) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ANZUO}_target`, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
@@ -205,7 +206,7 @@ registerHpChangeHook((state, general) => {
     if (!general.feishiAnzuo || general.feishiAnzuoFull) return
     if (general.hp < general.maxHp) return
     general.feishiAnzuoFull = true
-    general.maxHp = Math.max(1, general.maxHp - 1)
+    general.maxHp = Math.max(0, general.maxHp - 1)
     if (general.hp > general.maxHp) general.hp = general.maxHp
     addLog(state, `【${getGeneralName(general)}】【按祚】回满体力后减 1 点体力上限`)
 })

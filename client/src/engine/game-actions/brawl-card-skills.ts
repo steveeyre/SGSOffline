@@ -1063,7 +1063,7 @@ function maybeZhuzhiSpFengzhiIncrease(state: GameState, receiver: GeneralInstanc
     const key = `${state.turnSerial ?? 0}:${receiverIdx}`
     if ((holder.zhuzhiSpFengzhiKeys ?? []).includes(key)) return
     if (state.pendingResponseQueue.some((p) => {
-        const ctx = (p.context ?? {}) as Record<string, any>
+        const ctx = pendingCtx(p)
         return (ctx.skillId === ZHUZHI_SP_FENGZHI || ctx.skillId === ZHUZHI_SP_FENGZHI_TAKE || ctx.skillId === ZHUZHI_SP_FENGZHI_DISCARD)
             && ctx.zhuzhi_sp_fengzhi_key === key
     })) return
@@ -1092,7 +1092,7 @@ function maybeZhuzhiSpFengzhiIncrease(state: GameState, receiver: GeneralInstanc
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHANGBU_CHENGXIONG, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (String((data as any)?.action ?? 'confirm') === 'decline') return
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const x = Number(ctx.zhangbu_chengxiong_x ?? 1)
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
@@ -1117,7 +1117,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHANGBU_CHENGXIONG, (
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ZHANGBU_CHENGXIONG, ((state, general, pending, data) => {
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const idx = Number((data as any)?.targetIndex ?? (data as any)?.generalIndex ?? -1)
     const target = state.generals[idx]
     const x = Number(ctx.zhangbu_chengxiong_x ?? 1)
@@ -1140,7 +1140,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ZHANGBU_CHENGXIONG, ((st
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHANGBU_CHENGXIONG_DISCARD, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (String((data as any)?.action ?? 'confirm') === 'decline') return
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const targetIdx = Number(ctx.zhangbu_chengxiong_target ?? -1)
     const target = state.generals[targetIdx]
     if (!target?.alive) return { error: '目标已死亡' }
@@ -1165,7 +1165,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHANGBU_CHENGXIONG_DI
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ZHANGBU_CHENGXIONG_DISCARD, ((state, general, pending, data) => {
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const targetIdx = Number(ctx.areaOwnerIndex ?? -1)
     const target = state.generals[targetIdx]
     if (!target?.alive) return { error: '目标已死亡' }
@@ -1225,7 +1225,7 @@ function syncHeqiQizhouAreaEnter(state: GameState): void {
         if (!state.generals.some((g) => g.alive && g.hand.length > 0)) return
         for (const cardId of entered) {
             if (state.pendingResponseQueue.some((p) => {
-                const c = (p.context ?? {}) as Record<string, unknown>
+                const c = pendingCtx(p)
                 return (c.skillId === HEQI_QIZHOU || c.skillId === HEQI_QIZHOU_TARGET || c.skillId === HEQI_QIZHOU_PICK)
                     && c.heqi_shi_qizhou_card_id === cardId
             })) continue

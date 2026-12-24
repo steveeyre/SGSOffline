@@ -17,7 +17,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { askChooseTarget, drawForGeneral, loseHp } from './damage'
-import { hasSkill, indexOfGeneral, sameClan } from './base'
+import { getCentralCards, hasSkill, indexOfGeneral, sameClan } from './base'
 import { noteSkillUsesReset } from '../rule-reconciler'
 
 export interface WangchenZuSkillDeps {
@@ -177,8 +177,7 @@ export function maybeWangchenGaobian(state: GameState, endingGeneral: GeneralIns
     if (damaged.length !== 1) return false
     const victim = damaged[0]
     if (!victim.alive) return false
-    const slash = state.discard.find(c => c.name === BasicCardName.ATTACK
-        && c.discardTurn === state.turnSerial)
+    const slash = getCentralCards(state).find(c => c.name === BasicCardName.ATTACK)
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, victim),
@@ -205,7 +204,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_gaobian'
     const action = String(data.action ?? '')
     if (action === 'gaobian_slash') {
         const slashId = ctx.wangchen_zu_gaobian_slashId
-        const slash = state.discard.find(c => c.id === slashId)
+        const slash = getCentralCards(state).find(c => c.id === slashId)
         if (!slash) {
             loseHp(state, general, 1)
             return
@@ -244,7 +243,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_gaobian_tar
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !allowed.includes(idx)) return { error: '请选择一名合法目标' }
     const slashId = ctx.wangchen_zu_gaobian_slashId
-    const slash = state.discard.find(c => c.id === slashId)
+    const slash = getCentralCards(state).find(c => c.id === slashId)
     if (!slash) {
         state.pendingResponseQueue.shift()
         loseHp(state, general, 1)

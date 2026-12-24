@@ -76,6 +76,7 @@ npm run check:selfplay-ddz
 cd client
 npm run arena:calibrate                        # 空补丁对称性校验：30 种子 / 60 局
 npm run arena -- --games=100 --patch=p.json --label=p4-belief
+npm run arena:parallel -- --games=400 --jobs=4 --patch=p.json --out=.batch/arena --label=p4-belief --hypothesis="预期更强：…"
 ```
 
 - `--arena` 自动等价于 `--fast`（`macro_pimc` / `play_rollout` / `value_prior` / `respond_rollout` /
@@ -83,7 +84,20 @@ npm run arena -- --games=100 --patch=p.json --label=p4-belief
 - 测速参考：`--fast` 约 1–3 秒/局（20 局约 50 秒），完整搜索单局数十秒到数分钟。**百局级判定只能跑在 `--fast` 上**；
   搜索类改动必须另开小样本专项，不要拿 `--arena` 直接跑完整搜索。
 - 输出三组：合计、补丁在暖方、补丁在冷方，外加 Wilson 95% 区间与 **Elo 及其区间**（`400·log10(p/(1-p))`）。
-  区间宽度是唯一的可信度指标：60 局约 ±13pp，200 局约 ±7pp，400 局约 ±5pp。
+  **判定用「按种子配对」的区间与 p 值**（`pairedSummary`）：同一个种子两臂共享发牌/选将，有效样本量是种子数而非局数；
+  两臂结果一致时配对区间会比把 2N 局当独立样本的 Wilson 更宽，这是对不确定性的修正，不是退步。
+  区间用种子级 bootstrap，全部分叉/全部整对同胜负导致样本方差为 0 时回退到按种子数算的 Wilson（不报零宽区间）；
+  p 值用精确 McNemar（整对赢 vs 整对输）。Wilson 区间仍保留为参考（`swing.json` 的 `ciWilson`）。[^pair]
+- 历史流水（`.batch/arena-history.jsonl`）除原有字段外记录 `seedFrom`/`seedTo`、`ciMethod`、`pairSeeds`/`pairP`/
+  `pairElo`/`pairEloCi`、`pairBreakdown`（整对赢 / 整对输 / 一胜一负 / 无有效局）、`segments`（按种子连续切两段的
+  胜率与区间）与 `hypothesis`（`--hypothesis` 预注册假设原样留痕）。分段只用于看稳定性，不参与显著性判定。
+- **种子切分纪律**：开发段（如 1000–1299）只做方向筛选，验收段（如 5000–5299）每个补丁只跑一次；
+  筛选和验收不共用种子，避免在同一批种子上反复挑补丁把噪声挑成结论。2026-11 起的区间宽度参考
+  （60 局约 ±13pp，200 局约 ±7pp，400 局约 ±5pp）是旧独立样本口径，配对口径以实际输出为准。
+
+[^pair]: 配对口径定义在 `client/checks/engine/arena-stats.ts` 的 `pairedSummary` / `segmentPaired`，
+   单进程 `_audit.ts` 与并行 `_arena-parallel.ts` 共用；`_audit-checks.ts` 的「配对统计」断言守住
+   与行序无关、可复现、分段加权等于总胜率、强效应显著与记录字段。
 - `--label` 给检查点起名，结果追加一行到 `.batch/arena-history.jsonl`（`--record` 可改路径）。这条流水就是
   「Elo 阶梯」，不要靠翻历史输出拼进度。
 - `--calibrate` 只做对称性判定：空补丁下胜率显著偏离 50% 说明种子或座位有系统偏差，先修尺子再谈强弱。

@@ -14,6 +14,7 @@ import { negateWindowTimeout } from '../../src/engine/game-actions'
 import { getHandLimit } from '../../src/engine/game-state'
 import { cardNameLength } from '../../src/engine/card-name-length'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import {
     getGeneralName,
 } from '../../src/engine/generals'
@@ -247,6 +248,7 @@ console.log('[再砺：弃牌堆【杀】数等于已损体力时转移并重置
     mh.jixuTurn = 8
     const slash = card('zj-slash', BasicCardName.ATTACK, CardSuit.SPADE, 9)
     s.discard = [slash]
+    markCentralCard(s, slash)
     const use = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: ZAILI } as any)
     check('再砺：条件满足时可发动', !use, use)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [1] } as any)
@@ -305,6 +307,7 @@ console.log('[勤慎：按本回合缺失花色摸牌]')
     s.turnPhase = TurnPhase.TURN_END
     s.turnDiscardBaseline = []
     s.discard = [card('qs-h', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.discard.forEach((c) => markCentralCard(s, c))
     const before = szlf.hand.length
     maybeQinshenDiscardEnd(s, szlf)
     check('勤慎：弃牌阶段结束会询问', !!findPending(s, QINSHEN), queue(s))
@@ -320,6 +323,7 @@ console.log('[伪谠：置牌堆底后获得同字数牌]')
     s.turnPhase = TurnPhase.TURN_END
     s.turnDiscardBaseline = []
     s.discard = [card('wd-h', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.discard.forEach((c) => markCentralCard(s, c))
     // 字数 3：青釭剑；牌堆里放一张同字数装备
     const own = card('wd-own', 'qinggang_sword', CardSuit.SPADE, 1, CardCategory.EQUIPMENT)
     szlf.hand = [own]
@@ -405,13 +409,16 @@ console.log('[奋音：每种花色第一次进弃牌堆摸一张]')
     s.turnPhase = TurnPhase.ACTION
     s.turnDiscardBaseline = []
     s.discard = [card('fy-h', BasicCardName.DODGE, CardSuit.HEART, 3)]
+    s.discard.forEach((c) => markCentralCard(s, c))
     const before = lz.hand.length
     maybeFenyinDraw(s)
     check('奋音：新花色进入弃牌堆摸一张', lz.hand.length === before + 1, `${before}→${lz.hand.length}`)
     check('奋音：记下已结算花色', (lz.fenyinSuits ?? []).includes(CardSuit.HEART), JSON.stringify(lz.fenyinSuits))
     maybeFenyinDraw(s)
     check('奋音：同一花色不重复摸', lz.hand.length === before + 1, lz.hand.length)
-    s.discard.push(card('fy-s', BasicCardName.ATTACK, CardSuit.SPADE, 4))
+    const fySpade = card('fy-s', BasicCardName.ATTACK, CardSuit.SPADE, 4)
+    s.discard.push(fySpade)
+    markCentralCard(s, fySpade)
     maybeFenyinDraw(s)
     check('奋音：第二种花色再摸一张', lz.hand.length === before + 2, lz.hand.length)
 }
@@ -425,6 +432,7 @@ console.log('[力激：弃牌数/8 为次数上限]')
     s.turnPhase = TurnPhase.ACTION
     s.turnDiscardBaseline = []
     s.discard = Array.from({ length: 8 }, (_, i) => card(`lj${i}`, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
+    s.discard.forEach((c) => markCentralCard(s, c))
     lz.hand = [card('lj-own', BasicCardName.PEACH, CardSuit.HEART, 3)]
     const target = s.generals[0]
     target.hp = 4

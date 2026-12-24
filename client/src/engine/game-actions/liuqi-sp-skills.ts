@@ -15,23 +15,70 @@
  */
 import {
     Card,
+    CardCategory,
+    CardSuit,
     GameState,
     GeneralInstance,
     ResponseType,
+    TrickCardName,
+    TrickType,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { addLog } from '../game-state'
+import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { hasSkill, indexOfGeneral } from './base'
+import { AOE_VIRTUAL_TRICKS, hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget } from './damage'
 import { findOwnCard, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
+import { registerDamageAftershock } from './damage-aftershock'
+import { cardDisplayName } from '../card-utils'
+import { useVirtualSlash } from './card-play-tail'
+import { executeVirtualTrick } from './respond-tail'
+import { virtualTrickTargetCandidates } from './skill-candidates'
 
 export const WENJI = 'liuqi_sp_wenji'
 export const WENJI_CHOICE = 'liuqi_sp_wenji_choice'
 export const WENJI_GIVE = 'liuqi_sp_wenji_give'
+export const WENJI_USE_TARGET = 'liuqi_sp_wenji_use_target'
 export const TUNJIANG = 'liuqi_sp_tunjiang'
+
+interface WenjiRecordedCard {
+    name: string
+    category: CardCategory
+    trickType?: TrickType
+    suit: CardSuit
+    value: number
+    nature?: string
+}
+
+function wenjiOwner(g: GeneralInstance): boolean {
+    return hasSkill(g, WENJI) || g.generalId === 'liuqi_sp'
+}
+
+function recordedOf(general: GeneralInstance): WenjiRecordedCard[] {
+    return (((general as any).liuqiSpDamagedCards as WenjiRecordedCard[] | undefined) ?? [])
+}
+
+/** 问计：记录对你造成过伤害的基本牌或普通锦囊牌（供选项1“视为使用”）。 */
+registerDamageAftershock('afterDamageCard', 45, ({ state: _state, target, amount, card }) => {
+    if (amount <= 0 || !card || !target.alive || !wenjiOwner(target)) return
+    const isBasic = card.category === CardCategory.BASIC
+    const isInstantTrick = card.category === CardCategory.TRICK && card.trickType === TrickType.INSTANT
+    if (!isBasic && !isInstantTrick) return
+    const list = recordedOf(target)
+    const key = `${card.name}|${card.suit}|${card.value}|${card.nature ?? ''}`
+    if (list.some(x => `${x.name}|${x.suit}|${x.value}|${x.nature ?? ''}` === key)) return
+    const rec: WenjiRecordedCard = {
+        name: String(card.name),
+        category: card.category,
+        trickType: card.trickType,
+        suit: card.suit,
+        value: card.value,
+        nature: card.nature,
+    }
+    ;(target as any).liuqiSpDamagedCards = [...list, rec]
+})
 
 /** 问计本回合已发动次数 */
 function wenjiUsed(general: GeneralInstance): number {
@@ -90,26 +137,25 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liuqi_sp_wenji_target',
     return
 }) as ResponseHandler)
 
-function askWenjiChoice(state: GameState, ownerIdx: number, targetIdx: number, givenCard: Card | undefined): void {
+function askWenjiChoice(state: GameState, ownerIdx: number, targetIdx: number, _givenCard: Card | undefined): void {
     const owner = state.generals[ownerIdx]
     const target = state.generals[targetIdx]
     if (!owner?.alive || !target?.alive) return
-    const catText = givenCard
-        ? (givenCard.category === 'basic' ? '基本牌' : givenCard.category === 'trick' ? '锦囊牌' : '装备牌')
-        : '同类别'
+    const recorded = recordedOf(owner)
+    const options: Array<{ action: string; label: string }> = recorded.map((rec, i) => ({
+        action: `use_recorded:${i}`,
+        label: `视为使用${cardDisplayName({ name: rec.name as any, suit: rec.suit, value: rec.value } as Card)}`,
+    }))
+    options.push({ action: 'hide', label: '令其不计入距离和座次、不能用牌不能被指定直到回合结束' })
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: ownerIdx,
         context: {
             skillId: WENJI_CHOICE, skillName: '问计',
-            description: '请选择一项：1.你本回合使用与此牌类别相同的牌不能被其他角色响应；2.其不计入距离和座次、不能使用牌且不能成为目标，直到回合结束',
-            options: [
-                { action: 'no_respond', label: `本回合使用的${catText}不能被响应` },
-                { action: 'hide', label: '令其不计入距离和座次、不能用牌不能被指定直到回合结束' },
-            ],
+            description: '请选择一项：1.视为使用一张对你造成过伤害的基本牌或普通锦囊牌；2.其不计入距离和座次、不能使用牌且不能成为目标，直到回合结束',
+            options,
             liuqi_sp_wenji_owner: ownerIdx,
             liuqi_sp_wenji_target: targetIdx,
-            liuqi_sp_wenji_category: givenCard?.category,
         },
     })
 }
@@ -152,13 +198,80 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, WENJI_CHOICE, ((state
         }
         return
     }
-    const category = ctx.liuqi_sp_wenji_category
-    if (category) {
-        state.wenjiNoRespond = { ownerIdx, category, turnSerial: state.turnSerial ?? 0 }
-        addLog(state, `【${getGeneralName(general)}】【问计】本回合使用相同类别的牌不能被其他角色响应`)
-    } else if (target?.alive) {
-        target.wenjiShadow = true
+    if (action.startsWith('use_recorded:')) {
+        const idx = Number(action.slice('use_recorded:'.length))
+        const recorded = recordedOf(general)[idx]
+        if (!recorded) return
+        const isSlash = recorded.category === CardCategory.BASIC && isSlashLikeCard({ name: recorded.name, category: recorded.category } as Card)
+        if (isSlash) {
+            const candidates = state.generals
+                .map((g, i) => ({ g, i }))
+                .filter(({ g, i }) => g.alive && g !== general && getAttackRange(general, g, state.generals).inRange)
+                .map(({ i }) => i)
+            if (candidates.length === 0) {
+                addLog(state, `【${getGeneralName(general)}】【问计】攻击范围内没有可指定的【杀】目标`)
+                return
+            }
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_CHOOSE_TARGET,
+                targetGeneralIndex: ownerIdx,
+                context: {
+                    skillId: WENJI_USE_TARGET, skillName: '问计',
+                    description: `选择【杀】的目标`,
+                    candidateIndices: candidates,
+                    liuqi_sp_wenji_use_card: recorded,
+                },
+            })
+            return
+        }
+        if (recorded.category === CardCategory.TRICK && recorded.trickType === TrickType.INSTANT) {
+            const name = recorded.name as TrickCardName
+            if (AOE_VIRTUAL_TRICKS.includes(name) || name === TrickCardName.DRAW_TWO) {
+                executeVirtualTrick(state, general, name, recorded.suit, recorded.value, [], false)
+                return
+            }
+            const candidates = virtualTrickTargetCandidates(state, general, name, true)
+            if (candidates.length === 0) {
+                addLog(state, `【${getGeneralName(general)}】【问计】没有可指定的${cardDisplayName({ name, suit: recorded.suit, value: recorded.value } as Card)}目标`)
+                return
+            }
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_CHOOSE_TARGET,
+                targetGeneralIndex: ownerIdx,
+                context: {
+                    skillId: WENJI_USE_TARGET, skillName: '问计',
+                    description: `选择${cardDisplayName({ name, suit: recorded.suit, value: recorded.value } as Card)}的目标`,
+                    candidateIndices: candidates,
+                    liuqi_sp_wenji_use_card: recorded,
+                },
+            })
+        }
     }
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, WENJI_USE_TARGET, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, WENJI)
+    const recorded = ctx.liuqi_sp_wenji_use_card as WenjiRecordedCard | undefined
+    const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
+    if (!recorded) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    const candidates: number[] = ctx.candidateIndices ?? []
+    if (idx === undefined || !candidates.includes(Number(idx))) return { error: '请选择一名合法目标' }
+    const targetIdx = Number(idx)
+    const target = state.generals[targetIdx]
+    if (!target?.alive) return { error: '目标已死亡' }
+    state.pendingResponseQueue.shift()
+    if (recorded.category === CardCategory.BASIC) {
+        const nature = recorded.nature === 'fire' ? 'fire' : recorded.nature === 'thunder' ? 'thunder' : 'normal'
+        useVirtualSlash(state, general, targetIdx, { nature, suit: recorded.suit, label: '【问计】' })
+        addLog(state, `【${getGeneralName(general)}】【问计】视为对【${getGeneralName(target)}】使用${cardDisplayName({ name: recorded.name, suit: recorded.suit, value: recorded.value } as Card)}`)
+        return
+    }
+    const name = recorded.name as TrickCardName
+    executeVirtualTrick(state, general, name, recorded.suit, recorded.value, [targetIdx], true)
+    addLog(state, `【${getGeneralName(general)}】【问计】视为使用${cardDisplayName({ name, suit: recorded.suit, value: recorded.value } as Card)}，目标为【${getGeneralName(target)}】`)
 }) as ResponseHandler)
 
 /** 调虎离山：新回合开始时清除上一回合留下的隐身标记 */

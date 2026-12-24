@@ -12,7 +12,8 @@ import { getActiveGeneral, getAttackRange } from './game-state'
 import { groupAtLeastOne, guessHand, knownSuits } from './ai-memory'
 import { predictDuel, evaluateAoe, aoeImmune } from './ai-forecast'
 import { isBlackCard, isSlashCard } from './card-utils'
-import { generalHasSkillMaybe as knowsSkill } from './skill-state'
+import { canCardTarget } from './legal-actions'
+import { armorIgnoredAgainst } from './ai-respond-helpers'
 
 export interface LethalLine {
     /** 本回合手牌能兑现的最大单点伤害（含【酒】加成） */
@@ -47,13 +48,9 @@ export function lethalLine(
     const hand = active.hand ?? []
     const slashes = hand.filter(isSlashCard)
     const sources: string[] = []
-    // 目标限制必须与候选侧 blockedByKongcheng / blockedByWeimu / immuneToCardsView 一致，
-    // 否则斩杀线会把“根本不能指定该目标”的牌算成可兑现路径。
-    const immuneToCards = target.jianEImmuneThisTurn === true
-    const blockedByKongcheng = immuneToCards
-        || (knowsSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0)
-    const blockedByWeimu = (card: Card): boolean => immuneToCards
-        || (isBlackCard(card) && (knowsSkill(target, 'jiaxu_weimu') || knowsSkill(target, 'jiaxu_jie_weimu') || knowsSkill(target, 'jiaxu_sp_weimu')))
+    // 目标限制统一走引擎的 canCardTarget（帷幕/空城/謇谔/问计隐身/调虎离山/智迟/自限目标…），
+    // 与候选生成、结算层同一份口径；不再在这里另写第二套。
+    const canTarget = (card: Card): boolean => canCardTarget(state, active, card, targetIndex)
     let maxDamage = 0
     const lethalIf = (label: string, damage: number): void => {
         maxDamage = Math.max(maxDamage, damage)
@@ -63,37 +60,36 @@ export function lethalLine(
     // 防具能让整张【杀】打不出去：仁王盾挡黑杀、藤甲挡普通杀。口径必须与候选生成侧的
     // slashCandidates / slashTargetValue 完全一致，否则斩杀线会宣称一条根本报不出来的路径，
     // AI 在「已进入斩杀线」下却只剩摸牌可选（自对弈 seed 0 step 241、seed 5 step 195）。
+    const armorIgnored = armorIgnoredAgainst(state, active, target)
     const slashLands = (card: Card): boolean => {
         const armor = target.equip.armor?.name
         const weapon = active.equip.weapon?.name
-        if (armor === EquipmentCardName.VINE) {
+        if (armor === EquipmentCardName.VINE && !armorIgnored) {
             const matches = card.name === BasicCardName.FIRE_SLASH
                 || card.name === BasicCardName.THUNDER_SLASH
                 || weapon === EquipmentCardName.ZHUQUE_FAN
-            if (!matches && weapon !== EquipmentCardName.QINGGANG_SWORD) return false
+            if (!matches) return false
         }
-        // 青釭剑无视防具，黑【杀】仍可命中仁王盾目标；否则斩杀线会漏报这条合法路径
-        if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(card)
-            && weapon !== EquipmentCardName.QINGGANG_SWORD) return false
+        // 无视防具（青釭剑/陷阵/无前钩子）时，黑【杀】仍可命中仁王盾目标
+        if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(card) && !armorIgnored) return false
         return true
     }
     const slashCard = slashes.find(slashLands)
-    if ((opts.canSlash ?? true) && !blockedByKongcheng && slashCard
+    if ((opts.canSlash ?? true) && slashCard && canTarget(slashCard)
         && getAttackRange(active, target, state.generals).inRange) {
         let slashDamage = (opts.slashDamage ?? 1) + (opts.wineReady ? 1 : 0)
         // 白银狮子把大于 1 点的伤害压到 1；青釭剑无视防具时不压
         if (target.equip.armor?.name === EquipmentCardName.SILVER_LION && slashDamage > 1
-            && active.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD) slashDamage = 1
-        // 藤甲被火【杀】命中时火焰伤害 +1；青釭剑无视防具时不加
+            && !armorIgnored) slashDamage = 1
+        // 藤甲被火【杀】命中时火焰伤害 +1；无视防具时不加
         if (target.equip.armor?.name === EquipmentCardName.VINE
             && slashCard.name === BasicCardName.FIRE_SLASH
-            && active.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD) slashDamage += 1
+            && !armorIgnored) slashDamage += 1
         lethalIf('杀', slashDamage)
     }
     // 决斗比的是双方手里的杀：赢面够大才算一条能兑现的路径
-    const duel = hand.find((c) => c.name === TrickCardName.DUEL)
-    if (duel && !blockedByKongcheng && !blockedByWeimu(duel)
-        && predictDuel(state, playerId, slashes.length, target).winChance >= 0.6) {
+    const duel = hand.find((c) => c.name === TrickCardName.DUEL && canTarget(c))
+    if (duel && predictDuel(state, playerId, slashes.length, target).winChance >= 0.6) {
         lethalIf('决斗', 1)
     }
     // 藤甲免疫南蛮/万箭的普通伤害；火攻是火焰伤害，穿藤甲反而更痛，单独判断
@@ -103,11 +99,11 @@ export function lethalLine(
             [TrickCardName.ARROWS, '万箭齐发', 'dodge'],
         ]
         for (const [name, label, answer] of aoe) {
-            const card = hand.find((c) => c.name === name)
-            if (!card) continue
             const aoeKind = answer === 'slash' ? 'barbarians' : 'arrows'
-            // 与 evaluateAoe/aoeImmune 同口径：藤甲、祝融巨象、黑色 AOE 遇帷幕、智迟免疫等
-            if (aoeImmune(state, target, aoeKind, card)) continue
+            // 与 evaluateAoe/aoeImmune 同口径：藤甲、祝融巨象、黑色 AOE 遇帷幕、智迟免疫等；
+            // 同名多副本时逐张挑合法的那张，不能让第一张黑牌遮蔽红牌
+            const card = hand.find((c) => c.name === name && !aoeImmune(state, target, aoeKind, c))
+            if (!card) continue
             if (1 - guessHand(state, playerId, targetIndex).atLeastOne(answer) < 0.5) continue
             // 群体牌会连自己人一起打：己方主帅也接不住时，这一发先把自家主帅送掉，
             // 主帅阵亡直接判负，不是能走的斩杀路径。接不接得住交给 evaluateAoe 判
@@ -120,8 +116,8 @@ export function lethalLine(
     // 火攻要目标有手牌可展示，代价是随后弃一张同花色牌。命中率与手牌数门槛必须与候选侧
     // 的火攻分支一致（手牌 ≥3 且命中 ≥0.5），否则斩杀线会算出一条报不出来的路径
     // （自对弈 seed 14 step 485：姜维只剩 2 张手牌，火攻整条不报价）。
-    const fireAttack = hand.find((c) => c.name === TrickCardName.FIRE_ATTACK)
-    if (fireAttack && target.hand.length > 0 && hand.length >= 3 && !blockedByWeimu(fireAttack)) {
+    const fireAttack = hand.find((c) => c.name === TrickCardName.FIRE_ATTACK && canTarget(c))
+    if (fireAttack && target.hand.length > 0 && hand.length >= 3) {
         const mySuits = new Set(hand.filter((c) => c.id !== fireAttack.id).map((c) => c.suit))
         const suitCover = mySuits.size / 4
         const guess = guessHand(state, playerId, targetIndex)

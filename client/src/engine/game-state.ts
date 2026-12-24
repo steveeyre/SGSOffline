@@ -146,7 +146,7 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
 
     switch (ctx.skillId) {
         case 'cuiyan_yajun':
-        case 'luxun_mou_yujin': {
+        case 'luxun_shan_yujin': {
             // 雅俊 / 诱进：开拼点前就点好对手与自己的拼点牌，确认后直接进拼点
             const pinOpponents = others.filter(({ g }) => g.hand.length > 0).map(({ i }) => i)
             if (pinOpponents.length === 0 || self.hand.length === 0) return null
@@ -465,9 +465,8 @@ export function toClientView(
             // 排异（界钟会）/ 称象（界曹冲）：阶段状态与加成
             paiyiUsesPhase: g.paiyiUsesPhase,
             paiyiLimitPhase: g.paiyiLimitPhase,
-            // 怀异（界公孙渊）：本阶段已发动次数 / 上限
+            // 怀异（界公孙渊）：本阶段已发动次数
             huaiyiUsesPhase: g.huaiyiUsesPhase,
-            huaiyiLimitPhase: g.huaiyiLimitPhase,
             chengxiangBonus: g.chengxiangBonus,
             // 镇胆（闪赵云）/ 宽释（阚泽）：本轮状态与施加者（轮 = roundSerial）
             basicUsedThisRound: g.basicUsedRound === (state.roundSerial ?? 0)
@@ -572,6 +571,17 @@ export function addLog(state: GameState, text: string, structured?: LogMeta, pri
         ...(privateTo ? { privateTo } : {}),
     })
     if (meta) recordSkillMeta(state, meta)
+    // 技能真正发动（非“可发动”询问、非结算明细）也进入「最近行动」动作流
+    if (meta?.skillName && meta.actorSeat !== undefined && !meta.skillDetail
+        && !meta.flags?.includes('awaken')) {
+        addFx(state, {
+            kind: 'skill',
+            actor: meta.actorSeat,
+            targets: meta.targetSeats ?? [],
+            skillName: meta.skillName,
+            ...(meta.transformCardName ? { transformCardName: meta.transformCardName } : {}),
+        })
+    }
 }
 
 /** 记录一条动效事件；只保留尾部 40 条，避免长对局无限增长 */
@@ -601,6 +611,21 @@ export function cardNameById(state: GameState, id: string): string | undefined {
         if (hit) return hit.name
     }
     return state.discard.find((c) => c.id === id)?.name
+}
+
+/**
+ * 当前操作玩家是否控制此武将。
+ * 同阵营即同一操作方：斗地主两名农民各有独立 playerId，但仍由同一侧统一操作。
+ */
+export function controlsGeneral(
+    state: GameState,
+    playerId: string,
+    general: GeneralInstance | null | undefined,
+): boolean {
+    if (!general) return false
+    if (general.playerId === playerId) return true
+    const ownFaction = state.players[playerId]?.faction
+    return !!ownFaction && general.faction === ownFaction
 }
 
 /**
@@ -662,6 +687,8 @@ export type RangeSubject = SkillHolder & {
     shanduanRange?: number
     /** 怀远（羊祜）：攻击范围加值 */
     huaiyuanRange?: number
+    /** 横野（谋吕蒙）：攻击范围加值（本局累加） */
+    lvmengMouHengyeRange?: number
     /** 坐瞻（闪诸葛诞）：坐瞻角色的座位 */
     zuozhanSeats?: number[]
     /** 阑干（闪诸葛诞）：已因阑干减少的攻击范围 */
@@ -787,6 +814,8 @@ export function getAttackRange(
     const targetPartner = tongshangPartnerOf(target, allGenerals)
     if (attacker.equip.minus_horse || attackerPartner?.equip.minus_horse) apply('-1马', -1)
     if (target.equip.plus_horse || targetPartner?.equip.plus_horse) apply('目标+1马', 1)
+    // 避乱（士燮）：其他角色本回合计算与士燮的距离+1
+    if ((target as { shixieBiliActive?: boolean }).shixieBiliActive) apply('避乱', 1)
 
     // 马术技能：马超/庞德/马岱/转马超 → 攻击其他角色距离-1
     if ((bits & RB_MASHU) !== 0) apply('马术', -1)
@@ -908,10 +937,11 @@ export function getAttackRange(
     const qinguoRange = attacker.qinguoRangeBonus ?? 0
     const huojunRange = attacker.huojunBonus ?? 0
     const ningzhunRange = (attacker as any).linglieNingzhunRange ?? 0
+    const hengyeRange = hasSkillOnGeneral(attacker, 'lvmeng_mou_hengye') ? (attacker.lvmengMouHengyeRange ?? 0) : 0
     const baseRange = jiaodiRange > 0
-        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange)
+        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange)
         : Math.max(1, Math.max(weaponRange, shanduanRange)
-            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange)
+            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange)
     // 诏缚（界孙休主公技·锁定技）：拥有者距离为1的角色视为在其他吴势力角色的攻击范围内
     const zhaofuOwner = allGenerals.find(g => g.alive && g !== attacker && generalHasSkill(g, 'sunxiu_jie_zhaofu'))
     if (zhaofuOwner && ((attacker as any).kingdomOverride ?? getGeneralById(attacker.generalId)?.kingdom ?? 'qun') === 'wu') {
@@ -968,6 +998,11 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     if (hasSkillOnGeneral(general, 'dongbai_xiahui')) {
         delta += general.hand.filter(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB).length
     }
+    // 隽谋·阴（谋陆逊）：发动时选定的手牌不计入手牌上限（后续摸到的同色牌仍计入）
+    const lxIds = general.luxunMouJunmouNoLimitCardIds ?? []
+    if (lxIds.length > 0) {
+        delta += general.hand.filter(c => lxIds.includes(c.id)).length
+    }
     // 羽化①（诸葛果）：非基本牌不计入手牌上限
     if (hasSkillOnGeneral(general, 'zhugeguo_yuhua')) {
         delta += general.hand.filter(c => c.category !== CardCategory.BASIC).length
@@ -1003,8 +1038,8 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     delta += general.huaiyuanHandLimit ?? 0
     // 英略②（谋鲁肃）：下个弃牌阶段手牌上限-2（回合结束时清除）
     delta -= general.yinglueDiscardPenalty ?? 0
-    // 克己②（谋吕蒙）：手牌上限+X（X为护甲值）
-    if (hasSkillOnGeneral(general, 'lvmeng_mou_keji')) delta += general.armorPoints ?? 0
+    // 横野④（谋吕蒙）：手牌上限 +X（本局累加，最多+3）
+    if (hasSkillOnGeneral(general, 'lvmeng_mou_hengye')) delta += general.lvmengMouHengyeHandLimit ?? 0
     // 润微（陆郁生）：本阶段手牌上限±1
     delta += general.runweiDelta ?? 0
     // 急攻（郭图逢纪）：本回合手牌上限等于本阶段造成的伤害值
@@ -1034,6 +1069,11 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     // 将驰（界曹彰）：以第一项跳过时，本回合【杀】不计入手牌上限
     if (general.slashNotInHandLimit) {
         limit += general.hand.filter(isSlashLikeCard).length
+    }
+    // 邀作（谋陈琳）：以此法获得的牌不计入手牌上限
+    if (hasSkillOnGeneral(general, 'chenlin_mou_yaozuo') && (general.chenlinMouYaozuoFreeHandIds?.length ?? 0) > 0) {
+        const freeIds = general.chenlinMouYaozuoFreeHandIds!
+        limit += general.hand.filter(c => freeIds.includes(c.id)).length
     }
     return Math.max(0, limit + delta)
 }

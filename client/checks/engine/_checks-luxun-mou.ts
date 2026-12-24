@@ -1,200 +1,218 @@
 /**
  * 谋陆逊 检查。
  *
- * 覆盖：诱进的询问链路（出牌阶段开始时 → 选目标 → 拼点）、拼点结算后的点数下限与
- * 赢家的虚拟【杀】、点数下限在使用侧的拦截，待劳的「没有可以使用的手牌」判定与
- * 摸两张后结束回合，逐北对受伤 / 打空手牌角色的加伤与无次数限制，
- * 以及 handEmptiedTurn 的记账。
+ * 覆盖：乱斗池与 3 体力；【隽谋】开局选阴阳、成为牌目标后阳（摸牌/火杀/转阴/失效）与阴
+ * （颜色不计手牌上限/横置/横置两人失效/转阳）；【绽炎】限定技回满血、横置伤害来源、
+ * 展示手牌与同花色弃牌火焰伤害、全额受伤后重复、失去牌摸等量。
  */
-import {
-    BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, TrickCardName, TurnPhase,
-} from 'sgsoffline-shared'
-import { BRAWL_POOL_IDS } from '../../src/engine/generals'
-import { dealDamage, handleRespond, handleUseCard, handleUseSkill, syncCardState } from '../../src/engine/game-actions'
-import { maybeLuxunMouYujin } from '../../src/engine/game-actions/luxun-mou-skills'
-import { resolvePindian } from '../../src/engine/game-actions/pindian'
-import { slashIgnoresQuota } from '../../src/engine/game-actions/base'
+import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
+import { dealDamage, handleRespond, handleUseSkill, processAutoExecutePending } from '../../src/engine/game-actions'
+import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
+import { triggerLuxunMouJunmouChoose } from '../../src/engine/game-actions/luxun-mou-skills'
+import { getHandLimit } from '../../src/engine/game-state'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
-import { pendingCtx } from '../../src/engine/pending-context'
-import { toClientView } from '../../src/engine/game-state'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 
-console.log('[谋陆逊：诱进 / 待劳 / 逐北]')
+function activeWith(seed: number): { s: any; me: any } {
+    const s: any = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], seed)
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 400 + seed
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 16 }, (_, i) => card(`lm-${seed}-${i}`, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
+    // 对手清掉技能与手牌，避免伤害后触发其他武将询问干扰断言
+    for (const g of s.generals.slice(0, 3)) {
+        g.skills = []
+        g.hand = []
+        g.hp = 5
+        g.maxHp = 5
+    }
+    return { s, me: s.generals[3] }
+}
+
+console.log('[谋陆逊：隽谋 / 绽炎]')
 {
     check('谋陆逊在乱斗池', BRAWL_POOL_IDS.includes('luxun_mou'))
+    const def = getGeneralById('luxun_mou')
+    check('谋陆逊 吴 3 体力', def?.maxHp === 3 && def?.startingHp === 3 && def?.kingdom === 'wu',
+        `${def?.maxHp}/${def?.startingHp}/${def?.kingdom}`)
+    check('谋陆逊拥有隽谋与绽炎', (def?.skills ?? []).some((x: any) => x.id === 'luxun_mou_junmou')
+        && (def?.skills ?? []).some((x: any) => x.id === 'luxun_mou_zhanyan'))
 
-    const s = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1701)
-    s.pendingResponseQueue = []
-    s.turnSerial = 3
-    s.turnPhase = TurnPhase.ACTION
-    s.activeGeneralIndex = 3
-    const lx = s.generals[3]
-    lx.hand = [
-        card('lx1', BasicCardName.ATTACK, CardSuit.SPADE, 12),
-        card('lx2', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
-    ]
-    // 视为使用【杀】按距离结算：给陆逊一把长武器，避免测试卡在距离上
-    lx.equip[EquipSlot.WEAPON] = card('lx-bow', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
-        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 3 })
-    const foe = s.generals[0]
-    foe.hand = [
-        card('foe1', BasicCardName.ATTACK, CardSuit.CLUB, 9),
-        card('foe2', BasicCardName.DODGE, CardSuit.HEART, 3),
-    ]
-    check('诱进：出牌阶段开始时排上询问', maybeLuxunMouYujin(s, lx) === true && !!findPending(s, 'luxun_mou_yujin'))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'activate' } as any)
-    check('诱进：发动后进入选目标', !!findPending(s, 'luxun_mou_yujin_target'))
-    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
-    check('诱进：选定目标后开始拼点', s.pindian?.skillId === 'luxun_mou_yujin',
-        s.pindian?.skillId)
+    // 开局选阴阳：选阴
+    {
+        const { s, me } = activeWith(401)
+        me.hand = [card('lm-choose-h', BasicCardName.PEACH, CardSuit.HEART, 3)]
+        triggerLuxunMouJunmouChoose(s)
+        const ask = findPending(s, 'luxun_mou_junmou_choose')
+        check('隽谋：开局询问初始阴阳', !!ask && ask.targetGeneralIndex === 3)
+        if (ask) handleRespond(s, HUMAN_PLAYER_ID, { action: 'yin' } as any)
+        check('隽谋：开局可选阴', me.luxunMouJunmouChosen === true && me.luxunMouJunmouYang === false,
+            `${me.luxunMouJunmouChosen}/${me.luxunMouJunmouYang}`)
+    }
+    // 开局选阴阳：放弃保持默认阳
+    {
+        const { s, me } = activeWith(402)
+        me.hand = [card('lm-choose-y', BasicCardName.PEACH, CardSuit.HEART, 3)]
+        triggerLuxunMouJunmouChoose(s)
+        const ask = findPending(s, 'luxun_mou_junmou_choose')
+        if (ask) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+        check('隽谋：放弃则保持阳', me.luxunMouJunmouChosen === true && me.luxunMouJunmouYang !== false,
+            `${me.luxunMouJunmouYang}`)
+    }
 
-    // 直接发起：发动时点好对手与拼点牌，确认后一步进拼点
-    const yjDirect = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1710)
-    yjDirect.pendingResponseQueue = []
-    yjDirect.turnSerial = 5
-    yjDirect.turnPhase = TurnPhase.ACTION
-    yjDirect.activeGeneralIndex = 3
-    const yjLx = yjDirect.generals[3]
-    yjLx.hand = [
-        card('yd_k', BasicCardName.ATTACK, CardSuit.SPADE, 13),
-        card('yd_2', BasicCardName.DODGE, CardSuit.HEART, 2),
-    ]
-    yjDirect.generals[4].hand = [card('yd_foe', BasicCardName.ATTACK, CardSuit.CLUB, 2)]
-    maybeLuxunMouYujin(yjDirect, yjLx)
-    const yjView = toClientView(yjDirect, HUMAN_PLAYER_ID)
-    const yjCtx = yjView.pendingResponse ? pendingCtx(yjView.pendingResponse) : ({} as Record<string, unknown>)
-    check('诱进：发动询问声明了可选目标与拼点牌',
-        !!yjCtx.targetSelectOnActivate && !!yjCtx.cardSelectOnActivate, yjCtx)
-    handleRespond(yjDirect, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [4], cardIds: ['yd_k'] } as any)
-    check('诱进：带目标与拼点牌发动后直接进入拼点',
-        yjDirect.pindian?.opponentIndex === 4 && yjDirect.pindian?.sunqian_shuomeng_firstCard?.id === 'yd_k'
-        && !findPending(yjDirect, 'luxun_mou_yujin_target'),
-        { pindian: yjDirect.pindian, pending: yjDirect.pendingResponseQueue.map((p: any) => p.type) })
+    // 隽谋·阳：成为目标→确认→选牌→摸1→火杀（无距离次数限制）→转阴
+    {
+        const { s, me } = activeWith(410)
+        me.hand = [
+            card('lm-yang-slash', BasicCardName.DODGE, CardSuit.SPADE, 2),
+            card('lm-yang-keep', BasicCardName.PEACH, CardSuit.HEART, 5),
+        ]
+        me.luxunMouJunmouChosen = true
+        me.luxunMouJunmouYang = true
+        runCardUsedHooks(s, s.generals[0], card('lm-used', BasicCardName.ATTACK, CardSuit.SPADE, 7), [me])
+        const confirm = findPending(s, 'luxun_mou_junmou')
+        check('隽谋：成为牌目标后询问是否发动', !!confirm)
+        if (confirm) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const pick = findPending(s, 'luxun_mou_junmou_pick')
+        check('隽谋：确认后进入选牌', !!pick)
+        if (pick) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lm-yang-slash'] } as any)
+        const option = findPending(s, 'luxun_mou_junmou_option')
+        check('隽谋：阳选牌后询问摸牌选项', !!option)
+        const beforeDraw = me.hand.length
+        if (option) handleRespond(s, HUMAN_PLAYER_ID, { action: 'draw1' } as any)
+        check('隽谋：阳摸一张牌', me.hand.length === beforeDraw + 1, `${beforeDraw}->${me.hand.length}`)
+        check('隽谋：阳发动后转为阴', me.luxunMouJunmouYang === false)
+        const targetAsk = findPending(s, 'luxun_mou_junmou_target')
+        check('隽谋：摸牌后询问火【杀】目标', !!targetAsk)
+        const foeBefore = s.generals[0].hp
+        let targetRes: any
+        if (targetAsk) targetRes = handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+        // 目标无手牌：让 AI 放弃出【闪】，火杀直接造成 1 点火伤
+        if (s.pendingResponseQueue[0]?.type === ResponseType.DODGE) {
+            handleRespond(s, AI_PLAYER_ID, {} as any)
+        }
+        // 目标无手牌，火杀直接造成 1 点火伤
+        check('隽谋：阳视为火【杀】造成伤害', s.generals[0].hp === foeBefore - 1,
+            `${foeBefore}->${s.generals[0].hp} res=${JSON.stringify(targetRes)} queue=${JSON.stringify(s.pendingResponseQueue.map((p: any) => p.type + ':' + p.context?.skillId))} log=${JSON.stringify(s.log.slice(-3).map((e: any) => e.text))}`)
+        check('隽谋：火【杀】消耗原手牌', !me.hand.some((c: any) => c.id === 'lm-yang-slash'))
+        check('隽谋：阳结算日志记录火杀', s.log.some((e: any) => String(e?.text ?? '').includes('视为火【杀】')))
+    }
 
-    s.pindian = undefined
-    s.pendingResponseQueue = []
+    // 隽谋·阳：选摸2则本阶段失效
+    {
+        const { s, me } = activeWith(420)
+        me.hand = [
+            card('lm-d2-slash', BasicCardName.DODGE, CardSuit.CLUB, 4),
+            card('lm-d2-keep', BasicCardName.PEACH, CardSuit.HEART, 6),
+        ]
+        me.luxunMouJunmouChosen = true
+        me.luxunMouJunmouYang = true
+        runCardUsedHooks(s, s.generals[0], card('lm-used2', BasicCardName.ATTACK, CardSuit.SPADE, 8), [me])
+        if (findPending(s, 'luxun_mou_junmou')) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        if (findPending(s, 'luxun_mou_junmou_pick')) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lm-d2-slash'] } as any)
+        const before = me.hand.length
+        if (findPending(s, 'luxun_mou_junmou_option')) handleRespond(s, HUMAN_PLAYER_ID, { action: 'draw2' } as any)
+        check('隽谋：阳选摸2摸两张牌', me.hand.length === before + 2, `${before}->${me.hand.length}`)
+        check('隽谋：摸2后本阶段失效并记录阶段键', !!me.luxunMouJunmouDisabledPhaseKey)
+        if (findPending(s, 'luxun_mou_junmou_target')) handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+        s.pendingResponseQueue = []
+        runCardUsedHooks(s, s.generals[0], card('lm-used3', BasicCardName.ATTACK, CardSuit.SPADE, 9), [me])
+        check('隽谋：本阶段失效后不再询问', !findPending(s, 'luxun_mou_junmou'))
+    }
 
-    // 拼点结算：点数下限记在双方身上，赢家视为对没赢的角色使用一张【杀】
-    s.pindian = {
-        initiatorIndex: 3,
-        opponentIndex: 0,
-        skillId: 'luxun_mou_yujin',
-        skillName: '诱进',
-        stage: 'initiator',
-        extra: {},
-    } as any
-    const high = card('pin-high', BasicCardName.ATTACK, CardSuit.SPADE, 11)
-    const low = card('pin-low', BasicCardName.DODGE, CardSuit.CLUB, 4)
-    resolvePindian(s, high, low)
-    check('诱进：赢家的点数下限 = 拼点牌点数', lx.yujinMinTurn === 3 && lx.yujinMinValue === 11,
-        [lx.yujinMinTurn, lx.yujinMinValue])
-    check('诱进：没赢的一方的点数下限 = 其拼点牌点数',
-        foe.yujinMinTurn === 3 && foe.yujinMinValue === 4, [foe.yujinMinTurn, foe.yujinMinValue])
-    check('诱进：赢家视为对没赢的角色使用【杀】（排上响应）', s.pendingResponseQueue.length > 0,
-        s.pendingResponseQueue.length)
-    s.pendingResponseQueue = []
+    // 隽谋·阴：选择颜色不计手牌上限 + 横置两人失效 + 转阳
+    {
+        const { s, me } = activeWith(430)
+        me.hand = [
+            card('lm-yin-heart', BasicCardName.PEACH, CardSuit.HEART, 3),
+            card('lm-yin-spade', BasicCardName.DODGE, CardSuit.SPADE, 6),
+        ]
+        me.luxunMouJunmouChosen = true
+        me.luxunMouJunmouYang = false
+        runCardUsedHooks(s, s.generals[0], card('lm-used4', BasicCardName.ATTACK, CardSuit.SPADE, 10), [me])
+        if (findPending(s, 'luxun_mou_junmou')) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        if (findPending(s, 'luxun_mou_junmou_pick')) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lm-yin-heart'] } as any)
+        check('隽谋：阴选择颜色后转为阳', me.luxunMouJunmouYang === true)
+        check('隽谋：阴记录当前红色手牌不计上限', Array.isArray(me.luxunMouJunmouNoLimitCardIds)
+            && me.luxunMouJunmouNoLimitCardIds.includes('lm-yin-heart'), JSON.stringify(me.luxunMouJunmouNoLimitCardIds))
+        // 手牌上限：发动后再摸到的红色牌不计入豁免（官方口径：只算发动当时的手牌）
+        me.hand.push(card('lm-yin-heart2', BasicCardName.PEACH, CardSuit.HEART, 4))
+        const withLimit = getHandLimit(me, s.generals)
+        me.luxunMouJunmouNoLimitCardIds = undefined
+        const baseLimit = getHandLimit(me, s.generals)
+        me.luxunMouJunmouNoLimitCardIds = ['lm-yin-heart']
+        check('隽谋：阴只把发动时该颜色手牌排除在手牌上限外', withLimit === baseLimit + 1,
+            `${baseLimit}->${withLimit}`)
+        const askTargets = findPending(s, 'luxun_mou_junmou_targets')
+        check('隽谋：阴询问横置至多两名角色', !!askTargets)
+        if (askTargets) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [0, 1] } as any)
+        check('隽谋：阴横置两名角色', s.generals[0].chained === true && s.generals[1].chained === true,
+            `${s.generals[0].chained}/${s.generals[1].chained}`)
+        check('隽谋：横置两名后本阶段失效', !!me.luxunMouJunmouDisabledPhaseKey)
+    }
 
-    // 点数下限在使用侧拦截
-    lx.hand = [card('lx3', BasicCardName.ATTACK, CardSuit.HEART, 6)]
-    const blocked = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'lx3', targetIndices: [0] } as any)
-    check('诱进：点数小于拼点牌的手牌不能使用',
-        !!blocked?.error?.includes('诱进'), blocked?.error)
-    lx.hand.push(card('lx4', TrickCardName.DRAW_TWO, CardSuit.HEART, 12, CardCategory.TRICK))
-    const allowed = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'lx4', targetIndices: [] } as any)
-    check('诱进：不小于拼点牌的手牌可以使用', !allowed || !('error' in allowed),
-        allowed && 'error' in allowed ? allowed.error : 'ok')
-    s.pendingResponseQueue = []
+    // 隽谋·阴：横置一名不失效（用新局避免上一局禁用阶段残留）
+    {
+        const { s, me } = activeWith(435)
+        me.hand = [card('lm-yin-one', BasicCardName.DODGE, CardSuit.SPADE, 6)]
+        me.luxunMouJunmouChosen = true
+        me.luxunMouJunmouYang = false
+        runCardUsedHooks(s, s.generals[0], card('lm-used5', BasicCardName.ATTACK, CardSuit.SPADE, 11), [me])
+        if (findPending(s, 'luxun_mou_junmou')) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        if (findPending(s, 'luxun_mou_junmou_pick')) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lm-yin-one'] } as any)
+        check('隽谋：阴选黑色只记录当前黑色手牌', Array.isArray(me.luxunMouJunmouNoLimitCardIds)
+            && me.luxunMouJunmouNoLimitCardIds.includes('lm-yin-one'),
+            JSON.stringify(me.luxunMouJunmouNoLimitCardIds))
+        if (findPending(s, 'luxun_mou_junmou_targets')) {
+            handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [0] } as any)
+        }
+        check('隽谋：横置一名不触发失效', !me.luxunMouJunmouDisabledPhaseKey && s.generals[0].chained === true)
+    }
 
-    // 待劳：有可以使用的手牌时拒绝
-    const s2 = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1702)
-    s2.pendingResponseQueue = []
-    s2.turnSerial = 4
-    s2.turnPhase = TurnPhase.ACTION
-    s2.activeGeneralIndex = 3
-    s2.deck = [
-        card('ld1', BasicCardName.ATTACK, CardSuit.SPADE, 3),
-        card('ld2', BasicCardName.ATTACK, CardSuit.CLUB, 4),
-    ]
-    const lx2 = s2.generals[3]
-    lx2.hand = [card('ld3', BasicCardName.ATTACK, CardSuit.HEART, 10)]
-    const withUsable = handleUseSkill(s2, HUMAN_PLAYER_ID, { skillId: 'luxun_mou_dailao' } as any)
-    check('待劳：有可以使用的手牌时拒绝', !!withUsable?.error, withUsable?.error)
-    lx2.hand = [
-        card('ld4', BasicCardName.DODGE, CardSuit.HEART, 2),
-        card('ld5', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
-    ]
-    const used = handleUseSkill(s2, HUMAN_PLAYER_ID, { skillId: 'luxun_mou_dailao' } as any)
-    check('待劳：没有可以使用的手牌时发动成功', !used || !('error' in used),
-        used && 'error' in used ? used.error : 'ok')
-    check('待劳：摸两张牌', lx2.hand.length === 4, lx2.hand.length)
-    check('待劳：然后结束此回合', s2.turnPhase !== TurnPhase.ACTION, s2.turnPhase)
-
-    // 诱进的点数下限把整手牌都封住时，待劳同样满足「没有可以使用的手牌」。
-    // 拼点赢成 J、手里全是小牌，旧实现只按牌面判可用性，会拒绝发动并提示"你还有可以使用的手牌"。
-    const s6 = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1706)
-    s6.pendingResponseQueue = []
-    s6.turnSerial = 6
-    s6.turnPhase = TurnPhase.ACTION
-    s6.activeGeneralIndex = 3
-    s6.deck = [
-        card('ld6', BasicCardName.ATTACK, CardSuit.SPADE, 3),
-        card('ld7', BasicCardName.ATTACK, CardSuit.CLUB, 4),
-    ]
-    const lx6 = s6.generals[3]
-    lx6.yujinMinTurn = 6
-    lx6.yujinMinValue = 11
-    lx6.hand = [
-        card('ld8', BasicCardName.ATTACK, CardSuit.HEART, 10),
-        card('ld9', TrickCardName.DRAW_TWO, CardSuit.DIAMOND, 9, CardCategory.TRICK),
-    ]
-    const blockedByYujin = handleUseSkill(s6, HUMAN_PLAYER_ID, { skillId: 'luxun_mou_dailao' } as any)
-    check('诱进下限封住整手牌时待劳仍可发动',
-        !blockedByYujin || !('error' in blockedByYujin),
-        blockedByYujin && 'error' in blockedByYujin ? blockedByYujin.error : 'ok')
-    check('诱进下限下的待劳摸两张牌', lx6.hand.length === 4, lx6.hand.length)
-
-    // 逐北：对受过伤害的目标伤害 +1
-    const s3 = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1703)
-    s3.pendingResponseQueue = []
-    s3.turnSerial = 8
-    const lx3 = s3.generals[3]
-    const tgt = s3.generals[0]
-    tgt.damageTakenThisTurn = 0
-    tgt.handEmptiedTurn = undefined
-    tgt.hp = 4
-    dealDamage(s3, lx3, tgt, 1)
-    check('逐北：未受伤的目标伤害不+1', tgt.hp === 3, tgt.hp)
-    tgt.damageTakenThisTurn = 1
-    tgt.hp = 4
-    dealDamage(s3, lx3, tgt, 1)
-    check('逐北：本回合受过伤害的目标伤害+1', tgt.hp === 2, tgt.hp)
-    s3.pendingResponseQueue = []
-
-    // 逐北：对这些角色使用牌无次数限制
-    const s4 = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1704)
-    s4.turnSerial = 9
-    const lx4 = s4.generals[3]
-    const qt = s4.generals[0]
-    const slash = card('zb1', BasicCardName.ATTACK, CardSuit.SPADE, 7)
-    qt.damageTakenThisTurn = 0
-    qt.handEmptiedTurn = undefined
-    check('逐北：对未受伤且未打空手牌的角色仍计入次数',
-        slashIgnoresQuota(s4, lx4, slash, [qt]) === false, true)
-    qt.handEmptiedTurn = 9
-    check('逐北：对本回合打空手牌的角色无次数限制',
-        slashIgnoresQuota(s4, lx4, slash, [qt]) === true, true)
-
-    // handEmptiedTurn 记账：手牌从有到空
-    const s5 = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1705)
-    s5.turnSerial = 11
-    const lx5 = s5.generals[3]
-    const victim = s5.generals[0]
-    victim.hand = [card('he1', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
-    victim.handEmptiedTurn = undefined
-    syncCardState(s5, 3)
-    victim.hand = []
-    syncCardState(s5, 3)
-    check('逐北：打空手牌时记下本回合序号', victim.handEmptiedTurn === 11, victim.handEmptiedTurn)
+    // 绽炎：受伤来源记账 → 发动回满并横置来源 → 展示→弃牌火伤→全伤重复→放弃后结束
+    {
+        const { s, me } = activeWith(440)
+        me.hp = 2
+        me.hand = [
+            card('lm-zy-heart', BasicCardName.PEACH, CardSuit.HEART, 2),
+            card('lm-zy-spade', BasicCardName.DODGE, CardSuit.SPADE, 8),
+        ]
+        s.generals[0].hand = [card('lm-zy-foe-h', BasicCardName.PEACH, CardSuit.HEART, 7)]
+        // 本局伤害来源记账
+        dealDamage(s, s.generals[0], me, 1)
+        check('绽炎：记录对谋陆逊造成过伤害的角色',
+            (me.luxunMouZhanyanDamagedBy ?? []).includes(0) && me.hp === 1,
+            JSON.stringify(me.luxunMouZhanyanDamagedBy))
+        s.pendingResponseQueue = []
+        const used: any = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'luxun_mou_zhanyan' } as any)
+        check('绽炎：出牌阶段可发动', !used?.error, JSON.stringify(used))
+        check('绽炎：回复所有体力', me.hp === me.maxHp, `${me.hp}/${me.maxHp}`)
+        check('绽炎：横置所有伤害来源', s.generals[0].chained === true)
+        check('绽炎：限定技标记已用', (me.usedLimitedSkills ?? []).includes('luxun_mou_zhanyan'))
+        const targetAsk = findPending(s, 'luxun_mou_zhanyan_target')
+        check('绽炎：询问选择已横置的其他角色', !!targetAsk)
+        if (targetAsk) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [0] } as any)
+        const pick = findPending(s, 'luxun_mou_zhanyan_pick')
+        check('绽炎：展示手牌后询问弃同花色牌', !!pick && ((pick.context as any).candidateCardIds ?? []).includes('lm-zy-heart'),
+            JSON.stringify((pick?.context as any)?.candidateCardIds))
+        const foeHpBefore = s.generals[0].hp
+        const handBefore = me.hand.length
+        if (pick) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['lm-zy-heart'] } as any)
+        check('绽炎：弃置同花色牌造成火焰伤害', s.generals[0].hp === foeHpBefore - 1,
+            `${foeHpBefore}->${s.generals[0].hp}`)
+        check('绽炎：结算期间失去牌摸等量（弃 1 摸 1）', me.hand.length === handBefore - 1 + 1,
+            `${handBefore}->${me.hand.length}`)
+        processAutoExecutePending(s)
+        const repeatPick = findPending(s, 'luxun_mou_zhanyan_pick')
+        check('绽炎：所选角色均受伤则重复流程', !!repeatPick)
+        let declineRes: any
+        if (repeatPick) declineRes = handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+        check('绽炎：放弃弃牌后结算结束并清理状态', !me.luxunMouZhanyanResolving
+            && !me.luxunMouZhanyanSelected && !me.luxunMouZhanyanReveal,
+            `${me.luxunMouZhanyanResolving} res=${JSON.stringify(declineRes)} head=${JSON.stringify(s.pendingResponseQueue[0]?.context?.skillId)} log=${JSON.stringify(s.log.slice(-3).map((e: any) => e.text))}`)
+    }
 }
 
 finishChecks('谋陆逊')

@@ -29,6 +29,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { indexOfGeneral, hasSkill } from './base'
 import { registerDamageHook } from './damage'
+import { pendingCtx } from '../pending-context'
 
 export const XIAOHUANG = 'xumu_xiaohuang'
 export const SHEGENG = 'xumu_shegeng'
@@ -70,7 +71,7 @@ registerSkillHandler(XIAOHUANG, (state, general) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XIAOHUANG}_target`, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
@@ -114,7 +115,7 @@ registerSkillHandler(SHEGENG, (state, general) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${SHEGENG}_target`, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
@@ -145,7 +146,7 @@ registerSkillHandler(YANJIAO, (state, general) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${YANJIAO}_target`, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined

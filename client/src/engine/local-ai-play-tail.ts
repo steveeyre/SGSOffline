@@ -29,7 +29,7 @@ import './generals'
 import { isDodgeCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { targetedThisTurn } from './game-actions/target-registry'
-import { canResetChainTarget } from './game-actions/base'
+import { canResetChainTarget, getCentralCards } from './game-actions/base'
 import { fenjianDuelCard } from './game-actions/xiahourong-skills'
 import './turn-manager'
 import './game-actions/skill-core'
@@ -286,7 +286,12 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     if (knowsSkill(active, 'lusu_dimeng') && !onceUsed('lusu_dimeng') && hand.length >= 2) {
         const dmPair = pickDimengPair(allies, enemies, self, hand.length)
         if (dmPair) {
-            offer('lusu_dimeng', 48, ['control'], () => useSkill('lusu_dimeng', [dmPair.ally, dmPair.foe]), skillAction('lusu_dimeng', [dmPair.ally, dmPair.foe]))
+            // 缔盟必须弃置与两名目标手牌差等量的手牌：选最不值钱的几张一起交给引擎
+            const dmX = Math.abs(state.generals[dmPair.ally].hand.length - state.generals[dmPair.foe].hand.length)
+            const dmCost = [...hand].sort((a, b) => keepValue(a) - keepValue(b)).slice(0, dmX).map((c) => c.id)
+            offer('lusu_dimeng', 48, ['control'],
+                () => useSkill('lusu_dimeng', [dmPair.ally, dmPair.foe], dmCost),
+                skillAction('lusu_dimeng', [dmPair.ally, dmPair.foe], dmCost))
         }
     }
     // 巧说（界简雍）：与敌人拼点，赢则下一张基本牌多指定一个目标
@@ -503,7 +508,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     }
     // 刃掣（谋祝融）：弃牌逼敌人弃牌，非【杀】还能补牌
     if (knowsSkill(active, 'zhurong_mou_renche') && hand.length >= 2) {
-        const rcSlash = state.discard.filter((c) => isSlashCard(c) && c.discardTurn === state.turnSerial).length
+        const rcSlash = getCentralCards(state).filter((c) => isSlashCard(c)).length
         const rcLimit = Math.max(1, rcSlash)
         const rcUsed = active.renchePhaseKey === currentPhaseKey(state) ? (active.renchePhaseUses ?? 0) : 0
         const rcFoe = [...enemies].filter(({ g }) => g.alive && (g.hand.length > 0 || equippedCards(g).length > 0))[0]
@@ -514,27 +519,6 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         }
     }
 
-    // 威临（谋关羽）：一张牌当【杀】，并令目标同色手牌本回合视为【杀】。
-    // 目标与次数都走 quoteVirtualUse（与引擎同一份判据）：这张【杀】照样计入出杀次数，
-    // 额度用完时就报不出任何目标
-    if (knowsSkill(active, 'guanyu_mou_weilin')
-        && !active.skillsUsedThisTurn.includes('guanyu_mou_weilin')) {
-        const wlCard = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
-        if (wlCard && keepValue(wlCard) <= 70) {
-            const wlVirtual: Card = {
-                id: 'quote_weilin', suit: wlCard.suit, value: wlCard.value,
-                category: CardCategory.BASIC, name: BasicCardName.ATTACK,
-            }
-            const wlAllowed = new Set(quoteVirtualUse(state, active, wlVirtual).targets)
-            const wlFoe = [...inRangeFoes].filter(({ index }) => wlAllowed.has(index))
-                .sort((a, b) => (a.g.hp - a.g.maxHp) - (b.g.hp - b.g.maxHp)
-                    || enemyTargetScore(state, b.g) - enemyTargetScore(state, a.g))[0]
-            if (wlFoe) {
-                offer('skill:weilin', wlFoe.g.hp <= 1 ? 60 : 44, ['burst'],
-                    () => useSkill('guanyu_mou_weilin', [wlFoe.index], [wlCard.id]), skillAction('guanyu_mou_weilin', [wlFoe.index], [wlCard.id]))
-            }
-        }
-    }
     // 英略（谋鲁肃）：①削敌人1点体力（可斩杀），代价是其下回合多摸两张；②给己方补两张
     if (knowsSkill(active, 'lusu_mou_yinglue')) {
         const ylKey = currentPhaseKey(state)
@@ -556,8 +540,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     if (knowsSkill(active, 'zhurong_sp_tanluan') && !active.tanluanLost
         && !active.skillsUsedThisTurn.includes('zhurong_sp_tanluan')) {
         const tlUsed = active.tanluanTurn === (state.turnSerial ?? 0) ? (active.tanluanUsedIds ?? []) : []
-        const tlCands = [...state.discard].reverse()
-            .filter((c) => c.discardTurn === state.turnSerial && !tlUsed.includes(c.id)
+        const tlCands = [...getCentralCards(state)].reverse()
+            .filter((c) => !tlUsed.includes(c.id)
                 && c.name !== TrickCardName.NEGATE)
         // 探乱拿出来的牌走 handleBasicCard / handleTrickCard 结算，合法性必须与「从手里打出」同口径：
         // quoteVirtualUse 统一算次数、距离与目标是否合法；借刀杀人（要两名目标）与延时锦囊

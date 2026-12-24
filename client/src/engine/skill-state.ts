@@ -151,6 +151,8 @@ function skillCheckEntry(general: SkillHolder): SkillCheckCache {
  * 因此调用方写 `guanyu_wusheng` 也能匹配界关羽的 `guanyu_jie_wusheng`。
  */
 export function generalHasSkill(general: SkillHolder, skillId: string): boolean {
+    // 贲育（SP程昱）：令伤害来源所有技能无效直至本回合结束（含锁定技）
+    if ((general as { allSkillsDisabled?: boolean }).allSkillsDisabled) return false
     // 屯江（SP刘琦）：手牌里有「问计」牌时，视为拥有那张牌的来源角色的技能。
     // 结果依赖手牌内容，而下面两层缓存只按「武将 id + 三个技能数组」建 key，所以必须走在缓存前面。
     // 但它是全池唯一的「看手牌」技能：先用一次身份判断挡掉所有人，避免为此白查武将定义与手牌
@@ -260,8 +262,14 @@ export function skillKingdomAllowed(general: GeneralInstance, skillId: string): 
     const skillDef = def?.skills.find((s) => skillMatches(general.generalId, s.id, skillId))
     const need = skillDef?.kingdomOnly
     if (!need) return true
-    const current = general.kingdomOverride ?? def?.kingdom ?? 'qun'
+    const current = kingdomOfGeneral(general)
     return current === need
+}
+
+/** 读取角色当前势力（优先势力变更覆盖，其次武将定义）。 */
+export function kingdomOfGeneral(general: GeneralInstance | undefined): string {
+    if (!general) return 'qun'
+    return general.kingdomOverride ?? getGeneralById(general.generalId)?.kingdom ?? 'qun'
 }
 
 /** 判定「失效标记」需要的回合上下文 */
@@ -446,9 +454,23 @@ const USAGE_EXHAUSTED_BLOCKERS: Array<{
             : (g.zunjianSuitsPhase ?? []).length >= 4 ? '本阶段【尊谏】各花色已用尽' : undefined,
     },
     {
-        // 振翼（势赵云）：出牌阶段限两次
+        // 振翼（势赵云）：出牌阶段限一次
         skillId: 'zhaoyun_shi_zhenyi',
-        reason: (g) => (g.zhenyiUsesPhase ?? 0) >= 2 ? '本阶段【振翼】已用满两次' : undefined,
+        reason: (g) => (g.zhenyiUsesPhase ?? 0) >= 1 ? '本阶段【振翼】已发动' : undefined,
+    },
+    {
+        // 怀异（界公孙渊）：一种颜色分支会把已发动次数清零
+        skillId: 'gongsunyuan_jie_huaiyi',
+        reason: (g) => (g.huaiyiUsesPhase ?? 0) >= 1 ? '本阶段【怀异】已发动' : undefined,
+    },
+    {
+        // 诛佞（刘永）：未造成伤害时从已发动列表移除，可再次发动
+        skillId: 'liuyong_zhuning',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            return key !== undefined && (g.liuyongZhuningPhaseKeys ?? []).includes(key)
+                ? '本阶段【诛佞】已发动' : undefined
+        },
     },
     // 自固（孙綝）/ 强峙（郑浑）：出牌阶段限一次，但结算只在各自的 ziguTurn / qiangzhiTurn
     // 记了回合号、没写 skillsUsedThisTurn——按钮只读 skillsUsedThisTurn 就会一直亮着，
@@ -481,15 +503,7 @@ const USAGE_EXHAUSTED_BLOCKERS: Array<{
             return key !== undefined && g.ganggengPhaseKey === key ? '本阶段【刚鲠】已发动' : undefined
         },
     },
-    {
-        // 弃牌换甲要手里有牌，所以「弃牌项」在空手时也算用完
-        skillId: 'lvmeng_mou_keji',
-        reason: (g, ctx) => {
-            const key = phaseKeyOf(ctx)
-            if (key === undefined || g.kejiHpPhase !== key) return undefined
-            return g.kejiDiscardPhase === key || g.hand.length === 0 ? '本阶段【克己】两项均已发动' : undefined
-        },
-    },
+
 ]
 
 /** 次数判定要阶段键（额外出牌阶段可再用）；调用方没给阶段键时退化为「不判定」 */

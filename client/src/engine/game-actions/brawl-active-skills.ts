@@ -7,7 +7,7 @@ import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralName, getGeneralById } from '../generals'
 import { cardFullName, isSlashName, isSlashCard } from '../card-utils'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { skillPendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
 import { registerDamageModifyHook } from './damage-modify-hooks'
@@ -871,7 +871,7 @@ function maybeZhuzhiSpFengzhiIncrease(state: GameState, receiver: GeneralInstanc
     const key = `${state.turnSerial ?? 0}:${receiverIdx}`
     if ((holder.zhuzhiSpFengzhiKeys ?? []).includes(key)) return
     if (state.pendingResponseQueue.some((p) => {
-        const ctx = (p.context ?? {}) as Record<string, any>
+        const ctx = pendingCtx(p)
         return (ctx.skillId === ZHUZHI_SP_FENGZHI || ctx.skillId === ZHUZHI_SP_FENGZHI_TAKE || ctx.skillId === ZHUZHI_SP_FENGZHI_DISCARD)
             && ctx.zhuzhi_sp_fengzhi_key === key
     })) return

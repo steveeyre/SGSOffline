@@ -27,6 +27,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerAutoExecute } from './auto-execute'
 import { hasSkill, indexOfGeneral } from './base'
+import { pendingCtx } from '../pending-context'
 
 export const DANGXIAN = 'liaohua_dangxian'
 export const FUXI = 'liaohua_fuxi'
@@ -146,8 +147,7 @@ registerAutoExecute(AUTO_DANGXIAN_START, (state, general, pending, ctx) => {
         state.pendingResponseQueue.push({ ...pending })
         return
     }
-    const autoCtx = ctx as Record<string, any>
-    const order = ((autoCtx.liaohua_dangxian_order as TurnPlanPhase[] | undefined) ?? ['draw', 'action'])
+    const order = (ctx.liaohua_dangxian_order ?? ['draw', 'action'])
     startDangxianPlan(state, general, order)
 })
 
@@ -260,7 +260,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FUXI_END, chooseF
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FUXI_DUEL, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = (pending.context ?? {}) as Record<string, any>
+    const ctx = pendingCtx(pending)
     const srcIdx = Number(ctx.liaohua_fuxi_duel_src)
     const tgtIdx = Number(ctx.liaohua_fuxi_duel_tgt)
     const phase = (ctx.liaohua_fuxi_phase === 'end' ? 'end' : 'prep') as 'prep' | 'end'
@@ -295,11 +295,10 @@ registerAutoExecute(AUTO_FUXI_RESUME, (state, general, pending, ctx) => {
         state.pendingResponseQueue.push({ ...pending })
         return
     }
-    const autoCtx = ctx as Record<string, any>
-    const ownerIdx = Number(autoCtx.liaohua_fuxi_owner ?? state.activeGeneralIndex)
+    const ownerIdx = Number(ctx.liaohua_fuxi_owner ?? state.activeGeneralIndex)
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return
-    if (autoCtx.liaohua_fuxi_phase === 'end') {
+    if (ctx.liaohua_fuxi_phase === 'end') {
         deps.finishTurn(state)
         return
     }

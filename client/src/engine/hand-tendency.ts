@@ -612,7 +612,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
         // 等于「任何一张牌都能换成一段只在受伤时消耗的体力」：
         // 留牌意愿高（散牌也有转化价值），反而不必像别人那样囤【闪】防身。
         // 与界吕蒙的克己（跳过弃牌阶段）机制完全不同，所以用带 _mou 的 id 分别登记。
-        skills: ['lvmeng_mou_keji'],
+        skills: ['lvmeng_mou_hengye', 'lvmeng_mou_yingbo'],
         weight: { other: 1.1, dodge: 0.95 },
     },
     // ── 乱斗·菜刀与伤害类 94 名：把「任意牌当杀」「弃牌当燃料」
@@ -667,7 +667,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
     {
         // 威临（谋关羽）：任意一张牌当【杀】或【酒】；夺首又让基本牌不计次数 ——
         // 杀不必囤，留着别的牌当燃料
-        skills: ['guanyu_mou_weilin', 'guanyu_mou_duoshou'],
+        skills: ['guanyu_mou_guanwu', 'guanyu_mou_weishi', 'guanyu_mou_juao'],
         weight: { slash: 0.95 },
     },
     {
@@ -1090,8 +1090,8 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { suitPair: 0.9 },
     },
     {
-        // 设伏（SP陈宫）：伏兵要与对方牌的**颜色和类别**都相同才生效 —— 与吕伯奢同理
-        skills: ['chengong_sp_shefu'],
+        // 设伏（SP陈宫 / SP程昱）：伏兵要与对方牌的**颜色和类别**都相同才生效 —— 与吕伯奢同理
+        skills: ['chengong_sp_shefu', 'chengyu_sp_shefu'],
         weight: { colorPair: 0.9 },
     },
     {
@@ -1115,19 +1115,24 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { other: 1.05 },
     },
     {
-        // 待劳（谋陆逊）：没有可以使用的手牌时才能摸两张 —— 手牌空反而是收益
-        skills: ['luxun_mou_dailao'],
+        // 待劳（闪陆逊）：没有可以使用的手牌时才能摸两张 —— 手牌空反而是收益
+        skills: ['luxun_shan_dailao'],
         weight: { other: 0.9 },
+    },
+    {
+        // 狂战（谋典韦）：手牌越少越接近摸至体力上限，且拼点需要可弃的牌
+        skills: ['dianwei_mou_kuangzhan'],
+        weight: { other: 1.05 },
+    },
+    {
+        // 隽谋（谋陆逊）：回合外靠成为牌的目标触发，手牌越多越能选到合适颜色与火杀
+        skills: ['luxun_mou_junmou'],
+        weight: { other: 1.05 },
     },
     {
         // 猝袭（神张辽）：弃置一张牌令对方弃摸牌或掉血 —— 手里要有余牌
         skills: ['zhangliao_shen_cuxi'],
         weight: { other: 1.05 },
-    },
-    {
-        // 流离（谋大乔）：弃置的牌若为**♥**，可给另一名角色「流离」标记换一次额外出牌阶段
-        skills: ['daqiao_mou_liuli', 'daqiao_mou_guose'],
-        weight: { heart: 1.1 },
     },
     {
         // 镇御（谋朱然）：横置一名角色即可视为使用基本牌 —— 杀/闪/桃都能现造

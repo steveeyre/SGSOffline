@@ -18,6 +18,8 @@ export interface Settings {
     fxLite: boolean
     /** 牌桌留白：放宽武将行间距与中央出牌区留白 */
     boardRoomy: boolean
+    /** 语音音量倍率（低 0.6 / 中 0.8 / 高 1） */
+    voiceVolume: number
 }
 
 /**
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
     voiceMuted: false,
     fxLite: false,
     boardRoomy: false,
+    voiceVolume: 1,
 }
 
 /** 逐项校验，脏数据回退默认，不让一个坏值把界面拖坏 */
@@ -47,7 +50,10 @@ function sanitize(raw: unknown): Settings {
     const voiceMuted = typeof src.voiceMuted === 'boolean' ? src.voiceMuted : DEFAULT_SETTINGS.voiceMuted
     const fxLite = typeof src.fxLite === 'boolean' ? src.fxLite : DEFAULT_SETTINGS.fxLite
     const boardRoomy = typeof src.boardRoomy === 'boolean' ? src.boardRoomy : DEFAULT_SETTINGS.boardRoomy
-    return { pace, muted, voiceMuted, fxLite, boardRoomy }
+    const voiceVolume = src.voiceVolume === 0.6 || src.voiceVolume === 0.8 || src.voiceVolume === 1
+        ? src.voiceVolume
+        : DEFAULT_SETTINGS.voiceVolume
+    return { pace, muted, voiceMuted, fxLite, boardRoomy, voiceVolume }
 }
 
 let cached: Settings | null = null

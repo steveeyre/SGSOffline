@@ -1,0 +1,817 @@
+{
+  "frames": {
+    "ink-rain-curtain-0000": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0001": {
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0002": {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0003": {
+      "frame": {
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0004": {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0005": {
+      "frame": {
+        "x": 1280,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0006": {
+      "frame": {
+        "x": 1536,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0007": {
+      "frame": {
+        "x": 1792,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0008": {
+      "frame": {
+        "x": 0,
+        "y": 192,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0009": {
+      "frame": {
+        "x": 256,
+        "y": 192,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0010": {
+      "frame": {
+        "x": 512,
+        "y": 192,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0011": {
+      "frame": {
+        "x": 768,
+        "y": 192,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0012": {
+      "frame": {
+        "x": 1024,
+        "y": 192,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0013": {
+      "frame": {
+        "x": 1280,
+        "y": 192,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0014": {
+      "frame": {
+        "x": 1536,
+        "y": 192,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0015": {
+      "frame": {
+        "x": 1792,
+        "y": 192,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0016": {
+      "frame": {
+        "x": 0,
+        "y": 384,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0017": {
+      "frame": {
+        "x": 256,
+        "y": 384,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0018": {
+      "frame": {
+        "x": 512,
+        "y": 384,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0019": {
+      "frame": {
+        "x": 768,
+        "y": 384,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0020": {
+      "frame": {
+        "x": 1024,
+        "y": 384,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0021": {
+      "frame": {
+        "x": 1280,
+        "y": 384,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0022": {
+      "frame": {
+        "x": 1536,
+        "y": 384,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0023": {
+      "frame": {
+        "x": 1792,
+        "y": 384,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0024": {
+      "frame": {
+        "x": 0,
+        "y": 576,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0025": {
+      "frame": {
+        "x": 256,
+        "y": 576,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0026": {
+      "frame": {
+        "x": 512,
+        "y": 576,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0027": {
+      "frame": {
+        "x": 768,
+        "y": 576,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0028": {
+      "frame": {
+        "x": 1024,
+        "y": 576,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0029": {
+      "frame": {
+        "x": 1280,
+        "y": 576,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0030": {
+      "frame": {
+        "x": 1536,
+        "y": 576,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0031": {
+      "frame": {
+        "x": 1792,
+        "y": 576,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0032": {
+      "frame": {
+        "x": 0,
+        "y": 768,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0033": {
+      "frame": {
+        "x": 256,
+        "y": 768,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0034": {
+      "frame": {
+        "x": 512,
+        "y": 768,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    },
+    "ink-rain-curtain-0035": {
+      "frame": {
+        "x": 768,
+        "y": 768,
+        "w": 256,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "duration": 33.333333333333336
+    }
+  },
+  "meta": {
+    "app": "inkfx",
+    "version": "1",
+    "image": "sheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 960
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "ink-rain-curtain",
+        "from": 0,
+        "to": 35,
+        "direction": "forward"
+      }
+    ],
+    "inkfx": {
+      "id": "ink-rain-curtain",
+      "seed": 1,
+      "palette": "songyan",
+      "paper": false,
+      "grain": 1,
+      "fps": 30,
+      "duration": 1.2,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 96
+      },
+      "simulationHz": 120,
+      "act": {
+        "windup": 0.1,
+        "poses": [
+          [
+            -0.1,
+            "load",
+            "easeOut"
+          ],
+          [
+            0,
+            "pour",
+            "linear"
+          ],
+          [
+            0.7,
+            "settle",
+            "easeOut"
+          ]
+        ],
+        "hits": [],
+        "recovery": 0.4,
+        "timeOrigin": "impact-relative"
+      }
+    }
+  }
+}

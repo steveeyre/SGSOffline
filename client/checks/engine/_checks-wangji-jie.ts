@@ -10,6 +10,7 @@ import {
     maybeWangjiJieJinquEnd, syncWangjiJieDiscardOwners,
 } from '../../src/engine/game-actions/wangji-jie-skills'
 import { pendingCtx } from '../../src/engine/pending-context'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
@@ -80,6 +81,7 @@ const deckOf = (n: number, tag = 'wj') => Array.from({ length: n }, (_, i) =>
     const moved = s.generals[0].hand.pop()
     moved.discardTurn = 5
     s.discard.push(moved)
+    markCentralCard(s, moved)
     syncWangjiJieDiscardOwners(s)
     check('进趋：本回合弃置的牌记下弃置者', moved.discardedByIndex === 0, moved.discardedByIndex)
 }
@@ -99,6 +101,8 @@ const deckOf = (n: number, tag = 'wj') => Array.from({ length: n }, (_, i) =>
     damage.discardTurn = 7
     damage.discardedByIndex = 1
     s.discard = [nonDamage, damage]
+    markCentralCard(s, nonDamage)
+    markCentralCard(s, damage)
 
     maybeWangjiJieJinquEnd(s, wj)
     const ask = findPending(s, 'wangji_jie_jinqu')
@@ -127,6 +131,8 @@ const deckOf = (n: number, tag = 'wj') => Array.from({ length: n }, (_, i) =>
     damage.discardTurn = 9
     damage.discardedByIndex = 1
     s.discard = [nonDamage, damage]
+    markCentralCard(s, nonDamage)
+    markCentralCard(s, damage)
     s.generals[0].hand = [card('dodge_x', BasicCardName.DODGE, CardSuit.HEART, 9)]
 
     maybeWangjiJieJinquEnd(s, wj)

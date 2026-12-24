@@ -31,10 +31,10 @@ export const PROBED_GENERALS: readonly string[] = [
     'caoshuang_mou', 'caoxing', 'caoxiu_jie', 'caoying',
     'caozhang', 'caozhi_jie', 'cenhun', 'chendeng',
     'chengji', 'chengong_jie', 'chengong_sp', 'chengpu_jie', 'chengpu_shi',
-    'chengui', 'chengyu', 'chenlin', 'chenqun',
+    'chengui', 'chengyu', 'chengyu_sp', 'chenlin', 'chenlin_mou', 'chenzhi', 'chenqun',
     'chenqun_shi', 'chenqun_sp', 'chenqun_zu', 'chentai_zu',
     'chunyuqiong_mou', 'cuiyan', 'daqiao_jie', 'sunluban_jie', 'dengai',
-    'dengai_shan', 'dengzhi', 'dianwei_jie', 'diaochan_jie',
+    'dengai_shan', 'dengzhi', 'dianwei_mou', 'dianwei_jie', 'diaochan_jie',
     'diaochan_sp', 'dingfeng_jie', 'dingfeng_xing', 'dongbai',
     'dongcheng', 'donghe', 'dongyun', 'dongzhuo', 'dongzhuo_xing',
     'duyu', 'fazheng_jie', 'feishi', 'feiyi',
@@ -61,9 +61,10 @@ export const PROBED_GENERALS: readonly string[] = [
     'liuyan', 'liuzan', 'liuzhang_mou', 'liwan',
     'liyan', 'liyixiejing', 'luji', 'lujing_zu',
     'lukai', 'lukang', 'lukang_shan', 'lukang_zu',
-    'luotong', 'luoxian', 'luoxian_sp', 'lusu_jie',
+    'luotong', 'luotong_mou', 'luoxian', 'luoxian_sp', 'lusu_jie',
     'lusu_mou', 'lusu_shen', 'lusu_sp', 'luxun_jie',
-    'luxun_mou', 'luxun_sp', 'luyusheng', 'luyusheng_zu',
+    'luxun_jie', 'luxun_mou',
+    'luxun_shan', 'luxun_sp', 'luyusheng', 'luyusheng_zu',
     'luzhi', 'lvboshe', 'lvbu_jie', 'lvbu_jing',
     'lvbu_mou', 'lvbu_shen', 'lvfan', 'lvmeng_jie',
     'lvmeng_mou', 'lvmeng_sp', 'machao_mou', 'machao_shan',
@@ -98,7 +99,7 @@ export const PROBED_GENERALS: readonly string[] = [
     'xunshi_zu', 'xunshu_zu', 'xunyou_jie', 'xunyou_zu',
     'xunyu', 'xunyu_sp', 'xunyu_zu', 'xushao',
     'xushao_jie', 'xusheng', 'xushu', 'xuyou',
-    'xuyou_sp', 'yanfuren', 'yangfeng_mou', 'yanghu',
+    'xuyou_sp', 'yanfuren', 'yangfeng', 'yangfeng_mou', 'yanghu',
     'yanghuiyu', 'yangqiu', 'yangxiu_zu', 'yangyan',
     'yangyi', 'yangzhong_zu', 'yanliangwenchou_jie', 'yanyan_jie',
     'yuanshao_sp', 'yuanshu', 'yuejin_jie', 'yufan_jie',
@@ -121,6 +122,7 @@ export const PROBED_GENERALS: readonly string[] = [
     'zhuji', 'zhujun', 'zhujun_shan', 'zhuran_jie',
     'zhuran_mou', 'zhurong_jie', 'zhurong_mou', 'zhurong_sp',
     'zhuzhi_jie', 'zumao', 'zuoci_jie',
+    'zhangfei_mou', 'zhaoyun_mou', 'yangwan', 'yangwan_mou',
     'caozhen', 'yujin_sp', 'liuqi_sp', 'weiyan_shi', 'wuyi', 'dongzhao', 'guanlu', 'dengai_sp', 'liuyao', 'ruanji',
     'wangmingshan_zu', 'wangchang_zu', 'yangci_zu', 'yangbiao_zu', 'xunshuang_zu', 'xuncan_zu', 'lutan_zu',
     'zhugedan_zu', 'zhugezhan_zu', 'zhugeguo_zu', 'weiguan', 'zhugejin_mou', 'huangzu', 'lvdai', 'gongsunzan_sp', 'zhugeshan',
@@ -139,7 +141,7 @@ export const PROBED_GENERALS: readonly string[] = [
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 270
+export const POOL_ACTIVE_SKILLS = 272
 
 /**
  * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。

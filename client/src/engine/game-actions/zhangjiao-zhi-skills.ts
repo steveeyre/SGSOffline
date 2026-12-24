@@ -9,8 +9,8 @@ import { cardDisplayName, cardFullName } from '../card-utils'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
-import { registerSkillOption, registerSkillResponse } from '../skill-registry'
-import { indexOfGeneral } from './base'
+import { registerSkillHandler, registerSkillOption, registerSkillResponse } from '../skill-registry'
+import { hasSkill, indexOfGeneral } from './base'
 import { zhongxinAvailableOf } from './card-play'
 import { zhongxinOptionLabel } from './respond'
 import { BasicCardName, Card, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
@@ -153,4 +153,38 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhangjiao_zhi_zhongxin_pick
     owner.hand.push(picked)
     addLog(state, `【${getGeneralName(general)}】【众信】将${cardFullName(picked)}交给【${getGeneralName(owner)}】`)
     if (ctx.zhangjiao_zhi_zhongxin_deleteAfter) pushZhongxinDelete(state, owner)
+})
+
+// 众信·强攻之后的选择：删除一项选项
+registerSkillOption('zhangjiao_zhi_zhongxin_remove', (state, owner, _pending, action) => {
+    state.pendingResponseQueue.shift()
+    const opt = Number(action)
+    const avail = zhongxinAvailableOf(owner)
+    const at = avail.indexOf(opt)
+    if (at < 0) return
+    avail.splice(at, 1)
+    addLog(state, `【${getGeneralName(owner)}】【众信】删除选项${zhongxinOptionLabel(opt)}`)
+})
+
+// 天启：出牌阶段限一次，选择一名有手牌的角色
+registerSkillHandler('zhangjiao_zhi_tianqi', (state, general) => {
+    if (!general.alive || !hasSkill(general, 'zhangjiao_zhi_tianqi')) return { error: '未拥有【天启】' }
+    // 出牌阶段限一次
+    if ((general.skillsUsedThisTurn ?? []).includes('zhangjiao_zhi_tianqi')) {
+        return { error: '【天启】本回合已发动过' }
+    }
+    general.skillsUsedThisTurn = [...(general.skillsUsedThisTurn ?? []), 'zhangjiao_zhi_tianqi']
+    const cands = state.generals.map((g, idx) => ({ g, idx }))
+        .filter(({ g }) => g.alive && g.hand.length > 0)
+        .map(({ idx }) => idx)
+    if (cands.length === 0) return { error: '没有可以放置手牌的角色' }
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'zhangjiao_zhi_tianqi', skillName: '天启',
+            description: '选择一名角色：将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害',
+            candidateIndices: cands,
+        },
+    })
 })

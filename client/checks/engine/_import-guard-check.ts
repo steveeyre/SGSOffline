@@ -78,8 +78,8 @@ const HAS_SKILL_OUTSIDE_BASELINE = new Map<string, number>([
     // 2026-12-15 又回到 93：星图（裴秀）的 `peixiu_xingtu`（按点数记录）、观微（潘濬）的
     // `panjun_guanwei`（判定区有牌才询问）两处仍写在使用牌的 dispatchCardUse 里。
     // 两者都是「选目标前的拦截」，收口要走 card-used-hooks 的 pre-target 锚点，待那一批改写时再降。
-    ['engine/game-actions/card-play.ts', 93],
-    ['engine/game-actions/skill-resolve.ts', 36],
+    ['engine/game-actions/card-play.ts', 90],
+    ['engine/game-actions/skill-resolve.ts', 35],
     ['engine/game-actions/index.ts', 0],
 ])
 

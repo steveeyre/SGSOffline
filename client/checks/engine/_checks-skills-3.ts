@@ -11,6 +11,7 @@ import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { finishJudgePhaseAndContinue, handleEndTurn, finishTurn, handleDiscard, runTurnStart, beginActionPhase } from '../../src/engine/turn-manager'
 import { checkTiandu } from '../../src/engine/turn-judge-phase'
 import { aiRespond } from '../../src/engine/local-ai'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[族陈群 / 族陈泰]')
@@ -505,6 +506,8 @@ console.log('[族杨修 / 族杨众 / 族王凌]')
         card('gs1', BasicCardName.PEACH, CardSuit.HEART, 3),
         card('gs2', BasicCardName.PEACH, CardSuit.DIAMOND, 4),
         card('gs3', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('gs-draw1', BasicCardName.DODGE, CardSuit.CLUB, 8),
+        card('gs-draw2', BasicCardName.DODGE, CardSuit.CLUB, 9),
     ]
     triggerGaoshi(s, yx)
     check('高视：结束阶段先询问是否发动', !!findPending(s, 'yangxiu_zu_gaoshi'), queue(s))
@@ -570,9 +573,12 @@ console.log('[族杨修 / 族杨众 / 族王凌]')
 
 {
     // 牌名字数工具：杀=1、决斗=2、过河拆桥=4、八卦阵=3、诸葛连弩=4
-    check('牌名字数：杀1 / 决斗2 / 过河拆桥4 / 八卦阵3 / 诸葛连弩4',
+    check('牌名字数：杀/火杀/雷杀/冰杀/刺杀均为1、决斗2、过河拆桥4、八卦阵3、诸葛连弩4',
         cardNameLength({ name: BasicCardName.ATTACK } as any) === 1
         && cardNameLength({ name: BasicCardName.FIRE_SLASH } as any) === 1
+        && cardNameLength({ name: BasicCardName.THUNDER_SLASH } as any) === 1
+        && cardNameLength({ name: BasicCardName.ICE_SLASH } as any) === 1
+        && cardNameLength({ name: BasicCardName.ASSASSINATE } as any) === 1
         && cardNameLength({ name: TrickCardName.DUEL } as any) === 2
         && cardNameLength({ name: TrickCardName.DISMANTLE } as any) === 4
         && cardNameLength({ name: EquipmentCardName.EIGHT_TRIGRAMS } as any) === 3
@@ -1515,6 +1521,7 @@ console.log('[界顾雍 / 界甄姬]')
     ]
     const byDiscarded = gy.hand.shift()!
     s.discard.push(byDiscarded)
+    markCentralCard(s, byDiscarded)
     s.deck = Array.from({ length: 6 }, (_, i) => card('byd' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
     maybeZongxuan(s, gy, [byDiscarded])
     const byAsk = findPending(s, 'guyong_jie_bingyi')
@@ -1527,6 +1534,7 @@ console.log('[界顾雍 / 界甄姬]')
     // 同一阶段再次弃置不重复询问
     const byExtra = card('byx', BasicCardName.ATTACK, CardSuit.SPADE, 7)
     s.discard.push(byExtra)
+    markCentralCard(s, byExtra)
     maybeZongxuan(s, gy, [byExtra])
     check('界秉壹：每阶段限一次',
         s.pendingResponseQueue.filter((p: any) => pendingCtx(p).skillId === 'guyong_jie_bingyi').length === 1,
@@ -1546,6 +1554,7 @@ console.log('[界顾雍 / 界甄姬]')
     // 发动过后本阶段不再触发（即使再次弃置且颜色仍相同）
     const byAgain = card('byy', BasicCardName.ATTACK, CardSuit.HEART, 8)
     s.discard.push(byAgain)
+    markCentralCard(s, byAgain)
     maybeZongxuan(s, gy, [byAgain])
     check('界秉壹：发动后本阶段内不再询问', !findPending(s, 'guyong_jie_bingyi'), queue(s))
 }
@@ -1565,11 +1574,13 @@ console.log('[界顾雍 / 界甄姬]')
     ]
     const bnFirst = card('bnx', BasicCardName.ATTACK, CardSuit.HEART, 5)
     s.discard.push(bnFirst)
+    markCentralCard(s, bnFirst)
     maybeZongxuan(s, gy, [bnFirst])
     check('界秉壹：首次弃置询问', !!findPending(s, 'guyong_jie_bingyi'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
     const bnSecond = card('bny', BasicCardName.ATTACK, CardSuit.DIAMOND, 6)
     s.discard.push(bnSecond)
+    markCentralCard(s, bnSecond)
     maybeZongxuan(s, gy, [bnSecond])
     check('界秉壹：放弃后同阶段再次弃置仍询问', !!findPending(s, 'guyong_jie_bingyi'), queue(s))
 }
@@ -1594,6 +1605,7 @@ console.log('[界顾雍 / 界甄姬]')
     for (const _ of [0, 1]) {
         const c = gy.hand.shift()!
         s.discard.push(c)
+        markCentralCard(s, c)
         maybeZongxuan(s, gy, [c])
     }
     const bkB = findPending(s, 'guyong_jie_bingyi')

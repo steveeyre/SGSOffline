@@ -169,14 +169,14 @@ export function BoardTargetBar({ prompt }: { prompt: BoardTargetPrompt }) {
         <>
             <span className="skill-confirm-label">{prompt.hint}</span>
             {prompt.multi && (
-                <button className="btn btn-skill"
+                <button className="btn btn-primary btn-dock-primary"
                     disabled={prompt.picked.length === 0}
                     onClick={prompt.confirm}>
                     确认（已选 {prompt.picked.length}{prompt.maxPicks < 99 ? `/${prompt.maxPicks}` : ''}）
                 </button>
             )}
             {prompt.decline && (
-                <button className="btn" onClick={prompt.decline}>放弃</button>
+                <button className="btn btn-secondary btn-dock-cancel" onClick={prompt.decline}>放弃</button>
             )}
         </>
     )

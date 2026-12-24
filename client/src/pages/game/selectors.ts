@@ -63,7 +63,9 @@ export function handCardMetricsOf(count: number, width: number, height = 0): Han
     const edgeW = Math.round(cardH * 0.13)
     const maxOverlap = cardW - edgeW
     const needOverlap = n > 1 ? (n * step - available) / (n - 1) : 0
-    const overlap = needOverlap > 0 ? Math.min(maxOverlap, needOverlap) : 8
+    // 放得下就不叠：留 6px 间隙（margin-left = -overlap，overlap 取负即正间距）；
+    // 只有 张数 × (牌宽 + 6) 超过可用宽度时才开始叠压。
+    const overlap = n > 1 ? Math.max(-6, Math.min(maxOverlap, needOverlap > 0 ? needOverlap : -6)) : 0
     const visibleW = n > 1 ? cardW - overlap : cardW
     return {
         style: {

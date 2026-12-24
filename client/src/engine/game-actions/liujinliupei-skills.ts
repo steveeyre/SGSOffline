@@ -13,7 +13,8 @@ import { cardFullName, isRedCard } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, recoverHp, wineUsableThisTurn } from './base'
+import { pendingCtx } from '../pending-context'
+import { clearCentralMark, currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, markCentralCard, recoverHp, wineUsableThisTurn } from './base'
 import { askChooseTarget, askSkill, drawForGeneral, loseHp } from './damage'
 import { askPickCard } from './skill-primitives'
 import { noteSkillUsesReset } from '../rule-reconciler'
@@ -30,9 +31,6 @@ export function initLiujinliupeiSkills(d: LiujinliupeiSkillDeps): void {
     deps = d
 }
 
-const ctxOf = (pending: unknown): Record<string, any> =>
-    (pending as { context: Record<string, any> }).context
-
 const isRed = isRedCard
 
 const draw = (state: GameState, general: GeneralInstance, n: number): number => {
@@ -44,63 +42,6 @@ const draw = (state: GameState, general: GeneralInstance, n: number): number => 
 const otherAlive = (state: GameState, self: GeneralInstance, pred?: (g: GeneralInstance) => boolean): GeneralInstance[] =>
     state.generals.filter(g => g.alive && g !== self && (!pred || pred(g)))
 
-// ─────────────────────────────────────────────────────────────
-// 谋关羽 · 威临 / 夺首
-// ─────────────────────────────────────────────────────────────
-
-/** 威临（谋关羽）：一张牌当任意【杀】或【酒】，并令目标同色手牌本回合视为【杀】 */
-const runGuanyuMouWeilin: SkillHandler = (state, general, data) => {
-    if (!hasSkill(general, 'guanyu_mou_weilin')) return { error: '你没有此技能' }
-    if (general.skillsUsedThisTurn.includes('guanyu_mou_weilin')) return { error: '本回合已发动过【威临】' }
-    if (general.hand.length === 0) return { error: '你没有手牌可用' }
-    const cardId = (data.cardIds ?? [])[0]
-    if (!cardId) return { error: '【威临】：请选择一张手牌' }
-    const card = general.hand.find(c => c.id === cardId)
-    if (!card) return { error: '手牌中找不到此牌' }
-    const asWine = (data as { action?: string }).action === 'wine'
-    const idx = general.hand.indexOf(card)
-    general.skillsUsedThisTurn.push('guanyu_mou_weilin')
-    const color: 'red' | 'black' = isRed(card) ? 'red' : 'black'
-    if (asWine) {
-        addLog(state, `【${getGeneralName(general)}】【威临】将${cardFullName(card)}当【酒】使用`)
-        return deps.handleBasicCard(state, general, { ...card, name: BasicCardName.WINE, category: CardCategory.BASIC }, idx, [general])
-    }
-    const targetIdx = (data.targetIndices ?? [])[0]
-    const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
-    if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
-    addLog(state, `【${getGeneralName(general)}】【威临】将${cardFullName(card)}当【杀】对【${getGeneralName(target)}】使用`)
-    const result = deps.handleBasicCard(state, general,
-        { ...card, name: BasicCardName.ATTACK, category: CardCategory.BASIC }, idx, [target])
-    target.weilinColor = color
-    addLog(state, `【${getGeneralName(target)}】手牌中${color === 'red' ? '红色' : '黑色'}牌本回合视为【杀】`)
-    return result
-}
-registerSkillHandler('guanyu_mou_weilin', runGuanyuMouWeilin)
-
-/** 夺首①②（谋关羽）：每回合第一张红色牌无距离、第一张基本牌不计次数 */
-export function maybeGuanyuMouDuoshouUse(state: GameState, general: GeneralInstance, card: Card): void {
-    if (!hasSkill(general, 'guanyu_mou_duoshou')) return
-    const turn = state.turnSerial ?? 0
-    if (general.duoshouTurn !== turn) {
-        general.duoshouTurn = turn
-        general.duoshouMask = 0
-    }
-    let mask = general.duoshouMask ?? 0
-    if (isRed(card) && !(mask & 1)) {
-        mask |= 1
-        card.noRange = true
-        addLog(state, `【${getGeneralName(general)}】【夺首】本回合第一张红色牌，无距离限制`)
-    }
-    if (card.category === CardCategory.BASIC && !(mask & 2)) {
-        mask |= 2
-        card.noAttackLimit = true
-        addLog(state, `【${getGeneralName(general)}】【夺首】本回合第一张基本牌，不计入次数`)
-    }
-    general.duoshouMask = mask
-}
-
-// ─────────────────────────────────────────────────────────────
-// SP祝融 · 蛮后 / 探乱
 // ───────────────────────────────────────────────────────────────────────
 
 /** 蛮后（SP祝融）：摸至多四张并依次执行前等量项 */
@@ -120,7 +61,7 @@ function askZhurongSpManhouField(state: GameState, general: GeneralInstance, n: 
         const candidates = otherAlive(state, general, g => hasCardInArea(g)).map(g => indexOfGeneral(state, g))
         if (candidates.length > 0) {
             askChooseTarget(state, general, `${MANHOU}_target`, '蛮后',
-                '选择一名角色，弃置其场上的一张牌', candidates, { manhouN: n })
+                '选择一名角色，弃置其场上的一张牌', candidates, { zhurong_sp_manhou_n: n })
             return
         }
     }
@@ -160,7 +101,7 @@ function startZhurongSpManhou(state: GameState, general: GeneralInstance, n: num
                 `②选择弃置一张手牌`, {
                     count: 1, mode: 'discard',
                     candidateCardIds: general.hand.map(c => c.id),
-                    extra: { mandatory: true, manhouN: n },
+                    extra: { mandatory: true, zhurong_sp_manhou_n: n },
                 })
             return
         }
@@ -180,8 +121,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MANHOU, ((state, gene
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MANHOU}_discard`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const n = Number(ctx.manhouN ?? 0)
+    const ctx = pendingCtx(pending)
+    const n = Number(ctx.zhurong_sp_manhou_n ?? 0)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择弃置一张手牌' }
     if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择自己的手牌' }
@@ -190,6 +131,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MANHOU}_discard`, ((state
         const detached = detachCardFromHandOrEquip(state, general, id)
         if (!('error' in detached)) {
             state.discard.push(detached)
+            markCentralCard(state, detached)
             detached.discardTurn = state.turnSerial
             addLog(state, `【${getGeneralName(general)}】【蛮后】②弃置${cardFullName(detached)}`)
         }
@@ -198,8 +140,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MANHOU}_discard`, ((state
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MANHOU}_target`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const n = Number(ctx.manhouN ?? 0)
+    const ctx = pendingCtx(pending)
+    const n = Number(ctx.zhurong_sp_manhou_n ?? 0)
     const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (targetIdx === undefined || !candidates.includes(targetIdx)) return { error: '请选择一名合法角色' }
@@ -215,14 +157,14 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MANHOU}_target`, ((st
         `③选择弃置【${getGeneralName(victim)}】的一张牌`, {
             count: 1, mode: 'discard',
             candidateCardIds: pool.map(c => c.id),
-            extra: { mandatory: true, manhouN: n, manhouVictimIndex: targetIdx },
+            extra: { mandatory: true, zhurong_sp_manhou_n: n, zhurong_sp_manhou_victimIndex: targetIdx },
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MANHOU}_field`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const n = Number(ctx.manhouN ?? 0)
-    const victim = state.generals[Number(ctx.manhouVictimIndex)]
+    const ctx = pendingCtx(pending)
+    const n = Number(ctx.zhurong_sp_manhou_n ?? 0)
+    const victim = state.generals[Number(ctx.zhurong_sp_manhou_victimIndex)]
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择一张牌' }
     if (!victim?.alive) { state.pendingResponseQueue.shift(); finishZhurongSpManhou(state, general, n); return }
@@ -233,6 +175,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MANHOU}_field`, ((state, 
         const detached = detachCardFromHandOrEquip(state, victim, id)
         if (!('error' in detached)) {
             state.discard.push(detached)
+            markCentralCard(state, detached)
             detached.discardTurn = state.turnSerial
             addLog(state, `【${getGeneralName(general)}】【蛮后】③弃置【${getGeneralName(victim)}】的${cardFullName(detached)}`)
         }
@@ -254,7 +197,10 @@ function executeZhurongSpTanluan(
     general.skillsUsedThisTurn.push(TANLUAN)
     general.tanluanUsedIds = [...used, card.id]
     const discardIdx = state.discard.findIndex(c => c.id === card.id)
-    if (discardIdx >= 0) state.discard.splice(discardIdx, 1)
+    if (discardIdx >= 0) {
+        state.discard.splice(discardIdx, 1)
+        clearCentralMark(card)
+    }
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     addLog(state, `【${getGeneralName(general)}】【探乱】使用${cardFullName(card)}`)
     if (card.category === CardCategory.EQUIPMENT && card.equipSlot) {
@@ -280,7 +226,7 @@ const runZhurongSpTanluan: SkillHandler = (state, general, data) => {
         general.tanluanUsedIds = []
     }
     const used = general.tanluanUsedIds ?? []
-    const cands = state.discard.filter(c => c.discardTurn === turn && !used.includes(c.id)
+    const cands = getCentralCards(state).filter(c => !used.includes(c.id)
         && c.name !== TrickCardName.NEGATE)
     if (cands.length === 0) return { error: '本回合没有因弃置进入弃牌堆的牌可用' }
     const cardId = (data.cardIds ?? [])[0]
@@ -290,7 +236,7 @@ const runZhurongSpTanluan: SkillHandler = (state, general, data) => {
             '选择一张本回合因弃置进入弃牌堆的牌使用', {
                 count: 1, mode: 'tanluan',
                 candidateCardIds: cands.map(c => c.id),
-                extra: { tanluanTurn: turn, mandatory: true },
+                extra: { zhurong_sp_tanluan_turn: turn },
             })
         return
     }
@@ -301,13 +247,13 @@ const runZhurongSpTanluan: SkillHandler = (state, general, data) => {
 registerSkillHandler(TANLUAN, runZhurongSpTanluan)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${TANLUAN}_pick`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const turn = Number(ctx.tanluanTurn ?? state.turnSerial ?? 0)
+    const ctx = pendingCtx(pending)
+    const turn = Number(ctx.zhurong_sp_tanluan_turn ?? state.turnSerial ?? 0)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择一张牌' }
-    const card = state.discard.find(c => c.id === ids[0])
+    const card = getCentralCards(state).find(c => c.id === ids[0])
     const used = general.tanluanUsedIds ?? []
-    if (!card || card.discardTurn !== turn || used.includes(card.id) || card.name === TrickCardName.NEGATE) {
+    if (!card || used.includes(card.id) || card.name === TrickCardName.NEGATE) {
         return { error: '只能选择本回合因弃置进入弃牌堆且未因此法使用过的牌' }
     }
     state.pendingResponseQueue.shift()
@@ -364,7 +310,7 @@ export function maybeLiujinQixinUse(state: GameState, general: GeneralInstance, 
         general.qixinUses = 0
     }
     if ((general.qixinUses ?? 0) >= 2) return
-    if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'liujinliupei_qixin')) return
+    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'liujinliupei_qixin')) return
     general.qixinUses = (general.qixinUses ?? 0) + 1
     askSkill(state, general, 'liujinliupei_qixin', '契心', '摸两张牌', {}, false)
     addLog(state, `【${getGeneralName(general)}】可发动【契心】`)
@@ -388,7 +334,7 @@ export function maybeLiujinQixinOnDraw(state: GameState, general: GeneralInstanc
     if ((general.qixinUses ?? 0) >= 2) return
     const usable = general.hand.filter(c => qixinCardUsable(state, general, c))
     if (usable.length === 0) return
-    if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'liujinliupei_qixin_use')) return
+    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'liujinliupei_qixin_use')) return
     general.qixinUses = (general.qixinUses ?? 0) + 1
     askSkill(state, general, 'liujinliupei_qixin_use', '契心', '使用一张基本牌',
         { candidateCardIds: usable.map(c => c.id) }, false)
@@ -454,7 +400,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'liujinliupei_qixin_pick', (
                 skillName: '契心',
                 description: '选择【杀】的目标',
                 candidateIndices: cands.map(g => indexOfGeneral(state, g)),
-                qixinCardId: card.id,
+                liujinliupei_qixin_cardId: card.id,
             },
         })
         return
@@ -463,9 +409,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'liujinliupei_qixin_pick', (
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liujinliupei_qixin_target', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const cardId = ctx.qixinCardId as string | undefined
+    const cardId = ctx.liujinliupei_qixin_cardId as string | undefined
     const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
     const targetIdx = data.targetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
@@ -550,7 +496,7 @@ function startZhongyuJiesi(state: GameState, general: GeneralInstance, x: number
         `本阶段首次获得此牌名：选择弃置${x}张牌，令本阶段发动上限+1（可放弃）`, {
             count: x, mode: 'discard',
             candidateCardIds: pool.map(c => c.id),
-            extra: { allowEquip: true, minCount: x, mandatory: false, jiesiX: x, jiesiLimit: limit },
+            extra: { allowEquip: true, minCount: x, mandatory: false, zhongyu_jiesi_x: x, zhongyu_jiesi_limit: limit },
         })
 }
 
@@ -597,9 +543,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIESI, ((state, gener
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIESI}_discard`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const x = Number(ctx.jiesiX ?? 0)
-    const limit = Number(ctx.jiesiLimit ?? 1)
+    const ctx = pendingCtx(pending)
+    const x = Number(ctx.zhongyu_jiesi_x ?? 0)
+    const limit = Number(ctx.zhongyu_jiesi_limit ?? 1)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]

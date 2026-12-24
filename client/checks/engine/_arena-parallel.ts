@@ -16,7 +16,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { dirname, join, resolve } from 'node:path'
 import { buildArenaRecord } from './arena-record'
 import { arenaVerdict } from './arena-verdict'
-import { eloOf, mergeSwingRows, twoSidedP, wilson, type SwingRow } from './arena-stats'
+import { eloOf, mergeSwingRows, pairedSummary, segmentPaired, wilson, type SwingRow } from './arena-stats'
 import { loadPatchBank, type PatchBank, type PatchSet } from '../../src/engine/ai-variant'
 
 function arg(name: string, fallback: string): string {
@@ -40,6 +40,7 @@ const forceSeat = arg('force-seat', 'flank')
 const samePatch = process.argv.includes('--same-patch')
 const calibrate = process.argv.includes('--calibrate')
 const recordPath = arg('record', '.batch/arena-history.jsonl')
+const hypothesis = arg('hypothesis', '')
 
 function readPatch(path: string): PatchSet {
     const raw = JSON.parse(readFileSync(path, 'utf8')) as PatchSet | PatchBank
@@ -106,6 +107,7 @@ async function main(): Promise<void> {
         if (samePatch) args.push('--same-patch')
         if (calibrate) args.push('--calibrate')
         if (forceGeneral) args.push(`--force-general=${forceGeneral}`, `--force-seat=${forceSeat}`)
+        if (hypothesis) args.push(`--hypothesis=${hypothesis}`)
         const child = spawn(process.execPath, args, {
             cwd: process.cwd(),
             // 各自一份 bundle：共用一个 .cache/<name>.cjs 会被并发 esbuild 写坏
@@ -148,11 +150,14 @@ async function main(): Promise<void> {
     }
 
     const merged = mergeSwingRows(rows)
-    const n = merged.total.wins + merged.total.losses
-    const rate = n > 0 ? merged.total.wins / n : 0.5
-    const z = n > 0 ? (rate - 0.5) / Math.sqrt(0.25 / n) : 0
-    const pValue = twoSidedP(z)
-    const interval = wilson(merged.total.wins, n)
+    const paired = pairedSummary(rows)
+    const segments = segmentPaired(rows, 2)
+    const n = paired.decided
+    const rate = paired.rate
+    const z = paired.z
+    const pValue = paired.p
+    const interval = { low: paired.low, high: paired.high }
+    const intervalWilson = wilson(merged.total.wins, paired.decided)
     const expectedKeys = new Set<string>([
         ...patch.rules.map((rule) => (rule.type === 'threshold' ? rule.name : rule.id)),
         ...Object.keys(patch.experiments ?? {}).map((name) => `exp:${name}`),
@@ -173,6 +178,18 @@ async function main(): Promise<void> {
     console.log(`合计 ${n} 局有效，耗时 ${((Date.now() - startedAt) / 1000).toFixed(1)}s` +
         `（${((Date.now() - startedAt) / Math.max(1, rows.length) / 1000).toFixed(2)}s/局，${parts.length} 片并行）`)
     console.log(tallyLine('合计', merged.total, z, pValue))
+    {
+        const pct = (v: number) => `${(Math.max(0, Math.min(1, v)) * 100).toFixed(1)}%`
+        if (n > 0) {
+            console.log(`配对：${paired.seeds} 个有效种子（整对赢 ${paired.sweptWin} / 整对输 ${paired.sweptLoss} / ` +
+                `一胜一负 ${paired.split}${paired.idle > 0 ? ` / 无有效局 ${paired.idle}` : ''}）  ` +
+                `胜率 ${pct(paired.rate)}  95%CI（配对）[${pct(paired.low)}, ${pct(paired.high)}]  ` +
+                `z=${paired.z.toFixed(2)} p=${paired.p.toFixed(3)}`)
+            if (segments.length > 1) {
+                console.log(`分段：${segments.map((seg) => `种子 ${seg.from}–${seg.to}：${pct(seg.rate)} [${pct(seg.low)}–${pct(seg.high)}]`).join('　|　')}（仅看稳定性，不作结论）`)
+            }
+        }
+    }
     console.log(tallyLine('  补丁在暖方', merged.bySeat.warm, z, pValue))
     console.log(tallyLine('  补丁在冷方', merged.bySeat.cool, z, pValue))
     if (n > 0) {
@@ -190,7 +207,8 @@ async function main(): Promise<void> {
         total: merged.total, bySeat: merged.bySeat, fires: merged.fires,
         failures: merged.failures, winRate: rate, z, p: pValue, verdict: verdictResult.text,
         rows, divergence: merged.divergence, diverged: merged.diverged,
-        interval, elo: eloOf(rate),
+        interval, ciWilson: intervalWilson, paired, segments,
+        hypothesis: hypothesis || null, elo: eloOf(rate),
     }, null, 2))
     console.log(`明细已写入 ${join(root, 'swing.json')}`)
 
@@ -205,6 +223,7 @@ async function main(): Promise<void> {
         wins: merged.total.wins, losses: merged.total.losses, draws: merged.total.draws,
         winRate: rate, ci: [interval.low, interval.high],
         elo: eloOf(rate), pValue, verdict: verdictResult,
+        paired, segments, hypothesis: hypothesis || undefined,
     }))}\n`)
     console.log(`检查点已记入 ${recordPath}`)
 

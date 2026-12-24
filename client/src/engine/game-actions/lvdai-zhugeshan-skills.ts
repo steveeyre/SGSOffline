@@ -29,12 +29,13 @@ import { cardFullName, isBlackCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { chainGeneral, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
-import { hasSkill, indexOfGeneral, recoverHp, slashQuota, virtualCardRegistry } from './base'
+import { clearCentralMark, hasSkill, indexOfGeneral, recoverHp, slashQuota, virtualCardRegistry } from './base'
 import { registerGeneralTriggerHook } from './general-trigger-hooks'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerDamagePreHook, type DamagePreCtx } from './damage-pre-hooks'
 import { registerDyingEntryHook } from './dying-hooks'
 import { cardsDiscardedThisTurn } from './generals-shared'
+import { pendingCtx } from '../pending-context'
 
 export interface LvdaiZhugeshanSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
@@ -145,7 +146,7 @@ export function maybeLvdaiQinguo(state: GameState): void {
         if (changed.length === 0) continue
         const remaining = (general.qinguoRemaining ?? [...QINGUO_ALL]) as QinguoItem[]
         if (remaining.length <= 1) {
-            general.maxHp = Math.max(1, general.maxHp - 1)
+            general.maxHp = Math.max(0, general.maxHp - 1)
             general.qinguoRemaining = undefined
             addLog(state, `【${getGeneralName(general)}】【勤国】仅存一项，减少1点体力上限并重置该技能`)
             qinguoSnap(state, general)
@@ -168,7 +169,7 @@ export function maybeLvdaiQinguo(state: GameState): void {
                 skillName: '勤国',
                 description: `【${QINGUO_LABEL[primary]}】发生变化：可改为另一项并删除之直至本回合结束，然后原项数值+1`,
                 options,
-                qinguoChanged: primary,
+                lvdai_qinguo_changed: primary,
             },
         })
         addLog(state, `【${getGeneralName(general)}】【勤国】可发动（${QINGUO_LABEL[primary]}变化）`)
@@ -178,8 +179,8 @@ export function maybeLvdaiQinguo(state: GameState): void {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_QINGUO, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
-    const changed = String(ctx.qinguoChanged ?? '') as QinguoItem
+    const ctx = pendingCtx(pending)
+    const changed = String(ctx.lvdai_qinguo_changed ?? '') as QinguoItem
     const action = String(data.action ?? '')
     if (!action.startsWith('item_')) {
         qinguoSnap(state, general)
@@ -230,8 +231,8 @@ registerCardUsedHook((state, user, card) => {
     if (!qiaomengSatisfies('basic', card) && !qiaomengSatisfies('black', card) && !qiaomengSatisfies('damage', card)) return
     // 被动触发，只询问一次；避免同一张牌在连锁结算里重复压入
     if (state.pendingResponseQueue.some(p => {
-        const c = (p.context ?? {}) as Record<string, unknown>
-        return c.skillId === ASK_QIAOMENG && c.qiaomengCardId === card.id
+        const c = pendingCtx(p)
+        return c.skillId === ASK_QIAOMENG && c.gongsunzan_sp_qiaomeng_cardId === card.id
     })) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -244,8 +245,8 @@ registerCardUsedHook((state, user, card) => {
                 { action: 'confirm', label: '摸一张牌并明置' },
                 { action: 'decline', label: '不发动' },
             ],
-            qiaomengCardId: card.id,
-            qiaomengOwnerIndex: indexOfGeneral(state, user),
+            gongsunzan_sp_qiaomeng_cardId: card.id,
+            gongsunzan_sp_qiaomeng_ownerIndex: indexOfGeneral(state, user),
         },
     })
     addLog(state, `【${getGeneralName(user)}】可发动【趫猛】`)
@@ -253,13 +254,13 @@ registerCardUsedHook((state, user, card) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_QIAOMENG, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
-    const ownerIdx = typeof ctx.qiaomengOwnerIndex === 'number' ? ctx.qiaomengOwnerIndex : indexOfGeneral(state, general)
+    const ctx = pendingCtx(pending)
+    const ownerIdx = typeof ctx.gongsunzan_sp_qiaomeng_ownerIndex === 'number' ? ctx.gongsunzan_sp_qiaomeng_ownerIndex : indexOfGeneral(state, general)
     const owner = state.generals[ownerIdx]
     if (!owner?.alive || !hasSkill(owner, QIAOMENG)) return
     if (String(data.action ?? '') !== 'confirm') return
-    const usedCard = virtualCardRegistry.get(String(ctx.qiaomengCardId ?? ''))
-        ?? state.discard.find(c => c.id === String(ctx.qiaomengCardId ?? ''))
+    const usedCard = virtualCardRegistry.get(String(ctx.gongsunzan_sp_qiaomeng_cardId ?? ''))
+        ?? state.discard.find(c => c.id === String(ctx.gongsunzan_sp_qiaomeng_cardId ?? ''))
     if (owner.qiaomengTurn !== state.turnSerial) {
         owner.qiaomengTurn = state.turnSerial
         owner.qiaomengRemaining = undefined
@@ -368,6 +369,7 @@ const runChizhen: SkillHandler = (state, general, data) => {
         for (const c of paid) {
             const at = state.discard.findIndex(d => d.id === c.id)
             if (at >= 0) state.discard.splice(at, 1)
+            clearCentralMark(c)
             general.hand.push(c)
         }
         return outcome
@@ -386,9 +388,9 @@ const runChizhen: SkillHandler = (state, general, data) => {
                 { action: 'mode', label: `下次仅能以${mode === 'last' ? '三张牌' : '最后一张手牌'}转化` },
                 { action: 'name', label: `下次仅能转化为${asName === 'slash' ? '【决斗】' : '【杀】'}` },
             ],
-            chizhenUsedMode: mode,
-            chizhenUsedName: asName,
-            chizhenOwnerIndex: idx,
+            zhugeshan_chizhen_usedMode: mode,
+            zhugeshan_chizhen_usedName: asName,
+            zhugeshan_chizhen_ownerIndex: idx,
         },
     })
     return
@@ -397,12 +399,12 @@ registerSkillHandler(CHIZHEN, runChizhen)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHIZHEN_FOLLOW, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
-    const ownerIdx = typeof ctx.chizhenOwnerIndex === 'number' ? ctx.chizhenOwnerIndex : indexOfGeneral(state, general)
+    const ctx = pendingCtx(pending)
+    const ownerIdx = typeof ctx.zhugeshan_chizhen_ownerIndex === 'number' ? ctx.zhugeshan_chizhen_ownerIndex : indexOfGeneral(state, general)
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return
-    if (String(data.action ?? '') === 'mode') owner.chizhenForbidMode = String(ctx.chizhenUsedMode ?? '')
-    else owner.chizhenForbidName = String(ctx.chizhenUsedName ?? '')
+    if (String(data.action ?? '') === 'mode') owner.chizhenForbidMode = String(ctx.zhugeshan_chizhen_usedMode ?? '')
+    else owner.chizhenForbidName = String(ctx.zhugeshan_chizhen_usedName ?? '')
 }) as ResponseHandler)
 
 // 驰阵背水：此牌伤害 +1（虚拟牌带 chizhenBeishui 标记）
@@ -455,6 +457,7 @@ export function resolveZhugeshanJunsheng(state: GameState, general: GeneralInsta
         for (const c of gained) {
             const at = state.discard.findIndex(d => d.id === c.id)
             if (at >= 0) state.discard.splice(at, 1)
+            clearCentralMark(c)
             general.hand.push(c)
         }
     }

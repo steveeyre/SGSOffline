@@ -13,6 +13,7 @@ import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { pendingCtx } from '../pending-context'
 import {
     applyFieldMove, currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf,
     fieldMoveLegal, hasCardInArea, hasSkill, indexOfGeneral, qiangwuFreeOfLimit,
@@ -31,9 +32,6 @@ let deps: ZhangheXingSkillDeps
 export function initZhangheXingSkills(d: ZhangheXingSkillDeps): void {
     deps = d
 }
-
-const ctxOf = (pending: unknown): Record<string, any> =>
-    (pending as { context: Record<string, any> }).context
 
 const draw = (state: GameState, general: GeneralInstance, n: number): Card[] => {
     const drawn = drawForGeneral(state, general, n)
@@ -152,7 +150,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhanghe_xing_zhilue'
 
 /** 知略·移动：选完牌后选获得方 */
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhanghe_xing_zhilue_pick', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const cardId = (data.cardIds ?? [])[0] ?? data.cardId
     const owners = (ctx.zhanghe_xing_zhilue_cardOwners as Record<string, number>) ?? {}
@@ -181,7 +179,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhanghe_xing_zhilue_pick', 
 
 /** 知略：目标选择（视为【杀】的目标 / 移动牌的获得方） */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhanghe_xing_zhilue_target', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const targetIdx = data.targetIndex as number | undefined
     if (targetIdx === undefined || !state.generals[targetIdx]?.alive) return
@@ -218,7 +216,7 @@ export function maybeZhangliaoXingWeifeng(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangliao_xing_weifeng', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const cands = (ctx.zhangliao_xing_weifeng_targets as number[]) ?? []
@@ -255,7 +253,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangliao_xing_weife
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhangliao_xing_weifeng', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const picks = [...new Set((data.targetIndices ?? (data.targetIndex !== undefined ? [data.targetIndex] : []))
         .filter((i: number) => ((ctx.candidateIndices as number[]) ?? []).includes(i)))]
@@ -515,7 +513,7 @@ const runShenshi: SkillHandler = (state, general) => {
 registerSkillHandler('kuailiang_shenshi', runShenshi)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'kuailiang_shenshi_choose', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const picks = [...new Set((data.targetIndices ?? (data.targetIndex !== undefined ? [data.targetIndex] : []))
         .filter((i: number) => ((ctx.candidateIndices as number[]) ?? []).includes(i)))]
@@ -584,15 +582,15 @@ export function maybeXujingBoming(state: GameState, general: GeneralInstance): v
             candidateIndices: state.generals.map((g, i) => ({ g, i })).filter(({ g }) => g.alive).map(({ i }) => i),
             multi: true,
             maxPicks: maxPick,
-            bomingX: sameCount,
+            xujing_boming_x: sameCount,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xujing_boming', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const x = (ctx.bomingX as number) ?? 0
+    const x = ctx.xujing_boming_x ?? 0
     const picks = [...new Set((data.targetIndices ?? (data.targetIndex !== undefined ? [data.targetIndex] : []))
         .filter((i: number) => ((ctx.candidateIndices as number[]) ?? []).includes(i)))]
     for (const idx of picks) {

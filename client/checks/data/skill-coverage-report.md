@@ -4,31 +4,33 @@
 
 ## 总览
 
-- 技能总数：**1065**
-- 已进入条款表：**685 / 1065**（64.3%）
-- 条款总数：**1310**（asserted 1265 / engine 4 / partial 0 / pending 40）
+- 技能总数：**1169**
+- 已进入条款表：**797 / 1169**（68.2%）
+- 条款总数：**1516**（asserted 0 / engine 0 / partial 0 / pending 0）
 
 ## 各维度覆盖
 
 | 维度 | 覆盖技能数 | 技能覆盖率 | 条款数 |
 | --- | ---: | ---: | ---: |
-| 时机 | 176 | 16.5% | 196 |
-| 次数 | 244 | 22.9% | 254 |
-| 数值 | 91 | 8.5% | 101 |
-| 目标 | 27 | 2.5% | 33 |
-| 条件 | 62 | 5.8% | 72 |
-| 选牌 | 31 | 2.9% | 31 |
-| 选项 | 44 | 4.1% | 61 |
-| 效果 | 174 | 16.3% | 290 |
-| 转化 | 28 | 2.6% | 29 |
-| 可选 | 238 | 22.3% | 242 |
+| 时机 | 204 | 17.5% | 225 |
+| 次数 | 265 | 22.7% | 274 |
+| 数值 | 107 | 9.2% | 118 |
+| 目标 | 32 | 2.7% | 38 |
+| 条件 | 69 | 5.9% | 80 |
+| 选牌 | 42 | 3.6% | 44 |
+| 选项 | 49 | 4.2% | 67 |
+| 效果 | 261 | 22.3% | 393 |
+| 转化 | 29 | 2.5% | 30 |
+| 可选 | 240 | 20.5% | 244 |
 
 ## 技能 × 维度明细
 
 | 技能 | 武将 | 时机 | 次数 | 数值 | 目标 | 条件 | 选牌 | 选项 | 效果 | 转化 | 可选 | 合计 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| （） | - | · | · | · | · | · | · | · | · | · | · | 2 |
 | ☆胆卫（zhuji_sp_danwei） | zhuji_sp | 1 | 1 | · | · | · | · | · | 1 | · | · | 3 |
 | ☆辅汉（liyan_fuhan） | liyan | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| ☆沙舞（laiyinger_shawu） | laiyinger | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | ☆神威（lvlingqi_shenwei） | lvlingqi | · | · | · | · | · | · | · | 2 | · | · | 2 |
 | ☆挑衅（tiaoxin） | xumu | · | 1 | · | · | · | · | · | 1 | · | · | 2 |
 | ☆无双（lvlingqi_wushuang） | lvlingqi | · | · | · | · | · | · | · | 2 | · | · | 2 |
@@ -38,10 +40,12 @@
 | ☆自矜（zhugejin_mou_ziqing） | zhugejin_mou | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 安国（zhuzhi_anguo） | zhuzhi_jie | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
 | 安国（zhuzhi_sp_anguo） | zhuzhi_sp | · | 1 | · | · | 1 | · | · | 2 | · | · | 4 |
+| 安境（huzun_anjing） | huzun | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 安辽（gongsundu_anliao） | gongsundu | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 安恤（bulianshi_anxu） | bulianshi_jie | · | 2 | · | · | 1 | · | · | 3 | · | 1 | 7 |
 | 岸然（wangchen_zu_anran） | wangchen_zu | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 按祚（feishi_anzuo） | feishi | · | · | 1 | · | · | · | · | · | · | · | 1 |
+| 暗计（jiangwei_sp_anji） | jiangwei_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 暗流（lutan_zu_anliu） | lutan_zu | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 暗织（xuelingyun_anzhi） | xuelingyun | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 鏖刃（zhangyi_aoren） | zhangyi | · | 1 | · | · | · | · | · | · | · | · | 1 |
@@ -57,6 +61,8 @@
 | 保族（zhonghui_zu_baozu） | zhonghui_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 保族（zhongyao_zu_baozu） | zhongyao_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 保族（zhongyan_zu_baozu） | zhongyan_zu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 暴喝（zhangfei_sp_baohe） | zhangfei_sp | 1 | · | · | · | · | · | · | · | · | · | 1 |
+| 暴虐（dongzhuo_baonue） | dongzhuo | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 暴袭（dongzhuo_xing_baoxi） | dongzhuo_xing | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 卑势（xunchen_zu_beishi） | xunchen_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 悲歌（caiwenji_jie_beige） | caiwenji_jie | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -64,7 +70,8 @@
 | 备诛（sunjun_beizhu） | sunjun | 1 | · | · | 1 | 1 | · | 1 | 1 | · | · | 5 |
 | 背誓（simayi_shan_beishi） | simayi_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 奔袭（wuyi_benxi） | wuyi | 1 | · | · | · | · | · | · | 2 | · | 1 | 4 |
-| 贲育（chengyu_benyu） | chengyu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 贲育（chengyu_benyu） | chengyu | 1 | · | · | · | · | · | · | 2 | · | · | 3 |
+| 贲育（chengyu_sp_benyu） | chengyu_sp | 1 | · | · | · | · | · | · | 3 | · | · | 4 |
 | 崩坏（dongzhuo_banghuai） | dongzhuo | · | · | · | · | · | · | · | · | · | · | 0 |
 | 笔伐（chenlin_bifa） | chenlin | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
 | 笔心（zhangzhi_bixin） | zhangzhi | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -86,21 +93,24 @@
 | 驳龙（wangling_zu_bolong） | wangling_zu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 博览（zhongyan_bolan） | zhongyan | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 博名（xujing_boming） | xujing | · | · | · | · | · | · | · | · | · | · | 0 |
-| 博洽（xunxu_boqia） | xunxu | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 博洽（xunxu_boqia） | xunxu | · | · | · | · | 1 | · | · | 1 | · | · | 2 |
 | 博图（lvmeng_sp_botu） | lvmeng_sp | 1 | 1 | · | · | · | · | · | · | · | · | 2 |
 | 博图（lvmeng_jie_botu） | lvmeng_jie | 1 | 1 | · | · | 1 | · | · | · | · | 1 | 4 |
 | 补益（wuguotai_jie_buyi） | wuguotai_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 不屈（zhoutai_buqu） | zhoutai | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 才鉴（xinxianying_caijian） | xinxianying | · | 1 | 1 | · | · | · | · | · | · | · | 2 |
 | 才瑕（xujing_sp_caixia） | xujing_sp | · | · | · | · | · | · | · | · | · | · | 0 |
+| 残肆（zerong_cansi） | zerong | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 藏器（simayi_jing_cangqi） | simayi_jing | · | · | · | · | · | · | · | · | · | · | 0 |
 | 藏心（luyusheng_cangxin） | luyusheng | · | · | · | · | · | · | · | · | · | · | 0 |
 | 藏拙（wolong_jie_cangzhuo） | wolong_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 谗逆（yanfuren_sp_channi） | yanfuren_sp | · | 1 | · | · | · | 1 | · | · | · | · | 2 |
 | 谄谀（luxun_sp_chanju） | luxun_sp | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
 | 掣政（sunliang_jie_chezheng） | sunliang_jie | · | · | · | · | 1 | · | · | 1 | · | · | 2 |
 | 沉雅（wanghun_zu_chenya） | wanghun_zu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 陈情（caiwenji_sp_chenqing） | caiwenji_sp | · | 1 | 1 | · | · | · | · | · | · | 1 | 3 |
 | 称贤（zhenji_shan_chengxian） | zhenji_shan | · | 1 | · | · | · | · | · | · | · | · | 1 |
-| 称象（caochong_shu_chengxiang） | caochong_shu | 1 | · | · | · | · | · | · | · | · | · | 1 |
+| 称象（caochong_shu_chengxiang） | caochong_shu | 1 | · | 1 | · | 1 | · | · | · | · | · | 3 |
 | 称象（caochong_chengxiang） | caochong_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 成略（xuyou_chenglue） | xuyou | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 成章（caozhi_jie_chengzhang） | caozhi_jie | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -113,23 +123,28 @@
 | 乘流（wangjun_chengliu） | wangjun | · | · | · | · | · | · | · | · | · | · | 0 |
 | 乘流（wangjun_shan_chengliu） | wangjun_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 惩凶（zhangbu_chengxiong） | zhangbu | 1 | · | 1 | 1 | · | · | · | 2 | · | · | 5 |
-| 鸱张（huangzu_chizhang） | huangzu | 1 | · | · | · | · | · | · | · | · | · | 1 |
-| 驰阵（zhugeshan_chizhen） | zhugeshan | · | · | 1 | · | · | · | · | · | · | · | 1 |
+| 鸱张（huangzu_chizhang） | huangzu | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
+| 驰阵（zhugeshan_chizhen） | zhugeshan | · | · | 1 | · | · | · | 1 | · | · | · | 2 |
 | 持纲（sunquan_shen_chigang） | sunquan_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 冲阵（zhaoyun_sp_chongzhen） | zhaoyun_sp | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 崇信（yanghu_chongxin） | yanghu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 仇决（wenyang_qiujue） | wenyang | · | · | · | · | · | · | · | · | · | · | 0 |
+| 仇讨（yanrou_choutao） | yanrou | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 仇隙（chenzhi_chouxi） | chenzhi | 1 | · | 1 | 1 | · | · | · | · | · | · | 3 |
 | 筹策（xizhicai_chouce） | xizhicai | 1 | · | · | · | 1 | · | · | 3 | · | · | 5 |
 | 畜鸣（chengji_chuming） | chengji | 2 | · | · | · | · | · | · | 1 | · | · | 3 |
 | 穿屋（zhanghua_chuanwu） | zhanghua | · | · | · | · | · | · | · | · | · | · | 0 |
+| 穿心（zhangren_chuanxin） | zhangren | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 传舆（hulie_chuanyu） | hulie | 1 | · | · | · | · | · | · | 3 | · | · | 4 |
 | 醇醪（chengpu_chunlao） | chengpu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 醇醪（chengpu_jie_chunlao） | chengpu_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 辞虑（zhupeilan_cilv） | zhupeilan | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 伺锋（caozhen_shi_sifeng） | caozhen_shi | 3 | · | · | · | · | · | 2 | 3 | · | · | 8 |
 | 伺攻（huojun_sigong） | huojun | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 从风（luxun_sp_congfeng） | luxun_sp | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
 | 从谏（zhangxiu_congjian） | zhangxiu | 1 | · | 2 | · | · | · | · | · | · | · | 3 |
 | 从势（chengui_congshi） | chengui | · | · | · | · | · | · | · | · | · | · | 0 |
+| 促狭（yanliang_xing_cuxia） | yanliang_xing | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 猝袭（zhangliao_shen_cuxi） | zhangliao_shen | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 催进（lejiu_cuijin） | yuejiu | 1 | 1 | · | · | · | · | · | 3 | · | · | 5 |
 | 摧冰（zhugedan_shan_cuibing） | zhugedan_shan | · | · | · | · | · | · | · | 1 | · | · | 1 |
@@ -139,13 +154,14 @@
 | 寸目（pengyang_cunmu） | pengyang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 寸目（xuyou_cunmu） | xuyou | · | · | · | · | · | · | · | · | · | · | 0 |
 | 带砺（luoxian_daili） | luoxian | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 待劳（luxun_mou_dailao） | luxun_mou | · | · | · | · | · | · | · | · | · | · | 0 |
+| 待劳（luxun_shan_dailao） | luxun_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 耽道（xunshuang_zu_dandao） | xunshuang_zu | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 耽意（xizheng_danyi） | xizheng | · | · | · | · | · | · | · | · | · | · | 0 |
 | 胆守（zhuran_danshou） | zhuran_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 弹雀（wangmingshan_zu_dianque） | wangmingshan_zu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 当先（liaohua_dangxian） | liaohua | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 荡尘（dingfeng_xing_dangchen） | dingfeng_xing | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
+| 荡异（simazhao_dangyi） | simazhao | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 蹈节（xunyu_zu_daojie） | xunyu_zu | · | · | · | · | · | · | 1 | · | · | · | 1 |
 | 蹈节（xunyou_zu_daojie） | xunyou_zu | · | · | · | · | · | · | 1 | · | · | · | 1 |
 | 蹈节（xunshuang_zu_daojie） | xunshuang_zu | 1 | · | · | · | · | · | · | · | · | · | 1 |
@@ -182,7 +198,6 @@
 | 独断（lusu_mou_duduan） | lusu_mou | 1 | 1 | · | · | · | · | · | · | · | 1 | 3 |
 | 独锋（lingcao_dufeng） | lingcao | · | · | · | · | · | · | · | · | · | · | 0 |
 | 黩武（zhugeke_duwu） | zhugeke | · | · | · | · | · | · | · | · | · | · | 0 |
-| 渡江（lvmeng_mou_dujiang） | lvmeng_mou | · | · | · | · | · | · | · | · | · | · | 0 |
 | 蠹害（zhangrang_xing_duhai） | zhangrang_xing | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 短兵（dingfeng_duanbing） | dingfeng | · | · | · | 1 | · | · | · | · | · | · | 1 |
 | 短兵（dingfeng_jie_duanbing） | dingfeng_jie | · | · | 1 | 1 | · | · | · | · | · | · | 2 |
@@ -195,9 +210,7 @@
 | 对辩（jianggan_sp_duibian） | jianggan_sp | · | · | 1 | · | · | · | · | · | · | 1 | 2 |
 | 遁迹（xunguan_zu_dunji） | xunguan_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 遁世（guanning_dunshi） | guanning | 3 | · | · | · | · | · | 2 | 1 | · | · | 6 |
-| 夺荆（lvmeng_mou_duojing） | lvmeng_mou | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 夺锐（zhangliao_shen_duorui） | zhangliao_shen | · | · | · | · | · | · | · | · | · | · | 0 |
-| 夺首（guanyu_mou_duoshou） | guanyu_mou | · | 1 | · | · | · | · | · | 5 | · | · | 6 |
 | 恶荐（xujing_ejian） | xujing | · | · | · | · | · | · | · | · | · | · | 0 |
 | 恩怨（fazheng_jie_enyuan） | fazheng_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 法恩（chenqun_faen） | chenqun | · | · | · | · | · | · | · | · | · | 1 | 1 |
@@ -210,12 +223,14 @@
 | 反馈（simayi_fankui） | simayi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 返势（caoshuang_mou_fanshi） | caoshuang_mou | · | · | · | · | · | · | · | · | · | · | 0 |
 | 返乡（sp_sunshangxiang_fanxiang） | sunshangxiang_sp | · | · | · | · | · | · | · | · | · | · | 0 |
+| 方统（zhangliang_fangtong） | zhangliang | 1 | · | 1 | · | · | · | · | · | · | · | 2 |
 | 芳踪（huaman_fangzong） | huaman | 1 | · | 1 | 2 | 1 | · | · | · | · | · | 5 |
 | 放权（liushan_jie_fangquan） | liushan_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 放逐（caopi_jie_fangzhu） | caomao_sp | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 放逐（simayi_shen_fangzhu） | simayi_shen | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 飞白（zhangzhi_feibai） | zhangzhi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 飞军（wangping_feijun） | wangping | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 绯祸（diaochan_shen_feihuo） | diaochan_shen | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 分钗（xuncan_zu_fenchai） | xuncan_zu | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 分敌（zhujun_shan_fendi） | zhujun_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 纷势（zhuge_zu_fenshi） | zhugezhan_zu | · | 1 | · | · | · | · | · | · | · | · | 1 |
@@ -233,15 +248,18 @@
 | 奋钺（huangfusong_fenyue） | huangfusong | 1 | · | 1 | · | · | · | · | · | · | · | 2 |
 | 忿肆（caomao_fensi） | caomao | · | · | · | · | · | · | · | · | · | · | 0 |
 | 丰积（chendeng_fengji） | chendeng | · | · | · | · | · | · | · | · | · | · | 0 |
+| 丰姿（wangrong_fengzi） | wangrong | 1 | 1 | · | · | · | · | · | · | · | · | 2 |
 | 封乡（liuyong_fengxiang） | liuyong | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 讽言（dingfuren_fengyan） | dingfuren | · | 1 | · | · | · | · | · | 2 | · | · | 3 |
 | 凤燎（pangtong_shen_fengliao） | pangtong_shen | 1 | · | · | · | · | · | · | 2 | · | · | 3 |
 | 奉贽（zhuzhi_sp_fengzhi） | zhuzhi_sp | 1 | 1 | · | · | · | · | · | 2 | · | · | 4 |
 | 伏间（caoying_fujian） | caoying | · | · | · | · | · | · | · | · | · | · | 0 |
 | 伏枥（liaohua_fuxi） | liaohua | 1 | · | · | · | · | · | · | · | · | · | 1 |
+| 伏匿（zhangren_funi） | zhangren | 1 | · | · | · | · | · | · | 1 | · | · | 2 |
 | 伏骑（quyi_fuqi） | quyi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 伏枭（simayi_sp_fuxiao） | simayi_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 伏诛（xushi_fuzhu） | xushi | 1 | · | · | · | 1 | · | · | 1 | · | 1 | 4 |
+| 佛宗（zerong_fozong） | zerong | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 扶摇（zhugeguo_zu_fuyao） | zhugeguo_zu | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 扶援（chendeng_sp_fuyuan） | chendeng_sp | 1 | · | · | · | 1 | · | · | 1 | · | · | 3 |
 | 抚悼（dingfuren_fudao） | dingfuren | 1 | · | · | · | · | · | · | 2 | · | · | 3 |
@@ -255,6 +273,7 @@
 | 附袭（mouzhangxiu_fuxi） | zhangxiu_mou | 1 | · | · | · | · | · | 2 | · | · | · | 3 |
 | 复难（xuezong_funan） | xuezong | · | · | · | · | · | · | · | · | · | · | 0 |
 | 赋绘（xuwen_fuhui） | xuwen | · | 1 | · | · | · | · | · | 2 | · | · | 3 |
+| 赋颂（wangrong_fusong） | wangrong | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 覆斗（caoshuang_mou_fudou） | caoshuang_mou | · | · | · | · | · | · | · | · | · | · | 0 |
 | 覆火（pangtong_fuhuo） | pangtong | · | · | · | · | · | · | · | · | · | · | 0 |
 | 覆阵（wenyang_sp_fuzhen） | wenyang_sp | · | · | · | · | · | · | · | · | · | 1 | 1 |
@@ -284,7 +303,9 @@
 | 观象（guanlu_guanxiang） | guanlu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 观星（zhugeliang_guanxing） | jiangwei | · | · | · | · | · | · | · | · | · | · | 0 |
 | 观星（zhugeliang_jie_guanxing） | jiangwei_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 冠武（guanyu_mou_guanwu） | guanyu_mou | · | · | 1 | · | · | · | · | 1 | · | · | 2 |
 | 犷骜（wenqin_kuangao） | wenqin | · | · | · | · | · | · | · | · | · | · | 0 |
+| 闺忌（sunshangxiang_xing_guiji） | sunshangxiang_xing | · | 1 | · | · | · | · | · | 1 | · | · | 2 |
 | 瑰杰（tianfeng_guijie） | tianfeng | · | · | · | · | · | · | · | · | 1 | 1 | 2 |
 | 鬼才（simayi_guicai） | simayi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 鬼才（simayi_jing_guicai） | simayi_jing | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -294,7 +315,6 @@
 | 贵相（wuxian_zu_guixiang） | wuxian_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 国色（daqiao_guose） | daqiao | · | · | · | · | · | · | · | · | · | · | 0 |
 | 国色（daqiao_jie_guose） | daqiao_jie | · | 1 | · | · | · | · | · | · | · | · | 1 |
-| 国色（daqiao_mou_guose） | daqiao_mou | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 帼武（lvlingqi_guowu） | lvlingqi | 1 | · | · | · | · | · | · | 3 | · | · | 4 |
 | 果毅（luoxian_sp_guoyi） | luoxian_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 过论（pangtong_sp_guolun） | pangtong_sp | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
@@ -306,7 +326,11 @@
 | 好施（lusu_jie_haoshi） | lusu_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 昊宠（qinlang_sp_haochong） | qinlang_sp | 1 | · | 1 | · | · | · | 2 | 2 | · | 1 | 7 |
 | 合击（wujing_heji） | wujing | · | · | · | · | · | · | · | · | · | · | 0 |
+| 和洽（pangdegong_heqia） | pangdegong | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 和衷（feiyi_hezhong） | feiyi | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 横槊（caocao_hengshuo） | caocao | · | · | · | · | · | · | · | 2 | · | · | 2 |
+| 横槊（caocao_jie_hengshuo） | caocao_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 横野（lvmeng_mou_hengye） | lvmeng_mou | 1 | · | 1 | · | · | · | · | 1 | · | · | 3 |
 | 横征（dongzhuo_hengzheng） | dongzhuo | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 弘德（buzhi_hongde） | buzhi | · | · | 1 | · | · | · | · | · | · | 1 | 2 |
 | 弘雅（zhugejin_xing_hongya） | zhugejin_xing | · | 1 | 1 | · | 1 | · | · | · | · | 1 | 4 |
@@ -315,15 +339,17 @@
 | 弘援（zhugejin_jie_hongyuan） | zhugejin_jie | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 红颜（xiaoqiao_hongyan） | xiaoqiao | · | · | · | · | · | · | · | · | 1 | · | 1 |
 | 红颜（xiaoqiao_jie_hongyan） | xiaoqiao_jie | · | · | · | · | · | · | · | · | 1 | · | 1 |
-| 鸿举（guanqiujian_hongju） | guanqiujian | · | · | · | · | · | · | · | · | · | · | 0 |
+| 鸿举（guanqiujian_hongju） | guanqiujian | · | · | · | · | · | 1 | · | · | · | 1 | 2 |
 | 厚德（zhugejin_mou_houde） | zhugejin_mou | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 虎啸（guanyinping_huxiao） | guanyinping | · | 1 | 1 | · | · | · | · | · | · | · | 2 |
+| 化萍（laiyinger_huaping） | laiyinger | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 怀兵（liufeng_sp_huaibing） | liufeng_sp | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
 | 怀橘（luji_huaiyu） | luji | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 怀异（gongsunyuan_jie_huaiyi） | gongsunyuan_jie | · | · | · | · | · | · | · | 1 | · | 1 | 2 |
+| 怀异（gongsunyuan_jie_huaiyi） | gongsunyuan_jie | · | 1 | · | · | · | · | · | 1 | · | 1 | 3 |
 | 怀远（yanghu_huaiyuan） | yanghu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 缓释（zhugejin_huanshi） | zhugejin | · | · | · | · | · | · | · | · | · | · | 0 |
 | 缓释（zhugejin_jie_huanshi） | zhugejin_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 黄天（zhangjiao_jie_huangtian） | zhangjiao_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 惶汗（zhongyu_zu_huanghan） | zhongyu_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 恢拓（caorui_huituo） | caorui | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 挥毫（zhongyao_sp_huihao） | zhongyao_sp | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -339,6 +365,7 @@
 | 火厄（mifang_huoe） | mifang | · | · | · | · | · | · | · | 1 | · | 1 | 2 |
 | 火计（wolong_jie_huoji） | wolong_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 祸首（menghuo_jie_huoshou） | menghuo_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 惑众（weifeng_huozhong） | weifeng | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 击虚（menghuo_mou_jixu） | menghuo_mou | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 积善（liubei_shan_jishan） | liubei_shan | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 积粟（zaozhi_jisu） | zaozhi | 1 | · | · | · | · | · | · | · | · | · | 1 |
@@ -346,14 +373,18 @@
 | 稽疑（guanlu_jiyi） | guanlu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 激昂（sunce_jiang） | sunce | · | · | · | · | · | · | · | · | · | · | 0 |
 | 激昂（sunce_jie_jiang） | sunce_jie | · | · | · | · | · | · | · | · | · | · | 0 |
-| 激将（liubei_jie_jijiang） | liubei_jie | · | 1 | · | · | · | · | 1 | · | 1 | · | 3 |
+| 激将（liubei_jijiang） | liubei | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 激将（liubei_jie_jijiang） | liubei_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 激峭（sunyi_jiqiao） | sunyi | 1 | · | · | · | · | · | · | 4 | · | · | 5 |
+| 吉占（wangrong_jizhan） | wangrong | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 极略（simayi_shen_jilue） | simayi_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 极奢（cenhun_jishe） | cenhun | · | · | · | · | · | · | · | · | · | · | 0 |
 | 急辩（jianggan_mou_jibian） | jianggan_mou | · | · | · | · | · | · | · | · | · | · | 0 |
 | 急攻（guotu_jie_jigong） | guotu_jie | · | · | 1 | · | · | · | · | · | · | 1 | 2 |
 | 急救（huatuo_jijiu） | huatuo | · | · | · | · | · | · | · | · | · | · | 0 |
 | 急袭（dengai_jixi） | dengai | · | · | · | · | · | · | · | · | · | · | 0 |
+| 集军（shu_zhangliang_jijun） | shu_zhangliang | · | 1 | 1 | · | · | · | · | · | · | · | 2 |
+| 集军（zhangliang_jijun） | zhangliang | 1 | · | · | · | · | · | 1 | · | · | · | 2 |
 | 集智（huangyueying_jizhi） | huangyueying | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 集智（huangyueying_jie_jizhi） | huangyueying_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 集智（simayi_shen_jizhi） | simayi_shen | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -386,6 +417,8 @@
 | 谏征（qinmi_jianzheng） | qinmi | 1 | · | · | · | 2 | · | · | 3 | · | · | 6 |
 | 谏直（yangci_zu_jiandzhi） | yangci_zu | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 将驰（caozhang_jiangchi） | caozhang | 1 | · | 1 | · | · | · | · | · | · | · | 2 |
+| 骄豪（sunshangxiang_xing_jiaohao） | sunshangxiang_xing | 1 | · | · | · | · | · | · | · | · | · | 1 |
+| 骄矜（sunluban_jie_jiaojin） | sunluban_jie | 1 | · | · | · | · | · | · | 1 | · | · | 2 |
 | 骄恣（quyi_jiaozi） | quyi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 矫节（zhugedan_zu_jiaojie） | zhugedan_zu | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 矫诏（simayi_jing_jiaozhao） | simayi_jing | · | · | · | · | · | · | · | · | 1 | · | 1 |
@@ -410,18 +443,22 @@
 | 解烦（handang_jiefan） | handang_jie | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
 | 解围（caoren_mou_jiewei） | caoren_mou | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 解悬（wangyun_zu_jiexuan） | wangyun_zu | · | 1 | · | · | 1 | · | · | 1 | 2 | · | 5 |
+| 解阵（huangchengyan_jiezhen） | huangchengyan | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 诫节（xinxianying_jieji） | xinxianying | 1 | 1 | · | · | · | · | · | · | · | · | 2 |
 | 诫厉（zhongyao_zu_jieli） | zhongyao_zu | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 诫训（xuezong_jiexun） | xuezong | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 金烬（xizhicai_mou_jinjin） | xizhicai_mou | · | · | · | · | · | · | · | · | · | · | 0 |
 | 金汤（wenpin_sp_jintang） | wenpin_sp | 1 | · | · | · | 2 | · | · | · | · | · | 3 |
 | 矜谨（qinlang_sp_jinjin） | qinlang_sp | · | 1 | 1 | · | · | 1 | · | · | · | 1 | 4 |
+| 矜名（yuanshu_mou_jinming） | yuanshu_mou | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 尽瘁（jiangwan_jing_jincui） | jiangwan_jing | · | · | · | · | · | · | · | · | · | · | 0 |
-| 锦帆（xingganning_jinfan） | xingganning | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 锦帆（xingganning_jinfan） | xingganning | · | · | · | · | · | 1 | · | · | · | 1 | 2 |
 | 进谏（luotong_jinjian） | luotong | · | · | · | · | · | · | · | · | · | · | 0 |
 | 进趋（wangji_jinqu） | wangji | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 进趋（wangji_jie_jinqu） | wangji_jie | · | · | · | · | · | · | · | 1 | · | 1 | 2 |
 | 烬灭（xuyou_sp_jinmie） | xuyou_sp | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 禁酒（gaoshun_jinjiu） | gaoshun_jie | · | · | · | · | 1 | · | · | · | 1 | · | 2 |
+| 惊惧（caofang_jingju） | caofang | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 惊雷（zhangjiao_shan_jinglei） | zhangjiao_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 精策（guohuai_jingce） | guohuai_jie | 1 | · | 1 | · | · | · | · | · | · | 1 | 3 |
 | 精舟（caimao_jingzhou） | caimao | · | · | 1 | · | · | · | · | 2 | · | 1 | 4 |
@@ -429,39 +466,45 @@
 | 酒色（dongzhuo_jiuse） | dongzhuo | · | · | · | · | · | · | · | · | · | · | 0 |
 | 酒诗（caozhi_jie_jiushi） | caomao_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 救主（zhaoyun_jiuzhu） | zhaoyun_jing | · | · | · | · | · | · | · | · | · | · | 0 |
+| 举才（caopi_jie_jucai） | caopi_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 举策（luotong_mou_juce） | luotong_mou | 1 | · | · | 1 | · | · | · | 1 | · | · | 3 |
 | 巨贾（mizhu_jujia） | mizhu | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 巨象（zhurong_juxiang） | zhurong_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 拒降（zhujun_shan_jujiang） | zhujun_shan | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
 | 拒战（yanyan_juzhan） | yanyan | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 拒战（yanyan_jie_juzhan） | yanyan_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 倨傲（guanyu_mou_juao） | guanyu_mou | · | 1 | · | 1 | · | · | · | 1 | · | · | 3 |
 | 据守（caoren_mou_jushou） | caoren_mou | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 据土（liuzhang_mou_jutu） | liuzhang_mou | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 捐生（zhugeshan_junsheng） | zhugeshan | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 捐往（zhangni_juanwang） | zhangni | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 狷急（renwan_juanji） | renwan | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 狷狭（yangyi_xiaan） | yangyi | · | · | · | · | · | · | · | · | · | · | 0 |
+| 隽谋（luxun_mou_junmou） | luxun_mou | 2 | · | · | · | · | · | · | 6 | 1 | · | 9 |
 | 决仇（madai_xing_juechou） | madai_xing | · | · | · | · | · | · | · | · | · | · | 0 |
 | 决进（caomao_sp_juejin） | caomao_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 决讨（caomao_juetao） | caomao | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 绝策（liru_juece） | liru | · | · | · | · | · | · | · | · | · | · | 0 |
 | 绝地（zumao_juedi） | zumao | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 绝境（zhaoyun_shen_juejing） | zhaoyun_shen | · | · | 1 | · | · | · | · | 1 | · | · | 2 |
-| 绝烈（sunjian_shan_juelie） | sunjian_shan | · | · | · | · | · | · | · | · | · | · | 0 |
+| 绝忾（wufu_juekai） | wufu | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 绝烈（sunjian_shan_juelie） | sunjian_shan | 1 | · | 1 | · | · | · | · | · | · | · | 2 |
 | 绝情（zhangchunhua_jueqing） | zhangchunhua_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 绝途（yangzhong_zu_juetu） | yangzhong_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 绝围（lujing_zu_juewei） | lujing_zu | · | 2 | · | · | · | · | 2 | · | · | 1 | 5 |
 | 爵制（peixiu_juezhi） | peixiu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 军屯（dengai_sp_juntun） | dengai_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 峻攻（gaolan_jungong） | gaolan | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 峻刑（manchong_junxing） | manchong_jie | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 峻刑（manchong_junxing） | manchong_jie | · | 1 | · | · | · | 1 | · | · | · | · | 2 |
 | 开济（wangchang_zu_kaiji） | wangchang_zu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 慨公（lidian_ji_kaigong） | lidian_ji | · | 1 | · | · | 1 | · | · | · | · | 1 | 3 |
 | 看破（wolong_jie_kanpo） | wolong_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 慷忾（caoang_kangkai） | caoang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 亢锐（zhangyi_sp_kangrui） | zhangyi_sp | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 亢勇（dianwei_mou_kangyong） | dianwei_mou | 1 | · | · | · | · | · | · | 1 | · | · | 2 |
+| 抗明（luotong_mou_kangming） | luotong_mou | 1 | · | 2 | · | · | · | 1 | · | · | · | 4 |
 | 克己（lvmeng_sp_keji） | lvmeng_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 克己（lvmeng_jie_keji） | lvmeng_jie | · | · | · | · | · | · | · | · | · | · | 0 |
-| 克己（lvmeng_mou_keji） | lvmeng_mou | · | 1 | · | · | 1 | 1 | · | · | · | 1 | 4 |
 | 恪守（lukang_keshou） | lukang | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 空城（zhugeliang_kongcheng） | zhugeliang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 空城（zhugeliang_shi_kongcheng） | zhugeliang_shi | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -476,8 +519,9 @@
 | 匡谏（lukang_shan_kuangjian） | lukang_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 狂暴（shenlvbu_kuangbao） | lvbu_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 狂骨（weiyan_kuanggu） | weiyan | · | · | · | · | · | · | · | · | · | · | 0 |
+| 狂战（dianwei_mou_kuangzhan） | dianwei_mou | · | 1 | 1 | · | · | · | · | 2 | · | · | 4 |
 | 溃诛（sunliang_jie_kuizhu） | sunliang_jie | 1 | 1 | 1 | 1 | 1 | · | · | 1 | · | · | 6 |
-| 馈珠（lisu_kuizhu） | lisu | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 馈珠（lisu_kuizhu） | lisu | · | · | · | · | · | 1 | · | · | · | 1 | 2 |
 | 鹍浴（pangtong_shen_kunyu） | pangtong_shen | 1 | · | · | · | · | · | · | 2 | · | · | 3 |
 | 困奋（jiangwei_mou_kunfen） | jiangwei_mou | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 阑干（zhugedan_shan_langan） | zhugedan_shan | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -488,11 +532,13 @@
 | 离间（diaochan_lijian） | diaochan | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 离论（wangguang_zu_lilun） | wangguang_zu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 离叛（xuyou_sp_lipan） | xuyou_sp | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 礼赂（caosong_lilu） | caosong | · | · | · | · | · | · | · | 3 | · | · | 3 |
+| 礼赂（caosong_lilu） | caosong | · | · | · | · | · | · | · | 3 | · | 1 | 4 |
 | 力激（liuzan_liji） | liuzan | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 厉行（yujin_sp_lixing） | yujin_sp | · | · | · | · | · | · | · | 1 | 1 | 1 | 3 |
+| 立军（sunce_lijun） | sunce | · | · | · | · | · | · | · | 2 | · | · | 2 |
+| 立军（sunce_jie_lijun） | sunce_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 立牧（liuyan_limu） | liuyan | · | · | · | · | · | · | · | · | · | · | 0 |
-| 利熏（lisu_lixun） | lisu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 利熏（lisu_lixun） | lisu | · | · | · | · | · | 1 | · | · | · | · | 1 |
 | 利驭（lvbu_jie_liyu） | lvbu_jie | · | · | · | · | · | · | · | 1 | · | 1 | 2 |
 | 利驭（lvbu_mou_liyu） | lvbu_mou | · | · | · | · | · | · | · | 1 | · | 1 | 2 |
 | 励战（caoren_lizhan） | caoren_sp | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -500,6 +546,7 @@
 | 连环（pangtong_lianhuan） | pangtong | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 连破（simayi_shen_lianpo） | simayi_shen | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 连营（luxun_jie_lianying） | luxun_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 连战（wenchou_xing_lianzhan） | wenchou_xing | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 连诛（dongbai_lianzhu） | dongbai | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 联对（liwan_liandui） | liwan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 联诛（wukuang_lianzhu） | wukuang | · | 1 | · | · | · | · | · | · | · | · | 1 |
@@ -518,7 +565,6 @@
 | 流兵（wujing_liubing） | wujing | · | · | · | · | · | · | · | · | · | · | 0 |
 | 流离（daqiao_liuli） | daqiao | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 流离（daqiao_jie_liuli） | daqiao_jie | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
-| 流离（daqiao_mou_liuli） | daqiao_mou | · | 1 | · | 1 | · | · | · | · | · | 1 | 3 |
 | 流矢（caoxing_liushi） | caoxing | · | · | · | · | · | · | · | · | · | · | 0 |
 | 流转（liuba_liuzhuan） | liuba | · | · | · | · | · | · | · | · | · | · | 0 |
 | 龙胆（zhaoyun_longdan） | zhaoyun_jing | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -532,8 +578,10 @@
 | 戮连（sunchen_shi_lulian） | sunchen_shi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 率俭（wangyuanji_shuaijian） | wangyuanji | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 鸾锁（pangtong_shen_luansuo） | pangtong_shen | 1 | · | · | · | 1 | · | · | 2 | · | · | 4 |
+| 乱击（yuanshao_jie_luanji） | yuanshao_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 乱武（jiaxu_luanwu） | jiaxu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 乱武（jiaxu_jie_luanwu） | jiaxu_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 掠城（zhangmancheng_luecheng） | zhangmancheng | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 裸衣（xuchu_jie_luoyi） | xuchu_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 洛神（zhenji_luoshen） | zhenji | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 洛神（zhenji_jie_luoshen） | zhenji_jie | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -549,6 +597,8 @@
 | 魅步（sunluyu_meibu） | sunluyu | 1 | · | · | · | 2 | · | · | 2 | · | 1 | 6 |
 | 盟谟（lusu_sp_mengmo） | lusu_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 盟势（lusu_mou_mengshi） | lusu_mou | · | · | · | · | · | · | · | · | · | · | 0 |
+| 迷朦（diaochan_shen_mimeng） | diaochan_shen | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 秘备（wangling_mibei） | wangling | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 秘会（diaochan_sp_mihui） | diaochan_sp | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 秘计（wangyi_miji） | wangyi | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 秘计（wangyi_jie_miji） | wangyi_jie | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -583,6 +633,7 @@
 | 穆荫（wuban_zu_muyin） | wuban_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 泥首（quhuang_nishou） | quhuang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 逆固（sunchen_shi_nigu） | sunchen_shi | · | 1 | · | · | · | · | 3 | · | · | · | 4 |
+| 匿伏（yanfuren_sp_nifu） | yanfuren_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 涅槃（pangtong_niepan） | pangtong | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 狞恶（dianwei_jie_ninge） | dianwei_jie | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 凝准（linglie_ningzhun） | linglie | · | 1 | · | · | · | · | · | · | · | · | 1 |
@@ -618,12 +669,14 @@
 | 奇制（wangji_qizhi） | wangji | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 奇制（wangji_jie_qizhi） | wangji_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 歧抉（yangfeng_mou_qijue） | yangfeng_mou | · | · | · | · | · | · | · | · | · | · | 0 |
+| 祈禳（zhugeguo_qirang） | zhugeguo | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 绮胄（heqi_shi_qizhou） | heqi_shi | 1 | · | · | · | · | · | · | 4 | · | · | 5 |
 | 契心（liujinliupei_qixin） | liujinliupei | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 千驹（caoxiu_qianju） | caoxiu_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 谦吞（simazhao_qiantun） | simazhao | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 谦逊（luxun_jie_qianxun） | luxun_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 谦雅（sunqian_qianya） | sunqian | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
-| 谦雅（sunqian_jie_qianya） | sunqian_jie | · | 1 | · | · | 1 | · | · | · | · | · | 2 |
+| 谦雅（sunqian_jie_qianya） | sunqian_jie | · | 1 | · | · | 1 | 1 | · | · | · | · | 3 |
 | 潜流（fuhuanghou_sp_qianliu） | fuhuanghou_sp | 1 | · | 1 | · | · | · | · | · | · | · | 2 |
 | 潜龙（caomao_sp_qianlong） | caomao_sp | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 潜龙（caomao_qianlong） | caomao | · | · | 1 | · | · | · | · | · | · | 1 | 2 |
@@ -642,13 +695,14 @@
 | 巧思（majun_qiaosi） | majun | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 巧织（xuelingyun_sp_qiaozhi） | xuelingyun_sp | · | · | · | · | · | · | · | 3 | · | · | 3 |
 | 切谏（quhuang_qiejian） | quhuang | 1 | · | · | · | 1 | 1 | · | 1 | · | 1 | 5 |
-| 切议（yangci_zu_qieyi） | yangci_zu | 1 | · | · | · | · | · | · | · | · | · | 1 |
+| 切议（yangci_zu_qieyi） | yangci_zu | 1 | · | · | · | 1 | · | · | · | · | · | 2 |
 | 窃听（caifuren_qieting） | caifuren | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 窃听（caifuren_jie_qieting） | caifuren_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 侵凌（liufeng_qinling） | liufeng_jie | · | 2 | · | · | · | · | · | 1 | · | · | 3 |
 | 勤国（lvdai_qinguo） | lvdai | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 勤励（wangai_qinli） | wangai | · | · | · | · | · | · | · | · | · | · | 0 |
 | 勤慎（sunziliufang_qinshen） | sunziliufang | · | · | · | · | · | · | · | · | · | · | 0 |
+| 勤王（liuchen_qinwang） | liuchen | · | · | · | · | · | · | 1 | 1 | · | · | 2 |
 | 勤学（lvmeng_jie_qinxue） | lvmeng_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 青囊（huatuo_qingnang） | huatuo | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 青囊（huatuo_jie_qingnang） | huatuo_jie | · | 1 | · | · | · | · | · | · | · | · | 1 |
@@ -662,6 +716,7 @@
 | 清俭（xiahoudun_mou_qingjian） | xiahoudun_mou | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
 | 清绝（xunshi_zu_qingjue） | xunshi_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 清励（xunshuang_zu_qingli） | xunshuang_zu | · | · | 1 | · | · | · | · | · | · | · | 1 |
+| 清谈（heyan_qingtan） | heyan | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 清约（cangci_qingyue） | cangci | 1 | 1 | · | · | 1 | · | 1 | 1 | · | · | 5 |
 | 清正（caocao_jie_qingzheng） | caocao_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 清政（huanjie_qingzheng） | huanjie | · | 1 | · | · | · | · | · | · | · | · | 1 |
@@ -679,20 +734,25 @@
 | 去疾（simalang_quji） | simalang | · | 1 | · | · | 1 | 1 | · | 1 | · | · | 4 |
 | 权道（sunquan_shen_quandao） | sunquan_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 权计（zhonghui_quanji） | zhonghui_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 权势（chenzhi_quanshi） | chenzhi | 1 | · | 1 | · | · | · | · | 1 | · | · | 3 |
 | 劝封（yanghuiyu_quanfeng） | yanghuiyu | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 却敌（wenyang_quedi） | wenyang | · | · | · | · | · | · | 1 | · | · | 1 | 2 |
 | 燃己（jiangwei_mou_ranji） | jiangwei_mou | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 燃殇（wutugu_ranshang） | wutugu | · | · | · | · | · | · | · | · | · | · | 0 |
-| 仁德（liubei_rende） | liubei | · | · | · | · | · | · | · | · | · | · | 0 |
-| 仁德（liubei_jie_rende） | liubei_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 仁德（liubei_rende） | liubei | · | · | · | · | · | 1 | · | · | · | · | 1 |
+| 仁德（liubei_jie_rende） | liubei_jie | · | · | · | · | · | 1 | · | 1 | · | · | 2 |
 | 仁善（liuzhang_mou_renshan） | liuzhang_mou | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 仁心（caochong_shu_renxin） | caochong_shu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 仁心（caochong_renxin） | caochong_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 仁政（luotong_renzheng） | luotong | · | · | · | · | · | · | · | · | · | · | 0 |
 | 忍戒（simayi_shen_renjie） | simayi_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 刃掣（zhurong_mou_renche） | zhurong_mou | · | 2 | 1 | 3 | · | · | · | 2 | · | · | 8 |
+| 任能（sunquan_renneng） | sunquan | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 任能（sunquan_sp_renneng） | sunquan_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 任能（sunquan_jing_renneng） | sunquan_jing | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 纫霜（renwan_renshuang） | renwan | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 润微（luyusheng_runwei） | luyusheng | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
+| 若愚（liushan_jie_ruoyu） | liushan_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 三陈（duyu_sanchen） | duyu | · | · | 2 | · | · | · | · | · | · | · | 2 |
 | 三恇（xunchen_zu_sankuang） | xunchen_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 散谣（masu_sanyao） | masu_jie | · | 1 | · | · | · | · | · | · | · | · | 1 |
@@ -712,10 +772,12 @@
 | 设变（xiahouyuan_shebian） | xiahouyuan_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 设伏（lvboshe_shefu） | lvboshe | · | · | · | · | · | · | · | · | · | 2 | 2 |
 | 设伏（chengong_sp_shefu） | chengong_sp | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 设伏（chengyu_shefu） | chengyu | 1 | · | · | · | · | · | · | · | · | · | 1 |
+| 设伏（chengyu_shefu） | chengyu | 1 | · | · | · | · | · | · | 2 | · | · | 3 |
+| 设伏（chengyu_sp_shefu） | chengyu_sp | 1 | · | · | · | 1 | · | · | 1 | · | 1 | 4 |
 | 射却（xingganning_sheque） | xingganning | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 神愤（lvbu_shen_shenfen） | lvbu_shen | · | 1 | · | · | · | 1 | · | · | · | · | 2 |
 | 神君（xunshu_zu_shenjun） | xunshu_zu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 神魅（diaochan_shen_shenmei） | diaochan_shen | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 神品（weiguan_shenpin） | weiguan | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 神速（xiahouyuan_shensu） | xiahouyuan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 神速（xiahouyuan_jie_shensu） | xiahouyuan_jie | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -766,7 +828,7 @@
 | 探锋（lujing_zu_tanfeng） | lujing_zu | · | 1 | · | · | · | · | · | 1 | · | · | 2 |
 | 探乱（zhurong_sp_tanluan） | zhurong_sp | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 滔乱（zhangrang_taoluan） | zhangrang | · | · | · | · | · | · | · | 1 | 1 | · | 2 |
-| 讨州（zhugejin_mou_taozhou） | zhugejin_mou | · | · | 1 | · | · | · | · | · | · | · | 1 |
+| 讨州（zhugejin_mou_taozhou） | zhugejin_mou | · | · | 1 | · | 1 | · | · | · | · | · | 2 |
 | 替身（zhangfei_tishen） | zhangfei_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 天辩（qinmi_tianbian） | qinmi | 1 | · | 1 | · | · | · | · | · | · | 1 | 3 |
 | 天妒（guojia_tiandu） | guojia | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -783,11 +845,13 @@
 | 铁骑（machao_tieqi） | machao | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 铁骑（machao_jie_tieqi） | machao_jie | 1 | · | · | · | · | · | · | 1 | · | 1 | 3 |
 | 铁骑（machao_mou_tieqi） | machao_mou | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
+| 通绝（liuyan_tongjue） | liuyan | · | 1 | · | · | · | 1 | · | 1 | · | · | 3 |
 | 同礼（zhangxuan_tongli） | zhangxuan | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 同裳（xiangchong_tongshang） | xiangchong | · | · | · | · | · | · | · | · | · | · | 0 |
 | 同协（zhaoyan_tongxie） | zhaoyan | 3 | · | 1 | 2 | 2 | · | · | 6 | · | · | 14 |
 | 同援（zhanghu_tongyuan） | zhanghu | 2 | · | · | · | · | · | · | 1 | · | · | 3 |
 | 同醉（ruanji_tongzui） | ruanji | · | · | · | · | · | · | · | · | · | · | 0 |
+| 痛悼（zhupeilan_tongdao） | zhupeilan | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 透髓（chengji_tousui） | chengji | · | · | · | · | · | 1 | · | · | · | · | 1 |
 | 突围（zhangliao_shan_tuwei） | zhangliao_shan | · | · | · | · | · | 1 | · | · | · | · | 1 |
 | 突袭（zhangliao_tuxi） | zhangliao | · | · | · | · | · | · | · | · | · | 1 | 1 |
@@ -800,7 +864,7 @@
 | 推锋（litong_jie_tuifeng） | litong_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 侻失（pengyang_tuishi） | pengyang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 蜕骨（simayi_shan_tuigu） | simayi_shan | · | · | · | · | · | · | · | · | · | · | 0 |
-| 屯储（lifeng_tunchu） | lifeng | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 屯储（lifeng_tunchu） | lifeng | · | · | · | · | · | 1 | · | · | · | 1 | 2 |
 | 屯江（liuqi_tunjiang） | liuqi | 1 | · | 1 | · | 1 | · | · | · | · | 1 | 4 |
 | 屯江（liuqi_sp_tunjiang） | liuqi_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 屯田（dengai_tuntian） | dengai | · | · | · | · | · | · | · | · | · | 1 | 1 |
@@ -814,22 +878,27 @@
 | 忘隙（lidian_wangxi） | lidian | · | · | · | · | · | · | · | · | · | · | 0 |
 | 忘隙（lidian_jie_wangxi） | lidian_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 望族（chendeng_sp_wangzu） | chendeng_sp | · | 1 | · | · | · | · | · | 1 | · | · | 2 |
+| 危坠（caofang_weizhui） | caofang | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 威风（zhangliao_xing_weifeng） | zhangliao_xing | · | · | · | · | · | · | · | · | · | · | 0 |
 | 威抚（qianzhao_weifu） | qianzhao | · | · | · | · | · | · | · | · | · | · | 0 |
-| 威临（guanyu_mou_weilin） | guanyu_mou | · | 2 | · | · | · | · | · | · | · | · | 2 |
+| 威名（wenchou_xing_weiming） | wenchou_xing | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 威命（yangfeng_weiming） | yangfeng | 1 | · | · | 1 | 2 | · | · | 3 | · | · | 7 |
+| 威势（guanyu_mou_weishi） | guanyu_mou | 1 | 1 | · | · | · | · | · | 1 | · | · | 3 |
+| 威肆（simazhao_weisi） | simazhao | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 帷幕（jiaxu_weimu） | jiaxu | · | · | · | 1 | · | · | · | · | · | · | 1 |
 | 帷幕（jiaxu_sp_weimu） | jiaxu_sp | · | · | · | · | · | · | · | 1 | 1 | · | 2 |
 | 帷幕（jiaxu_jie_weimu） | jiaxu_jie | · | · | · | 1 | · | · | · | · | · | · | 1 |
 | 维律（xiangchong_weilv） | xiangchong | · | · | · | · | · | · | · | · | · | · | 0 |
 | 伪诚（jianggan_weicheng） | jianggan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 伪谠（sunziliufang_weidang） | sunziliufang | · | · | · | · | · | · | · | · | · | · | 0 |
+| 伪帝（yuanshu_mou_weidi） | yuanshu_mou | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 伪溃（caoren_weikui） | caoren_sp | · | 1 | 1 | · | · | · | · | · | · | · | 2 |
 | 卫境（luzhi_weijing） | luzhi | · | 1 | · | · | · | · | · | · | 1 | · | 2 |
 | 卫戍（yanghu_weishu） | yanghu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 文灿（xizheng_wenkan） | xizheng | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
 | 问卦（xushi_wengua） | xushi | 1 | 1 | · | · | · | 1 | · | 2 | · | · | 5 |
 | 问计（liuqi_wenji） | liuqi | 1 | · | · | 1 | · | · | · | 1 | · | 1 | 4 |
-| 问计（liuqi_sp_wenji） | liuqi_sp | · | 1 | · | · | 1 | 1 | · | · | · | · | 3 |
+| 问计（liuqi_sp_wenji） | liuqi_sp | · | 1 | · | · | · | · | · | 1 | · | · | 2 |
 | 无谋（lvbu_shen_wumou） | lvbu_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 无前（lvbu_shen_wuqian） | lvbu_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 无双（lvbu_wushuang） | lvbu | · | · | · | 1 | · | · | · | · | · | · | 1 |
@@ -854,6 +923,7 @@
 | 黠慧（dongbai_xiahui） | dongbai | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 下书（kanze_xiashu） | kanze | · | · | · | · | · | · | · | · | · | · | 0 |
 | 先辅（xizhicai_xianfu） | xizhicai | · | · | · | · | · | · | · | · | · | · | 0 |
+| 先略（dongzhao_sp_xianlve） | dongzhao_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 先著（zhanghe_shan_xianzhu） | zhanghe_shan | · | 1 | · | · | · | · | · | · | 1 | · | 2 |
 | 贤膺（qinlang_xianying） | qinlang | 1 | · | · | · | · | 1 | · | 2 | · | · | 4 |
 | 娴婉（yangyan_xianwan） | yangyan | · | · | · | · | · | · | · | · | 1 | · | 1 |
@@ -865,19 +935,24 @@
 | 相谶（zhangyu_xiangchen） | zhangyu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 相赴（liulanzhi_xiangfu） | liulanzhi | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 相濡（zhangjiao_shan_xiangru） | zhangjiao_shan | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 襄戌（yanrou_xiangxu） | yanrou | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 享乐（liushan_jie_xiangle） | liushan_jie | 1 | · | · | · | · | · | · | 2 | · | · | 3 |
 | 象阵（huaman_xiangzhen） | huaman | 1 | · | · | · | 1 | · | · | 2 | · | · | 4 |
 | 枭姬（sunshangxiang_xiaoji） | sunshangxiang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 枭姬（sunshangxiang_jie_xiaoji） | sunshangxiang_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 枭噬（yuanshu_mou_xiaoshi） | yuanshu_mou | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 骁果（yuejin_xiaoguo） | yuejin | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 骁果（yuejin_jie_xiaoguo） | yuejin_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 骁果（zhanghuyuechen_xiaoguo） | zhanghuyuechen | · | · | · | · | · | · | · | · | · | · | 0 |
+| 骁决（yanliang_xing_xiaojue） | yanliang_xing | · | 1 | · | · | · | · | · | 1 | · | · | 2 |
+| 绡舞（laiyinger_xiaowu） | laiyinger | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 虓雄（lvbu_jing_xiaoxiong） | lvbu_jing | · | · | · | · | 2 | · | · | 1 | · | · | 3 |
 | 嚣翻（pengyang_xiaofan） | pengyang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 嚣獚（xumu_xiaohuang） | xumu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 啸咏（zhongyan_zu_xiaoyong） | zhongyan_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 挟势（yangfeng_mou_xieshi） | yangfeng_mou | · | · | · | · | · | · | · | · | · | · | 0 |
 | 挟术（zhonghui_zu_xieshu） | zhonghui_zu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 挟征（simazhao_xiezheng） | simazhao | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 偕举（wenqin_xieju） | wenqin | · | 1 | · | · | · | · | · | · | 1 | · | 2 |
 | 卸尾（guanhai_xiewan） | guanhai | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 新生（zuoci_jie_xinsheng） | zuoci_jie | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -887,8 +962,9 @@
 | 行殇（caopi_jie_xingshang） | caopi_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 行图（peixiu_xingtu） | peixiu | · | · | · | · | · | · | · | 2 | · | · | 2 |
 | 兴化（simalang_xinghua） | simalang | · | · | 2 | · | · | · | · | 1 | · | · | 3 |
+| 兴衰（caorui_xingshuai） | caorui | · | · | · | · | · | · | 1 | 1 | · | · | 2 |
 | 兴学（sunxiu_xingxue） | sunxiu_jie | · | · | 2 | · | · | · | · | · | · | · | 2 |
-| 兴作（ruanyu_xingzuo） | ruanyu | · | · | · | · | · | 1 | · | · | · | · | 1 |
+| 兴作（ruanyu_xingzuo） | ruanyu | · | · | · | · | · | 2 | · | · | · | · | 2 |
 | 凶算（lijue_guosi_xiongsuan） | lijue_guosi | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 凶疑（sunyi_xiongyi） | sunyi | 1 | · | · | · | · | · | 2 | · | · | · | 3 |
 | 雄进（dongzhuo_xing_xiongjin） | dongzhuo_xing | 1 | 1 | · | · | 1 | · | · | · | · | · | 3 |
@@ -896,8 +972,8 @@
 | 雄望（yuanshao_sp_xiongwang） | yuanshao_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 修备（lukang_zu_xiubei） | lukang_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 修好（dengzhi_xiuhao） | dengzhi | · | 1 | 1 | · | · | · | · | · | · | 1 | 3 |
+| 虚势（zhangfei_sp_xushi） | zhangfei_sp | · | 1 | 1 | · | · | · | · | · | · | · | 2 |
 | 虚尊（liubian_xuzun） | liubian | · | · | · | · | · | · | · | · | · | · | 0 |
-| 蓄谋（simayi_sp_xumou） | simayi_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 蓄逆（simayi_sp_xuying） | simayi_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 玄注（lukai_xuanzhu） | lukai | · | · | · | · | · | · | · | 2 | · | · | 2 |
 | 旋风（lingtong_xuanfeng） | lingtong | · | · | · | · | · | · | · | · | · | 1 | 1 |
@@ -905,9 +981,13 @@
 | 选备（yangyan_xuanbei） | yangyan | · | 1 | 2 | · | · | · | · | · | · | · | 3 |
 | 眩惑（fazheng_jie_xuanhuo） | fazheng_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 雪恨（guanyinping_xuehen） | guanyinping | · | · | · | · | · | · | · | · | · | · | 0 |
+| 血途（yangfeng_xuetu） | yangfeng | · | 1 | · | · | · | · | · | 2 | 1 | · | 4 |
+| 血裔（yuanshao_jie_xueyi） | yuanshao_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 恂恂（lidian_xunxun） | lidian | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 牙镰（zhurong_mou_yalian） | zhurong_mou | · | · | · | · | · | · | · | · | 1 | · | 1 |
+| 崖柴（heyan_yaichai） | heyan | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 雅俊（cuiyan_yajun） | cuiyan | · | · | · | · | · | · | · | · | · | 1 | 1 |
+| 延祸（hejin_yanhuo） | hejin | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 宴诛（sunxiu_yanzhu） | sunxiu_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 晏如（feiyi_yanru） | feiyi | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 焰靖（huangfusong_yanjing） | huangfusong | 1 | · | 1 | · | · | · | · | · | · | · | 2 |
@@ -917,6 +997,7 @@
 | 佯疾（xunshuang_zu_banji） | xunshuang_zu | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 炴营（wangbi_yingying） | wangbi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 邀名（quancong_yaoming） | quancong | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 邀作（chenlin_mou_yaozuo） | chenlin_mou | · | 1 | 1 | 1 | · | · | · | · | · | · | 3 |
 | 耀武（huaxiong_yaowu） | huaxiong_jie | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 野破（liuyao_yepo） | liuyao | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 一心（liulanzhi_yixin） | liulanzhi | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -950,7 +1031,10 @@
 | 饮战（weiyan_shi_yinzhan） | weiyan_shi | · | · | 1 | · | · | · | · | 1 | · | · | 2 |
 | 饮战（taishici_sp_yinzhan） | taishici_sp | · | 1 | · | · | · | · | · | 3 | · | · | 4 |
 | 隐锋（madai_xing_yinfeng） | madai_xing | · | · | · | · | · | · | · | · | · | · | 0 |
+| 隐世（huangchengyan_yinshi） | huangchengyan | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 隐逸（pangdegong_yinyi） | pangdegong | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 应援（maliang_yingyuan） | maliang | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 英博（lvmeng_mou_yingbo） | lvmeng_mou | · | · | 1 | · | 1 | · | · | 1 | · | · | 3 |
 | 英魂（sunjian_yinghun） | sunce | · | · | · | · | · | · | · | · | · | · | 0 |
 | 英略（lusu_mou_yinglue） | lusu_mou | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 英姿（zhouyu_yingzi） | zhouyu | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -964,10 +1048,12 @@
 | 萦香（xunshi_zu_yingxiang） | xunshi_zu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 咏怀（ruanji_yonghuai） | ruanji | · | · | · | · | · | · | · | · | · | · | 0 |
 | 勇略（hanhaoshihuan_yonglue） | hanhaoshihuan | · | · | · | 1 | · | · | · | 2 | · | · | 3 |
+| 幽复（jiangwei_sp_youfu） | jiangwei_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 诱敌（zhoufang_youdi） | zhoufang | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 诱进（luxun_mou_yujin） | luxun_mou | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
+| 诱进（luxun_shan_yujin） | luxun_shan | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
 | 诱阙（guanhai_youque） | guanhai | · | · | 1 | · | · | · | · | · | 1 | · | 2 |
 | 迂志（zhonghui_zu_yuzhi） | zhonghui_zu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 羽化（zhugeguo_yuhua） | zhugeguo | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 驭衡（sunquan_shen_yuheng） | sunquan_shen | · | · | · | · | · | 1 | · | · | · | · | 1 |
 | 育贤（xuxin_yuxian） | xuxin | 2 | 1 | · | · | · | · | · | 2 | · | · | 5 |
 | 御策（manchong_yuce） | manchong_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
@@ -979,28 +1065,38 @@
 | 再起（menghuo_jie_zaiqi） | menghuo_jie | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
 | 攒和（feishi_zanhe） | feishi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 凿险（dengai_zaoxian） | dengai | · | · | · | · | · | · | · | · | · | · | 0 |
+| 造王（dongzhao_sp_zaowang） | dongzhao_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 择才（huangchengyan_zecai） | huangchengyan | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 泽烈（lu_zu_zelie） | lukang_zu | 1 | · | · | · | · | · | 1 | 1 | · | 1 | 4 |
 | 泽烈（lutan_zu_zelie） | lutan_zu | 1 | · | · | · | · | · | · | · | · | · | 1 |
+| 谮毁（sunluban_jie_zengling） | sunluban_jie | 1 | · | · | · | · | · | 2 | 1 | · | · | 4 |
 | 诈夺（zhaoyun_zhaduo） | zhaoyun | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 诈降（huanggai_zhaxiang） | huanggai_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 斩钉（wuban_zu_zhanding） | wuban_zu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 斩涛（huzun_zhantao） | huzun | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 斩腕（caoxing_zhanwan） | caoxing | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 展骥（pangtong_sp_zhanji） | pangtong_sp | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 战绝（liuchen_zhanjue） | liuchen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 战神（lvbu_jing_zhanshen） | lvbu_jing | · | · | · | · | · | · | · | · | · | · | 0 |
-| 长标（zhurong_changbiao） | zhurong_jie | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 绽炎（luxun_mou_zhanyan） | luxun_mou | 1 | 1 | · | · | · | · | · | 6 | · | · | 8 |
+| 长标（zhurong_changbiao） | zhurong_jie | · | 1 | · | · | · | 1 | · | · | · | · | 2 |
 | 长驱（xuhuang_sp_changqu） | xuhuang_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 长醉（yanfuren_changzui） | yanfuren | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 招祸（taoqian_zhaohe） | taoqian | 1 | · | · | · | · | · | · | 1 | · | · | 2 |
 | 昭讨（duyu_zhaotao） | duyu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 昭凶（simazhao_zhaoxiong） | simazhao | · | · | · | · | 1 | · | · | · | · | · | 1 |
+| 诏兵（hejin_zhaobing） | hejin | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 诏缚（sunxiu_jie_zhaofu） | sunxiu_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 诏图（caofang_zhaotu） | caofang | · | 1 | · | · | · | · | · | 1 | · | · | 2 |
 | 贞烈（wangyi_zhenlie） | wangyi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 贞烈（wangyi_jie_zhenlie） | wangyi_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 鸩毒（hetaihou_zhendu） | hetaihou | 2 | · | · | · | 1 | · | · | 2 | · | 1 | 6 |
 | 振锋（taishici_sp_zhenfeng） | taishici_sp | 1 | · | · | · | 2 | · | · | 4 | · | · | 7 |
 | 振鞘（liubei_shan_zhenqiao） | liubei_shan | · | · | · | · | · | · | · | · | · | · | 0 |
-| 振翼（zhaoyun_shi_zhenyi） | zhaoyun_shi | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 振翼（zhaoyun_shi_zhenyi） | zhaoyun_shi | · | 1 | · | · | · | 1 | · | · | · | · | 2 |
 | 赈济（lusu_sp_zhenji） | lusu_sp | · | · | · | · | · | · | · | · | · | · | 0 |
 | 赈赡（quancong_zhenshan） | quancong | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 酖毒（jiping_dandu） | jiping | · | · | · | · | 1 | · | · | 1 | · | · | 2 |
 | 镇边（dongzhuo_xing_zhenbian） | dongzhuo_xing | · | · | · | · | · | · | · | · | · | · | 0 |
 | 镇胆（zhaoyun_shan_zhendan） | zhaoyun_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 镇敌（caozhen_zhendi） | caozhen | 2 | · | · | · | · | · | · | 1 | · | · | 3 |
@@ -1024,6 +1120,7 @@
 | 直言（yufan_jie_zhiyan） | yufan_jie | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 止啼（zhangliao_shen_zhiti） | zhangliao_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 指逆（wangbi_zhini） | wangbi | · | · | · | · | · | · | · | · | · | · | 0 |
+| 指誓（jiping_zhishi） | jiping | 1 | · | 1 | · | · | · | · | · | · | · | 2 |
 | 至柔（xufuren_zhiro） | xufuren | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 志继（jiangwei_zhiji） | jiangwei | · | · | · | · | · | · | · | · | · | · | 0 |
 | 志继（jiangwei_jie_zhiji） | jiangwei_jie | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -1045,26 +1142,33 @@
 | 中流（wangchen_zu_zhongliu） | wangchen_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 中流（wangmingshan_zu_zhongliu） | wangmingshan_zu | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 中流（wangyun_zu_zhongliu） | wangyun_zu | · | · | · | · | · | · | · | · | · | · | 0 |
+| 忠锷（wufu_zhonge） | wufu | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 忠义（guanyu_zhongyi） | guanyu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 忠勇（zhoucang_zhongyong） | zhoucang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 忠勇（zhoucang_jie_zhongyong） | zhoucang_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 忠允（weiguan_zhongyun） | weiguan | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 螽集（zhangmancheng_zhongji） | zhangmancheng | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 众信（zhangjiao_zhi_zhongxin） | zhangjiao_zhi | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 周旋（chendeng_zhouxuan） | chendeng | · | 1 | 1 | · | · | · | · | · | · | · | 2 |
 | 周旋（zhanghe_sp_zhouxuan） | zhanghe_sp | · | · | 1 | · | · | · | · | · | · | 1 | 2 |
 | 骤临（dengai_shan_zhoushuo） | dengai_shan | · | · | 1 | · | 2 | · | · | · | · | · | 3 |
 | 诛害（xushu_zhuhai） | xushu | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 诛佞（liuyong_zhuning） | liuyong | · | · | · | · | · | · | · | 1 | · | · | 1 |
-| 逐北（luxun_mou_zhubei） | luxun_mou | · | · | · | · | · | · | · | · | · | · | 0 |
+| 诛宦（hejin_zhuhuan） | hejin | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 诛佞（liuyong_zhuning） | liuyong | · | 1 | · | · | · | · | · | 1 | · | · | 2 |
+| 逐北（luxun_shan_zhubei） | luxun_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 逐波（yangfeng_mou_zhuobo） | yangfeng_mou | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
 | 逐日（jiangwei_mou_zhuri） | jiangwei_mou | · | · | · | · | · | · | 1 | · | · | · | 1 |
+| 助势（caomao_sp_zhushi） | caomao_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 助势（caomao_zhushi） | caomao | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 蛀国（weifeng_zhuguo） | weifeng | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 筑围（lukang_shan_zhuwei） | lukang_shan | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 筑围（lukang_zhuwei） | lukang | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 铸币（liuba_zhubi） | liuba | · | · | · | · | · | · | · | · | · | · | 0 |
 | 专对（qinmi_zhuandui） | qinmi | 2 | · | · | · | · | · | · | 3 | · | · | 5 |
+| 撰文（chenlin_mou_zhuanwen） | chenlin_mou | 1 | · | 1 | 1 | · | · | · | 1 | · | · | 4 |
 | 妆戎（lvlingqi_zhuangrong） | lvlingqi | 1 | · | · | · | · | · | · | 2 | · | · | 3 |
 | 壮胆（xiahoujie_zhuangdan） | xiahoujie | 1 | · | · | · | · | · | · | 2 | · | · | 3 |
-| 壮誓（weiyan_shi_zhuangshi） | weiyan_shi | 1 | · | · | · | · | 1 | · | 2 | · | 1 | 5 |
+| 壮誓（weiyan_shi_zhuangshi） | weiyan_shi | 1 | · | · | · | · | 2 | · | 2 | · | 1 | 6 |
 | 追击（machao_sp_zhuiji） | machao_sp | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 追命（machao_shan_zhuiming） | machao_shan | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 追忆（bulianshi_zhuiyi） | bulianshi_jie | · | · | 1 | · | · | · | · | · | · | · | 1 |

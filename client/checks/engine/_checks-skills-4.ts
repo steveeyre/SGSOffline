@@ -4,10 +4,11 @@
  */
 import { Faction, TurnPhase, CardSuit, CardCategory, BasicCardName, TrickCardName, TrickType, EquipSlot, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { getHandLimit } from '../../src/engine/game-state'
 import { getGeneralById, BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { positionRoleOf } from '../../src/engine/position-roles'
-import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, syncCardState, maybeHongyuan, triggerChumingTurnEnd, maybeBolanActionPhasePrompt, expireBolan, maybeXiongjinActionStart, maybeXiongjinDiscardPhase, maybeJinjinReturn, maybeShijiEnd, maybeSilunPrep, maybeShanduanPhase, maybeHuaiyuanLosses, maybeHuaiyuanDeathTransfer, maybeWeishuDraw, maybeWeishuDiscard, askLuoying, maybeTianfengSijian, noteExpansionCardUsed, maybeLvmengMouDujiang } from '../../src/engine/game-actions'
+import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, syncCardState, maybeHongyuan, triggerChumingTurnEnd, maybeBolanActionPhasePrompt, expireBolan, maybeXiongjinActionStart, maybeXiongjinDiscardPhase, maybeJinjinReturn, maybeShijiEnd, maybeSilunPrep, maybeShanduanPhase, maybeHuaiyuanLosses, maybeHuaiyuanDeathTransfer, maybeWeishuDraw, maybeWeishuDiscard, askLuoying, maybeTianfengSijian, noteExpansionCardUsed, } from '../../src/engine/game-actions'
 import { restoreOriginalCard } from '../../src/engine/game-actions/responses/shared'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { handleEndTurn, finishTurn, handleDiscard, runTurnStart, enterDiscardPhaseOrSkip } from '../../src/engine/turn-manager'
@@ -511,6 +512,8 @@ console.log('[谋戏志才：薪传 / 金烬]')
     jj1.discardTurn = 2
     jj2.discardTurn = 2
     s.discard = [jj1, jj2]
+    markCentralCard(s, jj1)
+    markCentralCard(s, jj2)
     const jjOut = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xizhicai_mou_jinjin' } as any)
     check('金烬：出牌阶段可发起', !jjOut || !('error' in jjOut), jjOut)
     check('金烬：询问声明锦囊牌名', !!findPending(s, 'xizhicai_mou_jinjin_name'), queue(s))
@@ -853,6 +856,7 @@ console.log('[界曹植：落英 / 酒诗 / 成章]')
     s.turnSerial = 20
     const lyCard = card('ly-card', BasicCardName.ATTACK, CardSuit.SPADE, 8)
     s.discard = [lyCard]
+    markCentralCard(s, lyCard)
     askLuoying(s, [lyCard], s.generals[0])
     const lyAsk = findPending(s, 'caozhi_jie_luoying')
     check('落英：其他角色弃牌后询问', !!lyAsk && lyAsk.targetGeneralIndex === 3, queue(s))
@@ -1500,6 +1504,7 @@ console.log('[技能实现：连营 / 品第 / 断发 / 移荣 / 审时 / 拒战
     const s = build(['chenqun', 'caocao', 'zhenji'], ['sunquan', 'zhangfei', 'lvbu'], 812)
     const cq = s.generals[3]
     cq.hand = [card('pd1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.deck = [card('pd-draw', BasicCardName.PEACH, CardSuit.HEART, 3)]
     const pdVictim = s.generals[0]
     pdVictim.hp = pdVictim.maxHp - 1
     const pdRes = handleUseSkill(s, HUMAN_PLAYER_ID,
@@ -2125,98 +2130,7 @@ console.log('[孙权：制衡弃杀触发屯田]')
         { res, queue: queue(s) })
 }
 
-console.log('[谋吕蒙 / 谋淳于琼 / 界荀攸奇策]')
-{
-    // 克己：失血得 2 护甲，弃牌得 1 护甲；护甲满 3 觉醒并获得夺荆
-    const s = build(['lvmeng_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 981)
-    const mv = s.generals[3]
-    s.turnSerial = 7
-    s.activeGeneralIndex = 3
-    s.turnPhase = TurnPhase.ACTION
-    mv.hand = [card('kj1', BasicCardName.PEACH, CardSuit.HEART, 3)]
-    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'lvmeng_mou_keji' } as any)
-    check('克己：给出两项选项', !!findPending(s, 'lvmeng_mou_keji'), queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'hp' } as any)
-    check('克己：失去 1 点体力获得 2 点护甲', mv.hp === 3 && (mv.armorPoints ?? 0) === 2,
-        `${mv.hp}/${mv.armorPoints}`)
-    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'lvmeng_mou_keji', cardIds: ['kj1'] } as any)
-    check('克己：弃牌获得 1 点护甲', (mv.armorPoints ?? 0) === 3 && mv.hand.length === 0,
-        `${mv.armorPoints}/${mv.hand.length}`)
-    check('克己：护甲计入手牌上限', getHandLimit(mv) === mv.hp + 3, getHandLimit(mv))
-    maybeLvmengMouDujiang(s, mv)
-    check('渡江：护甲不小于 3 时觉醒并获得夺荆',
-        mv.awakened === true && (mv.acquiredSkills ?? []).includes('lvmeng_mou_duojing'),
-        mv.acquiredSkills)
-}
-{
-    // 克己文本 + 每项各限一次 + 觉醒后封锁
-    const s = build(['lvmeng_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 983)
-    const mv = s.generals[3]
-    s.turnSerial = 11
-    s.activeGeneralIndex = 3
-    s.turnPhase = TurnPhase.ACTION
-    s.pendingResponseQueue = []
-    const def = getGeneralById('lvmeng_mou')!
-    check('克己文本：每项各限一次 + 手牌上限+X',
-        def.skills[0].description.includes('每项各限一次')
-        && def.skills[0].description.includes('手牌上限')
-        && def.skills[0].description.includes('护甲'),
-        def.skills[0].description)
-    mv.hand = [card('kj2', BasicCardName.PEACH, CardSuit.HEART, 4)]
-    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'lvmeng_mou_keji' } as any)
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'hp' } as any)
-    const hpArmor = mv.armorPoints ?? 0
-    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'lvmeng_mou_keji' } as any)
-    const secondAsk = findPending(s, 'lvmeng_mou_keji')
-    const secondOpts = ((pendingCtx(secondAsk as any).options as any[]) ?? [])
-    const secondDiscard = secondOpts.find((o: any) => o.action === 'discard')
-    const secondHp = secondOpts.find((o: any) => o.action === 'hp')
-    check('克己：同一阶段第二次「失血」项仍在但置灰，「弃牌」可点',
-        !!secondDiscard && !secondDiscard.disabled && !!secondHp?.disabled && !!secondHp?.disabledReason,
-        secondOpts.map((o: any) => `${o.action}${o.disabled ? '(灰)' : ''}`))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'discard' } as any)
-    const kejiPick = findPending(s, 'lvmeng_mou_keji_discard')
-    check('克己：弃牌项进入选牌询问', !!kejiPick, queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['kj2'] } as any)
-    check('克己：两项各得一次护甲（2+1）',
-        (mv.armorPoints ?? 0) === hpArmor + 1 && mv.hand.length === 0,
-        `${mv.armorPoints}/${mv.hand.length}`)
-    const third: any = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'lvmeng_mou_keji' } as any)
-    check('克己：两项都用过后本阶段不能再发动',
-        !!third && third.error.includes('均已发动过'), third)
-    mv.awakened = true
-    const afterAwake: any = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'lvmeng_mou_keji' } as any)
-    check('克己：已觉醒后不能再发动', !!afterAwake && afterAwake.error.includes('已觉醒'), afterAwake)
-}
-{
-    // 夺荆：失去1点护甲 → 此【杀】无视防具 + 获得目标一张手牌 + 本阶段【杀】次数上限+1
-    const s = build(['lvmeng_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 984)
-    const mv = s.generals[3]
-    const foe = s.generals[2]
-    s.turnSerial = 12
-    s.activeGeneralIndex = 3
-    s.turnPhase = TurnPhase.ACTION
-    s.attackUsedThisTurn = 0
-    s.pendingResponseQueue = []
-    mv.armorPoints = 2
-    mv.acquiredSkills = ['lvmeng_mou_duojing']
-    mv.hand = [card('dj1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
-    foe.hand = [card('dfh1', BasicCardName.DODGE, CardSuit.HEART, 2),
-        card('dfh2', BasicCardName.DODGE, CardSuit.HEART, 3)]
-    const foeBefore = foe.hand.length
-    const res = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'dj1', targetIndices: [2] } as any)
-    check('夺荆：使用【杀】指定目标后询问', !res && !!findPending(s, 'lvmeng_mou_duojing'), queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    check('夺荆：失去1点护甲、获得目标一张手牌',
-        (mv.armorPoints ?? 0) === 1 && foe.hand.length === foeBefore - 1,
-        `${mv.armorPoints}/${foe.hand.length}`)
-    check('夺荆：本阶段【杀】次数上限+1', (mv.extraSlashCount ?? 0) === 1, mv.extraSlashCount)
-    const usedSlash = [...s.discard, ...(mv.hand ?? []), ...foe.hand]
-        .filter((c: any) => c.id === 'dj1')[0]
-    check('夺荆：此【杀】标记为无视防具', !!usedSlash && (usedSlash as any).ignoreArmor === true,
-        usedSlash && (usedSlash as any).ignoreArmor)
-}
-
+console.log('[谋淳于琼 / 界荀攸奇策]')
 {
     // 领戍①：非基本手牌当【杀】使用；②首次伤害后获得本回合弃牌堆的牌
     const s = build(['chunyuqiong_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 982)

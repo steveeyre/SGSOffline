@@ -508,8 +508,8 @@ export function respondSkillInteractions(
                 payload.action = 'draw_two'
                 break
             }
-            // 奇策：默认视为【决斗】，目标已在发动时选定
-            payload.action = 'duel'
+            // 奇策：AI 发动时可按手牌与场面预选锦囊（见 local-ai-play）；面板/旧路径默认视为【决斗】
+            payload.action = typeof ctx.xunyou_qice_trick === 'string' ? ctx.xunyou_qice_trick : 'duel'
             break
         }
         case ResponseType.SKILL_FANJIAN_SUIT:

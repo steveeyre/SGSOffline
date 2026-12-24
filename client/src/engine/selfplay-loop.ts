@@ -6,6 +6,7 @@
  */
 import { Faction, GamePhase, GameState } from 'sgsoffline-shared'
 import { actionFeaturesOf, actionSnapshot, type ActionSnapshot } from './ai-value'
+import { targetFeaturesOf, targetSnapshot } from './ai-value-target'
 import { checkGameOver } from './game-state'
 import { takeDiscardTrace, takePlayTrace, takeSkillTrace, type DiscardTrace, type PlayTrace, type RespondTrace, type SkillTrace } from './local-ai'
 import { resumeStalledTurn } from './turn-manager'
@@ -22,6 +23,8 @@ export interface SelfPlayDecision {
     round: number
     faction?: Faction
     activeIndex: number
+    /** 动作前的回合序号；轨迹按它聚合「回合级」样本，不依赖 round/activeIndex 猜 */
+    turnSerial?: number
     play?: PlayTrace
     respond?: RespondTrace
     /** 弃牌阶段的决策；只在真正弃牌（超出上限）时记录 */
@@ -39,6 +42,8 @@ export interface SelfPlayDecision {
      * 只在 `step.withActionPrior` 开启时记录。训练动作条件价值模型要用它。
      */
     actionPrior?: number[]
+    /** 这一步目标侧的 9 维特征（体力比/残血/主帅/防具/手牌/最低血/击杀/伤害/同阵营），只在 withActionPrior 时记录 */
+    targetPrior?: number[]
 }
 
 /**
@@ -47,6 +52,17 @@ export interface SelfPlayDecision {
  * 只认候选里标了 `chosen` 且带 `act` 的那条——`act` 是唯一能在事后回放的结构；
  * 用闭包 `run` 执行的候选没法复原，返回空数组表示「这一步没有动作特征」，训练侧跳过这行。
  */
+function targetPriorOf(
+    play: PlayTrace,
+    before: ReturnType<typeof targetSnapshot>,
+    after: GameState,
+    actorIndex: number,
+): number[] {
+    const chosen = play.candidates.find((entry) => entry.chosen && entry.act)
+    if (!chosen?.act) return []
+    return targetFeaturesOf(before, targetSnapshot(after), actorIndex, chosen.act.targetIndices ?? [])
+}
+
 function actionPriorOf(
     play: PlayTrace,
     before: ActionSnapshot,
@@ -117,23 +133,31 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
                 return { ok: true, steps, state, seed }
             }
         }
-        if (state.phase === GamePhase.GAME_OVER) return { ok: true, steps, state, seed }
+        if (state.phase === GamePhase.GAME_OVER) {
+            // 濒死结算可能直接置 GAME_OVER 并写 winnerFaction；此时不能再走上面的 PLAYING 分支拿胜负
+            return { ok: true, winner: state.winnerFaction ?? checkGameOver(state).winnerFaction, steps, state, seed }
+        }
         // 步开始时的回合阶段：技能发动（观星/突袭/洛神…）按它归桶
         const phaseBefore = state.turnPhase
         const turnSerialBefore = state.turnSerial
+        const roundBefore = state.roundState?.roundNumber ?? 0
+        const factionBefore = state.activePlayerFaction
+        const activeIndexBefore = state.activeGeneralIndex
         const logLengthBefore = state.log.length
         // 动作条件特征要前后对比：只在训练口径下采，避免给普通对局加开销
         const trainSample = !!opts.step?.withActionPrior
         const beforeSnap = trainSample ? actionSnapshot(state) : undefined
+        const beforeTargetSnap = trainSample ? targetSnapshot(state) : undefined
         const beforeActor = state.activeGeneralIndex
         const step = runSelfPlayStep(state, {
             ...opts.step,
             onRespond: (respond, window, turnPhase) => opts.onDecision?.({
                 seed,
                 step: steps,
-                round: state.roundState?.roundNumber ?? 0,
-                faction: state.activePlayerFaction,
-                activeIndex: state.activeGeneralIndex,
+                round: roundBefore,
+                faction: factionBefore,
+                activeIndex: activeIndexBefore,
+                turnSerial: turnSerialBefore,
                 respond,
                 window,
                 turnPhase,
@@ -155,9 +179,10 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
                 opts.onDecision({
                     seed,
                     step: steps,
-                    round: state.roundState?.roundNumber ?? 0,
-                    faction: state.activePlayerFaction,
-                    activeIndex: state.activeGeneralIndex,
+                    round: roundBefore,
+                    faction: factionBefore,
+                    activeIndex: activeIndexBefore,
+                    turnSerial: turnSerialBefore,
                     skill,
                     turnPhase: phaseBefore,
                 })
@@ -171,9 +196,10 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
             opts.onDecision({
                 seed,
                 step: steps,
-                round: state.roundState?.roundNumber ?? 0,
-                faction: state.activePlayerFaction,
-                activeIndex: state.activeGeneralIndex,
+                round: roundBefore,
+                faction: factionBefore,
+                activeIndex: activeIndexBefore,
+                turnSerial: turnSerialBefore,
                 play,
                 skill,
                 turnPhase: step.turnPhase,
@@ -181,14 +207,18 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
                 ...(beforeSnap
                     ? { actionPrior: actionPriorOf(play, beforeSnap, state, beforeActor) }
                     : {}),
+                ...(beforeTargetSnap
+                    ? { targetPrior: targetPriorOf(play, beforeTargetSnap, state, beforeActor) }
+                    : {}),
             })
         } else if (discard && opts.onDecision) {
             opts.onDecision({
                 seed,
                 step: steps,
-                round: state.roundState?.roundNumber ?? 0,
-                faction: state.activePlayerFaction,
-                activeIndex: state.activeGeneralIndex,
+                round: roundBefore,
+                faction: factionBefore,
+                activeIndex: activeIndexBefore,
+                turnSerial: turnSerialBefore,
                 discard,
                 skill,
                 turnPhase: step.turnPhase,
@@ -199,9 +229,10 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
             opts.onDecision({
                 seed,
                 step: steps,
-                round: state.roundState?.roundNumber ?? 0,
-                faction: state.activePlayerFaction,
-                activeIndex: state.activeGeneralIndex,
+                round: roundBefore,
+                faction: factionBefore,
+                activeIndex: activeIndexBefore,
+                turnSerial: turnSerialBefore,
                 skill,
                 turnPhase: step.turnPhase ?? phaseBefore,
             })

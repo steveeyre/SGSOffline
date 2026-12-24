@@ -42,6 +42,7 @@ import { registerAutoExecute } from './auto-execute'
 import { hasSkill, indexOfGeneral, recoverHp, virtualCardRegistry } from './base'
 import { drawForGeneral } from './damage'
 import { targetedCardNamesThisTurn } from './target-registry'
+import { pendingCtx } from '../pending-context'
 
 export interface RuanjiSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
@@ -64,9 +65,6 @@ const TONGZUI_EXTRA = 'ruanji_tongzui_extra'
 const ASK_YONGHUAI = 'ruanji_yonghuai'
 const ASK_YONGHUAI_TARGET = 'ruanji_yonghuai_target'
 const YONGHUAI_FINISH = 'ruanji_yonghuai_finish'
-
-const ctxOf = (pending: unknown): Record<string, unknown> =>
-    ((pending as { context?: unknown }).context ?? {}) as Record<string, unknown>
 
 // ─────────────────────────────────────────────────────────────
 // 同醉（其他角色使用仅指定自己为目标的牌时）
@@ -113,11 +111,11 @@ registerCardUseInterceptHook((state, general, card, _cardIdx, targets, extra) =>
             skillId: ASK_TONGZUI, skillName: '同醉',
             description: `【${getGeneralName(general)}】使用${cardFullName(card)}：翻面并成为此牌的额外目标`,
             options: issue,
-            ruanjiTongzuiCardId: card.id,
-            ruanjiTongzuiCardName: String(card.name),
-            ruanjiTongzuiUserIndex: indexOfGeneral(state, general),
-            ruanjiTongzuiRuanjiIndex: rjIdx,
-            ruanjiTongzuiExtra: (extra ?? {}) as Record<string, unknown>,
+            ruanji_tongzui_cardId: card.id,
+            ruanji_tongzui_cardName: String(card.name),
+            ruanji_tongzui_userIndex: indexOfGeneral(state, general),
+            ruanji_tongzui_ruanjiIndex: rjIdx,
+            ruanji_tongzui_extra: (extra ?? {}) as Record<string, unknown>,
         },
     })
     addLog(state, `【${getGeneralName(ruanji)}】可发动【同醉】`)
@@ -126,13 +124,13 @@ registerCardUseInterceptHook((state, general, card, _cardIdx, targets, extra) =>
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_TONGZUI, ((state, _general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const rjIdx = Number(ctx.ruanjiTongzuiRuanjiIndex ?? -1)
-    const userIdx = Number(ctx.ruanjiTongzuiUserIndex ?? -1)
+    const ctx = pendingCtx(pending)
+    const rjIdx = Number(ctx.ruanji_tongzui_ruanjiIndex ?? -1)
+    const userIdx = Number(ctx.ruanji_tongzui_userIndex ?? -1)
     const ruanji = state.generals[rjIdx]
     const user = state.generals[userIdx]
-    const cardId = String(ctx.ruanjiTongzuiCardId ?? '')
-    const extra = (ctx.ruanjiTongzuiExtra as Record<string, unknown> | undefined) ?? {}
+    const cardId = String(ctx.ruanji_tongzui_cardId ?? '')
+    const extra = ctx.ruanji_tongzui_extra ?? {}
     if (!user) return
     const handIdx = user.hand.findIndex((c) => c.id === cardId)
     const card = handIdx >= 0 ? user.hand[handIdx] : state.discard.find((c) => c.id === cardId)
@@ -149,11 +147,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_TONGZUI, ((state,
             context: {
                 autoExecute: true,
                 skillId: TONGZUI_EXTRA,
-                ruanjiTongzuiCardId: cardId,
-                ruanjiTongzuiCardName: String(card.name),
-                ruanjiTongzuiUserIndex: userIdx,
-                ruanjiTongzuiRuanjiIndex: rjIdx,
-                ruanjiTongzuiExtra: extra,
+                ruanji_tongzui_cardId: cardId,
+                ruanji_tongzui_cardName: String(card.name),
+                ruanji_tongzui_userIndex: userIdx,
+                ruanji_tongzui_ruanjiIndex: rjIdx,
+                ruanji_tongzui_extra: extra,
             },
         })
     }
@@ -161,13 +159,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_TONGZUI, ((state,
 }) as ResponseHandler)
 
 registerAutoExecute(TONGZUI_EXTRA, (state, _general, _pending, ctx) => {
-    const raw = ctx as unknown as Record<string, unknown>
-    const rjIdx = Number(raw.ruanjiTongzuiRuanjiIndex ?? -1)
-    const userIdx = Number(raw.ruanjiTongzuiUserIndex ?? -1)
+    const rjIdx = Number(ctx.ruanji_tongzui_ruanjiIndex ?? -1)
+    const userIdx = Number(ctx.ruanji_tongzui_userIndex ?? -1)
     const ruanji = state.generals[rjIdx]
     const user = state.generals[userIdx]
-    const name = String(raw.ruanjiTongzuiCardName ?? '')
-    const cardId = String(raw.ruanjiTongzuiCardId ?? '')
+    const name = String(ctx.ruanji_tongzui_cardName ?? '')
+    const cardId = String(ctx.ruanji_tongzui_cardId ?? '')
     if (!ruanji?.alive || !hasSkill(ruanji, TONGZUI)) return
     const rjName = getGeneralName(ruanji)
     if (name === BasicCardName.PEACH) {
@@ -189,7 +186,7 @@ registerAutoExecute(TONGZUI_EXTRA, (state, _general, _pending, ctx) => {
     // 铁索连环 / 火攻：以阮籍为唯一目标，再用同一张牌单独结算一次
     const card = state.discard.find((c) => c.id === cardId)
     if (!card || !user?.alive) return
-    const extra = (raw.ruanjiTongzuiExtra as Record<string, unknown> | undefined) ?? {}
+    const extra = ctx.ruanji_tongzui_extra ?? {}
     const outcome = deps.handleTrickCard(state, user, card, -1, [ruanji], {
         ...extra,
         __ruanjiTongzuiResume: true,
@@ -270,8 +267,7 @@ export function maybeRuanjiYonghuaiEnd(state: GameState): boolean {
             skillId: ASK_YONGHUAI, skillName: '咏怀',
             description: `你本回合仅成为过【${cardNameOf(targetName)}】的目标：可视为使用一张与它牌名字数和为5的基本牌或普通锦囊牌`,
             options,
-            ruanjiYonghuaiOwner: ownerIdx,
-            ruanjiYonghuaiTargetName: targetName,
+            ruanji_yonghuai_owner: ownerIdx,
         },
     })
     addLog(state, `【${getGeneralName(ruanji)}】可发动【咏怀】`)
@@ -283,7 +279,7 @@ function scheduleYonghuaiFinish(state: GameState, ownerIdx: number): void {
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: ownerIdx >= 0 ? ownerIdx : 0,
-        context: { autoExecute: true, skillId: YONGHUAI_FINISH, ruanjiYonghuaiOwner: ownerIdx },
+        context: { autoExecute: true, skillId: YONGHUAI_FINISH, ruanji_yonghuai_owner: ownerIdx },
     })
 }
 
@@ -304,8 +300,7 @@ function executeYonghuaiCard(
 }
 
 registerAutoExecute(YONGHUAI_FINISH, (state, general, _pending, ctx) => {
-    const raw = ctx as unknown as Record<string, unknown>
-    const ownerIdx = Number(raw.ruanjiYonghuaiOwner ?? indexOfGeneral(state, general))
+    const ownerIdx = Number(ctx.ruanji_yonghuai_owner ?? indexOfGeneral(state, general))
     if (state.pendingResponseQueue.length > 0) {
         // 队列里还有别的询问：排到队尾等它们结算完
         scheduleYonghuaiFinish(state, ownerIdx)
@@ -316,8 +311,8 @@ registerAutoExecute(YONGHUAI_FINISH, (state, general, _pending, ctx) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_YONGHUAI, ((state, _general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const ownerIdx = Number(ctx.ruanjiYonghuaiOwner ?? -1)
+    const ctx = pendingCtx(pending)
+    const ownerIdx = Number(ctx.ruanji_yonghuai_owner ?? -1)
     const owner = state.generals[ownerIdx]
     const action = String(data.action ?? '')
     if (!owner?.alive || !hasSkill(owner, YONGHUAI) || !action.startsWith('use:')) {
@@ -352,10 +347,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_YONGHUAI, ((state
                 skillId: ASK_YONGHUAI_TARGET, skillName: '咏怀',
                 description: `为【${cardNameOf(name)}】选择唯一生效的目标（不处于【酒】状态）`,
                 candidateIndices: candidates,
-                ruanjiYonghuaiOwner: ownerIdx,
-                ruanjiYonghuaiCardId: vc.id,
-                ruanjiYonghuaiCardName: name,
-                ruanjiYonghuaiAoe: true,
+                ruanji_yonghuai_owner: ownerIdx,
+                ruanji_yonghuai_cardId: vc.id,
+                ruanji_yonghuai_cardName: name,
+                ruanji_yonghuai_aoe: true,
             },
         })
         return
@@ -370,9 +365,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_YONGHUAI, ((state
                 skillId: ASK_YONGHUAI_TARGET, skillName: '咏怀',
                 description: `为【${cardNameOf(name)}】选择目标`,
                 candidateIndices: info.targets,
-                ruanjiYonghuaiOwner: ownerIdx,
-                ruanjiYonghuaiCardId: vc.id,
-                ruanjiYonghuaiCardName: name,
+                ruanji_yonghuai_owner: ownerIdx,
+                ruanji_yonghuai_cardId: vc.id,
+                ruanji_yonghuai_cardName: name,
             },
         })
         return
@@ -383,11 +378,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_YONGHUAI, ((state
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_YONGHUAI_TARGET, ((state, _general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const ownerIdx = Number(ctx.ruanjiYonghuaiOwner ?? -1)
+    const ctx = pendingCtx(pending)
+    const ownerIdx = Number(ctx.ruanji_yonghuai_owner ?? -1)
     const owner = state.generals[ownerIdx]
-    const cid = String(ctx.ruanjiYonghuaiCardId ?? '')
-    const cname = String(ctx.ruanjiYonghuaiCardName ?? '')
+    const cid = String(ctx.ruanji_yonghuai_cardId ?? '')
+    const cname = String(ctx.ruanji_yonghuai_cardName ?? '')
     const vc = virtualCardRegistry.get(cid)
     if (!owner?.alive || !vc) {
         scheduleYonghuaiFinish(state, ownerIdx)
@@ -402,7 +397,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_YONGHUAI_TARGET, ((s
         scheduleYonghuaiFinish(state, ownerIdx)
         return
     }
-    if (ctx.ruanjiYonghuaiAoe === true) {
+    if (ctx.ruanji_yonghuai_aoe === true) {
         const exclude = state.generals.map((_, i) => i).filter((i) => i !== tIdx)
         addLog(state, `【${getGeneralName(owner)}】【咏怀】视为使用【${cardNameOf(cname)}】（仅对【${getGeneralName(target)}】生效）`)
         executeYonghuaiCard(state, owner, vc, [], exclude)

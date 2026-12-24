@@ -13,6 +13,7 @@
 import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
+import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill } from './base'
 import { askChooseTarget, drawForGeneral, indexOfGeneral, loseHp } from './damage'
@@ -23,9 +24,6 @@ let advanceTurnGuardedImpl: (state: GameState) => void = () => {}
 export function initShenpeiSkills(deps: { advanceTurnGuarded: (state: GameState) => void }): void {
     advanceTurnGuardedImpl = deps.advanceTurnGuarded
 }
-
-const ctxOf = (pending: unknown): Record<string, any> =>
-    (pending as { context: Record<string, any> }).context
 
 /** 链尾接回回合收尾：队列里还有别的询问（濒死等）时让它们先跑 */
 function resumeEndPhase(state: GameState): void {
@@ -53,7 +51,7 @@ registerDamagePreHook('convert', 10, (ctx: DamagePreCtx) => {
 /** 备战：结束阶段可失去1点体力，令一名角色将手牌补至其体力上限（至多5张） */
 export function maybeShenpeiBeizhan(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'shenpei_beizhan')) return
-    if (state.pendingResponseQueue.some((p) => ctxOf(p).skillId === 'shenpei_beizhan')) return
+    if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'shenpei_beizhan')) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
@@ -90,7 +88,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'shenpei_beizhan', ((
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'shenpei_beizhan_target', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const idx = (data.targetIndex as number | undefined)
         ?? (data.targetIndices as number[] | undefined)?.[0]
     if (idx === undefined) return { error: '请选择一名角色' }

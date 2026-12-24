@@ -20,7 +20,7 @@ import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    cardKeepValue, clearEquipSlot, currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral, equipCountOf
+    cardKeepValue, clearCentralMark, clearEquipSlot, currentPhaseKey, discardCardsOf, getCentralCards, hasSkill, indexOfGeneral, equipCountOf
 } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -226,9 +226,8 @@ export function maybeJianlouGain(state: GameState): void {
             general.jianlouSubtypes = []
             general.jianlouCount = 0
         }
-        const fresh = state.discard.filter((c) => !c.jianlouSeen
-            && c.category === CardCategory.EQUIPMENT
-            && (c.discardTurn === state.turnSerial || c.discardTurn === undefined))
+        const fresh = getCentralCards(state).filter((c) => !c.jianlouSeen
+            && c.category === CardCategory.EQUIPMENT)
         for (const card of fresh) {
             card.jianlouSeen = true
             const slot = equipSlotOf(card)
@@ -238,6 +237,7 @@ export function maybeJianlouGain(state: GameState): void {
             const first = (general.jianlouCount ?? 0) === 0
             general.jianlouCount = (general.jianlouCount ?? 0) + 1
             state.discard = state.discard.filter((c) => c.id !== card.id)
+            clearCentralMark(card)
             general.hand.push(card)
             addLog(state, `【${getGeneralName(general)}】【舰楼】获得进入弃牌堆的装备牌${cardFullName(card)}（${slot}）`)
             if (!first && general.hand.length > 1) {

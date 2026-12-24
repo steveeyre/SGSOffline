@@ -681,3 +681,31 @@
         padding: 8px;
     }
 }
+
+/* ── 保留的选将框素材：自己=暖金框，其他玩家=暖绿框 ── */
+.gpc-name {
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-align: center;
+    background: url('/ui/sgsol/table/Common__baseUI1/general_name_bg.png') center / 100% 100% no-repeat;
+}
+.general-pick-card { position: relative; }
+.general-pick-card.selectable:hover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url('/ui/sgsol/select_result/selectGeneral__selectGeneral/select_general_kuang_self_new.png') center / 100% 100% no-repeat;
+    pointer-events: none;
+    z-index: 4;
+}
+.general-pick-card.picked::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url('/ui/sgsol/select_result/selectGeneral__selectGeneral/select_general_kuang_other_new.png') center / 100% 100% no-repeat;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.7;
+}

@@ -83,6 +83,27 @@ export function slashConversionFor(general: GeneralInstance, card: Card): Card |
     return undefined
 }
 
+/** 可主动当【杀】使用的基本牌转化（如谋赵云龙胆）；与「打出」转化分开，避免拦截桃 / 酒的原用途 */
+export interface SlashUseConversion {
+    matches: (general: GeneralInstance, card: Card) => boolean
+    convert: (card: Card) => Card
+    onUsed?: (state: GameState, general: GeneralInstance, card: Card, converted: Card) => void
+}
+
+const slashUseConversions: SlashUseConversion[] = []
+
+export function registerSlashUseConversion(conversion: SlashUseConversion): void {
+    if (slashUseConversions.includes(conversion)) return
+    slashUseConversions.push(conversion)
+}
+
+export function slashUseConversionFor(general: GeneralInstance, card: Card): SlashUseConversion | undefined {
+    for (const conversion of slashUseConversions) {
+        if (conversion.matches(general, card)) return conversion
+    }
+    return undefined
+}
+
 
 /** 鸱张（黄祖）：responder 能否以 played 响应牌（源牌 id 为 cardKey） */
 export function chizhangBlocksCard(state: GameState, cardKey: string | undefined, responder: GeneralInstance, played: Card): boolean {

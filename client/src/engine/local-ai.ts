@@ -208,18 +208,27 @@ export function bestMengmoPartner(
 }
 
 export function myGenerals(state: GameState, playerId: string) {
+    const faction = state.players[playerId]?.faction
+    if (!faction) {
+        return state.generals
+            .map((g, index) => ({ g, index }))
+            .filter(({ g }) => g.playerId === playerId)
+    }
+    // 同阵营都算己方：斗地主两名农民各有独立 playerId，但由同一侧控制
     return state.generals
         .map((g, index) => ({ g, index }))
-        .filter(({ g }) => g.playerId === playerId)
+        .filter(({ g }) => g.faction === faction)
 }
 
-/** 该 pending 是否轮到指定玩家操作 */
+/** 该 pending 是否轮到指定玩家（或其同阵营）操作 */
 export function aiOwnsPending(state: GameState, playerId: string = AI_PLAYER_ID): boolean {
     const pending = state.pendingResponseQueue[0]
     if (!pending) return false
     const target = state.generals[pending.targetGeneralIndex]
     if (!target) return true
-    return target.playerId === playerId
+    if (target.playerId === playerId) return true
+    const ownFaction = state.players[playerId]?.faction
+    return !!ownFaction && target.faction === ownFaction
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -599,8 +608,8 @@ export const SKILL_SCORE: Record<string, number> = {
     guanhai_xiewan: 14, guanhai_youque: 16,
     // 天妒（谋郭嘉）：阳面弃两张当普通锦囊，阴面判定并获得
     guojia_mou_tiandu: 14,
-    // 诱进 / 待劳（谋陆逊）：出牌阶段开始时拼点换一刀；没牌可打时摸两张直接结束回合
-    luxun_mou_yujin: 14, luxun_mou_dailao: 10,
+    // 诱进 / 待劳（闪陆逊）：出牌阶段开始时拼点换一刀；没牌可打时摸两张直接结束回合
+    luxun_shan_yujin: 14, luxun_shan_dailao: 10,
     // 再起（界孟获）：弃牌阶段结束时按红色牌数令多名角色摸牌或回血
     menghuo_jie_zaiqi: 14,
     // 备战（审配）：失 1 点体力把手牌补到体力上限，代价换续航
@@ -624,10 +633,10 @@ export const SKILL_SCORE: Record<string, number> = {
     // 10：小赚或条件收益（重铸、看牌换牌、延迟结算、觉醒送技）
     yanghu_chongxin: 10, yanghu_dezhang: 10, xushu_qianxin: 10, zhangyu_mingding: 10,
     zhongyu_jiesi: 10, tianfeng_shi_ganggeng: 10, yangyan_xuanbei: 10, pangtong_sp_guolun: 10,
-    pangtong_sp_songsang: 10, luzhi_qingzhong: 10, zhangzhao_zhijian: 10, lvmeng_mou_dujiang: 10,
+    pangtong_sp_songsang: 10, luzhi_qingzhong: 10, zhangzhao_zhijian: 10, 
     lvmeng_jie_qinxue: 10, guanqiujian_hongju: 10, lusu_jing_tamo: 10, huanjie_jianli: 10,
     baoxin_taotao: 10, huaxiong_shizhan: 10, duyu_zhaotao: 10, dongyun_bingzheng: 10,
-    chenqun_zu_mingdian: 10,
+    chenqun_zu_mingdian: 10, chenlin_mou_yaozuo: 14,
     // 12：稳定一牌差或一次强拆（摸二弃二、获得一张、看牌弃牌、额外目标）
     sunjian_wulie: 12, cuiyan_zundi: 12, xushu_jianyan: 12, xuhuang_xing_zhiyan: 12,
     chendeng_zhouxuan: 12, feiyi_yanru: 12, handang_gongqi: 12, handang_jiefan: 12,
@@ -635,7 +644,7 @@ export const SKILL_SCORE: Record<string, number> = {
     lvmeng_jie_gongxin: 12, zhenghun_qiangzhi: 12, huanjie_shi_zhengshuo: 12, jianyong_qiaoshuo: 12,
     yangqiu_saojian: 12, caoren_weikui: 12, zhangliao_mou_dengfeng: 12, qianzhao_weifu: 12,
     zhoufang_duanfa: 12, zhurong_sp_tanluan: 12, lukang_zu_gucheng: 12, guanqiujian_qingce: 12,
-    cenhun_jishe: 12, huban_huiyun: 12, mazhong_fuman: 12, guanyu_mou_weilin: 12,
+    cenhun_jishe: 12, huban_huiyun: 12, mazhong_fuman: 12, 
     sunjian_shan_pingtao: 12, wangling_zu_bolong: 12, zhangxingcai_qiangwu: 12, zhaoyan_sp_bingji: 12,
     zhanghe_shan_xianzhu: 12, guanyinping_wuji: 12, gaolan_jungong: 12, caoxing_liushi: 12,
     lujing_zu_tanfeng: 12, chengji_tousui: 12, sunchen_zigu: 12, duyu_pozhou: 12,
@@ -643,12 +652,12 @@ export const SKILL_SCORE: Record<string, number> = {
     yanghuiyu_hongyi: 12, zhaoyun_jie_longjin: 12, wuguotai_jie_ganlu: 12, zhuran_mou_jielu: 12,
     // 14：两牌差 / 一刀 / 真多刀（决斗、无距离杀、换装备、拼点强拆）
     lusu_mou_yinglue: 14, lusu_mou_mengshi: 14, kuailiang_shenshi: 14, chenlin_songci: 14,
-    lukai_xuanzhu: 14, lvmeng_mou_keji: 14, ganning_shen_poxi: 14, wangyun_zu_jiexuan: 14,
+    lukai_xuanzhu: 14, ganning_shen_poxi: 14, wangyun_zu_jiexuan: 14,
     gongsunyuan_jie_huaiyi: 14, zhurong_sp_manhou: 14, guanyu_jie_yijue: 14, zhaoyan_tongxie: 14,
     sunchen_shi_nigu: 14, zhurong_mou_renche: 14, chentai_zu_fenjian: 14, guanyinping_huxiao: 14,
     zhangfei_tishen: 14, taishici_tianyi: 14, jiangwei_mou_ranji: 14, duyu_sanchen: 14,
     wenyang_zhuifeng: 14, liuchen_zhanjue: 14, zhurong_changbiao: 14, menghuo_sp_manwang: 14,
-    daqiao_mou_guose: 14, zhanghe_xing_zhilue: 14, caomao_juetao: 14, caoren_mou_jushou: 14,
+    zhanghe_xing_zhilue: 14, caomao_juetao: 14, caoren_mou_jushou: 14,
     // 乱斗池新增六将：按本表口径给分，锁定技也要给（不报价但始终生效）
     tianfeng_guijie: 10, yujin_sp_tansheng: 10, liuqi_sp_tunjiang: 10,
     tianfeng_gangjian: 12, caozhen_zhendi: 12, liuqi_sp_wenji: 12, wuyi_benxi: 12,
@@ -739,12 +748,13 @@ export const SKILL_SCORE: Record<string, number> = {
     yangyi_xiaan: 14, yangyi_dingcuo: 10,
     // 14：强（每回合白赚牌、距离改写、团队补牌）
     yanghu_weishu: 14, maliang_zishu: 14, xunyu_zu_dingan: 14, sunquan_zhi_chengfan: 14,
-    peixiu_xingtu: 14, pangtong_sp_zhanji: 14, sunchen_shi_lulian: 14, guanyu_mou_duoshou: 14,
+    peixiu_xingtu: 14, pangtong_sp_zhanji: 14, sunchen_shi_lulian: 14, guanyu_mou_juao: 14, dianwei_mou_kuangzhan: 14, 
     zhujun_cuipo: 14, machao_sp_zhuiji: 14, xunyu_sp_yihe: 14, wangguan_shilu: 14,
     luji_huaiyu: 14,
     // 16：很强（伤害+1 常驻、废除装备栏、失去体力式伤害）
     zhouchu_shanduan: 16, huanggai_zhaxiang: 16, zhangliao_shen_zhiti: 16, jiaxu_sp_wansha: 16,
-    luxun_mou_zhubei: 16,
+    luxun_shan_zhubei: 16,
+    luxun_mou_zhanyan: 22, luxun_mou_junmou: 16,
     // 18：顶档（无双、潜龙多技能解锁）
     caomao_sp_qianlong: 18, lvbu_mou_wushuang: 18,
     // 被动技补齐：被动技不报价，但触发次数决定强度；按「触发频率 × 单次收益」分档。
@@ -765,7 +775,7 @@ export const SKILL_SCORE: Record<string, number> = {
     buzhi_hongde: 10, feiyi_hezhong: 10, tianfeng_shi_sijian: 10, luyusheng_zu_shixi: 10,
     mengda_goude: 10, yangyan_xianwan: 10, qinlang_sp_haochong: 10, qinlang_sp_jinjin: 10,
     guotu_jie_shifei: 10, wuyan_lanjiang: 10, xizheng_danyi: 10, sundeng_jie_kuangbi: 10,
-    lvfan_diancai: 10, zhangzhao_guzheng: 10, lvmeng_mou_duojing: 10, zhangliao_shan_tuwei: 10,
+    lvfan_diancai: 10, zhangzhao_guzheng: 10, zhangliao_shan_tuwei: 10,
     zhanghuyuechen_xiaoguo: 10, zhoufang_youdi: 10, quancong_yaoming: 10, lidian_ji_duanjin: 10,
     lidian_ji_kaigong: 10, caoren_lizhan: 10, diaochan_sp_sizhi: 10, lusu_jing_zhimeng: 10,
     lusu_mou_duduan: 10, chengong_sp_mangfu: 10, lukang_keshou: 10, lukang_zhuwei: 10,
@@ -773,7 +783,7 @@ export const SKILL_SCORE: Record<string, number> = {
     xiahouyuan_zhengzi: 10, jiangwei_mou_zhuri: 10, dongcheng_chengzhao: 10, masu_zhiman: 10,
     baoxin_yimou: 10, hetaihou_qiluan: 10, jiaxu_sp_weimu: 10, zhurong_lierend: 10,
     manchong_yuce: 10, sunluyu_meibu: 10, caopi_jie_xingshang: 10, qinmi_jianzheng: 10,
-    qinmi_tianbian: 10, chengyu_benyu: 10, yujin_mou_xiayuan: 10, yujin_mou_jieyue: 10,
+    qinmi_tianbian: 10, chengyu_benyu: 10, chengyu_sp_benyu: 10, yujin_mou_xiayuan: 10, yujin_mou_jieyue: 10,
     zhoutai_fenji: 10, wolong_jie_kanpo: 10, wuguotai_jie_buyi: 10,
     // 12：稳定收益（受伤摸二、每回合复用、一次强拆或 1 点伤害）
     caocao_jie_qingzheng: 12, xujing_boming: 12, xujing_ejian: 12, guojia_mou_yiji: 12,
@@ -804,7 +814,7 @@ export const SKILL_SCORE: Record<string, number> = {
     xujing_sp_caixia: 14, caoxiu_jie_qingxi: 14, lvbu_mou_liyu: 14, lingju_jieyuan: 14,
     lingju_fenxin: 14, caoying_lingren: 14, machao_sp_shicou: 14, guanyu_sp_wusheng: 14,
     caochun_shanjia: 14, caiwenji_sp_moshi: 14, caiwenji_jie_beige: 14, sunchen_zuowei: 14,
-    zhaoyun_sp_chongzhen: 14, liubei_sp_chengbian: 14, daqiao_mou_liuli: 14, caoshuang_shanzhuan: 14,
+    zhaoyun_sp_chongzhen: 14, liubei_sp_chengbian: 14, caoshuang_shanzhuan: 14,
     sunquan_sp_zhiheng: 16, lvmeng_sp_keji: 14, lvmeng_sp_botu: 14, lvmeng_sp_jiejiang: 12,
     zhangni_juanwang: 14, zhangni_shizhi: 12, malun_bianmei: 14, malun_yingying: 12,
     wangjun_talang: 14, wangjun_chengliu: 14,
@@ -985,7 +995,7 @@ export const SKILL_SCORE: Record<string, number> = {
     panghong_pingzhi: 12, panghong_gangjian: 12,
     xiahoujie_liedan: 12, xiahoujie_zhuangdan: 12,
     // 乱斗池补登记（守「乱斗池技能全部登记」）
-    caocao_jie_hujia: 8, sunce_jie_zhiba: 8, caorui_xingshuai: 12, liushan_jie_ruoyu: 12,
+    caocao_hengshuo: 8, caocao_jie_hengshuo: 8, sunce_lijun: 8, sunce_jie_lijun: 8, caorui_xingshuai: 12, liushan_jie_ruoyu: 12,
     yuanshu_mou_jinming: 12, yuanshu_mou_xiaoshi: 14, yuanshu_mou_weidi: 8,
     pangdegong_heqia: 12, pangdegong_yinyi: 12,
     caomao_sp_zhushi: 8, caomao_zhushi: 8,
@@ -1012,6 +1022,19 @@ export const SKILL_SCORE: Record<string, number> = {
     zhupeilan_cilv: 12, zhupeilan_tongdao: 12,
     sunluban_jie_zengling: 10, sunluban_jie_jiaojin: 8,
     dongzhuo_baonue: 8,
+    // 乱斗池新增武将：补齐 SKILL_SCORE（锁定技也登记，避免选将落到默认 6 分）
+    dianwei_mou_kangyong: 12,
+    lvmeng_mou_hengye: 16, lvmeng_mou_yingbo: 16,
+    chenlin_mou_zhuanwen: 14,
+    chenzhi_quanshi: 14, chenzhi_chouxi: 14,
+    guanyu_mou_guanwu: 16, guanyu_mou_weishi: 16,
+    yangfeng_xuetu: 12, yangfeng_weiming: 12,
+    chengyu_sp_shefu: 12,
+    luotong_mou_juce: 12, luotong_mou_kangming: 14,
+    zhangfei_mou_paoxiao: 20, zhangfei_mou_xieji: 16,
+    zhaoyun_mou_longdan: 16, zhaoyun_mou_jizhu: 14,
+    yangwan_youyan: 14, yangwan_zhuihuan: 12,
+    yangwan_mou_mingxuan: 12, yangwan_mou_xianchou: 14,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */
@@ -1156,6 +1179,8 @@ export function aiRespond(state: GameState, playerId: string = AI_PLAYER_ID): bo
     if (!pending) return false
     const ctx = pendingCtx(pending)
     const targetIndex = pending.targetGeneralIndex
+    const responder = state.generals[targetIndex]
+    if (responder && state.players[playerId]?.faction === responder.faction) playerId = responder.playerId
     keepCtx = buildKeepContext(state, playerId, targetIndex)
     const payload: any = {}
     aiState.lastRespondTrace = null
@@ -1386,8 +1411,8 @@ function maybeRolloutCardResponse(
     // 濒死要付出桃、走一轮求桃、甚至掉人，叶节点却按 12 分/点体力估价，
     // 「吃 1 伤留 1 闪」被算成净零、出闪反而算亏，于是持续选择硬吃
     // （seed 3000 四处改写全是 1 点伤害，其中一处是 1 血）。
-    const rctx = (state.pendingResponseQueue[0]?.context ?? {}) as { damageAmount?: unknown }
-    const incoming = typeof rctx.damageAmount === 'number' && rctx.damageAmount > 0
+    const rctx = state.pendingResponseQueue[0]?.context as PendingContext | undefined
+    const incoming = typeof rctx?.damageAmount === 'number' && rctx.damageAmount > 0
         ? rctx.damageAmount : 1
     if (g.hp <= incoming) return null
     // 濒危、主帅、或手牌见底时才值得为一张响应牌做推演；
@@ -2024,6 +2049,16 @@ export function getPlayPlanBias(): PlanKind | null {
 export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolean {
     const aiFaction = state.players[playerId]?.faction
     if (!aiFaction) return false
+    // 斗地主两名农民各有独立 playerId：调用方按阵营委托时，落到真正要行动/响应的座位上
+    const pendingOwner = state.pendingResponseQueue[0]
+        ? state.generals[state.pendingResponseQueue[0].targetGeneralIndex]
+        : undefined
+    if (pendingOwner && pendingOwner.faction === aiFaction) {
+        playerId = pendingOwner.playerId
+    } else {
+        const activeGen = getActiveGeneral(state)
+        if (activeGen && activeGen.faction === aiFaction) playerId = activeGen.playerId
+    }
     aiState.lastRespondTrace = null
     aiState.lastRespondSearch = null
     // 观测字段：每次行动前清空，避免上一次出牌的目标评分残留到本次

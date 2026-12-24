@@ -16,7 +16,7 @@ import { slashConversionFor } from './legal-gates'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { noteDeckDraws } from '../combat-stats'
 import '../general-metrics'
-import { resolveTargets } from '../skill-registry'
+import { registerSkillHandler, registerSkillResponse, resolveTargets } from '../skill-registry'
 import { generalHasSkill, skillBlockedReason } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
 import '../legal-actions'
@@ -38,8 +38,8 @@ import './dodge-response'
 import './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
 import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeZhujunCuipo } from './wangyun-zu-skills'
-import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './huanjie-skills'
-import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
+import { maybeChendengZhouxuanOnCard, maybeWenpinShouyu } from './huanjie-skills'
+import { maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
 import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './caoying-skills'
 import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './zhanghe-xing-skills'
 import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
@@ -612,7 +612,7 @@ export function resolveGanningShenPoxiPick(
     }
     addLog(state, `【${getGeneralName(general)}】【魄袭】弃置${picks.length}张不同花色的牌，其中你自己的${pxMine}张`)
     if (pxMine === 0) {
-        general.maxHp = Math.max(1, general.maxHp - 1)
+        general.maxHp = Math.max(0, general.maxHp - 1)
         if (general.hp > general.maxHp) general.hp = general.maxHp
         addLog(state, `【${getGeneralName(general)}】因【魄袭】减1点体力上限（${general.hp}/${general.maxHp}）`)
     } else if (pxMine === 1) {
@@ -1653,6 +1653,31 @@ export function consumeWineBonus(state: GameState, general: GeneralInstance): vo
 }
 
 
+/** 多目标牌的目标顺序：始终从「当前回合角色」开始按指定方向排座次 */
+export function getTurnOrderedTargets(
+    state: GameState,
+    caster: GeneralInstance,
+    direction: string,
+    includeCaster: boolean
+): GeneralInstance[] {
+    const alive = state.generals.filter(g => g.alive && !g.wenjiShadow && !g.diaohuShadow)
+    if (alive.length === 0) return []
+    const active = getActiveGeneral(state)
+    const anchor = active && alive.includes(active) ? active : caster
+    const anchorIdx = alive.indexOf(anchor)
+    const startIdx = anchorIdx >= 0 ? anchorIdx : Math.max(0, alive.indexOf(caster))
+    const ccw = direction === 'counterclockwise'
+    const step = ccw ? 1 : -1
+    const n = alive.length
+    const result: GeneralInstance[] = []
+    for (let i = 0; i < n; i++) {
+        const g = alive[((startIdx + step * i) % n + n) % n]
+        if (!includeCaster && g === caster) continue
+        result.push(g)
+    }
+    return result
+}
+
 /** 根据方向获取除发动者外的角色列表 */
 export function getDirectionalTargets(
     state: GameState,
@@ -2006,7 +2031,7 @@ export function isCardUsableAsAttack(general: GeneralInstance, card: Card): bool
     // 「使用」由 legal-actions / card-use 拦，「打出」全走本函数（响应南蛮、决斗等），
     // 所以这道闸门必须放这里，否则文本里的「打出」等于没实现。
     if (general.mumuNoSlashPhase) return false
-    if (card.name === BasicCardName.ATTACK || card.name === BasicCardName.FIRE_SLASH || card.name === BasicCardName.THUNDER_SLASH) return true
+    if (isSlashCard(card)) return true
     // 技能登记过的「当【杀】使用」转化，在响应侧同样是「当【杀】打出」
     // （斗阵阴面 / 武圣 / 龙胆 / 无谋等，转化本身由技能包登记在 legal-gates）
     if (slashConversionFor(general, card)) return true
@@ -2501,20 +2526,24 @@ export function maybeTuishiNullify(
     return true
 }
 
+// 强易 / 丹争 / 反间 / 战决 / 毒武：主动技处理器在实现所在模块求值时自登记
+registerSkillHandler('doudizhu_qiangyi', (state, general, data) =>
+    runQiangyiSkill(state, general, getGeneralName(general), resolveTargets(state, data)))
 
-// ── 夺荆（谋吕蒙）──
+registerSkillHandler('zhaoyun_shan_zhendan', (state, general, data) =>
+    runZhendanSkill(state, general, data.cardIds ?? [], resolveTargets(state, data)))
 
-export function maybeDuojingSlash(
-    state: GameState,
-    attacker: GeneralInstance,
-    target: GeneralInstance,
-    card: Card,
-): void {
-    if (!attacker.alive || !hasSkill(attacker, 'lvmeng_mou_duojing')) return
-    if ((attacker.armorPoints ?? 0) <= 0) return
-    askSkill(state, attacker, 'lvmeng_mou_duojing', '夺荆',
-        `失去1点护甲，令此【杀】无视【${getGeneralName(target)}】的防具，获得其一张手牌，本阶段使用【杀】次数上限+1`,
-        { lvmeng_mou_duojing_targetIndex: indexOfGeneral(state, target), lvmeng_mou_duojing_cardId: card.id })
-}
+registerSkillHandler('zhouyu_jie_fanjian', (state, general, data) =>
+    runFanJianSkill(state, general, getGeneralName(general), data.cardIds ?? [], resolveTargets(state, data)))
+
+registerSkillHandler('liuchen_zhanjue', (state, general, data) =>
+    runZhanJueSkill(state, general, getGeneralName(general), resolveTargets(state, data)))
+
+registerSkillHandler('zhugeke_duwu', (state, general, data) =>
+    runDuwuSkill(state, general, getGeneralName(general), data.cardIds ?? [], resolveTargets(state, data)))
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'ganning_shen_poxi_pick', resolveGanningShenPoxiPick)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xushu_jianyan_kind', confirmXushuJianyanKind)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xushu_jianyan_target', respondXushuJianyanTarget)
 
 

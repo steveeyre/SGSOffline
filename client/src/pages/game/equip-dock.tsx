@@ -11,7 +11,7 @@
  */
 import { EquipSlot, type Card, type GeneralClientView } from 'sgsoffline-shared'
 import { cardNameOf, suitSymbol, valueName } from '../../engine/card-utils'
-import { equipTooltipContent } from './display-parts'
+import { EQUIP_TYPE_ICONS, equipTooltipContent } from './display-parts'
 
 export interface EquipDockProps {
     /** 当前视角武将；为 null 时整栏留空位 */
@@ -74,7 +74,14 @@ export function EquipDock({
                             onMouseMove={card ? onTooltipMove : undefined}
                             onMouseLeave={card ? onTooltipLeave : undefined}
                         >
-                            <span className="equip-slot-label">{label}</span>
+                            <span className="equip-slot-label">
+                                <img
+                                    className={`equip-type-icon${slot === EquipSlot.MINUS_HORSE ? ' minus-horse' : ''}`}
+                                    src={EQUIP_TYPE_ICONS[slot]}
+                                    alt={label}
+                                    draggable={false}
+                                />
+                            </span>
                             {text && <span className="equip-slot-name">{text}</span>}
                             {card && (
                                 <span className="equip-slot-meta">{suitSymbol(card.suit)}{valueName(card.value)}</span>

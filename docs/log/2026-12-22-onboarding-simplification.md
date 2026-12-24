@@ -453,6 +453,96 @@
   `check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；
   `check:regression` 6 局结果一致（3v3 warm 598 / cool 213、pair cool 118 / cool 93、
   ddz warm 247 / warm 83）。
+  第五十五批迁移（响应链目标下标窄读取）：`responses/control.ts` / `responses/direct-damage.ts` /
+  `responses/slash.ts` / `responses/support.ts` 的 `pending.context?.targetIndex as number | undefined`
+  改用 `pendingCtx(pending).targetIndex`，`chenlin-skills.ts` 同步；`brawl-damage-skills.ts` 的陈珪
+  毕谦队列查重与 `zaozhi-skills.ts` 的造诣询问队列查重去掉 `Record` 强转；共删掉 7 处裸 cast，
+  无键改名、未改 `RESUME_VERSION`。验证：`tsc` 通过；基线 5 项通过；目标检查
+  `_checks-engine-rules _checks-skills-2b _checks-brawl-defs _checks-brawl-damage
+  _checks-spec-optional-9` 通过；`check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、
+  `hashAgg=28d0aa482f20cc9f` 不变；`check:regression` 6 局结果一致（3v3 warm 598 / cool 213、
+  pair cool 118 / cool 93、ddz warm 247 / warm 83）。
+  第五十六批迁移（EX 锦囊与杂项处理器窄读取）：`ex-tricks.ts` 以逸待劳弃牌改用 `skillPendingCtx`，
+  新增并登记 `ex_yiyi_dailao_owner` / `_targets` / `_pos`，登记处第二参改为字面量
+  `'ex_yiyi_dailao'` 让键前缀检查识别该 EX 技能；`fangzhu.ts` / `guanlu-skills.ts` /
+  `huatuo-jie-skills.ts` / `pick-card-ask.ts` / `skill-asks.ts` 的裸 cast 改用 `pendingCtx`；
+  `huatuo-jie-skills.ts` 的旧键 `pujiOwnerIndex` 改名为 `huatuo_jie_puji_ownerIndex` 并登记，
+  本批共删掉 6 处裸 cast。上下文键改名同步把 `RESUME_VERSION` 从 58 升到 59。验证：`tsc` 通过；
+  基线 5 项通过；`map:ctx --write` 后 context 字段 1378 个、以技能 id 开头 1228、白名单 150、
+  待还 0；目标检查 `_checks-ex-tricks _checks-guanlu _checks-guanping-jie _checks-skills-1
+  _checks-spec-optional-11 _checks-engine-rules _checks-brawl-phase _checks-brawl-card` 通过；
+  `check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；
+  `check:regression` 6 局结果一致（3v3 warm 598 / cool 213、pair cool 118 / cool 93、
+  ddz warm 247 / warm 83）。
+  第五十七批迁移（费诗 / SP 关平 / 界颜良文丑窄读取）：`feishi-skills.ts` 攒和、按祚 2 个选目标
+  处理器改用 `pendingCtx`；`guanping-sp-skills.ts` 龙吟确认与弃牌选牌 2 个处理器改用 `pendingCtx`，
+  补充登记已有键 `guanping_sp_longyin_red` / `_color` / `_userIndex`；`respond-confirm-cases.ts`
+  双雄弃牌改用 `pendingCtx`，补充登记已有键 `yanliang_shuangxiong_skipAction`；共删掉 5 处裸 cast，
+  无键改名、未改 `RESUME_VERSION`。验证：`tsc` 通过；基线 5 项通过；目标检查 `_checks-engine-rules
+  _checks-feishi _checks-b22 _checks-zero-assert _checks-spec-optional-19` 通过；
+  `check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；
+  `check:regression` 6 局结果一致（3v3 warm 598 / cool 213、pair cool 118 / cool 93、
+  ddz warm 247 / warm 83）。
+  第五十八批迁移（徐母 / 枣祗 / 廖化 / 伏诛窄读取）：`xumu-skills.ts` 嚣獚、舌耕、严教 3 个选目标
+  处理器改用 `pendingCtx`；`zaozhi-skills.ts` 伺攻翻倍改用 `pendingCtx`，旧键 `huojunOwnerIndex`
+  改名为 `huojun_sigong_double_ownerIndex`；`brawl-phase-skills.ts` 伏诛确认改用 `pendingCtx`；
+  `liaohua-skills.ts` 伏枥决斗与 2 处自执行上下文去掉 `Record` 强转，新增并登记
+  `liaohua_dangxian_order` / `liaohua_fuxi_phase` / `_owner` / `_duel_src` / `_duel_tgt` 以及
+  `huojun_sigong_double_ownerIndex`；本批共清理 8 处裸 cast。上下文键改名同步把 `RESUME_VERSION`
+  从 59 升到 60。验证：`tsc` 通过；基线 5 项通过；`map:ctx --write` 后 context 字段 1388 个、
+  以技能 id 开头 1238、白名单 150、待还 0；目标检查 `_checks-engine-rules _checks-xumu
+  _checks-brawl-defs _checks-brawl-phase _checks-brawl-card _checks-brawl-hand` 通过；
+  `check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；
+  `check:regression` 6 局结果一致（3v3 warm 598 / cool 213、pair cool 118 / cool 93、
+  ddz warm 247 / warm 83）。
+  第五十九批迁移（SP徐晃 / 李傕郭汜 / 曹彰窄读取）：`xuhuang-sp-skills.ts` 长驱选牌、长驱选边、
+  凶算选目标、凶算选杀、将驰选目标共 9 处裸 cast 改用 `pendingCtx`；旧键 `changquOwnerIndex` /
+  `changquCardId` / `xiongsuanCardId` / `jiangchiFirstIndex` / `jiangchiSlashCardId` 改名为
+  `xuhuang_sp_changqu_ownerIndex` / `_cardId`、`lijue_guosi_xiongsuan_cardId`、
+  `caozhang_jiangchi_firstIndex` / `_slashCardId` 并登记；上下文键改名同步把 `RESUME_VERSION`
+  从 60 升到 61。验证：`tsc` 通过；基线 5 项通过；`map:ctx --write` 后 context 字段 1393 个、
+  以技能 id 开头 1243、白名单 150、待还 0；目标检查 `_checks-xuhuang-sp _checks-b22
+  _checks-brawl-phase _checks-ai` 通过；`_checks-engine-rules` 另有一条与上下文无关的
+  「SP曹髦的标记」断言失败，来自工作区随后被改动的 `src/pages/game/display-parts.tsx`（本批未触碰）。
+  `check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；
+  `check:regression` 6 局结果一致（3v3 warm 598 / cool 213、pair cool 118 / cool 93、
+  ddz warm 247 / warm 83）。
+  第六十批迁移（张布惩凶窄读取）：`brawl-card-skills.ts` 惩凶发动确认、选目标、是否弃牌确认、
+  选牌弃置共 4 处裸 cast 改用 `pendingCtx`；键名均为已登记的 `zhangbu_chengxiong_x` /
+  `_color` / `_target` 与公共字段 `areaOwnerIndex`，无键改名、未改 `RESUME_VERSION`。
+  验证：`tsc` 通过；基线 5 项通过；目标检查 `_checks-ai _checks-brawl-active _checks-brawl-card
+  _checks-brawl-state` 通过；`check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、
+  `hashAgg=28d0aa482f20cc9f` 不变；`check:regression` 6 局结果一致（3v3 warm 598 / cool 213、
+  pair cool 118 / cool 93、ddz warm 247 / warm 83）。
+  第六十一批迁移（董昭 / 响应入口窄读取）：`dongzhao-skills.ts` 瞒天取牌、交牌、迎驾确认、
+  迎驾弃牌、迎驾选目标 5 处裸 cast 改用 `pendingCtx`（迎驾确认里未使用的上下文变量直接删除）；
+  `respond.ts` 的响应提示改用 `pendingCtx(pending).skillId`；共清理 6 处裸 cast，键名均已登记，
+  无键改名、未改 `RESUME_VERSION`。验证：`tsc` 通过；基线 5 项通过；目标检查 `_checks-dongzhao
+  _checks-skills-20 _checks-brawl-card _checks-brawl-state` 通过；`_checks-engine-rules` 的
+  「SP曹髦的标记」与 `_checks-core` 的「完杀」断言失败来自工作区其它未提交改动（本批未触碰）。
+  本批验证期间工作区其它文件（含 `generals.ts` / `dying.ts` / `judge.ts` 等）被继续修改，
+  `check:selfplay:fast` 变为 20 局 10:10、最大 362 步、7 次既有拒绝、`hashAgg=baf5d7844a7aadee`；
+  `check:regression` 变为 3v3 warm 365 / cool 213、pair warm 121 / cool 93、ddz warm 249 / warm 83。
+  第六十二批迁移（乱斗手牌族窄读取）：`brawl-hand-skills.ts` 的问卦交牌 / 选放牌、
+  SP朱治奉贽、仓慈抑挫、董和抑盈与抚恤共 12 处裸 cast 改用 `pendingCtx`；读取的
+  `xushi_*` / `zhuzhi_sp_fengzhi_*` / `cangci_yicuo_*` / `donghe_yiying_*` / `donghe_fuxu_*`
+  键均已登记，无键改名、未改 `RESUME_VERSION`。验证：`tsc` 通过；基线 5 项通过；目标检查
+  `_checks-ai _checks-brawl-defs _checks-brawl-card _checks-brawl-hand _checks-brawl-state` 通过；
+  `check:selfplay:fast` 20 局 10:10、最大 362 步、7 次既有拒绝、`hashAgg=baf5d7844a7aadee`
+  与第六十一批一致；`check:regression` 6 局结果为 3v3 warm 365 / cool 213、pair warm 121 /
+  cool 93、ddz warm 249 / warm 83，与第六十一批一致。
+  第六十三批迁移（吕岱 / SP公孙瓒 / 诸葛尚窄读取）：`lvdai-zhugeshan-skills.ts` 勤国选择、
+  趫猛队列查重与确认、驰阵后续确认共 4 处裸 cast 改用 `pendingCtx`；旧键 `qinguoChanged` 改名
+  `lvdai_qinguo_changed`，`qiaomengOwnerIndex` / `qiaomengCardId` 改名
+  `gongsunzan_sp_qiaomeng_ownerIndex` / `_cardId`，驰阵上下文 `chizhenOwnerIndex` /
+  `chizhenUsedMode` / `chizhenUsedName` 改名 `zhugeshan_chizhen_ownerIndex` / `_usedMode` /
+  `_usedName`（虚拟牌上的 `chizhenOwnerIndex` 元数据保留不动）；上下文键改名同步把
+  `RESUME_VERSION` 从 61 升到 62。验证：`tsc` 通过；基线 5 项通过；`map:ctx --write` 后
+  context 字段 1399 个、以技能 id 开头 1249、白名单 150、待还 0；目标检查
+  `_checks-brawl-defs _checks-brawl-active _checks-brawl-card _checks-brawl-damage
+  _checks-brawl-state` 通过；`check:selfplay:fast` 20 局 10:10、最大 362 步、7 次既有拒绝、
+  `hashAgg=baf5d7844a7aadee` 与上一批一致；`check:regression` 6 局结果为 3v3 warm 365 /
+  cool 213、pair warm 121 / cool 93、ddz warm 249 / warm 83，与上一批一致。
 
 ## 后续阶段（动契约前先满足这些前提）
 
@@ -469,3 +559,428 @@
 - [接手成本：第二轮的「四类硬成本」逐条落地](./2026-12-11-onboarding-cost-fixes.md)
 - [触发器模型](../design/arch-trigger-model.md)
 - [待响应上下文口径](../design/data-pending-context.md)
+
+  第六十四批迁移（蔡文姬 / 吴懿窄读取）：`judge.ts` 悲歌弃牌读取改用 `pendingCtx`，
+  `applyBeigeSuitEffects` 参数与 `beigeCtx` 改为 `PendingContext`，登记 `caiwenji_jie_beige_suit`；
+  `wuyi-skills.ts` 识变读取改用 `pendingCtx`，旧键 `pibuCardId` / `pibuTargetIndices` 改名
+  `wuyi_shibian_cardId` / `wuyi_shibian_targetIndices` 并登记；`RESUME_VERSION` 62→63。
+  验证：`tsc` 通过；`_context-keys-check` / `naming-origin` / `doc-links` / `skill-packages` 通过；
+  目标检查 `_checks-wuyi _checks-pick-duplicate _checks-brawl-defs` 通过；`map:ctx --write` 后
+  context 字段 1413 个、以技能 id 开头 1264、白名单 149、待还 0；`check:selfplay:fast` 20 局
+  0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba`（工作区 01:13 之前的外部改动已改变基线，
+  20 局 winner 均为 `undefined`）；`check:regression` 退出 0（3v3 warm 220 / cool 217 均无胜方、
+  pair cool 283 / cool 132、ddz 地主无胜方 70 / 农民 warm 68）。`skill-map` 与 `_checks-engine-rules`
+  的失败（`coop-new-skills.ts` / `weiyan-skills.ts` 的 `afterDamageSettled` order 冲突、锚点表不一致、
+  转换技形态映射、斗地主归属、SP曹髦标记）均来自工作区其它未提交改动，本批未触碰。
+
+  第六十五批迁移（阮籍窄读取）：`ruanji-skills.ts` 同醉与咏怀共 8 处裸写/裸读改用 `pendingCtx`
+  （删除本地 `ctxOf` helper 与两处 autoExecute 的 `Record` 强转）；旧键 `ruanjiTongzuiCardId` /
+  `ruanjiTongzuiCardName` / `ruanjiTongzuiUserIndex` / `ruanjiTongzuiRuanjiIndex` / `ruanjiTongzuiExtra`
+  改名 `ruanji_tongzui_cardId` / `_cardName` / `_userIndex` / `_ruanjiIndex` / `_extra`，
+  `ruanjiYonghuaiOwner` / `ruanjiYonghuaiCardId` / `ruanjiYonghuaiCardName` / `ruanjiYonghuaiAoe`
+  改名 `ruanji_yonghuai_owner` / `_cardId` / `_cardName` / `_aoe`；`ruanjiYonghuaiTargetName` 无读取方，
+  按 `_context-keys-check` 要求删除声明与写点；`RESUME_VERSION` 63→64。验证：`tsc` 通过；
+  `_context-keys-check` / `naming-origin` / `doc-links` / `skill-packages` 通过；目标检查
+  `_checks-ruanji _checks-brawl-defs` 通过（`_checks-ai` 的 `keep_aggro` 断言失败来自外部改动）；
+  `map:ctx --write` 后 context 字段 1422 个、以技能 id 开头 1273、白名单 149、待还 0；
+  `check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与第六十四批一致；
+  `check:regression` 结果与第六十四批一致（3v3 无胜方 220/217、pair cool 283 / cool 132、ddz 无胜方 70 / warm 68）。
+
+  第六十六批迁移（族王明山 / 族王昶窄读取）：`wang-yang-zu-skills.ts` 剩墨选目标、开济选目标
+  2 处裸读改用 `pendingCtx`（删除本地 `ctxOf` helper）；旧键 `shengmoCardId` / `kaijiCardId`
+  改名 `wangmingshan_zu_shengmo_cardId` / `wangchang_zu_kaiji_cardId` 并登记；
+  `RESUME_VERSION` 64→65。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`_checks-brawl-defs` 通过；`map:ctx --write` 后
+  context 字段 1424 个、以技能 id 开头 1275、白名单 149、待还 0；`check:selfplay:fast` 20 局
+  0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与第六十五批一致；`check:regression`
+  结果与第六十五批一致（3v3 220/217 无胜方、pair cool 283 / cool 132、ddz 70 无胜方 / warm 68）。
+  `_checks-brawl-active` 的「剩墨：出牌阶段可获得本回合弃牌堆一张牌」「捐生」、`_checks-brawl-phase`
+  的「承望：阴」与 `_checks-brawl-state` 的「豪义」失败均来自工作区外部对弃牌堆记录的改动，本批未触碰。
+
+  第六十七批迁移（杨奉窄读取）：`yangfeng-skills.ts` 威命选目标读取 `candidateIndices`
+  由 `pending.context?.candidateIndices` 裸读改为 `skillPendingCtx(pending, WEIMING_TARGET)`；
+  键均为通用字段，无键改名、未改 `RESUME_VERSION`。验证：`tsc` 通过；`_context-keys-check` /
+  `naming-origin` / `doc-links` / `skill-packages` 通过；目标检查 `_checks-yangfeng
+  _checks-brawl-defs` 通过；`map:ctx --write` 后 context 字段 1424 个、以技能 id 开头 1275、
+  白名单 149、待还 0；`check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、
+  `hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 结果与上一批一致。
+
+  第六十八批迁移（族荀爽 / 鲁肃窄读取）：`zu-xun-lu-skills.ts` 佯疾选牌、款曲选目标 / 选牌、
+  暗流选目标 / 弃牌共 6 处裸读改用 `pendingCtx`（删除本地 `ctxOf` helper 与字段强转）；
+  旧键 `banjiTargetIndex` / `kuquRemainItems` / `kuquTargetIndex` / `anliuOwnerIndex` /
+  `anliuPicked` / `anliuPos` / `anliuX` 改名 `xunshuang_zu_banji_targetIndex`、
+  `lutan_zu_kuqu_remainItems` / `_targetIndex`、`lutan_zu_anliu_ownerIndex` / `_picked` /
+  `_pos` / `_x` 并登记；`RESUME_VERSION` 65→66。验证：`tsc` 通过；`_context-keys-check` /
+  `naming-origin` / `doc-links` / `skill-packages` 通过；目标检查 `_checks-brawl-damage`
+  `_checks-brawl-defs` 通过，`_checks-brawl-active` 仅余外部弃牌堆记录导致的「剩墨」「捐生」失败；
+  `map:ctx --write` 后 context 字段 1431 个、以技能 id 开头 1282、白名单 149、待还 0；
+  `check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；
+  `check:regression` 结果与上一批一致。
+
+  第六十九批迁移（族诸葛诞 / 族诸葛果 / 谋诸葛瑾 / 黄祖窄读取）：
+  `zu-zhuge-misc-skills.ts` 矫节、抚驭、扶摇、厚德、讨州、鸱张、断鞅共 11 处裸读改用
+  `pendingCtx`（删除本地 `ctxOf` helper 与字段强转）；旧键 `fuyaoCardId` / `fuyaoCardName`
+  改名 `zhugeguo_zu_fuyao_cardId` / `_cardName`，`houdeUserIndex` / `houdeTargets` /
+  `houdeCardId` / `houdeExtra` 改名 `zhugejin_mou_houde_userIndex` / `_targets` / `_cardId` /
+  `_extra`，并登记已有前缀键 `zhugedan_zu_jiaojie_firstType` / `_remaining`、`huangzu_chizhang_use`；
+  `RESUME_VERSION` 66→67。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`_checks-brawl-defs` / `_checks-brawl-damage` 通过；
+  `_checks-brawl-active` 仅余外部「剩墨」「捐生」，`_checks-brawl-phase` 仅余外部「承望：阴」，
+  `_checks-brawl-state` 仅余外部「豪义」；`map:ctx --write` 后 context 字段 1440 个、
+  以技能 id 开头 1291、白名单 149、待还 0；`check:selfplay:fast` 20 局 0 失败、0 拒绝、
+  最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 结果与上一批一致。
+
+  第七十批迁移（SP曹髦 / 界曹丕窄读取）：`caomao-sp-skills.ts` 潜龙、放逐、行殇共 4 处
+  读取与队列查重改用 `pendingCtx`（删除本地 `ctxOf` helper）；键均已登记，无键改名、
+  未改 `RESUME_VERSION`。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`map:ctx --write` 后 context 字段 1440 个、以技能 id
+  开头 1291、白名单 149、待还 0；`_checks-caomao-sp` 仅「弃牌堆的【闪】【桃】被移出」失败，
+  来自外部弃牌堆记录改动；`check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、
+  `hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 结果与上一批一致。
+
+  第七十一批迁移（曹婴窄读取）：`caoying-skills.ts` 凌人、行殇、队列查重共 5 处裸读改用
+  `pendingCtx`（删除本地 `ctxOf` helper）；旧键 `lingrenTargetIndex` / `lingrenCardId` /
+  `lingrenStep` / `lingrenGuesses` 改名 `caoying_lingren_targetIndex` / `_cardId` / `_step` /
+  `_guesses` 并登记，同步 AI 读取 `ai-skill-option.ts` 两处；`RESUME_VERSION` 67→68。
+  验证：`tsc` 通过；`_context-keys-check` / `naming-origin` / `doc-links` / `skill-packages`
+  通过；`_checks-skills-4b` 仅「领戍②」「托孤」等外部触发/死亡断言失败；`map:ctx --write` 后
+  context 字段 1444 个、以技能 id 开头 1295、白名单 149、待还 0；`check:selfplay:fast` 20 局
+  0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression`
+  结果与上一批一致。
+
+  第七十二批迁移（谋吕布 / 桓阶 / 族钟会 / 陈登 / 神张辽 / 文聘窄读取）：
+  `huanjie-skills.ts` 13 处 `ctxOf` 改用 `pendingCtx`（删除本地 `ctxOf` helper）；
+  `damage-triggers.ts` 利驭计数、`dying.ts` 夺锐撤询问也改用 `pendingCtx`（同步清理一处
+  `(p.context ?? {}) as Record`）。旧键 `liyuGainCount` / `liyuOwnerIndex` 改名
+  `lvbu_mou_liyu_gainCount` / `_ownerIndex`，`jianliOwnerIndex` 改名 `huanjie_jianli_ownerIndex`，
+  `qingzhengX` 改名 `huanjie_qingzheng_x`，`saojianTargetIndex` 改名
+  `yangqiu_saojian_targetIndex`，`zhouxuanTargetIndex`（上下文键）改名
+  `chendeng_zhouxuan_targetIndex`（`general.zhouxuanTargetIndex` 状态字段不动），
+  `cuxiTargetIndex` / `cuxiOwnerIndex` 改名 `zhangliao_shen_cuxi_targetIndex` / `_ownerIndex`，
+  `duoruiTargetIndex` 改名 `zhangliao_shen_duorui_targetIndex`，`shouyuTargetIndex` /
+  `shouyuUserId` / `shouyuCardId` 改名 `wenpin_yushou_targetIndex` / `_userId` / `_cardId`；
+  上述字段均已登记，并同步 `_checks-preselect-three.ts`、`_checks-skills-4b.ts`、
+  `_checks-zhangliao-shen.ts` 的旧键引用；`RESUME_VERSION` 68→69。验证：`tsc` 通过；
+  `_context-keys-check` / `naming-origin` / `doc-links` / `skill-packages` 通过；
+  `map:ctx --write` 后 context 字段 1456 个、以技能 id 开头 1307、白名单 149、待还 0；
+  `_checks-huanjie` / `_checks-zhangliao-shen` / `_checks-preselect-three` 通过；
+  `_checks-skills-4b` 仅余外部「领戍②」「托孤」断言失败；`check:selfplay:fast` 20 局 0 失败、
+  0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 结果一致。
+
+  第七十三批迁移（审配 / 曹爽 / SP徐敬 / 界王基 / 小乔窄读取）：`shenpei-skills.ts`、
+  `caoshuang-skills.ts`、`xujing-sp-skills.ts`、`wangji-jie-skills.ts`、`xiaoqiao-skills.ts`
+  改 `pendingCtx` 并删除本地 `ctxOf` / `pending.context ?? {}` 读取，`afterSelfDiscard`
+  参数改 `PendingContext`；`shanzhuanTargetIndex` 改名 `caoshuang_shanzhuan_targetIndex`，
+  `shangyuOwnerIndex` 改名 `xujing_sp_shangyu_ownerIndex` 并登记，同步 `_checks-core.ts`
+  旧键引用；`RESUME_VERSION` 69→70。验证：`tsc` 通过；`_context-keys-check` /
+  `naming-origin` / `doc-links` / `skill-packages` 通过；`map:ctx --write` 后 context
+  字段 1458 个、以技能 id 开头 1309、白名单 149、待还 0；`_checks-shenpei` 通过；
+  `_checks-wangji-jie` 奇制 9 项通过，进趋 3 项失败源于外部弃牌堆记录改动（检查仍按
+  `discardTurn` 铺牌，实现已改读 `getCentralCards` / `centralTurn`）；`check:selfplay:fast`
+  20 局 0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；
+  `check:regression` 结果一致。
+
+  第七十四批迁移（SP祝融 / 刘衿刘佩 / 钟毓窄读取）：`liujinliupei-skills.ts` 8 处
+  `ctxOf` 改用 `pendingCtx`（删除本地 helper）；旧键 `manhouN` / `manhouVictimIndex`
+  改名 `zhurong_sp_manhou_n` / `_victimIndex`，`tanluanTurn` 改名
+  `zhurong_sp_tanluan_turn`，`qixinCardId` 改名 `liujinliupei_qixin_cardId`，
+  `jiesiX` / `jiesiLimit` 改名 `zhongyu_jiesi_x` / `_limit`；均登记并
+  `RESUME_VERSION` 70→71。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`_checks-phase-limit-95` 通过；`map:ctx --write`
+  后 context 字段 1464 个、以技能 id 开头 1315、白名单 149、待还 0；`check:selfplay:fast`
+  20 局 0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；
+  `check:regression` 结果一致。
+
+  第七十五批迁移（刘繇窄读取）：`liuyao-skills.ts` 删除本地 `ctxOf`，6 处响应与
+  autoExecute 的 `rawCtx` 强转改用 `pendingCtx` / `PendingContext`；旧键
+  `liuyaoYepoOwnerIndex` / `liuyaoYepoOtherName` 改名 `liuyao_yepo_ownerIndex` /
+  `liuyao_yepo_otherName`，`liuyaoXiajuOwner` / `liuyaoXiajuHeal` / `liuyaoXiajuSign` /
+  `liuyaoXiajuCardId` 改名 `liuyao_xiaju_ownerIndex` / `_healIndex` / `_sign` / `_cardId`，
+  删除无读取方的 `liuyaoXiajuDmg` 写入（卡牌状态字段 `card.liuyaoYepoOwnerIndex` 不动）；
+  `RESUME_VERSION` 71→72。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`_checks-liuyao` 通过；`map:ctx --write` 后 context
+  字段 1470 个、以技能 id 开头 1321、白名单 149、待还 0；`check:selfplay:fast` 20 局
+  0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；
+  `check:regression` 结果一致。
+
+  第七十六批迁移（志孙权 / 李婉 / SP陈群 / 势陈群窄读取）：`sunquan-zhi-skills.ts`
+  删除本地 `ctxOf`，6 处响应改用 `pendingCtx`；`biejunAttackerIndex` / `biejunCardId` /
+  `biejunResumeOpts` 改名 `liwan_biejun_attackerIndex` / `_cardId` / `_resumeOpts`
+  （类型 `DamageOpts`）并登记；`RESUME_VERSION` 72→73。验证：`tsc` 通过；
+  `_context-keys-check` / `naming-origin` / `doc-links` / `skill-packages` 通过；
+  `_checks-sunquan-zhi` 通过；`map:ctx --write` 后 context 字段 1473 个、以技能 id
+  开头 1324、白名单 149、待还 0；`check:selfplay:fast` 20 局 0 失败、0 拒绝、
+  最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 结果一致。
+
+  第七十七批迁移（王元姬窄读取）：`wangyuanji-skills.ts` 删除本地 `ctxOf`，5 处
+  响应改用 `pendingCtx`，`resumeAfterChain` 参数改 `PendingContext`；旧键
+  `shiyuOwnerIndex` / `shiyuVictimIndex` / `shiyuCorrect` / `shiyuWrong` /
+  `shiyuGained` / `shiyuBlindIds` 改名 `wangyuanji_shiyu_ownerIndex` / `_victimIndex` /
+  `_correct` / `_wrong` / `_gained` / `_blindIds` 并登记（`general.shiyuOwnerIndex`
+  状态字段不动）；`RESUME_VERSION` 73→74。验证：`tsc` 通过；`_context-keys-check` /
+  `naming-origin` / `doc-links` / `skill-packages` 通过；`_checks-skills-18` 通过；
+  `map:ctx --write` 后 context 字段 1479 个、以技能 id 开头 1330、白名单 149、待还 0；
+  `check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba`
+  与上一批一致；`check:regression` 结果一致。
+
+  第七十八批迁移（星张郃 / 星张辽 / 许靖窄读取）：`zhanghe-xing-skills.ts` 删除本地
+  `ctxOf`，7 处响应改用 `pendingCtx`；旧键 `bomingX` 改名 `xujing_boming_x` 并登记；
+  `RESUME_VERSION` 74→75。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`map:ctx --write` 后 context 字段 1480 个、
+  以技能 id 开头 1331、白名单 149、待还 0；`_checks-skills-4` 的 7 项失败均为外部
+  弃牌堆相关断言（雄进 / 金烬 / 落英 / 品第），本批涉及的博名等断言通过；
+  `check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba`
+  与上一批一致；`check:regression` 结果一致。
+
+  第七十九批迁移（王凌 / 辛宪英窄读取）：`wangling-xinxianying-skills.ts` 诫节响应
+  的 `(pending as { context?: ... }).context ?? {}` 改用 `pendingCtx`，登记已有键
+  `xinxianying_jieji_target` / `_owner`；无键改名、未改 `RESUME_VERSION`。验证：
+  `tsc` 通过；`_context-keys-check` / `naming-origin` / `doc-links` / `skill-packages`
+  通过；`_checks-brawl-1221` 通过；`map:ctx --write` 后 context 字段 1482 个、以技能 id
+  开头 1333、白名单 149、待还 0；`check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、
+  `hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 结果一致。
+
+  第八十批迁移（族王允 / 闪孙坚窄读取）：`wangyun-zu-skills.ts` 删除本地 `ctxOf`，
+  10 处响应与 autoExecute 的裸 `context` 读取改用 `pendingCtx`；旧键 `mingjieTargetIndex` /
+  `mingjieCardId` 改名 `wangyun_zu_mingjie_targetIndex` / `_cardId`，`pingtaoOwnerIndex`
+  改名 `sunjian_shan_pingtao_ownerIndex` 并登记，同步 `ai-skill-option.ts` 与
+  `_checks-ai.ts`（`general.mingjieTargetIndex` 状态字段不动）；`RESUME_VERSION` 75→76。
+  验证：`tsc` 通过；`_context-keys-check` / `naming-origin` / `doc-links` / `skill-packages`
+  通过；`_checks-brawl-1221`、`_checks-spec-optional-24` / `_checks-spec-optional-49` 通过；
+  `_checks-skills-25` 仅余「邀名：换一个回合恢复可问」外部失败；`map:ctx --write` 后
+  context 字段 1485 个、以技能 id 开头 1336、白名单 149、待还 0；`check:selfplay:fast`
+  20 局 0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；
+  `check:regression` 结果一致。
+
+  第八十一批迁移（乱斗池队列查重窄读取）：`brawl-active-skills.ts` / `brawl-card-skills.ts` /
+  `brawl-damage-skills.ts` / `brawl-hand-skills.ts` / `brawl-phase-skills.ts` 共 12 处
+  `(p.context ?? {}) as Record` 队列查重改用 `pendingCtx(p)`；键均已登记，无键改名、
+  未改 `RESUME_VERSION`。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`map:ctx --write` 后 context 字段 1485 个、以技能 id
+  开头 1336、白名单 149、待还 0；`_checks-brawl-card` / `_checks-brawl-damage` /
+  `_checks-brawl-hand` 通过，`_checks-brawl-active` 仅余外部「剩墨」「捐生」，
+  `_checks-brawl-phase` 仅余外部「承望：阴」；`check:selfplay:fast` 20 局 0 失败、
+  0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 结果一致。
+
+  第八十二批迁移（引擎层独断 / invariant 窄读取）：`turn-duduan.ts` 删除本地 `ctxOf`，
+  响应改用 `pendingCtx`；旧键 `duduanSkip` 改名 `lusu_mou_duduan_skip` 并登记；
+  `invariant-monitor.ts` 的 `(p.context ?? {}) as Record` 改为只读类型化的
+  `p.context as PendingContext | undefined`（检查函数不补写空 context）；
+  `RESUME_VERSION` 76→77。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`_checks-invariants` 通过；`_checks-skills-20`
+  的独断相关断言通过，仅余外部「应援」3 项失败；`map:ctx --write` 后 context 字段
+  1486 个、以技能 id 开头 1337、白名单 149、待还 0；`check:selfplay:fast` 20 局
+  0 失败、0 拒绝、最大 330 步、`hashAgg=0fc9d75d11455fba` 与上一批一致；
+  `check:regression` 结果一致。
+
+  第八十三批迁移（协力 / 藏拙窄读取）：`coop-new-skills.ts` 8 处
+  `pending.context ?? {}` 改用 `pendingCtx(pending)`；`skill-wiring.ts` 的散谣与
+  藏拙响应改用 `pendingCtx(pending)`，旧键 `cangzhuoMax` 改名
+  `wolong_jie_cangzhuo_max` 并登记，同步 `wangyun-zu-skills.ts` 的写入；
+  `RESUME_VERSION` 77→78。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`_checks-coop-new-generals`、`_checks-skills-26`
+  通过；`map:ctx --write` 后 context 字段 1487 个、以技能 id 开头 1338、白名单 149、
+  待还 0；`check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、
+  `hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 结果一致。
+
+  第八十四批迁移（AI 层窄读取）：`local-ai.ts` 推演入口的
+  `(queue[0]?.context ?? {}) as { damageAmount?: unknown }` 改为只读
+  `queue[0]?.context as PendingContext | undefined`；`ai-sim.ts` 兜底日志的
+  `pending.context` 同样按 `PendingContext | undefined` 读取；无键改名、未改
+  `RESUME_VERSION`。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`map:ctx --write` 后 context 字段 1487 个、
+  以技能 id 开头 1338、白名单 149、待还 0；`_checks-ai` 仅余外部 `keep_aggro`
+  断言失败；`check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、
+  `hashAgg=0fc9d75d11455fba` 与上一批一致；`check:regression` 步数一致（220 / 217 /
+  283 / 132 / 70 / 68），胜方因工作区 `local-ai.ts` 另含的未提交 AI 行为改动
+  （同阵营 playerId 路由、SKILL_SCORE 等）变为 warm / cool / cool / cool / cool / warm。
+  全引擎扫描已无 `ctxOf`、`pending.context ?? {}`、`(p.context ?? {}) as`、
+  `context as Record` 裸读取。
+
+  第八十五批收尾（清理两项遗留检查断言的夹具偏差）：`_checks-skills-20.ts` 的应援夹具
+  直接向 `state.discard` 放牌后调用 `triggerUseCardResolvedHooks`，未按当前中央区语义
+  标记 `centralTurn`，导致实现侧 `getCentralCards(state)` 判定牌不在中央区；夹具补
+  `markCentralCard(s, c)`。`_checks-ai.ts` 的 `keep_aggro` 断言把弃牌语境设为
+  `reachable: false`，命中 `discardContextDelta` 对不可及【杀】的 −10，使 +10/−8
+  无法翻转「杀 vs 闪」次序；夹具改为 `reachable: true`（可及敌人场景），保留原定
+  「不开时闪更该留、开了后杀更该留」断言。未改动任何引擎实现、无键改名、未改
+  `RESUME_VERSION`。验证：`tsc` 通过；`_context-keys-check` / `naming-origin` /
+  `doc-links` / `skill-packages` 通过；`_checks-ai` 与 `_checks-skills-20` 均全部通过；
+  `map:ctx --write` 后 context 字段 1487 个、以技能 id 开头 1338、白名单 149、待还 0；
+  `check:selfplay:fast` 20 局 0 失败、0 拒绝、最大 330 步、`hashAgg=b850cb55a45d982b`
+  （工作区外部 `selfplay-loop.ts` 在上一批之后有未提交改动，基线从 `0fc9d75d11455fba`
+  变为新值）；`check:regression` 步数 220 / 217 / 283 / 132 / 70 / 68，胜方
+  warm / cool / cool / cool / cool / warm。
+
+  第八十六批收尾（全量检查清账 + 选牌询问 / 导入卫生 / repo 基线）：`yangfeng-skills.ts`
+  血途失败阳弃牌改为目标自选（`yangfeng_xuetu_discard`），`coop-new-skills.ts`
+  暝眩交牌（`yangwan_mou_mingxuan_give`）与陷仇弃牌（`yangwan_mou_xianchou_discard`）
+  改为对应角色自选，`pending-context.ts` 新增 4 个带技能前缀键；`respond-confirm.ts`
+  过河拆桥三处弃牌补 `markCentralCard`，`respond-target-pick.ts` 纵玄改用
+  `getCentralCards(state)`；`conversion-skill.ts` 补 3 个转换技 reader。导入卫生方面：
+  `card-used-hooks.ts` 透传 state / conversionOutput，`zhaoyun-mou-skills.ts` 注册
+  card-played hook 与 `registerSlashUseConversion`，`legal-gates.ts` 新增
+  `SlashUseConversion` 注册表，`card-play.ts` / `respond-tail.ts` 去掉对技能包直连；
+  `damage-triggers.ts` 提取役魂 / 精舟 helper 并把 SP程昱【贲育】迁到 `shefu.ts`
+  `afterDamageSettled` order 90 锚点；`_import-guard-check.ts` 基线下调
+  card-play 93→90、skill-resolve 36→35。大量引擎/技能检查夹具按中央区语义补
+  `markCentralCard`、调整阵亡主公夹具、补牌堆牌与 fx 断言；`skill-spec.tsv` 同步
+  4 条漂移条款并补可选 / 选项条款；`skill-text-baseline.json` 接受变更与新增技能；
+  `_images-check.ts` 登记待实装原画并原画目录转 webp / 去重；`GamePage.css` 等
+  裸色值、字号、时长改走 token；`CHANGELOG.md` 既有重复编号改 F-900～F-903 并
+  补归因 / 修复前现象，本批新增台账 F-904。验证：`tsc --noEmit` 通过；全量
+  289 项检查并行重跑仅 `_skill-map-check` 报漂移，`npm run map:anchors` 后复跑通过；
+  `_checks-coop-new-generals` / `_checks-yangfeng` 在上下文键改名后通过；
+  `map:ctx --write` 后 context 字段 1491、技能前缀 1342、白名单 149、待还 0；
+  `npm run check -- _context-keys-check naming-origin doc-links skill-packages skill-map`
+  5 项通过；`check:selfplay:fast` 20 局 0 失败 0 拒绝 maxSteps=330
+  `hashAgg=b850cb55a45d982b`；`check:regression` 退出 0，步数 220 / 217 / 283 /
+  132 / 70 / 68，胜方 warm / cool / cool / cool / cool / warm。
+
+  第八十七批（巨型函数拆分：card-play 锦囊段纯搬迁）：把 `card-play.ts` 第 2544～3249 行
+  的「锦囊牌」分段（`maybeHaoshiGuard` / `maybeSheyanDefer` / `resumeSheyan*` / `resolveTrick*` /
+  `startBinglin` / `binglinStep` / `binglinResume` 等，约 700 行）原样搬到
+  `card-play-tricks.ts` 末尾；`card-play.ts` 3265→2564 行，`card-play-tricks.ts` 829→1537 行。
+  `card-play.ts` 保留全部搬迁符号的 re-export（含 `TrickCaseArgs` 与 `startBinglin` /
+  `binglinStep` / `binglinResume`），内部对 `maybeHaoshiGuard` 的调用改为从
+  `card-play-tricks` 导入；`card-play-tricks.ts` 补 type `TrickEffectExtra` 导入，并从
+  `./card-play` 导入列表移除本模块已定义的符号。未改任何分支顺序、常量、日志或技能实现。
+  验证：`tsc --noEmit` 通过；`_import-guard-check`、`_checks-engine-rules`、`_checks-ex-tricks`、
+  5 项基线检查通过；`check:selfplay:fast` 20 局 0 失败 0 拒绝 maxSteps=330
+  `hashAgg=b850cb55a45d982b` 与上一批一致；`check:regression` 步数 220 / 217 / 283 / 132 / 70 / 68，
+  胜方 warm / cool / cool / cool / cool / warm 与上一批一致。全量 289 项复跑因工具超时停在
+  275/289，已出现的 `_checks-ai-b`「锦囊多副本颜色」3 项失败来自工作区其它未提交 AI 改动，
+  本批未触碰 AI 文件。台账新增 F-905。
+
+  第八十八批（巨型函数拆分：respond 响应子阶段纯搬迁）：从 `respond.ts` 第 239～1262 行
+  原样搬出 `startHongju`～`applyTianqi`（31 个导出函数 + `ConfirmCaseArgs` + `MOUYI_OPTIONS`，
+  约 1024 行）到新模块 `respond-common.ts`（1046 行），`respond.ts` 3121→2103 行；原文件保留
+  全部导出路径（`import` / `export` 自 `./respond-common`，并保留 `handleSkillActivateConfirm` /
+  `mituOwnerOf` 导出），`handleRespondImpl` 调用点不变。未改分支顺序、常量、日志、导入副作用或
+  技能实现。验证：`tsc --noEmit` 通过；`_import-guard-check` 与 5 项基线检查通过；
+  `check:selfplay:fast` 拆分后 20 局 0 失败 0 拒绝 `maxSteps=388` `hashAgg=11e4721c18b9e301`，
+  临时还原拆分前 `respond.ts` 在同一外部状态复跑结果完全一致（A/B 证明搬迁无行为变化；hash
+  相对第八十七批的变化来自外部并行修改的 `local-ai-play*.ts` / `ai-memory.ts` / `ai-taunt.ts`）；
+  `check:regression` 退出 0，步数 362 / 167 / 197 / 132 / 70 / 68，胜方 warm / cool / warm / cool /
+  cool / warm（外部 AI 文件在运行期间继续修改，结果不可与上一批直接对比）。台账新增 F-906。
+
+
+  第八十九批（巨型函数拆分：confirm-case 装备段纯搬迁）：从 `respond-confirm-cases.ts`
+  原样搬出 7 个装备牌确认分支（`confirmCaseEquipGreenDragon`～`confirmCaseEquipKylinBowAuto`，
+  171 行）到新模块 `respond-confirm-equip.ts`（186 行），`respond-confirm-cases.ts` 3049→2878 行；
+  原文件以 `export * from './respond-confirm-equip'` 保持导出路径不变，调用方无需改动。
+  最初按行号后半段拆出的 `respond-confirm-cases-b.ts` 命名与分组都缺少语义，已撤回改为按装备段
+  语义拆分。未改分支顺序、常量、日志或技能实现。验证：`tsc --noEmit` 通过；
+  `_import-guard-check` 与 5 项基线通过；外部工作区稳定状态下 `check:selfplay:fast` 20 局
+  0 失败 0 拒绝 `maxSteps=388` `hashAgg=7e0dd275f3d466ee`，与搬迁前一致；`check:regression`
+  退出 0，步数 309 / 217 / 197 / 132 / 70 / 68，胜方 warm / cool / warm / cool / cool / warm
+  （运行期间外部修改了 `zhugeguo-skills.ts` / `ai-respond-helpers.ts` / `card-name-length.ts`）。
+  台账 F-909 已同步为最终语义拆分记录。
+
+  第九十批（巨型函数拆分：爬塔战斗回合结算段纯搬迁）：从 `roguelike-battle.ts` 原样搬出
+  `countOwnRound`～`recordDeaths` 连续 12 个函数（483 行）到 `roguelike-battle-settle.ts`
+  （500 行），`roguelike-battle.ts` 3440→2959 行；跨模块共用的 `drawCards` / `nameOf` /
+  `finish` / `delayedTricksOn` / `isTiedDown` / `reviveResting` / `applyTurnStartRules` 补导出供新模块
+  导入，原文件按名导入并保留原有导出（`settleTraces` / `settleJudgeDraw` / `settleJudgeReveal` /
+  `settleIdleEnemy` / `spawnNextWave` / `recordDeaths`）。未改分支顺序、常量、日志或技能实现。
+  验证：`tsc --noEmit` 通过；`_import-guard-check`、`_checks-roguelike` 与 5 项基线通过；
+  `check:selfplay:fast` 拆分前后 A/B 均为 20 局 0 失败 0 拒绝 `maxSteps=549`
+  `hashAgg=7b26d48d4f193088`（变化来自外部并行修改的 `wangbi-skills.ts` 等）；
+  `check:regression` 在工具 10 分钟超时前完成 3v3-warm（349 步，5.3 分钟）与 3v3-cool（146 步），
+  其余 4 局未跑完（外部并行修改 AI 文件使对局变慢），爬塔专项以 `_checks-roguelike` 通过为准。
+  台账新增 F-914。
+
+
+第九十一批（巨型函数拆分：爬塔战役配置段纯搬迁）：从 `roguelike-run.ts` 原样搬出
+`NodeResolution`～`SPECIAL_CAMPAIGN_ORDER` 连续 1232 行（战役 / 特殊战役类型与配置表、
+战役敌人池和战役解析辅助函数）到新模块 `roguelike-campaigns.ts`（1243 行），
+`roguelike-run.ts` 3421→2193 行；新模块仅从原模块类型导入 `BattleSpec` / `RunState` / `Consumable`，
+原模块按名导入调用符号并保留原有导出路径。未改分支顺序、常量、日志或技能实现。
+验证：`tsc --noEmit` 通过；`_import-guard-check`、`_checks-roguelike` 与 5 项基线检查通过；
+`check:selfplay:fast` 拆分前后在同一外部状态 A/B 均为 20 局 0 失败 0 拒绝 `maxSteps=401`
+`hashAgg=a677a4833a218f92`（相对上一批的变化来自外部并行修改的 `card-play-tail.ts` /
+`ai-policy.ts` / `ai-taunt.ts`）；`check:regression` 退出 0，步数 264 / 129 / 197 / 132 / 94 / 68，
+胜方 warm / cool / warm / cool / cool / warm（运行期间外部继续修改 AI 文件）。台账新增 F-916。
+
+
+第九十二批（巨型函数拆分：技能选牌 AI 纯搬迁）：从 `ai-respond-targets.ts` 原样搬出
+`respondSkillPickCard` 及其注释（约 1074 行）到新模块 `ai-respond-skill-pick.ts`（1091 行），
+`ai-respond-targets.ts` 3778→2704 行；新模块只保留实际使用的导入，原模块以 re-export
+保留 `respondSkillPickCard` 导出。未改分支顺序、常量、日志或技能实现。
+验证：`tsc --noEmit` 通过；`_import-guard-check`、5 项基线、`_checks-pick-duplicate` /
+`_checks-lvbu-shen` / `_checks-zhugeliang-sp` 通过；`check:selfplay:fast` 拆分前后 A/B
+均为 20 局 0 失败 0 拒绝 `maxSteps=423` `hashAgg=e9fd8aad0514c8f3`（外部并行修改 AI 文件
+期间两轮仍一致）；`check:regression` 退出 0，步数 263 / 218 / 231 / 132 / 72 / 68，
+胜方 warm / cool / warm / cool / cool / warm（运行期间外部继续修改 AI / 合法性文件）。台账新增 F-920。
+
+
+第九十三批（巨型函数拆分：奇策 / 扩展主动技能与出牌轨迹纯搬迁）：从 `local-ai-play.ts` 原样搬出
+奇策与族系列 / 乱斗扩展主动技能候选段（原第 2511～2834 行，封装为 `offerExtendedSkillCandidates(ctx)`
+并传入原有 23 个局部量）到 `ai-play-skill-offers.ts`（374 行）；搬出轨迹接口与 `takePlayTrace()`
+到 `ai-play-trace.ts`（186 行）；原文件 3385→2890 行并保留原导出路径。模块名避开 `-skills.ts`
+技能包命名，运行 `npm run map:anchors` 刷新 `docs/design/arch-trigger-model.md` 锚点表（376 行）。
+未改分支顺序、常量、日志或技能实现。验证：本批文件 `tsc` 无报错（唯一报错为外部并行
+`_checks-ai-b.ts(7612,27)` 与共享类型 `xushaoJieGrants` 的 WIP 不一致）；`_import-guard-check`、
+5 项基线、`_checks-ai` 与选牌相关分片通过；`check:selfplay:fast` 拆分前后 A/B 均为 20 局
+0 失败 0 拒绝 `maxSteps=423` `hashAgg=e9fd8aad0514c8f3`；`check:regression` 退出 0，步数
+263 / 218 / 231 / 132 / 72 / 68，胜方 warm / cool / warm / cool / cool / warm。至此除权威数据
+文件 `generals.ts` 外，`client/src` 已无超过 3000 行的源文件。台账新增 F-921。
+
+
+SkillSpec 收敛首批（技能登记自登记迁移，按挂法分批）：
+
+- 伤害钩子（`registerDamageHook`）：张裕【命定】、SP关羽【义绝】、朱绩【还施】、
+  族吴班【斩钉】、管亥【诱阙】五处登记从 `skill-wiring.ts` 迁回各自技能包；
+  命定注册进新增的 `initZhangyuSkills`（避开 damage→dying→zhangyu 模块环），其余进包已有
+  `init*Skills`；`skill-packages.ts` 调整初始化顺序，保持原注册次序
+  （命定 → 义绝 → 还施 → 斩钉 → 诱阙）。
+- 伤害拦截钩子（`registerDamageInterceptHook`）：陆郁生【藏心】迁入 `initBuzhiSkills`。
+- 第二阶段选项（`registerSkillOption`）：志张角【众信】迁入 `zhangjiao-zhi-skills.ts`，
+  谋曹仁【解围】迁入 `caoren-skills.ts`，界郭图逢纪【急攻】迁入新增的
+  `guotu-jie-skills.ts`（登记进 `skill-packs-load.ts`）。
+- 响应处理器（`registerSkillResponse`）：`skill-response.ts` 实现的 22 条处理器登记迁到该模块
+  末尾求值自登记；主动技处理器（`registerSkillHandler`）：`skill-resolve.ts` 实现的 39 条简单
+  处理器登记迁到该模块末尾求值自登记。未改任何处理器实现、分支顺序、常量、日志或技能判定。
+- 运行 `npm run map:anchors` 刷新 `docs/design/arch-trigger-model.md` 锚点表并更新登记现状说明。
+
+验证：`npx tsc --noEmit -p tsconfig.json` 仅余外部并行未提交的
+`checks/engine/_checks-ai-b.ts(7657,27)`（`xushaoJieGrants` 类型不一致，本批未触碰）；
+repo 基线 7 项（`_skill-id-check` / `_variant-check` / `_skill-spec-check` / `_skill-packages-check` /
+`_skill-map-check` / `_context-keys-check` / `import-guard`）通过；36 个 `_checks-skills-*` 分片全过；
+全量 `npm run check` 在第 5 项 `_checks-ai-b.ts` 因外部共享类型与夹具不一致中断（与本次改动无关）；
+本批前默认 `skill-map` 锚点表需重跑一次。`check:selfplay:fast` 20 局 0 失败 0 拒绝
+`maxSteps=423` `hashAgg=e9fd8aad0514c8f3`；`check:regression` 263 / 218 / 231 / 132 / 72 / 68，
+胜方 warm / cool / warm / cool / cool / warm。台账新增 F-936。
+
+SkillSpec 收敛第二批（主动技处理器与弃牌钩子迁出 `skill-wiring.ts`）：
+
+- `registerSkillHandler` 剩余 13 条全部迁出：志张角【天启】迁入 `zhangjiao-zhi-skills.ts`；
+  强易 / 丹争 / 反间 / 战决 / 毒武 5 条适配处理器迁入 `card-play-tail.ts` 末尾；
+  陈群（族）【明典】、陈泰（族）【分间】、陆郁生（族）【侍袭】、鲁芝（族）【探锋】、
+  陆抗（族）【固城】、杨修（族）【捷悟】、王凌（族）【博浪】7 条 `guardSkill` 处理器迁入
+  `skill-resolve.ts` 末尾。`skill-wiring.ts` 删除 `registerSkillHandler` 导入与全部对应登记。
+- `registerDiscardBatchHook`（李严【督粮】）迁入 `respond-common.ts` 末尾求值时自登记，
+  `skill-wiring.ts` 不再保留该钩子导入与登记。
+- 运行 `npm run map:anchors` 刷新锚点表（380 行），更新架构文档「登记现状」说明。
+  未改任何处理器实现、分支顺序、常量、日志或技能判定。
+
+验证：`npx tsc --noEmit -p tsconfig.json` 通过；repo 基线 7 项
+（`_skill-id-check` / `_variant-check` / `_skill-spec-check` / `_skill-packages-check` /
+`_skill-map-check` / `_context-keys-check` / `import-guard`）通过；36 个 `_checks-skills-*` 分片全过；
+`check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=423` `hashAgg=e9fd8aad0514c8f3`；
+`check:regression` 263 / 218 / 231 / 132 / 72 / 68，胜方 warm / cool / warm / cool / cool / warm。
+台账新增 F-945。
+
+SkillSpec 收敛第三批（响应处理器按实现模块迁出自登记）：
+
+- `skill-asks-branches.ts` 实现的 46 条单行 `registerSkillResponse` 迁到该模块末尾自登记
+  （`skill-asks.ts` 仅做再导出）；`card-play-tail.ts` 实现的 3 条（甘宁神破袭选牌、徐庶谏言选类型 / 选目标）、
+  `respond-batch.ts` 实现的 1 条（邓芝素简）、`pindian.ts` 实现的 1 条（蒋干谋激辩）也迁回各自实现模块。
+  共迁出 51 条响应登记，`skill-wiring.ts` 删除对应登记与迁空导入。
+- `skill-asks.ts` 本身已 2941 行，其中实现的 74 条响应登记暂未迁入（避免超过 3000 行上限）；
+  `skill-wiring.ts` 另有 8 条内联 / 多行响应块与 4 条 `registerAutoExecute` 待后续处理。
+- 运行 `npm run map:anchors` 刷新锚点表（380 行）；未改任何处理器实现、分支顺序、常量、日志或技能判定。
+
+验证：`npx tsc --noEmit -p tsconfig.json` 通过；repo 基线 7 项通过；36 个 `_checks-skills-*` 分片全过；
+`check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=423` `hashAgg=e9fd8aad0514c8f3`；
+`check:regression` 263 / 218 / 231 / 132 / 72 / 68，胜方 warm / cool / warm / cool / cool / warm。台账新增 F-948。

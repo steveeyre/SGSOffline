@@ -21,7 +21,7 @@ import { cardFullName, isSlashName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { askChooseTarget } from './damage'
 import { askPickCard } from './skill-primitives'
-import { findCardAnywhere } from './base'
+import { findCardAnywhere, getCentralCards } from './base'
 
 export const YANJING = 'huangfusong_yanjing'
 export const FENYUE = 'huangfusong_fenyue'
@@ -58,10 +58,9 @@ export function othersAlive(state: GameState, self: GeneralInstance): GeneralIns
     return state.generals.filter((g) => g.alive && g !== self)
 }
 
-/** 本回合进入弃牌堆的牌（按 turnDiscardBaseline 的增量） */
+/** 本回合进入中央区的牌 */
 export function cardsDiscardedThisTurn(state: GameState): Card[] {
-    const base = new Set(state.turnDiscardBaseline ?? [])
-    return state.discard.filter((c) => !base.has(c.id))
+    return getCentralCards(state)
 }
 
 /** 本回合没有进入过弃牌堆的花色数量（勤慎 / 伪谠的 X，最多 4） */

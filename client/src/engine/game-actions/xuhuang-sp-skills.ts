@@ -20,6 +20,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillOption, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { registerCardUsedHook } from './card-used-hooks'
+import { pendingCtx } from '../pending-context'
 
 export const CHANGQU = 'xuhuang_sp_changqu'
 export const XIONGSUAN = 'lijue_guosi_xiongsuan'
@@ -108,7 +109,7 @@ registerCardUsedHook((state, user, card) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CHANGQU, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
@@ -120,15 +121,15 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CHANGQU, ((state, genera
         return
     }
     deps.askPickCard(state, general, CHANGQU_PICK, '长驱', '选择其中一张牌使用',
-        { candidateCardIds: usable.map(c => c.id), extra: { changquOwnerIndex: targetIdx } })
+        { candidateCardIds: usable.map(c => c.id), extra: { xuhuang_sp_changqu_ownerIndex: targetIdx } })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, CHANGQU_PICK, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const ids = (((data.cardIds as string[] | undefined) ?? []) as string[])
         .concat(data.cardId ? [data.cardId as string] : [])
     state.pendingResponseQueue.shift()
-    const ownerIdx = (ctx.changquOwnerIndex as number) ?? -1
+    const ownerIdx = ctx.xuhuang_sp_changqu_ownerIndex ?? -1
     const owner = state.generals[ownerIdx]
     const picked = owner?.hand.find(c => c.id === ids[0])
     if (!owner?.alive || !picked) return
@@ -142,16 +143,16 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, CHANGQU_PICK, ((state, gener
     }
     deps.askChooseTarget(state, general, CHANGQU_SIDE, '长驱',
         `选择【${getGeneralName(owner)}】的上家或下家，对其使用这张牌`,
-        sideCands, { changquCardId: picked.id, changquOwnerIndex: ownerIdx })
+        sideCands, { xuhuang_sp_changqu_cardId: picked.id, xuhuang_sp_changqu_ownerIndex: ownerIdx })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CHANGQU_SIDE, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
-    const ownerIdx = (ctx.changquOwnerIndex as number) ?? -1
+    const ownerIdx = ctx.xuhuang_sp_changqu_ownerIndex ?? -1
     const owner = state.generals[ownerIdx]
-    const picked = owner?.hand.find(c => c.id === ctx.changquCardId)
+    const picked = owner?.hand.find(c => c.id === ctx.xuhuang_sp_changqu_cardId)
     const side = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (!owner?.alive || !picked || !side?.alive) return
     // 从原持有者手里取走，临时放进徐晃手牌，再按牌本身的用法结算
@@ -219,7 +220,7 @@ export function maybeLijueXiongsuan(state: GameState, general: GeneralInstance):
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIONGSUAN, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     if (targetIdx === undefined || !state.generals[targetIdx]?.alive) {
@@ -235,19 +236,19 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIONGSUAN, ((state, gene
     const slashCands = idx >= 0 ? deps.slashTargetsInRange(state, general) : []
     if (idx >= 0 && slashCands.length > 0) {
         deps.askChooseTarget(state, general, XIONGSUAN_SLASH, '凶算',
-            '可以使用一张【杀】（不选则跳过）', slashCands, { xiongsuanCardId: general.hand[idx].id })
+            '可以使用一张【杀】（不选则跳过）', slashCands, { lijue_guosi_xiongsuan_cardId: general.hand[idx].id })
         return
     }
     xiongsuanAskDamage(state, general)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIONGSUAN_SLASH, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (target?.alive) {
-        const cardId = ctx.xiongsuanCardId as string | undefined
+        const cardId = ctx.lijue_guosi_xiongsuan_cardId
         const idx = general.hand.findIndex(c => c.id === cardId)
         if (idx >= 0) deps.handleBasicCard(state, general, general.hand[idx], idx, [target])
     }
@@ -273,7 +274,7 @@ function xiongsuanAskDamage(state: GameState, general: GeneralInstance): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIONGSUAN_DAMAGE, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
@@ -306,7 +307,7 @@ export function maybeCaozhangJiangchi(state: GameState, general: GeneralInstance
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIANGCHI}_first`, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const firstIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     if (firstIdx === undefined || !state.generals[firstIdx]?.alive) {
@@ -315,13 +316,13 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIANGCHI}_first`, ((s
     }
     const rest = state.generals.map((g, i) => (g.alive && i !== firstIdx ? i : -1)).filter(i => i >= 0)
     deps.askChooseTarget(state, general, `${JIANGCHI}_second`, '将驰',
-        '选择第二名角色', rest, { jiangchiFirstIndex: firstIdx })
+        '选择第二名角色', rest, { caozhang_jiangchi_firstIndex: firstIdx })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIANGCHI}_second`, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const secondIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
-    const firstIdx = (ctx.jiangchiFirstIndex as number) ?? -1
+    const firstIdx = ctx.caozhang_jiangchi_firstIndex ?? -1
     state.pendingResponseQueue.shift()
     const first = state.generals[firstIdx]
     const second = secondIdx !== undefined ? state.generals[secondIdx] : undefined
@@ -364,7 +365,7 @@ registerSkillOption(JIANGCHI_MODE, (state, general, pending, action) => {
         if (idx >= 0 && cands.length > 0) {
             // 目标交给玩家挑，不替人决定打谁
             deps.askChooseTarget(state, general, `${JIANGCHI}_slash`, '将驰',
-                '选择【杀】的目标', cands, { jiangchiSlashCardId: general.hand[idx].id })
+                '选择【杀】的目标', cands, { caozhang_jiangchi_slashCardId: general.hand[idx].id })
             return
         }
     }
@@ -375,11 +376,11 @@ registerSkillOption(JIANGCHI_MODE, (state, general, pending, action) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIANGCHI}_slash`, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
-    const cardId = ctx.jiangchiSlashCardId as string | undefined
+    const cardId = ctx.caozhang_jiangchi_slashCardId
     const idx = cardId ? general.hand.findIndex(c => c.id === cardId) : -1
     if (target?.alive && idx >= 0) {
         const r = deps.handleBasicCard(state, general, general.hand[idx], idx, [target])

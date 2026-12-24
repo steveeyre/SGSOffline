@@ -10,7 +10,7 @@
  *     属性的「任意一种【杀】」需要在使用时选普通 / 火 / 雷，客户端还没有这个选择器，
  *     因此当前固定按普通【杀】转化（引擎侧已按 `extra.wushengNature` 预留读取位）。
  * 义绝：锁定技，准备阶段其他角色依次决定是否交给你一张牌；交了的角色本回合首次受到
- * 你【杀】的伤害时，你防止此伤害（伤害钩子由 index.ts 注册 `guanyuSpYijuePrevent`）。
+ * 你【杀】的伤害时，你防止此伤害（伤害钩子在 initGuanyuSpSkills 里登记 `guanyuSpYijuePrevent`）。
  */
 import { Card, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
@@ -18,7 +18,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { askChooseTarget, drawForGeneral } from './damage'
+import { askChooseTarget, drawForGeneral, registerDamageHook } from './damage'
 import { cardKeepValue, hasSkill, indexOfGeneral } from './base'
 
 export interface GuanyuSpSkillDeps {
@@ -29,6 +29,7 @@ export interface GuanyuSpSkillDeps {
 let deps: GuanyuSpSkillDeps
 export function initGuanyuSpSkills(d: GuanyuSpSkillDeps): void {
     deps = d
+    registerDamageHook(guanyuSpYijuePrevent)
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -169,7 +170,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanyu_sp_yijue_give
     pushYijueAsk(state, owner, queue, (ctx.guanyu_sp_yijue_at ?? 0) + 1)
 }) as ResponseHandler)
 
-/** 义绝：交过牌的角色本回合首次受到关羽【杀】的伤害时防止之（由 index.ts 注册为伤害钩子） */
+/** 义绝：交过牌的角色本回合首次受到关羽【杀】的伤害时防止之（在 initGuanyuSpSkills 里登记为伤害钩子） */
 export function guanyuSpYijuePrevent(
     state: GameState,
     attacker: GeneralInstance | null,

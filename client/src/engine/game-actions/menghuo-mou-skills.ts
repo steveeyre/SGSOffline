@@ -19,7 +19,7 @@ import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { askChooseTarget, askSkill, drawForGeneral, registerDamageHook } from './damage'
 import { askPickCard } from './skill-primitives'
-import { hasSkill, indexOfGeneral } from './base'
+import { clearCentralMark, hasSkill, indexOfGeneral } from './base'
 import { noteSkillUsesReset } from '../rule-reconciler'
 import {
     JIXU,
@@ -281,6 +281,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZAILI}_target`, ((sta
         const at = state.discard.findIndex((c) => c.id === card.id)
         if (at >= 0) {
             state.discard.splice(at, 1)
+            clearCentralMark(card)
             target.hand.push(card)
         }
     }

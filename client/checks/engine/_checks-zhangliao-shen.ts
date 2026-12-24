@@ -215,7 +215,7 @@ const logText = (s: any) => s.log.map((l: any) => l.text ?? '').join('\n')
     s3.pendingResponseQueue = [{
         type: 'skill_activate_confirm' as any,
         targetGeneralIndex: 3,
-        context: { skillId: 'zhangliao_shen_duorui', duoruiTargetIndex: 0, options: [{ action: 'duorui:weapon', label: '武器栏' }] },
+        context: { skillId: 'zhangliao_shen_duorui', zhangliao_shen_duorui_targetIndex: 0, options: [{ action: 'duorui:weapon', label: '武器栏' }] },
     }]
     handleDeath(s3, o3, v3)
     check('阵亡：该角色的废除栏被清空', ((v3.abolishedSlots ?? []) as string[]).length === 0, v3.abolishedSlots)

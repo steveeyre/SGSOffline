@@ -22,6 +22,7 @@ import { cardDisplayName, suitSymbol, valueName } from '../card-utils'
 import { cardNameLength, cardNameLengthOf } from '../card-name-length'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { pendingCtx } from '../pending-context'
 import { askPickCard } from './skill-primitives'
 import { removeCardFromHandOrEquip } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -429,9 +430,9 @@ function askJiejiMode(state: GameState, owner: GeneralInstance, targetIdx: numbe
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JJ_MODE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = (pending as { context?: Record<string, unknown> }).context ?? {}
-    const owner = state.generals[(ctx.xinxianying_jieji_owner as number | undefined) ?? indexOfGeneral(state, general)]
-    const tidx = ctx.xinxianying_jieji_target as number | undefined
+    const ctx = pendingCtx(pending)
+    const owner = state.generals[ctx.xinxianying_jieji_owner ?? indexOfGeneral(state, general)]
+    const tidx = ctx.xinxianying_jieji_target
     if (!owner?.alive || tidx === undefined) return
     owner.jiejiTargetIdx = tidx
     owner.jiejiMode = data.action === 'take' ? 'take' : 'deal'

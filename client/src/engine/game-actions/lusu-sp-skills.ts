@@ -27,7 +27,7 @@ import { addLog, getActiveGeneral } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { hasSkill, indexOfGeneral } from './base'
+import { clearCentralMark, getCentralCards, hasSkill, indexOfGeneral } from './base'
 import { swapAreas } from './mengmo-swap'
 
 export const ZHENJI = 'lusu_sp_zhenji'
@@ -107,10 +107,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHENJI, ((state, gene
     state.pendingResponseQueue.shift()
 
     if (stage === 'gain') {
-        const base = new Set(state.turnDiscardBaseline ?? [])
-        const fresh = state.discard.filter(c => !base.has(c.id))
+        const fresh = getCentralCards(state)
         if (fresh.length > 0) {
-            state.discard = state.discard.filter(c => base.has(c.id) || !fresh.some(f => f.id === c.id))
+            const ids = new Set(fresh.map(c => c.id))
+            state.discard = state.discard.filter(c => !ids.has(c.id))
+            for (const c of fresh) clearCentralMark(c)
             general.hand.push(...fresh)
             addLog(state, `【${getGeneralName(general)}】【赈济】获得本回合置入弃牌堆的 ${fresh.length} 张牌`)
         }

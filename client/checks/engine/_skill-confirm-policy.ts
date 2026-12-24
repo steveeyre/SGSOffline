@@ -14,6 +14,7 @@ import { respondSkillActivateConfirm } from '../../src/engine/ai-respond/skill-a
 import { respondChooseTarget } from '../../src/engine/ai-respond-targets'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { maybeQianya } from '../../src/engine/game-actions/card-play'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName } from 'sgsoffline-shared'
 
 const state = buildMatch(['liubei', 'zhangfei', 'zhenji'], ['sunquan', 'caocao', 'machao'])
@@ -336,14 +337,14 @@ check('悲歌：受伤的是敌人不发动',
 
 
 
-// ── 王者之战 / 新校准规则：激将、任能、护驾、制霸、魂姿、激昂②、奸雄 ──
+// ── 王者之战 / 新校准规则：激将、任能、横槊、立军、魂姿、激昂②、奸雄 ──
 function confirmAt(st: any, seatIdx: number, ctx: any): any {
     const payload: any = {}
     respondSkillActivateConfirm(st, st.generals[seatIdx].playerId, ctx, seatIdx, payload)
     return payload
 }
 
-console.log('[激将 / 任能 / 护驾 / 制霸 / 孙策 / 奸雄]')
+console.log('[激将 / 任能 / 横槊 / 立军 / 孙策 / 奸雄]')
 {
     // 激将：刘备主公选「有杀且出杀收益最大」的蜀势力忠臣，而不是列表里第一个有杀的
     const jj = buildMatch(['caocao', 'sunquan', 'machao'], ['liubei', 'guanyu', 'zhangfei'])
@@ -405,39 +406,27 @@ console.log('[激将 / 任能 / 护驾 / 制霸 / 孙策 / 奸雄]')
     })
     check('任能：敌方拥有任能主公时不把装备送过去', rnFoePick.action === 'decline', `实际 ${rnFoePick.action}`)
 
-    // 护驾：忠臣只在主公濒危或自己有余裕时替主公出闪
-    const hj = buildMatch(['guanyu', 'machao', 'sunquan'], ['zhangliao', 'caocao', 'xiahoudun'])
-    const hjDodge = card('hj-d', BasicCardName.DODGE, CardSuit.HEART, 2)
-    hj.generals[0].hand = [hjDodge]
-    hj.generals[0].hp = 1
-    hj.generals[1].hp = 1
-    const hjPlay = confirmAt(hj, 0, {
-        skillId: 'hujia_play', caocao_hujia_lord_index: 1, candidateCardIds: [hjDodge.id],
-    })
-    check('护驾：主公濒危时忠臣交出闪', hjPlay.action === 'play' && hjPlay.cardId === hjDodge.id, hjPlay)
-    hj.generals[1].hp = 3
-    const hjHold = confirmAt(hj, 0, {
-        skillId: 'hujia_play', caocao_hujia_lord_index: 1, candidateCardIds: [hjDodge.id],
-    })
-    check('护驾：自己残血且只剩最后一张闪时留闪', hjHold.action === 'decline', `实际 ${hjHold.action}`)
+    // 横槊：手里有杀且场上有敌方魏势力角色时发动；没有杀时不空发
+    const hs = buildMatch(['zhangliao', 'guanyu', 'machao'], ['caocao', 'xiahoudun', 'sunquan'])
+    hs.generals[0].hand = [card('hs-s', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
+    const hsYes = confirmAt(hs, 0, { skillId: 'caocao_hengshuo' })
+    check('横槊：有杀且有敌方魏势力角色时发动', hsYes.action === 'confirm', `实际 ${hsYes.action}`)
+    hs.generals[0].hand = []
+    const hsNo = confirmAt(hs, 0, { skillId: 'caocao_hengshuo' })
+    check('横槊：没有杀时不空发', hsNo.action === 'decline', `实际 ${hsNo.action}`)
 
-    // 制霸：同阵营吴势力队友给孙策杀并令自己摸牌；敌方孙策不给
+    // 立军：同阵营吴势力队友给孙策杀并摸牌；敌方孙策不给
     const zb = buildMatch(['caocao', 'guanyu', 'zhangfei'], ['ganning', 'sunce', 'zhouyu'])
     const zbGive = confirmAt(zb, 0, {
-        skillId: 'sunce_zhiba', sunce_zhiba_stage: 'giver', sunce_zhiba_lord_index: 1,
+        skillId: 'sunce_lijun', sunce_lijun_lord_index: 1,
         options: [{ action: 'give' }, { action: 'decline' }],
     })
-    check('制霸：吴势力队友把结算后的杀交给同阵营孙策', zbGive.action === 'give', `实际 ${zbGive.action}`)
+    check('立军：吴势力队友把结算后的杀交给同阵营孙策', zbGive.action === 'give', `实际 ${zbGive.action}`)
     const zbFoe = confirmAt(zb, 0, {
-        skillId: 'sunce_zhiba', sunce_zhiba_stage: 'giver', sunce_zhiba_lord_index: 3,
+        skillId: 'sunce_lijun', sunce_lijun_lord_index: 3,
         options: [{ action: 'give' }, { action: 'decline' }],
     })
-    check('制霸：敌方孙策不给杀', zbFoe.action === 'decline', `实际 ${zbFoe.action}`)
-    const zbDraw = confirmAt(zb, 1, {
-        skillId: 'sunce_zhiba', sunce_zhiba_stage: 'lord_draw', sunce_zhiba_user_index: 0,
-        options: [{ action: 'confirm' }, { action: 'decline' }],
-    })
-    check('制霸：孙策令同阵营出杀者摸一张', zbDraw.action === 'confirm', `实际 ${zbDraw.action}`)
+    check('立军：敌方孙策不给杀', zbFoe.action === 'decline', `实际 ${zbFoe.action}`)
 
     // 魂姿（界孙策）：觉醒二选一不能默认 decline；安全且有桃摸牌，否则回复体力
     const hz = buildMatch(['caocao', 'sunquan', 'machao'], ['sunce_jie', 'huatuo', 'zhouyu'])
@@ -468,6 +457,7 @@ console.log('[激将 / 任能 / 护驾 / 制霸 / 孙策 / 奸雄]')
     const jxCard = card('jx-1', BasicCardName.PEACH, CardSuit.HEART, 3)
     jxCard.discardTurn = jx.turnSerial
     jx.discard = [jxCard]
+    markCentralCard(jx, jxCard)
     const jxJie = confirmAt(jx, 0, { skillId: 'caocao_jianxiong' })
     check('奸雄（界曹操）：无伤害牌时仍发动以拿本回合弃牌堆的牌', jxJie.action === 'confirm', `实际 ${jxJie.action}`)
     const jxBase = buildMatch(['sunquan', 'guanyu', 'machao'], ['caocao', 'zhangliao', 'xiahoudun'])

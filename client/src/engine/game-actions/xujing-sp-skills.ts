@@ -10,6 +10,7 @@ import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
+import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -48,7 +49,7 @@ export function initXujingShangyuState(state: GameState): void {
                 skillName: '赏誉',
                 description: `将标记的${cardFullName(card)}交给一名角色`,
                 candidateIndices,
-                shangyuOwnerIndex: i,
+                xujing_sp_shangyu_ownerIndex: i,
             },
         })
         addLog(state, `【${getGeneralName(general)}】【赏誉】获得${cardFullName(card)}并标记之`)
@@ -56,13 +57,13 @@ export function initXujingShangyuState(state: GameState): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xujing_sp_shangyu_target', ((state, general, pending, data) => {
-    const ctx = (pending as { context: Record<string, any> }).context
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const cardId = state.shangyuCardId
     if (!cardId) return
     const holder = state.generals.find(g => g.hand.some(c => c.id === cardId))
     if (!holder) return
-    const targetIdx = (data.targetIndex as number | undefined) ?? (ctx.shangyuOwnerIndex as number | undefined)
+    const targetIdx = (data.targetIndex as number | undefined) ?? (ctx.xujing_sp_shangyu_ownerIndex as number | undefined)
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     const recipient = target?.alive ? target : general
     if (recipient === holder) {

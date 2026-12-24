@@ -65,7 +65,9 @@
 | 宽口径漏报价清单 | `npm run ab:decision -- --legal-gap --from=2000 --count=8` |
 | 秩审计（量规则层排序本身的命中率） | `npm run ab:decision -- --rank-audit --from=2000 --count=10 --rank-sample=4 --worlds=6 --plies=8` |
 | 应答期取舍（只观测，不改决策） | `npm run respond:audit -- --from=2000 --count=20` |
-| 断言 | `npm run check:ab` |
+| 冻结基准集·采集 | `npm run bench:decision -- --capture --from=1000 --count=4 --per-game=6 --sample=2` |
+| 冻结基准集·评测 | `npm run bench:decision -- --states=.batch/decision-bench.jsonl --worlds=8 --plies=12` |
+| 断言 | `npm run check:ab`、`npm run check:bench` |
 
 参数：
 
@@ -88,6 +90,46 @@
 批量文件是一个 `[{ "seed": 2000, "step": 62 }]` 数组。从 trace 生成它的典型方式是：
 `npm run repro -- --seed=... --fast --trace-all=...`，再筛出「选中候选带 act 且可比较候选 ≥2」的 step。
 
+## 3.1 冻结决策基准集（`bench:decision`）
+
+单点 A/B 的成本来自「每个点重放整局」；更麻烦的是**改一步代码，整条重放路径就分叉**，
+同一个 `seed/step` 在改动前后不是同一个局面，跨版本没法对账。基准集把这一步拆成
+**采集**与**评测**两段：
+
+- **采集**（`--capture`）：用当前 AI 快速自对弈，在出牌阶段抽中的步上克隆动作前局面，
+  连同当时候选（带 `act` 与规则分）、公开记忆 / 拒牌 / 超量弃牌 / 牌顶 / 随机游标写成 JSONL。
+  快照一旦落盘就固定，之后不随代码改动漂移；同目录自动写 `<out>.manifest.json`（生成命令、
+  参数、sha256、字节数、节点版本、点 id 列表），`--states` 启动时先校验 sha256，不一致退出 2。
+- **评测**（`--states`）：读同一份 JSONL，用当前 AI 在冻结局面上重新选一次，把
+  「快照候选按规则分取前 `--limit` 条 ∪ 当前 AI 的选择」放进同一批定牌世界配对推演，
+  沿用 `_decision-ab` 的裁判（`worldSeed = seed*131 + step*17 + w`、`pairWinRate ≥ 0.7`、
+  有效世界 `≥ 6`）与 regret 口径。
+
+与 `_decision-ab` 的取舍：
+
+- **不复用当前 trace 的候选池**，否则不同版本看到的候选集不同，regret 不能横向比；
+  当前 AI 新选的动作以 `current:<key>` 进入同批推演。
+- **边状态随快照冻结**：`knownHand`、拒牌账本、牌顶与随机游标都在 `GameState` 之外，
+  不随 JSON 落盘；`BenchState.side` 负责恢复它们，`check:bench` 有一条「重放应复现采集时的当选动作」
+  钉住这条——漏掉边状态时当选动作会漂移。
+- **只测「相对快照候选是否退步」**：快照里没有、当前 AI 也没选的新动作不会进入比较。
+- v1 与 `_decision-ab` 一样**只覆盖出牌阶段**；respond / discard / skill 仍需各自的快照与重放口。
+
+命令与参数：
+
+- `--capture`：采集。`--from`（默认 1000）、`--count`（默认 4 局）、`--per-game`（每局上限，默认 6）、
+  `--sample`（每 N 个出牌决策抽 1 个，按 seed/step 稳定哈希，默认 2）、`--out`（默认
+  `.batch/decision-bench-<from>-<count>.jsonl`）。
+- `--states=<path>`：评测；不复用时默认读 `.batch/decision-bench.jsonl`。
+- `--worlds`（默认 8）、`--plies`（默认 12）、`--limit`（快照候选上限，默认 4）；`--full` 不关搜索；
+  `--json` 输出单行 JSON，`--report=<path>` 把完整逐点结果落盘。
+- 冒烟实测（2 局 brawl，采集 6 点）：采集约 1 秒、单点约 414 ms（同口径 `_decision-ab` 单点 2–3 秒），
+  快照约 43 KB/点（主要是 `GameState` 全量序列化）。
+- 标准基准 v1（`--from=1000 --count=50 --per-game=6 --sample=2`）：50 局采出 295 点 / 约 15 MB（采集约 15 秒）；
+  `--worlds=8 --plies=12` 评测约 78 秒（约 259 ms/点），有效 295、疑似错手 45、regret 均值 22.09
+  （中位 0，非零均值 65.16）。`--per-game=6` 会在开局几回合内用满配额（v1 里 294/295 点在第 1 轮），
+  跨回合覆盖需要按轮次分层采样，这是 v2 的已知改进项。
+
 ## 4. 局限（不知道这些会把结论读歪）
 
 1. **裁判是浅层代理。** 叶分是 `leafScore` 的结构分 + `--plies` 步推进，不是终局胜负。
@@ -105,6 +147,7 @@
    20 局档仍有几十个，换种子段就会换出新的技能键），它是**覆盖率指标**，不是错手数。
 5. **同一个 `seed` 的多个 step 会重复重放整局。** 批量成本约 `点数 × 2–3 秒`，
    几十个点以内可以接受；上百个点应该先按规则分预筛。
+   跨版本复测改用第 3.1 节的冻结基准集（`bench:decision`），单点约 0.4 秒且不受改代码后路径分叉影响。
 6. **只覆盖出牌阶段。** `SelfPlayDecision` 里另有 `respond`（出不出闪/桃/无懈、拼点、改判）、
    `discard`（留牌）、`skill`（准备/判定/摸牌阶段的技能选项）三类决策，本工具一条都不测。
    三类的现有记录也不够重放：`RespondTrace.candidates` 只有 `key`/`score` 没有 `act`（但它自带

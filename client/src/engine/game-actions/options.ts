@@ -17,7 +17,7 @@ import { drawCards } from '../deck'
 import { addLog, getActiveGeneral, getAttackRange, maybeChunlaoPickup } from '../game-state'
 import { cardFullName, SUIT_SYMBOL } from '../card-utils'
 import { continueFromPrepPhase, enterDiscardPhaseOrSkip, finishJudgePhaseAndContinue, finishTurn, runTurnStart } from '../turn-manager'
-import { checkTuntian, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn, markWineUsed } from './base'
+import { checkTuntian, clearCentralMark, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn, markWineUsed } from './base'
 import { askPickCard } from './responses/shared'
 import { checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeShangshi, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { settleJianbaiKeep } from './expansion-cards'
@@ -239,7 +239,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const name = getGeneralName(general)
         state.pendingResponseQueue.shift()
         if (action === 'reduceMaxHp') {
-            general.maxHp = Math.max(1, general.maxHp - 1)
+            general.maxHp = Math.max(0, general.maxHp - 1)
             if (general.hp > general.maxHp) general.hp = general.maxHp
             addLog(state, `【${name}】【崩坏】减1点体力上限`)
         } else {
@@ -730,6 +730,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             for (const c of gzPiles) {
                 const ci = state.discard.indexOf(c)
                 if (ci >= 0) state.discard.splice(ci, 1)
+                clearCentralMark(c)
             }
             if (gzGiver?.alive && gzBack) gzGiver.hand.push(gzBack)
             const gzGained = gzPiles.filter(c => c !== gzBack)
@@ -1119,7 +1120,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             state.pendingResponseQueue.shift()
             if (!general.awakened) {
                 general.awakened = true
-                general.maxHp = Math.max(1, general.maxHp - 1)
+                general.maxHp = Math.max(0, general.maxHp - 1)
                 if (general.hp > general.maxHp) general.hp = general.maxHp
                 general.acquiredSkills = [...(general.acquiredSkills ?? []), 'zhonghui_paiyi']
                 addLog(state, `【${name}】发动【自立】觉醒！减1点体力上限，获得【排异】`)

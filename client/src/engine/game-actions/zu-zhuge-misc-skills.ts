@@ -63,6 +63,7 @@ import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { cardFullName, cardNameOf } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { quoteVirtualUse } from '../legal-actions'
+import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerCardUsedHook } from './card-used-hooks'
@@ -71,7 +72,7 @@ import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerSkillResponse as _rs } from '../skill-registry'
 import { askPickCard } from './skill-primitives'
 import {
-    clanSkillIdOf, currentRound, detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasSkill, indexOfGeneral, kingdomOf,
+    clanSkillIdOf, clearCentralMark, currentRound, detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, getDiscardPileCards, hasSkill, indexOfGeneral, kingdomOf,
     recoverHp, sameClan, virtualCardRegistry,
 } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, registerDamageHook, removeCardFromHandOrEquip } from './damage'
@@ -91,9 +92,6 @@ let deps: ZhugeMiscSkillDeps
 export function initZhugeMiscSkills(d: ZhugeMiscSkillDeps): void {
     deps = d
 }
-
-const ctxOf = (pending: unknown): Record<string, unknown> =>
-    ((pending as { context?: unknown }).context ?? {}) as Record<string, unknown>
 
 function makeVirtualTrick(state: GameState, owner: GeneralInstance, key: string, name: string): Card {
     const idx = indexOfGeneral(state, owner)
@@ -193,7 +191,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIAOJIE, ((state, gen
     state.pendingResponseQueue.shift()
     if (action !== 'jiaojie') return
     if (!general.alive || kingdomOf(general) !== 'wei') return
-    const firstType = String(ctxOf(pending).zhugedan_zu_jiaojie_firstType ?? general.jiaojieFirstType ?? '')
+    const firstType = String(pendingCtx(pending).zhugedan_zu_jiaojie_firstType ?? general.jiaojieFirstType ?? '')
     let mismatches = 0
     for (const other of state.generals) {
         if (!general.alive) break
@@ -209,7 +207,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIAOJIE, ((state, gen
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugedan_zu_jiaojie_choice', ((state, general, pending, data) => {
     const action = String(data.action ?? 'loseHp')
-    const remaining = Number(ctxOf(pending).zhugedan_zu_jiaojie_remaining ?? 0)
+    const remaining = Number(pendingCtx(pending).zhugedan_zu_jiaojie_remaining ?? 0)
     state.pendingResponseQueue.shift()
     if (!general.alive || remaining <= 0) return
     if (action === 'toWu' && kingdomOf(general) === 'wei') {
@@ -270,7 +268,7 @@ function finishFuyuEffect(
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugedan_zu_fuyu_choice', ((state, general, pending, data) => {
     const action = String(data.action ?? '')
     if (action !== 'recover' && action !== 'draw') return { error: '请选择回复体力或令其摸牌' }
-    const target = state.generals[Number(ctxOf(pending).zhugedan_zu_fuyu_targetIndex ?? -1)]
+    const target = state.generals[Number(pendingCtx(pending).zhugedan_zu_fuyu_targetIndex ?? -1)]
     state.pendingResponseQueue.shift()
     if (action === 'recover') {
         if (!general.alive || general.hp >= general.maxHp) return
@@ -317,15 +315,15 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugedan_zu_fuyu', (
     if (action !== 'fuyu') return
     // 可选技能：只有确认发动才消耗本回合次数，放弃后仍可再次询问
     general.fuyuTurn = state.turnSerial
-    const candidates = (ctxOf(pending).zhugedan_zu_fuyu_candidates as number[] | undefined) ?? []
+    const candidates = pendingCtx(pending).zhugedan_zu_fuyu_candidates ?? []
     if (candidates.length === 0 || !general.alive) return
     askChooseTarget(state, general, 'zhugedan_zu_fuyu_target', '抚驭', '选择交给其一张牌的角色', candidates)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhugedan_zu_fuyu_target', ((state, general, pending, data) => {
     const idx = data.targetIndex as number | undefined
-    const ctx = ctxOf(pending)
-    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = pendingCtx(pending)
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
@@ -347,7 +345,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhugedan_zu_fuyu_target
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhugedan_zu_fuyu_give', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const target = state.generals[Number(ctx.zhugedan_zu_fuyu_targetIndex ?? -1)]
     if (!target?.alive) {
         state.pendingResponseQueue.shift()
@@ -386,7 +384,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhugedan_zu_fuyu_give', ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhugedan_zu_fuyu_gain', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const target = state.generals[Number(ctx.zhugedan_zu_fuyu_targetIndex ?? -1)]
     if (!target?.alive) {
         state.pendingResponseQueue.shift()
@@ -440,13 +438,14 @@ registerCardUsedHook((state, user, card) => {
         // 阳：从弃牌堆中获得 X 张花色不同的牌
         const pickedSuits = new Set<string>()
         const got: Card[] = []
-        const sorted = [...state.discard].sort((a, b) => b.value - a.value)
+        const sorted = [...getDiscardPileCards(state)].sort((a, b) => b.value - a.value)
         for (const c of sorted) {
             if (got.length >= x) break
             if (pickedSuits.has(c.suit)) continue
             const di = state.discard.findIndex(d => d.id === c.id)
             if (di < 0) continue
             state.discard.splice(di, 1)
+            clearCentralMark(c)
             user.hand.push(c)
             pickedSuits.add(c.suit)
             got.push(c)
@@ -577,17 +576,17 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FUYAO, ((state, g
             skillId: ASK_FUYAO_TARGET, skillName: '扶摇',
             description: `为视为使用的【${cardNameOf(name)}】选择目标`,
             candidateIndices: cands,
-            fuyaoCardId: vc.id,
-            fuyaoCardName: name,
+            zhugeguo_zu_fuyao_cardId: vc.id,
+            zhugeguo_zu_fuyao_cardName: name,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_FUYAO_TARGET, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const vc = virtualCardRegistry.get(String(ctx.fuyaoCardId ?? ''))
-    const name = String(ctx.fuyaoCardName ?? '')
+    const ctx = pendingCtx(pending)
+    const vc = virtualCardRegistry.get(String(ctx.zhugeguo_zu_fuyao_cardId ?? ''))
+    const name = String(ctx.zhugeguo_zu_fuyao_cardName ?? '')
     if (!vc) return
     general.fuyaoUsedTurn = [...(general.fuyaoUsedTurn ?? []), name]
     const tIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
@@ -709,10 +708,10 @@ registerCardUseInterceptHook((state, user, card, _cardIdx, targets, extra) => {
                 { action: 'confirm', label: '发动（弃置一张牌，令此牌对你无效）' },
                 { action: 'decline', label: '不发动' },
             ],
-            houdeUserIndex: indexOfGeneral(state, user),
-            houdeTargets: targets.map(t => state.generals.indexOf(t)),
-            houdeCardId: card.id,
-            houdeExtra: extra ?? {},
+            zhugejin_mou_houde_userIndex: indexOfGeneral(state, user),
+            zhugejin_mou_houde_targets: targets.map(t => state.generals.indexOf(t)),
+            zhugejin_mou_houde_cardId: card.id,
+            zhugejin_mou_houde_extra: extra ?? {},
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【厚德】`)
@@ -721,11 +720,11 @@ registerCardUseInterceptHook((state, user, card, _cardIdx, targets, extra) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HOUDE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const user = state.generals[Number(ctx.houdeUserIndex ?? -1)]
-    const targetIdxs = (ctx.houdeTargets as number[] | undefined) ?? []
-    const cardId = String(ctx.houdeCardId ?? '')
-    const extra = (ctx.houdeExtra as Record<string, unknown> | undefined) ?? {}
+    const ctx = pendingCtx(pending)
+    const user = state.generals[Number(ctx.zhugejin_mou_houde_userIndex ?? -1)]
+    const targetIdxs = ctx.zhugejin_mou_houde_targets ?? []
+    const cardId = String(ctx.zhugejin_mou_houde_cardId ?? '')
+    const extra = ctx.zhugejin_mou_houde_extra ?? {}
     if (!user?.alive) return
     const card = state.discard.find(c => c.id === cardId) ?? findVirtual(state, cardId)
     if (!card) return
@@ -744,10 +743,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HOUDE, ((state, g
                     candidateCardIds: pool,
                     extra: {
                         allowEquip: true, mandatory: true,
-                        houdeUserIndex: ctx.houdeUserIndex,
-                        houdeTargets: targetIdxs,
-                        houdeCardId: cardId,
-                        houdeExtra: extra,
+                        zhugejin_mou_houde_userIndex: ctx.zhugejin_mou_houde_userIndex,
+                        zhugejin_mou_houde_targets: targetIdxs,
+                        zhugejin_mou_houde_cardId: cardId,
+                        zhugejin_mou_houde_extra: extra,
                     },
                 })
             return
@@ -771,11 +770,11 @@ function resumeHoudeUse(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ASK_HOUDE}_pay`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const user = state.generals[Number(ctx.houdeUserIndex ?? -1)]
-    const targetIdxs = (ctx.houdeTargets as number[] | undefined) ?? []
-    const cardId = String(ctx.houdeCardId ?? '')
-    const extra = (ctx.houdeExtra as Record<string, unknown> | undefined) ?? {}
+    const ctx = pendingCtx(pending)
+    const user = state.generals[Number(ctx.zhugejin_mou_houde_userIndex ?? -1)]
+    const targetIdxs = ctx.zhugejin_mou_houde_targets ?? []
+    const cardId = String(ctx.zhugejin_mou_houde_cardId ?? '')
+    const extra = ctx.zhugejin_mou_houde_extra ?? {}
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择一张牌' }
     if (!user?.alive) { state.pendingResponseQueue.shift(); return }
@@ -867,8 +866,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_TAOZHOU_NUM, ((st
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_TAOZHOU_PICK, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    void ctx
     const owner = state.generals.find(g => g.alive && hasSkill(g, TAOZHOU) && g.taozhouNumber !== undefined)
     const num = owner?.taozhouNumber ?? 0
     if (owner) owner.taozhouNumber = undefined
@@ -1010,13 +1007,8 @@ registerCardUseInterceptHook((state, user, card, cardIdx, targets, extra) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, CHIZHANG, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const use = ctx.huangzu_chizhang_use as {
-        playerId: string
-        cardId: string
-        targetIndices: number[]
-        extra?: Record<string, unknown>
-    } | undefined
+    const ctx = pendingCtx(pending)
+    const use = ctx.huangzu_chizhang_use
     if (!use) {
         state.pendingResponseQueue.shift()
         return
@@ -1081,7 +1073,7 @@ function drawDuanyangFour(state: GameState, general: GeneralInstance): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'huangzu_duanyang_pick', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const victim = state.generals[Number(ctx.huangzu_duanyang_victimIndex ?? -1)]
     const raw = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     const ids = [...new Set(raw)]

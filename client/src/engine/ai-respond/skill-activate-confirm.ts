@@ -12,10 +12,11 @@ import { slashNature } from '../ai-forecast'
 import { isWeak } from '../ai-policy'
 import { damageBackfire } from '../ai-synergy'
 import { focusMargin } from '../ai-taunt'
-import { hongyuanPicks, hongyuanShouldActivate, hujiaAllyShouldPlay, jijiangOwnerChoice, jijiangVictimChoice, pickDimengPair, pickFankuiTransferCardId, planTuxi } from '../ai-respond-helpers'
+import { hongyuanPicks, hongyuanShouldActivate, jijiangOwnerChoice, jijiangVictimChoice, pickDimengPair, pickFankuiTransferCardId, planTuxi } from '../ai-respond-helpers'
 import { findRennengLord, pickTianxiangTarget, rennengSlotRanking } from '../general-playbook'
 import { pickSkillOption } from '../ai-skill-option'
 import { xiahuiLocksCard } from '../game-actions/legal-gates'
+import { getCentralCards, kingdomOf } from '../game-actions/base'
 import { isLordRole } from '../lord-role'
 import { chengxiangAiPlan } from '../game-actions/caochong-sp-skills'
 import { getAttackRange, getHandLimit } from '../game-state'
@@ -37,6 +38,120 @@ export function respondSkillActivateConfirm(
     const skillId = (ctx.skillId as string) ?? ''
     // 默认放弃；下列分支只在确有收益时改为 confirm
     payload.action = 'decline'
+
+    // 谋陆逊
+    if (skillId === 'luxun_mou_junmou_choose') {
+        if (!self?.alive) return
+        const reds = self.hand.filter((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
+        const blacks = self.hand.length - reds
+        payload.action = Math.max(reds, blacks) >= 2 ? 'yin' : 'yang'
+        return
+    }
+    if (skillId === 'luxun_mou_junmou') {
+        if (self?.alive && self.hand.length > 0
+            && state.generals.some((g) => g.alive && g !== self)) payload.action = 'confirm'
+        return
+    }
+    if (skillId === 'luxun_mou_junmou_option') {
+        if (!self?.alive) return
+        payload.action = self.hand.length <= 2 ? 'draw2' : 'draw1'
+        return
+    }
+    if (skillId === 'luxun_mou_junmou_targets') {
+        if (!self?.alive) return
+        const cands = ((ctx as any).targetCandidates as number[] | undefined) ?? []
+        const pool = cands.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g !== self && !g.chained)
+        const foes = pool.filter(({ g }) => isEnemy(state, g!, playerId))
+        const pick = (foes.length > 0 ? foes : pool)
+            .sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0]
+        if (pick) {
+            payload.action = 'confirm'
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }
+    if (skillId === 'luxun_mou_zhanyan_target') {
+        if (!self?.alive) return
+        const cands = ((ctx as any).targetCandidates as number[] | undefined) ?? []
+        const foes = cands.filter((i) => {
+            const g = state.generals[i]
+            return !!g?.alive && isEnemy(state, g, playerId)
+        })
+        const picks = foes.length > 0 ? foes : cands.slice(0, 1)
+        if (picks.length > 0) {
+            payload.action = 'confirm'
+            payload.targetIndices = picks
+        }
+        return
+    }
+    if (skillId === 'luxun_mou_zhanyan_pick') {
+        if (!self?.alive) return
+        const cands = ((ctx as any).candidateCardIds as string[] | undefined) ?? []
+        payload.action = 'confirm'
+        payload.cardIds = cands.filter((id) => self.hand.some((c) => c.id === id))
+        return
+    }
+
+    // 新五将（乱斗池）
+    if (skillId === 'chenlin_mou_zhuanwen') {
+        const opts = ((ctx as any).options as Array<{ action?: string }> | undefined) ?? []
+        const pick = opts.find((o) => o.action && o.action !== 'decline')
+        if (self?.alive && pick) payload.action = pick.action!
+        return
+    }
+    if (skillId === 'chenzhi_quanshi') {
+        const qs = (ctx.chenzhi_quanshi_use as { yang?: boolean; x?: number } | undefined)
+        if (!self?.alive || !qs) return
+        if (qs.yang) payload.action = 'activate'
+        else if (self.hand.length + Object.values(self.equip ?? {}).filter(Boolean).length > (qs.x ?? 1) + 1) payload.action = 'activate'
+        return
+    }
+    if (skillId === 'chenzhi_chouxi') {
+        const opts = ((ctx as any).options as Array<{ action?: string }> | undefined) ?? []
+        const pick = opts.find((o) => (o.action ?? '').startsWith('use:'))
+        if (self?.alive && pick) payload.action = pick.action!
+        return
+    }
+    if (skillId === 'guanyu_mou_weishi') {
+        const w = ctx.guanyu_mou_weishi_use as { kind?: string; ownerIndex?: number; userIndex?: number } | undefined
+        if (!self?.alive || !w) return
+        if (w.kind === 'invalidate') {
+            if (self.hand.length > 0) payload.action = 'confirm'
+            return
+        }
+        const wy = w as { ownerIndex?: number; userIndex?: number }
+        const target = state.generals[wy.ownerIndex ?? -1]
+        if (target?.alive) payload.action = 'confirm'
+        return
+    }
+    if (skillId === 'guanyu_mou_juao') {
+        if (!self?.alive) return
+        const opts = ((ctx as any).options as Array<{ action?: string }> | undefined) ?? []
+        if (opts.some((o) => o.action === 'slash')) payload.action = 'slash'
+        else {
+            const pick = opts.find((o) => (o.action ?? '').startsWith('trick:'))
+            if (pick?.action) payload.action = pick.action
+        }
+        return
+    }
+    if (skillId === 'luotong_mou_juce') {
+        if (self?.alive) payload.action = 'confirm'
+        return
+    }
+    if (skillId === 'luotong_mou_kangming') {
+        const opts = ((ctx as any).options as Array<{ action?: string }> | undefined) ?? []
+        if (self?.alive && opts.some((o) => o.action === 'draw2')) payload.action = 'draw2'
+        else if (self?.alive && opts.some((o) => o.action === 'show')) payload.action = 'show'
+        return
+    }
+    // 邀作：被询问的其他角色——队友就交牌，敌方不交
+    if (skillId === 'chenlin_mou_yaozuo') {
+        const yzOwner = state.generals[(ctx.chenlin_mou_yaozuo_ownerIndex as number | undefined) ?? -1]
+        const hasCard = !!self && (self.hand.length > 0 || Object.values(self.equip ?? {}).some(Boolean))
+        if (self?.alive && yzOwner?.alive && !isEnemy(state, yzOwner, playerId) && hasCard) payload.action = 'confirm'
+        return
+    }
 
     // 问卦（徐氏）：己方角色（含徐氏本人）有牌就交给徐氏；敌方角色不给。
     if (skillId === 'xushi_wengua') {
@@ -473,7 +588,7 @@ export function respondSkillActivateConfirm(
     }
     // 领戍（谋淳于琼）：白拿一张本回合进弃牌堆的牌
     if (skillId === 'chunyuqiong_mou_lingshu') {
-        if (self?.alive && state.discard.some(c => c.discardTurn === state.turnSerial)) payload.action = 'confirm'
+        if (self?.alive && getCentralCards(state).length > 0) payload.action = 'confirm'
         return
     }
     // 擅专（曹爽）：①白压一张牌进判定区；②白摸一张，都发
@@ -560,31 +675,27 @@ export function respondSkillActivateConfirm(
         }
         return
     }
-    // 护驾（曹操 / 界曹操的魏势力队友）：视主公危险与自身留闪需要决定是否替主公出闪
-    if (skillId === 'hujia_play') {
-        const hjLordIdx = Number(ctx.caocao_hujia_lord_index ?? -1)
-        const hjCandidateIds = Array.isArray(ctx.candidateCardIds)
-            ? ctx.candidateCardIds as string[] : undefined
-        const hjDodge = hujiaAllyShouldPlay(state, targetIndex, hjLordIdx, hjCandidateIds)
-        if (hjDodge) {
-            payload.action = 'play'
-            payload.cardId = hjDodge
-        }
+    // 血途（杨奉·使命成功）：有己方受伤角色先回复，否则摸两张
+    if (skillId === 'yangfeng_xuetu_option') {
+        const xtOptions = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        const xtNeedHeal = state.generals.some(g => g.alive && !isEnemy(state, g, playerId) && g.hp < g.maxHp)
+        const xtChoice = xtNeedHeal ? 'heal' : 'draw'
+        if (xtOptions.includes(xtChoice)) payload.action = xtChoice
+        else if (xtOptions.length > 0) payload.action = xtOptions[0]
         return
     }
-    // 制霸（孙策 / 界孙策）：吴势力队友把已结算的杀交给同阵营孙策并令自己摸牌；敌方孙策不交
-    if (skillId === 'sunce_zhiba') {
-        const zbStage = String(ctx.sunce_zhiba_stage ?? 'giver')
-        if (zbStage === 'giver') {
-            const zbLord = state.generals[Number(ctx.sunce_zhiba_lord_index ?? -1)]
-            if (self?.alive && zbLord?.alive && !isEnemy(state, zbLord, playerId)) payload.action = 'give'
-            return
-        }
-        if (zbStage === 'lord_draw') {
-            const zbUser = state.generals[Number(ctx.sunce_zhiba_user_index ?? -1)]
-            if (self?.alive && zbUser?.alive && !isEnemy(state, zbUser, playerId)) payload.action = 'confirm'
-            return
-        }
+    // 横槊（曹操 / 界曹操）：手里有【杀】且存在敌方魏势力角色时，准备阶段对其出杀
+    if (skillId === 'caocao_hengshuo') {
+        const hasSlash = self?.alive && self.hand.some(c => isSlash(c))
+        const hasFoeWei = !!self && state.generals.some(g => g.alive && g !== self
+            && kingdomOf(g) === 'wei' && isEnemy(state, g, playerId))
+        if (hasSlash && hasFoeWei) payload.action = 'confirm'
+        return
+    }
+    // 立军（孙策 / 界孙策）：吴势力队友把已结算的杀交给同阵营孙策并摸一张牌；敌方孙策不交
+    if (skillId === 'sunce_lijun') {
+        const ljLord = state.generals[Number(ctx.sunce_lijun_lord_index ?? -1)]
+        if (self?.alive && ljLord?.alive && !isEnemy(state, ljLord, playerId)) payload.action = 'give'
         return
     }
     // 魂姿（界孙策觉醒）：二选一必须作答；避免卖血猝死，优先回复体力，安全且队里有桃才摸牌
@@ -754,8 +865,8 @@ export function respondSkillActivateConfirm(
         }
         return
     }
-    // 设伏（吕伯奢 / SP陈宫）：扣置伏兵是纯收益，有牌就扣
-    if (skillId === 'lvboshe_shefu' || skillId === 'chengong_sp_shefu') {
+    // 设伏（吕伯奢 / SP陈宫 / SP程昱）：扣置伏兵是纯收益，有牌就扣
+    if (skillId === 'lvboshe_shefu' || skillId === 'chengong_sp_shefu' || skillId === 'chengyu_sp_shefu') {
         const total = (self?.hand.length ?? 0)
             + Object.values(self?.equip ?? {}).filter(Boolean).length
         if (total > 0) payload.action = 'confirm'
@@ -763,9 +874,22 @@ export function respondSkillActivateConfirm(
     }
     // 设伏·令此牌无效：只封敌方用牌
     if (skillId === 'lvboshe_shefu_negate' || skillId === 'chengong_sp_shefu_negate'
-        || skillId === 'chengyu_shefu_negate') {
+        || skillId === 'chengyu_shefu_negate' || skillId === 'chengyu_sp_shefu_negate') {
         const user = state.generals[(ctx.shefuUserIndex as number) ?? -1]
         if (user?.alive && isEnemy(state, user, playerId)) payload.action = 'confirm'
+        return
+    }
+    // 贲育（程昱 / SP程昱）：手牌数大于 X 时可弃牌调至 X 并对伤害来源造成 1 点伤害
+    if (skillId === 'chengyu_benyu_discard' || skillId === 'chengyu_sp_benyu_discard') {
+        const src = state.generals[(ctx.chengyu_benyu_sourceIndex as number) ?? -1]
+        const byX = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
+        if (src?.alive && isEnemy(state, src, playerId) && (self?.hand.length ?? 0) > byX) payload.action = 'confirm'
+        return
+    }
+    // 贲育（SP程昱）：手牌数等于 X 时令伤害来源所有技能无效直至本回合结束，只对敌方发动
+    if (skillId === 'chengyu_sp_benyu_seal') {
+        const src = state.generals[(ctx.chengyu_benyu_sourceIndex as number) ?? -1]
+        if (src?.alive && isEnemy(state, src, playerId)) payload.action = 'confirm'
         return
     }
     // 法恩（SP陈群）：令翻面/横置的角色摸一张牌，纯收益
@@ -795,15 +919,6 @@ export function respondSkillActivateConfirm(
         const byDying = state.generals[(ctx.wuguotai_jie_buyi_dyingIndex as number) ?? -1]
         if (byDying?.alive && byDying.hand.length > 0
             && (byDying === self || !isEnemy(state, byDying, playerId))) {
-            payload.action = 'confirm'
-        }
-        return
-    }
-    // 夺荆（谋吕蒙）：护甲富裕、目标手牌不少时顺手拆一张并追加【杀】次数
-    if (skillId === 'lvmeng_mou_duojing') {
-        const djSelf = state.generals[targetIndex]
-        const djTarget = state.generals[(ctx.lvmeng_mou_duojing_targetIndex as number) ?? -1]
-        if ((djSelf?.armorPoints ?? 0) >= 1 && djTarget?.alive && djTarget.hand.length > 0) {
             payload.action = 'confirm'
         }
         return
@@ -904,7 +1019,7 @@ export function respondSkillActivateConfirm(
         'guanqiujian_hongju',
         // 乱斗版扩展（九）：纯收益时机技
         'hetaihou_qiluan', 'sunluyu_mumu', 'caochun_shanjia', 'caiwenji_sp_moshi',
-        'chengyu_benyu_draw', 'lifeng_tunchu', 'panjun_guanwei', 'xizhicai_chouce',
+        'chengyu_benyu_draw', 'chengyu_sp_benyu_draw', 'lifeng_tunchu', 'panjun_guanwei', 'xizhicai_chouce',
         'liuxie_tianming', 'liuxie_tianming_other', 'shamoke_jili', 'chenlin_bifa',
         // 乱斗扩充：拒战两段都是纯收益；周旋把牌置于武将牌上换后续摸牌
         'yanyan_jie_juzhan', 'zhanghe_sp_zhouxuan',
@@ -1153,8 +1268,7 @@ export function respondSkillActivateConfirm(
         case 'caocao_jianxiong': {
             // 奸雄：收回造成伤害的牌，无额外代价；界奸雄无伤害牌时也能拿本回合弃牌堆的牌
             const jxJie = self ? knowsSkill(self, 'caocao_jie_jianxiong') : false
-            const jxPool = jxJie && state.discard.some(c => c.discardTurn === state.turnSerial
-                && c.id !== ctx.damageCardId)
+            const jxPool = jxJie && getCentralCards(state).some(c => c.id !== ctx.damageCardId)
             if (typeof ctx.damageCardId === 'string' || jxPool) payload.action = 'confirm'
             break
         }

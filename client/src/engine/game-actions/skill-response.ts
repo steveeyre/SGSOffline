@@ -16,7 +16,7 @@ import '../rng'
 import '../skill-limit'
 import '../combat-stats'
 import '../general-metrics'
-import { ResponseHandler } from '../skill-registry'
+import { registerSkillResponse, ResponseHandler } from '../skill-registry'
 import '../skill-state'
 import { pendingCtx } from '../pending-context'
 import '../legal-actions'
@@ -906,3 +906,30 @@ export const respondWankangSlash: ResponseHandler = (state, general, pending, da
     }
     settleWankangDeath(state, general)
 }
+
+
+// ─────────────────────────────────────────────────────────────
+// 本模块实现的响应处理器：模块求值时自登记（原集中在 skill-wiring.ts）
+// ─────────────────────────────────────────────────────────────
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_fuhuo_convert', respondPangtongFuhuoConvert)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xizheng_danyi', respondDanyi)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xizheng_wenkan', respondWenkanChoice)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'tianfeng_shi_sijian_target', respondTianfengSijianTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'lisu_kuizhu', respondLisuKuizhuTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'lisu_kuizhu_damage', respondLisuKuizhuDamage)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_lianhuan', respondPangtongLianhuan)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wuyan_lanjiang_ask', respondWuyanLanjiangAsk)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'lvfan_diaodu', respondLvfanDiaoduTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'sunshao_bizheng', respondSunshaoBizhengTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'sunshao_yidian', respondSunshaoYidian)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wuyan_lanjiang_damage', respondWuyanLanjiangDamage)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wuyan_lanjiang_draw', respondWuyanLanjiangDraw)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'yangzhong_zu_juetu_target', respondJueTuTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'fazheng_jie_xuanhuo', respondJieXuanhuoTarget)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xuyou_sp_lipan', respondLipanConfirm)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xuyou_sp_lipan_backfire', respondLipanBackfire)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'stab_discard', respondStabDiscard)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'jianggan_mou_mingfang_show', respondMingfangShow)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_daoshu_suit', respondDaoshuSuit)
+registerSkillResponse(ResponseType.BORROW_SWORD_RESPONSE, 'zhaoyan_tongxie_slash', respondTongxieSlash)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chunyuqiong_mou_wankang_slash', respondWankangSlash)

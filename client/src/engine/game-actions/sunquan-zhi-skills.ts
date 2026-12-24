@@ -17,12 +17,13 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { pendingCtx } from '../pending-context'
-import { ZHI_CAP, chengfanNoLimit, chengfanRange, currentPhaseKey, hasSkill, inChengfanRange, indexOfGeneral } from './base'
+import { ZHI_CAP, chengfanNoLimit, chengfanRange, currentPhaseKey, getDiscardPileCards, hasSkill, inChengfanRange, indexOfGeneral } from './base'
 import {
     askChooseTarget, askSkill, dealDamage, drawForGeneral, lowValueCard, removeCardFromHandOrEquip,
 } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { registerDamagePreventHook, type DamagePreventCtx } from './damage-prevent-hooks'
+import { dispatchCardUse } from './card-play'
 
 export interface SunquanZhiSkillDeps {
     /** 翻面（含法恩 / 酒诗等连带效果），由 index.ts 注入 */
@@ -42,9 +43,6 @@ let deps: SunquanZhiSkillDeps
 export function initSunquanZhiSkills(d: SunquanZhiSkillDeps): void {
     deps = d
 }
-
-const ctxOf = (pending: unknown): Record<string, any> =>
-    (pending as { context: Record<string, any> }).context
 
 const draw = (state: GameState, general: GeneralInstance, n: number): number => {
     const drawn = drawForGeneral(state, general, n)
@@ -78,24 +76,14 @@ export function resetZhenxianPhase(state: GameState, general: GeneralInstance): 
     general.chengfanRecastPhase = currentPhaseKey(state)
     general.chengfanRecastValues = []
     general.chengfanRecastCount = 0
+    general.chengfanLastRecastValue = undefined
 }
 
-/** 镇舷：出牌阶段结束时，每有一次未使用的重铸次数，你失去一个“志” */
+/** 镇舷：出牌阶段结束只清理阶段快照，不再因未用次数扣除“志” */
 export function applyZhenxianPhaseEnd(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'sunquan_zhi_zhenxian')) return
-    // 只在“自己的出牌阶段结束”结算：别人的出牌阶段结束时不能拿残留快照扣“志”
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) return
-    const start = general.chengfanStartZhi ?? (general.zhiMarks ?? 0)
-    const used = general.chengfanRecastPhase === currentPhaseKey(state)
-        ? (general.chengfanRecastCount ?? 0) : 0
     general.chengfanStartZhi = undefined
-    const unused = Math.max(0, start - used)
-    if (unused <= 0) return
-    const before = general.zhiMarks ?? 0
-    const lost = Math.min(before, unused)
-    if (lost <= 0) return
-    general.zhiMarks = before - lost
-    addLog(state, `【${getGeneralName(general)}】【镇舷】有${unused}次重铸未使用，失去${lost}个“志”（剩余${general.zhiMarks}个）`)
 }
 
 /**
@@ -112,25 +100,28 @@ export function resolveChengfanDrawPhase(state: GameState, general: GeneralInsta
         return true
     }
     const picked: Card[] = []
-    for (const pile of [state.discard, state.deck]) {
-        while (picked.length < want) {
-            const idx = pile.findIndex(c => c.value >= range.min && c.value <= range.max)
-            if (idx < 0) break
-            picked.push(pile.splice(idx, 1)[0])
-        }
+    for (const c of getDiscardPileCards(state)) {
+        if (picked.length >= want) break
+        if (c.value < range.min || c.value > range.max) continue
+        const idx = state.discard.findIndex(x => x.id === c.id)
+        if (idx >= 0) picked.push(state.discard.splice(idx, 1)[0])
+    }
+    while (picked.length < want) {
+        const idx = state.deck.findIndex(c => c.value >= range.min && c.value <= range.max)
+        if (idx < 0) break
+        picked.push(state.deck.splice(idx, 1)[0])
     }
     general.hand.push(...picked)
     addLog(state, `【${name}】【承帆】从牌堆/弃牌堆获得${picked.length}张点数为${range.min}至${range.max}的牌`)
     return true
 }
 
-/** 镇舷：出牌阶段限 X 次的重铸（不能与本次阶段已重铸的点数重复） */
+/** 镇舷：出牌阶段限 X 次的重铸；同点数重复获得“志”，与上次重铸点数相邻可失去1志并使用此牌 */
 const runZhenxianRecast: SkillHandler = (state, general, data) => {
     if (!hasSkill(general, 'sunquan_zhi_zhenxian')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
         return { error: '只能在你的出牌阶段发动' }
     }
-    const turn = state.turnSerial ?? 0
     const phase = currentPhaseKey(state)
     if (general.chengfanRecastPhase !== phase) {
         // 兜底：没经过 beginActionPhase 的直接调用也按此刻的“志”数快照
@@ -142,34 +133,100 @@ const runZhenxianRecast: SkillHandler = (state, general, data) => {
     const cardId = (data.cardIds ?? [])[0]
     const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
     if (!card) return { error: '请选择一张手牌' }
-    if ((general.chengfanRecastValues ?? []).includes(card.value)) {
-        return { error: `本阶段已重铸过点数为${card.value}的牌` }
-    }
+    const prevValues = [...(general.chengfanRecastValues ?? [])]
+    const prevValue = general.chengfanLastRecastValue
     const removed = removeCardFromHandOrEquip(state, general, card.id)
     if ('error' in removed) return removed
-    general.chengfanRecastValues = [...(general.chengfanRecastValues ?? []), card.value]
+    const value = card.value
+    general.chengfanRecastValues = [...prevValues, value]
+    general.chengfanLastRecastValue = value
     general.chengfanRecastCount = (general.chengfanRecastCount ?? 0) + 1
     const got = draw(state, general, 1)
-    // 本回合第一次重铸没有“上次点数”，不结算“志”；之后相邻 → +1，不相邻 → −1
-    const prevValue = general.chengfanLastRecastTurn === turn ? general.chengfanLastRecastValue : undefined
-    const adjacent = prevValue !== undefined && Math.abs(prevValue - card.value) === 1
-    general.chengfanLastRecastValue = card.value
-    general.chengfanLastRecastTurn = turn
-    const before = general.zhiMarks ?? 0
-    let changeText = '本回合第一次重铸，不结算“志”'
-    if (prevValue !== undefined) {
-        if (adjacent) general.zhiMarks = Math.min(ZHI_CAP, before + 1)
-        else general.zhiMarks = Math.max(0, before - 1)
-        const gained = adjacent ? general.zhiMarks - before : before - general.zhiMarks
-        changeText = adjacent
-            ? `与上次重铸点数相邻，获得${gained}个“志”（共${general.zhiMarks}个）`
-            : `与上次重铸点数不相邻，失去${gained}个“志”（剩余${general.zhiMarks}个）`
+
+    let zhiGained = false
+    if (prevValues.includes(value)) {
+        const before = general.zhiMarks ?? 0
+        general.zhiMarks = Math.min(ZHI_CAP, before + 1)
+        zhiGained = (general.zhiMarks ?? 0) > before
     }
-    addLog(state, `【${getGeneralName(general)}】【镇舷】重铸${cardFullName(card)}，摸${got}张牌；${changeText}`)
+    const adjacent = prevValue !== undefined && Math.abs(prevValue - value) === 1
+    const parts: string[] = []
+    if (prevValues.includes(value)) {
+        parts.push(zhiGained ? `点数${value}与本阶段已重铸的牌相同，获得1个“志”（共${general.zhiMarks}个）` : `点数${value}与本阶段已重铸的牌相同，但“志”已达上限`)
+    }
+    if (adjacent) parts.push(`点数${value}与本阶段上次重铸的${prevValue}相邻`)
+    addLog(state, `【${getGeneralName(general)}】【镇舷】重铸${cardFullName(card)}，摸${got}张牌${parts.length ? `；${parts.join('；')}` : ''}`)
+
+    if (adjacent && (general.zhiMarks ?? 0) > 0) {
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: 'sunquan_zhi_zhenxian_use',
+                skillName: '镇舷',
+                description: `是否失去1个“志”，使用刚重铸的${cardFullName(card)}（无距离和次数限制）？`,
+                options: [
+                    { action: 'confirm', label: '失去1个“志”并使用' },
+                    { action: 'decline', label: '不发动' },
+                ],
+                sunquan_zhi_zhenxian_cardId: card.id,
+            },
+        })
+    }
     return
 }
 
+/** 镇舷：取回刚重铸的牌并尝试使用（无距离与次数限制） */
+function useZhenxianRecastCard(state: GameState, general: GeneralInstance, cardId: string): void {
+    const discardIdx = state.discard.findIndex(c => c.id === cardId)
+    if (discardIdx < 0) return
+    const [card] = state.discard.splice(discardIdx, 1)
+    general.hand.push(card)
+    card.noRange = true
+    card.noAttackLimit = true
+    let idx = general.hand.length - 1
+    const orders: GeneralInstance[][] = []
+    for (const t of state.generals) {
+        if (!t.alive || t === general) continue
+        orders.push([t])
+    }
+    orders.push([general])
+    orders.push([])
+    let used = false
+    for (const targets of orders) {
+        if (general.hand[idx] !== card) {
+            const backIdx = state.discard.findIndex(c => c === card)
+            if (backIdx < 0) break
+            state.discard.splice(backIdx, 1)
+            general.hand.push(card)
+            idx = general.hand.length - 1
+        }
+        const outcome = dispatchCardUse(state, general, card, idx, targets)
+        if (!outcome || !('error' in outcome)) {
+            used = true
+            break
+        }
+    }
+    if (!used) {
+        const hi = general.hand.indexOf(card)
+        if (hi >= 0) general.hand.splice(hi, 1)
+        if (!state.discard.includes(card)) state.discard.push(card)
+        addLog(state, `【${getGeneralName(general)}】【镇舷】未能使用${cardFullName(card)}，置入弃牌堆`)
+        return
+    }
+    addLog(state, `【${getGeneralName(general)}】【镇舷】失去1个“志”，使用${cardFullName(card)}（无距离和次数限制）`)
+}
+
 registerSkillHandler('sunquan_zhi_zhenxian', runZhenxianRecast)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunquan_zhi_zhenxian_use', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (data.action === 'decline') return
+    const ctx = pendingCtx(pending)
+    if (!general.alive || (general.zhiMarks ?? 0) <= 0) return
+    general.zhiMarks = Math.max(0, (general.zhiMarks ?? 0) - 1)
+    useZhenxianRecastCard(state, general, String(ctx.sunquan_zhi_zhenxian_cardId ?? ''))
+}) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
 // 李婉 · 联对 / 别君
@@ -207,7 +264,7 @@ export function maybeLiwanLiandui(
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liwan_liandui', ((state, _general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const target = state.generals[ctxOf(pending).liwan_liandui_targetIndex ?? -1]
+    const target = state.generals[pendingCtx(pending).liwan_liandui_targetIndex ?? -1]
     if (!target?.alive) return
     const got = draw(state, target, 2)
     addLog(state, `【联对】：【${getGeneralName(target)}】摸${got}张牌`)
@@ -253,23 +310,23 @@ registerDamagePreventHook('biejun', 10, (ctx: DamagePreventCtx) => {
             description: `翻面，防止此${amount}点伤害`,
             liwan_biejun_prevent: true,
             liwan_biejun_amount: amount,
-            biejunAttackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
-            biejunCardId: damageCardId,
-            biejunResumeOpts: resume({ skipBiejun: true }),
+            liwan_biejun_attackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
+            liwan_biejun_cardId: damageCardId,
+            liwan_biejun_resumeOpts: resume({ skipBiejun: true }),
         },
     })
     return true // 中断伤害，等待响应
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liwan_biejun', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     // 别君②：翻面防止伤害
     if (ctx.liwan_biejun_prevent) {
         state.pendingResponseQueue.shift()
         if (data.action === 'decline') {
-            const attacker = state.generals[ctx.biejunAttackerIndex ?? -1]
+            const attacker = state.generals[ctx.liwan_biejun_attackerIndex ?? -1]
             dealDamage(state, attacker?.alive ? attacker : null, general,
-                (ctx.liwan_biejun_amount as number) ?? 1, ctx.biejunCardId, ctx.biejunResumeOpts)
+                (ctx.liwan_biejun_amount as number) ?? 1, ctx.liwan_biejun_cardId, ctx.liwan_biejun_resumeOpts)
             return
         }
         general.biejunPreventTurn = state.turnSerial
@@ -374,7 +431,7 @@ export function triggerChenqunSpFaen(state: GameState, target: GeneralInstance):
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chenqun_sp_faen', ((state, _general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const target = state.generals[ctxOf(pending).chenqun_faen_spTargetIndex ?? -1]
+    const target = state.generals[pendingCtx(pending).chenqun_faen_spTargetIndex ?? -1]
     if (!target?.alive) return
     const got = draw(state, target, 1)
     addLog(state, `【法恩】：【${getGeneralName(target)}】摸${got}张牌`)
@@ -456,7 +513,7 @@ export function maybeChenqunShiFaen(
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chenqun_shi_faen', ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const user = state.generals[ctxOf(pending).chenqun_shi_faen_shiUserIndex ?? -1]
+    const user = state.generals[pendingCtx(pending).chenqun_shi_faen_shiUserIndex ?? -1]
     if (!user?.alive) return
     const mode = data.action === 'discard' ? 'discard' : 'draw'
     if (mode === 'draw') {

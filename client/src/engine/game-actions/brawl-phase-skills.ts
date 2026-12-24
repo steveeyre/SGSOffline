@@ -1129,7 +1129,7 @@ function maybeZhuzhiSpFengzhiIncrease(state: GameState, receiver: GeneralInstanc
     const key = `${state.turnSerial ?? 0}:${receiverIdx}`
     if ((holder.zhuzhiSpFengzhiKeys ?? []).includes(key)) return
     if (state.pendingResponseQueue.some((p) => {
-        const ctx = (p.context ?? {}) as Record<string, any>
+        const ctx = pendingCtx(p)
         return (ctx.skillId === ZHUZHI_SP_FENGZHI || ctx.skillId === ZHUZHI_SP_FENGZHI_TAKE || ctx.skillId === ZHUZHI_SP_FENGZHI_DISCARD)
             && ctx.zhuzhi_sp_fengzhi_key === key
     })) return
@@ -1168,7 +1168,7 @@ export function maybeXushiFuzhuEnd(state: GameState, active: GeneralInstance): v
     const holderIdx = indexOfGeneral(state, holder)
     const targetIdx = indexOfGeneral(state, active)
     if (state.pendingResponseQueue.some((p) => {
-        const ctx = (p.context ?? {}) as Record<string, any>
+        const ctx = pendingCtx(p)
         return (ctx.skillId === XUSHI_FUZHU || ctx.skillId === XUSHI_FUZHU_NEXT)
             && ctx.xushi_fuzhu_target === targetIdx
     })) return
@@ -1186,9 +1186,9 @@ export function maybeXushiFuzhuEnd(state: GameState, active: GeneralInstance): v
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUSHI_FUZHU, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (String((data as any)?.action ?? 'confirm') === 'decline') return
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
-    const owner = state.generals[(ctx.xushi_fuzhu_owner as number) ?? -1]
-    const target = state.generals[(ctx.xushi_fuzhu_target as number) ?? -1]
+    const ctx = pendingCtx(pending)
+    const owner = state.generals[ctx.xushi_fuzhu_owner ?? -1]
+    const target = state.generals[ctx.xushi_fuzhu_target ?? -1]
     if (!owner?.alive || !hasSkill(owner, XUSHI_FUZHU) || !target?.alive) return
     if (state.deck.length > owner.hp * 10) return
     const cap = state.generals.length

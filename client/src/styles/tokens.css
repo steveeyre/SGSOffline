@@ -169,9 +169,9 @@
   --font-body:    'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
   --font-ui:      var(--font-body);
   --font-display: 'Ma Shan Zheng', 'Noto Serif SC', 'Songti SC', serif;
-  /* 行动按钮（出牌 / 结束出牌 / 确认 / 取消）走书法体：字形比宋体窄、笔画细，
-     字号要往上抬一档才和原按钮的视觉重量相当，见 GamePage.css */
-  --font-action:  var(--font-display);
+  /* 行动按钮（出牌 / 结束出牌 / 确认 / 取消）用清晰的黑体，不用书法体：
+     书法体笔画细、字形连笔，按钮字号下不易读 */
+  --font-action:  'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
 
   /* ── 间距：4px 网格 ── */
   --space-1: 4px;
@@ -288,4 +288,32 @@
     --td-text-pale-3: #b7a684; /* 进度条说明字 */
     --td-green-grad-1: #4c7a3a; /* 推进态渐变起 */
     --td-green-grad-2: #33562a; /* 推进态渐变止 */
+}
+
+:root {
+  /* ── 日志 / 技能标签 / 手牌提示补充色 ── */
+  --tone-skill-fg: #b9d4ff;
+  --tone-respond-line: #5fb39a;
+  --tone-respond-fg: #b3ead9;
+  --tone-damage-fg: #ffb4a8;
+  --tone-death-line: #8a7f72;
+  --tone-death-fg: #d8cfc2;
+  --tone-nullify-line: #a184d8;
+  --tone-nullify-fg: #dcc9ff;
+  --tone-awaken-line: #e6a23c;
+  --tone-awaken-fg: #ffe0a8;
+  --gold-bright: #ffe596;
+  --gold-deep: #d4a53a;
+  --tag-limited-fg: #ffd49a;
+  --tag-awaken-fg: #e0ccff;
+  --tag-lord-fg: #ffe9b0;
+  --tag-mission-fg: #bde8ff;
+  --sky-200: #cfe0ff;
+  --sky-400: #8fb2ee;
+  --rose-200: #ffd7cf;
+  --rose-100: #ffd0c8;
+  --mint-200: #d8ffd8;
+  --gold-soft: #f6dc94;
+  --gold-mid: #c9952d;
+  --gold-800: #8f6418;
 }

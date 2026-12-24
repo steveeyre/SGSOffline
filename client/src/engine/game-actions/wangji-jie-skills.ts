@@ -20,8 +20,9 @@ import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
+import { pendingCtx, type PendingContext } from '../pending-context'
 import { registerSkillOption, registerSkillResponse } from '../skill-registry'
-import { detachCardFromHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral } from './base'
+import { clearCentralMark, detachCardFromHandOrEquip, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, markCentralCard } from './base'
 
 let useVirtualSlashImpl: (
     state: GameState, source: GeneralInstance, targetIndex: number,
@@ -83,9 +84,9 @@ export function syncWangjiJieDiscardOwners(state: GameState): void {
     discardOwnerBaseline.set(state, cur)
     if (!prev) return
     const turn = state.turnSerial ?? 0
-    for (const card of state.discard) {
+    for (const card of getCentralCards(state)) {
         if (card.discardedByIndex !== undefined) continue
-        if (card.discardTurn !== turn || card.usedTurnSerial === turn) continue
+        if (card.usedTurnSerial === turn) continue
         for (const [idx, ids] of cur) {
             const before = prev.get(idx)
             if (!before || !before.has(card.id) || ids.has(card.id)) continue
@@ -97,7 +98,7 @@ export function syncWangjiJieDiscardOwners(state: GameState): void {
 
 /** 本回合由该角色弃置的牌 */
 function discardedBy(state: GameState, idx: number, turn: number): Card[] {
-    return state.discard.filter((c) => c.discardTurn === turn && c.discardedByIndex === idx)
+    return getCentralCards(state).filter((c) => c.centralTurn === turn && c.discardedByIndex === idx)
 }
 
 /** 本回合由该角色弃置、且尚未被使用的牌（进趋 / 曲终的候选用） */
@@ -191,7 +192,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangji_jie_qizhi', (
 })
 
 /** 自己弃完之后轮到对方 */
-function afterSelfDiscard(state: GameState, general: GeneralInstance, ctx: Record<string, unknown>): void {
+function afterSelfDiscard(state: GameState, general: GeneralInstance, ctx: PendingContext): void {
     const partnerIdx = ctx.wangji_jie_qizhi_partner as number | undefined
     const partner = partnerIdx === undefined ? undefined : state.generals[partnerIdx]
     if (!partner?.alive) return
@@ -202,12 +203,13 @@ function afterSelfDiscard(state: GameState, general: GeneralInstance, ctx: Recor
 
 function makeQizhiDiscardHandler(self: boolean) {
     return (state: GameState, general: GeneralInstance, pending: any, data: any) => {
-        const ctx = pending.context ?? {}
+        const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         const id = (data?.cardIds?.[0] ?? data?.cardId) as string | undefined
         const card = id ? detachCardFromHandOrEquip(state, general, id) : undefined
         if (card && !('error' in card)) {
             state.discard.push(card)
+            markCentralCard(state, card)
             addLog(state, `【${getGeneralName(general)}】【奇制】弃置${cardFullName(card)}`)
         }
         if (self) {
@@ -233,8 +235,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wangji_jie_qizhi_opp', make
 
 /** 本回合进入弃牌堆的伤害牌 */
 function jinquDamageCards(state: GameState): Card[] {
-    const turn = state.turnSerial ?? 0
-    return state.discard.filter((c) => c.discardTurn === turn && isDamageCardForJinqu(c))
+    return getCentralCards(state).filter((c) => isDamageCardForJinqu(c))
 }
 
 /** 进趋：结束阶段的询问（由 turn-end-phase 调用） */
@@ -279,6 +280,7 @@ function useJinquDamageCards(state: GameState, general: GeneralInstance, targetI
         const pos = state.discard.findIndex((c) => c.id === card.id)
         if (pos < 0) continue
         state.discard.splice(pos, 1)
+        clearCentralMark(card)
         addLog(state, `【${getGeneralName(general)}】【进趋】使用弃牌堆中的${cardFullName(card)}`)
         if (isSlashLikeCard(card)) {
             useVirtualSlashImpl(state, general, targetIdx, { label: '【进趋】', noRange: true, noLimit: true })
@@ -292,7 +294,7 @@ function useJinquDamageCards(state: GameState, general: GeneralInstance, targetI
 }
 
 registerSkillOption('wangji_jie_jinqu', (state, general, pending, action) => {
-    const ctx = pending.context ?? {}
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const count = (ctx.wangji_jie_jinqu_count as number) ?? 0
     if (action === 'use') {

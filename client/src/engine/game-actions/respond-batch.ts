@@ -5,20 +5,21 @@ import { chizhangBlocksCard } from './legal-gates'
  * 仍留在主干的私有函数与 turn-manager 入口由 initRespondBatch(deps) 注入。
  */
 import { rememberCards } from '../ai-memory'
-import { anyoneHasNegate, canRespondNegate, canUseQiongtu, cardDisplayName, cardFullName } from '../card-utils'
+import { anyoneHasNegate, canLiuxieZhuitingNegateCard, canRespondNegate, canUseQiongtu, cardDisplayName, cardFullName } from '../card-utils'
 import { cardNameLength, cardNameLengthOf } from '../card-name-length'
 import { claimDeckDraws, recordDraws } from '../combat-stats'
 import { drawCards } from '../deck'
-import { addFx, addLog, getActiveGeneral, getAttackRange, noteArmorNullify } from '../game-state'
+import { addFx, addLog, controlsGeneral, getActiveGeneral, getAttackRange, noteArmorNullify } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
+import { registerSkillResponse } from '../skill-registry'
 import type { PendingContext } from '../pending-context'
 import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
 import { applyCardNullifiedHooks, applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
-import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
+import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './weizi-skills'
 import { applyMengmoSwap } from './mengmo-swap'
@@ -26,6 +27,7 @@ import { maybeZhujunShanJujiang } from './wangyun-zu-skills'
 import { maybeZhangliaoMouTuxi } from './zhangliao-mou-skills'
 import { runCardGainHooks, runHandIncreaseHooks } from './card-gain-hooks'
 import { handleDodgeResponse, handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate, startAocaiPanel } from './dodge-response'
+import { noteExpansionCardUsed } from './expansion-cards'
 
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, IntentUseSkill, isSpireVariant } from 'sgsoffline-shared'
 
@@ -206,14 +208,46 @@ function pickChengqiNegateCost(
  * 无懈响应的表现层事件：界面据此播「无懈可击」特效。
  * `counter` 标记这一次是反制无懈（对无懈的无懈），表现层会给一套更醒目的动画。
  */
+/**
+ * 【无懈可击】算「使用」（规则集：响应锦囊使用的【无懈可击】属于使用牌，不是打出牌）：
+ * 它走独立的 negateWindow 分支、不经过 handleUseCard，所以这里补上统一的用牌记账，
+ * 让「本阶段使用牌数」「本回合使用过的牌」以及「使用牌时/后」类技能都能看到它。
+ */
+function noteNegateCardUse(state: GameState, general: GeneralInstance, card?: Card): void {
+    const played: Card = card
+        ? { ...card, name: TrickCardName.NEGATE, category: CardCategory.TRICK, trickType: TrickType.INSTANT }
+        : {
+            id: `wuxie-${state.turnSerial ?? 0}-${state.generals.indexOf(general)}-${state.log.length}`,
+            suit: CardSuit.NONE,
+            value: 0,
+            category: CardCategory.TRICK,
+            name: TrickCardName.NEGATE,
+            trickType: TrickType.INSTANT,
+            virtual: true,
+        }
+    noteExpansionCardUsed(state, general, played, [], undefined, false)
+}
+
 function noteNegateFx(state: GameState, generalIndex: number, counter: boolean): void {
     const nw = state.negateWindow
+    // 「最近行动」的无懈可击卡要显示目标：优先取被抵消锦囊的目标下标；
+    // 无中生有 / 洞烛先机这类对自己结算的锦囊没有目标下标（-1），用窗口里记下的目标名回查座位。
+    let targets: number[] = []
+    if (nw) {
+        if (nw.trickTargetIndex >= 0) {
+            targets = [nw.trickTargetIndex]
+        } else if (nw.trickTargetName) {
+            const idx = state.generals.findIndex((g) => getGeneralName(g) === nw.trickTargetName)
+            if (idx >= 0) targets = [idx]
+        }
+    }
     addFx(state, {
         kind: 'use',
         actor: generalIndex,
-        targets: nw && nw.trickTargetIndex >= 0 ? [nw.trickTargetIndex] : [],
+        targets,
         cardName: TrickCardName.NEGATE,
         counter,
+        ...(nw?.trickCardName ? { targetCardName: nw.trickCardName } : {}),
     })
 }
 
@@ -229,7 +263,7 @@ export function handleNegateRespondImpl(
     if (data.skillId === 'lusu_sp_mengmo' && !data.cardId) {
         const general = state.generals[data.generalIndex]
         if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
-        if (general.playerId !== playerId) return { error: '不能操作对方武将' }
+        if (!controlsGeneral(state, playerId, general)) return { error: '不能操作对方武将' }
         if (!hasSkill(general, 'lusu_sp_mengmo')) return { error: '你没有此技能' }
         if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) {
             return { error: '【伏骑】：你不能响应此牌' }
@@ -253,6 +287,7 @@ export function handleNegateRespondImpl(
         addLog(state, nw.isCurrentlyNegated
             ? `【${getGeneralName(general)}】发动【盟谟】，视为使用【无懈可击】，抵消了【${mengmoTrickName}】对【${nw.trickTargetName}】的效果`
             : `【${getGeneralName(general)}】发动【盟谟】，视为使用【无懈可击】，反制无懈，【${mengmoTrickName}】继续生效`)
+        noteNegateCardUse(state, general)
         applyNegateResolvedHooks(state, general)
         // 后半段：弃至等量 + 交换手牌与装备区（同一次发动，同步做完）
         applyMengmoSwap(state, general, target)
@@ -265,7 +300,7 @@ export function handleNegateRespondImpl(
     if (data.skillId === 'zhanghe_shan_qiongtu' && !data.cardId) {
         const general = state.generals[data.generalIndex]
         if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
-        if (general.playerId !== playerId) return { error: '不能操作对方武将' }
+        if (!controlsGeneral(state, playerId, general)) return { error: '不能操作对方武将' }
         if (!canUseQiongtu(state, general)) return { error: '【穷途】本回合已发动过，或当前不是群势力' }
         if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) {
             return { error: '【伏骑】：你不能响应此牌' }
@@ -287,6 +322,7 @@ export function handleNegateRespondImpl(
         addLog(state, nw.isCurrentlyNegated
             ? `【${getGeneralName(general)}】发动【穷途】，视为使用【无懈可击】并摸${drawn.length}张牌，抵消了【${trickName}】对【${nw.trickTargetName}】的效果`
             : `【${getGeneralName(general)}】发动【穷途】，视为使用【无懈可击】并摸${drawn.length}张牌，反制无懈，【${trickName}】继续生效`)
+        noteNegateCardUse(state, general)
         applyNegateResolvedHooks(state, general)
         nw.passedPlayerIds = []
         nw.startedAt = Date.now()
@@ -298,7 +334,7 @@ export function handleNegateRespondImpl(
     if (data.skillId === 'zhongyao_zu_chengqi' && !data.cardId) {
         const general = state.generals[data.generalIndex]
         if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
-        if (general.playerId !== playerId) return { error: '不能操作对方武将' }
+        if (!controlsGeneral(state, playerId, general)) return { error: '不能操作对方武将' }
         if (!hasSkill(general, 'zhongyao_zu_chengqi')) return { error: '你没有此技能' }
         if (hasSkill(general, 'pengyang_tuishi')) return { error: '【侻失】：你不能使用【无懈可击】' }
         if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) {
@@ -345,6 +381,7 @@ export function handleNegateRespondImpl(
             general.hand.push(...drawn)
             addLog(state, `【${getGeneralName(general)}】【承启】此牌牌名字数等于 X，${getGeneralName(general)}摸一张牌`)
         }
+        noteNegateCardUse(state, general, picked.cards[0])
         applyNegateResolvedHooks(state, general)
         nw.passedPlayerIds = []
         nw.startedAt = Date.now()
@@ -356,7 +393,7 @@ export function handleNegateRespondImpl(
     if (data.skillId === 'caoren_mou_jushou' && data.cardId) {
         const general = state.generals[data.generalIndex]
         if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
-        if (general.playerId !== playerId) return { error: '不能操作对方武将' }
+        if (!controlsGeneral(state, playerId, general)) return { error: '不能操作对方武将' }
         if (!hasSkill(general, 'caoren_mou_jushou')) return { error: '你没有此技能' }
         if (hasSkill(general, 'pengyang_tuishi')) return { error: '【侻失】：你不能使用【无懈可击】' }
         if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) {
@@ -383,6 +420,7 @@ export function handleNegateRespondImpl(
         addLog(state, nw.isCurrentlyNegated
             ? `【${getGeneralName(general)}】发动【据守】，将${cardFullName(detached)}当【无懈可击】使用，抵消了【${trickName}】对【${nw.trickTargetName}】的效果`
             : `【${getGeneralName(general)}】发动【据守】，将${cardFullName(detached)}当【无懈可击】使用，反制无懈，【${trickName}】继续生效`)
+        noteNegateCardUse(state, general, playedCard)
         applyNegateResolvedHooks(state, general)
         nw.passedPlayerIds = []
         nw.startedAt = Date.now()
@@ -394,7 +432,7 @@ export function handleNegateRespondImpl(
         // ── 玩家出无懈可击 ──
         const general = state.generals[data.generalIndex]
         if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
-        if (general.playerId !== playerId) return { error: '不能操作对方武将' }
+        if (!controlsGeneral(state, playerId, general)) return { error: '不能操作对方武将' }
         // 侻失（彭羕）：你不能使用【无懈可击】
         if (hasSkill(general, 'pengyang_tuishi')) return { error: '【侻失】：你不能使用【无懈可击】' }
         // 謇谔①（陆凯）：被其牌生效的角色本回合不能再抵消牌（正在结算的这张牌除外）
@@ -421,7 +459,10 @@ export function handleNegateRespondImpl(
         // 辟奇（闪邓艾）：目标及其相邻角色可令【闪】视为【无懈可击】
         const pibiDodge = card.name === BasicCardName.DODGE && !kanpoPlay && !longhunNegate
             && (nw.pibiSeats ?? []).includes(data.generalIndex)
-        if (card.name !== TrickCardName.NEGATE && !kanpoPlay && !longhunNegate && !pibiDodge) return { error: '此牌不是无懈可击' }
+        // 坠庭（刘协主公技）：锦囊对主公生效前，其他群势力角色可用同色手牌当【无懈可击】
+        const zhuitingNegate = card.name !== TrickCardName.NEGATE && !kanpoPlay && !longhunNegate && !pibiDodge
+            && canLiuxieZhuitingNegateCard(state, general, card)
+        if (card.name !== TrickCardName.NEGATE && !kanpoPlay && !longhunNegate && !pibiDodge && !zhuitingNegate) return { error: '此牌不是无懈可击' }
         if (blockedByQianxi(general, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
         // 鸱张（黄祖）：其他角色不能使用或打出与弃置牌颜色相同的牌响应此牌
         if (!nw.isCurrentlyNegated && chizhangBlocksCard(state, nw.trickCardId, general, card)) {
@@ -429,7 +470,7 @@ export function handleNegateRespondImpl(
         }
 
         general.hand.splice(cardIdx, 1)
-        const playedCard: Card = kanpoPlay || longhunNegate || pibiDodge
+        const playedCard: Card = kanpoPlay || longhunNegate || pibiDodge || zhuitingNegate
             ? { ...card, name: TrickCardName.NEGATE, category: CardCategory.TRICK }
             : card
         state.discard.push(playedCard)
@@ -441,6 +482,9 @@ export function handleNegateRespondImpl(
             if (piqiOwner) piqiOwner.piqiResponder = data.generalIndex
             addLog(state, `【${getGeneralName(general)}】响应【辟奇】，将${cardFullName(card)}当【无懈可击】打出`)
         }
+        if (zhuitingNegate) {
+            addLog(state, `【${getGeneralName(general)}】发动【坠庭】，将${cardFullName(card)}当【无懈可击】使用`)
+        }
 
         // 集智：无懈可击本身是普通锦囊，但这条响应分支不经过 handleUseCard，
         // 不在这里单独触发就会漏摸。看破/龙魂把别的牌当无懈属于“转化”，界黄月英不计。
@@ -449,7 +493,7 @@ export function handleNegateRespondImpl(
         const negateAsTrick: Card = {
             ...playedCard,
             trickType: playedCard.trickType ?? TrickType.INSTANT,
-            virtual: kanpoPlay || longhunNegate || playedCard.virtual,
+            virtual: kanpoPlay || longhunNegate || zhuitingNegate || playedCard.virtual,
         }
         if (negateAsTrick.trickType === TrickType.INSTANT
             && hasSkill(general, 'huangyueying_jizhi')
@@ -468,10 +512,11 @@ export function handleNegateRespondImpl(
         markJianENegate(state, general)
         const trickName = cardDisplayName({ name: nw.trickCardName })
         if (nw.isCurrentlyNegated) {
-            addLog(state, `【${getGeneralName(general)}】打出【无懈可击】，抵消了【${trickName}】对【${nw.trickTargetName}】的效果`)
+            addLog(state, `【${getGeneralName(general)}】打出${cardFullName(playedCard)}，抵消了【${trickName}】对【${nw.trickTargetName}】的效果`)
         } else {
-            addLog(state, `【${getGeneralName(general)}】打出【无懈可击】，反制无懈，【${trickName}】继续生效`)
+            addLog(state, `【${getGeneralName(general)}】打出${cardFullName(playedCard)}，反制无懈，【${trickName}】继续生效`)
         }
+        noteNegateCardUse(state, general, playedCard)
         applyNegateResolvedHooks(state, general)
 
         // 重新检查是否还有人有无懈（可以反制）
@@ -483,10 +528,17 @@ export function handleNegateRespondImpl(
         // ── 玩家放弃 ──
         // 放弃无懈是一条公开观察：同一轮内、此后手牌没变多时，可据此压低
         // 该角色“手握无懈”的估计（读取方见 ai-memory 的 evidenceFactor）
-        const passerIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive)
+        const ownFaction = state.players[playerId]?.faction
+        let passerIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive)
+        if (passerIndex < 0 && ownFaction) {
+            passerIndex = state.generals.findIndex((g) => g.alive && g.faction === ownFaction)
+        }
         if (passerIndex >= 0) noteDecline(state, passerIndex, 'negate', 0.45)
-        if (!nw.passedPlayerIds.includes(playerId)) {
-            nw.passedPlayerIds.push(playerId)
+        // 同阵营共用一次放弃：斗地主两名农民各有独立 playerId，不能只标记其中一个
+        const sideIds = Object.keys(state.players)
+            .filter((pid) => ownFaction && state.players[pid]?.faction === ownFaction)
+        for (const pid of (sideIds.length > 0 ? sideIds : [playerId])) {
+            if (!nw.passedPlayerIds.includes(pid)) nw.passedPlayerIds.push(pid)
         }
 
         // 检查是否所有可响应的玩家都放弃了（看破/龙魂/穷途也算可响应，与 anyoneHasNegate 保持一致）
@@ -516,6 +568,12 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
         ? 'counterclockwise'
         : ((extra?.direction as string) || 'counterclockwise')
     let others: GeneralInstance[] = (getDirectionalTargets(state, general, direction) as GeneralInstance[]).filter(t => t.alive)
+    // 非当前回合角色使用多目标牌时，从当前回合角色开始按座次结算
+    const activeForAoe = getActiveGeneral(state)
+    if (activeForAoe && activeForAoe !== general) {
+        const at = others.indexOf(activeForAoe)
+        if (at > 0) others = [...others.slice(at), ...others.slice(0, at)]
+    }
     if (aoeExclude.length > 0) {
         others = others.filter(t => !aoeExclude.includes(state.generals.indexOf(t)))
     }
@@ -984,7 +1042,7 @@ export function runZhuzhiAnguoStep(
         gained += drawn
         addLog(state, `【${name}】【安国】：【${getGeneralName(target)}】将手牌中【杀】补至1${drawn > 0 ? `，摸${drawn}张牌` : ''}`)
     } else if (step === 2) {
-        const equips = state.discard.filter(c => c.category === CardCategory.EQUIPMENT && c.equipSlot)
+        const equips = getDiscardPileCards(state).filter(c => c.category === CardCategory.EQUIPMENT && c.equipSlot)
         if (equips.length > 0) {
             const pick = equips[randomInt(equips.length)]
             state.discard.splice(state.discard.indexOf(pick), 1)
@@ -1189,7 +1247,7 @@ export function useCaseEquipZhangbaSpear(a: SkillUseCaseArgs): { error: string }
     const quotaApplies = state.turnPhase === TurnPhase.ACTION
         && state.activeGeneralIndex === state.generals.indexOf(general)
     let maxAttacks = 1
-    if (hasSkill(general, 'zhangfei_paoxiao')) maxAttacks = 999
+    if (hasSkill(general, 'zhangfei_paoxiao') || hasSkill(general, 'zhangfei_mou_paoxiao')) maxAttacks = 999
     maxAttacks += (general.dufengBonus ?? 0) + (general.extraSlashCount ?? 0)
         + (zhanshenEffect(general, 4) ? 1 : 0)
         + (hasSkill(general, 'doudizhu_bahu') ? 1 : 0)
@@ -1534,4 +1592,6 @@ export function noteGainedHandCards(state: GameState): void {
             '你的手牌被其他角色获得：手牌数小于体力值，摸一张牌？')
     }
 }
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dengzhi_sujian', confirmDengzhiSujian)
 

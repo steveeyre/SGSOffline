@@ -12,8 +12,9 @@
  *   `importSessionContext` 之后重放该步，结算日志应与 `actions[k].logs` 逐条一致。
  * - 快照失败只告警，绝不影响对局本身。
  */
-import type { GameState, LogEntry } from 'sgsoffline-shared'
+import type { Card, GameState, LogEntry } from 'sgsoffline-shared'
 import { getGeneralById } from './generals'
+import { cardFullName } from './card-utils'
 import { exportCurrentMatchLog, type DecisionRecord, type MatchLogAction, type MatchLogRecord } from './match-log'
 import { exportSessionContext, type SessionContext } from './session-context'
 
@@ -218,6 +219,75 @@ export function buildBugBundle(state: GameState, matchLog: MatchLogRecord | null
 export function bugBundleFileName(bundle: BugBundle): string {
     const a = bundle.focus.actionSeq
     return `sgsoffline-bug-${bundle.match.id}${a !== null ? `-a${a}` : ''}.json`
+}
+
+const PHASE_LABEL: Record<string, string> = {
+    turn_start: '回合开始',
+    judge: '判定阶段',
+    draw: '摸牌阶段',
+    action: '出牌阶段',
+    discard: '弃牌阶段',
+    turn_end: '回合结束',
+}
+
+/**
+ * 界面「报bug」复制出去的 Markdown 报告：用户一句话描述 + 种子与对局上下文 + 焦点附近日志。
+ * 纯文本、可直接粘进对话；不含几万字的完整现场 JSON（离线复现仍可用原来的现场包）。
+ */
+export function buildBugReportMarkdown(bundle: BugBundle, state: GameState, description: string): string {
+    const lines: string[] = []
+    const active = state.generals[state.activeGeneralIndex]
+    const activeName = active ? (getGeneralById(active.generalId)?.name ?? active.generalId) : '—'
+    const focusSeq = bundle.focus.actionSeq
+    lines.push('# 报 bug')
+    lines.push('')
+    lines.push('## 用户描述')
+    lines.push(description.trim() || '（未填写）')
+    lines.push('')
+    lines.push('## 种子与对局信息')
+    lines.push(`- 随机种子：${bundle.match.seed ?? '未知'}`)
+    lines.push(`- 对局 ID：${bundle.match.id}`)
+    lines.push(`- 模式：${bundle.match.mode}${bundle.match.hotseat ? '（本地对战）' : ''}`)
+    lines.push(`- 焦点步骤：${focusSeq !== null ? `a${focusSeq}` : '无'}${bundle.focus.logSeq !== null ? `（日志 #${bundle.focus.logSeq}）` : ''} / 共 ${bundle.focus.totalActions} 步`)
+    lines.push(`- 当前局面：第 ${state.roundSerial ?? 0} 轮 · 第 ${state.turnSerial ?? 0} 回合 · ${PHASE_LABEL[state.turnPhase] ?? state.turnPhase} · 行动者【${activeName}】`)
+    lines.push(`- 生成时间：${new Date(bundle.createdAt).toLocaleString('zh-CN')}`)
+    lines.push('')
+    lines.push('## 对局上下文')
+    lines.push('')
+    lines.push('| 座位 | 武将 | 阵营 | 身份 | 体力 | 手牌 | 装备 | 判定区 |')
+    lines.push('|---|---|---|---|---|---|---|---|')
+    state.generals.forEach((g, seat) => {
+        const info = bundle.match.generals.find((x) => x.seat === seat)
+        const name = info?.name ?? getGeneralById(g.generalId)?.name ?? g.generalId
+        const role = info?.role || g.seatRole || ''
+        const cards = (list: Card[]) => (list.length > 0 ? list.map((c) => cardFullName(c)).join('、') : '—')
+        const hand = cards(g.hand)
+        const equip = cards(Object.values(g.equip).filter((c): c is Card => !!c))
+        const judge = cards(g.judgeZone)
+        lines.push(`| ${seat} | ${name} | ${g.faction} | ${role} | ${g.hp}/${g.maxHp}${g.alive ? '' : '（阵亡）'} | ${hand} | ${equip} | ${judge} |`)
+    })
+    const pending = (state.pendingResponseQueue ?? []).map((p) => p.type)
+    const negate = state.negateWindow ? `当前无懈窗口：${state.negateWindow.trickCardName ?? ''}` : ''
+    if (pending.length > 0 || negate) {
+        lines.push('')
+        lines.push(`- 等待响应：${pending.length > 0 ? pending.join('、') : '无'}${negate ? `；${negate}` : ''}`)
+    }
+    lines.push('')
+    const focusAction = focusSeq !== null ? bundle.actions.find((a) => a.seq === focusSeq) : undefined
+    if (focusAction) {
+        lines.push('## 焦点步骤')
+        lines.push(`- a${focusAction.seq} · ${focusAction.actor} · ${focusAction.kind} · 阶段 ${focusAction.phase} · 来源 ${focusAction.side}`)
+        for (const l of focusAction.logs) lines.push(`- ${l}`)
+        lines.push('')
+    }
+    lines.push('## 焦点附近日志')
+    lines.push('```text')
+    for (const e of bundle.logs) {
+        const tag = e.actionSeq !== undefined ? `a${e.actionSeq}` : 'l'
+        lines.push(`[${e.seq}/${tag}] ${e.text}`)
+    }
+    lines.push('```')
+    return lines.join('\n')
 }
 
 /** 浏览器端：把 bug 包下载为 JSON 文件，返回文件名；无 document 时返回 null */

@@ -12,7 +12,7 @@ import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import type { ResponseHandler } from '../skill-registry'
 import { beginActionPhase, enterDiscardPhaseOrSkip, finishTurn, resumeShuomengPhase } from '../turn-manager'
-import { hasCardInArea, indexOfGeneral } from './base'
+import { clearCentralMark, getCentralCards, hasCardInArea, indexOfGeneral } from './base'
 import { dealDamage, drawForGeneral, loseHp } from './damage'
 
 /** 自动执行表用到的 index.ts 私有结算函数（签名由调用处约束，这里只保证可调用） */
@@ -155,9 +155,11 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
 
     'sunce_jiang_jie_gain': (state, general, pending, ctx) => {
         const jjGainId = ctx.sunce_jiang_jieCardId as string
-        const jjGainIdx = state.discard.findIndex(c => c.id === jjGainId)
-        if (general.alive && jjGainIdx >= 0) {
-            const jjGainCard = state.discard.splice(jjGainIdx, 1)[0]
+        const jjGainCard = getCentralCards(state).find(c => c.id === jjGainId)
+        const jjGainIdx = jjGainCard ? state.discard.findIndex(c => c.id === jjGainCard.id) : -1
+        if (general.alive && jjGainCard && jjGainIdx >= 0) {
+            state.discard.splice(jjGainIdx, 1)
+            clearCentralMark(jjGainCard)
             general.hand.push(jjGainCard)
             addLog(state, `【${getGeneralName(general)}】【激昂】获得${cardFullName(jjGainCard)}`)
         }

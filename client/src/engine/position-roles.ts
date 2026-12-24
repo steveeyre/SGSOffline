@@ -193,6 +193,11 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 界荀攸（乱斗池）：奇策 + 界智愚，定位与本体一致
     xunyou_jie: 'control', // 主定位 core（派生 card）→ 此处按 control
     chengyu: 'control',
+    chengyu_sp: 'control',
+    zhangfei_mou: 'burst',
+    zhaoyun_mou: 'blade',
+    yangwan: 'support',
+    yangwan_mou: 'control',
     caimao: 'control',
     qianzhao: 'control',
     zhanghua: 'control',

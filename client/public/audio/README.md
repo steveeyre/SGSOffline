@@ -3,6 +3,8 @@
 本目录下的 `.ogg` 全部取自 `C:\softwares\games\QSanguosha2026-11\audio`。
 浏览器可直接播放，运行时 URL 为 `/audio/<子目录>/<文件名>.ogg`（Vite public 根目录）。
 
+> **2026-12 补充**：`skill/` 与 `death/` 下新增了一批 `.mp3`，来自三国杀OL官方资源直链（经 BWIKI 收录的 `web.sanguosha.com/.../voice/spell/...` 抓取），用于补齐 QS 素材缺失的技能/阵亡台词；`voice.ts` 会按「同名 `.ogg` 优先、`.mp3` 兜底」探测。完整武将-技能-台词对照见 `docs/武将语音/武将-技能-台词对照.md`。
+
 本项目只使用以下四类：
 
 | 类别 | 目录 | 说明 |

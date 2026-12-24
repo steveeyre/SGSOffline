@@ -168,7 +168,7 @@ export function maybeLvbosheQingjunTurnEnd(state: GameState): boolean {
     let removed = 0
     for (const g of state.generals) {
         for (const fubing of g.fubing ?? []) {
-            state.discard.push(fubing.card)
+            if (!fubing.card.virtual) state.discard.push(fubing.card)
             removed += 1
         }
         if ((g.fubing?.length ?? 0) > 0) g.fubing = []

@@ -16,12 +16,12 @@ import { cardDisplayName, cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { SKILL_USE_LIMIT, consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { resolveTargets } from '../skill-registry'
-import { expansionCardUseBlocked, hasSkill, noteFenjiActiveLoss } from './base'
+import { expansionCardUseBlocked, hasSkill, markCentralCard, noteFenjiActiveLoss } from './base'
 import { askSkill, drawForGeneral } from './damage'
 import { noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
 import { asWumouSlash, wumouConvertsToSlash } from './lvbu-shen-skills'
 import { jieyongLastRed } from './card-play-tail'
-import { yujinBlocks } from './luxun-mou-skills'
+import { yujinBlocks } from './luxun-shan-skills'
 import { maybeWangchenZhongliu } from './wangchen-zu-skills'
 import { noteXiaceHandCardUsed, xiaceHandCardBlocked } from './chengong-sp-skills'
 import { maybeYiyingTaxDefer } from './brawl-hand-skills'
@@ -36,6 +36,7 @@ import { maybeDouzhenIntercept, useDouzhenCard } from './liyixiejing-skills'
 import { xiahuiBlocksCard } from './dongbai-skills'
 import { zhendiBlocks } from './caozhen-skills'
 import { juntunBlocks } from './dengai-sp-skills'
+import { maybeGuanyuMouWeishiDefer, maybeLuotongMouJuceDefer } from './five-new-generals-skills'
 
 /** 用牌入口用到的 index.ts 私有分发函数（签名由调用处约束，这里只保证可调用） */
 export interface CardUseDeps {
@@ -56,6 +57,7 @@ export interface CardUseDeps {
     maybeJiaodiDefer: (...args: any[]) => any
     maybeChengxiangSpDefer: (...args: any[]) => any
     maybePangtongLianhuanDefer: (...args: any[]) => any
+    maybeShixieLixiaDefer: (...args: any[]) => any
     triggerJianying: (...args: any[]) => any
 }
 
@@ -123,6 +125,49 @@ export function handleUseCardImpl(
         return { error: '【复难】：本回合不能使用或打出此牌' }
     }
     const targets = resolveTargets(state, data)
+    // 举策 / 倨傲：目标下次使用【杀】或普通锦囊牌时须额外指定施放者为目标
+    let forcedExtraTarget = false
+    let forcedExtraTargetIndex: number | undefined
+    if (card.category === CardCategory.BASIC
+        || (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED)) {
+        const juceTurn = general.luotongMouJuceTurnSerial
+        if (juceTurn !== undefined && (state.turnSerial ?? 0) === juceTurn && general.luotongMouJuceOwner !== undefined) {
+            const juceOwner = state.generals[general.luotongMouJuceOwner]
+            if (juceOwner?.alive && !targets.includes(juceOwner)) {
+                targets.push(juceOwner)
+                forcedExtraTarget = true
+                forcedExtraTargetIndex = state.generals.indexOf(juceOwner)
+                addLog(state, `【举策】${cardFullName(card)}须额外指定【${getGeneralName(juceOwner)}】为目标`)
+            }
+            general.luotongMouJuceOwner = undefined
+            general.luotongMouJuceTurnSerial = undefined
+        } else if (juceTurn !== undefined && (state.turnSerial ?? 0) > juceTurn) {
+            general.luotongMouJuceOwner = undefined
+            general.luotongMouJuceTurnSerial = undefined
+        }
+        if (general.guanyuMouJuaoOwner !== undefined) {
+            const juaoOwner = state.generals[general.guanyuMouJuaoOwner]
+            if (juaoOwner?.alive && !targets.includes(juaoOwner)) {
+                targets.push(juaoOwner)
+                forcedExtraTarget = true
+                forcedExtraTargetIndex = state.generals.indexOf(juaoOwner)
+                addLog(state, `【倨傲】${cardFullName(card)}须额外指定【${getGeneralName(juaoOwner)}】为目标`)
+            }
+            general.guanyuMouJuaoOwner = undefined
+            card.noAttackLimit = true
+        }
+    }
+    // 技能强制追加的目标不占用【杀】的常规目标上限（否则必被「需要指定一个目标」误拒）
+    if (forcedExtraTarget) {
+        card.slashMaxTargetsOverride = Math.max(card.slashMaxTargetsOverride ?? 1, targets.length)
+        // 单目标普通锦囊同样需要识别这笔额外目标，否则 card-play-tricks 按「只能指定一名目标」拒牌
+        if (forcedExtraTargetIndex !== undefined) card.forcedExtraTargetIndex = forcedExtraTargetIndex
+    }
+    // 举策 / 威势①：用牌前询问（问完带 resume 标记重新进入）
+    if (!data.extra?.__luotongMouJuceResume
+        && maybeLuotongMouJuceDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
+    if (!data.extra?.__weishiResume
+        && maybeGuanyuMouWeishiDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
     // 通绝（刘焉）：以此法交给牌的其他群势力角色本回合不能成为刘焉使用牌的目标
     if (general.liuyanTongjueLockTurn === state.turnSerial) {
         const locked = general.liuyanTongjueLocked ?? []
@@ -159,7 +204,10 @@ export function handleUseCardImpl(
     if (general.xianzhenCancelTurn !== undefined && general.xianzhenCancelTurn === state.turnSerial) {
         general.xianzhenCancelTurn = undefined
         general.hand.splice(cardIdx, 1)
-        if (!card.virtual) state.discard.push(card)
+        if (!card.virtual) {
+            state.discard.push(card)
+            markCentralCard(state, card)
+        }
         addLog(state, `【${getGeneralName(general)}】【陷阵】${cardFullName(card)}被取消`)
         if (targets.length === 1 && targets[0].alive) {
             const only = targets[0]
@@ -171,6 +219,8 @@ export function handleUseCardImpl(
     }
     // 侻失（彭羕）：对手牌数小于你的角色使用的下一张牌无距离与次数限制
     deps.consumeTuishiBuff(state, general, card, targets)
+    // 礼下（士燮）：使用基本牌/普通锦囊指定目标后，可增加或减少一个目标；曾受影响角色下次同类别用牌时二选一
+    if (deps.maybeShixieLixiaDefer(state, general, card, targets, data.extra)) return
     // 佚典（孙邵）：使用基本牌或普通锦囊指定目标后，若弃牌堆没有同名牌，可额外选择一个目标
     if (!data.extra?.__yidianResume
         && deps.maybeYidianDefer(state, general, card, targets, data.extra)) return
@@ -196,7 +246,10 @@ export function handleUseCardImpl(
         // 必须在这里把牌收走，否则手牌仍在、AI 会拿同一张牌重新使用，重新触发称象 → 死循环。
         if (targets.length === 0) {
             general.hand.splice(cardIdx, 1)
-            if (!card.virtual) state.discard.push(card)
+            if (!card.virtual) {
+                state.discard.push(card)
+                markCentralCard(state, card)
+            }
             addLog(state, `【称象】目标全部被取消，${cardFullName(card)}不产生效果`)
             return
         }
@@ -216,6 +269,23 @@ export function handleUseCardImpl(
             if (hongyaInvalid.includes(state.generals.indexOf(targets[i]))) targets.splice(i, 1)
         }
         addLog(state, `【弘雅】${hongyaInvalid.length}名目标对此牌无效`)
+    }
+    // 威势①：挂起恢复后把已被无效的目标剔除
+    const weishiInvalid = (data.extra?.__weishiInvalid as number[] | undefined) ?? []
+    if (weishiInvalid.length > 0) {
+        for (let i = targets.length - 1; i >= 0; i--) {
+            if (weishiInvalid.includes(state.generals.indexOf(targets[i]))) targets.splice(i, 1)
+        }
+        addLog(state, `【威势】${weishiInvalid.length}名目标对此牌无效`)
+        if (targets.length === 0) {
+            general.hand.splice(cardIdx, 1)
+            if (!card.virtual) {
+                state.discard.push(card)
+                markCentralCard(state, card)
+            }
+            addLog(state, `【威势】目标全部被取消，${cardFullName(card)}不产生效果`)
+            return
+        }
     }
     // 连环（谋庞统）：首次对连环状态的目标使用牌时，可增加任意名连环状态的目标
     if (!data.extra?.__lianhuanResume
@@ -243,6 +313,7 @@ export function handleUseCardImpl(
             addLog(state, `【${getGeneralName(general)}】【弼昏】取消${cardFullName(card)}，【${getGeneralName(onlyTarget)}】获得之`)
         } else {
             state.discard.push(card)
+            markCentralCard(state, card)
             addLog(state, `【${getGeneralName(general)}】【弼昏】手牌数大于上限，取消${cardFullName(card)}`)
         }
         return
@@ -276,15 +347,6 @@ export function handleUseCardImpl(
         addLog(state, `【${getGeneralName(kuansaiOwner)}】可发动【款塞】`)
     }
 
-    // 问计（SP刘琦）选项1：本回合使用与被问计牌类别相同的牌不能被其他角色响应
-    if (state.wenjiNoRespond
-        && state.wenjiNoRespond.turnSerial === (state.turnSerial ?? 0)
-        && state.wenjiNoRespond.ownerIdx === state.generals.indexOf(general)
-        && state.wenjiNoRespond.category === card.category) {
-        card.unavoidable = true
-        state.wenjiNoRespond = undefined
-        addLog(state, `【${getGeneralName(general)}】【问计】此牌不能被其他角色响应`)
-    }
     // 作威（势孙綝）：回合内使用牌时按手牌数与装备数 X 结算
     if (hasSkill(general, 'sunchen_zuowei')
         && state.activeGeneralIndex === state.generals.indexOf(general)) {
@@ -369,7 +431,7 @@ export function handleUseCardImpl(
         return { error: '【雄乱】：本回合不能使用或打出手牌' }
     }
 
-    // 诱进（谋陆逊）：本回合不能使用点数小于拼点牌的手牌
+    // 诱进（闪陆逊）：本回合不能使用点数小于拼点牌的手牌
     const yujinBlocked = yujinBlocks(general, state, card)
     if (yujinBlocked) return { error: yujinBlocked }
 
@@ -481,9 +543,9 @@ export function handleUseCardImpl(
     if (hasSkill(general, 'liubei_shen_longnu') && lnOtherTarget) {
         const lnRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
         const converted: Card | undefined = general.longnuFirePhase && lnRed
-            ? { ...card, name: BasicCardName.FIRE_SLASH, nature: 'fire', noRange: true } as Card
+            ? { ...card, name: BasicCardName.FIRE_SLASH, nature: 'fire', category: CardCategory.BASIC, trickType: undefined, noRange: true } as Card
             : general.longnuThunderPhase && card.category === CardCategory.TRICK
-                ? { ...card, name: BasicCardName.THUNDER_SLASH, nature: 'thunder', noAttackLimit: true } as Card
+                ? { ...card, name: BasicCardName.THUNDER_SLASH, nature: 'thunder', category: CardCategory.BASIC, trickType: undefined, noAttackLimit: true } as Card
                 : undefined
         if (converted) {
             const lnOutcome = deps.handleBasicCard(state, general, converted, cardIdx, targets)
@@ -511,10 +573,11 @@ export function handleUseCardImpl(
     if (data.extra?.recast && card.name === TrickCardName.IRON_CHAIN) {
         general.hand.splice(cardIdx, 1)
         state.discard.push(card)
+        markCentralCard(state, card)
         const drawn = drawCards(state, 1)
         noteDeckDraws(state, drawn, { cause: 'card' })
         general.hand.push(...drawn)
-        addLog(state, `【${getGeneralName(general)}】重铸【铁索连环】，摸了 1 张牌`)
+        addLog(state, `【${getGeneralName(general)}】重铸${cardFullName(card)}，摸了 1 张牌`)
         return
     }
 
@@ -566,6 +629,7 @@ export function handleUseCardImpl(
                 ...card,
                 name: jzName as BasicCardName,
                 category: CardCategory.BASIC,
+                isShadow: false,
                 nature: jzName === BasicCardName.ATTACK ? 'normal'
                     : jzName === BasicCardName.FIRE_SLASH ? 'fire'
                         : jzName === BasicCardName.THUNDER_SLASH ? 'thunder' : undefined,
@@ -583,6 +647,7 @@ export function handleUseCardImpl(
                 name: jzName as TrickCardName,
                 category: CardCategory.TRICK,
                 trickType: TrickType.INSTANT,
+                isShadow: false,
             }
             const jzOutcome = deps.handleTrickCard(state, general, converted, cardIdx, targets, data.extra)
             if (jzOutcome && 'error' in jzOutcome) return jzOutcome

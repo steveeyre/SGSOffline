@@ -36,7 +36,7 @@ import type { DamageOpts } from '../damage-opts'
 import '../negate'
 import '../rule-hooks'
 import { continueFromPrepPhase, finishTurn, beginActionPhase, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, enterDiscardPhase } from '../turn-manager'
-import { discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, aliveGeneralIndices, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn, equipCountOf, gainArmorPoints, reduceMaxHp, markWineUsed } from './base'
+import { discardCardsOf, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, aliveGeneralIndices, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn, equipCountOf, gainArmorPoints, reduceMaxHp, markWineUsed } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, triggerNishou, TongxieDamageQueue } from './damage'
 import { triggerDamagePassiveSkills } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -124,6 +124,14 @@ export function executeQingxi(
         label: '【轻袭】',
         onCreated: (vc) => { vc.stab = true },
     })
+}
+
+export const chooseQingxiTarget: ResponseHandler = (state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (data.action === 'decline') return
+    const target = data.targetIndex === undefined ? undefined : state.generals[data.targetIndex]
+    if (!target?.alive) return
+    return executeQingxi(state, general, target)
 }
 
 // 轻袭的弃牌落地：由发动者点的牌落地，然后视为对其使用【杀】
@@ -228,7 +236,7 @@ export const confirmBaoxi: ResponseHandler = (state, general, pending, data) => 
     if (data.action === 'decline') return
     const mode = ctx.dongzhuo_xing_baoxi_mode as 'duel' | 'slash' | undefined
     if (!mode) return
-    if (!general.alive || general.maxHp <= 1 || general.hand.length === 0) return
+    if (!general.alive || general.maxHp <= 0 || general.hand.length === 0) return
     if (baoxiTargetCandidates(state, general, mode).length === 0) return
     askPickCard(state, general, 'dongzhuo_xing_baoxi_pick', '暴袭',
         '选择一张手牌作为转化牌', { count: 1, mode: 'discard', extra: { dongzhuo_xing_baoxi_mode: mode } })
@@ -264,7 +272,7 @@ export const chooseBaoxiTarget: ResponseHandler = (state, general, pending, data
     if (!general.hand.some(c => c.id === cardId)) return { error: '手牌中没有此牌' }
     const detached = detachCardFromHandOrEquip(state, general, cardId)
     if ('error' in detached) return
-    if (general.maxHp <= 1) return
+    if (general.maxHp <= 0) return
     reduceMaxHp(state, general, '【暴袭】代价')
     if (mode === 'duel') {
         const duelCard: Card = {
@@ -513,7 +521,7 @@ export function applyJinjinCards(
         return { error: '不能声明此牌名' }
     }
     if (!virtualTrickUsable(state, general, name, false)) return { error: '当前不能使用此普通锦囊' }
-    const pool = state.discard.filter(c => c.discardTurn === state.turnSerial)
+    const pool = getCentralCards(state)
     const picked: Card[] = []
     for (const id of [...new Set(ids)]) {
         const card = pool.find(c => c.id === id)
@@ -527,6 +535,7 @@ export function applyJinjinCards(
     for (let i = state.discard.length - 1; i >= 0; i--) {
         if (gone.has(state.discard[i].id)) state.discard.splice(i, 1)
     }
+    for (const card of picked) clearCentralMark(card)
     general.jinjinCards = [...(general.jinjinCards ?? []), ...picked]
     general.lostSkills = [...(general.lostSkills ?? []), 'xizhicai_mou_jinjin']
     addLog(state, `【${getGeneralName(general)}】【金烬】移出${picked.map(c => cardFullName(c)).join('、')}，失去【金烬】`)
@@ -542,7 +551,7 @@ export const chooseJinjinName: ResponseHandler = (state, general, pending, data)
     const name = action as TrickCardName
     if (!hasSkill(general, 'xizhicai_mou_jinjin')) return
     if (![...VIRTUAL_TRICK_NAMES, TrickCardName.DRAW_TWO].includes(name)) return { error: '不能声明此牌名' }
-    const pool = state.discard.filter(c => c.discardTurn === state.turnSerial)
+    const pool = getCentralCards(state)
     if (pool.length === 0 || !virtualTrickUsable(state, general, name, false)) return
     const maxPicks = new Set(pool.map(c => c.suit)).size
     state.pendingResponseQueue.push({
@@ -1787,64 +1796,6 @@ export const chooseXiaofanHolder: ResponseHandler = (state, general, pending, da
 }
 
 
-// ═════════════════════════════════════════════════════════════
-// 谋吕蒙 / 谋淳于琼
-// ═════════════════════════════════════════════════════════════
-
-export const confirmLvmengMouKeji: ResponseHandler = (state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
-    const action = data.action as string | undefined
-    const phase = currentPhaseKey(state)
-    if (action === 'hp') {
-        if (general.kejiHpPhase === phase) return
-        general.kejiHpPhase = phase
-        loseHp(state, general, 1)
-        if (general.alive) gainArmorPoints(state, general, 2, '克己')
-        return
-    }
-    if (action !== 'discard') return
-    if (general.kejiDiscardPhase === phase) return
-    if (general.hand.length === 0) return
-    askPickCard(state, general, 'lvmeng_mou_keji_discard', '克己',
-        '弃置一张手牌，获得1点护甲', { count: 1, mode: 'discard' })
-}
-
-
-export const pickLvmengMouKejiCard: ResponseHandler = (state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
-    const phase = currentPhaseKey(state)
-    if (general.kejiDiscardPhase === phase) return
-    const id = (data.cardIds?.[0] ?? data.cardId) as string | undefined
-    if (!id) return
-    if (!general.hand.some(c => c.id === id)) return { error: '只能弃置手牌' }
-    const removed = removeCardFromHandOrEquip(state, general, id)
-    if ('error' in removed) return removed
-    general.kejiDiscardPhase = phase
-    gainArmorPoints(state, general, 1, '克己')
-}
-
-
-export const confirmDuojing: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    state.pendingResponseQueue.shift()
-    if (data.action === 'decline') return
-    if (!general.alive || (general.armorPoints ?? 0) <= 0) return
-    const targetIdx = (ctx.lvmeng_mou_duojing_targetIndex as number | undefined) ?? -1
-    const target = state.generals[targetIdx]
-    general.armorPoints = (general.armorPoints ?? 0) - 1
-    const card = state.discard.find(c => c.id === ctx.lvmeng_mou_duojing_cardId)
-        ?? virtualCardRegistry.get(ctx.lvmeng_mou_duojing_cardId as string)
-    if (card) card.ignoreArmor = true
-    let gainedText = ''
-    if (target?.alive) {
-        const gained = gainRandomCardFrom(state, general, target)
-        if (gained) gainedText = `，获得${cardFullName(gained)}`
-    }
-    general.extraSlashCount = (general.extraSlashCount ?? 0) + 1
-    addLog(state, `【${getGeneralName(general)}】【夺荆】失去1点护甲，此【杀】无视防具${gainedText}，本阶段使用【杀】次数上限+1`)
-}
-
-
 // ── 领戍（谋淳于琼）──
 
 export function lingshuNoDamageThisTurn(general: GeneralInstance): boolean {
@@ -2074,3 +2025,53 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xuyou_sp_jinmie_discard', (
     state.discard.push(...moved)
     addLog(state, `【${getGeneralName(general)}】【烬灭】弃置${moved.map(c => cardFullName(c)).join('、')}`)
 }) as ResponseHandler)
+
+// ─────────────────────────────────────────────────────────────
+// 本模块实现的响应处理器：模块求值时自登记（原集中在 skill-wiring.ts）
+// ─────────────────────────────────────────────────────────────
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xuyou_sp_jinmie', chooseJinmieTarget)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhuo_xing_xiongjin_self', confirmXiongjinSelf)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhuo_xing_xiongjin_other', confirmXiongjinOther)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhuo_xing_baoxi', confirmBaoxi)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'dongzhuo_xing_baoxi_pick', pickBaoxiCard)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'dongzhuo_xing_baoxi_target', chooseBaoxiTarget)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xizhicai_mou_xinchuan', confirmXinchuan)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xizhicai_mou_xinchuan_target', chooseXinchuanTarget)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xizhicai_mou_xinchuan_discard', pickXinchuanDiscard)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xizhicai_mou_jinjin_name', chooseJinjinName)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xizhicai_mou_jinjin_pick', chooseJinjinCards)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xizhicai_mou_jinjin_target', chooseVirtualTrickSingleTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xizhicai_mou_jinjin_holder', chooseVirtualTrickHolder)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xizhicai_mou_jinjin_return', chooseJinjinReturnTarget)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhoubuyi_shiji', confirmShiji)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhoubuyi_shiji_use', pickShijiCard)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhoubuyi_shiji_target', chooseVirtualTrickSingleTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhoubuyi_shiji_holder', chooseVirtualTrickHolder)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhoubuyi_silun', confirmSilun)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhoubuyi_silun_pick', pickSilunCard)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhoubuyi_silun_place', chooseSilunPlace)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhoubuyi_silun_field', chooseSilunField)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qinlang_xianying', confirmXianying)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'qinlang_xianying_discard', pickXianyingDiscard)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qinlang_xianying_end', confirmXianyingEnd)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qinlang_xianying_end_finish', finishXianyingEnd)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'qinlang_xianying_end_target', chooseXianyingEndTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'qinlang_xianying_end_holder', chooseXianyingEndHolder)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_weicheng', confirmWeicheng)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'jianggan_daoshu_target', chooseDaoshuTarget)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'jianggan_daoshu_give', pickDaoshuGive)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhaoyan_sp_funing', confirmFuning)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhaoyan_sp_funing_discard', pickFuningDiscard)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhaoyan_sp_bingji_choose', chooseBingjiCard)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhaoyan_sp_bingji_target', chooseBingjiTarget)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhaoyan_tongxie', confirmTongxie)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhaoyan_tongxie_targets', chooseTongxieTargets)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhaoyan_tongxie_damage', confirmTongxieDamage)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pengyang_xiaofan_choose', chooseXiaofanCard)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'pengyang_xiaofan_target', chooseXiaofanTarget)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'pengyang_xiaofan_holder', chooseXiaofanHolder)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pengyang_xiaofan_respond', chooseXiaofanResponse)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chunyuqiong_mou_lingshu_pick', confirmLingshuPick)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chunyuqiong_mou_wankang', confirmWankang)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chentai_zu_dongxu_damage', confirmDongxuPierce)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wuguotai_jie_buyi', confirmWuguotaiBuyi)

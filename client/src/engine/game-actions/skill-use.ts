@@ -16,6 +16,7 @@ import { randomInt } from '../rng'
 import { consumeSkillUse, SKILL_USE_LIMIT, skillUseBlocked, skillUsesInPhase, noteSkillUseInPhase } from '../skill-limit'
 import { skillMaxUses } from '../skill-max-uses'
 import { noteSkillUsed } from '../combat-stats'
+import { noteSkillUsesReset } from '../rule-reconciler'
 import '../general-metrics'
 import { getSkillHandler, resolveTargets } from '../skill-registry'
 import { skillBlockedReason, tiaoxinSkillIdOf } from '../skill-state'
@@ -28,7 +29,7 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import { enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, recoverHp, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
+import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, markCentralCard, recoverHp, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
 import { askSkill, checkMingzhe, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -766,7 +767,7 @@ function useCaseCaimaoZuolian(a: SkillUseCaseArgs): { error: string } | void {
         addLog(state, `【${name}】发动【佐练】，【${getGeneralName(t)}】展示${cardFullName(c)}`)
     }
     const pickPool = (nature: 'fire' | 'thunder') =>
-        [...state.deck, ...state.discard].filter(c => isSlashLikeCard(c) && c.nature === nature)
+        [...state.deck, ...getDiscardPileCards(state)].filter(c => isSlashLikeCard(c) && c.nature === nature)
     let zlPool = pickPool('fire')
     let zlLabel = '火【杀】'
     if (zlPool.length === 0) { zlPool = pickPool('thunder'); zlLabel = '雷【杀】' }
@@ -781,6 +782,7 @@ function useCaseCaimaoZuolian(a: SkillUseCaseArgs): { error: string } | void {
         pile.splice(pile.indexOf(pick), 1)
         entry.owner.hand.push(pick)
         state.discard.push(entry.card)
+        markCentralCard(state, entry.card)
         zlPool = zlPool.filter(c => c !== pick)
         zlSwapped++
         addLog(state, `【佐练】用${zlLabel}${cardFullName(pick)}交换${cardFullName(entry.card)}`)
@@ -1041,10 +1043,8 @@ function useCaseChengongMingce(a: SkillUseCaseArgs): { error: string } | void {
     // 只能交手牌中的装备牌或【杀】
     const giftCard = general.hand.find(c => c.id === cardIds[0])
     if (!giftCard) return { error: '手牌中找不到此牌' }
-    const isSlashCard = giftCard.name === BasicCardName.ATTACK
-        || giftCard.name === BasicCardName.FIRE_SLASH
-        || giftCard.name === BasicCardName.THUNDER_SLASH
-    if (giftCard.category !== CardCategory.EQUIPMENT && !isSlashCard) {
+    const giftIsSlash = isSlashCard(giftCard)
+    if (giftCard.category !== CardCategory.EQUIPMENT && !giftIsSlash) {
         return { error: '只能交给装备牌或【杀】' }
     }
     // 虚拟杀的目标（可省略=只提供摸牌选项），须在受牌者攻击范围内且不是受牌者自己
@@ -1379,6 +1379,7 @@ function useCaseXunyouQice(a: SkillUseCaseArgs): { error: string } | void {
         context: {
             skillId: 'xunyou_qice',
             xunyou_qice_targetIndices: data.targetIndices ?? [],
+            ...(typeof data.extra?.qiceTrick === 'string' ? { xunyou_qice_trick: data.extra.qiceTrick } : {}),
         },
     })
     return
@@ -1407,6 +1408,7 @@ function useCaseXunyouZuQice(a: SkillUseCaseArgs): { error: string } | void {
         context: {
             skillId: 'xunyou_zu_qice',
             xunyou_qice_targetIndices: data.targetIndices ?? [],
+            ...(typeof data.extra?.qiceTrick === 'string' ? { xunyou_qice_trick: data.extra.qiceTrick } : {}),
         },
     })
     return
@@ -1716,13 +1718,12 @@ function useCaseXiahoushiYanyu(a: SkillUseCaseArgs): { error: string } | void {
 }
 
 
-/** gongsunyuan_jie_huaiyi（界公孙渊）的主动技结算：一种颜色摸一张并本阶段限两次 */
+/** gongsunyuan_jie_huaiyi（界公孙渊）的主动技结算：一种颜色摸一张且视为未发动过；两种颜色则弃色拿牌 */
 function useCaseGongsunyuanJieHuaiyi(a: SkillUseCaseArgs): { error: string } | void {
     const { state, general, name } = a
     if (!hasSkill(general, 'gongsunyuan_jie_huaiyi')) return { error: '你没有此技能' }
-    const hyLimit = general.huaiyiLimitPhase ?? 1
     const hyUsed = general.huaiyiUsesPhase ?? 0
-    if (hyUsed >= hyLimit) return { error: '本阶段已使用过此技能' }
+    if (hyUsed >= 1) return { error: '本阶段已使用过此技能' }
     if (general.hand.length === 0) return { error: '没有手牌可展示' }
     const hyRed = general.hand.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
     const hyBlack = general.hand.length - hyRed
@@ -1732,11 +1733,9 @@ function useCaseGongsunyuanJieHuaiyi(a: SkillUseCaseArgs): { error: string } | v
     if (hyRed === 0 || hyBlack === 0) {
         const hyDrawn = drawForGeneral(state, general, 1)
         general.hand.push(...hyDrawn)
-        addLog(state, `【${name}】【怀异】手牌只有一种颜色，摸${hyDrawn.length}张牌`)
-        if ((general.huaiyiLimitPhase ?? 1) < 2) {
-            general.huaiyiLimitPhase = 2
-            addLog(state, `【${name}】【怀异】本阶段改为限两次`)
-        }
+        general.huaiyiUsesPhase = 0
+        noteSkillUsesReset(state, general, 'gongsunyuan_jie_huaiyi')
+        addLog(state, `【${name}】【怀异】手牌只有一种颜色，摸${hyDrawn.length}张牌，此技能视为未发动过`)
         return
     }
     state.pendingResponseQueue.unshift({
@@ -2514,7 +2513,7 @@ export function handleUseSkillImpl(
         case 'xiahoushi_yanyu':
             return useCaseXiahoushiYanyu(caseArgs)
 
-        // ── 怀异（界公孙渊）：一种颜色 → 摸一张且本阶段改为限两次；两种颜色 → 弃色拿牌
+        // ── 怀异（界公孙渊）：一种颜色 → 摸一张且视为未发动过；两种颜色 → 弃色拿牌
         case 'gongsunyuan_jie_huaiyi':
             return useCaseGongsunyuanJieHuaiyi(caseArgs)
 
@@ -2689,8 +2688,7 @@ export function handleUseSkill(
         // 反而放行超发；「每回合」也没有现成的回合级键可记。
         const isPhaseScoped = !!desc && desc.includes('出牌阶段限')
         // null = 理论上无限发动（动态上限/文本没写次数），这里不拦，交给技能自己的字段裁决
-        const liuyongDouble = base === 'liuyong_zhuning' && actor.liuyongZhuningDoublePhaseKey === phaseKeyAtStart
-        if (isPhaseScoped && max !== null && !liuyongDouble && skillUsesInPhase(actor, phaseKeyAtStart, base) >= max) {
+        if (isPhaseScoped && max !== null && skillUsesInPhase(actor, phaseKeyAtStart, base) >= max) {
             return { error: '本阶段已发动过，次数已用完' }
         }
     }
@@ -2704,6 +2702,7 @@ export function handleUseSkill(
     const undoSkillUse = actor && skillKey
         ? noteSkillUsed(state, actor, getSkillDefById(skillKey)?.name, 'active')
         : undefined
+    const fxSeqBefore = state.fxSeq ?? 0
     const result = handleUseSkillImpl(state, playerId, data)
     if (result && 'error' in result) undoSkillUse?.()
     if (!result && actor && skillKey) {
@@ -2760,10 +2759,11 @@ export function handleUseSkill(
     if (result && 'error' in result) noteRejectedAction(`use_skill:${data.skillId ?? '?'}`, result.error)
     // 首问即选目标的主动技：发动时已点好目标就直接用它作答，省掉第二次点击
     if (!result && skillKey) applySkillUseInputs(state, playerId, data, skillKey)
-    if (!result) {
+    if (!result && (state.fxSeq ?? 0) === fxSeqBefore) {
         addFx(state, {
             kind: 'skill',
-            actor: state.generals.findIndex((g) => g.playerId === playerId),
+            // 同 handleUseCard：斗地主两名农民共用 playerId，按座位记发起者
+            actor: activeBefore,
             targets: data.targetIndices,
             skillName: (data as { skillId?: string }).skillId,
         })

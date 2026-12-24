@@ -53,7 +53,6 @@ extraTargetIndex
 faction
 fireAttackCardId
 fubingCount
-fubingName
 guanxingBottomLabel
 guanxingCards
 guanxingEndPhase

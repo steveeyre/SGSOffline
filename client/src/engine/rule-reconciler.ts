@@ -59,18 +59,31 @@ const toNumber = (ch: string): number => (/^\d+$/.test(ch) ? Number(ch) : CN_DIG
 const PER_KEY_QUALIFIER = /每名角色|每种牌名|每种类别|每个目标|每项|每个选项|各限|每种花色/
 
 // ─────────────────────────────────────────────────────────────
-// 阶段时机：文本第一句以「出牌阶段 / 准备阶段 / 结束阶段 / 判定阶段 / 摸牌阶段 / 弃牌阶段」开头，
-// 且紧跟「你可以 / 你可」（主动或阶段触发式），实际发动时的 `state.turnPhase` 应与之一致。
+// 阶段时机（语义解析）：
+//   文本写明的发动时机应包含发动时的 `state.turnPhase`。
+//   覆盖：
+//     - A 类：阶段开头（可带「限N次 / 每项限一次 / 各限一次 / 每种花色限一次 / 每名角色限一次 / 限X次（…）」），
+//       包括「出牌阶段开始时 / 结束时 / 开始前」「准备阶段和结束阶段」「摸牌阶段，若…你可以…」及
+//       「出牌阶段，当你使用牌时…」等阶段内触发句式；
+//     - B 类：①② 多段技能逐段解析，各段都有阶段约束且取并集（不同段允许不同阶段）；
+//     - 「于/在你的出牌阶段内」这类句中限定；
+//     - 阶段边界：`阶段开始时 / 开始前` 允许紧邻的前一阶段（引擎在切阶段前置触发，如 beginActionPhase
+//       在 `turnPhase` 仍为 DRAW 时询问「出牌阶段开始时」技能）；`阶段结束时` 允许紧邻的下一阶段；
+//   读不准就返回 null（宁漏勿误报）：
+//     - 「或当你受到伤害后 / 或每回合 / 或其他角色使用牌后」等非阶段触发替代项 → 任意阶段都可发动；
+//     - 多段技能里只要有一段没有阶段约束（如「你的手牌上限+X」「当你使用牌时」）→ 整条不约束；
+//     - 描述后半段又出现「然后当你… / ；当你…」等新的非阶段触发 → 整条不约束。
 // ─────────────────────────────────────────────────────────────
 
 export interface SkillPhaseOpening {
-    phase: TurnPhase
-    label: string
+    /** 发动时允许的 turnPhase 集合（已含阶段边界的紧邻阶段） */
+    phases: TurnPhase[]
+    /** 文本写明的阶段名（用于违例信息） */
+    labels: string[]
     /** 命中的文本片段 */
     source: string
 }
 
-const PHASE_OPENER_RE = /^(出牌阶段|准备阶段|结束阶段|判定阶段|摸牌阶段|弃牌阶段)(?:限[一二两三四五六七八九\d]+次)?[，,]\s*你?(?:可以|可)/
 const PHASE_BY_WORD: Record<string, TurnPhase> = {
     出牌阶段: TurnPhase.ACTION,
     准备阶段: TurnPhase.TURN_START,
@@ -79,6 +92,7 @@ const PHASE_BY_WORD: Record<string, TurnPhase> = {
     摸牌阶段: TurnPhase.DRAW,
     弃牌阶段: TurnPhase.DISCARD,
 }
+const PHASE_WORDS = Object.keys(PHASE_BY_WORD)
 const PHASE_LABEL: Record<string, string> = {
     [TurnPhase.TURN_START]: '准备阶段',
     [TurnPhase.JUDGE]: '判定阶段',
@@ -87,17 +101,135 @@ const PHASE_LABEL: Record<string, string> = {
     [TurnPhase.DISCARD]: '弃牌阶段',
     [TurnPhase.TURN_END]: '结束阶段',
 }
+const PHASE_ORDER: TurnPhase[] = [
+    TurnPhase.TURN_START, TurnPhase.JUDGE, TurnPhase.DRAW,
+    TurnPhase.ACTION, TurnPhase.DISCARD, TurnPhase.TURN_END,
+]
+const PHASE_PREFIX_RE = /^(?:锁定技|使命技|转换技|限定技|觉醒技|主公技)[，,]\s*/
+const PHASE_LEAD_RE = /^(?:其他角色|一名角色|当前回合角色|你的|其)?的?(出牌阶段|准备阶段|结束阶段|判定阶段|摸牌阶段|弃牌阶段)/
+const PHASE_INNER_RE = /(?:于|在)(?:你的|其|其他角色的|一名角色的|自己)?(出牌阶段|准备阶段|结束阶段|判定阶段|摸牌阶段|弃牌阶段)(?:内|中)/
+const PHASE_NON_ALT_RE = /(?:或|、|和|及|以及)\s*(?:当你|当|若|每回合|回合内|回合外|你造成|你受到|你使用|其他角色|一名角色|你弃置)/
+const PHASE_ALT_LEAD_RE = /^(?:或|和|及|、)\s*(?:其他角色|一名角色|你的|其)?的?(出牌阶段|准备阶段|结束阶段|判定阶段|摸牌阶段|弃牌阶段)/
+/** 描述后半段另起的非阶段触发（「然后当你…」「；当你…」），整条不再受首句阶段约束 */
+const PHASE_EXTRA_TRIGGER_RE = /(?:[。；]\s*(?:然后)?当|然后当)/
 
-/** 从技能描述读「阶段开头」的发动时机；读不准（不是阶段开头句式）返回 null */
+/** 按顶层逗号切分（括号 / 引号内不切） */
+function splitTopLevelClauses(s: string): string[] {
+    const out: string[] = []
+    let depth = 0
+    let cur = ''
+    for (const ch of s) {
+        if ('（(【['.includes(ch)) depth += 1
+        else if ('）)】]'.includes(ch)) depth = Math.max(0, depth - 1)
+        if ((ch === '，' || ch === ',') && depth === 0) {
+            out.push(cur)
+            cur = ''
+        } else cur += ch
+    }
+    if (cur.trim()) out.push(cur)
+    return out.map((x) => x.trim()).filter(Boolean)
+}
+
+interface SegmentPhaseResult {
+    phases: TurnPhase[]
+    startEdge: boolean
+    endEdge: boolean
+    unconstrained: boolean
+}
+
+function unconstrainedSegment(): SegmentPhaseResult {
+    return { phases: [], startEdge: false, endEdge: false, unconstrained: true }
+}
+
+function parsePhaseSegment(rawSeg: string): SegmentPhaseResult {
+    const s = rawSeg.trim().replace(PHASE_PREFIX_RE, '')
+    if (!s) return unconstrainedSegment()
+    const lead = s.match(PHASE_LEAD_RE)
+    if (lead) {
+        const clauses = splitTopLevelClauses(s)
+        const first = clauses[0] ?? ''
+        if (PHASE_NON_ALT_RE.test(first)) return unconstrainedSegment()
+        if (PHASE_EXTRA_TRIGGER_RE.test(s)) return unconstrainedSegment()
+        const phases: TurnPhase[] = []
+        for (const w of PHASE_WORDS) {
+            if (first.includes(w)) phases.push(PHASE_BY_WORD[w])
+        }
+        for (let i = 1; i < clauses.length; i += 1) {
+            const c = clauses[i]
+            if (!/^(?:或|和|及|、)/.test(c)) break
+            if (!PHASE_ALT_LEAD_RE.test(c)) return unconstrainedSegment()
+            for (const w of PHASE_WORDS) {
+                if (c.includes(w)) phases.push(PHASE_BY_WORD[w])
+            }
+        }
+        if (phases.length === 0) return unconstrainedSegment()
+        return {
+            phases: [...new Set(phases)],
+            startEdge: /开始时|开始前|开始时或结束时|开始和结束时/.test(first),
+            endEdge: /结束时/.test(first),
+            unconstrained: false,
+        }
+    }
+    const inner = s.match(PHASE_INNER_RE)
+    if (inner) {
+        if (/或当|或你|每回合/.test(s) || PHASE_EXTRA_TRIGGER_RE.test(s)) return unconstrainedSegment()
+        return { phases: [PHASE_BY_WORD[inner[1]]], startEdge: false, endEdge: false, unconstrained: false }
+    }
+    return unconstrainedSegment()
+}
+
+/** 语义解析技能描述里的阶段约束；读不准返回 null */
 export function parseSkillPhaseOpening(description: string | undefined): SkillPhaseOpening | null {
     if (!description) return null
-    // 只看第一句：①②/分号多段技能后面的阶段描述可能只修饰其中一段
-    const head = description.split(/[。；]/)[0] ?? ''
-    const m = head.match(PHASE_OPENER_RE)
-    if (!m) return null
-    const phase = PHASE_BY_WORD[m[1]]
-    if (!phase) return null
-    return { phase, label: m[1], source: m[0] }
+    const norm = description.replace(PHASE_PREFIX_RE, '')
+    const firstMarker = norm.search(/[①②③④⑤⑥⑦⑧⑨]/)
+    let segs: string[]
+    if (firstMarker >= 0) {
+        const prefix = norm.slice(0, firstMarker).trim()
+        const hasPhaseInPrefix = PHASE_WORDS.some((w) => prefix.includes(w))
+        if (hasPhaseInPrefix) {
+            // ①② 只是阶段技能内部的选项（如整备「结束阶段开始时，你可以选择一项：①…②…」），整体按单段解析
+            segs = [norm]
+        } else {
+            // 去掉「锁定技，」「每轮各限一次，」「可选一至两项：」等无阶段前缀，按 ①② 分段
+            segs = norm.slice(firstMarker).split(/[①②③④⑤⑥⑦⑧⑨]/).map((x) => x.trim()).filter(Boolean)
+        }
+    } else {
+        segs = [norm]
+    }
+    if (segs.length === 0) return null
+    if (segs.length > 1) {
+        // 多段技能：每一段都必须有阶段约束，取并集；任一段无约束（如被动加成、任意时机触发）则整条跳过
+        const allPhases = new Set<TurnPhase>()
+        let startEdge = false
+        let endEdge = false
+        for (const seg of segs) {
+            const r = parsePhaseSegment(seg)
+            if (r.unconstrained || r.phases.length === 0) return null
+            for (const p of r.phases) allPhases.add(p)
+            startEdge = startEdge || r.startEdge
+            endEdge = endEdge || r.endEdge
+        }
+        return expandPhaseEdges(allPhases, startEdge, endEdge, norm.slice(0, 60))
+    }
+    const r = parsePhaseSegment(segs[0])
+    if (r.unconstrained || r.phases.length === 0) return null
+    return expandPhaseEdges(new Set(r.phases), r.startEdge, r.endEdge, segs[0].slice(0, 60))
+}
+
+function expandPhaseEdges(phases: Set<TurnPhase>, startEdge: boolean, endEdge: boolean, source: string): SkillPhaseOpening {
+    const allowed = new Set<TurnPhase>(phases)
+    for (const p of phases) {
+        const i = PHASE_ORDER.indexOf(p)
+        if (i < 0) continue
+        if (startEdge && i > 0) allowed.add(PHASE_ORDER[i - 1])
+        if (endEdge && i < PHASE_ORDER.length - 1) allowed.add(PHASE_ORDER[i + 1])
+    }
+    return {
+        phases: [...allowed],
+        labels: [...phases].map((p) => PHASE_LABEL[p] ?? String(p)),
+        source,
+    }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -290,9 +422,9 @@ addSkillUseListener((state, actor, skillName, origin) => {
     const rs = reconcileStateOf(state)
     const undo: Array<() => void> = []
     for (const skill of ownedSkillsNamed(actor, skillName)) {
-        // ── 阶段时机：文本以阶段开头（出牌阶段/准备阶段/…，你可以…）⇒ 实际发动阶段应与之相符 ──
+        // ── 阶段时机：文本写明阶段约束（阶段开头 / 阶段内触发 / ①② 多段逐段语义解析）⇒ 实际发动阶段应在允许集合内 ──
         const opening = parseSkillPhaseOpening(skill.description)
-        if (opening && state.turnPhase !== undefined && state.turnPhase !== opening.phase) {
+        if (opening && state.turnPhase !== undefined && !opening.phases.includes(state.turnPhase)) {
             const phaseKey = `${seat}|${skill.id}|${state.turnSerial ?? ''}|${state.turnPhase}`
             if (!rs.phaseFlagged.has(phaseKey)) {
                 rs.phaseFlagged.add(phaseKey)
@@ -300,7 +432,7 @@ addSkillUseListener((state, actor, skillName, origin) => {
                 const pushed: InvariantViolation = {
                     name: 'skill-phase-mismatch',
                     message: `【${generalName}】(${actor.generalId}, 座位${seat}) 【${skill.name}】(${skill.id}) `
-                        + `文本「${opening.source}…」应在${opening.label}发动，实际发动阶段为${PHASE_LABEL[state.turnPhase] ?? state.turnPhase}`
+                        + `文本要求${opening.labels.join('或')}发动（「${opening.source}…」），实际发动阶段为${PHASE_LABEL[state.turnPhase] ?? state.turnPhase}`
                         + `（turnSerial=${state.turnSerial ?? '-'}）`,
                 }
                 rs.violations.push(pushed)

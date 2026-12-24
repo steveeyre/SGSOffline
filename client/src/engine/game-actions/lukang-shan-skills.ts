@@ -18,7 +18,7 @@ import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    applyFieldMove, cardKeepValue, currentPhaseKey, drinkVirtualWine, hasSkill, indexOfGeneral, movableFieldCards,
+    applyFieldMove, cardKeepValue, clearCentralMark, currentPhaseKey, drinkVirtualWine, hasSkill, indexOfGeneral, markCentralCard, movableFieldCards,
     recoverHp,
 } from './base'
 import { askChooseTarget, loseHp } from './damage'
@@ -290,6 +290,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUANGJIAN}_name`, 
     // 装备牌离开手牌进入弃牌堆（之后若目标为其他角色则由其使用这张牌）
     general.hand = general.hand.filter((c) => c.id !== card.id)
     state.discard.push(card)
+    markCentralCard(state, card)
 
     if (name === BasicCardName.PEACH) {
         recoverHp(state, general, 1)
@@ -301,7 +302,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUANGJIAN}_name`, 
         if (!drinkVirtualWine(state, general)) {
             // 本回合已喝过酒：装备牌退回手牌，这次视为使用不成立
             const backIdx = state.discard.findIndex((c) => c.id === card.id)
-            if (backIdx >= 0) general.hand.push(state.discard.splice(backIdx, 1)[0])
+            if (backIdx >= 0) {
+                const back = state.discard.splice(backIdx, 1)[0]
+                clearCentralMark(back)
+                general.hand.push(back)
+            }
             addLog(state, `【${getGeneralName(general)}】【匡谏】本回合已使用过【酒】，无法再当【酒】使用`)
             return
         }
@@ -342,10 +347,14 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUANGJIAN}_target`, (
     // 结算后：目标使用弃牌堆中的这张装备牌（装到其装备区）
     if (card && target.alive) {
         state.discard = state.discard.filter((c) => c.id !== card.id)
+        clearCentralMark(card)
         const slot = slotOfEquip(card)
         if (slot) {
             const old = target.equip[slot]
-            if (old) state.discard.push(old)
+            if (old) {
+                state.discard.push(old)
+                markCentralCard(state, old)
+            }
             target.equip[slot] = card
             addLog(state, `【${getGeneralName(target)}】【匡谏】使用了弃牌堆中的${card.name}`)
         } else {

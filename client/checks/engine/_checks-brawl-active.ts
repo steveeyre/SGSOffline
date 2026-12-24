@@ -17,7 +17,7 @@ import { advanceQiaomengRemaining, chizhenAllows, maybeLvdaiQinguo, resolveLvdai
 import { qiaomengBlockReason } from '../../src/engine/game-actions/qiaomeng-predicates'
 import '../../src/engine/game-actions/skill-core'
 import { flipGeneral } from '../../src/engine/game-actions/respond-tail'
-import { currentRound } from '../../src/engine/game-actions/base'
+import { currentRound, markCentralCard } from '../../src/engine/game-actions/base'
 import { triggerDingfurenFudaoStart } from '../../src/engine/game-actions/brawl-state-skills'
 import { maybeHulieYitouActionStart, triggerHulieChuanyuRoundStart, triggerHulieChuanyuRoundEnd, maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from '../../src/engine/game-actions/brawl-phase-skills'
 import { maybeXushiFuzhuEnd } from '../../src/engine/game-actions/brawl-phase-skills'
@@ -74,6 +74,7 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     const dc = card('sm-a', BasicCardName.PEACH, CardSuit.HEART, 5)
     ;(dc as any).discardTurn = 54
     s.discard = [dc]
+    markCentralCard(s, dc)
     s.pendingResponseQueue = []
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'wangmingshan_zu_shengmo' } as any)
     const ask = findPending(s, 'wangmingshan_zu_shengmo_pick')
@@ -134,10 +135,13 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     const zs = s.generals[3]
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 3
+    s.turnSerial = 55
     zs.hp = 3
     zs.hand = []
     s.turnDiscardBaseline = []
-    s.discard = [card('js-1', 'attack', CardSuit.HEART, 8)] as never
+    const jsCard = card('js-1', 'attack', CardSuit.HEART, 8)
+    s.discard = [jsCard] as never
+    markCentralCard(s, jsCard)
     const before = zs.hp
     resolveZhugeshanJunsheng(s, zs)
     check('捐生：对自己造成 1 点火焰伤害', zs.hp === before - 1, { before, after: zs.hp })

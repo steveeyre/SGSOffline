@@ -6,8 +6,7 @@ import { GameState, SeatRole, type LogMeta } from 'sgsoffline-shared'
 import { getGeneralById } from './generals'
 import { inferLogMeta } from './log-meta'
 import { rolesOf } from './general-meta'
-import { damageBackfire } from './ai-synergy'
-import { threatLevel } from './ai-taunt'
+import { tauntScore, tauntVector } from './ai-taunt'
 import { enemyRankScore } from './ai-policy'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { isLordRole } from './lord-role'
@@ -120,12 +119,11 @@ export function analyzeStrategy(state: GameState, playerId: string): StrategyVie
         }
     }
 
-    // 集火：与出牌层共用 enemyRankScore（主帅 > 威胁 > 已受伤 > 手牌少 > 卖血将打折）
+    // 集火：与出牌层共用 enemyRankScore（完整嘲讽值 > 已受伤 > 手牌少 > 卖血将打折）
     const finishFirst = experimentOn(faction, 'focus_finish_first', false)
     const focusScore = (e: { g: GeneralView; index: number }): number =>
         enemyRankScore(e.g, {
-            threat: threatLevel(state, e.g),
-            backfire: e.g.hp <= 1 ? 0 : damageBackfire(e.g),
+            taunt: tauntScore(tauntVector(state, e.g)),
             hits: ourHits.get(e.index) ?? 0,
             finishFirst,
         })

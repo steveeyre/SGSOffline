@@ -291,12 +291,14 @@ const collect = (trace: SelfPlayTrace) => {
             round: trace.round,
             faction: trace.faction,
             activeIndex: trace.activeIndex,
+            turnSerial: trace.turnSerial,
             turnPhase: trace.turnPhase,
             window: trace.window,
             // 公开局面特征（12 维）：价值网训练要用它，没有这列就只能回现场自对弈重采
             prior: trace.prior,
             // 这一步动作本身的 6 维（消耗牌/目标数/伤害）：动作条件价值模型的输入
             actionPrior: trace.actionPrior,
+            targetPrior: trace.targetPrior,
             snapshot: playLike ? latestSnapshot : null,
             play: trace.play,
             respond: trace.respond,

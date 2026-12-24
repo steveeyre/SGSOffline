@@ -16,8 +16,8 @@ import { drawCards } from '../deck'
 import { cardDisplayName, isSlashName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
-import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { changeMaxHp, hasSkill, indexOfGeneral } from './base'
+import { registerSkillOption, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { changeMaxHp, gainArmorPoints, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDamageAsHpLoss } from './damage-hooks'
 
@@ -207,4 +207,15 @@ registerDamageAftershock('afterDamageAliveAsk', 50, ({ state, target }) => {
         },
     })
     addLog(state, `【${getGeneralName(target)}】可发动【解围】`)
+})
+
+/** 解围②：选择翻面或获得护甲 */
+registerSkillOption('caoren_mou_jiewei', (state, general, _pending, action) => {
+    state.pendingResponseQueue.shift()
+    if (!general.alive || !hasSkill(general, 'caoren_mou_jiewei')) return
+    if (action === 'armor') {
+        gainArmorPoints(state, general, 1, '解围')
+        return
+    }
+    if (action === 'flip' && general.flipped) deps.flipGeneral(state, general, '解围')
 })

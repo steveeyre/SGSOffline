@@ -33,8 +33,12 @@ export type HandAreaProps = {
     onToggleForceCardRow: () => void
     onArrange: () => void
     sortMode: 'default' | 'type' | 'suit' | 'rank'
-    /** 出牌阶段可用的「压暗不可用牌」开关；非出牌阶段不传 */
-    dimToggle?: { on: boolean; onToggle: () => void }
+    /** 当前手牌上限与弃牌阶段信息：贴在工具行右端（手牌正上方） */
+    handLimit: number
+    discardNeed: number
+    discardStage: boolean
+    /** 牌面状态：可用 / 不可用 / 可经技能转化，用于光效与置灰分级 */
+    cardVisual?: (card: Card) => 'usable' | 'unusable' | 'convertible' | undefined
     /** 手牌区 DOM，用于量宽度 */
     handRef: Ref<HTMLDivElement>
     /** 当前是否允许选牌 */
@@ -59,9 +63,13 @@ export function HandArea(props: HandAreaProps) {
     const {
         general, visible, cards, metrics, listMode, forceCardRow, onToggleForceCardRow,
         onArrange, sortMode, handRef, selectable, activeSkillId, isMingceCard,
-        selectedIds, dimmed, onClickCard, draggingCardId, onDragStart, tooltip, dock, dimToggle,
+        selectedIds, dimmed, onClickCard, draggingCardId, onDragStart, tooltip, dock,
+        handLimit, discardNeed, discardStage, cardVisual,
     } = props
     const revealedIds = new Set((general?.revealedCards ?? []).map((rc) => rc.id))
+    const handCount = general?.hand?.length ?? general?.handCount ?? 0
+    const overLimit = visible && handCount > handLimit
+    const handCardsClass = `hand-cards ${metrics.edge ? 'show-edge' : ''} ${metrics.band ? 'show-band' : ''} ${listMode ? 'list-mode' : ''}${overLimit ? ' over-limit' : ''}${discardStage ? ' discard-stage' : ''}`
 
     return (
         <div className="hand-main">
@@ -72,18 +80,21 @@ export function HandArea(props: HandAreaProps) {
                     onMouseLeave={tooltip.onLeave}
                     onClick={onArrange}>
                     整理手牌{sortMode === 'type' ? '·类别' : sortMode === 'suit' ? '·花色' : sortMode === 'rank' ? '·点数' : ''}
-                    {general && <span className="hand-count">（{general.handCount ?? general.hand?.length ?? 0}）</span>}
                 </button>
-                {dimToggle && (
-                    <button className={`btn btn-tool ${dimToggle.on ? 'active' : ''}`}
-                        onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '出牌阶段把当前不能使用的牌压暗，能出的牌保留亮度；点一下可以关掉（比如某些技能可以转化这些牌时）' }] })}
-                        onMouseMove={tooltip.onMove}
-                        onMouseLeave={tooltip.onLeave}
-                        onClick={dimToggle.onToggle}>
-                        压暗不可用牌{dimToggle.on ? '·开' : '·关'}
-                    </button>
+                {visible && general && (
+                    <>
+                        <span className={`hand-limit-pill${overLimit ? ' over' : ''}`}
+                            title={`手牌 ${handCount} 张，上限 ${handLimit} 张${overLimit ? `，需弃 ${handCount - handLimit} 张` : ''}`}>
+                            手牌 <b>{handCount}</b>/{handLimit}
+                        </span>
+                        {discardStage && (
+                            <span className={`hand-discard-pill${selectedIds.length >= discardNeed ? ' ready' : ''}`}
+                                title="弃牌阶段：点选手牌直到达到需弃张数，再按「确认弃牌」">
+                                需弃 <b>{discardNeed}</b> · 已选 <b>{selectedIds.length}</b>
+                            </span>
+                        )}
+                    </>
                 )}
-                <span className="hand-keys-hint" title="数字键 1–0 选牌，Esc 取消">数字键 1–0 选牌</span>
                 {metrics.listMode && (
                     <button className="btn btn-tool"
                         onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '手牌太多，牌面已压到只剩一条边：在清单视图与牌面视图之间切换（清单里点牌一样能出牌/弃牌）' }] })}
@@ -96,7 +107,7 @@ export function HandArea(props: HandAreaProps) {
                 {/* 询问 / 操作坞：和「整理手牌」同一条横带，右端对齐 */}
                 {dock && <div className="hand-tools-dock">{dock}</div>}
             </div>
-            <div className={`hand-cards ${metrics.edge ? 'show-edge' : ''} ${metrics.band ? 'show-band' : ''} ${listMode ? 'list-mode' : ''}`}
+            <div className={handCardsClass}
                 ref={handRef} style={metrics.style}>
                 {general && visible ? (
                     <>
@@ -105,11 +116,12 @@ export function HandArea(props: HandAreaProps) {
                             <div className="hand-chip-grid">
                                 {cards.map((card) => {
                                     const chipRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+                                    const visual = cardVisual?.(card)
                                     const chipDisabled = !selectable
                                         || ((activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce') && !isMingceCard(card))
                                     return (
                                         <button key={card.id} type="button"
-                                            className={`hand-chip ${chipRed ? 'red' : 'black'} ${selectedIds.includes(card.id) ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}`}
+                                            className={`hand-chip ${chipRed ? 'red' : 'black'} ${selectedIds.includes(card.id) ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}${visual ? ` card-visual-${visual}` : ''}`}
                                             disabled={chipDisabled}
                                             onClick={() => onClickCard(card.id)}
                                             onMouseEnter={(e) => {
@@ -122,6 +134,7 @@ export function HandArea(props: HandAreaProps) {
                                             onMouseLeave={tooltip.onLeave}>
                                             <b>{valueName(card.value)}{suitSymbol(card.suit)}</b>
                                             <span>{cardNameOf(card.name)}</span>
+                                            {visual === 'convertible' && <em className="chip-conv" title="可经主动技能转化">转</em>}
                                         </button>
                                     )
                                 })}
@@ -135,6 +148,7 @@ export function HandArea(props: HandAreaProps) {
                                     onClick={() => onClickCard(card.id)}
                                     onPointerDown={(e) => onDragStart(e, card)}
                                     dimmed={dimmed(card)}
+                                    visual={cardVisual?.(card)}
                                     revealed={revealedIds.has(card.id)}
                                     onTooltipEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltip.onEnter(e, c) }}
                                     onTooltipMove={tooltip.onMove}

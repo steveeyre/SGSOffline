@@ -14,7 +14,7 @@ import {
 } from 'sgsoffline-shared'
 import { BRAWL_POOL_IDS, getSkillDefById } from '../../src/engine/generals'
 import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
-import { clearEquipSlot } from '../../src/engine/game-actions/base'
+import { clearEquipSlot, markCentralCard } from '../../src/engine/game-actions/base'
 import {
     FANXIN_SKILLS, gainYihunCard, grantWuyiSkills, maybeBingquPrep, maybeDangchenActionStart,
     maybeFanxinGameStart, maybeFanxinTargetDied, maybeFanxinTurnStart, maybeFenweiEnd, maybeHongyaDefer,
@@ -24,7 +24,7 @@ import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { skillScoreOf } from '../../src/engine/local-ai'
 import { respondSkillPickCard } from '../../src/engine/ai-respond-targets'
 import { pendingCtx } from '../../src/engine/pending-context'
-import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[技能实现：接入与技能口径]')
 {
@@ -178,6 +178,7 @@ console.log('[SP甘宁：奇袭 / 奋威]')
         card('fw1', BasicCardName.ATTACK, CardSuit.CLUB, 4, CardCategory.BASIC, { discardTurn: 2 }),
         card('fw2', BasicCardName.ATTACK, CardSuit.HEART, 9, CardCategory.BASIC, { discardTurn: 2 }),
     ]
+    s2.discard.forEach((c) => markCentralCard(s2, c))
     s2.generals[0].hand = [card('fw-t', BasicCardName.DODGE, CardSuit.HEART, 3)]
     check('奋威：弃牌堆有本回合的【杀】时排上询问',
         maybeFenweiEnd(s2, s2.generals[3]) === true && !!findPending(s2, 'ganning_sp_fenwei'))
@@ -387,6 +388,50 @@ console.log('[势赵云：武翊 / 振翼]')
     check('振翼：使用/打出过的牌名记入已用', (zy2.zhanyiUsedNames ?? []).includes(BasicCardName.DODGE), zy2.zhanyiUsedNames)
     handleRespond(s2, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['zy-d1'] })
     check('振翼：获得所选的牌', zy2.hand.some((c) => c.id === 'zy-d1'), zy2.hand.map((c) => c.id))
+    const again = handleUseSkill(s2, HUMAN_PLAYER_ID, {
+        skillId: 'zhaoyun_shi_zhenyi', cardIds: ['zy-d1'],
+    } as any)
+    check('振翼：出牌阶段限一次（第二次被拒）', !!again && 'error' in again, again)
+
+    // 只能获取基本牌或普通锦囊牌：延时锦囊与装备牌都不可选，且没有合法候选时不能先扣弃牌
+    const s3 = build(['zhaoyun_shi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2815)
+    s3.pendingResponseQueue = []
+    s3.turnSerial = 9
+    s3.turnPhase = TurnPhase.ACTION
+    s3.activeGeneralIndex = 3
+    const zy3 = s3.generals[3]
+    zy3.hand = [card('zy3-h1', BasicCardName.DODGE, CardSuit.CLUB, 2)]
+    s3.deck = [card('zy3-le', TrickCardName.OVERINDULGENCE, CardSuit.HEART, 6, CardCategory.TRICK)]
+    s3.discard = [card('zy3-eq', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)]
+    const noCand = handleUseSkill(s3, HUMAN_PLAYER_ID, {
+        skillId: 'zhaoyun_shi_zhenyi', cardIds: ['zy3-h1'],
+    } as any)
+    check('振翼：只能获取基本牌或普通锦囊牌',
+        !!noCand && 'error' in noCand && zy3.hand.some((c: any) => c.id === 'zy3-h1') && !zy3.zhenyiUsesPhase,
+        { noCand, hand: zy3.hand.map((c: any) => c.id), used: zy3.zhenyiUsesPhase })
+    s3.deck = [card('zy3-duel', TrickCardName.DUEL, CardSuit.SPADE, 7, CardCategory.TRICK)]
+    const use3 = handleUseSkill(s3, HUMAN_PLAYER_ID, {
+        skillId: 'zhaoyun_shi_zhenyi', cardIds: ['zy3-h1'],
+    } as any)
+    const pick3 = findPending(s3, 'zhaoyun_shi_zhenyi_pick')
+    check('振翼：普通锦囊牌可以获取，装备牌被排除',
+        !use3 && !!pick3 && (pendingCtx(pick3).candidateCardIds as string[]).includes('zy3-duel')
+        && !(pendingCtx(pick3).candidateCardIds as string[]).includes('zy3-eq'), { use3, queue: queue(s3) })
+    // 弃置装备区的牌同样满足「弃置一张牌」
+    const s4 = build(['zhaoyun_shi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2816)
+    s4.pendingResponseQueue = []
+    s4.turnSerial = 10
+    s4.turnPhase = TurnPhase.ACTION
+    s4.activeGeneralIndex = 3
+    const zy4 = s4.generals[3]
+    zy4.hand = []
+    zy4.equip.weapon = card('zy4-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    s4.deck = [card('zy4-peach', BasicCardName.PEACH, CardSuit.HEART, 6)]
+    const use4 = handleUseSkill(s4, HUMAN_PLAYER_ID, {
+        skillId: 'zhaoyun_shi_zhenyi', cardIds: ['zy4-w'],
+    } as any)
+    check('振翼：可以弃置装备区里的牌',
+        !use4 && !zy4.equip.weapon && !!findPending(s4, 'zhaoyun_shi_zhenyi_pick'), { use4, queue: queue(s4) })
 }
 
 console.log('[无谋：没有“暴怒”时锦囊无效]')

@@ -186,13 +186,15 @@ export const GENERAL_TRAIT_ADJUST: ReadonlyArray<readonly [string, Partial<Gener
     // 谋郭嘉 / 界赵云：遗计卖血换牌、龙烬濒死时接管（体力回到 2 并撑住阵线），属受伤后收益的威慑
     ['guojia_mou', { anchor: 1 }],
     ['zhaoyun_jie', { anchor: 1 }],
-    // SP文鸯 / 朱绩 / 族吴班 / 关海 / 谋陆逊：「视为使用」的【杀】不占出牌阶段次数，实际是多刀
+    // SP文鸯 / 朱绩 / 族吴班 / 关海 / 闪陆逊：「视为使用」的【杀】不占出牌阶段次数，实际是多刀
     // （与 qinlang 的口径一致；关海靠“饵”转化、族吴班未造成伤害时不计次数）
     ['wenyang_sp', { offense: 1 }],
     ['zhuji', { offense: 1 }],
     ['wuban_zu', { offense: 1 }],
     ['guanhai', { offense: 1 }],
+    ['luxun_shan', { offense: 1 }],
     ['luxun_mou', { offense: 1 }],
+    ['dianwei_mou', { offense: 1 }],
 ]
 
 const TRAIT_CACHE = new Map<string, GeneralTraits>()

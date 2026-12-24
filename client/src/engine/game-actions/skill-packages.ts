@@ -29,6 +29,8 @@ import { initZhangliaoMouSkills } from './zhangliao-mou-skills'
 import { initSunquanZhiSkills } from './sunquan-zhi-skills'
 import { initCaomaoSpSkills } from './caomao-sp-skills'
 import { initBuzhiSkills } from './buzhi-skills'
+import { initLuxunShanSkills } from './luxun-shan-skills'
+import { initDianweiMouSkills } from './dianwei-mou-skills'
 import { initLuxunMouSkills } from './luxun-mou-skills'
 import { initZhaoyunJieSkills } from './zhaoyun-jie-skills'
 import { initWangchenZuSkills } from './wangchen-zu-skills'
@@ -83,6 +85,8 @@ import { initLaiyingerSkills } from './laiyinger-skills'
 import { initBrawlHandSkills } from './brawl-hand-skills'
 import { initZhangfeiSpSkills } from './zhangfei-sp-skills'
 import { initSunlubanJieSkills } from './sunluban-jie-skills'
+import { initFiveNewGeneralsSkills } from './five-new-generals-skills'
+import { initZhangyuSkills } from './zhangyu-skills'
 
 
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
@@ -103,6 +107,8 @@ export type SkillPackageDeps =
     & Parameters<typeof initSunquanZhiSkills>[0]
     & Parameters<typeof initCaomaoSpSkills>[0]
     & Parameters<typeof initBuzhiSkills>[0]
+    & Parameters<typeof initLuxunShanSkills>[0]
+    & Parameters<typeof initDianweiMouSkills>[0]
     & Parameters<typeof initLuxunMouSkills>[0]
     & Parameters<typeof initZhaoyunJieSkills>[0]
     & Parameters<typeof initWangchenZuSkills>[0]
@@ -110,6 +116,7 @@ export type SkillPackageDeps =
     & Parameters<typeof initGuanyuSpSkills>[0]
     & Parameters<typeof initWenyangSpSkills>[0]
     & Parameters<typeof initZhujiSkills>[0]
+    & Parameters<typeof initZhangyuSkills>[0]
     & Parameters<typeof initGuojiaMouSkills>[0]
     & Parameters<typeof initZhugeliangSpSkills>[0]
     & Parameters<typeof initLvbuShenSkills>[0]
@@ -151,6 +158,7 @@ export type SkillPackageDeps =
     & Parameters<typeof initBrawlHandSkills>[0]
     & Parameters<typeof initZhangfeiSpSkills>[0]
     & Parameters<typeof initSunlubanJieSkills>[0]
+    & Parameters<typeof initFiveNewGeneralsSkills>[0]
 
 export function registerSkillPackages(deps: SkillPackageDeps): void {
     initWenqinSkills(deps)
@@ -168,14 +176,18 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initZhangliaoMouSkills(deps)
     initSunquanZhiSkills(deps)
     initCaomaoSpSkills(deps)
+    // 伤害钩子的注册顺序有语义（先防止再改数值），沿用从 skill-wiring 迁出前的顺序
+    initZhangyuSkills(deps)
+    initGuanyuSpSkills(deps)
+    initZhujiSkills(deps)
     initBuzhiSkills(deps)
+    initLuxunShanSkills(deps)
+    initDianweiMouSkills(deps)
     initLuxunMouSkills(deps)
     initZhaoyunJieSkills(deps)
     initWangchenZuSkills(deps)
     initGuanhaiSkills(deps)
-    initGuanyuSpSkills(deps)
     initWenyangSpSkills(deps)
-    initZhujiSkills(deps)
     initGuojiaMouSkills(deps)
     initZhugeliangSpSkills(deps)
     initBrawlHandSkills(deps)
@@ -223,6 +235,7 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initLaiyingerSkills(deps)
     initZhangfeiSpSkills(deps)
     initSunlubanJieSkills(deps)
+    initFiveNewGeneralsSkills(deps)
 }
 
 

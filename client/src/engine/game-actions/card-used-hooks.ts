@@ -53,7 +53,12 @@ export function runCardDeclaredHooks(
 }
 
 /** 「一张基本牌被打出」的通知（打出入口只有 general/card，没有 state） */
-export type CardPlayedHook = (general: GeneralInstance, card: Card) => void
+export type CardPlayedHook = (
+    general: GeneralInstance,
+    card: Card,
+    state?: GameState,
+    conversionOutput?: string,
+) => void
 
 const playedHooks: CardPlayedHook[] = []
 
@@ -61,8 +66,8 @@ export function registerCardPlayedHook(fn: CardPlayedHook): void {
     if (!playedHooks.includes(fn)) playedHooks.push(fn)
 }
 
-export function runCardPlayedHooks(general: GeneralInstance, card: Card): void {
-    for (const fn of playedHooks) fn(general, card)
+export function runCardPlayedHooks(general: GeneralInstance, card: Card, state?: GameState, conversionOutput?: string): void {
+    for (const fn of playedHooks) fn(general, card, state, conversionOutput)
 }
 
 /** 「【杀】全部目标结算完毕」通知：不依赖 card.usedByIndex（虚拟【杀】可能没有） */

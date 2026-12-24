@@ -12,6 +12,7 @@ import type { PendingContext } from '../pending-context'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
 import { BasicCardName, CardCategory } from 'sgsoffline-shared'
 import type { GameState, PendingResponse } from 'sgsoffline-shared'
+import { getCentralCards } from '../game-actions/base'
 
 /** 求桃（PEACH_SAVE_ASK）：挑付款人、方法与牌，返回应记入 trace 的候选 key */
 export function respondPeachSave(
@@ -86,7 +87,7 @@ export function respondPeachSave(
             && smSelf.shengmoRound !== (state.roundSerial ?? 0)
             && !(smSelf.shengmoUsedBasics ?? []).includes('peach')) {
             const usedPts = smSelf.shengmoUsedPoints ?? []
-            const turnDiscard = state.discard.filter(c => c.discardTurn === state.turnSerial)
+            const turnDiscard = getCentralCards(state)
             const vals = turnDiscard.map(c => c.value)
             const maxV = Math.max(...vals)
             const minV = Math.min(...vals)

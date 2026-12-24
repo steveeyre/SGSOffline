@@ -19,7 +19,9 @@ import type {
     ResponseType,
     BasicCardName,
     TrickCardName,
+    TrickType,
     EquipmentCardName,
+    TurnPlanPhase,
 } from 'sgsoffline-shared'
 import type { DeferredTrickEffect } from './negate'
 import type { DamageOpts } from './damage-opts'
@@ -104,6 +106,8 @@ export type PendingContext = {
     caiwenji_jie_beige_victimIndex?: number
     /** 悲歌：本次判定是否由【曲终】那张【杀】的伤害触发（是则「其」与「伤害来源」互换） */
     caiwenji_jie_beige_qvzhong?: boolean
+    /** 悲歌：本次判定花色 */
+    caiwenji_jie_beige_suit?: CardSuit
     /** 绝情（界张春华）：伤害来源 / 受伤害角色 / 两侧都要各弃一张的角色清单 */
     zhangchunhua_jueqing_sourceIndex?: number
     zhangchunhua_jueqing_victimIndex?: number
@@ -125,6 +129,9 @@ export type PendingContext = {
     liwan_biejun_amount?: number
     liwan_biejun_ownerIndex?: number
     liwan_biejun_prevent?: boolean
+    liwan_biejun_attackerIndex?: number
+    liwan_biejun_cardId?: string
+    liwan_biejun_resumeOpts?: DamageOpts
     guyong_bingyi_discardPhase?: boolean
     guyong_bingyi_phaseKey?: string
     dongyun_bingzheng_targetIndex?: number
@@ -266,7 +273,6 @@ export type PendingContext = {
     fireAttackCardId?: string
     sunqian_shuomeng_firstCard?: Card
     sunqian_shuomeng_firstOwnerIndex?: number
-    fubingName?: string
     /** 设伏：本次要连续扣置的张数（莽伏的“发动等量次设伏”） */
     fubingCount?: number
     caoshuang_mou_fudou_mode?: string
@@ -397,7 +403,7 @@ export type PendingContext = {
     xunyu_jieming_mode?: number
     /** 举才（界曹丕）：获得摸牌的主公下标 */
     caopi_jie_jucai_lord_index?: number
-    /** 若愚 / 勤王 / 兴衰 / 助势 / 制霸 / 黄天 / 暴虐：主公技上下文键 */
+    /** 若愚 / 勤王 / 兴衰 / 助势 / 立军 / 横槊 / 黄天 / 暴虐：主公技上下文键 */
     liuchen_qinwang_stage?: string
     liuchen_qinwang_owner_index?: number
     liuchen_qinwang_allies?: number[]
@@ -414,10 +420,8 @@ export type PendingContext = {
     caorui_xingshuai_payers?: number[]
     caomao_zhushi_lord_index?: number
     caomao_zhushi_target_index?: number
-    sunce_zhiba_stage?: string
-    sunce_zhiba_lord_index?: number
-    sunce_zhiba_slash_id?: string
-    sunce_zhiba_user_index?: number
+    sunce_lijun_lord_index?: number
+    sunce_lijun_slash_id?: string
     zhangjiao_jie_huangtian_lord_index?: number
     dongzhuo_baonue_lord_index?: number
     /** 激将（刘备 / 界刘备）：阶段、发动者 / 受托者与所选【杀】 */
@@ -520,6 +524,12 @@ export type PendingContext = {
     lvbu_liyu_userIndex?: number
     zhaoyun_shan_longlin_userIndex?: number
     guanping_jie_longyin_red?: boolean
+    /** 龙吟（关平·SP）：当前【杀】颜色与使用者下标 */
+    guanping_sp_longyin_red?: boolean
+    guanping_sp_longyin_color?: 'red' | 'black' | string
+    guanping_sp_longyin_userIndex?: number
+    /** 双雄（颜良）：弃牌后是否跳过出牌阶段 */
+    yanliang_shuangxiong_skipAction?: boolean
     sunjian_yinghun_lostHp?: number
     jiaxu_luanwu_userIndex?: number
     mandatory?: boolean
@@ -606,6 +616,8 @@ export type PendingContext = {
     zhanghe_qiaobian_draw_skipAction?: boolean
     xiahoushi_qiaoshi_partnerIndex?: number
     xunyou_qice_targetIndices?: number[]
+    /** 奇策：AI 在发动时预先选好的普通锦囊（缺省由面板/AI 兜底为 duel） */
+    xunyou_qice_trick?: string
     /** 偕举（文钦）：依次视为使用【杀】的角色队列、当前位置与技能拥有者下标 */
     wenqin_xieju_users?: number[]
     wenqin_xieju_pos?: number
@@ -1134,6 +1146,35 @@ export type PendingContext = {
     ex_yiyi_dailao_pos?: number
     /** 普济（华佗·界）：发动者下标 */
     huatuo_jie_puji_ownerIndex?: number
+    /** 廖化·当先：本回合执行的阶段顺序 */
+    liaohua_dangxian_order?: TurnPlanPhase[]
+    /** 廖化·伏枥：交接阶段、伏枥发动者、双方下标 */
+    liaohua_fuxi_phase?: 'prep' | 'end'
+    liaohua_fuxi_owner?: number
+    liaohua_fuxi_duel_src?: number
+    liaohua_fuxi_duel_tgt?: number
+    /** 伺攻（枣祗）：翻倍技能数值的发动者下标 */
+    huojun_sigong_double_ownerIndex?: number
+    /** 长驱（SP徐晃）：被观看手牌的角色下标与选中的牌 */
+    xuhuang_sp_changqu_ownerIndex?: number
+    xuhuang_sp_changqu_cardId?: string
+    /** 凶算（李傕郭汜）：可使用的【杀】 */
+    lijue_guosi_xiongsuan_cardId?: string
+    /** 将驰（曹彰）：第一名角色下标与可使用的【杀】 */
+    caozhang_jiangchi_firstIndex?: number
+    caozhang_jiangchi_slashCardId?: string
+    /** 勤国（吕岱）：本次选择的原项 */
+    lvdai_qinguo_changed?: 'hp' | 'hand' | 'range' | 'quota'
+    /** 趫猛（SP公孙瓒）：发动者下标与触发的牌 */
+    gongsunzan_sp_qiaomeng_ownerIndex?: number
+    gongsunzan_sp_qiaomeng_cardId?: string
+    /** 驰阵（诸葛尚）：发动者下标与本次转化方式 / 牌名 */
+    zhugeshan_chizhen_ownerIndex?: number
+    zhugeshan_chizhen_usedMode?: string
+    zhugeshan_chizhen_usedName?: string
+    /** 识变（吴懿）：复制使用的牌与目标下标 */
+    wuyi_shibian_cardId?: string
+    wuyi_shibian_targetIndices?: number[]
     /** 竭战（界赵云）：发动者下标 */
     zhaoyun_jie_jiezhan_activeIndex?: number
     /** 义绝（界关羽）：发动者下标 */
@@ -1184,8 +1225,6 @@ export type PendingContext = {
     xizheng_wenkan_queue?: number[]
     xizheng_wenkan_done?: number
     /** 夺荆（谋吕蒙）：目标下标与本次【杀】牌 id */
-    lvmeng_mou_duojing_targetIndex?: number
-    lvmeng_mou_duojing_cardId?: string
     /** 领戍（谋淳于琼）：所选非基本牌 id 与目标下标 */
     chunyuqiong_mou_lingshu_cardId?: string
     chunyuqiong_mou_lingshu_targetIndices?: number[]
@@ -1445,6 +1484,30 @@ export type PendingContext = {
     liuqi_sp_wenji_owner?: number
     liuqi_sp_wenji_target?: number
     liuqi_sp_wenji_category?: CardCategory
+    /** 问计（SP刘琦）：选项1选择“视为使用”的已记录牌 */
+    liuqi_sp_wenji_use_card?: {
+        name: string
+        category: CardCategory
+        trickType?: TrickType
+        suit: CardSuit
+        value: number
+        nature?: string
+    }
+    /** 镇舷（志孙权）：重铸后选择是否失去1志并使用此牌 */
+    sunquan_zhi_zhenxian_cardId?: string
+    /** 破虏（孙坚 / 界孙坚）：主公下标 */
+    sunjian_polu_lord_index?: number
+    /** 礼下（士燮）：正在使用的牌与目标增减候选 */
+    shixie_lixia_cardId?: string
+    shixie_lixia_baseTargets?: number[]
+    shixie_lixia_extra?: Record<string, unknown>
+    shixie_lixia_addIndices?: number[]
+    shixie_lixia_removeIndices?: number[]
+    /** 礼下（士燮）：受术者下次同类别用牌时的二选一 */
+    shixie_lixia_debt_cardId?: string
+    shixie_lixia_debt_targets?: number[]
+    shixie_lixia_debt_owner?: number
+    shixie_lixia_debt_extra?: Record<string, unknown>
 
     /** 智诫（甘夫人）：本阶段被展示手牌的出牌角色下标 */
     ganfuren_zhijie_target?: number
@@ -1690,9 +1753,12 @@ export type PendingContext = {
     zhupeilan_tongdao_owner?: number
     zerong_cansi_owner?: number
     zerong_fozong_owner?: number
-    caocao_hujia_lord_index?: number
-    caocao_hujia_candidates?: number[]
-    caocao_hujia_dodge_ctx?: Record<string, unknown>
+    caocao_hengshuo_slash_id?: string
+    yangfeng_xuetu_mode?: string
+    yangfeng_xuetu_owner_index?: number
+    yangwan_mou_mingxuan_owner_index?: number
+    yangwan_mou_xianchou_owner_index?: number
+    yangwan_mou_xianchou_attacker_index?: number
     liubei_jijiang_lord_index?: number
     liubei_jijiang_candidates?: number[]
     liubei_jijiang_next_pending?: Record<string, unknown>
@@ -1820,6 +1886,120 @@ export type PendingContext = {
     tianfeng_gangjian_activeIndex?: number
     // ── 轻袭（窄读取补齐）──
     qingxi_discard_targetIndex?: number
+    /** 权势（陈祗） */
+    chenzhi_quanshi_use?: unknown
+    /** 仇隙（陈祗） */
+    chenzhi_chouxi_names?: string[]
+    /** 邀作 / 撰文（谋陈琳） */
+    chenlin_mou_yaozuo_ownerIndex?: number
+    chenlin_mou_yaozuo_queue?: number[]
+    chenlin_mou_yaozuo_at?: number
+    chenlin_mou_zhuanwen_revealed?: string[]
+    chenlin_mou_zhuanwen_target?: number
+    chenlin_mou_zhuanwen_option?: string
+    chenlin_mou_zhuanwen_ownerIndex?: number
+    chenlin_mou_zhuanwen_endPhase?: boolean
+    /** 威势（谋关羽） */
+    guanyu_mou_weishi_use?: unknown
+    /** 倨傲（谋关羽） */
+    guanyu_mou_juao_name?: string
+    /** 举策 / 抗明（谋骆统） */
+    luotong_mou_juce_use?: unknown
+    luotong_mou_kangming_use?: unknown
+    luotong_mou_kangming_cardIds?: string[]
+    /** 英博（谋吕蒙） */
+    lvmeng_mou_yingbo_cardId?: string
+    /** 同醉 / 咏怀（阮籍，窄读取补齐） */
+    ruanji_tongzui_cardId?: string
+    ruanji_tongzui_cardName?: string
+    ruanji_tongzui_userIndex?: number
+    ruanji_tongzui_ruanjiIndex?: number
+    ruanji_tongzui_extra?: Record<string, unknown>
+    ruanji_yonghuai_owner?: number
+    ruanji_yonghuai_cardId?: string
+    ruanji_yonghuai_cardName?: string
+    ruanji_yonghuai_aoe?: boolean
+    /** 剩墨 / 开济（族王明山 / 族王昶，窄读取补齐） */
+    wangmingshan_zu_shengmo_cardId?: string
+    wangchang_zu_kaiji_cardId?: string
+    /** 佯疾 / 款曲 / 暗流（族荀爽 / 鲁肃，窄读取补齐） */
+    xunshuang_zu_banji_targetIndex?: number
+    lutan_zu_kuqu_targetIndex?: number
+    lutan_zu_kuqu_remainItems?: number[]
+    lutan_zu_anliu_ownerIndex?: number
+    lutan_zu_anliu_picked?: number[]
+    lutan_zu_anliu_pos?: number
+    lutan_zu_anliu_x?: number
+    /** 矫节 / 扶摇 / 厚德 / 鸱张（族诸葛诞 / 族诸葛果 / 谋诸葛瑾 / 黄祖，窄读取补齐） */
+    zhugedan_zu_jiaojie_firstType?: string
+    zhugedan_zu_jiaojie_remaining?: number
+    zhugeguo_zu_fuyao_cardId?: string
+    zhugeguo_zu_fuyao_cardName?: string
+    zhugejin_mou_houde_userIndex?: number
+    zhugejin_mou_houde_targets?: number[]
+    zhugejin_mou_houde_cardId?: string
+    zhugejin_mou_houde_extra?: Record<string, unknown>
+    huangzu_chizhang_use?: {
+        playerId: string
+        cardId: string
+        targetIndices: number[]
+        extra?: Record<string, unknown>
+    }
+    /** 凌人（曹婴，窄读取补齐） */
+    caoying_lingren_targetIndex?: number
+    caoying_lingren_cardId?: string
+    caoying_lingren_step?: number
+    caoying_lingren_guesses?: boolean[]
+    /** 利驭 / 谏立 / 清政 / 扫奸 / 周旋 / 猝袭 / 夺锐 / 鱼授（窄读取补齐） */
+    lvbu_mou_liyu_gainCount?: number
+    lvbu_mou_liyu_ownerIndex?: number
+    huanjie_jianli_ownerIndex?: number
+    huanjie_qingzheng_x?: number
+    yangqiu_saojian_targetIndex?: number
+    chendeng_zhouxuan_targetIndex?: number
+    zhangliao_shen_cuxi_targetIndex?: number
+    zhangliao_shen_cuxi_ownerIndex?: number
+    zhangliao_shen_duorui_targetIndex?: number
+    wenpin_yushou_targetIndex?: number
+    wenpin_yushou_userId?: number
+    wenpin_yushou_cardId?: string
+    /** 擅专 / 赏誉（曹爽 / SP徐敬，窄读取补齐） */
+    caoshuang_shanzhuan_targetIndex?: number
+    xujing_sp_shangyu_ownerIndex?: number
+    /** 蛮后 / 探乱（SP祝融）、契心（刘衿刘佩）、捷思（钟毓） */
+    zhurong_sp_manhou_n?: number
+    zhurong_sp_manhou_victimIndex?: number
+    zhurong_sp_tanluan_turn?: number
+    liujinliupei_qixin_cardId?: string
+    zhongyu_jiesi_x?: number
+    zhongyu_jiesi_limit?: number
+    /** 野破 / 狭局（刘繇） */
+    liuyao_yepo_ownerIndex?: number
+    liuyao_yepo_otherName?: string
+    liuyao_xiaju_ownerIndex?: number
+    liuyao_xiaju_healIndex?: number
+    liuyao_xiaju_sign?: number
+    liuyao_xiaju_cardId?: string
+    /** 识预（王元姬） */
+    wangyuanji_shiyu_ownerIndex?: number
+    wangyuanji_shiyu_victimIndex?: number
+    wangyuanji_shiyu_correct?: number
+    wangyuanji_shiyu_wrong?: number
+    wangyuanji_shiyu_gained?: number
+    wangyuanji_shiyu_blindIds?: string[]
+    /** 博名（界徐靖） */
+    xujing_boming_x?: number
+    /** 诫节（辛宪英） */
+    xinxianying_jieji_target?: number
+    xinxianying_jieji_owner?: number
+    /** 铭戒（族王允）、平讨（闪孙坚） */
+    wangyun_zu_mingjie_targetIndex?: number
+    wangyun_zu_mingjie_cardId?: string
+    sunjian_shan_pingtao_ownerIndex?: number
+    /** 独断（谋鲁肃） */
+    lusu_mou_duduan_skip?: string
+    /** 藏拙（界卧龙诸葛） */
+    wolong_jie_cangzhuo_max?: number
 }
 
 /**

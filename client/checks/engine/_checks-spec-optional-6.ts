@@ -12,6 +12,7 @@ import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
 import { maybeFangzhuAfterDamage } from '../../src/engine/game-actions/caomao-sp-skills'
 import { maybeQiaoshiEndPhase } from '../../src/engine/game-actions/caoying-skills'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 console.log('[可选：放逐 / 落英 / 樵拾 点不发动后的副作用检查]')
 
@@ -46,6 +47,7 @@ console.log('[可选：放逐 / 落英 / 樵拾 点不发动后的副作用检�
     st.deck = Array.from({ length: 10 }, (_, i) => card(`op6-ly-d-${i}`, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 2))
     const lyCard = card('op6-ly-card', BasicCardName.ATTACK, CardSuit.CLUB, 8)
     st.discard = [lyCard]
+    markCentralCard(st, lyCard)
     const cz = st.generals[3]
     const handBefore = cz.hand.length
     askLuoying(st, [lyCard], st.generals[0])

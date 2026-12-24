@@ -7,6 +7,7 @@ import { getLastResult } from '../engine/match-result'
 import { getGeneralById } from '../engine/generals'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { ensureBattleStats } from '../engine/combat-stats'
+import { finishGeneralMetrics } from '../engine/general-metrics'
 import { getTdSession, isTdBattleActive } from '../modes/TowerDefense/td-session'
 import { playResultSfx } from '../audio/sfx'
 import { playWinVoice } from '../audio/voice'
@@ -32,6 +33,62 @@ function sideSkills(stats: BattleSideStats) {
         .filter(([, n]) => n > 0)
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}
+
+/* ── 结算 MVP 素材（评审结论：保留）─────────────────────────────
+   红绸带 8 帧、徽章 12 帧、卡牌金光 8 帧，以及「傲视群雄」称号单帧。
+   逐帧播放用 rAF 直接换 background-image，不触发 React 反复渲染。 */
+const MVP_ASSET_BASE = '/image/animate/mobile_effects/mvp'
+const mvpFrames = (prefix: string, count: number) =>
+    Array.from({ length: count }, (_, i) => `${MVP_ASSET_BASE}/${prefix}${i}.png`)
+const MVP_RANK_FRAMES = mvpFrames('rank', 12)
+const MVP_RIBBON_FRAMES = mvpFrames('ribbon', 8)
+const MVP_LIGHT_FRAMES = mvpFrames('light', 8)
+const MVP_TITLE_SRC = `${MVP_ASSET_BASE}/mvp.png`
+
+function MvpSprite({
+    frames, fps, loop, className,
+}: {
+    frames: string[]
+    fps: number
+    loop?: boolean
+    className: string
+}) {
+    const ref = useRef<HTMLSpanElement>(null)
+    useEffect(() => {
+        let raf = 0
+        let cancelled = false
+        let start = 0
+        const apply = (idx: number) => {
+            if (ref.current) ref.current.style.backgroundImage = `url("${frames[idx]}")`
+        }
+        // 先让浏览器把每一帧都读进来，逐帧换图时才不会闪白
+        frames.forEach((src) => { const img = new Image(); img.src = src })
+        const reduced = typeof window !== 'undefined'
+            && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        if (reduced) {
+            apply(loop ? 0 : frames.length - 1)
+            return
+        }
+        apply(0)
+        const step = (now: number) => {
+            if (cancelled) return
+            if (!start) start = now
+            const raw = Math.floor((now - start) / (1000 / fps))
+            if (!loop && raw >= frames.length) {
+                apply(frames.length - 1)
+                return
+            }
+            apply(loop ? raw % frames.length : raw)
+            raf = requestAnimationFrame(step)
+        }
+        raf = requestAnimationFrame(step)
+        return () => {
+            cancelled = true
+            cancelAnimationFrame(raf)
+        }
+    }, [frames, fps, loop])
+    return <span ref={ref} className={`mvp-sprite ${className}`} aria-hidden="true" />
 }
 
 export default function GameOverPage() {
@@ -88,32 +145,57 @@ export default function GameOverPage() {
     const mySkills = myStats ? sideSkills(myStats) : []
     const foeSkills = foeStats ? sideSkills(foeStats) : []
 
-    // 本局高光武将与分项评分：取我方存活武将（主公优先），评分只用于把「打得怎么样」摊开成看得懂的数字
+    // 本局高光武将：按座位个人数据评分取最高者（斗地主两名农民各有独立战绩，不能按存活顺序取第一个）
+    const bySeat = stats?.bySeat
+    const scoreSeat = (s: { kills: number; damageToEnemy: number; healing: number; assists: number; selfDraws: number; skillUses: number }) =>
+        5 + s.kills * 1.5 + s.damageToEnemy * 0.25 + s.healing * 0.2 + (s.assists + s.selfDraws) * 0.1 + s.skillUses * 0.05
     const mvpGeneral = (() => {
         if (!statsState || !myFaction || hotseat) return null
-        const mine = statsState.generals.filter((g) => g.faction === myFaction)
         const lordRole = statsState.mode === GameMode.FOUR_VS_FOUR ? SeatRole.FOUR_LORD : SeatRole.COMMANDER
-        return mine.find((g) => g.seatRole === lordRole && g.alive)
-            ?? mine.find((g) => g.alive)
-            ?? mine[0]
+        const mine = statsState.generals
+            .map((g, seat) => ({ g, seat }))
+            .filter(({ g }) => g.faction === myFaction)
+        if (mine.length === 0) return null
+        if (bySeat) {
+            return [...mine].sort((a, b) => {
+                const sa = bySeat[a.seat] ? scoreSeat(bySeat[a.seat]) : 0
+                const sb = bySeat[b.seat] ? scoreSeat(bySeat[b.seat]) : 0
+                if (sb !== sa) return sb - sa
+                const lord = (x: typeof a) => x.g.seatRole === lordRole ? 1 : 0
+                if (lord(b) !== lord(a)) return lord(b) - lord(a)
+                return Number(b.g.alive) - Number(a.g.alive) || a.seat - b.seat
+            })[0].g
+        }
+        return mine.find(({ g }) => g.seatRole === lordRole && g.alive)?.g
+            ?? mine.find(({ g }) => g.alive)?.g
+            ?? mine[0]?.g
             ?? null
     })()
     const mvpDef = mvpGeneral ? getGeneralById(mvpGeneral.generalId) : undefined
-    const mvpScore = myStats
-        ? 5
-            + myStats.kills * 1.5
-            + myStats.damageToEnemy * 0.25
-            + myStats.healing * 0.2
-            + (myStats.assists + myStats.selfDraws) * 0.1
-            + myStats.skillUses * 0.05
-        : 0
-    const mvpChips = myStats
+    const mvpSeat = statsState && mvpGeneral ? statsState.generals.indexOf(mvpGeneral) : -1
+    const mvpPersonal = statsState && mvpSeat >= 0 && bySeat
+        ? bySeat[mvpSeat]
+        : (mvpSeat >= 0 && statsState ? (() => {
+            const m = finishGeneralMetrics(statsState).find((x) => x.seat === mvpSeat)
+            return m ? {
+                seat: m.seat,
+                kills: m.kills,
+                damageToEnemy: m.damageToEnemyIn + m.damageToEnemyOut,
+                healing: m.healingSelfIn + m.healingSelfOut + m.healingAllyIn + m.healingAllyOut,
+                assists: m.assistIn + m.assistOut,
+                selfDraws: m.selfDrawIn + m.selfDrawOut,
+                skillUses: m.skillUses,
+            } : undefined
+        })() : undefined)
+    const mvpStats = mvpPersonal ?? myStats
+    const mvpScore = mvpStats ? scoreSeat(mvpStats) : 0
+    const mvpChips = mvpStats
         ? [
-            { label: '击杀', value: myStats.kills },
-            { label: '对敌伤害', value: myStats.damageToEnemy },
-            { label: '回复', value: myStats.healing },
-            { label: '补牌', value: myStats.assists },
-            { label: '技能发动机', value: myStats.skillUses },
+            { label: '击杀', value: mvpStats.kills },
+            { label: '对敌伤害', value: mvpStats.damageToEnemy },
+            { label: '回复', value: mvpStats.healing },
+            { label: '补牌', value: mvpStats.assists },
+            { label: '技能发动机', value: mvpStats.skillUses },
         ]
         : []
 
@@ -168,34 +250,47 @@ export default function GameOverPage() {
 
             {mvpGeneral && mvpDef && myStats && (
                 <div className={`gameover-mvp ${myWon ? 'win' : 'lose'}`}>
-                    <div className="mvp-portrait">
-                        {GENERAL_IMAGE[mvpGeneral.generalId]
-                            ? <img
-                                src={GENERAL_IMAGE[mvpGeneral.generalId]}
-                                alt={mvpDef.name}
-                                className="mvp-portrait-img"
-                                loading="lazy"
-                                decoding="async"
-                                onError={(e) => { e.currentTarget.style.display = 'none' }}
-                            />
-                            : <span className="mvp-portrait-fallback">{mvpDef.name[0]}</span>}
-                        <span className="mvp-portrait-tag">{myWon ? '本局高光' : '本方核心'}</span>
+                    {/* 评审保留素材：红绸带托住「傲视群雄」书法称号 */}
+                    <div className="mvp-award">
+                        <MvpSprite frames={MVP_RIBBON_FRAMES} fps={12} loop className="mvp-award-ribbon" />
+                        <img className="mvp-award-title" src={MVP_TITLE_SRC} alt="傲视群雄"
+                            draggable={false} decoding="async" />
                     </div>
-                    <div className="mvp-info">
-                        <div className="mvp-eyebrow">{mySideLabel()} · 本局高光武将</div>
-                        <div className="mvp-name-row">
-                            <span className="mvp-name">{mvpDef.name}</span>
-                            <span className="mvp-score" title="综合评分 = 5 + 击杀×1.5 + 对敌伤害×0.25 + 回复×0.2 + 补牌/过牌×0.1 + 技能发动×0.05">
-                                综合评分 <b>{mvpScore.toFixed(1)}</b>
-                            </span>
+                    <div className="mvp-body">
+                        <div className="mvp-portrait-wrap">
+                            {/* 评审保留素材：卡牌金光围住原画，徽章在右上角展开后常驻 */}
+                            <MvpSprite frames={MVP_LIGHT_FRAMES} fps={10} loop className="mvp-portrait-light" />
+                            <div className="mvp-portrait">
+                                {GENERAL_IMAGE[mvpGeneral.generalId]
+                                    ? <img
+                                        src={GENERAL_IMAGE[mvpGeneral.generalId]}
+                                        alt={mvpDef.name}
+                                        className="mvp-portrait-img"
+                                        loading="lazy"
+                                        decoding="async"
+                                        onError={(e) => { e.currentTarget.style.display = 'none' }}
+                                    />
+                                    : <span className="mvp-portrait-fallback">{mvpDef.name[0]}</span>}
+                                <span className="mvp-portrait-tag">{myWon ? '本局高光' : '本方核心'}</span>
+                            </div>
+                            <MvpSprite frames={MVP_RANK_FRAMES} fps={24} className="mvp-rank-badge" />
                         </div>
-                        <div className="mvp-chips">
-                            {mvpChips.map((chip) => (
-                                <span key={chip.label} className="mvp-chip">
-                                    <i>{chip.label}</i>
-                                    <b>{chip.value}</b>
+                        <div className="mvp-info">
+                            <div className="mvp-eyebrow">{mySideLabel()} · 本局高光武将</div>
+                            <div className="mvp-name-row">
+                                <span className="mvp-name">{mvpDef.name}</span>
+                                <span className="mvp-score" title="综合评分 = 5 + 击杀×1.5 + 对敌伤害×0.25 + 回复×0.2 + 补牌/过牌×0.1 + 技能发动×0.05">
+                                    综合评分 <b>{mvpScore.toFixed(1)}</b>
                                 </span>
-                            ))}
+                            </div>
+                            <div className="mvp-chips">
+                                {mvpChips.map((chip) => (
+                                    <span key={chip.label} className="mvp-chip">
+                                        <i>{chip.label}</i>
+                                        <b>{chip.value}</b>
+                                    </span>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </div>

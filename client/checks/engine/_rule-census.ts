@@ -73,6 +73,9 @@ interface Row {
     /** 各座位防具名与身份（判"低血目标打不进去/是主帅"） */
     armor: string[]
     role: string[]
+    generalId: string[]
+    handNames: string[][]
+    cardSuit: Map<string, string>
 }
 
 function snapshotOf(state: GameState): Row {
@@ -85,6 +88,9 @@ function snapshotOf(state: GameState): Row {
     const weapon: string[] = []
     const armor: string[] = []
     const role: string[] = []
+    const generalId: string[] = []
+    const handNames: string[][] = []
+    const cardSuit = new Map<string, string>()
     for (const g of state.generals) {
         hp.push(g.hp)
         faction.push(String(g.faction))
@@ -94,15 +100,17 @@ function snapshotOf(state: GameState): Row {
         weapon.push(String(g.equip.weapon?.name ?? ''))
         armor.push(String(g.equip.armor?.name ?? ''))
         role.push(String(g.seatRole ?? ''))
-        for (const card of g.hand) cardName.set(card.id, card.name)
+        generalId.push(String(g.generalId ?? ''))
+        handNames.push(g.hand.map((c) => String(c.name)))
+        for (const card of g.hand) { cardName.set(card.id, card.name); cardSuit.set(card.id, String(card.suit)) }
         for (const slot of [g.equip.weapon, g.equip.armor, g.equip.plus_horse, g.equip.minus_horse, g.equip.treasure]) {
             const anySlot = slot as unknown as { id?: string; name?: string } | null
-            if (anySlot?.id && anySlot.name) cardName.set(anySlot.id, anySlot.name)
+            if (anySlot?.id && anySlot.name) { cardName.set(anySlot.id, anySlot.name); cardSuit.set(anySlot.id, String((anySlot as any).suit ?? '')) }
         }
     }
     for (const card of state.deck) cardName.set(card.id, card.name)
     for (const card of state.discard) cardName.set(card.id, card.name)
-    return { hp, faction, hand, alive, handIds, weapon, armor, role, actor: state.activeGeneralIndex, cardName }
+    return { hp, faction, hand, alive, handIds, weapon, armor, role, generalId, handNames, cardSuit, actor: state.activeGeneralIndex, cardName }
 }
 
 /** 武器牌名（data 层 key） */
@@ -122,6 +130,7 @@ const stats = {
     damageFriendly: 0,
     damageUnknownCard: 0,
     missedGapSum: 0,
+    missImmune: 0,
     missReachable: 0,
     missUnreachable: 0,
     missNoWeapon: 0,
@@ -132,6 +141,10 @@ const stats = {
     discardDecisions: 0,
     discardHighValue: 0,
     discardOffOrder: 0,
+    /** 手牌全是桃/无懈/闪（弃哪张都掉高价牌，属被迫） */
+    discardAllHighHand: 0,
+    /** 弃了高价牌却留下了非高价牌——唯一值得人工复核的弃牌结构信号 */
+    discardHighWithNonHighKept: 0,
     skillAsks: 0,
     skillDeclined: 0,
     chosenWithAct: 0,
@@ -147,7 +160,9 @@ const missedSamples: string[] = []
 const weaponSamples: string[] = []
 const lethalSamples: string[] = []
 const friendlySamples: string[] = []
+const discardStructureSamples: string[] = []
 const skillTally = new Map<string, { asks: number; declined: number }>()
+const liuliSamples: string[] = []
 const chosenPanic = new Map<string, number>()
 
 for (let i = 0; i < games; i++) {
@@ -160,7 +175,7 @@ for (let i = 0; i < games; i++) {
             maxSteps,
             onSnapshot: (state) => { snap = snapshotOf(state); snapState = state },
             onDecision: (trace) => {
-                const row = snap
+                const row = snap ? { ...snap, actor: trace.activeIndex >= 0 ? trace.activeIndex : snap.actor } : null
                 if (trace.play) {
                     stats.playDecisions++
                     const chosen = trace.play.candidates.find((c) => c.chosen && c.act)
@@ -209,7 +224,31 @@ for (let i = 0; i < games; i++) {
                                 const lowG = st?.generals[minIndex]
                                 const lowInRange = !RANGE_LIMITED.has(String(name ?? '')) || !!(st && actorG && lowG
                                     && getAttackRange(actorG, lowG, st.generals).inRange)
-                                if (lowInRange) {
+                                // 低血目标是否真的吃得到这张牌：藤甲免疫普通杀、仁王盾挡黑杀（青釭剑除外）、
+                                // 火攻要求目标有手牌——不先排掉这些，1 血「没打」多数是假阳性。
+                                const realName = row.cardName.get(act.cardId) ?? String(name ?? '')
+                                const realSuit = row.cardSuit.get(act.cardId) ?? ''
+                                const actorWeapon = row.weapon[row.actor] ?? ''
+                                const lowArmor = row.armor[minIndex] ?? ''
+                                let lowCanHit = true
+                                const isNormalSlash = realName === 'attack' || realName === 'slash'
+                                const isAnySlash = isNormalSlash || realName === 'fire_slash' || realName === 'thunder_slash'
+                                if (isNormalSlash && lowArmor === 'vine' && actorWeapon !== 'qinggang_sword') lowCanHit = false
+                                if (isAnySlash && lowArmor === 'nioh_shield' && (realSuit === 'spade' || realSuit === 'club') && actorWeapon !== 'qinggang_sword') lowCanHit = false
+                                if (realName === 'fire_attack') {
+                                    if (row.hand[minIndex] === 0) lowCanHit = false
+                                    else {
+                                        // 火攻还要弃同花色牌：手里没有目标任一花色就等于打不出伤害
+                                        const actorSuits = new Set((row.handIds[row.actor] ?? []).map((id) => row.cardSuit.get(id)))
+                                        const targetSuits = new Set((row.handIds[minIndex] ?? []).map((id) => row.cardSuit.get(id)))
+                                        const overlap = [...targetSuits].some((su) => !!su && actorSuits.has(su))
+                                        if (!overlap) lowCanHit = false
+                                    }
+                                }
+                                if (!lowCanHit) {
+                                    stats.missImmune++
+                                }
+                                else if (lowInRange) {
                                     stats.missReachable++
                                     // 分类：能打却没打，是哪种情况
                                     if (row.hp[minIndex] <= 1) {
@@ -219,8 +258,10 @@ for (let i = 0; i < games; i++) {
                                                 .sort((a, b) => (b.final ?? b.score) - (a.final ?? a.score))
                                                 .slice(0, 4)
                                             lethalSamples.push(
-                                                `seed ${seed} ${label} → 座位 ${target}(hp${row.hp[target]})，` +
-                                                `1 血目标 座位 ${minIndex} 没打；候选 ${top.map((c) => `${c.key}[${(c.final ?? c.score).toFixed(0)}]${c.chosen ? '*' : ''}`).join(' | ')}`)
+                                                `seed ${seed} step ${trace.step} ${label} → 座位 ${target}(hp${row.hp[target]})，` +
+                                                `1 血目标 座位 ${minIndex} 没打；候选 ${top.map((c) => `${c.key}[${(c.final ?? c.score).toFixed(0)}]${c.chosen ? '*' : ''}`).join(' | ')}`
+                                                + ` | 行动 座位${row.actor}(${row.faction[row.actor]}) 目标 ${row.faction[minIndex]} 所打 ${row.faction[target]}` + ` | 目标态 座位${minIndex}=${row.generalId[minIndex]} 手[${row.handNames[minIndex].join(',')}] 甲=${row.armor[minIndex] || '-'} 主=${row.role[minIndex]}`
+                                                + ` / 所打 座位${target}=${row.generalId[target]} 手[${row.handNames[target].join(',')}] 甲=${row.armor[target] || '-'} 主=${row.role[target]}`)
                                         }
                                     }
                                     else if (row.armor[minIndex]) stats.missArmor++
@@ -272,6 +313,19 @@ for (let i = 0; i < games; i++) {
                             list.map((c) => `${c.name}(${c.keep})${c.chosen ? '*' : ''}`).join(' '))
                     }
                     for (const card of thrown) if (HIGH_VALUE.has(card.name)) stats.discardHighValue++
+                    const thrownHigh = thrown.filter((card) => HIGH_VALUE.has(card.name))
+                    if (thrownHigh.length > 0) {
+                        const kept = list.filter((card) => !card.chosen)
+                        if (list.every((card) => HIGH_VALUE.has(card.name))) stats.discardAllHighHand++
+                        else if (kept.some((card) => !HIGH_VALUE.has(card.name))) {
+                            stats.discardHighWithNonHighKept++
+                            if (discardStructureSamples.length < Math.max(dumpLimit, 1)) {
+                                discardStructureSamples.push(
+                                    `seed ${seed} excess=${trace.discard.excess} 弃高价[${thrownHigh.map((c) => `${c.name}(${c.keep})`).join(',')}] ` +
+                                    `留非高价[${kept.filter((c) => !HIGH_VALUE.has(c.name)).map((c) => `${c.name}(${c.keep})`).join(',')}]`)
+                            }
+                        }
+                    }
                     // 弃牌集合是否等于「保留价值最低的 excess 张」
                     const sorted = [...list].sort((a, b) => a.keep - b.keep)
                     const expect = new Set(sorted.slice(0, trace.discard.excess).map((c) => c.id))
@@ -290,6 +344,14 @@ for (let i = 0; i < games; i++) {
                     entry.asks++
                     if (declined) { stats.skillDeclined++; entry.declined++ }
                     skillTally.set(trace.skill.skillId, entry)
+                    if (trace.skill.skillId.includes('liuli') && declined && liuliSamples.length < Math.max(dumpLimit, 1) && row) {
+                        const a = trace.activeIndex >= 0 ? trace.activeIndex : row.actor
+                        const others = row.hp.map((hp, k) => k === a ? null : `座${k}:${row.generalId[k]}(${row.faction[k]},hp${hp},甲${row.armor[k] || '-'},手${row.hand[k]},武${row.weapon[k] || '-'})`).filter(Boolean).join(' ')
+                        const pendingNow = snapState?.pendingResponseQueue?.[0]
+                        const pctx = pendingNow?.context ?? {}
+                        const ctxBrief = `attacker=${pctx.attackerIndex ?? '?'} needed=${pctx.requiredDodges ?? '?'} pending=${pendingNow?.type ?? '-'}`
+                        liuliSamples.push(`seed ${seed} step ${trace.step} options=[${trace.skill.options.join(',')}] chosen=${chosen} ${ctxBrief} | 大乔座${a}(${row.faction[a]}) hp${row.hp[a]} 手[${(row.handNames[a] ?? []).join(',')}] 武${row.weapon[a] || '-'} 甲${row.armor[a] || '-'} | 其他人 ${others}`)
+                    }
                 }
             },
         })
@@ -308,12 +370,13 @@ console.log('')
 console.log('【伤害牌目标】')
 console.log(`  单体伤害牌决策        ${stats.damageSingle}`)
 console.log(`  打了血量最低的敌人    ${stats.damageHitMinHp}（${pct(stats.damageHitMinHp, stats.damageSingle)}）`)
+console.log(`  其中当前牌型打不了    ${stats.missImmune}（藤甲/仁王盾/火攻空手）`)
 console.log(`  放过了更低血的敌人    ${stats.damageMissedLower}（${pct(stats.damageMissedLower, stats.damageSingle)}）` +
     `，平均多打 ${stats.damageMissedLower ? (stats.missedGapSum / stats.damageMissedLower).toFixed(2) : '—'} 点血`)
 console.log(`  打到同阵营            ${stats.damageFriendly}（${pct(stats.damageFriendly, stats.damageSingle)}）`)
 // 口径自检：两桶之和必须等于"放过更低血"总数，否则下面的分类就是错的
-if (stats.missReachable + stats.missUnreachable !== stats.damageMissedLower) {
-    console.error(`口径自检失败：${stats.missReachable} + ${stats.missUnreachable} != ${stats.damageMissedLower}`)
+if (stats.missReachable + stats.missUnreachable + stats.missImmune !== stats.damageMissedLower) {
+    console.error(`口径自检失败：${stats.missReachable} + ${stats.missUnreachable} + ${stats.missImmune} != ${stats.damageMissedLower}`)
     process.exit(3)
 }
 if (stats.missLethal + stats.missArmor + stats.missPlain !== stats.missReachable) {
@@ -336,6 +399,8 @@ console.log('【弃牌】')
 console.log(`  弃牌决策              ${stats.discardDecisions}`)
 console.log(`  弃掉桃/无懈/闪        ${stats.discardHighValue}（${pct(stats.discardHighValue, stats.discardDecisions)} 次决策里有）`)
 console.log(`  弃牌顺序≠保留值最低   ${stats.discardOffOrder}（${pct(stats.discardOffOrder, stats.discardDecisions)}）`)
+console.log(`  手牌全是高价牌被迫弃 ${stats.discardAllHighHand}（${pct(stats.discardAllHighHand, stats.discardHighValue ? stats.discardHighValue : 1)}，占弃高价决策）`)
+console.log(`  弃高价留非高价       ${stats.discardHighWithNonHighKept}（${pct(stats.discardHighWithNonHighKept, stats.discardHighValue ? stats.discardHighValue : 1)}，需复核）`)
 console.log('')
 console.log('【技能询问】')
 console.log(`  询问 ${stats.skillAsks}，放弃 ${stats.skillDeclined}（${pct(stats.skillDeclined, stats.skillAsks)}）`)
@@ -367,3 +432,13 @@ if (missedSamples.length > 0) console.log('【样本：放过更低血目标】'
 
 
 
+
+if (discardStructureSamples.length > 0) {
+        console.log('【样本：弃高价留非高价】')
+        for (const line of discardStructureSamples) console.log('  ' + line)
+    }
+    if (liuliSamples.length > 0) {
+    console.log('')
+    console.log('【样本：流离放弃】')
+    for (const line of liuliSamples) console.log('  ' + line)
+}

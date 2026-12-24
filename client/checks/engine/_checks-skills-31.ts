@@ -14,6 +14,7 @@ import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { ZAILI } from '../../src/engine/game-actions/generals-shared'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
 const pendings = (s: any, skillId: string): number =>
@@ -28,6 +29,7 @@ console.log('[谋孟获·再砺：条件 / 放弃不消耗 / 交付后才行]')
     s.activeGeneralIndex = 3
     s.pendingResponseQueue = []
     s.discard = [card('zl-s1', BasicCardName.ATTACK, CardSuit.SPADE, 6)]
+    s.discard.forEach((c: any) => markCentralCard(s, c))
     s.turnDiscardBaseline = []
     owner.hp = 1
     owner.maxHp = 2

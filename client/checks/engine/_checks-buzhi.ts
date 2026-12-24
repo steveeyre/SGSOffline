@@ -123,7 +123,10 @@ console.log('[族吴班：斩钉 / 穆荫]')
     s.turnSerial = 1
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 3
-    s.deck = [card('dd1', BasicCardName.DODGE, CardSuit.CLUB, 3)]
+    s.deck = [
+        card('dd1', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('dd2', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+    ]
     const wb = s.generals[3]
     const cc = s.generals[0]
     wb.equip[EquipSlot.WEAPON] = card('zd-bow', EquipmentCardName.CROSSBOW, CardSuit.SPADE, 1,

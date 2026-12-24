@@ -2,8 +2,8 @@
  * 牌堆比例基准：AI 用它估计“未知牌里有什么”。只做概率估计，不读取牌堆内容。
  *
  * 所有竞技模式统一使用「标准 + EX + 军争」牌堆：
- * - 加强版开关开启：172 张（常驻 160 + 宝物 5 + 毒 5 + EX 锦囊 2；基本 92 / 锦囊 50 / 装备 30）
- * - 加强版开关关闭：160 张（基本 87 / 锦囊 48 / 装备 25）
+ * - 加强版开关开启：172 张（常驻 160 + 宝物 5 + 毒 5 + EX 锦囊 2；基本 90 / 锦囊 52 / 装备 30）
+ * - 加强版开关关闭：160 张（基本 85 / 锦囊 50 / 装备 25）
  * 爬塔模式使用自己的自定义牌堆。
  * 对局建局时把实际牌堆交给 `deckMetaFromDeck` 算出 `state.deckMeta`；
  * 没算出来的旧存档/中间局面回退到满编竞技牌堆（172 张）。
@@ -14,7 +14,7 @@ import { BasicCardName, Card, EquipmentCardName, GameState, TrickCardName } from
 export const DECK_SIZE = 172
 
 export const KEY_CARD_COUNTS = {
-    slash: 46,
+    slash: 44,
     dodge: 24,
     wine: 5,
     peach: 12,
@@ -22,7 +22,7 @@ export const KEY_CARD_COUNTS = {
     overindulgence: 3,
     supply_shortage: 2,
     crossbow: 2,
-    barbarians: 1,
+    barbarians: 3,
     arrows: 1,
     harvest: 2,
     peach_garden: 1,
@@ -48,10 +48,10 @@ export const JUNZHENG_BLACK_RATIO = 1 / 2
 /**
  * 每类关键牌里的黑牌占比（按常驻 160 张实体牌堆统计，由 `_deck-check.ts` 对着
  * `createDeck()` 逐类校验）。用它把「这张牌更可能是黑牌」折算成该类牌的权重：
- * 同一类牌里黑红混编（杀 32/46、无懈 4/7），只按牌型加权会把花色偏好摊平。
+ * 同一类牌里黑红混编（杀 30/44、无懈 4/7），只按牌型加权会把花色偏好摊平。
  */
 export const KIND_BLACK_SHARE: Record<KeyCardKind, number> = {
-    slash: 32 / 46,
+    slash: 30 / 44,
     // 闪与桃在牌堆里全是红牌（24/24、12/12），任何花色偏好都不该改变它们的权重
     dodge: 0,
     peach: 0,
@@ -78,7 +78,7 @@ export interface DeckMeta {
 /**
  * 牌名 → 统计口径。
  *
- * 【杀】按全部杀统计（普通杀 32 + 雷杀 9 + 火杀 5 = 46）：KEY_CARD_COUNTS.slash 就是这个口径。
+ * 【杀】按全部杀统计（普通杀 30 + 雷杀 9 + 火杀 5 = 44）：KEY_CARD_COUNTS.slash 就是这个口径。
  * 牌池扣减、明牌统计与 `predictEnemyTurn` 都只走这一份 `keyKindOf`：另立一份「只认普通杀」
  * 的映射会让弃牌堆里的火杀/雷杀不扣减 `left('slash')`，剩余杀数被系统性高估。
  */

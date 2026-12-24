@@ -6,6 +6,7 @@ import { resetFxTimeline, runFx } from './timeline'
 import type { Pt } from './measure'
 import { HIT_TEXTURE, type HitTexture } from './hit-textures'
 import type { ClipDef } from './effect-clips'
+import { INK_FX, loadInkFx, type InkFxKey } from './inkfx'
 import {
     FIRST_BLOOD, KILL_FLASH, KILL_INK, KILL_PLATE, KILL_WORD, framesOf, preloadCommonClips,
 } from './effect-clips'
@@ -46,6 +47,8 @@ export type FxHandle = {
     }) => void
     /** 直接在某个落点放一组帧动画（延时锦囊落位、判定好/坏这类没有飞牌的场景） */
     clipAt: (at: Pt, clip: ClipDef, delay?: number) => void
+    /** 素材评审保留的 InkFX 图集动效；at 缺省落在牌桌正中，size 缺省取登记值 */
+    inkClip: (opts: { key: InkFxKey; at?: Pt | null; delay?: number; size?: number }) => void
     /** 全屏级帧特效：火焰横扫、大爆点这类要盖住整张桌子的动画 */
     screenClip: (clip: ClipDef, delay?: number, tone?: string) => void
     flyCard: (opts: {
@@ -225,6 +228,63 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
     const clipAt = useCallback((at: Pt, clip: ClipDef, delay = 0) => {
         if (!nodesRef.current || !fxEnabled()) return
         engineRef.current?.clip(at, clip, delay)
+    }, [])
+
+    /** InkFX 图集动效：按帧表裁 sheet.png 逐帧画到一张临时 canvas 上 */
+    const inkClip = useCallback(({ key, at, delay = 0, size }: {
+        key: InkFxKey; at?: Pt | null; delay?: number; size?: number
+    }) => {
+        const host = nodesRef.current
+        if (!host || !fxEnabled()) return
+        const def = INK_FX[key]
+        if (def.screen && fxLite()) return
+        const origin = at ?? { x: host.clientWidth / 2, y: host.clientHeight / 2 }
+        void loadInkFx(key).then((loaded) => {
+            if (!host.isConnected || !fxEnabled()) return
+            const canvas = document.createElement('canvas')
+            canvas.className = 'fx-ink-clip'
+            canvas.setAttribute('aria-hidden', 'true')
+            const first = loaded.frames[0]
+            canvas.width = first.w
+            canvas.height = first.h
+            const scale = (size ?? def.size) / Math.max(first.w, first.h)
+            canvas.style.left = `${origin.x}px`
+            canvas.style.top = `${origin.y}px`
+            canvas.style.width = `${Math.round(first.w * scale)}px`
+            canvas.style.height = `${Math.round(first.h * scale)}px`
+            canvas.style.opacity = delay > 0 ? '0' : '1'
+            if (def.blend === 'lighter') canvas.style.mixBlendMode = 'screen'
+            host.appendChild(canvas)
+            const ctx = canvas.getContext('2d')
+            if (!ctx) { canvas.remove(); return }
+
+            const frameMs = 1000 / def.fps
+            const total = loaded.frames.length * frameMs
+            const start = performance.now() + Math.max(0, delay)
+            let lastIdx = -1
+
+            const drawFrame = (idx: number) => {
+                if (idx === lastIdx) return
+                lastIdx = idx
+                const f = loaded.frames[idx]
+                ctx.clearRect(0, 0, canvas.width, canvas.height)
+                ctx.drawImage(loaded.sheet, f.x, f.y, f.w, f.h, 0, 0, canvas.width, canvas.height)
+            }
+
+            const step = (now: number) => {
+                if (!canvas.isConnected) return
+                if (now < start) {
+                    requestAnimationFrame(step)
+                    return
+                }
+                const elapsed = now - start
+                if (elapsed >= total) { canvas.remove(); return }
+                if (canvas.style.opacity !== '1') canvas.style.opacity = '1'
+                drawFrame(Math.min(loaded.frames.length - 1, Math.floor(elapsed / frameMs)))
+                requestAnimationFrame(step)
+            }
+            requestAnimationFrame(step)
+        }).catch(() => { /* 动效素材加载失败不影响牌局 */ })
     }, [])
 
     /** 全屏级帧特效：把素材拉到盖住整张桌子的大小，居中播（火焰横扫用这个） */
@@ -744,6 +804,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         root: () => rootRef.current,
         cast,
         clipAt,
+        inkClip,
         screenClip,
         flyCard,
         drawLine,
@@ -757,7 +818,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         skillTag,
         judgeReveal,
         ambient,
-    }), [cast, clipAt, screenClip, flyCard, drawLine, floatText, hit, killStrike, negateCast, aoeCast, skillCalligraphy, awakenCast, skillTag, judgeReveal, ambient])
+    }), [cast, clipAt, inkClip, screenClip, flyCard, drawLine, floatText, hit, killStrike, negateCast, aoeCast, skillCalligraphy, awakenCast, skillTag, judgeReveal, ambient])
 
     return (
         <div className="fx-layer" ref={rootRef} aria-hidden="true">

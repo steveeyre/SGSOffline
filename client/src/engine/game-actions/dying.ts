@@ -6,7 +6,7 @@
 import { cardFullName } from '../card-utils'
 import { recordKill } from '../combat-stats'
 import { drawCards, ensureDeck } from '../deck'
-import { addFx, addLog, getActiveGeneral } from '../game-state'
+import { addFx, addLog, checkGameOver, getActiveGeneral } from '../game-state'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { generalHasSkill, isSkillSuppressedByWansha } from '../skill-state'
@@ -20,25 +20,28 @@ import {
     runDyingStartHooks, runDyingDeathInterceptHooks, runDyingTailHooks, runLostSkillCleanups, runQuanfengLossHooks,
 } from './dying-hooks'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { Card, EquipSlot, Faction, GameMode, GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
+import { Card, EquipSlot, Faction, GameMode, GamePhase, GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
 
 export interface DyingDeps {
     askChooseTarget: typeof import('./damage').askChooseTarget
     askSkill: typeof import('./damage').askSkill
     drawForGeneral: typeof import('./damage').drawForGeneral
     triggerNishou: typeof import('./damage').triggerNishou
+    resumeDeferredDamageTail: typeof import('./damage').resumeDeferredDamageTail
 }
 
 let askChooseTarget: DyingDeps['askChooseTarget']
 let askSkill: DyingDeps['askSkill']
 let drawForGeneral: DyingDeps['drawForGeneral']
 let triggerNishou: DyingDeps['triggerNishou']
+let resumeDeferredDamageTail: DyingDeps['resumeDeferredDamageTail']
 
 export function initDying(deps: DyingDeps): void {
     askChooseTarget = deps.askChooseTarget
     askSkill = deps.askSkill
     drawForGeneral = deps.drawForGeneral
     triggerNishou = deps.triggerNishou
+    resumeDeferredDamageTail = deps.resumeDeferredDamageTail
 }
 
 
@@ -74,14 +77,14 @@ export function enterDyingState(
     // 挟术（族钟会）：本回合有角色进入过濒死状态，本回合此技能失效
     markXieshuDisabled(state)
 
-    // 建立询问顺序：从濒死角色本人开始，按逆时针（座位顺序）依次询问。
-    // 座次表是顺时针排列的（0→1→…），逆时针即下标递增：
-    // 种子 2989436278 实测：华佗(2) 回合黄盖(3) 濒死，正确顺序 黄盖 3→庞德 4→司马懿 5→诸葛亮 0→
-    // 黄月英 1→华佗 2（旧实现从当前回合角色开始且方向相反，先问华佗再问黄月英）。
+    // 建立询问顺序：按官方规则，从「当前回合角色」开始按逆时针（座位顺序）依次询问。
+    // 座次表 0→1→… 为逆时针方向（与 seatOrderFrom 等一致），逆时针即下标递增。
+    // 注意：濒死求桃不是从濒死角色本人开始——若濒死角色不是当前回合角色，必须先问当前回合角色。
     const aliveGenerals = state.generals.filter(g => g.alive || g === target)
     const activeGeneral = getActiveGeneral(state)
+    const activePos = activeGeneral ? aliveGenerals.indexOf(activeGeneral) : -1
     const targetPos = aliveGenerals.indexOf(target)
-    const startPos = targetPos >= 0 ? targetPos : 0
+    const startPos = activePos >= 0 ? activePos : (targetPos >= 0 ? targetPos : 0)
 
     // 完杀（贾诩）：解析出本回合封锁【桃】的角色。神司马懿·极略·完杀是另一套结算
     // （不封锁求桃，而是在有人用【桃】时由本人决定是否取消，见 respond-confirm.ts）
@@ -343,6 +346,19 @@ export function handleDeath(
     attacker: GeneralInstance | null,
     target: GeneralInstance
 ): void {
+    try {
+        handleDeathInner(state, attacker, target)
+    } finally {
+        // 阵亡结算完成（或游戏已结束）后，再续接因濒死暂停的伤害后时点
+        resumeDeferredDamageTail?.(state, target)
+    }
+}
+
+function handleDeathInner(
+    state: GameState,
+    attacker: GeneralInstance | null,
+    target: GeneralInstance
+): void {
     target.alive = false
     target.hp = 0
     // 阵亡时装备区与判定区一并消失：废除栏不应再计入止啼，也不该再显示
@@ -356,9 +372,21 @@ export function handleDeath(
         state.pendingResponseQueue = state.pendingResponseQueue.filter(p => p.targetGeneralIndex !== deadIdx)
         // 夺锐的选栏询问挂在神张辽身上，但对象已经死了：这条询问也一并撤掉
         state.pendingResponseQueue = state.pendingResponseQueue.filter(p => {
-            const ctx = (p.context ?? {}) as Record<string, unknown>
-            return ctx.skillId !== 'zhangliao_shen_duorui' || ctx.duoruiTargetIndex !== deadIdx
+            const ctx = pendingCtx(p)
+            return ctx.skillId !== 'zhangliao_shen_duorui' || ctx.zhangliao_shen_duorui_targetIndex !== deadIdx
         })
+    }
+    const wasFourLord = state.mode === GameMode.FOUR_VS_FOUR && target.seatRole === SeatRole.FOUR_LORD
+    // 4v4 造王：己方忠臣在主公阵亡时立即继位（先于胜负判定与其他阵亡结算）
+    if (wasFourLord) {
+        const successor = state.generals.find((g) => g.alive && g.faction === target.faction
+            && g.seatRole !== SeatRole.FOUR_LORD
+            && g.zaowangSuccessorFaction === target.faction)
+        if (successor) {
+            target.seatRole = SeatRole.FLANK_A
+            successor.seatRole = SeatRole.FOUR_LORD
+            addLog(state, `【造王】${getGeneralName(target)}阵亡，${getGeneralName(successor)}与其交换身份牌，成为${target.faction === Faction.WARM ? '暖' : '冷'}方主公`)
+        }
     }
     const killer = attacker && attacker !== target ? attacker : null
     recordKill(state, killer, target)
@@ -373,6 +401,27 @@ export function handleDeath(
     })
     const tgtName = getGeneralName(target)
     addLog(state, `【${tgtName}】阵亡！`)
+
+    // 主公/主帅/地主阵亡：插入胜负判定，游戏立刻结束，不再进行遗言、技能与奖惩结算
+    const lordOrCommanderDied = state.mode === GameMode.DOUDIZHU
+        ? target.faction === Faction.WARM
+        : (state.mode === GameMode.FOUR_VS_FOUR
+            ? wasFourLord && target.seatRole === SeatRole.FOUR_LORD
+            : (state.mode === GameMode.HUANLE_SHUANG ? false : target.seatRole === SeatRole.COMMANDER))
+    if (lordOrCommanderDied) {
+        const over = checkGameOver(state)
+        if (over.over) {
+            state.phase = GamePhase.GAME_OVER
+            state.winnerFaction = over.winnerFaction
+            state.gameOverReason = over.reason
+            state.gameOverSettled = false
+            state.pendingResponseQueue = []
+            state.negateWindow = undefined
+            state.pendingDamageTails = []
+            addLog(state, `游戏结束：${over.reason}`)
+            return
+        }
+    }
 
     // 断肠(10) → 追忆(20)：阵亡者本人的结算，各技能包登记在 deathSelfAsk
     // askChooseTarget / askSkill / duanchangSkillOptions 由本文件注入，技能包不回读 dying.ts
@@ -467,18 +516,6 @@ export function handleDeath(
 
     // 4v4：造王（SP董昭）身份效果与主公击杀忠臣的奖惩
     if (state.mode === GameMode.FOUR_VS_FOUR) {
-        const wasFourLord = target.seatRole === SeatRole.FOUR_LORD
-        // 己方忠臣：己方主公阵亡时与其交换身份牌（由该忠臣继位为主公，避免判负）
-        if (wasFourLord) {
-            const successor = state.generals.find((g) => g.alive && g.faction === target.faction
-                && g.seatRole !== SeatRole.FOUR_LORD
-                && g.zaowangSuccessorFaction === target.faction)
-            if (successor) {
-                target.seatRole = SeatRole.FLANK_A
-                successor.seatRole = SeatRole.FOUR_LORD
-                addLog(state, `【造王】${getGeneralName(target)}阵亡，${getGeneralName(successor)}与其交换身份牌，成为${target.faction === Faction.WARM ? '暖' : '冷'}方主公`)
-            }
-        }
         // 敌方忠臣：被造王者一方的主公或忠臣击杀时，该方立即获胜
         const zaowangRewardFaction = target.zaowangRewardFaction
         if (zaowangRewardFaction && attacker && attacker.alive

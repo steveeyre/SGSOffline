@@ -82,7 +82,7 @@ console.log('[猝袭（神张辽）]')
         context: {
             skillId: 'zhangliao_shen_cuxi', skillName: '猝袭',
             options: [{ action: 'confirm', label: '发动【猝袭】' }, { action: 'decline', label: '不发动' }],
-            cuxiTargetIndex: 0,
+            zhangliao_shen_cuxi_targetIndex: 0,
         },
     } as never]
     const ctx = viewCtx(s)
@@ -113,7 +113,7 @@ console.log('[猝袭（神张辽）]')
         context: {
             skillId: 'zhangliao_shen_cuxi', skillName: '猝袭',
             options: [{ action: 'confirm', label: '发动【猝袭】' }, { action: 'decline', label: '不发动' }],
-            cuxiTargetIndex: 0,
+            zhangliao_shen_cuxi_targetIndex: 0,
         },
     } as never]
     const r = handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['cx-b'] } as never)

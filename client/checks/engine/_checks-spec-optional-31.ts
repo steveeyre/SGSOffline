@@ -6,6 +6,7 @@ import { buildMatch as build, card, check, findPending, finishChecks, queue } fr
 import { handleRespond, handleUseCard } from '../../src/engine/game-actions'
 import { maybeMenghuoJieZaiqi } from '../../src/engine/game-actions/weizi-skills'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 
 console.log('[可选：再起 / 谋溃（伏完）/ 谋溃（界伏完） 点不发动后的副作用检查]')
 
@@ -20,6 +21,8 @@ console.log('[可选：再起 / 谋溃（伏完）/ 谋溃（界伏完） 点不
     red1.discardTurn = 9
     red2.discardTurn = 9
     st.discard = [red1, red2]
+    markCentralCard(st, red1)
+    markCentralCard(st, red2)
     const mh = st.generals[3]
     mh.hp = mh.maxHp - 1
     for (const g of st.generals) g.hand = []

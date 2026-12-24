@@ -12,6 +12,7 @@
  */
 import { createHash } from 'node:crypto'
 import { VALUE_WEIGHTS } from '../../src/engine/ai-value'
+import type { PairedSegment, PairedSummary } from './arena-stats'
 import type { ArenaVerdict } from './arena-verdict'
 
 export type ArenaDecision = 'keep' | 'drop' | 'inconclusive' | 'calibrate' | 'no-hits'
@@ -46,9 +47,18 @@ export interface ArenaRecordInput {
     pValue: number
     verdict: ArenaVerdict
     weights?: readonly number[]
+    /** 种子级配对统计（pairedSummary）；旧调用方不传时只写旧字段 */
+    paired?: PairedSummary
+    /** 按种子连续切段的稳定性读数 */
+    segments?: readonly PairedSegment[]
+    /** 预注册假设，原样留痕 */
+    hypothesis?: string
 }
 
 export function buildArenaRecord(input: ArenaRecordInput): Record<string, unknown> {
+    const seedFrom = input.seeds[0] ?? null
+    const seedTo = input.seeds[input.seeds.length - 1] ?? null
+    const paired = input.paired
     return {
         at: input.at,
         kind: input.verdict.kind === 'baseline' ? 'calibrate'
@@ -57,17 +67,38 @@ export function buildArenaRecord(input: ArenaRecordInput): Record<string, unknow
         patch: input.patchId,
         fast: input.fast,
         seeds: input.seeds,
+        seedFrom,
+        seedTo,
         games: input.games,
         wins: input.wins,
         losses: input.losses,
         draws: input.draws,
         winRate: input.winRate,
         ci: input.ci,
+        ciMethod: paired ? 'paired-bootstrap' : 'wilson',
         elo: input.elo,
         p: input.pValue,
         verdict: input.verdict.text,
         verdictKind: input.verdict.kind,
         weights: weightsFingerprint(input.weights),
         decision: decideOf(input.verdict, input.winRate, input.pValue),
+        hypothesis: input.hypothesis ?? null,
+        ...(paired ? {
+            pairSeeds: paired.seeds,
+            pairSe: paired.se,
+            pairP: paired.p,
+            pairElo: paired.elo,
+            pairEloCi: [paired.eloLow, paired.eloHigh],
+            pairBreakdown: {
+                sweptWin: paired.sweptWin, sweptLoss: paired.sweptLoss,
+                split: paired.split, idle: paired.idle,
+            },
+        } : {}),
+        ...(input.segments ? {
+            segments: input.segments.map((seg) => ({
+                from: seg.from, to: seg.to, seeds: seg.seeds,
+                winRate: seg.rate, ci: [seg.low, seg.high],
+            })),
+        } : {}),
     }
 }

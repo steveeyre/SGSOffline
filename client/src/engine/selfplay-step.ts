@@ -73,14 +73,25 @@ export function runSelfPlayStep(state: GameState, opts: SelfPlayStepOptions = {}
         if (respond) opts.onRespond?.(respond, 'respond', turnPhase)
     } else {
         opts.onBeforeAct?.(state)
-        if (opts.withPrior) prior = valueFeatures(state, Faction.WARM)
+        // 视角必须取「真正行动的那一方」：人类坐冷色时不能先按 WARM 拍一张再只在 AI 分支改拍 COOL，
+        // 否则冷色每一步的 prior 都是暖色视角，轨迹训练会被系统性反向标签污染（_value-train 注释同源）。
+        if (opts.withPrior) {
+            const actorFaction = state.activePlayerFaction
+                ?? state.generals[state.activeGeneralIndex]?.faction
+                ?? Faction.WARM
+            prior = valueFeatures(state, actorFaction)
+        }
         if (aiAct(state, HUMAN_PLAYER_ID)) {
             progressed = true
         } else {
-            if (opts.withPrior) prior = valueFeatures(state, Faction.COOL)
             if (aiAct(state, AI_PLAYER_ID)) progressed = true
         }
     }
-    if (!progressed) return { outcome: 'stuck' }
+    if (!progressed) {
+        // 本步的自动结算可能已经触发主帅阵亡并切到 GAME_OVER；
+        // 此时 aiAct 因 phase 不是 PLAYING 返回 false，不能把它误报成 stuck。
+        if (state.phase === GamePhase.GAME_OVER) return { outcome: 'continue' }
+        return { outcome: 'stuck' }
+    }
     return { outcome: 'acted', turnPhase, ...(opts.withPrior ? { prior } : {}) }
 }

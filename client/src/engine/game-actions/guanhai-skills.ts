@@ -6,7 +6,7 @@
  * 诱阙：出牌阶段，用点数最小的一张“饵”与一名角色拼点（没有♠“饵”时本阶段失效）。
  *   对方拼点的牌由对方自己选（SKILL_PICK_CARD，修备生效时只能选装备区的牌），
  *   没赢的角色弃置点数大于自己拼点牌的所有手牌，并视为对赢家使用一张【杀】；
- *   这张【杀】造成伤害后管亥摸两张牌（按牌 id 记账，由 index.ts 的伤害钩子回调）。
+ *   这张【杀】造成伤害后管亥摸两张牌（按牌 id 记账，由 initGuanhaiSkills 登记的伤害钩子回调）。
  */
 import { BasicCardName, Card, CardSuit, GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
@@ -14,7 +14,7 @@ import { cardFullName, valueName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { askChooseTarget, drawForGeneral } from './damage'
+import { askChooseTarget, drawForGeneral, registerDamageHook } from './damage'
 import { detachCardFromHandOrEquip, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 
 export interface GuanhaiSkillDeps {
@@ -29,6 +29,11 @@ export interface GuanhaiSkillDeps {
 let deps: GuanhaiSkillDeps
 export function initGuanhaiSkills(d: GuanhaiSkillDeps): void {
     deps = d
+    // 诱阙：拼点后那张【杀】造成伤害则管亥摸两张
+    registerDamageHook((state, _attacker, _target, amount, info) => {
+        maybeGuanhaiYouqueHit(state, info?.cardId)
+        return amount
+    })
 }
 
 /** 攻击范围内的其他存活角色 */

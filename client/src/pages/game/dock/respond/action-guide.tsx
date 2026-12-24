@@ -13,17 +13,7 @@ export function ActionGuideBlock({ ctx: page }: { ctx: DockCtx }) {
     // 技能激活时的「是否发动【X】」由 PlayDockBlock 紧贴「确定 / 取消」渲染，
     // 这里再说一遍就是同一句话出现两次
     if (dock.activeSkillId) return null
-    if (dock.isDiscardPhase && dock.isMyTurn && dock.isViewingActive) {
-    return (
-        <span className="action-guide">
-            {dock.discardNeed === 0
-                ? '弃牌阶段：已无需弃牌，点「结束弃牌阶段」继续'
-                : `弃牌阶段：还需弃 ${Math.max(0, dock.discardNeed - dock.selectedCardIds.length)} 张`}
-        </span>
-    )
-    }
-    // 出牌阶段的「轮到你：② 点选目标 … → ③ 点『出牌』」不再渲染：
-    // 那是一条动作说明，不是状态信息，下方「出牌 / 结束出牌」按钮本身就是引导
-    // （作者要求：这种常规提示不必显示）。这里只留带状态的提示（差几张、谁先行动、无懈结算中）。
+    // 弃牌阶段的「需弃 / 已选 / 还需弃」已收在手牌工具行的胶囊里，不再重复一句
+    // 出牌阶段的选牌 / 选目标同样是常规操作：按钮与目标高亮本身就是引导
     return null
 }

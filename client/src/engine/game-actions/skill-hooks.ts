@@ -26,7 +26,7 @@ import '../damage-opts'
 import '../negate'
 import '../rule-hooks'
 import { finishTurn } from '../turn-manager'
-import { KINGDOM_NAMES, currentPhaseKey, currentRound, aliveGeneralIndices, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomCount, kingdomOf, recoverHp, sameClan, limuNoLimit } from './base'
+import { KINGDOM_NAMES, currentPhaseKey, currentRound, aliveGeneralIndices, getCentralCards, getDiscardPileCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomCount, kingdomOf, recoverHp, sameClan, limuNoLimit } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import './damage'
 import './damage'
@@ -496,7 +496,8 @@ export function triggerShuliang(state: GameState, ending: GeneralInstance): void
 export function triggerShenduan(state: GameState, general: GeneralInstance, discarded: Card[]): void {
     if (!general.alive || !hasSkill(general, 'hanhaoshihuan_shenduan')) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'hanhaoshihuan_shenduan')) return
-    const black = discarded.find(c => (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
+    const central = getCentralCards(state)
+    const black = discarded.find(c => central.includes(c) && (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
         && c.category !== CardCategory.TRICK)
     if (!black) return
     askSkill(state, general, 'hanhaoshihuan_shenduan', '慎断',
@@ -1177,7 +1178,7 @@ export function maybeYidianDefer(
     const slashLike = isSlashLikeCard(card)
     const trickName = card.trickType === TrickType.INSTANT ? String(card.name) : undefined
     if (!slashLike && !(trickName && YIDIAN_TRICK_NAMES.includes(trickName))) return false
-    if (state.discard.some(c => c.name === card.name)) return false
+    if (getDiscardPileCards(state).some(c => c.name === card.name)) return false
     const casterIdx = state.generals.indexOf(caster)
     const isBlack = card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
     const candidates = state.generals

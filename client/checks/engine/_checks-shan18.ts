@@ -11,6 +11,7 @@ import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { handleRespond, handleUseSkill, negateWindowTimeout, processAutoExecutePending } from '../../src/engine/game-actions'
 import { getAttackRange } from '../../src/engine/game-state'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { maybePianchongPhaseEnd } from '../../src/engine/pianchong'
 import { maybeChengliuTurnStartAsk, maybeJianlouGain } from '../../src/engine/game-actions/wangjun-shan-skills'
 import {
@@ -113,9 +114,12 @@ console.log('[乘流 / 舰楼（闪王濬）]')
         card('e1', '青釭剑', CardSuit.SPADE, 6, CardCategory.EQUIPMENT, { equipSlot: 'weapon', discardTurn: 5 }),
         card('e2', '雌雄双股剑', CardSuit.SPADE, 2, CardCategory.EQUIPMENT, { equipSlot: 'weapon', discardTurn: 5 }),
     ]
+    s.discard.forEach((c) => markCentralCard(s, c))
     maybeJianlouGain(s)
-    check('舰楼同一副类别每回合只拿一张', self.hand.filter((c) => c.id === 'e1' || c.id === 'e2').length === 1,
-        self.hand.map((c) => c.id))
+    const jianlouGained = [...self.hand, ...Object.values(self.equip).filter(Boolean)]
+        .filter((c: any) => c.id === 'e1' || c.id === 'e2')
+    check('舰楼同一副类别每回合只拿一张', jianlouGained.length === 1,
+        jianlouGained.map((c: any) => c.id))
     check('舰楼第一张进空装备栏直接使用', self.equip.weapon?.id === 'e1', self.equip.weapon?.id)
 }
 

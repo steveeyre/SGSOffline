@@ -36,7 +36,7 @@ import '../damage-opts'
 import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
+import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -513,10 +513,11 @@ export function respondSkillChooseTarget(
     if (skillId === 'hanhaoshihuan_shenduan') {
         if (singleIdx === undefined || !candidates.includes(singleIdx)) return { error: '请选择一名角色' }
         state.pendingResponseQueue.shift()
-        const sdCard = state.discard.find(c => c.id === ctx.hanhaoshihuan_shenduan_cardId)
+        const sdCard = getCentralCards(state).find(c => c.id === ctx.hanhaoshihuan_shenduan_cardId)
         const sdTarget = state.generals[singleIdx]
         if (!sdCard || !sdTarget) return
         state.discard.splice(state.discard.indexOf(sdCard), 1)
+        clearCentralMark(sdCard)
         putDelayedTrickAs(state, sdTarget, sdCard, TrickCardName.SUPPLY_SHORTAGE,
             `【${getGeneralName(targetGeneral)}】发动【慎断】，将${cardFullName(sdCard)}当【兵粮寸断】置入【${getGeneralName(sdTarget)}】的判定区`)
         return
@@ -1658,7 +1659,7 @@ export function respondSkillPickCard(
         targetGeneral.quediBonusCardId = ctx.wenyang_quedi_cardId as string
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【却敌】，弃置${cardFullName(picked)}，令此牌造成的伤害+1`)
         if (ctx.wenyang_quedi_both) {
-            targetGeneral.maxHp = Math.max(1, targetGeneral.maxHp - 1)
+            targetGeneral.maxHp = Math.max(0, targetGeneral.maxHp - 1)
             if (targetGeneral.hp > targetGeneral.maxHp) targetGeneral.hp = targetGeneral.maxHp
             addLog(state, `【${getGeneralName(targetGeneral)}】因【却敌】减1点体力上限（体力上限 ${targetGeneral.maxHp}）`)
         }
@@ -1840,11 +1841,14 @@ export function respondSkillPickCard(
     if (ctx.skillId === 'yufan_zongxuan' || ctx.skillId === 'yufan_jie_zongxuan') {
         state.pendingResponseQueue.shift()
         const toTop: Card[] = []
+        const centralIds = new Set(getCentralCards(state).map((c) => c.id))
         if (action !== 'decline') {
             for (const id of ids) {
-                const di = state.discard.findIndex((c) => c.id === id)
+                const di = state.discard.findIndex((c) => c.id === id && centralIds.has(c.id))
                 if (di < 0) continue
-                toTop.push(state.discard.splice(di, 1)[0])
+                const moved = state.discard.splice(di, 1)[0]
+                clearCentralMark(moved)
+                toTop.push(moved)
             }
         }
         if (toTop.length > 0) {

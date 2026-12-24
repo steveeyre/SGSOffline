@@ -8,7 +8,7 @@
  *
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts
  */
-import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, TrickCardName, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, TrickCardName, TrickType, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { generalHasSkill } from '../../src/engine/skill-state'
@@ -23,6 +23,7 @@ import { handleBasicCard, isCardUsableAsAttack } from '../../src/engine/game-act
 import { resolveYonglueAttack } from '../../src/engine/game-actions/respond-tail'
 import { pindianStart, tianbianValue, resolvePindian } from '../../src/engine/game-actions/pindian'
 import { fangzongActive, fangzongBlocksTarget, maybeFangzongEndPhase, maybeXizhanTurnStart, xiangzhenNamanImmune } from '../../src/engine/game-actions/huaman-skills'
+import { canCardTarget } from '../../src/engine/legal-actions'
 import { processAutoExecutePending, resolveNegateWindow, syncCardState, triggerLiangyin } from '../../src/engine/game-actions/skill-core'
 import { handleDiscard } from '../../src/engine/turn-discard-phase'
 import { maybeMingjieEndUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong } from '../../src/engine/game-actions/wangyun-zu-skills'
@@ -37,10 +38,9 @@ import { maybeChendengFengjiEnd, maybeChendengFengjiStart, triggerHuanjieShiGong
 import { maybeTongxie } from '../../src/engine/game-actions/skill-hooks'
 import { queueNextTongxieSlash } from '../../src/engine/game-actions/card-play-tail'
 import { getHandLimit } from '../../src/engine/game-state'
-import { recoverHp, discardCardsOf, slashQuota } from '../../src/engine/game-actions/base'
+import { recoverHp, discardCardsOf, slashQuota, markCentralCard } from '../../src/engine/game-actions/base'
 import { maybeBaojingExpire, maybeJiaodiSlash, maybeJiaodiDefer } from '../../src/engine/game-actions/gongsunzan-mou-skills'
 import { recordZhuolinTurnStart } from '../../src/engine/game-actions/dengai-shan-skills'
-import { maybeGuanyuMouDuoshouUse } from '../../src/engine/game-actions/liujinliupei-skills'
 import { runDrawPhaseEndSkills } from '../../src/engine/turn-phase-flow'
 import { maybeZhenjunPrepare, maybeYizhongUnavoidable, settleZhenjunEndDraws } from '../../src/engine/game-actions/yujin-jie-skills'
 import { drawForGeneral, loseHp } from '../../src/engine/game-actions/damage'
@@ -481,16 +481,17 @@ console.log('[贲育①：手牌少于伤害来源时摸至 X 张，至多五张
     atk.hand = Array.from({ length: 7 }, (_, i) => card('by-a' + i, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
     cy.hand = [card('by-c', BasicCardName.PEACH, CardSuit.HEART, 2)]
     cy.hp = cy.maxHp
+    check('贲育：程昱拥有贲育技能', generalHasSkill(cy, 'chengyu_benyu'))
     dealDamage(s, atk, cy, 1)
     const ask = findPending(s, 'chengyu_benyu_draw')
     check('贲育：手牌数小于伤害来源时询问摸牌', !!ask, queue(s))
     check('贲育：X 取伤害来源的手牌数',
         (ask?.context as any)?.chengyu_benyu_attackerHandCount === 7, (ask?.context as any)?.chengyu_benyu_attackerHandCount)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    check('贲育：摸牌数封顶 5 张（1→6）', cy.hand.length === 6, cy.hand.length)
+    check('贲育：摸牌至多摸至 5 张（1→5）', cy.hand.length === 5, cy.hand.length)
 }
 
-console.log('[贲育②：手牌多于伤害来源时可弃至少 X+1 张换取 1 点伤害]')
+console.log('[贲育②：手牌多于伤害来源时将手牌数调整至 X（弃 X+1 张中的差额）并造成 1 点伤害]')
 {
     const s = build(['chengyu', 'caocao', 'huatuo'], [], 8124)
     const cy = s.generals[0]
@@ -506,14 +507,14 @@ console.log('[贲育②：手牌多于伤害来源时可弃至少 X+1 张换取 
     check('贲育：手牌数大于伤害来源时询问弃牌', !!findPending(s, 'chengyu_benyu_discard'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const pick = (s.pendingResponseQueue as any[]).find(p => String(p.type).includes('pick_card')) as any
-    check('贲育：弃牌数取 X+1（1+1=2）', (pick?.context as any)?.count === 2,
+    check('贲育：需弃置手牌数-X 张（4-1=3）', (pick?.context as any)?.count === 3,
         JSON.stringify(pick?.context ?? s.pendingResponseQueue))
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['by2-h0'] } as any)
-    check('贲育：弃不够 X+1 张不结算、也不造成伤害',
+    check('贲育：弃不够差额不结算、也不造成伤害',
         cy.hand.length === 4 && atk.hp === atk.maxHp, { hand: cy.hand.length, hp: atk.hp })
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['by2-h0', 'by2-h1'] } as any)
-    check('贲育：弃够 X+1 张后对伤害来源造成 1 点伤害',
-        cy.hand.length === 2 && atk.hp === atk.maxHp - 1, { hand: cy.hand.length, hp: atk.hp })
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['by2-h0', 'by2-h1', 'by2-h2'] } as any)
+    check('贲育：弃够差额后手牌数调至 X 并对伤害来源造成 1 点伤害',
+        cy.hand.length === 1 && atk.hp === atk.maxHp - 1, { hand: cy.hand.length, hp: atk.hp })
 }
 
 console.log('[慎断：黑色非锦囊牌被弃置后可当兵粮寸断]')
@@ -524,6 +525,7 @@ console.log('[慎断：黑色非锦囊牌被弃置后可当兵粮寸断]')
     s.pendingResponseQueue = []
     const black = card('sd-black', BasicCardName.DODGE, CardSuit.SPADE, 5)
     s.discard = [black]
+    markCentralCard(s, black)
     triggerShenduan(s, hh, [black])
     check('慎断：黑色基本牌被弃置后询问', !!findPending(s, 'hanhaoshihuan_shenduan'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
@@ -1018,6 +1020,8 @@ console.log('[芳踪：两个方向的伤害类牌限制 + 结束阶段摸到存
         !!fangzongBlocksTarget(s, hm, slash, 1), fangzongBlocksTarget(s, hm, slash, 1))
     check('芳踪②：攻击范围内含花鬘的角色不能对她用伤害类牌',
         !!fangzongBlocksTarget(s, atk, slash, 0), fangzongBlocksTarget(s, atk, slash, 0))
+    check('芳踪①：canCardTarget 同步拦截（候选层同口径）', !canCardTarget(s, hm, slash, 1))
+    check('芳踪②：canCardTarget 同步拦截攻方指定花鬘', !canCardTarget(s, atk, slash, 0))
     const equipCard = card('fz-eq', EquipmentCardName.CROSSBOW, CardSuit.SPADE, 1, CardCategory.EQUIPMENT, { slot: EquipSlot.WEAPON })
     check('芳踪：装备牌不算伤害类牌，不受限制',
         fangzongBlocksTarget(s, hm, equipCard, 1) === undefined, fangzongBlocksTarget(s, hm, equipCard, 1))
@@ -1034,6 +1038,17 @@ console.log('[芳踪：两个方向的伤害类牌限制 + 结束阶段摸到存
     check('芳踪③：结束阶段把手牌摸至存活人数', hm.hand.length === 3, hm.hand.length)
     maybeFangzongEndPhase(s, hm)
     check('芳踪③：手牌已够则不摸', hm.hand.length === 3, hm.hand.length)
+}
+
+console.log('[雄乱：废除判定区后任何延时锦囊都不能指定（含闪电贴自己）]')
+{
+    const s = build(['zhangxiu', 'caocao'], [], 8153)
+    const zx = s.generals[0]
+    zx.abolishedJudgeZone = true
+    const over = card('zx-over', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6, CardCategory.TRICK, { trickType: TrickType.DELAYED })
+    const lightning = card('zx-lt', TrickCardName.LIGHTNING, CardSuit.SPADE, 1, CardCategory.TRICK, { trickType: TrickType.DELAYED })
+    check('雄乱：canCardTarget 拦截乐不思蜀', !canCardTarget(s, zx, over, 0))
+    check('雄乱：canCardTarget 拦截闪电贴自己', !canCardTarget(s, zx, lightning, 0))
 }
 
 console.log('[芳踪：距离 2 时两侧都不受限制]')
@@ -1306,6 +1321,15 @@ console.log('[穆穆：出牌阶段开始时弃装备 / 获得防具]')
     check('穆穆：获得防具后本阶段不能使用或打出【杀】', hm.mumuNoSlashPhase === true)
     check('穆穆：此时【杀】连「当【杀】打出」的资格都没有（响应南蛮/决斗也拦）',
         isCardUsableAsAttack(hm, card('mm-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)) === false)
+}
+
+{
+    const su = build(['liubei', 'guanyu', 'zhangfei'], [], 8172)
+    const gen = su.generals[0]
+    check('杀系可用性：火杀/雷杀/冰杀/刺杀都可作为【杀】使用或打出',
+        [BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH,
+            BasicCardName.ICE_SLASH, BasicCardName.ASSASSINATE].every((nm, i) =>
+            isCardUsableAsAttack(gen, card(`ua-${i}`, nm, CardSuit.SPADE, 7, CardCategory.BASIC))))
 }
 
 console.log('[筹策：受到1点伤害后判定，黑弃牌 / 红摸牌（先辅双摸）]')
@@ -2723,6 +2747,7 @@ console.log('[铭戒：选人后二选一，①额外目标到其下个回合结
     handleRespond(s, wy.playerId, { action: 'reuse' } as any)
     check('铭戒②：记下被标记角色', (wy as any).mingjieTargetIndex === 1, String((wy as any).mingjieTargetIndex))
     s.discard = [card('mj-d1', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK, { discardTurn: 8388 })]
+    s.discard.forEach((c) => markCentralCard(s, c))
     maybeMingjieEndUse(s, lb)
     check('铭戒②：其下个回合结束时询问复用弃牌', !!findPending(s, 'wangyun_zu_mingjie_reuse'), queue(s))
     s.pendingResponseQueue = []
@@ -2995,35 +3020,6 @@ console.log('[骤临：回合开始时不在受伤角色攻击范围内，则【
     s.pendingResponseQueue = []
 }
 
-console.log('[夺首：每回合第一张红色牌无距离 / 第一张基本牌不计次数 / 首次造成伤害后摸一张]')
-{
-    const s = build(['guanyu_mou', 'liubei', 'zhangfei'], [], 8405)
-    const gy = s.generals[0]
-    const lb = s.generals[1]
-    s.pendingResponseQueue = []
-    s.turnSerial = 8405
-    gy.duoshouTurn = undefined
-    gy.duoshouMask = undefined
-    const dsRed1 = card('ds-r1', TrickCardName.DRAW_TWO, CardSuit.HEART, 4, CardCategory.TRICK)
-    maybeGuanyuMouDuoshouUse(s, gy, dsRed1)
-    check('夺首①：本回合第一张红色牌无距离限制', dsRed1.noRange === true, String(dsRed1.noRange))
-    const dsRed2 = card('ds-r2', BasicCardName.ATTACK, CardSuit.DIAMOND, 6)
-    maybeGuanyuMouDuoshouUse(s, gy, dsRed2)
-    check('夺首①：第二张红色牌不再免距离', !dsRed2.noRange, String(dsRed2.noRange))
-    check('夺首②：本回合第一张基本牌不计次数', dsRed2.noAttackLimit === true, String(dsRed2.noAttackLimit))
-    const dsBasic2 = card('ds-b2', BasicCardName.DODGE, CardSuit.SPADE, 5)
-    maybeGuanyuMouDuoshouUse(s, gy, dsBasic2)
-    check('夺首②：第二张基本牌照常计入次数', !dsBasic2.noAttackLimit, String(dsBasic2.noAttackLimit))
-    s.deck = [card('ds-d1', BasicCardName.PEACH, CardSuit.HEART, 1),
-        card('ds-d2', BasicCardName.PEACH, CardSuit.HEART, 2)]
-    const dsHandBefore = gy.hand.length
-    triggerExpansionDamageHooks(s, gy, lb, 1, undefined, 'normal', false)
-    check('夺首③：本回合第一次造成伤害后摸一张', gy.hand.length === dsHandBefore + 1, gy.hand.length - dsHandBefore)
-    triggerExpansionDamageHooks(s, gy, lb, 1, undefined, 'normal', false)
-    check('夺首③：第二次造成伤害不再摸牌', gy.hand.length === dsHandBefore + 1, gy.hand.length - dsHandBefore)
-    s.pendingResponseQueue = []
-}
-
 console.log('[虓雄：边锋身份时战神多出第四项——出牌阶段多使用一张【杀】]')
 {
     const s = build(['lvbu_jing', 'liubei', 'zhangfei'], [], 8406)
@@ -3165,6 +3161,8 @@ console.log('[刃掣：出牌阶段限X次，弃X张牌令至多X名其他角色
     d1.discardTurn = 8420
     d2.discardTurn = 8420
     s.discard = [d1, d2]
+    markCentralCard(s, d1)
+    markCentralCard(s, d2)
     zr.hand = [card('rc-h1', BasicCardName.PEACH, CardSuit.HEART, 3)]
     lb.hand = [card('rc-lb1', BasicCardName.PEACH, CardSuit.HEART, 4)]
     const poor = handleUseSkill(s, zr.playerId, { skillId: 'zhurong_mou_renche', cardIds: ['rc-h1'], targetIndices: [1] } as any)
@@ -3188,6 +3186,8 @@ console.log('[刃掣：出牌阶段限X次，弃X张牌令至多X名其他角色
     d1.discardTurn = 8421
     d2.discardTurn = 8421
     s.discard = [d1, d2]
+    markCentralCard(s, d1)
+    markCentralCard(s, d2)
     zr.hand = [
         card('rc2-h1', BasicCardName.PEACH, CardSuit.HEART, 3),
         card('rc2-h2', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
@@ -3234,6 +3234,7 @@ console.log('[刃掣：出牌阶段限X次，弃X张牌令至多X名其他角色
     const d1 = card('rc3-d1', BasicCardName.ATTACK, CardSuit.SPADE, 7)
     d1.discardTurn = 8422
     s.discard = [d1]
+    markCentralCard(s, d1)
     lb.hand = [card('rc3-lb1', BasicCardName.ATTACK, CardSuit.DIAMOND, 8)]
     for (let i = 0; i < 6; i++) zr.hand.push(card('rc3-h' + i, BasicCardName.PEACH, CardSuit.HEART, i + 1))
     s.deck = []

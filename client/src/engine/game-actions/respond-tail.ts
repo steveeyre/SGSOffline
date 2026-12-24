@@ -596,11 +596,11 @@ export function autoMoveEquip(state: GameState, dest: GeneralInstance, preferEne
 }
 
 /** 记录“打出”的基本牌（执义：本回合使用或打出过的基本牌也能被复用） */
-export function markPlayedBasic(general: GeneralInstance, card: Card): void {
+export function markPlayedBasic(general: GeneralInstance, card: Card, conversionOutput?: string, state?: GameState): void {
     if (card.category !== CardCategory.BASIC) return
     markBasicUsed(general, String(card.name))
     clearZhenyuOnHandBasic(general, String(card.name))
-    runCardPlayedHooks(general, card)
+    runCardPlayedHooks(general, card, state, conversionOutput)
 }
 
 /** 节命（界荀彧）：令其摸X张（X为其体力上限，至多5），然后手牌弃置至X张 */
@@ -895,7 +895,7 @@ export function resolveBorrowSwordSlashUse(
     const killTarget = state.generals[killTargetIdx]
     targetGeneral.hand.splice(cardIdx, 1)
     state.discard.push(card)
-    addLog(state, `【${getGeneralName(targetGeneral)}】借刀杀人中对【${getGeneralName(killTarget)}】出了【杀】`)
+    addLog(state, `【${getGeneralName(targetGeneral)}】借刀杀人中对【${getGeneralName(killTarget)}】出了${cardFullName(card)}`)
     // 士则（族陈群 / 族陈泰）：使用牌被响应
     maybeShize(state, user)
     // 目标需要出闪

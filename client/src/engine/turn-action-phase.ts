@@ -15,6 +15,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from './game-state'
 import { yangjuDrawBonus } from './game-actions/machao-shan-skills'
+import { maybeYangwanMouMingxuanStart } from './game-actions/coop-new-skills'
 import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 import { drawCards } from './deck'
 import { generalHasSkill as hasSkillById, skillKingdomAllowed } from './skill-state'
@@ -24,13 +25,14 @@ import { enterDiscardPhaseOrSkip, maybeQiaobian, resolveNishouSwaps } from './tu
 import { maybeKuangbiStart, maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
 import { maybeBaojingExpire } from './game-actions/gongsunzan-mou-skills'
 import { maybeLiwanBiejunGive, resetZhenxianPhase } from './game-actions/sunquan-zhi-skills'
-import { maybeLuxunMouYujin } from './game-actions/luxun-mou-skills'
+import { maybeLuxunShanYujin } from './game-actions/luxun-shan-skills'
 import { maybeZhaoyunJieJiezhan } from './game-actions/zhaoyun-jie-skills'
 import { maybeWangchenAnranStart } from './game-actions/wangchen-zu-skills'
 import { maybeXiamingStart } from './game-actions/liubian-skills'
 import { maybeGuanyuSpWushengPhaseStart } from './game-actions/guanyu-sp-skills'
 import { maybeGuojiaMouTiandu } from './game-actions/guojia-mou-skills'
 import { maybeDangchenActionStart } from './game-actions/zhugeliang-sp-skills'
+import { maybeYangfengWeimingStart } from './game-actions/yangfeng-skills'
 import { maybeXingzuoStart } from './game-actions/ruanyu-skills'
 import { maybeYuxiZhibi } from './game-actions/treasures'
 import { isWithinDistanceOne } from './game-actions/base'
@@ -132,6 +134,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeZhurongMouYalian(state, general, 'draw')
     // 出牌阶段实例序号：同一回合的多个出牌阶段（殿军/贵相/观微）靠它区分「每阶段限一次」
     state.actionPhaseSerial = (state.actionPhaseSerial ?? 0) + 1
+    // 暝眩（谋杨婉）：出牌阶段开始时分配手牌并依次询问
+    maybeYangwanMouMingxuanStart(state, general)
     // 移荣（族吴苋）：每阶段限两次，进入新的出牌阶段即重新计数
     general.yirongUsesPhase = 0
     // 神魅（神貂蝉）：一名角色的出牌阶段开始时
@@ -181,8 +185,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeWeiyanZhuangshi(state, general)
     // 善断（周处）：出牌阶段开始时分配攻击范围与【杀】次数上限
     if (maybeShanduanPhase(state, general, 'action')) return
-    // 诱进（谋陆逊）：出牌阶段开始时，可与一名角色拼点
-    if (maybeLuxunMouYujin(state, general)) return
+    // 诱进（闪陆逊）：出牌阶段开始时，可与一名角色拼点
+    if (maybeLuxunShanYujin(state, general)) return
     // 竭战（界赵云）：其他角色的出牌阶段开始时，若其在你攻击范围内
     if (maybeZhaoyunJieJiezhan(state, general)) return
     // 岸然（族王沈）：出牌阶段开始时
@@ -258,6 +262,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeDangchenActionStart(state, general)
     // 兴作（阮瑀）：出牌阶段开始时观看牌堆底三张，可用手牌替换
     maybeXingzuoStart(state, general)
+    // 威命（杨奉）：出牌阶段开始时记录一名未被记录过的其他角色
+    maybeYangfengWeimingStart(state, general)
     // 玉玺（宝物，锁定）：出牌阶段开始时视为使用一张【知己知彼】（观看一名其他角色的手牌）
     maybeYuxiZhibi(state, general)
 
@@ -278,7 +284,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
             addLog(state, `【${getGeneralName(general)}】【龙怒】（阳）失去1点体力，摸${lnDrawn.length}张牌：本阶段红色手牌视为火【杀】且使用火【杀】无距离限制`)
         } else {
             general.longnuThunderPhase = true
-            general.maxHp = Math.max(1, general.maxHp - 1)
+            general.maxHp = Math.max(0, general.maxHp - 1)
             if (general.hp > general.maxHp) general.hp = general.maxHp
             const lnDrawn = drawCards(state, Math.max(0, general.hp))
             general.hand.push(...lnDrawn)
@@ -363,9 +369,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     // 乱斗版扩展（五）：出牌阶段级状态重置
     general.paiyiUsesPhase = 0
     general.paiyiLimitPhase = 1
-    // 怀异（界公孙渊）：一种颜色分支会把上限改为 2，新阶段回到 1
+    // 怀异（界公孙渊）：一种颜色分支视为未发动过，新阶段重新计数
     general.huaiyiUsesPhase = 0
-    general.huaiyiLimitPhase = 1
     general.danshouItems = []
     general.qiangshiCategory = undefined
 

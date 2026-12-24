@@ -17,12 +17,17 @@ import { GameState, GeneralInstance, ResponseType, SkillType, TurnPhase } from '
 import { addLog } from '../game-state'
 import { GENERALS, getGeneralName, getSkillDefById } from '../generals'
 import { randomInt } from '../rng'
-import { loseHp, drawForGeneral, askChooseTarget } from './damage'
+import { loseHp, drawForGeneral, askChooseTarget, registerDamageHook } from './damage'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral, registerHpChangeHook } from './base'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha } from '../skill-state'
 import { registerDyingQueueHook, registerMingdingResolver } from './dying-hooks'
+
+/** 技能包初始化：依赖为空，只用于在对局装配阶段登记伤害钩子 */
+export function initZhangyuSkills(_deps: unknown): void {
+    registerDamageHook(zhangyuPreventDamage)
+}
 
 /** 相谶可获得的技能：同势力、同初始体力，排除限定 / 觉醒 / 主公技 */
 function xiangchenPool(state: GameState, owner: GeneralInstance, target: GeneralInstance): string[] {
@@ -191,7 +196,7 @@ export function maybeZhangyuMingding(state: GameState, general: GeneralInstance)
 
 /**
  * 命定：防止伤害（直到自己下个回合结束）。
- * 由 index.ts 在初始化时注册——zhangyu 会被 dying.ts 引用，若在模块顶层调
+ * 由 initZhangyuSkills 在对局装配时注册——zhangyu 会被 dying.ts 引用，若在模块顶层调
  * registerDamageHook 会撞上 damage → dying → zhangyu 的环（damageHooks 还没初始化）。
  */
 export function zhangyuPreventDamage(

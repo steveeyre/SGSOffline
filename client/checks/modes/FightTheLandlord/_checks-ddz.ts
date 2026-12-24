@@ -15,13 +15,17 @@ import {
 import { pendingCtx } from '../../../src/engine/pending-context'
 import { createDeck } from '../../../src/engine/cards'
 import { checkGameOver } from '../../../src/engine/game-state'
-import { ensureBattleStats } from '../../../src/engine/combat-stats'
-import { getGeneralById, getGeneralPool } from '../../../src/engine/generals'
-import { dealDamage, handleRespond, handleUseSkill } from '../../../src/engine/game-actions'
+import { ensureBattleStats, recordKill } from '../../../src/engine/combat-stats'
+import { finishGeneralMetrics } from '../../../src/engine/general-metrics'
+import { getGeneralById, getGeneralPool, getSkillDefById } from '../../../src/engine/generals'
+import { dealDamage, handleRespond, handleUseCard, handleUseSkill } from '../../../src/engine/game-actions'
 import { continueTurnFromJudge, resumeStalledTurn } from '../../../src/engine/turn-manager'
 import { aiLandlordDraft, buildLandlordPools, getLandlordGeneralPool, getLandlordPointPickPool, landlordSeatBonus } from '../../../src/modes/FightTheLandlord/landlord-draft'
 import { createLandlordMatch, landlordPickGeneral, landlordPointPick, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
-import { assert, card, check, finishChecks, queue } from '../../harness'
+import { aiAct, aiPlayOne, aiRespond } from '../../../src/engine/local-ai'
+import { aiState } from '../../../src/engine/local-ai-state'
+import { AI_PLAYER_ID } from '../../../src/engine/local-match'
+import { assert, buildMatch, card, check, finishChecks, queue } from '../../harness'
 
 /**
  * 依次放弃队头待响应，直到队列清空，并按真实调度补跑被开局询问挡住的回合开始。
@@ -114,7 +118,9 @@ assert(state.generals[0].faction === Faction.WARM && state.generals[0].seatRole 
     '1 号位为地主（暖方主帅）')
 assert(state.generals[1].faction === Faction.COOL && state.generals[2].faction === Faction.COOL,
     '2、3 号位为农民')
-assert(state.generals[1].playerId === state.generals[2].playerId, '两名农民由同一玩家控制')
+assert(state.generals[1].playerId !== state.generals[2].playerId, '两名农民各有独立 playerId')
+assert(state.players[state.generals[1].playerId]?.faction === Faction.COOL
+    && state.players[state.generals[2].playerId]?.faction === Faction.COOL, '两名农民仍同属冷方')
 const landlordDef = getGeneralById(state.generals[0].generalId)!
 // 有「初始体力值」的武将（startingHp < maxHp）起手就不是满血，地主的 +1 同时加在上限与当前体力上
 assert(state.generals[0].maxHp === landlordDef.maxHp + 1
@@ -129,6 +135,48 @@ assert(totalCards === 160, `牌堆+手牌+弃牌 = 160（实际 ${totalCards}，
 settleAll(state)
 assert(state.log.some((l) => l.text.includes('跋扈')), '首回合【跋扈】摸牌')
 assert(state.activeGeneralIndex === 0, '地主先手')
+
+console.log('[斗地主：最近行动归属]')
+// 后位农民（seat 2）有独立 playerId：用牌时动效必须记到 seat 2，不能按 playerId 反查命中 seat 1
+const fxState = createLandlordMatch('landlord', 4343)
+finishDraft(fxState)
+fxState.pendingResponseQueue = []
+fxState.negateWindow = undefined
+fxState.turnPhase = TurnPhase.ACTION
+fxState.activeGeneralIndex = 2
+const fxFarmerB = fxState.generals[2]
+const kylin = card('fx-kylin', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5, CardCategory.EQUIPMENT, { equipSlot: 'weapon' })
+fxFarmerB.hand = [kylin]
+const fxBefore = (fxState.fx ?? []).length
+const useRes = handleUseCard(fxState, fxFarmerB.playerId, { cardId: kylin.id, targetIndices: [] })
+const useFx = (fxState.fx ?? []).slice(fxBefore).find((e) => e.kind === 'use')
+assert(!useRes || !('error' in useRes), `后位农民使用【麒麟弓】应被接受（${JSON.stringify(useRes)}，phase=${fxState.turnPhase}，active=${fxState.activeGeneralIndex}）`)
+assert(useFx?.actor === 2, `【麒麟弓】动效归属后位农民（实际 actor=${useFx?.actor}）`)
+
+console.log('[斗地主：独立 playerId 的 AI 接管与击杀归属]')
+// 后位农民（独立 playerId）在 AI 接管时不能因为 playerId 与 AI_PLAYER_ID 不同而卡住
+const aiState2 = createLandlordMatch('landlord', 4345)
+finishDraft(aiState2)
+aiState2.pendingResponseQueue = []
+aiState2.negateWindow = undefined
+aiState2.turnPhase = TurnPhase.ACTION
+aiState2.activeGeneralIndex = 2
+const aiFarmerB = aiState2.generals[2]
+aiFarmerB.hand = [card('ai-kylin', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5, CardCategory.EQUIPMENT, { equipSlot: 'weapon' })]
+const aiActed = aiAct(aiState2, AI_PLAYER_ID)
+assert(aiActed, 'AI 能接管后位农民（独立 playerId）的行动')
+assert((aiState2.fx ?? []).some((e) => e.kind === 'use' && e.actor === 2),
+    'AI 接管后位农民用牌的动效座位为 2')
+
+// 击杀只记到实际击杀者（SP吕蒙/后位农民），不能按阵营/共用 playerId 算到先位农民头上
+const killState = createLandlordMatch('landlord', 4346)
+finishDraft(killState)
+recordKill(killState, killState.generals[2], killState.generals[0])
+const killMetrics = finishGeneralMetrics(killState)
+const bySeat = Object.fromEntries(killMetrics.map((m) => [m.seat, m]))
+assert(bySeat[2]?.kills === 1 && bySeat[1]?.kills === 0,
+    `击杀归属实际击杀者（seat2=${bySeat[2]?.kills}，seat1=${bySeat[1]?.kills}）`)
+assert(ensureBattleStats(killState).cool.kills === 1, '农民阵营总击杀仍为 1')
 
 console.log('[斗地主：飞扬]')
 const landlord = state.generals[0]
@@ -335,6 +383,129 @@ console.log('[选将：场上不重复]')
     const b = landlordPointPick(st, 1, first)
     check('斗地主：同一武将不能被第二席再选走',
         'error' in b && b.error.includes('已被选走'), JSON.stringify(b))
+}
+
+console.log('[斗地主：势桓阶共谋先于跋扈，界孙策保持 4 张并拿到可显示的看破]')
+{
+    const st = createLandlordMatch('farmers', 1391336887, false, false, undefined, false, true)
+    for (const [i, id] of [[0, 'huanjie_shi'], [1, 'sunce_jie'], [2, 'sunjian_shan']] as Array<[number, string]>) {
+        landlordPointPick(st, i, id)
+    }
+    check('斗地主：开局三人各 4 张手牌',
+        st.generals.every((g) => g.hand.length === 4),
+        JSON.stringify(st.generals.map((g) => g.hand.length)))
+    const head = st.pendingResponseQueue[0]
+    check('斗地主：势桓阶准备阶段先询问共谋',
+        head?.type === ResponseType.SKILL_CHOOSE_TARGET && pendingCtx(head).skillId === 'huanjie_shi_gongmou',
+        JSON.stringify(head?.context))
+    handleRespond(st, st.generals[0].playerId, { targetIndex: 1 })
+    check('斗地主：共谋与界孙策交换 4 张，随后跋扈为势桓阶摸第 5 张',
+        st.generals[0].hand.length === 5 && st.generals[1].hand.length === 4 && st.generals[2].hand.length === 4,
+        JSON.stringify(st.generals.map((g) => g.hand.length)))
+    const sc = st.generals[1]
+    check('斗地主：界孙策因共谋获得看破且技能定义可查',
+        (sc.acquiredSkills ?? []).includes('wolong_kanpo') && getSkillDefById('wolong_kanpo')?.name === '看破',
+        JSON.stringify({ acquired: sc.acquiredSkills, def: getSkillDefById('wolong_kanpo') }))
+    const skillFx = (st.fx ?? []).filter((e) => e.kind === 'skill').map((e) => e.skillName)
+    check('最近行动：共谋与跋扈的技能发动都进入动作流',
+        skillFx.includes('共谋') && skillFx.includes('跋扈'), JSON.stringify(skillFx))
+}
+
+console.log('[斗地主：奇策/族荀攸奇策按多方信息选择转化锦囊]')
+{
+    // 修复前 AI 只把奇策当【决斗】，且要求手牌≥2 + 杀数足够（种子 1391336887 势桓阶回合末只剩一张【杀】时永不发动）；
+    // 也不能固定成某一种牌——这里用多组场面验证 AI 会分别选顺/拆/决斗/群伤/桃园/借刀，且候选表同时包含多种锦囊。
+    const qiceBoard = (seed: number, hand: Card[], warmHands: Card[][], skillId = 'xunyou_qice') => {
+        const s = buildMatch(['caocao', 'sunquan', 'sunjian_shan'], ['huanjie_shi', 'guojia', 'machao'], seed)
+        s.generals.forEach((g: any) => { g.hand = []; g.equip = {}; g.judgeZone = []; g.alive = true; g.hp = g.maxHp })
+        const self = s.generals[0]
+        self.acquiredSkills = [skillId]
+        self.hand = hand
+        s.activeGeneralIndex = 0
+        s.activePlayerFaction = Faction.COOL
+        s.attackUsedThisTurn = 99 // 出杀次数已用尽，避免 AI 直接把这张【杀】打出去，测的是奇策本身
+        s.generals[3].hand = warmHands[0] ?? []
+        s.generals[4].hand = warmHands[1] ?? []
+        s.generals[5].hand = warmHands[2] ?? []
+        s.deck = Array.from({ length: 20 }, (_, i) => card(`qice-dk${i}`, BasicCardName.DODGE, CardSuit.HEART, (i % 12) + 1))
+        return s
+    }
+    const qiceProbe = (s: any) => {
+        aiPlayOne(s, AI_PLAYER_ID, true)
+        const keys = ((aiState.collectedPlayOptions ?? []) as Array<{ key?: unknown }>).map((o) => String(o.key))
+        aiState.collectedPlayOptions = null
+        aiPlayOne(s, AI_PLAYER_ID, false)
+        aiRespond(s, AI_PLAYER_ID)
+        const log = s.log.map((l: any) => String(l.text ?? '')).join('\n')
+        return { keys, log }
+    }
+    const mkSlash = (id: string) => card(id, BasicCardName.ATTACK, CardSuit.SPADE, 5)
+    const mkDodge = (id: string) => card(id, BasicCardName.DODGE, CardSuit.HEART, 5)
+
+    // A：距离 1 的敌人有牌 → 顺（其余敌人手里都有杀，决斗命中率低）
+    const a = qiceProbe(qiceBoard(1391336887, [mkSlash('qice-a')],
+        [[mkSlash('xa1'), mkSlash('xa2')], [mkDodge('ya1'), mkSlash('ya2')],
+            [mkDodge('za1'), mkSlash('za2'), mkSlash('za3')]]))
+    check('奇策：手牌仅 1 张【杀】也进入候选表，且同时评估顺/拆/决斗/无中（不再只当【决斗】）',
+        a.keys.includes('skill:qice:steal') && a.keys.includes('skill:qice:dismantle')
+        && a.keys.includes('skill:qice:duel') && a.keys.includes('skill:qice:draw_two'), JSON.stringify(a.keys))
+    check('奇策：距离 1 的敌人有牌时优先【顺手牵羊】', a.log.includes('视为使用顺手牵羊'), a.log)
+
+    // A2：族荀攸的百出奇策共用同一套候选评估
+    const az = qiceProbe(qiceBoard(1391336888, [mkSlash('qice-az')],
+        [[mkSlash('xaz1'), mkSlash('xaz2')], [mkDodge('yaz1'), mkSlash('yaz2')],
+            [mkDodge('zaz1'), mkSlash('zaz2'), mkSlash('zaz3')]], 'xunyou_zu_qice'))
+    check('族荀攸奇策：同样按场面选锦囊，不只固定【决斗】',
+        az.log.includes('视为使用顺手牵羊') && az.keys.includes('skill:qice:dismantle'), az.log)
+
+    // B：顺的距离外有牌、近处敌人手里有杀 → 拆（不能用断言固定为“顺手牵羊”）
+    const b = qiceProbe(qiceBoard(1391336889, [mkSlash('qice-b')],
+        [[mkSlash('tb1'), mkSlash('tb2'), mkSlash('tb3'), mkSlash('tb4')],
+            [mkSlash('ub1'), mkSlash('ub2'), mkSlash('ub3'), mkSlash('ub4')], []]))
+    check('奇策：顺不到时改为【过河拆桥】', !b.keys.includes('skill:qice:steal')
+        && b.keys.includes('skill:qice:dismantle') && b.log.includes('视为使用过河拆桥'), b.log)
+
+    // C：单个残血敌人且手里没有牌 → 决斗必中，用来补刀集火
+    const cs = qiceBoard(1391336890, [mkSlash('qice-c')], [[], [], []])
+    cs.generals[5].hp = 1
+    const c = qiceProbe(cs)
+    check('奇策：敌方空手残血时用【决斗】集火补刀', c.log.includes('视为使用决斗'), c.log)
+
+    // D：多名敌人残血且空手 → 南蛮/万箭群伤
+    const ds = qiceBoard(1391336891, [mkSlash('qice-d')], [[], [], []])
+    ds.generals[3].hp = 1
+    ds.generals[4].hp = 1
+    ds.generals[5].hp = 1
+    const d = qiceProbe(ds)
+    check('奇策：多名残血敌人时选【南蛮入侵】/【万箭齐发】群伤',
+        c.keys.length > 0 && d.keys.includes('skill:qice:barbarians') && d.keys.includes('skill:qice:arrows')
+        && (d.log.includes('视为使用南蛮入侵') || d.log.includes('视为使用万箭齐发')), d.log)
+
+    // E：己方三人受伤、敌人满血且手里有杀 → 桃园结义巩固优势
+    const es = qiceBoard(1391336892, [mkSlash('qice-e')],
+        [[mkSlash('te1'), mkSlash('te2'), mkSlash('te3'), mkSlash('te4')],
+            [mkSlash('ue1'), mkSlash('ue2'), mkSlash('ue3'), mkSlash('ue4')], []])
+    es.generals[0].hp = 2
+    es.generals[1].hp = 1
+    es.generals[2].hp = 2
+    const e = qiceProbe(es)
+    check('奇策：己方多人受伤且敌方满血时选【桃园结义】', e.log.includes('视为使用桃园结义'), e.log)
+
+    // F：远处敌人持连弩、攻击范围内有残血敌人；己方血线低到不能群伤 → 借刀杀人
+    const fs = qiceBoard(1391336893, [mkSlash('qice-f')],
+        [[mkDodge('tf1'), mkSlash('tf2'), mkSlash('tf3'), mkSlash('tf4')],
+            [mkDodge('uf1'), mkSlash('uf2'), mkSlash('uf3'), mkSlash('uf4')],
+            [mkDodge('vf1'), mkSlash('vf2'), mkSlash('vf3'), mkSlash('vf4')]])
+    fs.generals[1].hp = 1
+    fs.generals[2].hp = 1
+    fs.generals[3].equip.weapon = {
+        id: 'qice-crossbow', name: EquipmentCardName.CROSSBOW, suit: CardSuit.CLUB, value: 1,
+        category: CardCategory.EQUIPMENT, equipSlot: 'weapon',
+    } as any
+    fs.generals[4].hp = 1
+    const f = qiceProbe(fs)
+    check('奇策：敌人带武器且可借刀打伤害/卸距离时选【借刀杀人】',
+        f.keys.includes('skill:qice:borrow_sword') && f.log.includes('视为使用借刀杀人'), f.log)
 }
 
 finishChecks('斗地主检查')

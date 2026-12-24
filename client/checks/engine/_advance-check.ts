@@ -140,4 +140,14 @@ for (const seed of [1000, 1001]) {
     check('Worker 回包的决策记录可序列化', recordsSerializable)
 }
 
+// ── 4. 终局发生在单步自动结算内部时不能被误报成套死 ────────────
+// seed 5663：步首 processAutoExecutePending 结算伤害导致主帅阵亡、phase 切到 GAME_OVER；
+// 随后 aiAct 因 phase 不为 PLAYING 返回 false，旧口径把这一拍返回 stuck。
+{
+    const state = createLocalMatch(Faction.WARM, 1003, false, 'brawl')
+    state.phase = GamePhase.GAME_OVER
+    const step = runSelfPlayStep(state, { withPrior: false })
+    check('GAME_OVER 局面推进返回 continue 而不是 stuck', step.outcome === 'continue', `outcome=${step.outcome}`)
+}
+
 finishChecks('推进边界')

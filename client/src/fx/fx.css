@@ -26,6 +26,16 @@
     z-index: 1;
 }
 
+/* InkFX 图集逐帧动效：一张临时 canvas，落点中心对齐 */
+.fx-ink-clip {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    z-index: 2;
+    transition: opacity var(--t0) linear;
+}
+
 /* ── 技能名标签，落在引导线中点 ── */
 .fx-line-tag {
     position: absolute;

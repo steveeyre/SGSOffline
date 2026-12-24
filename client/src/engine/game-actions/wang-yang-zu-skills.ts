@@ -56,7 +56,7 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { registerAutoExecute } from './auto-execute'
 import { registerCardUsedHook } from './card-used-hooks'
 import { askPickCard } from './skill-primitives'
-import { currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, hasSkill, indexOfGeneral, virtualCardRegistry } from './base'
+import { clearCentralMark, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, getCentralCards, hasSkill, indexOfGeneral, markCentralCard, virtualCardRegistry } from './base'
 import { dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { pindianStart } from './pindian'
 import { registerGeneralTriggerHook } from './general-trigger-hooks'
@@ -76,9 +76,6 @@ export function initWangYangZuSkills(d: WangYangZuSkillDeps): void {
 // ─────────────────────────────────────────────────────────────
 
 const BASIC_NAMES = [BasicCardName.ATTACK, BasicCardName.PEACH, BasicCardName.WINE] as const
-
-const ctxOf = (pending: unknown): Record<string, unknown> =>
-    ((pending as { context?: unknown }).context ?? {}) as Record<string, unknown>
 
 function makeVirtualBasic(state: GameState, owner: GeneralInstance, skillId: string, name: string): Card {
     const idx = indexOfGeneral(state, owner)
@@ -162,7 +159,7 @@ const runShengmo: SkillHandler = (state, general) => {
     const round = currentRound(state)
     if (general.shengmoRound === round) return { error: '本轮已发动过【剩墨】' }
     const used = general.shengmoUsedPoints ?? []
-    const pool = state.discard.filter(c => c.discardTurn === state.turnSerial && !used.includes(c.value))
+    const pool = getCentralCards(state).filter(c => !used.includes(c.value))
     if (pool.length === 0) return { error: '【剩墨】：本回合弃牌堆中没有可选择的牌' }
     general.shengmoRound = round
     askPickCard(state, general, ASK_SHENGMO_PICK, '剩墨',
@@ -181,10 +178,11 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_SHENGMO_PICK, ((state, g
     if (di < 0) return
     const card = state.discard[di]
     // 比较点数时把本回合弃牌堆里的牌（含本牌）一起算
-    const turnValues = state.discard.filter(c => c.discardTurn === state.turnSerial).map(c => c.value)
+    const turnValues = getCentralCards(state).map(c => c.value)
     const maxV = Math.max(...turnValues)
     const minV = Math.min(...turnValues)
     state.discard.splice(di, 1)
+    clearCentralMark(card)
     general.hand.push(card)
     general.shengmoUsedPoints = [...(general.shengmoUsedPoints ?? []), card.value]
     addLog(state, `【${getGeneralName(general)}】【剩墨】获得${cardFullName(card)}`)
@@ -235,7 +233,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHENGMO_USE, ((st
                     skillId: ASK_SHENGMO_TARGET, skillName: '剩墨',
                     description: '为视为使用的【杀】选择目标',
                     candidateIndices: cands,
-                    shengmoCardId: vc.id,
+                    wangmingshan_zu_shengmo_cardId: vc.id,
                 },
             })
             return
@@ -253,8 +251,8 @@ function logShengmoFail(state: GameState, general: GeneralInstance, name: string
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_SHENGMO_TARGET, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const vc = virtualCardRegistry.get(String(ctx.shengmoCardId ?? ''))
+    const ctx = pendingCtx(pending)
+    const vc = virtualCardRegistry.get(String(ctx.wangmingshan_zu_shengmo_cardId ?? ''))
     const tIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     const target = tIdx === undefined ? undefined : state.generals[tIdx]
     if (!vc || !target?.alive) return
@@ -395,7 +393,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_KAIJI_USE, ((stat
                 skillId: ASK_KAIJI_TARGET2, skillName: '开济',
                 description: `为${cardFullName(card)}选择目标`,
                 candidateIndices: cands,
-                kaijiCardId: card.id,
+                wangchang_zu_kaiji_cardId: card.id,
             },
         })
         return
@@ -409,8 +407,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_KAIJI_USE, ((stat
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_KAIJI_TARGET2, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const card = state.discard.find(c => c.id === String(ctx.kaijiCardId ?? ''))
+    const ctx = pendingCtx(pending)
+    const card = state.discard.find(c => c.id === String(ctx.wangchang_zu_kaiji_cardId ?? ''))
     const tIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     const target = tIdx === undefined ? undefined : state.generals[tIdx]
     if (!card || !target?.alive) return
@@ -477,10 +475,12 @@ export function maybeYangciJiandzhiEnd(state: GameState, general: GeneralInstanc
         if (state.deck.length === 0) break
         const jc = state.deck.shift()!
         state.discard.push(jc)
+        markCentralCard(state, jc)
         addLog(state, `【${getGeneralName(general)}】【谏直】判定：${cardFullName(jc)}`)
         if (usedSuits.includes(jc.suit)) {
             general.hand.push(jc)
             state.discard.pop()
+            clearCentralMark(jc)
             addLog(state, `【${getGeneralName(general)}】【谏直】将${cardFullName(jc)}分配给自己`)
         } else {
             addLog(state, `【${getGeneralName(general)}】【谏直】判定牌为未使用过的花色，受到1点无来源雷电伤害`)

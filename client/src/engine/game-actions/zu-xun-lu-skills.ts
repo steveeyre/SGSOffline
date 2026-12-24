@@ -68,9 +68,6 @@ export function initXunLuZuSkills(d: XunLuZuSkillDeps): void {
     deps = d
 }
 
-const ctxOf = (pending: unknown): Record<string, unknown> =>
-    ((pending as { context?: unknown }).context ?? {}) as Record<string, unknown>
-
 function makeVirtualCard(
     state: GameState, owner: GeneralInstance, key: string, partial: Partial<Card> & { name: string },
 ): Card {
@@ -229,13 +226,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_BANJI_LE, ((state
         `选择一张手牌当【乐不思蜀】对【${getGeneralName(target)}】使用`, {
             count: 1, mode: 'discard',
             candidateCardIds: general.hand.map(c => c.id),
-            extra: { mandatory: true, banjiTargetIndex: state.activeGeneralIndex },
+            extra: { mandatory: true, xunshuang_zu_banji_targetIndex: state.activeGeneralIndex },
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ASK_BANJI_LE}_pick`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const target = state.generals[Number(ctx.banjiTargetIndex)]
+    const ctx = pendingCtx(pending)
+    const target = state.generals[Number(ctx.xunshuang_zu_banji_targetIndex)]
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择一张手牌' }
     if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择自己的手牌' }
@@ -460,20 +457,20 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_KUQU, ((state, ge
             skillId: `${ASK_KUQU}_target`, skillName: '款曲',
             description: '你手牌数等于体力值：选择一名角色，获得其一张牌，然后其依次执行剩余项',
             candidateIndices: others,
-            kuquRemainItems: remain,
+            lutan_zu_kuqu_remainItems: remain,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ASK_KUQU}_target`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = pendingCtx(pending)
+    const candidates = ctx.candidateIndices ?? []
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (targetIdx === undefined || !candidates.includes(targetIdx)) return { error: '请选择一名合法角色' }
     const target = state.generals[targetIdx]
     if (!target?.alive) return { error: '目标无效' }
     state.pendingResponseQueue.shift()
-    const remain = (ctx.kuquRemainItems as number[] | undefined) ?? []
+    const remain = ctx.lutan_zu_kuqu_remainItems ?? []
     const pool = [...target.hand, ...equipCardsOf(target)]
     if (pool.length === 0) {
         for (const it of remain) kuquApplyItem(state, target, it)
@@ -483,13 +480,13 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ASK_KUQU}_target`, ((
         `选择获得【${getGeneralName(target)}】的一张牌`, {
             count: 1, mode: 'snatch',
             candidateCardIds: pool.map(c => c.id),
-            extra: { allowEquip: true, mandatory: true, kuquTargetIndex: targetIdx, kuquRemainItems: remain },
+            extra: { allowEquip: true, mandatory: true, lutan_zu_kuqu_targetIndex: targetIdx, lutan_zu_kuqu_remainItems: remain },
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ASK_KUQU}_pick`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    const target = state.generals[Number(ctx.kuquTargetIndex)]
+    const ctx = pendingCtx(pending)
+    const target = state.generals[Number(ctx.lutan_zu_kuqu_targetIndex)]
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择一张牌' }
     if (!target?.alive) { state.pendingResponseQueue.shift(); return }
@@ -513,7 +510,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ASK_KUQU}_pick`, ((state,
             }
         }
     }
-    const remain = (ctx.kuquRemainItems as number[] | undefined) ?? []
+    const remain = ctx.lutan_zu_kuqu_remainItems ?? []
     for (const it of remain) kuquApplyItem(state, target, it)
 }) as ResponseHandler)
 
@@ -547,7 +544,7 @@ registerDamageAftershock('afterDamageAliveAsk', 31, ({ state, target, amount }) 
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ANLIU_TARGET, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const maxPicks = Number(ctx.maxPicks ?? 0)
     const picked = ((data.targetIndices ?? []) as number[]).filter((i, k, arr) => arr.indexOf(i) === k).slice(0, maxPicks)
     if (picked.length === 0) return
@@ -573,8 +570,8 @@ function askAnliuDiscardNext(
                         candidateCardIds: pool.map(c => c.id),
                         extra: {
                             allowEquip: true, mandatory: true,
-                            anliuOwnerIndex: indexOfGeneral(state, owner),
-                            anliuPicked: picked, anliuPos: pos, anliuX: x,
+                            lutan_zu_anliu_ownerIndex: indexOfGeneral(state, owner),
+                            lutan_zu_anliu_picked: picked, lutan_zu_anliu_pos: pos, lutan_zu_anliu_x: x,
                         },
                     })
                 return
@@ -588,7 +585,7 @@ function askAnliuDiscardNext(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ASK_ANLIU_TARGET}_discard`, ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择弃置一张牌' }
     const pool = new Set([...general.hand, ...equipCardsOf(general)].map(c => c.id))
@@ -596,10 +593,10 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ASK_ANLIU_TARGET}_discard
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, ids[0])
     if (removed && typeof removed === 'object' && 'error' in removed) return
-    const owner = state.generals[Number(ctx.anliuOwnerIndex)]
-    const picked = (ctx.anliuPicked as number[] | undefined) ?? []
+    const owner = state.generals[Number(ctx.lutan_zu_anliu_ownerIndex)]
+    const picked = ctx.lutan_zu_anliu_picked ?? []
     if (!owner?.alive) return
-    askAnliuDiscardNext(state, owner, picked, Number(ctx.anliuPos ?? 0) + 1, Number(ctx.anliuX ?? picked.length))
+    askAnliuDiscardNext(state, owner, picked, Number(ctx.lutan_zu_anliu_pos ?? 0) + 1, Number(ctx.lutan_zu_anliu_x ?? picked.length))
 }) as ResponseHandler)
 
 void currentRound

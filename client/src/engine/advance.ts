@@ -9,7 +9,7 @@
  * - 需要写对局日志时用 `beforeAiAct` / `afterAiAct` / `onAiAction` 回调，由调用方决定记不记；
  * - 返回值只回答「这一步有没有推进」，可见性判断（新日志、新特效）留给调用方。
  */
-import { GameState, ResponseType } from 'sgsoffline-shared'
+import { Faction, GameState, ResponseType } from 'sgsoffline-shared'
 import { addLog, checkGameOver } from './game-state'
 // 从具体子模块导入，不走 game-actions 桶文件：Worker 里的单步推进不该把整个结算入口拖进来
 import { checkAndOpenNegateWindow, processAutoExecutePending } from './game-actions/skill-core'
@@ -71,6 +71,14 @@ export function resetAdvanceState(): void {
     stalledPending = null
 }
 
+/** 指定 AI 操作方（按同阵营判）是否控制该武将 */
+function aiControlsGeneral(state: GameState, ctx: AdvanceContext, owner: { playerId: string; faction: Faction } | undefined): boolean {
+    if (!owner) return false
+    if (owner.playerId === ctx.aiPlayerId) return true
+    const aiFaction = state.players[ctx.aiPlayerId]?.faction
+    return !!aiFaction && owner.faction === aiFaction
+}
+
 function noteStalledPending(state: GameState, ctx: AdvanceContext): void {
     const front = state.pendingResponseQueue[0]
     if (!front) {
@@ -84,7 +92,7 @@ function noteStalledPending(state: GameState, ctx: AdvanceContext): void {
     stalledPending.steps++
     const owner = state.generals[front.targetGeneralIndex]
     const hopeless = !owner || !owner.alive
-    if (!hopeless && owner.playerId !== ctx.aiPlayerId) return
+    if (!hopeless && !aiControlsGeneral(state, ctx, owner)) return
     if (stalledPending.steps < 3) return
     if (front.type === ResponseType.PEACH_SAVE_ASK && owner && owner.alive) {
         // 濒死询问不能被丢弃：按“无人救援”结算，否则该角色会以 0 体力继续行动
@@ -158,7 +166,7 @@ export function advanceOnce(state: GameState, ctx: AdvanceContext): boolean {
                 ? `${head.type}#${head.targetGeneralIndex}#${pendingCtx(head).dyingGeneralIndex ?? ''}`
                 : ''
             if (head && headKey === frontKeyBefore
-                && state.generals[head.targetGeneralIndex]?.playerId === ctx.aiPlayerId) {
+                && aiControlsGeneral(state, ctx, state.generals[head.targetGeneralIndex])) {
                 try {
                     aiRespond(state, ctx.aiPlayerId)
                 } catch (err) {
@@ -173,11 +181,11 @@ export function advanceOnce(state: GameState, ctx: AdvanceContext): boolean {
             if (head) {
                 const stuckOwner = state.generals[head.targetGeneralIndex]
                 const ownerIsAi = !stuckOwner || !stuckOwner.alive
-                    || stuckOwner.playerId === ctx.aiPlayerId
+                    || aiControlsGeneral(state, ctx, stuckOwner)
                 if (ownerIsAi) {
                     if (head.type === ResponseType.PEACH_SAVE_ASK) {
                         // 濒死询问绝不能被丢弃：按“无人救援”结算，否则该角色会以 0 体力继续行动
-                        handleRespond(state, ctx.aiPlayerId, { action: 'skip_all' })
+                        handleRespond(state, stuckOwner?.playerId ?? ctx.aiPlayerId, { action: 'skip_all' })
                     } else {
                         state.pendingResponseQueue.shift()
                         addLog(state, `【${pendingCtx(head).skillName ?? '待操作'}】无法完成，已自动跳过`)

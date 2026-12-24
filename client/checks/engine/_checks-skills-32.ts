@@ -1,5 +1,5 @@
 /**
- * 条款补断（第十五批）：周处【义烈】、势田丰【死谏】、谋大乔【流离】。
+ * 条款补断（第十五批）：周处【义烈】、势田丰【死谏】。
  *
  * 义烈：「当你需要使用基本牌时（**每种基本牌每轮限一次**），你可以将两张颜色相同的手牌当此牌使用」
  * 死谏：「每回合限两次，当你失去最后一张手牌后，或者当你进入濒死状态时……」
@@ -16,7 +16,6 @@
 import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond } from '../../src/engine/game-actions'
 import { maybeTianfengSijian } from '../../src/engine/game-actions/base'
-import { maybeDaqiaoMouLiuli } from '../../src/engine/game-actions/huanjie-skills'
 import { markYilieUsed, yilieNameFree } from '../../src/engine/game-actions/respond-tail'
 import { getSkillOption } from '../../src/engine/skill-registry'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
@@ -75,42 +74,4 @@ console.log('[势田丰·死谏：每回合限两次]')
     check('死谏：选一项后计 1 次', owner.sijianUsed === 1, `sijianUsed=${owner.sijianUsed}`)
 }
 
-console.log('[谋大乔·流离：没有可转移目标时不该白弃牌]')
-{
-    // 场上除自己外只有【杀】的使用者：攻击范围内没有「另一名其他角色」
-    const s: any = build(['daqiao_mou'], ['caocao'])
-    const self = s.generals[1]
-    const attacker = s.generals[0]
-    s.turnSerial = 2
-    s.pendingResponseQueue = []
-    self.daqiaoMouLiuliTurn = undefined
-    self.liuliMarkSeat = undefined
-    self.hand = [card('ll-h1', BasicCardName.DODGE, CardSuit.HEART, 3)]
-
-    const asked = maybeDaqiaoMouLiuli(s, self, attacker, card('ll-s1', BasicCardName.ATTACK, CardSuit.SPADE, 7))
-    check('流离：攻击范围内没有可转移对象 → 不询问（否则问了也只能白弃一张牌）',
-        asked === false && pendings(s, 'daqiao_mou_liuli') === 0,
-        `asked=${asked} pending=${pendings(s, 'daqiao_mou_liuli')}`)
-
-    // 多一个可转移对象后恢复询问
-    const s2: any = build(['daqiao_mou', 'huatuo'], ['caocao'])
-    const self2 = s2.generals[1]
-    const attacker2 = s2.generals[0]
-    s2.turnSerial = 2
-    s2.pendingResponseQueue = []
-    self2.daqiaoMouLiuliTurn = undefined
-    self2.liuliMarkSeat = undefined
-    self2.hand = [card('ll-h2', BasicCardName.DODGE, CardSuit.HEART, 4)]
-
-    const asked2 = maybeDaqiaoMouLiuli(s2, self2, attacker2, card('ll-s2', BasicCardName.ATTACK, CardSuit.SPADE, 8))
-    check('流离：攻击范围内有另一名其他角色 → 正常询问',
-        asked2 === true && pendings(s2, 'daqiao_mou_liuli') === 1,
-        `asked=${asked2} pending=${pendings(s2, 'daqiao_mou_liuli')}`)
-
-    handleRespond(s2, HUMAN_PLAYER_ID, { action: 'decline' } as any)
-    check('流离：点「不发动」不记次、牌不动',
-        self2.daqiaoMouLiuliTurn === undefined && self2.hand.length === 1,
-        `turn=${self2.daqiaoMouLiuliTurn} hand=${self2.hand.length}`)
-}
-
-finishChecks('条款补断第十五批（义烈 / 死谏 / 流离）')
+finishChecks('条款补断第十五批（义烈 / 死谏）')

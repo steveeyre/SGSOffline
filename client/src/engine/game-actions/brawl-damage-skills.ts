@@ -17,7 +17,7 @@ import { registerDeathRecordedHook, registerDyingDeathInterceptHook } from './dy
 import { engineDeps } from './generals-shared'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, virtualCardRegistry, currentPhaseKey, findCardAnywhere, drawCardsToHand } from './damage'
 import { askPickCard } from './skill-primitives'
-import { clearEquipSlot, currentRound, discardCardsOf, hasSkill, indexOfGeneral, isWithinDistanceOne, recoverHp, detachCardFromHandOrEquip, luansuoCardAsIronChain } from './base'
+import { clearEquipSlot, currentRound, discardCardsOf, getDiscardPileCards, hasSkill, indexOfGeneral, isWithinDistanceOne, recoverHp, detachCardFromHandOrEquip, luansuoCardAsIronChain } from './base'
 import { randomInt, shuffleInPlace } from '../rng'
 import { registerDamagePreventedHook } from './damage-prevented-hooks'
 import { registerNegateCanceledHook, registerSlashDodgedHook, registerCardNullifiedHook, registerCardTargetedHook } from '../rule-hooks'
@@ -679,7 +679,7 @@ export function resolvePangtongShenKunyu(state: GameState, general: GeneralInsta
     if (!hasSkill(general, PANGTONG_KUNYU)) return false
     const pool: Array<{ zone: 'deck' | 'discard'; card: Card }> = []
     for (const c of state.deck) if (isFireDamageCard(c)) pool.push({ zone: 'deck', card: c })
-    for (const c of state.discard) if (isFireDamageCard(c)) pool.push({ zone: 'discard', card: c })
+    for (const c of getDiscardPileCards(state)) if (isFireDamageCard(c)) pool.push({ zone: 'discard', card: c })
     if (pool.length > 0) {
         const pick = pool[randomInt(pool.length)]
         const arr = pick.zone === 'deck' ? state.deck : state.discard
@@ -858,7 +858,7 @@ function maybeZhuzhiSpFengzhiIncrease(state: GameState, receiver: GeneralInstanc
     const key = `${state.turnSerial ?? 0}:${receiverIdx}`
     if ((holder.zhuzhiSpFengzhiKeys ?? []).includes(key)) return
     if (state.pendingResponseQueue.some((p) => {
-        const ctx = (p.context ?? {}) as Record<string, any>
+        const ctx = pendingCtx(p)
         return (ctx.skillId === ZHUZHI_SP_FENGZHI || ctx.skillId === ZHUZHI_SP_FENGZHI_TAKE || ctx.skillId === ZHUZHI_SP_FENGZHI_DISCARD)
             && ctx.zhuzhi_sp_fengzhi_key === key
     })) return
@@ -939,7 +939,7 @@ registerDamagePreventHook('keshou', 70, (ctx) => {
     // 摸一张牌后须能弃置两张牌（手牌或装备区）
     if (ownPickableIds(target, true).length + 1 < 2) return false
     if (state.pendingResponseQueue.some((p) => {
-        const c = (p.context ?? {}) as Record<string, any>
+        const c = pendingCtx(p)
         return c.skillId === CANGCI_QINGYUE && p.targetGeneralIndex === indexOfGeneral(state, target)
     })) return false
     state.pendingResponseQueue.unshift({

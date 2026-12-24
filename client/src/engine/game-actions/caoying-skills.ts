@@ -10,6 +10,7 @@ import {
 import { addLog } from '../game-state'
 import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
+import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import {
@@ -19,9 +20,6 @@ import {
 import { askSkill, chainGeneral, drawForGeneral, loseHp } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathBeforeDiscardHook } from './dying-hooks'
-
-const ctxOf = (pending: unknown): Record<string, any> =>
-    (pending as { context: Record<string, any> }).context
 
 const draw = (state: GameState, general: GeneralInstance, n: number): Card[] => {
     const drawn = drawForGeneral(state, general, n)
@@ -174,7 +172,7 @@ export function maybeCaoyingLingrenUse(
     if (general.lingrenPhaseKey === key) return
     const living = targets.filter(t => t.alive && t !== general)
     if (living.length === 0) return
-    if (state.pendingResponseQueue.some(p => String(ctxOf(p).skillId ?? '').startsWith('caoying_lingren'))) return
+    if (state.pendingResponseQueue.some(p => String(pendingCtx(p).skillId ?? '').startsWith('caoying_lingren'))) return
     general.lingrenPhaseKey = key
     const targetIdx = indexOfGeneral(state, living[0])
     state.pendingResponseQueue.unshift({
@@ -188,26 +186,26 @@ export function maybeCaoyingLingrenUse(
                 { action: 'yes', label: '有基本牌' },
                 { action: 'no', label: '没有基本牌' },
             ],
-            lingrenTargetIndex: targetIdx,
-            lingrenCardId: card.id,
-            lingrenStep: 0,
-            lingrenGuesses: [] as boolean[],
+            caoying_lingren_targetIndex: targetIdx,
+            caoying_lingren_cardId: card.id,
+            caoying_lingren_step: 0,
+            caoying_lingren_guesses: [] as boolean[],
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【凌人】猜测【${getGeneralName(living[0])}】的手牌`)
 }
 
-/** 凌人的三项猜测：同一套处理按 lingrenStep 推进到下一种类别 */
+/** 凌人的三项猜测：同一套处理按 caoying_lingren_step 推进到下一种类别 */
 const lingrenGuess: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const step = (ctx.lingrenStep as number) ?? 0
-    const guesses: boolean[] = [...((ctx.lingrenGuesses as boolean[]) ?? [])]
+    const step = (ctx.caoying_lingren_step as number) ?? 0
+    const guesses: boolean[] = [...((ctx.caoying_lingren_guesses as boolean[]) ?? [])]
     const picked = data.action === 'yes' ? true : data.action === 'no' ? false : undefined
     if (picked === undefined) return
     guesses.push(picked)
-    const targetIdx = ctx.lingrenTargetIndex as number
-    const cardId = ctx.lingrenCardId as string
+    const targetIdx = ctx.caoying_lingren_targetIndex as number
+    const cardId = ctx.caoying_lingren_cardId as string
     if (step + 1 < LINGREN_CATEGORIES.length) {
         const nextCategory = LINGREN_CATEGORIES[step + 1]
         state.pendingResponseQueue.unshift({
@@ -221,10 +219,10 @@ const lingrenGuess: ResponseHandler = (state, general, pending, data) => {
                     { action: 'yes', label: `有${LINGREN_LABELS[nextCategory]}` },
                     { action: 'no', label: `没有${LINGREN_LABELS[nextCategory]}` },
                 ],
-                lingrenTargetIndex: targetIdx,
-                lingrenCardId: cardId,
-                lingrenStep: step + 1,
-                lingrenGuesses: guesses,
+                caoying_lingren_targetIndex: targetIdx,
+                caoying_lingren_cardId: cardId,
+                caoying_lingren_step: step + 1,
+                caoying_lingren_guesses: guesses,
             },
         })
         return
@@ -296,14 +294,14 @@ export function maybeXingshangOnDeath(state: GameState, dying: GeneralInstance):
         if (!owner.alive || owner === dying) continue
         if (!hasSkill(owner, 'caoying_xingshang')) continue
         if (!hasCardInArea(dying)) continue
-        if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'caoying_xingshang')) continue
+        if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'caoying_xingshang')) continue
         askSkill(state, owner, 'caoying_xingshang', '行殇',
             `获得【${getGeneralName(dying)}】的所有牌`, { caopi_jie_xingshang_targetIndex: indexOfGeneral(state, dying) }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【行殇】`)
     }
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoying_xingshang', ((state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const dying = state.generals[(ctx.caopi_jie_xingshang_targetIndex as number) ?? -1]
@@ -332,7 +330,7 @@ export function maybeQiaoshiEndPhase(state: GameState, turnOwner: GeneralInstanc
         if (!hasSkill(owner, 'xiahoushi_qiaoshi')) continue
         if (owner.qiaoshiDisabledRound !== undefined && owner.qiaoshiDisabledRound === (state.roundSerial ?? 0)) continue
         if (state.deck.length === 0) continue
-        if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'xiahoushi_qiaoshi')) continue
+        if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'xiahoushi_qiaoshi')) continue
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: indexOfGeneral(state, owner),

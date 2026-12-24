@@ -257,7 +257,9 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                                         cardId: card.id,
                                         generalIndex: idx,
                                     })}>
-                                    {name} - {suitSymbol(card.suit)}{valueName(card.value)}{label === '无懈' ? '无懈' : `无懈（${label}）`}
+                                    {name} - {suitSymbol(card.suit)}{valueName(card.value)}{label === '无懈'
+                                        ? '无懈'
+                                        : `${cardNameOf(card.name)}当无懈（${label}）`}
                                 </button>
                             )),
                         ]

@@ -14,7 +14,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { hasSkill, indexOfGeneral } from './base'
+import { clearCentralMark, getCentralCards, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDyingQueueHook } from './dying-hooks'
 
@@ -23,7 +23,7 @@ function maybeLingshuDamageGain(state: GameState, general: GeneralInstance): voi
     if (!general.alive || !hasSkill(general, 'chunyuqiong_mou_lingshu')) return
     if (general.lingshuTurn === state.turnSerial) return
     general.lingshuTurn = state.turnSerial
-    const pool = state.discard.filter(c => c.discardTurn === state.turnSerial)
+    const pool = getCentralCards(state)
     if (pool.length === 0) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -40,11 +40,12 @@ function maybeLingshuDamageGain(state: GameState, general: GeneralInstance): voi
 const confirmLingshuDamageGain: ResponseHandler = (state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const pool = state.discard.filter(c => c.discardTurn === state.turnSerial)
+    const pool = getCentralCards(state)
     if (pool.length === 0) return
     const card = pool[randomInt(pool.length)]
     const idx = state.discard.indexOf(card)
     if (idx >= 0) state.discard.splice(idx, 1)
+    clearCentralMark(card)
     general.hand.push(card)
     addLog(state, `【${getGeneralName(general)}】【领戍】获得本回合进入弃牌堆的${cardFullName(card)}`)
 }

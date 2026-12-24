@@ -57,11 +57,6 @@
    "reason": "missing-id"
   },
   {
-   "id": "chengyu_benyu",
-   "name": "贲育",
-   "reason": "missing-id"
-  },
-  {
    "id": "chenqun_sp_dingpin",
    "name": "定品",
    "reason": "missing-id"
@@ -117,8 +112,8 @@
    "reason": "missing-id"
   },
   {
-   "id": "guanyu_mou_duoshou",
-   "name": "夺首",
+   "id": "guanyu_mou_guanwu",
+   "name": "冠武",
    "reason": "missing-id"
   },
   {
@@ -277,7 +272,7 @@
    "reason": "missing-id"
   },
   {
-   "id": "luxun_mou_zhubei",
+   "id": "luxun_shan_zhubei",
    "name": "逐北",
    "reason": "missing-id"
   },
@@ -287,23 +282,13 @@
    "reason": "missing-id"
   },
   {
-   "id": "luzhi_weijing",
-   "name": "卫境",
-   "reason": "missing-id"
-  },
-  {
    "id": "lvbu_mou_wushuang",
    "name": "无双",
    "reason": "missing-id"
   },
   {
-   "id": "lvmeng_mou_dujiang",
-   "name": "渡江",
-   "reason": "missing-id"
-  },
-  {
-   "id": "lvmeng_sp_botu",
-   "name": "博图",
+   "id": "lvmeng_mou_hengye",
+   "name": "横野",
    "reason": "missing-id"
   },
   {
@@ -704,11 +689,6 @@
   {
    "id": "zhaoyun_shi_wuyi",
    "name": "武翊",
-   "reason": "missing-id"
-  },
-  {
-   "id": "zhenji_qingguo",
-   "name": "倾国",
    "reason": "missing-id"
   },
   {

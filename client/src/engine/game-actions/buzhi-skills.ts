@@ -23,7 +23,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
 import { currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral } from './base'
-import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { askChooseTarget, dealDamage, drawForGeneral, loseHp, registerDamageHook, registerDamageInterceptHook, removeCardFromHandOrEquip } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { askPickCard } from './skill-primitives'
 
@@ -41,6 +41,13 @@ let deps: BuzhiSkillDeps = { useVirtualSlash: () => ({ error: '技能依赖未�
 
 export function initBuzhiSkills(d: Partial<BuzhiSkillDeps>): void {
     deps = { ...deps, ...d }
+    // 斩钉：造成伤害后调整手牌至手牌上限
+    registerDamageHook((state, _attacker, _target, amount, info) => {
+        maybeZhandingHit(state, info?.cardId)
+        return amount
+    })
+    // 藏心②：红桃牌伤害拦截
+    registerDamageInterceptHook(({ state, target }) => maybeCangxinPrevent(state, target))
 }
 
 /** 装备区是否有牌（用于定叛目标筛选） */

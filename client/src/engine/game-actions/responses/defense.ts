@@ -16,12 +16,12 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|chengyu_benyu_discard': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-        // 文本：弃置「至少 X+1 张手牌」。X 为伤害来源手牌数，必须弃够才造成伤害；
-        // 并且只能弃手牌（原实现走 removeCardFromHandOrEquip，装备区的牌也能被弃掉）。
-        const need = ((ctx.chengyu_benyu_attackerHandCount as number) ?? 0) + 1
+        const byX = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
+        const need = general.hand.length - byX
+        if (need <= 0) return { error: '【贲育】：当前手牌数已不大于X' }
         const handIds = cardIds.filter(id => general.hand.some(c => c.id === id))
-        if (handIds.length < need) {
-            return { error: `【贲育】：需弃置至少${need}张手牌` }
+        if (handIds.length !== need) {
+            return { error: `【贲育】：需弃置${need}张手牌以将手牌数调整至${byX}张` }
         }
         if (handIds.length !== cardIds.length) {
             return { error: '【贲育】：只能弃置手牌' }
@@ -36,7 +36,34 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
             state.discard.push(removed)
             discarded++
         }
-        addLog(state, `【${getGeneralName(general)}】【贲育】弃置${discarded}张手牌`)
+        addLog(state, `【${getGeneralName(general)}】【贲育】将手牌数调整至${general.hand.length}张，弃置${discarded}张手牌`)
+        if (discarded >= need && src?.alive) dealDamage(state, general, src, 1)
+        return
+    },
+    'SKILL_PICK_CARD|chengyu_sp_benyu_discard': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+        const byX = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
+        const need = general.hand.length - byX
+        if (need <= 0) return { error: '【贲育】：当前手牌数已不大于X' }
+        const handIds = cardIds.filter(id => general.hand.some(c => c.id === id))
+        if (handIds.length !== need) {
+            return { error: `【贲育】：需弃置${need}张手牌以将手牌数调整至${byX}张` }
+        }
+        if (handIds.length !== cardIds.length) {
+            return { error: '【贲育】：只能弃置手牌' }
+        }
+        state.pendingResponseQueue.shift()
+        const src = state.generals[ctx.chengyu_benyu_sourceIndex as number]
+        let discarded = 0
+        for (const id of handIds) {
+            const idx = general.hand.findIndex(c => c.id === id)
+            if (idx < 0) continue
+            const removed = general.hand.splice(idx, 1)[0]
+            state.discard.push(removed)
+            discarded++
+        }
+        addLog(state, `【${getGeneralName(general)}】【贲育】将手牌数调整至${general.hand.length}张，弃置${discarded}张手牌`)
         if (discarded >= need && src?.alive) dealDamage(state, general, src, 1)
         return
     },
@@ -47,13 +74,29 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const need = Math.min(general.hand.length, ((ctx.chengyu_benyu_attackerHandCount as number) ?? 0) + 1)
+        const byX = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
+        const need = general.hand.length - byX
         if (need <= 0) return
         askPickCard(state, general, 'chengyu_benyu_discard', '贲育',
-            `弃置${need}张手牌，然后对伤害来源造成1点伤害`,
+            `弃置${need}张手牌，将手牌数调整至${byX}张，然后对伤害来源造成1点伤害`,
             { count: need, mode: 'discard', extra: {
                 chengyu_benyu_sourceIndex: ctx.chengyu_benyu_sourceIndex,
-                // 结算端要靠这个算「至少 X+1 张」；漏传会退化成只需要 1 张
+                chengyu_benyu_attackerHandCount: ctx.chengyu_benyu_attackerHandCount,
+            } })
+        return
+    },
+    'SKILL_ACTIVATE_CONFIRM|chengyu_sp_benyu_discard': (state, general, pending, data) => {
+        const action = data.action as string | undefined
+        const ctx = pendingCtx(pending)
+        state.pendingResponseQueue.shift()
+        if (action !== 'confirm') return
+        const byX = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
+        const need = general.hand.length - byX
+        if (need <= 0) return
+        askPickCard(state, general, 'chengyu_sp_benyu_discard', '贲育',
+            `弃置${need}张手牌，将手牌数调整至${byX}张，然后对伤害来源造成1点伤害`,
+            { count: need, mode: 'discard', extra: {
+                chengyu_benyu_sourceIndex: ctx.chengyu_benyu_sourceIndex,
                 chengyu_benyu_attackerHandCount: ctx.chengyu_benyu_attackerHandCount,
             } })
         return
@@ -65,11 +108,36 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
         const x = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
-        const need = Math.min(5, Math.max(0, x - general.hand.length))
+        const target = Math.min(5, x)
+        const need = Math.max(0, target - general.hand.length)
         if (need > 0) {
             const n = drawCardsForGeneral(state, general, need)
             addLog(state, `【${getGeneralName(general)}】发动【贲育】，摸${n}张牌`)
         }
+        return
+    },
+    'SKILL_ACTIVATE_CONFIRM|chengyu_sp_benyu_draw': (state, general, pending, data) => {
+        const action = data.action as string | undefined
+        const ctx = pendingCtx(pending)
+        state.pendingResponseQueue.shift()
+        if (action !== 'confirm') return
+        const x = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
+        const need = Math.max(0, x - general.hand.length)
+        if (need > 0) {
+            const n = drawCardsForGeneral(state, general, need)
+            addLog(state, `【${getGeneralName(general)}】发动【贲育】，摸${n}张牌`)
+        }
+        return
+    },
+    'SKILL_ACTIVATE_CONFIRM|chengyu_sp_benyu_seal': (state, general, pending, data) => {
+        const action = data.action as string | undefined
+        const ctx = pendingCtx(pending)
+        state.pendingResponseQueue.shift()
+        if (action !== 'confirm') return
+        const src = state.generals[ctx.chengyu_benyu_sourceIndex as number]
+        if (!src?.alive) return
+        src.allSkillsDisabled = true
+        addLog(state, `【${getGeneralName(general)}】【贲育】令【${getGeneralName(src)}】所有技能无效直至本回合结束`)
         return
     },
 

@@ -48,6 +48,10 @@
         "note": "决策 A/B（候选可重放、配对推演确定、斩杀优于过牌）"
     },
     {
+        "entry": "checks/engine/_decision-bench-check.ts",
+        "note": "冻结决策基准集（快照 JSON 往返、重放复现当选、评测不改局面、汇总口径）"
+    },
+    {
         "entry": "checks/engine/_checks-lidian.ts",
         "note": "李典 / 界李典（忘隙分歧、池归属）"
     },
@@ -402,8 +406,8 @@
         "note": "援资/烈节（卫兹）、祸首/再起（界孟获）、流转/铸币（刘巴）"
     },
     {
-        "entry": "checks/engine/_checks-luxun-mou.ts",
-        "note": "诱进/待劳/逐北（谋陆逊）"
+        "entry": "checks/engine/_checks-luxun-shan.ts",
+        "note": "诱进/待劳/逐北（闪陆逊）"
     },
     {
         "entry": "checks/engine/_checks-zhangyu.ts",
@@ -819,7 +823,23 @@
     },
     {
         "entry": "checks/engine/_checks-skills-32.ts",
-        "note": "条款补断（第十五批）：周处【义烈】、势田丰【死谏】、谋大乔【流离】。"
+        "note": "条款补断（第十五批）：周处【义烈】、势田丰【死谏】。"
+    },
+    {
+        "entry": "checks/engine/_checks-five-new-generals.ts",
+        "note": "乱斗池五名新武将：陈祗【权势/仇隙】、谋陈琳【邀作/撰文】、谋关羽【冠武/威势/倨傲】、谋骆统【举策/抗明】、谋吕蒙【横野/英博】。"
+    },
+    {
+        "entry": "checks/engine/_checks-dianwei-mou.ts",
+        "note": "乱斗池新武将：谋典韦【狂战/亢勇】。"
+    },
+    {
+        "entry": "checks/engine/_checks-luxun-mou.ts",
+        "note": "乱斗池新武将：谋陆逊【隽谋/绽炎】。"
+    },
+    {
+        "entry": "checks/engine/_checks-yangfeng.ts",
+        "note": "乱斗池新武将：杨奉【血途/威命】，并校验谋杨奉体力改为 3。"
     },
     {
         "entry": "checks/engine/_checks-spec-optional.ts",
@@ -947,7 +967,7 @@
     },
     {
         "entry": "checks/engine/_checks-spec-optional-32.ts",
-        "note": "「可选」维度补强第三十二批（F-539）：诱进（谋陆逊）点不发动后的副作用。"
+        "note": "「可选」维度补强第三十二批（F-539）：诱进（闪陆逊）点不发动后的副作用。"
     },
     {
         "entry": "checks/engine/_checks-spec-optional-33.ts",
@@ -1128,5 +1148,10 @@
     {
         "entry": "checks/engine/_checks-sunluban-jie.ts",
         "note": "乱斗池断言：界孙鲁班（谮毁/骄矜）。"
+    },
+    {
+        "entry": "checks/engine/_checks-coop-new-generals.ts",
+        "note": "乱斗池断言：协力机制、谋张飞（咆哮/协击）、谋赵云（龙胆/积著）、杨婉（诱言/追还）、谋杨婉（暝眩/陷仇）。"
     }
 ]
+

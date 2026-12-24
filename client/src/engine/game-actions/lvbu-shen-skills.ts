@@ -35,7 +35,7 @@ import { registerSlashConversion } from './legal-gates'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { clearEquipSlot, currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral, recoverHp } from './base'
+import { clearEquipSlot, currentPhaseKey, discardCardsOf, getDiscardPileCards, hasSkill, indexOfGeneral, recoverHp } from './base'
 import { registerArmorIgnore } from './damage-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 
@@ -201,8 +201,11 @@ export function maybeWuqianEndFetch(state: GameState, general: GeneralInstance):
         card = state.deck.splice(deckIdx, 1)[0]
         fromDeck = true
     } else {
-        const discardIdx = state.discard.findIndex(isDamageCard)
-        if (discardIdx >= 0) card = state.discard.splice(discardIdx, 1)[0]
+        const discardCard = getDiscardPileCards(state).find(isDamageCard)
+        if (discardCard) {
+            const discardIdx = state.discard.findIndex(c => c.id === discardCard.id)
+            if (discardIdx >= 0) card = state.discard.splice(discardIdx, 1)[0]
+        }
     }
     if (!card) return
     general.hand.push(card)

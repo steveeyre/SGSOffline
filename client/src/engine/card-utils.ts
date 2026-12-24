@@ -1,7 +1,7 @@
 import { BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, GeneralInstance, TrickCardName } from 'sgsoffline-shared'
 // 与 card-name-length 互相引用：两边都只在函数体里用对方的导出，不在模块顶层求值
 import { cardNameLength, cardNameLengthOf } from './card-name-length'
-import { generalHasSkill as hasSkillId, skillKingdomAllowed } from './skill-state'
+import { generalHasSkill as hasSkillId, kingdomOfGeneral, skillKingdomAllowed } from './skill-state'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
 
 const CARD_DISPLAY: Record<string, string> = {
@@ -39,6 +39,9 @@ export function cardDisplayName(card: { name: string }): string {
 export function cardNameOf(name: string): string {
     return CARD_DISPLAY[name] ?? name
 }
+
+/** 全部牌面中文名：日志精简时用来分辨【牌名】与角色名 / 技能名 */
+export const CARD_DISPLAY_NAMES: ReadonlySet<string> = new Set(Object.values(CARD_DISPLAY))
 
 export function suitSymbol(suit: CardSuit): string {
     return { spade: '♠', heart: '♥', club: '♣', diamond: '♦', none: '' }[suit] ?? suit
@@ -160,10 +163,32 @@ export function canUseJushouAsNegate(general: GeneralInstance): boolean {
     return Object.values(general.equip).some(c => !!c)
 }
 
-/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途 / 承启 / 据守） */
+function cardColorOf(card: Card): 'red' | 'black' | undefined {
+    if (card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND) return 'red'
+    if (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB) return 'black'
+    return undefined
+}
+
+/**
+ * 坠庭（刘协主公技）：一张锦囊牌对主公刘协生效前，其他群势力角色可用一张同色手牌当【无懈可击】。
+ * 仅对目标为拥有【坠庭】的主公本人的锦囊窗口生效。
+ */
+export function canLiuxieZhuitingNegateCard(state: GameState, general: GeneralInstance, card: Card): boolean {
+    if (!general.alive || card.name === TrickCardName.NEGATE) return false
+    const nw = state.negateWindow
+    if (!nw?.trickCardColor) return false
+    const lord = state.generals.find(g => g.alive && hasSkillId(g, 'liuxie_zhuiting'))
+    if (!lord || nw.trickTargetIndex !== state.generals.indexOf(lord)) return false
+    if (general === lord) return false
+    if (kingdomOfGeneral(general) !== 'qun') return false
+    return cardColorOf(card) === nw.trickCardColor
+}
+
+/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途 / 承启 / 据守 / 坠庭） */
 export function canRespondNegate(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive) return false
     if (general.hand.some(c => canPlayAsNegate(general, c))) return true
+    if (general.hand.some(c => canLiuxieZhuitingNegateCard(state, general, c))) return true
     // 辟奇（闪邓艾）：被授权的目标及相邻角色可用【闪】当【无懈可击】
     if (state.negateWindow?.pibiSeats?.includes(state.generals.indexOf(general))
         && general.hand.some(c => c.name === BasicCardName.DODGE)) return true

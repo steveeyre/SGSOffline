@@ -25,6 +25,8 @@ import {
     syncCardState,
 } from './game-actions'
 import { checkGameOver, toClientView } from './game-state'
+import { ensureBattleStats } from './combat-stats'
+import { finishGeneralMetrics } from './general-metrics'
 import { advanceOnce, resetAdvanceState } from './advance'
 import { exportSessionContext, importSessionContext } from './session-context'
 import { engineWorkerReady, runStepInWorker } from './worker-client'
@@ -42,7 +44,7 @@ import {
     resumeMatchLog, type DecisionCandidate, type DecisionSnapshot, type MatchLogRecord,
 } from './match-log'
 import { rebuildTeachTable, refreshTeachTable } from './teach-store'
-import { buildBugBundle, captureBugStep, downloadBugBundle, type BugAnchor } from './bug-report'
+import { buildBugBundle, buildBugReportMarkdown, captureBugStep, downloadBugBundle, type BugAnchor } from './bug-report'
 import { aiLandlordDraft } from '../modes/FightTheLandlord/landlord-draft'
 import {
     createLandlordMatch, landlordConfirmPick, landlordPickGeneral, landlordPointPick,
@@ -84,7 +86,8 @@ let rogueSession: { session: BattleSession; onEnd: (result: BattleResult) => voi
  * 左右手对弈时没有固定的“我”，按待响应方 → 出牌武将 → 当前行动方的顺序推断。
  */
 function actorId(state: GameState, payload?: { generalIndex?: number }): string {
-    if (!hotseatMode) return HUMAN_PLAYER_ID
+    // 优先落到真正操作的武将座位：斗地主两名农民各有独立 playerId，
+    // 不能再一律返回 HUMAN_PLAYER_ID，否则后位农民的动作会被引擎判成“不是你的阶段”。
     if (typeof payload?.generalIndex === 'number' && state.generals[payload.generalIndex]) {
         return state.generals[payload.generalIndex].playerId
     }
@@ -95,6 +98,7 @@ function actorId(state: GameState, payload?: { generalIndex?: number }): string 
     }
     const active = state.generals[state.activeGeneralIndex]
     if (active) return active.playerId
+    if (!hotseatMode) return HUMAN_PLAYER_ID
     return state.factionPlayerIds[state.activePlayerFaction]
 }
 
@@ -192,8 +196,9 @@ export function getCoachSuggestions(): CoachSuggestion[] {
     if (state.turnPhase !== TurnPhase.ACTION || state.negateWindow) return []
     if (state.pendingResponseQueue.length > 0) return []
     const active = state.generals[state.activeGeneralIndex]
-    if (!active || active.playerId !== HUMAN_PLAYER_ID) return []
-    return listPlayOptions(state, HUMAN_PLAYER_ID)
+    const humanFaction = state.players[HUMAN_PLAYER_ID]?.faction
+    if (!active || !humanFaction || active.faction !== humanFaction) return []
+    return listPlayOptions(state, active.playerId)
         .map((option) => ({ ...option, label: describeOption(option.key) }))
         .sort((a, b) => b.turnValue - a.turnValue || b.score - a.score)
         .slice(0, 6)
@@ -974,11 +979,29 @@ function finishIfOver(state: GameState): boolean {
         active.onEnd(result)
         return true
     }
-    if (state.phase === GamePhase.GAME_OVER) return true
+    if (state.phase === GamePhase.GAME_OVER) {
+        // 引擎在死亡结算中直接判终局（主公/主帅阵亡插入结算）时，这里补写胜方与战绩
+        if (!state.gameOverSettled) {
+            state.gameOverSettled = true
+            const over = checkGameOver(state)
+            const winner = state.winnerFaction ?? over.winnerFaction ?? null
+            state.winnerFaction = winner ?? undefined
+            useGameStore.getState().setWinnerFaction(winner)
+            finishMatchLog(winner)
+            recordLocalResult(state, winner)
+            rebuildTeachTable()
+            clearResumeSave()
+            logPerfSummary('match')
+        }
+        return true
+    }
     if (state.phase !== GamePhase.PLAYING) return false
     const over = checkGameOver(state)
     if (!over.over) return false
     state.phase = GamePhase.GAME_OVER
+    state.winnerFaction = over.winnerFaction
+    state.gameOverReason = over.reason
+    state.gameOverSettled = true
     useGameStore.getState().setWinnerFaction(over.winnerFaction ?? null)
     finishMatchLog(over.winnerFaction ?? null)
     recordLocalResult(state, over.winnerFaction ?? null)
@@ -1189,7 +1212,7 @@ export const RESUME_KEY = 'sgsoffline.resumeMatch.v1'
  * 存档契约版本：`pending.context` / state 字段改名、增删都要 bump，旧存档按版本校验直接丢弃。
  * 导出给检查用——检查里写死版本号会在下一次 bump 时静默变成「过期契约」测试。
  */
-export const RESUME_VERSION = 59
+export const RESUME_VERSION = 78
 
 export interface ResumeSave {
     version: number
@@ -1221,6 +1244,21 @@ export interface ResumeInfo {
 
 /** 终局落一处结果存档：结算页刷新后靠它恢复胜负（实现见 match-result.ts） */
 export function recordLocalResult(state: GameState, winnerFaction: Faction | null): void {
+    // 结算页要展示「本局高光武将」的个人数据（尤其斗地主两名农民各有独立战绩）；
+    // 在生成终局存档前把按座位的指标快照写进 battleStats，刷新结算页也不会丢。
+    const stats = ensureBattleStats(state)
+    stats.bySeat = {}
+    for (const m of finishGeneralMetrics(state)) {
+        stats.bySeat[m.seat] = {
+            seat: m.seat,
+            kills: m.kills,
+            damageToEnemy: m.damageToEnemyIn + m.damageToEnemyOut,
+            healing: m.healingSelfIn + m.healingSelfOut + m.healingAllyIn + m.healingAllyOut,
+            assists: m.assistIn + m.assistOut,
+            selfDraws: m.selfDrawIn + m.selfDrawOut,
+            skillUses: m.skillUses,
+        }
+    }
     recordLastResult(state, winnerFaction, {
         seed: getRandomSeed(),
         mode: state.mode ?? GameMode.CLASSIC,
@@ -1370,6 +1408,15 @@ export function exportLocalBugBundle(anchor?: BugAnchor | null): string | null {
     const bundle = buildBugBundle(state, exportCurrentMatchLog(), anchor ?? null)
     if (!bundle) return null
     return downloadBugBundle(bundle)
+}
+
+/** 报 bug（复制版）：拼出带用户描述、种子与对局上下文的 Markdown，由界面复制到剪贴板 */
+export function buildLocalBugReportMarkdown(anchor?: BugAnchor | null, description = ''): string | null {
+    const state = activeGame
+    if (!state) return null
+    const bundle = buildBugBundle(state, exportCurrentMatchLog(), anchor ?? null)
+    if (!bundle) return null
+    return buildBugReportMarkdown(bundle, state, description)
 }
 
 function nicknameForResume(save: ResumeSave): string {

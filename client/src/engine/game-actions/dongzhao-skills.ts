@@ -31,11 +31,12 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    checkTuntian, clearEquipSlot, hasCardInArea, hasSkill, indexOfGeneral, triggerXiaoji,
+    checkTuntian, clearEquipSlot, getDiscardPileCards, hasCardInArea, hasSkill, indexOfGeneral, triggerXiaoji,
 } from './base'
 import { drawForGeneral } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import { askPickCard } from './skill-primitives'
+import { pendingCtx } from '../pending-context'
 
 export const MIAOLUE = 'dongzhao_miaolue'
 export const YINGJIA = 'dongzhao_yingjia'
@@ -125,7 +126,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_MIAOLUE, ((state,
     }
     const want = action
     const fromDeck = state.deck.findIndex(c => c.name === want)
-    const fromDiscard = fromDeck < 0 ? state.discard.findIndex(c => c.name === want) : -1
+    const discardCard = fromDeck < 0 ? getDiscardPileCards(state).find(c => c.name === want) : undefined
+    const fromDiscard = discardCard ? state.discard.findIndex(c => c.id === discardCard.id) : -1
     if (fromDeck < 0 && fromDiscard < 0) {
         addLog(state, `【${getGeneralName(general)}】【妙略】牌堆与弃牌堆里没有【${{ dismantle: '过河拆桥', negate: '无懈可击', draw_two: '无中生有' }[want] ?? want}】，改摸两张牌`)
         const drawn = drawForGeneral(state, general, 2)
@@ -186,9 +188,9 @@ export function executeDeferredMantian(
 
 /** 取牌：董昭从目标区域内拿走一张，然后必须交给其一张手牌 */
 registerSkillResponse(ResponseType.TRICK_TARGET_CARD_PICK, 'dongzhao_mantian_pick', ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
-    const target = state.generals[(ctx.targetIndex as number) ?? -1]
-    const rest = (ctx.dongzhao_mantian_pick_rest as number[]) ?? []
+    const ctx = pendingCtx(pending)
+    const target = state.generals[ctx.targetIndex ?? -1]
+    const rest = ctx.dongzhao_mantian_pick_rest ?? []
     if (!target?.alive) {
         state.pendingResponseQueue.shift()
         pushMantianStep(state, general, rest[0] ?? -1, rest.slice(1))
@@ -242,9 +244,9 @@ registerSkillResponse(ResponseType.TRICK_TARGET_CARD_PICK, 'dongzhao_mantian_pic
 
 /** 交牌：交给该目标一张手牌，然后处理下一个目标 */
 registerSkillResponse(ResponseType.SKILL_GIVE_CARDS, 'dongzhao_mantian_give', ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
-    const target = state.generals[(ctx.targetIndex as number) ?? -1]
-    const rest = (ctx.dongzhao_mantian_pick_rest as number[]) ?? []
+    const ctx = pendingCtx(pending)
+    const target = state.generals[ctx.targetIndex ?? -1]
+    const rest = ctx.dongzhao_mantian_pick_rest ?? []
     state.pendingResponseQueue.shift()
     const given: Card[] = []
     for (const id of (data.cardIds ?? []).slice(0, 1)) {
@@ -316,7 +318,6 @@ export function maybeDongzhaoYingjia(state: GameState): boolean {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhao_yingjia', ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') {
         advanceTurnGuardedImpl(state)
@@ -332,12 +333,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhao_yingjia', (
         count: 1,
         mode: 'discard',
         candidateCardIds: ids,
-        extra: { endPhaseSkill: true, dongzhao_yingjia_candidates: ctx.dongzhao_yingjia_candidates },
+        extra: { endPhaseSkill: true, dongzhao_yingjia_candidates: pendingCtx(pending).dongzhao_yingjia_candidates },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, PICK_YINGJIA_COST, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const id = (data.cardIds ?? [])[0]
     const idx = id ? general.hand.findIndex(c => c.id === id) : -1
@@ -346,7 +347,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, PICK_YINGJIA_COST, ((state, 
         state.discard.push(card)
         addLog(state, `【${getGeneralName(general)}】【迎驾】弃置${cardFullName(card)}`)
     }
-    const candidates = (ctx.dongzhao_yingjia_candidates as number[]) ?? []
+    const candidates = ctx.dongzhao_yingjia_candidates ?? []
     if (candidates.length === 0) {
         advanceTurnGuardedImpl(state)
         return
@@ -365,8 +366,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, PICK_YINGJIA_COST, ((state, 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, PICK_YINGJIA_TARGET, ((state, general, pending, data) => {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
-    const idx = (data.targetIndex as number | undefined)
+    const ctx = pendingCtx(pending)
+    const idx = data.targetIndex
         ?? (data.targetIndices as number[] | undefined)?.[0]
     if (idx === undefined || !state.generals[idx]?.alive) return { error: '请选择一名存活角色' }
     state.pendingResponseQueue.shift()

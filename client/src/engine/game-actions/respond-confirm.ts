@@ -15,7 +15,7 @@ import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
 import { applyIronChainHooks } from '../rule-hooks'
 import { isSkillSuppressedByWansha } from '../skill-state'
-import { checkTuntian, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason , hasWushuangSkill } from './base'
+import { checkTuntian, clearCentralMark, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { shushangCandidates } from './rogue-skills'
 import { runDyingDeathInterceptHooks } from './dying-hooks'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou } from './damage'
@@ -540,6 +540,7 @@ export function respondTrickTargetCardPick(
         triggerLianying(state, pickTarget)
         if (ctx.trickType === 'dismantle') {
             state.discard.push(card)
+            markCentralCard(state, card)
             addLog(state, `【${pickerName}】【${trickLabel}】弃了【${targetName}】的手牌${cardFullName(card)}`)
             checkMingzhe(state, pickTarget, card)
             maybeZongxuan(state, pickTarget, [card])
@@ -565,6 +566,7 @@ export function respondTrickTargetCardPick(
         pickedCard = equipCard
         if (ctx.trickType === 'dismantle') {
             state.discard.push(equipCard)
+            markCentralCard(state, equipCard)
             triggerNishou(state, pickTarget, equipCard)
             addLog(state, `【${pickerName}】【${trickLabel}】弃了【${targetName}】的装备${cardFullName(equipCard)}`)
             checkMingzhe(state, pickTarget, equipCard)
@@ -587,6 +589,7 @@ export function respondTrickTargetCardPick(
         pickedCard = judgeCard
         if (ctx.trickType === 'dismantle') {
             state.discard.push(judgeCard)
+            markCentralCard(state, judgeCard)
             addLog(state, `【${pickerName}】【${trickLabel}】弃了【${targetName}】判定区的【${judgeName}】`)
             maybeZongxuan(state, pickTarget, [judgeCard])
         } else {
@@ -828,6 +831,7 @@ function respondPeachSaveAskInner(
         })) return
         targetGeneral.hand.splice(lsIdx, 1)
         state.discard.push(lsCard)
+        markCentralCard(state, lsCard)
         markBasicUsed(targetGeneral, BasicCardName.PEACH)
         recoverHp(state, dyingGeneral, 1); if (dyingGeneral.hp > 0) triggerJuejing(state, dyingGeneral, 'leave')
         addLog(state, `【${getGeneralName(targetGeneral)}】【领戍】将${cardFullName(lsCard)}当【桃】使用，【${getGeneralName(dyingGeneral)}】回复至 ${dyingGeneral.hp}/${dyingGeneral.maxHp}`)
@@ -845,16 +849,17 @@ function respondPeachSaveAskInner(
         if (!hasSkill(targetGeneral, 'wangmingshan_zu_shengmo')) return { error: '你没有【剩墨】' }
         const smRound = state.roundSerial ?? 0
         if (targetGeneral.shengmoRound === smRound) return { error: '本轮已发动过【剩墨】' }
-        const di = state.discard.findIndex(c => c.id === data.cardId && c.discardTurn === state.turnSerial)
+        const di = state.discard.findIndex(c => c.id === data.cardId && c.centralTurn === state.turnSerial)
         if (di < 0) return { error: '【剩墨】：只能选择本回合弃牌堆中的牌' }
         const smCard = state.discard[di]
         if ((targetGeneral.shengmoUsedPoints ?? []).includes(smCard.value)) return { error: '【剩墨】：不能选择此前以此法选择过的点数' }
         if ((targetGeneral.shengmoUsedBasics ?? []).includes(String(BasicCardName.PEACH))) return { error: '【剩墨】：以此法未使用过的基本牌中没有【桃】' }
-        const smVals = state.discard.filter(c => c.discardTurn === state.turnSerial).map(c => c.value)
+        const smVals = getCentralCards(state).map(c => c.value)
         const smMax = Math.max(...smVals)
         const smMin = Math.min(...smVals)
         targetGeneral.shengmoRound = smRound
         state.discard.splice(di, 1)
+        clearCentralMark(smCard)
         targetGeneral.hand.push(smCard)
         targetGeneral.shengmoUsedPoints = [...(targetGeneral.shengmoUsedPoints ?? []), smCard.value]
         addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】获得${cardFullName(smCard)}`)

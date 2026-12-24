@@ -175,6 +175,7 @@ console.log('[新增武将：田畴 / 高览 / 崔琰 / 张翼]')
     gl.equip.weapon = card('dl_bow', EquipmentCardName.KYLIN_BOW, CardSuit.SPADE, 5,
         CardCategory.EQUIPMENT, { attackRange: 5 })
     gl.hand = [card('dl1', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
+    s.deck = [card('dl-draw', BasicCardName.PEACH, CardSuit.HEART, 7)]
     handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'dl1', targetIndices: [0] } as any)
     check('等力：使用【杀】且体力相等时询问', !!findPending(s, 'gaolan_dengli'), queue(s))
     const dlHandBefore = gl.hand.length
@@ -1311,6 +1312,32 @@ console.log('[乱斗扩充：谋曹爽 / 神刘备]')
         !(lnRes && 'error' in lnRes)
         && s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE),
         lnRes ?? queue(s))
+}
+
+{
+    // 龙怒转化：红色锦囊（非基本牌）当火【杀】、锦囊当雷【杀】也必须按基本牌结算并消耗原牌
+    for (const [label, fire, trickId, suit] of [
+        ['阳·红锦囊化火杀', true, 'ln_red_trick', CardSuit.HEART],
+        ['阴·锦囊化雷杀', false, 'ln_thunder_trick', CardSuit.SPADE],
+    ] as const) {
+        const s = build(['liubei_shen', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], fire ? 850 : 851)
+        const lb = s.generals[3]
+        s.activeGeneralIndex = 3
+        s.activePlayerFaction = Faction.WARM
+        s.turnPhase = TurnPhase.ACTION
+        s.turnSerial = 31 + (fire ? 0 : 1)
+        s.attackUsedThisTurn = 0
+        lb.longnuFirePhase = fire
+        lb.longnuThunderPhase = !fire
+        lb.hand = [card(trickId, TrickCardName.HARVEST, suit, 5, CardCategory.TRICK, { trickType: TrickType.INSTANT })]
+        s.deck = Array.from({ length: 8 }, (_, i) => card(`lntd${i}`, BasicCardName.PEACH, CardSuit.CLUB, 3))
+        const res = handleUseCard(s, HUMAN_PLAYER_ID,
+            { cardId: trickId, targetIndices: [2], extra: { longnu: true } } as any)
+        check(`龙怒${label}：按【杀】消耗原牌并进入出闪询问`,
+            !(res && 'error' in res) && !lb.hand.some((c: any) => c.id === trickId)
+            && s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE),
+            res ?? `${lb.hand.map((c: any) => c.name)} / ${queue(s)}`)
+    }
 }
 
 {

@@ -8,16 +8,17 @@
 import { extraJudgeSuit, noteJudgeFinishedHooks } from './judge-extra-hooks'
 import { maybeHuangchengyanBaguaJudge } from './jiangwei-sp-skills'
 
-import { Card, CardSuit, GameState, GeneralInstance, ResponseType, type IntentRespond, type PendingResponse } from 'sgsoffline-shared'
+import { Card, CardSuit, CardCategory, BasicCardName, GameState, GeneralInstance, ResponseType, type IntentRespond, type PendingResponse } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { ensureDeck } from '../deck'
 import { cardFullName, suitSymbol, valueName } from '../card-utils'
 import { getGeneralById, getGeneralName } from '../generals'
-import { pendingCtx, type SkillJudgeType } from '../pending-context'
+import { pendingCtx, type PendingContext, type SkillJudgeType } from '../pending-context'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../turn-manager'
 import { checkTiandu } from '../turn-judge-phase'
-import { cardCategoryLabel, aliveGeneralIndices, findCardAnywhere, hasSkill, hongyanSuit, lowValueCard, recoverHp, virtualCardRegistry } from './base'
+import { cardCategoryLabel, aliveGeneralIndices, findCardAnywhere, hasSkill, hongyanSuit, lowValueCard, markCentralCard, recoverHp, virtualCardRegistry } from './base'
 import { askLuoying, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { noteExpansionCardUsed } from './expansion-cards'
 import { hasAnyCardInAreas } from './responses/shared'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -89,6 +90,7 @@ export function performSkillJudge(
 
     const judgeCard = state.deck.shift()!
     state.discard.push(judgeCard)
+    markCentralCard(state, judgeCard)
 
     const name = getGeneralName(judgingGeneral)
     addLog(state, `【${name}】的【${judgeName}】判定：${cardFullName(judgeCard)}`)
@@ -369,6 +371,20 @@ export function resolveSkillJudge(
                 addLog(state, `【${name}】【八卦阵】判定黑色，判定失败`)
                 // 玩家仍可继续出闪或放弃
             }
+            if (isRed) {
+                // 八卦阵判红「视为使用/打出【闪】」：补上统一用牌记账，并触发「使用或打出闪时」技能（雷击）。
+                // 响应【杀】按规则属于使用【闪】；响应【万箭齐发】属于打出【闪】。
+                const baguaDodge: Card = {
+                    id: `bagua-dodge-${state.turnSerial ?? 0}-${state.generals.indexOf(judgingGeneral)}-${state.log.length}`,
+                    suit: CardSuit.NONE,
+                    value: 0,
+                    category: CardCategory.BASIC,
+                    name: BasicCardName.DODGE,
+                    virtual: true,
+                }
+                noteExpansionCardUsed(state, judgingGeneral, baguaDodge, [], undefined, isAoe)
+                maybeTriggerLeiji(state, judgingGeneral)
+            }
             maybeHuangchengyanBaguaJudge(state, judgingGeneral, judgeCard)
             checkTiandu(state, judgingGeneral, judgeCard)
             break
@@ -441,7 +457,7 @@ export function resolveSkillJudge(
             // （红桃/方块给来源，梅花/黑桃落到受伤角色；普通【杀】的悲歌照常）
             const beigeOwnerIdx = extraContext.caiwenji_jie_beige_ownerIndex as number
             const beigeOwner = state.generals[beigeOwnerIdx]
-            const beigeCtx: Record<string, unknown> = {
+            const beigeCtx: PendingContext = {
                 caiwenji_jie_beige_ownerIndex: beigeOwnerIdx,
                 caiwenji_jie_beige_victimIndex: extraContext.caiwenji_jie_beige_victimIndex as number,
                 caiwenji_jie_beige_sourceIndex: extraContext.caiwenji_jie_beige_sourceIndex as number,
@@ -724,7 +740,7 @@ export function maybeJieLeijiAfterJudge(state: GameState, general: GeneralInstan
  * 悲歌的花色效果结算。抽成函数是为了「弃一张牌的代价」能交给玩家先选：
  * 选完再回到这里按判定花色结算（梅花那一支还要再问伤害来源弃两张）。
  */
-function applyBeigeSuitEffects(state: GameState, ctx: Record<string, unknown>, suit: CardSuit): void {
+function applyBeigeSuitEffects(state: GameState, ctx: PendingContext, suit: CardSuit): void {
     const beigeVictim = state.generals[ctx.caiwenji_jie_beige_victimIndex as number]
     const beigeSourceIdx = (ctx.caiwenji_jie_beige_sourceIndex as number) ?? -1
     const beigeSource = beigeSourceIdx >= 0 ? state.generals[beigeSourceIdx] : undefined
@@ -771,7 +787,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caiwenji_jie_beige_pay', ((
 ) => {
     const picked = takePickedCardIds(general, pending, data, false)
     if ('error' in picked) return picked
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in removed) return removed
@@ -779,7 +795,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caiwenji_jie_beige_pay', ((
     // 同一张牌塞进弃牌堆两份，洗牌后牌堆里出现重牌，进而变成「弃两张」询问付不出
     // 的连锁故障（可复现：悲歌梅花 → 负载 [x, x] → 引擎拒 → 强制跳过）。
     addLog(state, `【${getGeneralName(general)}】【悲歌】弃置${cardFullName(removed)}`)
-    applyBeigeSuitEffects(state, ctx, (ctx.caiwenji_jie_beige_suit as CardSuit) ?? CardSuit.NONE)
+    applyBeigeSuitEffects(state, ctx, ctx.caiwenji_jie_beige_suit ?? CardSuit.NONE)
 }) as ResponseHandler)
 
 // 悲歌梅花：被要求弃牌的来源自己挑要弃的牌

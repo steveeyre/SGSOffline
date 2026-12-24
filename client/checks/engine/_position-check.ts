@@ -124,8 +124,8 @@ console.log('[位置职责校准]')
     check('界张辽冷主分高于冷边锋', cold('zhangliao_jie', 'commander') > cold('zhangliao_jie', 'flankB'))
     // 表内冷主权重 C/S 各 10：控制型高于菜刀型；这是「冷主先手限制暖二连」的唯一判据，
     // 不再用旧引擎的 ROLE_SLOT_BIAS 兜底（肉盾在表内同样因 S=10 排得靠前，属于表的口径）
-    check('冷主偏好控制（谋大乔高于界张飞）', cold('daqiao_mou', 'commander') > cold('zhangfei_jie', 'commander'),
-        `${cold('daqiao_mou', 'commander').toFixed(1)} / ${cold('zhangfei_jie', 'commander').toFixed(1)}`)
+    check('冷主偏好控制（界徐晃高于界张飞）', cold('xuhuang_jie', 'commander') > cold('zhangfei_jie', 'commander'),
+        `${cold('xuhuang_jie', 'commander').toFixed(1)} / ${cold('zhangfei_jie', 'commander').toFixed(1)}`)
     check('暖主偏好辅助（界郭嘉暖主高于暖边）', warm('guojia_jie', 'commander') > warm('guojia_jie', 'flankA'))
     // 肉盾：冷主 S+10 / C+10 让它排得比冷边锋还靠前，是表的口径
     // （旧断言写「边锋优先于主帅」是回退层 `ROLE_SLOT_BIAS` 的时代；接入标签层后按表口径反转为「冷主高于冷边」）
@@ -135,9 +135,9 @@ console.log('[位置职责校准]')
     check('马超不适合主帅（马术也不补）', cold('machao', 'commander') < cold('xiahoudun_jing', 'commander'))
     // 冷主靠控制与牌差：有控制型在场时，主帅必须给控制型而不是菜刀。
     // 原先用「郭嘉 vs 张飞/马超」验证，但郭嘉冷主 16.38、马超冷主 8.00 只差 0.88 分（胶着噪声），
-    // 不构成「菜刀不当主帅」的判据；改用谋大乔（C=10）压过双菜刀，区分度 17 分。
-    check('控制型坐冷主（谋大乔压过双菜刀）',
-        bestDeployment(['zhangfei', 'machao', 'daqiao_mou'].map(d), ctx(Faction.COOL)).assignment.commander?.id === 'daqiao_mou')
+    // 不构成「菜刀不当主帅」的判据；改用界徐晃（C=8）压过双菜刀，区分度明显。
+    check('控制型坐冷主（界徐晃压过双菜刀）',
+        bestDeployment(['zhangfei', 'machao', 'xuhuang_jie'].map(d), ctx(Faction.COOL)).assignment.commander?.id === 'xuhuang_jie')
 }
 
 console.log('[抓将评分]')
@@ -244,9 +244,9 @@ console.log('[固定席位]')
 
 console.log('[标签部署]')
 {
-    // 表内冷主 C=10：控制型（谋大乔）坐冷主，菜刀与辅助去边锋
-    const ranked = rankDeployments(['daqiao_mou', 'zhangfei_jie', 'huatuo_jie'].map(d), ctx(Faction.COOL))
-    check('控制型坐冷主帅（C=10）', ranked[0].assignment.commander?.id === 'daqiao_mou',
+    // 表内冷主 C 权重 10：控制型（界徐晃）坐冷主，菜刀与辅助去边锋
+    const ranked = rankDeployments(['xuhuang_jie', 'zhangfei_jie', 'huatuo_jie'].map(d), ctx(Faction.COOL))
+    check('控制型坐冷主帅（C=8）', ranked[0].assignment.commander?.id === 'xuhuang_jie',
         ranked[0].positions.map((p) => `${p.position}:${p.total.toFixed(1)}`).join(' '))
     check('标签部署三项分数都来自标签层', ranked[0].positions.every((p) => p.source === 'tags'))
 }

@@ -19,6 +19,7 @@ import { addLog, getActiveGeneral } from './game-state'
 import { getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
+import { pendingCtx } from './pending-context'
 import { drawCards } from './deck'
 import { finishJudgePhaseAndContinue, runDrawPhase } from './turn-phase-flow'
 import { runJudgePhase, startJudgePhase } from './turn-judge-phase'
@@ -36,9 +37,6 @@ const PHASES: PhaseKey[] = ['judge', 'draw', 'action', 'discard']
 const PHASE_NAMES: Record<PhaseKey, string> = {
     judge: '判定', draw: '摸牌', action: '出牌', discard: '弃牌',
 }
-
-const ctxOf = (pending: unknown): Record<string, any> =>
-    (pending as { context: Record<string, any> }).context
 
 const isPhaseKey = (value: string): value is PhaseKey =>
     (PHASES as string[]).includes(value)
@@ -107,7 +105,7 @@ const chooseDuduanSkip: ResponseHandler = (state, general, pending, data) => {
                 action: `swap:${a}:${b}`,
                 label: `交换${PHASE_NAMES[a]}与${PHASE_NAMES[b]}`,
             })),
-            duduanSkip: skip,
+            lusu_mou_duduan_skip: skip,
         },
     })
 }
@@ -115,12 +113,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lusu_mou_duduan', ch
 
 /** 交换确定后建立本回合的执行计划，并从第一个阶段开始跑 */
 const chooseDuduanSwap: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const parts = String(data.action ?? '').split(':')
     if (parts[0] !== 'swap' || parts.length !== 3) return
     const [, swapA, swapB] = parts
-    const skip = ctx.duduanSkip as string
+    const skip = ctx.lusu_mou_duduan_skip as string
     if (!isPhaseKey(skip) || !isPhaseKey(swapA) || !isPhaseKey(swapB)) return
     if (swapA === skip || swapB === skip || swapA === swapB) return
     const order = buildOrder(skip, swapA, swapB)

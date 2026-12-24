@@ -16,43 +16,6 @@ import { buildMatch as build, card, check, finishChecks } from '../harness'
 /** 从 handleUseSkill 的返回值里拿错误文本 */
 const errOf = (r: unknown): string => (r && typeof r === 'object' && 'error' in r ? String((r as any).error) : '')
 
-console.log('[谋关羽·威临：每回合限一次]')
-{
-    const s: any = build(['guanyu_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'])
-    const gy = s.generals[3]
-    s.turnSerial = 5
-    s.roundSerial = 2
-    s.activeGeneralIndex = 3
-    s.pendingResponseQueue = []
-    s.discard = []
-    gy.skillsUsedThisTurn = []
-    const slash = card('wl-1', BasicCardName.ATTACK, CardSuit.SPADE, 7)
-    gy.hand = [slash]
-    s.generals[4].hand = [card('wl-d1', BasicCardName.DODGE, CardSuit.HEART, 2)]
-
-    const r1 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'guanyu_mou_weilin', cardIds: [slash.id], targetIndices: [4] } as any)
-    check('威临：本回合第一次能发动，并记下已用',
-        !errOf(r1) && gy.skillsUsedThisTurn.includes('guanyu_mou_weilin'),
-        `error=${errOf(r1)} used=${JSON.stringify(gy.skillsUsedThisTurn)}`)
-
-    const r2 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'guanyu_mou_weilin', cardIds: [slash.id], targetIndices: [0] } as any)
-    check('威临：同一回合第二次被拒（不是靠界面灰按钮）',
-        errOf(r2).includes('本回合已发动过'),
-        `error=${errOf(r2)}`)
-
-    // 新回合：引擎在回合开始时清空 skillsUsedThisTurn
-    s.turnSerial = 6
-    gy.skillsUsedThisTurn = []
-    const slash2 = card('wl-2', BasicCardName.ATTACK, CardSuit.CLUB, 8)
-    gy.hand = [slash2]
-    s.generals[4].hand = [card('wl-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 3)]
-    s.pendingResponseQueue = []
-    const r3 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'guanyu_mou_weilin', cardIds: [slash2.id], targetIndices: [4] } as any)
-    check('威临：换一个回合后不再报"本回合已发动过"',
-        !errOf(r3).includes('本回合已发动过'),
-        `error=${errOf(r3)}`)
-}
-
 console.log('[界刘封·侵凌：每回合限一次]')
 {
     const s: any = build(['liufeng_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'])

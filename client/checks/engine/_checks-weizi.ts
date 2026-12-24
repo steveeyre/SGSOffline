@@ -17,6 +17,7 @@ import {
     resolveHuoshouDamage,
 } from '../../src/engine/game-actions/weizi-skills'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 
 console.log('[卫兹：援资 / 烈节]')
@@ -143,6 +144,9 @@ console.log('[界孟获：祸首 / 再起]')
     red2.discardTurn = 9
     black.discardTurn = 9
     s2.discard = [red1, red2, black]
+    markCentralCard(s2, red1)
+    markCentralCard(s2, red2)
+    markCentralCard(s2, black)
     const mh2 = s2.generals[3]
     mh2.hp = mh2.maxHp - 1
     check('再起：弃牌阶段结束时排上询问', maybeMenghuoJieZaiqi(s2, mh2) === true, true)
@@ -154,6 +158,9 @@ console.log('[界孟获：祸首 / 再起]')
     check('再起：已受伤时友方选择令其回复体力', mh2.hp > hpBefore, [hpBefore, mh2.hp])
     red1.discardTurn = 8
     red2.discardTurn = 8
+    red1.centralTurn = 8
+    red2.centralTurn = 8
+    black.centralTurn = 8
     check('再起：本回合没有红色弃牌时不询问', maybeMenghuoJieZaiqi(s2, mh2) === false, true)
 }
 
@@ -196,6 +203,7 @@ console.log('[刘巴：流转 / 铸币]')
     const c4 = card('lb-c4', BasicCardName.ATTACK, CardSuit.SPADE, 12)
     c4.liubaBlockTurn = 11
     s.discard = [c4]
+    markCentralCard(s, c4)
     maybeLiubaLiuzhuanCapture(s, [c4])
     check('流转：标记牌进弃牌堆后刘巴获得',
         lb.hand.some(c => c.id === 'lb-c4') && !s.discard.some(c => c.id === 'lb-c4'))

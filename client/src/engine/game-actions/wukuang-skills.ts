@@ -49,7 +49,7 @@ import { addLog, getActiveGeneral, isSlashLikeCard } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { hasSkill, indexOfGeneral, recoverHp } from './base'
+import { clearCentralMark, getCentralCards, hasSkill, indexOfGeneral, recoverHp } from './base'
 import { drawForGeneral, loseHp, registerDamageHook } from './damage'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerSlashDodgedHook } from '../rule-hooks'
@@ -335,8 +335,7 @@ export function maybeYuanlvTurnEnd(state: GameState): void {
             general.yuanlvRound = round
             general.yuanlvNames = []
         }
-        const base = new Set(state.turnDiscardBaseline ?? [])
-        const fresh = state.discard.filter(c => !base.has(c.id))
+        const fresh = getCentralCards(state)
         const candidates = fresh.filter(c => !(general.yuanlvNames ?? []).includes(String(c.name)))
         if (candidates.length === 0) continue
         // 获得哪一张由势诸葛亮自己决定（可放弃），不再由引擎取第一张
@@ -363,6 +362,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${YUANLV}_pick`, ((state, g
     const card = state.discard[idx]
     if ((general.yuanlvNames ?? []).includes(String(card.name))) return
     state.discard.splice(idx, 1)
+    clearCentralMark(card)
     general.hand.push(card)
     general.yuanlvNames = [...(general.yuanlvNames ?? []), String(card.name)]
     addLog(state, `【${getGeneralName(general)}】【远虑】获得本回合进入弃牌堆的【${card.name}】`)

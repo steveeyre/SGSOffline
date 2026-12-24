@@ -8,6 +8,7 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { cardKeepValue, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, aliveGeneralIndices, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji , hasWushuangSkill, markWineUsed } from '../base'
 import { dealDamage, removeCardFromHandOrEquip } from '../damage'
+import { fenxinGainableSkills } from '../damage-triggers'
 import { IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { healByChenqing } from './shared'
 import { getAttackRange, getHandLimit } from '../../game-state'
@@ -694,13 +695,10 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const dead = state.generals[deadIdx]
         if (!dead) return
         const def = getGeneralById(dead.generalId)
-        // 与 triggerLingjuFenxin 的过滤表保持一致：使命技 / 主公技 / 持恒技在本仓还没有
-        // 对应的 SkillType（只有 limited / awakened 等五类），先保留在名单里对齐文本
-        const skipped = ['limited', 'awakened', 'mission', 'lord']
+        // 与 triggerLingjuFenxin 使用同一套过滤：限定/觉醒/使命/主公/持恒技不可获得
+        const usable = fenxinGainableSkills(dead, general)
         const gained: string[] = []
-        for (const skill of def?.skills ?? []) {
-            if (skipped.includes(String(skill.type))) continue
-            if (general.acquiredSkills?.includes(skill.id)) continue
+        for (const skill of usable) {
             general.acquiredSkills = [...(general.acquiredSkills ?? []), skill.id]
             gained.push(skill.name)
         }

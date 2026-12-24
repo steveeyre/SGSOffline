@@ -23,7 +23,7 @@ export interface DuelResponseDeps {
     applyXuanzhuResponse: (state: GameState, general: GeneralInstance, cardId: string | undefined, label: string) => { error: string } | void
     startXiaofanResponse: (state: GameState, general: GeneralInstance, pending: PendingResponse, kind: 'dodge' | 'slash' | 'peach') => { error: string } | void
     triggerWujingDuelResolved: (state: GameState, userIdx: number, targetIdx: number) => void
-    markPlayedBasic: (general: GeneralInstance, card: Card) => void
+    markPlayedBasic: (general: GeneralInstance, card: Card, conversionOutput?: string, state?: GameState) => void
     maybeShize: (state: GameState, user: GeneralInstance | null | undefined) => void
     triggerChongzhen: (state: GameState, owner: GeneralInstance, card: Card, opponentIndex: number) => void
     blockedByQianxi: (general: GeneralInstance, card: Card) => boolean
@@ -79,7 +79,7 @@ export function handleDuelResponse(
         if (outcome) return outcome
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
         noteDuelResponded()
-        addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        addLog(state, `【${getGeneralName(targetGeneral)}】【镇胆】将${zdCard ? cardFullName(zdCard) : '一张牌'}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
             const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
             state.pendingResponseQueue.shift()
@@ -234,12 +234,13 @@ export function handleDuelResponse(
     }
     // ── 领戍（谋淳于琼）：非基本手牌当【杀】打出
     if (data.action === 'lingshu_slash') {
+        const lsCard = data.cardId ? targetGeneral.hand.find((c) => c.id === data.cardId) : undefined
         const outcome = deps.applyLingshuResponse(state, targetGeneral, data, BasicCardName.ATTACK)
         if (outcome) return outcome
         // 领戍已在 applyLingshuResponse 里把原牌弃置，下面不能再走「从手牌找 data.cardId」的分支
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
         noteDuelResponded()
-        addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        addLog(state, `【${getGeneralName(targetGeneral)}】【领戍】将${lsCard ? cardFullName(lsCard) : '一张牌'}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
             const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
             state.pendingResponseQueue.shift()
@@ -276,7 +277,7 @@ export function handleDuelResponse(
         const nextUses = [...uses]
         nextUses[side] = (nextUses[side] ?? 0) + 1
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
-        addLog(state, `【${getGeneralName(targetGeneral)}】【乘变】将一张手牌当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        addLog(state, `【${getGeneralName(targetGeneral)}】【乘变】将${cardFullName(card)}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
@@ -319,7 +320,7 @@ export function handleDuelResponse(
         if (card.name !== BasicCardName.ATTACK && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         } else {
-            addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中出了【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+            addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中出了${cardFullName(card)}（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         }
         // 龙吟（SP关平）：决斗中打出【杀】也触发
         maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, card)
@@ -384,7 +385,7 @@ export function handleDuelResponse(
         // 补在这里而不是牌离手处，避免询问被后面的 shift/unshift 顶掉
         checkMingzhe(state, targetGeneral, playedSlash)
         noteExpansionCardUsed(state, targetGeneral, playedSlash, [], undefined, true)
-        deps.markPlayedBasic(targetGeneral, playedSlash)
+        deps.markPlayedBasic(targetGeneral, playedSlash, BasicCardName.ATTACK, state)
         // 冲阵（SP赵云）：以【龙胆】将【闪】当【杀】打出后
         if (playedSlash.name === BasicCardName.DODGE) {
             deps.triggerChongzhen(state, targetGeneral, playedSlash, opponentIdx)

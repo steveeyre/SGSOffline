@@ -25,6 +25,10 @@ export const NEGATE_THRESHOLD = 45
 export const PLAN_BONUS = 4
 /** §4 目标公式的缩放：让目标修正与基础分同量级 */
 const TARGET_SCALE = 0.15
+/** 嘲讽总分进入目标公式的系数：保持与原 20×(0..3 威胁度) 相近的绝对量级 */
+const TARGET_TAUNT_WEIGHT = 0.4
+/** 嘲讽总分进入敌方排序分的系数：让失血/斩杀/集火等回合内修正仍有区分度 */
+export const RANK_TAUNT_WEIGHT = 0.18
 
 /** §1 主动牌基础分 */
 export const BASE_SCORE = {
@@ -178,16 +182,15 @@ export interface TargetTerms {
     defense?: number
     /** 击杀边锋的人数差收益 0..1 */
     edgeGain?: number
-    /** 威胁度 0..3 */
-    threat?: number
+    /** 完整嘲讽值（含主帅/主公身份），由 ai-taunt.tauntScore 给出 */
+    taunt?: number
 }
 
 export function targetScore(g: GeneralView, terms: TargetTerms): number {
     const isKing = isLordRole(g.seatRole)
     const raw =
-        100 * (isKing ? 1 : 0) +
         30 * (isKing ? 0 : (terms.edgeGain ?? 0)) +
-        20 * (terms.threat ?? 0) +
+        TARGET_TAUNT_WEIGHT * (terms.taunt ?? 0) +
         12 * Math.max(0, 3 - g.hp) +
         10 * Math.max(0, 4 - g.hand.length) +
         10 * (terms.chained ? 1 : 0) +
@@ -203,8 +206,8 @@ export function targetScore(g: GeneralView, terms: TargetTerms): number {
 // ─────────────────────────────────────────────────────────────
 
 export interface EnemyRankTerms {
-    /** 威胁度 0..3，来源是 ai-taunt.threatLevel */
-    threat?: number
+    /** 完整嘲讽值（含主帅/主公身份），来源 ai-taunt.tauntScore(tauntVector(...)) */
+    taunt?: number
     /** 卖血反击的期望惩罚，由 ai-synergy.damageBackfire 提供 */
     backfire?: number
     /** 本大回合我们已经打在他身上的次数 */
@@ -216,12 +219,12 @@ export interface EnemyRankTerms {
 }
 
 /**
- * “打谁”的排序分：身份（主帅）> 威胁 > 失血 / 空手 > 已投入火力。
+ * “打谁”的排序分：核心是完整嘲讽值（主帅/主公身份已并入 tauntScore），
+ * 再叠加失血 / 空手 / 已投入火力 / 卖血反击这些回合内动态项。
  * ai-strategy 的集火目标与 local-ai 的敌人排序都从这里出发，各自只再加动作特有项。
  */
 export function enemyRankScore(g: GeneralView, t: EnemyRankTerms = {}): number {
-    let score = isLordRole(g.seatRole) ? 40 : 0
-    score += 12 * (t.threat ?? 0)
+    let score = RANK_TAUNT_WEIGHT * (t.taunt ?? 0)
     score += 6 * Math.max(0, g.maxHp - g.hp)
     // 一击必杀的窗口比“威胁”更值钱：先减员，威胁自然消失
     if (g.hp <= 1) score += 35 + (t.finishFirst ? 25 : 0)
@@ -514,3 +517,7 @@ export function turnValueOf(
 export function viableActions<T extends { score: number }>(candidates: T[], threshold: number): T[] {
     return candidates.filter((candidate) => candidate.score >= threshold)
 }
+
+
+
+

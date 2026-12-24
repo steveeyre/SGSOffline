@@ -22,7 +22,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
-import { currentRound, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp } from './base'
+import { clearCentralMark, currentRound, findCardInHandOrEquip, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, recoverHp } from './base'
 import { dealDamage, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
 import { liubaOwnerIndex } from '../liuzhuan-predicates'
@@ -305,8 +305,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'menghuo_jie_huoshou_pick', 
 export function maybeMenghuoJieZaiqi(state: GameState, active: GeneralInstance): boolean {
     const owner = state.generals.find(g => g.alive && hasSkill(g, 'menghuo_jie_zaiqi'))
     if (!owner || owner !== active) return false
-    const x = state.discard.filter(c => c.discardTurn === state.turnSerial
-        && (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)).length
+    const x = getCentralCards(state).filter(c =>
+        c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
     if (x <= 0) return false
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -382,9 +382,11 @@ export function maybeLiubaLiuzhuanCapture(state: GameState, fresh: Card[]): void
     const captured: Card[] = []
     for (const card of fresh) {
         if (card.liubaBlockTurn !== state.turnSerial) continue
+        if (card.centralTurn !== state.turnSerial) continue
         const idx = state.discard.findIndex(c => c.id === card.id)
         if (idx < 0) continue
         state.discard.splice(idx, 1)
+        clearCentralMark(card)
         captured.push(card)
     }
     if (captured.length === 0) return
@@ -401,10 +403,11 @@ export function maybeLiubaZhubi(state: GameState, fresh: Card[]): void {
     const owner = state.generals.find(g => g.alive && hasSkill(g, 'liuba_zhubi'))
     if (!owner) return
     if (!fresh.some(c => c.suit === CardSuit.DIAMOND)) return
-    const fromDiscard = state.discard.findIndex(c => c.name === TrickCardName.DRAW_TWO)
+    const pileCard = getDiscardPileCards(state).find(c => c.name === TrickCardName.DRAW_TWO)
     let card: Card | undefined
-    if (fromDiscard >= 0) {
-        card = state.discard.splice(fromDiscard, 1)[0]
+    if (pileCard) {
+        const fromDiscard = state.discard.findIndex(c => c.id === pileCard.id)
+        if (fromDiscard >= 0) card = state.discard.splice(fromDiscard, 1)[0]
     } else {
         const inDeck = state.deck.findIndex(c => c.name === TrickCardName.DRAW_TWO)
         if (inDeck >= 0) card = state.deck.splice(inDeck, 1)[0]

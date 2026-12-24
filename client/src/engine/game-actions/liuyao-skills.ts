@@ -54,9 +54,6 @@ const ASK_XIAJU_DISCARD = 'liuyao_xiaju_discard'
 const ASK_XIAJU_USE = 'liuyao_xiaju_use'
 const ASK_XIAJU_USE_TARGET = 'liuyao_xiaju_use_target'
 
-const ctxOf = (pending: unknown): Record<string, any> =>
-    (pending as { context: Record<string, any> }).context
-
 /** 已受伤角色数（存活且体力值小于体力上限） */
 export function liuyaoWoundedCount(state: GameState): number {
     return state.generals.filter(g => g.alive && g.hp < g.maxHp).length
@@ -157,18 +154,18 @@ registerCardUsedHook((state, _user, card) => {
         `重铸${isPeach ? '【桃】' : '【杀】'}（每张造成1点伤害，可分配；可放弃）`, {
             count: cands.length,
             candidateCardIds: cands.map(c => c.id),
-            extra: { minCount: 1, liuyaoYepoOtherName: otherName, liuyaoYepoOwnerIndex: card.liuyaoYepoOwnerIndex },
+            extra: { minCount: 1, liuyao_yepo_otherName: otherName, liuyao_yepo_ownerIndex: card.liuyaoYepoOwnerIndex },
         })
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_YEPO_RECAST, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const ownerIdx = ctx.liuyaoYepoOwnerIndex as number | undefined
+    const ctx = pendingCtx(pending)
+    const ownerIdx = ctx.liuyao_yepo_ownerIndex
     const owner = ownerIdx === undefined ? general : state.generals[ownerIdx]
     if (!owner?.alive) return
     if (String(data.action ?? '') === 'decline') return
-    const otherName = String(ctx.liuyaoYepoOtherName ?? '')
+    const otherName = ctx.liuyao_yepo_otherName ?? ''
     const need = Math.max(1, Math.min(Number(ctx.count ?? 1), owner.hand.length))
     const picked = [...new Set(((data.cardIds as string[] | undefined) ?? [])
         .filter((id): id is string => typeof id === 'string'))]
@@ -206,15 +203,15 @@ function askYepoDamage(state: GameState, owner: GeneralInstance): void {
             skillName: '野破',
             description: `分配1点伤害（剩余 ${left} 点，可点「放弃」放弃剩余）`,
             candidateIndices: candidates,
-            liuyaoYepoOwnerIndex: indexOfGeneral(state, owner),
+            liuyao_yepo_ownerIndex: indexOfGeneral(state, owner),
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_YEPO_DAMAGE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const ownerIdx = ctx.liuyaoYepoOwnerIndex as number | undefined
+    const ctx = pendingCtx(pending)
+    const ownerIdx = ctx.liuyao_yepo_ownerIndex
     const owner = ownerIdx === undefined ? general : state.generals[ownerIdx]
     if (!owner) return
     const left = owner.liuyaoYepoDamageLeft ?? 0
@@ -279,10 +276,9 @@ const runXiaju: SkillHandler = (state, general, _data) => {
             minCount: 1,
             mandatory: true,
             allowEquip: true,
-            liuyaoXiajuOwner: indexOfGeneral(state, general),
-            liuyaoXiajuHeal: healIdx,
-            liuyaoXiajuDmg: dmgIdx,
-            liuyaoXiajuSign: signBefore,
+            liuyao_xiaju_ownerIndex: indexOfGeneral(state, general),
+            liuyao_xiaju_healIndex: healIdx,
+            liuyao_xiaju_sign: signBefore,
         },
     })
 }
@@ -290,11 +286,11 @@ registerSkillHandler(XIAJU, runXiaju)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_XIAJU_DISCARD, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const owner = ctx.liuyaoXiajuOwner === undefined ? undefined : state.generals[ctx.liuyaoXiajuOwner as number]
-    const heal = ctx.liuyaoXiajuHeal === undefined ? undefined : state.generals[ctx.liuyaoXiajuHeal as number]
+    const ctx = pendingCtx(pending)
+    const owner = ctx.liuyao_xiaju_ownerIndex === undefined ? undefined : state.generals[ctx.liuyao_xiaju_ownerIndex]
+    const heal = ctx.liuyao_xiaju_healIndex === undefined ? undefined : state.generals[ctx.liuyao_xiaju_healIndex]
     const dmg = general
-    const signBefore = Number(ctx.liuyaoXiajuSign ?? 0)
+    const signBefore = ctx.liuyao_xiaju_sign ?? 0
     if (!owner || !dmg) return
     const raw = [...new Set(((data.cardIds as string[] | undefined) ?? []))]
     const discarded: Card[] = []
@@ -364,7 +360,7 @@ function askXiajuUseCard(state: GameState, owner: GeneralInstance): void {
                 ...cands.map(c => ({ action: `use:${c.id}`, label: `使用${cardFullName(c)}` })),
                 { action: 'done', label: '不再使用' },
             ],
-            liuyaoXiajuOwner: indexOfGeneral(state, owner),
+            liuyao_xiaju_ownerIndex: indexOfGeneral(state, owner),
         },
     })
 }
@@ -381,7 +377,7 @@ function finishXiajuTurn(state: GameState, owner: GeneralInstance): void {
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: ownerIdx,
-            context: { skillId: XIAJU_FINISH, autoExecute: true, liuyaoXiajuOwner: ownerIdx },
+            context: { skillId: XIAJU_FINISH, autoExecute: true, liuyao_xiaju_ownerIndex: ownerIdx },
         })
         return
     }
@@ -391,14 +387,13 @@ function finishXiajuTurn(state: GameState, owner: GeneralInstance): void {
 const XIAJU_FINISH = 'liuyao_xiaju_finish'
 
 registerAutoExecute(XIAJU_FINISH, (state, general, _pending, ctx) => {
-    const rawCtx = ctx as unknown as Record<string, unknown>
-    const ownerIdx = (rawCtx.liuyaoXiajuOwner as number | undefined) ?? indexOfGeneral(state, general)
+    const ownerIdx = ctx.liuyao_xiaju_ownerIndex ?? indexOfGeneral(state, general)
     const owner = state.generals[ownerIdx]
     if (state.pendingResponseQueue.length > 0) {
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: ownerIdx,
-            context: { skillId: XIAJU_FINISH, autoExecute: true, liuyaoXiajuOwner: ownerIdx },
+            context: { skillId: XIAJU_FINISH, autoExecute: true, liuyao_xiaju_ownerIndex: ownerIdx },
         })
         return
     }
@@ -409,8 +404,8 @@ registerAutoExecute(XIAJU_FINISH, (state, general, _pending, ctx) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAJU_USE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const ownerIdx = ctx.liuyaoXiajuOwner as number | undefined
+    const ctx = pendingCtx(pending)
+    const ownerIdx = ctx.liuyao_xiaju_ownerIndex
     const owner = ownerIdx === undefined ? general : state.generals[ownerIdx]
     if (!owner?.alive) return
     const action = String(data.action ?? '')
@@ -470,8 +465,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAJU_USE, ((stat
                 skillName: '狭局',
                 description: `为${cardFullName(card)}选择目标`,
                 candidateIndices: cands,
-                liuyaoXiajuCardId: card.id,
-                liuyaoXiajuOwner: indexOfGeneral(state, owner),
+                liuyao_xiaju_cardId: card.id,
+                liuyao_xiaju_ownerIndex: indexOfGeneral(state, owner),
             },
         })
         return
@@ -489,10 +484,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAJU_USE, ((stat
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_XIAJU_USE_TARGET, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = ctxOf(pending)
-    const ownerIdx = ctx.liuyaoXiajuOwner as number | undefined
+    const ctx = pendingCtx(pending)
+    const ownerIdx = ctx.liuyao_xiaju_ownerIndex
     const owner = ownerIdx === undefined ? general : state.generals[ownerIdx]
-    const cardId = ctx.liuyaoXiajuCardId as string | undefined
+    const cardId = ctx.liuyao_xiaju_cardId
     const at = cardId ? state.discard.findIndex(c => c.id === cardId) : -1
     if (!owner?.alive) return
     if (at < 0) {

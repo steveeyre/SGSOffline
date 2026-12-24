@@ -7,10 +7,10 @@ import { addLog, getAttackRange } from '../game-state'
 import { getGeneralById, getGeneralName } from '../generals'
 import { cardFullName, isSlashCard } from '../card-utils'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { skillPendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { shuffleInPlace } from '../rng'
 import { askChooseTarget, askSkill, currentPhaseKey, dealDamage, drawForGeneral, findCardAnywhere, virtualCardRegistry } from './damage'
-import { detachCardFromHandOrEquip, discardCardsOf, hasSkill, indexOfGeneral } from './base'
+import { detachCardFromHandOrEquip, discardCardsOf, getDiscardPileCards, hasSkill, indexOfGeneral } from './base'
 import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { registerCardDeclaredHook } from './card-used-hooks'
 import { registerCardGainHook, registerHandIncreaseHook } from './card-gain-hooks'
@@ -181,7 +181,7 @@ function maybeZhuzhiSpFengzhiIncrease(state: GameState, receiver: GeneralInstanc
     const key = `${state.turnSerial ?? 0}:${receiverIdx}`
     if ((holder.zhuzhiSpFengzhiKeys ?? []).includes(key)) return
     if (state.pendingResponseQueue.some((p) => {
-        const ctx = (p.context ?? {}) as Record<string, any>
+        const ctx = pendingCtx(p)
         return (ctx.skillId === ZHUZHI_SP_FENGZHI || ctx.skillId === ZHUZHI_SP_FENGZHI_TAKE || ctx.skillId === ZHUZHI_SP_FENGZHI_DISCARD)
             && ctx.zhuzhi_sp_fengzhi_key === key
     })) return
@@ -220,7 +220,7 @@ export function maybeXushiWenguaGive(state: GameState, active: GeneralInstance):
     const key = `${currentPhaseKey(state)}:${state.generals.indexOf(active)}`
     if ((holder.xushiWenguaPhaseKeys ?? []).includes(key)) return
     if (state.pendingResponseQueue.some((p) => {
-        const ctx = (p.context ?? {}) as Record<string, any>
+        const ctx = pendingCtx(p)
         return (ctx.skillId === XUSHI_WENGUA || ctx.skillId === XUSHI_WENGUA_GIVE || ctx.skillId === XUSHI_WENGUA_PLACE)
             && ctx.xushi_phase_key === key
     })) return
@@ -238,7 +238,7 @@ export function maybeXushiWenguaGive(state: GameState, active: GeneralInstance):
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUSHI_WENGUA, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (String((data as any)?.action ?? 'confirm') === 'decline') return
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const holder = state.generals[(ctx.xushi_holder_index as number) ?? -1]
     if (!general?.alive || !holder?.alive) return
     if (!hasSkill(holder, XUSHI_WENGUA)) return
@@ -260,7 +260,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUSHI_WENGUA, ((state
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, XUSHI_WENGUA_GIVE, ((state, general, pending, data) => {
     const picked = takePickedCardIds(general, pending, data, true)
     if ('error' in picked) return { error: picked.error }
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const holder = state.generals[(ctx.xushi_holder_index as number) ?? -1]
     if (!holder?.alive || !hasSkill(holder, XUSHI_WENGUA)) return { error: '徐氏已死亡' }
     const detached = detachCardFromHandOrEquip(state, general, picked.ids[0])
@@ -296,7 +296,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, XUSHI_WENGUA_GIVE, ((state, 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUSHI_WENGUA_PLACE, ((state, general, pending, data) => {
     const action = String((data as any)?.action ?? '')
     if (action !== 'top' && action !== 'bottom') return { error: '请选择将牌置于牌堆顶或牌堆底' }
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const giver = state.generals[(ctx.xushi_giver_index as number) ?? -1]
     const cardId = String(ctx.xushi_card_id ?? '')
     const idx = general.hand.findIndex((c) => c.id === cardId)
@@ -320,7 +320,7 @@ registerHandIncreaseHook((state, receiver) => {
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHUZHI_SP_FENGZHI, ((state, general, pending, data) => {
     const action = String((data as any)?.action ?? '')
     if (action !== 'take' && action !== 'discard') return { error: '请选择第一项或第二项' }
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const target = state.generals[(ctx.zhuzhi_sp_fengzhi_target as number) ?? -1]
     const owner = state.generals[(ctx.zhuzhi_sp_fengzhi_owner as number) ?? -1] ?? general
     if (!owner?.alive || !hasSkill(owner, ZHUZHI_SP_FENGZHI) || !target?.alive) {
@@ -367,7 +367,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHUZHI_SP_FENGZHI, ((
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ZHUZHI_SP_FENGZHI_TAKE, ((state, general, pending, data) => {
     const picked = takePickedCardIds(general, pending, data, true)
     if ('error' in picked) return { error: picked.error }
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const owner = state.generals[(ctx.zhuzhi_sp_fengzhi_owner as number) ?? -1]
     if (!owner?.alive) return { error: 'SP朱治已死亡' }
     const detached = detachCardFromHandOrEquip(state, general, picked.ids[0])
@@ -447,7 +447,7 @@ registerCardGainHook((state, receiver, added, prevOwn) => {
         if (!(beforeCount <= holder.hand.length && afterCount > holder.hand.length)) continue
         const holderIdx = indexOfGeneral(state, holder)
         if (state.pendingResponseQueue.some((p) => {
-            const c = (p.context ?? {}) as Record<string, any>
+            const c = pendingCtx(p)
             return c.skillId === CANGCI_YICUO && c.cangci_yicuo_target === receiverIdx
         })) continue
         const options: Array<{ action: string; label: string }> = []
@@ -479,7 +479,7 @@ registerCardGainHook((state, receiver, added, prevOwn) => {
         if (!owner.alive || owner === receiver || !hasSkill(owner, DONGHE_YIYING)) continue
         const ownerIdx = indexOfGeneral(state, owner)
         if (state.pendingResponseQueue.some((p) => {
-            const c = (p.context ?? {}) as Record<string, any>
+            const c = pendingCtx(p)
             return c.skillId === DONGHE_YIYING && c.donghe_yiying_owner === ownerIdx && c.donghe_yiying_target === receiverIdx
         })) continue
         state.pendingResponseQueue.push({
@@ -502,7 +502,7 @@ registerCardGainHook((state, receiver, added, prevOwn) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CANGCI_YICUO, ((state, general, pending, data) => {
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const owner = state.generals[(ctx.cangci_yicuo_owner as number) ?? -1] ?? general
     const target = state.generals[(ctx.cangci_yicuo_target as number) ?? -1]
     const action = String((data as any)?.action ?? '')
@@ -564,7 +564,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CANGCI_YICUO, ((state
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, CANGCI_YICUO_DISCARD, ((state, general, pending, data) => {
     const picked = takePickedCardIds(general, pending, data, true)
     if ('error' in picked) return { error: picked.error }
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const target = state.generals[(ctx.cangci_yicuo_target as number) ?? -1]
     const detached = detachCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in detached) return { error: detached.error }
@@ -605,7 +605,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, CANGCI_YICUO_VICTIM, ((state
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, CANGCI_YICUO_TAKE, ((state, general, pending, data) => {
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const target = state.generals[(ctx.cangci_yicuo_target as number) ?? -1]
     const owner = state.generals[(ctx.cangci_yicuo_owner as number) ?? -1] ?? general
     if (!target?.alive || !owner?.alive) {
@@ -623,7 +623,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, CANGCI_YICUO_TAKE, ((state, 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DONGHE_YIYING, ((state, general, pending, data) => {
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const owner = state.generals[(ctx.donghe_yiying_owner as number) ?? -1] ?? general
     const target = state.generals[(ctx.donghe_yiying_target as number) ?? -1]
     state.pendingResponseQueue.shift()
@@ -725,7 +725,7 @@ export function maybeYiyingTaxDefer(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, DONGHE_YIYING_DISCARD, ((state, general, pending, data) => {
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const use = ctx.donghe_yiying_use as {
         playerId: string
         cardId: string
@@ -762,7 +762,7 @@ export function maybeDongheFuxuTurnEnd(state: GameState, active: GeneralInstance
         const ownerIdx = indexOfGeneral(state, owner)
         const targetIdx = indexOfGeneral(state, active)
         if (state.pendingResponseQueue.some((p) => {
-            const c = (p.context ?? {}) as Record<string, any>
+            const c = pendingCtx(p)
             return c.skillId === DONGHE_FUXU && c.donghe_fuxu_owner === ownerIdx && c.donghe_fuxu_target === targetIdx
         })) continue
         state.pendingResponseQueue.push({
@@ -788,7 +788,7 @@ export function maybeDongheFuxuTurnEnd(state: GameState, active: GeneralInstance
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DONGHE_FUXU, ((state, general, pending, data) => {
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const owner = state.generals[(ctx.donghe_fuxu_owner as number) ?? -1] ?? general
     const target = state.generals[(ctx.donghe_fuxu_target as number) ?? -1]
     const stage = String(ctx.donghe_fuxu_stage ?? 'ask')
@@ -842,7 +842,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DONGHE_FUXU, ((state,
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, DONGHE_FUXU_GIVE, ((state, general, pending, data) => {
     const picked = takePickedCardIds(general, pending, data, true)
     if ('error' in picked) return { error: picked.error }
-    const ctx = ((pending.context ?? {}) as Record<string, any>)
+    const ctx = pendingCtx(pending)
     const target = state.generals[(ctx.donghe_fuxu_target as number) ?? -1]
     if (!target?.alive) {
         state.pendingResponseQueue.shift()
@@ -869,8 +869,11 @@ function isFireSlashCard(c: Card | undefined): boolean {
 function findFireSlashSource(state: GameState): { card: Card; from: 'deck' | 'discard' } | undefined {
     const deckIdx = state.deck.findIndex((c) => isFireSlashCard(c))
     if (deckIdx >= 0) return { card: state.deck.splice(deckIdx, 1)[0], from: 'deck' }
-    const discardIdx = state.discard.findIndex((c) => isFireSlashCard(c))
-    if (discardIdx >= 0) return { card: state.discard.splice(discardIdx, 1)[0], from: 'discard' }
+    const discardCard = getDiscardPileCards(state).find((c) => isFireSlashCard(c))
+    if (discardCard) {
+        const discardIdx = state.discard.findIndex((c) => c.id === discardCard.id)
+        if (discardIdx >= 0) return { card: state.discard.splice(discardIdx, 1)[0], from: 'discard' }
+    }
     return undefined
 }
 
@@ -883,7 +886,7 @@ function maybeChengpuShiDuzuoGain(state: GameState, receiver: GeneralInstance, a
         receiver.chengpuShiDuzuoIgnoreIds = receiver.chengpuShiDuzuoIgnoreIds.filter((id) => !addedCardIds.includes(id))
     }
     if (gained.length === 0) return
-    if (!state.deck.some(isFireSlashCard) && !state.discard.some(isFireSlashCard)) return
+    if (!state.deck.some(isFireSlashCard) && !getDiscardPileCards(state).some(isFireSlashCard)) return
     askSkill(
         state, receiver, CHENGPU_DUZUO, '督佐',
         '你不因此技能获得牌后：可以令一名角色从牌堆或者弃牌堆中获得一张火【杀】',

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { GameStateClientView, GeneralClientView, LogEntry } from 'sgsoffline-shared'
 import { getGeneralById } from '../../engine/generals'
-import { playCardVoice, playDeathVoice, playRecastVoice, playSkillVoice } from '../../audio/voice'
+import { playAwakenVoice, playCardVoice, playDeathVoice, playRecastVoice, playSkillVoice } from '../../audio/voice'
 
 /**
  * 把引擎事件翻译成武将语音。
@@ -55,6 +55,8 @@ export function useVoice({
                 playCardVoice(general.generalId, event.cardName)
             } else if (event.kind === 'skill' && event.skillName) {
                 playSkillVoice(general.generalId, event.skillName)
+            } else if (event.kind === 'awaken') {
+                playAwakenVoice(general.generalId, event.skillName)
             }
         }
         lastFxSeq.current = newest

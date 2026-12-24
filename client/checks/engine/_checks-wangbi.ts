@@ -61,6 +61,26 @@ console.log('[王必]')
 }
 
 {
+    // ── 指逆：火杀/雷杀/刺杀都属于伤害牌，不能只认普通杀 ──
+    const s = build(['wangbi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 4006)
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 8 }, (_, i) => card(`dk-s-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
+    const wb = s.generals[3]
+    const target = s.generals[5]
+    target.hand = [
+        card('ds-1', BasicCardName.FIRE_SLASH, CardSuit.DIAMOND, 2),
+        card('ds-2', BasicCardName.THUNDER_SLASH, CardSuit.SPADE, 3),
+        card('ds-3', BasicCardName.ASSASSINATE, CardSuit.CLUB, 4),
+    ]
+    const hpBefore = target.hp
+    maybeWangbiZhini(s, wb)
+    handleRespond(s, wb.playerId, { targetIndices: [5] } as any)
+    check('指逆：火杀/雷杀/刺杀三张均按伤害牌结算（造成伤害并翻面）',
+        (target.hp === hpBefore - 1 || target.alive === false) && target.flipped === true,
+        { before: hpBefore, after: target.hp, flipped: target.flipped })
+}
+
+{
     // ── 指逆：重铸两张、弃置一张 ──
     const s = build(['wangbi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 4003)
     s.pendingResponseQueue = []

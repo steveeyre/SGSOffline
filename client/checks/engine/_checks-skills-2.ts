@@ -6,9 +6,9 @@ import { Faction, SeatRole, GamePhase, TurnPhase, CardSuit, CardCategory, BasicC
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, loseHp, syncCardState, triggerGoude, markDaili, triggerDaili, maybeZhuri, kingdomOf, maybePingjian, maybeZongxuan, currentPhaseKey } from '../../src/engine/game-actions'
-import { maybeDaqiaoMouLiuli } from '../../src/engine/game-actions/huanjie-skills'
 import { createLocalMatch, localDeployGenerals, HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { listPlayOptions } from '../../src/engine/local-ai'
+import { markCentralCard } from '../../src/engine/game-actions/base'
 import { handleEndTurn, finishTurn, runTurnStart, enterDiscardPhaseOrSkip } from '../../src/engine/turn-manager'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
@@ -493,6 +493,11 @@ console.log('[界徐庶：荐言]')
     hyAi.turnSerial = 3
     const hyAiKeys = listPlayOptions(hyAi, AI_PLAYER_ID).map(o => o.key)
     check('晖云（AI）目标残血时进入出牌候选', hyAiKeys.some(k => k.includes('huban_huiyun')), hyAiKeys)
+    // 智迟（陈宫）：回合外【火攻】对其无效，晖云报价必须同步过滤，否则被引擎拒
+    hyAi.generals[3].zhichiImmuneTurn = hyAi.activeGeneralIndex
+    const hyAiZhichi = listPlayOptions(hyAi, AI_PLAYER_ID).map(o => o.key)
+    check('晖云（AI）不把智迟免疫目标报成候选',
+        !hyAiZhichi.some(k => k.includes('huban_huiyun')), hyAiZhichi)
 
     // 评荐：随机抽取三个技能并获得其中一个
     const pj = build(['xushao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 129)
@@ -919,12 +924,13 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
         getGeneralById('xuhuang')?.skills.map(s => s.id))
     check('已删除界司马懿', !getGeneralById('simayi_jie'))
     check('已删除界孙权（由孙权-竞取代）', !getGeneralById('sunquan_jie'))
+    check('已删除谋大乔', !getGeneralById('daqiao_mou'))
     check('新增界张角', !!getGeneralById('zhangjiao_jie'))
     check('乱斗版使用孙权-竞/界张角/界徐晃',
         BRAWL_POOL_IDS.includes('sunquan_jing') && !BRAWL_POOL_IDS.includes('sunquan_jie')
         && BRAWL_POOL_IDS.includes('zhangjiao_jie')
         && BRAWL_POOL_IDS.includes('xuhuang_jie') && !BRAWL_POOL_IDS.includes('xuhuang'))
-    check('平衡版/平衡扩展版/乱斗版使用界大乔（乱斗版不再使用谋大乔）',
+    check('平衡版/平衡扩展版/乱斗版使用界大乔',
         BALANCE_POOL_IDS.includes('daqiao_jie') && !BALANCE_POOL_IDS.includes('daqiao')
         && BALANCE_EXT_POOL_IDS.includes('daqiao_jie') && !BALANCE_EXT_POOL_IDS.includes('daqiao')
         && CLASSIC_POOL_IDS.includes('daqiao')
@@ -939,35 +945,24 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
 }
 
 {
-    // 流离（谋大乔）：多个可转移目标时由大乔自己指定，不再自动挑血最多的
-    const s = build(['daqiao_mou', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'machao'], 771)
-    const dq = s.generals[3]
-    const attacker = s.generals[0]
-    dq.hand = [
-        card('ll-a', BasicCardName.ATTACK, CardSuit.CLUB, 5),
-        card('ll-b', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
-    ]
-    s.turnSerial = 5
-    const slash = card('ll-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
-    const prompted = maybeDaqiaoMouLiuli(s, dq, attacker, slash, 1)
-    check('流离：成为【杀】目标时可询问',
-        prompted && s.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'daqiao_mou_liuli'), queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    const discardPrompt = s.pendingResponseQueue.find(p => pendingCtx(p).skillId === 'daqiao_mou_liuli_pick')
-    check('流离：确认后由大乔自己选弃哪张牌（不是引擎代选）',
-        !!discardPrompt && dq.hand.length === 2, queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['ll-a'] } as any)
-    const pickPrompt = s.pendingResponseQueue.find(p => pendingCtx(p).skillId === 'daqiao_mou_liuli_target')
-    const llCands = pickPrompt ? (pendingCtx(pickPrompt).candidateIndices as number[]) : undefined
-    check('流离：确认后由大乔选择转移目标',
-        !!pickPrompt && pickPrompt.type === ResponseType.SKILL_CHOOSE_TARGET
-        && (llCands?.length ?? 0) >= 2, queue(s))
-    check('流离：按大乔点选的牌弃置（ll-a）', dq.hand.length === 1 && dq.hand[0].id === 'll-b', dq.hand.map(c => c.id))
-    if (pickPrompt && llCands && llCands.length > 0) {
-        const chosen = llCands[llCands.length - 1]
-        handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: chosen } as any)
-        const dodge = s.pendingResponseQueue.find(p => p.type === ResponseType.DODGE)
-        check('流离：转移到大乔指定的角色', dodge?.targetGeneralIndex === chosen, queue(s))
+    // 流离（大乔）：成为【杀】目标时可询问；点「不发动」不记次、牌不动
+    const s = build(['caocao', 'daqiao', 'machao'], ['zhenji', 'sunquan', 'huatuo'], 772)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.generals[3].hand = [card('ll-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    s.generals[4].hand = [card('ll-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    const useLl = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'll-slash', targetIndices: [4] } as any)
+    const llPending = s.pendingResponseQueue.find((p: any) => {
+        const c = pendingCtx(p)
+        return c.skillId === 'daqiao_liuli' || c.skillId === 'daqiao_jie_liuli'
+    })
+    check('流离：成为【杀】目标时可询问（可弃一张牌转移）', !useLl && !!llPending, { useLl, queue: queue(s) })
+    if (llPending) {
+        handleRespond(s, s.generals[4].playerId, { action: 'decline' } as any)
+        check('流离：点「不发动」不记次、牌不动',
+            s.generals[4].hand.length === 1 && s.generals[4].hand[0].id === 'll-dodge',
+            s.generals[4].hand.map((c: any) => c.id))
     }
 }
 
@@ -1177,6 +1172,7 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
     const usedArmor = card('jy2', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 2,
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR, discardTurn: 20 })
     s.discard = [armor, usedArmor]
+    markCentralCard(s, armor)
     finishTurn(s)
     const jyPick = findPending(s, 'jiangqin_jianyi')
     check('俭衣只认本回合弃置的防具牌', !!jyPick
@@ -1216,15 +1212,19 @@ console.log('[界虞翻：纵玄每回合一次]')
     const c1 = card('zx1', BasicCardName.ATTACK, CardSuit.SPADE, 3)
     const c2 = card('zx2', BasicCardName.DODGE, CardSuit.HEART, 4)
     s.discard = [c1, c2]
+    markCentralCard(s, c1)
+    markCentralCard(s, c2)
     maybeZongxuan(s, yf, [c1])
     check('纵玄：本回合第一次弃置询问', !!findPending(s, 'yufan_jie_zongxuan'), queue(s))
     s.pendingResponseQueue = []
     maybeZongxuan(s, yf, [c2])
     check('纵玄：同一回合第二次弃置不再询问', !findPending(s, 'yufan_jie_zongxuan'), queue(s))
     s.turnSerial = 8
+    markCentralCard(s, c2)
     maybeZongxuan(s, yf, [c2])
     check('纵玄：下一回合重新可以询问', !!findPending(s, 'yufan_jie_zongxuan'), queue(s))
     s.pendingResponseQueue = []
+    markCentralCard(s, c1)
     maybeZongxuan(s, s.generals[0], [c1])
     check('纵玄：距离之外的角色弃置不询问', !findPending(s, 'yufan_jie_zongxuan'), queue(s))
 }
@@ -1681,7 +1681,6 @@ console.log('[文鸯]')
     const s = build(['wenyang', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 84)
     const wy = s.generals[3]
     const cc = s.generals[0]
-    cc.seatRole = SeatRole.COMMANDER
     s.turnSerial = 5
     cc.hp = 1
     wy.maxHp = 4
@@ -1698,7 +1697,9 @@ console.log('[文鸯]')
     }
     check('仇决：目标阵亡', !cc.alive)
     check('仇决：加1点体力上限', wy.maxHp === 5, wy.maxHp)
-    check('仇决：摸两张牌', wy.hand.length === handBefore + 2, wy.hand.length)
+    // 3v3 边锋阵亡击杀奖励 2 张 + 仇决 2 张
+    check('仇决：摸两张牌', wy.hand.length === handBefore + 4,
+        `hand=${wy.hand.length} before=${handBefore} cards=${wy.hand.map((c: any) => c.id).join(',')}`)
     check('仇决：本回合却敌次数上限+1', (wy.quediExtra ?? 0) === 1, wy.quediExtra)
 }
 

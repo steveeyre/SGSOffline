@@ -301,7 +301,7 @@ export interface PendingResponse {
  * `nullify` 专指「防具把一张牌整个挡掉」（藤甲挡普通【杀】/【万箭齐发】、仁王盾挡黑色【杀】）——
  * 这类牌没有结算、也不产生伤害事件，界面只能在结算前挂一版「无效」演出。
  */
-export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond' | 'nullify' | 'awaken'
+export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond' | 'nullify' | 'awaken' | 'turn_end'
 
 export interface FxEvent {
     /** 单调递增序号，界面按它消费 */
@@ -322,6 +322,10 @@ export interface FxEvent {
     counter?: boolean
     /** 本次用牌是否为重铸（弃置摸牌，不做牌面结算；语音据此处播「重铸」而非牌名台词） */
     recast?: boolean
+    /** 技能转化出的牌名（如【奇策】转化【顺手牵羊】）；界面显示「发动【奇策】，转化【顺手牵羊】」 */
+    transformCardName?: string
+    /** 无懈可击所抵消的锦囊牌名（界面目标位显示锦囊而非角色） */
+    targetCardName?: string
 }
 
 export interface LogEntry {
@@ -353,6 +357,8 @@ export interface LogMeta {
     skillName?: string
     /** 技能名来自“【角色】【技能】…”这类结算明细日志，而非明确的“发动【技能】” */
     skillDetail?: boolean
+    /** 技能转化出的牌名（如奇策「视为使用【顺手牵羊】」） */
+    transformCardName?: string
     /** 牌面名（去掉书名号后的第一段，如“♠7杀”） */
     cardName?: string
     /** 复盘关键事件标签，可多个，如 death / dying / commander_hit / trick:决斗 */

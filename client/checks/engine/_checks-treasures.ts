@@ -21,7 +21,7 @@ import {
 import { check, finishChecks, card, buildMatch as build, findPending, queue } from '../harness'
 import { handleRespond } from '../../src/engine/game-actions'
 import { countLiulongKings, getAttackRange } from '../../src/engine/game-state'
-import { discardCardsOf } from '../../src/engine/game-actions/base'
+import { discardCardsOf, markCentralCard } from '../../src/engine/game-actions/base'
 import {
     maybeYuxiZhibi,
     maybeZhaoguMirrorEnd,
@@ -129,6 +129,7 @@ import { HUMAN_PLAYER_ID as HUMAN } from '../../src/engine/local-match'
     const stale = card('jx-old', BasicCardName.ATTACK, CardSuit.SPADE, 7)
     const fresh = card('jx-new', BasicCardName.DODGE, CardSuit.HEART, 4)
     s.discard = [{ ...stale, discardTurn: 4 } as never, { ...fresh, discardTurn: 5 } as never]
+    markCentralCard(s, s.discard[1])
     caocao.hand = []
     const pending = {
         type: ResponseType.SKILL_PICK_CARD,

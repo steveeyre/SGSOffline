@@ -49,7 +49,7 @@ export function maybePianchongPhaseEnd(
         const lost = baseline ? baseline.filter((id) => !currentSet.has(id)).length : 0
         // 本阶段进入弃牌堆的牌（判定牌等在本阶段结束之后产生的不计）
         const discardBase = new Set(general.pianchongDiscardIds ?? [])
-        const fresh = state.discard.filter((c) => !discardBase.has(c.id))
+        const fresh = state.discard.filter((c) => !discardBase.has(c.id) && c.centralTurn === state.turnSerial)
         const red = fresh.filter((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
         const black = fresh.filter((c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB).length
         // 无论是否发动，本阶段的快照到此为止

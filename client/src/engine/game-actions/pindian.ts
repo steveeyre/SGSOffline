@@ -19,6 +19,7 @@ import { notifyDelayedPindianStashed } from './delayed-pindian-hooks'
 import { resolveBianmei, resolveJuanwang } from './zhangni-skills'
 import { resolveGuanluJiyiPindian } from './guanlu-skills'
 import { applyYangbiaoYichiWin } from './wang-yang-zu-skills'
+import { resolveDianweiMouKuangzhanPindian } from './dianwei-mou-skills'
 
 
 /** 拼点流程用到的 index.ts 结算函数（伤害、虚拟杀、修备收益等） */
@@ -26,7 +27,7 @@ export interface PindianDeps {
     applyXiubeiGain: (state: GameState, owner: GeneralInstance, ownCard: Card | undefined) => void
     /** 密图（SP伏皇后）：本次拼点结算完成后继续询问下一位被选中的角色 */
     continueMitu?: (state: GameState) => void
-    /** 诱进（谋陆逊）：按拼点牌记录本回合的点数下限（由 index.ts 注入，避免 pindian ← luxun-mou 的环） */
+    /** 诱进（闪陆逊）：按拼点牌记录本回合的点数下限（由 index.ts 注入，避免 pindian ← luxun-shan 的环） */
     recordYujinRestriction: (general: GeneralInstance, card: Card, turnSerial: number) => void
     calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card) => number
     dropSlashDodgePrompts: (state: GameState, cardId: string, targetIdx: number) => boolean
@@ -385,8 +386,8 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         return
     }
 
-    // 诱进（谋陆逊）：双方按各自拼点牌压点数下限；赢的角色视为对没赢的角色使用一张【杀】
-    if (pin.skillId === 'luxun_mou_yujin') {
+    // 诱进（闪陆逊）：双方按各自拼点牌压点数下限；赢的角色视为对没赢的角色使用一张【杀】
+    if (pin.skillId === 'luxun_shan_yujin') {
         deps.recordYujinRestriction(initiator, initiatorCard, state.turnSerial ?? 0)
         if (opponentCard) deps.recordYujinRestriction(opponent, opponentCard, state.turnSerial ?? 0)
         const yjWinner = won ? initiator : opponent
@@ -406,6 +407,11 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
     }
 
     switch (pin.skillId) {
+            // 狂战（谋典韦）：赢 → 对所有本回合拼点未赢过的其他角色各一张【杀】；没赢 → 对手对其一张【杀】
+            case 'dianwei_mou_kuangzhan': {
+                resolveDianweiMouKuangzhanPindian(state, initiator, opponent, won)
+                break
+            }
         // 稽疑（管辂）：赢则继续拼点（可换人），没赢则进入组合
         case 'guanlu_jiyi': {
             resolveGuanluJiyiPindian(state, initiator, opponent, initiatorCard, opponentCard, won)
@@ -830,3 +836,5 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanlu_guanxiang', (
     }
     pushPindianPick(state)
 }) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_mou_jibian', respondJibian)

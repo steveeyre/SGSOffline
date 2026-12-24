@@ -166,8 +166,14 @@ export default function FourDraftPage() {
                                 <span className="four-seat-num">{seat + 1} 号位</span>
                                 <span className="four-seat-faction">{faction === Faction.WARM ? '暖' : '冷'}{isLord ? ' · 主' : ''}</span>
                             </div>
-                            <div className="four-seat-body">
-                                {def ? def.name : (isTargetSeat ? '待布阵' : '—')}
+                            <div className={`four-seat-body${def ? '' : ' is-empty'}`}>
+                                {def
+                                    ? def.name
+                                    : (
+                                        <span className="four-seat-empty-text">
+                                            {isTargetSeat ? '待布阵' : '—'}
+                                        </span>
+                                    )}
                             </div>
                         </div>
                     )

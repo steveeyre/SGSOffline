@@ -21,7 +21,7 @@ import { engineDeps } from './generals-shared'
 import { askChooseTarget, askSkill, dealDamage, currentPhaseKey, loseHp, drawToHand } from './damage'
 import { continueFromPrepPhase } from '../turn-manager'
 import { askPickCard } from './skill-primitives'
-import { currentRound, discardCardsOf, drinkVirtualWine, hasSkill, indexOfGeneral, recoverHp, registerHealPreHook, tryResetChain, equipCountOf } from './base'
+import { clearCentralMark, currentRound, discardCardsOf, drinkVirtualWine, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, markCentralCard, recoverHp, registerHealPreHook, tryResetChain, equipCountOf } from './base'
 import { registerDamageModifyHook } from './damage-modify-hooks'
 import { isDamageCard } from './card-play-tail'
 import { finishDrawPhaseTail, runDrawPhaseEndSkills } from '../turn-phase-flow'
@@ -439,6 +439,7 @@ registerDamageAftershock('afterDamage', 240, (ctx) => {
     if (state.deck.length === 0) return
     const top = state.deck.shift()!
     state.discard.push(top)
+    markCentralCard(state, top)
     addLog(state, `【${getGeneralName(target)}】【暗织】受到伤害后判定：${cardFullName(top)}`)
     if (isRedSuit(top.suit)) {
         target.xuelingyunXialeiCount = 0
@@ -965,7 +966,7 @@ export function maybeZhujiSpChengyeTurnEnd(state: GameState): void {
         while (equipCountOf(owner) < otherMax) {
             const cands: Array<{ card: Card; fromDeck: boolean; idx: number }> = []
             state.deck.forEach((c, idx) => { if (c.category === CardCategory.EQUIPMENT) cands.push({ card: c, fromDeck: true, idx }) })
-            state.discard.forEach((c, idx) => { if (c.category === CardCategory.EQUIPMENT) cands.push({ card: c, fromDeck: false, idx }) })
+            getDiscardPileCards(state).forEach((c, idx) => { if (c.category === CardCategory.EQUIPMENT) cands.push({ card: c, fromDeck: false, idx }) })
             if (cands.length === 0) break
             const picked = cands[randomInt(cands.length)]
             const src = picked.fromDeck ? state.deck : state.discard
@@ -1122,8 +1123,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SIQI_TARGET, ((st
     const cardIds = ctx.xuelingyun_sp_siqi_cards ?? []
     const unusable = ctx.xuelingyun_sp_siqi_unusable ?? 0
     const cardId = String(ctx.xuelingyun_sp_siqi_card_id ?? '')
+    const remain = cardIds.filter(id => id !== cardId)
     if (action === 'decline') {
-        pushSiqiUse(state, owner, cardIds, unusable, false)
+        // 取消使用也要把这一个候选移出本轮列表；否则会再次弹出同一张牌→取消的无限循环
+        pushSiqiUse(state, owner, remain, unusable, false)
         return
     }
     let target = owner
@@ -1146,7 +1149,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SIQI_TARGET, ((st
         addLog(state, `【${getGeneralName(owner)}】【思泣】令【${getGeneralName(target)}】使用装备${cardFullName(card)}`)
     } else if (card.name === BasicCardName.PEACH) {
         if (target.hp >= target.maxHp) {
-            pushSiqiUse(state, owner, cardIds, unusable, false)
+            pushSiqiUse(state, owner, remain, unusable, false)
             return
         }
         state.deck.splice(di, 1)
@@ -1159,7 +1162,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SIQI_TARGET, ((st
         applied = true
         addLog(state, `【${getGeneralName(owner)}】【思泣】令【${getGeneralName(target)}】使用【无中生有】，摸${drawn.length}张牌`)
     }
-    const remain = cardIds.filter(id => id !== cardId)
     if (applied) pushSiqiUse(state, owner, remain, unusable, true)
 }) as ResponseHandler)
 
@@ -1839,7 +1841,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LVLINGQI_GUOWU, ((sta
     const cats = new Set(owner.hand.map(c => c.category)).size
     addLog(state, `【${getGeneralName(owner)}】【帼武】展示手牌，包含${cats}种类别`)
     if (cats >= 1) {
-        const idx = state.discard.findIndex(c => isSlashName(c.name))
+        const idx = state.discard.findIndex(c => c.id === (getDiscardPileCards(state).find(c => isSlashName(c.name))?.id ?? ''))
         if (idx >= 0) {
             const [slash] = state.discard.splice(idx, 1)
             if (slash) {
@@ -1863,7 +1865,7 @@ export function maybeLvlingqiZhuangrongTurnEnd(state: GameState): void {
         if (!owner.alive || owner.awakened || !hasSkill(owner, LVLINGQI_ZHUANGRONG)) continue
         if (owner.hand.length !== 1 && owner.hp !== 1) continue
         owner.awakened = true
-        owner.maxHp = Math.max(1, owner.maxHp - 1)
+        owner.maxHp = Math.max(0, owner.maxHp - 1)
         owner.hp = owner.maxHp
         const need = Math.max(0, owner.maxHp - owner.hand.length)
         if (need > 0) drawToHand(state, owner, need)
@@ -2022,7 +2024,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MOUZHANGXIU_FUXI, ((s
 export function maybeMouzhangxiuHaoyiEnd(state: GameState, general: GeneralInstance): void {
     if (!general?.alive || !hasSkill(general, MOUZHANGXIU_HAOYI)) return
     const turn = state.turnSerial
-    const pool = state.discard.filter(c => c.discardTurn === turn && isDamageCard(c) && c.dealtDamageTurn !== turn)
+    const pool = getCentralCards(state).filter(c => isDamageCard(c) && c.dealtDamageTurn !== turn)
     if (pool.length === 0) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === MOUZHANGXIU_HAOYI)) return
     state.pendingResponseQueue.push({
@@ -2055,6 +2057,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MOUZHANGXIU_HAOYI, ((
         const c = state.discard[i]
         if (!ids.has(c.id)) continue
         state.discard.splice(i, 1)
+        clearCentralMark(c)
         gained.push(c)
     }
     owner.hand.push(...gained)
@@ -2469,7 +2472,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanning_dunshi_dama
         }
     }
     if (action.includes('2')) {
-        owner.maxHp = Math.max(1, owner.maxHp - 1)
+        owner.maxHp = Math.max(0, owner.maxHp - 1)
         if (owner.hp > owner.maxHp) owner.hp = owner.maxHp
         const x = owner.guanningDunshiOpt3Count ?? 0
         const drawn = drawToHand(state, owner, x)

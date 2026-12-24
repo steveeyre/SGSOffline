@@ -59,7 +59,8 @@ export const TAUNT_WEIGHTS: TauntWeights = {
     active: 1,
     passive: 0.65,
     health: 0.45,
-    identity: 0.5,
+    /** 主帅/主公身份：统一并入嘲讽总分（100 × 1.5 = +150），供选目标直接使用 */
+    identity: 1.5,
 }
 
 /**
@@ -99,9 +100,10 @@ export const TAUNT_MODEL = {
     horseMinus: 3,
     /** 距离：所有敌人都够不到 = 满额 */
     distanceCap: 30,
-    /** 威胁度 0..3 的线性折算 */
+    /** 威胁度 0..3 的线性折算；被动防御按同比例反向折算（越难啃威胁越低） */
     threatBase: 1,
     threatPerActive: 0.018,
+    threatPerPassive: 0.005,
     threatPerHealth: 0.008,
     threatCap: 3,
 } as const
@@ -296,6 +298,7 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     lingju: { active: 65, passive: 0, hand: 4 },
     baoxin: { active: 60, passive: -50, hand: 4 },
     chengyu: { active: 55, passive: -70, hand: 4 },
+    chengyu_sp: { active: 55, passive: -75, hand: 4 },
     xizhicai: { active: 55, passive: -80, hand: 4 },
     liuxie: { active: 50, passive: -50, hand: 4 },
     lifeng: { active: 50, passive: 0, hand: 4 },
@@ -321,13 +324,16 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     fuhuanghou_sp: { active: 65, passive: -25, hand: 5 },
     jianggan_sp: { active: 65, passive: 0, hand: 5 },
     liufeng_sp: { active: 65, passive: -40, hand: 4 },
-    luxun_mou: { active: 70, passive: -30, hand: 5 },
+    luxun_shan: { active: 70, passive: -30, hand: 5 },
+    luxun_mou: { active: 70, passive: -20, hand: 5 },
+    yangfeng: { active: 55, passive: -15, hand: 4 },
     luxun_sp: { active: 65, passive: -30, hand: 5 },
     lvboshe: { active: 65, passive: -30, hand: 4 },
     xusheng: { active: 70, passive: 0, hand: 4 },
     zhangjiao_zhi: { active: 70, passive: -35, hand: 4 },
     zhangyu: { active: 70, passive: 0, hand: 5 },
     // 菜刀 / 肉盾
+    dianwei_mou: { active: 80, passive: 0, hand: 5 },
     guanhai: { active: 75, passive: 0, hand: 4 },
     guanyu_sp: { active: 80, passive: 0, hand: 5 },
     huatuo_sp: { active: 80, passive: 0, hand: 4 },
@@ -594,10 +600,12 @@ export function tauntVector(state: GameState, g: GeneralView): TauntVector {
 }
 
 /**
- * 把四个维度按 `TAUNT_WEIGHTS` 加权成一个标量：
- * 主动越高越该先压，被动惩罚越重、健康越好越该绕开，身份按额外价值计价。
+ * 完整嘲讽值：四个维度按 `TAUNT_WEIGHTS` 加权成一个标量（含主帅/主公身份）。
+ * 选目标统一只看这个总分，调用方不要再单独加身份分。
  */
-export function overallTaunt(v: TauntVector, weights: TauntWeights = TAUNT_WEIGHTS): number {
+export function tauntScore(
+    v: TauntVector, weights: TauntWeights = TAUNT_WEIGHTS,
+): number {
     return Math.round(
         v.active * weights.active
         + v.passive * weights.passive
@@ -606,33 +614,31 @@ export function overallTaunt(v: TauntVector, weights: TauntWeights = TAUNT_WEIGH
     )
 }
 
-/** 前三维的加权分（不含身份，供只关心「打谁」的调用方使用） */
-export function tauntScore(v: TauntVector): number {
-    return Math.round(
-        v.active * TAUNT_WEIGHTS.active
-        + v.passive * TAUNT_WEIGHTS.passive
-        - v.health * TAUNT_WEIGHTS.health,
-    )
+/** 兼容别名：与 `tauntScore` 同一个总分 */
+export function overallTaunt(v: TauntVector, weights: TauntWeights = TAUNT_WEIGHTS): number {
+    return tauntScore(v, weights)
 }
 
 /**
- * 威胁度 0..3，供 targetScore / enemyRankScore 使用：主动能力拉高、健康状态压低。
- * 身份（主帅）由字用方按各自权重单独计价，不在这里重复计入。
+ * 0..3 的压缩威胁度：只是嘲讽向量里的主动/被动/健康三维修正后的一个子维度，
+ * 不用于选目标主排序；保留给公共价值模型特征与复盘诊断。
+ * 输出连续到两位小数，避免满血武将都被取整成同一个 2。
  */
 export function threatLevel(state: GameState, g: GeneralView): number {
     const v = tauntVector(state, g)
     return Math.round(clamp(
         TAUNT_MODEL.threatBase
         + v.active * TAUNT_MODEL.threatPerActive
+        + v.passive * TAUNT_MODEL.threatPerPassive
         - v.health * TAUNT_MODEL.threatPerHealth,
         0,
         TAUNT_MODEL.threatCap,
-    ))
+    ) * 100) / 100
 }
 
-/** 一名角色在「谁更该挨打」上的排序分：嘲讽 + 主帅身份 */
+/** 一名角色在「谁更该挨打」上的排序分：完整嘲讽值（身份已并入） */
 function focusScore(state: GameState, g: GeneralView): number {
-    return tauntScore(tauntVector(state, g)) + identityValue(g) * TAUNT_WEIGHTS.identity
+    return tauntScore(tauntVector(state, g))
 }
 
 /**
@@ -690,3 +696,7 @@ export function tauntBreakdown(state: GameState, g: GeneralView): TauntBreakdown
         score: overallTaunt(vector),
     }
 }
+
+
+
+

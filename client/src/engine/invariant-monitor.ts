@@ -17,6 +17,7 @@
  * 目标本来就不拥有发起者的技能；实测会误报，故不设此 invariant。
  */
 import { GameState, GeneralInstance, ResponseType, SkillType, type PendingResponse } from 'sgsoffline-shared'
+import type { PendingContext } from './pending-context'
 import { getSkillDefById } from './generals'
 import { checkRuleReconcile } from './rule-reconciler'
 
@@ -93,10 +94,10 @@ function checkPending(state: GameState): InvariantViolation[] {
                 })
                 continue
             }
-            const ctx = (p.context ?? {}) as Record<string, unknown>
-            const skillId = typeof ctx.skillId === 'string' ? ctx.skillId : undefined
+            const ctx = p.context as PendingContext | undefined
+            const skillId = typeof ctx?.skillId === 'string' ? ctx.skillId : undefined
             const def = skillId ? getSkillDefById(skillId) : undefined
-            if (def?.type === SkillType.LOCKED && typeof ctx.mandatory !== 'boolean') {
+            if (def?.type === SkillType.LOCKED && typeof ctx?.mandatory !== 'boolean') {
                 violations.push({
                     name: 'locked-mandatory',
                     message: `锁定技【${def.name}】(${skillId}) 的确认询问缺少 mandatory 声明（true 不可放弃 / false 显式可放弃）`,

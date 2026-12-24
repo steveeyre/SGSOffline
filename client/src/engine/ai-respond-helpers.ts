@@ -20,13 +20,14 @@ import {
     TrickCardName,
     TrickType,
 } from 'sgsoffline-shared'
-import { currentRound, kingdomOf } from './game-actions/base'
+import { currentRound, kingdomOf, xianzhenIgnoresArmor } from './game-actions/base'
 import { chizhangBlocksCard, handCardGateReason, xiahuiLocksCard } from './game-actions/legal-gates'
+import { armorIgnoredByHook } from './game-actions/damage-hooks'
 import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/jiaxu-sp-skills'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { positionScore, type TagSlot } from './position-score'
 import { enemyRankScore, equipmentScore, type Tempo } from './ai-policy'
-import { tauntPresetOf, threatLevel } from './ai-taunt'
+import { tauntPresetOf, tauntScore, tauntVector } from './ai-taunt'
 import { isBlackCard, canPlayAsNegate, isDodgeCard, isSlashCard } from './card-utils'
 import { damageSeverity } from './ai-damage'
 import { chainSplashValue, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
@@ -144,7 +145,7 @@ export const CORE_FLOOR = 45
  * 卖血反击与“已投入火力”由调用方按需补入。
  */
 export function enemyTargetScore(state: GameState, g: GeneralView): number {
-    return enemyRankScore(g, { threat: threatLevel(state, g) })
+    return enemyRankScore(g, { taunt: tauntScore(tauntVector(state, g)) })
 }
 
 /**
@@ -252,11 +253,11 @@ export function evaluateBorrowAlly(
     return { refuse: transferGain > 0 && transferGain > slashValue, transferGain, slashValue }
 }
 
-/** 敌方按威胁降序；传入集火目标时给它加权，避免伤害摊薄 */
+/** 敌方按嘲讽降序；传入集火目标时给它加权，避免伤害摊薄 */
 export function rankEnemies(state: GameState, playerId: string, focusIndex = -1) {
     const value = (e: { g: GeneralView; index: number }) =>
         enemyRankScore(e.g, {
-            threat: threatLevel(state, e.g),
+            taunt: tauntScore(tauntVector(state, e.g)),
             focus: e.index === focusIndex,
         })
     return aliveEnemies(state, playerId).sort(
@@ -271,9 +272,9 @@ export function cardRiches(g: GeneralView): number {
     return equipCount * 2 + delayed * 3
 }
 
-/** 謇谔（陆凯）②：本回合不能再成为牌的目标（AI 侧的目标过滤） */
+/** 謇谔/问计/调虎离山：不能成为任何牌的目标（AI 侧的目标过滤，与引擎 targetAllowed 同口径） */
 export function immuneToCardsView(g: GeneralView): boolean {
-    return g.jianEImmuneThisTurn === true
+    return g.jianEImmuneThisTurn === true || g.wenjiShadow === true || g.diaohuShadow === true
 }
 
 /** 帷幕：黑色锦囊不能指定贾诩 */
@@ -342,8 +343,10 @@ export function pickDodge(
     if (pool.length === 0) return undefined
     // 完杀（SP贾诩）：其回合内红色基本牌视为【杀】，红色【闪】不能再当【闪】打出。
     // 鸱张（黄祖）：与弃置牌颜色相同的牌不能响应此牌——候选层必须与结算层同口径。
-    const unusable = (c: Card) => blockedByQianxiView(g, c) || wanshaSpConvertsCard(state, g, c)
-        || xiahuiLocksCard(g, c) || chizhangBlocksCard(state, attackCardId, g, c)
+    // 手牌封锁（雄乱/镇敌/军屯/复难/诱进/狭策/顾躯/黠慧/潜袭）与只封锁某张牌的情形统一走
+    // handCardBlocked——与 respond.ts 的拒绝口径对齐；再叠加完杀与鸱张两条响应期专用限制。
+    const unusable = (c: Card) => handCardBlocked(state, g, c)
+        || wanshaSpConvertsCard(state, g, c) || chizhangBlocksCard(state, attackCardId, g, c)
     const dodge = pool.find((c) => isDodge(c) && !unusable(c))
     if (dodge) return dodge.id
     // 倾国：黑色手牌当闪
@@ -369,9 +372,12 @@ export function pickDodge(
 }
 
 /** 瑰杰（田丰）：挑两张最便宜的同色手牌当【闪】（没有每轮限次，只看有没有两张同色） */
-export function pickGuijiePair(g: GeneralView | undefined): Card[] | undefined {
+export function pickGuijiePair(
+    g: GeneralView | undefined,
+    state?: GameState,
+): Card[] | undefined {
     if (!g?.alive || !knowsSkill(g, 'tianfeng_guijie')) return undefined
-    const usable = (c: Card) => !blockedByQianxiView(g, c)
+    const usable = (c: Card) => !blockedByQianxiView(g, c) && (!state || !handCardBlocked(state, g, c))
     const reds = g.hand.filter((c) => isRedCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
     const blacks = g.hand.filter((c) => isBlackCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
     const pairs = [reds, blacks]
@@ -379,6 +385,22 @@ export function pickGuijiePair(g: GeneralView | undefined): Card[] | undefined {
         .map((arr) => [arr[0], arr[1]])
         .sort((a, b) => (keepValue(a[0]) + keepValue(a[1])) - (keepValue(b[0]) + keepValue(b[1])))
     return pairs[0]
+}
+
+/**
+ * 这张牌对目标的防具是否失效：青釭剑、陷阵拼点赢后的指定目标、无前等 armorIgnore 钩子共用一份口径。
+ * 候选层过滤目标、命中率与 scoring 必须与引擎结算一致，否则会出现「本来能打却不敢打」。
+ */
+export function armorIgnoredAgainst(
+    state: GameState,
+    attacker: GeneralView | undefined,
+    target: GeneralView | undefined,
+): boolean {
+    if (!attacker || !target) return false
+    if (attacker.equip?.weapon?.name === EquipmentCardName.QINGGANG_SWORD) return true
+    if (xianzhenIgnoresArmor(state, attacker as any, target as any)) return true
+    if (armorIgnoredByHook(state, target as any)) return true
+    return false
 }
 
 /** 义烈（周处）：挑两张最便宜的同色手牌，本轮该牌名还没用过时返回 */
@@ -412,8 +434,8 @@ export function pickSlash(state: GameState, index: number): string | undefined {
     if (!g) return undefined
     // 穆穆（孙鲁育）②：本阶段不能使用或打出【杀】，任何转化出口一并封死
     if (g.mumuNoSlashPhase) return undefined
-    // 黠慧（董白）：带标记的黑牌在体力值减少前不能打出（含龙胆/武圣这些转化出口）
-    const unusable = (c: Card) => blockedByQianxiView(g, c) || xiahuiLocksCard(g, c)
+    // 与 pickDodge 同口径：被封锁/被单牌封禁/受手牌门控的牌不能报成可响应，避免引擎整张拒绝
+    const unusable = (c: Card) => handCardBlocked(state, g, c)
     const slash = g.hand.find((c) => isSlash(c) && !unusable(c))
     if (slash) return slash.id
     if (knowsSkill(g, 'zhaoyun_longdan')) {
@@ -763,7 +785,7 @@ function wineKeepCost(
             if (foe.hp <= normalDamage || foe.hp > wineDamage) continue
             const hit = predictSlash(foe, slash, {
                 damage: wineDamage,
-                ignoresArmor: asker.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD,
+                ignoresArmor: armorIgnoredAgainst(state, asker, foe),
                 dodgeChance,
             }).hitChance
             if (hit >= 0.99) return 112
@@ -915,13 +937,16 @@ export function planPeachSave(
  * 无懈是团队资源：优先让“牌最多、最便宜”的人出，而不是询问顺序里的第一个人。
  */
 export function negateOptions(state: GameState, playerId: string): Array<{ index: number; g: GeneralView; cards: Card[] }> {
+    const nw = state.negateWindow
     return state.generals
         .map((g, index) => ({
             index,
             g,
             cards: g.alive && g.playerId === playerId
-                && !(state.negateWindow?.fuqiBlockedIndices ?? []).includes(index)
+                && !(nw?.fuqiBlockedIndices ?? []).includes(index)
                 ? g.hand.filter((c) => canPlayAsNegate(g, c) && !blockedByQianxiView(g, c)
+                    // 鸱张（黄祖）：与结算层同一口径，被同色封锁的无懈不能报成候选
+                    && !(nw && !nw.isCurrentlyNegated && chizhangBlocksCard(state, nw.trickCardId, g, c))
                     && g.jianEBlockNegateThisTurn !== true)
                 : [],
         }))
@@ -1138,8 +1163,8 @@ export function jijiangVictimChoice(
     const ally = state.generals[allyIndex]
     const owner = state.generals[ownerIndex]
     if (!ally?.alive || !owner?.alive || kingdomOf(ally) !== 'shu') return undefined
-    const slash = (slashId ? ally.hand.find((c) => c.id === slashId) : undefined)
-        ?? ally.hand.find((c) => c.name === BasicCardName.ATTACK)
+    const slash = (slashId ? ally.hand.find((c) => c.id === slashId && isSlashCard(c)) : undefined)
+        ?? ally.hand.find((c) => isSlashCard(c))
     if (!slash) return undefined
     let best: { index: number; score: number } | undefined
     for (let i = 0; i < state.generals.length; i++) {
@@ -1162,55 +1187,17 @@ export function jijiangOwnerChoice(state: GameState, ownerIndex: number): number
         const ally = state.generals[i]
         if (!ally?.alive || i === ownerIndex) continue
         if (kingdomOf(ally) !== 'shu') continue
-        if (!ally.hand.some((c) => c.name === BasicCardName.ATTACK)) continue
+        if (!ally.hand.some((c) => isSlashCard(c))) continue
         const victimIndex = jijiangVictimChoice(state, i, ownerIndex)
         if (victimIndex === undefined) continue
-        const slash = ally.hand.find((c) => c.name === BasicCardName.ATTACK)!
+        const slash = ally.hand.find((c) => isSlashCard(c))!
         const score = jijiangVictimScore(state, i, ownerIndex, victimIndex, slash)
         if (!best || score > best.score) best = { index: i, score }
     }
     return best?.index
 }
 
-/** 护驾：找一个能实际打出【闪】的同阵营魏势力队友（引擎只接受真【闪】） */
-export function hujiaDodgeCandidate(
-    state: GameState, lordIndex: number,
-): { allyIndex: number; dodgeId: string } | undefined {
-    const lord = state.generals[lordIndex]
-    if (!lord?.alive) return undefined
-    let best: { allyIndex: number; dodgeId: string; score: number } | undefined
-    for (let i = 0; i < state.generals.length; i++) {
-        const ally = state.generals[i]
-        if (!ally?.alive || i === lordIndex || ally.faction !== lord.faction) continue
-        if (kingdomOf(ally) !== 'wei') continue
-        const dodges = ally.hand.filter((c) => c.name === BasicCardName.DODGE)
-        if (dodges.length === 0) continue
-        const chosen = dodges.slice().sort((a, b) => keepValue(a, ally) - keepValue(b, ally))[0]
-        const score = dodges.length * 12 - keepValue(chosen, ally) + (ally.hp >= 2 ? 4 : 0)
-        if (!best || score > best.score) best = { allyIndex: i, dodgeId: chosen.id, score }
-    }
-    return best ? { allyIndex: best.allyIndex, dodgeId: best.dodgeId } : undefined
-}
-
-/** 护驾：队友是否值得替主公打出【闪】——主公濒危必出；自己只剩最后一张闪且也残血时留闪 */
-export function hujiaAllyShouldPlay(
-    state: GameState, allyIndex: number, lordIndex: number, candidateCardIds?: readonly string[],
-): string | undefined {
-    const ally = state.generals[allyIndex]
-    const lord = state.generals[lordIndex]
-    if (!ally?.alive || !lord?.alive) return undefined
-    const ids = new Set(candidateCardIds ?? [])
-    const dodges = ally.hand.filter((c) => c.name === BasicCardName.DODGE
-        && (ids.size === 0 || ids.has(c.id)))
-    if (dodges.length === 0) return undefined
-    const chosen = dodges.slice().sort((a, b) => keepValue(a, ally) - keepValue(b, ally))[0]
-    const lordCritical = lord.hp <= 1
-    const allyOnlyDodge = ally.hand.length <= 1 && ally.hp <= 1
-    if (!lordCritical && allyOnlyDodge) return undefined
-    return chosen.id
-}
-
-/**
+ /**
  * 卖血主动放弃响应：曹操（奸雄拿高价值牌）、夏侯惇（刚烈反伤）面对敌方伤害牌时，
  * 在体力安全且响应牌有代价的前提下，宁可吃伤害换技能收益。
  */

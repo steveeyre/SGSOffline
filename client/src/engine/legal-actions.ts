@@ -107,7 +107,7 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     if (active.funanSealedTurn === state.turnSerial && active.funanSealedCards?.includes(card.id)) {
         return '【复难】：本回合不能使用这张牌'
     }
-    // 诱进（谋陆逊）：本回合不能使用或打出点数小于拼点牌的手牌。
+    // 诱进（闪陆逊）：本回合不能使用或打出点数小于拼点牌的手牌。
     // 结算层（card-use.ts / dodge-response.ts）已按同一条判据拒绝，候选层不跟上的话，
     // 「待劳」会认为手里还有能用的牌而拒绝发动——拼点赢成 J、手里全是小牌时正撞这一条。
     const yujinBlocked = handCardGateReason('yujin', state, active, card)
@@ -118,6 +118,10 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     }
     if (active.handForbiddenTurn !== undefined && active.handForbiddenTurn === state.turnSerial) {
         return '【雄乱】：本回合不能使用或打出手牌'
+    }
+    // 劝谏（黄权）/ 绝忾余波：本回合不能使用手牌
+    if (active.cannotUseHandTurn === state.activeGeneralIndex) {
+        return '【劝谏】结算：本回合不能使用手牌'
     }
     // 狭策（SP陈宫）：本阶段只能使用一张手牌（与 handleUseCardImpl 共用同一份判据）
     const xiaceBlocked = handCardGateReason('xiace', state, active, card)
@@ -174,9 +178,8 @@ function targetAllowed(state: GameState, active: GeneralInstance, card: Card, in
             || (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED))) {
         return false
     }
-    // 判定区已废除（雄乱）：不能再指定延时锦囊
-    if (target.abolishedJudgeZone
-        && (card.name === TrickCardName.OVERINDULGENCE || card.name === TrickCardName.SUPPLY_SHORTAGE)) {
+    // 判定区已废除（雄乱）：不能再指定任何延时锦囊（含闪电给自己）
+    if (target.abolishedJudgeZone && card.trickType === TrickType.DELAYED) {
         return false
     }
     const selfOnly = (active.useOnlySelfTurn !== undefined && active.useOnlySelfTurn === state.turnSerial)
@@ -187,6 +190,17 @@ function targetAllowed(state: GameState, active: GeneralInstance, card: Card, in
 
 /** 流转（刘巴）已迁到 `liuba-skills.ts`（`trickTarget` stage）。 */
 
+/** 该角色能否被这张牌指定（帷幕 / 空城 / 謇谔 / 问计隐身 / 调虎离山 / 智迟 / 自限目标…）。
+ *  引擎校验、候选层与斩杀线共用这一份；AI 侧不要另写第二套目标限制。 */
+export function canCardTarget(
+    state: GameState,
+    active: GeneralInstance,
+    card: Card,
+    index: number,
+): boolean {
+    return targetAllowed(state, active, card, index)
+}
+
 /** 供候选层复用：「这张牌能否指定该角色」的全部静态限制。
  *  流转（刘巴）这类「只作用于锦囊目标」的限制登记在 `trickTarget` stage，
  *  与 `targetAllowed` 分开，避免顺带改掉借刀杀人的双目标语义。 */
@@ -196,7 +210,7 @@ export function trickTargetAllowed(
     card: Card,
     index: number,
 ): boolean {
-    return targetAllowed(state, active, card, index)
+    return canCardTarget(state, active, card, index)
         && runLegalTargetGuards('trickTarget', state, active, card, index)
 }
 

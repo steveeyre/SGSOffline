@@ -16,19 +16,20 @@ import { randomInt, shuffleInPlace } from '../rng'
 import '../skill-limit'
 import '../combat-stats'
 import '../general-metrics'
-import { registerSkillResponse, resolveTargets, SkillHandler, type ResponseHandler } from '../skill-registry'
+import { registerSkillHandler, registerSkillResponse, resolveTargets, SkillHandler, type ResponseHandler } from '../skill-registry'
 import { noteSkillUsesReset } from '../rule-reconciler'
 import { skillBlockedReason, skillKingdomAllowed } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
 import type { PendingSkillOption } from '../pending-context'
 import { cardUseInfoOutsideAction } from '../legal-actions'
 import { pindianStart } from './pindian'
+import { guardSkill } from './skill-primitives'
 import type { MoukuiJingMark } from '../transient-marks'
 import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import '../turn-manager'
-import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, drinkVirtualWine, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn, markWineUsed } from './base'
+import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, drinkVirtualWine, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn, markWineUsed } from './base'
 import { askChooseTarget, chainGeneral, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { triggerQingjian } from './xiahoudun-skills'
 import './damage'
@@ -342,7 +343,9 @@ export function handleUseCard(
         const usedCardName = cardNameById(state, data.cardId)
         addFx(state, {
             kind: 'use',
-            actor: state.generals.findIndex((g) => g.playerId === playerId),
+            // 斗地主两名农民共用同一 playerId，按 playerId 反查会永远命中第一个农民；
+            // 用牌者就是本次出牌阶段的行动者（activeBefore），按座位记才不会串人。
+            actor: activeBefore,
             targets: data.targetIndices,
             cardName: usedCardName,
             // 重铸只弃牌摸牌，不结算牌面：界面据此改播「重铸」语音
@@ -2432,7 +2435,7 @@ export const useJinjin: SkillHandler = (state, general, data) => {
     if (state.pendingResponseQueue.some(p => (pendingCtx(p).skillId ?? '').startsWith('xizhicai_mou_jinjin'))) {
         return { error: '【金烬】正在结算' }
     }
-    const pool = state.discard.filter(c => c.discardTurn === state.turnSerial)
+    const pool = getCentralCards(state)
     if (pool.length === 0) return { error: '本回合弃牌堆里没有牌' }
     const names = [TrickCardName.DRAW_TWO, ...VIRTUAL_TRICK_NAMES]
         .filter(n => virtualTrickUsable(state, general, n, false))
@@ -2446,61 +2449,6 @@ export const useJinjin: SkillHandler = (state, general, data) => {
             skillId: 'xizhicai_mou_jinjin_name', skillName: '金烬',
             description: '声明一种普通锦囊牌名（无懈可击与延时锦囊除外）',
             options,
-        },
-    })
-}
-
-
-// ── 克己（谋吕蒙）──
-
-export function runLvmengMouKeji(
-    state: GameState,
-    general: GeneralInstance,
-    data: IntentUseSkill,
-): { error: string } | void {
-    if (!hasSkill(general, 'lvmeng_mou_keji')) return { error: '你没有此技能' }
-    if (state.turnPhase !== TurnPhase.ACTION
-        || state.generals.indexOf(general) !== state.activeGeneralIndex) {
-        return { error: '【克己】只能在出牌阶段发动' }
-    }
-    if (general.awakened) return { error: '已觉醒，本阶段不能再发动【克己】' }
-    const phase = currentPhaseKey(state)
-    const canDiscard = general.kejiDiscardPhase !== phase && general.hand.length > 0
-    const canLoseHp = general.kejiHpPhase !== phase
-    if (!canDiscard && !canLoseHp) return { error: '本阶段两项均已发动过' }
-    const presetId = (data.cardIds ?? [])[0]
-    if (presetId && canDiscard && general.hand.some(c => c.id === presetId)) {
-        const removed = removeCardFromHandOrEquip(state, general, presetId)
-        if ('error' in removed) return removed
-        general.kejiDiscardPhase = phase
-        gainArmorPoints(state, general, 1, '克己')
-        return
-    }
-    const options: PendingSkillOption[] = []
-    // 两项都列出来：不能付的（没手牌 / 本阶段已发动过）置灰并写明原因，不再整项消失
-    options.push(canDiscard
-        ? { action: 'discard', label: '弃置一张手牌，获得1点护甲' }
-        : {
-            action: 'discard',
-            label: '弃置一张手牌，获得1点护甲',
-            disabled: true,
-            disabledReason: general.hand.length === 0 ? '你没有手牌，无法支付' : '本阶段这一项已发动过',
-        })
-    options.push(canLoseHp
-        ? { action: 'hp', label: '失去1点体力，获得2点护甲' }
-        : {
-            action: 'hp',
-            label: '失去1点体力，获得2点护甲',
-            disabled: true,
-            disabledReason: '本阶段这一项已发动过',
-        })
-    options.push({ action: 'decline', label: '不发动' })
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: state.generals.indexOf(general),
-        context: {
-            skillId: 'lvmeng_mou_keji', skillName: '克己',
-            description: '出牌阶段每项各限一次，选择一项', options,
         },
     })
 }
@@ -2651,3 +2599,57 @@ export function runZhuranMouJielu(
 
 
 
+
+
+// ─────────────────────────────────────────────────────────────
+// 本模块实现的主动技处理器：模块求值时自登记（原集中在 skill-wiring.ts）
+// ─────────────────────────────────────────────────────────────
+registerSkillHandler('liuyan_limu', runLiuyanLimu)
+registerSkillHandler('chenlin_songci', runChenlinSongci)
+registerSkillHandler('lusu_jing_tamo', runLushuJingTamo)
+registerSkillHandler('lusu_jing_dingzhou', runLushuJingDingzhou)
+registerSkillHandler('sunchen_shi_nigu', runSunchenShiNigu)
+registerSkillHandler('peixiu_juezhi', runPeixiuJuezhi)
+registerSkillHandler('baoxin_taotao', runBaoxinTaotao)
+registerSkillHandler('liuxie_mizhao', runLiuxieMizhao)
+registerSkillHandler('manchong_junxing', runManchongJunxing)
+registerSkillHandler('mazhong_fuman', runMazhongFuman)
+registerSkillHandler('zhanghua_jianhe', runZhanghuaJianhe)
+registerSkillHandler('sunchen_zigu', runSunchenZigu)
+registerSkillHandler('zhenghun_qiangzhi', runZhenghunQiangzhi)
+registerSkillHandler('wuxian_zu_yirong', runWuxianZuYirong)
+registerSkillHandler('qianzhao_weifu', runQianzhaoWeifu)
+registerSkillHandler('tianchou_shandao', runTianchouShandao)
+registerSkillHandler('gaolan_jungong', runGaolanJungong)
+registerSkillHandler('cuiyan_zundi', runCuiyanZundi)
+registerSkillHandler('lukai_xuanzhu', runLukaiXuanzhu)
+registerSkillHandler('xizheng_wenkan', runXizhengWenkan)
+registerSkillHandler('zhangliao_shan_zhengbing', runZhangliaoShanZhengbing)
+registerSkillHandler('zhanghe_shan_xianzhu', runZhangheShanXianzhu)
+registerSkillHandler('chengji_tousui', runChengjiTousui)
+registerSkillHandler('yangyan_xuanbei', runYangyanXuanbei)
+registerSkillHandler('yangyan_xianwan', runYangyanXianwan)
+registerSkillHandler('zhouchu_yilie', runZhouchuYilie)
+registerSkillHandler('yanghu_chongxin', runYanghuChongxin)
+registerSkillHandler('tianfeng_shi_ganggeng', runTianfengGanggeng)
+registerSkillHandler('duyu_sanchen', runDuyuSanchen)
+registerSkillHandler('duyu_pozhou', runDuyuPozhou)
+registerSkillHandler('zhongyao_zu_chengqi', handleChengqi)
+registerSkillHandler('jushou_mou_zuojun', useZuojun)
+registerSkillHandler('xuyou_sp_qingxi', useQingxi)
+registerSkillHandler('xuyou_sp_jinmie', useJinmie)
+registerSkillHandler('xizhicai_mou_jinjin', useJinjin)
+registerSkillHandler('caoren_mou_jushou', runCaorenMouJushou)
+registerSkillHandler('chunyuqiong_mou_lingshu', runChunyuqiongMouLingshu)
+registerSkillHandler('wuguotai_jie_ganlu', runWuguotaiGanlu)
+registerSkillHandler('zhuran_mou_jielu', runZhuranMouJielu)
+
+// 族系列主动技：guardSkill 保底「没有此技能」，实现均在本模块
+registerSkillHandler('chenqun_zu_mingdian',
+    guardSkill('chenqun_zu_mingdian', (state, general, data) => resolveMingdian(state, general, data.cardIds ?? [])))
+registerSkillHandler('chentai_zu_fenjian', guardSkill('chentai_zu_fenjian', handleFenjian))
+registerSkillHandler('luyusheng_zu_shixi', guardSkill('luyusheng_zu_shixi', useLuyushengShixi))
+registerSkillHandler('lujing_zu_tanfeng', guardSkill('lujing_zu_tanfeng', useLujingTanfeng))
+registerSkillHandler('lukang_zu_gucheng', guardSkill('lukang_zu_gucheng', useLukangGucheng))
+registerSkillHandler('yangxiu_zu_jiewu', guardSkill('yangxiu_zu_jiewu', useYangxiuJiewu))
+registerSkillHandler('wangling_zu_bolong', guardSkill('wangling_zu_bolong', useWanglingBolong))

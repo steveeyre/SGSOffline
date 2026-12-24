@@ -13,7 +13,8 @@ import { applyPatchToOptions, loadPatchBank, thresholdFor, THRESHOLD_DEFAULTS, T
 import { VALUE_SWAP_MARGIN, VALUE_TIE_WINDOW } from '../../src/engine/ai-sim'
 import { check, finishChecks } from '../harness'
 import { splitByGame } from './value-fit'
-import { mergeSwingRows } from './arena-stats'
+import { mergeSwingRows, pairedSummary, segmentPaired, wilson, type SwingRow } from './arena-stats'
+import { buildArenaRecord } from './arena-record'
 
 function fingerprint(result: ReturnType<typeof runSelfPlayGame>): string {
     return [result.ok, result.winner ?? '-', result.steps, result.state.log.length, result.state.deck.length].join('|')
@@ -242,6 +243,74 @@ console.log('[并行合并]')
     check('合并：步数与失败数可加',
         sum(halves.stepsSum, other.stepsSum) === whole.stepsSum &&
         sum(halves.failures, other.failures) === whole.failures, `steps=${whole.stepsSum}`)
+}
+
+console.log('[配对统计]')
+{
+    const row = (seed: number, side: 'warm' | 'cool', outcome: 'win' | 'loss' | 'draw'): SwingRow =>
+        ({ seed, side, winner: null, outcome, steps: 50, ok: true })
+    const pair = (seed: number, warm: 'win' | 'loss' | 'draw', cool: 'win' | 'loss' | 'draw'): SwingRow[] =>
+        [row(seed, 'warm', warm), row(seed, 'cool', cool)]
+    const rows: SwingRow[] = [
+        ...Array.from({ length: 7 }, (_, i) => pair(1000 + i, 'win', 'win')).flat(),   // 整对赢
+        ...Array.from({ length: 3 }, (_, i) => pair(1007 + i, 'loss', 'loss')).flat(), // 整对输
+        ...Array.from({ length: 2 }, (_, i) => pair(1010 + i, 'win', 'loss')).flat(),  // 一胜一负
+    ]
+    const paired = pairedSummary(rows)
+    check('配对：点估计 = 总胜 / 总有效局', Math.abs(paired.rate - 16 / 24) < 1e-12,
+        `rate=${paired.rate}`)
+    check('配对：按种子记整对赢 / 整对输 / 一胜一负',
+        paired.seeds === 12 && paired.sweptWin === 7 && paired.sweptLoss === 3 && paired.split === 2 && paired.idle === 0,
+        `seeds=${paired.seeds} sweptWin=${paired.sweptWin} sweptLoss=${paired.sweptLoss} split=${paired.split}`)
+    check('配对：区间包住点估计', paired.low <= paired.rate && paired.rate <= paired.high,
+        `[${paired.low.toFixed(3)}, ${paired.high.toFixed(3)}]`)
+    const again = pairedSummary([...rows].reverse())
+    check('配对：与行序无关且可复现',
+        JSON.stringify(again) === JSON.stringify(paired), `p=${again.p.toFixed(4)}`)
+
+    const segments = segmentPaired(rows, 2)
+    check('分段：按种子连续切两段', segments.length === 2 && segments[0].from === 1000 && segments[1].to === 1011,
+        segments.map((s) => `${s.from}–${s.to}`).join(','))
+    check('分段：第一段全胜、第二段 1/3', Math.abs(segments[0].rate - 1) < 1e-12 && Math.abs(segments[1].rate - 4 / 12) < 1e-12,
+        `seg0=${segments[0].rate} seg1=${segments[1].rate}`)
+    const weighted = segments.reduce((sum, seg) => sum + seg.rate * seg.decided, 0) /
+        segments.reduce((sum, seg) => sum + seg.decided, 0)
+    check('分段：加权合并 == 总胜率', Math.abs(weighted - paired.rate) < 1e-12, `weighted=${weighted}`)
+
+    // 两臂同种子的胜负有相关性：同种子两臂结果一致时有效样本量是 40 而不是 80，
+    // 配对区间必须比「当独立局算」的 Wilson 更宽，否则就是低估不确定性。
+    const correlated: SwingRow[] = [
+        ...Array.from({ length: 30 }, (_, i) => pair(2000 + i, 'win', 'win')).flat(),
+        ...Array.from({ length: 10 }, (_, i) => pair(2030 + i, 'loss', 'loss')).flat(),
+    ]
+    const corr = pairedSummary(correlated)
+    const naive = wilson(60, 80)
+    check('配对：同种子相关时区间不窄于独立假设',
+        (corr.high - corr.low) > (naive.high - naive.low),
+        `paired=${(corr.high - corr.low).toFixed(3)} wilson=${(naive.high - naive.low).toFixed(3)}`)
+    check('配对：强效应仍显著', corr.p < 0.05, `p=${corr.p.toFixed(4)}`)
+
+    // 全分叉（每个种子一胜一负）时样本方差为 0：bootstrap 会退化成零宽区间，
+    // 那不是「零不确定」；必须回退到按种子数的 Wilson，且 McNemar 判 p=1。
+    const allSplit = Array.from({ length: 20 }, (_, i) =>
+        pair(3000 + i, i % 2 === 0 ? 'win' : 'loss', i % 2 === 0 ? 'loss' : 'win')).flat()
+    const split = pairedSummary(allSplit)
+    check('配对：全分叉不报零宽区间', split.ciSource === 'wilson-seeds' && split.high > split.low,
+        `${split.ciSource} [${split.low.toFixed(3)}, ${split.high.toFixed(3)}]`)
+    check('配对：全分叉无明显效应（McNemar p=1）', Math.abs(split.rate - 0.5) < 1e-12 && split.p === 1,
+        `p=${split.p}`)
+
+    const record = buildArenaRecord({
+        at: '2026-12-24T00:00:00.000Z', label: 'paired', patchId: 'p', fast: true,
+        seeds: [1000, 1011], games: 24, wins: paired.wins, losses: paired.losses, draws: paired.draws,
+        winRate: paired.rate, ci: [paired.low, paired.high], elo: paired.elo, pValue: paired.p,
+        verdict: { kind: 'inconclusive', text: '' }, paired, segments, hypothesis: '预期更强',
+    })
+    check('记账行：带 seed 段与配对 CI',
+        record.seedFrom === 1000 && record.seedTo === 1011 && record.ciMethod === 'paired-bootstrap' &&
+        record.pairSeeds === 12 && record.pairP === paired.p && Array.isArray(record.segments) && record.segments.length === 2,
+        JSON.stringify({ ciMethod: record.ciMethod, pairSeeds: record.pairSeeds }))
+    check('记账行：原样保留预注册假设', record.hypothesis === '预期更强', String(record.hypothesis))
 }
 
 finishChecks('审计层检查')

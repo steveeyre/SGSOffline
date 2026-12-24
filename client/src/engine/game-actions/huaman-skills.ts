@@ -31,6 +31,7 @@ import { askPickCard } from './skill-primitives'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerAutoExecute } from './auto-execute'
 import { engineDeps, isDamageCard } from './generals-shared'
+import { registerLegalTargetGuard } from './legal-target-hooks'
 
 export const XIANGZHEN = 'huaman_xiangzhen'
 export const FANGZONG = 'huaman_fangzong'
@@ -144,6 +145,10 @@ export function fangzongBlocksTarget(
     }
     return undefined
 }
+
+// 芳踪①/②登记进合法目标守卫，AI 候选层/斩杀线调用 canCardTarget 时与结算层同口径
+registerLegalTargetGuard('target', (state, active, card, index) =>
+    !fangzongBlocksTarget(state, active, card, index))
 
 /** 一组目标里第一个被芳踪拦下的原因（结算层硬校验用） */
 export function findFangzongBlock(

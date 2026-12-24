@@ -208,7 +208,6 @@ declare module 'sgsoffline-shared' {
         gongsunduAnliaoTurn?: number
         gongsunduAnliaoCount?: number
         liuyongZhuningPhaseKeys?: string[]
-        liuyongZhuningDoublePhaseKey?: string
         liuyongFengxiangTop?: number
         xuelingyunXialeiTurn?: number
         xuelingyunXialeiCount?: number

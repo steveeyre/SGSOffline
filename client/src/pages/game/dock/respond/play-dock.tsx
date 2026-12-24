@@ -19,7 +19,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
         && !isNonToggleSkillActive && dock.ironChainTargetReady && !isToggleSkillActive
     return (
     <>
-    <button className="btn btn-primary btn-play-cta"
+    <button className="btn btn-primary btn-play-cta btn-dock-primary"
         disabled={dock.selectedCardIds.length === 0 || !!isNonToggleSkillActive || !dock.ironChainTargetReady}
         {...hintProps(dock, isNonToggleSkillActive ? '技能已激活：请点「确定」'
             : !dock.ironChainTargetReady
@@ -28,20 +28,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                     : '铁索连环需先指定 1-2 名角色')
                 : dock.selectedCardIds.length === 0 ? '先点选一张手牌' : undefined)}
         onClick={dock.handleUseCard}>出牌{spaceOnPlay && <KeyHint keys="空格" />}</button>
-    {dock.isIronChainSelected && (
-        <span className="action-hint">
-            {dock.ironChainTargetReady
-                ? `已选 ${dock.selectedTargets.length} 名角色（最多 2 名）`
-                : '请先选择 1-2 名角色'}
-        </span>
-    )}
-    {dock.selectedCard?.name === TrickCardName.DIAOHU_LISHAN && (
-        <span className="action-hint">
-            {dock.selectedTargets.length > 0
-                ? `已选 ${dock.selectedTargets.length} 名角色（最多 2 名）`
-                : '请先选择 1-2 名其他角色'}
-        </span>
-    )}
+    {/* 铁索连环 / 调虎离山的选目标数量是基础操作，以按钮禁用与目标卡高亮表达即可，不再额外铺文字提示 */}
     {/* AOE方向选择：显示相邻武将名表示方向 */}
     {!dock.isPair && !dock.isDdz && !dock.isFour && !dock.rogueMode && dock.isAoeCard && dock.aoeDirectionLabels && (
         <>
@@ -56,15 +43,14 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
         </>
     )}
     {!isNonToggleSkillActive && (
-        <button className="btn" {...hintProps(dock, '结束出牌')} onClick={dock.handleEndTurn}>
+        <button className={`btn btn-dock-end${!dock.activeSkillId && dock.selectedCardIds.length === 0 && dock.selectedTargets.length === 0 && dock.ironChainTargetReady ? ' dock-end-ready' : ''}`}
+            {...hintProps(dock, '结束出牌：还有可出的牌时会先确认一次')}
+            onClick={dock.handleEndTurn}>
             结束出牌{!dock.activeSkillId && dock.selectedCardIds.length === 0 && <KeyHint keys="空格" />}
         </button>
     )}
     {dock.selectedCard?.name === TrickCardName.IRON_CHAIN && !isNonToggleSkillActive && (
-        <>
-            <button className="btn btn-skill" onClick={dock.handleRecast}>重铸</button>
-            <span className="action-hint">弃此牌摸一张；也可指定 1-2 名角色横置/重置</span>
-        </>
+        <button className="btn btn-skill" onClick={dock.handleRecast}>重铸</button>
     )}
     {/* 活墨（钟繇）：黑色非基本牌当基本牌使用 */}
     {dock.selectedCard && dock.activeGeneral && !isNonToggleSkillActive && (() => {
@@ -117,7 +103,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                 <span className="action-guide">
                     {skillDef?.name ?? dock.activeSkillId} 模式
                 </span>
-                <button className="btn btn-secondary" onClick={dock.handleCancelSkill}>取消<KeyHint keys="Esc" /></button>
+                <button className="btn btn-secondary btn-dock-cancel" onClick={dock.handleCancelSkill}>取消<KeyHint keys="Esc" /></button>
             </>
         )
     })()}
@@ -133,12 +119,12 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                 <span className="action-guide">
                     请选择一名角色{skillDef ? `（${displayName}）` : ''}
                 </span>
-                <button className="btn btn-primary" disabled={picked === 0}
+                <button className="btn btn-primary btn-dock-primary" disabled={picked === 0}
                     {...hintProps(dock, picked === 0
                         ? `先点选目标角色，再点这里发动【${displayName}】`
                         : `发动【${displayName}】：目标 ${picked} 名${cards > 0 ? `、手牌 ${cards} 张` : ''}（技能需要弃牌或交牌时，可先点选手牌一并提交）`)}
                     onClick={dock.handleConfirmSkill}>确定发动</button>
-                <button className="btn btn-secondary" onClick={dock.handleCancelSkill}>取消<KeyHint keys="Esc" /></button>
+                <button className="btn btn-secondary btn-dock-cancel" onClick={dock.handleCancelSkill}>取消<KeyHint keys="Esc" /></button>
             </>
         )
     })()}
@@ -234,7 +220,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                 {/* 一句话 + 两颗按钮。技能该怎么点（选几张牌、几个目标）挂在「确定」的 tooltip 上，
                     不再把「激活中：选牌/选目标后点…」写成一整行说明书 */}
                 <span className="action-guide">是否发动【{displayName}】</span>
-                <button className="btn btn-primary"
+                <button className="btn btn-primary btn-dock-primary"
                     disabled={!!skillNeeds
                         || (dock.activeSkillId === 'huanggai_jie_kurou'
                             && dock.selectedCardIds.length !== 1)
@@ -250,7 +236,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                                 ? '渐营需先选 1 张手牌或装备牌'
                                 : `确定发动【${displayName}】${skillHint}`)}
                     onClick={dock.handleConfirmSkill}>确定</button>
-                <button className="btn btn-secondary" onClick={dock.handleCancelSkill}>取消<KeyHint keys="Esc" /></button>
+                <button className="btn btn-secondary btn-dock-cancel" onClick={dock.handleCancelSkill}>取消<KeyHint keys="Esc" /></button>
             </>
         )
     })()}

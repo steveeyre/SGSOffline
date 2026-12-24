@@ -20,6 +20,7 @@ import { registerSlashConversion } from './legal-gates'
 import { drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { hasSkill } from './base'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
+import { pendingCtx } from '../pending-context'
 
 export const YIJI = 'guanping_sp_yiji'
 export const SP_LONGYIN = 'guanping_sp_longyin'
@@ -81,7 +82,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SP_LONGYIN, ((
     pending: PendingResponse,
     data: IntentRespond,
 ) => {
-    const ctx = (pending.context ?? {}) as Record<string, any>
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm') return
     pushPickOwnCardAsk(state, general, {
@@ -104,7 +105,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, SP_LONGYIN_DISCARD, ((
 ) => {
     const picked = takePickedCardIds(general, pending, data)
     if ('error' in picked) return picked
-    const ctx = (pending.context ?? {}) as Record<string, any>
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in removed) return removed

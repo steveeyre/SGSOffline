@@ -22,6 +22,7 @@ import {
     isSpireVariant,
 } from 'sgsoffline-shared'
 import { checkGameOver, getActiveGeneral, getAttackRange } from './game-state'
+import type { PendingContext } from './pending-context'
 import { chooseActionUnit } from './turn-manager'
 import { cardUseInfo } from './legal-actions'
 import { getRandomCursor, setRandomCursor } from './rng'
@@ -239,7 +240,7 @@ export function finishRespond(state: GameState, playerId: string, payload: Recor
     }
     // 兜底：响应未推进任何状态（引擎侧异常分支）时强制跳过该 pending，避免单机卡死
     if (pending && state.pendingResponseQueue[0] === pending && stateDigest(state) === before) {
-        const ctx = pending.context
+        const ctx = pending.context as PendingContext | undefined
         // 带上 skillId 与阶段：只报 type 时「哪一技能、在哪个阶段卡住」无从定位，
         // 这条警告此前在 200 局竞技场里出现 24 次都没有线索。
         console.warn('[local-ai] 响应未推进状态，强制跳过以避免卡死', {

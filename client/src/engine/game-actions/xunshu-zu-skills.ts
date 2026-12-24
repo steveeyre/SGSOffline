@@ -37,7 +37,7 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { skillPendingCtx } from '../pending-context'
 import { registerCardLostHook } from './card-loss-hooks'
 import { registerCardUsedHook } from './card-used-hooks'
-import { registerHpChangeHook, findCardAnywhere, hasSkill, indexOfGeneral } from './base'
+import { registerHpChangeHook, findCardAnywhere, getCentralCards, hasSkill, indexOfGeneral, markCentralCard } from './base'
 import { detachCardFromHandOrEquip } from './base'
 import { askChooseTarget, askSkill, drawForGeneral } from './damage'
 
@@ -409,7 +409,7 @@ export function maybeYunyingEnd(state: GameState): void {
             }
         }
         if (handLost) {
-            const x = Math.min(5, state.discard.filter(c => isBlackCard(c) && c.discardTurn === state.turnSerial).length)
+            const x = Math.min(5, getCentralCards(state).filter(c => isBlackCard(c)).length)
             if (owner.hand.length < x) {
                 const drawn = drawForGeneral(state, owner, x - owner.hand.length)
                 owner.hand.push(...drawn)
@@ -430,6 +430,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, YUNYING, ((state, genera
     const blacks = general.hand.filter(isBlackCard)
     if (blacks.length === 0) return
     state.discard.push(...blacks)
+    for (const card of blacks) markCentralCard(state, card)
     general.hand = general.hand.filter(c => !blacks.includes(c))
     addLog(state, `【${getGeneralName(general)}】【云影】将${blacks.length}张黑色手牌当无距离限制的【杀】使用`)
     const result = deps.useVirtualSlash(state, general, idx, { noRange: true, label: '（云影）' })

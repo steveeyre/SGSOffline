@@ -180,8 +180,6 @@ assert(synergyWeight('lingtong_jie', 'duyu') === 5,
     '组队：界凌统 + 杜预')
 assert(synergyWeight('peixiu', 'guojia') === 5,
     '组队：裴秀 + 补牌将')
-assert(skillSynergyWeight('lvmeng_mou_keji', 'mizhu_jujia') === 8,
-    '单人：谋克己 + 巨贾')
 assert(skillSynergyWeight('lingtong_xuanfeng', 'lukang_keshou') === 8,
     '单人：旋风 + 恪守')
 assert(skillSynergyWeight('xuchu_jie_luoyi', 'liuchen_zhanjue') === 10,
