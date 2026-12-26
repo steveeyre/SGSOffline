@@ -3,7 +3,7 @@ schema: 3
 id: zhurong_jie
 name: 界祝融
 status: auto-draft
-sourceHash: 31638062a7b1be717182f3bca35ac7c42efd6586d3e2db6e461409ef8cd21d53
+sourceHash: 4ff75726c09d0ca65b3f615b0e671c41936df010aaf0744a48f651db6c8533d3
 ---
 
 # 界祝融（zhurong_jie）
@@ -17,7 +17,8 @@ sourceHash: 31638062a7b1be717182f3bca35ac7c42efd6586d3e2db6e461409ef8cd21d53
 - 合并形态数：1
 - 审校优先级：11（变体（界））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`31638062a7b1`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4ff75726c09d`
 - 同族其他技能组（技能组不同，不合并）：[SP祝融（zhurong_sp）](../generals/zhurong_sp.md)、[谋祝融（zhurong_mou）](../generals/zhurong_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: lusu_mou
 name: 谋鲁肃
 status: auto-draft
-sourceHash: 71f92ed30d5de5304bccdd89f80e3b9cf9dadde483c0db185c4b7b9863158127
+sourceHash: 8ba57cee2a8394adaeb1d35a116876b9b94da4f80385973a454c64e18c8a698f
 ---
 
 # 谋鲁肃（lusu_mou）
@@ -17,7 +17,8 @@ sourceHash: 71f92ed30d5de5304bccdd89f80e3b9cf9dadde483c0db185c4b7b9863158127
 - 合并形态数：1
 - 审校优先级：17（变体（谋）；长文本技能：盟势）
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`71f92ed30d5d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8ba57cee2a83`
 - 同族其他技能组（技能组不同，不合并）：[界鲁肃（lusu_jie）](../generals/lusu_jie.md)、[SP鲁肃（lusu_sp）](../generals/lusu_sp.md)、[神鲁肃（lusu_shen）](../generals/lusu_shen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

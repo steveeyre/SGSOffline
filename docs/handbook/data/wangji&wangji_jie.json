@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b8f5f441276b607f0b6046b94c2a36021e2f19d852d9856c5d46e7fdcd865863",
+  "sourceHash": "4b73d6085ce52895424b1fb86c2540a2e59ae9aa04c09b5a9fc72e311bab40bd",
   "group": {
     "id": "wangji",
     "name": "王基 / 界王基",
@@ -1007,6 +1007,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「奇制、进趋」上的文本/数值不同（涉及 界王基、王基）：哪些操作可共用、哪些必须按形态分开？",
     "「奇制」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -1042,7 +1045,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

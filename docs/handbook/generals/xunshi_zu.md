@@ -3,7 +3,7 @@ schema: 3
 id: xunshi_zu
 name: 族荀莳
 status: auto-draft
-sourceHash: 1f5b3fdf279a2976f660f8194eeefa869b85935db9ac93c4470008a29cde3a5b
+sourceHash: fa9150378e67de2a96e34b54fbde25732eedb63da78008531c9cea14f183511a
 ---
 
 # 族荀莳（xunshi_zu）
@@ -17,7 +17,8 @@ sourceHash: 1f5b3fdf279a2976f660f8194eeefa869b85935db9ac93c4470008a29cde3a5b
 - 合并形态数：1
 - 审校优先级：17（变体（族）；长文本技能：清绝）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1f5b3fdf279a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`fa9150378e67`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

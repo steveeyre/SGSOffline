@@ -3,7 +3,7 @@ schema: 3
 id: yanghuiyu
 name: 羊徽瑜
 status: auto-draft
-sourceHash: a38390da2ed96e75f3a1bfd1dfb440acef125661b00f4e8b865e29a8feb77964
+sourceHash: 5a32018564d89f4627c08533b5c8f991b8cc4c35472e8be2de568f352fa01f94
 ---
 
 # 羊徽瑜（yanghuiyu）
@@ -17,7 +17,8 @@ sourceHash: a38390da2ed96e75f3a1bfd1dfb440acef125661b00f4e8b865e29a8feb77964
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a38390da2ed9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5a32018564d8`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

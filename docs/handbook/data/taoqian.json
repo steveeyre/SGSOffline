@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8db81bea6eb332336dd70c2cccb271b9c96f8d68f656bfaff0550c3ea1d4b723",
+  "sourceHash": "5f1fafab08b43d8fb86ff96d5152cee1e49a744868ffef7bcc466d568797b853",
   "group": {
     "id": "taoqian",
     "name": "陶谦",
@@ -517,6 +517,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「揖让」的给牌/分配目标：给谁、给什么、自己至少留几张？"
   ],
@@ -545,7 +548,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

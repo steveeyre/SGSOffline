@@ -3,7 +3,7 @@ schema: 3
 id: yangyi
 name: 杨仪
 status: auto-draft
-sourceHash: 45c716d681e48968f84136aa8b9cad09c338fb75ac7219be698299824edcb2ae
+sourceHash: 5e027a42e9f89930accae5ee7426baa4ab41c9f6b4750ef8eb9e516efb74e0a3
 ---
 
 # 杨仪（yangyi）
@@ -17,7 +17,8 @@ sourceHash: 45c716d681e48968f84136aa8b9cad09c338fb75ac7219be698299824edcb2ae
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`45c716d681e4`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5e027a42e9f8`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

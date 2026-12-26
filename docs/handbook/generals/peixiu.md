@@ -3,7 +3,7 @@ schema: 3
 id: peixiu
 name: 裴秀
 status: auto-draft
-sourceHash: 55d4ee8bf539348cab327b45c228d3422e25e31aedce2e6b9626458c13b5be45
+sourceHash: 91e72982097f5878f99cc55c84245cf7424191629171a7a8f44e110641714422
 ---
 
 # 裴秀（peixiu）
@@ -17,7 +17,8 @@ sourceHash: 55d4ee8bf539348cab327b45c228d3422e25e31aedce2e6b9626458c13b5be45
 - 合并形态数：1
 - 审校优先级：11（无检查引用：行图）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`55d4ee8bf539`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`91e72982097f`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

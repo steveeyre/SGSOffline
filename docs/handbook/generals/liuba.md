@@ -3,7 +3,7 @@ schema: 3
 id: liuba
 name: 刘巴
 status: auto-draft
-sourceHash: ef573dc146a7e4f9119aa9cc693f46c7bf86b8eb8808f267f320cdc90b3ace6f
+sourceHash: 163e4fb91ee4ebdb1f4abc3087883bf43fb3ec431a9424f51c39be4d19ee8abe
 ---
 
 # 刘巴（liuba）
@@ -17,7 +17,8 @@ sourceHash: ef573dc146a7e4f9119aa9cc693f46c7bf86b8eb8808f267f320cdc90b3ace6f
 - 合并形态数：1
 - 审校优先级：7（无检查引用：铸币）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ef573dc146a7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`163e4fb91ee4`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

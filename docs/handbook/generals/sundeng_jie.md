@@ -3,7 +3,7 @@ schema: 3
 id: sundeng_jie
 name: 界孙登
 status: auto-draft
-sourceHash: 119faef70cfa671572d81109f82a1fff6207d2e6a0de7ece8b7169aa66d0d5eb
+sourceHash: 1442b62ad36285c7192bbeea874de635e3dfbe334208bb8196a5e124d991b82c
 ---
 
 # 界孙登（sundeng_jie）
@@ -17,7 +17,8 @@ sourceHash: 119faef70cfa671572d81109f82a1fff6207d2e6a0de7ece8b7169aa66d0d5eb
 - 合并形态数：1
 - 审校优先级：9（变体（界）；长文本技能：匡弼）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`119faef70cfa`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1442b62ad362`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

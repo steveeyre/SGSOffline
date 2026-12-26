@@ -3,7 +3,7 @@ schema: 3
 id: sunjun
 name: 孙峻
 status: auto-draft
-sourceHash: 6f770310de0f6382614228afc517a74c94c18b26ed56c7c1a24e7f6c71af4b7e
+sourceHash: 8c790bee333de763be82c8a2769225d2080a5c058c4f43669ecc538bb7bd6f1f
 ---
 
 # 孙峻（sunjun）
@@ -17,7 +17,8 @@ sourceHash: 6f770310de0f6382614228afc517a74c94c18b26ed56c7c1a24e7f6c71af4b7e
 - 合并形态数：1
 - 审校优先级：9（无检查引用：备诛；长文本技能：备诛）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`6f770310de0f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8c790bee333d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

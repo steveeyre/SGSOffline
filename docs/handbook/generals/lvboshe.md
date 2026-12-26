@@ -3,7 +3,7 @@ schema: 3
 id: lvboshe
 name: 吕伯奢
 status: auto-draft
-sourceHash: 1257d77733c3b33fc60d7118454cae2f64e586f51be18fa4f4c78f20bd56d61d
+sourceHash: e769362d46656ddc29246c76660e39e1a18e60b827bb8b77aa33664743f720b0
 ---
 
 # 吕伯奢（lvboshe）
@@ -17,7 +17,8 @@ sourceHash: 1257d77733c3b33fc60d7118454cae2f64e586f51be18fa4f4c78f20bd56d61d
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1257d77733c3`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e769362d4665`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

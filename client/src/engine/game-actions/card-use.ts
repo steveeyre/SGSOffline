@@ -287,7 +287,7 @@ export function handleUseCardImpl(
             return
         }
     }
-    // 连环（谋庞统）：首次对连环状态的目标使用牌时，可增加任意名连环状态的目标
+    // 连环（界庞统）：首次对连环状态的目标使用牌时，可增加任意名连环状态的目标
     if (!data.extra?.__lianhuanResume
         && deps.maybePangtongLianhuanDefer(state, general, card, targets, data.extra)) return
     // 剿狄（谋公孙瓒）：唯一的【杀】目标攻击范围不大于自己时，额外指定一名角色为目标

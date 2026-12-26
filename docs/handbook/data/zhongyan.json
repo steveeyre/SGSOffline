@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cec7e3e666677c223e1663ee8423dfa919bd02f00bc22a10447dd743cb6d157c",
+  "sourceHash": "aea5239843b7fd5205c223b04bed583c45f90b7f1a4e5bd3371e4b23d30de16d",
   "group": {
     "id": "zhongyan",
     "name": "钟琰",
@@ -506,6 +506,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "钟琰 的定位是「特殊」，通用模板无法推断核心循环与首选打法：请说明主要职责、强势回合、最怕的应对。",
     "「博览」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -551,7 +554,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

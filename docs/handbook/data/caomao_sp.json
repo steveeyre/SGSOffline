@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c8a31aaac651beb9bc0746b557f5e517b83e6920c4c5d27d5d938da98b8b0fec",
+  "sourceHash": "27669aff21cad930c860aa0710fd15ba356389f1dc9160b6b5c94013631a84ab",
   "group": {
     "id": "caomao_sp",
     "name": "SP曹髦",
@@ -470,18 +470,33 @@
       "skill": "潜龙",
       "text": "「潜龙」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
       "status": "pending"
-    },
+    }
+  ],
+  "guides": [
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "助势",
-      "text": "「助势」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "三国杀:曹髦 武将词条（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E6%9B%B9%E9%AB%A6",
+      "rules": [
+        "助势为主公技，无主公位模式不生效：每名其他魏势力角色的回合限一次，其回复体力后可以令你摸一张牌；魏势力卖血、回复将多的阵容里发动频率较高。",
+        "助势摸到的牌优先留【闪】【桃】保自己血线，不要回合外打空手牌。"
+      ],
+      "covers": [
+        "补牌分配·助势"
+      ]
+    }
+  ],
+  "guideRules": [
+    "助势为主公技，无主公位模式不生效：每名其他魏势力角色的回合限一次，其回复体力后可以令你摸一张牌；魏势力卖血、回复将多的阵容里发动频率较高。",
+    "助势摸到的牌优先留【闪】【桃】保自己血线，不要回合外打空手牌。"
+  ],
+  "guideSources": [
+    {
+      "title": "三国杀:曹髦 武将词条（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E6%9B%B9%E9%AB%A6"
     }
   ],
   "reviewQuestions": [
-    "「潜龙」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「助势」补牌后的资源分配：优先给谁、自己留多少防御？"
+    "「潜龙」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
   ],
   "commonTopicIds": [
     "card-draw",
@@ -522,7 +537,20 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": [
+      {
+        "title": "三国杀:曹髦 武将词条（站点：萌娘百科）",
+        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E6%9B%B9%E9%AB%A6",
+        "rules": [
+          "助势为主公技，无主公位模式不生效：每名其他魏势力角色的回合限一次，其回复体力后可以令你摸一张牌；魏势力卖血、回复将多的阵容里发动频率较高。",
+          "助势摸到的牌优先留【闪】【桃】保自己血线，不要回合外打空手牌。"
+        ],
+        "covers": [
+          "补牌分配·助势"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

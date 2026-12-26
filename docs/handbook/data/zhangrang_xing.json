@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8b8d323ac1280ce4291e9829b866bdac75c75384f110200c798eeaac15c4f8ad",
+  "sourceHash": "4ea3713b878d6018773b0ab0e618eca21a1cfccc7a5c49e844991c2bfba77d43",
   "group": {
     "id": "zhangrang_xing",
     "name": "星张让",
@@ -403,6 +403,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「令色」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「令色」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
@@ -434,7 +437,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

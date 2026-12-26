@@ -3,7 +3,7 @@ schema: 3
 id: luoxian
 name: 罗宪
 status: auto-draft
-sourceHash: 7601d8c5a2437cdf52016636f882e2fdb4b5a8ee912e1634baf6bb0e945117b5
+sourceHash: ccce3b65f8f1564ea69747e4be09ccd4f6bddc2ed5fa01b328d755d56013d1fd
 ---
 
 # 罗宪（luoxian）
@@ -17,7 +17,8 @@ sourceHash: 7601d8c5a2437cdf52016636f882e2fdb4b5a8ee912e1634baf6bb0e945117b5
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7601d8c5a243`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ccce3b65f8f1`
 - 同族其他技能组（技能组不同，不合并）：[SP罗宪（luoxian_sp）](../generals/luoxian_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: xiahouyuan_sp
 name: SP夏侯渊
 status: auto-draft
-sourceHash: 3d573b7fbbd9dc7e28cf17b7468f941efa5c04d228c13f0ada36dc339cfd38d4
+sourceHash: 0af51164246900f926fcb52bef3278ef60e30d4034fec51cc24e49d93e4d3430
 ---
 
 # SP夏侯渊（xiahouyuan_sp）
@@ -17,7 +17,8 @@ sourceHash: 3d573b7fbbd9dc7e28cf17b7468f941efa5c04d228c13f0ada36dc339cfd38d4
 - 合并形态数：1
 - 审校优先级：7（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`3d573b7fbbd9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`0af511642469`
 - 同族其他技能组（技能组不同，不合并）：[夏侯渊 / 界夏侯渊（xiahouyuan）](../generals/xiahouyuan&xiahouyuan_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

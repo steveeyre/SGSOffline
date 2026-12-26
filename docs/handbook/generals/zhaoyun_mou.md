@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_mou
 name: 谋赵云
 status: auto-draft
-sourceHash: bfc6094e043e97e6211616c5cff8fe450b52bb3b9a8b56e18b4a2442a8930e35
+sourceHash: 72c5140e204bfa6991a6008ca23f5b2b05b3ac236d78b88c1359eb840c24e584
 ---
 
 # 谋赵云（zhaoyun_mou）
@@ -17,7 +17,8 @@ sourceHash: bfc6094e043e97e6211616c5cff8fe450b52bb3b9a8b56e18b4a2442a8930e35
 - 合并形态数：1
 - 审校优先级：11（变体（谋）；长文本技能：积著）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`bfc6094e043e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`72c5140e204b`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

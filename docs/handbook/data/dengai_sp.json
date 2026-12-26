@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b13290926fcdecab476dc401da4ac99ea6af2be2a02d2b91a4f89a85aba2c1bb",
+  "sourceHash": "f3fd9aa08975e4503eeeb5ed8245a944d7157ce2ac767711a55fb41c135ccada",
   "group": {
     "id": "dengai_sp",
     "name": "SP邓艾",
@@ -215,6 +215,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -253,7 +256,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

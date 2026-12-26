@@ -3,7 +3,7 @@ schema: 3
 id: xushu
 name: 界徐庶
 status: auto-draft
-sourceHash: 4aafaa9b46bae66286f53ab93ffd8f4af90ab948e9ace5b1f6ceff0814184197
+sourceHash: cb44e9285c99686424f0f3ece2bfd3fa45fe1a46f747990c0d567dd1698de17c
 ---
 
 # 界徐庶（xushu）
@@ -17,7 +17,8 @@ sourceHash: 4aafaa9b46bae66286f53ab93ffd8f4af90ab948e9ace5b1f6ceff0814184197
 - 合并形态数：1
 - 审校优先级：10（变体（界）；无检查引用：潜心）
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`4aafaa9b46ba`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`cb44e9285c99`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

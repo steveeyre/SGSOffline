@@ -3,7 +3,7 @@ schema: 3
 id: xunyu_sp
 name: SP荀彧
 status: auto-draft
-sourceHash: 60266d199830258911c65b1eb5311d24918f4ab051e1d16bf7cb6728339bf3c1
+sourceHash: c0b57c078b8ad073ac02216bcc934526dbc78a947409803e1b980b93031f2f4e
 ---
 
 # SP荀彧（xunyu_sp）
@@ -17,7 +17,8 @@ sourceHash: 60266d199830258911c65b1eb5311d24918f4ab051e1d16bf7cb6728339bf3c1
 - 合并形态数：1
 - 审校优先级：15（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`60266d199830`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c0b57c078b8a`
 - 同族其他技能组（技能组不同，不合并）：[界荀彧（xunyu）](../generals/xunyu.md)、[族荀彧（xunyu_zu）](../generals/xunyu_zu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

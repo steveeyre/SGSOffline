@@ -3,7 +3,7 @@ schema: 3
 id: zhangyi_sp
 name: SP张翼
 status: auto-draft
-sourceHash: d3ad54e05ccfbbed8b7cd7a85888adb3fd4345b55adb577ba77e29505f6051d2
+sourceHash: e304b7550993116b9475232fac3ba18c0c5283343ed8f05f52edb94cfbbd5643
 ---
 
 # SP张翼（zhangyi_sp）
@@ -17,7 +17,8 @@ sourceHash: d3ad54e05ccfbbed8b7cd7a85888adb3fd4345b55adb577ba77e29505f6051d2
 - 合并形态数：1
 - 审校优先级：12（变体（SP）；无检查引用：殿军）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d3ad54e05ccf`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e304b7550993`
 - 同族其他技能组（技能组不同，不合并）：[张翼（zhangyi）](../generals/zhangyi.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

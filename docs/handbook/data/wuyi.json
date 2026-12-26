@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e1d41d0deab5448d47d7190b02f7380006c96c830dfb8b10aa9a442f8554396c",
+  "sourceHash": "b3080a9e3d2f6963eff7d645433d37e90aa016fb37b1a6c807d3f4b6aa6215c9",
   "group": {
     "id": "wuyi",
     "name": "吴懿",
@@ -500,6 +500,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「奔袭」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「识变」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -532,7 +535,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

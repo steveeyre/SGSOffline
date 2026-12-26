@@ -3,7 +3,7 @@ schema: 3
 id: liuyong
 name: 刘永
 status: auto-draft
-sourceHash: df92e50222b240ed5fb85c86039aa0cbc8fd9d2714944e9402b724bd38114964
+sourceHash: 79bf9943bd6f8eb00481d25d9a2040515290dabe02026322fff57dd937732b41
 ---
 
 # 刘永（liuyong）
@@ -17,7 +17,8 @@ sourceHash: df92e50222b240ed5fb85c86039aa0cbc8fd9d2714944e9402b724bd38114964
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`df92e50222b2`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`79bf9943bd6f`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

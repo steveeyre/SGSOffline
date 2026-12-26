@@ -3,7 +3,7 @@ schema: 3
 id: yangxiu_zu
 name: 族杨修
 status: auto-draft
-sourceHash: 86404a8bb24513435609a9cf86f89966ac8b1911a65fe5a4dd2044051c1a017c
+sourceHash: c25a9f3c216ca4d0583ea4238dbb8f525fe511acf089bf9470fbf97b8c451b4a
 ---
 
 # 族杨修（yangxiu_zu）
@@ -17,7 +17,8 @@ sourceHash: 86404a8bb24513435609a9cf86f89966ac8b1911a65fe5a4dd2044051c1a017c
 - 合并形态数：1
 - 审校优先级：15（变体（族）；长文本技能：捷悟）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`86404a8bb245`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c25a9f3c216c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

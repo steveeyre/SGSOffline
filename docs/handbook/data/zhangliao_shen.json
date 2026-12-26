@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "da7428948a26b1f09fbad70644c4ad8b601e02240f597b286afa9cacf28a5242",
+  "sourceHash": "45df3d68238415f4309becfcbcb6854b956385e0d59dd7ec8f618d1c5422e9a6",
   "group": {
     "id": "zhangliao_shen",
     "name": "神张辽",
@@ -588,6 +588,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「猝袭」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「猝袭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -646,7 +649,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

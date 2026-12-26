@@ -3,7 +3,7 @@ schema: 3
 id: zhugeke
 name: 诸葛恪 / 界诸葛恪
 status: auto-draft
-sourceHash: 2ee8b3c929aa29d90342354c541e5389160baacc3407d9b312014a9cdcb475f5
+sourceHash: 65909cc2af912f94685a522ee841c2e8772dabcc68c0ad7bd881b5ab51591ac2
 ---
 
 # 诸葛恪 / 界诸葛恪（zhugeke）
@@ -17,7 +17,8 @@ sourceHash: 2ee8b3c929aa29d90342354c541e5389160baacc3407d9b312014a9cdcb475f5
 - 合并形态数：2
 - 审校优先级：7（变体（界））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`2ee8b3c929aa`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`65909cc2af91`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -43,7 +44,7 @@ sourceHash: 2ee8b3c929aa29d90342354c541e5389160baacc3407d9b312014a9cdcb475f5
 - 界诸葛恪（zhugeke_jie） · `zhugeke_jie_aocai`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你的回合外，每当你需要使用或打出一张基本牌时，你可以观看牌堆顶的两张牌（若你没有手牌，则改为四张牌），然后使用或打出其中一张。
   - 引用：实现 7 处（`src/engine/game-actions/dodge-response.ts`×4、`src/engine/ai-respond/dodge-or-aoe.ts`×1、`src/engine/game-actions/respond-batch.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_pending-coverage-check.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 黩武（zhugeke_duwu）
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a8be867c3c02f9de81a539af6db27fd2b2dcd77722b6a3dd93d5e28578be8af4",
+  "sourceHash": "d5082d734ab20ced878e7a0454ab90ed19ef6566b5848132234a5e8918bf90f2",
   "group": {
     "id": "zhanghe_jie",
     "name": "界张郃",
@@ -384,6 +384,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「巧变」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「巧变」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -429,7 +432,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

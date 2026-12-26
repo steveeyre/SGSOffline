@@ -3,7 +3,7 @@ schema: 3
 id: pangdegong
 name: 庞德公
 status: auto-draft
-sourceHash: 46dc3e9877ae42df7fd85e921b4df5f595dd7fca427e35303676e9ad3fceb17b
+sourceHash: 35665e1e0b7fcd94750b72d9d3003a0b3851d96a6686197d2207b1d58aa9e6b7
 ---
 
 # 庞德公（pangdegong）
@@ -17,7 +17,8 @@ sourceHash: 46dc3e9877ae42df7fd85e921b4df5f595dd7fca427e35303676e9ad3fceb17b
 - 合并形态数：1
 - 审校优先级：8（长文本技能：和洽）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`46dc3e9877ae`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`35665e1e0b7f`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

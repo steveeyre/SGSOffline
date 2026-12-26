@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b6e747ffb91608da0cbef3102d25c5f648d36578b3f03ffde5657b1bd63438b2",
+  "sourceHash": "d716f722f52e66aca81293f3d67474a65a60f39b51767cd754d11a256abd4cb5",
   "group": {
     "id": "zhangliao_xing",
     "name": "星张辽",
@@ -252,6 +252,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「威风」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
   ],
@@ -277,7 +280,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

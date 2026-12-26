@@ -3,7 +3,7 @@ schema: 3
 id: xinxianying
 name: 辛宪英
 status: auto-draft
-sourceHash: 5001d40d97b9eb00a79fe5863478501474f294fca3118622c6e164c3c6189335
+sourceHash: 5254b444cc58fa3f4a896ce25df289414d321ca8076b422e20b2d59818045ae0
 ---
 
 # 辛宪英（xinxianying）
@@ -17,7 +17,8 @@ sourceHash: 5001d40d97b9eb00a79fe5863478501474f294fca3118622c6e164c3c6189335
 - 合并形态数：1
 - 审校优先级：10（长文本技能：才鉴）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5001d40d97b9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5254b444cc58`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

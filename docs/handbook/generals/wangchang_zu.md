@@ -3,7 +3,7 @@ schema: 3
 id: wangchang_zu
 name: 族王昶
 status: auto-draft
-sourceHash: b3f34492b5fcbd3edffc0eec1abd48cb3a2301c9fffdf1577dcae8baafc9f1a4
+sourceHash: f31e603e2de8a1050ec6c3017bac541b2040b01da5b85f9b90968d40c427cb8d
 ---
 
 # 族王昶（wangchang_zu）
@@ -17,7 +17,8 @@ sourceHash: b3f34492b5fcbd3edffc0eec1abd48cb3a2301c9fffdf1577dcae8baafc9f1a4
 - 合并形态数：1
 - 审校优先级：19（变体（族）；零实现引用：中流）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b3f34492b5fc`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f31e603e2de8`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

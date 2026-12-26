@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bbc0ae87712d9bbf59ef58318fedaf31a564188c52de7284e125ff635900897c",
+  "sourceHash": "e3757e911b64babb8964960d6b0546c0d5eba0c06a9811cd0b44d5a86ce56618",
   "group": {
     "id": "simayi_shan",
     "name": "闪司马懿",
@@ -557,6 +557,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「鹰视」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
     "「蜕骨」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -621,7 +624,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

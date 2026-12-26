@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "259adf6802a7880a18c40e556b8210aa026c5ddeaeb2544688cd6326ee10e682",
+  "sourceHash": "a428592ab69508fdf1b08fbfe80db6091df9f027a070b28441338a0ea1b9cd7c",
   "group": {
     "id": "xuncai_zu",
     "name": "族荀采",
@@ -776,6 +776,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「烈誓」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「烈誓」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -821,7 +824,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

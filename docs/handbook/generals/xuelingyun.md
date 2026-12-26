@@ -3,7 +3,7 @@ schema: 3
 id: xuelingyun
 name: 薛灵芸
 status: auto-draft
-sourceHash: df66e8e3573bdbd669a9578435103ab0c7505a0ef921223bae47613ffeda9934
+sourceHash: 780ad9200ee0adf440141ad581bba2eefa16e5852922af01ce8415baceff4cc3
 ---
 
 # 薛灵芸（xuelingyun）
@@ -17,7 +17,8 @@ sourceHash: df66e8e3573bdbd669a9578435103ab0c7505a0ef921223bae47613ffeda9934
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`df66e8e3573b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`780ad9200ee0`
 - 同族其他技能组（技能组不同，不合并）：[SP薛灵芸（xuelingyun_sp）](../generals/xuelingyun_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

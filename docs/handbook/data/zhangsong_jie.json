@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9558527021d8f4b93dc9503f2dafdabb4e86d2cf8a89800cc7074caa0a62fc3d",
+  "sourceHash": "8825bf0526716923f298949df0c4d96ad2df2b843eb796109c8e84b789500deb",
   "group": {
     "id": "zhangsong_jie",
     "name": "界张松",
@@ -531,6 +531,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「强识」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「献图」的给牌/分配目标：给谁、给什么、自己至少留几张？",
@@ -564,7 +567,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

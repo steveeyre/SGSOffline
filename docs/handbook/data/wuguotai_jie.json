@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "821a8771d0ea5623112143706ed225ca49544f9242fcb53f054070010e6b3f9f",
+  "sourceHash": "e95069b3465da90adde78b923ad851c288af8e24505d8ee757aa9debe4804661",
   "group": {
     "id": "wuguotai_jie",
     "name": "界吴国太",
@@ -530,6 +530,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「甘露」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「甘露」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -566,7 +569,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

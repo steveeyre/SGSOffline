@@ -3,7 +3,7 @@ schema: 3
 id: liuqi
 name: 刘琦
 status: auto-draft
-sourceHash: 42584eac6a2a8c84ac565ae1b1a41c1572643d53e18e7cf6e056b35c5718108b
+sourceHash: 14d48fda612a48bf467f31d10082330bef03740bfa9517515be7eb05c5934e7d
 ---
 
 # 刘琦（liuqi）
@@ -17,7 +17,8 @@ sourceHash: 42584eac6a2a8c84ac565ae1b1a41c1572643d53e18e7cf6e056b35c5718108b
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`42584eac6a2a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`14d48fda612a`
 - 同族其他技能组（技能组不同，不合并）：[SP刘琦（liuqi_sp）](../generals/liuqi_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

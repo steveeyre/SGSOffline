@@ -3,7 +3,7 @@ schema: 3
 id: wangjun
 name: 王濬
 status: auto-draft
-sourceHash: 8e24be0af9184e41de4bcf21d3345f0e48f6400bad420c507f9addcb8509e2d1
+sourceHash: d57474a1945b92caec223ae4900fad1f9fee0cbd4d8bf6751732c44052cfe1ef
 ---
 
 # 王濬（wangjun）
@@ -17,7 +17,8 @@ sourceHash: 8e24be0af9184e41de4bcf21d3345f0e48f6400bad420c507f9addcb8509e2d1
 - 合并形态数：1
 - 审校优先级：10（无检查引用：踏浪；无检查引用：乘流）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8e24be0af918`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`d57474a1945b`
 - 同族其他技能组（技能组不同，不合并）：[闪王濬（wangjun_shan）](../generals/wangjun_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -29,7 +29,7 @@ export interface DamageOpts {
     skipXiuhao?: boolean
     /** 同协（赵俨）已询问完或已防止，避免重复询问 */
     skipTongxie?: boolean
-    /** 覆火（谋庞统）已询问过，避免重复询问 */
+    /** 覆火（界庞统）已询问过，避免重复询问 */
     skipFuhuo?: boolean
     /** 帷幕（贾诩）已放弃，避免重复询问 */
     skipWeimu?: boolean

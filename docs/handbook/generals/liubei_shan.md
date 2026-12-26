@@ -3,7 +3,7 @@ schema: 3
 id: liubei_shan
 name: 闪刘备
 status: auto-draft
-sourceHash: 89b2a38f1a55034f9c9006d4dda621b0a57886982fd89dc4965770ec87e2932c
+sourceHash: b62e87f162c708570220d3c1ea7f9c8c3438b5764e3a275644818b7b13f7bcc2
 ---
 
 # 闪刘备（liubei_shan）
@@ -17,7 +17,8 @@ sourceHash: 89b2a38f1a55034f9c9006d4dda621b0a57886982fd89dc4965770ec87e2932c
 - 合并形态数：1
 - 审校优先级：14（变体（闪）；长文本技能：积善；无检查引用：振鞘）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`89b2a38f1a55`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b62e87f162c7`
 - 同族其他技能组（技能组不同，不合并）：[刘备 / 界刘备（liubei）](../generals/liubei&liubei_jie.md)、[神刘备（liubei_shen）](../generals/liubei_shen.md)、[SP刘备（liubei_sp）](../generals/liubei_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: sunchen
 name: 孙綝
 status: auto-draft
-sourceHash: 3c75a7a8525af46c507a8d9ee7e5ee3bf6a3f3914dfaba1ed0b59138dad0b288
+sourceHash: 001d99488fe818d34eb5192ba43237b2db20e4c860d39662fe6caef569b4677a
 ---
 
 # 孙綝（sunchen）
@@ -17,7 +17,8 @@ sourceHash: 3c75a7a8525af46c507a8d9ee7e5ee3bf6a3f3914dfaba1ed0b59138dad0b288
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3c75a7a8525a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`001d99488fe8`
 - 同族其他技能组（技能组不同，不合并）：[势孙綝（sunchen_shi）](../generals/sunchen_shi.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

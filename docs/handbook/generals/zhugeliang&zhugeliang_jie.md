@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang
 name: 诸葛亮 / 界诸葛亮
 status: auto-draft
-sourceHash: 3d2dee4b845b19086c7c99859ff88a32e508eaa13cfce8ee1d4497ad3d1c60fe
+sourceHash: 713d85eb455fecfdeeb5730fdfdb54d17dc2378b4e39c18109eb255b6b2e0715
 ---
 
 # 诸葛亮 / 界诸葛亮（zhugeliang）
@@ -16,15 +16,14 @@ sourceHash: 3d2dee4b845b19086c7c99859ff88a32e508eaa13cfce8ee1d4497ad3d1c60fe
 - 定位：控制 / 控制判定
 - 合并形态数：2
 - 审校优先级：7（变体（界））
-- 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3d2dee4b845b`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：8 条操作逻辑
+- 本文件源哈希：`713d85eb455f`
 - 同族其他技能组（技能组不同，不合并）：[SP诸葛亮（zhugeliang_sp）](../generals/zhugeliang_sp.md)、[势诸葛亮（zhugeliang_shi）](../generals/zhugeliang_shi.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「观星」上的文本/数值不同（涉及 诸葛亮、界诸葛亮）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **判定与控顶 · 观星**：「观星」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？
-- [ ] **发动时机 · 观星**：「观星」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhugeliang.json`。
 
 ## 成员一览
 
@@ -43,7 +42,7 @@ sourceHash: 3d2dee4b845b19086c7c99859ff88a32e508eaa13cfce8ee1d4497ad3d1c60fe
 - 界诸葛亮（zhugeliang_jie） · `zhugeliang_jie_guanxing`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以观看牌堆顶的五张牌（当存活角色数小于4时改为三张），然后将这些牌以任意顺序置于牌堆顶或牌堆底。若你将这些牌均置于牌堆底，你可以于结束阶段再次“观星”。
   - 引用：实现 7 处（`src/engine/turn-start-phase.ts`×6、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-engine-rules.ts`×4、`checks/engine/_checks-skills-10.ts`×2、`checks/engine/_variant-text-data.ts`×2 等 4 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 空城（zhugeliang_kongcheng）
 
@@ -51,6 +50,21 @@ sourceHash: 3d2dee4b845b19086c7c99859ff88a32e508eaa13cfce8ee1d4497ad3d1c60fe
   - 权威描述：锁定技，若你没有手牌，你不能成为【杀】或【决斗】的目标。
   - 引用：实现 7 处（`src/engine/general-meta.ts`×4、`src/engine/general-playbook.ts`×1、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 10 处（`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-synergy.ts`×2、`src/engine/local-ai-play-tail.ts`×2 等 7 个文件）；检查 5 处（`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_import-guard-check.ts`×2、`checks/modes/_checks-oddity.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 观星优先看自己与下家/下下家：把当前回合要摸的好牌放顶给自己，把废牌/对手需要的牌放底限制下家，尤其控制乐不思蜀、兵粮寸断、闪电等判定。
+- 标诸葛亮：观星数量为存活角色数且最多5；界诸葛亮存活≥4看5张、<4看3张；界观星若本回合把全部牌放牌堆底，结束阶段可再观一次，需要二次控场/给队友关键牌时用。
+- 全放底要谨慎：全底后自己摸牌质量无保障，容易卡手/暴毙；除非需要二次观星控判定或牌堆顶全是废牌，否则优先控顶确保自己手牌。
+- 空城：没有手牌时不能成为杀或决斗目标；装备牌容易帮助空城，基本牌容易卡手；不要为了空城强行弃光防御，安全位蓄爆/保留无懈闪更重要。
+- 控顶细节：多个判定后贴先判，注意排序；场上有敌方甄姬时牌堆底尽量红黑交错防洛神；空城配备藤甲防御最强，但怕火攻/南蛮万箭等非指定目标伤害。
+- 团队配合：观星可给下家队友递关键牌/保证其判定天过，也可让敌方关键判定天中；后期人数少时观星控制力更强。
+- 观星前先想场上哪些武将能摸牌/控牌（如佐定、洛神、英姿类），避免辛苦控顶被对手过牌破坏。
+- 界诸葛亮适合反贼/22的1、2、3号位，不适合斗地主；空城只是防御技，不要为触发空城放弃团队关键牌。
+
+来源：[经典再现——诸葛亮（三国杀移动版官网）](https://www.sanguosha.cn/guide-info-111.html)、[界诸葛亮攻略（三国杀官方社区）](https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1447393)
 
 ## 已内化通用口径（无需逐条确认）
 

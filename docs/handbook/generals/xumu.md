@@ -3,7 +3,7 @@ schema: 3
 id: xumu
 name: 徐母
 status: auto-draft
-sourceHash: cf949dc0ef1a8209a451757e530009e5ddc1ba41907e4e0059be5d441709a3db
+sourceHash: cd51ea584704e28d70a408d288aeb65d1662c16d94004e103044e4d1126df67f
 ---
 
 # 徐母（xumu）
@@ -17,7 +17,8 @@ sourceHash: cf949dc0ef1a8209a451757e530009e5ddc1ba41907e4e0059be5d441709a3db
 - 合并形态数：1
 - 审校优先级：16（长文本技能：☆严教）
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cf949dc0ef1a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`cd51ea584704`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

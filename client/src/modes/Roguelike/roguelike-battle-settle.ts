@@ -23,6 +23,14 @@ import { randomInt } from '../../engine/rng'
 import type { RogueContext } from './roguelike-battle'
 import { REST_ROUNDS, applyTurnStartRules, beginOwnRound, delayedTricksOn, drawCards, finish, isTiedDown, nameOf, reviveResting } from './roguelike-battle'
 
+/** 我方全灭文案：按实际上阵人数描述，单人开局不能仍写“三人” */
+export function allWarmDeadReason(state: GameState): string {
+    const total = state.generals.filter(g => g.faction === Faction.WARM).length
+    if (total === 3) return '我方三人全部阵亡'
+    if (total === 1) return '我方主将阵亡'
+    return `我方全员阵亡（${total} 人）`
+}
+
 export function countOwnRound(state: GameState, ctx: RogueContext): void {
     const serial = state.turnSerial ?? 0
     if (serial !== ctx.lastAllyTurnSerial) {
@@ -327,7 +335,7 @@ export function settleStep(state: GameState, ctx: RogueContext): void {
 
     // 场上无存活角色即判负（含三人同时处于休整中）；主帅阵亡不单独判负
     if (!state.generals.some(g => g.faction === Faction.WARM && g.alive)) {
-        finish(state, ctx, 'lose', '我方三人全部阵亡')
+        finish(state, ctx, 'lose', allWarmDeadReason(state))
         return
     }
 

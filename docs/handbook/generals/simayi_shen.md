@@ -3,7 +3,7 @@ schema: 3
 id: simayi_shen
 name: 神司马懿
 status: auto-draft
-sourceHash: 2b99c77ba68a861d56b320df10a173c8ba37b57df968a8513a86369c35a6d7b5
+sourceHash: 4166e58fac7e6604e829c7b6efdabe1b85d43fa57864e5063b9a4cd5399a392d
 ---
 
 # 神司马懿（simayi_shen）
@@ -17,7 +17,8 @@ sourceHash: 2b99c77ba68a861d56b320df10a173c8ba37b57df968a8513a86369c35a6d7b5
 - 合并形态数：1
 - 审校优先级：15（变体（神）；无检查引用：忍戒；无检查引用：拜印）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`2b99c77ba68a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4166e58fac7e`
 - 同族其他技能组（技能组不同，不合并）：[司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)、[闪司马懿（simayi_shan）](../generals/simayi_shan.md)、[SP司马懿（simayi_sp）](../generals/simayi_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

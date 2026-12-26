@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "60266d199830258911c65b1eb5311d24918f4ab051e1d16bf7cb6728339bf3c1",
+  "sourceHash": "c0b57c078b8ad073ac02216bcc934526dbc78a947409803e1b980b93031f2f4e",
   "group": {
     "id": "xunyu_sp",
     "name": "SP荀彧",
@@ -603,6 +603,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「迴策」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「异合」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -654,7 +657,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

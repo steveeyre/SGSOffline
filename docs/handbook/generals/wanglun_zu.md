@@ -3,7 +3,7 @@ schema: 3
 id: wanglun_zu
 name: 族王沦
 status: auto-draft
-sourceHash: ee10686cb6d28d75ee63313fef5b60c03e35f7d6265921f6e8ebd31fada30c91
+sourceHash: 88dd6292448e0c9c5ddbeecf24273bd4fa5ab8c20305ab275210856388dad7dd
 ---
 
 # 族王沦（wanglun_zu）
@@ -17,7 +17,8 @@ sourceHash: ee10686cb6d28d75ee63313fef5b60c03e35f7d6265921f6e8ebd31fada30c91
 - 合并形态数：1
 - 审校优先级：26（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ee10686cb6d2`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`88dd6292448e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

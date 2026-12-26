@@ -3,7 +3,7 @@ schema: 3
 id: xuelingyun_sp
 name: SP薛灵芸
 status: auto-draft
-sourceHash: d7454d1b865f80b9a4014ddae934d0cff77ea1ce00b8762b8d6409229e5f23b1
+sourceHash: 9e6176c98b187acc667b74de5b0546c0f78558cbdde290e598c8ab69f1db7f1d
 ---
 
 # SP薛灵芸（xuelingyun_sp）
@@ -17,7 +17,8 @@ sourceHash: d7454d1b865f80b9a4014ddae934d0cff77ea1ce00b8762b8d6409229e5f23b1
 - 合并形态数：1
 - 审校优先级：9（变体（SP）；长文本技能：思泣）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d7454d1b865f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`9e6176c98b18`
 - 同族其他技能组（技能组不同，不合并）：[薛灵芸（xuelingyun）](../generals/xuelingyun.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

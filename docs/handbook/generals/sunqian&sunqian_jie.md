@@ -3,7 +3,7 @@ schema: 3
 id: sunqian
 name: 孙乾 / 界孙乾
 status: auto-draft
-sourceHash: ce7863be1bcf85cbf7bc2949315e271201e7b8ad68bef184125b73730538c1e3
+sourceHash: ac4b591e228fd7a1ed2f960093da8cede59904476b8ea9afee84ffa282e88310
 ---
 
 # 孙乾 / 界孙乾（sunqian）
@@ -17,7 +17,8 @@ sourceHash: ce7863be1bcf85cbf7bc2949315e271201e7b8ad68bef184125b73730538c1e3
 - 合并形态数：2
 - 审校优先级：11（变体（界））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ce7863be1bcf`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ac4b591e228f`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -43,7 +44,7 @@ sourceHash: ce7863be1bcf85cbf7bc2949315e271201e7b8ad68bef184125b73730538c1e3
 - 孙乾（sunqian） · `sunqian_qianya`（被动技（passive）；on_used_as_target）
   - 权威描述：当你成为【杀】或锦囊牌的目标后，你可以将若干张牌交给一名其他角色。每阶段限一次，若你以此法交给了一名角色所有手牌或交给其他角色的手牌数大于等于你的体力值，则你可以摸一张牌。
   - 引用：实现 12 处（`src/engine/game-actions/card-play.ts`×2、`src/engine/game-actions/respond.ts`×2、`src/engine/activation-preselect.ts`×1 等 10 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 15 处（`checks/engine/_checks-skills-3b.ts`×5、`checks/engine/_checks-sunqian.ts`×4、`checks/engine/_skill-confirm-policy.ts`×3 等 6 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 说盟（sunqian_shuomeng）
 

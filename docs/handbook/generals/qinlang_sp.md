@@ -3,7 +3,7 @@ schema: 3
 id: qinlang_sp
 name: SP秦朗
 status: auto-draft
-sourceHash: 4c99131116947272c4f6ea5ad4dedeefd1d638e302cc9af9023d4e087430096e
+sourceHash: 647d2bdf805fe77d9efba46daa6c64c97fa7dba966500cb8ee3b6204f6e25cb5
 ---
 
 # SP秦朗（qinlang_sp）
@@ -17,7 +17,8 @@ sourceHash: 4c99131116947272c4f6ea5ad4dedeefd1d638e302cc9af9023d4e087430096e
 - 合并形态数：1
 - 审校优先级：11（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4c9913111694`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`647d2bdf805f`
 - 同族其他技能组（技能组不同，不合并）：[秦朗（qinlang）](../generals/qinlang.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

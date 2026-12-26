@@ -3,7 +3,7 @@ schema: 3
 id: luxun_jie
 name: 界陆逊
 status: auto-draft
-sourceHash: 0f3eac3ccb562dd977a1a78f7f0ed44585ddf84faefcd2a261d6951fbb7f70df
+sourceHash: cf91b07fe53f51805591d3a33394c2e40381695f76970280db0666e64e7bb249
 ---
 
 # 界陆逊（luxun_jie）
@@ -16,13 +16,14 @@ sourceHash: 0f3eac3ccb562dd977a1a78f7f0ed44585ddf84faefcd2a261d6951fbb7f70df
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：7（变体（界））
-- 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0f3eac3ccb56`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：8 条操作逻辑
+- 本文件源哈希：`cf91b07fe53f`
 - 同族其他技能组（技能组不同，不合并）：[谋陆逊（luxun_mou）](../generals/luxun_mou.md)、[闪陆逊（luxun_shan）](../generals/luxun_shan.md)、[SP陆逊（luxun_sp）](../generals/luxun_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **补牌分配 · 连营**：「连营」补牌后的资源分配：优先给谁、自己留多少防御？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/luxun_jie.json`。
 
 ## 成员一览
 
@@ -45,6 +46,21 @@ sourceHash: 0f3eac3ccb562dd977a1a78f7f0ed44585ddf84faefcd2a261d6951fbb7f70df
   - 权威描述：当你失去最后的手牌后，你可以令至多X名角色各摸一张牌（X为你此次失去的手牌数）。
   - 引用：实现 11 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/base.ts`×2、`src/engine/turn-discard-phase.ts`×2 等 7 个文件）；AI 2 处（`src/engine/ai-synergy.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-4.ts`×1、`checks/engine/_checks-spec-optional-5.ts`×1、`checks/engine/_skill-confirm-policy.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 谦逊+连营：成为延时锦囊或其他角色普通锦囊的唯一目标时，可把所有手牌扣置武将牌上，触发连营令至多X名角色各摸1（X为此失去手牌数），回合结束再取回手牌。手牌越多，团队摸牌越多。
+- 队友配合：队友用顺手/过河拆桥/火攻/借刀/单体铁索指定陆逊，可主动谦逊刷牌；被拆时把关键牌暂存武将牌上保护，敌人拆完后自己仍能收回。
+- 发动风险：谦逊后本回合只剩摸到的牌防御，低血/被集火/敌方有多刀连弩时慎发；不要为了刷牌把自己变成空城被一轮带走。
+- 敌人对陆逊用顺手/过河拆桥/火攻/乐/兵/闪电时判定：能保住关键牌且手牌多可谦逊反制；被火攻/决斗时若手里没杀/被看穿，果断谦逊。
+- 连营：主动用掉最后一张手牌可让队友+自己摸1；最后一张是锦囊/杀时在结算前先连营摸牌，可连续响应（如仅有1张闪被吕布杀：闪→连营摸闪→再闪）；不要为了连营把防御乱打空。
+- 定位：控制/辅助向，怕多刀爆发（张飞、黄盖、许褚等）和强命，留闪/桃，别把谦逊当无伤。
+- 手牌3张时被队友过拆/顺手：谦逊扣3牌→连营自己+2队友各摸1→结算拆掉随机摸的1张→再连营摸1，团队净赚牌。
+- 和甘宁、鲁肃等能主动拆/撸牌的队友配合最好；敌人一般不敢拆多牌陆逊，可安全挂武器参与集火。
+
+来源：[界限突破武将：陆逊攻略文（三国杀OL官网）](https://www.sanguosha.com/news/20161101_4092_1918)、[界陆逊使用攻略（游戏狗）](https://www.gamedog.cn/sanguosha/gl739827.html)
 
 ## 已内化通用口径（无需逐条确认）
 

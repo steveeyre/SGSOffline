@@ -3,7 +3,7 @@ schema: 3
 id: pengyang
 name: 彭羕
 status: auto-draft
-sourceHash: 91c58b5e67d9b19f8a60e4dab903027caabce685de17271b11a6cb30a8cbda05
+sourceHash: 4a0cf43b11cd74f38ae01bf118f048e628ddb02cc7b540385d1ec9c813dbd7e4
 ---
 
 # 彭羕（pengyang）
@@ -17,7 +17,8 @@ sourceHash: 91c58b5e67d9b19f8a60e4dab903027caabce685de17271b11a6cb30a8cbda05
 - 合并形态数：1
 - 审校优先级：23（无检查引用：嚣翻；长文本技能：嚣翻；无检查引用：侻失；长文本技能：侻失；无检查引用：寸目）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`91c58b5e67d9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4a0cf43b11cd`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

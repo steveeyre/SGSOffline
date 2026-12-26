@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "51cb615217f0029bed79539a3091fe1683a4f7720b7600badd936c97ccae204e",
+  "sourceHash": "800f596fa7bb6aa96a3987ef8be86a543a722fc2009853ecef57d8a046ecc333",
   "group": {
     "id": "wangyi",
     "name": "王异 / 界王异",
@@ -998,6 +998,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「贞烈、秘计」上的文本/数值不同（涉及 界王异、王异）：哪些操作可共用、哪些必须按形态分开？",
     "「贞烈」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -1038,7 +1041,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

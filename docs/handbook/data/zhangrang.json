@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "57eac0bf6eb30b2946790fb6ad54056eed936cbd8095a296ab54dfb631e8e5e2",
+  "sourceHash": "75817a9c5332c80664b3c3bb0d3f2462f083da897fa4698deb7595ab347254ae",
   "group": {
     "id": "zhangrang",
     "name": "张让",
@@ -321,6 +321,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「滔乱」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「滔乱」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
@@ -352,7 +355,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

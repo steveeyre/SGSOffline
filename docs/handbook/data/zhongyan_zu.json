@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b934b8720a2bc684c582112533c93e4be97a62f8d6d765cefd1f6f454a9dc0c4",
+  "sourceHash": "4fc00deb9c0a9353daf31e0a46917aecee203d401bb8dee4852492690b4f1b0d",
   "group": {
     "id": "zhongyan_zu",
     "name": "族钟琰",
@@ -673,6 +673,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「观骨」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「观骨」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -715,7 +718,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

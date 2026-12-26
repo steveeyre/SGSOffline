@@ -3,7 +3,7 @@ schema: 3
 id: zhugejin
 name: 诸葛瑾 / 界诸葛瑾
 status: auto-draft
-sourceHash: 7ad1ef8533653702d2e4ea6d0221551821051ccebd733ca8b03e90446b2dc176
+sourceHash: 809a0c3e58f018edd23921d48863072018ea27b86ecdfa0939774fa4ce08a310
 ---
 
 # 诸葛瑾 / 界诸葛瑾（zhugejin）
@@ -17,7 +17,8 @@ sourceHash: 7ad1ef8533653702d2e4ea6d0221551821051ccebd733ca8b03e90446b2dc176
 - 合并形态数：2
 - 审校优先级：13（变体（界））
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7ad1ef853365`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`809a0c3e58f0`
 - 同族其他技能组（技能组不同，不合并）：[谋诸葛瑾（zhugejin_mou）](../generals/zhugejin_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
@@ -46,7 +47,7 @@ sourceHash: 7ad1ef8533653702d2e4ea6d0221551821051ccebd733ca8b03e90446b2dc176
 - 界诸葛瑾（zhugejin_jie） · `zhugejin_jie_huanshi`（被动技（passive）；判定时（on_judge））
   - 权威描述：当一名角色的判定牌生效前，你可以令其观看你的手牌和装备区，并选择你的一张牌，然后你用此牌代替判定牌。
   - 引用：实现 7 处（`src/engine/turn-judge-phase.ts`×3、`src/engine/game-actions/respond-simple.ts`×2、`src/engine/game-actions/judge.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_variant-coverage-check.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 弘援（zhugejin_hongyuan）
 
@@ -56,7 +57,7 @@ sourceHash: 7ad1ef8533653702d2e4ea6d0221551821051ccebd733ca8b03e90446b2dc176
 - 界诸葛瑾（zhugejin_jie） · `zhugejin_jie_hongyuan`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：每阶段限一次，当你一次获得至少两张牌后，你可以交给至多两名其他角色各一张牌。
   - 引用：实现 14 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/respond-confirm.ts`×2、`src/engine/game-actions/respond-skill-activate.ts`×2 等 8 个文件）；AI 3 处（`src/engine/local-ai.ts`×2、`src/engine/ai-respond-targets.ts`×1）；检查 16 处（`checks/engine/_checks-engine-rules.ts`×8、`checks/engine/_checks-skills-1.ts`×2、`checks/engine/_checks-skills-4.ts`×2 等 5 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 明哲（zhugejin_mingzhe）
 
@@ -66,7 +67,7 @@ sourceHash: 7ad1ef8533653702d2e4ea6d0221551821051ccebd733ca8b03e90446b2dc176
 - 诸葛瑾（zhugejin） · `zhugejin_mingzhe`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你于回合外因使用、打出或弃置而失去一张红色牌时，你可以摸一张牌。
   - 引用：实现 4 处（`src/engine/game-actions/zhugejin-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1）；AI 2 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-4.ts`×2、`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-engine-rules.ts`×1 等 4 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

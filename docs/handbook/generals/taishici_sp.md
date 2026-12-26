@@ -3,7 +3,7 @@ schema: 3
 id: taishici_sp
 name: SP太史慈
 status: auto-draft
-sourceHash: 94f57b8ef68cc7ec6c82d7cabf2ac2ab00041bc1d0f9031d2d5586dbbb598384
+sourceHash: 04c93e9b8d8dcd72d210715ae82941230e6b8fbe23d7bafd23de2f3dfde9118a
 ---
 
 # SP太史慈（taishici_sp）
@@ -17,7 +17,8 @@ sourceHash: 94f57b8ef68cc7ec6c82d7cabf2ac2ab00041bc1d0f9031d2d5586dbbb598384
 - 合并形态数：1
 - 审校优先级：11（变体（SP）；长文本技能：振锋）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`94f57b8ef68c`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`04c93e9b8d8d`
 - 同族其他技能组（技能组不同，不合并）：[界太史慈（taishici_jie）](../generals/taishici_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

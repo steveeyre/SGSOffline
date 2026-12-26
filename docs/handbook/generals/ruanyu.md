@@ -3,7 +3,7 @@ schema: 3
 id: ruanyu
 name: 阮瑀
 status: auto-draft
-sourceHash: be217a23408e98c3aaa6ceba7d9a75f55d1e354afa4490ef0d4fbc0a839aa2a3
+sourceHash: a2c4d4e8bf94bce4f73a9fdda8d3324b808d19035637f8b607eb0e0537524ba8
 ---
 
 # 阮瑀（ruanyu）
@@ -17,7 +17,8 @@ sourceHash: be217a23408e98c3aaa6ceba7d9a75f55d1e354afa4490ef0d4fbc0a839aa2a3
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`be217a23408e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a2c4d4e8bf94`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

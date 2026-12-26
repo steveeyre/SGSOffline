@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bfc6094e043e97e6211616c5cff8fe450b52bb3b9a8b56e18b4a2442a8930e35",
+  "sourceHash": "72c5140e204bfa6991a6008ca23f5b2b05b3ac236d78b88c1359eb840c24e584",
   "group": {
     "id": "zhaoyun_mou",
     "name": "谋赵云",
@@ -397,6 +397,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「龙胆」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「龙胆」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -475,7 +478,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

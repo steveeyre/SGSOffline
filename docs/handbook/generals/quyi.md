@@ -3,7 +3,7 @@ schema: 3
 id: quyi
 name: 麹义
 status: auto-draft
-sourceHash: 044b09b47b9dbff297453833c75687277d19cf8dd6809b9777cce8c162eb77b9
+sourceHash: b73158fab116b388ed7c6ed467a10a7fb82e86219b016bb963c3bc259792099d
 ---
 
 # 麹义（quyi）
@@ -17,7 +17,8 @@ sourceHash: 044b09b47b9dbff297453833c75687277d19cf8dd6809b9777cce8c162eb77b9
 - 合并形态数：1
 - 审校优先级：7（无检查引用：伏骑）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`044b09b47b9d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b73158fab116`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

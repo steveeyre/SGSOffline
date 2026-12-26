@@ -3,7 +3,7 @@ schema: 3
 id: guohuai_jie
 name: 界郭淮
 status: auto-draft
-sourceHash: 71a7f44f50cdcf5be3772a612cfa0a162b7ee7f0d1c50eb4c6347a255408b96b
+sourceHash: b488e9dd5fa771049083d713e8888046c2c593c24505791cdd3802989fae08eb
 ---
 
 # 界郭淮（guohuai_jie）
@@ -17,7 +17,8 @@ sourceHash: 71a7f44f50cdcf5be3772a612cfa0a162b7ee7f0d1c50eb4c6347a255408b96b
 - 合并形态数：1
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`71a7f44f50cd`
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`b488e9dd5fa7`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -37,6 +38,19 @@ sourceHash: 71a7f44f50cdcf5be3772a612cfa0a162b7ee7f0d1c50eb4c6347a255408b96b
   - 权威描述：①一名角色的出牌阶段结束时，你可以摸你本回合使用过的牌的类别数张牌；②当你于回合内使用每种花色的第一张牌结算结束后，你的手牌上限+1。
   - 引用：实现 9 处（`src/engine/turn-manager.ts`×4、`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_checks-zero-assert.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 定位：过牌屯牌型，回合内靠多花色用牌堆高手牌上限，出牌阶段结束时按本回合使用过牌的类别数摸牌。
+- 回合内尽量打出不同花色的牌：每种花色第一张牌结算结束后手牌上限+1，用来保证回合外防御和下回合继续爆发。
+- 精策摸牌按“使用”计数：响应南蛮/万剑打出杀闪、决斗打出杀属于“打出”不算使用，不计类别；出闪、桃、酒、无懈等使用牌才计入。
+- 自己回合把基本、锦囊、装备三类尽量铺开，类别越多阶段结束摸得越多；装备牌不必吝啬，挂装备也算一类。
+- 界郭淮只有自己回合内出牌才加手牌上限，十分怕乐不思蜀；被乐后回合内用牌收益作废，应让队友优先拆乐，回合外留够闪桃。
+- 精策①任意一名角色的出牌阶段结束时，可摸本回合使用过牌的类别数张牌；②回合内使用每种花色的第一张牌结算结束后手牌上限+1，两套效果分别按类别与花色统计。
+
+来源：[界郭淮武将攻略：延迟的沙摩柯（站点：三国杀官方社区）](https://club.sanguosha.com/thread-1816249-1-1.html)、[精策/界郭淮 技能词条对照（站点：B站游戏中心·三国杀OLWIKI）](https://wiki.biligame.com/sgsol/%E7%B2%BE%E7%AD%96/%E7%95%8C%E9%83%AD%E6%B7%AE)
 
 ## 已内化通用口径（无需逐条确认）
 

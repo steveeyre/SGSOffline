@@ -3,7 +3,7 @@ schema: 3
 id: sunshao
 name: 孙邵
 status: auto-draft
-sourceHash: 835ba0838378d1547191a0b0afe874d4e9272af2abd4783fe8204da4ba5c971c
+sourceHash: 44eeff3e4b3e9c64cf99666c216ee6228304ce35224a75411066d5bef4c2ea3d
 ---
 
 # 孙邵（sunshao）
@@ -17,7 +17,8 @@ sourceHash: 835ba0838378d1547191a0b0afe874d4e9272af2abd4783fe8204da4ba5c971c
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`835ba0838378`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`44eeff3e4b3e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

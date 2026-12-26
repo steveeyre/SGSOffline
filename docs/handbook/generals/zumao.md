@@ -3,7 +3,7 @@ schema: 3
 id: zumao
 name: 祖茂
 status: auto-draft
-sourceHash: 282bfbda3729c426c8c4506049d40d4671af2c22d28fd1be3cb6d254efa0af89
+sourceHash: 34086437147af11bcaa6ce92f0c0513a18d14cbaae9ef39afd647f8dd71fa42c
 ---
 
 # 祖茂（zumao）
@@ -17,7 +17,8 @@ sourceHash: 282bfbda3729c426c8c4506049d40d4671af2c22d28fd1be3cb6d254efa0af89
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`282bfbda3729`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`34086437147a`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

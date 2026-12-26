@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8c9a6298aef13875ea4ac5e84b643706f21827a0c53283038ee85d8335732ada",
+  "sourceHash": "ee711836085e6cb20e10c1134058b2aad2bfd4d876f7708a126179e1b0a4602f",
   "group": {
     "id": "zhaoyan_sp",
     "name": "SP赵俨",
@@ -510,6 +510,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「抚宁」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「抚宁」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -555,7 +558,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

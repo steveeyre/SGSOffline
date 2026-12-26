@@ -3,7 +3,7 @@ schema: 3
 id: xunshu_zu
 name: 族荀淑
 status: auto-draft
-sourceHash: 819778036ac62820748e1bf3d60c65efd0decac43ef7c8a68f7c158a3b1d741c
+sourceHash: 78ca0857373dccb7a75af54dba2175af4c3a52e0621572ecfdddf44143f4acf7
 ---
 
 # 族荀淑（xunshu_zu）
@@ -17,7 +17,8 @@ sourceHash: 819778036ac62820748e1bf3d60c65efd0decac43ef7c8a68f7c158a3b1d741c
 - 合并形态数：1
 - 审校优先级：13（变体（族））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`819778036ac6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`78ca0857373d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

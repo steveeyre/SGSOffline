@@ -3,7 +3,7 @@ schema: 3
 id: yuanshu_mou
 name: 谋袁术
 status: auto-draft
-sourceHash: 35177513bd737cb4e0e7ae048a5c07bdab51657068ce31607c5b6748cdf6ed3e
+sourceHash: 0ed413c51b2cf602f919e37f51076eeaa2310b00206bfb8ca012aceb672b6177
 ---
 
 # 谋袁术（yuanshu_mou）
@@ -17,7 +17,8 @@ sourceHash: 35177513bd737cb4e0e7ae048a5c07bdab51657068ce31607c5b6748cdf6ed3e
 - 合并形态数：1
 - 审校优先级：23（变体（谋）；长文本技能：矜名；零实现引用：伪帝）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`35177513bd73`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`0ed413c51b2c`
 - 同族其他技能组（技能组不同，不合并）：[袁术（yuanshu）](../generals/yuanshu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

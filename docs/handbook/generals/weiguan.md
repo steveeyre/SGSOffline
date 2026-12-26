@@ -3,7 +3,7 @@ schema: 3
 id: weiguan
 name: 卫瓘
 status: auto-draft
-sourceHash: 2501b3eabe1c934a178767950dc649540cc99134342ddb5bc5601a058d3d8ba4
+sourceHash: 847e49231ef72a1e101bd6a282ac62639599412d037413d2e955dd33ea6cc9ea
 ---
 
 # 卫瓘（weiguan）
@@ -17,7 +17,8 @@ sourceHash: 2501b3eabe1c934a178767950dc649540cc99134342ddb5bc5601a058d3d8ba4
 - 合并形态数：1
 - 审校优先级：10（长文本技能：忠允）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`2501b3eabe1c`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`847e49231ef7`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

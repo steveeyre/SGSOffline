@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2e9cef84a7a5a1d55c1f5ddb2ce8d770ab0b2b1cfcf043be9661eaa0b0394cbe",
+  "sourceHash": "0cc761d1a8c5ef8d87bb8907d09c8555b2c4edcdcec3dbf9ed444c60a2205c71",
   "group": {
     "id": "zhongyu",
     "name": "钟毓",
@@ -402,6 +402,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「智对」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「捷思」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -439,7 +442,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

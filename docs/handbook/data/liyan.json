@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9c3c8f43bee816b8d813e5ab38449521fd8caec8a1907bfdcbe0590947f3cdcf",
+  "sourceHash": "86007cbddc3a105acac541da14d53b59faeac550185cc3d93c56ed29a9768c79",
   "group": {
     "id": "liyan",
     "name": "李严",
@@ -324,6 +324,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「督粮」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「督粮」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -352,7 +355,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

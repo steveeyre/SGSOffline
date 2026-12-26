@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "07f663802ea01f121dfa8093a0c305571939e738720f0baa4b3bd75935e6cc30",
+  "sourceHash": "43fccb34ef82dca92f03be05727c3b548b8a35ac8461825f8b4c884a58d333fd",
   "group": {
     "id": "menghuo_jie",
     "name": "界孟获",
@@ -475,6 +475,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「再起」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「再起」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -530,7 +533,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

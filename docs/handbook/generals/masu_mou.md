@@ -3,7 +3,7 @@ schema: 3
 id: masu_mou
 name: 谋马谡
 status: auto-draft
-sourceHash: 0092780327b081a57d3f8ea235b5128daa7e0a3be91f382522406fcca0dbeb10
+sourceHash: b3b85d35546fe07089a4d06009d4e757f8b060986176b1672e93a08a002fd3dd
 ---
 
 # 谋马谡（masu_mou）
@@ -17,7 +17,8 @@ sourceHash: 0092780327b081a57d3f8ea235b5128daa7e0a3be91f382522406fcca0dbeb10
 - 合并形态数：1
 - 审校优先级：13（变体（谋）；长文本技能：呈策）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0092780327b0`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b3b85d35546f`
 - 同族其他技能组（技能组不同，不合并）：[界马谡（masu_jie）](../generals/masu_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
@@ -46,7 +47,7 @@ sourceHash: 0092780327b081a57d3f8ea235b5128daa7e0a3be91f382522406fcca0dbeb10
 
 - 谋马谡（masu_mou） · `masu_mou_xinzhan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你每回合首次使用【杀】或首次使用普通锦囊牌指定其他角色为唯一目标时，你可以猜测此牌是否会被响应，此牌结算完毕后，若你猜对，你观看此牌目标的手牌并获得其一张手牌；若你猜错，其视为对你使用一张【决斗】。
-  - 引用：实现 2 处（`src/engine/game-actions/mashu-mou-round.ts`×1、`src/engine/game-actions/mashu-mou-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`×6）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/mashu-mou-round.ts`×1、`src/engine/game-actions/mashu-mou-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`×6、`checks/modes/Roguelike/_checks-roguelike.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

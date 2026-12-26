@@ -3,7 +3,7 @@ schema: 3
 id: simayi
 name: 司马懿 / 司马懿-竞
 status: auto-draft
-sourceHash: cafa366158c264be7bd51ca92f3bcd008f3def7d56c50847760db7fe4ea66a60
+sourceHash: 75196713aaaf6df72b714584301696c799057706317531fb06ca858c200b52fd
 ---
 
 # 司马懿 / 司马懿-竞（simayi）
@@ -16,17 +16,14 @@ sourceHash: cafa366158c264be7bd51ca92f3bcd008f3def7d56c50847760db7fe4ea66a60
 - 定位：辅助 / 受伤补牌；控制 / 控制判定
 - 合并形态数：2
 - 审校优先级：13（变体（竞））
-- 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cafa366158c2`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`75196713aaaf`
 - 同族其他技能组（技能组不同，不合并）：[神司马懿（simayi_shen）](../generals/simayi_shen.md)、[闪司马懿（simayi_shan）](../generals/simayi_shan.md)、[SP司马懿（simayi_sp）](../generals/simayi_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「鬼才」上的文本/数值不同（涉及 司马懿、司马懿-竞）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **卖血安全线 · 反馈**：「反馈」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
-- [ ] **转化优先级 · 矫诏**：「矫诏」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
-- [ ] **发动时机 · 矫诏**：「矫诏」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
-- [ ] **卖血安全线 · 藏器**：「藏器」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/simayi.json`。
 
 ## 成员一览
 
@@ -52,7 +49,7 @@ sourceHash: cafa366158c264be7bd51ca92f3bcd008f3def7d56c50847760db7fe4ea66a60
 - 司马懿-竞（simayi_jing） · `simayi_jing_guicai`（被动技（passive）；判定时（on_judge））
   - 权威描述：一名角色的判定牌生效前，你可以打出一张牌代替之。
   - 引用：实现 12 处（`src/engine/turn-judge-phase.ts`×4、`src/engine/game-actions/respond-simple.ts`×3、`src/engine/game-actions/simayi-sp-skills.ts`×2 等 5 个文件）；AI 5 处（`src/engine/ai-respond-branches.ts`×2、`src/engine/local-ai.ts`×2、`src/engine/ai-forecast.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-simayi-sp.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 矫诏（simayi_jiaozhao）
 
@@ -67,6 +64,20 @@ sourceHash: cafa366158c264be7bd51ca92f3bcd008f3def7d56c50847760db7fe4ea66a60
   - 权威描述：当你受到1点伤害后，你可以获得伤害来源的一张牌，并修改一次“矫诏”。
   - 引用：实现 2 处（`src/engine/game-actions/damage-triggers.ts`×1、`src/engine/game-actions/simayi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 反馈：受伤后优先拿伤害来源的关键装备（连弩、防具、距离武器）或关键手牌；界司马懿每受1点伤害可发动一次，多点伤害能多次偷牌，顺序上先拿最能削弱对手或补强自己的牌。
+- 鬼才：只留给关键判定（乐不思蜀、兵粮寸断、闪电、八卦阵等），用废牌或对应花色改到对己方有利；不要为无关判定浪费桃/闪/关键牌。
+- 鬼才竞争：同一次判定只能改一次，场上多名改判技能按座位顺序依次响应，最后改判者生效；不要在必被覆盖时交出关键牌。
+- 卖血安全线：3血身板不要随意卖到1血；反馈与鬼才都依赖手牌/装备，留足防御牌比贪一次偷牌更重要。
+- 矫诏：出牌阶段限一次，优先用低价值牌当当前最缺的基本牌/普通锦囊（杀、闪、桃、无懈、伤害或解场锦囊）；每轮修改后的限次要留给关键回合。
+- 藏器：受伤后拿伤害来源一张牌并修改矫诏，优先把矫诏改成当前局面需要的类别，同时用偷来的牌补防御。
+- 手里常备红桃牌避免卖血后被乐不思蜀，备黑桃1~10可改闪电判定劈对手，备梅花可改兵粮寸断。
+
+来源：[司马懿使用技巧（抖音百科）](https://m.baike.com/wiki/%E5%8F%B8%E9%A9%AC%E6%87%BF/19997679)、[魏国卖血武将司马懿玩法（搜狐）](https://m.sohu.com/a/393107914_120099884/)
 
 ## 已内化通用口径（无需逐条确认）
 

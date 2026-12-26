@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d6c28ba896778ed6dae09a99e6ecea0a4fc43c7846223fea4428e3cf2d977d08",
+  "sourceHash": "1e8c4a37fbab4613ff5e93cac804dcec4d14389adfc0a235b8003f8119f9ed43",
   "group": {
     "id": "liubiao",
     "name": "刘表",
@@ -461,6 +461,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -489,7 +492,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

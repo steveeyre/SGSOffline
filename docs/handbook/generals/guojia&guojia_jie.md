@@ -3,7 +3,7 @@ schema: 3
 id: guojia
 name: 郭嘉 / 界郭嘉
 status: auto-draft
-sourceHash: 7671be94a2306094cc84e898f40c4c5b7c9f916daa132f64288c7a8c80bd9806
+sourceHash: 7b9642432d92e744c87d19b39edf1a5840048ee162c0c714b99161121d4d74f3
 ---
 
 # 郭嘉 / 界郭嘉（guojia）
@@ -16,15 +16,14 @@ sourceHash: 7671be94a2306094cc84e898f40c4c5b7c9f916daa132f64288c7a8c80bd9806
 - 定位：辅助 / 受伤补牌
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7671be94a230`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`7b9642432d92`
 - 同族其他技能组（技能组不同，不合并）：[谋郭嘉（guojia_mou）](../generals/guojia_mou.md)、[SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「天妒、遗计」上的文本/数值不同（涉及 界郭嘉、郭嘉）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **给牌目标 · 遗计**：「遗计」的给牌/分配目标：给谁、给什么、自己至少留几张？
-- [ ] **卖血安全线 · 遗计**：「遗计」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/guojia.json`。
 
 ## 成员一览
 
@@ -43,7 +42,7 @@ sourceHash: 7671be94a2306094cc84e898f40c4c5b7c9f916daa132f64288c7a8c80bd9806
 - 郭嘉（guojia） · `guojia_tiandu`（被动技（passive）；判定时（on_judge））
   - 权威描述：你的判定牌生效后，你可获得此牌。
   - 引用：实现 9 处（`src/engine/general-meta.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 14 处（`checks/modes/Roguelike/_selfplay-roguelike.ts`×4、`checks/modes/TowerDefense/_checks-td-data.ts`×3、`checks/modes/TowerDefense/_checks-td-battle-play.ts`×2 等 8 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 遗计（guojia_yiji）
 
@@ -53,7 +52,21 @@ sourceHash: 7671be94a2306094cc84e898f40c4c5b7c9f916daa132f64288c7a8c80bd9806
 - 郭嘉（guojia） · `guojia_yiji`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：你受到1点伤害后，可观看牌堆顶两张牌，分别交给任意角色。
   - 引用：实现 10 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/guojia-skills.ts`×2 等 6 个文件）；AI 7 处（`src/engine/ai-damage.ts`×3、`src/engine/local-ai.ts`×2、`src/engine/ai-synergy.ts`×1 等 4 个文件）；检查 15 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-skills-7.ts`×3、`checks/engine/_checks-caoren.ts`×2 等 7 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 定位：卖血补牌辅助，核心是把遗计牌及时送给当前回合能立即用牌的队友，而不是自己囤牌。
+- 卖血安全线：3血时不要连续卖到1血；先确认对手没有补刀、队友有桃或救援，再主动吃伤害换遗计，绝不无脑卖血。
+- 遗计给牌：优先给输出核心补杀/酒/决斗/连弩，给缺防御的队友补闪/桃/无懈；AOE 来临时可卖血把闪或无懈即时交给后位队友。
+- 天妒：自己的判定牌（含八卦阵判定）尽量收下；需要改判时再留红桃/梅花，不为贪判定牌主动冒险。
+- 形态差异：标郭嘉遗计牌即时给到手里，适合救 AOE 与即时响应；界郭嘉遗计牌扣在队友武将旁、下个摸牌阶段才获得，不能即时救命，应提前给关键牌并优先给下家/前置位能马上行动的队友。
+- 遗计分配要按队友需求给：杀给菜刀武将、装备给孙尚香等装备收益将，必要时给对手废牌打乱节奏。
+- 面对 AOE 不必急着出闪，血量安全时可适当卖血帮队友补闪或无懈可击。
+
+来源：[三国杀武将郭嘉攻略（三国杀OL）](https://www.sanguosha.com/news/20181219_1211_3220)、[三国杀基础之郭嘉要怎么玩（925G手游网）](https://m.925g.com/gonglue/88239.html)
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -15,6 +15,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { check, finishChecks } from '../harness'
+import { readGamePageCss } from './_page-css'
 
 const SRC = join(process.cwd(), 'src')
 const SHARED = join(process.cwd(), '..', 'shared', 'src')
@@ -119,7 +120,7 @@ for (const { table, handled, why } of EXEMPT) {
 const qiceBlock = readFileSync(join(SRC, 'pages', 'game', 'dock', 'respond', 'respond-skill-qice-pick.tsx'), 'utf8')
 const qicePanel = readFileSync(join(SRC, 'pages', 'game', 'panels', 'qice-pick-panel.tsx'), 'utf8')
 const respondDesc = readFileSync(join(SRC, 'pages', 'game', 'respond-desc.ts'), 'utf8')
-const gameCss = readFileSync(join(SRC, 'pages', 'GamePage.css'), 'utf8')
+const gameCss = readGamePageCss()
 
 check('奇策/天妒选锦囊走悬浮牌面面板，不再把按钮塞进工具行',
     qiceBlock.includes('QicePickPanel')

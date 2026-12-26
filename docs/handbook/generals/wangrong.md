@@ -3,7 +3,7 @@ schema: 3
 id: wangrong
 name: 王荣
 status: auto-draft
-sourceHash: 7f19bb3a582ba2841bd22689bef56f00b2c33470e33555d9a977df65eff81775
+sourceHash: 65df498d041d264321b7939ac9b655e3065c7719abd9106d2f5fe100462f0426
 ---
 
 # 王荣（wangrong）
@@ -17,7 +17,8 @@ sourceHash: 7f19bb3a582ba2841bd22689bef56f00b2c33470e33555d9a977df65eff81775
 - 合并形态数：1
 - 审校优先级：12（长文本技能：吉占）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7f19bb3a582b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`65df498d041d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: huoyi
 name: 霍弋
 status: auto-draft
-sourceHash: 6679e8acbc8b69120668c5d91c8c8fe1a2aa0e54a1ca22ebed9f6237e394aa60
+sourceHash: 07dbed1abfaf879b02ef878e01178150fb9a03415714290b9e0934df615841a8
 ---
 
 # 霍弋（huoyi）
@@ -17,7 +17,8 @@ sourceHash: 6679e8acbc8b69120668c5d91c8c8fe1a2aa0e54a1ca22ebed9f6237e394aa60
 - 合并形态数：1
 - 审校优先级：2
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`6679e8acbc8b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`07dbed1abfaf`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

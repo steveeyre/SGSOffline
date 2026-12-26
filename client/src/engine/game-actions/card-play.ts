@@ -1436,7 +1436,7 @@ export function slashMaxTargets(state: GameState, general: GeneralInstance, card
     if (general.weifuTurn === state.turnSerial && general.weifuCategory === card.category) {
         maxTargets += 1
     }
-    // 连环（谋庞统）：以此技能额外增加的目标不计入常规上限
+    // 连环（界庞统）：以此技能额外增加的目标不计入常规上限
     maxTargets += card.lianhuanExtraTargets?.length ?? 0
     // 陷阵（界高顺）：拼点赢后可额外指定该角色为目标
     if (xianzhenExtraTarget(state, general)) maxTargets += 1
@@ -1596,7 +1596,7 @@ export function handleSlashUse(
         for (const t of targets) {
             // 联诛（吴匡）：「最中间的牌」无距离限制
             if (general.wukuangMiddleId === card.id) continue
-            // 连环（谋庞统）：额外增加的目标不受距离限制
+            // 连环（界庞统）：额外增加的目标不受距离限制
             if ((card.lianhuanExtraTargets ?? []).includes(state.generals.indexOf(t))) continue
             // 谮毁（界孙鲁班）：选项2追加的目标不受攻击范围限制
             if (t === sunlubanExtra) continue

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d2c429cdd828d033447e564423636136bc0fbea96c9989053549866b0b880706",
+  "sourceHash": "6e25e4b136a1761ad7258f4a6b749043371af6cacd8e191b62acd5e6bd7eb5ea",
   "group": {
     "id": "huojun",
     "name": "霍峻",
@@ -362,6 +362,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
@@ -389,7 +392,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

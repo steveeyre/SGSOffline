@@ -3,7 +3,7 @@ schema: 3
 id: qiaozhou
 name: 谯周
 status: auto-draft
-sourceHash: 8d07de80ee5cadeab772e38236fa175b98377de0470f71dfcfa729f3d91bb654
+sourceHash: e1e630c02c793743bcaea8c10ec972d217eab55475f2762307d2ccd3a8a059b3
 ---
 
 # 谯周（qiaozhou）
@@ -17,7 +17,8 @@ sourceHash: 8d07de80ee5cadeab772e38236fa175b98377de0470f71dfcfa729f3d91bb654
 - 合并形态数：1
 - 审校优先级：9（无检查引用：知命；长文本技能：星卜）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8d07de80ee5c`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e1e630c02c79`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

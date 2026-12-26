@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "86404a8bb24513435609a9cf86f89966ac8b1911a65fe5a4dd2044051c1a017c",
+  "sourceHash": "c25a9f3c216ca4d0583ea4238dbb8f525fe511acf089bf9470fbf97b8c451b4a",
   "group": {
     "id": "yangxiu_zu",
     "name": "族杨修",
@@ -650,6 +650,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「捷悟」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
     "「捷悟」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -689,7 +692,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

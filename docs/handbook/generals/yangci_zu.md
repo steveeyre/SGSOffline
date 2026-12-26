@@ -3,7 +3,7 @@ schema: 3
 id: yangci_zu
 name: 族杨赐
 status: auto-draft
-sourceHash: 5bf42925772b4ddfc3d8e9777752e983cd645d9f22d0e259dc3005a6db2fb8b4
+sourceHash: 859564d5f625965f4922fcc098cb51dc054a36c25182ee819ee28495fc91dc34
 ---
 
 # 族杨赐（yangci_zu）
@@ -17,7 +17,8 @@ sourceHash: 5bf42925772b4ddfc3d8e9777752e983cd645d9f22d0e259dc3005a6db2fb8b4
 - 合并形态数：1
 - 审校优先级：17（变体（族）；长文本技能：谏直）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5bf42925772b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`859564d5f625`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

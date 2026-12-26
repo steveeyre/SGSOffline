@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0ba03540dfcdb8f4c2d5a81e17907b251f7161a1da950900a156f5b24fe976b2",
+  "sourceHash": "7dcf47428d092482852b10309c3cfb0af68e4632e05783e00f12a327054c1d86",
   "group": {
     "id": "luyusheng",
     "name": "陆郁生",
@@ -492,6 +492,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「润微」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「润微」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -533,7 +536,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

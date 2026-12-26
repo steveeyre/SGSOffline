@@ -3,7 +3,7 @@ schema: 3
 id: xiahoudun_mou
 name: 谋夏侯惇
 status: auto-draft
-sourceHash: ee35a90e8f1dcaf4dfd9a7e1b9946224940a3e108c9356343411c4852d5fb684
+sourceHash: 780e990cc86d2fcf1ad1a4d04b685d7184271c1fb66fbb3e8de7b546fb9d3ebb
 ---
 
 # 谋夏侯惇（xiahoudun_mou）
@@ -17,7 +17,8 @@ sourceHash: ee35a90e8f1dcaf4dfd9a7e1b9946224940a3e108c9356343411c4852d5fb684
 - 合并形态数：1
 - 审校优先级：9（变体（谋））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ee35a90e8f1d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`780e990cc86d`
 - 同族其他技能组（技能组不同，不合并）：[夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2bdb401e354c1a7d24322a54e905abced26007eb2c84f754f7e27ddd2285bde9",
+  "sourceHash": "4e40a6a0c1e0f6a9843f6e1ecaa793a3ae067bec59e2060deb6c366e8e013652",
   "group": {
     "id": "zhoubuyi",
     "name": "周不疑",
@@ -457,6 +457,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「四论」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「四论」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -489,7 +492,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

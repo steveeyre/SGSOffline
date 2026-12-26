@@ -18,16 +18,29 @@ import {
     finishRingField,
     repairFlag,
     ringReadyForBattle,
+    takeEventReward,
 } from '../../../src/modes/TowerDefense/td-run'
-import { beginTdLayerBattle } from '../../../src/modes/TowerDefense/td-layer-runner'
-import { createField } from '../../../src/modes/TowerDefense/td-battle'
 import {
+    beginTdLayerBattle,
+    collectTdBattleDeck,
+} from '../../../src/modes/TowerDefense/td-layer-runner'
+import {
+    createField,
+    deployPhase,
+    finishOpeningDeploy,
+    raidPhase,
+    resolveArrivals,
+} from '../../../src/modes/TowerDefense/td-battle'
+import {
+    closeRingBattle,
     migrateSessionPayload,
+    openRingBattle,
     recordFloorBattle,
     TD_RECORD_LIMIT,
     TD_SESSION_VERSION,
     type TdSession,
 } from '../../../src/modes/TowerDefense/td-session'
+import { EquipmentCardName, type Card, type GameState } from 'sgsoffline-shared'
 
 console.log('[单局推进：站 → 战斗 → 下一环]')
 {
@@ -51,8 +64,9 @@ console.log('[单局推进：站 → 战斗 → 下一环]')
     const out = finishRingField(run, field)
     check('第 1 环清空后进入第 2 环', out.cleared && run.ring === 2, String(run.ring))
     check('普通战役金币 +35', out.gold === 35 && run.gold === 35, String(run.gold))
+    check('普通战役清空发一张构筑奖励', out.reward !== null && run.pool.includes(out.reward), String(out.reward?.name))
     check('新环重置分支与站点指针', run.branch === null && run.stationIndex === 0, '')
-    check('卡池跨环不丢牌', run.pool.length === 8, String(run.pool.length))
+    check('卡池跨环不丢牌：初始 8 张 + 战斗奖励 1 张', run.pool.length === 9, String(run.pool.length))
 }
 
 console.log('[帅旗耐久跨环携带 / 失败即结束]')
@@ -173,6 +187,108 @@ console.log('[交互式单层建局入口]')
         typeof handoff.settle === 'function', '')
 }
 
+console.log('[开场部署：进环先停在部署，不跳过第 1 轮敌袭前的落子]')
+{
+    const run = createTdRun(9300, 1)
+    const session = {
+        schemaVersion: TD_SESSION_VERSION, run, field: null, pendingFloors: [], records: [], savedAt: 1,
+    } as unknown as TdSession
+    const field = openRingBattle(session)
+    check('进环停在开场部署：3 费抽 5、尚无敌人',
+        field.phase === 'deploy' && field.opening && field.round === 1 && field.fee === 3
+        && field.hand.length === 5 && field.units.length === 0,
+        `${field.phase}/${field.opening}/${field.fee}/${field.hand.length}/${field.units.length}`)
+    finishOpeningDeploy(field)
+    check('结束开场部署：未用手牌弃掉、opening 清除',
+        !field.opening && field.hand.length === 0 && field.discard.length > 0,
+        `${field.opening}/${field.hand.length}/${field.discard.length}`)
+    raidPhase(field)
+    if ((field.phase as string) !== 'failed') deployPhase(field)
+    check('开场后只结算一次第 1 轮敌袭并进入正常部署',
+        field.round === 1 && field.phase === 'deploy' && field.hand.length === 5
+        && field.log.filter(l => l.includes('轮 · 敌袭')).length === 1,
+        `${field.round}/${field.phase}/${field.hand.length}`)
+
+    const run2 = createTdRun(9301, 1)
+    const session2 = {
+        schemaVersion: TD_SESSION_VERSION, run: run2, field: null, pendingFloors: [], records: [], savedAt: 1,
+    } as unknown as TdSession
+    const field2 = openRingBattle(session2)
+    finishOpeningDeploy(field2)
+    field2.flagHp = 1
+    raidPhase(field2)
+    check('开场后第 1 轮敌袭可打空帅旗', field2.phase === 'failed' && field2.flagHp === 0,
+        `${field2.phase}/${field2.flagHp}`)
+    closeRingBattle(session2)
+    check('敌袭打空帅旗后收环直接结束单局', run2.over && !run2.won, `${run2.over}/${run2.won}`)
+}
+
+console.log('[事件资源奖励 / 敌方构筑 / 公有牌堆宝物回收]')
+{
+    const run = createTdRun(9302, 0)
+    const before = run.pool.length
+    const cats = ['spellDeploy', 'spellMove', 'equipmentWeapon', 'equipmentArmor', 'tactic', 'extraHand'] as const
+    for (const category of cats) {
+        const card = takeEventReward(run, category)
+        const okKind = category.startsWith('spell')
+            ? card?.kind === 'spell'
+            : category.startsWith('equipment')
+                ? card?.kind === 'equipment'
+                : category === 'tactic'
+                    ? card?.kind === 'tactic'
+                    : card?.kind === 'extraHand'
+        const okFamily = category === 'spellMove'
+            ? card?.kind === 'spell' && ['yiying', 'tuizhu', 'chefang', 'mingjin'].includes(card.family)
+            : category === 'spellDeploy'
+                ? card?.kind === 'spell' && !['yiying', 'tuizhu', 'chefang', 'mingjin'].includes(card.family)
+                : true
+        check(`事件奖励 ${category} 发放对应卡`, Boolean(card && okKind && okFamily), card?.name ?? '空')
+    }
+    check('事件奖励逐张进军团卡池', run.pool.length === before + cats.length, String(run.pool.length))
+
+    const state = createField(9303, 10)
+    state.units.push({
+        uid: 'wall', generalId: 'guanyu', name: '守军', star: 1, enemy: false, floor: 'lower',
+        hp: 99, maxHp: 99, contention: 99, speed: 2, skillIds: [], tacticKeys: [],
+    })
+    const strongWave = state.waves.find(w => w.entries.some(e => e.star >= 2))
+    if (strongWave) state.round = strongWave.round
+    resolveArrivals(state)
+    const strongEnemy = state.units.find(u => u.enemy && u.star >= 2)
+    check('2★ / 3★ 敌人带战法与装备',
+        Boolean(strongEnemy && strongEnemy.tacticKeys.length > 0 && strongEnemy.equipName),
+        `${strongEnemy?.tacticKeys.join(',')}/${strongEnemy?.equipName}`)
+
+    const deck = createField(9304, 1).publicDeck
+    const deckBefore = deck.length
+    const ally = {
+        uid: 'a1', generalId: 'guanyu', name: '关羽', star: 1 as const, enemy: false,
+        floor: 'lower' as const, hp: 4, maxHp: 4, contention: 1, speed: 2, skillIds: [], tacticKeys: [],
+    }
+    const enemy = {
+        uid: 'e1', generalId: 'zhangfei', name: '张飞', star: 2 as const, enemy: true,
+        floor: 'lower' as const, hp: 5, maxHp: 5, contention: 2, speed: 4, skillIds: [],
+        tacticKeys: ['pofu'], equipName: EquipmentCardName.QINGGANG_SWORD,
+    }
+    const handoff = beginTdLayerBattle({ deck, allies: [ally], enemies: [enemy], seed: 9304, label: '构筑测试', kind: 'elite' })
+    check('敌方战法转成战斗参数', handoff.enemyTactics.includes('破釜沉舟'), handoff.enemyTactics.join(','))
+    check('敌方开局装备落到引擎装备区', Boolean(handoff.session.state.generals[1]?.equip.weapon), '')
+    const result = handoff.session.finish()
+    const out = handoff.settle(result)
+    check('敌方临时装备不污染公有牌堆', out.deck.length === deckBefore, `${deckBefore} → ${out.deck.length}`)
+
+    const under = { id: 'under1', name: '杀' } as unknown as Card
+    const treasure = { id: 'treasure1', name: '木牛流马', underCards: [under] } as unknown as Card
+    const fake = {
+        deck: [], discard: [], generals: [{ hand: [], judgeZone: [], equip: { treasure } }],
+    } as unknown as GameState
+    const collected = collectTdBattleDeck(fake)
+    check('宝物与木牛流马下的牌都收回公有牌堆',
+        collected.some(c => c.id === 'treasure1') && collected.some(c => c.id === 'under1')
+        && (treasure.underCards?.length ?? 0) === 0,
+        collected.map(c => c.id).join(','))
+}
+
 console.log('[存档迁移：版本号与缺字段补默认]')
 {
     const run = createTdRun(9200, 3)
@@ -194,6 +310,13 @@ console.log('[存档迁移：版本号与缺字段补默认]')
         String(migrated.run.publicDeck?.length ?? 0))
     check('缺的战斗记录补成空表', Array.isArray(migrated.records) && migrated.records.length === 0, '')
     check('迁移保留原难度', migrated.run.difficulty === 3, String(migrated.run.difficulty))
+
+    const oldField = createField(9201, 1)
+    oldField.opening = true
+    delete (oldField as unknown as Record<string, unknown>).opening
+    const migratedField = migrateSessionPayload({ ...legacy, schemaVersion: 2, field: oldField })!
+    check('v2 旧战场补 opening=false', migratedField.field?.opening === false,
+        String(migratedField.field?.opening))
 
     // 版本超前的存档不能被降级覆盖
     const future = { ...legacy, schemaVersion: TD_SESSION_VERSION + 1 }

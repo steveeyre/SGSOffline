@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7c07800be0c6ea52c5d0076a30417ba443b067c63b4f1b55810ebcb85968b296",
+  "sourceHash": "24c03f9891e436ac9cc9c6fcf1035dbe05662d0759932e3a4d78af9c85ba4428",
   "group": {
     "id": "yangfeng_mou",
     "name": "谋杨奉",
@@ -15,11 +15,11 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7d4b2be6f5e2758d50035def1ca27d24aebf015e91051cb268198fca9bdf1319",
+      "sourceHash": "22aad879d5c0ad2ffa13f4c3ba381163e793865d80e5e8400b991b9edd101fdf",
       "general": {
         "id": "yangfeng_mou",
         "name": "谋杨奉",
-        "maxHp": 3,
+        "maxHp": 4,
         "gender": "male",
         "kingdom": "qun",
         "variantPrefix": "谋",
@@ -645,6 +645,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「逐波」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「逐波」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -692,7 +695,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

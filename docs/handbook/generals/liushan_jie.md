@@ -3,7 +3,7 @@ schema: 3
 id: liushan_jie
 name: 界刘禅
 status: auto-draft
-sourceHash: 4c71023231ab71c36a436c70f34eb9e66d28a90b44dc3230f296435878c5ac01
+sourceHash: 77032d1657c920bca90008dbd27a0f0e91b542e954e7ac916c39362fef2a5dfe
 ---
 
 # 界刘禅（liushan_jie）
@@ -17,7 +17,8 @@ sourceHash: 4c71023231ab71c36a436c70f34eb9e66d28a90b44dc3230f296435878c5ac01
 - 合并形态数：1
 - 审校优先级：15（变体（界）；主公技模式差异）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4c71023231ab`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`77032d1657c9`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

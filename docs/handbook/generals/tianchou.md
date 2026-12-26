@@ -3,7 +3,7 @@ schema: 3
 id: tianchou
 name: 田畴
 status: auto-draft
-sourceHash: beecf47636ec32e5488df9ee48038c37e6ecb38687ed615b7accde3194e1f1cb
+sourceHash: 492d9e3df9e9b402b9a281dc6d73f6b9f9403046d3c001026fee5a3d2c354809
 ---
 
 # 田畴（tianchou）
@@ -17,7 +17,8 @@ sourceHash: beecf47636ec32e5488df9ee48038c37e6ecb38687ed615b7accde3194e1f1cb
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`beecf47636ec`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`492d9e3df9e9`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

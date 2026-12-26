@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "eefd0f7343efcd6a8194d5296d55620d719d1585e7907754e8672bf4d459a7bc",
+  "sourceHash": "17a55fba2097ce8f941ab74c791e0afbc3f2c7503a5f5596283a1f91929df423",
   "group": {
     "id": "xizhicai",
     "name": "戏志才",
@@ -664,6 +664,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「先辅」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「筹策」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -703,7 +706,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

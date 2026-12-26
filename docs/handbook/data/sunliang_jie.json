@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c6598b6efd78607c3f43d94eee8b3f40d76bd41356ec3cd0b12aa09e32d2adec",
+  "sourceHash": "04f84df9b19273497bc779853653b869cf4a09003e22c2e305fcbb39f232934c",
   "group": {
     "id": "sunliang_jie",
     "name": "界孙亮",
@@ -395,6 +395,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「掣政」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
   ],
@@ -424,7 +427,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

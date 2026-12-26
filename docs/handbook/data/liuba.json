@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ef573dc146a7e4f9119aa9cc693f46c7bf86b8eb8808f267f320cdc90b3ace6f",
+  "sourceHash": "163e4fb91ee4ebdb1f4abc3087883bf43fb3ec431a9424f51c39be4d19ee8abe",
   "group": {
     "id": "liuba",
     "name": "刘巴",
@@ -441,6 +441,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「铸币」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
     "「铸币」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -472,7 +475,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

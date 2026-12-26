@@ -3,7 +3,7 @@ schema: 3
 id: xuchu_jie
 name: 界许褚
 status: auto-draft
-sourceHash: 6399ec72fddd51c18c15d80dff01bbc33a5b529e201a941a36ec4b902a74fdb8
+sourceHash: 27164f43e18d5bffcd9d98875029fcb4a777fa07cf69ba9d334ba06f1c857c65
 ---
 
 # 界许褚（xuchu_jie）
@@ -17,7 +17,8 @@ sourceHash: 6399ec72fddd51c18c15d80dff01bbc33a5b529e201a941a36ec4b902a74fdb8
 - 合并形态数：1
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`6399ec72fddd`
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`27164f43e18d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -37,6 +38,20 @@ sourceHash: 6399ec72fddd51c18c15d80dff01bbc33a5b529e201a941a36ec4b902a74fdb8
   - 权威描述：摸牌阶段开始时，你可以亮出牌堆顶的X张牌（X为你的空白装备栏数），你可以获得其中的基本牌、武器牌和【决斗】并放弃摸牌；若如此做，直到你的下回合开始，你为伤害来源的【杀】或【决斗】造成的伤害+1。
   - 引用：实现 17 处（`src/engine/general-meta.ts`×10、`src/engine/turn-phase-flow.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 5 处（`src/engine/local-ai.ts`×2、`src/engine/ai-forecast.ts`×1、`src/engine/ai-memory.ts`×1 等 4 个文件）；检查 8 处（`checks/modes/_checks-oddity.ts`×3、`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_checks-spec-optional-20.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 裸衣不是无脑发动：摸牌阶段先亮牌堆顶X张（X=空白装备栏数），看其中基本牌/武器/决斗数量再决定；有杀/酒/决斗/贯石斧且能打到目标才发动，若全是废锦囊/闪/防具，放弃裸衣正常摸2找桃/锦囊更稳。
+- 空白装备栏=亮牌数：裸衣前别乱挂防具/坐骑，保留空装备栏让下回合多亮牌；武器可拿但挂了会占栏，回合外保持装备区空旷收益更高。
+- 伤害+1持续到下次回合开始：酒杀、古锭刀、贯石斧、决斗、回合外借刀/貂蝉离间/乱武/挑衅都能加伤；留杀/酒/决斗配合，别把杀断掉。
+- 目标与防御：优先打无闪/脆皮核心，裸衣后怕被闪，可先拆闪/用贯石斧强命；4血无防御，留闪/桃，别打空手牌被集火。
+- 配合：刘备/曹叡/郭嘉等给牌，陈宫/法正/刘协给杀，貂蝉离间让许褚决斗，张飞/连弩多刀放大加伤。
+- 预先准备杀、酒以及强命牌，在敌人脆弱/无防御时发动裸衣争取一击击杀。
+- 根据亮牌结果决定是否触发加伤，不要为了加伤放弃正常摸牌。
+
+来源：[界许褚多方位分析及玩法（4399手游网）](http://a.4399.cn/gl/32834520_83975.html)、[界许褚技能介绍（三国杀移动版官网）](https://www.sanguosha.cn/hero-detail-168.html)
 
 ## 已内化通用口径（无需逐条确认）
 

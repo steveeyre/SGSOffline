@@ -3,7 +3,7 @@ schema: 3
 id: zhongyu_zu
 name: 族钟毓
 status: auto-draft
-sourceHash: e4c5e3cba7a3cbc45c103e0f9c111651c2619c8bc2648f14f72cb886aa93010f
+sourceHash: 7694293668e869d9ceffbeb70ce59866ba2fa2cb7077424b04839220b4cb4350
 ---
 
 # 族钟毓（zhongyu_zu）
@@ -17,7 +17,8 @@ sourceHash: e4c5e3cba7a3cbc45c103e0f9c111651c2619c8bc2648f14f72cb886aa93010f
 - 合并形态数：1
 - 审校优先级：11（变体（族））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e4c5e3cba7a3`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7694293668e8`
 - 同族其他技能组（技能组不同，不合并）：[钟毓（zhongyu）](../generals/zhongyu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

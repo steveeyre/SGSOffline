@@ -3,7 +3,7 @@ schema: 3
 id: sunshangxiang_sp
 name: SP孙尚香
 status: auto-draft
-sourceHash: 9454ad056b55e3d42cbf6d7959bd74c316fe024dac4f3870355e824fb49af845
+sourceHash: 9aadc2fc3ba2c8bd971eabe54f8abfef312e37f501731670a476aa7491362602
 ---
 
 # SP孙尚香（sunshangxiang_sp）
@@ -17,7 +17,8 @@ sourceHash: 9454ad056b55e3d42cbf6d7959bd74c316fe024dac4f3870355e824fb49af845
 - 合并形态数：1
 - 审校优先级：10（变体（SP）；无检查引用：返乡）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`9454ad056b55`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`9aadc2fc3ba2`
 - 同族其他技能组（技能组不同，不合并）：[孙尚香 / 界孙尚香（sunshangxiang）](../generals/sunshangxiang&sunshangxiang_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: simalang
 name: 司马朗
 status: auto-draft
-sourceHash: ea730c2ab56f8c44a80e4273c612587a1a8771dbae89ba50eb764c3cb69ddb6d
+sourceHash: 70225f23acdbf624d6cf3f3069ad9bedf12d5e42a0ccec1dd4208ef5cd2f2185
 ---
 
 # 司马朗（simalang）
@@ -17,7 +17,8 @@ sourceHash: ea730c2ab56f8c44a80e4273c612587a1a8771dbae89ba50eb764c3cb69ddb6d
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ea730c2ab56f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`70225f23acdb`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

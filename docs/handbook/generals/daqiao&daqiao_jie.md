@@ -3,7 +3,7 @@ schema: 3
 id: daqiao
 name: 大乔 / 界大乔
 status: auto-draft
-sourceHash: 70b92af754c9fd2ddba46afed3b02ff340b5d8612a603f8d8dd0a0da28d35432
+sourceHash: 8b0f1aaeb0d359083f81e763575f753cfb4b577daa7d037bb62e30c8d1dce8fd
 ---
 
 # 大乔 / 界大乔（daqiao）
@@ -16,15 +16,13 @@ sourceHash: 70b92af754c9fd2ddba46afed3b02ff340b5d8612a603f8d8dd0a0da28d35432
 - 定位：控制 / 限制出牌
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`70b92af754c9`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`8b0f1aaeb0d3`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「国色、流离」上的文本/数值不同（涉及 大乔、界大乔）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **发动时机 · 国色**：「国色」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
-- [ ] **代价取舍 · 国色**：「国色」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-- [ ] **代价取舍 · 流离**：「流离」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/daqiao.json`。
 
 ## 成员一览
 
@@ -43,7 +41,7 @@ sourceHash: 70b92af754c9fd2ddba46afed3b02ff340b5d8612a603f8d8dd0a0da28d35432
 - 界大乔（daqiao_jie） · `daqiao_jie_guose`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段每项限一次，你可以：1.将一张♦牌当【乐不思蜀】使用，然后摸一张牌；2.弃置一张♦牌，并弃置场上的一张【乐不思蜀】，然后摸一张牌。
   - 引用：实现 12 处（`src/engine/game-actions/skill-use.ts`×8、`src/engine/skill-state.ts`×2、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 11 处（`src/engine/local-ai-play.ts`×8、`src/engine/local-ai.ts`×3）；检查 6 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4.ts`×2、`checks/engine/_variant-text-data.ts`×2）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 流离（daqiao_liuli）
 
@@ -53,7 +51,21 @@ sourceHash: 70b92af754c9fd2ddba46afed3b02ff340b5d8612a603f8d8dd0a0da28d35432
 - 大乔（daqiao） · `daqiao_liuli`（被动技（passive）；on_used_as_target）
   - 权威描述：你成为【杀】的目标时，可弃置一张牌，将此【杀】转移给你攻击范围内的另一名角色。
   - 引用：实现 9 处（`src/engine/game-actions/card-play.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-skills-2.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 国色：方块牌可当乐不思蜀，优先乐敌方核心/即将行动的输出将，不要乐已经贴了乐或即将行动但收益低的目标；关键方块闪/桃是否当乐要看能否限制对方关键回合。
+- 界大乔：出牌阶段每项限一次——方块当乐后摸1，或弃方块拆场上的一张乐后摸1；自己/队友被乐时可先用第二项拆乐再摸1，也可给敌方贴乐再摸1，尽量两项都打满。
+- 流离：成为杀目标时弃1牌把杀转给攻击范围内另一名角色；优先转给敌方核心/卖血队友（郭嘉、曹操）或让队友接刀触发技能；不要转给残血队友/自己人被迫吃伤害。
+- 流离代价：只能弃1张牌（手牌或装备），没有牌时不能发动；保留至少1张可弃牌防关键杀，别为了输出把牌打光。
+- 3血脆弱：回合外留闪/桃和至少1张流离牌；国色贴乐后注意下回合收乐，不要被对手先解。
+- 界大乔国色摸牌后手牌更充足，可以更积极贴乐+拆乐；流离转杀优先找有仁王盾/藤甲/卖血技能的队友。
+- 不要对已有乐的目标重复国色；优先乐没有无懈/解控的核心。
+
+来源：[大乔使用技巧（三国杀官方社区）](https://club.sanguosha.com/thread-14553-1-1.html)、[界大乔技能解析（91游戏）](https://www.91.com/gonglue/detail/307912.html)
 
 ## 已内化通用口径（无需逐条确认）
 

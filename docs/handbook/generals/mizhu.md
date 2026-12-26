@@ -3,7 +3,7 @@ schema: 3
 id: mizhu
 name: 糜竺
 status: auto-draft
-sourceHash: 79db553a25808a0820cfde458b266e931c222f262bd50a48ca1aa45533d2e9af
+sourceHash: 414c38c46c0489a3f70b0a4ddea74013e7f285a81f7bfbf184f0e26d364661d6
 ---
 
 # 糜竺（mizhu）
@@ -17,7 +17,8 @@ sourceHash: 79db553a25808a0820cfde458b266e931c222f262bd50a48ca1aa45533d2e9af
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`79db553a2580`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`414c38c46c04`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

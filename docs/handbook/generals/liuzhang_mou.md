@@ -3,7 +3,7 @@ schema: 3
 id: liuzhang_mou
 name: 谋刘璋
 status: auto-draft
-sourceHash: 0d3096a297b729fc9b2ac94f1e51e25555dee7a377b2932cc3c354ec7933e3c0
+sourceHash: c337e3c60e0cf864ef8aa02b0c5667dfa18af6eec235e055e777b94b4ea6423c
 ---
 
 # 谋刘璋（liuzhang_mou）
@@ -17,7 +17,8 @@ sourceHash: 0d3096a297b729fc9b2ac94f1e51e25555dee7a377b2932cc3c354ec7933e3c0
 - 合并形态数：1
 - 审校优先级：11（变体（谋））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0d3096a297b7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c337e3c60e0c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

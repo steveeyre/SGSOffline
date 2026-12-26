@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d644097f42a111a053443d8d0bb2289473d64eb6ced3714f55b5ecb9d10d1338",
+  "sourceHash": "f4bee6c1c42c1c627e5de74734bee4d492d8281d6ddbc51e2fc35f19f79c7524",
   "group": {
     "id": "liuyan",
     "name": "刘焉",
@@ -663,6 +663,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「图射」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「立牧」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -703,7 +706,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

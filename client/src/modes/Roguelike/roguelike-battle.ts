@@ -42,8 +42,10 @@ import { runSelfPlayLoop } from '../../engine/selfplay-loop'
 import { registerAiObjectiveProvider, type AiObjectiveHint } from '../../engine/ai-objective-hint'
 import { resetSkillUses } from '../../engine/skill-limit'
 import { runTurnStart } from '../../engine/turn-manager'
-import { countOwnRound, settleRestraint, settleJudgeDraw, settleIdleEnemy, settleArmorLimit, settleTraces, settleJudgeReveal, settleThunderJudge, settleStep, settleKillHeal, spawnNextWave, recordDeaths } from './roguelike-battle-settle'
-export { settleJudgeDraw, settleIdleEnemy, settleTraces, settleJudgeReveal, settleThunderJudge, spawnNextWave, recordDeaths } from './roguelike-battle-settle'
+import { applyStartHandBonuses, applyStartMarks, runGlobalGameStartHooks } from '../../engine/game-actions/game-start'
+import { triggerRoundStartHooks } from '../../engine/round-hooks'
+import { countOwnRound, settleRestraint, settleJudgeDraw, settleIdleEnemy, settleArmorLimit, settleTraces, settleJudgeReveal, settleThunderJudge, settleStep, settleKillHeal, spawnNextWave, recordDeaths, allWarmDeadReason } from './roguelike-battle-settle'
+export { settleJudgeDraw, settleIdleEnemy, settleTraces, settleJudgeReveal, settleThunderJudge, spawnNextWave, recordDeaths, allWarmDeadReason } from './roguelike-battle-settle'
 
 /** 牌堆与弃牌区都空时跳过摸牌并记日志（§2 公用牌堆） */
 export function drawCards(state: GameState, count: number) {
@@ -395,6 +397,8 @@ export interface BattleOptions {
     npcId?: string
     /** 与我方武将一一对应的入场体力（不足时按体力上限） */
     allyStartHp?: number[]
+    /** 与敌方武将一一对应的入场体力（斗将继承守擂者剩余体力） */
+    enemyStartHp?: number[]
     /** 与我方武将一一对应的入场体力上限（整局修正，如背水一战） */
     allyMaxHp?: number[]
     /** 与我方武将一一对应的额外技能 */
@@ -598,6 +602,8 @@ export interface BattleResult {
     frenzyLevel: number
     /** 战斗结束时的我方体力（与 allyIds 对齐，NPC 不在此列） */
     allyHp: number[]
+    /** 战斗结束时的敌方体力（与 coolIds 对齐；斗将用于继承守擂者剩余体力） */
+    enemyHp?: number[]
     state: GameState
 }
 
@@ -726,6 +732,14 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
             g.hp = Math.max(1, Math.min(g.hp, g.maxHp))
         }
     }
+    // 斗将：守擂者跨场保留剩余体力（在敌方体力上限修正之后按最终上限夹取）
+    if (opts.enemyStartHp) {
+        const coolForHp = state.generals.filter(g => g.faction === Faction.COOL)
+        coolForHp.forEach((g, i) => {
+            const hp = opts.enemyStartHp?.[i]
+            if (hp !== undefined) g.hp = Math.max(1, Math.min(g.maxHp, hp))
+        })
+    }
 
     // 战役「街亭·魏军」：绝其汲道，敌方全体手牌上限 -N
     if ((opts.enemyHandLimitMinus ?? 0) > 0) {
@@ -754,9 +768,13 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         - (enemyMods.allyHandMinus ?? 0) - (enemyMods.labels?.includes('草木皆兵') ? 1 : 0))
     const coolHand = Math.max(0, (opts.initialHand ?? 4)
         + mods.extraHand + (enemyMods.startHand ?? 0) - (tactic.enemyHandPenalty ?? 0))
+    // 与其它模式共用开局钩子：怀橘 / 袭爵 / 结营等标记先于初始手牌补上
+    applyStartMarks(state)
     for (const g of state.generals) {
         g.hand = drawCards(state, g.faction === Faction.COOL ? coolHand : allyHand)
     }
+    // 怀远 / 巨贾 / 巧变：发完起始手牌后结算
+    applyStartHandBonuses(state)
     const setupLabels = enemyMods.labels ?? []
     for (const g of state.generals) {
         if (g.faction !== Faction.COOL) continue
@@ -947,14 +965,20 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         state.activePlayerFaction = Faction.COOL
         state.activeGeneralIndex = firstEnemy >= 0 ? firstEnemy : 0
         addLog(state, `═══ 战斗开始 ═══ 敌方先手（狂暴阈值第 ${opts.frenzyThreshold ?? 8} 轮）`)
+        runGlobalGameStartHooks(state)
+        triggerRoundStartHooks(state)
         if (state.pendingResponseQueue.length === 0) runTurnStart(state)
+        else state.turnStartResume = true
         return state
     }
 
     state.activeGeneralIndex = 0
     state.activePlayerFaction = Faction.WARM
     addLog(state, `═══ 战斗开始 ═══ 我方先手（狂暴阈值第 ${opts.frenzyThreshold ?? 8} 轮）`)
+    runGlobalGameStartHooks(state)
+    triggerRoundStartHooks(state)
     if (state.pendingResponseQueue.length === 0) runTurnStart(state)
+    else state.turnStartResume = true
     return state
 }
 
@@ -2838,6 +2862,10 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 .filter(g => g.faction === Faction.WARM)
                 .slice(0, opts.allyIds.length)
                 .map(g => (g.alive ? Math.max(1, g.hp) : 0)),
+            enemyHp: state.generals
+                .filter(g => g.faction === Faction.COOL)
+                .slice(0, opts.coolIds.length)
+                .map(g => (g.alive ? Math.max(1, g.hp) : 0)),
             state,
         }
     }
@@ -2884,13 +2912,17 @@ export function collectBattleResult(state: GameState, ctx: RogueContext, opts: B
     const engineWinner = coolAlive ? (allyAlive ? undefined : Faction.COOL) : Faction.WARM
     if (!ctx.outcome) {
         if (!coolAlive) finish(state, ctx, 'win', '敌方全灭')
-        else if (!allyAlive) finish(state, ctx, 'lose', '我方三人全部阵亡')
+        else if (!allyAlive) finish(state, ctx, 'lose', allWarmDeadReason(state))
         else finish(state, ctx, 'timeout', `达到轮次上限（第 ${ctx.ownRound} 个己方轮次）`)
     }
 
     const allyHp = state.generals
         .filter(g => g.faction === Faction.WARM)
         .slice(0, opts.allyIds.length)
+        .map(g => (g.alive ? Math.max(1, g.hp) : 0))
+    const enemyHp = state.generals
+        .filter(g => g.faction === Faction.COOL)
+        .slice(0, opts.coolIds.length)
         .map(g => (g.alive ? Math.max(1, g.hp) : 0))
 
     return {
@@ -2905,6 +2937,7 @@ export function collectBattleResult(state: GameState, ctx: RogueContext, opts: B
         frenzyLevel: ctx.frenzyLevel,
         revived: ctx.revived,
         allyHp,
+        enemyHp,
         state,
     }
 }

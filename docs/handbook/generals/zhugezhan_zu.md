@@ -3,7 +3,7 @@ schema: 3
 id: zhugezhan_zu
 name: 族诸葛瞻
 status: auto-draft
-sourceHash: cea0021d39a2374045ba009ebda33ff33e9efafc30357a163549847e3d1d7a56
+sourceHash: ef287cf8e65a720257a853b122a8a29bfa02e58d3844b7c513f4b55661e56c0b
 ---
 
 # 族诸葛瞻（zhugezhan_zu）
@@ -17,7 +17,8 @@ sourceHash: cea0021d39a2374045ba009ebda33ff33e9efafc30357a163549847e3d1d7a56
 - 合并形态数：1
 - 审校优先级：13（变体（族）；长文本技能：承望）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cea0021d39a2`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ef287cf8e65a`
 - 同族其他技能组（技能组不同，不合并）：[诸葛瞻（zhugezhan）](../generals/zhugezhan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

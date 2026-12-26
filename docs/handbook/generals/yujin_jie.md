@@ -3,7 +3,7 @@ schema: 3
 id: yujin_jie
 name: 界于禁
 status: auto-draft
-sourceHash: 1a91b41fd54d98588254144fd0913476c9ea22cc06089b7a0e915d4d514dc2ae
+sourceHash: 110d63b1272f13cc91f676764a24a2b7f2162359632b92236736399ac42e820e
 ---
 
 # 界于禁（yujin_jie）
@@ -17,7 +17,8 @@ sourceHash: 1a91b41fd54d98588254144fd0913476c9ea22cc06089b7a0e915d4d514dc2ae
 - 合并形态数：1
 - 审校优先级：7（变体（界））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1a91b41fd54d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`110d63b1272f`
 - 同族其他技能组（技能组不同，不合并）：[SP于禁（yujin_sp）](../generals/yujin_sp.md)、[谋于禁（yujin_mou）](../generals/yujin_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

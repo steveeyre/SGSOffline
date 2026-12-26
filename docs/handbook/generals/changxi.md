@@ -3,7 +3,7 @@ schema: 3
 id: changxi
 name: 昌豨
 status: auto-draft
-sourceHash: 5a1f8fa27c75de6d093963c824b5eb00ebead05b41f2193c8ffc3fc64a86450a
+sourceHash: 1ee50375476ee54872169f9a7ce1a4c77ab978f878215a317d3005b5c1c60eb2
 ---
 
 # 昌豨（changxi）
@@ -17,7 +17,8 @@ sourceHash: 5a1f8fa27c75de6d093963c824b5eb00ebead05b41f2193c8ffc3fc64a86450a
 - 合并形态数：1
 - 审校优先级：6（长文本技能：反侧）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5a1f8fa27c75`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1ee50375476e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_shan
 name: 闪赵云
 status: auto-draft
-sourceHash: 7c10b3587da261c1e77d63906d524c0133167fb581503294da378d3647d1d318
+sourceHash: f62fb116c241b18c6efac4f83e42d1061b8901aaf5aba7093affdac6533dfbe7
 ---
 
 # 闪赵云（zhaoyun_shan）
@@ -17,7 +17,8 @@ sourceHash: 7c10b3587da261c1e77d63906d524c0133167fb581503294da378d3647d1d318
 - 合并形态数：1
 - 审校优先级：9（变体（闪））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7c10b3587da2`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f62fb116c241`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

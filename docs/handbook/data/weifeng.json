@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "91062836aa84b6dd486723288638aa9eba1aff7f8f5a7beb03a6d60a71eeb0c9",
+  "sourceHash": "e6803041d29cd28cb38b76b90754e47938a6d57c57531dc4091af0e36ef142d8",
   "group": {
     "id": "weifeng",
     "name": "魏讽",
@@ -415,6 +415,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「惑众」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「惑众」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -448,7 +451,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

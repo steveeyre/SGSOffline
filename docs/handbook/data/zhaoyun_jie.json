@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "93088fb4798232463c557b397a391e68f43ae8e482d2d18f4dad12c9c09ef8ed",
+  "sourceHash": "e6681733e35882c208ad1503f5a054bc437d0ffd369ab3a9c71743df7ccac204",
   "group": {
     "id": "zhaoyun_jie",
     "name": "界赵云",
@@ -522,6 +522,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「竭战」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「竭战」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -599,7 +602,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

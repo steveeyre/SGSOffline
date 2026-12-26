@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9ad56aecdb3f578fb095e4b674e54277ab9d3cd76c4e45e503bda367a88d004a",
+  "sourceHash": "5af85cca7df9abc9c2b3adf4c97b596f3743074e13f3253fd99637841eca653f",
   "group": {
     "id": "yangfeng",
     "name": "杨奉",
@@ -510,6 +510,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「血途」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「血途」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -553,7 +556,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

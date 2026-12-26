@@ -3,7 +3,7 @@ schema: 3
 id: lingju
 name: 灵雎
 status: auto-draft
-sourceHash: c69ee7d2a4a650c91069601485170c7ad8fdd3b80a2e3805f91c053ebc5d9015
+sourceHash: 53ba563341d1de3ecc5a30ced1c59ee99d7675abe2dfc7e137afb0f0fca5cacc
 ---
 
 # 灵雎（lingju）
@@ -17,7 +17,8 @@ sourceHash: c69ee7d2a4a650c91069601485170c7ad8fdd3b80a2e3805f91c053ebc5d9015
 - 合并形态数：1
 - 审校优先级：8（长文本技能：竭缘）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c69ee7d2a4a6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`53ba563341d1`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

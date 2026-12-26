@@ -155,7 +155,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     huaxiong_jie: 'burst', // 主定位 tank（派生 tank）→ 此处按 burst
     cenhun: 'burst', // 主定位 core（派生 card）→ 此处按 burst
     guanyinping: 'burst', // 主定位 damage（派生 blade）→ 此处按 burst
-    pangtong: 'burst', // 主定位 core（派生 card）→ 此处按 burst
+    pangtong_jie: 'burst', // 主定位 core（派生 card）→ 此处按 burst
     yanliangwenchou_jie: 'burst', // 主定位 damage（派生 blade）→ 此处按 burst
     yufan: 'burst', // 主定位 support（派生 support）→ 此处按 burst
     zhuhuan: 'burst', // 主定位 damage（派生 blade）→ 此处按 burst

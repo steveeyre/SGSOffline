@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a6e930d359891e822374564f97d5d49462e793e7f5175fc4916fa5a3a219b371",
+  "sourceHash": "1e18842b073dd22259438ccb70894045f611e2bb40c83154b6ed9b4e8af22bc6",
   "group": {
     "id": "xuhuang_sp",
     "name": "SP徐晃",
@@ -212,6 +212,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "control-disrupt",
@@ -243,7 +246,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

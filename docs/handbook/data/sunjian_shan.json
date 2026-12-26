@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "90b20f3009f63a5eba9df10c4206b1ae20c5b44c9ee17eba7998a4a24788aaa6",
+  "sourceHash": "20626f378e56b7514e8c996155eccff1b9f6885701a5194639a8108712f99ece",
   "group": {
     "id": "sunjian_shan",
     "name": "闪孙坚",
@@ -509,6 +509,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「平讨」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「平讨」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -555,7 +558,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

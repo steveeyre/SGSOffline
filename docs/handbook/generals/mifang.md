@@ -3,7 +3,7 @@ schema: 3
 id: mifang
 name: 糜芳
 status: auto-draft
-sourceHash: 283ed34a23063aa624e6f6aa7d0d7dec9c560b3f070630012a0a413033cf18d6
+sourceHash: 03cd32dac18e81733c9f4522cd474fbfd8c81ad27da6d9018209d3607d5e66d3
 ---
 
 # 糜芳（mifang）
@@ -17,7 +17,8 @@ sourceHash: 283ed34a23063aa624e6f6aa7d0d7dec9c560b3f070630012a0a413033cf18d6
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`283ed34a2306`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`03cd32dac18e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

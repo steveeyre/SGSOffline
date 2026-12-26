@@ -3,7 +3,7 @@ schema: 3
 id: luxun_sp
 name: SP陆逊
 status: auto-draft
-sourceHash: c6ae48fec20433520d8c638f8adeac3eb7a7b1d449225ecf6fbf1591b45831ec
+sourceHash: 9aedcf372d9bdf04b84debfb28c4e538cd9832d2c6b2402a261eb1383508c424
 ---
 
 # SP陆逊（luxun_sp）
@@ -17,7 +17,8 @@ sourceHash: c6ae48fec20433520d8c638f8adeac3eb7a7b1d449225ecf6fbf1591b45831ec
 - 合并形态数：1
 - 审校优先级：9（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c6ae48fec204`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`9aedcf372d9b`
 - 同族其他技能组（技能组不同，不合并）：[界陆逊（luxun_jie）](../generals/luxun_jie.md)、[谋陆逊（luxun_mou）](../generals/luxun_mou.md)、[闪陆逊（luxun_shan）](../generals/luxun_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

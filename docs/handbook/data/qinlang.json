@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3d251e2fd37c972c8f4af94c2dd8e0245fad02cc28e41388cb1e89e88b8391ac",
+  "sourceHash": "cd6e8042d66f4b6a9bcffe55468ecdf706000e6bab77fef191fa84979fca90f1",
   "group": {
     "id": "qinlang",
     "name": "秦朗",
@@ -315,6 +315,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「贤膺」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「贤膺」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
@@ -353,7 +356,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

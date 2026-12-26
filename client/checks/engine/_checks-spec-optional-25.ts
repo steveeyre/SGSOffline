@@ -1,5 +1,5 @@
 /**
- * 「可选」维度补强第二十五批（F-531）：苦渡（族杨众）/ 十计（周不疑）/ 连环（谋庞统）的「点不发动」。
+ * 「可选」维度补强第二十五批（F-531）：苦渡（族杨众）/ 十计（周不疑）/ 连环（界庞统）的「点不发动」。
  */
 import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName, Faction, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
@@ -62,9 +62,9 @@ console.log('[可选：苦渡 / 十计 / 连环 点不发动后的副作用检�
     }
 }
 
-// ── 连环（谋庞统）：首次对连环目标用牌时放弃 → 不为该牌增加额外目标 ──
+// ── 连环（界庞统）：首次对连环目标用牌时放弃 → 不为该牌增加额外目标 ──
 {
-    const st: any = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong', 'caocao', 'zhenji'], 2632)
+    const st: any = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong_jie', 'caocao', 'zhenji'], 2632)
     st.pendingResponseQueue = []
     const pt = st.generals[0]
     const cc = st.generals[1]
@@ -79,14 +79,14 @@ console.log('[可选：苦渡 / 十计 / 连环 点不发动后的副作用检�
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
     st.deck = Array.from({ length: 12 }, (_, i) => card(`op25-lhd${i}`, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
     handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'op25-lh-slash', targetIndices: [1] } as any)
-    const ask = findPending(st, 'pangtong_lianhuan')
+    const ask = findPending(st, 'pangtong_jie_lianhuan')
     check('连环：首次对连环目标用牌时挂出询问（前置条件成立）', !!ask, queue(st))
     if (ask) {
         st.pendingResponseQueue = [ask]
         handleRespond(st, pt.playerId, { action: 'decline' } as any)
         const dodges = st.pendingResponseQueue.filter((p: any) => p.type === ResponseType.DODGE)
         check('连环：点「不发动」→ 不为该牌增加额外目标、无残留询问',
-            dodges.length === 1 && !findPending(st, 'pangtong_lianhuan'),
+            dodges.length === 1 && !findPending(st, 'pangtong_jie_lianhuan'),
             `dodges=${dodges.length} queue ${queue(st).join('|')}`)
     }
 }

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8505d8e7e21992cacdea9b570fcd1a8f032cc3c1088986a5b1031f98991589fd",
+  "sourceHash": "6a61f3da1ad510c6df670005ab9cf1dd42fd002f2b8092b572287e235e1ce8b3",
   "group": {
     "id": "wangyuanji",
     "name": "王元姬",
@@ -483,6 +483,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「率俭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「率俭」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -516,7 +519,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

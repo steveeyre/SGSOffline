@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "66ac672c1daee6226f6ef7b375c756e7c2e1abcaf094b4dfd621edaad52c90e6",
+  "sourceHash": "1dba9d9534b38874512331c30b53567f72c5f4e7dcc4f4c97917e50d2e8f4a3f",
   "group": {
     "id": "liwan",
     "name": "李婉",
@@ -455,6 +455,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「联对」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「别君」的给牌/分配目标：给谁、给什么、自己至少留几张？",
@@ -486,7 +489,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

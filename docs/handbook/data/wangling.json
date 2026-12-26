@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "11b73f430e76805ef01c37579302aca7e747ba8460e3711f95951fe33ec63ab1",
+  "sourceHash": "7a7b2bdfaae0ff3370b4d5aee0be8f1edc0673c9da58585b74fd925fcca86e79",
   "group": {
     "id": "wangling",
     "name": "王凌",
@@ -325,6 +325,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「秘备」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「秘备」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -362,7 +365,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

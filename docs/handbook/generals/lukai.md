@@ -3,7 +3,7 @@ schema: 3
 id: lukai
 name: 陆凯
 status: auto-draft
-sourceHash: c8c1a80a2f7be23371ff5694499a6eb6fa22825da59a7d5b9185df0541f4f844
+sourceHash: 958f4f99d46ce92729620bb5dba691c83189546fb15bbcf8744e70fd2f93ad10
 ---
 
 # 陆凯（lukai）
@@ -17,7 +17,8 @@ sourceHash: c8c1a80a2f7be23371ff5694499a6eb6fa22825da59a7d5b9185df0541f4f844
 - 合并形态数：1
 - 审校优先级：11（长文本技能：玄注；无检查引用：謇谔）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c8c1a80a2f7b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`958f4f99d46c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

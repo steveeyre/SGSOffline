@@ -15,7 +15,7 @@ import { createRoguelikeDeck } from '../Roguelike/roguelike-cards'
 import { TD_FLOOR_LABEL, type TdFloor } from './td-types'
 
 /** 存档格式版本；加字段 / 改字段都加一，并在 `migrateSessionPayload` 里补对应分支 */
-export const TD_SESSION_VERSION = 2
+export const TD_SESSION_VERSION = 3
 export const TD_SESSION_KEY = 'sgsoffline.towerDefenseRun'
 /** 旧存档位置（key 曾带 `.v1` 后缀）；只读不写，读到后搬到 TD_SESSION_KEY */
 export const TD_SESSION_LEGACY_KEYS = ['sgsoffline.towerDefenseRun.v1'] as const
@@ -77,6 +77,12 @@ export function migrateSessionPayload(raw: unknown): TdSession | null {
     if (typeof run.difficulty !== 'number') run.difficulty = 0
     run.difficulty = Math.max(0, Math.min(5, run.difficulty))
     if (!Array.isArray(run.log)) run.log = []
+
+    // v2 → v3：战场新增 opening（开场部署标记），旧战场默认不是开场部署
+    if (data.field && typeof data.field === 'object') {
+        const field = data.field as Partial<TdFieldState>
+        if (typeof field.opening !== 'boolean') field.opening = false
+    }
 
     const records = Array.isArray(data.records) ? data.records.filter(isFloorRecord) : []
 

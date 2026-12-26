@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "27fc56bee2ad3baea8c7f1f4d717375ef42bbf1abd5b04831afb082ed3840c1c",
+  "sourceHash": "e66d58e59e42a99aebdf3583b472f1ca330046e03bfbdc2d4d0092417240d061",
   "group": {
     "id": "yanrou",
     "name": "阎柔",
@@ -431,6 +431,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「仇讨」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「襄戌」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -467,7 +470,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

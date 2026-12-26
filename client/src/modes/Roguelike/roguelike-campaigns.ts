@@ -1019,7 +1019,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         enemySkills: [
             ['huanggai_zhaxiang'],
             ['zhouyu_yingzi'],
-            ['pangtong_lianhuan'],
+            ['pangtong_jie_lianhuan'],
         ],
         enemyTactics: ['火烧连营', '连环计'],
         enemyEquip: ['zhuque', 'zhuque', 'zhuque'],

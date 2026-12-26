@@ -17,7 +17,7 @@ import {
     type TdUnit,
 } from '../../../src/modes/TowerDefense/td-battle'
 import { castSpell, type TdSpellCast } from '../../../src/modes/TowerDefense/td-spells'
-import { TD_SPELLS } from '../../../src/modes/TowerDefense/td-cards'
+import { TD_EQUIPMENT_POOL, TD_SPELLS, makeEquipmentCard } from '../../../src/modes/TowerDefense/td-cards'
 import { MAX_DEPLOY_VALUE } from '../../../src/modes/TowerDefense/td-tables'
 import type { TdFloor, TdSpellCard, TdStar } from '../../../src/modes/TowerDefense/td-types'
 
@@ -120,6 +120,16 @@ console.log('[鸣金 / 筑垒 / 犒功 / 疑兵 / 缓兵 / 增灶]')
     check('鸣金：回到手牌', recall.result.ok && state.hand.some(c => c.id === 'gd_1'), '')
     check('鸣金：消耗区里那张卡被取回', !state.consumed.some(c => c.id === 'gd_1'), '')
     check('鸣金：武将离开战场', ally.hp === 0, String(ally.hp))
+    const eqCard = makeEquipmentCard(TD_EQUIPMENT_POOL[0])
+    const equipped = unit(1, false, 'lower', { equips: [eqCard.id] })
+    state.units.push(equipped)
+    state.attached.push(eqCard)
+    state.fee = 10
+    const recallEq = cast(state, 'mingjin', 'base', { unitUid: equipped.uid })
+    check('鸣金：武将身上的装备放回弃牌堆',
+        recallEq.result.ok && !state.attached.some(c => c.id === eqCard.id)
+        && state.discard.some(c => c.id === eqCard.id) && (equipped.equips ?? []).length === 0,
+        `${state.attached.length}/${state.discard.length}`)
     const enemy = unit(1, true, 'middle')
     state.units.push(enemy)
     state.fee = 10
@@ -163,18 +173,34 @@ console.log('[鸣金 / 筑垒 / 犒功 / 疑兵 / 缓兵 / 增灶]')
     blindPlus.phase = 'deploy'
     blindPlus.fee = 10
     cast(blindPlus, 'yibing', 'plus', { floor: 'lower' })
-    check('疑兵+：覆盖两轮', blindPlus.blockUntil.lower === blindPlus.round + 1, String(blindPlus.blockUntil.lower))
+    // 正常部署发生在本轮敌袭之后：下一批到场是 round+1，连续两轮覆盖到 round+2
+    check('疑兵+：覆盖下一批到场的连续两轮', blindPlus.blockUntil.lower === blindPlus.round + 2,
+        String(blindPlus.blockUntil.lower))
 
-    // 缓兵：整波推迟
+    // 缓兵：正常部署阶段推迟的是下一轮波次
     const slow = createField(207, 1)
     slow.phase = 'deploy'
     slow.fee = 10
     const s1 = cast(slow, 'huanbing', 'base')
-    check('缓兵：记下本波推迟 1 轮', s1.result.ok && slow.waveDelay[1] === 1, String(slow.waveDelay[1]))
+    check('缓兵：记下下一轮波次推迟 1 轮', s1.result.ok && slow.waveDelay[2] === 1, String(slow.waveDelay[2]))
     slow.phase = 'raid'
-    check('缓兵：本轮敌人不到场', resolveArrivals(slow) === 0, String(slow.units.length))
+    check('缓兵：当前轮已到场波次不受影响', resolveArrivals(slow) > 0, String(slow.units.length))
     slow.round = 2
-    check('缓兵：下一轮到场', resolveArrivals(slow) > 0, String(slow.units.length))
+    check('缓兵：下一轮波次不到场', resolveArrivals(slow) === 0, String(slow.units.length))
+    slow.round = 3
+    check('缓兵：再下一轮波次到场', resolveArrivals(slow) > 0, String(slow.units.length))
+
+    // 开场部署时打缓兵：推迟的是第 1 轮（尚未到场）的波次
+    const openSlow = createField(210, 1)
+    openSlow.opening = true
+    openSlow.opened = true
+    openSlow.phase = 'deploy'
+    openSlow.fee = 10
+    const openCast = cast(openSlow, 'huanbing', 'base')
+    check('缓兵（开场）：记下第 1 轮波次推迟', openCast.result.ok && openSlow.waveDelay[1] === 1,
+        String(openSlow.waveDelay[1]))
+    openSlow.phase = 'raid'
+    check('缓兵（开场）：第 1 轮不到场', resolveArrivals(openSlow) === 0, String(openSlow.units.length))
 
     // 增灶
     const feeState = field(208)

@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
-export default defineConfig({
+export default defineConfig(() => ({
     plugins: [react()],
     resolve: {
         alias: {
@@ -31,5 +31,9 @@ export default defineConfig({
         // 不做代码分割（拆出来的 chunk 是外部文件，单文件版加载不到），
         // 所以 rollup 的 500 kB chunk 上限对本项目没有意义。
         chunkSizeWarningLimit: 3000,
+        // 常规构建允许按需加载（如素材评审浮层）；单文件构建用环境变量强制把动态 chunk 并回入口。
+        rollupOptions: process.env.SGSOFFLINE_STANDALONE === '1'
+            ? { output: { inlineDynamicImports: true } }
+            : undefined,
     },
-})
+}))

@@ -3,7 +3,7 @@ schema: 3
 id: xujing_sp
 name: SP许靖
 status: auto-draft
-sourceHash: 2c3ec3a6e9a74e8f394dde78d926478b6de58feccc3677261b57e3864eb03026
+sourceHash: d2ad1102a8bb9ea5f1a5e0c91f7e590571cfed4a589d52d358b48dfcc9e07dac
 ---
 
 # SP许靖（xujing_sp）
@@ -17,7 +17,8 @@ sourceHash: 2c3ec3a6e9a74e8f394dde78d926478b6de58feccc3677261b57e3864eb03026
 - 合并形态数：1
 - 审校优先级：9（变体（SP）；长文本技能：赏誉）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`2c3ec3a6e9a7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`d2ad1102a8bb`
 - 同族其他技能组（技能组不同，不合并）：[许靖（xujing）](../generals/xujing.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

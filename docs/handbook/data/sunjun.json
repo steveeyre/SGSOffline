@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6f770310de0f6382614228afc517a74c94c18b26ed56c7c1a24e7f6c71af4b7e",
+  "sourceHash": "8c790bee333de763be82c8a2769225d2080a5c058c4f43669ecc538bb7bd6f1f",
   "group": {
     "id": "sunjun",
     "name": "孙峻",
@@ -275,6 +275,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「备诛」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「备诛」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -309,7 +312,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

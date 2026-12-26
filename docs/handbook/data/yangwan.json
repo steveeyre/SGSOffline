@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1b93c71791e5df10cf7ce12efb4375e08130fe2988973263c963d5312d6b9522",
+  "sourceHash": "b4eba428c3e8be3cf3bcb716ed85e7de0fe926f391bcffc5f1047128e3dc5f34",
   "group": {
     "id": "yangwan",
     "name": "杨婉",
@@ -400,6 +400,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「追还」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
   ],
@@ -436,7 +439,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

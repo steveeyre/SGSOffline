@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cf3df53a4b247045131e0de989f351957ce7e6704fa6d4b8502adcd02d8b019d",
+  "sourceHash": "3dc3f06e2ea8e84f1d1ed0aa756593dc33074dc10491e35356c8b3181b812147",
   "group": {
     "id": "xiahoushi",
     "name": "界夏侯氏",
@@ -484,6 +484,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「樵拾」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「燕语」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -520,7 +523,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: sunliang_jie
 name: 界孙亮
 status: auto-draft
-sourceHash: c6598b6efd78607c3f43d94eee8b3f40d76bd41356ec3cd0b12aa09e32d2adec
+sourceHash: 04f84df9b19273497bc779853653b869cf4a09003e22c2e305fcbb39f232934c
 ---
 
 # 界孙亮（sunliang_jie）
@@ -17,7 +17,8 @@ sourceHash: c6598b6efd78607c3f43d94eee8b3f40d76bd41356ec3cd0b12aa09e32d2adec
 - 合并形态数：1
 - 审校优先级：7（变体（界））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c6598b6efd78`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`04f84df9b192`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0d3096a297b729fc9b2ac94f1e51e25555dee7a377b2932cc3c354ec7933e3c0",
+  "sourceHash": "c337e3c60e0cf864ef8aa02b0c5667dfa18af6eec235e055e777b94b4ea6423c",
   "group": {
     "id": "liuzhang_mou",
     "name": "谋刘璋",
@@ -505,6 +505,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「据土」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「据土」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -541,7 +544,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

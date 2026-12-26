@@ -3,7 +3,7 @@ schema: 3
 id: machao_sp
 name: SP马超
 status: auto-draft
-sourceHash: 843cd65e8a6a031faac0906a49e530877c44bc73006299baf8988cd47f2a3136
+sourceHash: 4922520a2459f14f71fa6828e090bc750cd4d78a4b2a961e0985ce6367385260
 ---
 
 # SP马超（machao_sp）
@@ -17,7 +17,8 @@ sourceHash: 843cd65e8a6a031faac0906a49e530877c44bc73006299baf8988cd47f2a3136
 - 合并形态数：1
 - 审校优先级：15（变体（SP）；无检查引用：追击；无检查引用：誓仇）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`843cd65e8a6a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4922520a2459`
 - 同族其他技能组（技能组不同，不合并）：[马超 / 界马超 / 谋马超（machao）](../generals/machao&machao_jie&machao_mou.md)、[闪马超（machao_shan）](../generals/machao_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

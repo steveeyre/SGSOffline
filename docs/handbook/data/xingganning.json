@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8284f45fc12bbc0d93b13cf18f7f4f435001bdd8976e822801bd806697b935bd",
+  "sourceHash": "da15c7b00e91b03937c48f854bdff9f2cc3ac8a7fbc5cb645fb85c365327f9fb",
   "group": {
     "id": "xingganning",
     "name": "星甘宁",
@@ -472,6 +472,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -500,7 +503,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

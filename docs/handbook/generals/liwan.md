@@ -3,7 +3,7 @@ schema: 3
 id: liwan
 name: 李婉
 status: auto-draft
-sourceHash: 66ac672c1daee6226f6ef7b375c756e7c2e1abcaf094b4dfd621edaad52c90e6
+sourceHash: 1dba9d9534b38874512331c30b53567f72c5f4e7dcc4f4c97917e50d2e8f4a3f
 ---
 
 # 李婉（liwan）
@@ -17,7 +17,8 @@ sourceHash: 66ac672c1daee6226f6ef7b375c756e7c2e1abcaf094b4dfd621edaad52c90e6
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`66ac672c1dae`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1dba9d9534b3`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

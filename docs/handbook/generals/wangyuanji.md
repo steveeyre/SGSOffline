@@ -3,7 +3,7 @@ schema: 3
 id: wangyuanji
 name: 王元姬
 status: auto-draft
-sourceHash: 8505d8e7e21992cacdea9b570fcd1a8f032cc3c1088986a5b1031f98991589fd
+sourceHash: 6a61f3da1ad510c6df670005ab9cf1dd42fd002f2b8092b572287e235e1ce8b3
 ---
 
 # 王元姬（wangyuanji）
@@ -17,7 +17,8 @@ sourceHash: 8505d8e7e21992cacdea9b570fcd1a8f032cc3c1088986a5b1031f98991589fd
 - 合并形态数：1
 - 审校优先级：8（长文本技能：识预）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8505d8e7e219`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6a61f3da1ad5`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

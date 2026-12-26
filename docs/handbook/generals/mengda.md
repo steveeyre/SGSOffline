@@ -3,7 +3,7 @@ schema: 3
 id: mengda
 name: 孟达
 status: auto-draft
-sourceHash: d3041b28dedca9d6b77c82a38b0d4aec87c2cd350b09702505fd5f7dec3603e7
+sourceHash: 67d0ed33ffd53802286a46f6a5f3990d6bd5a400dba8fd7b51d288859c90759f
 ---
 
 # 孟达（mengda）
@@ -17,7 +17,8 @@ sourceHash: d3041b28dedca9d6b77c82a38b0d4aec87c2cd350b09702505fd5f7dec3603e7
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d3041b28dedc`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`67d0ed33ffd5`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

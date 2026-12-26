@@ -3,7 +3,7 @@ schema: 3
 id: xuxin
 name: 徐馨
 status: auto-draft
-sourceHash: 42263fc03256b78199695499b08f19928e605ce73751d4ec35f3d515024d9a40
+sourceHash: 49f4f1d39ee873a7144a6e19503f02e0b80a22c55d203320cbfbc8a2a5c9ed64
 ---
 
 # 徐馨（xuxin）
@@ -17,7 +17,8 @@ sourceHash: 42263fc03256b78199695499b08f19928e605ce73751d4ec35f3d515024d9a40
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`42263fc03256`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`49f4f1d39ee8`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "15e44ddcecaf49a46c7e4b2a1fcce76d7d33cb77e3f2b4a5ccfcf84971ed8488",
+  "sourceHash": "cb5c7b2e870b4779881e4f8d55afb38ec129723041d8744d92cc51e56a25fc9a",
   "group": {
     "id": "qinmi",
     "name": "秦宓",
@@ -661,6 +661,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「谏征」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
     "「天辩」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
@@ -692,7 +695,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

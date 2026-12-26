@@ -3,7 +3,7 @@ schema: 3
 id: lifeng
 name: 李丰
 status: auto-draft
-sourceHash: 31ae9b9be535fde5eb2f77a1424bae6e2ecccde95c07110380641bb167d7b329
+sourceHash: b6742218cc65dbe37770c4d118bfe2f802eb2018b14548d7649843350afb09c2
 ---
 
 # 李丰（lifeng）
@@ -17,7 +17,8 @@ sourceHash: 31ae9b9be535fde5eb2f77a1424bae6e2ecccde95c07110380641bb167d7b329
 - 合并形态数：1
 - 审校优先级：9（无检查引用：输粮；长文本技能：输粮）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`31ae9b9be535`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b6742218cc65`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

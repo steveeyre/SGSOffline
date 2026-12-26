@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b2a8b00165a2c92da1cce16c5938a599c7ad31897a3de97b317e00c64ee86954",
+  "sourceHash": "3499c0bef14367128a46ea09d57fc3124680787a4a6df7378f19056d91faf88d",
   "group": {
     "id": "xizhicai_mou",
     "name": "谋戏志才",
@@ -529,6 +529,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「薪传」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「薪传」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -573,7 +576,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

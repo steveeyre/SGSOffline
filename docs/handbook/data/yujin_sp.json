@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0cfa02a6f734ea81131f8ce3662a47f3db928fa3aacc5ef04e060922170dfd1e",
+  "sourceHash": "c7f5cceb7975c6ca827427ede001a474ebdab6931440fbe58daff82e67d54c91",
   "group": {
     "id": "yujin_sp",
     "name": "SP于禁",
@@ -413,6 +413,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「厉行」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「贪生」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -457,7 +460,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

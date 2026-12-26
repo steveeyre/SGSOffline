@@ -3,7 +3,7 @@ schema: 3
 id: menghuo
 name: 孟获
 status: auto-draft
-sourceHash: 1478fcdda89f18fa9d76a8e9988fdabeb664907cfa6cb854f929a1a73226d8b4
+sourceHash: 23f6840c77e98dcdfae7b91863ad2cb2fe3725be958f6acdb00e686c6caad7a6
 ---
 
 # 孟获（menghuo）
@@ -17,7 +17,8 @@ sourceHash: 1478fcdda89f18fa9d76a8e9988fdabeb664907cfa6cb854f929a1a73226d8b4
 - 合并形态数：1
 - 审校优先级：2
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1478fcdda89f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`23f6840c77e9`
 - 同族其他技能组（技能组不同，不合并）：[谋孟获（menghuo_mou）](../generals/menghuo_mou.md)、[SP孟获（menghuo_sp）](../generals/menghuo_sp.md)、[界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

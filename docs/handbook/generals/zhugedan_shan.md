@@ -3,7 +3,7 @@ schema: 3
 id: zhugedan_shan
 name: 闪诸葛诞
 status: auto-draft
-sourceHash: 270124de5025b81a3af62c6b204734bac47f6365a9e873aa9e2cffdbbb69839f
+sourceHash: 5b2eaf026f259f261dafaff83dcc73859e7e23bb0e4898fb879724ba53697e93
 ---
 
 # 闪诸葛诞（zhugedan_shan）
@@ -17,7 +17,8 @@ sourceHash: 270124de5025b81a3af62c6b204734bac47f6365a9e873aa9e2cffdbbb69839f
 - 合并形态数：1
 - 审校优先级：18（变体（闪）；无检查引用：坐瞻；无检查引用：摧冰；无检查引用：阑干）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`270124de5025`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5b2eaf026f25`
 - 同族其他技能组（技能组不同，不合并）：[族诸葛诞（zhugedan_zu）](../generals/zhugedan_zu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

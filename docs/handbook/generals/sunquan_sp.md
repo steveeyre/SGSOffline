@@ -3,7 +3,7 @@ schema: 3
 id: sunquan_sp
 name: SP孙权
 status: auto-draft
-sourceHash: d21436daf7920c3e86a7231a545e97ed5882a4a6d995b8474be6fa613bfde132
+sourceHash: b3363f636844c847d77ba0eaedec59143fe0e440b591bf89727a851278cf4037
 ---
 
 # SP孙权（sunquan_sp）
@@ -17,7 +17,8 @@ sourceHash: d21436daf7920c3e86a7231a545e97ed5882a4a6d995b8474be6fa613bfde132
 - 合并形态数：1
 - 审校优先级：13（变体（SP）；主公技模式差异）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d21436daf792`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b3363f636844`
 - 同族其他技能组（技能组不同，不合并）：[孙权 / 孙权-竞（sunquan）](../generals/sunquan&sunquan_jing.md)、[神孙权（sunquan_shen）](../generals/sunquan_shen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

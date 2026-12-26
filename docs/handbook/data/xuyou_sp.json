@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c2a4de307562bbe1fa5b3732a7527a0d752d3a9aa7ec104c02a18efeba20f348",
+  "sourceHash": "6117a12ae61cad7463f801c3fab6af7300e699c5f5486098408cf77a419a7315",
   "group": {
     "id": "xuyou_sp",
     "name": "SP许攸",
@@ -759,6 +759,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「离叛」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「轻袭」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -805,7 +808,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -70,7 +70,7 @@ export function enterDyingState(
     // 陈情（SP蔡文姬）：一名角色进入濒死状态时
     triggerChenqing(state, target)
 
-    // 涅槃（谋庞统）：限定技，可选 —— 询问放在本函数末尾，与其他濒死询问一起入队，
+    // 涅槃（界庞统）：限定技，可选 —— 询问放在本函数末尾，与其他濒死询问一起入队，
     // 且最后入队以保证它是濒死结算的第一问（发动后本次濒死直接结束，其余询问作废）
 
     addLog(state, `【${tgtName}】进入濒死状态！`)
@@ -276,11 +276,11 @@ export function resolvePangtongNiepan(state: GameState, general: GeneralInstance
     removed.push(...general.judgeZone.splice(0))
     state.discard.push(...removed)
     for (const eq of lostEquips) triggerNishou(state, general, eq)
-    general.usedLimitedSkills.push('pangtong_niepan')
+    general.usedLimitedSkills.push('pangtong_jie_niepan')
     general.flipped = false
     general.chained = false
     general.hp = Math.min(3, general.maxHp)
-    general.acquiredSkills = [...new Set([...(general.acquiredSkills ?? []), 'pangtong_fuhuo'])]
+    general.acquiredSkills = [...new Set([...(general.acquiredSkills ?? []), 'pangtong_jie_fuhuo'])]
     const npDrawn = drawCards(state, 3)
     general.hand.push(...npDrawn)
     addLog(state, `【${name}】发动【涅槃】，弃置${removed.length}张牌，回复至3点体力、摸${npDrawn.length}张牌并获得【覆火】`)

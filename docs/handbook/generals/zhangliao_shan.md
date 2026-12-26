@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao_shan
 name: 闪张辽
 status: auto-draft
-sourceHash: 55d521bc4f9f4bb90fa3c5a5798bcd4edc120d76ec94481cdf7d254825090c54
+sourceHash: 53bc4a12ea3b90e137cf739ccef157c75be224a1465ea9bcc17cdcb64e4ccb16
 ---
 
 # 闪张辽（zhangliao_shan）
@@ -17,7 +17,8 @@ sourceHash: 55d521bc4f9f4bb90fa3c5a5798bcd4edc120d76ec94481cdf7d254825090c54
 - 合并形态数：1
 - 审校优先级：13（变体（闪）；长文本技能：突围）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`55d521bc4f9f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`53bc4a12ea3b`
 - 同族其他技能组（技能组不同，不合并）：[张辽 / 界张辽（zhangliao）](../generals/zhangliao&zhangliao_jie.md)、[谋张辽（zhangliao_mou）](../generals/zhangliao_mou.md)、[神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

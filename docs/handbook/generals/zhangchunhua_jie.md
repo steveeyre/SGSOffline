@@ -3,7 +3,7 @@ schema: 3
 id: zhangchunhua_jie
 name: 界张春华
 status: auto-draft
-sourceHash: 14109d71e774702a8334b8e6f56e2ccb13959a45eb6651cfdc6d38c747b134b3
+sourceHash: 59fb8ab0719b736f617b41bcf1cbaf0526cd76652898bcf1378cc66461f405dc
 ---
 
 # 界张春华（zhangchunhua_jie）
@@ -17,7 +17,8 @@ sourceHash: 14109d71e774702a8334b8e6f56e2ccb13959a45eb6651cfdc6d38c747b134b3
 - 合并形态数：1
 - 审校优先级：11（变体（界））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`14109d71e774`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`59fb8ab0719b`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

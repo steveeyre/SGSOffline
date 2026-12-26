@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "71da7e64180c2cc24dbbab1725639837299299c414dd4f49ddf62d4a5b6e7d45",
+  "sourceHash": "51a796d639bf30f065f0503cc3ab8c45e05010174101c1233ca6280c6bd4ad2f",
   "group": {
     "id": "maliang",
     "name": "马良",
@@ -412,6 +412,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「自书」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「应援」的给牌/分配目标：给谁、给什么、自己至少留几张？",
@@ -439,7 +442,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: zerong
 name: 笮融
 status: auto-draft
-sourceHash: 4f2c6d4d4aee58731a5a05934943d5ee517449ab551ff39ab07dd58709ac58ee
+sourceHash: f85dcb10ea554f6d799a097ca60a60cf49d8cf78e7f411a795ab761f2f14c4a5
 ---
 
 # 笮融（zerong）
@@ -17,7 +17,8 @@ sourceHash: 4f2c6d4d4aee58731a5a05934943d5ee517449ab551ff39ab07dd58709ac58ee
 - 合并形态数：1
 - 审校优先级：8（长文本技能：佛宗）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4f2c6d4d4aee`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f85dcb10ea55`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

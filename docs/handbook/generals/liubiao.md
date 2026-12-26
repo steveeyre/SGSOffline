@@ -3,7 +3,7 @@ schema: 3
 id: liubiao
 name: 刘表
 status: auto-draft
-sourceHash: d6c28ba896778ed6dae09a99e6ecea0a4fc43c7846223fea4428e3cf2d977d08
+sourceHash: 1e8c4a37fbab4613ff5e93cac804dcec4d14389adfc0a235b8003f8119f9ed43
 ---
 
 # 刘表（liubiao）
@@ -17,7 +17,8 @@ sourceHash: d6c28ba896778ed6dae09a99e6ecea0a4fc43c7846223fea4428e3cf2d977d08
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`d6c28ba89677`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1e8c4a37fbab`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

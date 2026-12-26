@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "67eea8bb246ea5ffce2a6094a1d36fb4d43b2ce5095b24af12c77eca209499b7",
+  "sourceHash": "a8a044e32586290e97cc8b3fca69dcfa09d518d4420275b906346f20e0a7cffd",
   "group": {
     "id": "zhaoyun_shi",
     "name": "势赵云",
@@ -405,6 +405,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「振翼」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「振翼」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -483,7 +486,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

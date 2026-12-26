@@ -3,7 +3,7 @@ schema: 3
 id: lvfan
 name: 吕范
 status: auto-draft
-sourceHash: e440fc43fbdefdd76586bd42488e408a1afc4b08baa7b3d0106f9b7600f4f14e
+sourceHash: 21eee4286c7d8a48b03bd40644eb4e02c5ad162d59325caf64c299cb87da9494
 ---
 
 # 吕范（lvfan）
@@ -17,7 +17,8 @@ sourceHash: e440fc43fbdefdd76586bd42488e408a1afc4b08baa7b3d0106f9b7600f4f14e
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e440fc43fbde`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`21eee4286c7d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: lijue_guosi
 name: 李傕郭汜
 status: auto-draft
-sourceHash: ffb23e31255e9ce729043dd357b4e3c6443e42a0efbc00d03c3d2d626ba7a2a9
+sourceHash: 8def1f3c953fc7265e07849ee3da9074260793642f70e6f408db0256e56c9025
 ---
 
 # 李傕郭汜（lijue_guosi）
@@ -17,7 +17,8 @@ sourceHash: ffb23e31255e9ce729043dd357b4e3c6443e42a0efbc00d03c3d2d626ba7a2a9
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ffb23e31255e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8def1f3c953f`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

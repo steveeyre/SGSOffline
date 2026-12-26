@@ -3,7 +3,7 @@ schema: 3
 id: donghe
 name: 董和
 status: auto-draft
-sourceHash: 8ba7714929412569e2d5e31a0b9b499084edec31c87313e0087e22cf29ec2892
+sourceHash: ba1d75448e8b637241cb71d4e3254091788122b4cbc5d0390c21cde05bd2058f
 ---
 
 # 董和（donghe）
@@ -17,7 +17,8 @@ sourceHash: 8ba7714929412569e2d5e31a0b9b499084edec31c87313e0087e22cf29ec2892
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8ba771492941`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ba1d75448e8b`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

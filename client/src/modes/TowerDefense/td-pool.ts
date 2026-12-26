@@ -59,6 +59,9 @@ export function assignTactic(state: TdFieldState, cardId: string, floor: TdFloor
     if ('error' in got) return { ok: false, error: got.error }
     const card = got.card
     if (card.kind !== 'tactic') return { ok: false, error: '不是战法卡' }
+    if (state.tactics[floor].includes(card.tacticKey)) {
+        return { ok: false, error: '本层已经有同名战法' }
+    }
     commit(state, card, CARD_COST.tactic)
     state.tactics[floor].push(card.tacticKey)
     for (const unit of state.units) {
@@ -116,7 +119,8 @@ export function upgradeGeneralCard(host: TdPoolHost, cardId: string): { ok: bool
     if (card.kind !== 'general') return { ok: false, error: '只有武将卡可以升星' }
     if (card.star >= 3) return { ok: false, error: '已经是 3 星' }
     card.star = (card.star + 1) as TdStar
-    card.cost = card.star
+    // 主将的费用恒为 0（体力上限 +1 与必在手牌是主将身份给的），升星只改占用与星级
+    card.cost = card.isMain ? 0 : card.star
     card.deploy = card.star
     host.log.push(`${card.name} 升为 ${card.star} 星`)
     return { ok: true }
@@ -165,6 +169,7 @@ export function restoreAfterBattle(state: TdFieldState): void {
     state.hand = []
     state.attached = []
     state.freeNextDeploy = []
+    state.opening = false
     state.killDeploy = {}
     state.blockUntil = { lower: 0, middle: 0, upper: 0, flag: 0 }
     state.tactics = { lower: [], middle: [], upper: [], flag: [] }

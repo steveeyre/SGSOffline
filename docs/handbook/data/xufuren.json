@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3aa6122aadb4e64a412942d856a0b9b717a8551e9760871afab67b31463bf260",
+  "sourceHash": "1f04eed2d5fec11587ac3d762c28dfe0d220651285b93a2e0bab5d3ccf0b3197",
   "group": {
     "id": "xufuren",
     "name": "徐夫人",
@@ -376,6 +376,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "徐夫人 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「至柔」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -406,7 +409,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

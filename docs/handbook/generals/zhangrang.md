@@ -3,7 +3,7 @@ schema: 3
 id: zhangrang
 name: 张让
 status: auto-draft
-sourceHash: 57eac0bf6eb30b2946790fb6ad54056eed936cbd8095a296ab54dfb631e8e5e2
+sourceHash: 75817a9c5332c80664b3c3bb0d3f2462f083da897fa4698deb7595ab347254ae
 ---
 
 # 张让（zhangrang）
@@ -17,7 +17,8 @@ sourceHash: 57eac0bf6eb30b2946790fb6ad54056eed936cbd8095a296ab54dfb631e8e5e2
 - 合并形态数：1
 - 审校优先级：6（长文本技能：滔乱）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`57eac0bf6eb3`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`75817a9c5332`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

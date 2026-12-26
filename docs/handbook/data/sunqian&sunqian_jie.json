@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ce7863be1bcf85cbf7bc2949315e271201e7b8ad68bef184125b73730538c1e3",
+  "sourceHash": "ac4b591e228fd7a1ed2f960093da8cede59904476b8ea9afee84ffa282e88310",
   "group": {
     "id": "sunqian",
     "name": "孙乾 / 界孙乾",
@@ -1091,6 +1091,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「谦雅」上的文本/数值不同（涉及 界孙乾、孙乾）：哪些操作可共用、哪些必须按形态分开？",
     "「谦雅」的给牌/分配目标：给谁、给什么、自己至少留几张？",
@@ -1129,7 +1132,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

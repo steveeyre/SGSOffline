@@ -3,7 +3,7 @@ schema: 3
 id: wangguan
 name: 王瓘
 status: auto-draft
-sourceHash: 2ba1cbbd78ba25742876fe3476f7fe50f1505474c1ce1724107ac589690a8c9b
+sourceHash: 8f6e7cd9b2705430efe4e6a713582deb90740bf3ade342c7d83bcdd1bba5f6ef
 ---
 
 # 王瓘（wangguan）
@@ -17,7 +17,8 @@ sourceHash: 2ba1cbbd78ba25742876fe3476f7fe50f1505474c1ce1724107ac589690a8c9b
 - 合并形态数：1
 - 审校优先级：9（无检查引用：失路）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`2ba1cbbd78ba`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8f6e7cd9b270`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c0a5f918df5b7689825b44ecbf683a78b37e8dde15af7cfd3c8ec793e925eb9c",
+  "sourceHash": "9b1b9b063fdf37c37af546b7800b877536d8cbbc3bf9629f8e306f07445def36",
   "group": {
     "id": "wuxian_zu",
     "name": "族吴苋",
@@ -564,6 +564,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「移荣」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「移荣」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -596,7 +599,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

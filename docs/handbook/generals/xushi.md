@@ -3,7 +3,7 @@ schema: 3
 id: xushi
 name: 徐氏
 status: auto-draft
-sourceHash: e5c85acfd207661363bb1b5a2fd8d06733a05dbfd8d27eb1dc39bba5f43da7b0
+sourceHash: 7d5c9fc9d58bc58c807c154060e6e49c7592bfda324d7aed59be6c102a80adb0
 ---
 
 # 徐氏（xushi）
@@ -17,7 +17,8 @@ sourceHash: e5c85acfd207661363bb1b5a2fd8d06733a05dbfd8d27eb1dc39bba5f43da7b0
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e5c85acfd207`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7d5c9fc9d58b`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

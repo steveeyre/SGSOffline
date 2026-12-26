@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "89b2a38f1a55034f9c9006d4dda621b0a57886982fd89dc4965770ec87e2932c",
+  "sourceHash": "b62e87f162c708570220d3c1ea7f9c8c3438b5764e3a275644818b7b13f7bcc2",
   "group": {
     "id": "liubei_shan",
     "name": "闪刘备",
@@ -459,6 +459,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「积善」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「积善」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -519,7 +522,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

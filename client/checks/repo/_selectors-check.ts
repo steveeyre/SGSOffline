@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CardCategory, CardSuit, ResponseType } from 'sgsoffline-shared'
 import { card, check, finishChecks } from '../harness'
+import { readGamePageCss } from './_page-css'
 import { equipSelectFilterOf, handCardMetricsOf } from '../../src/pages/game/selectors'
 
 const root = process.cwd()
@@ -93,7 +94,7 @@ const displayParts = read('pages', 'game', 'display-parts.tsx')
 const guideSrc = read('pages/game/dock/respond/action-guide.tsx')
 const confirmSrc = read('pages/game/dock/respond/respond-skill-activate-confirm.tsx')
 const viewSrc = read('pages/game/view-card.tsx')
-const pageCss = read('pages', 'GamePage.css')
+const pageCss = readGamePageCss()
 const nameRowBlock = /<div className="general-name-row">([\s\S]*?)<\/div>/.exec(displayParts)?.[1] ?? ''
 const nameRowCss = /\.general-name-row\s*\{([\s\S]*?)\}/.exec(pageCss)?.[1] ?? ''
 check(

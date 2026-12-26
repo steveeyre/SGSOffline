@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d0da329a5c8243652af45aa7c5b3663de5883026e1272a245f9310be2c619643",
+  "sourceHash": "2f0fb0a6cb3ae7d61f64d4a6229559b03d680a533087f697701c5919f68a6acf",
   "group": {
     "id": "masu_jie",
     "name": "界马谡",
@@ -491,6 +491,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「散谣」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「散谣」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -528,7 +531,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

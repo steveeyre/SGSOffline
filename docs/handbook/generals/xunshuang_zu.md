@@ -3,7 +3,7 @@ schema: 3
 id: xunshuang_zu
 name: 族荀爽
 status: auto-draft
-sourceHash: 4d89ba8d16461af7ad46a45f230c433f96c0a81a9c01a044c1d5b35a1573ae06
+sourceHash: 6483bc770db45ccb967cabbb51d1c48c8c0d9ff7f7a0fc13393fb5040b31ce36
 ---
 
 # 族荀爽（xunshuang_zu）
@@ -17,7 +17,8 @@ sourceHash: 4d89ba8d16461af7ad46a45f230c433f96c0a81a9c01a044c1d5b35a1573ae06
 - 合并形态数：1
 - 审校优先级：17（变体（族））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4d89ba8d1646`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6483bc770db4`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

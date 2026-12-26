@@ -3,7 +3,7 @@ schema: 3
 id: zhangxingcai
 name: 张星彩
 status: auto-draft
-sourceHash: 57e6d1bf2e472964be3b588ee1e0fb8d4375b4810843ebf95419eb5e9c7c47f2
+sourceHash: 80fc592d299220a7b17ad6eb3d73d128fd7d07c9b28e44ce6331d3f279ebeab9
 ---
 
 # 张星彩（zhangxingcai）
@@ -17,7 +17,8 @@ sourceHash: 57e6d1bf2e472964be3b588ee1e0fb8d4375b4810843ebf95419eb5e9c7c47f2
 - 合并形态数：1
 - 审校优先级：11（无检查引用：甚贤；长文本技能：枪舞）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`57e6d1bf2e47`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`80fc592d2992`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

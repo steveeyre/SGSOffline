@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7e8cffe6306276ec6b047ae616b8854aa60256fd72cb6a1dd6ab55f27ee26f8c",
+  "sourceHash": "46120d108f2d29e97bc9304f2b109ef2c5f895dc2dd1d3f1a198264aa0ef8e99",
   "group": {
     "id": "zhouyu_mou",
     "name": "谋周瑜",
@@ -408,6 +408,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「醉锋」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「醉锋」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -449,7 +452,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

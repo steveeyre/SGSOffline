@@ -3,7 +3,7 @@ schema: 3
 id: lukang
 name: 陆抗
 status: auto-draft
-sourceHash: c210f0e88822fb6a928d7e8d2cb7eb6e4405bb193661730d098bb81854058834
+sourceHash: edd9433e32c1005fdb9b1023ce703cb4eba83c871613d43650d2e0457f5c79ea
 ---
 
 # 陆抗（lukang）
@@ -17,7 +17,8 @@ sourceHash: c210f0e88822fb6a928d7e8d2cb7eb6e4405bb193661730d098bb81854058834
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c210f0e88822`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`edd9433e32c1`
 - 同族其他技能组（技能组不同，不合并）：[闪陆抗（lukang_shan）](../generals/lukang_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

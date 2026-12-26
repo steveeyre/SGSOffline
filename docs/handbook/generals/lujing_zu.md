@@ -3,7 +3,7 @@ schema: 3
 id: lujing_zu
 name: 族陆景
 status: auto-draft
-sourceHash: 74a6e890eeba4006bb34981cda09e7ddd491df0b2d9a9df899cb4d36d0245d59
+sourceHash: 498c7ff41cfdd05b314ccfc940a8c60916669e7db6302013727165ea5e2cec6e
 ---
 
 # 族陆景（lujing_zu）
@@ -17,7 +17,8 @@ sourceHash: 74a6e890eeba4006bb34981cda09e7ddd491df0b2d9a9df899cb4d36d0245d59
 - 合并形态数：1
 - 审校优先级：13（变体（族））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`74a6e890eeba`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`498c7ff41cfd`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

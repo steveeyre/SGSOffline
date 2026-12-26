@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "71460a9eb486a6501b262a91f198271dbdc365bc6cc574105fea18e9e4900f58",
+  "sourceHash": "de0e06d66fa8af3175b6c2b3e51657927a3a10fda4a1bada00d7188805241c4d",
   "group": {
     "id": "xunxu",
     "name": "荀勖",
@@ -410,6 +410,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「笛音」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「笛音」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -443,7 +446,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

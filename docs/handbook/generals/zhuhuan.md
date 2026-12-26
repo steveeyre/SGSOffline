@@ -3,7 +3,7 @@ schema: 3
 id: zhuhuan
 name: 界朱桓
 status: auto-draft
-sourceHash: 477ffc04c4c910dac0f59d99128cc06e3db62b7ed573c44962c0526c44303807
+sourceHash: 00adcdfb7e1df73887acd040ca9840ccefd8c28c3383b777588bb011e1586f52
 ---
 
 # 界朱桓（zhuhuan）
@@ -17,7 +17,8 @@ sourceHash: 477ffc04c4c910dac0f59d99128cc06e3db62b7ed573c44962c0526c44303807
 - 合并形态数：1
 - 审校优先级：12（变体（界）；无检查引用：奋励）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`477ffc04c4c9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`00adcdfb7e1d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

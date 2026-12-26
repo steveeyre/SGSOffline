@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_jie
 name: 界赵云
 status: auto-draft
-sourceHash: 93088fb4798232463c557b397a391e68f43ae8e482d2d18f4dad12c9c09ef8ed
+sourceHash: e6681733e35882c208ad1503f5a054bc437d0ffd369ab3a9c71743df7ccac204
 ---
 
 # 界赵云（zhaoyun_jie）
@@ -17,7 +17,8 @@ sourceHash: 93088fb4798232463c557b397a391e68f43ae8e482d2d18f4dad12c9c09ef8ed
 - 合并形态数：1
 - 审校优先级：11（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`93088fb47982`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e6681733e358`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

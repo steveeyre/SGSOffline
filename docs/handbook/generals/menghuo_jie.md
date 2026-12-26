@@ -3,7 +3,7 @@ schema: 3
 id: menghuo_jie
 name: 界孟获
 status: auto-draft
-sourceHash: 07f663802ea01f121dfa8093a0c305571939e738720f0baa4b3bd75935e6cc30
+sourceHash: 43fccb34ef82dca92f03be05727c3b548b8a35ac8461825f8b4c884a58d333fd
 ---
 
 # 界孟获（menghuo_jie）
@@ -17,7 +17,8 @@ sourceHash: 07f663802ea01f121dfa8093a0c305571939e738720f0baa4b3bd75935e6cc30
 - 合并形态数：1
 - 审校优先级：7（变体（界））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`07f663802ea0`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`43fccb34ef82`
 - 同族其他技能组（技能组不同，不合并）：[孟获（menghuo）](../generals/menghuo.md)、[谋孟获（menghuo_mou）](../generals/menghuo_mou.md)、[SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

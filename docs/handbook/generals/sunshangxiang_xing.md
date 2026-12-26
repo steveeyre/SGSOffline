@@ -3,7 +3,7 @@ schema: 3
 id: sunshangxiang_xing
 name: 星孙尚香
 status: auto-draft
-sourceHash: d8349c26cca510885f5e7b7b1c145d7f9e8a5fff61f1128879dce58b280b3ff1
+sourceHash: 3534dfc0ba69564bfcba007a47a2ae56c7a0e2d6467e508574f9a37b60d1a78b
 ---
 
 # 星孙尚香（sunshangxiang_xing）
@@ -17,7 +17,8 @@ sourceHash: d8349c26cca510885f5e7b7b1c145d7f9e8a5fff61f1128879dce58b280b3ff1
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d8349c26cca5`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`3534dfc0ba69`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

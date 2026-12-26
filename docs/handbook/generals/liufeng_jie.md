@@ -3,7 +3,7 @@ schema: 3
 id: liufeng_jie
 name: 界刘封
 status: auto-draft
-sourceHash: e52e2002416d893f2d4854ef0fe91f4660c3286ddea734966d38ff6131ee3adb
+sourceHash: fe2d88713b63d861aad2c3d39ed8fd78894ba7bd521b27b419c909b930ca1bdd
 ---
 
 # 界刘封（liufeng_jie）
@@ -17,7 +17,8 @@ sourceHash: e52e2002416d893f2d4854ef0fe91f4660c3286ddea734966d38ff6131ee3adb
 - 合并形态数：1
 - 审校优先级：11（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e52e2002416d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`fe2d88713b63`
 - 同族其他技能组（技能组不同，不合并）：[SP刘封（liufeng_sp）](../generals/liufeng_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

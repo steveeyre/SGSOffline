@@ -3,7 +3,7 @@ schema: 3
 id: zhugejin_mou
 name: 谋诸葛瑾
 status: auto-draft
-sourceHash: 7522f57b6ffac6b72bbc4336a4c7bf4d6d2160121ea3419c4d4f1e240454e244
+sourceHash: 08534ba326adf6bd0ea20b3f9d7917ac7220dd6e100cb0b3d639542141896fe9
 ---
 
 # 谋诸葛瑾（zhugejin_mou）
@@ -17,7 +17,8 @@ sourceHash: 7522f57b6ffac6b72bbc4336a4c7bf4d6d2160121ea3419c4d4f1e240454e244
 - 合并形态数：1
 - 审校优先级：11（变体（谋）；长文本技能：讨州）
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7522f57b6ffa`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`08534ba326ad`
 - 同族其他技能组（技能组不同，不合并）：[诸葛瑾 / 界诸葛瑾（zhugejin）](../generals/zhugejin&zhugejin_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

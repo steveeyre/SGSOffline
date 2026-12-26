@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "98294b859777220ad6cd9f7f9c79d754b0031bab8a8fff0364ab20d6068359fd",
+  "sourceHash": "a3045f182cd0842bcd2f1daaceae68aff39a1e86050c2b2e9fd5547d3d32e4bb",
   "group": {
     "id": "guanyu_sp",
     "name": "SP关羽",
@@ -549,6 +549,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「武圣」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「义绝」的给牌/分配目标：给谁、给什么、自己至少留几张？",
@@ -600,7 +603,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

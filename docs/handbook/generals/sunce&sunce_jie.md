@@ -3,7 +3,7 @@ schema: 3
 id: sunce
 name: 孙策 / 界孙策
 status: auto-draft
-sourceHash: 72a21472fa339535fd49394e5775fe5a2fbb11dfbc967f40cfe0beaccefb2b60
+sourceHash: d3e9c83d59061523eba4c6505091874c83235eed308269599b1932b48c28a0a1
 ---
 
 # 孙策 / 界孙策（sunce）
@@ -16,16 +16,13 @@ sourceHash: 72a21472fa339535fd49394e5775fe5a2fbb11dfbc967f40cfe0beaccefb2b60
 - 定位：防御 / 肉盾
 - 合并形态数：2
 - 审校优先级：17（主公技模式差异；变体（界））
-- 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`72a21472fa33`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：8 条操作逻辑
+- 本文件源哈希：`d3e9c83d5906`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「激昂、魂姿」上的文本/数值不同（涉及 孙策、界孙策）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **卖血安全线 · 激昂**：「激昂」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
-- [ ] **使用时机 · 激昂**：「激昂」的限次/限定使用时机：什么局面值得交、什么局面应保留？
-- [ ] **补牌分配 · 魂姿**：「魂姿」补牌后的资源分配：优先给谁、自己留多少防御？
-- [ ] **给牌目标 · 立军**：「立军」的给牌/分配目标：给谁、给什么、自己至少留几张？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/sunce.json`。
 
 ## 成员一览
 
@@ -44,7 +41,7 @@ sourceHash: 72a21472fa339535fd49394e5775fe5a2fbb11dfbc967f40cfe0beaccefb2b60
 - 界孙策（sunce_jie） · `sunce_jie_jiang`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：①当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌；②当每回合首次有【决斗】和红色【杀】因弃置进入弃牌堆后，你可以失去1点体力并获得之。
   - 引用：实现 17 处（`src/engine/game-actions/skill-core.ts`×6、`src/engine/ai-respond/skill-activate-confirm.ts`×4、`src/engine/game-actions/respond-skill-activate.ts`×2 等 6 个文件）；AI 8 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-keep.ts`×2、`src/engine/ai-synergy.ts`×2 等 4 个文件）；检查 5 处（`checks/engine/_checks-skills-1.ts`×2、`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-skills-1b.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 魂姿（sunce_hunzi）
 
@@ -54,7 +51,7 @@ sourceHash: 72a21472fa339535fd49394e5775fe5a2fbb11dfbc967f40cfe0beaccefb2b60
 - 界孙策（sunce_jie） · `sunce_jie_hunzi`（awakened；回合开始时（on_turn_start））
   - 权威描述：觉醒技，若你的体力值为1，你加1点体力上限，获得“英姿”和“英魂”，然后你选择一项：1.摸两张牌；2.回复1点体力。
   - 引用：实现 7 处（`src/engine/turn-start-phase.ts`×3、`src/engine/general-playbook.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 6 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-taunt.ts`×2、`src/engine/local-ai.ts`×2）；检查 12 处（`checks/engine/_checks-skills-1.ts`×7、`checks/engine/_skill-confirm-policy.ts`×2、`checks/engine/_variant-text-data.ts`×2 等 4 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 立军（sunce_lijun）
 
@@ -65,6 +62,21 @@ sourceHash: 72a21472fa339535fd49394e5775fe5a2fbb11dfbc967f40cfe0beaccefb2b60
   - 权威描述：主公技，其他吴势力角色的出牌阶段限一次，当其使用【杀】结算结束后，其可以将此【杀】交给你并摸一张牌
   - 引用：实现 5 处（`src/engine/game-actions/lord-more-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-state.ts`×3、`checks/engine/_skill-confirm-policy.ts`×2）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 激昂：使用/成为决斗或红色杀目标后可摸1；自己优先使用红杀/决斗触发过牌，回合外被红杀/决斗也能摸；界孙策每回合首次决斗/红杀因弃置进弃牌堆后可失1体力获得之，关键牌可回收，但别为普通牌卖血。
+- 魂姿觉醒：准备阶段体力值为1（界孙策根据版本体力≤2/1）时减上限、获得英姿+英魂（界孙策还能摸2或回1）；提前规划卖血/留桃，别在敌方集火时硬卖到1血被秒；觉醒后英姿拉牌差、英魂拆敌方核心或给队友补牌。
+- 英魂：已受伤时准备阶段选一名其他角色，令其摸X弃1或摸1弃X（X=已损失体力）；优先对敌方核心用弃牌分支拆桃/闪/装备，或对缺牌队友用摸牌分支。
+- 立军：主公技，其他吴势力角色出牌阶段限一次，使用杀结算后可把杀交给你并摸1；优先让多刀/连弩吴将传杀给你续连弩；无主公位模式不生效。
+- 配合与留牌：貂蝉离间、关羽/刘备给红杀决斗可刷激昂；怕拆迁和压血线，留桃/闪，红杀/决斗是核心资源。
+- 形态差异：标孙策觉醒更难（1血），界孙策觉醒更易且觉醒后手牌上限更高；非主公位体力上限减少更伤，尽量在主公位选。
+- 激昂触发频率一般，不要只靠摸牌，留红杀/决斗主动触发。
+- 做主公孙策时，吴势力队友制霸拼点可送牌，但反贼也可能用大点拼走牌；觉醒后可拒绝。
+
+来源：[界孙策前瞻攻略（三国杀移动版官网）](https://www.sanguosha.cn/news-info.html?from=guide&id=136)、[界孙策技能介绍（三国杀移动版官网）](https://www.sanguosha.cn/index.php/hero-detail-295.html)
 
 ## 已内化通用口径（无需逐条确认）
 

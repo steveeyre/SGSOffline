@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "073417e9c39a59c04aadc53271d7181daa41be6f5bbb37f328d4286b123a7b99",
+  "sourceHash": "14048eef47fdd4f3e5696fea7eb93521e23dafe0835de03b20bd12e6f099b437",
   "group": {
     "id": "yangwan_mou",
     "name": "谋杨婉",
@@ -457,6 +457,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「暝眩」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「陷仇」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -504,7 +507,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

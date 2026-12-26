@@ -3,7 +3,7 @@ schema: 3
 id: yanliang_xing
 name: 星颜良
 status: auto-draft
-sourceHash: 5521531e9ce5c08ee90c2877012010e0a93906c32647ae647c640ec93aab1b21
+sourceHash: 1ca13fe381ccaeeb3ed24fa560a9ac4d2c206b8167872aabaca5f90688980a68
 ---
 
 # 星颜良（yanliang_xing）
@@ -17,7 +17,8 @@ sourceHash: 5521531e9ce5c08ee90c2877012010e0a93906c32647ae647c640ec93aab1b21
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5521531e9ce5`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1ca13fe381cc`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

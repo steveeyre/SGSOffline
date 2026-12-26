@@ -3,7 +3,7 @@ schema: 3
 id: zhangzhaozhanghong_jie
 name: 界张昭张纮
 status: auto-draft
-sourceHash: 4400974ddfa90b5d36152dc36373d98f33ce06a9861077ad3c87920e8c122c48
+sourceHash: 3cce8db1811af6f3506f438e6561b91c946b3e2bd10af92bb3d35311ee90efb3
 ---
 
 # 界张昭张纮（zhangzhaozhanghong_jie）
@@ -17,7 +17,8 @@ sourceHash: 4400974ddfa90b5d36152dc36373d98f33ce06a9861077ad3c87920e8c122c48
 - 合并形态数：1
 - 审校优先级：9（变体（界））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4400974ddfa9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`3cce8db1811a`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -2440,7 +2440,7 @@ console.log('[乱斗·菜刀与伤害类]')
             `${t[dim]} vs ${base}`)
     })
     // 中性对照：四名只改「牌从哪来、到哪去」的武将，不吃技能规则
-    for (const id of ['zhangliao_xing', 'pangtong', 'caimao', 'tianchou']) {
+    for (const id of ['zhangliao_xing', 'pangtong_jie', 'caimao', 'tianchou']) {
         const s = build(['huatuo', 'sunquan', 'caocao'], [id, 'ganning', 'xushao'], 6070)
         const t: any = handTendencyOf(s.generals.find((x: any) => x.generalId === id))
         const role: any = roleTendencyOf(id)

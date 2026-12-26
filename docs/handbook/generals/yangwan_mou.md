@@ -3,7 +3,7 @@ schema: 3
 id: yangwan_mou
 name: 谋杨婉
 status: auto-draft
-sourceHash: 073417e9c39a59c04aadc53271d7181daa41be6f5bbb37f328d4286b123a7b99
+sourceHash: 14048eef47fdd4f3e5696fea7eb93521e23dafe0835de03b20bd12e6f099b437
 ---
 
 # 谋杨婉（yangwan_mou）
@@ -17,7 +17,8 @@ sourceHash: 073417e9c39a59c04aadc53271d7181daa41be6f5bbb37f328d4286b123a7b99
 - 合并形态数：1
 - 审校优先级：15（变体（谋）；长文本技能：暝眩；长文本技能：陷仇）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`073417e9c39a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`14048eef47fd`
 - 同族其他技能组（技能组不同，不合并）：[杨婉（yangwan）](../generals/yangwan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

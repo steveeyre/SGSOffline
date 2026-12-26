@@ -3,7 +3,7 @@ schema: 3
 id: zhangrang_xing
 name: 星张让
 status: auto-draft
-sourceHash: 8b8d323ac1280ce4291e9829b866bdac75c75384f110200c798eeaac15c4f8ad
+sourceHash: 4ea3713b878d6018773b0ab0e618eca21a1cfccc7a5c49e844991c2bfba77d43
 ---
 
 # 星张让（zhangrang_xing）
@@ -17,7 +17,8 @@ sourceHash: 8b8d323ac1280ce4291e9829b866bdac75c75384f110200c798eeaac15c4f8ad
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8b8d323ac128`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4ea3713b878d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

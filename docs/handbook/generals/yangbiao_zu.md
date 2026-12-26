@@ -3,7 +3,7 @@ schema: 3
 id: yangbiao_zu
 name: 族杨彪
 status: auto-draft
-sourceHash: b2963d02e2ac5834538365beb495c427c37e4aea81922e2d3a72ae5ae8a5bed2
+sourceHash: b86c98a80d916c8ef9c8e185d924b3626c8c72918f1ee7c41d15bab5a9ec0dd6
 ---
 
 # 族杨彪（yangbiao_zu）
@@ -17,7 +17,8 @@ sourceHash: b2963d02e2ac5834538365beb495c427c37e4aea81922e2d3a72ae5ae8a5bed2
 - 合并形态数：1
 - 审校优先级：15（变体（族）；长文本技能：间难）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b2963d02e2ac`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b86c98a80d91`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

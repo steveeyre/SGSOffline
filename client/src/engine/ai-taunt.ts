@@ -223,7 +223,7 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     liushan_jie: { active: 50, passive: -30, hand: 3 },
     zhangzhaozhanghong_jie: { active: 60, passive: 0, hand: 3 },
     dongzhuo: { active: 50, passive: 0, hand: 3 },
-    pangtong: { active: 65, passive: -40, hand: 4 },
+    pangtong_jie: { active: 65, passive: -40, hand: 4 },
     yanliangwenchou_jie: { active: 75, passive: 0, hand: 4 },
     wolong: { active: 70, passive: -40, hand: 5 },
     zhoufei_jie: { active: 60, passive: 0, hand: 5 },

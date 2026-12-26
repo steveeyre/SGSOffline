@@ -3,7 +3,7 @@ schema: 3
 id: yujin_mou
 name: 谋于禁
 status: auto-draft
-sourceHash: b0376329fdd700d1fbbd418ffab81fecdfa7083f3b960227219937997c4d3a67
+sourceHash: 74e3e44a46e4e702f2e1a0cab454a2e0909152fbaf135bd11ac5988a04299f39
 ---
 
 # 谋于禁（yujin_mou）
@@ -17,7 +17,8 @@ sourceHash: b0376329fdd700d1fbbd418ffab81fecdfa7083f3b960227219937997c4d3a67
 - 合并形态数：1
 - 审校优先级：9（变体（谋））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b0376329fdd7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`74e3e44a46e4`
 - 同族其他技能组（技能组不同，不合并）：[SP于禁（yujin_sp）](../generals/yujin_sp.md)、[界于禁（yujin_jie）](../generals/yujin_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

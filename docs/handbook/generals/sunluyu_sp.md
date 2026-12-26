@@ -3,7 +3,7 @@ schema: 3
 id: sunluyu_sp
 name: SP孙鲁育
 status: auto-draft
-sourceHash: 9230e2379fb4e53312ed389f820545578ce12ec3fa4aefdc244b9f1b7e4ffdec
+sourceHash: accd11d4af2dc4aa92dda819dcc20c7ed77d0aaac93492800756132024e7f127
 ---
 
 # SP孙鲁育（sunluyu_sp）
@@ -17,7 +17,8 @@ sourceHash: 9230e2379fb4e53312ed389f820545578ce12ec3fa4aefdc244b9f1b7e4ffdec
 - 合并形态数：1
 - 审校优先级：11（变体（SP））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`9230e2379fb4`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`accd11d4af2d`
 - 同族其他技能组（技能组不同，不合并）：[孙鲁育（sunluyu）](../generals/sunluyu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

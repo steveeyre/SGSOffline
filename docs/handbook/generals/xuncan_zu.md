@@ -3,7 +3,7 @@ schema: 3
 id: xuncan_zu
 name: 族荀粲
 status: auto-draft
-sourceHash: c51d35ff18bb9fdefc6afeacdd4eaaeaf85032317d365048eecfd91204ed78a0
+sourceHash: 88d58e5363ad06277cf262c4cf81a5075267f5a78003aa382f35000d7586a03f
 ---
 
 # 族荀粲（xuncan_zu）
@@ -17,7 +17,8 @@ sourceHash: c51d35ff18bb9fdefc6afeacdd4eaaeaf85032317d365048eecfd91204ed78a0
 - 合并形态数：1
 - 审校优先级：19（变体（族））
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c51d35ff18bb`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`88d58e5363ad`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

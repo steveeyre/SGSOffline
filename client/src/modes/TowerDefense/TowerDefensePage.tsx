@@ -13,6 +13,7 @@ import {
     cOf,
     deployGeneral,
     endDeployPhase,
+    finishOpeningDeploy,
     deployPhase,
     endRound,
     raidPhase,
@@ -32,6 +33,7 @@ import {
     pickDraftGeneral,
     ringReadyForBattle,
     takeEventGold,
+    takeEventReward,
     useCamp,
     type TdRun,
 } from './td-run'
@@ -64,6 +66,8 @@ import { castSpell } from './td-spells'
 import { assignTactic, attachEquipment, attachSkill, playExtraHand } from './td-pool'
 import { EVENT_CATEGORY_LABEL } from './td-map'
 import type { TdShopItem } from './td-map'
+import { equipmentLabel } from './td-cards'
+import { TACTICS } from '../Roguelike/roguelike-run'
 import { TD_DEPLOY_FLOORS, TD_FLOOR_LABEL, type TdCard, type TdFloor } from './td-types'
 import { GENERAL_IMAGE } from '../../data/generalImages'
 import { GOLD_BY_BATTLE, TD_DIFFICULTY_LABEL, TD_DIFFICULTY_STACK } from './td-tables'
@@ -89,7 +93,7 @@ const STATION_ICON: Record<string, string> = {
 
 /** 站点一句话说明：地图页每站只有标题会显得空，补一行"这里能得到什么" */
 const STATION_DESC: Record<string, string> = {
-    event: '补给辎重，直接领一笔金币',
+    event: '补给事件：领取金币，或领取本次公开的构筑资源（术法 / 装备 / 战法 / 额外手牌）',
     camp: '整备营帐：回复帅旗耐久，或招募一名武将',
     chest: '开箱三选一，取一张技能卡进卡池',
     shop: '军市：买卡、删卡、升级或加费',
@@ -175,6 +179,8 @@ export default function TowerDefensePage() {
     const startFloorBattle = (floor: TdFloor) => {
         if (!session?.field) return
         const state = session.field
+        state.phase = 'battle'
+        saveTdSession()
         const allies = state.units.filter(u => !u.enemy && u.floor === floor && u.hp > 0)
         const enemies = state.units.filter(u => u.enemy && u.floor === floor && u.hp > 0)
         if (allies.length === 0 || enemies.length === 0) return
@@ -194,7 +200,7 @@ export default function TowerDefensePage() {
             deck: state.publicDeck,
             allies,
             enemies,
-            seed: state.seed + state.round * 100,
+            seed: state.seed + state.round * 100 + TD_DEPLOY_FLOORS.indexOf(floor),
             label: `${state.ring} 环 · 第 ${state.round} 轮 · ${TD_FLOOR_LABEL[floor]}`,
             difficulty: run?.difficulty ?? state.difficulty,
             kind: run ? currentBattleKind(run) : 'normal',
@@ -212,6 +218,13 @@ export default function TowerDefensePage() {
                 flagHp: session.field.flagHp,
             })
             playSfx(snapshot.flagHp > session.field.flagHp ? 'damage' : 'heal')
+            if (session.field.phase === 'failed' || session.field.flagHp <= 0) {
+                session.pendingFloors = []
+                closeRingBattle(session)
+                playResultSfx('lose')
+                refresh()
+                return
+            }
             saveTdSession()
             continueBattlePhase(session.pendingFloors.filter(f => f !== floor))
         })
@@ -222,6 +235,13 @@ export default function TowerDefensePage() {
     /** 战斗阶段推进：还有层就接着打，全部打完就收轮 */
     const continueBattlePhase = (remaining: TdFloor[]) => {
         if (!session?.field) return
+        if (session.field.phase === 'failed' || session.field.flagHp <= 0) {
+            session.pendingFloors = []
+            closeRingBattle(session)
+            playResultSfx('lose')
+            refresh()
+            return
+        }
         session.pendingFloors = remaining
         saveTdSession()
         if (remaining.length > 0) {
@@ -245,14 +265,40 @@ export default function TowerDefensePage() {
         }
         // 下一轮：敌袭 → 部署（玩家操作）
         raidPhase(state)
-        if (state.flagHp > 0) deployPhase(state)
+        if ((state.phase as string) === 'failed' || state.flagHp <= 0) {
+            closeRingBattle(session)
+            playResultSfx('lose')
+            refresh()
+            return
+        }
+        deployPhase(state)
+        playSfx(flagBefore > state.flagHp ? 'damage' : 'tick')
+        saveTdSession()
+        refresh()
+    }
+
+    /** 结束开场部署：第 1 轮敌袭 → 第 1 轮正常部署（玩家操作）；开场手牌已在部署阶段打出 */
+    const finishOpeningPhase = () => {
+        if (!session?.field) return
+        const state = session.field
+        if (!state.opening) return
+        const flagBefore = state.flagHp
+        finishOpeningDeploy(state)
+        raidPhase(state)
+        if ((state.phase as string) === 'failed' || state.flagHp <= 0) {
+            closeRingBattle(session)
+            playResultSfx('lose')
+            refresh()
+            return
+        }
+        deployPhase(state)
         playSfx(flagBefore > state.flagHp ? 'damage' : 'tick')
         saveTdSession()
         refresh()
     }
 
     const beginRoundBattle = () => {
-        if (!session?.field) return
+        if (!session?.field || session.field.opening) return
         endDeployPhase(session.field)
         const floors = floorsToFight(session.field)
         session.pendingFloors = floors
@@ -268,9 +314,6 @@ export default function TowerDefensePage() {
     const enterRing = () => {
         if (!session) return
         openRingBattle(session)
-        const state = session.field!
-        raidPhase(state)
-        if (state.flagHp > 0) deployPhase(state)
         playSfx('tick')
         saveTdSession()
         refresh()
@@ -353,7 +396,7 @@ export default function TowerDefensePage() {
                     </span>
                     <span>
                         <img src={TD_ICON.phase} alt="" className="td-ico" />
-                        阶段 <b>{phaseLabel(field.phase)}</b>
+                        阶段 <b>{field.opening ? '开场部署' : phaseLabel(field.phase)}</b>
                     </span>
                     <span className="td-flag-hp">
                         <img src={FLAG_ART} alt="" className="td-flag-mini" />
@@ -389,6 +432,11 @@ export default function TowerDefensePage() {
                                         <Portrait id={u.generalId} name={u.name} className="td-unit-portrait" />
                                         <span className="td-unit-text">
                                             {u.name} {'★'.repeat(u.star)} {u.hp}/{u.maxHp} · 牵制 {u.contention}
+                                            {(u.skillIds.length + u.tacticKeys.length + (u.equips?.length ?? 0)) > 0 && (
+                                                <small className="td-unit-extra">
+                                                    技能 {u.skillIds.length} · 战法 {u.tacticKeys.length} · 装备 {u.equips?.length ?? 0}
+                                                </small>
+                                            )}
                                         </span>
                                     </span>
                                 ))}
@@ -397,6 +445,14 @@ export default function TowerDefensePage() {
                                         <Portrait id={u.generalId} name={u.name} className="td-unit-portrait" />
                                         <span className="td-unit-text">
                                             {u.name} {'★'.repeat(u.star)} {u.hp}/{u.maxHp}
+                                            {(u.tacticKeys.length > 0 || u.equipName) && (
+                                                <small className="td-unit-extra">
+                                                    {[
+                                                        ...u.tacticKeys.map(k => TACTICS.find(t => t.key === k)?.label ?? k),
+                                                        ...(u.equipName ? [equipmentLabel(u.equipName)] : []),
+                                                    ].join(' · ')}
+                                                </small>
+                                            )}
                                         </span>
                                     </span>
                                 ))}
@@ -445,8 +501,8 @@ export default function TowerDefensePage() {
                 </section>
 
                 {field.phase === 'deploy' && (
-                    <button className="td-primary" onClick={() => { beginRoundBattle(); refresh() }}>
-                        结束部署并开打
+                    <button className="td-primary" onClick={() => { field.opening ? finishOpeningPhase() : beginRoundBattle(); refresh() }}>
+                        {field.opening ? '结束开场部署' : '结束部署并开打'}
                     </button>
                 )}
                 {field.phase === 'battle' && (
@@ -546,9 +602,16 @@ export default function TowerDefensePage() {
                             </b>
                             {j === run.stationIndex ? (
                                 s.kind === 'event' ? (
-                                    <button onClick={() => { takeEventGold(run); advanceStation(run); playSfx('draw'); saveTdSession(); refresh() }}>
-                                        领取金币
-                                    </button>
+                                    <>
+                                        <button onClick={() => { takeEventGold(run); advanceStation(run); playSfx('draw'); saveTdSession(); refresh() }}>
+                                            领取金币
+                                        </button>
+                                        {s.category && (
+                                            <button onClick={() => { takeEventReward(run, s.category!); advanceStation(run); playSfx('draw'); saveTdSession(); refresh() }}>
+                                                领取{EVENT_CATEGORY_LABEL[s.category]}
+                                            </button>
+                                        )}
+                                    </>
                                 ) : s.kind === 'camp' ? (
                                     <>
                                         <button onClick={() => { useCamp(run, 'repair'); advanceStation(run); playSfx('heal'); saveTdSession(); refresh() }}>
@@ -720,12 +783,20 @@ function cardTargetButtons(field: TdFieldState, card: TdCard, done: () => void) 
             return <button onClick={() => act(() => castSpell(field, { cardId: card.id }))}>打出</button>
         }
         if (target === 'wave') {
-            return <button onClick={() => act(() => castSpell(field, { cardId: card.id }))}>推迟本波</button>
+            return <button onClick={() => act(() => castSpell(field, { cardId: card.id }))}>推迟下一波</button>
         }
         if (target === 'floor') {
             return floors.map(floor => (
                 <button key={floor} onClick={() => act(() => castSpell(field, { cardId: card.id, floor }))}>
                     {TD_FLOOR_LABEL[floor]}
+                </button>
+            ))
+        }
+        // 「撤防+」按整层选择：让本层所有我方武将一起移动
+        if (target === 'allyUnit' && card.effect.type === 'move' && card.effect.maxTargets === 'all') {
+            return floors.map(floor => (
+                <button key={floor} onClick={() => act(() => castSpell(field, { cardId: card.id, floor }))}>
+                    {TD_FLOOR_LABEL[floor]}全体
                 </button>
             ))
         }

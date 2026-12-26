@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "342577d0b703519077a4618c7dfac9355c2de9d02d3dda661c2a30b6cf4a0a3f",
+  "sourceHash": "c93b2a6124cc0e656ec5528014d63fd18245ffbb908106d5ff126108e3a47fca",
   "group": {
     "id": "zhangxiu_mou",
     "name": "谋张绣",
@@ -384,6 +384,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「附袭」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「附袭」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -428,7 +431,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

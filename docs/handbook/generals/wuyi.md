@@ -3,7 +3,7 @@ schema: 3
 id: wuyi
 name: 吴懿
 status: auto-draft
-sourceHash: e1d41d0deab5448d47d7190b02f7380006c96c830dfb8b10aa9a442f8554396c
+sourceHash: b3080a9e3d2f6963eff7d645433d37e90aa016fb37b1a6c807d3f4b6aa6215c9
 ---
 
 # 吴懿（wuyi）
@@ -17,7 +17,8 @@ sourceHash: e1d41d0deab5448d47d7190b02f7380006c96c830dfb8b10aa9a442f8554396c
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e1d41d0deab5`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b3080a9e3d2f`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

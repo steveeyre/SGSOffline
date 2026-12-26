@@ -3,7 +3,7 @@ schema: 3
 id: zhangyu
 name: 张裕
 status: auto-draft
-sourceHash: 7ce64062b869ce122dace12f4acebeadeca0f010c4590531f01dc56e5fc25545
+sourceHash: 6a7206b079afd1cfe82c7b962482e24e581d5566038f755b4a72f1fd957730a9
 ---
 
 # 张裕（zhangyu）
@@ -17,7 +17,8 @@ sourceHash: 7ce64062b869ce122dace12f4acebeadeca0f010c4590531f01dc56e5fc25545
 - 合并形态数：1
 - 审校优先级：20（特殊/未分类流派；长文本技能：相谶；长文本技能：命定）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7ce64062b869`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6a7206b079af`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

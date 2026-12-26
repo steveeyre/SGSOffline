@@ -3,7 +3,7 @@ schema: 3
 id: zhouyu
 name: 周瑜 / 界周瑜
 status: auto-draft
-sourceHash: 924d5ad745ed8b74bf6fec0f43d51bd22e3512167c15434fde65438e91822236
+sourceHash: 290535e5bb5da1f8521e239baba8887349d58c76f5aa40de7607c2377f684497
 ---
 
 # 周瑜 / 界周瑜（zhouyu）
@@ -16,16 +16,14 @@ sourceHash: 924d5ad745ed8b74bf6fec0f43d51bd22e3512167c15434fde65438e91822236
 - 定位：牌差 / 多摸牌
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`924d5ad745ed`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`290535e5bb5d`
 - 同族其他技能组（技能组不同，不合并）：[谋周瑜（zhouyu_mou）](../generals/zhouyu_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「英姿、反间」上的文本/数值不同（涉及 界周瑜、周瑜）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **补牌分配 · 英姿**：「英姿」补牌后的资源分配：优先给谁、自己留多少防御？
-- [ ] **给牌目标 · 反间**：「反间」的给牌/分配目标：给谁、给什么、自己至少留几张？
-- [ ] **卖血安全线 · 反间**：「反间」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhouyu.json`。
 
 ## 成员一览
 
@@ -44,7 +42,7 @@ sourceHash: 924d5ad745ed8b74bf6fec0f43d51bd22e3512167c15434fde65438e91822236
 - 周瑜（zhouyu） · `zhouyu_yingzi`（锁定技（locked）；摸牌阶段（on_draw_cards））
   - 权威描述：锁定技，摸牌阶段你多摸一张牌。
   - 引用：实现 13 处（`src/engine/general-meta.ts`×5、`src/engine/game-actions/respond-confirm.ts`×2、`src/engine/game-actions/respond-batch.ts`×1 等 8 个文件）；AI 2 处（`src/engine/ai-guanxing.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_variant-text-data.ts`×1、`checks/modes/_checks-oddity.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 反间（zhouyu_fanjian）
 
@@ -54,7 +52,21 @@ sourceHash: 924d5ad745ed8b74bf6fec0f43d51bd22e3512167c15434fde65438e91822236
 - 界周瑜（zhouyu_jie） · `zhouyu_jie_fanjian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以展示一张手牌，将其交给一名其他角色并令其本回合非锁定技失效，然后其选择一项：1.展示所有手牌并弃置与其花色相同的所有牌（至少两张）；2.失去1点体力。
   - 引用：实现 7 处（`src/engine/game-actions/card-play-tail.ts`×5、`src/engine/game-actions/skill-use.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 12 处（`src/engine/local-ai-play.ts`×8、`src/engine/local-ai.ts`×3、`src/engine/ai-skill-option.ts`×1）；检查 9 处（`checks/engine/_checks-phase-limit-95.ts`×4、`checks/engine/_legal-check.ts`×2、`checks/engine/_variant-text-data.ts`×2 等 4 个文件）；登记：是
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 英姿：摸牌阶段多摸1，靠轮次积累牌差；回合外多留闪/桃/无懈，手牌上限与体力上限挂钩时可更大胆卖血/留团队牌，但别把血卖到无法承受集火。
+- 标周瑜反间：令目标选一种花色后获得你一张手牌展示，猜错则受1伤害；手里尽量保留同花色/低价值牌降低其猜中，别在手里全是桃/闪/无懈时反间；优先对低血/怕伤害的敌人用。
+- 界周瑜反间：展示一张手牌交给目标并令其本回合非锁定技失效，然后其二选一——展示所有手牌并弃置与你给的牌同花色的牌（至少两张），或失去1点体力。
+- 界周瑜反间选牌色：给红桃清桃、给方块清闪、给关键防具同花色拆装备；目标血高有桃时更可能选失去体力，可配合乐不思蜀/酒杀；对卖血将/1血目标逼其失去体力（体力流失不触发卖血）。
+- 反间不是必发：敌我均衡或手牌全是好牌/没有合适目标时可放弃；反间展示手牌会让对方知道你的牌，注意别暴露关键防御。
+- 配合：界周瑜反间给牌可配合孙策觉醒、张春华/王异等需要失去体力的队友，也可封曹仁/刘协等非锁定技。
+- 反间集火目标时优先给方块/防具花色削弱防御，起手对留牌多的对手用红桃清桃；对1-2血目标再考虑反间，满血高血线目标可能选择掉血。
+
+来源：[界限突破武将：周瑜攻略文（三国杀OL官网）](https://www.sanguosha.com/news/20161221_1389_2314)、[雄姿英发—界周瑜初阶攻略（三国杀移动版官网）](https://www.sanguosha.cn/pc/guide-info-9.html)
 
 ## 已内化通用口径（无需逐条确认）
 

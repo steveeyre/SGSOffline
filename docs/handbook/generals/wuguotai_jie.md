@@ -3,7 +3,7 @@ schema: 3
 id: wuguotai_jie
 name: 界吴国太
 status: auto-draft
-sourceHash: 821a8771d0ea5623112143706ed225ca49544f9242fcb53f054070010e6b3f9f
+sourceHash: e95069b3465da90adde78b923ad851c288af8e24505d8ee757aa9debe4804661
 ---
 
 # 界吴国太（wuguotai_jie）
@@ -17,7 +17,8 @@ sourceHash: 821a8771d0ea5623112143706ed225ca49544f9242fcb53f054070010e6b3f9f
 - 合并形态数：1
 - 审校优先级：9（变体（界））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`821a8771d0ea`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e95069b3465d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

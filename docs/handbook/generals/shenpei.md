@@ -3,7 +3,7 @@ schema: 3
 id: shenpei
 name: 审配
 status: auto-draft
-sourceHash: b5621f98185bbc992888fa581346330376434197a3059ceb4a83deb7cb51310f
+sourceHash: 68991a58f6236286f64c88f718939ccfe11ce40e14fab39b2c9280f34bc4bd16
 ---
 
 # 审配（shenpei）
@@ -17,7 +17,8 @@ sourceHash: b5621f98185bbc992888fa581346330376434197a3059ceb4a83deb7cb51310f
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b5621f98185b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`68991a58f623`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

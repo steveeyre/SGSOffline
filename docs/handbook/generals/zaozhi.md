@@ -3,7 +3,7 @@ schema: 3
 id: zaozhi
 name: 枣祗
 status: auto-draft
-sourceHash: 2976935872d79c79bc9ba79b682fbfce87d51f4a7a4a230e35a6b42aa6fc1fbc
+sourceHash: cf47fe3b556b922ae48dde9246bf6444360eeab8251bf497ba6d4e16492f1e6b
 ---
 
 # 枣祗（zaozhi）
@@ -17,7 +17,8 @@ sourceHash: 2976935872d79c79bc9ba79b682fbfce87d51f4a7a4a230e35a6b42aa6fc1fbc
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`2976935872d7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`cf47fe3b556b`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

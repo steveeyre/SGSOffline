@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6ce9402c63d133cb14b7cbb1414a24b886213ac923359f1489c079b4b8c413a2",
+  "sourceHash": "81ce3ad51136108165c0086421aa368bf622921c43dfc1ea4584681832e6d5bc",
   "group": {
     "id": "liuyao",
     "name": "刘繇",
@@ -469,6 +469,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "刘繇 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「野破」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -508,7 +511,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

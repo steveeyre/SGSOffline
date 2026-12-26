@@ -1,0 +1,802 @@
+/* ================================================================
+   中央牌桌
+   ================================================================ */
+
+/* 塔防单层战斗的顶部信息条（复用本页牌桌，不另建一套界面） */
+.td-battle-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    align-self: flex-start;
+    max-width: calc(100% - 200px);
+    margin: 8px 0 0 10px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(24, 27, 34, 0.86);
+    border: 1px solid rgba(200, 164, 90, 0.35);
+    color: var(--paper-50);
+    font-size: var(--text-12);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    z-index: 30;
+}
+
+.td-battle-tag {
+    color: var(--gold-400);
+    font-weight: 600;
+}
+
+.table-chips {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+    z-index: 40;
+}
+
+/* 顶部对局状态条：第 N 轮 · 当前阶段 · 当前行动者 · 牌堆余牌 集中在一行 */
+.table-statusbar {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 190px);
+    padding: 4px 12px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    white-space: nowrap;
+    color: var(--paper-100);
+    background: linear-gradient(180deg, rgba(38, 31, 23, 0.88) 0%, rgba(14, 11, 8, 0.94) 100%);
+    border: 1px solid rgba(201, 162, 83, 0.4);
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.12), 0 2px 8px rgba(15, 10, 6, 0.42);
+}
+
+.tsb-item { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.tsb-item b { font-size: var(--text-14); color: var(--gold-200); }
+.tsb-sep { width: 1px; height: 12px; background: rgba(201, 162, 83, 0.28); flex: none; }
+.tsb-phase { color: var(--gold-300); font-weight: 600; }
+.tsb-actor { color: var(--paper-50); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.tsb-actor.mine { color: var(--gold-200); font-weight: 600; }
+.tsb-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--vermilion-400);
+    flex: none;
+    animation: tsbDotPulse var(--t6) ease-in-out infinite;
+}
+.tsb-actor.mine .tsb-dot { background: var(--gold-300); }
+@keyframes tsbDotPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+html[data-fx="0"] .tsb-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tsb-dot { animation: none; } }
+
+/* 窄窗口：状态条压缩，别让行动者名字把按钮挤掉 */
+@container game-page (max-width: 1100px) {
+    .table-statusbar { gap: 5px; padding: 3px 8px; font-size: var(--text-12); }
+    .tsb-actor { max-width: 110px; }
+}
+
+/* 顺序敏感（同特异性靠先后决定）：font-size 要排在 .view-stats b 之前 */
+.table-chip b { font-size: inherit; }
+
+.table-chip.click::after {
+    content: ' ▾';
+    color: var(--color-text-dim);
+    font-size: inherit;
+}
+
+.game-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    overflow-y: auto;
+    justify-content: center;
+    padding: 10px;
+    position: relative;
+    isolation: isolate;
+    order: 0;
+    z-index: 30;
+    background: radial-gradient(52% 48% at 50% 50%, rgba(120, 96, 52, 0.10) 0%, transparent 72%);
+}
+
+.game-center::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(56cqw, 620px);
+    height: min(38cqh, 330px);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+    border: 1px solid rgba(201, 162, 83, 0.20);
+    background: radial-gradient(closest-side, rgba(20, 15, 10, 0.26) 0%, rgba(20, 15, 10, 0.12) 62%, transparent 88%);
+    box-shadow: inset 0 0 90px rgba(20, 15, 10, 0.30),
+        0 0 0 10px rgba(201, 162, 83, 0.05);
+}
+
+/* 右上角「记牌 / 弃牌」统一字号：文字与数字同大，避免两个入口看起来一大一小 */
+.table-chip {
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    color: var(--board-700);
+    background: linear-gradient(180deg, var(--paper-100) 0%, var(--paper-200) 100%);
+    border: 1px solid var(--color-border-light);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 6px rgba(70, 52, 22, 0.22);
+}
+
+.table-chip b {
+    margin-left: 4px;
+    color: var(--color-warm);
+}
+
+.table-chip.click {
+    cursor: pointer;
+    border-color: var(--edge);
+}
+
+/* 延时拼点：有拼点牌扣置待公开时亮一枚朱砂边提示 */
+.table-chip-pindian {
+    border-color: var(--vermilion-700);
+    color: var(--vermilion-700);
+}
+
+.table-chip-pindian b {
+    color: var(--vermilion-700);
+}
+
+.table-chip.click:hover {
+    filter: brightness(1.3);
+    background: linear-gradient(180deg, var(--paper-50), var(--paper-150));
+    border-color: var(--edge-strong);
+}
+
+.game-error-toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3000;
+    cursor: pointer;
+    animation: errorPop var(--t2) ease-out;
+    box-shadow: 0 10px 26px rgba(90, 30, 20, 0.30);
+}
+
+.play-banner {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    z-index: 38;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: playBannerIn var(--t7) var(--ease-spring) forwards;
+}
+
+.play-banner-inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 18px 6px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(201, 162, 83, 0.58);
+    background: linear-gradient(180deg, rgba(32, 25, 17, 0.92) 0%, rgba(12, 9, 6, 0.95) 100%);
+    box-shadow: 0 8px 22px rgba(20, 14, 8, 0.45), inset 0 0 0 1px rgba(255, 236, 190, 0.12);
+}
+
+.play-banner-portrait {
+    width: 34px;
+    height: 46px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 5px;
+    border: 1px solid rgba(201, 162, 83, 0.62);
+    flex: none;
+}
+
+.play-banner-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    line-height: 1.12;
+}
+
+.play-banner-actor {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 2px;
+    color: var(--gold-200);
+    opacity: 0.88;
+}
+
+.play-banner-card {
+    font-family: var(--font-display);
+    font-size: var(--text-26);
+    letter-spacing: 4px;
+    color: var(--gold-100);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+}
+
+/* 顶部小播报：有落桌素材的牌不抢正中画面，只在状态条与右侧筹码之间的空位报一句 */
+.play-banner.ticker {
+    top: 26px;
+    animation: playTickerIn var(--t8) ease-out forwards;
+}
+
+@container game-page (max-width: 1150px) {
+    .play-banner.ticker { top: 42px; }
+}
+
+.play-banner.ticker .play-banner-inner {
+    padding: 3px 12px 3px 5px;
+    gap: 7px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(32, 25, 17, 0.82) 0%, rgba(12, 9, 6, 0.88) 100%);
+}
+
+.play-banner.ticker .play-banner-portrait {
+    width: 22px;
+    height: 28px;
+    border-radius: 4px;
+}
+
+.play-banner.ticker .play-banner-text {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.play-banner.ticker .play-banner-actor { font-size: var(--text-12); opacity: 0.8; }
+.play-banner.ticker .play-banner-card {
+    font-size: var(--text-16);
+    letter-spacing: 2px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+}
+
+@keyframes playTickerIn {
+    0% { opacity: 0; transform: translate(-50%, -12px); }
+    12% { opacity: 1; transform: translate(-50%, -50%); }
+    78% { opacity: 1; transform: translate(-50%, -50%); }
+    100% { opacity: 0; transform: translate(-50%, -64%); }
+}
+
+/* 牌桌留白（用户可在右栏「留白」切换）：放宽武将行与中央出牌区，避免贴边拥挤 */
+.game-page.board-roomy:not(.layout-pair) .generals-row {
+    padding: clamp(8px, 1.4vh, 16px) clamp(18px, 2.2vw, 38px);
+    gap: clamp(40px, 8vw, 124px);
+}
+
+.game-page.board-roomy.layout-pair .generals-row {
+    padding: clamp(6px, 1vh, 12px) clamp(14px, 1.6vw, 26px);
+}
+
+.game-page.board-roomy .game-center {
+    padding: 20px 28px 18px;
+    gap: 14px;
+}
+
+.game-page.board-roomy .table-statusbar { top: 12px; left: 16px; }
+.game-page.board-roomy .table-chips { top: 12px; right: 16px; }
+
+/* 精简动效：纯 CSS 装饰脉冲同步降级 */
+html[data-fx="1"] .tsb-dot,
+html[data-fx="1"] .ask-band-strip,
+html[data-fx="1"] .general-turn-bar::after {
+    animation: none;
+}
+
+/* 阶段横幅：一条墨线横掠 + 书法字入场；不挡操作 */
+.phase-banner {
+    position: absolute;
+    left: 50%;
+    top: 21%;
+    z-index: 39;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.phase-banner b {
+    font-family: var(--font-display);
+    font-size: var(--text-26);
+    letter-spacing: 8px;
+    font-weight: 500;
+    color: var(--ink-700);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 12px rgba(70, 52, 22, 0.32);
+    animation: phaseLabelIn var(--t5) var(--ease-spring) both;
+}
+
+.phase-banner span {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 4px;
+    color: var(--vermilion-700);
+    animation: phaseSubIn var(--t5) var(--t0) ease-out both;
+}
+
+/* 墨线：从中线向两侧拉开再收回，替掉原来的纯文字弹幕 */
+.phase-banner::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 260px;
+    height: 2px;
+    transform: translate(-50%, -50%) scaleX(0.2);
+    background: linear-gradient(90deg, rgba(47, 35, 14, 0) 0%, rgba(47, 35, 14, 0.55) 22%,
+        rgba(47, 35, 14, 0.75) 50%, rgba(47, 35, 14, 0.55) 78%, rgba(47, 35, 14, 0) 100%);
+    animation: phaseInkSweep var(--t6) ease-out both;
+}
+
+@keyframes phaseLabelIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); letter-spacing: 16px; }
+    to { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 8px; }
+}
+
+@keyframes phaseSubIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes phaseInkSweep {
+    0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.15); }
+    30% { opacity: 1; transform: translate(-50%, -50%) scaleX(1); }
+    72% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.15); }
+}
+
+/* 自己受击：屏幕边缘朱砂暗角闪一下（只在自家武将受伤时出现） */
+.fx-self-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at center, rgba(140, 30, 20, 0) 42%, rgba(140, 30, 20, 0.34) 88%, rgba(110, 20, 12, 0.5) 100%);
+    animation: selfHitVignette var(--t3) ease-out forwards;
+}
+
+@keyframes selfHitVignette {
+    0% { opacity: 0; }
+    22% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+html[data-fx="0"] .phase-banner b,
+html[data-fx="0"] .phase-banner span,
+html[data-fx="0"] .phase-banner::before,
+html[data-fx="0"] .fx-self-hit {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .phase-banner b,
+    .phase-banner span,
+    .phase-banner::before,
+    .fx-self-hit {
+        animation: none;
+    }
+    .fx-self-hit { opacity: 0; }
+}
+
+/* 深度搜索 / 较长时间无新动作：原地把「行动中」改写成「思考中」，轻微呼吸让等待可见 */
+.general-active-badge.thinking {
+    animation: aiPulse var(--t7) ease-in-out infinite;
+}
+
+/* ================================================================
+   日志侧栏
+   ================================================================ */
+
+/* 复盘：点任意一条日志即可复制它的唯一 ID */
+.log-entry-clickable { cursor: pointer; }
+
+.log-expand-btn {
+    margin: 6px 4px 2px;
+    padding: 3px 8px;
+    font-size: var(--text-12);
+    opacity: 0.85;
+}
+
+/* ── 日志：窄栏、17px、左对齐 ── */
+/* 右栏是纯日志栏：三国杀 OL 那半边原来还有聊天窗口，本作没有聊天，
+   整栏（标题以下到窗口底）全部交给日志，靠 flex:1 吃满剩余高度。 */
+.game-log-sidebar .action-log {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 0 10px;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    text-align: left;
+    align-items: stretch;
+}
+
+.game-log-sidebar {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    width: 284px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 30%),
+        linear-gradient(180deg, var(--paper-150) 0%, var(--paper-250) 100%);
+    border-left: 1px solid rgba(95, 79, 46, 0.30);
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.5);
+}
+
+.game-log-sidebar-header {
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-body);
+    padding: 10px 10px;
+    font-size: var(--text-14);
+    color: var(--ink-600);
+    border-bottom: 1px solid rgba(95, 79, 46, 0.28);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent);
+    letter-spacing: 4px;
+}
+
+.log-entry {
+    font-family: var(--font-ui);
+    animation: logSlideIn var(--t3) ease-out;
+    font-size: var(--text-16);
+    text-align: left;
+    padding: 4px 4px 4px 7px;
+    word-break: break-word;
+    border-bottom: 1px solid rgba(95, 79, 46, 0.14);
+    border-left: 2px solid transparent;
+    color: var(--ink-600);
+    line-height: 1.65;
+}
+
+/* 角色回合结束：在日志流中以分隔线形式出现 */
+.log-turn-sep {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 2px;
+    padding: 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    color: rgba(232, 222, 200, 0.55);
+    white-space: nowrap;
+}
+.log-turn-sep::before,
+.log-turn-sep::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201, 162, 83, 0.4), transparent);
+}
+
+/* 报 bug 弹窗：一句话描述 + 复制 Markdown */
+.bug-report-dialog { width: min(480px, 90cqw); }
+.bug-report-hint {
+    padding: 12px 18px 4px;
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    line-height: 1.65;
+    color: var(--ink-500);
+}
+.bug-report-input {
+    display: block;
+    width: calc(100% - 36px);
+    margin: 10px 18px 0;
+    padding: 9px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(95, 79, 46, 0.35);
+    background: rgba(255, 252, 244, 0.85);
+    color: var(--ink-700);
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    line-height: 1.55;
+    resize: vertical;
+    outline: none;
+}
+.bug-report-input:focus {
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 2px rgba(201, 162, 83, 0.22);
+}
+
+/* 日志按事件类型着色：左侧色条 + 极淡底色，扫一眼就能分伤害 / 回复 / 判定 / 技能 / 用牌 */
+.log-tone-damage { border-left-color: var(--vermilion-500); background: rgba(176, 58, 46, 0.045); }
+.log-tone-heal { border-left-color: var(--heal); background: rgba(76, 138, 76, 0.055); }
+.log-tone-judge { border-left-color: var(--indigo-400); background: rgba(80, 90, 150, 0.055); }
+.log-tone-skill { border-left-color: var(--gold-600); background: rgba(201, 162, 83, 0.06); }
+.log-tone-use { border-left-color: rgba(120, 100, 60, 0.45); }
+.log-tone-system { border-left-color: transparent; }
+
+/* 日志筛选条：全部 / 关键 / 我方 + 折叠 */
+.log-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(95, 79, 46, 0.22);
+    background: rgba(255, 255, 255, 0.18);
+}
+.log-filter-btn {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.4;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(95, 79, 46, 0.28);
+    background: rgba(255, 252, 244, 0.62);
+    color: var(--ink-600);
+    cursor: pointer;
+}
+.log-filter-btn:hover { border-color: var(--gold-600); color: var(--ink-800); }
+.log-filter-btn.active {
+    color: var(--paper-50);
+    background: linear-gradient(180deg, var(--gold-500), var(--gold-700));
+    border-color: var(--gold-700);
+    box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.35);
+}
+.log-filter-count {
+    margin-left: auto;
+    font-family: var(--font-ui);
+    font-size: var(--text-num);
+    color: var(--ink-400);
+    font-variant-numeric: tabular-nums;
+}
+.log-collapse-btn { margin-left: 2px; }
+.log-empty {
+    padding: 14px 10px;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--ink-400);
+}
+
+.log-entry-clickable:hover {
+    color: var(--color-gold-light);
+    background: rgba(176, 58, 46, 0.06);
+}
+
+.log-skill {
+    color: var(--gold-700);
+    font-weight: 600;
+}
+
+.log-damage {
+    color: var(--vermilion-600);
+    font-weight: 600;
+}
+
+/* 宣纸底上的武将名：深墨赭，避免浅金看不清 */
+/* 武将名不套【】，改用加粗 + 微高亮区分 */
+.log-general {
+    color: var(--gold-700);
+    font-weight: 700;
+}
+
+.review-notice {
+    padding: 5px 10px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    border-bottom: 1px solid rgba(212, 160, 48, 0.25);
+    word-break: break-all;
+    background: linear-gradient(180deg, var(--gold-100), var(--paper-300));
+    border: 1px solid var(--gold-500);
+    color: var(--ink-600);
+}
+
+/* ── 爬塔战况（只有爬塔战斗会出现；深色信息块，浅底深底都能读） ── */
+.rogue-brief {
+    margin: 6px 8px 0;
+    padding: 6px 9px;
+    border: 1px solid rgba(201, 162, 83, 0.42);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.38);
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.45;
+}
+
+.rogue-brief > summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.rogue-brief > summary::-webkit-details-marker { display: none; }
+
+.rogue-brief > summary::after {
+    content: '展开';
+    margin-left: auto;
+    color: rgba(255, 226, 168, 0.55);
+    font-size: var(--text-12);
+}
+
+.rogue-brief[open] > summary::after { content: '收起'; }
+
+.rogue-brief > summary:focus-visible {
+    outline: 2px solid rgba(232, 207, 150, 0.85);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+.rb-title {
+    color: var(--gold-200);
+    font-weight: 600;
+}
+
+.rb-tac { color: var(--paper-400); }
+
+.rb-tac-name {
+    cursor: help;
+    text-decoration: underline dotted rgba(243, 185, 162, 0.55);
+    text-underline-offset: 2px;
+}
+
+.rb-meta {
+    flex-basis: 100%;
+    color: rgba(255, 232, 190, 0.72);
+}
+
+.rb-body {
+    display: grid;
+    gap: 3px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(201, 162, 83, 0.3);
+}
+
+.rb-line {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 6px;
+}
+
+.rb-line b {
+    font-weight: 400;
+    color: rgba(255, 232, 190, 0.66);
+}
+
+.rb-line span {
+    color: rgba(255, 246, 226, 0.94);
+    overflow-wrap: anywhere;
+}
+
+.rb-link {
+    margin-left: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gold-200);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.rb-link:hover { color: var(--gold-200); }
+
+/* 战斗内查看战法 / 公有牌堆的只读弹层 */
+.rogue-info-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.62);
+}
+
+.rogue-info-modal {
+    width: min(520px, 92vw);
+    max-height: min(76vh, 640px);
+    overflow: auto;
+    padding: 18px 20px;
+    border: 1px solid rgba(201, 162, 83, 0.55);
+    border-radius: 10px;
+    background: var(--ink-800);
+    color: var(--paper-100);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.rogue-info-modal h3 {
+    margin: 0 0 10px;
+    color: var(--gold-200);
+    font: 600 18px/1.3 var(--font-ui);
+}
+
+.rogue-info-tip {
+    margin-bottom: 10px;
+    color: rgba(255, 232, 190, 0.62);
+    font-size: var(--text-12);
+    line-height: 1.6;
+}
+
+.rogue-info-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rogue-info-list > li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 10px;
+    border: 1px solid rgba(201, 162, 83, 0.22);
+    border-radius: 6px;
+    background: rgba(255, 238, 195, 0.06);
+    font-size: var(--text-14);
+}
+
+.rogue-info-list > li b {
+    flex: none;
+    color: var(--gold-200);
+    font-weight: 600;
+}
+
+.rogue-tactic-list > li {
+    display: grid;
+    gap: 4px;
+}
+
+.rogue-tactic-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rogue-tactic-tag {
+    padding: 1px 6px;
+    border: 1px solid rgba(201, 162, 83, 0.5);
+    border-radius: 999px;
+    color: var(--gold-200);
+    font-size: var(--text-12);
+}
+
+.rogue-tactic-rarity {
+    margin-left: auto;
+    color: rgba(255, 232, 190, 0.58);
+    font-size: var(--text-12);
+}
+
+.rogue-info-list p {
+    margin: 0;
+    color: rgba(255, 246, 226, 0.82);
+    font-size: var(--text-12);
+    line-height: 1.6;
+}
+
+.rogue-info-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}

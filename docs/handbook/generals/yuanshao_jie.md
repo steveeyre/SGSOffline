@@ -3,7 +3,7 @@ schema: 3
 id: yuanshao_jie
 name: 界袁绍
 status: auto-draft
-sourceHash: e86e8602334e78e832a7ec2d6b5f6a7f752234b8dad3013e983eefe61781877c
+sourceHash: b0b072b9981e3d6e42154e6fc6e707e457f6fdc59d9eeb5b1a9e1054c7e0cba4
 ---
 
 # 界袁绍（yuanshao_jie）
@@ -17,7 +17,8 @@ sourceHash: e86e8602334e78e832a7ec2d6b5f6a7f752234b8dad3013e983eefe61781877c
 - 合并形态数：1
 - 审校优先级：15（变体（界）；主公技模式差异）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e86e8602334e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b0b072b9981e`
 - 同族其他技能组（技能组不同，不合并）：[SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3c75a7a8525af46c507a8d9ee7e5ee3bf6a3f3914dfaba1ed0b59138dad0b288",
+  "sourceHash": "001d99488fe818d34eb5192ba43237b2db20e4c860d39662fe6caef569b4677a",
   "group": {
     "id": "sunchen",
     "name": "孙綝",
@@ -462,6 +462,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「自固」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「自固」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -502,7 +505,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

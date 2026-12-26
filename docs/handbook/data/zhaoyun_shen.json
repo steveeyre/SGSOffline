@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "97930abb68c287066ddc480a12336a2ca3ec476e50c64ba8477f52b5878a8546",
+  "sourceHash": "19476398f1c2d7aaf95c719dc5554a52c626dff0cd69d893f6667c7ddf8be5ca",
   "group": {
     "id": "zhaoyun_shen",
     "name": "神赵云",
@@ -549,6 +549,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「绝境」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「龙魂」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -628,7 +631,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

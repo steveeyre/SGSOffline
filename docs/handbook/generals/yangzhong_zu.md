@@ -3,7 +3,7 @@ schema: 3
 id: yangzhong_zu
 name: 族杨众
 status: auto-draft
-sourceHash: f9a65282016be2dd1d01d4ce3fb4ca35ce07c603642715d21ed0e1234dcf732e
+sourceHash: a7b898cb29c7328b48e9cc8aa843e9ed9a0d205318ae51ba398ad84678e8e068
 ---
 
 # 族杨众（yangzhong_zu）
@@ -17,7 +17,8 @@ sourceHash: f9a65282016be2dd1d01d4ce3fb4ca35ce07c603642715d21ed0e1234dcf732e
 - 合并形态数：1
 - 审校优先级：18（变体（族）；无检查引用：绝途）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f9a65282016b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a7b898cb29c7`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: weifeng
 name: 魏讽
 status: auto-draft
-sourceHash: 91062836aa84b6dd486723288638aa9eba1aff7f8f5a7beb03a6d60a71eeb0c9
+sourceHash: e6803041d29cd28cb38b76b90754e47938a6d57c57531dc4091af0e36ef142d8
 ---
 
 # 魏讽（weifeng）
@@ -17,7 +17,8 @@ sourceHash: 91062836aa84b6dd486723288638aa9eba1aff7f8f5a7beb03a6d60a71eeb0c9
 - 合并形态数：1
 - 审校优先级：8（长文本技能：惑众）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`91062836aa84`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e6803041d29c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

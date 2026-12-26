@@ -3,7 +3,7 @@ schema: 3
 id: zhangren
 name: 张任
 status: auto-draft
-sourceHash: 48d7b0faeb57d1038044ec9de23bc32344fe100d0f578dfb50f2ea4579ecf39f
+sourceHash: 4c58f4f99dd9a5ba879d7184395483be37c74d83658ab83c9d977ded589c7f22
 ---
 
 # 张任（zhangren）
@@ -17,7 +17,8 @@ sourceHash: 48d7b0faeb57d1038044ec9de23bc32344fe100d0f578dfb50f2ea4579ecf39f
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`48d7b0faeb57`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4c58f4f99dd9`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

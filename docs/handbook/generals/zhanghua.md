@@ -3,7 +3,7 @@ schema: 3
 id: zhanghua
 name: 张华
 status: auto-draft
-sourceHash: 7889e24d1e8f4e7308c199fc9906d4fcfbd6f00ae2f87d6e4095466822fe14ad
+sourceHash: 18f775f36a75de96c6862928f6b02cc02d39a3eed23f9484c018053c0217165f
 ---
 
 # 张华（zhanghua）
@@ -17,7 +17,8 @@ sourceHash: 7889e24d1e8f4e7308c199fc9906d4fcfbd6f00ae2f87d6e4095466822fe14ad
 - 合并形态数：1
 - 审校优先级：13（无检查引用：弼昏）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7889e24d1e8f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`18f775f36a75`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

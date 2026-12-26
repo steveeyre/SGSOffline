@@ -3,7 +3,7 @@ schema: 3
 id: zhangyi
 name: 张翼
 status: auto-draft
-sourceHash: bd84e8d0193d9848f7e909653d17d94991d60ac1b151ce2fa50f2df51eb6b85c
+sourceHash: f0537d988c1a59a41847b872e26e9321ab49ce4e25849c667eb824da0333bf84
 ---
 
 # 张翼（zhangyi）
@@ -17,7 +17,8 @@ sourceHash: bd84e8d0193d9848f7e909653d17d94991d60ac1b151ce2fa50f2df51eb6b85c
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`bd84e8d0193d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f0537d988c1a`
 - 同族其他技能组（技能组不同，不合并）：[SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
@@ -37,7 +38,7 @@ sourceHash: bd84e8d0193d9848f7e909653d17d94991d60ac1b151ce2fa50f2df51eb6b85c
 
 - 张翼（zhangyi） · `zhangyi_murui`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可于以下时机使用一张牌：①每轮开始时；②有角色死亡的回合结束后；③你的回合开始时。若此牌造成了伤害，则你摸2张牌并删除对应选项。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/zhangyi-skills.ts`×1）；AI 4 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 2 处（`checks/engine/_checks-xunshu-zu.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/zhangyi-skills.ts`×1）；AI 4 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 3 处（`checks/engine/_checks-xunshu-zu.ts`×2、`checks/modes/Roguelike/_checks-roguelike.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 鏖刃（zhangyi_aoren）

@@ -3,7 +3,7 @@ schema: 3
 id: zhangchangpu
 name: 张昌蒲
 status: auto-draft
-sourceHash: cf8683676e87eb4f636a73cc05e9b12f95f5db704b247aacee2d703f8618d7cf
+sourceHash: c0f5de29749289c3352291c32f83d61b75efa4a7ad040d3a539fa6edbd293aa2
 ---
 
 # 张昌蒲（zhangchangpu）
@@ -17,7 +17,8 @@ sourceHash: cf8683676e87eb4f636a73cc05e9b12f95f5db704b247aacee2d703f8618d7cf
 - 合并形态数：1
 - 审校优先级：8（长文本技能：严教）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cf8683676e87`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c0f5de297492`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

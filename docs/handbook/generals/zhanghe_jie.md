@@ -3,7 +3,7 @@ schema: 3
 id: zhanghe_jie
 name: 界张郃
 status: auto-draft
-sourceHash: a8be867c3c02f9de81a539af6db27fd2b2dcd77722b6a3dd93d5e28578be8af4
+sourceHash: d5082d734ab20ced878e7a0454ab90ed19ef6566b5848132234a5e8918bf90f2
 ---
 
 # 界张郃（zhanghe_jie）
@@ -17,7 +17,8 @@ sourceHash: a8be867c3c02f9de81a539af6db27fd2b2dcd77722b6a3dd93d5e28578be8af4
 - 合并形态数：1
 - 审校优先级：7（变体（界）；长文本技能：巧变）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a8be867c3c02`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`d5082d734ab2`
 - 同族其他技能组（技能组不同，不合并）：[SP张郃（zhanghe_sp）](../generals/zhanghe_sp.md)、[闪张郃（zhanghe_shan）](../generals/zhanghe_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

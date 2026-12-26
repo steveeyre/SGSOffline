@@ -3,7 +3,7 @@ schema: 3
 id: huojun
 name: 霍峻
 status: auto-draft
-sourceHash: d2c429cdd828d033447e564423636136bc0fbea96c9989053549866b0b880706
+sourceHash: 6e25e4b136a1761ad7258f4a6b749043371af6cacd8e191b62acd5e6bd7eb5ea
 ---
 
 # 霍峻（huojun）
@@ -17,7 +17,8 @@ sourceHash: d2c429cdd828d033447e564423636136bc0fbea96c9989053549866b0b880706
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`d2c429cdd828`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6e25e4b136a1`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

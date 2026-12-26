@@ -3,7 +3,7 @@ schema: 3
 id: wangbi
 name: 王必
 status: auto-draft
-sourceHash: 1984e86f8ec9851725594dd1b5fe22fe13f661568b8e381323f5faa052ee202e
+sourceHash: 8f242aabf14f675af6176d87efb83cdfdb9d2a13c059020262e62a68cf7770e3
 ---
 
 # 王必（wangbi）
@@ -17,7 +17,8 @@ sourceHash: 1984e86f8ec9851725594dd1b5fe22fe13f661568b8e381323f5faa052ee202e
 - 合并形态数：1
 - 审校优先级：12（无检查引用：指逆；无检查引用：炴营）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1984e86f8ec9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8f242aabf14f`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

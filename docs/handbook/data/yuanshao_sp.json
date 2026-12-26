@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "250b6e09c9180b61d6765ec4b96b1b065324498f40b654d99ba22f6f3df4a039",
+  "sourceHash": "92a6828f59b44301f5b77e7f2d28be6116ee5de3a7c3e4ad09e56f4e2c8d061f",
   "group": {
     "id": "yuanshao_sp",
     "name": "SP袁绍",
@@ -381,6 +381,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「雄望」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「雄望」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -421,7 +424,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

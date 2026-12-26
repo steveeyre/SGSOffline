@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cbb13a4194474c687f8f7f727d3f01970bcf107c4b6e7c5150a59c28dc21e16d",
+  "sourceHash": "cb7a76a2794d38f359af31e7daccb04eb5199dd86f97946124a79629b2dd0d4f",
   "group": {
     "id": "wangchen_zu",
     "name": "族王沈",
@@ -507,6 +507,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「岸然」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「岸然」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -546,7 +549,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: wuban_zu
 name: 族吴班
 status: auto-draft
-sourceHash: 44e610425073cd1bc5c68c732e82fe0d400ae39b9ea8f1660ba12a64e5792748
+sourceHash: 370b63c10b3c8b51b0ed2778ede23652f6f1067104b2caf6a449eb2be96f9041
 ---
 
 # 族吴班（wuban_zu）
@@ -17,7 +17,8 @@ sourceHash: 44e610425073cd1bc5c68c732e82fe0d400ae39b9ea8f1660ba12a64e5792748
 - 合并形态数：1
 - 审校优先级：14（变体（族）；无检查引用：穆荫）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`44e610425073`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`370b63c10b3c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

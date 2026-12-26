@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "24f9b66121f5b28bda1e2bc335b008f6bde189dba6644420a27d9fae02d6420f",
+  "sourceHash": "42bbd0f8e4c4f126f6a6895a342129b2f31adc56e259c137e78c9e5fffb30f23",
   "group": {
     "id": "menghuo_mou",
     "name": "谋孟获",
@@ -476,6 +476,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「击虚」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「击虚」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -536,7 +539,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

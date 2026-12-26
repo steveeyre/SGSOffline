@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "42584eac6a2a8c84ac565ae1b1a41c1572643d53e18e7cf6e056b35c5718108b",
+  "sourceHash": "14d48fda612a48bf467f31d10082330bef03740bfa9517515be7eb05c5934e7d",
   "group": {
     "id": "liuqi",
     "name": "刘琦",
@@ -372,6 +372,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「问计」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「屯江」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -408,7 +411,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

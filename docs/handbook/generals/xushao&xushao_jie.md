@@ -3,7 +3,7 @@ schema: 3
 id: xushao
 name: 许劭 / 界许劭
 status: auto-draft
-sourceHash: 09cfe44586ae35e5daf96bf1c7798920ad8fabd491829b7d78c234dfe8d908ed
+sourceHash: 51f3e3660462255c3718de493d3a24eb9064ecaaf7637927ab1d50f9773f7a85
 ---
 
 # 许劭 / 界许劭（xushao）
@@ -17,7 +17,8 @@ sourceHash: 09cfe44586ae35e5daf96bf1c7798920ad8fabd491829b7d78c234dfe8d908ed
 - 合并形态数：2
 - 审校优先级：15（特殊/未分类流派；变体（界））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`09cfe44586ae`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`51f3e3660462`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -44,7 +45,7 @@ sourceHash: 09cfe44586ae35e5daf96bf1c7798920ad8fabd491829b7d78c234dfe8d908ed
 - 许劭（xushao） · `xushao_pingjian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，或结束阶段，或当你受到伤害后，你可以从对应时机的技能池中随机抽取三个技能，然后你选择并获得其中一个技能直到时机结束或你发动完此技能或你再次发动“评荐”（每个技能限获得一次）。
   - 引用：实现 11 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/game-actions/xushao-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-spec-optional-20.ts`×2、`checks/engine/_checks-skills-2.ts`×1 等 5 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 盈门（xushao_yingmen）
 

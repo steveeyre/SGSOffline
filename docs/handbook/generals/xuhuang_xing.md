@@ -3,7 +3,7 @@ schema: 3
 id: xuhuang_xing
 name: 星徐晃
 status: auto-draft
-sourceHash: adf5f14eb8bab05d11314b0cdb46ff15b18d7d63edb7fc4608225bb4a3c1de6f
+sourceHash: d3e01c0f91b099c7b0a51226197de7d01968e8704e64f3d4707f56ead5797256
 ---
 
 # 星徐晃（xuhuang_xing）
@@ -17,7 +17,8 @@ sourceHash: adf5f14eb8bab05d11314b0cdb46ff15b18d7d63edb7fc4608225bb4a3c1de6f
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`adf5f14eb8ba`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`d3e01c0f91b0`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: gongsunyuan_jie
 name: 界公孙渊
 status: auto-draft
-sourceHash: c89de3947fb5f5492f64caf2038075ee7680678fd43ff3348115bd5b991edbf9
+sourceHash: 2123b67e9b76b0f511bac4190ca3356a3b8a3fc493adf87bd5889aba48c60317
 ---
 
 # 界公孙渊（gongsunyuan_jie）
@@ -16,13 +16,13 @@ sourceHash: c89de3947fb5f5492f64caf2038075ee7680678fd43ff3348115bd5b991edbf9
 - 定位：控制 / 减少手牌
 - 合并形态数：1
 - 审校优先级：9（变体（界）；长文本技能：怀异）
-- 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c89de3947fb5`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`2123b67e9b76`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **卖血安全线 · 怀异**：「怀异」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
-- [ ] **转化优先级 · 怀异**：「怀异」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/gongsunyuan_jie.json`。
 
 ## 成员一览
 
@@ -38,6 +38,20 @@ sourceHash: c89de3947fb5f5492f64caf2038075ee7680678fd43ff3348115bd5b991edbf9
   - 权威描述：出牌阶段限一次，你可以展示所有手牌，若包含：一种颜色，你摸一张牌，然后此技能视为未发动过；两种颜色，你弃置其中一种颜色的所有牌，获得至多X名角色的各一张牌（X为你以此法弃置的手牌数），然后若你获得的牌大于两张，你失去1点体力。
   - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1 等 5 个文件）；AI 8 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 6 处（`checks/engine/_checks-skills-1.ts`×5、`checks/engine/_checks-spec-optional-50.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 怀异出牌阶段限一次，展示所有手牌：只含一种颜色时摸一张牌，且此技能视为未发动过，可留到后续再用；含两种颜色才进入弃牌夺牌流程。
+- 双色时弃置其中一种颜色的所有手牌，获得至多X名角色各一张牌（X为弃牌数）；获得牌大于两张则失去1点体力，4血身板残血时少夺或只夺一名，别连续卖血。
+- 夺牌优先取敌人的防具、+1马、关键手牌；不要拿队友的牌，也不能用怀异帮队友解乐/兵。
+- 发动前可先调整手牌数量与牌色；明牌后信息暴露，残局手牌少时慎开。
+- 弃红还是弃黑要想清楚：留防御牌（红桃闪/桃/无懈）就弃黑牌，留输出牌/锦囊就弃多余红牌，不要把要留的防御色弃掉。
+- 弃两张牌也可以只拿一张牌，不必凑满X个目标；牌差不足时控制夺牌人数，避免失体力。
+- 怀异是制衡式过牌而非额外赚牌，手牌质量差时再开；手里已有桃/酒等关键牌就没有发动必要。
+
+来源：[界限突破公孙渊技能分析（站点：三国杀官方社区）](https://club.sanguosha.com/young/forum.php?filter=digest&mod=viewthread&orderby=dateline&tid=955953)、[公孙渊怀异攻略（站点：哔哩哔哩专栏）](https://www.bilibili.com/opus/591055931647641284)
 
 ## 已内化通用口径（无需逐条确认）
 

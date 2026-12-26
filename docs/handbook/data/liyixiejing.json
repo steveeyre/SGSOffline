@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b19ec69a7eb7bfaa06b89b24db00636c69c5b00f928fb140fa918c52dfa5b00e",
+  "sourceHash": "c1cda7287058cc9a1a705d243a93b906ecb78ff9efa853d8f10b0c1737581be6",
   "group": {
     "id": "liyixiejing",
     "name": "李异谢旌",
@@ -285,6 +285,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -310,7 +313,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: zhugejin_xing
 name: 星诸葛瑾
 status: auto-draft
-sourceHash: 90a761e4ca65e599f065e7ab9e8a37d804bf5f0db965e51e2e940f690161393c
+sourceHash: 2ea6cc448a61f8478a9f40fe431b2232a95c58fc6973f462239cc775f926fa6c
 ---
 
 # 星诸葛瑾（zhugejin_xing）
@@ -17,7 +17,8 @@ sourceHash: 90a761e4ca65e599f065e7ab9e8a37d804bf5f0db965e51e2e940f690161393c
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`90a761e4ca65`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`2ea6cc448a61`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

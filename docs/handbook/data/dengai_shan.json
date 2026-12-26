@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "31b08b415e50b4919bf5ffc5749494062f77bc049c0e34176a25485e11f5eb31",
+  "sourceHash": "b2be60d9dd34083bf91ef595f9a5f9eb906e16dea6ae6a6a654a9ec7167296bb",
   "group": {
     "id": "dengai_shan",
     "name": "闪邓艾",
@@ -429,6 +429,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「辟奇」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「辟奇」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -482,7 +485,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

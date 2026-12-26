@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "73aeb3539f7696d5431aa34440b928d19e04a4fab9b7981a48be615ef4fc87cc",
+  "sourceHash": "c6f2f2fd3f8a6f92282634d2f6c201aee4af660590c0dd9044159731ed52abbc",
   "group": {
     "id": "pangtong",
     "name": "谋庞统",
@@ -613,6 +613,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「连环」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「涅槃」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -663,7 +666,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

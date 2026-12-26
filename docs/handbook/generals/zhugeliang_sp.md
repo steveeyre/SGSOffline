@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang_sp
 name: SP诸葛亮
 status: auto-draft
-sourceHash: 1cfacdec7feb75ce5a9a7bba44692738e58543a93ce38b79e60c4d46f013a35e
+sourceHash: 809b86df41ac6183d574c3d72adbd2ca3666fb4efad2e70c4d555fd36cca0d17
 ---
 
 # SP诸葛亮（zhugeliang_sp）
@@ -17,7 +17,8 @@ sourceHash: 1cfacdec7feb75ce5a9a7bba44692738e58543a93ce38b79e60c4d46f013a35e
 - 合并形态数：1
 - 审校优先级：15（特殊/未分类流派；变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1cfacdec7feb`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`809b86df41ac`
 - 同族其他技能组（技能组不同，不合并）：[诸葛亮 / 界诸葛亮（zhugeliang）](../generals/zhugeliang&zhugeliang_jie.md)、[势诸葛亮（zhugeliang_shi）](../generals/zhugeliang_shi.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "af5ad75ab774ef38a69a163665a6f318634f7a2fede7fe2b4435599c0bcfeae4",
+  "sourceHash": "f160b45a232bb761e9034cd6b47cbec8ad3feda14c3ecf197a1668dd3e01538f",
   "group": {
     "id": "wenchou_xing",
     "name": "星文丑",
@@ -415,6 +415,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「连战」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「连战」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -454,7 +457,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

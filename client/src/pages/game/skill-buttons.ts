@@ -128,7 +128,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     liushan_jie: [],
     zhangzhaozhanghong_jie: ['zhangzhao_zhijian'],
     dongzhuo: ['dongzhuo_jiuse'],
-    pangtong: ['pangtong_lianhuan', 'pangtong_niepan'],
+    pangtong_jie: ['pangtong_jie_lianhuan', 'pangtong_jie_niepan'],
     pangtong_sp: ['pangtong_sp_guolun'],
     yanliangwenchou_jie: ['yanliang_shuangxiong'],
     zhoufei_jie: [],

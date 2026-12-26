@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1430088aa1b8129ec1a924e023155dee481226b5d13fa1d695b808754ffe3c3a",
+  "sourceHash": "b2796d1777a354276d13e7fd23557414f58cac32f63308bb7d625e01e8cbb799",
   "group": {
     "id": "ruanji",
     "name": "阮籍",
@@ -390,6 +390,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "阮籍 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「咏怀」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
@@ -417,7 +420,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

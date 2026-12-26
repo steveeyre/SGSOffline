@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f37a2441259309b0c674ac8a7411422463568f2d916ef772d33acc231060e51d",
+  "sourceHash": "79a1db96246c82b8cd8783cc7ba55d8a6ac0a6b71936135e4df07445d34e0851",
   "group": {
     "id": "sunluban_jie",
     "name": "界孙鲁班",
@@ -426,6 +426,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「谮毁」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「骄矜」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -461,7 +464,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

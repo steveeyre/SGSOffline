@@ -3,7 +3,7 @@ schema: 3
 id: wuxian_zu
 name: 族吴苋
 status: auto-draft
-sourceHash: c0a5f918df5b7689825b44ecbf683a78b37e8dde15af7cfd3c8ec793e925eb9c
+sourceHash: 9b1b9b063fdf37c37af546b7800b877536d8cbbc3bf9629f8e306f07445def36
 ---
 
 # 族吴苋（wuxian_zu）
@@ -17,7 +17,8 @@ sourceHash: c0a5f918df5b7689825b44ecbf683a78b37e8dde15af7cfd3c8ec793e925eb9c
 - 合并形态数：1
 - 审校优先级：21（变体（族）；无检查引用：贵相；无检查引用：穆荫）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c0a5f918df5b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`9b1b9b063fdf`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

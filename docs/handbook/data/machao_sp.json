@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "843cd65e8a6a031faac0906a49e530877c44bc73006299baf8988cd47f2a3136",
+  "sourceHash": "4922520a2459f14f71fa6828e090bc750cd4d78a4b2a961e0985ce6367385260",
   "group": {
     "id": "machao_sp",
     "name": "SP马超",
@@ -458,6 +458,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「追击」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「追击」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -511,7 +514,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: linglie
 name: 凌烈
 status: auto-draft
-sourceHash: 7e2f31897fcede665acf8ee814a9b10032e74dc59b6fcc3adfa4e314ba4c0c7c
+sourceHash: a19ed68acbbe45c62214220a7066ac892b4279e70045dd54177587b90029d9bc
 ---
 
 # 凌烈（linglie）
@@ -17,7 +17,8 @@ sourceHash: 7e2f31897fcede665acf8ee814a9b10032e74dc59b6fcc3adfa4e314ba4c0c7c
 - 合并形态数：1
 - 审校优先级：10（长文本技能：狩虎）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7e2f31897fce`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a19ed68acbbe`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

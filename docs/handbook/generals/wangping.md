@@ -3,7 +3,7 @@ schema: 3
 id: wangping
 name: 王平
 status: auto-draft
-sourceHash: e8ce95ed31402bb8e17c2cc3fe2e9888fd1f435e00eddaca28e7d40332b14ec7
+sourceHash: ab4dba53e6600ec3ec5e0102820845ba9fd83505c36b8f0f32b336b555fb517d
 ---
 
 # 王平（wangping）
@@ -17,7 +17,8 @@ sourceHash: e8ce95ed31402bb8e17c2cc3fe2e9888fd1f435e00eddaca28e7d40332b14ec7
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e8ce95ed3140`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ab4dba53e660`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

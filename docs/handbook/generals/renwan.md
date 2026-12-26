@@ -3,7 +3,7 @@ schema: 3
 id: renwan
 name: 任婉
 status: auto-draft
-sourceHash: b101c6db7dd662e6ac32e04f53cbc6cc98500dfcedadbd20c7120a8a2bc291f2
+sourceHash: 2130f1c65209f5760a3b040f180074d21baacf9b75233c4e131e939ac4159e61
 ---
 
 # 任婉（renwan）
@@ -17,7 +17,8 @@ sourceHash: b101c6db7dd662e6ac32e04f53cbc6cc98500dfcedadbd20c7120a8a2bc291f2
 - 合并形态数：1
 - 审校优先级：10（长文本技能：狷急）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b101c6db7dd6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`2130f1c65209`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

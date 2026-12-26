@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9519f45f90856a02cc37fb6180c54770f09929066971d2f469a96596b2b219b1",
+  "sourceHash": "16741d1ab5711dad9d98aae3496728ec040b793fbe148e803fa5d2d027f6a52a",
   "group": {
     "id": "quancong",
     "name": "界全琮",
@@ -537,6 +537,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「邀名」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「邀名」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -574,7 +577,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

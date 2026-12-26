@@ -3,7 +3,7 @@ schema: 3
 id: zhoucang
 name: 周仓 / 界周仓
 status: auto-draft
-sourceHash: 5d2ee58ccabaa1e49bf1c7c29f3cd329f0982f92b771be1bbf531b8da726d58a
+sourceHash: bf7ad678565d8dd6c54d425d5913741f2f992abe07fb85c0d168e17e312aff80
 ---
 
 # 周仓 / 界周仓（zhoucang）
@@ -17,7 +17,8 @@ sourceHash: 5d2ee58ccabaa1e49bf1c7c29f3cd329f0982f92b771be1bbf531b8da726d58a
 - 合并形态数：2
 - 审校优先级：5（变体（界））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5d2ee58ccaba`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`bf7ad678565d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -41,7 +42,7 @@ sourceHash: 5d2ee58ccabaa1e49bf1c7c29f3cd329f0982f92b771be1bbf531b8da726d58a
 - 周仓（zhoucang） · `zhoucang_zhongyong`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你对其他角色使用【杀】结算结束后，你可以将此【杀】或目标角色使用的【闪】交给另一名其他角色，然后若你交给其的牌为红色，其可以对你攻击范围内的一名角色使用一张【杀】。
   - 引用：实现 3 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

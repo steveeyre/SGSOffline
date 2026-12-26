@@ -329,9 +329,10 @@ export function runTurnStart(state: GameState): void {
     // 燔心（SP诸葛亮）：被“燔心”指定的角色回合开始时，可移去其“暴怒”并摸等量牌
     maybeFanxinTurnStart(state, general)
     // 轮次：每名存活角色各行动一次记为一轮（“每轮限一次”以此为基准）。
-    // 血战到底的“轮”由行动轮统一推进（8 个座位各行动一次；替补不重置已行动），这里不再按座位重复自增。
+    // 血战到底 / 爬塔的“轮”由行动轮统一推进（爬塔在 bumpRogueRound 中同时推进 roundSerial
+    // 并触发轮次钩子；血战同理），这里不再按座位重复自增。
     const roundSelfIdx = state.generals.indexOf(general)
-    if (state.mode !== GameMode.BLOODY_BATTLE) {
+    if (state.mode !== GameMode.BLOODY_BATTLE && state.variant !== 'roguelike' && state.variant !== 'tower_defense') {
         if ((state.roundSeen ?? []).includes(roundSelfIdx)) {
             state.roundSerial = (state.roundSerial ?? 0) + 1
             state.roundSeen = []

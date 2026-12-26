@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4ee587c089e9d47bfe346b8cf7f7beaa9f321fb1616987ad95926d30fd0a83a0",
+  "sourceHash": "c67e46175f6a3e5a3b652a21471d3112d5d9cc9b92ac4286ee756168046ca716",
   "group": {
     "id": "zhugeguo_zu",
     "name": "族诸葛果",
@@ -456,6 +456,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「扶摇」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「扶摇」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -496,7 +499,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

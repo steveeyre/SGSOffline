@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e86e8602334e78e832a7ec2d6b5f6a7f752234b8dad3013e983eefe61781877c",
+  "sourceHash": "b0b072b9981e3d6e42154e6fc6e707e457f6fdc59d9eeb5b1a9e1054c7e0cba4",
   "group": {
     "id": "yuanshao_jie",
     "name": "界袁绍",
@@ -417,6 +417,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「乱击」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
   ],
@@ -457,7 +460,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

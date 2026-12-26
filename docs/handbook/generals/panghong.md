@@ -3,7 +3,7 @@ schema: 3
 id: panghong
 name: 庞宏
 status: auto-draft
-sourceHash: 9f099d3353d71b0a953e5c03a9f665b43387ef79408b10fa9beef15e642bd2b8
+sourceHash: c5a93a5f19a70d23e70b96ed1498e5267f3bcc678728ec533117b221166ae65f
 ---
 
 # 庞宏（panghong）
@@ -17,7 +17,8 @@ sourceHash: 9f099d3353d71b0a953e5c03a9f665b43387ef79408b10fa9beef15e642bd2b8
 - 合并形态数：1
 - 审校优先级：8（长文本技能：评骘）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`9f099d3353d7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c5a93a5f19a7`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

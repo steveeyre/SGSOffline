@@ -196,6 +196,25 @@ export const TD_EQUIPMENT_POOL: ReadonlyArray<{ name: EquipmentCardName; slot: E
     { name: EquipmentCardName.SILVER_LION, slot: EquipSlot.ARMOR },
 ]
 
+/**
+ * 敌方单位可携带的开局装备：只收录 `roguelike-cards` 的 `ADD_POOL` 里能直接造出来的牌，
+ * 由 `td-layer-runner` 转成引擎牌（不占公有牌堆）；`key` 是 `ADD_POOL` 的构造键。
+ */
+export const TD_ENEMY_EQUIPMENT_POOL: ReadonlyArray<{ name: EquipmentCardName; key: string }> = [
+    { name: EquipmentCardName.CROSSBOW, key: 'crossbow_add' },
+    { name: EquipmentCardName.DOUBLE_SWORDS, key: 'cixiong' },
+    { name: EquipmentCardName.QINGGANG_SWORD, key: 'qinggang' },
+    { name: EquipmentCardName.ICE_SWORD, key: 'hanbing' },
+    { name: EquipmentCardName.GREEN_DRAGON, key: 'qinglong' },
+    { name: EquipmentCardName.FANGTIAN_HALBERD, key: 'fangtian' },
+    { name: EquipmentCardName.KYLIN_BOW, key: 'kylin' },
+    { name: EquipmentCardName.ZHUQUE_FAN, key: 'zhuque' },
+    { name: EquipmentCardName.EIGHT_TRIGRAMS, key: 'bagua_add' },
+    { name: EquipmentCardName.NIOH_SHIELD, key: 'nioh' },
+    { name: EquipmentCardName.VINE, key: 'vine_add' },
+    { name: EquipmentCardName.SILVER_LION, key: 'silver_lion_add' },
+]
+
 /** 额外手牌可出的牌：给武将一张实牌，用后照常进弃牌堆 */
 export const TD_EXTRA_HAND_POOL: ReadonlyArray<BasicCardName | TrickCardName> = [
     BasicCardName.ATTACK,

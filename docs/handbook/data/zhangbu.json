@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cd89326b1e2ed081d01a3c30ab27eef1f93c2b893a3938e7ef38df9e2acd3fb4",
+  "sourceHash": "57f937d6698596ce0e781678fdb74066cec14383d1b8c33b2cd9621f01b86675",
   "group": {
     "id": "zhangbu",
     "name": "张布",
@@ -465,6 +465,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「惩凶」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「妄专」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -497,7 +500,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

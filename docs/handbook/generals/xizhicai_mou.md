@@ -3,7 +3,7 @@ schema: 3
 id: xizhicai_mou
 name: 谋戏志才
 status: auto-draft
-sourceHash: b2a8b00165a2c92da1cce16c5938a599c7ad31897a3de97b317e00c64ee86954
+sourceHash: 3499c0bef14367128a46ea09d57fc3124680787a4a6df7378f19056d91faf88d
 ---
 
 # 谋戏志才（xizhicai_mou）
@@ -17,7 +17,8 @@ sourceHash: b2a8b00165a2c92da1cce16c5938a599c7ad31897a3de97b317e00c64ee86954
 - 合并形态数：1
 - 审校优先级：11（变体（谋））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b2a8b00165a2`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`3499c0bef143`
 - 同族其他技能组（技能组不同，不合并）：[戏志才（xizhicai）](../generals/xizhicai.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

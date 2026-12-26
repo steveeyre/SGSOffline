@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyan
 name: 赵俨
 status: auto-draft
-sourceHash: 37113d4301aa14ae560a3074206118a255cbf74444e836201e5a811d5f95b082
+sourceHash: bc233629e253e60ff892a4e4b825717789674fdf4c7654150ea0455d110dd128
 ---
 
 # 赵俨（zhaoyan）
@@ -17,7 +17,8 @@ sourceHash: 37113d4301aa14ae560a3074206118a255cbf74444e836201e5a811d5f95b082
 - 合并形态数：1
 - 审校优先级：4（长文本技能：同协）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`37113d4301aa`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`bc233629e253`
 - 同族其他技能组（技能组不同，不合并）：[SP赵俨（zhaoyan_sp）](../generals/zhaoyan_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: dengai_sp
 name: SP邓艾
 status: auto-draft
-sourceHash: b13290926fcdecab476dc401da4ac99ea6af2be2a02d2b91a4f89a85aba2c1bb
+sourceHash: f3fd9aa08975e4503eeeb5ed8245a944d7157ce2ac767711a55fb41c135ccada
 ---
 
 # SP邓艾（dengai_sp）
@@ -17,7 +17,8 @@ sourceHash: b13290926fcdecab476dc401da4ac99ea6af2be2a02d2b91a4f89a85aba2c1bb
 - 合并形态数：1
 - 审校优先级：5（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`b13290926fcd`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f3fd9aa08975`
 - 同族其他技能组（技能组不同，不合并）：[界邓艾（dengai）](../generals/dengai.md)、[闪邓艾（dengai_shan）](../generals/dengai_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

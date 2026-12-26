@@ -3,7 +3,7 @@ schema: 3
 id: lutan_zu
 name: 族陆昙
 status: auto-draft
-sourceHash: 4297a93fc310b31e12464273d1dadab2952bf710bf646faadec43c2cc21502bb
+sourceHash: e601b3811e2dea2829e58c0a71e63e07dbc5562852141678e0470680155d3fe4
 ---
 
 # 族陆昙（lutan_zu）
@@ -17,7 +17,8 @@ sourceHash: 4297a93fc310b31e12464273d1dadab2952bf710bf646faadec43c2cc21502bb
 - 合并形态数：1
 - 审校优先级：9（变体（族））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4297a93fc310`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e601b3811e2d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

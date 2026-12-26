@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "31ae9b9be535fde5eb2f77a1424bae6e2ecccde95c07110380641bb167d7b329",
+  "sourceHash": "b6742218cc65dbe37770c4d118bfe2f802eb2018b14548d7649843350afb09c2",
   "group": {
     "id": "lifeng",
     "name": "李丰",
@@ -368,6 +368,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「输粮」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -396,7 +399,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

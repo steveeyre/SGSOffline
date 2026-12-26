@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7889e24d1e8f4e7308c199fc9906d4fcfbd6f00ae2f87d6e4095466822fe14ad",
+  "sourceHash": "18f775f36a75de96c6862928f6b02cc02d39a3eed23f9484c018053c0217165f",
   "group": {
     "id": "zhanghua",
     "name": "张华",
@@ -549,6 +549,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「剑合」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「穿屋」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
@@ -584,7 +587,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

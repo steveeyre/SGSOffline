@@ -3,7 +3,7 @@ schema: 3
 id: xusheng
 name: 徐盛
 status: auto-draft
-sourceHash: 23b0b7887791c75025f4dd2eace257c3ee007217d56a18204574259e6d86bb3a
+sourceHash: 18f38c0c532cc0ea884f6d7012eb4070c5ca790b0238b29ee4a06517198505a7
 ---
 
 # 徐盛（xusheng）
@@ -17,7 +17,8 @@ sourceHash: 23b0b7887791c75025f4dd2eace257c3ee007217d56a18204574259e6d86bb3a
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`23b0b7887791`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`18f38c0c532c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

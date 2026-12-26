@@ -1108,10 +1108,10 @@ export interface GeneralBrawlMarks {
     /** 巧变（界张郃）：游戏开始时额外摸两张是否已结算 */
     qiaobianStartDrawn?: boolean
 
-    // ── 谋庞统 / 界吕布 / 刘焉 / 谯周 ──
+    // ── 界庞统 / 界吕布 / 刘焉 / 谯周 ──
     /** 铁索连环可指定任意名目标（仅爬塔「锁江连舟」战法写入，与武将技能无关） */
     ironChainAnyTargets?: boolean
-    /** 连环（谋庞统）：本回合已发动过“增加目标”的回合序号 */
+    /** 连环（界庞统）：本回合已发动过“增加目标”的回合序号 */
     lianhuanTurn?: number
 
     /** 佐练（蔡瑁）：本阶段已发动次数 */

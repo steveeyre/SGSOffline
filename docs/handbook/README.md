@@ -4,7 +4,7 @@
 
 ## 当前产物
 
-- 生成时间：2026-12-26T06:04:40.855Z
+- 生成时间：2026-12-26T14:03:36.714Z
 - 武将总数：577
 - 乱斗池武将：523
 - 已生成技能组武将卡：522（覆盖 577 名武将/形态）
@@ -106,4 +106,4 @@ npm run handbook:check               # 校验源哈希 / 文件完整性
 - `common/<topic>.md` / `data/common/<topic>.json`：跨武将复用的通用逻辑卡（给牌、补牌、过牌与牌差、直伤、集火、杀与命中、多刀、锦囊、控制、装备、判定、留牌防御、回复生存、手牌管理、卖血、转化、响应、队友协作、牌序、残局、蓄爆、模式、技能发动等）；
 - `manifest.json`：生成索引与源哈希（`inventory` / `entries` / `commonDocs`），不含全量目录；
 - `catalog.json`：全部武将的定位、所属技能组、优先级与是否已生成的目录快照（README 的审校队列取自这里）；
-- `annotations/<id>.json`（单个形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）：作者确认规则与备注，生成时合并、不会被覆盖。
+- `annotations/<id>.json`（单个形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）：作者确认规则与备注，生成时合并、不会被覆盖；`groups` 注解可用 `guides: [{ title, source, rules, covers }]` 写入公开攻略提炼出的专属操作逻辑，`covers` 命中后对应进阶确认项自动收起。

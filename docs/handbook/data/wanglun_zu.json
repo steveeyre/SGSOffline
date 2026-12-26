@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ee10686cb6d28d75ee63313fef5b60c03e35f7d6265921f6e8ebd31fada30c91",
+  "sourceHash": "88dd6292448e0c9c5ddbeecf24273bd4fa5ab8c20305ab275210856388dad7dd",
   "group": {
     "id": "wanglun_zu",
     "name": "族王沦",
@@ -628,6 +628,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
     "「求心」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -666,7 +669,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

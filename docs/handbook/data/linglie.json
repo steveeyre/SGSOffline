@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7e2f31897fcede665acf8ee814a9b10032e74dc59b6fcc3adfa4e314ba4c0c7c",
+  "sourceHash": "a19ed68acbbe45c62214220a7066ac892b4279e70045dd54177587b90029d9bc",
   "group": {
     "id": "linglie",
     "name": "凌烈",
@@ -475,6 +475,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「狩虎」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「狩虎」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -509,7 +512,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

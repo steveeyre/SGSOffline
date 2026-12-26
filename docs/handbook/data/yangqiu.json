@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1449b3803f98f9d0dd32219cdacf800c995cf05c364e3ce9c34e6e855d4012bb",
+  "sourceHash": "1382a76a07571dcfbbf66fd934e5315edc55de3e22c1e770dff459036b14f152",
   "group": {
     "id": "yangqiu",
     "name": "阳球",
@@ -305,6 +305,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「扫奸」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「扫奸」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -331,7 +334,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

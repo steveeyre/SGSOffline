@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9f07b13966d3cda574c2574c0b8c8774dc7a4dc75d46919aebd123b0753697ed",
+  "sourceHash": "755655da3d33f539331d01929b2ae7765b49c0b737cdf8c4c8d7313fd362753a",
   "group": {
     "id": "luji",
     "name": "陆绩",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a09bf693b695b7bbe0c2f73d2db8b1ae5ba17387468859fdb0ada3ec036addc4",
+      "sourceHash": "b30abef2d92d73693db34432a77fe8c8dc0efafb43ee3d7a390c821dc4c3ac18",
       "general": {
         "id": "luji",
         "name": "陆绩",
@@ -211,7 +211,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 2,
-        "checkRefs": 17,
+        "checkRefs": 23,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -272,6 +272,10 @@
           {
             "file": "checks/modes/HappyPair/_checks-pair.ts",
             "count": 1
+          },
+          {
+            "file": "checks/modes/Roguelike/_checks-roguelike.ts",
+            "count": 6
           },
           {
             "file": "checks/modes/_checks-oddity.ts",
@@ -659,6 +663,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「怀橘」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「怀橘」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -690,7 +697,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

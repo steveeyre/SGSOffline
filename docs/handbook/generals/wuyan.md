@@ -3,7 +3,7 @@ schema: 3
 id: wuyan
 name: 吾彦
 status: auto-draft
-sourceHash: d96a86a2d0a913df4cc2e98417c1332bb22ede7e076676eb8ce24ecd01b72c1f
+sourceHash: 201c773b67346635eccb4b5d1bb962931023f7d5f00bc3e6609c9430861035e3
 ---
 
 # 吾彦（wuyan）
@@ -17,7 +17,8 @@ sourceHash: d96a86a2d0a913df4cc2e98417c1332bb22ede7e076676eb8ce24ecd01b72c1f
 - 合并形态数：1
 - 审校优先级：2
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d96a86a2d0a9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`201c773b6734`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

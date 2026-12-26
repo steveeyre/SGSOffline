@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1f5b3fdf279a2976f660f8194eeefa869b85935db9ac93c4470008a29cde3a5b",
+  "sourceHash": "fa9150378e67de2a96e34b54fbde25732eedb63da78008531c9cea14f183511a",
   "group": {
     "id": "xunshi_zu",
     "name": "族荀莳",
@@ -667,6 +667,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「清绝」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「清绝」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -705,7 +708,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1b6b8279c80e6d854264720b7313ab1ae39bf271572e3aa6b9bc66035b2113a8",
+  "sourceHash": "bc450c9aa923cb6a8f87d3a786c34212f7e48243388d1aa44fa6511d4d8770b8",
   "group": {
     "id": "wangmingshan_zu",
     "name": "族王明山",
@@ -616,6 +616,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
     "「弹雀」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -653,7 +656,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

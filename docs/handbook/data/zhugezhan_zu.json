@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cea0021d39a2374045ba009ebda33ff33e9efafc30357a163549847e3d1d7a56",
+  "sourceHash": "ef287cf8e65a720257a853b122a8a29bfa02e58d3844b7c513f4b55661e56c0b",
   "group": {
     "id": "zhugezhan_zu",
     "name": "族诸葛瞻",
@@ -467,6 +467,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「承望」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「纷势」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
@@ -509,7 +512,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

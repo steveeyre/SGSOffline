@@ -3,7 +3,7 @@ schema: 3
 id: litong
 name: 李通 / 界李通
 status: auto-draft
-sourceHash: 3e6df2f1840e4516c9cb0b52226a80ad752371ae8813a79833be4f8d84273345
+sourceHash: ece56b06bde376e279c0952c0d1b157317fb933ccf07b1d6ecb4ad6bd085fa58
 ---
 
 # 李通 / 界李通（litong）
@@ -17,7 +17,8 @@ sourceHash: 3e6df2f1840e4516c9cb0b52226a80ad752371ae8813a79833be4f8d84273345
 - 合并形态数：2
 - 审校优先级：5（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3e6df2f1840e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ece56b06bde3`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -42,7 +43,7 @@ sourceHash: 3e6df2f1840e4516c9cb0b52226a80ad752371ae8813a79833be4f8d84273345
 - 李通（litong） · `litong_tuifeng`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到1点伤害后，你可以将一张牌置于武将牌上，称为“锋”。准备阶段，你移去所有“锋”，摸等量的牌，然后本回合你使用【杀】的次数上限+X（X为移去的“锋”数）。
   - 引用：实现 10 处（`src/engine/game-actions/litong-skills.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 9 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-1.ts`×1、`checks/engine/_checks-skills-4.ts`×1、`checks/engine/_variant-text-data.ts`×1 等 4 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -3,7 +3,7 @@ schema: 3
 id: panjun
 name: 潘濬
 status: auto-draft
-sourceHash: 44dae5bc9f23c201cbc60ecf2bbe04b041cc1305aa2f76e4e549c276ce86f44c
+sourceHash: 25bd837853900fb75dbe83c48b392a681c41c538979c08f274a1c6282f05a1a1
 ---
 
 # 潘濬（panjun）
@@ -17,7 +17,8 @@ sourceHash: 44dae5bc9f23c201cbc60ecf2bbe04b041cc1305aa2f76e4e549c276ce86f44c
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`44dae5bc9f23`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`25bd83785390`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

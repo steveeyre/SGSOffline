@@ -3,7 +3,7 @@ schema: 3
 id: shixie
 name: 士燮
 status: auto-draft
-sourceHash: 8e22bc27f348e64b944ea59af2931022a418dc13edb6b4f79558cf49355ab376
+sourceHash: 4f88144f4949fe4cde3a772b270889d7639e59c0870687be42a83f529b38d09e
 ---
 
 # 士燮（shixie）
@@ -17,7 +17,8 @@ sourceHash: 8e22bc27f348e64b944ea59af2931022a418dc13edb6b4f79558cf49355ab376
 - 合并形态数：1
 - 审校优先级：12（主公技模式差异）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8e22bc27f348`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4f88144f4949`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

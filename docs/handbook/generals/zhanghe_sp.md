@@ -3,7 +3,7 @@ schema: 3
 id: zhanghe_sp
 name: SP张郃
 status: auto-draft
-sourceHash: cfe0e5e41ec4fda72e70e15b8e2e46adeb918fbc4dcec436a7ae5f166bac95ef
+sourceHash: 3d48b5566e1be8ed2945006533a6066009a6648d71f284b65312901f76ba795a
 ---
 
 # SP张郃（zhanghe_sp）
@@ -17,7 +17,8 @@ sourceHash: cfe0e5e41ec4fda72e70e15b8e2e46adeb918fbc4dcec436a7ae5f166bac95ef
 - 合并形态数：1
 - 审校优先级：5（变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cfe0e5e41ec4`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`3d48b5566e1b`
 - 同族其他技能组（技能组不同，不合并）：[界张郃（zhanghe_jie）](../generals/zhanghe_jie.md)、[闪张郃（zhanghe_shan）](../generals/zhanghe_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

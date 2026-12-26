@@ -3,7 +3,7 @@ schema: 3
 id: zhenji
 name: 甄姬 / 界甄姬
 status: auto-draft
-sourceHash: 8542f92ba9be40b56b367d364a16a644df8a21419ce3d7854c41fc4836d2ff6f
+sourceHash: 83032c83fb7585307fc1c49a3018ecc4c3dc152ffe2e8dabc86adb454f22afa8
 ---
 
 # 甄姬 / 界甄姬（zhenji）
@@ -17,7 +17,8 @@ sourceHash: 8542f92ba9be40b56b367d364a16a644df8a21419ce3d7854c41fc4836d2ff6f
 - 合并形态数：2
 - 审校优先级：9（变体（界））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8542f92ba9be`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`83032c83fb75`
 - 同族其他技能组（技能组不同，不合并）：[闪甄姬（zhenji_shan）](../generals/zhenji_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
@@ -41,7 +42,7 @@ sourceHash: 8542f92ba9be40b56b367d364a16a644df8a21419ce3d7854c41fc4836d2ff6f
 - 甄姬（zhenji） · `zhenji_luoshen`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以进行判定，若结果为黑色，你获得此牌并可重复此流程。
   - 引用：实现 8 处（`src/engine/turn-start-phase.ts`×4、`src/engine/general-meta.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/modes/_checks-oddity.ts`×2、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-skills-3.ts`×1 等 5 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 倾国（zhenji_qingguo）
 

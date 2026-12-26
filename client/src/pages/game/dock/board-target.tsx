@@ -127,7 +127,7 @@ export function boardTargetPromptOf(ctx: DockCtx): BoardTargetPrompt | null {
             })
         case ResponseType.SKILL_ACTIVATE_CONFIRM:
             // 连环：先点若干角色，再按「确认增加」
-            if (pctx?.skillId !== 'pangtong_lianhuan') return null
+            if (pctx?.skillId !== 'pangtong_jie_lianhuan') return null
             return {
                 candidates,
                 hint: `连环：点击要增加的目标（已选 ${ctx.selectedTargets.length}）`,

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "328f48ca1d8e84f8f7c33422feae98b405be1b8ac702cf8d5fc80f0044380305",
+  "sourceHash": "71e084fece0338d58dfade8638d02f2aa7a6c7601100f777682ecec963c5f465",
   "group": {
     "id": "wenpin_sp",
     "name": "SP文聘",
@@ -484,6 +484,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「庇部」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「庇部」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -530,7 +533,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

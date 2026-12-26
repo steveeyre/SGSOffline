@@ -3,7 +3,7 @@ schema: 3
 id: zhuzhi_sp
 name: SP朱治
 status: auto-draft
-sourceHash: a8d5cd2d78777d49b81777d10b9c547a841a11b72b2e75d0363df2371974a066
+sourceHash: c0bca9db30637ea3c99cbb79ea7c57c9ffa8e9fff2bcb7d1604854ac14852eef
 ---
 
 # SP朱治（zhuzhi_sp）
@@ -17,7 +17,8 @@ sourceHash: a8d5cd2d78777d49b81777d10b9c547a841a11b72b2e75d0363df2371974a066
 - 合并形态数：1
 - 审校优先级：11（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a8d5cd2d7877`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c0bca9db3063`
 - 同族其他技能组（技能组不同，不合并）：[界朱治（zhuzhi_jie）](../generals/zhuzhi_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

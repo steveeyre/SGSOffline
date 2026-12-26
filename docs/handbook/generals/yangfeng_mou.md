@@ -3,7 +3,7 @@ schema: 3
 id: yangfeng_mou
 name: 谋杨奉
 status: auto-draft
-sourceHash: 7c07800be0c6ea52c5d0076a30417ba443b067c63b4f1b55810ebcb85968b296
+sourceHash: 24c03f9891e436ac9cc9c6fcf1035dbe05662d0759932e3a4d78af9c85ba4428
 ---
 
 # 谋杨奉（yangfeng_mou）
@@ -17,7 +17,8 @@ sourceHash: 7c07800be0c6ea52c5d0076a30417ba443b067c63b4f1b55810ebcb85968b296
 - 合并形态数：1
 - 审校优先级：17（变体（谋）；长文本技能：歧抉）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7c07800be0c6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`24c03f9891e4`
 - 同族其他技能组（技能组不同，不合并）：[杨奉（yangfeng）](../generals/yangfeng.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
@@ -32,7 +33,7 @@ sourceHash: 7c07800be0c6ea52c5d0076a30417ba443b067c63b4f1b55810ebcb85968b296
 
 | 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
 | --- | --- | --- | --- | --- | --- |
-| 谋杨奉（yangfeng_mou） | 3 / male / qun | `brawl` | 控制 / 伤害节奏 | 逐波、挟势、歧抉 | auto-draft |
+| 谋杨奉（yangfeng_mou） | 4 / male / qun | `brawl` | 控制 / 伤害节奏 | 逐波、挟势、歧抉 | auto-draft |
 
 ## 技能组与差异
 
@@ -95,7 +96,7 @@ sourceHash: 7c07800be0c6ea52c5d0076a30417ba443b067c63b4f1b55810ebcb85968b296
 ### 谋杨奉（yangfeng_mou）
 
 - 定位：控制 / 伤害节奏
-- 体力/性别/势力：3 / male / qun
+- 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：谋（基武将：杨奉（yangfeng））
 - 技能：逐波（`yangfeng_mou_zhuobo`）、挟势（`yangfeng_mou_xieshi`）、歧抉（`yangfeng_mou_qijue`）

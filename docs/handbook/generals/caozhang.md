@@ -3,7 +3,7 @@ schema: 3
 id: caozhang
 name: 曹彰
 status: auto-draft
-sourceHash: 54ca273ff050619aa879e8113b6e7cf70461a51f213ab957860bb5e8f6ff73e7
+sourceHash: eb792fdc0d84825e9499ff72907235ff020ad39bce36f04b35aa779ef8164f3d
 ---
 
 # 曹彰（caozhang）
@@ -17,7 +17,8 @@ sourceHash: 54ca273ff050619aa879e8113b6e7cf70461a51f213ab957860bb5e8f6ff73e7
 - 合并形态数：1
 - 审校优先级：7（无检查引用：将驰）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`54ca273ff050`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`eb792fdc0d84`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

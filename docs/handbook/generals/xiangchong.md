@@ -3,7 +3,7 @@ schema: 3
 id: xiangchong
 name: 向宠
 status: auto-draft
-sourceHash: a6384c0fac97c65701ab8b9ad4bb990438c9458cb95fbce618b96233244ece44
+sourceHash: c320d6dc4279828eb96b0aec768f44812ea5a3c6591c31d4285e7aeadab67bf1
 ---
 
 # 向宠（xiangchong）
@@ -17,7 +17,8 @@ sourceHash: a6384c0fac97c65701ab8b9ad4bb990438c9458cb95fbce618b96233244ece44
 - 合并形态数：1
 - 审校优先级：7（无检查引用：同裳）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a6384c0fac97`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c320d6dc4279`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

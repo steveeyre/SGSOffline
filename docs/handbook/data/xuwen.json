@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d010cbcf1bcaab0f4f3977f35b4123641836c074798f88dccbab88410f9d0a2b",
+  "sourceHash": "e6999a517986b2b26e5fce5c93f04bcb16daaf489f485704016a2ed2dcadb278",
   "group": {
     "id": "xuwen",
     "name": "徐妏",
@@ -565,6 +565,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「赋绘」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「赋绘」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -595,7 +598,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: zhangbu
 name: 张布
 status: auto-draft
-sourceHash: cd89326b1e2ed081d01a3c30ab27eef1f93c2b893a3938e7ef38df9e2acd3fb4
+sourceHash: 57f937d6698596ce0e781678fdb74066cec14383d1b8c33b2cd9621f01b86675
 ---
 
 # 张布（zhangbu）
@@ -17,7 +17,8 @@ sourceHash: cd89326b1e2ed081d01a3c30ab27eef1f93c2b893a3938e7ef38df9e2acd3fb4
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cd89326b1e2e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`57f937d66985`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

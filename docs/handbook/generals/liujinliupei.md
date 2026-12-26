@@ -3,7 +3,7 @@ schema: 3
 id: liujinliupei
 name: 刘衿刘佩
 status: auto-draft
-sourceHash: feb86214601f08edc292ddc015caa4039ace9fe692697f50db9dba025440ef07
+sourceHash: f715451e06b31df4019558f250812b9d32a685f7a3bb4e4ea1f832fa4f93c8e1
 ---
 
 # 刘衿刘佩（liujinliupei）
@@ -17,7 +17,8 @@ sourceHash: feb86214601f08edc292ddc015caa4039ace9fe692697f50db9dba025440ef07
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`feb86214601f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f715451e06b3`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

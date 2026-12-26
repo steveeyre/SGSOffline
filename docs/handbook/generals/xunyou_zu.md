@@ -3,7 +3,7 @@ schema: 3
 id: xunyou_zu
 name: 族荀攸
 status: auto-draft
-sourceHash: 42744d3bacbdd5a259384c805b69c359bd1b8609eb480fa45e96d4cfb48f839a
+sourceHash: 099f71f2bc422299cc0f944e2501cd6d707f7b05527a96f50719ff2a1d32d8fa
 ---
 
 # 族荀攸（xunyou_zu）
@@ -17,7 +17,8 @@ sourceHash: 42744d3bacbdd5a259384c805b69c359bd1b8609eb480fa45e96d4cfb48f839a
 - 合并形态数：1
 - 审校优先级：13（变体（族）；长文本技能：百出）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`42744d3bacbd`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`099f71f2bc42`
 - 同族其他技能组（技能组不同，不合并）：[荀攸 / 界荀攸（xunyou）](../generals/xunyou&xunyou_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

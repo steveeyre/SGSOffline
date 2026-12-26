@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "46dc3e9877ae42df7fd85e921b4df5f595dd7fca427e35303676e9ad3fceb17b",
+  "sourceHash": "35665e1e0b7fcd94750b72d9d3003a0b3851d96a6686197d2207b1d58aa9e6b7",
   "group": {
     "id": "pangdegong",
     "name": "庞德公",
@@ -412,6 +412,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "庞德公 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「和洽」的给牌/分配目标：给谁、给什么、自己至少留几张？",
@@ -446,7 +449,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

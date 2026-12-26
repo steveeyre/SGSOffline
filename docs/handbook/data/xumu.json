@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cf949dc0ef1a8209a451757e530009e5ddc1ba41907e4e0059be5d441709a3db",
+  "sourceHash": "cd51ea584704e28d70a408d288aeb65d1662c16d94004e103044e4d1126df67f",
   "group": {
     "id": "xumu",
     "name": "徐母",
@@ -929,6 +929,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「嚣獚」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「舌耕」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -970,7 +973,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

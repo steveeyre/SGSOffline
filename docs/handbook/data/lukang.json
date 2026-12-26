@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c210f0e88822fb6a928d7e8d2cb7eb6e4405bb193661730d098bb81854058834",
+  "sourceHash": "edd9433e32c1005fdb9b1023ce703cb4eba83c871613d43650d2e0457f5c79ea",
   "group": {
     "id": "lukang",
     "name": "陆抗",
@@ -566,6 +566,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「恪守」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「恪守」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -607,7 +610,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

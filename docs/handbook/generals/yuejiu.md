@@ -3,7 +3,7 @@ schema: 3
 id: yuejiu
 name: 乐就
 status: auto-draft
-sourceHash: 43d7184086baf9bd1f21b73c5139957e66a18a804093925642c667d269f130df
+sourceHash: e4cf6ebc09fda4f9bd71ef1021079c1bf7f1c1d1502dc17c7dcfa2c8c0060047
 ---
 
 # 乐就（yuejiu）
@@ -17,7 +17,8 @@ sourceHash: 43d7184086baf9bd1f21b73c5139957e66a18a804093925642c667d269f130df
 - 合并形态数：1
 - 审校优先级：6（长文本技能：催进）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`43d7184086ba`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e4cf6ebc09fd`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

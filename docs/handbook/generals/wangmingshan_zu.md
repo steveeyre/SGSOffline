@@ -3,7 +3,7 @@ schema: 3
 id: wangmingshan_zu
 name: 族王明山
 status: auto-draft
-sourceHash: 1b6b8279c80e6d854264720b7313ab1ae39bf271572e3aa6b9bc66035b2113a8
+sourceHash: bc450c9aa923cb6a8f87d3a786c34212f7e48243388d1aa44fa6511d4d8770b8
 ---
 
 # 族王明山（wangmingshan_zu）
@@ -17,7 +17,8 @@ sourceHash: 1b6b8279c80e6d854264720b7313ab1ae39bf271572e3aa6b9bc66035b2113a8
 - 合并形态数：1
 - 审校优先级：25（变体（族）；长文本技能：剩墨；零实现引用：中流）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1b6b8279c80e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`bc450c9aa923`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

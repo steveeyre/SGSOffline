@@ -3,7 +3,7 @@ schema: 3
 id: zhangsong_jie
 name: 界张松
 status: auto-draft
-sourceHash: 9558527021d8f4b93dc9503f2dafdabb4e86d2cf8a89800cc7074caa0a62fc3d
+sourceHash: 8825bf0526716923f298949df0c4d96ad2df2b843eb796109c8e84b789500deb
 ---
 
 # 界张松（zhangsong_jie）
@@ -17,7 +17,8 @@ sourceHash: 9558527021d8f4b93dc9503f2dafdabb4e86d2cf8a89800cc7074caa0a62fc3d
 - 合并形态数：1
 - 审校优先级：7（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`9558527021d8`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8825bf052671`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

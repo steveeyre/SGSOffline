@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6efc1f1aaca9484b656ca05bebf21775af5ba2ff1622245c1c8434914baaa4a3",
+  "sourceHash": "c90ae6c850da5d5758aad2de8549fef2ca49d582c2766d1cca17d0a6dde86532",
   "group": {
     "id": "gongsunzan_sp",
     "name": "SP公孙瓒",
@@ -256,6 +256,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「趫猛」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -296,7 +299,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

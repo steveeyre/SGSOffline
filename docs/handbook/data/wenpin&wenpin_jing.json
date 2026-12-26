@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4c3796082293a383556de35b78a33009e4508d8b17e8ba00028805d78b6b920c",
+  "sourceHash": "f66f9cf6090b8540ce73d72f974807ce156e22b3ae6b3eca4f2dcd38bbf258ca",
   "group": {
     "id": "wenpin",
     "name": "文聘 / 文聘-竞",
@@ -768,6 +768,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「守御」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「守御」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -810,7 +813,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: wutugu
 name: 兀突骨
 status: auto-draft
-sourceHash: f29e1ff3c7917d2885bd0fd590c7c5e15a9162a84839982781c93f3f4b5099bb
+sourceHash: a2e986255b76ca1fc66b2eaf1c3249441d0fbf0a2d6f460440628a1b0b2f8c28
 ---
 
 # 兀突骨（wutugu）
@@ -17,7 +17,8 @@ sourceHash: f29e1ff3c7917d2885bd0fd590c7c5e15a9162a84839982781c93f3f4b5099bb
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f29e1ff3c791`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a2e986255b76`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: luxun_mou
 name: 谋陆逊
 status: auto-draft
-sourceHash: 87629efea9a7dfb62fa3925a03fbbdcfd2e00efe268806afb4d0c27dd6d01e6c
+sourceHash: 7ecddb2fd57dd4a9122d9c5b2569340551d4e54bf758087d563aeb6ce56a06a9
 ---
 
 # 谋陆逊（luxun_mou）
@@ -17,7 +17,8 @@ sourceHash: 87629efea9a7dfb62fa3925a03fbbdcfd2e00efe268806afb4d0c27dd6d01e6c
 - 合并形态数：1
 - 审校优先级：15（变体（谋）；长文本技能：隽谋；长文本技能：绽炎）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`87629efea9a7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7ecddb2fd57d`
 - 同族其他技能组（技能组不同，不合并）：[界陆逊（luxun_jie）](../generals/luxun_jie.md)、[闪陆逊（luxun_shan）](../generals/luxun_shan.md)、[SP陆逊（luxun_sp）](../generals/luxun_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

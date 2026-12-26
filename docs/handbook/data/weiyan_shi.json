@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "514fb764df1f7238c365da36e5d623a42bb922d36574021a5fb6db80cda27368",
+  "sourceHash": "032e62a55209c435e99fbb2854b0facac6fe831f2df6bc9063660b46e1dc84f5",
   "group": {
     "id": "weiyan_shi",
     "name": "势魏延",
@@ -547,6 +547,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「壮誓」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「壮誓」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -592,7 +595,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

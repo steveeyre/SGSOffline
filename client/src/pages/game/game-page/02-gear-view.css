@@ -1,0 +1,859 @@
+/* ================================================================
+   装备区与判定区
+   ================================================================ */
+
+/* ── 判定区：压在立绘顶上 ────────────────────────────────────────
+   判定牌是"贴在武将身上、下个判定阶段会响"的东西，读的优先级高于装备：
+   位置搬到立绘顶沿、半压原画，配色走高饱和描边 + 外发光，尺寸也比装备格大一圈。
+   没有判定牌时整个容器不渲染（透明），绝不占位。 */
+.general-judge-zone {
+    position: absolute;
+    /* 20px 上沿避开左上"帅/锋"与右上体力：判定牌宁可压原画，也不该盖住这两枚数字 */
+    top: 21px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row;
+    /* 判定牌永远单行：判定区在立绘顶沿，一换行就会往下压到原画和装备栏的视觉轴线上，
+       三枚同时压在身上的情形极少，宁可这行更紧，也不许折成两排 */
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    /* 兜底：极端情况下（超过三枚）只允许在卡内挤压，不许溢出去盖住邻居的卡 */
+    max-width: calc(100% - 6px);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* 判定区被废除（雄乱）时不是"还没有判定牌"，而是"这块已经没了"：
+   画成一块内凹的虚线空洞，宽度取一枚判定牌的两倍——壳子还在，里面空了。 */
+.judge-void {
+    box-sizing: border-box;
+    width: 58px;
+    height: 20px;
+    border-radius: 3px;
+    border: 1px dashed rgba(224, 196, 138, 0.72);
+    /* 半透深底 + 一道极淡斜切 + 四向内投影：只有"缺了一块"的观感，
+       原画能隐约透出来，才不会变成贴在脸上的一条黑胶带 */
+    background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 53%),
+        rgba(5, 4, 3, 0.34);
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.62), inset 0 -3px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* 一枚"盖印"：深底 + 亮边 + 外发光。字号 12、行高 1，宽度约 38px，三张刚好铺满 140 的卡 */
+.judge-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 3px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-size: var(--text-12);
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: auto;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    background: linear-gradient(180deg, rgba(30, 14, 10, 0.94) 0%, rgba(8, 5, 4, 0.94) 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+.judge-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    display: block;
+    object-fit: contain;
+    border-radius: 2px;
+}
+
+.judge-meta {
+    font-size: var(--text-num);
+    letter-spacing: 0;
+    opacity: 0.92;
+    font-weight: 700;
+}
+
+/* 三张判定牌（乐 + 兵 + 雷 同时压在身上）时单行放不下：字距与内边距一起收，
+   保证三枚仍在 140 的卡内一行排完，不换行、不越框 */
+
+.general-judge-zone.judge-many .judge-item {
+    padding: 0 4px;
+    gap: 1px;
+    letter-spacing: 0;
+}
+
+.general-judge-zone.judge-many .judge-icon { width: 13px; height: 13px; }
+
+.general-judge-zone.judge-many .judge-meta { font-size: var(--text-num); }
+
+/* 乐不思蜀：朱砂，最烫的一张 */
+.judge-le {
+    border: 1px solid rgba(255, 168, 84, 0.92);
+    color: rgba(255, 238, 214, 1);
+    background: linear-gradient(180deg, rgba(96, 22, 14, 0.96) 0%, rgba(38, 8, 6, 0.96) 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 12px rgba(255, 140, 50, 0.62), inset 0 1px 0 rgba(255, 210, 160, 0.35);
+    animation: judgePulseLe var(--t7) ease-in-out infinite;
+}
+
+/* 兵粮寸断：花青 */
+.judge-bing {
+    border: 1px solid rgba(110, 168, 240, 0.92);
+    color: rgba(226, 240, 255, 1);
+    background: linear-gradient(180deg, rgba(16, 34, 66, 0.96) 0%, rgba(6, 12, 28, 0.96) 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 12px rgba(80, 140, 235, 0.58), inset 0 1px 0 rgba(180, 215, 255, 0.32);
+    animation: judgePulseBing var(--t7) ease-in-out infinite;
+}
+
+/* 闪电：紫电 */
+.judge-lei {
+    border: 1px solid rgba(186, 152, 255, 0.92);
+    color: rgba(240, 232, 255, 1);
+    background: linear-gradient(180deg, rgba(40, 22, 76, 0.96) 0%, rgba(16, 8, 34, 0.96) 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 12px rgba(160, 120, 255, 0.62), inset 0 1px 0 rgba(215, 195, 255, 0.32);
+    animation: judgePulseLei var(--t7) ease-in-out infinite;
+}
+
+/* ================================================================
+   装备栏（底边带左下角）
+   ----------------------------------------------------------------
+   三国杀 OL 的摆法：装备不铺在座位卡上，单独一栏钉在左下角，一行一件。
+   技能/响应允许把装备区的牌当手牌用时，这一栏的牌自己亮起来、直接点选，
+   不再从手牌区里临时长出一排「装备区：」的牌。
+   ================================================================ */
+
+.equip-dock {
+    order: 0;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 138px;
+    /* 右侧留窄一点，让槽底素材一直延伸到外框边，不出现明显空档 */
+    padding: 5px 2px 5px 6px;
+    box-sizing: border-box;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid rgba(201, 162, 83, 0.28);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(255, 240, 210, 0.07) 0%, rgba(0, 0, 0, 0.22) 100%);
+}
+
+/* 有牌能点时整栏抬头（不再写标题字：标题与武将名都去掉了，靠整栏底色与边框说话） */
+.equip-dock.picking {
+    border-color: rgba(232, 192, 90, 0.55);
+    background: linear-gradient(180deg, rgba(232, 192, 90, 0.13) 0%, rgba(0, 0, 0, 0.22) 100%);
+}
+
+.equip-dock-list {
+    display: flex;
+    flex-direction: column;
+    /* 五个槽（武器/防具/两马/宝物）均分整栏高度：栏高跟手牌区齐平，槽自己也把这高度吃满，不留底部空白 */
+    flex: 1 1 auto;
+    gap: 4px;
+    min-height: 0;
+}
+
+/* 一行一件：左侧类型条 + 名字 + 花色点数。空槽也占位，出装掉装不跳 */
+.equip-slot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    /* 均分栏高，不再定死 27px：定高会在栏底留出一截空白；五槽后收到 22px 才放得下 */
+    flex: 1 1 0;
+    min-height: 22px;
+    padding: 0 5px 0 4px;
+    box-sizing: border-box;
+    border: 1px solid rgba(201, 162, 83, 0.26);
+    border-left: 3px solid rgba(201, 162, 83, 0.62);
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.16) 0%, rgba(201, 162, 83, 0.04) 100%);
+    font-family: var(--font-ui);
+    /* 槽高跟着栏高走，但名字要能完整显示：字号用 12，「白银狮子」等四字防具不会再被省略号截断 */
+    font-size: var(--text-12);
+    color: var(--paper-100);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background var(--t1) ease, border-color var(--t1) ease, box-shadow var(--t1) ease;
+}
+
+.equip-slot-label {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: var(--gold-300);
+}
+
+.equip-type-icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+.equip-type-icon.minus-horse { transform: scaleX(-1); }
+
+.equip-slot-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.equip-slot-meta {
+    flex: none;
+    margin-left: auto;
+    /* 花色点数稍稍离开右边缘，不再贴在外框上 */
+    margin-right: 5px;
+    font-size: var(--text-num);
+    color: var(--paper-300);
+    font-variant-numeric: tabular-nums;
+}
+
+.equip-slot.empty {
+    /* 空槽不要留成一块空白：虚线方框告诉人"这里是个位置，只是还没穿" */
+    border: 1px dashed rgba(201, 162, 83, 0.20);
+    border-left: 3px solid rgba(201, 162, 83, 0.16);
+    background: none;
+    color: rgba(232, 222, 200, 0.38);
+}
+
+/* 废除的栏与"暂时空着"是两件事：一个是挖掉的口子，一个是还没穿 */
+.equip-slot.abolished {
+    border: 1px dashed rgba(176, 58, 46, 0.55);
+    border-left: 3px solid rgba(176, 58, 46, 0.65);
+    background: rgba(176, 58, 46, 0.10);
+    color: rgba(255, 175, 165, 0.8);
+}
+
+/* 这次选牌不收这张（技能只认某几种花色）：压暗但仍看得见 */
+.equip-slot.dimmed { opacity: 0.45; }
+
+/* 可点：金环呼吸，和手牌被选中的那一套视觉同一家族 */
+.equip-slot.pickable {
+    cursor: pointer;
+    border-color: rgba(232, 192, 90, 0.78);
+    border-left-color: var(--gold-300);
+    background: linear-gradient(90deg, rgba(232, 192, 90, 0.26) 0%, rgba(232, 192, 90, 0.06) 100%);
+    box-shadow: 0 0 0 1px rgba(232, 192, 90, 0.28), 0 0 10px rgba(232, 192, 90, 0.22);
+}
+
+.equip-slot.pickable:hover {
+    background: linear-gradient(90deg, rgba(232, 192, 90, 0.42) 0%, rgba(232, 192, 90, 0.12) 100%);
+}
+
+.equip-slot.selected {
+    border-color: var(--color-warm);
+    border-left-color: var(--color-warm);
+    background: linear-gradient(90deg, rgba(176, 58, 46, 0.5) 0%, rgba(176, 58, 46, 0.12) 100%);
+    box-shadow: 0 0 0 2px rgba(176, 58, 46, 0.42), inset 0 0 8px rgba(255, 200, 160, 0.18);
+}
+
+.equip-slot.selected .equip-slot-name::after {
+    content: ' ✓';
+    color: var(--gold-200);
+}
+
+.mine-unit {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+/* ── 装备区：竖排贴在卡外，不参与卡高 ── */
+.general-equip-zone {
+    position: absolute;
+    top: 26px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    margin: 0;
+    z-index: 6;
+    pointer-events: none;
+}
+
+/* 固定 4 格 = 3 行两列：武器、防具各占一整行，±1 马并排共用一行。
+   槽位常驻，出装/掉装只换格内内容，座位卡高度不跟着变。 */
+.general-equip-zone {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 18px;
+    gap: 3px;
+    left: calc(100% + 6px);
+    width: 62px;
+}
+
+/* 顺序敏感（同特异性靠先后决定）：max-width 要排在 @container game-page (max-width: 1100px) 里的 .general-equip-zone .equip-item 之前；font-size 要排在 @container game-page (max-width: 1100px) 里的 .general-equip-zone .equip-item 之前 */
+.general-equip-zone .equip-item {
+    /* 容器不拦点击，但装备格子本身要能悬停出气泡 */
+    pointer-events: auto;
+    font-size: var(--text-12);
+}
+
+.general-equip-zone .equip-item .equip-type-icon {
+    width: 13px;
+    height: 13px;
+}
+
+/* 装备格：一行里塞下「徽记 + 名称 + 花色点数」，名称让位给花色 */
+.equip-item {
+    display: flex;
+    position: relative;
+    align-items: center;
+    gap: 3px;
+    box-sizing: border-box;
+    height: 18px;
+    min-width: 0;
+    padding: 0 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    font-size: var(--text-12);
+    color: var(--ink-600);
+    background: linear-gradient(180deg, var(--paper-50), var(--paper-200));
+    border: 1px solid rgba(95, 79, 46, 0.32);
+}
+
+.general-equip-zone .equip-item.equip-weapon,
+.general-equip-zone .equip-item.equip-armor,
+.general-equip-zone .equip-item.equip-treasure { grid-column: 1 / -1; }
+
+/* 空槽：彻底留白。占位是本意——玩家不必等出装才知道卡有多高，但不该看见"这里有个空格" */
+.equip-item.empty {
+    background: none;
+    border: 0;
+}
+
+/* 已废除的装备栏 ≠ 空槽。空槽是"还没穿"，废除是"这一格被挖掉了"（独锋 / 夺锐 / 维律 / 雄乱）。
+   画成一个内凹的虚线口子：比空槽暗、比空槽重，一眼能看出这格已经封死，不会再上装备。
+   必须排在 .empty 之后——同特异性靠先后决定，否则废除格会被 .empty 抹平。 */
+.equip-item.abolished {
+    /* 不做满黑：满黑像"贴了一条黑胶带"。半透 + 一道极淡的斜切 + 内投影，
+       才读得出"这格被挖掉、能透过去看"，而不是"这里盖了块东西" */
+    background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0) 47%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0) 53%),
+        rgba(6, 4, 3, 0.32);
+    border: 1px dashed rgba(214, 184, 126, 0.7);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 「废」字角标：虚线口子之外再给一个明确的字，扫一眼就知道这格被夺锐/雄乱封了 */
+.equip-abolished-mark {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: var(--text-num);
+    line-height: 1;
+    font-weight: 700;
+    color: rgba(255, 118, 96, 0.92);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+}
+
+/* ±1 马的槽位标记：两格并排时靠它区分攻击马与防御马 */
+.equip-badge {
+    flex: none;
+    margin-right: 2px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+
+.equip-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.equip-meta {
+    flex: none;
+    font-weight: 700;
+    font-size: var(--text-12);
+    line-height: 1.1;
+    letter-spacing: 0;
+    color: inherit;
+    opacity: 0.9;
+}
+
+.equip-weapon { color: var(--gold-600); }
+
+.equip-armor { color: var(--indigo-500); }
+
+.equip-horse { color: var(--jade-600); }
+
+/* ================================================================
+   连环（铁索）标记
+   ================================================================ */
+
+/* 面板级：横置要把整张武将牌“锁住”，而不只是描个边。
+   这条规则写在 faction-* 之后：同类选择器同特异性，靠先后决定，写在前面会被势力配色盖掉。 */
+.general-panel.chained {
+    border-color: rgba(122, 150, 216, 0.9);
+    box-shadow: inset 0 0 0 1px rgba(214, 228, 255, 0.45),
+        0 0 0 1px rgba(96, 124, 196, 0.4),
+        0 6px 16px rgba(38, 52, 96, 0.36),
+        0 0 14px rgba(88, 116, 196, 0.32);
+}
+
+/* 横置的视觉只靠斜挂铁链表达：不旋转牌面、不覆膜、不压冷影 */
+.chain-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+/* 斜挂的一条铁链：用一段内联 SVG 平铺（横环 + 竖环交替互扣），
+   环缘带冷钢渐变与高光，比纯 CSS 椭圆更接近真实链条。 */
+.chain-overlay::before {
+    content: '';
+    position: absolute;
+    left: -26%;
+    right: -26%;
+    top: 42%;
+    height: 20px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cdefs%3E%3ClinearGradient id='m' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='20'%3E%3Cstop offset='0' stop-color='%23f4f8ff'/%3E%3Cstop offset='0.42' stop-color='%23b3c0d3'/%3E%3Cstop offset='0.78' stop-color='%23717e93'/%3E%3Cstop offset='1' stop-color='%2343495a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23m)' stroke-width='2'%3E%3Cellipse cx='-5' cy='10' rx='6.6' ry='4.5'/%3E%3Cellipse cx='5' cy='10' rx='6.6' ry='4.5'/%3E%3Cellipse cx='15' cy='10' rx='4.5' ry='6.6'/%3E%3Cellipse cx='25' cy='10' rx='6.6' ry='4.5'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 20px 20px;
+    background-repeat: repeat-x;
+    background-position: center;
+    transform: rotate(-8deg);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+    opacity: 0.95;
+}
+
+.chain-badge {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    z-index: 3;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: var(--text-12);
+    font-family: var(--font-ui);
+    background: var(--paper-100);
+    border: 1px solid var(--edge);
+    color: var(--board-700);
+    box-shadow: 0 1px 4px rgba(70, 52, 22, 0.3);
+}
+
+/* 标记徽章的色相档（原先写在各标记的行内 style 里）：每枚一个类，字色 + 描边 */
+.chain-badge.mark-flip     { color: var(--mark-flip);     border-color: var(--mark-flip-edge); }
+.chain-badge.mark-juzhan   { color: var(--mark-juzhan);   border-color: var(--mark-juzhan-edge); }
+.chain-badge.mark-pearl    { color: var(--mark-pearl);    border-color: var(--mark-pearl-edge); }
+.chain-badge.mark-orange   { color: var(--mark-orange);   border-color: var(--mark-orange-edge); }
+.chain-badge.mark-jue      { color: var(--mark-jue);      border-color: var(--mark-jue-edge); }
+.chain-badge.mark-renjie   { color: var(--mark-renjie);   border-color: var(--mark-renjie-edge); }
+.chain-badge.mark-poison   { color: var(--mark-poison);   border-color: var(--mark-poison-edge); }
+.chain-badge.mark-jiaozhao { color: var(--mark-jiaozhao); border-color: var(--mark-jiaozhao-edge); font-size: var(--text-num); }
+.chain-badge.mark-zhichi   { color: var(--mark-zhichi);   border-color: var(--mark-zhichi-edge); }
+.chain-badge.mark-pile     { color: var(--mark-pile);     border-color: var(--mark-pile-edge); }
+.chain-badge.mark-liang    { color: var(--mark-liang);    border-color: var(--mark-liang-edge); }
+.chain-badge.mark-lie      { color: var(--mark-lie);      border-color: var(--mark-lie-edge); }
+.chain-badge.mark-zhongyi  { color: var(--mark-zhongyi);  border-color: var(--mark-zhongyi-edge); }
+
+/* ── 武将标记 / 武将牌上的牌（背 · 烈 · 珠 · 橘 · 爵 · 诏 · 免 · 废判 · 忠义 · 田 · 粮…）──
+   以前每一枚都是 absolute，靠 left/right/top 各自手摆，枚数一多就互相盖住（"珠"和"橘"原本同坐标）。
+   现在叠在立绘左下角，由一个容器从下往上排：一行从左往右填，填满再往上一行，像贴纸一样堆着。 */
+.general-marks {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-content: flex-start;
+    gap: 2px;
+    z-index: 6;
+    pointer-events: none;
+}
+
+/* 已行动角标就压在立绘右下：这时把自标记栏的右边界让出来，别让标记爬到它身上 */
+.general-panel:has(.general-acted-badge) .general-marks:not(.general-marks-given),
+.general-panel:has(.general-active-badge) .general-marks:not(.general-marks-given) { right: 46px; }
+
+/* ── 别人挂上来的标记（武烈的「烈」、关羽「忠义」交出的牌）──
+   这类标记不属于这个武将：它是对手/队友放上来的，会消耗、会转移。
+   跟左下角"自己攒的"分开，靠两条同时生效：位置（竖挂在立绘右沿、竖直成列，
+   而不是沿底边横向排）＋ 形状（胶囊 vs 方角）。
+   竖直排而不是横排，是因为自标记两行时会占到立绘上半，横排的他人标记会跟它
+   混在同一行里；换一条轴之后就永远不会混。 */
+.general-marks-given {
+    left: auto;
+    right: 2px;
+    top: 50%;
+    bottom: auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    transform: translateY(-50%);
+}
+
+.general-marks-given .chain-badge {
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* 深色漆底 + 亮描边（描边颜色仍由各标记自己的 borderColor 给出）+ 浅色字，压在任意原画上都读得清 */
+.general-marks .chain-badge {
+    position: static;
+    min-width: 0;
+    /* 不许压缩：两字标记（翻面 / 智迟）比单字宽，卡窄时若允许收缩，字会被卡沿裁掉半截。
+       宁可让它换到上一行（容器本来就是 wrap-reverse），也不能变形。 */
+    flex: 0 0 auto;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 2px;
+    border: 1px solid;
+    border-color: rgba(255, 240, 210, 0.35);
+    background: linear-gradient(180deg, rgba(26, 20, 14, 0.92) 0%, rgba(8, 6, 4, 0.92) 100%);
+    font-family: var(--font-body);
+    font-size: var(--text-num);
+    font-weight: 700;
+    letter-spacing: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    pointer-events: auto;
+}
+
+/* ================================================================
+   主视角（底边带右下角）
+   ----------------------------------------------------------------
+   三国杀 OL 的摆法：当前看着的那名武将钉在右下角，勾玉沿立绘右侧竖排，
+   下面一行小字「手牌数/手牌上限」。技能按钮挂在立绘下方的同一张卡里。
+   ================================================================ */
+
+.view-main {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    /* 立绘与读数靠上排，剩下的高度全给技能区 */
+    margin: 0;
+}
+
+.view-face img:not(.kingdom-seal) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.view-face span:not(.kingdom-seal-fallback) {
+    font-family: var(--font-body);
+    font-size: var(--text-20);
+    color: var(--gold-400);
+}
+
+.view-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+}
+
+/* 立绘右侧的一列：竖排勾玉 + 小字「手牌数/上限」 */
+.view-gauge {
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+/* 勾玉竖排：一排血珠立着码，和立绘同高；掉血时从上往下灭 */
+.hp-gems.vertical {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 1px;
+    min-height: 0;
+    padding: 0;
+}
+
+.hp-gems.vertical .hp-gem {
+    width: 13px;
+    height: 15px;
+}
+
+.view-hand-limit {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.1;
+    letter-spacing: 0;
+    color: var(--paper-200);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.view-name {
+    font-family: var(--font-display);
+    font-size: var(--text-14);
+    line-height: 1.25;
+    letter-spacing: 1px;
+    color: var(--paper-100);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.view-sub {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.view-stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+/* 勾玉在两处出现（座位卡信息条、视角卡），这里只补并排口径；尺寸见 .hp-gem */
+.view-stats .hp-gems { gap: 2px; }
+
+.view-armor {
+    color: var(--paper-400);
+    opacity: 0.9;
+}
+
+/* 技能按钮：**所有按钮同一个盒子**。
+   技能行是 2 列网格，格子约 72px 宽；「强易·1/1」这类带次数后缀的名字原来会折成两行，
+   按钮就被撑高一倍，看着比旁边的技能大——尺寸不一致的根因是换行，不是字号。
+   现在定高 24、单行、超长省略，后缀另用小一号字，谁的次数多都不会改变按钮大小。 */
+.view-skills .btn {
+    font-size: var(--text-12);
+    padding: 0 6px;
+    height: 24px;
+    min-width: 0;
+    min-height: 24px;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 次数后缀（「·1/1」「·2/2」）用点数号，两个字的名字 + 四个字符的后缀才塞得进 72 的格子 */
+.view-skills .skill-use {
+    font-size: var(--text-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    opacity: 0.8;
+}
+.view-skills .skill-badge {
+    margin-left: 3px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(214, 174, 96, 0.22);
+    color: var(--gold-300);
+    font-size: var(--text-num);
+    line-height: 1.25;
+}
+
+.view-face.acting {
+    border-color: var(--gold-300);
+    box-shadow: 0 0 0 2px rgba(232, 192, 90, 0.7),
+        0 0 18px rgba(232, 192, 90, 0.55);
+    animation: view-face-acting var(--t8) ease-in-out infinite;
+}
+
+/* 主视角整块占满右栏宽度：它现在是日志栏的最后一格，不再是底边带里的一小块 */
+.view-card { width: 100%; }
+
+.view-card {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    /* 卡内不出现滚动条：技能放不下时由 ViewSkillRow 省略进「…」，这里只负责夹住高度 */
+    overflow: hidden;
+    /* 与底边带（手牌区 / 左下装备栏）等高：三块下沿齐平，日志吃剩下的高度 */
+    height: var(--hand-band-h);
+    max-height: var(--hand-band-h);
+    padding: 8px 10px 9px;
+    gap: 6px;
+    min-height: 0;
+    border-top: 1px solid rgba(201, 162, 83, 0.34);
+    /* 右栏是浅纸色，主视角压一块深色，和图上的「日志在上、武将在下」一致 */
+    background:
+        linear-gradient(180deg, rgba(255, 240, 210, 0.07) 0%, rgba(255, 240, 210, 0) 42%),
+        linear-gradient(180deg, rgba(30, 24, 18, 0.97) 0%, rgba(14, 11, 8, 0.99) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.10), 0 -6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.view-face {
+    position: relative;
+    flex: none;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 98px;
+    border: 1px solid rgba(201, 162, 83, 0.42);
+    background: var(--board-300);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.45);
+    --ks-w: 28px;
+}
+
+/* 卡落在深色底边带上，身份行与勾玉行都用纸色而不是墨色 */
+.view-sub, .view-stats { color: var(--paper-300); }
+
+.view-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 1px;
+}
+
+.view-sub > .view-armor { margin-left: auto; }
+
+.view-stats b {
+    font-weight: 700;
+    color: var(--color-warm);
+}
+
+.view-skills {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    padding-top: 4px;
+    border-top: 1px dashed rgba(95, 79, 46, 0.30);
+    /* 技能区是可压缩的那一段：卡高不够时它先收。
+       收不下就由组件按优先级省略进「…」，这里**不滚动**——卡片里出现滚动条比看不见技能还难认 */
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+/* 「…」折叠入口：和技能标签同一行同一高度，点开是浮层 */
+.view-skill-more {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    padding: 0 5px;
+    line-height: 1.25;
+    border-radius: 3px;
+    border: 1px dashed rgba(201, 162, 83, 0.55);
+    background: rgba(18, 14, 10, 0.55);
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    color: var(--paper-200);
+    cursor: pointer;
+}
+
+.view-skill-more:hover { border-style: solid; color: var(--color-warm); }
+.view-skill-more.open { border-style: solid; border-color: rgba(232, 192, 90, 0.8); color: var(--color-warm); }
+
+.view-skill-more-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 68;
+}
+
+.view-skill-more-panel {
+    position: fixed;
+    z-index: 69;
+    width: 196px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(201, 162, 83, 0.55);
+    background: linear-gradient(180deg, rgba(38, 30, 21, 0.98), rgba(22, 18, 13, 0.98));
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    /* 省略项特别多时浮层自己兜底，不去挤压卡片 */
+    max-height: min(52vh, 320px);
+    overflow-y: auto;
+}
+
+.view-skill-more-panel.above { transform: translateY(-100%); }
+
+.view-skill-more-title {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    color: var(--color-text-dim);
+    padding-bottom: 2px;
+    border-bottom: 1px dashed rgba(95, 79, 46, 0.4);
+}
+
+.view-skill-more-panel .btn-skill {
+    width: 100%;
+    justify-content: center;
+}
+
+.view-skill-more-panel .view-skill-tags { padding-top: 0; }
+
+/* 技能标签：锁定 / 觉醒 / 限定 / 被动。
+   和上面的技能按钮**共用同一套 2 列网格与同一行高**——以前它是 flex 按内容撑宽，
+   于是「飞扬」窄、「🔒跋扈」宽，一眼看去像按钮尺寸不一。读得到，但点不动。 */
+.view-skill-tags {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    padding-top: 1px;
+}
+
+.view-skill-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    box-sizing: border-box;
+    height: 24px;
+    max-width: 100%;
+    padding: 0 6px;
+    line-height: 1;
+    border-radius: 3px;
+    /* 被动技能统一用冷墨蓝灰底，与主动技能的金纸底明确区分 */
+    border: 1px solid rgba(128, 148, 176, 0.38);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 48%),
+        linear-gradient(180deg, rgba(42, 47, 57, 0.96) 0%, rgba(20, 23, 30, 0.97) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.35);
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    color: var(--paper-200);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 类型角标紧贴名字，别被省略号吃掉 */
+.view-skill-mark { display: none; }

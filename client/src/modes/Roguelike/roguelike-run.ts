@@ -4,7 +4,7 @@
  * 本文件是"局外"的一层：它决定下一场战斗的敌人、我方入场状态（体力 / 技能 / 战法 / 消耗品）
  * 以及关卡胜负条件，战斗本身交给 roguelike-battle。
  */
-import { Card, SkillType } from 'sgsoffline-shared'
+import { BasicCardName, Card, CardCategory, SkillType } from 'sgsoffline-shared'
 import { cardDisplayName, valueName } from '../../engine/card-utils'
 import { GENERALS, getGeneralById, getGeneralPool, getSkillDefById, type GeneralPoolVersion } from '../../engine/generals'
 import { archetypeOf, type ArchetypeCategory } from '../../engine/general-archetypes'
@@ -555,6 +555,8 @@ export function createRun(
 
 /** 当前可选节点 */
 export function nextChoices(run: RunState): MapNode[] {
+    // 斗将还没打完时锁住地图，避免第一场 1v1 结束后直接跳到下一层
+    if (run.duel && !run.duel.winner) return []
     return nextNodes(run.actMap, run.current)
 }
 
@@ -563,11 +565,12 @@ export function nextChoices(run: RunState): MapNode[] {
  * 选择完成后由 chooseTactic 把主将 / 初始战法合成隐性的 tacticBias。
  */
 export function beginInitialTactic(run: RunState): void {
-    if (!run.interactive || run.initialTactic) return
+    if (run.initialTactic) return
     const options = draftTacticChoices(run, 3, '均衡')
     run.initialTactic = true
     run.tacticChoices = options
-    run.pending = { kind: 'tactic', label: '初始战法：战法三选一', options }
+    // 交互模式弹三选一；非交互模式（批量自对弈）由调用方直接 chooseTactic 落一项
+    if (run.interactive) run.pending = { kind: 'tactic', label: '初始战法：战法三选一', options }
 }
 
 export interface DeckBriefEntry {
@@ -599,6 +602,8 @@ export interface BattleSpec {
     npcId?: string
     /** 我放入场体力（与 roster 对齐） */
     startHp: number[]
+    /** 敌方入场体力（斗将守擂者跨场继承；缺省满血） */
+    startEnemyHp?: number[]
     /** 我放入场体力上限（与 roster 对齐；背水一战等整局修正已计入） */
     maxHp: number[]
     /** 我放入场技能（与 roster 对齐） */
@@ -783,6 +788,7 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
     let label = normal ? '普通战斗' : boss ? campaign.name : `精英·${campaign.name}`
     let tactic = tacticEffects(run.tactics, run.gold)
     let startHpOverride: number[] | undefined
+    let enemyStartHpOverride: number[] | undefined
     let specialNpcId: string | undefined
     // 敌方战法：战役首领自带 + 战役配置 + 难度 4 的额外一条 + 普通战斗的幕次加成
     const enemyTactics: string[] = boss ? [...(campaign.bossTactics ?? [])] : []
@@ -878,6 +884,7 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
                 enemies = [pair.coolId]
                 soloHero = pair.allyId
                 startHpOverride = [pair.allyHp]
+                enemyStartHpOverride = pair.coolHp !== undefined ? [pair.coolHp] : undefined
             }
         }
     }
@@ -916,6 +923,7 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
         victory,
         npcId,
         startHp: startHpOverride ?? deploy.map(id => run.teamHp[id] ?? startingHpOf(run, id)),
+        startEnemyHp: enemyStartHpOverride,
         maxHp: deploy.map(id => maxHpOf(run, id)),
         skills: deploy.map(id => (run.generalSkills[id] ?? []).filter(s =>
             !(run.sealed && run.sealed.generalId === id && run.sealed.skillId === s))),
@@ -1046,12 +1054,17 @@ export function enterNode(run: RunState, nodeId: string): NodeResolution {
 function recruit(run: RunState, preferred?: string, rare = false): string {
     const taken = new Set([...run.roster, ...run.bench])
     const pool = rare ? rareRecruitPoolIds() : normalRecruitPoolIds()
-    const candidates = [
-        ...(preferred && pool.includes(preferred) ? [preferred] : []),
-        ...pool,
-    ].filter(id => existing(id) && !taken.has(id))
+    const candidates = pool.filter(id => existing(id) && !taken.has(id))
     if (candidates.length === 0) return '没有可招募的武将'
-    const picked = candidates[0]
+    // 稀有招募保留战役优先人选；其余从同池随机抽取，按种子 + 当前队伍规模定种，跨局/跨店不固定为首个
+    let picked: string
+    if (preferred && candidates.includes(preferred)) {
+        picked = preferred
+    } else {
+        setRandomSeed(run.seed + run.nodesCleared * 197 + run.battlesWon * 43
+            + (run.roster.length + run.bench.length) * 131 + (rare ? 977 : 0))
+        picked = candidates[randomInt(candidates.length)]
+    }
     const name = getGeneralById(picked)?.name ?? picked
     if (run.roster.length < run.maxSlots) {
         run.roster.push(picked)
@@ -1124,8 +1137,19 @@ export function deployFromBench(run: RunState, generalId: string, replaceId?: st
     return `【${name}】上阵，${outName}回到预备席`
 }
 
+/** 非交互精简的选牌优先级：低价值基础牌 → 桃 → 锦囊 → 装备（同档按牌堆顺序） */
+function trimPriority(card: Card): number {
+    if (card.category === CardCategory.BASIC) return card.name === BasicCardName.PEACH ? 1 : 0
+    if (card.category === CardCategory.TRICK) return 2
+    return 3
+}
+
 export function removeCheapest(run: RunState): string {
-    const target = run.deck[0]
+    const byName = new Map<string, Card>()
+    for (const card of run.deck) {
+        if (!byName.has(card.name)) byName.set(card.name, card)
+    }
+    const target = [...byName.values()].sort((a, b) => trimPriority(a) - trimPriority(b))[0]
     if (!target) return '牌堆为空'
     const res = removeFromDeck(run.deck, target.id)
     run.log.push(res.ok ? `删牌：牌堆剩 ${run.deck.length} 张` : `删牌失败：${res.error}`)
@@ -1401,9 +1425,9 @@ export type PendingChoice =
     | { kind: 'seal'; label: string; options: SealOption[] }
     | { kind: 'camp'; label: string; options: Array<'heal' | 'remove'> }
     | { kind: 'shop'; label: string; items: ShopItem[] }
-    | { kind: 'deckRemove'; label: string; cards: Card[]; refund?: number; returnToShop?: boolean }
-    | { kind: 'deckUpgrade'; label: string; entries: UpgradeEntry[]; refund?: number; returnToShop?: boolean }
-    | { kind: 'deckAdd'; label: string; pool: Array<{ key: string; label: string }>; refund?: number; returnToShop?: boolean }
+    | { kind: 'deckRemove'; label: string; cards: Card[]; refund?: number; returnToShop?: boolean; shopKey?: string }
+    | { kind: 'deckUpgrade'; label: string; entries: UpgradeEntry[]; refund?: number; returnToShop?: boolean; shopKey?: string }
+    | { kind: 'deckAdd'; label: string; pool: Array<{ key: string; label: string }>; refund?: number; returnToShop?: boolean; shopKey?: string }
 
 /** 当前待选择内容（没有则为 undefined） */
 export function pendingChoice(run: RunState): PendingChoice | undefined {
@@ -1518,6 +1542,11 @@ export function clearPending(run: RunState): void {
     const refund = pending && 'refund' in pending ? pending.refund : undefined
     run.pending = undefined
     if (refund && refund > 0) {
+        // 商店二级选择是「先扣款记售罄、再选牌」：放弃时两者都要撤回，否则删牌次数白白消耗
+        if (pending && 'shopKey' in pending && pending.shopKey) {
+            const soldAt = run.shopBought.lastIndexOf(pending.shopKey)
+            if (soldAt >= 0) run.shopBought.splice(soldAt, 1)
+        }
         run.gold += refund
         run.log.push(`放弃牌堆改造，退回 ${refund} 金币`)
     }
@@ -1774,7 +1803,7 @@ export function buy(run: RunState, key: string): { ok: boolean; text: string } {
             run.deckTrims = 0
             run.pending = {
                 kind: 'deckRemove', label: '商店：选择要移除的牌',
-                cards: deckTrimCards(run), refund: item.price, returnToShop: true,
+                cards: deckTrimCards(run), refund: item.price, returnToShop: true, shopKey: item.key,
             }
             detail = '进入删牌选择'
             break
@@ -1783,7 +1812,7 @@ export function buy(run: RunState, key: string): { ok: boolean; text: string } {
             run.deckTrims = 0
             run.pending = {
                 kind: 'deckAdd', label: '商店：选择要加入的牌',
-                pool: deckAddPool(), refund: item.price, returnToShop: true,
+                pool: deckAddPool(), refund: item.price, returnToShop: true, shopKey: item.key,
             }
             detail = '进入加牌选择'
             break
@@ -1794,7 +1823,7 @@ export function buy(run: RunState, key: string): { ok: boolean; text: string } {
             run.deckTrims = 0
             run.pending = {
                 kind: 'deckUpgrade', label: '商店：选择要升级的牌',
-                entries, refund: item.price, returnToShop: true,
+                entries, refund: item.price, returnToShop: true, shopKey: item.key,
             }
             detail = '进入升级选择'
             break
@@ -1854,12 +1883,23 @@ export function buy(run: RunState, key: string): { ok: boolean; text: string } {
 }
 
 function buyBest(run: RunState): string {
-    const stock = shopStock(run)
-    const affordable = stock.filter(i => !i.sold && i.price <= run.gold)
-    if (affordable.length === 0) return '金币不足，什么都没买'
-    const picked = affordable.sort((a, b) => b.price - a.price)[0]
-    const res = buy(run, picked.key)
-    return res.ok ? res.text : res.text
+    const bought: string[] = []
+    // 非交互（批量自对弈）也要把金币花到买不起为止，而不是进店只买一件就离开
+    for (let guard = 0; guard < 12; guard++) {
+        const stock = shopStock(run)
+        const affordable = stock.filter(i => !i.sold && i.price <= run.gold)
+        if (affordable.length === 0) break
+        const picked = [...affordable].sort((a, b) => b.price - a.price)[0]
+        const res = buy(run, picked.key)
+        if (!res.ok) break
+        bought.push(picked.label)
+        // 删牌 / 升级 / 加牌走二级选择：非交互直接选默认第一项并关闭回店弹窗
+        if (run.pending) {
+            if (run.pending.kind !== 'shop') resolvePending(run, 0)
+            if (run.pending?.kind === 'shop') run.pending = undefined
+        }
+    }
+    return bought.length > 0 ? `购买 ${bought.length} 件：${bought.join('、')}` : '金币不足，什么都没买'
 }
 
 // ── 事件 ──
@@ -1915,7 +1955,8 @@ export function resolveEvent(run: RunState): string {
         }
         run.gold -= GOLD_BY_NODE.event
         if (run.interactive) {
-            run.pending = deckAddChoice(run, '事件：拾得新兵', 3)
+            // 已先扣 30 金币；放弃选牌时经 clearPending 原路退回
+            run.pending = { ...deckAddChoice(run, '事件：拾得新兵', 3), refund: GOLD_BY_NODE.event }
             return '事件：选择要加入的牌'
         }
         return grantDeckAdd(run, '拾得新兵')
@@ -1943,6 +1984,7 @@ export function resolveEvent(run: RunState): string {
 export type BattleReport = {
     outcome: 'win' | 'lose' | 'timeout'
     allyHp?: number[]
+    enemyHp?: number[]
     broken?: number
 }
 
@@ -1951,7 +1993,10 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
     if (!node) return
     const outcome = typeof result === 'boolean' ? (result ? 'win' : 'lose') : result.outcome
     const allyHp = typeof result === 'boolean' ? undefined : result.allyHp
+    const enemyHp = typeof result === 'boolean' ? undefined : result.enemyHp
     const broken = typeof result === 'boolean' ? 0 : (result.broken ?? 0)
+    // 战后奖励与节点随机只由「种子 + 节点进度」决定，不沿用上一场战斗消耗后的全局随机序列
+    setRandomSeed(run.seed + run.nodesCleared * 613 + run.battlesWon * 17 + run.act * 31)
 
     // 消耗品：每场战斗结束扣一次次数，耗尽即损毁
     consumeOneBattle(run)
@@ -1964,7 +2009,8 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
     if (duel && !duel.winner && specialEliteFor(run, node) === 'duel') {
         const allyId = duel.allyAlive[0]
         const hp = allyHp?.[0] ?? (allyId ? duel.allyHp[allyId] ?? 1 : 1)
-        applyDuelResult(duel, outcome === 'win' ? 'warm' : 'cool', hp)
+        const coolHp = enemyHp?.[0]
+        applyDuelResult(duel, outcome === 'win' ? 'warm' : 'cool', hp, coolHp)
         if (allyId) {
             const max = maxHpOf(run, allyId)
             run.teamHp[allyId] = outcome === 'win'
@@ -1995,7 +2041,13 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
     }
     run.brokenCount += broken
 
-    // 难度 0：每场战斗结束后，己方所有武将回复 1 点体力（不超上限）
+    if (outcome !== 'win') {
+        run.defeated = true
+        run.log.push(`战斗失败（${node.kind}）：${outcome === 'timeout' ? '超出轮次上限' : '我方全灭'}`)
+        return
+    }
+
+    // 难度 0：每场战斗胜利后，己方所有武将回复 1 点体力（不超上限）
     if (run.difficulty === 0) {
         const healed: string[] = []
         for (const id of run.roster) {
@@ -2020,12 +2072,6 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
                 run.log.push(`【忍辱负重】【${getGeneralById(lucky)?.name ?? lucky}】体力上限 ${before} → ${after}`)
             }
         }
-    }
-
-    if (outcome !== 'win') {
-        run.defeated = true
-        run.log.push(`战斗失败（${node.kind}）：${outcome === 'timeout' ? '超出轮次上限' : '我方全灭'}`)
-        return
     }
 
     run.battlesWon++
@@ -2109,7 +2155,7 @@ function deckTrimChoice(run: RunState, label: string): PendingChoice {
     return { kind: 'deckRemove', label: `${label}：选择要移除的牌`, cards: deckTrimCards(run) }
 }
 
-function deckAddChoice(run: RunState, label: string, limit = 0): PendingChoice {
+function deckAddChoice(run: RunState, label: string, limit = 0): Extract<PendingChoice, { kind: 'deckAdd' }> {
     let pool = deckAddPool()
     // 事件只给少量候选；用当前随机游标抽取，保证同一存档可复现
     if (limit > 0 && pool.length > limit) pool = shuffleInPlace([...pool]).slice(0, limit)
@@ -2153,18 +2199,18 @@ export function createDuel(run: RunState, enemies: string[]): DuelState {
 }
 
 /** 取下一场 1v1 的对阵；某方无人可上时结算斗将胜负 */
-export function nextDuelBattle(duel: DuelState): { allyId: string; coolId: string; allyHp: number } | undefined {
+export function nextDuelBattle(duel: DuelState): { allyId: string; coolId: string; allyHp: number; coolHp?: number } | undefined {
     const allyId = duel.allyAlive[0]
     const coolId = duel.coolAlive[0]
     if (!allyId || !coolId) {
         duel.winner = allyId ? 'warm' : 'cool'
         return undefined
     }
-    return { allyId, coolId, allyHp: duel.allyHp[allyId] ?? 4 }
+    return { allyId, coolId, allyHp: duel.allyHp[allyId] ?? 4, coolHp: duel.coolHp[coolId] }
 }
 
-/** 结算一场 1v1：我方胜者留场并回复 1 点体力，败者淘汰 */
-export function applyDuelResult(duel: DuelState, winner: 'warm' | 'cool', allyHp: number): void {
+/** 结算一场 1v1：胜者留场并回复 1 点体力，败者淘汰；双方各自保留剩余体力 */
+export function applyDuelResult(duel: DuelState, winner: 'warm' | 'cool', allyHp: number, coolHp?: number): void {
     if (duel.winner) return
     const allyId = duel.allyAlive[0]
     const coolId = duel.coolAlive[0]
@@ -2174,6 +2220,7 @@ export function applyDuelResult(duel: DuelState, winner: 'warm' | 'cool', allyHp
         duel.allyHp[allyId] = Math.max(1, allyHp) + 1
         duel.coolAlive.shift()
     } else {
+        duel.coolHp[coolId] = Math.max(1, coolHp ?? duel.coolHp[coolId] ?? 1) + 1
         duel.allyAlive.shift()
     }
     if (duel.coolAlive.length === 0) duel.winner = 'warm'

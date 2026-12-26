@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "55d521bc4f9f4bb90fa3c5a5798bcd4edc120d76ec94481cdf7d254825090c54",
+  "sourceHash": "53bc4a12ea3b90e137cf739ccef157c75be224a1465ea9bcc17cdcb64e4ccb16",
   "group": {
     "id": "zhangliao_shan",
     "name": "闪张辽",
@@ -590,6 +590,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「整兵」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「整兵」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -654,7 +657,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

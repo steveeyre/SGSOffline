@@ -3,7 +3,7 @@ schema: 3
 id: liuyao
 name: 刘繇
 status: auto-draft
-sourceHash: 6ce9402c63d133cb14b7cbb1414a24b886213ac923359f1489c079b4b8c413a2
+sourceHash: 81ce3ad51136108165c0086421aa368bf622921c43dfc1ea4584681832e6d5bc
 ---
 
 # 刘繇（liuyao）
@@ -17,7 +17,8 @@ sourceHash: 6ce9402c63d133cb14b7cbb1414a24b886213ac923359f1489c079b4b8c413a2
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`6ce9402c63d1`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`81ce3ad51136`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao_shen
 name: 神张辽
 status: auto-draft
-sourceHash: da7428948a26b1f09fbad70644c4ad8b601e02240f597b286afa9cacf28a5242
+sourceHash: 45df3d68238415f4309becfcbcb6854b956385e0d59dd7ec8f618d1c5422e9a6
 ---
 
 # 神张辽（zhangliao_shen）
@@ -17,7 +17,8 @@ sourceHash: da7428948a26b1f09fbad70644c4ad8b601e02240f597b286afa9cacf28a5242
 - 合并形态数：1
 - 审校优先级：12（变体（神）；无检查引用：止啼）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`da7428948a26`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`45df3d682384`
 - 同族其他技能组（技能组不同，不合并）：[张辽 / 界张辽（zhangliao）](../generals/zhangliao&zhangliao_jie.md)、[谋张辽（zhangliao_mou）](../generals/zhangliao_mou.md)、[闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

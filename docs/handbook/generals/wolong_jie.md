@@ -3,7 +3,7 @@ schema: 3
 id: wolong_jie
 name: 界卧龙诸葛
 status: auto-draft
-sourceHash: 56c2ba04132321a86701415a511ae349509b5846d6676d317f0a6a803a0f4392
+sourceHash: 4b20021d7e47dc86e691eb9cc31f2f81706b1fefe9d85ef329f0823f7183d50c
 ---
 
 # 界卧龙诸葛（wolong_jie）
@@ -17,7 +17,8 @@ sourceHash: 56c2ba04132321a86701415a511ae349509b5846d6676d317f0a6a803a0f4392
 - 合并形态数：1
 - 审校优先级：13（变体（界））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`56c2ba041323`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4b20021d7e47`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

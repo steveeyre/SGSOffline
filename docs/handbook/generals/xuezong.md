@@ -3,7 +3,7 @@ schema: 3
 id: xuezong
 name: 薛综
 status: auto-draft
-sourceHash: c85e51104d14b0711e1f22a30d06c52f3f9380a00ed68e03ebd417cc68c7a133
+sourceHash: 01c7a5a91aa46afc38542f92cff0c9516b92c34b033a837063ec303f4199783a
 ---
 
 # 薛综（xuezong）
@@ -17,7 +17,8 @@ sourceHash: c85e51104d14b0711e1f22a30d06c52f3f9380a00ed68e03ebd417cc68c7a133
 - 合并形态数：1
 - 审校优先级：9（无检查引用：复难；长文本技能：诫训）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c85e51104d14`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`01c7a5a91aa4`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

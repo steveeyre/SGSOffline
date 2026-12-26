@@ -3,7 +3,7 @@ schema: 3
 id: lukang_zu
 name: 族陆康
 status: auto-draft
-sourceHash: c1ded8332242773e4290f27eaabf87cbe008004116819f8d939d875ba67bc74d
+sourceHash: a68ac50a7f325cc8637c9bd57f0990cceadb5aa82e72314d80e4efe21d0ef66a
 ---
 
 # 族陆康（lukang_zu）
@@ -17,7 +17,8 @@ sourceHash: c1ded8332242773e4290f27eaabf87cbe008004116819f8d939d875ba67bc74d
 - 合并形态数：1
 - 审校优先级：11（变体（族））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c1ded8332242`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a68ac50a7f32`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

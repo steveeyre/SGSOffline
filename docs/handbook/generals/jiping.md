@@ -3,7 +3,7 @@ schema: 3
 id: jiping
 name: 吉平
 status: auto-draft
-sourceHash: 0c338b55d8108e67f34d3b6975d1cd6714ad3523004969a62c92b22e7d8ae386
+sourceHash: 410de72bfd87c004d54c39743bcb0f9f293e761e82d4f8a1a522914b2997479c
 ---
 
 # 吉平（jiping）
@@ -17,7 +17,8 @@ sourceHash: 0c338b55d8108e67f34d3b6975d1cd6714ad3523004969a62c92b22e7d8ae386
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0c338b55d810`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`410de72bfd87`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

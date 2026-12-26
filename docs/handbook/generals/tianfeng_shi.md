@@ -3,7 +3,7 @@ schema: 3
 id: tianfeng_shi
 name: 势田丰
 status: auto-draft
-sourceHash: 82122e6c76aa1f7c458708fe75d2db6c9b50e9da4e39520778cf9b85d11fe07a
+sourceHash: 81da24b8e26cfb5919b263b2114b865f685f2da14efed327fae8c656474f82da
 ---
 
 # 势田丰（tianfeng_shi）
@@ -17,7 +17,8 @@ sourceHash: 82122e6c76aa1f7c458708fe75d2db6c9b50e9da4e39520778cf9b85d11fe07a
 - 合并形态数：1
 - 审校优先级：13（变体（势）；长文本技能：死谏）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`82122e6c76aa`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`81da24b8e26c`
 - 同族其他技能组（技能组不同，不合并）：[田丰（tianfeng）](../generals/tianfeng.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

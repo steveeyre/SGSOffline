@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3c6113fcf727fa73a5224dcc5d02ea44a8405ddea8abdd3f39ac0181380a4f89",
+  "sourceHash": "b6289f2595f67c660fe226383faeb51261d45609a0f07460f8a5024757c11d30",
   "group": {
     "id": "yuanshu",
     "name": "袁术",
@@ -269,6 +269,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "袁术 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「倾鼎」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
@@ -304,7 +307,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

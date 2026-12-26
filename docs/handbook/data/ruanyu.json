@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "be217a23408e98c3aaa6ceba7d9a75f55d1e354afa4490ef0d4fbc0a839aa2a3",
+  "sourceHash": "a2c4d4e8bf94bce4f73a9fdda8d3324b808d19035637f8b607eb0e0537524ba8",
   "group": {
     "id": "ruanyu",
     "name": "阮瑀",
@@ -514,6 +514,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「兴作」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「兴作」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -545,7 +548,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

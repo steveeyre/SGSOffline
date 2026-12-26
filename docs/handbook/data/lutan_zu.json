@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4297a93fc310b31e12464273d1dadab2952bf710bf646faadec43c2cc21502bb",
+  "sourceHash": "e601b3811e2dea2829e58c0a71e63e07dbc5562852141678e0470680155d3fe4",
   "group": {
     "id": "lutan_zu",
     "name": "族陆昙",
@@ -540,6 +540,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「款曲」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「款曲」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -578,7 +581,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

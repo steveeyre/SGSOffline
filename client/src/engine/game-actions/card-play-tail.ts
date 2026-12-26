@@ -1263,13 +1263,13 @@ export function useCaseSimayiShenZhiheng(a: SkillUseCaseArgs): { error: string }
 }
 
 
-/** pangtong_lianhuan 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
+/** pangtong_jie_lianhuan 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
 export function useCasePangtongLianhuan(a: SkillUseCaseArgs): { error: string } | void {
     const {
         state, general, data, name, targets, cardIds,
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
-    if (!hasSkill(general, 'pangtong_lianhuan')) return { error: '你没有此技能' }
+    if (!hasSkill(general, 'pangtong_jie_lianhuan')) return { error: '你没有此技能' }
     const lhCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
         : undefined
@@ -1292,11 +1292,11 @@ export function useCasePangtongLianhuan(a: SkillUseCaseArgs): { error: string } 
 }
 
 
-/** pangtong_niepan 的主动技结算：出牌阶段主动发动限定技 */
+/** pangtong_jie_niepan 的主动技结算：出牌阶段主动发动限定技 */
 export function useCasePangtongNiepan(a: SkillUseCaseArgs): { error: string } | void {
     const { state, general, checkLimited } = a
-    if (!hasSkill(general, 'pangtong_niepan')) return { error: '你没有此技能' }
-    const npErr = checkLimited('pangtong_niepan')
+    if (!hasSkill(general, 'pangtong_jie_niepan')) return { error: '你没有此技能' }
+    const npErr = checkLimited('pangtong_jie_niepan')
     if (npErr) return npErr
     if (state.turnPhase !== TurnPhase.ACTION
         || state.activeGeneralIndex !== state.generals.indexOf(general)) {

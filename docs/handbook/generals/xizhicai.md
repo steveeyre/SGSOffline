@@ -3,7 +3,7 @@ schema: 3
 id: xizhicai
 name: 戏志才
 status: auto-draft
-sourceHash: eefd0f7343efcd6a8194d5296d55620d719d1585e7907754e8672bf4d459a7bc
+sourceHash: 17a55fba2097ce8f941ab74c791e0afbc3f2c7503a5f5596283a1f91929df423
 ---
 
 # 戏志才（xizhicai）
@@ -17,7 +17,8 @@ sourceHash: eefd0f7343efcd6a8194d5296d55620d719d1585e7907754e8672bf4d459a7bc
 - 合并形态数：1
 - 审校优先级：10
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`eefd0f7343ef`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`17a55fba2097`
 - 同族其他技能组（技能组不同，不合并）：[谋戏志才（xizhicai_mou）](../generals/xizhicai_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

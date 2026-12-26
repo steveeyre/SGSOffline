@@ -3,7 +3,7 @@ schema: 3
 id: lidian_ji
 name: 骥李典
 status: auto-draft
-sourceHash: 61ac3ab2ce0bd9582f7efdefd3e437b93d4e14afa8ac325afe2fab528a9a8030
+sourceHash: 647469523f9e3ccf5bfe4f2b6711179acfb09bf62c1fa8f960db3446efecdfc9
 ---
 
 # 骥李典（lidian_ji）
@@ -17,7 +17,8 @@ sourceHash: 61ac3ab2ce0bd9582f7efdefd3e437b93d4e14afa8ac325afe2fab528a9a8030
 - 合并形态数：1
 - 审校优先级：8（长文本技能：慨公）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`61ac3ab2ce0b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`647469523f9e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

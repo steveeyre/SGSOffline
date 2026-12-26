@@ -7,13 +7,36 @@
  */
 import { FLAG_HP, battleKindOfRing } from './td-tables'
 import { GOLD_BY_BATTLE } from './td-tables'
-import { createInitialPool, makeGeneralCard, makeSkillCard, oneStarGeneralPool, skillChoices } from './td-cards'
-import { eventGold, generateMap, rngOf, type TdRingMap, type TdStation } from './td-map'
+import {
+    TD_BASE_SPELLS,
+    TD_EQUIPMENT_POOL,
+    TD_EXTRA_HAND_POOL,
+    copyCardInstance,
+    createInitialPool,
+    makeEquipmentCard,
+    makeExtraHandCard,
+    makeGeneralCard,
+    makeSkillCard,
+    makeTacticCard,
+    oneStarGeneralPool,
+    skillChoices,
+    tacticChoices,
+} from './td-cards'
+import {
+    EVENT_CATEGORY_LABEL,
+    eventGold,
+    generateMap,
+    rngOf,
+    type TdEventCategory,
+    type TdRingMap,
+    type TdStation,
+} from './td-map'
 import { createField, type TdFieldState } from './td-battle'
 import { restoreAfterBattle } from './td-pool'
 import { createRoguelikeDeck } from '../Roguelike/roguelike-cards'
-import type { Card } from 'sgsoffline-shared'
-import type { TdCard, TdSkillCard } from './td-types'
+import { rareRecruitPoolIds } from '../Roguelike/roguelike-run'
+import { EquipSlot, type Card } from 'sgsoffline-shared'
+import type { TdCard, TdSkillCard, TdSpellCard } from './td-types'
 import type { TdShop } from './td-shop'
 
 export interface TdDraft {
@@ -139,7 +162,14 @@ export function beginRingField(run: TdRun): TdFieldState {
  * `restoreAfterBattle` 在 `runRing` 里已经执行过一次，这里再调用是幂等的：
  * 第二遍时弃牌堆 / 消耗区 / 手牌都已清空，并回去的只是空集合。
  */
-export function finishRingField(run: TdRun, field: TdFieldState): { cleared: boolean; gold: number } {
+export interface TdRingFinishResult {
+    cleared: boolean
+    gold: number
+    /** 普通 / 精英战斗清空后发的构筑奖励；首领或未清空为 null */
+    reward: TdCard | null
+}
+
+export function finishRingField(run: TdRun, field: TdFieldState): TdRingFinishResult {
     restoreAfterBattle(field)
     const cleared = field.phase === 'cleared'
     const gold = cleared ? GOLD_BY_BATTLE[currentBattleKind(run)] : 0
@@ -154,16 +184,17 @@ export function finishRingField(run: TdRun, field: TdFieldState): { cleared: boo
         run.over = true
         run.won = false
         run.log.push('帅旗耐久归零，单局失败')
-        return { cleared, gold }
+        return { cleared, gold, reward: null }
     }
-    if (!cleared) return { cleared, gold }
+    if (!cleared) return { cleared, gold, reward: null }
 
     run.clearedRings.push(run.ring)
+    const reward = grantBattleReward(run, currentBattleKind(run))
     if (run.ring >= 10) {
         run.over = true
         run.won = true
         run.log.push('第 10 环首领已清空，单局通关')
-        return { cleared, gold }
+        return { cleared, gold, reward }
     }
     run.ring++
     run.branch = null
@@ -171,7 +202,74 @@ export function finishRingField(run: TdRun, field: TdFieldState): { cleared: boo
     // 跨环清掉没选完的宝箱与还没离开的商店，免得下一环复用到上一环的状态
     run.chest = null
     run.shop = null
-    return { cleared, gold }
+    return { cleared, gold, reward }
+}
+
+function pickFrom<T>(items: readonly T[], rng: () => number): T | undefined {
+    if (items.length === 0) return undefined
+    return items[Math.floor(rng() * items.length)]
+}
+
+function equipmentReward(rng: () => number): TdCard | null {
+    const entry = pickFrom(TD_EQUIPMENT_POOL, rng)
+    return entry ? makeEquipmentCard(entry) : null
+}
+
+function extraHandReward(rng: () => number): TdCard | null {
+    const name = pickFrom(TD_EXTRA_HAND_POOL, rng)
+    return name ? makeExtraHandCard(name) : null
+}
+
+function tacticReward(rng: () => number, rareOnly: boolean): TdCard | null {
+    const all = tacticChoices()
+    const rare = all.filter(t => t.rarity === 'rare')
+    const entry = pickFrom(rareOnly && rare.length > 0 ? rare : all, rng)
+    return entry ? makeTacticCard(entry.key) : null
+}
+
+function generalReward(rng: () => number, rare: boolean): TdCard | null {
+    const pool = rare ? rareRecruitPoolIds() : oneStarGeneralPool()
+    const id = pickFrom(pool, rng)
+    return id ? makeGeneralCard(id, 1) : null
+}
+
+function skillReward(rng: () => number): TdCard | null {
+    const choices = skillChoices()
+    const entry = pickFrom(choices, rng)
+    return entry ? makeSkillCard(entry.generalId, entry.skillId) : null
+}
+
+/** 普通 / 精英战斗清空后的构筑奖励（设计稿 §4.1 节点类型；首领不给） */
+function grantBattleReward(run: TdRun, kind: 'normal' | 'elite' | 'boss'): TdCard | null {
+    if (kind === 'boss') return null
+    const rng = rngOf(run.seed, run.ring, 95)
+    let card: TdCard | null
+    if (kind === 'normal') {
+        const roll = Math.floor(rng() * 4)
+        card = roll === 0
+            ? generalReward(rng, false)
+            : roll === 1
+                ? tacticReward(rng, false)
+                : roll === 2
+                    ? equipmentReward(rng)
+                    : extraHandReward(rng)
+    } else {
+        const roll = Math.floor(rng() * 5)
+        card = roll === 0
+            ? skillReward(rng)
+            : roll === 1
+                ? generalReward(rng, true)
+                : roll === 2
+                    ? tacticReward(rng, true)
+                    : roll === 3
+                        ? equipmentReward(rng)
+                        : extraHandReward(rng)
+    }
+    if (card) {
+        run.pool.push(card)
+        run.log.push(`战斗奖励：获得「${card.name}」`)
+    }
+    return card
 }
 
 /** 事件 / 商店等处的金币收支；不允许把金币花成负数 */
@@ -194,6 +292,33 @@ export function takeEventGold(run: TdRun, rng: () => number = rngOf(run.seed, ru
     addGold(run, gold)
     run.log.push(`事件：金币 +${gold}（共 ${run.gold}）`)
     return gold
+}
+
+/** 按事件公开的六类资源小类发一张对应卡；与金币选项并存，不替换事件金币 */
+export function takeEventReward(
+    run: TdRun,
+    category: TdEventCategory,
+    rng: () => number = rngOf(run.seed, run.ring, 94)
+): TdCard | null {
+    let card: TdCard | null = null
+    const moveFamilies = new Set(['yiying', 'tuizhu', 'chefang', 'mingjin'])
+    if (category === 'spellDeploy' || category === 'spellMove') {
+        const spells = TD_BASE_SPELLS.filter(s => moveFamilies.has(s.family) === (category === 'spellMove'))
+        const spell: TdSpellCard | undefined = pickFrom(spells, rng)
+        card = spell ? copyCardInstance(spell) : null
+    } else if (category === 'equipmentWeapon' || category === 'equipmentArmor') {
+        const slot = category === 'equipmentWeapon' ? EquipSlot.WEAPON : EquipSlot.ARMOR
+        const entry = pickFrom(TD_EQUIPMENT_POOL.filter(e => e.slot === slot), rng)
+        card = entry ? makeEquipmentCard(entry) : null
+    } else if (category === 'tactic') {
+        card = tacticReward(rng, false)
+    } else if (category === 'extraHand') {
+        card = extraHandReward(rng)
+    }
+    if (!card) return null
+    run.pool.push(card)
+    run.log.push(`事件：获得「${card.name}」（${EVENT_CATEGORY_LABEL[category]}）`)
+    return card
 }
 
 /** 普通招募：随机 1★ 武将进卡池（同名可重复） */

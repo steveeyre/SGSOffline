@@ -3,7 +3,7 @@ schema: 3
 id: luzhi
 name: 鲁芝
 status: auto-draft
-sourceHash: 493d67c65634518e72c331284de221c12913067ae20fd2fdd11ecfa310dfcd99
+sourceHash: 43a54c07d817b752781f5d18b82da0a4c8c5e3836e9935c5250b5706d04e5fe0
 ---
 
 # 鲁芝（luzhi）
@@ -17,7 +17,8 @@ sourceHash: 493d67c65634518e72c331284de221c12913067ae20fd2fdd11ecfa310dfcd99
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`493d67c65634`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`43a54c07d817`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

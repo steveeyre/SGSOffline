@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a1c9e0ee9733e268c531855e114ed2c65f269212bc1fb61692d36bec95720d42",
+  "sourceHash": "cd63859dfefd0d252f53983870feeb432195e9d52c4d6d221c41282d86d3d762",
   "group": {
     "id": "luoxian_sp",
     "name": "SP罗宪",
@@ -231,6 +231,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「果毅」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -265,7 +268,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

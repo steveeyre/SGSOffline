@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "43506559491dfe2b12a6e7b3377282a18d738f0e433c5c4e1194213bcfe18a1e",
+  "sourceHash": "5b54a9940b97e4a084a8d97a09c69a69b444bd657798a55f920d391410732a02",
   "group": {
     "id": "menghuo_sp",
     "name": "SP孟获",
@@ -312,6 +312,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「蛮王」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「蛮王」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -366,7 +369,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

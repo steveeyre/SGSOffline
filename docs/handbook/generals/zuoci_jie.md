@@ -3,7 +3,7 @@ schema: 3
 id: zuoci_jie
 name: 界左慈
 status: auto-draft
-sourceHash: 0937e0b5b1d105d9c7e9fe3fe2f45f7b67ca0acca0a797c35d4c0c201f0a27f7
+sourceHash: 8bff4fbfcb9d74ebcaad9195a54f81d49d91234656ef885eb4836746e3df92fe
 ---
 
 # 界左慈（zuoci_jie）
@@ -17,7 +17,8 @@ sourceHash: 0937e0b5b1d105d9c7e9fe3fe2f45f7b67ca0acca0a797c35d4c0c201f0a27f7
 - 合并形态数：1
 - 审校优先级：11（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0937e0b5b1d1`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8bff4fbfcb9d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

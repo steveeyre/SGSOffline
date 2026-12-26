@@ -3,7 +3,7 @@ schema: 3
 id: guanlu
 name: 管辂
 status: auto-draft
-sourceHash: 753beb1ffcf61d3171db62f57279e68d1751e73577b6e34fd78110ee40c1b4c5
+sourceHash: 7d58b4e1f588b8d9f76996987c147c322df1cacf4532c9854faf5d641b42b5a2
 ---
 
 # 管辂（guanlu）
@@ -17,7 +17,8 @@ sourceHash: 753beb1ffcf61d3171db62f57279e68d1751e73577b6e34fd78110ee40c1b4c5
 - 合并形态数：1
 - 审校优先级：8（长文本技能：稽疑）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`753beb1ffcf6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7d58b4e1f588`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

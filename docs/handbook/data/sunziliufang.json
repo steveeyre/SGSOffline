@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "389402b11d17c4afee11fadecb56e64c0c1f6609b459deef3f4d770bb5479082",
+  "sourceHash": "1a59fb8c83c0e4718274b8440cb892e5cd53a6a4b42d67edafd2b03ded177adb",
   "group": {
     "id": "sunziliufang",
     "name": "孙资刘放",
@@ -427,6 +427,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「勤慎」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「勤慎」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -453,7 +456,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

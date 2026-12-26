@@ -3,7 +3,7 @@ schema: 3
 id: shu_zhangliang
 name: 数张梁
 status: auto-draft
-sourceHash: 0b1875c788932fc927878d1c09091bcf8d79d2f08cc33357f124be3133c0523f
+sourceHash: b70ccb957c13691faddb9e861528ad6ff46c72733421fe9fab8254834c4a2509
 ---
 
 # 数张梁（shu_zhangliang）
@@ -17,7 +17,8 @@ sourceHash: 0b1875c788932fc927878d1c09091bcf8d79d2f08cc33357f124be3133c0523f
 - 合并形态数：1
 - 审校优先级：6（长文本技能：集军）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0b1875c78893`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b70ccb957c13`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

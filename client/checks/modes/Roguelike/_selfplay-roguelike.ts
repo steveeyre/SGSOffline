@@ -42,7 +42,8 @@ import {
     spawnNextWave,
     victoryLabel,
 } from '../../../src/modes/Roguelike/roguelike-battle'
-import { battleOptionsFor, migrateRun } from '../../../src/modes/Roguelike/roguelike-session'
+import { battleOptionsFor, migrateRun, pendingDuelBattle } from '../../../src/modes/Roguelike/roguelike-session'
+import { setRandomSeed } from '../../../src/engine/rng'
 import {
     addCardToDeck, createRoguelikeDeck, DECK_MIN, removeFromDeck, upgradeDeckCard, upgradesFor,
 } from '../../../src/modes/Roguelike/roguelike-cards'
@@ -133,7 +134,8 @@ for (const c of deck) {
     suitCounts[c.suit] = (suitCounts[c.suit] ?? 0) + 1
     keys.add(`${c.suit}${c.value}`)
 }
-check('四花色各 13 张', Object.values(CardSuit).every(s => suitCounts[s] === 13), suitCounts)
+const physicalSuits = [CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND]
+check('四花色各 13 张', physicalSuits.every(s => suitCounts[s] === 13), suitCounts)
 check('初始牌堆无花色点数重复', keys.size === 52, `${keys.size} 个不同点数`)
 
 const down = removeFromDeck(deck, deck[0].id)
@@ -1639,6 +1641,28 @@ for (let i = 0; i < runs; i++) {
     applyBattleResult(renru, renruNode.id, { outcome: 'win', allyHp: [3] })
     check('忍辱负重胜利后随机提升体力上限',
         (renru.maxHpBonus.sunquan ?? 0) === 1, JSON.stringify(renru.maxHpBonus))
+
+    // 失败不触发「每胜一场」的永久成长
+    const renruLose = createRun(9802, 1, 'sunquan')
+    renruLose.tacticChoices = ['忍辱负重']
+    chooseTactic(renruLose, 0)
+    const loseNode = nextChoices(renruLose)[0]
+    applyBattleResult(renruLose, loseNode.id, { outcome: 'lose', allyHp: [0] })
+    check('忍辱负重失败不提升体力上限',
+        renruLose.defeated && (renruLose.maxHpBonus.sunquan ?? 0) === 0,
+        JSON.stringify(renruLose.maxHpBonus))
+
+    // 战后奖励只由种子与节点决定，不沿用上一场战斗后的全局随机序列
+    const rewardA = createRun(9810, 1, 'sunquan', true)
+    const rewardB = createRun(9810, 1, 'sunquan', true)
+    const nodeA = nextChoices(rewardA)[0]
+    setRandomSeed(12345)
+    applyBattleResult(rewardA, nodeA.id, { outcome: 'win', allyHp: [3] })
+    setRandomSeed(67890)
+    applyBattleResult(rewardB, nodeA.id, { outcome: 'win', allyHp: [3] })
+    check('战后奖励不受此前随机序列影响',
+        JSON.stringify(rewardA.log) === JSON.stringify(rewardB.log) && rewardA.gold === rewardB.gold,
+        `gold=${rewardA.gold}/${rewardB.gold} logLen=${rewardA.log.length}/${rewardB.log.length}`)
 }
 
 // ── 战役：过五关斩六将（波次）/ 斗将 / 特殊精英 ──
@@ -1717,13 +1741,39 @@ for (let i = 0; i < runs; i++) {
             openSpec.deploy?.length === 1 && openSpec.enemies.length === 1
             && openSpec.victory.loseOnBroken === 1,
             { deploy: openSpec.deploy, enemies: openSpec.enemies })
+        // 敌方胜者留场：剩余体力 +1 并带进下一场
+        const coolHpTrial = createRun(duelTrial.seed, 1, 'sunquan')
+        coolHpTrial.roster = ['sunquan', 'guanyu']
+        coolHpTrial.current = duelNode.id
+        const coolHpSpec = battleSpecFor(coolHpTrial, duelNode)
+        const firstEnemy = coolHpSpec.enemies[0]
+        applyBattleResult(coolHpTrial, duelNode.id, { outcome: 'lose', allyHp: [0], enemyHp: [2] })
+        const coolPair = nextDuelBattle(coolHpTrial.duel!)
+        check('斗将敌方胜者留场并继承剩余体力（2→+1）',
+            coolPair?.coolId === firstEnemy && coolPair?.allyId === 'guanyu' && coolPair?.coolHp === 3,
+            { pair: coolPair, want: firstEnemy })
+        check('斗将下一场把敌方剩余体力传进建局参数',
+            battleSpecFor(coolHpTrial, duelNode).startEnemyHp?.[0] === 3,
+            JSON.stringify(battleSpecFor(coolHpTrial, duelNode).startEnemyHp))
         const order = [...(duelTrial.duel?.coolAlive ?? [])]
         for (let i = 0; i < order.length; i++) {
             const spec = i === 0 ? openSpec : continueDuel(duelTrial)
             check(`斗将第 ${i + 1} 场按队列对位`,
                 spec?.enemies[0] === order[i], { got: spec?.enemies, want: order[i] })
             applyBattleResult(duelTrial, duelNode.id, { outcome: 'win', allyHp: [2] })
+            if (i < order.length - 1) {
+                const pending = pendingDuelBattle(duelTrial)
+                check(`斗将第 ${i + 1} 场后仍可继续下一场`,
+                    pending?.nodeId === duelNode.id && pending?.spec.enemies[0] === order[i + 1],
+                    { pending: pending?.spec.enemies, want: order[i + 1] })
+                check(`斗将第 ${i + 1} 场后地图锁住不跳过节点`,
+                    nextChoices(duelTrial).length === 0,
+                    `next=${nextChoices(duelTrial).length}`)
+            }
         }
+        check('斗将连环打完后不再挂起继续战斗',
+            pendingDuelBattle(duelTrial) === undefined,
+            pendingDuelBattle(duelTrial)?.spec.enemies.join(','))
         check('斗将连胜后按精英结算并清空队列',
             duelTrial.duel === undefined && duelTrial.battlesWon === 1
             && duelTrial.defeated === false,
@@ -2723,7 +2773,12 @@ for (let i = 0; i < runs; i++) {
         String(shop.pending?.kind) === 'deckRemove' && shop.gold === 500 - PRICES.removeFirst, text)
     clearPending(shop)
     check('放弃改造退回金币并回到商店',
-        shop.gold === 500 && shop.pending?.kind === 'shop', shop.gold)
+        shop.gold === 500 && shop.pending?.kind === 'shop' && !shop.shopBought.includes('remove'),
+        `${shop.gold} bought=${shop.shopBought.join(',')}`)
+    const again = buy(shop, 'remove')
+    check('放弃删牌后再次购买仍按首单八折',
+        again.ok && shop.gold === 500 - PRICES.removeFirst, `${again.text} gold=${shop.gold}`)
+    clearPending(shop)
 }
 {
     // 第三幕首领胜利即通关

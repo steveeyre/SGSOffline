@@ -3,7 +3,7 @@ schema: 3
 id: zhenji_shan
 name: 闪甄姬
 status: auto-draft
-sourceHash: 43a713f6040a96b2a5389eefc1687d9c7f94770740823e7e1ca892354c023c40
+sourceHash: ffeee4960dee78f02c7cbcc16a2e0290bae4a92b0f6a44d1de06d108b62fb34a
 ---
 
 # 闪甄姬（zhenji_shan）
@@ -17,7 +17,8 @@ sourceHash: 43a713f6040a96b2a5389eefc1687d9c7f94770740823e7e1ca892354c023c40
 - 合并形态数：1
 - 审校优先级：9（变体（闪））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`43a713f6040a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ffeee4960dee`
 - 同族其他技能组（技能组不同，不合并）：[甄姬 / 界甄姬（zhenji）](../generals/zhenji&zhenji_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

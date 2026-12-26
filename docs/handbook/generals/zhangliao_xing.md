@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao_xing
 name: 星张辽
 status: auto-draft
-sourceHash: b6e747ffb91608da0cbef3102d25c5f648d36578b3f03ffde5657b1bd63438b2
+sourceHash: d716f722f52e66aca81293f3d67474a65a60f39b51767cd754d11a256abd4cb5
 ---
 
 # 星张辽（zhangliao_xing）
@@ -17,7 +17,8 @@ sourceHash: b6e747ffb91608da0cbef3102d25c5f648d36578b3f03ffde5657b1bd63438b2
 - 合并形态数：1
 - 审校优先级：2
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b6e747ffb916`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`d716f722f52e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

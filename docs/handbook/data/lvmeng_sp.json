@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "edd497d879b16e286c506fbfad69a05b653c76eba98b5ed78c541a2c79a3520e",
+  "sourceHash": "a436e49cd738f0ea8e7d4a60414739e3c44c368864f087d2fe68377bf914c1dc",
   "group": {
     "id": "lvmeng_sp",
     "name": "SP吕蒙",
@@ -591,6 +591,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「克己」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「克己」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -642,7 +645,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

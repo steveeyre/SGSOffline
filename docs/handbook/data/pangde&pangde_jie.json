@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1d1148e4e1d1da161fc0f40b28c233acd1f37508b2e04b86ac3bc81e325d1a2b",
+  "sourceHash": "ef81f5a056d7831e0753fb88957b45d1ab3b24c34ef14e7e20fb2953c2060259",
   "group": {
     "id": "pangde",
     "name": "庞德 / 界庞德",
@@ -898,6 +898,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「鞬出」上的文本/数值不同（涉及 庞德、界庞德）：哪些操作可共用、哪些必须按形态分开？",
     "「鞬出」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -932,7 +935,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

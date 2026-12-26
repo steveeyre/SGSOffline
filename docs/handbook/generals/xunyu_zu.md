@@ -3,7 +3,7 @@ schema: 3
 id: xunyu_zu
 name: 族荀彧
 status: auto-draft
-sourceHash: d93b2c31f62e8cda355e3dd8c5d4d18c033135619b3ef05daff5dcfa436853b5
+sourceHash: 403bec27593d978c857f290c495621f60c8e338d6e784bf0ac5ad07b7a45ada6
 ---
 
 # 族荀彧（xunyu_zu）
@@ -17,7 +17,8 @@ sourceHash: d93b2c31f62e8cda355e3dd8c5d4d18c033135619b3ef05daff5dcfa436853b5
 - 合并形态数：1
 - 审校优先级：15（变体（族）；长文本技能：定安）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d93b2c31f62e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`403bec27593d`
 - 同族其他技能组（技能组不同，不合并）：[界荀彧（xunyu）](../generals/xunyu.md)、[SP荀彧（xunyu_sp）](../generals/xunyu_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

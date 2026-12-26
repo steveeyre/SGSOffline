@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "94f57b8ef68cc7ec6c82d7cabf2ac2ab00041bc1d0f9031d2d5586dbbb598384",
+  "sourceHash": "04c93e9b8d8dcd72d210715ae82941230e6b8fbe23d7bafd23de2f3dfde9118a",
   "group": {
     "id": "taishici_sp",
     "name": "SP太史慈",
@@ -467,6 +467,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「振锋」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「振锋」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -512,7 +515,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

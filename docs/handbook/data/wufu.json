@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "34a3a3856094ea1c6ed20ed7a8f5099d63f740ed209e53fc1f62c7ff02288efb",
+  "sourceHash": "ce3daa7f2e82e0927b23ab2bfe557a934f7a81084bba0a5d6465a09d28667fac",
   "group": {
     "id": "wufu",
     "name": "伍孚",
@@ -489,6 +489,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「忠锷」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「忠锷」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -526,7 +529,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

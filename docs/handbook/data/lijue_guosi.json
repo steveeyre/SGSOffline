@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ffb23e31255e9ce729043dd357b4e3c6443e42a0efbc00d03c3d2d626ba7a2a9",
+  "sourceHash": "8def1f3c953fc7265e07849ee3da9074260793642f70e6f408db0256e56c9025",
   "group": {
     "id": "lijue_guosi",
     "name": "李傕郭汜",
@@ -286,6 +286,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「凶算」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「凶算」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -315,7 +318,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

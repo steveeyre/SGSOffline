@@ -3,7 +3,7 @@ schema: 3
 id: zhongyan
 name: 钟琰
 status: auto-draft
-sourceHash: cec7e3e666677c223e1663ee8423dfa919bd02f00bc22a10447dd743cb6d157c
+sourceHash: aea5239843b7fd5205c223b04bed583c45f90b7f1a4e5bd3371e4b23d30de16d
 ---
 
 # 钟琰（zhongyan）
@@ -17,7 +17,8 @@ sourceHash: cec7e3e666677c223e1663ee8423dfa919bd02f00bc22a10447dd743cb6d157c
 - 合并形态数：1
 - 审校优先级：21（特殊/未分类流派；长文本技能：博览；无检查引用：仪法）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cec7e3e66667`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`aea5239843b7`
 - 同族其他技能组（技能组不同，不合并）：[族钟琰（zhongyan_zu）](../generals/zhongyan_zu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

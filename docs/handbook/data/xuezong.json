@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c85e51104d14b0711e1f22a30d06c52f3f9380a00ed68e03ebd417cc68c7a133",
+  "sourceHash": "01c7a5a91aa46afc38542f92cff0c9516b92c34b033a837063ec303f4199783a",
   "group": {
     "id": "xuezong",
     "name": "薛综",
@@ -440,6 +440,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「诫训」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「诫训」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -471,7 +474,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

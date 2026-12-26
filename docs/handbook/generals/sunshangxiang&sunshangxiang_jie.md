@@ -3,7 +3,7 @@ schema: 3
 id: sunshangxiang
 name: 孙尚香 / 界孙尚香
 status: auto-draft
-sourceHash: f5f7cc7e517876ad09de5932ab7b2eb0e7470efd68b2db65092cd55a995d2d44
+sourceHash: 7837f2045487182945822c14a70bd28b7dbf1e47c163ceb928c67dc41d788ee7
 ---
 
 # 孙尚香 / 界孙尚香（sunshangxiang）
@@ -16,16 +16,14 @@ sourceHash: f5f7cc7e517876ad09de5932ab7b2eb0e7470efd68b2db65092cd55a995d2d44
 - 定位：回复
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f5f7cc7e5178`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`7837f2045487`
 - 同族其他技能组（技能组不同，不合并）：[SP孙尚香（sunshangxiang_sp）](../generals/sunshangxiang_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「结姻、枭姬」上的文本/数值不同（涉及 界孙尚香、孙尚香）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **发动时机 · 结姻**：「结姻」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
-- [ ] **代价取舍 · 结姻**：「结姻」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-- [ ] **补牌分配 · 枭姬**：「枭姬」补牌后的资源分配：优先给谁、自己留多少防御？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/sunshangxiang.json`。
 
 ## 成员一览
 
@@ -44,7 +42,7 @@ sourceHash: f5f7cc7e517876ad09de5932ab7b2eb0e7470efd68b2db65092cd55a995d2d44
 - 孙尚香（sunshangxiang） · `sunshangxiang_jieyin`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可弃置两张手牌并选择一名已受伤的男性角色，你与其各回复1点体力。
   - 引用：实现 5 处（`src/engine/game-actions/skill-use.ts`×4、`src/modes/FightTheLandlord/landlord-draft.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×2）；检查 5 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4.ts`×2、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 枭姬（sunshangxiang_xiaoji）
 
@@ -54,7 +52,21 @@ sourceHash: f5f7cc7e517876ad09de5932ab7b2eb0e7470efd68b2db65092cd55a995d2d44
 - 孙尚香（sunshangxiang） · `sunshangxiang_xiaoji`（被动技（passive）；on_lose_equip）
   - 权威描述：当你失去装备区里的一张牌时，你可摸两张牌。
   - 引用：实现 14 处（`src/engine/general-meta.ts`×7、`src/engine/game-actions/base.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 5 处（`src/engine/ai-synergy.ts`×3、`src/engine/ai-keep.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-engine-rules.ts`×2、`checks/modes/_checks-oddity.ts`×2、`checks/engine/_checks-core.ts`×1 等 5 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 结姻：找已受伤的男性核心/自己，标孙尚香弃1手牌或把装备置入其装备区，体力高者摸1、体力低者回复1；给装备能同时触发枭姬思路（失去装备），但要算清自己防御。
+- 界孙尚香：结姻改为弃2张手牌令自己与一名已受伤男性各回复1；优先救残血核心/自己，手牌不够2张时不要强求，别把闪桃全弃掉。
+- 枭姬：失去装备区牌摸2，换装/被拆/主动顶装备都能触发；有装备时先后顺序想清楚——先挂低价值装备再换关键装备，或主动用顺手/过河拆自己装备？不要为摸2拆关键防具送命。
+- 留牌：4血/3血身板但结姻消耗手牌，回合外保留闪/桃；装备区保持1件可失去的装备，防被拆后断防御。
+- 配合：男性补牌/给装备队友（刘备、鲁肃、孙坚等）可让结姻更稳定；枭姬怕被拆装备，关键防具被集火时先保命。
+- 界孙尚香结姻不依赖装备，弃2手牌回2血（自己和受伤男性），手牌紧张时优先救核心/自己。
+- 枭姬摸2后手牌溢出，回合内可先用牌再顶装备，减少弃牌损失。
+
+来源：[孙尚香使用攻略（三国杀官方社区）](https://club.sanguosha.com/thread-11298-1-1.html)、[界孙尚香玩法介绍（三国杀移动版官网）](https://www.sanguosha.cn/pc/hero-detail-222.html)
 
 ## 已内化通用口径（无需逐条确认）
 

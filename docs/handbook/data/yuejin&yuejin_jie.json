@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4b3bfa729caeeb2297d85dd8804917bb756c3d7b8c057203f66eacf97fd7fb2e",
+  "sourceHash": "8e92b90327dc83e8e2eb48d8fc12408bd3a1af93ab26df6ec7c2bf7be47f94dd",
   "group": {
     "id": "yuejin",
     "name": "乐进 / 界乐进",
@@ -684,6 +684,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「骁果」上的文本/数值不同（涉及 界乐进、乐进）：哪些操作可共用、哪些必须按形态分开？",
     "「骁果」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -721,7 +724,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

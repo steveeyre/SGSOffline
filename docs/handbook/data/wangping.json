@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e8ce95ed31402bb8e17c2cc3fe2e9888fd1f435e00eddaca28e7d40332b14ec7",
+  "sourceHash": "ab4dba53e6600ec3ec5e0102820845ba9fd83505c36b8f0f32b336b555fb517d",
   "group": {
     "id": "wangping",
     "name": "王平",
@@ -476,6 +476,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「飞军」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「飞军」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -509,7 +512,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: zhanghu
 name: 张虎
 status: auto-draft
-sourceHash: d7f56f1fced5407f8982552f5a0b364f8e061b4472a724f2077c2195035a82cc
+sourceHash: f357f0e8569d50da0beba589ded11d93476218519d7ad820c684121da24713b0
 ---
 
 # 张虎（zhanghu）
@@ -17,7 +17,8 @@ sourceHash: d7f56f1fced5407f8982552f5a0b364f8e061b4472a724f2077c2195035a82cc
 - 合并形态数：1
 - 审校优先级：8（长文本技能：同援）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d7f56f1fced5`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f357f0e8569d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

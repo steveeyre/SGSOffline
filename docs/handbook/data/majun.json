@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e77c25d75daeb6af76c33974d61bf6d40490a61787c62eda4c0130de4028c90e",
+  "sourceHash": "b917b5b5d0ac87524b480afb6b1088c327793e894cfac22a17ac22ae449371b3",
   "group": {
     "id": "majun",
     "name": "马钧",
@@ -277,6 +277,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "马钧 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「巧思」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -307,7 +310,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

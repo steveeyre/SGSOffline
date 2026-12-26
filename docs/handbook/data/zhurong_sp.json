@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5da10a455f255a4343a50b833f3b7e9c3375d10be73ddc94ff0cc54cb80065ac",
+  "sourceHash": "835a795b3e920cb35b4685ce074233ef53e7de03a91cbf20073cfb6a1c6ab41d",
   "group": {
     "id": "zhurong_sp",
     "name": "SP祝融",
@@ -523,6 +523,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「蛮后」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「蛮后」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -575,7 +578,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

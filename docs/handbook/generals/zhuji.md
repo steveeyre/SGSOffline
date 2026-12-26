@@ -3,7 +3,7 @@ schema: 3
 id: zhuji
 name: 朱绩
 status: auto-draft
-sourceHash: 74a3887c336b4725f2daa55e61a17dfa4738ed8886622b5c1fcb07fb28a6b5ef
+sourceHash: 80e8d72560ad8a59c7411f85b29af2e0d01e1834f3fde9cac270fac00496976a
 ---
 
 # 朱绩（zhuji）
@@ -17,7 +17,8 @@ sourceHash: 74a3887c336b4725f2daa55e61a17dfa4738ed8886622b5c1fcb07fb28a6b5ef
 - 合并形态数：1
 - 审校优先级：12（长文本技能：竭逐；长文本技能：还施）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`74a3887c336b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`80e8d72560ad`
 - 同族其他技能组（技能组不同，不合并）：[SP朱绩（zhuji_sp）](../generals/zhuji_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

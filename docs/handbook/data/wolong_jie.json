@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "56c2ba04132321a86701415a511ae349509b5846d6676d317f0a6a803a0f4392",
+  "sourceHash": "4b20021d7e47dc86e691eb9cc31f2f81706b1fefe9d85ef329f0823f7183d50c",
   "group": {
     "id": "wolong_jie",
     "name": "界卧龙诸葛",
@@ -794,6 +794,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「八阵」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「藏拙」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -826,7 +829,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

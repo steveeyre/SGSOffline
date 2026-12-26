@@ -3,7 +3,7 @@ schema: 3
 id: zhonghui_zu
 name: 族钟会
 status: auto-draft
-sourceHash: eef5f670e61955402f33e9d19ec60d46494fca5d5fb432ef13033209f7f4a5df
+sourceHash: 508d2f6135d096ec156ad47ad33967322806b7603a434a02c75dd68905d554ad
 ---
 
 # 族钟会（zhonghui_zu）
@@ -17,7 +17,8 @@ sourceHash: eef5f670e61955402f33e9d19ec60d46494fca5d5fb432ef13033209f7f4a5df
 - 合并形态数：1
 - 审校优先级：18（变体（族）；长文本技能：迂志；无检查引用：保族）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`eef5f670e619`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`508d2f6135d0`
 - 同族其他技能组（技能组不同，不合并）：[界钟会（zhonghui_jie）](../generals/zhonghui_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

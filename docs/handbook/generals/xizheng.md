@@ -3,7 +3,7 @@ schema: 3
 id: xizheng
 name: 郤正
 status: auto-draft
-sourceHash: 935b2632538c1e4fee1801dc3d549231fed4a52d8f08f665fa483ba8276f7f63
+sourceHash: 7a46b0733f7167971ceaf98b55cb74a87dbc9c3e78554d513693a3b51f4bd4b7
 ---
 
 # 郤正（xizheng）
@@ -17,7 +17,8 @@ sourceHash: 935b2632538c1e4fee1801dc3d549231fed4a52d8f08f665fa483ba8276f7f63
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`935b2632538c`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7a46b0733f71`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

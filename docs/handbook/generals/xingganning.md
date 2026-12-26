@@ -3,7 +3,7 @@ schema: 3
 id: xingganning
 name: 星甘宁
 status: auto-draft
-sourceHash: 8284f45fc12bbc0d93b13cf18f7f4f435001bdd8976e822801bd806697b935bd
+sourceHash: da15c7b00e91b03937c48f854bdff9f2cc3ac8a7fbc5cb645fb85c365327f9fb
 ---
 
 # 星甘宁（xingganning）
@@ -17,7 +17,8 @@ sourceHash: 8284f45fc12bbc0d93b13cf18f7f4f435001bdd8976e822801bd806697b935bd
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`8284f45fc12b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`da15c7b00e91`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

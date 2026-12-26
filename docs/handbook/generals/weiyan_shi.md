@@ -3,7 +3,7 @@ schema: 3
 id: weiyan_shi
 name: 势魏延
 status: auto-draft
-sourceHash: 514fb764df1f7238c365da36e5d623a42bb922d36574021a5fb6db80cda27368
+sourceHash: 032e62a55209c435e99fbb2854b0facac6fe831f2df6bc9063660b46e1dc84f5
 ---
 
 # 势魏延（weiyan_shi）
@@ -17,7 +17,8 @@ sourceHash: 514fb764df1f7238c365da36e5d623a42bb922d36574021a5fb6db80cda27368
 - 合并形态数：1
 - 审校优先级：9（变体（势））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`514fb764df1f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`032e62a55209`
 - 同族其他技能组（技能组不同，不合并）：[魏延（weiyan）](../generals/weiyan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

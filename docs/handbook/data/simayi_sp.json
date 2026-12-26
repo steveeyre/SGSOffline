@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c643ff6525c6141e8a45dc46278689a67d1606e550202fd2845825ab688c993e",
+  "sourceHash": "536392b99232ef4b3ba7647d285f29d0d421feff274f2beb3acf04165b1f9231",
   "group": {
     "id": "simayi_sp",
     "name": "SP司马懿",
@@ -479,6 +479,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「蓄逆」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
   ],
@@ -532,7 +535,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

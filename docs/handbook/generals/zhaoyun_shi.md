@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_shi
 name: 势赵云
 status: auto-draft
-sourceHash: 67eea8bb246ea5ffce2a6094a1d36fb4d43b2ce5095b24af12c77eca209499b7
+sourceHash: a8a044e32586290e97cc8b3fca69dcfa09d518d4420275b906346f20e0a7cffd
 ---
 
 # 势赵云（zhaoyun_shi）
@@ -17,7 +17,8 @@ sourceHash: 67eea8bb246ea5ffce2a6094a1d36fb4d43b2ce5095b24af12c77eca209499b7
 - 合并形态数：1
 - 审校优先级：12（变体（势）；无检查引用：武翊）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`67eea8bb246e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a8a044e32586`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

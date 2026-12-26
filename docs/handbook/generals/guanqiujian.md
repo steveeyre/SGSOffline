@@ -3,7 +3,7 @@ schema: 3
 id: guanqiujian
 name: 毌丘俭
 status: auto-draft
-sourceHash: 172b393b143915623577b90009a884cc17345bfcd5bea227d8b9a3e84d095dca
+sourceHash: 764096c0576dee524ac3495c0f5360554430d82342aee966a49472f13cbb0dd9
 ---
 
 # 毌丘俭（guanqiujian）
@@ -17,7 +17,8 @@ sourceHash: 172b393b143915623577b90009a884cc17345bfcd5bea227d8b9a3e84d095dca
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`172b393b1439`
+- 攻略内化：4 条操作逻辑
+- 本文件源哈希：`764096c0576d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -44,6 +45,17 @@ sourceHash: 172b393b143915623577b90009a884cc17345bfcd5bea227d8b9a3e84d095dca
   - 权威描述：觉醒技，准备阶段，若“荣”数不小于3且有角色已死亡，你摸等同于“荣”数张牌，且可以用若干张手牌替换等量的“荣”，然后你减少1点体力上限并获得技能“清侧”。
   - 引用：实现 7 处（`src/engine/game-actions/respond-target-pick.ts`×2、`src/engine/turn-start-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 3 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-taunt.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-4b.ts`×6、`checks/repo/_skill-polarity-check.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 征荣：使用伤害牌指定目标后，可将其中一名手牌数不小于你的目标角色的一张牌置于武将牌上称为“荣”；优先拿手牌多的敌方核心，攒“荣”为觉醒做准备。
+- 鸿举：觉醒技，准备阶段若“荣”≥3且场上有角色已死亡，摸等同“荣”数张牌，可用若干张手牌替换等量“荣”，减1点体力上限并获得清侧。
+- 清侧：出牌阶段移去一张“荣”，然后弃置场上一张牌；优先拆敌方装备区牌与判定区延时锦囊，觉醒前注意不要拉太多仇恨被集火。
+- 觉醒前靠征荣边输出边拆迁，平稳攒满3个“荣”；觉醒后清侧拆牌配合征荣迅速拉大牌差，注意自身容易被集火。
+
+来源：[毌丘俭攻略（征荣/鸿举/清侧）（站点：三国杀移动版官网攻略中心）](https://www.sanguosha.cn/pc/guide-info-120.html)、[三国杀:毌丘俭 武将词条（站点：萌娘百科）](https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E6%AF%8C%E4%B8%98%E4%BF%AD)
 
 ## 已内化通用口径（无需逐条确认）
 

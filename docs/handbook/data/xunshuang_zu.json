@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4d89ba8d16461af7ad46a45f230c433f96c0a81a9c01a044c1d5b35a1573ae06",
+  "sourceHash": "6483bc770db45ccb967cabbb51d1c48c8c0d9ff7f7a0fc13393fb5040b31ce36",
   "group": {
     "id": "xunshuang_zu",
     "name": "族荀爽",
@@ -661,6 +661,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「耽道」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
@@ -694,7 +697,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

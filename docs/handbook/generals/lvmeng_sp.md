@@ -3,7 +3,7 @@ schema: 3
 id: lvmeng_sp
 name: SP吕蒙
 status: auto-draft
-sourceHash: edd497d879b16e286c506fbfad69a05b653c76eba98b5ed78c541a2c79a3520e
+sourceHash: a436e49cd738f0ea8e7d4a60414739e3c44c368864f087d2fe68377bf914c1dc
 ---
 
 # SP吕蒙（lvmeng_sp）
@@ -17,7 +17,8 @@ sourceHash: edd497d879b16e286c506fbfad69a05b653c76eba98b5ed78c541a2c79a3520e
 - 合并形态数：1
 - 审校优先级：16（变体（SP）；无检查引用：克己）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`edd497d879b1`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a436e49cd738`
 - 同族其他技能组（技能组不同，不合并）：[界吕蒙（lvmeng_jie）](../generals/lvmeng_jie.md)、[谋吕蒙（lvmeng_mou）](../generals/lvmeng_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "82122e6c76aa1f7c458708fe75d2db6c9b50e9da4e39520778cf9b85d11fe07a",
+  "sourceHash": "81da24b8e26cfb5919b263b2114b865f685f2da14efed327fae8c656474f82da",
   "group": {
     "id": "tianfeng_shi",
     "name": "势田丰",
@@ -537,6 +537,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「刚鲠」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「刚鲠」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -581,7 +584,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

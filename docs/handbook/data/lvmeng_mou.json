@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "be797d337725d1bfb113d5002b459c24dcd7c4d3c9dbd4d5d488f6df0b2e5956",
+  "sourceHash": "43756499f931aff479353e8acb8fe3c2d4989dba1ae5f50c68c114bbf5841cd0",
   "group": {
     "id": "lvmeng_mou",
     "name": "谋吕蒙",
@@ -473,6 +473,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「英博」的给牌/分配目标：给谁、给什么、自己至少留几张？"
   ],
@@ -524,7 +527,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

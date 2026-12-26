@@ -3,7 +3,7 @@ schema: 3
 id: zhangjiao_shan
 name: 闪张角
 status: auto-draft
-sourceHash: 21c07a5f819e0a429914e24c8f3ca7b869298f08a281c9e29f98f7a7beddb6dd
+sourceHash: 7a73e0cf6443cdddd9af7608025db8e6be003f384576358bd979941f9f64d869
 ---
 
 # 闪张角（zhangjiao_shan）
@@ -17,7 +17,8 @@ sourceHash: 21c07a5f819e0a429914e24c8f3ca7b869298f08a281c9e29f98f7a7beddb6dd
 - 合并形态数：1
 - 审校优先级：18（变体（闪）；无检查引用：相濡；无检查引用：悟道；无检查引用：惊雷）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`21c07a5f819e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7a73e0cf6443`
 - 同族其他技能组（技能组不同，不合并）：[张角 / 界张角（zhangjiao）](../generals/zhangjiao&zhangjiao_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

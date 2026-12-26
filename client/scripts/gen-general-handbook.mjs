@@ -1188,7 +1188,32 @@ function buildGroupFacts(group, factsById, ctx) {
         }
     }
     const ruleCandidates = [...ruleMap.values()]
-    const advancedItems = buildAdvancedItems(memberFacts, skills)
+    const guides = Array.isArray(annotation?.guides)
+        ? annotation.guides
+            .filter((entry) => entry && Array.isArray(entry.rules) && entry.rules.length)
+            .map((entry) => ({
+                title: typeof entry.title === 'string' && entry.title.trim() ? entry.title.trim() : '武将攻略',
+                source: typeof entry.source === 'string' ? entry.source.trim() : '',
+                rules: entry.rules.filter((rule) => typeof rule === 'string' && rule.trim()).map((rule) => rule.trim()),
+                covers: Array.isArray(entry.covers) ? entry.covers.filter((k) => typeof k === 'string') : [],
+            }))
+        : []
+    const guideRules = []
+    const guideSources = []
+    const guideCovers = new Set()
+    for (const guide of guides) {
+        for (const rule of guide.rules) {
+            if (!guideRules.includes(rule)) guideRules.push(rule)
+        }
+        if (guide.source && !guideSources.some((item) => item.source === guide.source)) {
+            guideSources.push({ title: guide.title, source: guide.source })
+        }
+        for (const cover of guide.covers) guideCovers.add(cover)
+    }
+    const allAdvancedItems = buildAdvancedItems(memberFacts, skills)
+    const advancedItems = guideCovers.has('*')
+        ? []
+        : allAdvancedItems.filter((item) => !guideCovers.has(item.kind) && !guideCovers.has(`${item.kind}·${item.skill ?? ''}`))
     const reviewQuestions = advancedItems.map((item) => item.text)
     const combinedText = memberFacts.map((member) => [
         member.general.name,
@@ -1210,6 +1235,7 @@ function buildGroupFacts(group, factsById, ctx) {
         status: annotation?.status ?? (allMembersReviewed ? 'reviewed' : 'auto-draft'),
         confirmedRules: Array.isArray(annotation?.confirmedRules) ? annotation.confirmedRules : [],
         notes: typeof annotation?.notes === 'string' ? annotation.notes : '',
+        guides,
     }
     const core = {
         group: { id: group.id, family: group.family, primaryId: group.primaryId, memberIds: group.memberIds },
@@ -1250,6 +1276,9 @@ function buildGroupFacts(group, factsById, ctx) {
         skills,
         ruleCandidates,
         advancedItems,
+        guides,
+        guideRules,
+        guideSources,
         reviewQuestions,
         commonTopicIds,
         familyGroups: group.familyGroups ?? [],
@@ -1264,7 +1293,7 @@ function buildGroupFacts(group, factsById, ctx) {
 }
 
 function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
-    const { group, members, skills, ruleCandidates, advancedItems = [], review, commonTopicIds, familyGroups } = facts
+    const { group, members, skills, ruleCandidates, advancedItems = [], guideRules = [], guideSources = [], review, commonTopicIds, familyGroups } = facts
     const lines = []
     lines.push('---')
     lines.push(`schema: ${facts.schema}`)
@@ -1288,6 +1317,7 @@ function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
     lines.push(`- 合并形态数：${members.length}`)
     lines.push(`- 审校优先级：${facts.reviewScore}${facts.reviewReasons.length ? `（${facts.reviewReasons.join('；')}）` : ''}`)
     lines.push(`- 需作者确认：${advancedItems.length ? `${advancedItems.length} 项进阶操作 / 定位疑点（见下）` : '无必须确认项（基础口径已内化）'}`)
+    lines.push(`- 攻略内化：${guideRules.length ? `${guideRules.length} 条操作逻辑` : '暂无（待批次检索）'}`)
     lines.push(`- 本文件源哈希：\`${facts.sourceHash.slice(0, 12)}\``)
     const siblings = familyGroups.filter((item) => item.id !== group.id)
     if (siblings.length) {
@@ -1335,7 +1365,20 @@ function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
             lines.push(`  - 引用：实现 ${variant.refs.implRefs} 处（${refsSummary(variant.refs.implFiles)}）；AI ${variant.refs.aiRefs} 处（${refsSummary(variant.refs.aiFiles)}）；检查 ${variant.refs.checkRefs} 处（${refsSummary(variant.refs.checkFiles)}）；登记：${variant.refs.registered ? '是' : '否'}`)
         }
         const allTexts = [...new Set(entry.variants.flatMap((variant) => variant.descriptions))]
-        lines.push(`- 文本一致性：${allTexts.length > 1 ? `存在 ${allTexts.length} 种不同描述（差异见上方“需作者确认”）` : '一致'}`)
+        lines.push(`- 文本一致性：${allTexts.length > 1 ? `存在 ${allTexts.length} 种不同描述` : '一致'}`)
+        lines.push('')
+    }
+    if (guideRules.length) {
+        lines.push('## 专属操作逻辑（攻略内化）')
+        lines.push('')
+        lines.push('> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。')
+        lines.push('')
+        for (const rule of guideRules) lines.push(`- ${rule}`)
+        if (guideSources.length) {
+            const sourceText = guideSources.map((item) => `[${item.title}](${item.source})`).join('、')
+            lines.push('')
+            lines.push(`来源：${sourceText}`)
+        }
         lines.push('')
     }
     if (review.confirmedRules?.length) {
@@ -1593,7 +1636,7 @@ function renderReadme(manifest, catalog) {
     lines.push('- `common/<topic>.md` / `data/common/<topic>.json`：跨武将复用的通用逻辑卡（给牌、补牌、过牌与牌差、直伤、集火、杀与命中、多刀、锦囊、控制、装备、判定、留牌防御、回复生存、手牌管理、卖血、转化、响应、队友协作、牌序、残局、蓄爆、模式、技能发动等）；')
     lines.push('- `manifest.json`：生成索引与源哈希（`inventory` / `entries` / `commonDocs`），不含全量目录；')
     lines.push('- `catalog.json`：全部武将的定位、所属技能组、优先级与是否已生成的目录快照（README 的审校队列取自这里）；')
-    lines.push('- `annotations/<id>.json`（单个形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）：作者确认规则与备注，生成时合并、不会被覆盖。')
+    lines.push('- `annotations/<id>.json`（单个形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）：作者确认规则与备注，生成时合并、不会被覆盖；`groups` 注解可用 `guides: [{ title, source, rules, covers }]` 写入公开攻略提炼出的专属操作逻辑，`covers` 命中后对应进阶确认项自动收起。')
     lines.push('')
     return lines.join('\n')
 }

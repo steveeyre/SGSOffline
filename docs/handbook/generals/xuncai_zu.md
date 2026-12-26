@@ -3,7 +3,7 @@ schema: 3
 id: xuncai_zu
 name: 族荀采
 status: auto-draft
-sourceHash: 259adf6802a7880a18c40e556b8210aa026c5ddeaeb2544688cd6326ee10e682
+sourceHash: a428592ab69508fdf1b08fbfe80db6091df9f027a070b28441338a0ea1b9cd7c
 ---
 
 # 族荀采（xuncai_zu）
@@ -17,7 +17,8 @@ sourceHash: 259adf6802a7880a18c40e556b8210aa026c5ddeaeb2544688cd6326ee10e682
 - 合并形态数：1
 - 审校优先级：23（变体（族）；无检查引用：点盏；无检查引用：还阴）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`259adf6802a7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a428592ab695`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

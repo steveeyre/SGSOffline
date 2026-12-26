@@ -3,7 +3,7 @@ schema: 3
 id: zhangzhi
 name: 张芝
 status: auto-draft
-sourceHash: a1185f2686050faba16187a110d6c3ea385a4b0433f9e3f4de736016a8bbec3b
+sourceHash: b6f44654ad7a01a6233465a34bde5555b4998ad222b5a7b3e44cc94a15705033
 ---
 
 # 张芝（zhangzhi）
@@ -17,7 +17,8 @@ sourceHash: a1185f2686050faba16187a110d6c3ea385a4b0433f9e3f4de736016a8bbec3b
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a1185f268605`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b6f44654ad7a`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

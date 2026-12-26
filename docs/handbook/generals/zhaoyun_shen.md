@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_shen
 name: 神赵云
 status: auto-draft
-sourceHash: 97930abb68c287066ddc480a12336a2ca3ec476e50c64ba8477f52b5878a8546
+sourceHash: 19476398f1c2d7aaf95c719dc5554a52c626dff0cd69d893f6667c7ddf8be5ca
 ---
 
 # 神赵云（zhaoyun_shen）
@@ -17,7 +17,8 @@ sourceHash: 97930abb68c287066ddc480a12336a2ca3ec476e50c64ba8477f52b5878a8546
 - 合并形态数：1
 - 审校优先级：16（变体（神）；无检查引用：绝境；长文本技能：龙魂）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`97930abb68c2`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`19476398f1c2`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

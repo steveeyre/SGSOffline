@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cd84156956936162610e67b9d7a45054de1391ab848f9161c5742b40de672636",
+  "sourceHash": "c203e44661cbb59dcb255f1bf0dd7c031f49fb94999ebed314019fe82a2d2252",
   "group": {
     "id": "zhenghun",
     "name": "郑浑",
@@ -537,6 +537,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「强峙」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「强峙」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -570,7 +573,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

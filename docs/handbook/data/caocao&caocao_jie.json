@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "454dfca3f5e9ada6fdedac713efef095db3ca5c7304ad0aa84a917d7f19b9878",
+  "sourceHash": "1552269a72e97b52a8718a07b7e851e78913de9e0814c75548accb07dc584022",
   "group": {
     "id": "caocao",
     "name": "曹操 / 界曹操",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "098e50ad62b047fc087844f1f8b5b12c8826ca192795f746295fee7b2ae27e0d",
+      "sourceHash": "eb13667125197b7376914e2f63593c405aec4d9841da3d3cbd0dbd0225698ed3",
       "general": {
         "id": "caocao",
         "name": "曹操",
@@ -196,7 +196,7 @@
       "generalRefs": {
         "implRefs": 22,
         "aiRefs": 2,
-        "checkRefs": 2031,
+        "checkRefs": 2034,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -345,7 +345,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ef532fe86673d855d31a50ca135ffa3b8e32e055ccd8821cebf1beff3af6bc1c",
+      "sourceHash": "edd7952faf6e9ec8e08a4a37950e9bc8b68a76cae989abaa558c1b1abf5c09e4",
       "general": {
         "id": "caocao_jie",
         "name": "界曹操",
@@ -573,7 +573,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -610,6 +610,10 @@
               },
               {
                 "file": "checks/modes/HappyPair/_checks-pair.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/Roguelike/_checks-roguelike.ts",
                 "count": 1
               }
             ]
@@ -671,7 +675,7 @@
       "generalRefs": {
         "implRefs": 14,
         "aiRefs": 2,
-        "checkRefs": 21,
+        "checkRefs": 22,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -738,16 +742,16 @@
             "count": 1
           },
           {
+            "file": "checks/modes/Roguelike/_checks-roguelike.ts",
+            "count": 1
+          },
+          {
             "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
             "count": 1
           },
           {
             "file": "checks/modes/_checks-oddity.ts",
             "count": 2
-          },
-          {
-            "file": "checks/repo/_media-check.ts",
-            "count": 1
           }
         ]
       },
@@ -1347,7 +1351,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -1384,6 +1388,10 @@
               },
               {
                 "file": "checks/modes/HappyPair/_checks-pair.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/Roguelike/_checks-roguelike.ts",
                 "count": 1
               }
             ]
@@ -1531,42 +1539,53 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "形态差异",
-      "skill": null,
-      "text": "同组形态在「奸雄」上的文本/数值不同（涉及 曹操、界曹操）：哪些操作可共用、哪些必须按形态分开？",
-      "status": "pending"
+      "title": "界曹操技能分析与玩法教学（三国杀十周年）",
+      "source": "https://sanguosha.youxi.com/211282862/211290422/211378718.html",
+      "rules": [
+        "奸雄卖血：受伤后优先拿关键伤害牌（AOE、决斗、连弩、酒杀）；界曹操还能摸一张且拿伤害牌，面对南蛮万箭时若血量健康可主动不出闪，收牌后在自己回合一次性打出。",
+        "标/界差异：标曹操只能拿造成伤害的牌，被普通杀集火容易收一堆用不掉的杀，需要连弩/距离/丈八蛇矛才好卖；界曹操可选择摸牌或额外获得本回合进入弃牌堆的一张牌，没有进攻牌时优先摸牌找关键牌，受到无实体伤害牌（技能伤害）也能摸牌。",
+        "清正：出牌阶段开始先看自己手牌花色，弃掉数量最少/最不关键的一色；观看一名有手牌角色的手牌后，弃其数量最多或含桃闪无懈的关键一色。只有自己弃牌数大于对方时才造成1点伤害；自己手牌紧张或要拆的牌含防御时不要硬发动。",
+        "述志：开局决定主循环——清正用于先手拆牌/直伤，奸雄用于卖血防御；被改为限定技的那一项只留给关键回合，不要开局随意交掉。",
+        "横槊：主公技，准备阶段可对一名魏势力角色使用无距离限制的杀；优先砍敌方魏将，或与需要受伤的魏将队友配合；无主公位的模式不生效。"
+      ],
+      "covers": [
+        "形态差异",
+        "卖血安全线·奸雄",
+        "代价取舍·清正",
+        "使用时机·述志"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "卖血安全线",
-      "skill": "奸雄",
-      "text": "「奸雄」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "代价取舍",
-      "skill": "清正",
-      "text": "「清正」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "使用时机",
-      "skill": "述志",
-      "text": "「述志」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
+      "title": "三国杀界曹操玩法教学（PP助手）",
+      "source": "https://wap.pp.cn/news/151978.html",
+      "rules": [
+        "主公位多利用奸雄刷牌，忠臣可用AOE/杀配合卖血；内奸位可靠卖血蓄牌，回合外不用过度囤防御。"
+      ],
+      "covers": []
     }
   ],
-  "reviewQuestions": [
-    "同组形态在「奸雄」上的文本/数值不同（涉及 曹操、界曹操）：哪些操作可共用、哪些必须按形态分开？",
-    "「奸雄」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「清正」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-    "「述志」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  "guideRules": [
+    "奸雄卖血：受伤后优先拿关键伤害牌（AOE、决斗、连弩、酒杀）；界曹操还能摸一张且拿伤害牌，面对南蛮万箭时若血量健康可主动不出闪，收牌后在自己回合一次性打出。",
+    "标/界差异：标曹操只能拿造成伤害的牌，被普通杀集火容易收一堆用不掉的杀，需要连弩/距离/丈八蛇矛才好卖；界曹操可选择摸牌或额外获得本回合进入弃牌堆的一张牌，没有进攻牌时优先摸牌找关键牌，受到无实体伤害牌（技能伤害）也能摸牌。",
+    "清正：出牌阶段开始先看自己手牌花色，弃掉数量最少/最不关键的一色；观看一名有手牌角色的手牌后，弃其数量最多或含桃闪无懈的关键一色。只有自己弃牌数大于对方时才造成1点伤害；自己手牌紧张或要拆的牌含防御时不要硬发动。",
+    "述志：开局决定主循环——清正用于先手拆牌/直伤，奸雄用于卖血防御；被改为限定技的那一项只留给关键回合，不要开局随意交掉。",
+    "横槊：主公技，准备阶段可对一名魏势力角色使用无距离限制的杀；优先砍敌方魏将，或与需要受伤的魏将队友配合；无主公位的模式不生效。",
+    "主公位多利用奸雄刷牌，忠臣可用AOE/杀配合卖血；内奸位可靠卖血蓄牌，回合外不用过度囤防御。"
   ],
+  "guideSources": [
+    {
+      "title": "界曹操技能分析与玩法教学（三国杀十周年）",
+      "source": "https://sanguosha.youxi.com/211282862/211290422/211378718.html"
+    },
+    {
+      "title": "三国杀界曹操玩法教学（PP助手）",
+      "source": "https://wap.pp.cn/news/151978.html"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
     "focus-fire",
@@ -1601,7 +1620,34 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": [
+      {
+        "title": "界曹操技能分析与玩法教学（三国杀十周年）",
+        "source": "https://sanguosha.youxi.com/211282862/211290422/211378718.html",
+        "rules": [
+          "奸雄卖血：受伤后优先拿关键伤害牌（AOE、决斗、连弩、酒杀）；界曹操还能摸一张且拿伤害牌，面对南蛮万箭时若血量健康可主动不出闪，收牌后在自己回合一次性打出。",
+          "标/界差异：标曹操只能拿造成伤害的牌，被普通杀集火容易收一堆用不掉的杀，需要连弩/距离/丈八蛇矛才好卖；界曹操可选择摸牌或额外获得本回合进入弃牌堆的一张牌，没有进攻牌时优先摸牌找关键牌，受到无实体伤害牌（技能伤害）也能摸牌。",
+          "清正：出牌阶段开始先看自己手牌花色，弃掉数量最少/最不关键的一色；观看一名有手牌角色的手牌后，弃其数量最多或含桃闪无懈的关键一色。只有自己弃牌数大于对方时才造成1点伤害；自己手牌紧张或要拆的牌含防御时不要硬发动。",
+          "述志：开局决定主循环——清正用于先手拆牌/直伤，奸雄用于卖血防御；被改为限定技的那一项只留给关键回合，不要开局随意交掉。",
+          "横槊：主公技，准备阶段可对一名魏势力角色使用无距离限制的杀；优先砍敌方魏将，或与需要受伤的魏将队友配合；无主公位的模式不生效。"
+        ],
+        "covers": [
+          "形态差异",
+          "卖血安全线·奸雄",
+          "代价取舍·清正",
+          "使用时机·述志"
+        ]
+      },
+      {
+        "title": "三国杀界曹操玩法教学（PP助手）",
+        "source": "https://wap.pp.cn/news/151978.html",
+        "rules": [
+          "主公位多利用奸雄刷牌，忠臣可用AOE/杀配合卖血；内奸位可靠卖血蓄牌，回合外不用过度囤防御。"
+        ],
+        "covers": []
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

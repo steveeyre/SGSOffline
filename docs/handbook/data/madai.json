@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "19ad92795054f09d652a23ef95272709504c75aad57c5f573d7d2471e7bd9860",
+  "sourceHash": "c49d8cf5591e92720954535c697432122231f6b8c4b86cefa121cdb72520e6a4",
   "group": {
     "id": "madai",
     "name": "界马岱",
@@ -451,6 +451,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
@@ -479,7 +482,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

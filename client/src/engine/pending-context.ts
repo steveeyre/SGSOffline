@@ -297,12 +297,12 @@ export type PendingContext = {
     madai_xing_yinfeng_targetIndex?: number
     madai_xing_yinfeng_cardId?: string
     mazhong_fuman_ownerIndex?: number
-    /** 覆火②（谋庞统）：造成伤害时可改为火焰伤害 */
-    pangtong_fuhuo_amount?: number
-    pangtong_fuhuo_attackerIndex?: number
-    pangtong_fuhuo_cardId?: string
-    pangtong_fuhuo_opts?: DamageOpts
-    pangtong_fuhuo_targetIndex?: number
+    /** 覆火②（界庞统）：造成伤害时可改为火焰伤害 */
+    pangtong_jie_fuhuo_amount?: number
+    pangtong_jie_fuhuo_attackerIndex?: number
+    pangtong_jie_fuhuo_cardId?: string
+    pangtong_jie_fuhuo_opts?: DamageOpts
+    pangtong_jie_fuhuo_targetIndex?: number
     /** 复难（薛综）：响应者下标与其打出的牌（确认后按 id 从弃牌堆取回交换） */
     xuezong_funan_responderIndex?: number
     xuezong_funan_responseCardId?: string
@@ -506,11 +506,11 @@ export type PendingContext = {
     /** 联对（李婉）：令上一张牌的使用者摸两张牌 */
     liwan_liandui_targetIndex?: number
     zhoufei_liangyin_victimIndex?: number
-    /** 连环（谋庞统）：为此牌增加目标的牌、使用者、原目标与候选 */
-    pangtong_lianhuan_baseTargets?: number[]
-    pangtong_lianhuan_cardId?: string
-    pangtong_lianhuan_casterIndex?: number
-    pangtong_lianhuan_extra?: Record<string, unknown>
+    /** 连环（界庞统）：为此牌增加目标的牌、使用者、原目标与候选 */
+    pangtong_jie_lianhuan_baseTargets?: number[]
+    pangtong_jie_lianhuan_cardId?: string
+    pangtong_jie_lianhuan_casterIndex?: number
+    pangtong_jie_lianhuan_extra?: Record<string, unknown>
     luxun_jie_lianying_discardPhase?: boolean
     luxun_jie_lianying_max?: number
     huangzhong_liegong_bonus?: boolean

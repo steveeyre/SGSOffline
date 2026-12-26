@@ -13,8 +13,8 @@ import { handleRespond, handleUseCard, processAutoExecutePending } from '../../.
 import { aiAct, aiRespond } from '../../../src/engine/local-ai'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../../src/engine/local-match'
 import { handleDiscard, handleEndTurn } from '../../../src/engine/turn-manager'
-import { beginRoguelikeBattle, createRoguelikeBattle } from '../../../src/modes/Roguelike/roguelike-battle'
-import { nextRogueSeat } from '../../../src/modes/Roguelike/rogue-turn'
+import { allWarmDeadReason, beginRoguelikeBattle, createRoguelikeBattle } from '../../../src/modes/Roguelike/roguelike-battle'
+import { bumpRogueRound, nextRogueSeat } from '../../../src/modes/Roguelike/rogue-turn'
 import {
     ELITE_FROM_LAYER, FIXED_LAYERS, LAYERS_PER_ACT, TRACKS,
     entryNodes, generateActMap, nextNodes, nodeById, progressOf, type MapNode,
@@ -29,7 +29,7 @@ import {
     applyBattleResult, beginInitialTactic, chooseTactic, createRun, moveRosterOrder, tacticAffinityOf,
     battleSpecFor, reorderBattleSpec, resolveEvent, enterNode, nextChoices,
     pendingChoice, resolvePending, TACTICS, shopStock, buy, SHOP_REMOVE_LIMIT, cardLabel,
-    refreshShop, SHOP_REFRESH_COST,
+    refreshShop, SHOP_REFRESH_COST, clearPending, removeCheapest,
     mainGeneralCandidates, normalRecruitPoolIds, rareRecruitPoolIds, specialEliteFor,
 } from '../../../src/modes/Roguelike/roguelike-run'
 import { BALANCE_EXT_POOL_IDS, BALANCE_POOL_IDS, BRAWL_POOL_IDS, CLASSIC_POOL_IDS } from '../../../src/engine/generals'
@@ -484,6 +484,9 @@ console.log('[事件]')
         pool.every(p => ADD_POOL.some(a => a.key === p.key))
         && new Set(pool.map(p => p.key)).size === pool.length,
         pool.map(p => p.key).join(','))
+    if (target) clearPending(target)
+    check('放弃拾得新兵选择退回 30 金币', target?.gold === 100,
+        `gold=${target?.gold}`)
 }
 {
     // 军师献策：按稀有战法价 200 换一次战法三选一；交互与非交互同价
@@ -738,6 +741,123 @@ console.log('[座次与绘制顺序]')
     check('我方在上排（冷色）时敌将行镜像',
         oppRowOrder(['w1', 'w2'], 'classic', undefined, Faction.COOL).join(',') === 'w2,w1',
         oppRowOrder(['w1', 'w2'], 'classic', undefined, Faction.COOL).join(','))
+}
+
+console.log('[开局钩子与轮次钩子]')
+{
+    // 陆绩怀橘：游戏开始时获得 3 个「橘」标记（原爬塔漏接 applyStartMarks）
+    const lujiBattle = createRoguelikeBattle({
+        seed: 9101, deck: createRoguelikeDeck(), allyIds: ['luji'], coolIds: ['jiaxu'],
+    })
+    const lujiGeneral = lujiBattle.generals.find(g => g.faction === Faction.WARM)
+    check('爬塔开局标记：陆绩怀橘获得 3 个橘',
+        lujiGeneral?.orangeMarks === 3, `orange=${lujiGeneral?.orangeMarks}`)
+
+    // 糜竺巨贾：游戏开始时额外摸体力上限数量的牌
+    const mizhuBattle = createRoguelikeBattle({
+        seed: 9102, deck: createRoguelikeDeck(), allyIds: ['mizhu'], coolIds: ['jiaxu'],
+    })
+    const baseBattle = createRoguelikeBattle({
+        seed: 9102, deck: createRoguelikeDeck(), allyIds: ['sunquan'], coolIds: ['jiaxu'],
+    })
+    const mizhuGeneral = mizhuBattle.generals.find(g => g.faction === Faction.WARM)
+    const baseHand = baseBattle.generals.find(g => g.faction === Faction.WARM)?.hand.length ?? 0
+    check('爬塔开局摸牌：糜竺巨贾比同条件武将多摸体力上限 3 张',
+        (mizhuGeneral?.hand.length ?? 0) - baseHand === 3,
+        `${mizhuGeneral?.hand.length}-${baseHand}`)
+
+    // 界曹操述志：游戏开始时询问把【清正】或【奸雄】改为限定技
+    const caocaoBattle = createRoguelikeBattle({
+        seed: 9103, deck: createRoguelikeDeck(), allyIds: ['caocao_jie'], coolIds: ['jiaxu'],
+    })
+    check('爬塔全局开局钩子：界曹操述志进入询问队列',
+        caocaoBattle.pendingResponseQueue.some(p => (p.context as any)?.skillId === 'caocao_jie_shuzhi'),
+        caocaoBattle.pendingResponseQueue.map(p => (p.context as any)?.skillId).join(','))
+
+    // 轮初钩子：张翼暮锐在每轮开始时询问
+    const roundStartBattle = createRoguelikeBattle({
+        seed: 9104, deck: createRoguelikeDeck(), allyIds: ['zhangyi'], coolIds: ['jiaxu'],
+    })
+    roundStartBattle.pendingResponseQueue.length = 0
+    // 真实对局里进入下一轮前已经过若干回合，turnSerial 已递增；直接测 bump 时手动前进一步
+    roundStartBattle.turnSerial = (roundStartBattle.turnSerial ?? 0) + 1
+    const serialBefore = roundStartBattle.roundSerial ?? 0
+    bumpRogueRound(roundStartBattle)
+    check('爬塔轮初钩子：张翼暮锐在轮初询问',
+        roundStartBattle.pendingResponseQueue.some(p => (p.context as any)?.skillId === 'zhangyi_murui'),
+        roundStartBattle.pendingResponseQueue.map(p => (p.context as any)?.skillId).join(','))
+    check('爬塔轮次推进同步 roundSerial',
+        roundStartBattle.roundSerial === serialBefore + 1,
+        `${serialBefore} -> ${roundStartBattle.roundSerial}`)
+
+    // 轮末钩子：谋马谡【斩战】的临时技能在轮末清理
+    const roundEndBattle = createRoguelikeBattle({
+        seed: 9105, deck: createRoguelikeDeck(), allyIds: ['sunquan'], coolIds: ['jiaxu'],
+    })
+    const endGeneral = roundEndBattle.generals.find(g => g.faction === Faction.WARM)!
+    endGeneral.tempSkills = ['masu_mou_xinzhan']
+    endGeneral.mashuMouXinzhanRound = roundEndBattle.roundSerial ?? 0
+    bumpRogueRound(roundEndBattle)
+    check('爬塔轮末钩子：临时技能在轮末清理',
+        !(endGeneral.tempSkills ?? []).includes('masu_mou_xinzhan'),
+        (endGeneral.tempSkills ?? []).join(','))
+
+    // 单人开局全灭文案不再写“三人”
+    const oneAllyBattle = createRoguelikeBattle({
+        seed: 9106, deck: createRoguelikeDeck(), allyIds: ['sunquan'], coolIds: ['guanyu'],
+    })
+    check('单人开局全灭文案不写三人',
+        allWarmDeadReason(oneAllyBattle) === '我方主将阵亡', allWarmDeadReason(oneAllyBattle))
+}
+
+console.log('[商店取消 / 招募随机 / 非交互精简 / 初始战法]')
+{
+    // 商店删牌后放弃：金币、售罄记录、首单八折都应恢复
+    const shop = createRun(5153, 1, 'sunquan', true)
+    shop.gold = 500
+    shop.pending = { kind: 'shop', label: '商店', items: shopStock(shop) }
+    const bought = buy(shop, 'remove')
+    clearPending(shop)
+    check('取消商店删牌：退回金币并撤销售罄记录',
+        bought.ok === true && shop.gold === 500 && shop.pending?.kind === 'shop'
+        && !shop.shopBought.includes('remove'),
+        `gold=${shop.gold} pending=${shop.pending?.kind} bought=${shop.shopBought.join(',')}`)
+    const again = buy(shop, 'remove')
+    check('取消商店删牌后重新购买仍按首单 8 折',
+        again.ok && shop.gold === 500 - PRICES.removeFirst, `gold=${shop.gold}`)
+
+    // 普通招募按种子在池内抽取，不再固定取候选列表第一个
+    const recruited: string[] = []
+    for (let seed = 1; seed <= 24; seed++) {
+        const r = createRun(seed, 1, 'sunquan')
+        r.maxSlots = 2
+        r.gold = 500
+        buy(r, 'recruit')
+        recruited.push(r.roster[1] ?? r.bench[0] ?? '')
+    }
+    check('普通招募按种子随机而不是固定首个',
+        new Set(recruited.filter(Boolean)).size >= 5,
+        `不同武将 ${new Set(recruited.filter(Boolean)).size} 个`)
+
+    // 非交互精简按牌质选牌，不再固定删牌堆第一张
+    const trim = createRun(5170, 1, 'sunquan')
+    const equip = trim.deck.find(c => c.category === CardCategory.EQUIPMENT)
+    if (equip) {
+        trim.deck = [equip, ...trim.deck.filter(c => c.id !== equip.id)]
+        removeCheapest(trim)
+        check('非交互精简不删牌堆第一张装备',
+            trim.deck.some(c => c.id === equip.id), equip.name)
+    }
+
+    // 非交互开局同样能抽并落一项初始战法
+    const autoInit = createRun(5171, 1, 'zhangfei', false)
+    beginInitialTactic(autoInit)
+    check('非交互初始战法三选一不挂 pending',
+        autoInit.initialTactic === true && (autoInit.tacticChoices?.length ?? 0) === 3 && !autoInit.pending,
+        `choices=${autoInit.tacticChoices?.length} pending=${autoInit.pending?.kind}`)
+    chooseTactic(autoInit, 0)
+    check('非交互初始战法可直接落地', autoInit.tactics.length === 1 && autoInit.tacticChoices === null,
+        autoInit.tactics.join(','))
 }
 
 finishChecks('爬塔检查')

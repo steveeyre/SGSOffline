@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7601d8c5a2437cdf52016636f882e2fdb4b5a8ee912e1634baf6bb0e945117b5",
+  "sourceHash": "ccce3b65f8f1564ea69747e4be09ccd4f6bddc2ed5fa01b328d755d56013d1fd",
   "group": {
     "id": "luoxian",
     "name": "罗宪",
@@ -297,6 +297,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「带砺」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -329,7 +332,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

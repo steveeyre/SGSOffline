@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "953d0114cc3440b9853cfd69e12c30bede61f259c78a57796847311f639cfcb5",
+  "sourceHash": "811d11e4d626e73c5f46fffa43aae3dc3dad6c77fc5505168f4ef95841026fb2",
   "group": {
     "id": "liuxie",
     "name": "刘协",
@@ -681,6 +681,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「天命」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「天命」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -719,7 +722,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

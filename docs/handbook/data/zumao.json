@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "282bfbda3729c426c8c4506049d40d4671af2c22d28fd1be3cb6d254efa0af89",
+  "sourceHash": "34086437147af11bcaa6ce92f0c0513a18d14cbaae9ef39afd647f8dd71fa42c",
   "group": {
     "id": "zumao",
     "name": "祖茂",
@@ -522,6 +522,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「引兵」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -553,7 +556,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

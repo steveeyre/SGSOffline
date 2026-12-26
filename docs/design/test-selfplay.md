@@ -207,9 +207,12 @@ npm run probe:general -- --limit=20 --games=2 --seat=commander
 | --- | --- | --- | --- | --- |
 | 轻量自对弈（找崩溃/卡死/拒绝动作） | `npm run selfplay:bug -- --from=2000 --count=200` | 关闭 | 200 局，约 2–3 分钟 | `summary.txt`、`failing.jsonl`、`repro-*.json` |
 | 自对弈复盘（找错手、评估 AI） | `npm run selfplay:review -- --from=3000 --count=4` | 完整 | 4 局，约 5–8 分钟 | `summary.txt`（失误分类+样本）、`summary.json` |
+| 4v4 批量（AI 禁选布阵 + 7/8 号位置换 + 对局） | `npm run selfplay:four -- --from=4000 --count=4` | 关闭 | 默认与 bug 档同口径 | `summary.txt`、`games.jsonl`、`failing.jsonl` |
+| 血战批量（AI 禁选布阵 + 替补 + 对局） | `npm run selfplay:bloody -- --from=6000 --count=4` | 关闭 | 默认与 bug 档同口径 | `summary.txt`、`games.jsonl`、`failing.jsonl` |
 
 - 单局入口为 `checks/engine/_batch-game.ts`，由 `scripts/batch-selfplay.mjs` 逐局 spawn；
   每局独立超时（bug 30s / strength 900s），单局卡死不会中断整批。
+- `--mode=four / bloody` 走同一调度器与产出格式：4v4 / 血战先由 AI 完成禁选布阵（4v4 还含 7/8 号位置换），再推进全 AI 对局；`--generals` 与 `--patch` 目前只支持 classic 模式。
 - 产物在 `.batch/`（已忽略）。`games.jsonl` 保留每局终局摘要、最后 40 条日志、
   最近 8 个决策、拒绝动作、失误分类与终局哈希；模型只需读 `summary.txt` 和单个复现文件。
 - 复现：`npm run repro -- --seed=2007 --pool=brawl --fast --dump=.batch/repro-2007.json`（`--pool` 省略即乱斗池）；

@@ -18,7 +18,7 @@ const clientDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const entry = join(clientDir, 'checks', 'engine', '_batch-game.ts')
 const bundle = join(clientDir, 'node_modules', '.cache', '_batch-game.batch.cjs')
 const VALUE_KEYS = new Set([
-    'profile', 'from', 'count', 'seeds', 'pool', 'faction', 'max-steps',
+    'profile', 'mode', 'from', 'count', 'seeds', 'pool', 'faction', 'max-steps',
     'timeout', 'out', 'repeat', 'allow-rejected', 'repro', 'patch', 'jobs',
 ])
 const BOOLEAN_FLAGS = new Set(['fast', 'search', 'trace', 'no-trace', 'help'])
@@ -40,8 +40,11 @@ function usage() {
         '用法：',
         '  npm run selfplay:bug -- --from=2000 --count=200',
         '  npm run selfplay:review -- --from=3000 --count=4',
+        '  npm run selfplay:four -- --from=4000 --count=4',
+        '  npm run selfplay:bloody -- --from=6000 --count=4',
         '',
         '参数：',
+        '  --mode=M           classic（默认）/ four（4v4）/ bloody（血战到底）',
         '  --from=N           起始种子（默认 1000）',
         '  --count=N          种子数（bug 默认 50，strength 默认 4）',
         '  --seeds=1,2,3      指定种子列表，优先于 --from/--count',
@@ -122,6 +125,11 @@ if (flags.has('help')) {
 
 const profile = values.profile ?? (flags.has('search') ? 'strength' : 'bug')
 if (profile !== 'bug' && profile !== 'strength') throw new Error('--profile 只能是 bug 或 strength')
+const mode = values.mode ?? 'classic'
+if (!['classic', 'four', 'bloody'].includes(mode)) throw new Error('--mode 只能是 classic / four / bloody')
+if (mode !== 'classic' && (values.generals || values.patch)) {
+    throw new Error('--generals / --patch 目前只支持 classic 模式')
+}
 let fast = profile === 'bug'
 if (flags.has('fast')) fast = true
 if (flags.has('search')) fast = false
@@ -159,7 +167,7 @@ if (values.seeds !== undefined) {
 if (seeds.length > 5000) throw new Error('单批种子过多（上限 5000）')
 
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-')
-const outDir = resolve(process.cwd(), values.out ?? join('.batch', `${profile}-${stamp}`))
+const outDir = resolve(process.cwd(), values.out ?? join('.batch', `${mode === 'classic' ? '' : `${mode}-`}${profile}-${stamp}`))
 mkdirSync(outDir, { recursive: true })
 const traceDir = join(outDir, 'traces')
 // strength（复盘）档默认写轨迹：P7 蒸馏直接吃它，省掉「复盘完再补跑一遍采样本」
@@ -191,7 +199,7 @@ seeds.forEach((seed, index) => {
     for (let run = 0; run < repeat; run++) tasks.push({ seed, faction, repeat: run, index })
 })
 
-console.log(`${PROFILE_TITLES[profile]} · profile=${profile} · 种子 ${seeds[0]}..${seeds[seeds.length - 1]}（${seeds.length}）· 池 ${pool} · 搜索 ${fast ? 'off' : 'full'} · 单局超时 ${timeoutSec}s · 并发 ${jobs}`)
+console.log(`${PROFILE_TITLES[profile]} · profile=${profile} · mode=${mode} · 种子 ${seeds[0]}..${seeds[seeds.length - 1]}（${seeds.length}）· 池 ${pool} · 搜索 ${fast ? 'off' : 'full'} · 单局超时 ${timeoutSec}s · 并发 ${jobs}`)
 console.log(`产物目录：${outDir}`)
 
 const quiet = profile === 'bug' && tasks.length > 30
@@ -276,6 +284,7 @@ function gameArgsOf(task) {
     const args = [
         bundle,
         `--seed=${task.seed}`,
+        `--mode=${mode}`,
         `--pool=${pool}`,
         `--faction=${task.faction}`,
         `--max-steps=${maxSteps}`,
@@ -558,9 +567,12 @@ const hardFailures = findings.length + determinism.mismatches.length
 const rejectedOver = rejects > allowRejected
 
 const next = []
+const reproCommandOf = (seed) => mode === 'classic'
+    ? `npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''}${reproPointArg} --dump=${commandPath(reproPathOf({ seed }))}`
+    : `npm run selfplay:${mode} -- --seeds=${seed} --count=1 --fast`
 for (const failure of failures.slice(0, 3)) {
     const seed = failure.seeds[0]
-    next.push(`复现 ${failure.kind}：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''}${reproPointArg} --dump=${commandPath(join(outDir, `repro-${seed}.json`))}`)
+    next.push(`复现 ${failure.kind}：${reproCommandOf(seed)}`)
 }
 if (rejectGroups.length > 0) {
     next.push(`修复拒绝动作：${rejectGroups[0].signature}`)
@@ -570,7 +582,7 @@ if (determinism.mismatches.length > 0) {
 }
 if (hardFailures === 0 && rejects <= allowRejected) {
     if (profile === 'bug') {
-        next.push(`本轮干净：换新种子段继续扩大，npm run selfplay:bug -- --from=${seeds[seeds.length - 1] + 1} --count=200`)
+        next.push(`本轮干净：换新种子段继续扩大，npm run ${mode === 'classic' ? 'selfplay:bug' : `selfplay:${mode}`} -- --from=${seeds[seeds.length - 1] + 1} --count=200`)
     } else {
         next.push('选一类失误只做一个补丁，先用 npm run check:swing -- --patch=patch.json --games 3 --out=.batch/swing 在乱斗池做成对 A/B 初筛')
         next.push('只有胜率提升且 npm run check:regression 不漂移才保留补丁')
@@ -728,12 +740,12 @@ if (profile === 'strength' && mistakeSamples.length > 0) {
 lines.push('--- 复现 ---')
 if (failures.length > 0) {
     const seed = failures[0].seeds[0]
-    lines.push(`首个失败：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''}${reproPointArg} --dump=${commandPath(reproPathOf({ seed }))}`)
+    lines.push(`首个失败：${reproCommandOf(seed)}`)
 } else if (rejectGroups.length > 0) {
     const seed = rejectGroups[0].seeds[0]
-    lines.push(`首个拒绝：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''}${reproPointArg} --dump=${commandPath(reproPathOf({ seed }))}`)
+    lines.push(`首个拒绝：${reproCommandOf(seed)}`)
 } else {
-    lines.push('本轮没有失败；如需排查单个种子，直接运行 npm run repro -- --seed=<seed>')
+    lines.push(`本轮没有失败；如需排查单个种子，直接运行 ${mode === 'classic' ? 'npm run repro -- --seed=<seed>' : `npm run selfplay:${mode} -- --seeds=<seed> --count=1 --fast`}`)
 }
 lines.push('--- 下一步 ---')
 for (const item of next) lines.push(`- ${item}`)

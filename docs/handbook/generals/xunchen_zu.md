@@ -3,7 +3,7 @@ schema: 3
 id: xunchen_zu
 name: 族荀谌
 status: auto-draft
-sourceHash: 949b89f677bc18ed51981b0a42611549673a60dfd2a90935b4c338d9a9c699cc
+sourceHash: 1dbad35fd1fa25f3d0a6bc2e09b9137ff507895373f11545547dd958b99f2f99
 ---
 
 # 族荀谌（xunchen_zu）
@@ -17,7 +17,8 @@ sourceHash: 949b89f677bc18ed51981b0a42611549673a60dfd2a90935b4c338d9a9c699cc
 - 合并形态数：1
 - 审校优先级：17（变体（族）；无检查引用：三恇；无检查引用：卑势）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`949b89f677bc`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1dbad35fd1fa`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

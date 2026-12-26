@@ -3,7 +3,7 @@ schema: 3
 id: wenpin
 name: 文聘 / 文聘-竞
 status: auto-draft
-sourceHash: 4c3796082293a383556de35b78a33009e4508d8b17e8ba00028805d78b6b920c
+sourceHash: f66f9cf6090b8540ce73d72f974807ce156e22b3ae6b3eca4f2dcd38bbf258ca
 ---
 
 # 文聘 / 文聘-竞（wenpin）
@@ -17,7 +17,8 @@ sourceHash: 4c3796082293a383556de35b78a33009e4508d8b17e8ba00028805d78b6b920c
 - 合并形态数：2
 - 审校优先级：7（变体（竞））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4c3796082293`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f66f9cf6090b`
 - 同族其他技能组（技能组不同，不合并）：[SP文聘（wenpin_sp）](../generals/wenpin_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

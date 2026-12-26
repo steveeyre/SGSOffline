@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "39df342a8b21961343a72fa67001b3d9b29c64606bac60d9aaa2c0f6157cbb0a",
+  "sourceHash": "0a9d8ea27fa16841ef48e7106be685dc8aed20b56764fd072fe201f097231dde",
   "group": {
     "id": "zhanghe_xing",
     "name": "星张郃",
@@ -360,6 +360,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「知略」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「知略」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
@@ -394,7 +397,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

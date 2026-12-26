@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8ba7714929412569e2d5e31a0b9b499084edec31c87313e0087e22cf29ec2892",
+  "sourceHash": "ba1d75448e8b637241cb71d4e3254091788122b4cbc5d0390c21cde05bd2058f",
   "group": {
     "id": "donghe",
     "name": "董和",
@@ -426,6 +426,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「抑盈」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「抚恤」的给牌/分配目标：给谁、给什么、自己至少留几张？"
@@ -457,7 +460,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

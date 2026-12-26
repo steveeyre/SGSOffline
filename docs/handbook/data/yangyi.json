@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "45c716d681e48968f84136aa8b9cad09c338fb75ac7219be698299824edcb2ae",
+  "sourceHash": "5e027a42e9f89930accae5ee7426baa4ab41c9f6b4750ef8eb9e516efb74e0a3",
   "group": {
     "id": "yangyi",
     "name": "杨仪",
@@ -469,6 +469,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「狷狭」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「狷狭」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -506,7 +509,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

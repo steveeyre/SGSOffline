@@ -3,7 +3,7 @@ schema: 3
 id: zhangfei_sp
 name: SP张飞
 status: auto-draft
-sourceHash: 3d0d29cc0f402c48be9c855a257675444f12ff28608213e8da2a4e53a3fb6a42
+sourceHash: 0d411668e826ecc93456606125464da554d157d183add57414ae29163c03516b
 ---
 
 # SP张飞（zhangfei_sp）
@@ -17,7 +17,8 @@ sourceHash: 3d0d29cc0f402c48be9c855a257675444f12ff28608213e8da2a4e53a3fb6a42
 - 合并形态数：1
 - 审校优先级：11（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3d0d29cc0f40`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`0d411668e826`
 - 同族其他技能组（技能组不同，不合并）：[张飞 / 界张飞（zhangfei）](../generals/zhangfei&zhangfei_jie.md)、[谋张飞（zhangfei_mou）](../generals/zhangfei_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

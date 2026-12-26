@@ -3,7 +3,7 @@ schema: 3
 id: liubian
 name: 刘辩
 status: auto-draft
-sourceHash: 5aa8b442f7072e7178762e0dc0d4d9466f50bfe5632985b6fc608ae525642d7b
+sourceHash: 9cf23346a5291d70d8454fdcc30be56f6123143e5c9bd9576f007cc4841c648f
 ---
 
 # 刘辩（liubian）
@@ -17,7 +17,8 @@ sourceHash: 5aa8b442f7072e7178762e0dc0d4d9466f50bfe5632985b6fc608ae525642d7b
 - 合并形态数：1
 - 审校优先级：7（无检查引用：虚尊）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5aa8b442f707`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`9cf23346a529`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

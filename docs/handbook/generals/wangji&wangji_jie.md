@@ -3,7 +3,7 @@ schema: 3
 id: wangji
 name: 王基 / 界王基
 status: auto-draft
-sourceHash: b8f5f441276b607f0b6046b94c2a36021e2f19d852d9856c5d46e7fdcd865863
+sourceHash: 4b73d6085ce52895424b1fb86c2540a2e59ae9aa04c09b5a9fc72e311bab40bd
 ---
 
 # 王基 / 界王基（wangji）
@@ -17,7 +17,8 @@ sourceHash: b8f5f441276b607f0b6046b94c2a36021e2f19d852d9856c5d46e7fdcd865863
 - 合并形态数：2
 - 审校优先级：7（变体（界））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b8f5f441276b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4b73d6085ce5`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -44,7 +45,7 @@ sourceHash: b8f5f441276b607f0b6046b94c2a36021e2f19d852d9856c5d46e7fdcd865863
 - 王基（wangji） · `wangji_qizhi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你于回合内使用一张非装备牌指定目标后，你可以弃置不是此牌目标的一名角色的一张牌，然后该角色摸一张牌。
   - 引用：实现 5 处（`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-41.ts`×2、`checks/engine/_checks-wangji-jie.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 进趋（wangji_jinqu）
 
@@ -54,7 +55,7 @@ sourceHash: b8f5f441276b607f0b6046b94c2a36021e2f19d852d9856c5d46e7fdcd865863
 - 王基（wangji） · `wangji_jinqu`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以摸两张牌，然后将手牌弃置至X张（X为你本回合发动“奇制”的次数）。
   - 引用：实现 6 处（`src/engine/turn-end-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-4.ts`×1、`checks/engine/_skill-confirm-policy.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

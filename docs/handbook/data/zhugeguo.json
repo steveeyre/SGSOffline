@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f7ef5ee816316db06aa74a56d1fa400278476d095f7f17e0395291dd41d8a66c",
+  "sourceHash": "d2385340ed63e3cfc00b1c525a140e9d1dd5c62c08d577820fcbb86cae4173a1",
   "group": {
     "id": "zhugeguo",
     "name": "诸葛果",
@@ -401,6 +401,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「羽化」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
     "「羽化」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -440,7 +443,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

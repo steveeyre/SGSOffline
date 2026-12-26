@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fa11cd1b148bfb9098433d994de21ddf198bb9f3e08897f91eb200f510583962",
+  "sourceHash": "ca3d4378d1caa1f2e45a7445555ba0154a706180c2f21eaa388557531379b2b2",
   "group": {
     "id": "wangai",
     "name": "王皑",
@@ -274,6 +274,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「勤励」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「勤励」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -304,7 +307,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5d2ee58ccabaa1e49bf1c7c29f3cd329f0982f92b771be1bbf531b8da726d58a",
+  "sourceHash": "bf7ad678565d8dd6c54d425d5913741f2f992abe07fb85c0d168e17e312aff80",
   "group": {
     "id": "zhoucang",
     "name": "周仓 / 界周仓",
@@ -518,6 +518,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「忠勇」上的文本/数值不同（涉及 界周仓、周仓）：哪些操作可共用、哪些必须按形态分开？",
     "「忠勇」的给牌/分配目标：给谁、给什么、自己至少留几张？"
@@ -553,7 +556,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

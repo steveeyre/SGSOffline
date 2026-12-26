@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e440fc43fbdefdd76586bd42488e408a1afc4b08baa7b3d0106f9b7600f4f14e",
+  "sourceHash": "21eee4286c7d8a48b03bd40644eb4e02c5ad162d59325caf64c299cb87da9494",
   "group": {
     "id": "lvfan",
     "name": "吕范",
@@ -482,6 +482,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「调度」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「调度」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -516,7 +519,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

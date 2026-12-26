@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao
 name: 张辽 / 界张辽
 status: auto-draft
-sourceHash: a306a12b36a274f3997dc0dfd08ce151e3e477b38afcfab8e2325b1c61d6ed4e
+sourceHash: 0880c8b17112ad387848a6ce9afebbfc09816218fd1d52df03ecb9400314fedb
 ---
 
 # 张辽 / 界张辽（zhangliao）
@@ -16,14 +16,14 @@ sourceHash: a306a12b36a274f3997dc0dfd08ce151e3e477b38afcfab8e2325b1c61d6ed4e
 - 定位：牌差 / 偷牌；控制 / 减少手牌
 - 合并形态数：2
 - 审校优先级：5（变体（界））
-- 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a306a12b36a2`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：5 条操作逻辑
+- 本文件源哈希：`0880c8b17112`
 - 同族其他技能组（技能组不同，不合并）：[谋张辽（zhangliao_mou）](../generals/zhangliao_mou.md)、[闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)、[神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「突袭」上的文本/数值不同（涉及 界张辽、张辽）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **代价取舍 · 突袭**：「突袭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhangliao.json`。
 
 ## 成员一览
 
@@ -42,7 +42,19 @@ sourceHash: a306a12b36a274f3997dc0dfd08ce151e3e477b38afcfab8e2325b1c61d6ed4e
 - 张辽（zhangliao） · `zhangliao_tuxi`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：摸牌阶段，你可以放弃摸牌，改为获得至多两名角色的各一张手牌。
   - 引用：实现 8 处（`src/engine/turn-phase-flow.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-batch.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 18 处（`checks/engine/_checks-ai.ts`×6、`checks/engine/_checks-engine-rules.ts`×6、`checks/engine/_checks-skills-1.ts`×3 等 5 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 突袭每回合优先发动，目标是刚行动完、手牌少、依赖手牌的核心（华佗、张角、小乔等）以及当前集火目标；不要偷即将行动且手牌多的敌人。
+- 标准张辽：放弃摸牌拿至多两名敌人各一张，尽量偷满两人，稳定制造2牌差；偷到的闪/桃/无懈留作回合外防御。
+- 界张辽：偷牌数受自己少摸牌数与目标手牌数限制，非必要不要把手牌囤太多；手牌多时嘲讽低，可先用掉手牌再靠突袭补牌。
+- 禁偷/失效场景：被兵粮寸断跳过摸牌阶段时不能突袭；确认目标手里是废牌或场上不足两名有手牌敌人时可放弃。
+- 对确认手中有好牌或状态很差只剩保命牌的敌人发动突袭；尽量选择更多敌人分摊偷牌。
+
+来源：[界限突破张辽攻略（三国杀OL官网）](https://www.sanguosha.com/news/20170220_6126_1618)、[张辽玩法分析（哔哩哔哩）](https://www.bilibili.com/opus/1066085314673508358)
 
 ## 已内化通用口径（无需逐条确认）
 

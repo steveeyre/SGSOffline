@@ -3,7 +3,7 @@ schema: 3
 id: zhangmancheng
 name: 张曼成
 status: auto-draft
-sourceHash: 71774e83147ab091488606730889ffbe9518781f2b10a4571e37821ee30ad66a
+sourceHash: f968b84f003e0f8bd17b3f4acc03a50a2b6d401d8ffc50e46fd6aeb5ba8698be
 ---
 
 # 张曼成（zhangmancheng）
@@ -17,7 +17,8 @@ sourceHash: 71774e83147ab091488606730889ffbe9518781f2b10a4571e37821ee30ad66a
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`71774e83147a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f968b84f003e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

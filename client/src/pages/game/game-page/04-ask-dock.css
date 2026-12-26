@@ -1,0 +1,741 @@
+/* ================================================================
+   询问、选牌与操作条
+   ================================================================ */
+
+/* 牌堆 / 弃牌堆 / 阶段改为右上角小框（见文件末尾布局段） */
+.action-unit-choice {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 200;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 12px;
+    width: max-content;
+    max-width: min(720px, 92cqw);
+    background: linear-gradient(180deg, var(--ink-700) 0%, var(--ink-900) 100%);
+    border: 1px solid var(--color-gold);
+    border-radius: var(--radius-lg);
+    padding: 18px 24px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(212, 160, 48, 0.15), var(--shadow-glow-gold);
+    animation: decisionPop var(--t2) ease-out;
+}
+
+.negate-window-panel {
+    background: rgba(20, 10, 40, 0.92);
+    border: 1px solid rgba(180, 140, 255, 0.5);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(140, 80, 255, 0.3);
+}
+
+.negate-sub {
+    font-size: var(--text-14);
+    color: var(--faction-qun);
+    margin-bottom: 10px;
+}
+
+.negate-countdown {
+    font-size: var(--text-12);
+    color: var(--faction-qun);
+    font-style: italic;
+    padding: 4px 0;
+}
+
+.negate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+
+/* 承启当【无懈可击】：代价牌由玩家自己选 */
+.negate-chengqi-pick {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    padding: 6px 8px;
+    border: 1px solid rgba(212, 160, 48, 0.55);
+    border-radius: var(--radius-md);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.negate-chengqi-hint {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--gold-200);
+}
+
+.pending-response-banner.dying-alert {
+    background: rgba(220, 30, 30, 0.35);
+    border-color: var(--signal-red);
+    color: var(--vermilion-400);
+    font-weight: 600;
+    font-size: var(--text-14);
+    animation: pulse var(--t5) ease-in-out infinite;
+}
+
+.action-log {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.harvest-pool {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-sm);
+    border: 1px dashed rgba(255, 200, 80, 0.3);
+}
+
+.harvest-pool .playing-card {
+    cursor: pointer;
+    transition: transform var(--t1), box-shadow var(--t1);
+}
+
+.harvest-pool .playing-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 0 12px rgba(255, 200, 80, 0.6);
+}
+
+/* 统一牌面选择面板：过河拆桥/顺手牵羊、五谷丰登、观看/挑选他人牌与装备共用。
+   浮在牌局上方、不加全屏遮罩（下方手牌区与底栏的确认/放弃仍可见可点） */
+.cardpick-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 9vh;
+    background: transparent;
+    pointer-events: none;
+}
+
+.cardpick-panel {
+    pointer-events: auto;
+    max-width: min(860px, 94vw);
+    max-height: 68vh;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--gold-700);
+    background: linear-gradient(180deg, rgba(40, 30, 18, 0.97), rgba(16, 12, 8, 0.98));
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(232, 192, 90, 0.16);
+    font-family: var(--font-ui);
+}
+
+.cardpick-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    text-align: center;
+}
+
+.cardpick-title {
+    font-size: var(--text-16);
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--color-warm);
+}
+
+.cardpick-hint {
+    font-size: var(--text-12);
+    color: var(--paper-300);
+}
+
+.cardpick-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 14px 16px;
+}
+
+.cardpick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.cardpick-item .playing-card {
+    cursor: pointer;
+    transition: transform var(--t1), box-shadow var(--t1);
+}
+
+.cardpick-item:hover .playing-card,
+.cardpick-item:focus-visible .playing-card {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 12px rgba(255, 200, 80, 0.6);
+}
+
+.cardpick-item.selected .playing-card {
+    transform: translateY(-6px);
+    box-shadow: 0 0 0 2px var(--color-warm), 0 0 14px rgba(255, 200, 80, 0.7);
+}
+
+.cardpick-tag {
+    font-size: var(--text-12);
+    color: var(--paper-300);
+    white-space: nowrap;
+}
+
+.cardpick-item.selected .cardpick-tag {
+    color: var(--color-warm);
+}
+
+/* 奇策 / 天妒 / 妙弦 / 并驱：选一张视为使用的普通锦囊（真实牌面 + 名称，两排 6+5） */
+.qice-option {
+    font-family: inherit;
+    color: inherit;
+}
+.qice-option-face {
+    width: 108px;
+    height: 152px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(165deg, rgba(255, 244, 220, 0.96), rgba(214, 186, 132, 0.96));
+    border: 1px solid var(--gold-700);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    transition: transform var(--t1), box-shadow var(--t1);
+}
+.qice-option-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.qice-option-fallback {
+    padding: 6px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--text-16);
+    color: var(--ink-700);
+    line-height: 1.3;
+}
+.qice-option:hover .qice-option-face,
+.qice-option:focus-visible .qice-option-face {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 12px rgba(255, 200, 80, 0.6), 0 5px 14px rgba(0, 0, 0, 0.5);
+}
+.qice-option:focus-visible {
+    outline: none;
+}
+.qice-option .cardpick-tag {
+    font-size: var(--text-14);
+    color: var(--paper-100);
+}
+
+/* 暗置的牌（敌方手牌）：牌背叠成一摞，点这摞即“随机拿一张” */
+.cardpick-back-stack {
+    display: flex;
+    align-items: center;
+    height: 108px;
+}
+
+.cardpick-back {
+    flex: none;
+    width: 76px;
+    height: 108px;
+    margin-left: -46px;
+    border-radius: 4px;
+    background-image: url('/image/system/card-back.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    border: 1px solid rgba(92, 70, 38, 0.5);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.cardpick-back:first-child {
+    margin-left: 0;
+}
+
+.cardpick-back-count {
+    font-size: var(--text-12);
+    color: var(--paper-300);
+    white-space: nowrap;
+}
+
+/* 不可选的牌（金烬同花色已占 / 已达上限）：压暗、不浮起 */
+.cardpick-item.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.cardpick-item.disabled:hover .playing-card,
+.cardpick-item.disabled:focus-visible .playing-card {
+    transform: none;
+    box-shadow: none;
+}
+
+/* 单张背面牌（分敌）：与牌背摞同一张牌背图，悬停/选中规则沿用明置牌那一套 */
+.cardpick-back-single {
+    display: block;
+    margin-left: 0;
+    transition: transform var(--t1), box-shadow var(--t1);
+}
+
+.cardpick-item:hover .cardpick-back-single,
+.cardpick-item:focus-visible .cardpick-back-single {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 12px rgba(255, 200, 80, 0.6);
+}
+
+.cardpick-item.selected .cardpick-back-single {
+    transform: translateY(-6px);
+    box-shadow: 0 0 0 2px var(--color-warm), 0 0 14px rgba(255, 200, 80, 0.7);
+}
+
+.cardpick-item.disabled:hover .cardpick-back-single {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* 技能激活确认的选项按钮：包一层只为挂自绘悬停说明（置灰按钮收不到鼠标事件） */
+.skill-option-tip {
+    display: inline-flex;
+}
+
+.skill-confirm-label {
+    color: var(--buff-light);
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    margin-right: 6px;
+    /* 询问文字自己换行：技能描述 + 发动说明经常一长串，nowrap 会把询问条拉成一长行，
+       在窄屏上只能靠滚动条看完整句 */
+    white-space: normal;
+    line-height: 1.45;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* 称象（SP曹冲）的算式输入：算式很短，给个窄框，回车提交 */
+.chengxiang-expr-input {
+    width: 9em;
+    margin-right: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-light);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+}
+
+/* 观看手牌 / 从别人手里挑牌：候选牌按归属排成一行，点一下即选 */
+.skill-watch-hand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 4px;
+    width: 100%;
+}
+
+/* 拼点操作条：一枚「拼点」角标 + 发动技能与对方名 + 已选牌面 + 确认拼点 / 重选 */
+.pindian-dock {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.pindian-tag {
+    font-family: var(--font-display);
+    font-size: var(--text-14);
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 2px 8px;
+    color: var(--paper-50);
+    text-shadow: 0 1px 1px rgba(74, 18, 10, 0.55);
+    background:
+        linear-gradient(180deg, rgba(255, 214, 186, 0.42) 0%, rgba(255, 214, 186, 0) 54%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 42%, var(--vermilion-700) 100%);
+    border: 1px solid var(--vermilion-700);
+    border-radius: 4px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 206, 0.5),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.42),
+        0 1px 3px rgba(40, 12, 6, 0.4);
+}
+
+.pindian-desc {
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    color: var(--buff-light);
+}
+
+.pindian-picked {
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--paper-50);
+    border: 1px solid var(--color-border-light);
+}
+
+.pindian-picked.red { color: var(--faction-shu); }
+.pindian-picked.black { color: var(--slate-900); }
+
+.pindian-empty {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--paper-300);
+}
+
+.trick-pick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+    width: 100%;
+}
+
+.negate-window-panel.negate-critical {
+    border-color: var(--signal-red);
+    box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.45), 0 0 22px rgba(255, 77, 79, 0.4);
+    animation: negatePulse var(--t6) ease-in-out infinite;
+}
+
+/* 中央牌桌：牌堆与阶段已移至右上角小框 */
+/* 顺序敏感（同特异性靠先后决定）：border 要排在 .action-unit-choice, .pending-response-banner, .negate-window-panel 之前；border-radius 要排在 .action-unit-choice, .pending-response-banner, .negate-window-panel 之前；box-shadow 要排在 .action-unit-choice, .pending-response-banner, .negate-window-panel 之前 */
+.pending-response-banner {
+    border: 1px solid var(--gold-400);
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.action-btns {
+    flex-direction: row;
+    order: 1;
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 16px;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    border-top: 1px solid transparent;
+    transition: background var(--t2) ease, border-color var(--t2) ease;
+}
+
+.action-btns:empty {
+    padding: 0;
+    border-top-width: 0;
+}
+
+.action-btns:not(:empty) {
+    border-top-color: var(--gold-700);
+    background: linear-gradient(180deg, rgba(60, 46, 24, 0.55), rgba(20, 15, 9, 0.9));
+}
+
+/* 询问浮层：空置时完全透明、不挡点击；纵向落在上排座位与下排座位之间的空场，
+   不压任何一座座位卡，也不和贴底操作坞打架 */
+.game-center.ask-overlay {
+    position: absolute;
+    left: 50%;
+    top: 36%;
+    transform: translate(-50%, -50%);
+    width: min(620px, 82cqw);
+    max-height: 70cqh;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.game-center.ask-overlay::before { display: none; }
+
+.game-center.ask-overlay > * {
+    pointer-events: auto;
+    max-width: 100%;
+}
+
+/* 行动单元选择面板回到文档流：fixed/absolute 不贡献高度，浮层高度会变成 0，
+   其 max-height 百分比随之归零，按钮被裁掉只剩引导文字。
+   relative 与 static 一样在文档流内，但给下面的投影与顶部朱砂线做定位基准。 */
+.game-center.ask-overlay .action-unit-choice {
+    position: relative;
+    /* relative 同样吃 left/top：不清掉会继承上面 fixed 规则的 50% 偏移，
+       面板被推向右下方，溢出浮层并冒出横向滚动条 */
+    left: auto;
+    top: auto;
+    transform: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
+/* 询问卡片统一浮在桌面上，不再撑高页面：加深投影 + 毛玻璃，和浅纸底叠成一层 */
+.game-center.ask-overlay .action-unit-choice, .game-center.ask-overlay .negate-window-panel, .game-center.ask-overlay .pending-response-banner {
+    position: relative;
+    padding: 14px 18px;
+    border: 1px solid rgba(160, 128, 64, 0.55);
+    border-radius: 9px;
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.66),
+        inset 0 1px 0 rgba(255, 255, 255, 0.62),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px) saturate(1.06);
+}
+
+/* 顶部朱砂细线：让浮层面板与桌面明显分层 */
+.game-center.ask-overlay > .action-unit-choice::before,
+.game-center.ask-overlay > .negate-window-panel::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 0;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: linear-gradient(90deg, transparent, rgba(176, 58, 46, 0.85) 22%, rgba(201, 162, 83, 0.9) 78%, transparent);
+    pointer-events: none;
+}
+
+/* 入场：轻微上浮，不抢主牌桌的注意力 */
+.game-center.ask-overlay > .action-unit-choice,
+.game-center.ask-overlay > .negate-window-panel {
+    animation: askPanelIn var(--t1) ease-out both;
+}
+
+/* 浮动操作坞：贴在手牌区上方，不占独立一行 */
+.action-btns.action-dock {
+    position: absolute;
+    left: 50%;
+    bottom: 190px;
+    transform: translateX(-50%);
+    z-index: 36;
+    /* 说明文字换行后按内容收窄；上限放宽到 1000px，多目标按钮尽量排成一行 */
+    width: max-content;
+    max-width: min(1000px, 94cqw);
+    padding: 8px 16px;
+    gap: 8px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    pointer-events: none;
+}
+
+.action-btns.action-dock > * { pointer-events: auto; }
+
+/* 顺序敏感（同特异性靠先后决定）：border-color 要排在 .action-btns.action-dock:empty 之前 */
+.action-btns.action-dock:not(:empty) { border-color: var(--gold-700); }
+
+.action-btns.action-dock:empty {
+    padding: 0;
+    border-width: 0;
+}
+
+.action-btns.action-dock:not(:empty) {
+    border: 1px solid var(--color-border-light);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 40%),
+        linear-gradient(180deg, var(--paper-50) 0%, var(--paper-200) 100%);
+    box-shadow: 0 12px 30px rgba(20, 14, 6, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(6px);
+}
+
+.action-hint {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.4;
+    max-width: 280px;
+    color: var(--color-text-muted);
+}
+
+/* 行动引导条：常驻在操作坞最左侧，说明当前这一步该做什么 */
+.action-guide {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.4;
+    color: var(--ink-600);
+    background: linear-gradient(180deg, var(--gold-100) 0%, var(--paper-300) 100%);
+    border: 1px solid var(--gold-500);
+    border-radius: 5px;
+    padding: 3px 9px;
+    margin-right: 8px;
+    white-space: nowrap;
+}
+
+.action-unit-choice, .pending-response-banner, .negate-window-panel {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%),
+        linear-gradient(180deg, var(--paper-50) 0%, var(--paper-200) 100%);
+    border: 1px solid var(--color-border-light);
+    border-radius: 5px;
+    color: var(--color-text);
+    box-shadow: 0 10px 28px rgba(70, 52, 22, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.action-choice-label {
+    flex-basis: 100%;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    margin-right: 0;
+    color: var(--color-warm);
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.action-choice-sub {
+    flex-basis: 100%;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+}
+
+/* 行动单元标题里的补充提示（先手方第1回合只能选主帅 / 让先选择）：原先行内写色与字号 */
+.action-choice-label .action-choice-warn {
+    color: var(--vermilion-700);
+    font-size: var(--text-12);
+    margin-left: 8px;
+}
+.action-choice-label.action-choice-warn {
+    color: var(--gold-700);
+}
+
+.pending-response-banner {
+    font-size: var(--text-14);
+    animation: pulse var(--t6) ease-in-out infinite;
+    font-family: var(--font-body);
+    letter-spacing: 1px;
+    padding: 8px 18px;
+    background: linear-gradient(180deg, var(--gold-100) 0%, var(--paper-300) 100%);
+    border-color: var(--gold-500);
+    color: var(--ink-600);
+}
+
+.negate-header {
+    font-size: var(--text-14);
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-family: var(--font-ui);
+    color: var(--color-warm);
+}
+
+/* 无懈链编号：第 N 次询问 + 圆点（已打出的无懈为空心，当前这一次高亮） */
+.negate-chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    letter-spacing: 0.5px;
+}
+
+.negate-chain-deep .negate-chain-text {
+    color: var(--vermilion-700);
+    font-weight: 700;
+}
+
+.negate-chain-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.negate-chain-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--vermilion-700);
+}
+
+.negate-chain-dot.passed {
+    background: transparent;
+    border: 1px solid var(--vermilion-700);
+    opacity: 0.65;
+}
+
+.negate-chain-dot.current {
+    background: var(--color-warm);
+    box-shadow: 0 0 6px var(--color-warm);
+}
+
+.negate-sub, .negate-countdown { color: var(--color-text-muted); }
+
+.negate-alert {
+    margin: 6px 0 4px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    text-align: center;
+    background: rgba(176, 58, 46, 0.10);
+    color: var(--vermilion-700);
+}
+
+/* 浮层里的标题与说明：压住浅纸底，朱砂标题 + 细分隔线 */
+.game-center.ask-overlay .action-choice-label {
+    font-size: var(--text-16);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--vermilion-700);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(120, 92, 44, 0.22);
+}
+
+.game-center.ask-overlay .action-choice-sub {
+    font-size: var(--text-12);
+    color: var(--ink-400);
+}
+
+/* 浮层与操作坞的按钮统一点击靶尺寸 */
+.game-center.ask-overlay .btn,
+.action-btns.action-dock .btn {
+    min-height: 30px;
+    padding: 6px 18px;
+    letter-spacing: 1px;
+    /* 行动按钮使用清晰黑体（--font-action），不再用连笔书法体 */
+    font-family: var(--font-action);
+    font-size: var(--text-16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game-center.ask-overlay > .action-unit-choice,
+    .game-center.ask-overlay > .negate-window-panel {
+        animation: none;
+    }
+}

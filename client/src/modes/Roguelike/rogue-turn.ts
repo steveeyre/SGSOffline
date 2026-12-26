@@ -1,5 +1,6 @@
 import { Faction, GameState } from 'sgsoffline-shared'
 import { addLog, resetActedFlags } from '../../engine/game-state'
+import { triggerRoundEndHooks, triggerRoundStartHooks } from '../../engine/round-hooks'
 
 /**
  * 爬塔：按座次逆时针行动。
@@ -26,10 +27,15 @@ export function nextRogueSeat(
 /** 爬塔：所有存活角色各走完一个回合后进入下一轮 */
 export function bumpRogueRound(state: GameState): void {
     const rs = state.roundState
+    // 与统率三军 / 4v4 / 血战 / 欢乐成双 / 斗地主共用同一份轮末清单
+    if ((rs.roundNumber ?? 0) > 0) triggerRoundEndHooks(state)
     rs.roundNumber++
+    // 爬塔由这里统一推进 roundSerial，turn-start-phase 对本变体跳过按座位重复自增
+    state.roundSerial = (state.roundSerial ?? 0) + 1
     // 只维护爬塔自己的轮次计数；不碰统率三军的行动单元 / 让先字段
     rs.turnsThisRound = 0
     resetActedFlags(state, Faction.WARM)
     resetActedFlags(state, Faction.COOL)
+    triggerRoundStartHooks(state)
     addLog(state, `═══ 第 ${rs.roundNumber} 轮开始 ═══`)
 }

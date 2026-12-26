@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a9d6a79a2336ee83ab28458e046bc39fc1d6784e984f58edec4ef786636f3f6d",
+  "sourceHash": "22bf03faed5119652692172c073f61a2d84cabcf877b3f4e68d0bb1bc0c54067",
   "group": {
     "id": "zhoufei_jie",
     "name": "界周妃",
@@ -477,6 +477,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「良姻」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「良姻」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -511,7 +514,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

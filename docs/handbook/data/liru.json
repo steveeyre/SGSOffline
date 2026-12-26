@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fe674e9ccd9bce4d3e687b4dd5ce7e852b43c6c71eb72e057b4742db4b383207",
+  "sourceHash": "96c09ec27ca5f097eea3d5f7b6eead3a7765bcc4571de953b3f629fe577c8466",
   "group": {
     "id": "liru",
     "name": "界李儒",
@@ -750,6 +750,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「灭计」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「灭计」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
@@ -786,7 +789,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

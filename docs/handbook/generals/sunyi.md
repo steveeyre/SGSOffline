@@ -3,7 +3,7 @@ schema: 3
 id: sunyi
 name: 孙翊
 status: auto-draft
-sourceHash: 3c4634aa9eb6183ea6539efbe53521ba4cb40b41d9f11b4a5cc8df3d057e350a
+sourceHash: a28a22c75ef60b25767dea82d36c3ca5c6945ef2f3aefa8b3bfdf1a74c0e2608
 ---
 
 # 孙翊（sunyi）
@@ -17,7 +17,8 @@ sourceHash: 3c4634aa9eb6183ea6539efbe53521ba4cb40b41d9f11b4a5cc8df3d057e350a
 - 合并形态数：1
 - 审校优先级：8（长文本技能：激峭）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3c4634aa9eb6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a28a22c75ef6`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

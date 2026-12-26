@@ -3,7 +3,7 @@ schema: 3
 id: zhangxiu_mou
 name: 谋张绣
 status: auto-draft
-sourceHash: 342577d0b703519077a4618c7dfac9355c2de9d02d3dda661c2a30b6cf4a0a3f
+sourceHash: c93b2a6124cc0e656ec5528014d63fd18245ffbb908106d5ff126108e3a47fca
 ---
 
 # 谋张绣（zhangxiu_mou）
@@ -17,7 +17,8 @@ sourceHash: 342577d0b703519077a4618c7dfac9355c2de9d02d3dda661c2a30b6cf4a0a3f
 - 合并形态数：1
 - 审校优先级：9（变体（谋））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`342577d0b703`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c93b2a6124cc`
 - 同族其他技能组（技能组不同，不合并）：[张绣（zhangxiu）](../generals/zhangxiu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

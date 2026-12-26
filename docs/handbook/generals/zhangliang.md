@@ -3,7 +3,7 @@ schema: 3
 id: zhangliang
 name: 张梁
 status: auto-draft
-sourceHash: 0f30c4c980e9172ed824596f8b0a29cc9f1d0407690cc0f5dbb4cb79ee735142
+sourceHash: 93c7641f7800de836d13bbc6d88e81ada3743e4cbda83cdcc089349fd5ff7342
 ---
 
 # 张梁（zhangliang）
@@ -17,7 +17,8 @@ sourceHash: 0f30c4c980e9172ed824596f8b0a29cc9f1d0407690cc0f5dbb4cb79ee735142
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`0f30c4c980e9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`93c7641f7800`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

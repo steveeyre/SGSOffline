@@ -3,7 +3,7 @@ schema: 3
 id: madai_xing
 name: 星马岱
 status: auto-draft
-sourceHash: 5ca5ddeb7254d064327f27030295e3b9533bc33a704592244fdef9cabe2dc2fa
+sourceHash: 2aea004acd9da6666ba8b71047ecd2d5b0b03b15b4f04ed798d9114c1f862d09
 ---
 
 # 星马岱（madai_xing）
@@ -17,7 +17,8 @@ sourceHash: 5ca5ddeb7254d064327f27030295e3b9533bc33a704592244fdef9cabe2dc2fa
 - 合并形态数：1
 - 审校优先级：10
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5ca5ddeb7254`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`2aea004acd9d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

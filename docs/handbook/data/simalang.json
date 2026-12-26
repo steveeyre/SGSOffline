@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ea730c2ab56f8c44a80e4273c612587a1a8771dbae89ba50eb764c3cb69ddb6d",
+  "sourceHash": "70225f23acdbf624d6cf3f3069ad9bedf12d5e42a0ccec1dd4208ef5cd2f2185",
   "group": {
     "id": "simalang",
     "name": "司马朗",
@@ -468,6 +468,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「兴化」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「去疾」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -498,7 +501,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

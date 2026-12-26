@@ -3,7 +3,7 @@ schema: 3
 id: zhongyao_zu
 name: 族钟繇
 status: auto-draft
-sourceHash: 28d15bb4bdf8e7515756f13406b9a32103fb4cf70a5f5e3d27173452312c7d45
+sourceHash: 50771e377aa30ed1a0416d7a4c08ada03b512a8b05973ea7c162714896e724c2
 ---
 
 # 族钟繇（zhongyao_zu）
@@ -17,7 +17,8 @@ sourceHash: 28d15bb4bdf8e7515756f13406b9a32103fb4cf70a5f5e3d27173452312c7d45
 - 合并形态数：1
 - 审校优先级：16（变体（族）；长文本技能：承启；无检查引用：保族）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`28d15bb4bdf8`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`50771e377aa3`
 - 同族其他技能组（技能组不同，不合并）：[钟繇（zhongyao）](../generals/zhongyao.md)、[SP钟繇（zhongyao_sp）](../generals/zhongyao_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

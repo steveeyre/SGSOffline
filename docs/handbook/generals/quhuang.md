@@ -3,7 +3,7 @@ schema: 3
 id: quhuang
 name: 屈晃
 status: auto-draft
-sourceHash: a6f76669e0e2d45867c23d709d6a9af77c166574278cf18878d12f9868bd7d23
+sourceHash: a1716760d6b69b153ab0d8c48c06852a4645090a615569320659aaed5c515bc7
 ---
 
 # 屈晃（quhuang）
@@ -17,7 +17,8 @@ sourceHash: a6f76669e0e2d45867c23d709d6a9af77c166574278cf18878d12f9868bd7d23
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a6f76669e0e2`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a1716760d6b6`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

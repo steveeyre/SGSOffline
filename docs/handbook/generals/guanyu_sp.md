@@ -3,7 +3,7 @@ schema: 3
 id: guanyu_sp
 name: SP关羽
 status: auto-draft
-sourceHash: 98294b859777220ad6cd9f7f9c79d754b0031bab8a8fff0364ab20d6068359fd
+sourceHash: a3045f182cd0842bcd2f1daaceae68aff39a1e86050c2b2e9fd5547d3d32e4bb
 ---
 
 # SP关羽（guanyu_sp）
@@ -17,7 +17,8 @@ sourceHash: 98294b859777220ad6cd9f7f9c79d754b0031bab8a8fff0364ab20d6068359fd
 - 合并形态数：1
 - 审校优先级：10（变体（SP）；无检查引用：义绝）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`98294b859777`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a3045f182cd0`
 - 同族其他技能组（技能组不同，不合并）：[关羽 / 界关羽（guanyu）](../generals/guanyu&guanyu_jie.md)、[谋关羽（guanyu_mou）](../generals/guanyu_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

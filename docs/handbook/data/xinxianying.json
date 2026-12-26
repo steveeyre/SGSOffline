@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5001d40d97b9eb00a79fe5863478501474f294fca3118622c6e164c3c6189335",
+  "sourceHash": "5254b444cc58fa3f4a896ce25df289414d321ca8076b422e20b2d59818045ae0",
   "group": {
     "id": "xinxianying",
     "name": "辛宪英",
@@ -415,6 +415,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「才鉴」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「才鉴」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -449,7 +452,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

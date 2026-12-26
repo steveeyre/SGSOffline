@@ -3,7 +3,7 @@ schema: 3
 id: lusu_shen
 name: 神鲁肃
 status: auto-draft
-sourceHash: 16b266a930355ff64c158cc475d10d3abf6f7eeb5e1bbafcee09e4bea37837ee
+sourceHash: 568883e191ba6e484b35623284522a309f438b030bf128f060ba21977ee06273
 ---
 
 # 神鲁肃（lusu_shen）
@@ -17,7 +17,8 @@ sourceHash: 16b266a930355ff64c158cc475d10d3abf6f7eeb5e1bbafcee09e4bea37837ee
 - 合并形态数：1
 - 审校优先级：13（变体（神））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`16b266a93035`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`568883e191ba`
 - 同族其他技能组（技能组不同，不合并）：[界鲁肃（lusu_jie）](../generals/lusu_jie.md)、[谋鲁肃（lusu_mou）](../generals/lusu_mou.md)、[SP鲁肃（lusu_sp）](../generals/lusu_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

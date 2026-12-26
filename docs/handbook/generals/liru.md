@@ -3,7 +3,7 @@ schema: 3
 id: liru
 name: 界李儒
 status: auto-draft
-sourceHash: fe674e9ccd9bce4d3e687b4dd5ce7e852b43c6c71eb72e057b4742db4b383207
+sourceHash: 96c09ec27ca5f097eea3d5f7b6eead3a7765bcc4571de953b3f629fe577c8466
 ---
 
 # 界李儒（liru）
@@ -17,7 +17,8 @@ sourceHash: fe674e9ccd9bce4d3e687b4dd5ce7e852b43c6c71eb72e057b4742db4b383207
 - 合并形态数：1
 - 审校优先级：15（变体（界）；长文本技能：灭计）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`fe674e9ccd9b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`96c09ec27ca5`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

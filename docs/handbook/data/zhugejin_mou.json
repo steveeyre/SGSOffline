@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7522f57b6ffac6b72bbc4336a4c7bf4d6d2160121ea3419c4d4f1e240454e244",
+  "sourceHash": "08534ba326adf6bd0ea20b3f9d7917ac7220dd6e100cb0b3d639542141896fe9",
   "group": {
     "id": "zhugejin_mou",
     "name": "谋诸葛瑾",
@@ -585,6 +585,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "谋诸葛瑾 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「厚德」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -634,7 +637,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

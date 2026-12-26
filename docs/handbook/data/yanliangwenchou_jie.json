@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "79f3a43453b748225ac2784590cd31645e6f7a5b0c58adb7f95c641710a987dc",
+  "sourceHash": "02f09440ee55057a2e39a06aad8cfcb45c27c448d3b849774733473dc42dac31",
   "group": {
     "id": "yanliangwenchou_jie",
     "name": "界颜良文丑",
@@ -357,6 +357,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「双雄」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
   ],
@@ -387,7 +390,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

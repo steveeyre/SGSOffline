@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e5c85acfd207661363bb1b5a2fd8d06733a05dbfd8d27eb1dc39bba5f43da7b0",
+  "sourceHash": "7d5c9fc9d58bc58c807c154060e6e49c7592bfda324d7aed59be6c102a80adb0",
   "group": {
     "id": "xushi",
     "name": "徐氏",
@@ -477,6 +477,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「问卦」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「问卦」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？"
@@ -506,7 +509,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

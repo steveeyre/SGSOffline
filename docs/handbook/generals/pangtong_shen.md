@@ -3,7 +3,7 @@ schema: 3
 id: pangtong_shen
 name: 神庞统
 status: auto-draft
-sourceHash: 041db884dfb32ed7b6dfd9bff5d934e00560a42490309a2dc22bf9e60ae1007b
+sourceHash: 9eb2ae4b83178d6556d87254286870b8b689bc2ccc45f400c303634751a801c7
 ---
 
 # 神庞统（pangtong_shen）
@@ -17,8 +17,9 @@ sourceHash: 041db884dfb32ed7b6dfd9bff5d934e00560a42490309a2dc22bf9e60ae1007b
 - 合并形态数：1
 - 审校优先级：11（变体（神））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`041db884dfb3`
-- 同族其他技能组（技能组不同，不合并）：[SP庞统（pangtong_sp）](../generals/pangtong_sp.md)、[谋庞统（pangtong）](../generals/pangtong.md)
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`9eb2ae4b8317`
+- 同族其他技能组（技能组不同，不合并）：[SP庞统（pangtong_sp）](../generals/pangtong_sp.md)、[界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 

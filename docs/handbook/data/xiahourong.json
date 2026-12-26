@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e325f631ddde6072384f9e55b633a52a9369929b4fb66e5cc4cd189d6676812d",
+  "sourceHash": "8b5d5cef6809eb0fb45fc08b79822f1d683134e59fbded15efe825cced520399",
   "group": {
     "id": "xiahourong",
     "name": "夏侯荣",
@@ -403,6 +403,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「奋剑」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「奋剑」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
@@ -436,7 +439,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

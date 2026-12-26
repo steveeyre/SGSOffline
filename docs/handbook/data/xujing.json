@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f1adc724ac343090194f7388e5db0d830a3f7b497ef41b024666e5b9e9c73b08",
+  "sourceHash": "36e919614c53392788ce09c91382651b91c22aaf7ad67c012a1b1f666b853d9a",
   "group": {
     "id": "xujing",
     "name": "许靖",
@@ -431,6 +431,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「博名」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「恶荐」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -469,7 +472,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

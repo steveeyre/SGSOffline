@@ -176,7 +176,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                 )}
             </>
         )
-    })() : pendingCtx(dock.pendingResponse!).skillId === 'pangtong_lianhuan' ? (() => {
+    })() : pendingCtx(dock.pendingResponse!).skillId === 'pangtong_jie_lianhuan' ? (() => {
         const lhPrompt = boardTargetPromptOf(dock)
         return lhPrompt ? <BoardTargetBar prompt={lhPrompt} /> : null
     })() : pendingCtx(dock.pendingResponse!).skillId === 'jiangwei_zhiji_choice' ? (

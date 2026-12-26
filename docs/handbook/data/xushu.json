@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4aafaa9b46bae66286f53ab93ffd8f4af90ab948e9ace5b1f6ceff0814184197",
+  "sourceHash": "cb44e9285c99686424f0f3ece2bfd3fa45fe1a46f747990c0d567dd1698de17c",
   "group": {
     "id": "xushu",
     "name": "界徐庶",
@@ -360,6 +360,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -393,7 +396,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

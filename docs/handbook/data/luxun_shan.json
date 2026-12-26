@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f77e711b6973597ef74edd9541123421b5aaed58a7f523b452baf6ffeaf74ca1",
+  "sourceHash": "1be34924384a6032bb2f52bb73d8f3f167506b00117cac2158268177b4883d98",
   "group": {
     "id": "luxun_shan",
     "name": "闪陆逊",
@@ -591,6 +591,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「诱进」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「诱进」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -652,7 +655,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

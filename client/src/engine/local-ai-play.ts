@@ -865,16 +865,16 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             }
         }
     }
-    // 涅槃（谋庞统）：限定技，弃置全部区域牌换 3 点体力、三张牌与【覆火】。
+    // 涅槃（界庞统）：限定技，弃置全部区域牌换 3 点体力、三张牌与【覆火】。
     // 手牌/装备不多（弃得少）或已受伤时发动；拿到的【覆火】能把后续伤害转成火焰。
-    if (knowsSkill(active, 'pangtong_niepan') && !limitedUsed('pangtong_niepan')) {
+    if (knowsSkill(active, 'pangtong_jie_niepan') && !limitedUsed('pangtong_jie_niepan')) {
         const npCards = hand.length
             + Object.values(active.equip ?? {}).filter(Boolean).length
             + active.judgeZone.length
         const npGain = 3 + (active.maxHp - active.hp) * 2 - npCards * 2
         if ((active.hp < active.maxHp || npCards <= 2) && npGain >= 0) {
             offer('skill:niepan', 44 + npGain, ['value', 'defense'],
-                () => useSkill('pangtong_niepan'), skillAction('pangtong_niepan'))
+                () => useSkill('pangtong_jie_niepan'), skillAction('pangtong_jie_niepan'))
         }
     }
     // 青囊（华佗）：弃一张手牌给己方已受伤角色回复 1 点；通常不对敌方使用，

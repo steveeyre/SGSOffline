@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "044b09b47b9dbff297453833c75687277d19cf8dd6809b9777cce8c162eb77b9",
+  "sourceHash": "b73158fab116b388ed7c6ed467a10a7fb82e86219b016bb963c3bc259792099d",
   "group": {
     "id": "quyi",
     "name": "麹义",
@@ -400,6 +400,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「骄恣」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
   ],
@@ -431,7 +434,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

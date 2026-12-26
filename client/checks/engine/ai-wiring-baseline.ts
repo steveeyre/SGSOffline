@@ -72,7 +72,7 @@ export const PROBED_GENERALS: readonly string[] = [
     'malun', 'manchong_jie', 'masu_jie', 'mazhong',
     'mengda', 'menghuo', 'menghuo_jie', 'menghuo_mou',
     'menghuo_sp', 'mifang', 'mizhu', 'pangde_jie',
-    'pangtong', 'pangtong_sp', 'panjun', 'peixiu',
+    'pangtong_jie', 'pangtong_sp', 'panjun', 'peixiu',
     'pengyang', 'qianzhao', 'qiaozhou', 'qinlang',
     'qinlang_sp', 'qinmi', 'quancong', 'quhuang',
     'quyi', 'ruanyu', 'shamoke', 'shenpei',

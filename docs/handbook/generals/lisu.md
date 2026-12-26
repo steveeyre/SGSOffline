@@ -3,7 +3,7 @@ schema: 3
 id: lisu
 name: 李肃
 status: auto-draft
-sourceHash: f84c7b3fedf364873bd4c41abe28efd4a3578047599803906c4f65b533324d41
+sourceHash: be18bc29f509bf8d4ac85186b9d8a7979377db6b7d6bc76d9105826ac9b4bbdb
 ---
 
 # 李肃（lisu）
@@ -17,7 +17,8 @@ sourceHash: f84c7b3fedf364873bd4c41abe28efd4a3578047599803906c4f65b533324d41
 - 合并形态数：1
 - 审校优先级：13（无检查引用：利熏；长文本技能：利熏；长文本技能：馈珠）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f84c7b3fedf3`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`be18bc29f509`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

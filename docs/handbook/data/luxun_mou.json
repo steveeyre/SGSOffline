@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "87629efea9a7dfb62fa3925a03fbbdcfd2e00efe268806afb4d0c27dd6d01e6c",
+  "sourceHash": "7ecddb2fd57dd4a9122d9c5b2569340551d4e54bf758087d563aeb6ce56a06a9",
   "group": {
     "id": "luxun_mou",
     "name": "谋陆逊",
@@ -613,6 +613,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「隽谋」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「隽谋」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -676,7 +679,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

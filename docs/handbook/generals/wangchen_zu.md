@@ -3,7 +3,7 @@ schema: 3
 id: wangchen_zu
 name: 族王沈
 status: auto-draft
-sourceHash: cbb13a4194474c687f8f7f727d3f01970bcf107c4b6e7c5150a59c28dc21e16d
+sourceHash: cb7a76a2794d38f359af31e7daccb04eb5199dd86f97946124a79629b2dd0d4f
 ---
 
 # 族王沈（wangchen_zu）
@@ -17,7 +17,8 @@ sourceHash: cbb13a4194474c687f8f7f727d3f01970bcf107c4b6e7c5150a59c28dc21e16d
 - 合并形态数：1
 - 审校优先级：16（变体（族）；长文本技能：岸然；无检查引用：中流）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cbb13a419447`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`cb7a76a2794d`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

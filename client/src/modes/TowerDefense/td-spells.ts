@@ -14,6 +14,7 @@ import {
     type TdSpellCard,
 } from './td-types'
 import type { TdFieldState, TdUnit } from './td-battle'
+import { nextRaidRound, releaseUnitEquipment } from './td-battle'
 
 export interface TdSpellCast {
     /** 要打出的术法卡 id */
@@ -86,6 +87,7 @@ function applyEffect(state: TdFieldState, spell: TdSpellCard, cast: TdSpellCast)
             const chosen = targets.slice(0, effect.maxTargets)
             for (const unit of chosen) {
                 unit.hp = 0
+                releaseUnitEquipment(state, unit)
                 const card = unit.cardId ? state.consumed.find(c => c.id === unit.cardId) : undefined
                 if (!card) continue
                 state.consumed = state.consumed.filter(c => c.id !== card.id)
@@ -105,13 +107,15 @@ function applyEffect(state: TdFieldState, spell: TdSpellCard, cast: TdSpellCast)
         case 'blockAscend': {
             const floor = cast.floor
             if (!floor || !TD_DEPLOY_FLOORS.includes(floor)) return { ok: false, error: '请指定下层 / 中层 / 上层' }
-            state.blockUntil[floor] = Math.max(state.blockUntil[floor], state.round + effect.rounds - 1)
+            const from = nextRaidRound(state)
+            state.blockUntil[floor] = Math.max(state.blockUntil[floor], from + effect.rounds - 1)
             state.log.push(`${spell.name}：${TD_FLOOR_LABEL[floor]} ${effect.rounds} 轮内不上行`)
             return { ok: true }
         }
         case 'delayWave': {
-            state.waveDelay[state.round] = Math.max(state.waveDelay[state.round] ?? 0, effect.rounds)
-            state.log.push(`${spell.name}：第 ${state.round} 轮敌人推迟 ${effect.rounds} 轮到场`)
+            const target = nextRaidRound(state)
+            state.waveDelay[target] = Math.max(state.waveDelay[target] ?? 0, effect.rounds)
+            state.log.push(`${spell.name}：第 ${target} 轮敌人推迟 ${effect.rounds} 轮到场`)
             return { ok: true }
         }
         case 'fee': {

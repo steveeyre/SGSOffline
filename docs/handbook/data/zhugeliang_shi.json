@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4aad92f61dba494ff993df45311b04f912bdd42cd02ca47a05981f2822e7b78b",
+  "sourceHash": "950aa6a2399452c73e90d7e8337d33754687bfb1cdef7ab4be62a98c7fa7b3e4",
   "group": {
     "id": "zhugeliang_shi",
     "name": "势诸葛亮",
@@ -380,6 +380,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "势诸葛亮 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「空城」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -429,7 +432,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

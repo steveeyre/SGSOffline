@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d6d845e64a7fb44211806caf7a3d8eb7a1b12844fd35614892ac8d133401866c",
+  "sourceHash": "2d1a631e673bc7c033ba2768a717fee69503c93fc43ab123e8d5ccde064ab2c5",
   "group": {
     "id": "malun",
     "name": "马伦",
@@ -498,6 +498,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「辩眉」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「辩眉」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -532,7 +535,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

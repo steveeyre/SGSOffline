@@ -5,12 +5,12 @@
  * 本文件只负责"层"这一侧：S / C 判定、上行、帅旗伤害、费用与抽牌、部署合法性；
  * 单层里的三国杀对局由注入的 `TdFighter` 负责（正式局交给界面驱动，检查与自对弈用算法驱动）。
  */
-import { Card } from 'sgsoffline-shared'
+import { Card, EquipmentCardName } from 'sgsoffline-shared'
 import { getGeneralById } from '../../engine/generals'
 import { archetypeOf } from '../../engine/general-archetypes'
 import { randomInt, setRandomSeed, shuffleInPlace } from '../../engine/rng'
 import { createRoguelikeDeck } from '../Roguelike/roguelike-cards'
-import { createInitialPool, oneStarGeneralPool } from './td-cards'
+import { createInitialPool, oneStarGeneralPool, TD_ENEMY_EQUIPMENT_POOL } from './td-cards'
 import {
     FEE_PER_ROUND,
     FLAG_DAMAGE,
@@ -32,7 +32,8 @@ import {
     type TdStar,
     type TdWave,
 } from './td-types'
-import { rareRecruitPoolIds } from '../Roguelike/roguelike-run'
+import { TACTICS, rareRecruitPoolIds } from '../Roguelike/roguelike-run'
+import { ENEMY_TACTICS } from '../Roguelike/roguelike-battle'
 import { restoreAfterBattle } from './td-pool'
 
 export type TdPhase = 'raid' | 'deploy' | 'battle' | 'cleared' | 'failed'
@@ -55,6 +56,8 @@ export interface TdUnit {
     cardId?: string
     /** 已挂上的装备卡（卡 id 与名称） */
     equips?: string[]
+    /** 敌方单位开局携带的装备名（由单层建局转成引擎装备，不占公有牌堆） */
+    equipName?: EquipmentCardName
 }
 
 export interface TdFieldState {
@@ -66,6 +69,8 @@ export interface TdFieldState {
     round: number
     /** 是否已经做过开场部署（第 1 轮敌袭前的那一次） */
     opened: boolean
+    /** 当前部署阶段是不是"开场部署"（第 1 轮敌袭之前那次） */
+    opening: boolean
     /** 本环的波次表 */
     waves: TdWave[]
     phase: TdPhase
@@ -147,6 +152,37 @@ function enemyGeneralFor(star: TdStar): string {
     return pool[randomInt(pool.length)]
 }
 
+/** 敌方战法只从共同战法池里有实际建局修正的条目里抽，避免抽到空修正占位 */
+const ENEMY_TACTIC_KEYS = TACTICS
+    .filter(t => {
+        const mods = ENEMY_TACTICS[t.label]
+        return !!mods && Object.keys(mods).length > 0
+    })
+    .map(t => t.key)
+
+function enemyPickHash(state: TdFieldState, placed: number, salt: number): number {
+    return (state.seed * 31 + state.ring * 131 + state.round * 977 + placed * 37 + salt * 17) >>> 0
+}
+
+/** 2★ 精英带 1 条战法 + 1 件装备，3★ 首领导 2 条战法 + 1 件装备；确定性取自种子与波次位置 */
+function equipEnemyComposition(state: TdFieldState, unit: TdUnit, placed: number): void {
+    if (unit.star < 2) return
+    if (unit.tacticKeys.length === 0 && ENEMY_TACTIC_KEYS.length > 0) {
+        const count = Math.min(unit.star === 3 ? 2 : 1, ENEMY_TACTIC_KEYS.length)
+        const hash = enemyPickHash(state, placed, 1)
+        const picked: string[] = []
+        for (let k = 0; k < count; k++) {
+            const key = ENEMY_TACTIC_KEYS[(hash + k * 7) % ENEMY_TACTIC_KEYS.length]
+            if (!picked.includes(key)) picked.push(key)
+        }
+        unit.tacticKeys = picked
+    }
+    if (!unit.equipName && TD_ENEMY_EQUIPMENT_POOL.length > 0) {
+        const hash = enemyPickHash(state, placed, 2)
+        unit.equipName = TD_ENEMY_EQUIPMENT_POOL[hash % TD_ENEMY_EQUIPMENT_POOL.length].name
+    }
+}
+
 export interface TdFieldSeed {
     /** 从单局带进来的军团卡池；缺省时按种子新建一份初始 8 张 */
     pool?: TdCard[]
@@ -167,6 +203,7 @@ export function createField(seed: number, ring: number, opts: TdFieldSeed = {}):
         ring,
         round: 1,
         opened: false,
+        opening: false,
         waves: wavesOfRing(ring),
         phase: 'raid',
         units: [],
@@ -300,6 +337,7 @@ export function resolveArrivals(state: TdFieldState): number {
                 const unit = makeUnit(gid, entry.star, true, 'lower')
                 if (!unit) continue
                 unit.tacticKeys = [...(entry.tacticKeys ?? [])]
+                equipEnemyComposition(state, unit, placed)
                 placeEnemy(state, unit)
                 placed++
                 if (state.phase === 'failed') return placed
@@ -438,6 +476,19 @@ export interface TdFloorOutcome {
  *
  * `battlePhase`（算法驱动）与页面（玩家驱动）都走这一个函数，避免两套回写口径。
  */
+/**
+ * 把我方武将身上的装备放回弃牌堆（阵亡 / 鸣金收手共用）。
+ * 装备卡本体挂在 `state.attached`，只清 `unit.equips` 不清 `state.attached` 会让整张牌消失。
+ */
+export function releaseUnitEquipment(state: TdFieldState, unit: TdUnit): void {
+    if (!unit.equips?.length) return
+    const ids = new Set(unit.equips)
+    const gone = state.attached.filter(c => ids.has(c.id))
+    if (gone.length > 0) state.discard.push(...gone)
+    state.attached = state.attached.filter(c => !ids.has(c.id))
+    unit.equips = []
+}
+
 export function applyFloorResult(state: TdFieldState, floor: TdFloor, out: TdFloorOutcome): void {
     const aliveBefore = {
         ally: state.units.filter(u => !u.enemy && u.floor === floor && u.hp > 0).length,
@@ -449,12 +500,7 @@ export function applyFloorResult(state: TdFieldState, floor: TdFloor, out: TdFlo
             if (!out.enemyAlive.includes(unit.uid)) unit.hp = 0
         } else if (!out.allyAlive.includes(unit.uid)) {
             unit.hp = 0
-            if (unit.equips?.length) {
-                const gone = state.attached.filter(c => unit.equips!.includes(c.id))
-                state.discard.push(...gone)
-                state.attached = state.attached.filter(c => !unit.equips!.includes(c.id))
-                unit.equips = []
-            }
+            releaseUnitEquipment(state, unit)
         } else if (out.allyHp[unit.uid] !== undefined) {
             unit.hp = Math.max(1, Math.min(unit.maxHp, out.allyHp[unit.uid]))
         }
@@ -500,6 +546,8 @@ export function battlePhase(state: TdFieldState, fight: TdFighter): void {
         log(state, `── 第 ${state.round} 轮 · ${TD_FLOOR_LABEL[floor]}战斗 ──`)
         const result = fight(floor, allies, enemies)
         applyFloorResult(state, floor, result)
+        // 相持破阵 / 敌人突入可能已让帅旗归零：后面的层不再继续打
+        if ((state.phase as TdPhase) === 'failed') return
 
         // 「犒功」：本场累计——本层每击杀一名敌人，部署值 +1（进阶版再让存活武将回 1 点）
         const killed = enemies.filter(u => !result.enemyAlive.includes(u.uid)).length
@@ -582,12 +630,31 @@ export function autoDeploy(state: TdFieldState): number {
 export function openingDeploy(state: TdFieldState, deploy?: (state: TdFieldState) => void): void {
     if (state.opened || state.phase === 'failed' || state.phase === 'cleared') return
     state.opened = true
+    state.opening = true
     state.phase = 'deploy'
     state.fee += FEE_PER_ROUND
     log(state, `── 开场部署（费用 ${state.fee}）──`)
     drawHand(state)
+    // 交互式路径停在开场部署等玩家落子；自动路径由调用方紧接着 finishOpeningDeploy
     deploy?.(state)
+}
+
+/** 结束开场部署：未用手牌进弃牌堆并退出 opening 标记（之后才进第 1 轮敌袭） */
+export function finishOpeningDeploy(state: TdFieldState): void {
+    if (!state.opening) return
     endDeployPhase(state)
+    state.opening = false
+}
+
+/**
+ * 下一批还会到场的波次所在轮次。
+ *
+ * 开场部署发生在第 1 轮敌袭之前，本轮波次尚未到场，所以就是 state.round；
+ * 正常部署发生在本轮敌袭之后，下一批到场的是下一轮（state.round + 1）。
+ * 「疑兵」「缓兵」都以这个轮次为起点，不能直接写 state.round。
+ */
+export function nextRaidRound(state: TdFieldState): number {
+    return state.opening ? state.round : state.round + 1
 }
 
 /** 走完一轮：敌袭 → 部署（含可选自动部署）→ 战斗 → 进入下一轮 */
@@ -605,6 +672,7 @@ export function advanceRound(state: TdFieldState, fight: TdFighter, deploy?: (st
 export function runRing(state: TdFieldState, fight: TdFighter, deploy?: (state: TdFieldState) => void): number {
     let advanced = 0
     openingDeploy(state, deploy)
+    finishOpeningDeploy(state)
     while (state.phase !== 'failed' && state.phase !== 'cleared') {
         if (state.round > state.waves.length + 30) break
         advanceRound(state, fight, deploy)

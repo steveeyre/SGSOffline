@@ -3,7 +3,7 @@ schema: 3
 id: sunluban_jie
 name: 界孙鲁班
 status: auto-draft
-sourceHash: f37a2441259309b0c674ac8a7411422463568f2d916ef772d33acc231060e51d
+sourceHash: 79a1db96246c82b8cd8783cc7ba55d8a6ac0a6b71936135e4df07445d34e0851
 ---
 
 # 界孙鲁班（sunluban_jie）
@@ -17,7 +17,8 @@ sourceHash: f37a2441259309b0c674ac8a7411422463568f2d916ef772d33acc231060e51d
 - 合并形态数：1
 - 审校优先级：7（变体（界））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f37a24412593`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`79a1db96246c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

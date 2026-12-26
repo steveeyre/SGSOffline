@@ -10,6 +10,11 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { Faction, type GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame, type SelfPlayTrace } from '../../src/engine/selfplay'
+import { runSelfPlayLoop } from '../../src/engine/selfplay-loop'
+import { createFourMatch, setupFourPlay } from '../../src/modes/FourVFour/four-match'
+import { advanceFourAiDraft } from '../../src/modes/FourVFour/four-draft'
+import { createBloodyMatch, setupBloodyPlay } from '../../src/modes/BloodyBattle/bloody-match'
+import { advanceBloodyAiDraft } from '../../src/modes/BloodyBattle/bloody-draft'
 import { stateHash } from './_state-hash'
 import { takeRejectedActions } from '../../src/engine/game-actions'
 import { loadPatchBank, variantStats } from '../../src/engine/ai-variant'
@@ -23,6 +28,14 @@ import { applyPointGenerals } from '../../src/engine/local-match'
 import { installTeachTableFromEnv } from './_teach-env'
 
 const POOLS: GeneralPoolVersion[] = ['classic2013', 'balance', 'balance_ext', 'brawl']
+type BatchMode = 'classic' | 'four' | 'bloody'
+const BATCH_MODES: BatchMode[] = ['classic', 'four', 'bloody']
+const modeArg = (readArg('mode') ?? 'classic') as BatchMode
+if (!BATCH_MODES.includes(modeArg)) {
+    console.error(`未知模式：${modeArg}（可选：${BATCH_MODES.join(' / ')}）`)
+    process.exit(2)
+}
+const batchMode: BatchMode = modeArg
 // 无头自对弈没有 localStorage：示教表只能由环境变量带进来（成对 A/B 用补丁只给一侧开）
 installTeachTableFromEnv()
 const KEEP_RECENT_DECISIONS = 8
@@ -152,6 +165,10 @@ if (pointSideRaw !== 'warm' && pointSideRaw !== 'cool' && pointSideRaw !== 'both
 }
 const pointSide = pointSideRaw as 'warm' | 'cool' | 'both'
 if (pointGenerals.length > 0) {
+    if (batchMode !== 'classic') {
+        console.error(`--generals 只支持经典模式，${batchMode} 不支持点将`)
+        process.exit(2)
+    }
     const pool = getGeneralPool(poolArg)
     const unknown = pointGenerals.filter((id) => !pool.some((g) => g.id === id))
     if (unknown.length > 0) {
@@ -339,20 +356,49 @@ const collect = (trace: SelfPlayTrace) => {
 }
 
 try {
-    result = runSelfPlayGame(seed, humanFaction, {
-        maxSteps,
-        poolVersion: poolArg,
-        onDecision: collect,
-        setup: pointGenerals.length > 0
-            ? (state) => {
-                const outcome = applyPointGenerals(state, pointGenerals, pointSide)
-                if (outcome && 'error' in outcome) throw new Error(outcome.error)
-            }
-            : undefined,
-        onSnapshot: tracePath ? (state) => { latestSnapshot = snapshotOf(state) } : undefined,
-        // 动作特征只有写轨迹时才有消费者（训练读的是轨迹列），其余对局不付这份快照成本
-        withActionPrior: !!tracePath,
-    })
+    if (batchMode === 'classic') {
+        result = runSelfPlayGame(seed, humanFaction, {
+            maxSteps,
+            poolVersion: poolArg,
+            onDecision: collect,
+            setup: pointGenerals.length > 0
+                ? (state) => {
+                    const outcome = applyPointGenerals(state, pointGenerals, pointSide)
+                    if (outcome && 'error' in outcome) throw new Error(outcome.error)
+                }
+                : undefined,
+            onSnapshot: tracePath ? (state) => { latestSnapshot = snapshotOf(state) } : undefined,
+            // 动作特征只有写轨迹时才有消费者（训练读的是轨迹列），其余对局不付这份快照成本
+            withActionPrior: !!tracePath,
+        })
+    } else {
+        // 4v4 / 血战：先让 AI 跑完禁选与布阵，再进入全 AI 对局（7/8 号位置换、替补也由 AI 响应）
+        const state = batchMode === 'four'
+            ? createFourMatch(humanFaction, seed, true)
+            : createBloodyMatch(humanFaction, seed, false, undefined, undefined, false, poolArg)
+        if (batchMode === 'four') advanceFourAiDraft(state, null, () => setupFourPlay(state))
+        else advanceBloodyAiDraft(state, null, () => setupBloodyPlay(state))
+        // 纯 AI 批量不需要“人类方”专门停顿：两个阵营都已由 AI 接管
+        result = runSelfPlayLoop(seed, state, {
+            maxSteps,
+            resumeStalledOnStuck: true,
+            step: {
+                withPrior: true,
+                withActionPrior: !!tracePath,
+                onBeforeAct: tracePath ? (s) => { latestSnapshot = snapshotOf(s) } : undefined,
+                resumeBeforeNegate: true,
+            },
+            onDecision: collect,
+            onStuck: (stuck, steps) => {
+                console.log('--- STUCK ---', `seed ${seed} steps ${steps} mode ${batchMode}`)
+                console.log('phase', stuck.phase, 'turnPhase', stuck.turnPhase,
+                    'round', JSON.stringify(stuck.roundState), 'active', stuck.activeGeneralIndex,
+                    'faction', stuck.activePlayerFaction)
+                console.log('pending', describePending(stuck))
+                console.log('log tail:', stuck.log.slice(-25).map((l) => l.text).join(' | '))
+            },
+        })
+    }
 } catch (error) {
     thrown = safeMessage(error)
 } finally {
@@ -393,11 +439,27 @@ const draft = state?.pickState
         warm: state.pickState.warmPicked.map((general) => general.id),
         cool: state.pickState.coolPicked.map((general) => general.id),
     }
-    : null
+    : state?.fourDraft
+        ? {
+            mode: 'four',
+            banned: [...state.fourDraft.banned],
+            deploy: [...state.fourDraft.deploy],
+        }
+        : state?.bloodyDraft
+            ? {
+                mode: 'bloody',
+                banned: [...state.bloodyDraft.banned],
+                deploy: {
+                    warm: [...state.bloodyDraft.deploy[Faction.WARM]],
+                    cool: [...state.bloodyDraft.deploy[Faction.COOL]],
+                },
+            }
+            : null
 
 const record = {
     schema: 1,
     seed,
+    mode: batchMode,
     humanFaction: factionArg,
     pool: poolArg,
     fast,
@@ -456,7 +518,7 @@ if (dumpPath) {
 if (format === 'text') {
     const lines: string[] = []
     lines.push(`seed=${seed} ok=${ok} kind=${kind} winner=${record.winner ?? 'draw'} steps=${record.steps} rounds=${record.rounds} decisions=${record.decisions}`)
-    lines.push(`pool=${poolArg} faction=${factionArg} fast=${fast} hash=${record.hash}`)
+    lines.push(`pool=${poolArg} faction=${factionArg} fast=${fast} mode=${batchMode} hash=${record.hash}`)
     const rejectText = rejected.length === 0
         ? 'none'
         : rejected.map((item) => `${item.action}：${item.reason}`).join(' | ')

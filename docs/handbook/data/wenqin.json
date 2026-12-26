@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8a6c91a779e4a4330d22d52144a36f3332a0b06e277bbead1d3d8c04f1fc728b",
+  "sourceHash": "090768ee74e5c1e8e98614c9b8b640dd3ac0782bd73a4bdc4730165a59b873ff",
   "group": {
     "id": "wenqin",
     "name": "文钦",
@@ -388,6 +388,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「犷骜」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -419,7 +422,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

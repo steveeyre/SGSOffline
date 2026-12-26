@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e864536d4026c960af1ef322917449881bb809aaa0f5a93bcb906cd832890862",
+  "sourceHash": "13b0d38f53559fcdcc39c8be40c1489289d599a3edbf004d29aa04500f5d39ef",
   "group": {
     "id": "liuzan",
     "name": "留赞",
@@ -424,6 +424,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「奋音」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「力激」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -456,7 +459,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4c99131116947272c4f6ea5ad4dedeefd1d638e302cc9af9023d4e087430096e",
+  "sourceHash": "647d2bdf805fe77d9efba46daa6c64c97fa7dba966500cb8ee3b6204f6e25cb5",
   "group": {
     "id": "qinlang_sp",
     "name": "SP秦朗",
@@ -519,6 +519,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「昊宠」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「昊宠」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -561,7 +564,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

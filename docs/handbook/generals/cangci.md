@@ -3,7 +3,7 @@ schema: 3
 id: cangci
 name: 仓慈
 status: auto-draft
-sourceHash: 2b1ee1266da721089919682c53849a94887ba4c2978590c572e91dd8c4d9189f
+sourceHash: 25622dd1b7b922ee44a36efaf077e646cc198f471ee3a68f93b889c8d711c9a6
 ---
 
 # 仓慈（cangci）
@@ -17,7 +17,8 @@ sourceHash: 2b1ee1266da721089919682c53849a94887ba4c2978590c572e91dd8c4d9189f
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`2b1ee1266da7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`25622dd1b7b9`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

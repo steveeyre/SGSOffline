@@ -3,7 +3,7 @@ schema: 3
 id: xuhuang_sp
 name: SP徐晃
 status: auto-draft
-sourceHash: a6e930d359891e822374564f97d5d49462e793e7f5175fc4916fa5a3a219b371
+sourceHash: 1e18842b073dd22259438ccb70894045f611e2bb40c83154b6ed9b4e8af22bc6
 ---
 
 # SP徐晃（xuhuang_sp）
@@ -17,7 +17,8 @@ sourceHash: a6e930d359891e822374564f97d5d49462e793e7f5175fc4916fa5a3a219b371
 - 合并形态数：1
 - 审校优先级：8（变体（SP）；无检查引用：长驱）
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`a6e930d35989`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1e18842b073d`
 - 同族其他技能组（技能组不同，不合并）：[徐晃 / 界徐晃（xuhuang）](../generals/xuhuang&xuhuang_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

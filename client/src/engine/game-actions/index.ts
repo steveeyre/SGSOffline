@@ -137,7 +137,7 @@ import { initRespondConfirm } from './respond-confirm'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 // 红毅（yanghuiyu-hongyi）与界夏侯渊（征资）的注册原由 turn-start-phase / damage 带进来，
 // 这里显式引一次，保证只从 game-actions 入口进来也全部注册
-// 谋庞统（覆火）与谋淳于琼（领戍）的伤害侧实现，从 damage.ts 搬出的注册原语
+// 界庞统（覆火）与谋淳于琼（领戍）的伤害侧实现，从 damage.ts 搬出的注册原语
 // 受伤后收尾段（狭援 / 悲歌 / 酒池 / 耀武），从 damage.ts 搬出的注册原语
 // 存活且未濒死段尾部（忘隙 / 点虎 / 智愚 / 引兵），从 damage.ts 搬出的注册原语
 // 存活且未濒死段的询问三块（反馈 / 遗计 / 流矢），从 damage.ts 搬出的注册原语

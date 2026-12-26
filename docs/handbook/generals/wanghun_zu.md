@@ -3,7 +3,7 @@ schema: 3
 id: wanghun_zu
 name: 族王浑
 status: auto-draft
-sourceHash: 6774d80ed52bbc5ad27f2efc21ddbf85e0ea4bfac5acf608d789e0954fa1ae74
+sourceHash: 95555f14042e91f5e98f2b3aaf6e207dfe571039f4f2bd604a3cee9b8fb864aa
 ---
 
 # 族王浑（wanghun_zu）
@@ -17,7 +17,8 @@ sourceHash: 6774d80ed52bbc5ad27f2efc21ddbf85e0ea4bfac5acf608d789e0954fa1ae74
 - 合并形态数：1
 - 审校优先级：26（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`6774d80ed52b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`95555f14042e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

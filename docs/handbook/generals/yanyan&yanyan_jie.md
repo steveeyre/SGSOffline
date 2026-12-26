@@ -3,7 +3,7 @@ schema: 3
 id: yanyan
 name: 严颜 / 界严颜
 status: auto-draft
-sourceHash: a10e9571b5dec7e8142117803719048b8e5c9a0e2574ab980b63bd24ceef0440
+sourceHash: 6c3d63696d8356d5166045b081a4874a47fba689d01ffde5cd70ea6a3c9be1f0
 ---
 
 # 严颜 / 界严颜（yanyan）
@@ -17,7 +17,8 @@ sourceHash: a10e9571b5dec7e8142117803719048b8e5c9a0e2574ab980b63bd24ceef0440
 - 合并形态数：2
 - 审校优先级：5（变体（界））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a10e9571b5de`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6c3d63696d83`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -41,7 +42,7 @@ sourceHash: a10e9571b5dec7e8142117803719048b8e5c9a0e2574ab980b63bd24ceef0440
 - 严颜（yanyan） · `yanyan_juzhan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：转换技，阳：当你成为其他角色使用【杀】的目标后，你可以与其各摸一张牌，然后其本回合不能再对你使用牌；阴：当你使用【杀】指定目标后，你可以获得其一张牌，然后你本回合不能再对其使用牌。
   - 引用：实现 8 处（`src/engine/game-actions/card-play.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/conversion-skill.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-spec-optional-16.ts`×2、`checks/engine/_checks-engine-rules.ts`×1、`checks/engine/_checks-skills-4.ts`×1 等 4 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

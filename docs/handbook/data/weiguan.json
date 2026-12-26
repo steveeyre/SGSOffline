@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2501b3eabe1c934a178767950dc649540cc99134342ddb5bc5601a058d3d8ba4",
+  "sourceHash": "847e49231ef72a1e101bd6a282ac62639599412d037413d2e955dd33ea6cc9ea",
   "group": {
     "id": "weiguan",
     "name": "卫瓘",
@@ -476,6 +476,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「忠允」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「忠允」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -513,7 +516,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

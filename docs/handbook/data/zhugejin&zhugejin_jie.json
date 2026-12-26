@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7ad1ef8533653702d2e4ea6d0221551821051ccebd733ca8b03e90446b2dc176",
+  "sourceHash": "809a0c3e58f018edd23921d48863072018ea27b86ecdfa0939774fa4ce08a310",
   "group": {
     "id": "zhugejin",
     "name": "诸葛瑾 / 界诸葛瑾",
@@ -1324,6 +1324,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「缓释、弘援、明哲」上的文本/数值不同（涉及 诸葛瑾、界诸葛瑾）：哪些操作可共用、哪些必须按形态分开？",
     "「缓释」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
@@ -1368,7 +1371,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

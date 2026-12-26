@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d407096b306405dad70bdee4f82081ea3ebbcb9c1feb10023c00ada8ac18749c",
+  "sourceHash": "66f9f27bd78ba79f09944fad9fd5dde6462f0e58c0f90576844659a4281ea6fa",
   "group": {
     "id": "zhanghuyuechen",
     "name": "张虎乐綝",
@@ -513,6 +513,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「突袭」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「骁果」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -546,7 +549,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: xiahoujie
 name: 夏侯杰
 status: auto-draft
-sourceHash: 8b92e020ab55d78cdae0286fbe128f7501ffc45c2371c761647e30b749ff8714
+sourceHash: 9697b3f5579e63081f4dd5766c9436d1d4fbf18901003709086d5b326f5f97e3
 ---
 
 # 夏侯杰（xiahoujie）
@@ -17,7 +17,8 @@ sourceHash: 8b92e020ab55d78cdae0286fbe128f7501ffc45c2371c761647e30b749ff8714
 - 合并形态数：1
 - 审校优先级：6（长文本技能：裂胆）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8b92e020ab55`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`9697b3f5579e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

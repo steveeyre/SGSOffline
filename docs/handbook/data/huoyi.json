@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6679e8acbc8b69120668c5d91c8c8fe1a2aa0e54a1ca22ebed9f6237e394aa60",
+  "sourceHash": "07dbed1abfaf879b02ef878e01178150fb9a03415714290b9e0934df615841a8",
   "group": {
     "id": "huoyi",
     "name": "霍弋",
@@ -228,6 +228,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "focus-fire",
@@ -249,7 +252,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

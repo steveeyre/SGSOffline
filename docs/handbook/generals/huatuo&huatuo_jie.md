@@ -3,7 +3,7 @@ schema: 3
 id: huatuo
 name: 华佗 / 界华佗
 status: auto-draft
-sourceHash: d8adfdf812f0877e22267ac0a64d6c6b5128fb13dbf3637644d4046ccef41bea
+sourceHash: 1400654244feaa8e2b8851d22b554a878f63b7b154af53a06433568e21b60c87
 ---
 
 # 华佗 / 界华佗（huatuo）
@@ -16,16 +16,14 @@ sourceHash: d8adfdf812f0877e22267ac0a64d6c6b5128fb13dbf3637644d4046ccef41bea
 - 定位：回复
 - 合并形态数：2
 - 审校优先级：14（无检查引用：急救；变体（界））
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d8adfdf812f0`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`1400654244fe`
 - 同族其他技能组（技能组不同，不合并）：[SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「青囊」上的文本/数值不同（涉及 界华佗、华佗）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **使用时机 · 青囊**：「青囊」的限次/限定使用时机：什么局面值得交、什么局面应保留？
-- [ ] **发动时机 · 青囊**：「青囊」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
-- [ ] **补牌分配 · 普济**：「普济」补牌后的资源分配：优先给谁、自己留多少防御？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huatuo.json`。
 
 ## 成员一览
 
@@ -51,7 +49,7 @@ sourceHash: d8adfdf812f0877e22267ac0a64d6c6b5128fb13dbf3637644d4046ccef41bea
 - 华佗（huatuo） · `huatuo_qingnang`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置一张手牌，令一名已受伤的角色回复1点体力。
   - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/general-playbook.ts`×2、`src/engine/general-meta.ts`×1 等 5 个文件）；AI 4 处（`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2）；检查 8 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-1.ts`×1 等 5 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 普济（huatuo_puji）
 
@@ -59,6 +57,19 @@ sourceHash: d8adfdf812f0877e22267ac0a64d6c6b5128fb13dbf3637644d4046ccef41bea
   - 权威描述：当你对一名角色使用【桃】后，你令目标角色选择是否重铸一张黑色牌，然后其可以展示所有手牌，若均为红色，你摸一张牌。
   - 引用：实现 1 处（`src/engine/game-actions/huatuo-jie-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-skills-1.ts`×1、`checks/engine/_checks-zhouyu-jie.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 急救：回合外把红色牌当桃使用，优先救自己或核心队友；装备区的红色装备也能急救，手牌溢出时可把红装备先装上当隐形桃。
+- 急救限制：自己回合内不能发动急救，火攻自己或卖血队友前先确认有桃/酒，不要制造无法自救的濒死。
+- 青囊：优先给受伤的核心或自己回血；界华佗弃红牌触发再次发动，每名角色每阶段限一次，先给最危险/最核心者；能用黑牌青囊时优先用黑牌，把红牌留给急救。
+- 留牌：手牌上限低，回合外尽量留红牌+闪，不要为输出把红牌用光；给牌类队友（刘备、曹叡等）可给华佗补红牌。
+- 卖血/回复：给郭嘉、荀彧等卖血队友回血前，确认其还能继续触发受伤技能；不要给满血角色浪费青囊。
+- 先保命再救人：多存防御牌避免被压血线，再存红牌（尤其红装备）用于急救。
+
+来源：[界华佗青囊与急救使用技巧（小米游戏中心）](https://test-game.xiaomi.com/viewpoint/1195705742_1797484333486_100)、[三国杀界华佗使用攻略（3DM手游）](https://shouyou.3dmgame.com/gl/52926.html)
 
 ## 已内化通用口径（无需逐条确认）
 

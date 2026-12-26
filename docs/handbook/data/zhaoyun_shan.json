@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7c10b3587da261c1e77d63906d524c0133167fb581503294da378d3647d1d318",
+  "sourceHash": "f62fb116c241b18c6efac4f83e42d1061b8901aaf5aba7093affdac6533dfbe7",
   "group": {
     "id": "zhaoyun_shan",
     "name": "闪赵云",
@@ -545,6 +545,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「龙临」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「龙临」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -628,7 +631,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c1ded8332242773e4290f27eaabf87cbe008004116819f8d939d875ba67bc74d",
+  "sourceHash": "a68ac50a7f325cc8637c9bd57f0990cceadb5aa82e72314d80e4efe21d0ef66a",
   "group": {
     "id": "lukang_zu",
     "name": "族陆康",
@@ -669,6 +669,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「修备」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「孤城」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -705,7 +708,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

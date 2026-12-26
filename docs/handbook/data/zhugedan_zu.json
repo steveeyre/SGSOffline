@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f4c0c6dba68a2149d0b273947ac34ca5d3400da7ec59f783d8f9564aee547648",
+  "sourceHash": "62d8b6080caa6d4196c22512edc9a1e538a291e9ad2cc8d6231eb8fef28503b0",
   "group": {
     "id": "zhugedan_zu",
     "name": "族诸葛诞",
@@ -605,6 +605,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「矫节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「抚驭」的给牌/分配目标：给谁、给什么、自己至少留几张？",
@@ -649,7 +652,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

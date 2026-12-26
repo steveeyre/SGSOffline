@@ -280,8 +280,9 @@ function UiTab({
     )
 }
 
-export function AssetReviewOverlay() {
+export function AssetReviewOverlay({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
     const initialOpen = useMemo(() => {
+        if (defaultOpen) return true
         try {
             const q = new URLSearchParams(window.location.search)
             return q.get('review') === '1' || q.get('assetReview') === '1'
@@ -289,7 +290,7 @@ export function AssetReviewOverlay() {
         } catch {
             return false
         }
-    }, [])
+    }, [defaultOpen])
     const [open, setOpen] = useState(initialOpen)
     const [everOpened, setEverOpened] = useState(initialOpen)
     const [tab, setTab] = useState<'ui' | 'motion' | 'records'>('ui')

@@ -3,7 +3,7 @@ schema: 3
 id: taoqian
 name: 陶谦
 status: auto-draft
-sourceHash: 8db81bea6eb332336dd70c2cccb271b9c96f8d68f656bfaff0550c3ea1d4b723
+sourceHash: 5f1fafab08b43d8fb86ff96d5152cee1e49a744868ffef7bcc466d568797b853
 ---
 
 # 陶谦（taoqian）
@@ -17,7 +17,8 @@ sourceHash: 8db81bea6eb332336dd70c2cccb271b9c96f8d68f656bfaff0550c3ea1d4b723
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8db81bea6eb3`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5f1fafab08b4`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

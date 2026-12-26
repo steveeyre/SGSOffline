@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d96a86a2d0a913df4cc2e98417c1332bb22ede7e076676eb8ce24ecd01b72c1f",
+  "sourceHash": "201c773b67346635eccb4b5d1bb962931023f7d5f00bc3e6609c9430861035e3",
   "group": {
     "id": "wuyan",
     "name": "吾彦",
@@ -240,6 +240,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「澜疆」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -266,7 +269,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

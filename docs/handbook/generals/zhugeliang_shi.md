@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang_shi
 name: 势诸葛亮
 status: auto-draft
-sourceHash: 4aad92f61dba494ff993df45311b04f912bdd42cd02ca47a05981f2822e7b78b
+sourceHash: 950aa6a2399452c73e90d7e8337d33754687bfb1cdef7ab4be62a98c7fa7b3e4
 ---
 
 # 势诸葛亮（zhugeliang_shi）
@@ -17,7 +17,8 @@ sourceHash: 4aad92f61dba494ff993df45311b04f912bdd42cd02ca47a05981f2822e7b78b
 - 合并形态数：1
 - 审校优先级：12（变体（势）；无检查引用：空城）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4aad92f61dba`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`950aa6a23994`
 - 同族其他技能组（技能组不同，不合并）：[诸葛亮 / 界诸葛亮（zhugeliang）](../generals/zhugeliang&zhugeliang_jie.md)、[SP诸葛亮（zhugeliang_sp）](../generals/zhugeliang_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

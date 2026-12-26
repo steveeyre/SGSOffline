@@ -3,7 +3,7 @@ schema: 3
 id: shamoke
 name: 沙摩柯
 status: auto-draft
-sourceHash: 57eaa6026b9dbea3d2293d002964de733bd2bb3c76f11b1fd2fe58e65ead8d8c
+sourceHash: 151416f59079c7482d38d7d4008374c87efdd251108b4ffb487d8a69def85fef
 ---
 
 # 沙摩柯（shamoke）
@@ -17,7 +17,8 @@ sourceHash: 57eaa6026b9dbea3d2293d002964de733bd2bb3c76f11b1fd2fe58e65ead8d8c
 - 合并形态数：1
 - 审校优先级：2
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`57eaa6026b9d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`151416f59079`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

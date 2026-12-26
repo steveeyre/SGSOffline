@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "23b0b7887791c75025f4dd2eace257c3ee007217d56a18204574259e6d86bb3a",
+  "sourceHash": "18f38c0c532cc0ea884f6d7012eb4070c5ca790b0238b29ee4a06517198505a7",
   "group": {
     "id": "xusheng",
     "name": "徐盛",
@@ -297,6 +297,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「破军」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「破军」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -325,7 +328,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

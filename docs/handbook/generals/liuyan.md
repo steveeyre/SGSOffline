@@ -3,7 +3,7 @@ schema: 3
 id: liuyan
 name: 刘焉
 status: auto-draft
-sourceHash: d644097f42a111a053443d8d0bb2289473d64eb6ced3714f55b5ecb9d10d1338
+sourceHash: f4bee6c1c42c1c627e5de74734bee4d492d8281d6ddbc51e2fc35f19f79c7524
 ---
 
 # 刘焉（liuyan）
@@ -17,7 +17,8 @@ sourceHash: d644097f42a111a053443d8d0bb2289473d64eb6ced3714f55b5ecb9d10d1338
 - 合并形态数：1
 - 审校优先级：14（主公技模式差异）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d644097f42a1`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f4bee6c1c42c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

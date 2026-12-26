@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "67b7d26cef6f4e3a2389e3e53b03d65c74b32f3b8cfb2834e20f520213d1ea1c",
+  "sourceHash": "fbc436fd421cb6202e7da532ff57863ae1a90bc3ab1b48764eb3c645785191f7",
   "group": {
     "id": "zhouchu",
     "name": "周处",
@@ -446,6 +446,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「善断」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
   ],
@@ -481,7 +484,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

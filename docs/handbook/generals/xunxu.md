@@ -3,7 +3,7 @@ schema: 3
 id: xunxu
 name: 荀勖
 status: auto-draft
-sourceHash: 71460a9eb486a6501b262a91f198271dbdc365bc6cc574105fea18e9e4900f58
+sourceHash: de0e06d66fa8af3175b6c2b3e51657927a3a10fda4a1bada00d7188805241c4d
 ---
 
 # 荀勖（xunxu）
@@ -17,7 +17,8 @@ sourceHash: 71460a9eb486a6501b262a91f198271dbdc365bc6cc574105fea18e9e4900f58
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`71460a9eb486`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`de0e06d66fa8`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

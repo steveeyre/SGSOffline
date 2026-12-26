@@ -53,6 +53,8 @@ if (!viteBin) throw new Error('找不到 vite，请先安装依赖')
 const build = spawnSync(process.execPath, [viteBin, 'build', '--base', './'], {
     cwd: clientDir,
     stdio: 'inherit',
+    // 单文件版不能加载外部动态 chunk：让 vite 把动态 import 并回唯一入口。
+    env: { ...process.env, SGSOFFLINE_STANDALONE: '1' },
 })
 if (build.status !== 0) process.exit(build.status ?? 1)
 

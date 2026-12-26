@@ -3,7 +3,7 @@ schema: 3
 id: lvbu_shen
 name: 神吕布
 status: auto-draft
-sourceHash: 5bcebd094913b09d3976857cfd7e4ca27574f0a40b5e28b15200916ebf92a42f
+sourceHash: fe5a008a00bd3fe52242384ca1d327e88265c093e39b24773aef805b5aad4c6d
 ---
 
 # 神吕布（lvbu_shen）
@@ -17,7 +17,8 @@ sourceHash: 5bcebd094913b09d3976857cfd7e4ca27574f0a40b5e28b15200916ebf92a42f
 - 合并形态数：1
 - 审校优先级：17（变体（神）；长文本技能：无前）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5bcebd094913`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`fe5a008a00bd`
 - 同族其他技能组（技能组不同，不合并）：[吕布 / 界吕布 / 吕布-竞（lvbu）](../generals/lvbu&lvbu_jie&lvbu_jing.md)、[谋吕布（lvbu_mou）](../generals/lvbu_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

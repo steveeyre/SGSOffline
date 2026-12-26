@@ -3,7 +3,7 @@ schema: 3
 id: jiangwei
 name: 姜维 / 界姜维
 status: auto-draft
-sourceHash: 032feab6e09b4c9ac894eae6e5a367d2f6aaeb10bdd2f434662d0ad08e670ea1
+sourceHash: 045b2625221a4e3470e58fb9721265a74492f8dea006afb378bb07f45da84536
 ---
 
 # 姜维 / 界姜维（jiangwei）
@@ -16,16 +16,14 @@ sourceHash: 032feab6e09b4c9ac894eae6e5a367d2f6aaeb10bdd2f434662d0ad08e670ea1
 - 定位：牌差 / 破坏手牌；控制 / 减少手牌
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`032feab6e09b`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`045b2625221a`
 - 同族其他技能组（技能组不同，不合并）：[谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)、[SP姜维（jiangwei_sp）](../generals/jiangwei_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「挑衅、志继」上的文本/数值不同（涉及 界姜维、姜维）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **发动时机 · 挑衅**：「挑衅」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
-- [ ] **代价取舍 · 挑衅**：「挑衅」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-- [ ] **补牌分配 · 志继**：「志继」补牌后的资源分配：优先给谁、自己留多少防御？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/jiangwei.json`。
 
 ## 成员一览
 
@@ -44,7 +42,7 @@ sourceHash: 032feab6e09b4c9ac894eae6e5a367d2f6aaeb10bdd2f434662d0ad08e670ea1
 - 姜维（jiangwei） · `jiangwei_tiaoxin`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，指定一名你在其攻击范围内的角色，该角色须对你使用一张【杀】，否则你弃其一张牌。
   - 引用：实现 6 处（`src/engine/game-actions/skill-use.ts`×2、`src/engine/skill-state.ts`×2、`src/engine/general-meta.ts`×1 等 4 个文件）；AI 7 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×2、`src/engine/ai-skill-option.ts`×1）；检查 10 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2 等 6 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 志继（jiangwei_zhiji）
 
@@ -54,7 +52,21 @@ sourceHash: 032feab6e09b4c9ac894eae6e5a367d2f6aaeb10bdd2f434662d0ad08e670ea1
 - 姜维（jiangwei） · `jiangwei_zhiji`（awakened；回合开始时（on_turn_start））
   - 权威描述：觉醒技，准备阶段，若你没有手牌，你须回复1点体力或摸两张牌，然后减1点体力上限，获得技能"观星"。
   - 引用：实现 3 处（`src/engine/general-meta.ts`×1、`src/engine/hand-tendency.ts`×1、`src/engine/turn-start-phase.ts`×1）；AI 2 处（`src/engine/ai-taunt.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_variant-text-data.ts`×1、`checks/modes/_checks-oddity.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 形态差异：标姜维挑衅只能指定你在其攻击范围内的角色（对方杀得到你）；界姜维挑衅令其他角色选择对你出杀或被你弃牌，可卡距离稳定拆牌。
+- 形态差异：标/界志继均为准备阶段空手牌觉醒，回1血或摸两牌，减1点体力上限并获得观星；界姜维觉醒后得界观星，控顶更灵活。
+- 挑衅时机：出牌阶段先用挑衅骗杀/拆牌，再出真杀；标姜维慎点能反杀你的强命敌（界马超、界徐盛等），界姜维可大胆挑衅距离够不到你的目标。
+- 挑衅代价：优先挑手牌少、留杀概率低的角色；自己有八卦阵等防具时可大胆挑衅手牌不多的角色，别把防御牌交出去换拆牌。
+- 志继补牌：觉醒回血还是摸两牌按场面选——残血先回血，血量健康再摸两牌；观星控顶优先保自己下家判定，无改判需求再把控顶效果留给下家。
+- 挑衅是出牌阶段限一次的主动技，先确认距离和对方手牌再发动；手里无闪、距离又够得到自己时，挑衅等于送杀，先走位或留防御牌。
+- 挑衅弃掉的是对方手牌（对方不响应出杀才弃），挑握有关键牌的目标拆；自己手里的桃、闪不要为了配合觉醒空手牌而提前打光。
+
+来源：[三国杀姜维武将攻略（站点：三国杀移动版官网）](https://www.sanguosha.cn/guide-info-147.html)、[三国杀姜维技能介绍与玩法解析（站点：九游）](https://www.9game.cn/news/7793712.html)
 
 ## 已内化通用口径（无需逐条确认）
 

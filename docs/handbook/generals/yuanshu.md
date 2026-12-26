@@ -3,7 +3,7 @@ schema: 3
 id: yuanshu
 name: 袁术
 status: auto-draft
-sourceHash: 3c6113fcf727fa73a5224dcc5d02ea44a8405ddea8abdd3f39ac0181380a4f89
+sourceHash: b6289f2595f67c660fe226383faeb51261d45609a0f07460f8a5024757c11d30
 ---
 
 # 袁术（yuanshu）
@@ -17,7 +17,8 @@ sourceHash: 3c6113fcf727fa73a5224dcc5d02ea44a8405ddea8abdd3f39ac0181380a4f89
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3c6113fcf727`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b6289f2595f6`
 - 同族其他技能组（技能组不同，不合并）：[谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

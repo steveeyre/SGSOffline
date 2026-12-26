@@ -3,7 +3,7 @@ schema: 3
 id: mazhong
 name: 马忠
 status: auto-draft
-sourceHash: 5dc69bc2801719c7c5b413a37eaff4dfbeffd4e460b25c1b279b940780f965ff
+sourceHash: 7baedc5acb1a8aca81614fb9d5bc53aecf30585b423146c8a573f77c02e898e5
 ---
 
 # 马忠（mazhong）
@@ -17,7 +17,8 @@ sourceHash: 5dc69bc2801719c7c5b413a37eaff4dfbeffd4e460b25c1b279b940780f965ff
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5dc69bc28017`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7baedc5acb1a`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

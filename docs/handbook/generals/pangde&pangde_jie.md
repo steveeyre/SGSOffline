@@ -3,7 +3,7 @@ schema: 3
 id: pangde
 name: 庞德 / 界庞德
 status: auto-draft
-sourceHash: 1d1148e4e1d1da161fc0f40b28c233acd1f37508b2e04b86ac3bc81e325d1a2b
+sourceHash: ef81f5a056d7831e0753fb88957b45d1ab3b24c34ef14e7e20fb2953c2060259
 ---
 
 # 庞德 / 界庞德（pangde）
@@ -17,7 +17,8 @@ sourceHash: 1d1148e4e1d1da161fc0f40b28c233acd1f37508b2e04b86ac3bc81e325d1a2b
 - 合并形态数：2
 - 审校优先级：10（无检查引用：马术；变体（界））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1d1148e4e1d1`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ef81f5a056d7`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -48,7 +49,7 @@ sourceHash: 1d1148e4e1d1da161fc0f40b28c233acd1f37508b2e04b86ac3bc81e325d1a2b
 - 界庞德（pangde_jie） · `pangde_jie_jianchu`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用【杀】指定其他角色为目标后，你可以弃置该角色的一张牌，若此牌不为基本牌，则其不能使用【闪】响应此【杀】、你本回合使用【杀】的次数上限+1，否则其获得此【杀】。
   - 引用：实现 8 处（`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1 等 7 个文件）；AI 2 处（`src/engine/local-ai.ts`×2）；检查 11 处（`checks/engine/_checks-skills-3b.ts`×3、`checks/engine/_checks-spec-optional-7.ts`×2、`checks/engine/_variant-text-data.ts`×2 等 7 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

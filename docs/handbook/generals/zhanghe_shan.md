@@ -3,7 +3,7 @@ schema: 3
 id: zhanghe_shan
 name: 闪张郃
 status: auto-draft
-sourceHash: 0db17ed2f742c9bd7e612de442c160eb03144ecc9839d053250eabab2f6ca766
+sourceHash: 7fabb310c86f4607961cbffd87df6d562c10249aaea58f471b27ba42d80b99ff
 ---
 
 # 闪张郃（zhanghe_shan）
@@ -17,7 +17,8 @@ sourceHash: 0db17ed2f742c9bd7e612de442c160eb03144ecc9839d053250eabab2f6ca766
 - 合并形态数：1
 - 审校优先级：11（变体（闪））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0db17ed2f742`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7fabb310c86f`
 - 同族其他技能组（技能组不同，不合并）：[SP张郃（zhanghe_sp）](../generals/zhanghe_sp.md)、[界张郃（zhanghe_jie）](../generals/zhanghe_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

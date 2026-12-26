@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4f2c6d4d4aee58731a5a05934943d5ee517449ab551ff39ab07dd58709ac58ee",
+  "sourceHash": "f85dcb10ea554f6d799a097ca60a60cf49d8cf78e7f411a795ab761f2f14c4a5",
   "group": {
     "id": "zerong",
     "name": "笮融",
@@ -412,6 +412,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「残肆」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「残肆」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -450,7 +453,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

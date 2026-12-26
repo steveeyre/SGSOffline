@@ -3,7 +3,7 @@ schema: 3
 id: malun
 name: 马伦
 status: auto-draft
-sourceHash: d6d845e64a7fb44211806caf7a3d8eb7a1b12844fd35614892ac8d133401866c
+sourceHash: 2d1a631e673bc7c033ba2768a717fee69503c93fc43ab123e8d5ccde064ab2c5
 ---
 
 # 马伦（malun）
@@ -17,7 +17,8 @@ sourceHash: d6d845e64a7fb44211806caf7a3d8eb7a1b12844fd35614892ac8d133401866c
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d6d845e64a7f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`2d1a631e673b`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

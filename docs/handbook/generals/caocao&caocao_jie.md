@@ -3,7 +3,7 @@ schema: 3
 id: caocao
 name: 曹操 / 界曹操
 status: auto-draft
-sourceHash: 454dfca3f5e9ada6fdedac713efef095db3ca5c7304ad0aa84a917d7f19b9878
+sourceHash: 1552269a72e97b52a8718a07b7e851e78913de9e0814c75548accb07dc584022
 ---
 
 # 曹操 / 界曹操（caocao）
@@ -16,15 +16,13 @@ sourceHash: 454dfca3f5e9ada6fdedac713efef095db3ca5c7304ad0aa84a917d7f19b9878
 - 定位：防御 / 肉盾
 - 合并形态数：2
 - 审校优先级：19（主公技模式差异；变体（界））
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`454dfca3f5e9`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`1552269a72e9`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「奸雄」上的文本/数值不同（涉及 曹操、界曹操）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **卖血安全线 · 奸雄**：「奸雄」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
-- [ ] **代价取舍 · 清正**：「清正」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-- [ ] **使用时机 · 述志**：「述志」的限次/限定使用时机：什么局面值得交、什么局面应保留？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caocao.json`。
 
 ## 成员一览
 
@@ -43,7 +41,7 @@ sourceHash: 454dfca3f5e9ada6fdedac713efef095db3ca5c7304ad0aa84a917d7f19b9878
 - 界曹操（caocao_jie） · `caocao_jie_jianxiong`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害后，你可以获得对你造成伤害的牌和一张本回合进入弃牌堆的牌。
   - 引用：实现 24 处（`src/engine/game-actions/caoying-skills.ts`×6、`src/engine/game-actions/damage-triggers.ts`×6、`src/engine/game-actions/respond-confirm-cases.ts`×5 等 7 个文件）；AI 11 处（`src/engine/ai-damage.ts`×4、`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-synergy.ts`×2 等 5 个文件）；检查 32 处（`checks/engine/_checks-skills-1.ts`×6、`checks/engine/_checks-shefu.ts`×5、`checks/engine/_checks-core.ts`×4 等 11 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 横槊（caocao_hengshuo）
 
@@ -66,8 +64,21 @@ sourceHash: 454dfca3f5e9ada6fdedac713efef095db3ca5c7304ad0aa84a917d7f19b9878
 
 - 界曹操（caocao_jie） · `caocao_jie_shuzhi`（被动技（passive）；on_game_start）
   - 权威描述：游戏开始时，你将【清正】或【奸雄】之一修改为限定技。
-  - 引用：实现 4 处（`src/engine/game-actions/setup.ts`×2、`src/engine/game-actions/options.ts`×1、`src/engine/game-actions/respond-common.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-1.ts`×5、`checks/engine/_variant-check.ts`×1、`checks/modes/HappyPair/_checks-pair.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/setup.ts`×2、`src/engine/game-actions/options.ts`×1、`src/engine/game-actions/respond-common.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-1.ts`×5、`checks/engine/_variant-check.ts`×1、`checks/modes/HappyPair/_checks-pair.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 奸雄卖血：受伤后优先拿关键伤害牌（AOE、决斗、连弩、酒杀）；界曹操还能摸一张且拿伤害牌，面对南蛮万箭时若血量健康可主动不出闪，收牌后在自己回合一次性打出。
+- 标/界差异：标曹操只能拿造成伤害的牌，被普通杀集火容易收一堆用不掉的杀，需要连弩/距离/丈八蛇矛才好卖；界曹操可选择摸牌或额外获得本回合进入弃牌堆的一张牌，没有进攻牌时优先摸牌找关键牌，受到无实体伤害牌（技能伤害）也能摸牌。
+- 清正：出牌阶段开始先看自己手牌花色，弃掉数量最少/最不关键的一色；观看一名有手牌角色的手牌后，弃其数量最多或含桃闪无懈的关键一色。只有自己弃牌数大于对方时才造成1点伤害；自己手牌紧张或要拆的牌含防御时不要硬发动。
+- 述志：开局决定主循环——清正用于先手拆牌/直伤，奸雄用于卖血防御；被改为限定技的那一项只留给关键回合，不要开局随意交掉。
+- 横槊：主公技，准备阶段可对一名魏势力角色使用无距离限制的杀；优先砍敌方魏将，或与需要受伤的魏将队友配合；无主公位的模式不生效。
+- 主公位多利用奸雄刷牌，忠臣可用AOE/杀配合卖血；内奸位可靠卖血蓄牌，回合外不用过度囤防御。
+
+来源：[界曹操技能分析与玩法教学（三国杀十周年）](https://sanguosha.youxi.com/211282862/211290422/211378718.html)、[三国杀界曹操玩法教学（PP助手）](https://wap.pp.cn/news/151978.html)
 
 ## 已内化通用口径（无需逐条确认）
 

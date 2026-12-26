@@ -3,7 +3,7 @@ schema: 3
 id: guanping_jie
 name: 界关平
 status: auto-draft
-sourceHash: 401cb63b3b2ad75d38584a605c6d0b151bd923c4571e8d057d26fb5450fcfebe
+sourceHash: 3b7d89ab7db139769389cbc8ce4f11a89e34244b4c74a8e74e640a57ef0d10a9
 ---
 
 # 界关平（guanping_jie）
@@ -16,15 +16,14 @@ sourceHash: 401cb63b3b2ad75d38584a605c6d0b151bd923c4571e8d057d26fb5450fcfebe
 - 定位：辅助 / 特殊辅助
 - 合并形态数：1
 - 审校优先级：7（变体（界））
-- 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`401cb63b3b2a`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`3b7d89ab7db1`
 - 同族其他技能组（技能组不同，不合并）：[SP关平（guanping_sp）](../generals/guanping_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **定位与运行逻辑**：界关平 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。
-- [ ] **代价取舍 · 龙吟**：「龙吟」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-- [ ] **补牌分配 · 龙吟**：「龙吟」补牌后的资源分配：优先给谁、自己留多少防御？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/guanping_jie.json`。
 
 ## 成员一览
 
@@ -47,6 +46,20 @@ sourceHash: 401cb63b3b2ad75d38584a605c6d0b151bd923c4571e8d057d26fb5450fcfebe
   - 权威描述：你可将手牌中最后一张红色牌当【杀】使用或打出。
   - 引用：实现 2 处（`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 3 处（`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai-play-candidates.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 核心循环：任意角色在其出牌阶段使用【杀】时，龙吟弃一张牌令此杀不计阶段次数；红杀你再摸一张，靠弃牌摸牌调整手牌结构，竭勇把最后一张红牌当杀，红杀又能触发龙吟。
+- 龙吟仅对出牌阶段内使用的杀生效；南蛮入侵、决斗、响应他人杀的出杀不能触发龙吟。
+- 代价取舍：龙吟稳定弃一张牌；黑杀无过牌尽量少开，亏牌；红杀才弃废牌换摸一张，同时保留竭勇要用的最后一张红牌，别提前弃掉。
+- 补牌分配：龙吟摸到的牌优先配合有连弩/多杀的队友爆发，自己也留一张防御；残局敌方出红杀时，也可弃废牌换一张未知牌。
+- 竭勇：手牌只剩最后一张红牌时可当杀使用或打出，可用于回合内补刀或响应救急。
+- 界关平是特殊辅助，不再是单纯的连弩挂件：龙吟反复制衡手牌、竭勇自主转化杀，需要预判队友出杀节奏和自己的手牌颜色结构。
+- 自己出杀、队友出杀、敌人出杀都能触发龙吟，注意回合外敌方红杀也是弃废牌换牌的机会。
+
+来源：[OL界关平技能完整详解（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2272846)、[界关平设计简评（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?authorid=1652184&mobile=no&mod=viewthread&tid=2108987)
 
 ## 已内化通用口径（无需逐条确认）
 

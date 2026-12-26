@@ -3,7 +3,7 @@ schema: 3
 id: zhurong_sp
 name: SP祝融
 status: auto-draft
-sourceHash: 5da10a455f255a4343a50b833f3b7e9c3375d10be73ddc94ff0cc54cb80065ac
+sourceHash: 835a795b3e920cb35b4685ce074233ef53e7de03a91cbf20073cfb6a1c6ab41d
 ---
 
 # SP祝融（zhurong_sp）
@@ -17,7 +17,8 @@ sourceHash: 5da10a455f255a4343a50b833f3b7e9c3375d10be73ddc94ff0cc54cb80065ac
 - 合并形态数：1
 - 审校优先级：14（变体（SP）；无检查引用：探乱）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5da10a455f25`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`835a795b3e92`
 - 同族其他技能组（技能组不同，不合并）：[谋祝融（zhurong_mou）](../generals/zhurong_mou.md)、[界祝融（zhurong_jie）](../generals/zhurong_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: diaochan
 name: 貂蝉 / 界貂蝉
 status: auto-draft
-sourceHash: 328b7288b1ae2b61bbe26616ff968c495e50e39d07fd801cc833e5f5c8b40528
+sourceHash: a1f7a39989bc8d43ffc581b0de539e20ea61758728a0b242641bc76a70a15ee2
 ---
 
 # 貂蝉 / 界貂蝉（diaochan）
@@ -16,16 +16,14 @@ sourceHash: 328b7288b1ae2b61bbe26616ff968c495e50e39d07fd801cc833e5f5c8b40528
 - 定位：直伤 / 决斗
 - 合并形态数：2
 - 审校优先级：7（变体（界））
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`328b7288b1ae`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：8 条操作逻辑
+- 本文件源哈希：`a1f7a39989bc`
 - 同族其他技能组（技能组不同，不合并）：[SP貂蝉（diaochan_sp）](../generals/diaochan_sp.md)、[神貂蝉（diaochan_shen）](../generals/diaochan_shen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「闭月」上的文本/数值不同（涉及 貂蝉、界貂蝉）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **转化优先级 · 离间**：「离间」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
-- [ ] **发动时机 · 离间**：「离间」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
-- [ ] **补牌分配 · 闭月**：「闭月」补牌后的资源分配：优先给谁、自己留多少防御？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/diaochan.json`。
 
 ## 成员一览
 
@@ -51,7 +49,7 @@ sourceHash: 328b7288b1ae2b61bbe26616ff968c495e50e39d07fd801cc833e5f5c8b40528
 - 界貂蝉（diaochan_jie） · `diaochan_jie_biyue`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，若你有手牌，则你可以摸一张牌，否则你可以摸两张牌。
   - 引用：实现 6 处（`src/engine/turn-finish.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-1.ts`×4、`checks/engine/_rule-reconcile-check.ts`×3、`checks/engine/_checks-skills-10.ts`×2 等 6 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 巧计（diaochan_qiaoji）
 
@@ -59,6 +57,21 @@ sourceHash: 328b7288b1ae2b61bbe26616ff968c495e50e39d07fd801cc833e5f5c8b40528
   - 权威描述：锁定技，游戏开始时，你从以下两个技能中选择一个获得：离间、离魂。
   - 引用：实现 6 处（`src/engine/game-actions/setup.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/options.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-2b.ts`×5、`checks/engine/_legal-check.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 离间：出牌阶段限一次，弃1张牌选择两名男性角色，视为后者对前者使用决斗（可被无懈响应）；优先让敌方核心/残血男性当被决斗方，让有杀/卖血/无双的队友或敌方高攻男性当发起者，制造稳定1血或内耗。
+- 离间选择顺序：先点被决斗目标、再点决斗发起者；若想收残血敌人，让己方有杀男性当发起者；若想让敌人内耗，让敌方高攻/多杀男性当发起者；关键时先逼无懈再离间。
+- 离间弃牌：用多余装备/废牌/黑杀等发动，不要弃桃/闪/无懈；装备区牌也可弃；场上不足两名男性时不能发动。
+- 闭月：结束阶段摸1，稳定补牌增强回合外防御；界貂蝉若空手牌结束阶段可摸2，离间/出牌后可主动打空手牌贪2张，但要确保回合外安全。
+- 巧计/形态：若拥有巧计，开局从离间与离魂中二选一；离间偏稳定输出/集火，离魂偏控制偷牌，按队伍缺输出还是缺控制选择；界貂蝉偏空手闭月补牌，标貂蝉稳定摸1。
+- 3血脆皮：离间后注意留闪桃，不要为稳定1伤把自己打成空城被集火。
+- 离间无视距离，适合远端集火；让敌方高攻角色当决斗发起者去消耗其杀。
+- 保证手上1杀2闪，不乱耗手牌；被集火时优先保命。
+
+来源：[标准版武将：貂蝉攻略文（三国杀OL官网）](https://www.sanguosha.com/news/20161025_7443_2718)、[貂蝉技能解析（抖音百科）](https://m.baike.com/wiki/%E8%B2%82%E8%9D%89/20002135)
 
 ## 已内化通用口径（无需逐条确认）
 

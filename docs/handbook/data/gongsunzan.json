@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "60d2af57f7bce7362cb40057bf8b616a09524c54f2cd578f0c2ac3915b36ec8c",
+  "sourceHash": "19043c3e7e96a2874661566e87dd4fedff08b2ef60bf22f677d7734efb92d53b",
   "group": {
     "id": "gongsunzan",
     "name": "公孙瓒",
@@ -241,6 +241,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「义从」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -284,7 +287,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

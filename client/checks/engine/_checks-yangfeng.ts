@@ -42,7 +42,7 @@ console.log('[杨奉：血途 / 威命]')
     check('杨奉拥有血途与威命', (def?.skills ?? []).some((x: any) => x.id === 'yangfeng_xuetu')
         && (def?.skills ?? []).some((x: any) => x.id === 'yangfeng_weiming'))
     const mou = getGeneralById('yangfeng_mou')
-    check('谋杨奉体力改为 3', mou?.maxHp === 3 && (mou?.startingHp ?? mou?.maxHp) === 3, `${mou?.maxHp}/${mou?.startingHp}`)
+    check('谋杨奉体力为 4', mou?.maxHp === 4 && (mou?.startingHp ?? mou?.maxHp) === 4, `${mou?.maxHp}/${mou?.startingHp}`)
 
     // 血途·普通：阳回复 1 点并转阴，本阶段第二次发动被拒；下阶段阴令一名角色摸两张
     {

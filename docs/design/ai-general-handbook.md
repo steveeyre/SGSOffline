@@ -65,6 +65,8 @@ npm run handbook:check               # 源哈希 / 文件完整性校验
 - 同技能组共用规则：`docs/handbook/annotations/groups/<groupId>.json`
 - 通用逻辑规则：`docs/handbook/annotations/common/<topicId>.json`
 
+攻略内化：`annotations/groups/<groupId>.json` 支持 `guides: [{ "title", "source", "rules": [...], "covers": [...] }]`。生成器把 `rules` 合并到卡片「专属操作逻辑（攻略内化）」分区，并把 `covers` 命中的进阶确认项（按 `kind` 或 `kind·技能名` 匹配，`*` 表示清空）收起，避免攻略已经回答的问题继续让作者确认。攻略内容必须来自可核查的公开攻略并保留来源链接；与 `generals.ts` 冲突时以技能文本为准。
+
 内容示例：
 
 ```json

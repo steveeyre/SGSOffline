@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "041db884dfb32ed7b6dfd9bff5d934e00560a42490309a2dc22bf9e60ae1007b",
+  "sourceHash": "9eb2ae4b83178d6556d87254286870b8b689bc2ccc45f400c303634751a801c7",
   "group": {
     "id": "pangtong_shen",
     "name": "神庞统",
@@ -636,6 +636,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「鸾锁」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「鸾锁」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -671,10 +674,10 @@
       ]
     },
     {
-      "id": "pangtong",
-      "name": "谋庞统",
+      "id": "pangtong_jie",
+      "name": "界庞统",
       "memberIds": [
-        "pangtong"
+        "pangtong_jie"
       ]
     }
   ],
@@ -685,7 +688,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

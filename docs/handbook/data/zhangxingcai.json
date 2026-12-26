@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "57e6d1bf2e472964be3b588ee1e0fb8d4375b4810843ebf95419eb5e9c7c47f2",
+  "sourceHash": "80fc592d299220a7b17ad6eb3d73d128fd7d07c9b28e44ce6331d3f279ebeab9",
   "group": {
     "id": "zhangxingcai",
     "name": "张星彩",
@@ -501,6 +501,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「甚贤」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「甚贤」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -538,7 +541,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

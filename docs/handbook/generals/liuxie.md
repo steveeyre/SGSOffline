@@ -3,7 +3,7 @@ schema: 3
 id: liuxie
 name: 刘协
 status: auto-draft
-sourceHash: 953d0114cc3440b9853cfd69e12c30bede61f259c78a57796847311f639cfcb5
+sourceHash: 811d11e4d626e73c5f46fffa43aae3dc3dad6c77fc5505168f4ef95841026fb2
 ---
 
 # 刘协（liuxie）
@@ -17,7 +17,8 @@ sourceHash: 953d0114cc3440b9853cfd69e12c30bede61f259c78a57796847311f639cfcb5
 - 合并形态数：1
 - 审校优先级：12（主公技模式差异）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`953d0114cc34`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`811d11e4d626`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

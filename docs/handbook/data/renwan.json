@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b101c6db7dd662e6ac32e04f53cbc6cc98500dfcedadbd20c7120a8a2bc291f2",
+  "sourceHash": "2130f1c65209f5760a3b040f180074d21baacf9b75233c4e131e939ac4159e61",
   "group": {
     "id": "renwan",
     "name": "任婉",
@@ -494,6 +494,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "任婉 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「狷急」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -530,7 +533,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

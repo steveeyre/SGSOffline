@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0092780327b081a57d3f8ea235b5128daa7e0a3be91f382522406fcca0dbeb10",
+  "sourceHash": "b3b85d35546fe07089a4d06009d4e757f8b060986176b1672e93a08a002fd3dd",
   "group": {
     "id": "masu_mou",
     "name": "谋马谡",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "512de3264093b2be11f1c8b81d9be99c96a27d39d3cbcb17027a4d90018a2b11",
+      "sourceHash": "e4cb69d8d7503891f2cc4889d5ead06e8ba7c07d5f6299c79c9bce4a23f04209",
       "general": {
         "id": "masu_mou",
         "name": "谋马谡",
@@ -105,7 +105,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -127,6 +127,10 @@
               {
                 "file": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/modes/Roguelike/_checks-roguelike.ts",
+                "count": 2
               }
             ]
           }
@@ -344,7 +348,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -366,6 +370,10 @@
               {
                 "file": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/modes/Roguelike/_checks-roguelike.ts",
+                "count": 2
               }
             ]
           }
@@ -477,6 +485,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「呈策」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「呈策」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -520,7 +531,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

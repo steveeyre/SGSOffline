@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b0376329fdd700d1fbbd418ffab81fecdfa7083f3b960227219937997c4d3a67",
+  "sourceHash": "74e3e44a46e4e702f2e1a0cab454a2e0909152fbaf135bd11ac5988a04299f39",
   "group": {
     "id": "yujin_mou",
     "name": "谋于禁",
@@ -516,6 +516,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「狭援」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「狭援」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -564,7 +567,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

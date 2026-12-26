@@ -1,7 +1,7 @@
 {
   "schema": 4,
   "fileNaming": "member-ids-v1",
-  "generatedAt": "2026-12-26T06:04:40.855Z",
+  "generatedAt": "2026-12-26T14:03:36.714Z",
   "generator": "client/scripts/gen-general-handbook.mjs",
   "inventory": {
     "totalGenerals": 577,
@@ -62,7 +62,7 @@
         "长文本技能：募讨"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b1102b83603b561f6e297a542a35224138522bc648c652d5223f1315a181d981",
+      "sourceHash": "31700ada9842e6fa8f97b8f6a80bb4bcca153275651c13808bbbe8f373c61295",
       "markdown": "generals/baoxin.md",
       "data": "data/baoxin.json"
     },
@@ -90,7 +90,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1dd88a60731635d3e2d526b57c66cf6336780683f387c9dadef1e687ab2f24b2",
+      "sourceHash": "8fd3c6d27f4981ef82f3aabbd02be6b74ee0e58f1c4e13d10877cb4b594e5f62",
       "markdown": "generals/bianyue.md",
       "data": "data/bianyue.json"
     },
@@ -120,7 +120,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "75c3c3f961891d6d9135735f237e1e9b7908161ced779af16b90cf070795f40f",
+      "sourceHash": "07e9ddbe98ead60a4c16bcdfbd95144f833a6d93a02955de868a11c7d46e3795",
       "markdown": "generals/bulianshi_jie.md",
       "data": "data/bulianshi_jie.json"
     },
@@ -148,7 +148,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2a184f95af06687d3f21c48d37fee47548d4fe6d596dd0141d780e4b6a4fee64",
+      "sourceHash": "238591a7e86680c64fc35a62f9e690ae01430e71d3797a2f962136903b462f9b",
       "markdown": "generals/buzhi.md",
       "data": "data/buzhi.json"
     },
@@ -181,7 +181,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "de12f9bc69f55951085b15a57e874533e8982be71480b12778d5a53aa3827c87",
+      "sourceHash": "832c5389f84b8b6ec7b923d13a682bb78e4d343b1811b44800554a7e2ddc30d4",
       "markdown": "generals/caifuren&caifuren_jie.md",
       "data": "data/caifuren&caifuren_jie.json"
     },
@@ -209,7 +209,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3592b972f132b3ed726185a7e260da0375fae84ca5e78a3dd76d09bfdede1276",
+      "sourceHash": "e0870b14b483b5e055086f186834b024be553048af3e026dc0a4c130a14bc10e",
       "markdown": "generals/caimao.md",
       "data": "data/caimao.json"
     },
@@ -239,7 +239,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d05b249fe38d2e76009f3c5514a5dc54b0caa0c81bf107afa939fb804597041b",
+      "sourceHash": "0440e3b9d60065380a719e62166267bd56df7b724bf647711d9b74532370a883",
       "markdown": "generals/caiwenji_jie.md",
       "data": "data/caiwenji_jie.json"
     },
@@ -269,7 +269,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "90e9e55f2d8b23dfb016be25a332812c6dbe9dd46fe9b3fe6c75958337a47c08",
+      "sourceHash": "7756c28067ea1fa627e84b3f975c2f2b96fd512f799c7c8cca405266d47e07fd",
       "markdown": "generals/caiwenji_sp.md",
       "data": "data/caiwenji_sp.json"
     },
@@ -297,7 +297,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2b1ee1266da721089919682c53849a94887ba4c2978590c572e91dd8c4d9189f",
+      "sourceHash": "25622dd1b7b922ee44a36efaf077e646cc198f471ee3a68f93b889c8d711c9a6",
       "markdown": "generals/cangci.md",
       "data": "data/cangci.json"
     },
@@ -323,7 +323,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4f120635e3479eb010d8fbc18df1938d6a4378e7e10d1a92f28da44b73a31e1f",
+      "sourceHash": "bbee1a50954ca851276041b39b00f2b0b1002f5db710f8cd2219f994d906e067",
       "markdown": "generals/caoang.md",
       "data": "data/caoang.json"
     },
@@ -364,7 +364,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "454dfca3f5e9ada6fdedac713efef095db3ca5c7304ad0aa84a917d7f19b9878",
+      "sourceHash": "1552269a72e97b52a8718a07b7e851e78913de9e0814c75548accb07dc584022",
       "markdown": "generals/caocao&caocao_jie.md",
       "data": "data/caocao&caocao_jie.json"
     },
@@ -394,7 +394,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "47b7897b196688c67406b2b6314c7bd408cd6afacdf5055cc50c86a2b4ac13ea",
+      "sourceHash": "25ff37c8954539012f26df663baf27ec2bb5a235dc9b063e821decda2825ed6f",
       "markdown": "generals/caochong_jie.md",
       "data": "data/caochong_jie.json"
     },
@@ -422,7 +422,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "097b470fc92976d1036ddb828c55188c4eef15f22cc377a3c1d1da47891339c1",
+      "sourceHash": "830e9a31fa7828c6314e3cd881026087fd4f02cf07222d30d06e8b2f6c9b6d67",
       "markdown": "generals/caochong_shu.md",
       "data": "data/caochong_shu.json"
     },
@@ -450,7 +450,7 @@
         "长文本技能：缮甲"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "46b1cf533c2ba8fdc7fffbaa7e295de3a0053f4988988b155f07d7fa47dd6075",
+      "sourceHash": "2143802ae567c07eea2dc2f1b69c2bfffe5b232e09c458ec1fc6589f374ba85f",
       "markdown": "generals/caochun.md",
       "data": "data/caochun.json"
     },
@@ -480,7 +480,7 @@
       "reviewScore": 10,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "dd23ccd3d3be74cfc26238b5b06a10cb04677ffdab26bdc4bdba0a23d9e2bda4",
+      "sourceHash": "922cfffd43782629683ec1b702964c5c0e9297ebece1cdefdfaec5ba1e6628dd",
       "markdown": "generals/caofang.md",
       "data": "data/caofang.json"
     },
@@ -510,7 +510,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "83e66e7e61e977e882a04e8588a95593488f46a42e28ad6715febe2ea4eb5072",
+      "sourceHash": "9688571702b24573d3aac9daac5f85991898b86c9cd718dd8de5b80d50dff2c7",
       "markdown": "generals/caojie_jie.md",
       "data": "data/caojie_jie.json"
     },
@@ -545,7 +545,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d4e329da915787e7a3be33d508a65e6fb900fc70f9a0f60a3779b4c0e29e1f12",
+      "sourceHash": "1ce2f88dfa259c1eab1b86271a81b4412c70f15534ee2179e9c19eb46d2f8a8f",
       "markdown": "generals/caomao.md",
       "data": "data/caomao.json"
     },
@@ -577,7 +577,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c8a31aaac651beb9bc0746b557f5e517b83e6920c4c5d27d5d938da98b8b0fec",
+      "sourceHash": "27669aff21cad930c860aa0710fd15ba356389f1dc9160b6b5c94013631a84ab",
       "markdown": "generals/caomao_sp.md",
       "data": "data/caomao_sp.json"
     },
@@ -610,7 +610,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "16ae12d3bc8c6c3b47dfdd41d2945125a699a5784ebecb1d6c33fde3ccb8fd36",
+      "sourceHash": "3685d30b9f405231e34a8ef0e9c6c2446a6fcd08d6f57e2101ee233ddd2644c2",
       "markdown": "generals/caopi_jie.md",
       "data": "data/caopi_jie.json"
     },
@@ -638,7 +638,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "008cfa7347ff07085f626cb5f43e3184711beb02b458520c311cdab755a97420",
+      "sourceHash": "9a2d05435ea116ea2700035498f0d0e285579a276c7ee7c56cd8ca3515f65073",
       "markdown": "generals/caoren.md",
       "data": "data/caoren.json"
     },
@@ -668,7 +668,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8596a7d98c775e871d48f4a0c47078fc8c1dd3fad30cdf9ae3312dbb78168ba5",
+      "sourceHash": "fb97881c53b3957a163c69d34203f8ac3c6fd68366ceeda7e2470ee65f501a73",
       "markdown": "generals/caoren_mou.md",
       "data": "data/caoren_mou.json"
     },
@@ -699,7 +699,7 @@
         "长文本技能：伪溃"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "077901f478c22017e456ea6ed8c3e0768404107d12546c1b7d960d91529e83e2",
+      "sourceHash": "61c8b38b5f7ba680ff8b9016a5d1004f67c02907d8994f6c95930dbb1cd89aa3",
       "markdown": "generals/caoren_sp.md",
       "data": "data/caoren_sp.json"
     },
@@ -732,7 +732,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "86f80bb563b62e7a9ee7c7d9a53567bb1b640ce1545dbc5deba1f34e439cf2f6",
+      "sourceHash": "76c6cf702e9c5be81779b01ad4a1c21d2c1a68205c366df988361712a0d2ab86",
       "markdown": "generals/caorui.md",
       "data": "data/caorui.json"
     },
@@ -762,7 +762,7 @@
         "长文本技能：擅专"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f3afabc3e830d273630fdcba289c8fad2a8f7c49e80faf65027c8ee01ca93d38",
+      "sourceHash": "82bbbadfeabf0bfb1fb25e9ec20bedbd2ddea30bddd5fde05d0b0798d32dacd8",
       "markdown": "generals/caoshuang.md",
       "data": "data/caoshuang.json"
     },
@@ -794,7 +794,7 @@
         "无检查引用：返势"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2db5da9b57779be555f2d995fbab66a4c2dfbda01f59d373761c0a290757dbc3",
+      "sourceHash": "9019414acfa1356876352ca6ce31813c37fa09ab2d8b5d9d25fb1e549227d530",
       "markdown": "generals/caoshuang_mou.md",
       "data": "data/caoshuang_mou.json"
     },
@@ -822,7 +822,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "164e298efb8cc381cb05af2cbfc622c3461757a02d042d78ee133af6926ccb4d",
+      "sourceHash": "d03edf99666cd80da2816a54ef1a57d000694ab67d10a2453a11aa2c8c599bb7",
       "markdown": "generals/caosong.md",
       "data": "data/caosong.json"
     },
@@ -852,7 +852,7 @@
         "长文本技能：知否"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8f88c6cd54520fae435628a09a391d98716c42161e39dc392c9640080037743c",
+      "sourceHash": "f76f05d1b3677c1cb9506a121621432d77e2667237331851a6b5520c6d5bed2f",
       "markdown": "generals/caoxian.md",
       "data": "data/caoxian.json"
     },
@@ -882,7 +882,7 @@
         "无检查引用：斩腕"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "46484a3eb3e8c1ce9f2f6f416cf23c9fe046f66c53db6a9b736f0b8bd7a7b267",
+      "sourceHash": "6690cf19eee84babb17910c91751b0ed7df68ac201e0296dd92445d99842196a",
       "markdown": "generals/caoxing.md",
       "data": "data/caoxing.json"
     },
@@ -913,7 +913,7 @@
         "无检查引用：千驹"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "819fb9991d22572fd3a655e1e2b670b0a15981a426293578e7c8f953669b0bfa",
+      "sourceHash": "87842680d1b533d95ba3c8bee179a6e5ad16c1be721c477fc6bd84ddfe79dc55",
       "markdown": "generals/caoxiu_jie.md",
       "data": "data/caoxiu_jie.json"
     },
@@ -941,7 +941,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0cb6d90821bbd814c5392b19c915e62515d91faf44f1067ee19e18ff7a549f5c",
+      "sourceHash": "d072563d2453c115389cfd8b6e72d13da7a5e82a0182ce58ef2b27db4019e328",
       "markdown": "generals/caoyi.md",
       "data": "data/caoyi.json"
     },
@@ -972,7 +972,7 @@
         "无检查引用：伏间"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "801e6102e571a57eaee8b1e9d5c8fbd66d708071416bc02f59e304b991c5c33b",
+      "sourceHash": "51c9cc567538c121887d0bbe4abe7e3cd3a5fca43b312cec3dcf396bc80eadf3",
       "markdown": "generals/caoying.md",
       "data": "data/caoying.json"
     },
@@ -1000,7 +1000,7 @@
         "无检查引用：将驰"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "54ca273ff050619aa879e8113b6e7cf70461a51f213ab957860bb5e8f6ff73e7",
+      "sourceHash": "eb792fdc0d84825e9499ff72907235ff020ad39bce36f04b35aa779ef8164f3d",
       "markdown": "generals/caozhang.md",
       "data": "data/caozhang.json"
     },
@@ -1028,7 +1028,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "78f88c712d8127c18a1f5181c087139d692d2adf6b576baa5cd5b6736b0a7eef",
+      "sourceHash": "484774006a4513185b65ba4a76254765ca29e9c72390c4e37410fc6b495e9f8d",
       "markdown": "generals/caozhen.md",
       "data": "data/caozhen.json"
     },
@@ -1057,7 +1057,7 @@
         "长文本技能：伺锋"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8776f9013c0fae79e707b56dbcaa8cecb9fcecd76803f5787be3c2f2bdf8b8c1",
+      "sourceHash": "5c7f68dbb3135b856a0dc7d6944cb6caa0788d83bed41de518e62b33506148ec",
       "markdown": "generals/caozhen_shi.md",
       "data": "data/caozhen_shi.json"
     },
@@ -1090,7 +1090,7 @@
         "长文本技能：酒诗"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b177f9a5422b0bc289ff024140878f383b589b1c2fc9c46433a2310d5f75f6e5",
+      "sourceHash": "24fb980fc00fae2e0f1e2abe44be6f7d0f21fa0b456f3d02ce43692789f3e939",
       "markdown": "generals/caozhi_jie.md",
       "data": "data/caozhi_jie.json"
     },
@@ -1120,7 +1120,7 @@
         "无检查引用：链祸"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "28f791d287073b37c2a384b55c76fb0ad2c987d24cec8d00a618d32d49e4e6d1",
+      "sourceHash": "adb63e3fdf59a84e4e3f1b200e005a058d97900a0644ab3ef4e55d565fe1a64d",
       "markdown": "generals/cenhun.md",
       "data": "data/cenhun.json"
     },
@@ -1148,7 +1148,7 @@
         "长文本技能：反侧"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5a1f8fa27c75de6d093963c824b5eb00ebead05b41f2193c8ffc3fc64a86450a",
+      "sourceHash": "1ee50375476ee54872169f9a7ce1a4c77ab978f878215a317d3005b5c1c60eb2",
       "markdown": "generals/changxi.md",
       "data": "data/changxi.json"
     },
@@ -1178,7 +1178,7 @@
         "无检查引用：丰积"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "54017936bb688f2114546808a81d0bef6883d85046467771425022a983193c0c",
+      "sourceHash": "0d2c13d5116bda2b9eaa75d90ce09865a30406cec2c0da47c18a1603aace0176",
       "markdown": "generals/chendeng.md",
       "data": "data/chendeng.json"
     },
@@ -1210,7 +1210,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "97ebf7c196e9e96d6023331b0fabf21093474c1cf15bf0b8d783965aecbcc5d8",
+      "sourceHash": "47feca5edbbbd386e5ef1111a23b650771dea2a78dfcdc6fe5c8b9cc2635a550",
       "markdown": "generals/chendeng_sp.md",
       "data": "data/chendeng_sp.json"
     },
@@ -1240,7 +1240,7 @@
         "无检查引用：畜鸣"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b0ce9f6ab4cbc7c1ba471bf736fc72427fc63e5458d9b63e24eca6644111a278",
+      "sourceHash": "ef72d2169a39005a059f76a1c4555a665b2c901e28892673293b0a86238af605",
       "markdown": "generals/chengji.md",
       "data": "data/chengji.json"
     },
@@ -1275,7 +1275,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2c989d98212af2e873af2c8a5bdb071622e772a9900097e28e37f280dc74b392",
+      "sourceHash": "6a8d069f3fe152cab8f2cacfec042eab84677107d086f6c2ad29371b4f62f35a",
       "markdown": "generals/chengong&chengong_jie.md",
       "data": "data/chengong&chengong_jie.json"
     },
@@ -1307,7 +1307,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "aed81562180b0834ab8db422d1d22371118c8db03c92dbedf1977a45ba05edda",
+      "sourceHash": "a0ef276908d707d90b0ce04fb748deeb27741c517032a02734002b6ca9528b90",
       "markdown": "generals/chengong_sp.md",
       "data": "data/chengong_sp.json"
     },
@@ -1345,7 +1345,7 @@
         "长文本技能：醇醪"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d6ec3306ca5984b618205c361a9569d03c7aa7a10e4bcae1828f025e11efb5bc",
+      "sourceHash": "30c56538214a1c658f9b87284f044aa0d0ba10ef1a81cefb97d7e94c1bed93fa",
       "markdown": "generals/chengpu&chengpu_jie.md",
       "data": "data/chengpu&chengpu_jie.json"
     },
@@ -1375,7 +1375,7 @@
         "变体（势）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4eefe7d478e1f9287bd3a80c633ec3fd5f40c9a333d6f78002b2e42db46669b8",
+      "sourceHash": "0b6bd42a1ac66e221e2004b4f33a7cb300eb715e7fea73735d7f88fe4e9a2d1f",
       "markdown": "generals/chengpu_shi.md",
       "data": "data/chengpu_shi.json"
     },
@@ -1403,7 +1403,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d197df7ceca1f307b8e9931c28467c82b5fb372963b623d41fe0ce4a84045069",
+      "sourceHash": "f0561fc7a09230682de597429cc8b0e3163ac833939fb96bd5fd44b0cc78d67d",
       "markdown": "generals/chengui.md",
       "data": "data/chengui.json"
     },
@@ -1431,7 +1431,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a5ae94ab9349dd465cf766cca177e50b474217aa9fd28c8dfca551756157bbfc",
+      "sourceHash": "5e0da5ce9fbe92b9e2807fff98a2c64bcc5b40ef3d3d7dcf38eb9fddece6e56b",
       "markdown": "generals/chengyu.md",
       "data": "data/chengyu.json"
     },
@@ -1462,7 +1462,7 @@
         "长文本技能：贲育"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "846680c1675d5636852436475a7408870c1fb104e1a537abdd29c0c349b4d81c",
+      "sourceHash": "c8a2cd39d782e7588e8e8097db064b7ea6987d27c6553b15b0ac68de02ce2622",
       "markdown": "generals/chengyu_sp.md",
       "data": "data/chengyu_sp.json"
     },
@@ -1490,7 +1490,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "257cd8e33449c7c7d58d349016850fddb542263ab4b545fe32e4af80ec09ba40",
+      "sourceHash": "c161a614b81ca986a86fb97594969a6dcae8e8f677bab7c69888b6f53693fd2b",
       "markdown": "generals/chenlin.md",
       "data": "data/chenlin.json"
     },
@@ -1520,7 +1520,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "73e35206c6fee15f4498c8676ed267ff39e0818b8a8fb35f1bd0ca46aca51030",
+      "sourceHash": "f67621d647e4a6985d9499972c415d852f22c05cd51b47e3992bd13adc4b9b43",
       "markdown": "generals/chenlin_mou.md",
       "data": "data/chenlin_mou.json"
     },
@@ -1551,7 +1551,7 @@
         "长文本技能：品第"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "743823e44e51b3921abfae6a20ec4fadde78be3bffb955be6587d3558d6ded23",
+      "sourceHash": "518af2319eee9a3958837b4b309a2f509e9d2e27f122ef08beaabcf25ddb1650",
       "markdown": "generals/chenqun.md",
       "data": "data/chenqun.json"
     },
@@ -1581,7 +1581,7 @@
         "变体（势）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "16d2bda73861ca26c080999ba2e1886784f2998e21f2727c19ed6a03a2f68ebd",
+      "sourceHash": "ebd8e9f2eb58996da1cba9d98c71f6beafb01724f0ce934fb6d3553d705fda97",
       "markdown": "generals/chenqun_shi.md",
       "data": "data/chenqun_shi.json"
     },
@@ -1612,7 +1612,7 @@
         "无检查引用：定品"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1e0dfbfe10305a9843a53cb5bb0def55c62f4aecb72c60584adf58ab176baa15",
+      "sourceHash": "fde91523930304e56d76008649e94c1165adda394006d827616b790c192ecc87",
       "markdown": "generals/chenqun_sp.md",
       "data": "data/chenqun_sp.json"
     },
@@ -1644,7 +1644,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "50f56ae947a91551931ba97a922816a7a681e0efda1cd826968ee6a53fe9d305",
+      "sourceHash": "6e5fda49e6271700b37068ab66ba05048e3d9ee241082cdc210c983fc7cd9db7",
       "markdown": "generals/chenqun_zu.md",
       "data": "data/chenqun_zu.json"
     },
@@ -1670,7 +1670,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9878ec31d88bf4d93808292765f1d8386133471ad4d1da539f77ff4334ace366",
+      "sourceHash": "cd38380f8012e462d4ba2935a6032edbad49f610e5a6ace958fc3ad50f72c925",
       "markdown": "generals/chenshi.md",
       "data": "data/chenshi.json"
     },
@@ -1698,7 +1698,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5915e4ac2da671169f0214b224ffab536e37d7877c7cb7db60a1f024dfd5aaea",
+      "sourceHash": "f9235ff76cf6ffb0c035b4e24ee6b164152a3976131a8bc611e9e7753370c5e0",
       "markdown": "generals/chentai.md",
       "data": "data/chentai.json"
     },
@@ -1732,7 +1732,7 @@
         "长文本技能：动虚"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "435749a3e124ef6737d4ffb3a4fb9b66892f69ff94d72c97b70c4938a2f885fc",
+      "sourceHash": "b7d595abd6b053cdaf37699761f769bd287f01e30f77d9d36e3d33c285962f7f",
       "markdown": "generals/chentai_zu.md",
       "data": "data/chentai_zu.json"
     },
@@ -1762,7 +1762,7 @@
         "长文本技能：仇隙"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "82249579f093df8f539c55e2195047474987040061ba21630867ad2c235f7d43",
+      "sourceHash": "3d056ac38358a98d1b4e394512df28a6e0339851d4e93d027f75cd6271efc6eb",
       "markdown": "generals/chenzhi.md",
       "data": "data/chenzhi.json"
     },
@@ -1793,7 +1793,7 @@
         "长文本技能：顽抗"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b7c183f5adfca7c1ac5a5fbcc0f6ace5196e24815489cf4858514506efb10dbf",
+      "sourceHash": "d337fdf908b9e10d92d363cbfab0d04414ddb7146d96b388cc46f140deda5a1d",
       "markdown": "generals/chunyuqiong_mou.md",
       "data": "data/chunyuqiong_mou.json"
     },
@@ -1821,7 +1821,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0a62caf63417392667090864fadf07430d46f4db318e4eea936384e410ba55ad",
+      "sourceHash": "c95e0b95d817544c0ed34d1546b412998e20a2038668d720768120575f12fc86",
       "markdown": "generals/cuiyan.md",
       "data": "data/cuiyan.json"
     },
@@ -1857,7 +1857,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "70b92af754c9fd2ddba46afed3b02ff340b5d8612a603f8d8dd0a0da28d35432",
+      "sourceHash": "8b0f1aaeb0d359083f81e763575f753cfb4b577daa7d037bb62e30c8d1dce8fd",
       "markdown": "generals/daqiao&daqiao_jie.md",
       "data": "data/daqiao&daqiao_jie.json"
     },
@@ -1890,7 +1890,7 @@
         "无检查引用：凿险"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "aa0d6060be4f081ee075e088eb44390902cff3de049e00ce6a0682208eaded36",
+      "sourceHash": "75f441640ee7062ba65977b08aa8d5fed902b2619e61cc5627e0cb5a235d14de",
       "markdown": "generals/dengai.md",
       "data": "data/dengai.json"
     },
@@ -1922,7 +1922,7 @@
         "无检查引用：骤临"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "31b08b415e50b4919bf5ffc5749494062f77bc049c0e34176a25485e11f5eb31",
+      "sourceHash": "b2be60d9dd34083bf91ef595f9a5f9eb906e16dea6ae6a6a654a9ec7167296bb",
       "markdown": "generals/dengai_shan.md",
       "data": "data/dengai_shan.json"
     },
@@ -1950,7 +1950,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b13290926fcdecab476dc401da4ac99ea6af2be2a02d2b91a4f89a85aba2c1bb",
+      "sourceHash": "f3fd9aa08975e4503eeeb5ed8245a944d7157ce2ac767711a55fb41c135ccada",
       "markdown": "generals/dengai_sp.md",
       "data": "data/dengai_sp.json"
     },
@@ -1978,7 +1978,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4fbe40ea4a13873a9b8daa67305406e0c800824a32bcfdfc15c2da1cc4cd63ed",
+      "sourceHash": "9ab7d183417e766adae400873de0b02ad959793b4dae2d6d9ca556c11aaef0ad",
       "markdown": "generals/dengzhi.md",
       "data": "data/dengzhi.json"
     },
@@ -2010,7 +2010,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "68d87c158b0f37bb3da054f5fab8341d1ed16fd047afde00c1ade7fe02d19684",
+      "sourceHash": "404f4014214fa9dbfb18e9ee2d4acc7047d1b920cea7addce2bba448c0332105",
       "markdown": "generals/dianwei_jie.md",
       "data": "data/dianwei_jie.json"
     },
@@ -2040,7 +2040,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "83edac5ee963f1d06c6904e551badd1416420c5835d93d4f6d800214dee64fd7",
+      "sourceHash": "b0960b201e5ad601dae6ae76a66f9307f58cefc66510cec2b292e91dd1c63c3d",
       "markdown": "generals/dianwei_mou.md",
       "data": "data/dianwei_mou.json"
     },
@@ -2077,7 +2077,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "328b7288b1ae2b61bbe26616ff968c495e50e39d07fd801cc833e5f5c8b40528",
+      "sourceHash": "a1f7a39989bc8d43ffc581b0de539e20ea61758728a0b242641bc76a70a15ee2",
       "markdown": "generals/diaochan&diaochan_jie.md",
       "data": "data/diaochan&diaochan_jie.json"
     },
@@ -2110,7 +2110,7 @@
         "长文本技能：迷朦"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8c0b471e706cd61b8dbcf35250c7be689d78752d5e1587c768d741bd33e2e8bb",
+      "sourceHash": "70e3b01d2d9a37bfd46606b3cdda6127303e0ea96fda48d41fbb19fb09f070d3",
       "markdown": "generals/diaochan_shen.md",
       "data": "data/diaochan_shen.json"
     },
@@ -2140,7 +2140,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "edd1492edc8e18a9db8ded8b46d12d6ee017401982e40c19ec6349dec7cd9948",
+      "sourceHash": "3db7eaa9d9b2fc20d2e84bf612553b85cdf0841847ae80950af389d638f5824e",
       "markdown": "generals/diaochan_sp.md",
       "data": "data/diaochan_sp.json"
     },
@@ -2175,7 +2175,7 @@
         "长文本技能：短兵"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ffab1ea0a42d984f29f03e60d29f24cafacac72f3488ffdb00a80c0e43a3ce90",
+      "sourceHash": "ec7f91dcdcdad7bcca47eb81dc3d20fc9f335a9c8d29728c1c175cf3a55810b0",
       "markdown": "generals/dingfeng&dingfeng_jie.md",
       "data": "data/dingfeng&dingfeng_jie.json"
     },
@@ -2206,7 +2206,7 @@
         "无检查引用：翦羽"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "567abbc436ca61da3ae8a2a5b693d61b95df7c82e56d16b27d4e5b8beed95dc4",
+      "sourceHash": "690853cad6e5ddb24554549323b93a81cdb78d2cb52ca2ea89210dd4d7ff8dd2",
       "markdown": "generals/dingfeng_xing.md",
       "data": "data/dingfeng_xing.json"
     },
@@ -2236,7 +2236,7 @@
         "长文本技能：抚悼"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "85aabfcb4237c49693224d97c5040b09e7d33e64d65b62f257b15cd935f84a6c",
+      "sourceHash": "b12c3e9f7a83f1d6cc9bbf9e70ac1091419a1d0da418bdaa463cc15f528bd00c",
       "markdown": "generals/dingfuren.md",
       "data": "data/dingfuren.json"
     },
@@ -2268,7 +2268,7 @@
         "长文本技能：黠慧"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "16400792e492a678606aab8017c3a33df8c0b524487a936fbcb4f45c06c0d507",
+      "sourceHash": "885f9118befef2a54c843c6d8a54ce2aeaa1dbdfba75f800e9da195bdb63d1f2",
       "markdown": "generals/dongbai.md",
       "data": "data/dongbai.json"
     },
@@ -2294,7 +2294,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d477186fd4129ce8d657a89b20469b441dd93c7c9c91f6e2a3740537e014aca0",
+      "sourceHash": "fb99d7e3e018144f1c784f9ab45bed90b10198fc49df80062e009176bbdacddc",
       "markdown": "generals/dongcheng.md",
       "data": "data/dongcheng.json"
     },
@@ -2322,7 +2322,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8ba7714929412569e2d5e31a0b9b499084edec31c87313e0087e22cf29ec2892",
+      "sourceHash": "ba1d75448e8b637241cb71d4e3254091788122b4cbc5d0390c21cde05bd2058f",
       "markdown": "generals/donghe.md",
       "data": "data/donghe.json"
     },
@@ -2352,7 +2352,7 @@
       "reviewScore": 12,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c82548aa67edd90425c7434eb87650cf75d4ecbc7120257656beb0453dfecd13",
+      "sourceHash": "5d125bb5c2f2ae324b02c9ddfe26581e7595bc369edcb52b3fcdafcbcdcb264c",
       "markdown": "generals/dongyuan.md",
       "data": "data/dongyuan.json"
     },
@@ -2380,7 +2380,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b3cd82ea4d5104d10ca1613375ecd495fa66d449eafc9461787a6a3968f68d4e",
+      "sourceHash": "d7ddfce147533bae2d111872e72b31310f62e2160c4f31ac5633ed937c2c41f4",
       "markdown": "generals/dongyun.md",
       "data": "data/dongyun.json"
     },
@@ -2408,7 +2408,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0dfbc089e9ffc98cf116b3baa2ace9b1be3dfec503b06c149fe9c3ea20f4c657",
+      "sourceHash": "104ee49196ff3fdaf38e07861523b1b72f691b4f1343b9812e2e092a7cd9fb1f",
       "markdown": "generals/dongzhao.md",
       "data": "data/dongzhao.json"
     },
@@ -2439,7 +2439,7 @@
         "无 AI 引用：造王"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "fcae476537ff6102531f62013b0d1bb812fbf2761347db94fd44ce20b0ade6ff",
+      "sourceHash": "65b45d114084ec26d3f0120b5e9fb6d313bb80e5765b19192e6a7cc75f3bb328",
       "markdown": "generals/dongzhao_sp.md",
       "data": "data/dongzhao_sp.json"
     },
@@ -2474,7 +2474,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cd58a58cb178667edad7b9468336e9da475ef2af5c9ea87c379b51c369aa1fce",
+      "sourceHash": "892d52fc911e50162c981d7b4de1e8f2b26a96bd81376cf570645e3c60a13590",
       "markdown": "generals/dongzhuo.md",
       "data": "data/dongzhuo.json"
     },
@@ -2507,7 +2507,7 @@
         "长文本技能：暴袭"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4790345758d2d50f48b62fd92473ff37e6618c8af46ff33f867fedb7768128a6",
+      "sourceHash": "9a4ade64bcd13e29cb70fdff4e4ddd56e13616065682d5ea908ef8933a0a73d3",
       "markdown": "generals/dongzhuo_xing.md",
       "data": "data/dongzhuo_xing.json"
     },
@@ -2537,7 +2537,7 @@
         "无检查引用：昭讨"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c9d56bf09af2ffbe59e453af117df4254b87bf7f0b78c029ef2baad2fcec2869",
+      "sourceHash": "a7eabe4b54b04440cc1e524d553e1c5c4470918cd51d245c0ed70066c8bc90dc",
       "markdown": "generals/duyu.md",
       "data": "data/duyu.json"
     },
@@ -2567,7 +2567,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2f52282d52ac24e7a3f3c7c71285324d75aeb089eb04afba2335e7134593153b",
+      "sourceHash": "5b233a3d9e4efc85328e63c821e1417a8a72a536afdab9a96b8d5a9ae4aae36e",
       "markdown": "generals/duyu_sp.md",
       "data": "data/duyu_sp.json"
     },
@@ -2597,7 +2597,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9b91f57a31a89c3e0bff98abfe0a1af997497677e649b7b7e20454b6b3ad7ce2",
+      "sourceHash": "81460a6db3f172fc08a3f0a6b4caf0f6181ac675867a8791f1d553128005dfee",
       "markdown": "generals/fazheng_jie.md",
       "data": "data/fazheng_jie.json"
     },
@@ -2625,7 +2625,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ab829a88c63ee151a118da9a887254ba09639293a799d74bdce907015b9725a6",
+      "sourceHash": "4a10a2b16337858c9417f25c88850d8c9088410287b8d37ffdf537bad38dbdd6",
       "markdown": "generals/feishi.md",
       "data": "data/feishi.json"
     },
@@ -2653,7 +2653,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "37d09c58f5be043835e8fdf559df35eb8fe446e18bc214485f2703a835fab531",
+      "sourceHash": "6b56d819249898bdba4d6d0d79afea7c0cdfaa0aeb1f13fb86562277f943ca78",
       "markdown": "generals/feiyi.md",
       "data": "data/feiyi.json"
     },
@@ -2683,7 +2683,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "fb74fcdc170f637c5748489354abd9c49284d98f199ebcb9bdb0a0d949caec44",
+      "sourceHash": "46d86215bcf570258aedfc60a73e1d8d1080c062e4df53c2d5fb813ff68bf93a",
       "markdown": "generals/fuhuanghou_jie.md",
       "data": "data/fuhuanghou_jie.json"
     },
@@ -2713,7 +2713,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c0b619138f0af01593a4ad5e24db79936ac8b5b30d2df2afb1029e30ec95f47f",
+      "sourceHash": "246ba0da0574e19ba3c2aa3c0cb6531b9fad237910a91eb1a156690edf3741df",
       "markdown": "generals/fuhuanghou_sp.md",
       "data": "data/fuhuanghou_sp.json"
     },
@@ -2746,7 +2746,7 @@
         "长文本技能：谋溃"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1190e2a5e807e6ff9e3e153f4d148e4a00fd61e8bc9969ab75c90f5d9b2c320c",
+      "sourceHash": "133a6b21b50bcde83f94c76a3eccae2fb929ad87b5167c51e8ef2e84a98125c5",
       "markdown": "generals/fuwan&fuwan_jie.md",
       "data": "data/fuwan&fuwan_jie.json"
     },
@@ -2776,7 +2776,7 @@
         "长文本技能：智诫"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4fb4c7c77b08183287875e0249d9319b7d4b955f39f64a2ac92abaaec8dd970f",
+      "sourceHash": "d0f95ff0bdd4618c0d972a3ea1af17ac5e6d3cdb916f68844b5c937d6c8a05a5",
       "markdown": "generals/ganfuren.md",
       "data": "data/ganfuren.json"
     },
@@ -2802,7 +2802,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "aaab0bc8e73416fb964bfc2ebc85d20ae711082d0f86b0ca0a0fef2f37ed8e36",
+      "sourceHash": "8060acbe71a695c045d29a6e3916c64badd610a75ccf81c882fd203a44489be6",
       "markdown": "generals/ganning.md",
       "data": "data/ganning.json"
     },
@@ -2834,7 +2834,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7442a923d7fe8eeb368f26470b318081d26eb981d3da61c21aec4cacec5e8e3f",
+      "sourceHash": "5b10fd0c25f06925bbcda16905eab3e954ebc23cec28c79c7832897da4d6cfdc",
       "markdown": "generals/ganning_jie.md",
       "data": "data/ganning_jie.json"
     },
@@ -2867,7 +2867,7 @@
         "长文本技能：劫营"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "31874e75b5632b9984fedd90a9f59c7441a9073567ffe1d89baad3bee9057beb",
+      "sourceHash": "d9147a92cee639ea77ebc26f67a96b4b5d40e879eff48cf9fdfe189999eaee7a",
       "markdown": "generals/ganning_shen.md",
       "data": "data/ganning_shen.json"
     },
@@ -2897,7 +2897,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "27d6d3d5a8d208ccecec9eb9438d4e655a0ef4bad3e90faf9ee18d0fc62473e8",
+      "sourceHash": "f3fa551a19d1f9619cd56f80000ade2778ee88d316c782129ae477d1a567245b",
       "markdown": "generals/ganning_sp.md",
       "data": "data/ganning_sp.json"
     },
@@ -2925,7 +2925,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e1deda25ab240922907e8fffefc0651341d3270a97f9d466bd1635af5e0473c0",
+      "sourceHash": "6317f41aebc54dadf90b62734feaf71fe2ee0ee9e162c4d21e1d13e8f7b5b186",
       "markdown": "generals/gaoding.md",
       "data": "data/gaoding.json"
     },
@@ -2953,7 +2953,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "bae527abe9ceac337894defd7cd4f2f832f3150b56e410bc1b40072f964149f4",
+      "sourceHash": "c3c1d3bb6eaa6c02c6bbeebbfcc7e6d28670ca226aac3aa73a160169a1c4fa50",
       "markdown": "generals/gaolan.md",
       "data": "data/gaolan.json"
     },
@@ -2985,7 +2985,7 @@
         "无检查引用：禁酒"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "55fbf558e48af21d8c94e2b306562da235ea26f02d88790a66ab4204baa7a0db",
+      "sourceHash": "c1da71747c56e2eac1a45d6c86b425e3deb43f8bc35fcbcbe2cd2aef7d0bac53",
       "markdown": "generals/gaoshun_jie.md",
       "data": "data/gaoshun_jie.json"
     },
@@ -3013,7 +3013,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "aaaf5b8a1d84963be7ff259476d85e750be625313b9bdf1cf0dc8f8c5402830c",
+      "sourceHash": "be0817581cc0c3323ee606b67fc37b1a54f6c0d3de9739fff471d091201c61de",
       "markdown": "generals/gongsundu.md",
       "data": "data/gongsundu.json"
     },
@@ -3042,7 +3042,7 @@
         "长文本技能：怀异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c89de3947fb5f5492f64caf2038075ee7680678fd43ff3348115bd5b991edbf9",
+      "sourceHash": "2123b67e9b76b0f511bac4190ca3356a3b8a3fc493adf87bd5889aba48c60317",
       "markdown": "generals/gongsunyuan_jie.md",
       "data": "data/gongsunyuan_jie.json"
     },
@@ -3070,7 +3070,7 @@
         "无检查引用：义从"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "60d2af57f7bce7362cb40057bf8b616a09524c54f2cd578f0c2ac3915b36ec8c",
+      "sourceHash": "19043c3e7e96a2874661566e87dd4fedff08b2ef60bf22f677d7734efb92d53b",
       "markdown": "generals/gongsunzan.md",
       "data": "data/gongsunzan.json"
     },
@@ -3101,7 +3101,7 @@
         "无检查引用：剿狄"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "96175d7cc72511502c009f4a6055ecce0a14b3a592e210d53f61e55bfbb947d7",
+      "sourceHash": "2fdbcafe726f49ed803c366bf1313e613c927e7b7b19dcb668fa05982d06129b",
       "markdown": "generals/gongsunzan_mou.md",
       "data": "data/gongsunzan_mou.json"
     },
@@ -3129,7 +3129,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6efc1f1aaca9484b656ca05bebf21775af5ba2ff1622245c1c8434914baaa4a3",
+      "sourceHash": "c90ae6c850da5d5758aad2de8549fef2ca49d582c2766d1cca17d0a6dde86532",
       "markdown": "generals/gongsunzan_sp.md",
       "data": "data/gongsunzan_sp.json"
     },
@@ -3159,7 +3159,7 @@
         "长文本技能：诱阙"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2ebb28ba6dfe664ab1e84e3058216a3e2bd81b3c08ecc22f371da9e353759624",
+      "sourceHash": "ebdced6588aafbda6aaa120794aa7be896f590022f686b5953a66032458cccfd",
       "markdown": "generals/guanhai.md",
       "data": "data/guanhai.json"
     },
@@ -3189,7 +3189,7 @@
         "长文本技能：稽疑"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "753beb1ffcf61d3171db62f57279e68d1751e73577b6e34fd78110ee40c1b4c5",
+      "sourceHash": "7d58b4e1f588b8d9f76996987c147c322df1cacf4532c9854faf5d641b42b5a2",
       "markdown": "generals/guanlu.md",
       "data": "data/guanlu.json"
     },
@@ -3217,7 +3217,7 @@
         "长文本技能：遁世"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0e40f58fe847cbfda1ac3d028946f05f3bf19ed41bc4d05914b40b7cbc0cba28",
+      "sourceHash": "fdbf00003eb546c6b8945754a3c774efcf9b0e4d7a25de6b696d4379438d30a7",
       "markdown": "generals/guanning.md",
       "data": "data/guanning.json"
     },
@@ -3247,7 +3247,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "401cb63b3b2ad75d38584a605c6d0b151bd923c4571e8d057d26fb5450fcfebe",
+      "sourceHash": "3b7d89ab7db139769389cbc8ce4f11a89e34244b4c74a8e74e640a57ef0d10a9",
       "markdown": "generals/guanping_jie.md",
       "data": "data/guanping_jie.json"
     },
@@ -3278,7 +3278,7 @@
         "无检查引用：义继"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7e28b8d9ff005b113cc7fd4fa55660dc9cb64b2df643ba0f1ca5f2f6e8562c7f",
+      "sourceHash": "f7747791f3eb884337208ead2380183d7143203a10fed4d42bfbe053087d623c",
       "markdown": "generals/guanping_sp.md",
       "data": "data/guanping_sp.json"
     },
@@ -3306,7 +3306,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "172b393b143915623577b90009a884cc17345bfcd5bea227d8b9a3e84d095dca",
+      "sourceHash": "b36c71a43a38e74f8bd7a975b0cc458ee5088461aaf389e73a8d49c87000b969",
       "markdown": "generals/guanqiujian.md",
       "data": "data/guanqiujian.json"
     },
@@ -3338,7 +3338,7 @@
         "长文本技能：雪恨"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2b45786e8d03abbc48dd5fe941e9e72026802a8a1a35b3019dd3744b5d108018",
+      "sourceHash": "4e9d6d0151906323409cd7811a37b23ae5de6257ae76bd0a37a8a32aab631b8d",
       "markdown": "generals/guanyinping.md",
       "data": "data/guanyinping.json"
     },
@@ -3376,7 +3376,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "72fd6bcf678ba25021b99d849bd8050c12a0101b641f2f19c3d511694508aa79",
+      "sourceHash": "2892e0b54d8b1030dc8f3792d04e8de0b835326756df7c56a8cd61e2ab8ebbb4",
       "markdown": "generals/guanyu&guanyu_jie.md",
       "data": "data/guanyu&guanyu_jie.json"
     },
@@ -3408,7 +3408,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d57ee5b16b045cd1dd2550e7517a9177acc04d1d303e797f520350884ba419de",
+      "sourceHash": "d27e28efbf9bc99a5224349fe3c55f59136cad1ca10c309b6a98ae2916cb7f48",
       "markdown": "generals/guanyu_mou.md",
       "data": "data/guanyu_mou.json"
     },
@@ -3439,7 +3439,7 @@
         "无检查引用：义绝"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "98294b859777220ad6cd9f7f9c79d754b0031bab8a8fff0364ab20d6068359fd",
+      "sourceHash": "a3045f182cd0842bcd2f1daaceae68aff39a1e86050c2b2e9fd5547d3d32e4bb",
       "markdown": "generals/guanyu_sp.md",
       "data": "data/guanyu_sp.json"
     },
@@ -3467,7 +3467,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "71a7f44f50cdcf5be3772a612cfa0a162b7ee7f0d1c50eb4c6347a255408b96b",
+      "sourceHash": "b488e9dd5fa771049083d713e8888046c2c593c24505791cdd3802989fae08eb",
       "markdown": "generals/guohuai_jie.md",
       "data": "data/guohuai_jie.json"
     },
@@ -3503,7 +3503,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7671be94a2306094cc84e898f40c4c5b7c9f916daa132f64288c7a8c80bd9806",
+      "sourceHash": "7b9642432d92e744c87d19b39edf1a5840048ee162c0c714b99161121d4d74f3",
       "markdown": "generals/guojia&guojia_jie.md",
       "data": "data/guojia&guojia_jie.json"
     },
@@ -3534,7 +3534,7 @@
         "无检查引用：遗计"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0836fc851027c14378967eb806ae5dc6a0f3315426e02efb7da119833e5da30f",
+      "sourceHash": "5c2cc9246dfc09dc2a9925d8b8302980802dcd1dadd7d4c271d7b97e0f658626",
       "markdown": "generals/guojia_mou.md",
       "data": "data/guojia_mou.json"
     },
@@ -3565,7 +3565,7 @@
         "长文本技能：先谋"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c35d5e5b74c13f125ac5b5c07f156d80d4862528a4d27f65b827c65e57b51064",
+      "sourceHash": "b2c26ba6e8311ce6d635f4fe75e8ea257a6030a6f18a19f694147805526b61a9",
       "markdown": "generals/guojia_sp.md",
       "data": "data/guojia_sp.json"
     },
@@ -3595,7 +3595,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "102317df6b214457767014dc3f4c4cb6326238c73a85a1e02855adb74592be40",
+      "sourceHash": "09a602f0c926ae3f051244128eac7a25f749a6e9bed4b973addb7576cec8a704",
       "markdown": "generals/guotu_jie.md",
       "data": "data/guotu_jie.json"
     },
@@ -3625,7 +3625,7 @@
         "变体（闪）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0501f994b3fef8f7d924f55fd8a2ba436c185217083fda23fd4e5c18d73ec5ae",
+      "sourceHash": "17b6a5b344b8520bf372cf4c49d74ab15f1693eafb212618453ed62fa1b8a84b",
       "markdown": "generals/guozhao_shan.md",
       "data": "data/guozhao_shan.json"
     },
@@ -3660,7 +3660,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c19764fc88195a2b35861d2799ef088eb6e3ddb9d027bf6ebe49aece66bbf871",
+      "sourceHash": "8a9f6d162aee28bc4442c1aa925519381e8e61b2d4ff7f558db57a656e738a22",
       "markdown": "generals/guyong&guyong_jie.md",
       "data": "data/guyong&guyong_jie.json"
     },
@@ -3690,7 +3690,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "183e701f87127dc81c04dad51d00fc0e10fa0c0710efd46e0dd0045930574888",
+      "sourceHash": "7a454e1677cefc13df883b5abbd2135c4a7ea9c5b51815a58229f83e9ba201b5",
       "markdown": "generals/handang_jie.md",
       "data": "data/handang_jie.json"
     },
@@ -3720,7 +3720,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "557eef02b0022702a7768adb90f79f7a93c037e0abae2bc8cb809078ec6ba76a",
+      "sourceHash": "ca72d2d9f0ff23f84d0b441e65f9b8af49add657ef0794e6261b68af70feec3e",
       "markdown": "generals/hanhaoshihuan.md",
       "data": "data/hanhaoshihuan.json"
     },
@@ -3750,7 +3750,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "63444c589c12a234ae36863924ccd7d53d537df2805f5b1577d25fab9af4a71b",
+      "sourceHash": "f692c4287a5dc2d9da9909649901e4bc8ef6ca3a8cfcd2cdf165d23fce410e1a",
       "markdown": "generals/haozhao.md",
       "data": "data/haozhao.json"
     },
@@ -3780,7 +3780,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ae0d3d5e506ad30b08e2ba475095161884e0fa3b56002d11bb8024614cd95bf3",
+      "sourceHash": "e1091ffd2edd279620fc67f6d772914dfdbaea0a1e5f6c579045901c3351ee9f",
       "markdown": "generals/hejin.md",
       "data": "data/hejin.json"
     },
@@ -3811,7 +3811,7 @@
         "长文本技能：绮胄"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5a9e925e11daf619fc9855ede7993703746f46e7affae20cc48f3272a422f446",
+      "sourceHash": "081d4d01773952b0096463ffac0d0e07ce76f5f9bc165eec25ee18b707caa2bb",
       "markdown": "generals/heqi_shi.md",
       "data": "data/heqi_shi.json"
     },
@@ -3839,7 +3839,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7ba1f16c519123039d041dc301cc9ff6655592e0e78aaa51f5096aa8eda73346",
+      "sourceHash": "38d712017e7552596575ba85f02eab06387ba1a63f23c6e7cc0cebda13603979",
       "markdown": "generals/hetaihou.md",
       "data": "data/hetaihou.json"
     },
@@ -3867,7 +3867,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a2f09083abd7df693d04cd9710160592de2f158b4b297e3c9fc39b52306f9f73",
+      "sourceHash": "e2cb04e3285c254189212bddad322caab37566230d988886677d5cba19096e16",
       "markdown": "generals/heyan.md",
       "data": "data/heyan.json"
     },
@@ -3902,7 +3902,7 @@
         "长文本技能：嬉战"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a4ef761108d9793ba275317280fe0d1726ea33321869df7c0dc542030dc9b926",
+      "sourceHash": "7455f9bc3dd89a953c72933be077526d0a6f31d0fe75aa102ac2037168262896",
       "markdown": "generals/huaman.md",
       "data": "data/huaman.json"
     },
@@ -3934,7 +3934,7 @@
         "长文本技能：解阵"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "51e72059a643a2d3aca73eb6ffe1c411c07ace4d6363d55cc79c4863eb5d78cb",
+      "sourceHash": "a84d7fae0d6591d380d49c02a922ce1368959c7579cfc7a8dc8470910e2ff385",
       "markdown": "generals/huangchengyan.md",
       "data": "data/huangchengyan.json"
     },
@@ -3962,7 +3962,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ff216256e8d1309146ffb5196ab5264e1ca5fd768f0f9a386f2a7a1401493bf6",
+      "sourceHash": "9915ed0b0951a2212a1c369a860ca0435bd9c36fb31b479fc6e24f97f9964f1a",
       "markdown": "generals/huangfusong.md",
       "data": "data/huangfusong.json"
     },
@@ -3997,7 +3997,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "15405020924a6bf72a19d0194c989935a3885f46bb2ea7c43cf895c8454b5934",
+      "sourceHash": "7e4a4bf9532bea3b9aac75f603129779d69e18c47afd802c40680832091c477d",
       "markdown": "generals/huanggai&huanggai_jie.md",
       "data": "data/huanggai&huanggai_jie.json"
     },
@@ -4029,7 +4029,7 @@
         "无检查引用：点虎"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3f81a41bb6bfacbe88beeab94d9d803a401065c00d4eb0bce16752be21094afc",
+      "sourceHash": "bc5021b85fa2d79ccd78ef2a5037698d677d09aaffe897ecaca6d4d2d4e82ce5",
       "markdown": "generals/huangquan.md",
       "data": "data/huangquan.json"
     },
@@ -4059,7 +4059,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4f2d6ff54dbcef21f658c59cbb98ba68a3809aa320cc8f73c95235e65745d8e6",
+      "sourceHash": "e475119d6ca280ba19f9c8c4d424e5889ed81349f9065dc6587663e4f8957c00",
       "markdown": "generals/huangquan_mou.md",
       "data": "data/huangquan_mou.json"
     },
@@ -4095,7 +4095,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a79592ef743b09765649f9c2241d32551efef48c3b1a32c631daa92da13fd130",
+      "sourceHash": "af008963bd0675e1e10cc00ad05614719b266dd1de155d9a89bee845daa53fba",
       "markdown": "generals/huangyueying&huangyueying_jie.md",
       "data": "data/huangyueying&huangyueying_jie.json"
     },
@@ -4126,7 +4126,7 @@
         "长文本技能：并才"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4c28cfb26635f86686889cf88f2c8ef8c4b7ea886b67438bbc0d740d93af8753",
+      "sourceHash": "ab23c245287a0327ca08c9f8089e4e391ba5a87c2da2d0799abbb83f4007383f",
       "markdown": "generals/huangyueying_mou.md",
       "data": "data/huangyueying_mou.json"
     },
@@ -4155,7 +4155,7 @@
         "长文本技能：烈弓"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0e45d7367071028a806d0b0e8447a0459493e62d869b6b492df327c2830a16ed",
+      "sourceHash": "a6eaf09d346b46fa39fc048d10ff79e824fa49d516bedc0a15b51897e669f2c1",
       "markdown": "generals/huangzhong_jie.md",
       "data": "data/huangzhong_jie.json"
     },
@@ -4188,7 +4188,7 @@
         "无检查引用：献馘"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4ecde48e546a972af7149bc82abcf034f51ae5a2ca319194177a39e8f267d489",
+      "sourceHash": "77977878c80b0635f4816c968f6b73dc2fd67c1600c5259d5dc9712e0e1c1768",
       "markdown": "generals/huangzhong_shan.md",
       "data": "data/huangzhong_shan.json"
     },
@@ -4218,7 +4218,7 @@
         "长文本技能：断鞅"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "64c8951202e828e9a13d45c48f19de1335d8ea302cea4dae5c424aab45b77ef5",
+      "sourceHash": "dcccc7b430d9532a055c4a23770bba005011623b84c514bbad7e4e0883efbbad",
       "markdown": "generals/huangzu.md",
       "data": "data/huangzu.json"
     },
@@ -4248,7 +4248,7 @@
         "长文本技能：清政"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "dc40bb92a348a64db98038c9fbb756a66076b5cf87c5c027d5de759fc9c88d4b",
+      "sourceHash": "b5155dc635740d645b7e3551ef614009b841143806b6e8e5651b51a736a5e0ed",
       "markdown": "generals/huanjie.md",
       "data": "data/huanjie.json"
     },
@@ -4278,7 +4278,7 @@
         "变体（势）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6dca8f459984e03bf71e664c409ebaa170837599de1ffaf37dd3600bf194f622",
+      "sourceHash": "f9755386d7190ca2880c0dd0a4b458d70268418a38a0de88c2762ef4b2bbea0e",
       "markdown": "generals/huanjie_shi.md",
       "data": "data/huanjie_shi.json"
     },
@@ -4316,7 +4316,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d8adfdf812f0877e22267ac0a64d6c6b5128fb13dbf3637644d4046ccef41bea",
+      "sourceHash": "1400654244feaa8e2b8851d22b554a878f63b7b154af53a06433568e21b60c87",
       "markdown": "generals/huatuo&huatuo_jie.md",
       "data": "data/huatuo&huatuo_jie.json"
     },
@@ -4344,7 +4344,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c15d75c98bc8618f137dbf87ec763a3376b3d2135efd208d6f02484e58aa33c1",
+      "sourceHash": "a7fc32ebafe6b73491471817b4dd3efcc45d44783e7c3b17641c7487cea7203d",
       "markdown": "generals/huatuo_sp.md",
       "data": "data/huatuo_sp.json"
     },
@@ -4375,7 +4375,7 @@
         "无检查引用：耀武"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e27d04182b7235e01ab898463797babb6acd2134bee216ed211a00ba101dc6ea",
+      "sourceHash": "4ea96f4a71bc72a372da9126b7f07040d49d713be4b43cc1dd1430292ed69d1e",
       "markdown": "generals/huaxiong_jie.md",
       "data": "data/huaxiong_jie.json"
     },
@@ -4401,7 +4401,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d5d208a39d4f72833f9bfe3b27317c99745e503a33a1f7a91e4ffb4776c767d2",
+      "sourceHash": "1c2cdf52f42be5699fd5e53f472704c4e3089c9a2484dfc4b96e21b9ad2d7ff5",
       "markdown": "generals/huban.md",
       "data": "data/huban.json"
     },
@@ -4431,7 +4431,7 @@
         "长文本技能：传舆"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "18686b77eb1fcd4c7399bab04e9e9bae2d3b8c9e176d5b8735d9afa207a6d168",
+      "sourceHash": "e9002ba89c8c94854697bfded23cacfab6438dbf476f166f0e24131ec36e653b",
       "markdown": "generals/hulie.md",
       "data": "data/hulie.json"
     },
@@ -4459,7 +4459,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d2c429cdd828d033447e564423636136bc0fbea96c9989053549866b0b880706",
+      "sourceHash": "6e25e4b136a1761ad7258f4a6b749043371af6cacd8e191b62acd5e6bd7eb5ea",
       "markdown": "generals/huojun.md",
       "data": "data/huojun.json"
     },
@@ -4485,7 +4485,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6679e8acbc8b69120668c5d91c8c8fe1a2aa0e54a1ca22ebed9f6237e394aa60",
+      "sourceHash": "07dbed1abfaf879b02ef878e01178150fb9a03415714290b9e0934df615841a8",
       "markdown": "generals/huoyi.md",
       "data": "data/huoyi.json"
     },
@@ -4513,7 +4513,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "797c3a3ea75b213272f348067fbf02910bdcedbc3fb25ab263cbb03cf65475a1",
+      "sourceHash": "aea4a5d35aaf7667df2b8eec5845f2a564ccda62303decfe7ff1d964998ab78a",
       "markdown": "generals/huzun.md",
       "data": "data/huzun.json"
     },
@@ -4541,7 +4541,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6199da88cc68fc4e8fa171d8834fb76b3b7d67a2c3d61772e20b4953394e6fd7",
+      "sourceHash": "ad1758b62d4877b3ae1c05fbdd4365ad3fde394dcd67430c90e7961b14ad89fc",
       "markdown": "generals/jianggan.md",
       "data": "data/jianggan.json"
     },
@@ -4573,7 +4573,7 @@
         "长文本技能：明访"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cd269963191371806427e07edc6b4aa0650e8e6eb151c14898327f148ca6334f",
+      "sourceHash": "f88448acfc2cc340bfcca7c386fc891061b430c01a9f487b54a407440968aaf4",
       "markdown": "generals/jianggan_mou.md",
       "data": "data/jianggan_mou.json"
     },
@@ -4603,7 +4603,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c0b0f9ee99267dd9275e914159662de8bb59601318b365cc1a74306e551e76f8",
+      "sourceHash": "e657495c9d2343fa72886acee29a039bbf2fe5108fa2d41f4022043fc758fee8",
       "markdown": "generals/jianggan_sp.md",
       "data": "data/jianggan_sp.json"
     },
@@ -4631,7 +4631,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ac36724f9e7185ed425ec9a02ac3f8e32880554b2d9cf695cc75ef76dd7bc336",
+      "sourceHash": "458e84e2956df739ce24486af86589fe11020838b638a629d8b1ceab36d4ee77",
       "markdown": "generals/jiangqin.md",
       "data": "data/jiangqin.json"
     },
@@ -4663,7 +4663,7 @@
         "变体（竞）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3f46a73bd646f0377ca92c348f3647d9bf39e957ea3c02a9c770668d38f4070b",
+      "sourceHash": "4cb9c265112f7ca50e3333ccbc553eadb701aea32ee19b4bb9b010ff706754f9",
       "markdown": "generals/jiangwan_jing.md",
       "data": "data/jiangwan_jing.json"
     },
@@ -4699,7 +4699,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "032feab6e09b4c9ac894eae6e5a367d2f6aaeb10bdd2f434662d0ad08e670ea1",
+      "sourceHash": "59d98b617d5407704719050a2f624bfc36d1201ffa941d5d854188c2adc52907",
       "markdown": "generals/jiangwei&jiangwei_jie.md",
       "data": "data/jiangwei&jiangwei_jie.json"
     },
@@ -4729,7 +4729,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e29d938137349efea5b1c025cda757a7c0536072f8114a945bfa5804ea7a821e",
+      "sourceHash": "ef26d781bd21dfae03ec01a87a7fb2c3f043bb6964aebc9bac669543e3bf9db7",
       "markdown": "generals/jiangwei_mou.md",
       "data": "data/jiangwei_mou.json"
     },
@@ -4759,7 +4759,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "707997486a63cb3a132869a057e8e77fe60debe4a477d9a2b972e1424c534415",
+      "sourceHash": "5908062e7fb009bbe49735facd3894482f2787f52d90a9b9651cd4bc20706302",
       "markdown": "generals/jiangwei_sp.md",
       "data": "data/jiangwei_sp.json"
     },
@@ -4790,7 +4790,7 @@
         "无检查引用：纵适"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a7d2e5c0127ea1454a406507bbf62282b4fd23169430225cfca3d0dee36877eb",
+      "sourceHash": "8859c9a0bc46abdc1efdb5d4d0fbe19532f92cfc1a52f3ae03800f66a8b6f824",
       "markdown": "generals/jianyong.md",
       "data": "data/jianyong.json"
     },
@@ -4835,7 +4835,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1e80e0372c5a681c9918f7f91fc33d53fb8c47883fbd5c0c4f24e2075e7873fd",
+      "sourceHash": "b726507214029666b2797617dc326ee675b5dffd299cccdf18e51c8e867cacbb",
       "markdown": "generals/jiaxu&jiaxu_jie&jiaxu_sp.md",
       "data": "data/jiaxu&jiaxu_jie&jiaxu_sp.json"
     },
@@ -4863,7 +4863,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0c338b55d8108e67f34d3b6975d1cd6714ad3523004969a62c92b22e7d8ae386",
+      "sourceHash": "410de72bfd87c004d54c39743bcb0f9f293e761e82d4f8a1a522914b2997479c",
       "markdown": "generals/jiping.md",
       "data": "data/jiping.json"
     },
@@ -4898,7 +4898,7 @@
         "长文本技能：渐营"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "16abfd166da84d86bab719bc2ecd1c005305558a6367a661840209c3ddbfc852",
+      "sourceHash": "23f2c05f227c776ad32245cdeee711bccada2e3d90516f1bc0c6191746dce2a5",
       "markdown": "generals/jushou&jushou_jie.md",
       "data": "data/jushou&jushou_jie.json"
     },
@@ -4929,7 +4929,7 @@
         "长文本技能：佐军"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e2aedaacaaddd7ef530fdf095e08c80d7766cb2051e89f2069b9b19641387985",
+      "sourceHash": "8ea3f8361e19bd39227039b4111408a4f742024a9294312dd03815b6c595da8c",
       "markdown": "generals/jushou_mou.md",
       "data": "data/jushou_mou.json"
     },
@@ -4959,7 +4959,7 @@
         "无检查引用：宽释"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5b07fa8f3e678cdc07fa5adb67482ea1b2d18ce4d4cf8b73036bfcd9969cb857",
+      "sourceHash": "7f467b7ff276289025fb95ec5c3a0d52d2a4dad355a00389da9182b2ee9b3c9b",
       "markdown": "generals/kanze.md",
       "data": "data/kanze.json"
     },
@@ -4987,7 +4987,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cc67bdf76fb43956c3aba36f86ab5d2c6f6a653966549c1eecce456813694c1d",
+      "sourceHash": "e1ca30dd17719c4e78431762ffd0e5bcd054e4a0135d79a6649fecc3351cd6a4",
       "markdown": "generals/kuailiangkuaiyue.md",
       "data": "data/kuailiangkuaiyue.json"
     },
@@ -5019,7 +5019,7 @@
         "长文本技能：绡舞"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a21a841bc2dcc31c454927db2ba464e90b186b35f545c8cef9c2d155485d68d1",
+      "sourceHash": "077fc0ec8fe3be20477118282ef791470a4b024e040d779fd0b64dd0676835d2",
       "markdown": "generals/laiyinger.md",
       "data": "data/laiyinger.json"
     },
@@ -5049,7 +5049,7 @@
         "长文本技能：共护"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b758949a3aff9ab92831864e13020399bca4d4f1ee2eeb503faf3fef15436997",
+      "sourceHash": "bf591a466fbeaa7f37e1a634c11b9d9b6f57eb7b67eec4ec683ee89443274fd1",
       "markdown": "generals/lechen.md",
       "data": "data/lechen.json"
     },
@@ -5077,7 +5077,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a8798e8817ae4d09576e5485e2b0827a7f575e420ab0dd7c64dc5319395120c5",
+      "sourceHash": "540a348419eef65e664787dfd2739d76481ae2d3ac8c30ba1e110ff9b83cc84b",
       "markdown": "generals/liaohua.md",
       "data": "data/liaohua.json"
     },
@@ -5111,7 +5111,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5d8b633c87cafe3b9cd3a463a58d26d8040b661cca6d6657a571ec02a1fd4853",
+      "sourceHash": "5f8f2c3b606f6a48b5cabbbdd306df47e4a1b468ab608bdc1ea16009498b3899",
       "markdown": "generals/lidian&lidian_jie.md",
       "data": "data/lidian&lidian_jie.json"
     },
@@ -5141,7 +5141,7 @@
         "长文本技能：慨公"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "61ac3ab2ce0bd9582f7efdefd3e437b93d4e14afa8ac325afe2fab528a9a8030",
+      "sourceHash": "647469523f9e3ccf5bfe4f2b6711179acfb09bf62c1fa8f960db3446efecdfc9",
       "markdown": "generals/lidian_ji.md",
       "data": "data/lidian_ji.json"
     },
@@ -5172,7 +5172,7 @@
         "长文本技能：输粮"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "31ae9b9be535fde5eb2f77a1424bae6e2ecccde95c07110380641bb167d7b329",
+      "sourceHash": "b6742218cc65dbe37770c4d118bfe2f802eb2018b14548d7649843350afb09c2",
       "markdown": "generals/lifeng.md",
       "data": "data/lifeng.json"
     },
@@ -5198,7 +5198,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ffb23e31255e9ce729043dd357b4e3c6443e42a0efbc00d03c3d2d626ba7a2a9",
+      "sourceHash": "8def1f3c953fc7265e07849ee3da9074260793642f70e6f408db0256e56c9025",
       "markdown": "generals/lijue_guosi.md",
       "data": "data/lijue_guosi.json"
     },
@@ -5227,7 +5227,7 @@
         "无检查引用：独锋"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ab19b64299ddff76f6ceedc432cc8410e8738a9e6768842fc61df0549316eb35",
+      "sourceHash": "b1ac74a7875ec21fdcc19a7a1c33389c22d722b06303ee123cb2fa4767a090b8",
       "markdown": "generals/lingcao.md",
       "data": "data/lingcao.json"
     },
@@ -5257,7 +5257,7 @@
         "长文本技能：竭缘"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c69ee7d2a4a650c91069601485170c7ad8fdd3b80a2e3805f91c053ebc5d9015",
+      "sourceHash": "53ba563341d1de3ecc5a30ced1c59ee99d7675abe2dfc7e137afb0f0fca5cacc",
       "markdown": "generals/lingju.md",
       "data": "data/lingju.json"
     },
@@ -5287,7 +5287,7 @@
         "长文本技能：狩虎"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7e2f31897fcede665acf8ee814a9b10032e74dc59b6fcc3adfa4e314ba4c0c7c",
+      "sourceHash": "a19ed68acbbe45c62214220a7066ac892b4279e70045dd54177587b90029d9bc",
       "markdown": "generals/linglie.md",
       "data": "data/linglie.json"
     },
@@ -5319,7 +5319,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4e25b41eb754dca8e44f2059f954baea5b54ca79d4b081c8109b1d3cbb3bc0cd",
+      "sourceHash": "2470c28af2a9bfff7d456389831e6684d022483646fd356fd340c51ab751b806",
       "markdown": "generals/lingtong&lingtong_jie.md",
       "data": "data/lingtong&lingtong_jie.json"
     },
@@ -5352,7 +5352,7 @@
         "长文本技能：灭计"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "fe674e9ccd9bce4d3e687b4dd5ce7e852b43c6c71eb72e057b4742db4b383207",
+      "sourceHash": "96c09ec27ca5f097eea3d5f7b6eead3a7765bcc4571de953b3f629fe577c8466",
       "markdown": "generals/liru.md",
       "data": "data/liru.json"
     },
@@ -5384,7 +5384,7 @@
         "长文本技能：馈珠"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f84c7b3fedf364873bd4c41abe28efd4a3578047599803906c4f65b533324d41",
+      "sourceHash": "be18bc29f509bf8d4ac85186b9d8a7979377db6b7d6bc76d9105826ac9b4bbdb",
       "markdown": "generals/lisu.md",
       "data": "data/lisu.json"
     },
@@ -5414,7 +5414,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3e6df2f1840e4516c9cb0b52226a80ad752371ae8813a79833be4f8d84273345",
+      "sourceHash": "ece56b06bde376e279c0952c0d1b157317fb933ccf07b1d6ecb4ad6bd085fa58",
       "markdown": "generals/litong&litong_jie.md",
       "data": "data/litong&litong_jie.json"
     },
@@ -5444,7 +5444,7 @@
         "无检查引用：铸币"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ef573dc146a7e4f9119aa9cc693f46c7bf86b8eb8808f267f320cdc90b3ace6f",
+      "sourceHash": "163e4fb91ee4ebdb1f4abc3087883bf43fb3ec431a9424f51c39be4d19ee8abe",
       "markdown": "generals/liuba.md",
       "data": "data/liuba.json"
     },
@@ -5482,7 +5482,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b4dbcff96abb707e6e363b60d07579cf0da06a46b4011e6fd377a11895ba2163",
+      "sourceHash": "90e5b91c6b2ee1e45f3c120a27e667d0f906ab609efa85dcb886de569ae6b0a4",
       "markdown": "generals/liubei&liubei_jie.md",
       "data": "data/liubei&liubei_jie.json"
     },
@@ -5514,7 +5514,7 @@
         "无检查引用：振鞘"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "89b2a38f1a55034f9c9006d4dda621b0a57886982fd89dc4965770ec87e2932c",
+      "sourceHash": "b62e87f162c708570220d3c1ea7f9c8c3438b5764e3a275644818b7b13f7bcc2",
       "markdown": "generals/liubei_shan.md",
       "data": "data/liubei_shan.json"
     },
@@ -5547,7 +5547,7 @@
         "无检查引用：结营"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ac67374a7a9d3e89ecda673255a9bcdbaf2347ea5ef48a85e37f525703dd44af",
+      "sourceHash": "7b02b5323f40236dd9268b535ea72fcc0a40f22be7389fe0800667ad32b5f690",
       "markdown": "generals/liubei_shen.md",
       "data": "data/liubei_shen.json"
     },
@@ -5576,7 +5576,7 @@
         "长文本技能：乘变"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1010552553469ff08b6684134106801d8ad102e335fddf7d70286ba88e2e5a55",
+      "sourceHash": "55f21e974d676508276281228f98c4d7939393edd5a68271131f2a4ec733c077",
       "markdown": "generals/liubei_sp.md",
       "data": "data/liubei_sp.json"
     },
@@ -5606,7 +5606,7 @@
         "无检查引用：虚尊"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5aa8b442f7072e7178762e0dc0d4d9466f50bfe5632985b6fc608ae525642d7b",
+      "sourceHash": "9cf23346a5291d70d8454fdcc30be56f6123143e5c9bd9576f007cc4841c648f",
       "markdown": "generals/liubian.md",
       "data": "data/liubian.json"
     },
@@ -5634,7 +5634,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d6c28ba896778ed6dae09a99e6ecea0a4fc43c7846223fea4428e3cf2d977d08",
+      "sourceHash": "1e8c4a37fbab4613ff5e93cac804dcec4d14389adfc0a235b8003f8119f9ed43",
       "markdown": "generals/liubiao.md",
       "data": "data/liubiao.json"
     },
@@ -5665,7 +5665,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "879d63a8f96028185cc8295bab88587bec6768364a78f6e5651a1cb369938cc1",
+      "sourceHash": "21eaba91550e77a3fe9c63f64c77d10a9f20eececa9a2ef7c8fdb24f15b4b3bd",
       "markdown": "generals/liuchen.md",
       "data": "data/liuchen.json"
     },
@@ -5695,7 +5695,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e52e2002416d893f2d4854ef0fe91f4660c3286ddea734966d38ff6131ee3adb",
+      "sourceHash": "fe2d88713b63d861aad2c3d39ed8fd78894ba7bd521b27b419c909b930ca1bdd",
       "markdown": "generals/liufeng_jie.md",
       "data": "data/liufeng_jie.json"
     },
@@ -5723,7 +5723,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4b8d1d9b716637e0cf848045c217af13a5bca27870c1db0bcf1d184fe928f2ed",
+      "sourceHash": "3ea3a788feac28fc93b126b5ed32791e180974462ab2561832f58592e36f523c",
       "markdown": "generals/liufeng_sp.md",
       "data": "data/liufeng_sp.json"
     },
@@ -5751,7 +5751,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "feb86214601f08edc292ddc015caa4039ace9fe692697f50db9dba025440ef07",
+      "sourceHash": "f715451e06b31df4019558f250812b9d32a685f7a3bb4e4ea1f832fa4f93c8e1",
       "markdown": "generals/liujinliupei.md",
       "data": "data/liujinliupei.json"
     },
@@ -5781,7 +5781,7 @@
         "长文本技能：相赴"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e05b3c5b6c8190f8a7c3b83ea571112f1f2a05db1f033bd8a916a9c4f22eb89c",
+      "sourceHash": "f5df63b439107aaec42d406591652fcb109fee9ae555572b2e819167cab5977f",
       "markdown": "generals/liulanzhi.md",
       "data": "data/liulanzhi.json"
     },
@@ -5809,7 +5809,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "42584eac6a2a8c84ac565ae1b1a41c1572643d53e18e7cf6e056b35c5718108b",
+      "sourceHash": "14d48fda612a48bf467f31d10082330bef03740bfa9517515be7eb05c5934e7d",
       "markdown": "generals/liuqi.md",
       "data": "data/liuqi.json"
     },
@@ -5839,7 +5839,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ad45e56ec18b5da000afa32fb835f7c6119b2682df9aa337dbe177d537cd5c03",
+      "sourceHash": "91a49eb680c5f826205806a7560fb249a3f10e1b2e8962e0d375ebb841a318d3",
       "markdown": "generals/liuqi_sp.md",
       "data": "data/liuqi_sp.json"
     },
@@ -5872,7 +5872,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4c71023231ab71c36a436c70f34eb9e66d28a90b44dc3230f296435878c5ac01",
+      "sourceHash": "77032d1657c920bca90008dbd27a0f0e91b542e954e7ac916c39362fef2a5dfe",
       "markdown": "generals/liushan_jie.md",
       "data": "data/liushan_jie.json"
     },
@@ -5904,7 +5904,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "953d0114cc3440b9853cfd69e12c30bede61f259c78a57796847311f639cfcb5",
+      "sourceHash": "811d11e4d626e73c5f46fffa43aae3dc3dad6c77fc5505168f4ef95841026fb2",
       "markdown": "generals/liuxie.md",
       "data": "data/liuxie.json"
     },
@@ -5936,7 +5936,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d644097f42a111a053443d8d0bb2289473d64eb6ced3714f55b5ecb9d10d1338",
+      "sourceHash": "f4bee6c1c42c1c627e5de74734bee4d492d8281d6ddbc51e2fc35f19f79c7524",
       "markdown": "generals/liuyan.md",
       "data": "data/liuyan.json"
     },
@@ -5964,7 +5964,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6ce9402c63d133cb14b7cbb1414a24b886213ac923359f1489c079b4b8c413a2",
+      "sourceHash": "81ce3ad51136108165c0086421aa368bf622921c43dfc1ea4584681832e6d5bc",
       "markdown": "generals/liuyao.md",
       "data": "data/liuyao.json"
     },
@@ -5992,7 +5992,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "df92e50222b240ed5fb85c86039aa0cbc8fd9d2714944e9402b724bd38114964",
+      "sourceHash": "79bf9943bd6f8eb00481d25d9a2040515290dabe02026322fff57dd937732b41",
       "markdown": "generals/liuyong.md",
       "data": "data/liuyong.json"
     },
@@ -6022,7 +6022,7 @@
         "无检查引用：奋音"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e864536d4026c960af1ef322917449881bb809aaa0f5a93bcb906cd832890862",
+      "sourceHash": "13b0d38f53559fcdcc39c8be40c1489289d599a3edbf004d29aa04500f5d39ef",
       "markdown": "generals/liuzan.md",
       "data": "data/liuzan.json"
     },
@@ -6052,7 +6052,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0d3096a297b729fc9b2ac94f1e51e25555dee7a377b2932cc3c354ec7933e3c0",
+      "sourceHash": "c337e3c60e0cf864ef8aa02b0c5667dfa18af6eec235e055e777b94b4ea6423c",
       "markdown": "generals/liuzhang_mou.md",
       "data": "data/liuzhang_mou.json"
     },
@@ -6080,7 +6080,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "66ac672c1daee6226f6ef7b375c756e7c2e1abcaf094b4dfd621edaad52c90e6",
+      "sourceHash": "1dba9d9534b38874512331c30b53567f72c5f4e7dcc4f4c97917e50d2e8f4a3f",
       "markdown": "generals/liwan.md",
       "data": "data/liwan.json"
     },
@@ -6108,7 +6108,7 @@
         "长文本技能：督粮"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9c3c8f43bee816b8d813e5ab38449521fd8caec8a1907bfdcbe0590947f3cdcf",
+      "sourceHash": "86007cbddc3a105acac541da14d53b59faeac550185cc3d93c56ed29a9768c79",
       "markdown": "generals/liyan.md",
       "data": "data/liyan.json"
     },
@@ -6134,7 +6134,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b19ec69a7eb7bfaa06b89b24db00636c69c5b00f928fb140fa918c52dfa5b00e",
+      "sourceHash": "c1cda7287058cc9a1a705d243a93b906ecb78ff9efa853d8f10b0c1737581be6",
       "markdown": "generals/liyixiejing.md",
       "data": "data/liyixiejing.json"
     },
@@ -6164,7 +6164,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9f07b13966d3cda574c2574c0b8c8774dc7a4dc75d46919aebd123b0753697ed",
+      "sourceHash": "755655da3d33f539331d01929b2ae7765b49c0b737cdf8c4c8d7313fd362753a",
       "markdown": "generals/luji.md",
       "data": "data/luji.json"
     },
@@ -6196,7 +6196,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "74a6e890eeba4006bb34981cda09e7ddd491df0b2d9a9df899cb4d36d0245d59",
+      "sourceHash": "498c7ff41cfdd05b314ccfc940a8c60916669e7db6302013727165ea5e2cec6e",
       "markdown": "generals/lujing_zu.md",
       "data": "data/lujing_zu.json"
     },
@@ -6227,7 +6227,7 @@
         "无检查引用：謇谔"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c8c1a80a2f7be23371ff5694499a6eb6fa22825da59a7d5b9185df0541f4f844",
+      "sourceHash": "958f4f99d46ce92729620bb5dba691c83189546fb15bbcf8744e70fd2f93ad10",
       "markdown": "generals/lukai.md",
       "data": "data/lukai.json"
     },
@@ -6255,7 +6255,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c210f0e88822fb6a928d7e8d2cb7eb6e4405bb193661730d098bb81854058834",
+      "sourceHash": "edd9433e32c1005fdb9b1023ce703cb4eba83c871613d43650d2e0457f5c79ea",
       "markdown": "generals/lukang.md",
       "data": "data/lukang.json"
     },
@@ -6285,7 +6285,7 @@
         "变体（闪）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c8fa9b4f2016428d7c1fbb0f057431455a6f5c466c0fe0f306d279094aa22512",
+      "sourceHash": "2ce53ad3683b2fcdd5da57fb24a9c55fb064af0abdb47ead212d9d8c02564ac7",
       "markdown": "generals/lukang_shan.md",
       "data": "data/lukang_shan.json"
     },
@@ -6317,7 +6317,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c1ded8332242773e4290f27eaabf87cbe008004116819f8d939d875ba67bc74d",
+      "sourceHash": "a68ac50a7f325cc8637c9bd57f0990cceadb5aa82e72314d80e4efe21d0ef66a",
       "markdown": "generals/lukang_zu.md",
       "data": "data/lukang_zu.json"
     },
@@ -6348,7 +6348,7 @@
         "无检查引用：进谏"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "18e031e568602ad436824d61c544b468630cccb5b35805148be5eaef59973a6e",
+      "sourceHash": "5d3ba645f2c1ca7aa833e52f00b9878868c563a07e8b9b3a7da130be2fa6b483",
       "markdown": "generals/luotong.md",
       "data": "data/luotong.json"
     },
@@ -6378,7 +6378,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c587ba7fea988eb49345e5f8b131a2d445c52d50dbb5e45cc9324b2c8b0ec724",
+      "sourceHash": "7a288a5ced60ed1c7b9143791b9b4c4990f0a3573a50398fc2655c0027ffe050",
       "markdown": "generals/luotong_mou.md",
       "data": "data/luotong_mou.json"
     },
@@ -6404,7 +6404,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7601d8c5a2437cdf52016636f882e2fdb4b5a8ee912e1634baf6bb0e945117b5",
+      "sourceHash": "ccce3b65f8f1564ea69747e4be09ccd4f6bddc2ed5fa01b328d755d56013d1fd",
       "markdown": "generals/luoxian.md",
       "data": "data/luoxian.json"
     },
@@ -6432,7 +6432,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a1c9e0ee9733e268c531855e114ed2c65f269212bc1fb61692d36bec95720d42",
+      "sourceHash": "cd63859dfefd0d252f53983870feeb432195e9d52c4d6d221c41282d86d3d762",
       "markdown": "generals/luoxian_sp.md",
       "data": "data/luoxian_sp.json"
     },
@@ -6462,7 +6462,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "31f796e3edbc8aa65dfd7071b8f97261e51866c9bd479d0cbc4f0638c92414b3",
+      "sourceHash": "8ac9f15fe99202ebfac53308458b8e09c2a28be9e3fc262191f1d43b2de234bc",
       "markdown": "generals/lusu_jie.md",
       "data": "data/lusu_jie.json"
     },
@@ -6495,7 +6495,7 @@
         "长文本技能：盟势"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "71f92ed30d5de5304bccdd89f80e3b9cf9dadde483c0db185c4b7b9863158127",
+      "sourceHash": "8ba57cee2a8394adaeb1d35a116876b9b94da4f80385973a454c64e18c8a698f",
       "markdown": "generals/lusu_mou.md",
       "data": "data/lusu_mou.json"
     },
@@ -6527,7 +6527,7 @@
         "变体（神）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "16b266a930355ff64c158cc475d10d3abf6f7eeb5e1bbafcee09e4bea37837ee",
+      "sourceHash": "568883e191ba6e484b35623284522a309f438b030bf128f060ba21977ee06273",
       "markdown": "generals/lusu_shen.md",
       "data": "data/lusu_shen.json"
     },
@@ -6558,7 +6558,7 @@
         "无检查引用：赈济"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f841627dcdfb06240c827801df417d458fcb7d132830f499c4b87ed4ac72a47e",
+      "sourceHash": "ed715206286fdbc8bd758db5070600aca36945c2a7f921fe2f0e5b3b7bb8a72b",
       "markdown": "generals/lusu_sp.md",
       "data": "data/lusu_sp.json"
     },
@@ -6590,7 +6590,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4297a93fc310b31e12464273d1dadab2952bf710bf646faadec43c2cc21502bb",
+      "sourceHash": "e601b3811e2dea2829e58c0a71e63e07dbc5562852141678e0470680155d3fe4",
       "markdown": "generals/lutan_zu.md",
       "data": "data/lutan_zu.json"
     },
@@ -6621,7 +6621,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0f3eac3ccb562dd977a1a78f7f0ed44585ddf84faefcd2a261d6951fbb7f70df",
+      "sourceHash": "cf91b07fe53f51805591d3a33394c2e40381695f76970280db0666e64e7bb249",
       "markdown": "generals/luxun_jie.md",
       "data": "data/luxun_jie.json"
     },
@@ -6653,7 +6653,7 @@
         "长文本技能：绽炎"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "87629efea9a7dfb62fa3925a03fbbdcfd2e00efe268806afb4d0c27dd6d01e6c",
+      "sourceHash": "7ecddb2fd57dd4a9122d9c5b2569340551d4e54bf758087d563aeb6ce56a06a9",
       "markdown": "generals/luxun_mou.md",
       "data": "data/luxun_mou.json"
     },
@@ -6686,7 +6686,7 @@
         "无检查引用：逐北"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f77e711b6973597ef74edd9541123421b5aaed58a7f523b452baf6ffeaf74ca1",
+      "sourceHash": "1be34924384a6032bb2f52bb73d8f3f167506b00117cac2158268177b4883d98",
       "markdown": "generals/luxun_shan.md",
       "data": "data/luxun_shan.json"
     },
@@ -6716,7 +6716,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c6ae48fec20433520d8c638f8adeac3eb7a7b1d449225ecf6fbf1591b45831ec",
+      "sourceHash": "9aedcf372d9bdf04b84debfb28c4e538cd9832d2c6b2402a261eb1383508c424",
       "markdown": "generals/luxun_sp.md",
       "data": "data/luxun_sp.json"
     },
@@ -6746,7 +6746,7 @@
         "无检查引用：藏心"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0ba03540dfcdb8f4c2d5a81e17907b251f7161a1da950900a156f5b24fe976b2",
+      "sourceHash": "7dcf47428d092482852b10309c3cfb0af68e4632e05783e00f12a327054c1d86",
       "markdown": "generals/luyusheng.md",
       "data": "data/luyusheng.json"
     },
@@ -6779,7 +6779,7 @@
         "长文本技能：坚白"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "18a24bd4a64cc6ea397d2a08e7300d24cc454da2f982dbc6cdab45734beb1151",
+      "sourceHash": "06a2cafc3a5efa7cefb25abeb54d8e000c1f65a6167b594f112003ecbdff5fad",
       "markdown": "generals/luyusheng_zu.md",
       "data": "data/luyusheng_zu.json"
     },
@@ -6807,7 +6807,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "493d67c65634518e72c331284de221c12913067ae20fd2fdd11ecfa310dfcd99",
+      "sourceHash": "43a54c07d817b752781f5d18b82da0a4c8c5e3836e9935c5250b5706d04e5fe0",
       "markdown": "generals/luzhi.md",
       "data": "data/luzhi.json"
     },
@@ -6835,7 +6835,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1257d77733c3b33fc60d7118454cae2f64e586f51be18fa4f4c78f20bd56d61d",
+      "sourceHash": "e769362d46656ddc29246c76660e39e1a18e60b827bb8b77aa33664743f720b0",
       "markdown": "generals/lvboshe.md",
       "data": "data/lvboshe.json"
     },
@@ -6876,7 +6876,7 @@
         "变体（竞）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f723a6635c32bc86734de5751f78c04cabb3cc8636fc6edd959e1fb325334cb3",
+      "sourceHash": "e977e603b4f99181fa5e97746bea4fd0ebe67d21eb8d9b18e4367caf4f6a821e",
       "markdown": "generals/lvbu&lvbu_jie&lvbu_jing.md",
       "data": "data/lvbu&lvbu_jie&lvbu_jing.json"
     },
@@ -6907,7 +6907,7 @@
         "无检查引用：无双"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ba3546647c9b9aa5189257f99ba5f1002340f6ba2cc361cc5881b827d05bd436",
+      "sourceHash": "642eb4e7f1bb0c5214d771e2cbeacedf7f20352beee69335b4c441691bd3092b",
       "markdown": "generals/lvbu_mou.md",
       "data": "data/lvbu_mou.json"
     },
@@ -6942,7 +6942,7 @@
         "长文本技能：无前"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5bcebd094913b09d3976857cfd7e4ca27574f0a40b5e28b15200916ebf92a42f",
+      "sourceHash": "fe5a008a00bd3fe52242384ca1d327e88265c093e39b24773aef805b5aad4c6d",
       "markdown": "generals/lvbu_shen.md",
       "data": "data/lvbu_shen.json"
     },
@@ -6968,7 +6968,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2bf89ca5aa55138d85d370dd9244825b88b6ed643b5f5f7c22088bdf9b3d34a2",
+      "sourceHash": "9fb4fbdd22d89e8b6d3d447415ac62d379a93106a9e818f796511499d6ed4e85",
       "markdown": "generals/lvdai.md",
       "data": "data/lvdai.json"
     },
@@ -6996,7 +6996,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e440fc43fbdefdd76586bd42488e408a1afc4b08baa7b3d0106f9b7600f4f14e",
+      "sourceHash": "21eee4286c7d8a48b03bd40644eb4e02c5ad162d59325caf64c299cb87da9494",
       "markdown": "generals/lvfan.md",
       "data": "data/lvfan.json"
     },
@@ -7024,7 +7024,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8a853f5570102b9a45b1c90708fc1bcda17fd158b5f397db86b5757abc754e2d",
+      "sourceHash": "f3984097a476bd9ecc5fec5cdab9c1bae7c9337ba5a71d40adc47416c2686979",
       "markdown": "generals/lvlingqi.md",
       "data": "data/lvlingqi.json"
     },
@@ -7056,7 +7056,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b0ca9b859414c9ba8177d2f50507ab80a81f5f28e0b17e403c30bad9070063b1",
+      "sourceHash": "4d17a5a1db4c325d53717edf3c90bd2fcb5f58bf0aa907453622cfd716f66ac0",
       "markdown": "generals/lvmeng_jie.md",
       "data": "data/lvmeng_jie.json"
     },
@@ -7086,7 +7086,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "be797d337725d1bfb113d5002b459c24dcd7c4d3c9dbd4d5d488f6df0b2e5956",
+      "sourceHash": "43756499f931aff479353e8acb8fe3c2d4989dba1ae5f50c68c114bbf5841cd0",
       "markdown": "generals/lvmeng_mou.md",
       "data": "data/lvmeng_mou.json"
     },
@@ -7119,7 +7119,7 @@
         "无检查引用：克己"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "edd497d879b16e286c506fbfad69a05b653c76eba98b5ed78c541a2c79a3520e",
+      "sourceHash": "a436e49cd738f0ea8e7d4a60414739e3c44c368864f087d2fe68377bf914c1dc",
       "markdown": "generals/lvmeng_sp.md",
       "data": "data/lvmeng_sp.json"
     },
@@ -7158,7 +7158,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "63f12fa9c454826fc5b1adfdbf66fd1a6528b0fb013cfae9e9e9b500f74fdf11",
+      "sourceHash": "7fc591ab0a18c06c9e2d58bd65fd7783f27c6f05d7e374e8543ab2e98e262319",
       "markdown": "generals/machao&machao_jie&machao_mou.md",
       "data": "data/machao&machao_jie&machao_mou.json"
     },
@@ -7189,7 +7189,7 @@
         "无检查引用：飏驹"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1028713aad1120327c878ac4841a01ba5e938d2d2f30181296d25a4b1b5ec4cd",
+      "sourceHash": "896f2ddd2caee0dc9662a851f9aa25d67c779fd1b9c2564a3159fdbdc0684130",
       "markdown": "generals/machao_shan.md",
       "data": "data/machao_shan.json"
     },
@@ -7221,7 +7221,7 @@
         "无检查引用：誓仇"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "843cd65e8a6a031faac0906a49e530877c44bc73006299baf8988cd47f2a3136",
+      "sourceHash": "4922520a2459f14f71fa6828e090bc750cd4d78a4b2a961e0985ce6367385260",
       "markdown": "generals/machao_sp.md",
       "data": "data/machao_sp.json"
     },
@@ -7252,7 +7252,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "19ad92795054f09d652a23ef95272709504c75aad57c5f573d7d2471e7bd9860",
+      "sourceHash": "c49d8cf5591e92720954535c697432122231f6b8c4b86cefa121cdb72520e6a4",
       "markdown": "generals/madai.md",
       "data": "data/madai.json"
     },
@@ -7284,7 +7284,7 @@
       "reviewScore": 10,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5ca5ddeb7254d064327f27030295e3b9533bc33a704592244fdef9cabe2dc2fa",
+      "sourceHash": "2aea004acd9da6666ba8b71047ecd2d5b0b03b15b4f04ed798d9114c1f862d09",
       "markdown": "generals/madai_xing.md",
       "data": "data/madai_xing.json"
     },
@@ -7310,7 +7310,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e77c25d75daeb6af76c33974d61bf6d40490a61787c62eda4c0130de4028c90e",
+      "sourceHash": "b917b5b5d0ac87524b480afb6b1088c327793e894cfac22a17ac22ae449371b3",
       "markdown": "generals/majun.md",
       "data": "data/majun.json"
     },
@@ -7338,7 +7338,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "71da7e64180c2cc24dbbab1725639837299299c414dd4f49ddf62d4a5b6e7d45",
+      "sourceHash": "51a796d639bf30f065f0503cc3ab8c45e05010174101c1233ca6280c6bd4ad2f",
       "markdown": "generals/maliang.md",
       "data": "data/maliang.json"
     },
@@ -7366,7 +7366,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d6d845e64a7fb44211806caf7a3d8eb7a1b12844fd35614892ac8d133401866c",
+      "sourceHash": "2d1a631e673bc7c033ba2768a717fee69503c93fc43ab123e8d5ccde064ab2c5",
       "markdown": "generals/malun.md",
       "data": "data/malun.json"
     },
@@ -7396,7 +7396,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c1d7c66441c98639d14667523bb81ef2c1196794fd077a2c2c133b50db401d4c",
+      "sourceHash": "8401ca7d19da1833b03f4c559cdd9feb53fe7770ff8a6d30c2ad4b1a19d63b70",
       "markdown": "generals/manchong_jie.md",
       "data": "data/manchong_jie.json"
     },
@@ -7426,7 +7426,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d0da329a5c8243652af45aa7c5b3663de5883026e1272a245f9310be2c619643",
+      "sourceHash": "2f0fb0a6cb3ae7d61f64d4a6229559b03d680a533087f697701c5919f68a6acf",
       "markdown": "generals/masu_jie.md",
       "data": "data/masu_jie.json"
     },
@@ -7457,7 +7457,7 @@
         "长文本技能：呈策"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0092780327b081a57d3f8ea235b5128daa7e0a3be91f382522406fcca0dbeb10",
+      "sourceHash": "b3b85d35546fe07089a4d06009d4e757f8b060986176b1672e93a08a002fd3dd",
       "markdown": "generals/masu_mou.md",
       "data": "data/masu_mou.json"
     },
@@ -7483,7 +7483,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5dc69bc2801719c7c5b413a37eaff4dfbeffd4e460b25c1b279b940780f965ff",
+      "sourceHash": "7baedc5acb1a8aca81614fb9d5bc53aecf30585b423146c8a573f77c02e898e5",
       "markdown": "generals/mazhong.md",
       "data": "data/mazhong.json"
     },
@@ -7509,7 +7509,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d3041b28dedca9d6b77c82a38b0d4aec87c2cd350b09702505fd5f7dec3603e7",
+      "sourceHash": "67d0ed33ffd53802286a46f6a5f3990d6bd5a400dba8fd7b51d288859c90759f",
       "markdown": "generals/mengda.md",
       "data": "data/mengda.json"
     },
@@ -7535,7 +7535,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1478fcdda89f18fa9d76a8e9988fdabeb664907cfa6cb854f929a1a73226d8b4",
+      "sourceHash": "23f6840c77e98dcdfae7b91863ad2cb2fe3725be958f6acdb00e686c6caad7a6",
       "markdown": "generals/menghuo.md",
       "data": "data/menghuo.json"
     },
@@ -7565,7 +7565,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "07f663802ea01f121dfa8093a0c305571939e738720f0baa4b3bd75935e6cc30",
+      "sourceHash": "43fccb34ef82dca92f03be05727c3b548b8a35ac8461825f8b4c884a58d333fd",
       "markdown": "generals/menghuo_jie.md",
       "data": "data/menghuo_jie.json"
     },
@@ -7595,7 +7595,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "24f9b66121f5b28bda1e2bc335b008f6bde189dba6644420a27d9fae02d6420f",
+      "sourceHash": "42bbd0f8e4c4f126f6a6895a342129b2f31adc56e259c137e78c9e5fffb30f23",
       "markdown": "generals/menghuo_mou.md",
       "data": "data/menghuo_mou.json"
     },
@@ -7623,7 +7623,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "43506559491dfe2b12a6e7b3377282a18d738f0e433c5c4e1194213bcfe18a1e",
+      "sourceHash": "5b54a9940b97e4a084a8d97a09c69a69b444bd657798a55f920d391410732a02",
       "markdown": "generals/menghuo_sp.md",
       "data": "data/menghuo_sp.json"
     },
@@ -7651,7 +7651,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "283ed34a23063aa624e6f6aa7d0d7dec9c560b3f070630012a0a413033cf18d6",
+      "sourceHash": "03cd32dac18e81733c9f4522cd474fbfd8c81ad27da6d9018209d3607d5e66d3",
       "markdown": "generals/mifang.md",
       "data": "data/mifang.json"
     },
@@ -7679,7 +7679,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "79db553a25808a0820cfde458b266e931c222f262bd50a48ca1aa45533d2e9af",
+      "sourceHash": "414c38c46c0489a3f70b0a4ddea74013e7f285a81f7bfbf184f0e26d364661d6",
       "markdown": "generals/mizhu.md",
       "data": "data/mizhu.json"
     },
@@ -7715,7 +7715,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1d1148e4e1d1da161fc0f40b28c233acd1f37508b2e04b86ac3bc81e325d1a2b",
+      "sourceHash": "ef81f5a056d7831e0753fb88957b45d1ab3b24c34ef14e7e20fb2953c2060259",
       "markdown": "generals/pangde&pangde_jie.md",
       "data": "data/pangde&pangde_jie.json"
     },
@@ -7745,7 +7745,7 @@
         "长文本技能：和洽"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "46dc3e9877ae42df7fd85e921b4df5f595dd7fca427e35303676e9ad3fceb17b",
+      "sourceHash": "35665e1e0b7fcd94750b72d9d3003a0b3851d96a6686197d2207b1d58aa9e6b7",
       "markdown": "generals/pangdegong.md",
       "data": "data/pangdegong.json"
     },
@@ -7775,7 +7775,7 @@
         "长文本技能：评骘"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9f099d3353d71b0a953e5c03a9f665b43387ef79408b10fa9beef15e642bd2b8",
+      "sourceHash": "c5a93a5f19a70d23e70b96ed1498e5267f3bcc678728ec533117b221166ae65f",
       "markdown": "generals/panghong.md",
       "data": "data/panghong.json"
     },
@@ -7805,7 +7805,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "73aeb3539f7696d5431aa34440b928d19e04a4fab9b7981a48be615ef4fc87cc",
+      "sourceHash": "c6f2f2fd3f8a6f92282634d2f6c201aee4af660590c0dd9044159731ed52abbc",
       "markdown": "generals/pangtong.md",
       "data": "data/pangtong.json"
     },
@@ -7837,7 +7837,7 @@
         "变体（神）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "041db884dfb32ed7b6dfd9bff5d934e00560a42490309a2dc22bf9e60ae1007b",
+      "sourceHash": "d960146b59dab4b32ec68a82313ea0bf12a60d6baabf493839f88c2f0cc6f618",
       "markdown": "generals/pangtong_shen.md",
       "data": "data/pangtong_shen.json"
     },
@@ -7867,7 +7867,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5441d40a0d279c673e55eced7965e8affacf0aab5944fde410f21f17c0011a2f",
+      "sourceHash": "b9ca94ac9bfb413b9838e506487fd97a45681772f2021ed63d7c05db63899a8f",
       "markdown": "generals/pangtong_sp.md",
       "data": "data/pangtong_sp.json"
     },
@@ -7895,7 +7895,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "44dae5bc9f23c201cbc60ecf2bbe04b041cc1305aa2f76e4e549c276ce86f44c",
+      "sourceHash": "25bd837853900fb75dbe83c48b392a681c41c538979c08f274a1c6282f05a1a1",
       "markdown": "generals/panjun.md",
       "data": "data/panjun.json"
     },
@@ -7925,7 +7925,7 @@
         "无检查引用：行图"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "55d4ee8bf539348cab327b45c228d3422e25e31aedce2e6b9626458c13b5be45",
+      "sourceHash": "91e72982097f5878f99cc55c84245cf7424191629171a7a8f44e110641714422",
       "markdown": "generals/peixiu.md",
       "data": "data/peixiu.json"
     },
@@ -7961,7 +7961,7 @@
         "无检查引用：寸目"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "91c58b5e67d9b19f8a60e4dab903027caabce685de17271b11a6cb30a8cbda05",
+      "sourceHash": "4a0cf43b11cd74f38ae01bf118f048e628ddb02cc7b540385d1ec9c813dbd7e4",
       "markdown": "generals/pengyang.md",
       "data": "data/pengyang.json"
     },
@@ -7989,7 +7989,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7740b063e47d8ed1db75a82924d159efd76dd152ad95197bd335ae321a1086ee",
+      "sourceHash": "81f60c55accf3e644938304a0b9f93bd2d8e3f57950677f6410ef8d27d28ea68",
       "markdown": "generals/qianzhao.md",
       "data": "data/qianzhao.json"
     },
@@ -8020,7 +8020,7 @@
         "长文本技能：星卜"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8d07de80ee5cadeab772e38236fa175b98377de0470f71dfcfa729f3d91bb654",
+      "sourceHash": "e1e630c02c793743bcaea8c10ec972d217eab55475f2762307d2ccd3a8a059b3",
       "markdown": "generals/qiaozhou.md",
       "data": "data/qiaozhou.json"
     },
@@ -8046,7 +8046,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3d251e2fd37c972c8f4af94c2dd8e0245fad02cc28e41388cb1e89e88b8391ac",
+      "sourceHash": "cd6e8042d66f4b6a9bcffe55468ecdf706000e6bab77fef191fa84979fca90f1",
       "markdown": "generals/qinlang.md",
       "data": "data/qinlang.json"
     },
@@ -8076,7 +8076,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4c99131116947272c4f6ea5ad4dedeefd1d638e302cc9af9023d4e087430096e",
+      "sourceHash": "647d2bdf805fe77d9efba46daa6c64c97fa7dba966500cb8ee3b6204f6e25cb5",
       "markdown": "generals/qinlang_sp.md",
       "data": "data/qinlang_sp.json"
     },
@@ -8108,7 +8108,7 @@
         "无检查引用：专对"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "15e44ddcecaf49a46c7e4b2a1fcce76d7d33cb77e3f2b4a5ccfcf84971ed8488",
+      "sourceHash": "cb5c7b2e870b4779881e4f8d55afb38ec129723041d8744d92cc51e56a25fc9a",
       "markdown": "generals/qinmi.md",
       "data": "data/qinmi.json"
     },
@@ -8138,7 +8138,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9519f45f90856a02cc37fb6180c54770f09929066971d2f469a96596b2b219b1",
+      "sourceHash": "16741d1ab5711dad9d98aae3496728ec040b793fbe148e803fa5d2d027f6a52a",
       "markdown": "generals/quancong.md",
       "data": "data/quancong.json"
     },
@@ -8166,7 +8166,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a6f76669e0e2d45867c23d709d6a9af77c166574278cf18878d12f9868bd7d23",
+      "sourceHash": "a1716760d6b69b153ab0d8c48c06852a4645090a615569320659aaed5c515bc7",
       "markdown": "generals/quhuang.md",
       "data": "data/quhuang.json"
     },
@@ -8196,7 +8196,7 @@
         "无检查引用：伏骑"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "044b09b47b9dbff297453833c75687277d19cf8dd6809b9777cce8c162eb77b9",
+      "sourceHash": "b73158fab116b388ed7c6ed467a10a7fb82e86219b016bb963c3bc259792099d",
       "markdown": "generals/quyi.md",
       "data": "data/quyi.json"
     },
@@ -8226,7 +8226,7 @@
         "长文本技能：狷急"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b101c6db7dd662e6ac32e04f53cbc6cc98500dfcedadbd20c7120a8a2bc291f2",
+      "sourceHash": "2130f1c65209f5760a3b040f180074d21baacf9b75233c4e131e939ac4159e61",
       "markdown": "generals/renwan.md",
       "data": "data/renwan.json"
     },
@@ -8254,7 +8254,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1430088aa1b8129ec1a924e023155dee481226b5d13fa1d695b808754ffe3c3a",
+      "sourceHash": "b2796d1777a354276d13e7fd23557414f58cac32f63308bb7d625e01e8cbb799",
       "markdown": "generals/ruanji.md",
       "data": "data/ruanji.json"
     },
@@ -8282,7 +8282,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "be217a23408e98c3aaa6ceba7d9a75f55d1e354afa4490ef0d4fbc0a839aa2a3",
+      "sourceHash": "a2c4d4e8bf94bce4f73a9fdda8d3324b808d19035637f8b607eb0e0537524ba8",
       "markdown": "generals/ruanyu.md",
       "data": "data/ruanyu.json"
     },
@@ -8308,7 +8308,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "57eaa6026b9dbea3d2293d002964de733bd2bb3c76f11b1fd2fe58e65ead8d8c",
+      "sourceHash": "151416f59079c7482d38d7d4008374c87efdd251108b4ffb487d8a69def85fef",
       "markdown": "generals/shamoke.md",
       "data": "data/shamoke.json"
     },
@@ -8336,7 +8336,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b5621f98185bbc992888fa581346330376434197a3059ceb4a83deb7cb51310f",
+      "sourceHash": "68991a58f6236286f64c88f718939ccfe11ce40e14fab39b2c9280f34bc4bd16",
       "markdown": "generals/shenpei.md",
       "data": "data/shenpei.json"
     },
@@ -8368,7 +8368,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8e22bc27f348e64b944ea59af2931022a418dc13edb6b4f79558cf49355ab376",
+      "sourceHash": "4f88144f4949fe4cde3a772b270889d7639e59c0870687be42a83f529b38d09e",
       "markdown": "generals/shixie.md",
       "data": "data/shixie.json"
     },
@@ -8396,7 +8396,7 @@
         "长文本技能：集军"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0b1875c788932fc927878d1c09091bcf8d79d2f08cc33357f124be3133c0523f",
+      "sourceHash": "b70ccb957c13691faddb9e861528ad6ff46c72733421fe9fab8254834c4a2509",
       "markdown": "generals/shu_zhangliang.md",
       "data": "data/shu_zhangliang.json"
     },
@@ -8424,7 +8424,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ea730c2ab56f8c44a80e4273c612587a1a8771dbae89ba50eb764c3cb69ddb6d",
+      "sourceHash": "70225f23acdbf624d6cf3f3069ad9bedf12d5e42a0ccec1dd4208ef5cd2f2185",
       "markdown": "generals/simalang.md",
       "data": "data/simalang.json"
     },
@@ -8463,7 +8463,7 @@
         "变体（竞）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cafa366158c264be7bd51ca92f3bcd008f3def7d56c50847760db7fe4ea66a60",
+      "sourceHash": "75196713aaaf6df72b714584301696c799057706317531fb06ca858c200b52fd",
       "markdown": "generals/simayi&simayi_jing.md",
       "data": "data/simayi&simayi_jing.json"
     },
@@ -8499,7 +8499,7 @@
         "无检查引用：背誓"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "bbc0ae87712d9bbf59ef58318fedaf31a564188c52de7284e125ff635900897c",
+      "sourceHash": "e3757e911b64babb8964960d6b0546c0d5eba0c06a9811cd0b44d5a86ce56618",
       "markdown": "generals/simayi_shan.md",
       "data": "data/simayi_shan.json"
     },
@@ -8533,7 +8533,7 @@
         "无检查引用：拜印"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2b99c77ba68a861d56b320df10a173c8ba37b57df968a8513a86369c35a6d7b5",
+      "sourceHash": "4166e58fac7e6604e829c7b6efdabe1b85d43fa57864e5063b9a4cd5399a392d",
       "markdown": "generals/simayi_shen.md",
       "data": "data/simayi_shen.json"
     },
@@ -8563,7 +8563,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c643ff6525c6141e8a45dc46278689a67d1606e550202fd2845825ab688c993e",
+      "sourceHash": "536392b99232ef4b3ba7647d285f29d0d421feff274f2beb3acf04165b1f9231",
       "markdown": "generals/simayi_sp.md",
       "data": "data/simayi_sp.json"
     },
@@ -8599,7 +8599,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "13491fdadc3826b3e561deb5022cbf8c969d6b89cb4f28262ad8435d2e880916",
+      "sourceHash": "05899fcf834e81abf0268c17258ab281fae7da68f6d360bef00456910eeb782e",
       "markdown": "generals/simazhao.md",
       "data": "data/simazhao.json"
     },
@@ -8639,7 +8639,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "72a21472fa339535fd49394e5775fe5a2fbb11dfbc967f40cfe0beaccefb2b60",
+      "sourceHash": "d3e9c83d59061523eba4c6505091874c83235eed308269599b1932b48c28a0a1",
       "markdown": "generals/sunce&sunce_jie.md",
       "data": "data/sunce&sunce_jie.json"
     },
@@ -8667,7 +8667,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3c75a7a8525af46c507a8d9ee7e5ee3bf6a3f3914dfaba1ed0b59138dad0b288",
+      "sourceHash": "001d99488fe818d34eb5192ba43237b2db20e4c860d39662fe6caef569b4677a",
       "markdown": "generals/sunchen.md",
       "data": "data/sunchen.json"
     },
@@ -8698,7 +8698,7 @@
         "长文本技能：戮连"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "732edba6b57e54ea80c11c30aa9f36a5cc10aa44069bd8747224ceb8716074f9",
+      "sourceHash": "4711bf785c4e14397c4cbde95ab04277d8f8c2bd43816375303244d1791e4945",
       "markdown": "generals/sunchen_shi.md",
       "data": "data/sunchen_shi.json"
     },
@@ -8727,7 +8727,7 @@
         "长文本技能：匡弼"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "119faef70cfa671572d81109f82a1fff6207d2e6a0de7ece8b7169aa66d0d5eb",
+      "sourceHash": "1442b62ad36285c7192bbeea874de635e3dfbe334208bb8196a5e124d991b82c",
       "markdown": "generals/sundeng_jie.md",
       "data": "data/sundeng_jie.json"
     },
@@ -8764,7 +8764,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "27479ff1c4b4ea35b6f730d192f16176c120507d5bfd8f943fdf0d22ef3f616f",
+      "sourceHash": "11a5f4f330dc7f76b775b439dd7882594704b98fe7896e709965f4b7162bdb10",
       "markdown": "generals/sunjian&sunjian_jie.md",
       "data": "data/sunjian&sunjian_jie.json"
     },
@@ -8795,7 +8795,7 @@
         "长文本技能：绝烈"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "90b20f3009f63a5eba9df10c4206b1ae20c5b44c9ee17eba7998a4a24788aaa6",
+      "sourceHash": "20626f378e56b7514e8c996155eccff1b9f6885701a5194639a8108712f99ece",
       "markdown": "generals/sunjian_shan.md",
       "data": "data/sunjian_shan.json"
     },
@@ -8824,7 +8824,7 @@
         "长文本技能：备诛"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6f770310de0f6382614228afc517a74c94c18b26ed56c7c1a24e7f6c71af4b7e",
+      "sourceHash": "8c790bee333de763be82c8a2769225d2080a5c058c4f43669ecc538bb7bd6f1f",
       "markdown": "generals/sunjun.md",
       "data": "data/sunjun.json"
     },
@@ -8854,7 +8854,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c6598b6efd78607c3f43d94eee8b3f40d76bd41356ec3cd0b12aa09e32d2adec",
+      "sourceHash": "04f84df9b19273497bc779853653b869cf4a09003e22c2e305fcbb39f232934c",
       "markdown": "generals/sunliang_jie.md",
       "data": "data/sunliang_jie.json"
     },
@@ -8884,7 +8884,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f37a2441259309b0c674ac8a7411422463568f2d916ef772d33acc231060e51d",
+      "sourceHash": "79a1db96246c82b8cd8783cc7ba55d8a6ac0a6b71936135e4df07445d34e0851",
       "markdown": "generals/sunluban_jie.md",
       "data": "data/sunluban_jie.json"
     },
@@ -8916,7 +8916,7 @@
         "无检查引用：☆止息"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d0b47bdee2e71e21884b10b7f0c9b0515060cf39b586113d68528bd4e32cbef3",
+      "sourceHash": "a40ecda9e1c139414bd9b688e3c0baadb14bf290636f62192cf7e413b5ac3852",
       "markdown": "generals/sunluyu.md",
       "data": "data/sunluyu.json"
     },
@@ -8948,7 +8948,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9230e2379fb4e53312ed389f820545578ce12ec3fa4aefdc244b9f1b7e4ffdec",
+      "sourceHash": "accd11d4af2dc4aa92dda819dcc20c7ed77d0aaac93492800756132024e7f127",
       "markdown": "generals/sunluyu_sp.md",
       "data": "data/sunluyu_sp.json"
     },
@@ -8983,7 +8983,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ce7863be1bcf85cbf7bc2949315e271201e7b8ad68bef184125b73730538c1e3",
+      "sourceHash": "ac4b591e228fd7a1ed2f960093da8cede59904476b8ea9afee84ffa282e88310",
       "markdown": "generals/sunqian&sunqian_jie.md",
       "data": "data/sunqian&sunqian_jie.json"
     },
@@ -9020,7 +9020,7 @@
         "变体（竞）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1d34f96f7a8d1c571b480ef7ed04c490cec28f83f4d0f9a75f132e1061eaa1b6",
+      "sourceHash": "a785a2ecb89bd85e1945b31c0829acda68326e2f98b6047f4a4dc7dcb6d45bcf",
       "markdown": "generals/sunquan&sunquan_jing.md",
       "data": "data/sunquan&sunquan_jing.json"
     },
@@ -9050,7 +9050,7 @@
         "变体（神）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4a7f543dcf73a73683ee3cfa1c406200ad9cb9a2c23adc5af5c3019b6dd3fee1",
+      "sourceHash": "145caa46ee8953ce3f536f680a148fdd8d15ce140fbc8c90dc3efca885764833",
       "markdown": "generals/sunquan_shen.md",
       "data": "data/sunquan_shen.json"
     },
@@ -9081,7 +9081,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d21436daf7920c3e86a7231a545e97ed5882a4a6d995b8474be6fa613bfde132",
+      "sourceHash": "b3363f636844c847d77ba0eaedec59143fe0e440b591bf89727a851278cf4037",
       "markdown": "generals/sunquan_sp.md",
       "data": "data/sunquan_sp.json"
     },
@@ -9111,7 +9111,7 @@
         "长文本技能：镇舷"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9c27a77047f05e44469c11af1a71cd8a11a43d66230db0a7ed5697e3d4ee3681",
+      "sourceHash": "f750be8032bc69d5f937fee245447bf799f7e6f46ff0aa8c183d2e8fcfe52b0e",
       "markdown": "generals/sunquan_zhi.md",
       "data": "data/sunquan_zhi.json"
     },
@@ -9147,7 +9147,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f5f7cc7e517876ad09de5932ab7b2eb0e7470efd68b2db65092cd55a995d2d44",
+      "sourceHash": "7837f2045487182945822c14a70bd28b7dbf1e47c163ceb928c67dc41d788ee7",
       "markdown": "generals/sunshangxiang&sunshangxiang_jie.md",
       "data": "data/sunshangxiang&sunshangxiang_jie.json"
     },
@@ -9179,7 +9179,7 @@
         "无检查引用：返乡"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9454ad056b55e3d42cbf6d7959bd74c316fe024dac4f3870355e824fb49af845",
+      "sourceHash": "9aadc2fc3ba2c8bd971eabe54f8abfef312e37f501731670a476aa7491362602",
       "markdown": "generals/sunshangxiang_sp.md",
       "data": "data/sunshangxiang_sp.json"
     },
@@ -9207,7 +9207,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d8349c26cca510885f5e7b7b1c145d7f9e8a5fff61f1128879dce58b280b3ff1",
+      "sourceHash": "3534dfc0ba69564bfcba007a47a2ae56c7a0e2d6467e508574f9a37b60d1a78b",
       "markdown": "generals/sunshangxiang_xing.md",
       "data": "data/sunshangxiang_xing.json"
     },
@@ -9235,7 +9235,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "835ba0838378d1547191a0b0afe874d4e9272af2abd4783fe8204da4ba5c971c",
+      "sourceHash": "44eeff3e4b3e9c64cf99666c216ee6228304ce35224a75411066d5bef4c2ea3d",
       "markdown": "generals/sunshao.md",
       "data": "data/sunshao.json"
     },
@@ -9269,7 +9269,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "52acfd85bf7d91d66e0ab04f7534405139bdbfc9765ed7c009733c08b8d9d89e",
+      "sourceHash": "f24b02e60ebaec7a66353bea03a41e839a277b3b3321c43fbd427dade61b8b18",
       "markdown": "generals/sunxiu_jie.md",
       "data": "data/sunxiu_jie.json"
     },
@@ -9299,7 +9299,7 @@
         "长文本技能：激峭"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3c4634aa9eb6183ea6539efbe53521ba4cb40b41d9f11b4a5cc8df3d057e350a",
+      "sourceHash": "a28a22c75ef60b25767dea82d36c3ca5c6945ef2f3aefa8b3bfdf1a74c0e2608",
       "markdown": "generals/sunyi.md",
       "data": "data/sunyi.json"
     },
@@ -9327,7 +9327,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "389402b11d17c4afee11fadecb56e64c0c1f6609b459deef3f4d770bb5479082",
+      "sourceHash": "1a59fb8c83c0e4718274b8440cb892e5cd53a6a4b42d67edafd2b03ded177adb",
       "markdown": "generals/sunziliufang.md",
       "data": "data/sunziliufang.json"
     },
@@ -9357,7 +9357,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "88788b1e3dff101272ffe0f98b3a3505e88316e300c5b32b6f722eb5febc82ef",
+      "sourceHash": "9402a215146846b63808146e15abf77a1cbb2fbea9e4e090e831e9233a21ec62",
       "markdown": "generals/taishici_jie.md",
       "data": "data/taishici_jie.json"
     },
@@ -9388,7 +9388,7 @@
         "长文本技能：振锋"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "94f57b8ef68cc7ec6c82d7cabf2ac2ab00041bc1d0f9031d2d5586dbbb598384",
+      "sourceHash": "04c93e9b8d8dcd72d210715ae82941230e6b8fbe23d7bafd23de2f3dfde9118a",
       "markdown": "generals/taishici_sp.md",
       "data": "data/taishici_sp.json"
     },
@@ -9418,7 +9418,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8db81bea6eb332336dd70c2cccb271b9c96f8d68f656bfaff0550c3ea1d4b723",
+      "sourceHash": "5f1fafab08b43d8fb86ff96d5152cee1e49a744868ffef7bcc466d568797b853",
       "markdown": "generals/taoqian.md",
       "data": "data/taoqian.json"
     },
@@ -9444,7 +9444,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "beecf47636ec32e5488df9ee48038c37e6ecb38687ed615b7accde3194e1f1cb",
+      "sourceHash": "492d9e3df9e9b402b9a281dc6d73f6b9f9403046d3c001026fee5a3d2c354809",
       "markdown": "generals/tianchou.md",
       "data": "data/tianchou.json"
     },
@@ -9472,7 +9472,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8dcaf22f356d0fa02d26c66cea09190c9242460e4efdb3d1501f374d2ac53f3c",
+      "sourceHash": "0a4580e88ae14d34b93ad10292b9ef3ab6f366c9fbfa10db3305d668398e9ed9",
       "markdown": "generals/tianfeng.md",
       "data": "data/tianfeng.json"
     },
@@ -9503,7 +9503,7 @@
         "长文本技能：死谏"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "82122e6c76aa1f7c458708fe75d2db6c9b50e9da4e39520778cf9b85d11fe07a",
+      "sourceHash": "81da24b8e26cfb5919b263b2114b865f685f2da14efed327fae8c656474f82da",
       "markdown": "generals/tianfeng_shi.md",
       "data": "data/tianfeng_shi.json"
     },
@@ -9531,7 +9531,7 @@
         "无检查引用：勤励"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "fa11cd1b148bfb9098433d994de21ddf198bb9f3e08897f91eb200f510583962",
+      "sourceHash": "ca3d4378d1caa1f2e45a7445555ba0154a706180c2f21eaa388557531379b2b2",
       "markdown": "generals/wangai.md",
       "data": "data/wangai.json"
     },
@@ -9562,7 +9562,7 @@
         "无检查引用：炴营"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1984e86f8ec9851725594dd1b5fe22fe13f661568b8e381323f5faa052ee202e",
+      "sourceHash": "8f242aabf14f675af6176d87efb83cdfdb9d2a13c059020262e62a68cf7770e3",
       "markdown": "generals/wangbi.md",
       "data": "data/wangbi.json"
     },
@@ -9593,7 +9593,7 @@
         "零实现引用：中流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b3f34492b5fcbd3edffc0eec1abd48cb3a2301c9fffdf1577dcae8baafc9f1a4",
+      "sourceHash": "f31e603e2de8a1050ec6c3017bac541b2040b01da5b85f9b90968d40c427cb8d",
       "markdown": "generals/wangchang_zu.md",
       "data": "data/wangchang_zu.json"
     },
@@ -9627,7 +9627,7 @@
         "无检查引用：中流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cbb13a4194474c687f8f7f727d3f01970bcf107c4b6e7c5150a59c28dc21e16d",
+      "sourceHash": "cb7a76a2794d38f359af31e7daccb04eb5199dd86f97946124a79629b2dd0d4f",
       "markdown": "generals/wangchen_zu.md",
       "data": "data/wangchen_zu.json"
     },
@@ -9657,7 +9657,7 @@
         "无检查引用：失路"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2ba1cbbd78ba25742876fe3476f7fe50f1505474c1ce1724107ac589690a8c9b",
+      "sourceHash": "8f6e7cd9b2705430efe4e6a713582deb90740bf3ade342c7d83bcdd1bba5f6ef",
       "markdown": "generals/wangguan.md",
       "data": "data/wangguan.json"
     },
@@ -9691,7 +9691,7 @@
         "无检查引用：中流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3e14a9d91f82f7e2ff7f7f37ba40d9acb6fb4e968d0713a2ae037bbae9365108",
+      "sourceHash": "6e6f78d5740c4540a88247a9eeb884fcc8e9715bba707a5e87f43f997dae8710",
       "markdown": "generals/wangguang_zu.md",
       "data": "data/wangguang_zu.json"
     },
@@ -9725,7 +9725,7 @@
         "无检查引用：中流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6774d80ed52bbc5ad27f2efc21ddbf85e0ea4bfac5acf608d789e0954fa1ae74",
+      "sourceHash": "95555f14042e91f5e98f2b3aaf6e207dfe571039f4f2bd604a3cee9b8fb864aa",
       "markdown": "generals/wanghun_zu.md",
       "data": "data/wanghun_zu.json"
     },
@@ -9759,7 +9759,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b8f5f441276b607f0b6046b94c2a36021e2f19d852d9856c5d46e7fdcd865863",
+      "sourceHash": "4b73d6085ce52895424b1fb86c2540a2e59ae9aa04c09b5a9fc72e311bab40bd",
       "markdown": "generals/wangji&wangji_jie.md",
       "data": "data/wangji&wangji_jie.json"
     },
@@ -9790,7 +9790,7 @@
         "无检查引用：乘流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8e24be0af9184e41de4bcf21d3345f0e48f6400bad420c507f9addcb8509e2d1",
+      "sourceHash": "d57474a1945b92caec223ae4900fad1f9fee0cbd4d8bf6751732c44052cfe1ef",
       "markdown": "generals/wangjun.md",
       "data": "data/wangjun.json"
     },
@@ -9820,7 +9820,7 @@
         "变体（闪）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e6bd063da689ec5a8fbe150e2ff85d206e4e81437d1d2ec196c15d4cc22f2331",
+      "sourceHash": "5597b4419d84c61eafacc5122598b198498d05eca059e14cc8c90216abb61647",
       "markdown": "generals/wangjun_shan.md",
       "data": "data/wangjun_shan.json"
     },
@@ -9848,7 +9848,7 @@
         "长文本技能：秘备"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "11b73f430e76805ef01c37579302aca7e747ba8460e3711f95951fe33ec63ab1",
+      "sourceHash": "7a7b2bdfaae0ff3370b4d5aee0be8f1edc0673c9da58585b74fd925fcca86e79",
       "markdown": "generals/wangling.md",
       "data": "data/wangling.json"
     },
@@ -9880,7 +9880,7 @@
         "无检查引用：中流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5188d39863cfcdd47eabdee828de8a12d95f9cf6b78351b6644ea4f4c8dcb9bb",
+      "sourceHash": "03c978c897a68c196d872aa91ef22fa6b7b6c4ba3fb29d1a5e5537f9af90780d",
       "markdown": "generals/wangling_zu.md",
       "data": "data/wangling_zu.json"
     },
@@ -9914,7 +9914,7 @@
         "无检查引用：中流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ee10686cb6d28d75ee63313fef5b60c03e35f7d6265921f6e8ebd31fada30c91",
+      "sourceHash": "88dd6292448e0c9c5ddbeecf24273bd4fa5ab8c20305ab275210856388dad7dd",
       "markdown": "generals/wanglun_zu.md",
       "data": "data/wanglun_zu.json"
     },
@@ -9948,7 +9948,7 @@
         "零实现引用：中流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1b6b8279c80e6d854264720b7313ab1ae39bf271572e3aa6b9bc66035b2113a8",
+      "sourceHash": "bc450c9aa923cb6a8f87d3a786c34212f7e48243388d1aa44fa6511d4d8770b8",
       "markdown": "generals/wangmingshan_zu.md",
       "data": "data/wangmingshan_zu.json"
     },
@@ -9977,7 +9977,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e8ce95ed31402bb8e17c2cc3fe2e9888fd1f435e00eddaca28e7d40332b14ec7",
+      "sourceHash": "ab4dba53e6600ec3ec5e0102820845ba9fd83505c36b8f0f32b336b555fb517d",
       "markdown": "generals/wangping.md",
       "data": "data/wangping.json"
     },
@@ -10009,7 +10009,7 @@
         "长文本技能：吉占"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7f19bb3a582ba2841bd22689bef56f00b2c33470e33555d9a977df65eff81775",
+      "sourceHash": "65df498d041d264321b7939ac9b655e3065c7719abd9106d2f5fe100462f0426",
       "markdown": "generals/wangrong.md",
       "data": "data/wangrong.json"
     },
@@ -10044,7 +10044,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "51cb615217f0029bed79539a3091fe1683a4f7720b7600badd936c97ccae204e",
+      "sourceHash": "800f596fa7bb6aa96a3987ef8be86a543a722fc2009853ecef57d8a046ecc333",
       "markdown": "generals/wangyi&wangyi_jie.md",
       "data": "data/wangyi&wangyi_jie.json"
     },
@@ -10074,7 +10074,7 @@
         "长文本技能：识预"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8505d8e7e21992cacdea9b570fcd1a8f032cc3c1088986a5b1031f98991589fd",
+      "sourceHash": "6a61f3da1ad510c6df670005ab9cf1dd42fd002f2b8092b572287e235e1ce8b3",
       "markdown": "generals/wangyuanji.md",
       "data": "data/wangyuanji.json"
     },
@@ -10108,7 +10108,7 @@
         "无检查引用：中流"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f9cd0af0de5cfac7a6b0cdd303965bb93248346aa066dba419350160a2ca601b",
+      "sourceHash": "ca04de18c04ead2b85550370d22279d855f515cb9fbc93bfbd30a279487b2c34",
       "markdown": "generals/wangyun_zu.md",
       "data": "data/wangyun_zu.json"
     },
@@ -10138,7 +10138,7 @@
         "长文本技能：惑众"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "91062836aa84b6dd486723288638aa9eba1aff7f8f5a7beb03a6d60a71eeb0c9",
+      "sourceHash": "e6803041d29cd28cb38b76b90754e47938a6d57c57531dc4091af0e36ef142d8",
       "markdown": "generals/weifeng.md",
       "data": "data/weifeng.json"
     },
@@ -10168,7 +10168,7 @@
         "长文本技能：忠允"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2501b3eabe1c934a178767950dc649540cc99134342ddb5bc5601a058d3d8ba4",
+      "sourceHash": "847e49231ef72a1e101bd6a282ac62639599412d037413d2e955dd33ea6cc9ea",
       "markdown": "generals/weiguan.md",
       "data": "data/weiguan.json"
     },
@@ -10198,7 +10198,7 @@
         "无检查引用：狂骨"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "de5a5074872746a65064a89c907e36a1d7e78f52a540089fe9396fc7d7d5f513",
+      "sourceHash": "3fe704d4ecefd6ff8ea57f0f6a43fad42ff518fe5c1ee466c349e0b59eaecf9c",
       "markdown": "generals/weiyan.md",
       "data": "data/weiyan.json"
     },
@@ -10230,7 +10230,7 @@
         "变体（势）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "514fb764df1f7238c365da36e5d623a42bb922d36574021a5fb6db80cda27368",
+      "sourceHash": "032e62a55209c435e99fbb2854b0facac6fe831f2df6bc9063660b46e1dc84f5",
       "markdown": "generals/weiyan_shi.md",
       "data": "data/weiyan_shi.json"
     },
@@ -10258,7 +10258,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "34516e4ebba61eea97479a64cadc797405be33567acec3637dfab39257216e55",
+      "sourceHash": "82bd816f967385a7195d81d5ea01fa9c44817647ab9911744a089ae2faf771fa",
       "markdown": "generals/weizi.md",
       "data": "data/weizi.json"
     },
@@ -10288,7 +10288,7 @@
         "长文本技能：连战"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "af5ad75ab774ef38a69a163665a6f318634f7a2fede7fe2b4435599c0bcfeae4",
+      "sourceHash": "f160b45a232bb761e9034cd6b47cbec8ad3feda14c3ecf197a1668dd3e01538f",
       "markdown": "generals/wenchou_xing.md",
       "data": "data/wenchou_xing.json"
     },
@@ -10322,7 +10322,7 @@
         "变体（竞）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4c3796082293a383556de35b78a33009e4508d8b17e8ba00028805d78b6b920c",
+      "sourceHash": "f66f9cf6090b8540ce73d72f974807ce156e22b3ae6b3eca4f2dcd38bbf258ca",
       "markdown": "generals/wenpin&wenpin_jing.md",
       "data": "data/wenpin&wenpin_jing.json"
     },
@@ -10352,7 +10352,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "328f48ca1d8e84f8f7c33422feae98b405be1b8ac702cf8d5fc80f0044380305",
+      "sourceHash": "71e084fece0338d58dfade8638d02f2aa7a6c7601100f777682ecec963c5f465",
       "markdown": "generals/wenpin_sp.md",
       "data": "data/wenpin_sp.json"
     },
@@ -10382,7 +10382,7 @@
         "无检查引用：犷骜"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8a6c91a779e4a4330d22d52144a36f3332a0b06e277bbead1d3d8c04f1fc728b",
+      "sourceHash": "090768ee74e5c1e8e98614c9b8b640dd3ac0782bd73a4bdc4730165a59b873ff",
       "markdown": "generals/wenqin.md",
       "data": "data/wenqin.json"
     },
@@ -10414,7 +10414,7 @@
         "无检查引用：仇决"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "17ff50d2d8dff35bfcf3b0c8b93fa2c0964b3634615fa9be7ddb33136445252e",
+      "sourceHash": "5104249b613075e6f571385d44d9f8b448bc323070acc11f6393ab0cc89291c5",
       "markdown": "generals/wenyang.md",
       "data": "data/wenyang.json"
     },
@@ -10443,7 +10443,7 @@
         "长文本技能：覆阵"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ee60c7806e7adb430e74e2069caaf4081ac03740c6f37c2ef4368a4951099a30",
+      "sourceHash": "393f8a425c42cdfb1203f7c0ef1265ce0ba414545319ca5c93469883ffd1d204",
       "markdown": "generals/wenyang_sp.md",
       "data": "data/wenyang_sp.json"
     },
@@ -10477,7 +10477,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "56c2ba04132321a86701415a511ae349509b5846d6676d317f0a6a803a0f4392",
+      "sourceHash": "4b20021d7e47dc86e691eb9cc31f2f81706b1fefe9d85ef329f0823f7183d50c",
       "markdown": "generals/wolong_jie.md",
       "data": "data/wolong_jie.json"
     },
@@ -10508,7 +10508,7 @@
         "无检查引用：穆荫"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "44e610425073cd1bc5c68c732e82fe0d400ae39b9ea8f1660ba12a64e5792748",
+      "sourceHash": "370b63c10b3c8b51b0ed2778ede23652f6f1067104b2caf6a449eb2be96f9041",
       "markdown": "generals/wuban_zu.md",
       "data": "data/wuban_zu.json"
     },
@@ -10538,7 +10538,7 @@
         "长文本技能：忠锷"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "34a3a3856094ea1c6ed20ed7a8f5099d63f740ed209e53fc1f62c7ff02288efb",
+      "sourceHash": "ce3daa7f2e82e0927b23ab2bfe557a934f7a81084bba0a5d6465a09d28667fac",
       "markdown": "generals/wufu.md",
       "data": "data/wufu.json"
     },
@@ -10568,7 +10568,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "821a8771d0ea5623112143706ed225ca49544f9242fcb53f054070010e6b3f9f",
+      "sourceHash": "e95069b3465da90adde78b923ad851c288af8e24505d8ee757aa9debe4804661",
       "markdown": "generals/wuguotai_jie.md",
       "data": "data/wuguotai_jie.json"
     },
@@ -10598,7 +10598,7 @@
         "无检查引用：流兵"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "77852570428c1329dd8c063185b24bde7bf99be390b1d3446fb04281a4425c41",
+      "sourceHash": "dde529e4840549db0c238c538f8745b1398977b259fce2f84ef05f638222de25",
       "markdown": "generals/wujing.md",
       "data": "data/wujing.json"
     },
@@ -10624,7 +10624,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ec80b37f3b4ad04fd8c1fd9e547727cf3a43a5d49884aa1cebcb4d9590a2eeda",
+      "sourceHash": "526c3ef08fb22a13869aac7f95aa93012f96a089a1fc7b6502de1b9fbeda2406",
       "markdown": "generals/wukuang.md",
       "data": "data/wukuang.json"
     },
@@ -10652,7 +10652,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f29e1ff3c7917d2885bd0fd590c7c5e15a9162a84839982781c93f3f4b5099bb",
+      "sourceHash": "a2e986255b76ca1fc66b2eaf1c3249441d0fbf0a2d6f460440628a1b0b2f8c28",
       "markdown": "generals/wutugu.md",
       "data": "data/wutugu.json"
     },
@@ -10686,7 +10686,7 @@
         "无检查引用：穆荫"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c0a5f918df5b7689825b44ecbf683a78b37e8dde15af7cfd3c8ec793e925eb9c",
+      "sourceHash": "9b1b9b063fdf37c37af546b7800b877536d8cbbc3bf9629f8e306f07445def36",
       "markdown": "generals/wuxian_zu.md",
       "data": "data/wuxian_zu.json"
     },
@@ -10712,7 +10712,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d96a86a2d0a913df4cc2e98417c1332bb22ede7e076676eb8ce24ecd01b72c1f",
+      "sourceHash": "201c773b67346635eccb4b5d1bb962931023f7d5f00bc3e6609c9430861035e3",
       "markdown": "generals/wuyan.md",
       "data": "data/wuyan.json"
     },
@@ -10740,7 +10740,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e1d41d0deab5448d47d7190b02f7380006c96c830dfb8b10aa9a442f8554396c",
+      "sourceHash": "b3080a9e3d2f6963eff7d645433d37e90aa016fb37b1a6c807d3f4b6aa6215c9",
       "markdown": "generals/wuyi.md",
       "data": "data/wuyi.json"
     },
@@ -10775,7 +10775,7 @@
         "变体（竞）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2aae082a4b949c738fa8e4f7ff4de2e152b3a569ee4c9f9226c699705f11775d",
+      "sourceHash": "7493e9afa60d67ce25fcd23749905c9a63c36ddeffb67abcfa84325284aef394",
       "markdown": "generals/xiahoudun&xiahoudun_jing.md",
       "data": "data/xiahoudun&xiahoudun_jing.json"
     },
@@ -10805,7 +10805,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ee35a90e8f1dcaf4dfd9a7e1b9946224940a3e108c9356343411c4852d5fb684",
+      "sourceHash": "780e990cc86d2fcf1ad1a4d04b685d7184271c1fb66fbb3e8de7b546fb9d3ebb",
       "markdown": "generals/xiahoudun_mou.md",
       "data": "data/xiahoudun_mou.json"
     },
@@ -10835,7 +10835,7 @@
         "长文本技能：裂胆"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8b92e020ab55d78cdae0286fbe128f7501ffc45c2371c761647e30b749ff8714",
+      "sourceHash": "9697b3f5579e63081f4dd5766c9436d1d4fbf18901003709086d5b326f5f97e3",
       "markdown": "generals/xiahoujie.md",
       "data": "data/xiahoujie.json"
     },
@@ -10861,7 +10861,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e325f631ddde6072384f9e55b633a52a9369929b4fb66e5cc4cd189d6676812d",
+      "sourceHash": "8b5d5cef6809eb0fb45fc08b79822f1d683134e59fbded15efe825cced520399",
       "markdown": "generals/xiahourong.md",
       "data": "data/xiahourong.json"
     },
@@ -10892,7 +10892,7 @@
         "无检查引用：燕语"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cf3df53a4b247045131e0de989f351957ce7e6704fa6d4b8502adcd02d8b019d",
+      "sourceHash": "3dc3f06e2ea8e84f1d1ed0aa756593dc33074dc10491e35356c8b3181b812147",
       "markdown": "generals/xiahoushi.md",
       "data": "data/xiahoushi.json"
     },
@@ -10929,7 +10929,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1af74d597d673562ad84c9ec8ea72f269079b8beb2747b8710d80dcd966178d2",
+      "sourceHash": "a50fb5fdd48e1d792b4f4510fc214905638fc60e420944e23d26eb3426c584b4",
       "markdown": "generals/xiahouyuan&xiahouyuan_jie.md",
       "data": "data/xiahouyuan&xiahouyuan_jie.json"
     },
@@ -10957,7 +10957,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3d573b7fbbd9dc7e28cf17b7468f941efa5c04d228c13f0ada36dc339cfd38d4",
+      "sourceHash": "0af51164246900f926fcb52bef3278ef60e30d4034fec51cc24e49d93e4d3430",
       "markdown": "generals/xiahouyuan_sp.md",
       "data": "data/xiahouyuan_sp.json"
     },
@@ -10987,7 +10987,7 @@
         "无检查引用：同裳"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a6384c0fac97c65701ab8b9ad4bb990438c9458cb95fbce618b96233244ece44",
+      "sourceHash": "c320d6dc4279828eb96b0aec768f44812ea5a3c6591c31d4285e7aeadab67bf1",
       "markdown": "generals/xiangchong.md",
       "data": "data/xiangchong.json"
     },
@@ -11024,7 +11024,7 @@
         "长文本技能：天香"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "42b6b029bfac7c2917042a6171f77ba38d1fa5e8d5f13b0c5e8ffafead29b72e",
+      "sourceHash": "30d5610416c72f79dca298e09a3b571129c791d626a8de7eb8504405fdbd3777",
       "markdown": "generals/xiaoqiao&xiaoqiao_jie.md",
       "data": "data/xiaoqiao&xiaoqiao_jie.json"
     },
@@ -11052,7 +11052,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8284f45fc12bbc0d93b13cf18f7f4f435001bdd8976e822801bd806697b935bd",
+      "sourceHash": "da15c7b00e91b03937c48f854bdff9f2cc3ac8a7fbc5cb645fb85c365327f9fb",
       "markdown": "generals/xingganning.md",
       "data": "data/xingganning.json"
     },
@@ -11082,7 +11082,7 @@
         "长文本技能：才鉴"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5001d40d97b9eb00a79fe5863478501474f294fca3118622c6e164c3c6189335",
+      "sourceHash": "5254b444cc58fa3f4a896ce25df289414d321ca8076b422e20b2d59818045ae0",
       "markdown": "generals/xinxianying.md",
       "data": "data/xinxianying.json"
     },
@@ -11110,7 +11110,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "935b2632538c1e4fee1801dc3d549231fed4a52d8f08f665fa483ba8276f7f63",
+      "sourceHash": "7a46b0733f7167971ceaf98b55cb74a87dbc9c3e78554d513693a3b51f4bd4b7",
       "markdown": "generals/xizheng.md",
       "data": "data/xizheng.json"
     },
@@ -11140,7 +11140,7 @@
       "reviewScore": 10,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "eefd0f7343efcd6a8194d5296d55620d719d1585e7907754e8672bf4d459a7bc",
+      "sourceHash": "17a55fba2097ce8f941ab74c791e0afbc3f2c7503a5f5596283a1f91929df423",
       "markdown": "generals/xizhicai.md",
       "data": "data/xizhicai.json"
     },
@@ -11170,7 +11170,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b2a8b00165a2c92da1cce16c5938a599c7ad31897a3de97b317e00c64ee86954",
+      "sourceHash": "3499c0bef14367128a46ea09d57fc3124680787a4a6df7378f19056d91faf88d",
       "markdown": "generals/xizhicai_mou.md",
       "data": "data/xizhicai_mou.json"
     },
@@ -11200,7 +11200,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6399ec72fddd51c18c15d80dff01bbc33a5b529e201a941a36ec4b902a74fdb8",
+      "sourceHash": "27164f43e18d5bffcd9d98875029fcb4a777fa07cf69ba9d334ba06f1c857c65",
       "markdown": "generals/xuchu_jie.md",
       "data": "data/xuchu_jie.json"
     },
@@ -11228,7 +11228,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "df66e8e3573bdbd669a9578435103ab0c7505a0ef921223bae47613ffeda9934",
+      "sourceHash": "780ad9200ee0adf440141ad581bba2eefa16e5852922af01ce8415baceff4cc3",
       "markdown": "generals/xuelingyun.md",
       "data": "data/xuelingyun.json"
     },
@@ -11259,7 +11259,7 @@
         "长文本技能：思泣"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d7454d1b865f80b9a4014ddae934d0cff77ea1ce00b8762b8d6409229e5f23b1",
+      "sourceHash": "9e6176c98b187acc667b74de5b0546c0f78558cbdde290e598c8ab69f1db7f1d",
       "markdown": "generals/xuelingyun_sp.md",
       "data": "data/xuelingyun_sp.json"
     },
@@ -11290,7 +11290,7 @@
         "长文本技能：诫训"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c85e51104d14b0711e1f22a30d06c52f3f9380a00ed68e03ebd417cc68c7a133",
+      "sourceHash": "01c7a5a91aa46afc38542f92cff0c9516b92c34b033a837063ec303f4199783a",
       "markdown": "generals/xuezong.md",
       "data": "data/xuezong.json"
     },
@@ -11318,7 +11318,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3aa6122aadb4e64a412942d856a0b9b717a8551e9760871afab67b31463bf260",
+      "sourceHash": "1f04eed2d5fec11587ac3d762c28dfe0d220651285b93a2e0bab5d3ccf0b3197",
       "markdown": "generals/xufuren.md",
       "data": "data/xufuren.json"
     },
@@ -11354,7 +11354,7 @@
         "无检查引用：截輜"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "049409b36d20418ec31c42c5dce90dbdf69996cbdbb1fc6a9737e95adedea76c",
+      "sourceHash": "1a29359df66459c6e8d262c62c69bf597e7b23935819badfc5ccc7f0596c2cb8",
       "markdown": "generals/xuhuang&xuhuang_jie.md",
       "data": "data/xuhuang&xuhuang_jie.json"
     },
@@ -11383,7 +11383,7 @@
         "无检查引用：长驱"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a6e930d359891e822374564f97d5d49462e793e7f5175fc4916fa5a3a219b371",
+      "sourceHash": "1e18842b073dd22259438ccb70894045f611e2bb40c83154b6ed9b4e8af22bc6",
       "markdown": "generals/xuhuang_sp.md",
       "data": "data/xuhuang_sp.json"
     },
@@ -11409,7 +11409,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "adf5f14eb8bab05d11314b0cdb46ff15b18d7d63edb7fc4608225bb4a3c1de6f",
+      "sourceHash": "d3e01c0f91b099c7b0a51226197de7d01968e8704e64f3d4707f56ead5797256",
       "markdown": "generals/xuhuang_xing.md",
       "data": "data/xuhuang_xing.json"
     },
@@ -11437,7 +11437,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f1adc724ac343090194f7388e5db0d830a3f7b497ef41b024666e5b9e9c73b08",
+      "sourceHash": "36e919614c53392788ce09c91382651b91c22aaf7ad67c012a1b1f666b853d9a",
       "markdown": "generals/xujing.md",
       "data": "data/xujing.json"
     },
@@ -11468,7 +11468,7 @@
         "长文本技能：赏誉"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2c3ec3a6e9a74e8f394dde78d926478b6de58feccc3677261b57e3864eb03026",
+      "sourceHash": "d2ad1102a8bb9ea5f1a5e0c91f7e590571cfed4a589d52d358b48dfcc9e07dac",
       "markdown": "generals/xujing_sp.md",
       "data": "data/xujing_sp.json"
     },
@@ -11502,7 +11502,7 @@
         "长文本技能：☆严教"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cf949dc0ef1a8209a451757e530009e5ddc1ba41907e4e0059be5d441709a3db",
+      "sourceHash": "cd51ea584704e28d70a408d288aeb65d1662c16d94004e103044e4d1126df67f",
       "markdown": "generals/xumu.md",
       "data": "data/xumu.json"
     },
@@ -11538,7 +11538,7 @@
         "无检查引用：还阴"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "259adf6802a7880a18c40e556b8210aa026c5ddeaeb2544688cd6326ee10e682",
+      "sourceHash": "a428592ab69508fdf1b08fbfe80db6091df9f027a070b28441338a0ea1b9cd7c",
       "markdown": "generals/xuncai_zu.md",
       "data": "data/xuncai_zu.json"
     },
@@ -11572,7 +11572,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c51d35ff18bb9fdefc6afeacdd4eaaeaf85032317d365048eecfd91204ed78a0",
+      "sourceHash": "88d58e5363ad06277cf262c4cf81a5075267f5a78003aa382f35000d7586a03f",
       "markdown": "generals/xuncan_zu.md",
       "data": "data/xuncan_zu.json"
     },
@@ -11606,7 +11606,7 @@
         "无检查引用：卑势"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "949b89f677bc18ed51981b0a42611549673a60dfd2a90935b4c338d9a9c699cc",
+      "sourceHash": "1dbad35fd1fa25f3d0a6bc2e09b9137ff507895373f11545547dd958b99f2f99",
       "markdown": "generals/xunchen_zu.md",
       "data": "data/xunchen_zu.json"
     },
@@ -11639,7 +11639,7 @@
         "长文本技能：云影"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c36c9413c1f56ebf5295e469a8fd54f78415034816687f5bf5f2b90a43519af2",
+      "sourceHash": "ee524e78700733732c610b53b2b91ff7f4079baabe5fcd212a791478b15fe9e4",
       "markdown": "generals/xunguan_zu.md",
       "data": "data/xunguan_zu.json"
     },
@@ -11672,7 +11672,7 @@
         "长文本技能：清绝"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1f5b3fdf279a2976f660f8194eeefa869b85935db9ac93c4470008a29cde3a5b",
+      "sourceHash": "fa9150378e67de2a96e34b54fbde25732eedb63da78008531c9cea14f183511a",
       "markdown": "generals/xunshi_zu.md",
       "data": "data/xunshi_zu.json"
     },
@@ -11704,7 +11704,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "819778036ac62820748e1bf3d60c65efd0decac43ef7c8a68f7c158a3b1d741c",
+      "sourceHash": "78ca0857373dccb7a75af54dba2175af4c3a52e0621572ecfdddf44143f4acf7",
       "markdown": "generals/xunshu_zu.md",
       "data": "data/xunshu_zu.json"
     },
@@ -11738,7 +11738,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4d89ba8d16461af7ad46a45f230c433f96c0a81a9c01a044c1d5b35a1573ae06",
+      "sourceHash": "6483bc770db45ccb967cabbb51d1c48c8c0d9ff7f7a0fc13393fb5040b31ce36",
       "markdown": "generals/xunshuang_zu.md",
       "data": "data/xunshuang_zu.json"
     },
@@ -11766,7 +11766,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "71460a9eb486a6501b262a91f198271dbdc365bc6cc574105fea18e9e4900f58",
+      "sourceHash": "de0e06d66fa8af3175b6c2b3e51657927a3a10fda4a1bada00d7188805241c4d",
       "markdown": "generals/xunxu.md",
       "data": "data/xunxu.json"
     },
@@ -11800,7 +11800,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "20fd47d271b846da3ef5f39bf9e09198aa146623f830e35f311c8c0521233fcc",
+      "sourceHash": "4e82583bd1540d0e547ec1c7b90d30efa424951cd0753315b9aba6dfaa6ef875",
       "markdown": "generals/xunyou&xunyou_jie.md",
       "data": "data/xunyou&xunyou_jie.json"
     },
@@ -11831,7 +11831,7 @@
         "长文本技能：百出"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "42744d3bacbdd5a259384c805b69c359bd1b8609eb480fa45e96d4cfb48f839a",
+      "sourceHash": "099f71f2bc422299cc0f944e2501cd6d707f7b05527a96f50719ff2a1d32d8fa",
       "markdown": "generals/xunyou_zu.md",
       "data": "data/xunyou_zu.json"
     },
@@ -11861,7 +11861,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e2b34ebd64d7aabd20bd5ba2de31dc3dde41b3786726c612d7ee57fde5443438",
+      "sourceHash": "65be1214a2cef8fec02fdd3a8a3dcdb7a50b783c6ea2518797bf17481f5ff486",
       "markdown": "generals/xunyu.md",
       "data": "data/xunyu.json"
     },
@@ -11893,7 +11893,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "60266d199830258911c65b1eb5311d24918f4ab051e1d16bf7cb6728339bf3c1",
+      "sourceHash": "c0b57c078b8ad073ac02216bcc934526dbc78a947409803e1b980b93031f2f4e",
       "markdown": "generals/xunyu_sp.md",
       "data": "data/xunyu_sp.json"
     },
@@ -11926,7 +11926,7 @@
         "长文本技能：定安"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d93b2c31f62e8cda355e3dd8c5d4d18c033135619b3ef05daff5dcfa436853b5",
+      "sourceHash": "403bec27593d978c857f290c495621f60c8e338d6e784bf0ac5ad07b7a45ada6",
       "markdown": "generals/xunyu_zu.md",
       "data": "data/xunyu_zu.json"
     },
@@ -11959,7 +11959,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "09cfe44586ae35e5daf96bf1c7798920ad8fabd491829b7d78c234dfe8d908ed",
+      "sourceHash": "51f3e3660462255c3718de493d3a24eb9064ecaaf7637927ab1d50f9773f7a85",
       "markdown": "generals/xushao&xushao_jie.md",
       "data": "data/xushao&xushao_jie.json"
     },
@@ -11985,7 +11985,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "23b0b7887791c75025f4dd2eace257c3ee007217d56a18204574259e6d86bb3a",
+      "sourceHash": "18f38c0c532cc0ea884f6d7012eb4070c5ca790b0238b29ee4a06517198505a7",
       "markdown": "generals/xusheng.md",
       "data": "data/xusheng.json"
     },
@@ -12013,7 +12013,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e5c85acfd207661363bb1b5a2fd8d06733a05dbfd8d27eb1dc39bba5f43da7b0",
+      "sourceHash": "7d5c9fc9d58bc58c807c154060e6e49c7592bfda324d7aed59be6c102a80adb0",
       "markdown": "generals/xushi.md",
       "data": "data/xushi.json"
     },
@@ -12044,7 +12044,7 @@
         "无检查引用：潜心"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4aafaa9b46bae66286f53ab93ffd8f4af90ab948e9ace5b1f6ceff0814184197",
+      "sourceHash": "cb44e9285c99686424f0f3ece2bfd3fa45fe1a46f747990c0d567dd1698de17c",
       "markdown": "generals/xushu.md",
       "data": "data/xushu.json"
     },
@@ -12072,7 +12072,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d010cbcf1bcaab0f4f3977f35b4123641836c074798f88dccbab88410f9d0a2b",
+      "sourceHash": "e6999a517986b2b26e5fce5c93f04bcb16daaf489f485704016a2ed2dcadb278",
       "markdown": "generals/xuwen.md",
       "data": "data/xuwen.json"
     },
@@ -12100,7 +12100,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "42263fc03256b78199695499b08f19928e605ce73751d4ec35f3d515024d9a40",
+      "sourceHash": "49f4f1d39ee873a7144a6e19503f02e0b80a22c55d203320cbfbc8a2a5c9ed64",
       "markdown": "generals/xuxin.md",
       "data": "data/xuxin.json"
     },
@@ -12132,7 +12132,7 @@
         "无检查引用：寸目"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4e8cad154d2a6365fbbcade9890d783bfb2fa049b945c92cdcbaadf6ba2b1df5",
+      "sourceHash": "d9d60432e1821713141ddd5835845026926d39646f6ab2ede5ea2b1a2a4af2cf",
       "markdown": "generals/xuyou.md",
       "data": "data/xuyou.json"
     },
@@ -12164,7 +12164,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c2a4de307562bbe1fa5b3732a7527a0d752d3a9aa7ec104c02a18efeba20f348",
+      "sourceHash": "6117a12ae61cad7463f801c3fab6af7300e699c5f5486098408cf77a419a7315",
       "markdown": "generals/xuyou_sp.md",
       "data": "data/xuyou_sp.json"
     },
@@ -12192,7 +12192,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "bf2098ef4a0a95c558670fee31cd76bc8ef66922dff3e54e6122f3ab50163541",
+      "sourceHash": "4148eeada798c956f18b8f2c130627043eac6ebec37458b71047c255bb9a8c28",
       "markdown": "generals/yanfuren.md",
       "data": "data/yanfuren.json"
     },
@@ -12223,7 +12223,7 @@
         "长文本技能：谗逆"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "bbc2b5b9662e87aa3679a1ed8e2b664d0104581e29d3e4689c039bac52f8c5cb",
+      "sourceHash": "b1766e6fa2041af20e193768ed10663dee37c966b9b407ea6b8ddcd584c44e29",
       "markdown": "generals/yanfuren_sp.md",
       "data": "data/yanfuren_sp.json"
     },
@@ -12256,7 +12256,7 @@
         "长文本技能：间难"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b2963d02e2ac5834538365beb495c427c37e4aea81922e2d3a72ae5ae8a5bed2",
+      "sourceHash": "b86c98a80d916c8ef9c8e185d924b3626c8c72918f1ee7c41d15bab5a9ec0dd6",
       "markdown": "generals/yangbiao_zu.md",
       "data": "data/yangbiao_zu.json"
     },
@@ -12289,7 +12289,7 @@
         "长文本技能：谏直"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5bf42925772b4ddfc3d8e9777752e983cd645d9f22d0e259dc3005a6db2fb8b4",
+      "sourceHash": "859564d5f625965f4922fcc098cb51dc054a36c25182ee819ee28495fc91dc34",
       "markdown": "generals/yangci_zu.md",
       "data": "data/yangci_zu.json"
     },
@@ -12319,7 +12319,7 @@
         "长文本技能：威命"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9ad56aecdb3f578fb095e4b674e54277ab9d3cd76c4e45e503bda367a88d004a",
+      "sourceHash": "5af85cca7df9abc9c2b3adf4c97b596f3743074e13f3253fd99637841eca653f",
       "markdown": "generals/yangfeng.md",
       "data": "data/yangfeng.json"
     },
@@ -12352,7 +12352,7 @@
         "长文本技能：歧抉"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7c07800be0c6ea52c5d0076a30417ba443b067c63b4f1b55810ebcb85968b296",
+      "sourceHash": "e13400b9417b58f2c15e4010f5bbf26854263a59ed914294e6345a8a640078cb",
       "markdown": "generals/yangfeng_mou.md",
       "data": "data/yangfeng_mou.json"
     },
@@ -12385,7 +12385,7 @@
         "无检查引用：德彰"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8a65f14f97124211f00f4aba509a1d4f331b39fbfdc222bfc4ec698b0bc136d6",
+      "sourceHash": "a10e282372c1bef98b5f5af5af703e122dfc16aa24405bc19ff416e866fd969d",
       "markdown": "generals/yanghu.md",
       "data": "data/yanghu.json"
     },
@@ -12413,7 +12413,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a38390da2ed96e75f3a1bfd1dfb440acef125661b00f4e8b865e29a8feb77964",
+      "sourceHash": "5a32018564d89f4627c08533b5c8f991b8cc4c35472e8be2de568f352fa01f94",
       "markdown": "generals/yanghuiyu.md",
       "data": "data/yanghuiyu.json"
     },
@@ -12439,7 +12439,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1449b3803f98f9d0dd32219cdacf800c995cf05c364e3ce9c34e6e855d4012bb",
+      "sourceHash": "1382a76a07571dcfbbf66fd934e5315edc55de3e22c1e770dff459036b14f152",
       "markdown": "generals/yangqiu.md",
       "data": "data/yangqiu.json"
     },
@@ -12467,7 +12467,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1b93c71791e5df10cf7ce12efb4375e08130fe2988973263c963d5312d6b9522",
+      "sourceHash": "b4eba428c3e8be3cf3bcb716ed85e7de0fe926f391bcffc5f1047128e3dc5f34",
       "markdown": "generals/yangwan.md",
       "data": "data/yangwan.json"
     },
@@ -12499,7 +12499,7 @@
         "长文本技能：陷仇"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "073417e9c39a59c04aadc53271d7181daa41be6f5bbb37f328d4286b123a7b99",
+      "sourceHash": "14048eef47fdd4f3e5696fea7eb93521e23dafe0835de03b20bd12e6f099b437",
       "markdown": "generals/yangwan_mou.md",
       "data": "data/yangwan_mou.json"
     },
@@ -12532,7 +12532,7 @@
         "长文本技能：捷悟"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "86404a8bb24513435609a9cf86f89966ac8b1911a65fe5a4dd2044051c1a017c",
+      "sourceHash": "c25a9f3c216ca4d0583ea4238dbb8f525fe511acf089bf9470fbf97b8c451b4a",
       "markdown": "generals/yangxiu_zu.md",
       "data": "data/yangxiu_zu.json"
     },
@@ -12560,7 +12560,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c5743ad4d8d186231c667bffe27f17e78d4f65f835992bf53830cc57efccb318",
+      "sourceHash": "8e1abf36edc7d7efd50a8a36dcd8fb278854d65e6b5dac622aa2a521725ee0d6",
       "markdown": "generals/yangyan.md",
       "data": "data/yangyan.json"
     },
@@ -12588,7 +12588,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "45c716d681e48968f84136aa8b9cad09c338fb75ac7219be698299824edcb2ae",
+      "sourceHash": "5e027a42e9f89930accae5ee7426baa4ab41c9f6b4750ef8eb9e516efb74e0a3",
       "markdown": "generals/yangyi.md",
       "data": "data/yangyi.json"
     },
@@ -12621,7 +12621,7 @@
         "无检查引用：绝途"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f9a65282016be2dd1d01d4ce3fb4ca35ce07c603642715d21ed0e1234dcf732e",
+      "sourceHash": "a7b898cb29c7328b48e9cc8aa843e9ed9a0d205318ae51ba398ad84678e8e068",
       "markdown": "generals/yangzhong_zu.md",
       "data": "data/yangzhong_zu.json"
     },
@@ -12649,7 +12649,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5521531e9ce5c08ee90c2877012010e0a93906c32647ae647c640ec93aab1b21",
+      "sourceHash": "1ca13fe381ccaeeb3ed24fa560a9ac4d2c206b8167872aabaca5f90688980a68",
       "markdown": "generals/yanliang_xing.md",
       "data": "data/yanliang_xing.json"
     },
@@ -12677,7 +12677,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "79f3a43453b748225ac2784590cd31645e6f7a5b0c58adb7f95c641710a987dc",
+      "sourceHash": "02f09440ee55057a2e39a06aad8cfcb45c27c448d3b849774733473dc42dac31",
       "markdown": "generals/yanliangwenchou_jie.md",
       "data": "data/yanliangwenchou_jie.json"
     },
@@ -12705,7 +12705,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "27fc56bee2ad3baea8c7f1f4d717375ef42bbf1abd5b04831afb082ed3840c1c",
+      "sourceHash": "e66d58e59e42a99aebdf3583b472f1ca330046e03bfbdc2d4d0092417240d061",
       "markdown": "generals/yanrou.md",
       "data": "data/yanrou.json"
     },
@@ -12735,7 +12735,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a10e9571b5dec7e8142117803719048b8e5c9a0e2574ab980b63bd24ceef0440",
+      "sourceHash": "6c3d63696d8356d5166045b081a4874a47fba689d01ffde5cd70ea6a3c9be1f0",
       "markdown": "generals/yanyan&yanyan_jie.md",
       "data": "data/yanyan&yanyan_jie.json"
     },
@@ -12766,7 +12766,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e86e8602334e78e832a7ec2d6b5f6a7f752234b8dad3013e983eefe61781877c",
+      "sourceHash": "b0b072b9981e3d6e42154e6fc6e707e457f6fdc59d9eeb5b1a9e1054c7e0cba4",
       "markdown": "generals/yuanshao_jie.md",
       "data": "data/yuanshao_jie.json"
     },
@@ -12798,7 +12798,7 @@
         "无检查引用：雄望"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "250b6e09c9180b61d6765ec4b96b1b065324498f40b654d99ba22f6f3df4a039",
+      "sourceHash": "92a6828f59b44301f5b77e7f2d28be6116ee5de3a7c3e4ad09e56f4e2c8d061f",
       "markdown": "generals/yuanshao_sp.md",
       "data": "data/yuanshao_sp.json"
     },
@@ -12824,7 +12824,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3c6113fcf727fa73a5224dcc5d02ea44a8405ddea8abdd3f39ac0181380a4f89",
+      "sourceHash": "b6289f2595f67c660fe226383faeb51261d45609a0f07460f8a5024757c11d30",
       "markdown": "generals/yuanshu.md",
       "data": "data/yuanshu.json"
     },
@@ -12858,7 +12858,7 @@
         "零实现引用：伪帝"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "35177513bd737cb4e0e7ae048a5c07bdab51657068ce31607c5b6748cdf6ed3e",
+      "sourceHash": "0ed413c51b2cf602f919e37f51076eeaa2310b00206bfb8ca012aceb672b6177",
       "markdown": "generals/yuanshu_mou.md",
       "data": "data/yuanshu_mou.json"
     },
@@ -12889,7 +12889,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4b3bfa729caeeb2297d85dd8804917bb756c3d7b8c057203f66eacf97fd7fb2e",
+      "sourceHash": "8e92b90327dc83e8e2eb48d8fc12408bd3a1af93ab26df6ec7c2bf7be47f94dd",
       "markdown": "generals/yuejin&yuejin_jie.md",
       "data": "data/yuejin&yuejin_jie.json"
     },
@@ -12917,7 +12917,7 @@
         "长文本技能：催进"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "43d7184086baf9bd1f21b73c5139957e66a18a804093925642c667d269f130df",
+      "sourceHash": "e4cf6ebc09fda4f9bd71ef1021079c1bf7f1c1d1502dc17c7dcfa2c8c0060047",
       "markdown": "generals/yuejiu.md",
       "data": "data/yuejiu.json"
     },
@@ -12952,7 +12952,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "840f78f87d7956080cf2e8770a67d380ee5227f16e1a7a7e2b4082c2e3b74568",
+      "sourceHash": "c3f85c9606425f89554a06ed7c4f5b4227ae4e9efd4c2ac8fb00445cf436d517",
       "markdown": "generals/yufan&yufan_jie.md",
       "data": "data/yufan&yufan_jie.json"
     },
@@ -12982,7 +12982,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1a91b41fd54d98588254144fd0913476c9ea22cc06089b7a0e915d4d514dc2ae",
+      "sourceHash": "110d63b1272f13cc91f676764a24a2b7f2162359632b92236736399ac42e820e",
       "markdown": "generals/yujin_jie.md",
       "data": "data/yujin_jie.json"
     },
@@ -13012,7 +13012,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b0376329fdd700d1fbbd418ffab81fecdfa7083f3b960227219937997c4d3a67",
+      "sourceHash": "74e3e44a46e4e702f2e1a0cab454a2e0909152fbaf135bd11ac5988a04299f39",
       "markdown": "generals/yujin_mou.md",
       "data": "data/yujin_mou.json"
     },
@@ -13042,7 +13042,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0cfa02a6f734ea81131f8ce3662a47f3db928fa3aacc5ef04e060922170dfd1e",
+      "sourceHash": "c7f5cceb7975c6ca827427ede001a474ebdab6931440fbe58daff82e67d54c91",
       "markdown": "generals/yujin_sp.md",
       "data": "data/yujin_sp.json"
     },
@@ -13068,7 +13068,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2976935872d79c79bc9ba79b682fbfce87d51f4a7a4a230e35a6b42aa6fc1fbc",
+      "sourceHash": "cf47fe3b556b922ae48dde9246bf6444360eeab8251bf497ba6d4e16492f1e6b",
       "markdown": "generals/zaozhi.md",
       "data": "data/zaozhi.json"
     },
@@ -13098,7 +13098,7 @@
         "长文本技能：佛宗"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4f2c6d4d4aee58731a5a05934943d5ee517449ab551ff39ab07dd58709ac58ee",
+      "sourceHash": "f85dcb10ea554f6d799a097ca60a60cf49d8cf78e7f411a795ab761f2f14c4a5",
       "markdown": "generals/zerong.md",
       "data": "data/zerong.json"
     },
@@ -13126,7 +13126,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cd89326b1e2ed081d01a3c30ab27eef1f93c2b893a3938e7ef38df9e2acd3fb4",
+      "sourceHash": "57f937d6698596ce0e781678fdb74066cec14383d1b8c33b2cd9621f01b86675",
       "markdown": "generals/zhangbu.md",
       "data": "data/zhangbu.json"
     },
@@ -13156,7 +13156,7 @@
         "长文本技能：严教"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cf8683676e87eb4f636a73cc05e9b12f95f5db704b247aacee2d703f8618d7cf",
+      "sourceHash": "c0f5de29749289c3352291c32f83d61b75efa4a7ad040d3a539fa6edbd293aa2",
       "markdown": "generals/zhangchangpu.md",
       "data": "data/zhangchangpu.json"
     },
@@ -13188,7 +13188,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "14109d71e774702a8334b8e6f56e2ccb13959a45eb6651cfdc6d38c747b134b3",
+      "sourceHash": "59fb8ab0719b736f617b41bcf1cbaf0526cd76652898bcf1378cc66461f405dc",
       "markdown": "generals/zhangchunhua_jie.md",
       "data": "data/zhangchunhua_jie.json"
     },
@@ -13223,7 +13223,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "415ecc16aefa1b656de6f7fd2f7013c9438e0fb56be1e086cb4f9647b9e766b2",
+      "sourceHash": "42a6c844aa1d24e9baf0014e119d0f72d152584e610340fcf262907308e46d68",
       "markdown": "generals/zhangfei&zhangfei_jie.md",
       "data": "data/zhangfei&zhangfei_jie.json"
     },
@@ -13253,7 +13253,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "25b74e6ec8489965d03c0558883bac545af8a68519e938cf1e178f120ceb5715",
+      "sourceHash": "4f8b1340816ebe30f054aee4e369af484320b80628599fdcb5f616c6a41b1511",
       "markdown": "generals/zhangfei_mou.md",
       "data": "data/zhangfei_mou.json"
     },
@@ -13283,7 +13283,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3d0d29cc0f402c48be9c855a257675444f12ff28608213e8da2a4e53a3fb6a42",
+      "sourceHash": "0d411668e826ecc93456606125464da554d157d183add57414ae29163c03516b",
       "markdown": "generals/zhangfei_sp.md",
       "data": "data/zhangfei_sp.json"
     },
@@ -13312,7 +13312,7 @@
         "长文本技能：巧变"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a8be867c3c02f9de81a539af6db27fd2b2dcd77722b6a3dd93d5e28578be8af4",
+      "sourceHash": "d5082d734ab20ced878e7a0454ab90ed19ef6566b5848132234a5e8918bf90f2",
       "markdown": "generals/zhanghe_jie.md",
       "data": "data/zhanghe_jie.json"
     },
@@ -13342,7 +13342,7 @@
         "变体（闪）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0db17ed2f742c9bd7e612de442c160eb03144ecc9839d053250eabab2f6ca766",
+      "sourceHash": "7fabb310c86f4607961cbffd87df6d562c10249aaea58f471b27ba42d80b99ff",
       "markdown": "generals/zhanghe_shan.md",
       "data": "data/zhanghe_shan.json"
     },
@@ -13370,7 +13370,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cfe0e5e41ec4fda72e70e15b8e2e46adeb918fbc4dcec436a7ae5f166bac95ef",
+      "sourceHash": "3d48b5566e1be8ed2945006533a6066009a6648d71f284b65312901f76ba795a",
       "markdown": "generals/zhanghe_sp.md",
       "data": "data/zhanghe_sp.json"
     },
@@ -13396,7 +13396,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "39df342a8b21961343a72fa67001b3d9b29c64606bac60d9aaa2c0f6157cbb0a",
+      "sourceHash": "0a9d8ea27fa16841ef48e7106be685dc8aed20b56764fd072fe201f097231dde",
       "markdown": "generals/zhanghe_xing.md",
       "data": "data/zhanghe_xing.json"
     },
@@ -13426,7 +13426,7 @@
         "长文本技能：同援"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d7f56f1fced5407f8982552f5a0b364f8e061b4472a724f2077c2195035a82cc",
+      "sourceHash": "f357f0e8569d50da0beba589ded11d93476218519d7ad820c684121da24713b0",
       "markdown": "generals/zhanghu.md",
       "data": "data/zhanghu.json"
     },
@@ -13458,7 +13458,7 @@
         "无检查引用：弼昏"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7889e24d1e8f4e7308c199fc9906d4fcfbd6f00ae2f87d6e4095466822fe14ad",
+      "sourceHash": "18f775f36a75de96c6862928f6b02cc02d39a3eed23f9484c018053c0217165f",
       "markdown": "generals/zhanghua.md",
       "data": "data/zhanghua.json"
     },
@@ -13491,7 +13491,7 @@
         "无检查引用：骁果"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d407096b306405dad70bdee4f82081ea3ebbcb9c1feb10023c00ada8ac18749c",
+      "sourceHash": "66f9f27bd78ba79f09944fad9fd5dde6462f0e58c0f90576844659a4281ea6fa",
       "markdown": "generals/zhanghuyuechen.md",
       "data": "data/zhanghuyuechen.json"
     },
@@ -13530,7 +13530,7 @@
         "主公技模式差异"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "75ad2b9166c57a4b79af5ca4055c5cdee22cf8c67ff559ebb120aba6b63adf94",
+      "sourceHash": "2bd655be61f270688fd0a262db3e5d86e5aac35efb1638a859f2d89d10cf8d39",
       "markdown": "generals/zhangjiao&zhangjiao_jie.md",
       "data": "data/zhangjiao&zhangjiao_jie.json"
     },
@@ -13565,7 +13565,7 @@
         "无检查引用：惊雷"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "21c07a5f819e0a429914e24c8f3ca7b869298f08a281c9e29f98f7a7beddb6dd",
+      "sourceHash": "7a73e0cf6443cdddd9af7608025db8e6be003f384576358bd979941f9f64d869",
       "markdown": "generals/zhangjiao_shan.md",
       "data": "data/zhangjiao_shan.json"
     },
@@ -13595,7 +13595,7 @@
         "长文本技能：众信"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c12300d2626d6e9a77f29a57ce24ebcd58ae8651dd60501b3b8ff40ac231c37a",
+      "sourceHash": "45c60fb637b04c8360d2191e3be85e60cbc118589cbbda68d76fe3141d5c2c11",
       "markdown": "generals/zhangjiao_zhi.md",
       "data": "data/zhangjiao_zhi.json"
     },
@@ -13623,7 +13623,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0f30c4c980e9172ed824596f8b0a29cc9f1d0407690cc0f5dbb4cb79ee735142",
+      "sourceHash": "93c7641f7800de836d13bbc6d88e81ada3743e4cbda83cdcc089349fd5ff7342",
       "markdown": "generals/zhangliang.md",
       "data": "data/zhangliang.json"
     },
@@ -13656,7 +13656,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a306a12b36a274f3997dc0dfd08ce151e3e477b38afcfab8e2325b1c61d6ed4e",
+      "sourceHash": "0880c8b17112ad387848a6ce9afebbfc09816218fd1d52df03ecb9400314fedb",
       "markdown": "generals/zhangliao&zhangliao_jie.md",
       "data": "data/zhangliao&zhangliao_jie.json"
     },
@@ -13686,7 +13686,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "fc6aa908edcbce1ab75f251183dd3048e46b19c95437c0d13bc8da970dde8869",
+      "sourceHash": "f7842cbe905409ae95f7fa65352ba4e8bf7eb540dd15ea3f8338483bb58dc2fc",
       "markdown": "generals/zhangliao_mou.md",
       "data": "data/zhangliao_mou.json"
     },
@@ -13717,7 +13717,7 @@
         "长文本技能：突围"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "55d521bc4f9f4bb90fa3c5a5798bcd4edc120d76ec94481cdf7d254825090c54",
+      "sourceHash": "53bc4a12ea3b90e137cf739ccef157c75be224a1465ea9bcc17cdcb64e4ccb16",
       "markdown": "generals/zhangliao_shan.md",
       "data": "data/zhangliao_shan.json"
     },
@@ -13750,7 +13750,7 @@
         "无检查引用：止啼"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "da7428948a26b1f09fbad70644c4ad8b601e02240f597b286afa9cacf28a5242",
+      "sourceHash": "45df3d68238415f4309becfcbcb6854b956385e0d59dd7ec8f618d1c5422e9a6",
       "markdown": "generals/zhangliao_shen.md",
       "data": "data/zhangliao_shen.json"
     },
@@ -13776,7 +13776,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b6e747ffb91608da0cbef3102d25c5f648d36578b3f03ffde5657b1bd63438b2",
+      "sourceHash": "d716f722f52e66aca81293f3d67474a65a60f39b51767cd754d11a256abd4cb5",
       "markdown": "generals/zhangliao_xing.md",
       "data": "data/zhangliao_xing.json"
     },
@@ -13804,7 +13804,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "71774e83147ab091488606730889ffbe9518781f2b10a4571e37821ee30ad66a",
+      "sourceHash": "f968b84f003e0f8bd17b3f4acc03a50a2b6d401d8ffc50e46fd6aeb5ba8698be",
       "markdown": "generals/zhangmancheng.md",
       "data": "data/zhangmancheng.json"
     },
@@ -13834,7 +13834,7 @@
         "无检查引用：矢志"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c3651bdba33580ea0254816989e00bfa97f11fe49abcb2306cec4959316997ed",
+      "sourceHash": "5029675a7226bfc7b9f747522aa397a330d696ed0b27a3a1ea6dc4d089f52e31",
       "markdown": "generals/zhangni.md",
       "data": "data/zhangni.json"
     },
@@ -13862,7 +13862,7 @@
         "长文本技能：滔乱"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "57eac0bf6eb30b2946790fb6ad54056eed936cbd8095a296ab54dfb631e8e5e2",
+      "sourceHash": "75817a9c5332c80664b3c3bb0d3f2462f083da897fa4698deb7595ab347254ae",
       "markdown": "generals/zhangrang.md",
       "data": "data/zhangrang.json"
     },
@@ -13890,7 +13890,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8b8d323ac1280ce4291e9829b866bdac75c75384f110200c798eeaac15c4f8ad",
+      "sourceHash": "4ea3713b878d6018773b0ab0e618eca21a1cfccc7a5c49e844991c2bfba77d43",
       "markdown": "generals/zhangrang_xing.md",
       "data": "data/zhangrang_xing.json"
     },
@@ -13918,7 +13918,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "48d7b0faeb57d1038044ec9de23bc32344fe100d0f578dfb50f2ea4579ecf39f",
+      "sourceHash": "4c58f4f99dd9a5ba879d7184395483be37c74d83658ab83c9d977ded589c7f22",
       "markdown": "generals/zhangren.md",
       "data": "data/zhangren.json"
     },
@@ -13948,7 +13948,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9558527021d8f4b93dc9503f2dafdabb4e86d2cf8a89800cc7074caa0a62fc3d",
+      "sourceHash": "8825bf0526716923f298949df0c4d96ad2df2b843eb796109c8e84b789500deb",
       "markdown": "generals/zhangsong_jie.md",
       "data": "data/zhangsong_jie.json"
     },
@@ -13979,7 +13979,7 @@
         "长文本技能：枪舞"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "57e6d1bf2e472964be3b588ee1e0fb8d4375b4810843ebf95419eb5e9c7c47f2",
+      "sourceHash": "80fc592d299220a7b17ad6eb3d73d128fd7d07c9b28e44ce6331d3f279ebeab9",
       "markdown": "generals/zhangxingcai.md",
       "data": "data/zhangxingcai.json"
     },
@@ -14007,7 +14007,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "39f71314fc88ceb8ffa2bbc8737182bd8d5af071e2b6587e0f241f9fea4bc9c3",
+      "sourceHash": "01f7e8443183976b799d70e900733641431266ab6259ad00cdb70d1bd625b283",
       "markdown": "generals/zhangxiu.md",
       "data": "data/zhangxiu.json"
     },
@@ -14037,7 +14037,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "342577d0b703519077a4618c7dfac9355c2de9d02d3dda661c2a30b6cf4a0a3f",
+      "sourceHash": "c93b2a6124cc0e656ec5528014d63fd18245ffbb908106d5ff126108e3a47fca",
       "markdown": "generals/zhangxiu_mou.md",
       "data": "data/zhangxiu_mou.json"
     },
@@ -14065,7 +14065,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b6732b3bf8e79a329acff286c2a197c5e6b60041f9d06dda097b49ec08f7eca3",
+      "sourceHash": "1e47cf03360358ec9f005d05f4de56b022c4c9ae5fc481849022154c1f64777a",
       "markdown": "generals/zhangxuan.md",
       "data": "data/zhangxuan.json"
     },
@@ -14093,7 +14093,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "bd84e8d0193d9848f7e909653d17d94991d60ac1b151ce2fa50f2df51eb6b85c",
+      "sourceHash": "f0537d988c1a59a41847b872e26e9321ab49ce4e25849c667eb824da0333bf84",
       "markdown": "generals/zhangyi.md",
       "data": "data/zhangyi.json"
     },
@@ -14124,7 +14124,7 @@
         "无检查引用：殿军"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d3ad54e05ccfbbed8b7cd7a85888adb3fd4345b55adb577ba77e29505f6051d2",
+      "sourceHash": "e304b7550993116b9475232fac3ba18c0c5283343ed8f05f52edb94cfbbd5643",
       "markdown": "generals/zhangyi_sp.md",
       "data": "data/zhangyi_sp.json"
     },
@@ -14156,7 +14156,7 @@
         "长文本技能：命定"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7ce64062b869ce122dace12f4acebeadeca0f010c4590531f01dc56e5fc25545",
+      "sourceHash": "6a7206b079afd1cfe82c7b962482e24e581d5566038f755b4a72f1fd957730a9",
       "markdown": "generals/zhangyu.md",
       "data": "data/zhangyu.json"
     },
@@ -14186,7 +14186,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4400974ddfa90b5d36152dc36373d98f33ce06a9861077ad3c87920e8c122c48",
+      "sourceHash": "3cce8db1811af6f3506f438e6561b91c946b3e2bd10af92bb3d35311ee90efb3",
       "markdown": "generals/zhangzhaozhanghong_jie.md",
       "data": "data/zhangzhaozhanghong_jie.json"
     },
@@ -14214,7 +14214,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a1185f2686050faba16187a110d6c3ea385a4b0433f9e3f4de736016a8bbec3b",
+      "sourceHash": "b6f44654ad7a01a6233465a34bde5555b4998ad222b5a7b3e44cc94a15705033",
       "markdown": "generals/zhangzhi.md",
       "data": "data/zhangzhi.json"
     },
@@ -14242,7 +14242,7 @@
         "长文本技能：同协"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "37113d4301aa14ae560a3074206118a255cbf74444e836201e5a811d5f95b082",
+      "sourceHash": "bc233629e253e60ff892a4e4b825717789674fdf4c7654150ea0455d110dd128",
       "markdown": "generals/zhaoyan.md",
       "data": "data/zhaoyan.json"
     },
@@ -14272,7 +14272,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8c9a6298aef13875ea4ac5e84b643706f21827a0c53283038ee85d8335732ada",
+      "sourceHash": "ee711836085e6cb20e10c1134058b2aad2bfd4d876f7708a126179e1b0a4602f",
       "markdown": "generals/zhaoyan_sp.md",
       "data": "data/zhaoyan_sp.json"
     },
@@ -14298,7 +14298,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1cced2bff9f28bfb99dafcd44c736ad749198c1450473481235ffc1de4170556",
+      "sourceHash": "c99c9ecc147891cf8daf2f4ebbb5f69d04c8a2d552e589d0c53aef32b57a7a3a",
       "markdown": "generals/zhaoyun.md",
       "data": "data/zhaoyun.json"
     },
@@ -14328,7 +14328,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "93088fb4798232463c557b397a391e68f43ae8e482d2d18f4dad12c9c09ef8ed",
+      "sourceHash": "e6681733e35882c208ad1503f5a054bc437d0ffd369ab3a9c71743df7ccac204",
       "markdown": "generals/zhaoyun_jie.md",
       "data": "data/zhaoyun_jie.json"
     },
@@ -14365,7 +14365,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5b8c15035c619364ad3f7b1d2b395d9176fedd4e40cbc6b2ce5e0d08282f1f17",
+      "sourceHash": "4adbadf93c91dd1196150be0a790f28c12d817e3ec714060ec80ce8a11cb4205",
       "markdown": "generals/zhaoyun_jing&zhaoyun_sp.md",
       "data": "data/zhaoyun_jing&zhaoyun_sp.json"
     },
@@ -14396,7 +14396,7 @@
         "长文本技能：积著"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "bfc6094e043e97e6211616c5cff8fe450b52bb3b9a8b56e18b4a2442a8930e35",
+      "sourceHash": "72c5140e204bfa6991a6008ca23f5b2b05b3ac236d78b88c1359eb840c24e584",
       "markdown": "generals/zhaoyun_mou.md",
       "data": "data/zhaoyun_mou.json"
     },
@@ -14426,7 +14426,7 @@
         "变体（闪）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7c10b3587da261c1e77d63906d524c0133167fb581503294da378d3647d1d318",
+      "sourceHash": "f62fb116c241b18c6efac4f83e42d1061b8901aaf5aba7093affdac6533dfbe7",
       "markdown": "generals/zhaoyun_shan.md",
       "data": "data/zhaoyun_shan.json"
     },
@@ -14458,7 +14458,7 @@
         "长文本技能：龙魂"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "97930abb68c287066ddc480a12336a2ca3ec476e50c64ba8477f52b5878a8546",
+      "sourceHash": "19476398f1c2d7aaf95c719dc5554a52c626dff0cd69d893f6667c7ddf8be5ca",
       "markdown": "generals/zhaoyun_shen.md",
       "data": "data/zhaoyun_shen.json"
     },
@@ -14489,7 +14489,7 @@
         "无检查引用：武翊"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "67eea8bb246ea5ffce2a6094a1d36fb4d43b2ce5095b24af12c77eca209499b7",
+      "sourceHash": "a8a044e32586290e97cc8b3fca69dcfa09d518d4420275b906346f20e0a7cffd",
       "markdown": "generals/zhaoyun_shi.md",
       "data": "data/zhaoyun_shi.json"
     },
@@ -14517,7 +14517,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cd84156956936162610e67b9d7a45054de1391ab848f9161c5742b40de672636",
+      "sourceHash": "c203e44661cbb59dcb255f1bf0dd7c031f49fb94999ebed314019fe82a2d2252",
       "markdown": "generals/zhenghun.md",
       "data": "data/zhenghun.json"
     },
@@ -14552,7 +14552,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8542f92ba9be40b56b367d364a16a644df8a21419ce3d7854c41fc4836d2ff6f",
+      "sourceHash": "83032c83fb7585307fc1c49a3018ecc4c3dc152ffe2e8dabc86adb454f22afa8",
       "markdown": "generals/zhenji&zhenji_jie.md",
       "data": "data/zhenji&zhenji_jie.json"
     },
@@ -14582,7 +14582,7 @@
         "变体（闪）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "43a713f6040a96b2a5389eefc1687d9c7f94770740823e7e1ca892354c023c40",
+      "sourceHash": "ffeee4960dee78f02c7cbcc16a2e0290bae4a92b0f6a44d1de06d108b62fb34a",
       "markdown": "generals/zhenji_shan.md",
       "data": "data/zhenji_shan.json"
     },
@@ -14612,7 +14612,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0331183872247ffae29868c2f7cce71ac322a0326c771a0c02a87e7d00014450",
+      "sourceHash": "2f72562a16c20e36804b5f90ef9575eb4a6044e5a6d0adc6e92890d0abb3901e",
       "markdown": "generals/zhonghui_jie.md",
       "data": "data/zhonghui_jie.json"
     },
@@ -14646,7 +14646,7 @@
         "无检查引用：保族"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "eef5f670e61955402f33e9d19ec60d46494fca5d5fb432ef13033209f7f4a5df",
+      "sourceHash": "508d2f6135d096ec156ad47ad33967322806b7603a434a02c75dd68905d554ad",
       "markdown": "generals/zhonghui_zu.md",
       "data": "data/zhonghui_zu.json"
     },
@@ -14678,7 +14678,7 @@
         "无检查引用：仪法"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cec7e3e666677c223e1663ee8423dfa919bd02f00bc22a10447dd743cb6d157c",
+      "sourceHash": "aea5239843b7fd5205c223b04bed583c45f90b7f1a4e5bd3371e4b23d30de16d",
       "markdown": "generals/zhongyan.md",
       "data": "data/zhongyan.json"
     },
@@ -14710,7 +14710,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "b934b8720a2bc684c582112533c93e4be97a62f8d6d765cefd1f6f454a9dc0c4",
+      "sourceHash": "4fc00deb9c0a9353daf31e0a46917aecee203d401bb8dee4852492690b4f1b0d",
       "markdown": "generals/zhongyan_zu.md",
       "data": "data/zhongyan_zu.json"
     },
@@ -14741,7 +14741,7 @@
         "无检查引用：佐定"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "da6b411fbd801a7a1108676e2a2d25c87e55e14aaeb18335e7a9e109f4134e7a",
+      "sourceHash": "6b4c98d7b0ae57169809e5702f5f845eacd6274827e457b7504c661984bdd6b9",
       "markdown": "generals/zhongyao.md",
       "data": "data/zhongyao.json"
     },
@@ -14775,7 +14775,7 @@
         "无检查引用：挥毫"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e516471f81c4f98aa3c4e14727839ddfeafd94dd17105ebb823d249ba9ac658d",
+      "sourceHash": "d42491a241be85931def8c6c1266a835b3833e9e36ab1e563d91b8200d9eae85",
       "markdown": "generals/zhongyao_sp.md",
       "data": "data/zhongyao_sp.json"
     },
@@ -14809,7 +14809,7 @@
         "无检查引用：保族"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "28d15bb4bdf8e7515756f13406b9a32103fb4cf70a5f5e3d27173452312c7d45",
+      "sourceHash": "50771e377aa30ed1a0416d7a4c08ada03b512a8b05973ea7c162714896e724c2",
       "markdown": "generals/zhongyao_zu.md",
       "data": "data/zhongyao_zu.json"
     },
@@ -14840,7 +14840,7 @@
         "无检查引用：捷思"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2e9cef84a7a5a1d55c1f5ddb2ce8d770ab0b2b1cfcf043be9661eaa0b0394cbe",
+      "sourceHash": "0cc761d1a8c5ef8d87bb8907d09c8555b2c4edcdcec3dbf9ed444c60a2205c71",
       "markdown": "generals/zhongyu.md",
       "data": "data/zhongyu.json"
     },
@@ -14872,7 +14872,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e4c5e3cba7a3cbc45c103e0f9c111651c2619c8bc2648f14f72cb886aa93010f",
+      "sourceHash": "7694293668e869d9ceffbeb70ce59866ba2fa2cb7077424b04839220b4cb4350",
       "markdown": "generals/zhongyu_zu.md",
       "data": "data/zhongyu_zu.json"
     },
@@ -14900,7 +14900,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2bdb401e354c1a7d24322a54e905abced26007eb2c84f754f7e27ddd2285bde9",
+      "sourceHash": "4e40a6a0c1e0f6a9843f6e1ecaa793a3ae067bec59e2060deb6c366e8e013652",
       "markdown": "generals/zhoubuyi.md",
       "data": "data/zhoubuyi.json"
     },
@@ -14932,7 +14932,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5d2ee58ccabaa1e49bf1c7c29f3cd329f0982f92b771be1bbf531b8da726d58a",
+      "sourceHash": "bf7ad678565d8dd6c54d425d5913741f2f992abe07fb85c0d168e17e312aff80",
       "markdown": "generals/zhoucang&zhoucang_jie.md",
       "data": "data/zhoucang&zhoucang_jie.json"
     },
@@ -14963,7 +14963,7 @@
         "长文本技能：善断"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "67b7d26cef6f4e3a2389e3e53b03d65c74b32f3b8cfb2834e20f520213d1ea1c",
+      "sourceHash": "fbc436fd421cb6202e7da532ff57863ae1a90bc3ab1b48764eb3c645785191f7",
       "markdown": "generals/zhouchu.md",
       "data": "data/zhouchu.json"
     },
@@ -14991,7 +14991,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f5c713bc13df6ee97438767e2779bf25ec0517e035d4411b54aaeed8ae0db346",
+      "sourceHash": "19447309b94536f4498f5c4434b46ccf9859c8b1737a7d30ec074822082da061",
       "markdown": "generals/zhoufang.md",
       "data": "data/zhoufang.json"
     },
@@ -15021,7 +15021,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a9d6a79a2336ee83ab28458e046bc39fc1d6784e984f58edec4ef786636f3f6d",
+      "sourceHash": "22bf03faed5119652692172c073f61a2d84cabcf877b3f4e68d0bb1bc0c54067",
       "markdown": "generals/zhoufei_jie.md",
       "data": "data/zhoufei_jie.json"
     },
@@ -15052,7 +15052,7 @@
         "长文本技能：不屈"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6cf71baaaf700db85e279395b89ce31e0586a3ced4fb61c2238441fd5289bdbb",
+      "sourceHash": "896ce574dde3303198736f5c8125e442837da7bff34d1e2ca25574cb1897fb36",
       "markdown": "generals/zhoutai.md",
       "data": "data/zhoutai.json"
     },
@@ -15088,7 +15088,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "924d5ad745ed8b74bf6fec0f43d51bd22e3512167c15434fde65438e91822236",
+      "sourceHash": "290535e5bb5da1f8521e239baba8887349d58c76f5aa40de7607c2377f684497",
       "markdown": "generals/zhouyu&zhouyu_jie.md",
       "data": "data/zhouyu&zhouyu_jie.json"
     },
@@ -15118,7 +15118,7 @@
         "变体（谋）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7e8cffe6306276ec6b047ae616b8854aa60256fd72cb6a1dd6ab55f27ee26f8c",
+      "sourceHash": "46120d108f2d29e97bc9304f2b109ef2c5f895dc2dd1d3f1a198264aa0ef8e99",
       "markdown": "generals/zhouyu_mou.md",
       "data": "data/zhouyu_mou.json"
     },
@@ -15153,7 +15153,7 @@
         "无检查引用：阑干"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "270124de5025b81a3af62c6b204734bac47f6365a9e873aa9e2cffdbbb69839f",
+      "sourceHash": "5b2eaf026f259f261dafaff83dcc73859e7e23bb0e4898fb879724ba53697e93",
       "markdown": "generals/zhugedan_shan.md",
       "data": "data/zhugedan_shan.json"
     },
@@ -15185,7 +15185,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f4c0c6dba68a2149d0b273947ac34ca5d3400da7ec59f783d8f9564aee547648",
+      "sourceHash": "62d8b6080caa6d4196c22512edc9a1e538a291e9ad2cc8d6231eb8fef28503b0",
       "markdown": "generals/zhugedan_zu.md",
       "data": "data/zhugedan_zu.json"
     },
@@ -15213,7 +15213,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f7ef5ee816316db06aa74a56d1fa400278476d095f7f17e0395291dd41d8a66c",
+      "sourceHash": "d2385340ed63e3cfc00b1c525a140e9d1dd5c62c08d577820fcbb86cae4173a1",
       "markdown": "generals/zhugeguo.md",
       "data": "data/zhugeguo.json"
     },
@@ -15243,7 +15243,7 @@
         "变体（族）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4ee587c089e9d47bfe346b8cf7f7beaa9f321fb1616987ad95926d30fd0a83a0",
+      "sourceHash": "c67e46175f6a3e5a3b652a21471d3112d5d9cc9b92ac4286ee756168046ca716",
       "markdown": "generals/zhugeguo_zu.md",
       "data": "data/zhugeguo_zu.json"
     },
@@ -15282,7 +15282,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7ad1ef8533653702d2e4ea6d0221551821051ccebd733ca8b03e90446b2dc176",
+      "sourceHash": "809a0c3e58f018edd23921d48863072018ea27b86ecdfa0939774fa4ce08a310",
       "markdown": "generals/zhugejin&zhugejin_jie.md",
       "data": "data/zhugejin&zhugejin_jie.json"
     },
@@ -15315,7 +15315,7 @@
         "长文本技能：讨州"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7522f57b6ffac6b72bbc4336a4c7bf4d6d2160121ea3419c4d4f1e240454e244",
+      "sourceHash": "08534ba326adf6bd0ea20b3f9d7917ac7220dd6e100cb0b3d639542141896fe9",
       "markdown": "generals/zhugejin_mou.md",
       "data": "data/zhugejin_mou.json"
     },
@@ -15343,7 +15343,7 @@
       "reviewScore": 8,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "90a761e4ca65e599f065e7ab9e8a37d804bf5f0db965e51e2e940f690161393c",
+      "sourceHash": "2ea6cc448a61f8478a9f40fe431b2232a95c58fc6973f462239cc775f926fa6c",
       "markdown": "generals/zhugejin_xing.md",
       "data": "data/zhugejin_xing.json"
     },
@@ -15376,7 +15376,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2ee8b3c929aa29d90342354c541e5389160baacc3407d9b312014a9cdcb475f5",
+      "sourceHash": "65909cc2af912f94685a522ee841c2e8772dabcc68c0ad7bd881b5ab51591ac2",
       "markdown": "generals/zhugeke&zhugeke_jie.md",
       "data": "data/zhugeke&zhugeke_jie.json"
     },
@@ -15411,7 +15411,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3d2dee4b845b19086c7c99859ff88a32e508eaa13cfce8ee1d4497ad3d1c60fe",
+      "sourceHash": "713d85eb455fecfdeeb5730fdfdb54d17dc2378b4e39c18109eb255b6b2e0715",
       "markdown": "generals/zhugeliang&zhugeliang_jie.md",
       "data": "data/zhugeliang&zhugeliang_jie.json"
     },
@@ -15442,7 +15442,7 @@
         "无检查引用：空城"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4aad92f61dba494ff993df45311b04f912bdd42cd02ca47a05981f2822e7b78b",
+      "sourceHash": "950aa6a2399452c73e90d7e8337d33754687bfb1cdef7ab4be62a98c7fa7b3e4",
       "markdown": "generals/zhugeliang_shi.md",
       "data": "data/zhugeliang_shi.json"
     },
@@ -15473,7 +15473,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1cfacdec7feb75ce5a9a7bba44692738e58543a93ce38b79e60c4d46f013a35e",
+      "sourceHash": "809b86df41ac6183d574c3d72adbd2ca3666fb4efad2e70c4d555fd36cca0d17",
       "markdown": "generals/zhugeliang_sp.md",
       "data": "data/zhugeliang_sp.json"
     },
@@ -15503,7 +15503,7 @@
       "reviewScore": 12,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "efc4653b265f80e4e01a48ece66ed3fddb826573f7754b1c06e91c6b3ba87ba9",
+      "sourceHash": "476618f04b00a18adf6bb146719dc56fdc7f14528a1390969d28aec4c6f2674f",
       "markdown": "generals/zhugeshan.md",
       "data": "data/zhugeshan.json"
     },
@@ -15534,7 +15534,7 @@
         "无检查引用：父荫"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "3ebe92c67aff1f66972924897bdfa3c2497ad6ad16043ddf123fa6906a8bf6fd",
+      "sourceHash": "20d3f88068e531b90ddf8b7ced9a3384f301ec2dd023e760b0fc40686cbe34b5",
       "markdown": "generals/zhugezhan.md",
       "data": "data/zhugezhan.json"
     },
@@ -15565,7 +15565,7 @@
         "长文本技能：承望"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "cea0021d39a2374045ba009ebda33ff33e9efafc30357a163549847e3d1d7a56",
+      "sourceHash": "ef287cf8e65a720257a853b122a8a29bfa02e58d3844b7c513f4b55661e56c0b",
       "markdown": "generals/zhugezhan_zu.md",
       "data": "data/zhugezhan_zu.json"
     },
@@ -15596,7 +15596,7 @@
         "无检查引用：奋励"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "477ffc04c4c910dac0f59d99128cc06e3db62b7ed573c44962c0526c44303807",
+      "sourceHash": "00adcdfb7e1df73887acd040ca9840ccefd8c28c3383b777588bb011e1586f52",
       "markdown": "generals/zhuhuan.md",
       "data": "data/zhuhuan.json"
     },
@@ -15627,7 +15627,7 @@
         "长文本技能：还施"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "74a3887c336b4725f2daa55e61a17dfa4738ed8886622b5c1fcb07fb28a6b5ef",
+      "sourceHash": "80e8d72560ad8a59c7411f85b29af2e0d01e1834f3fde9cac270fac00496976a",
       "markdown": "generals/zhuji.md",
       "data": "data/zhuji.json"
     },
@@ -15658,7 +15658,7 @@
         "长文本技能：事尊"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d37efbcb394ce87542b775432eda8958979769ce36c3b1b57e42e2b71c379978",
+      "sourceHash": "90ce871c7a829975d5289602289dd57cbb07f021d254c2cff78d8453227c03d9",
       "markdown": "generals/zhuji_sp.md",
       "data": "data/zhuji_sp.json"
     },
@@ -15684,7 +15684,7 @@
       "reviewScore": 2,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "10e30a7fd23fe11fa8f559fe183751a97374b9bd59b58b4ba79f86f6d76fb6bf",
+      "sourceHash": "079d794cdf9db579a3ecc9b1327dc1711a06ab09d3b0a97a571586bfc5438a84",
       "markdown": "generals/zhujun.md",
       "data": "data/zhujun.json"
     },
@@ -15714,7 +15714,7 @@
         "变体（闪）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5b57ad2c27cdeb8a42977f3cd4d294624c08fda94a4b67de9df3dd094b838ad6",
+      "sourceHash": "67d852f8c6761d1161126267ccbf739929566755705ab79694144c24adc4c786",
       "markdown": "generals/zhujun_shan.md",
       "data": "data/zhujun_shan.json"
     },
@@ -15742,7 +15742,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "55a297c591ada76f2da4c4b7aae1164d7e4bec346ea5f48eddaa50d4b9a12ffb",
+      "sourceHash": "9e7f57879ad0264a174b6bdd42c060fbb53baa191bb9ced0966d0fc74223db48",
       "markdown": "generals/zhupeilan.md",
       "data": "data/zhupeilan.json"
     },
@@ -15770,7 +15770,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8b76046c0bf69144da00bde849444295008886b7e35a1663032357cece1c154e",
+      "sourceHash": "a0af453342d8b608df89b9d26c58ee8fa6ada5ddcd881daa1894f5b1e7147298",
       "markdown": "generals/zhuran_jie.md",
       "data": "data/zhuran_jie.json"
     },
@@ -15801,7 +15801,7 @@
         "无检查引用：镇御"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "d5c2fcdd152ec172d5a168b341be3932b785d5cc6cf595c6f85bb407a1776408",
+      "sourceHash": "6b2cdbafe304d060f2071dcaca611d05684e85d22c6bbb0e2c7d3c88feae789e",
       "markdown": "generals/zhuran_mou.md",
       "data": "data/zhuran_mou.json"
     },
@@ -15833,7 +15833,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "31638062a7b1be717182f3bca35ac7c42efd6586d3e2db6e461409ef8cd21d53",
+      "sourceHash": "4ff75726c09d0ca65b3f615b0e671c41936df010aaf0744a48f651db6c8533d3",
       "markdown": "generals/zhurong_jie.md",
       "data": "data/zhurong_jie.json"
     },
@@ -15864,7 +15864,7 @@
         "无检查引用：牙镰"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "f67a59af19598556a9ad49c09555a802f0be172901ceb60a7efdce57e78c8143",
+      "sourceHash": "2eb396303a501de3fbef7dc0d701043859a922b900814c2b4ca860f04cbc75ff",
       "markdown": "generals/zhurong_mou.md",
       "data": "data/zhurong_mou.json"
     },
@@ -15895,7 +15895,7 @@
         "无检查引用：探乱"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "5da10a455f255a4343a50b833f3b7e9c3375d10be73ddc94ff0cc54cb80065ac",
+      "sourceHash": "835a795b3e920cb35b4685ce074233ef53e7de03a91cbf20073cfb6a1c6ab41d",
       "markdown": "generals/zhurong_sp.md",
       "data": "data/zhurong_sp.json"
     },
@@ -15924,7 +15924,7 @@
         "长文本技能：安国"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7b1e003623e0195d5871eefcf9da81168668731f4323e5d737d0d4ad1d7d45a2",
+      "sourceHash": "7708adf1a3dfc606727633421ffdc90230a8c453d1ddf25c820ca4c7ebe916ff",
       "markdown": "generals/zhuzhi_jie.md",
       "data": "data/zhuzhi_jie.json"
     },
@@ -15954,7 +15954,7 @@
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "a8d5cd2d78777d49b81777d10b9c547a841a11b72b2e75d0363df2371974a066",
+      "sourceHash": "c0bca9db30637ea3c99cbb79ea7c57c9ffa8e9fff2bcb7d1604854ac14852eef",
       "markdown": "generals/zhuzhi_sp.md",
       "data": "data/zhuzhi_sp.json"
     },
@@ -15983,7 +15983,7 @@
       "reviewScore": 4,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "282bfbda3729c426c8c4506049d40d4671af2c22d28fd1be3cb6d254efa0af89",
+      "sourceHash": "34086437147af11bcaa6ce92f0c0513a18d14cbaae9ef39afd647f8dd71fa42c",
       "markdown": "generals/zumao.md",
       "data": "data/zumao.json"
     },
@@ -16013,7 +16013,7 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0937e0b5b1d105d9c7e9fe3fe2f45f7b67ca0acca0a797c35d4c0c201f0a27f7",
+      "sourceHash": "8bff4fbfcb9d74ebcaad9195a54f81d49d91234656ef885eb4836746e3df92fe",
       "markdown": "generals/zuoci_jie.md",
       "data": "data/zuoci_jie.json"
     }

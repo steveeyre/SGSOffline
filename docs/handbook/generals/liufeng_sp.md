@@ -3,7 +3,7 @@ schema: 3
 id: liufeng_sp
 name: SP刘封
 status: auto-draft
-sourceHash: 4b8d1d9b716637e0cf848045c217af13a5bca27870c1db0bcf1d184fe928f2ed
+sourceHash: 3ea3a788feac28fc93b126b5ed32791e180974462ab2561832f58592e36f523c
 ---
 
 # SP刘封（liufeng_sp）
@@ -17,7 +17,8 @@ sourceHash: 4b8d1d9b716637e0cf848045c217af13a5bca27870c1db0bcf1d184fe928f2ed
 - 合并形态数：1
 - 审校优先级：7（变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4b8d1d9b7166`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`3ea3a788feac`
 - 同族其他技能组（技能组不同，不合并）：[界刘封（liufeng_jie）](../generals/liufeng_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: lvbu_mou
 name: 谋吕布
 status: auto-draft
-sourceHash: ba3546647c9b9aa5189257f99ba5f1002340f6ba2cc361cc5881b827d05bd436
+sourceHash: 642eb4e7f1bb0c5214d771e2cbeacedf7f20352beee69335b4c441691bd3092b
 ---
 
 # 谋吕布（lvbu_mou）
@@ -17,7 +17,8 @@ sourceHash: ba3546647c9b9aa5189257f99ba5f1002340f6ba2cc361cc5881b827d05bd436
 - 合并形态数：1
 - 审校优先级：14（变体（谋）；无检查引用：无双）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ba3546647c9b`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`642eb4e7f1bb`
 - 同族其他技能组（技能组不同，不合并）：[吕布 / 界吕布 / 吕布-竞（lvbu）](../generals/lvbu&lvbu_jie&lvbu_jing.md)、[神吕布（lvbu_shen）](../generals/lvbu_shen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

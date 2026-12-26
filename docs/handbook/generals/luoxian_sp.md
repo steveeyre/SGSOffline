@@ -3,7 +3,7 @@ schema: 3
 id: luoxian_sp
 name: SP罗宪
 status: auto-draft
-sourceHash: a1c9e0ee9733e268c531855e114ed2c65f269212bc1fb61692d36bec95720d42
+sourceHash: cd63859dfefd0d252f53983870feeb432195e9d52c4d6d221c41282d86d3d762
 ---
 
 # SP罗宪（luoxian_sp）
@@ -17,7 +17,8 @@ sourceHash: a1c9e0ee9733e268c531855e114ed2c65f269212bc1fb61692d36bec95720d42
 - 合并形态数：1
 - 审校优先级：5（变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a1c9e0ee9733`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`cd63859dfefd`
 - 同族其他技能组（技能组不同，不合并）：[罗宪（luoxian）](../generals/luoxian.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

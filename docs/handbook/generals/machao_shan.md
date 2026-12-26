@@ -3,7 +3,7 @@ schema: 3
 id: machao_shan
 name: 闪马超
 status: auto-draft
-sourceHash: 1028713aad1120327c878ac4841a01ba5e938d2d2f30181296d25a4b1b5ec4cd
+sourceHash: 896f2ddd2caee0dc9662a851f9aa25d67c779fd1b9c2564a3159fdbdc0684130
 ---
 
 # 闪马超（machao_shan）
@@ -17,7 +17,8 @@ sourceHash: 1028713aad1120327c878ac4841a01ba5e938d2d2f30181296d25a4b1b5ec4cd
 - 合并形态数：1
 - 审校优先级：10（变体（闪）；无检查引用：飏驹）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1028713aad11`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`896f2ddd2cae`
 - 同族其他技能组（技能组不同，不合并）：[马超 / 界马超 / 谋马超（machao）](../generals/machao&machao_jie&machao_mou.md)、[SP马超（machao_sp）](../generals/machao_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

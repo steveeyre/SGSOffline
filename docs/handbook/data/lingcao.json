@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ab19b64299ddff76f6ceedc432cc8410e8738a9e6768842fc61df0549316eb35",
+  "sourceHash": "b1ac74a7875ec21fdcc19a7a1c33389c22d722b06303ee123cb2fa4767a090b8",
   "group": {
     "id": "lingcao",
     "name": "凌操",
@@ -288,6 +288,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「独锋」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「独锋」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -322,7 +325,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

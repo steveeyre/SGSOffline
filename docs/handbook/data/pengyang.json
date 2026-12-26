@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "91c58b5e67d9b19f8a60e4dab903027caabce685de17271b11a6cb30a8cbda05",
+  "sourceHash": "4a0cf43b11cd74f38ae01bf118f048e628ddb02cc7b540385d1ec9c813dbd7e4",
   "group": {
     "id": "pengyang",
     "name": "彭羕",
@@ -643,6 +643,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「嚣翻」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「侻失」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -682,7 +685,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

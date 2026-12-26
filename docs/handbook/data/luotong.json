@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "18e031e568602ad436824d61c544b468630cccb5b35805148be5eaef59973a6e",
+  "sourceHash": "5d3ba645f2c1ca7aa833e52f00b9878868c563a07e8b9b3a7da130be2fa6b483",
   "group": {
     "id": "luotong",
     "name": "骆统",
@@ -399,6 +399,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「仁政」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「进谏」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
@@ -436,7 +439,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

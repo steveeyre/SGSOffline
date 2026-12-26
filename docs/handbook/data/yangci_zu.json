@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5bf42925772b4ddfc3d8e9777752e983cd645d9f22d0e259dc3005a6db2fb8b4",
+  "sourceHash": "859564d5f625965f4922fcc098cb51dc054a36c25182ee819ee28495fc91dc34",
   "group": {
     "id": "yangci_zu",
     "name": "族杨赐",
@@ -593,6 +593,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「切议」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
     "「切议」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -632,7 +635,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

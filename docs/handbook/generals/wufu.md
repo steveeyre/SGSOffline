@@ -3,7 +3,7 @@ schema: 3
 id: wufu
 name: 伍孚
 status: auto-draft
-sourceHash: 34a3a3856094ea1c6ed20ed7a8f5099d63f740ed209e53fc1f62c7ff02288efb
+sourceHash: ce3daa7f2e82e0927b23ab2bfe557a934f7a81084bba0a5d6465a09d28667fac
 ---
 
 # 伍孚（wufu）
@@ -17,7 +17,8 @@ sourceHash: 34a3a3856094ea1c6ed20ed7a8f5099d63f740ed209e53fc1f62c7ff02288efb
 - 合并形态数：1
 - 审校优先级：10（长文本技能：忠锷）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`34a3a3856094`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ce3daa7f2e82`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

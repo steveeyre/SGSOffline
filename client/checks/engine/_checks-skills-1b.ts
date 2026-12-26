@@ -1196,7 +1196,7 @@ console.log('[失去体力进濒死不触发遗计]')
 console.log('[涅槃：濒死时由玩家决定是否发动]')
 {
     const setup = (seed: number) => {
-        const s = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong', 'guojia', 'zhenji'], seed)
+        const s = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong_jie', 'guojia', 'zhenji'], seed)
         // build(humanIds, aiIds)：aiIds 占下标 0–2，庞统在 generals[0]，孙权在 generals[3]
         const pt = s.generals[0]
         pt.hp = 1
@@ -1217,15 +1217,15 @@ console.log('[涅槃：濒死时由玩家决定是否发动]')
     const npAsk = s.pendingResponseQueue[0]
     check('濒死时涅槃入队询问而不是自动发动',
         npAsk?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
-        && pendingCtx(npAsk).skillId === 'pangtong_niepan', queue(s))
+        && pendingCtx(npAsk).skillId === 'pangtong_jie_niepan', queue(s))
     check('涅槃询问排在桃救援询问之前',
         npAsk?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
         && s.pendingResponseQueue.some((p: any) => p.type === ResponseType.PEACH_SAVE_ASK), queue(s))
-    check('未发动涅槃时限定技未消耗', !pt.usedLimitedSkills.includes('pangtong_niepan'), pt.usedLimitedSkills)
+    check('未发动涅槃时限定技未消耗', !pt.usedLimitedSkills.includes('pangtong_jie_niepan'), pt.usedLimitedSkills)
 
     const decline = handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
     check('放弃涅槃不报错', !(decline && 'error' in decline), decline)
-    check('放弃涅槃不消耗限定技', !pt.usedLimitedSkills.includes('pangtong_niepan'), pt.usedLimitedSkills)
+    check('放弃涅槃不消耗限定技', !pt.usedLimitedSkills.includes('pangtong_jie_niepan'), pt.usedLimitedSkills)
     check('放弃涅槃后继续询问桃救援',
         s.pendingResponseQueue.some((p: any) => p.type === ResponseType.PEACH_SAVE_ASK), queue(s))
 
@@ -1237,15 +1237,15 @@ console.log('[涅槃：濒死时由玩家决定是否发动]')
         && pt2.hand.every((c: any) => String(c.id).startsWith('npd')), pt2.hand.map((c: any) => c.id))
     check('涅槃后装备区与判定区清空', !pt2.equip.armor && pt2.judgeZone.length === 0,
         { armor: pt2.equip.armor, judge: pt2.judgeZone.length })
-    check('涅槃后限定技已消耗', pt2.usedLimitedSkills.includes('pangtong_niepan'), pt2.usedLimitedSkills)
-    check('涅槃后获得【覆火】', generalHasSkill(pt2, 'pangtong_fuhuo'), pt2.acquiredSkills)
+    check('涅槃后限定技已消耗', pt2.usedLimitedSkills.includes('pangtong_jie_niepan'), pt2.usedLimitedSkills)
+    check('涅槃后获得【覆火】', generalHasSkill(pt2, 'pangtong_jie_fuhuo'), pt2.acquiredSkills)
     check('涅槃救活后作废本次濒死的桃询问',
         !s2.pendingResponseQueue.some((p: any) => p.type === ResponseType.PEACH_SAVE_ASK), queue(s2))
 }
 
-console.log('[谋庞统：主动涅槃 / 覆火 / 连环增加目标]')
+console.log('[界庞统：主动涅槃 / 覆火 / 连环增加目标]')
 {
-    const s = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong', 'caocao', 'zhenji'], 160)
+    const s = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong_jie', 'caocao', 'zhenji'], 160)
     const pt = s.generals[0]
     s.activeGeneralIndex = 0
     s.turnPhase = TurnPhase.ACTION
@@ -1253,19 +1253,19 @@ console.log('[谋庞统：主动涅槃 / 覆火 / 连环增加目标]')
     pt.hand = [card('np2-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     s.deck = Array.from({ length: 12 }, (_, i) => card('np2d' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
     const npRes = handleUseSkill(s, pt.playerId, {
-        skillId: 'pangtong_niepan', cardIds: [], targetIndices: [],
+        skillId: 'pangtong_jie_niepan', cardIds: [], targetIndices: [],
     } as any)
     check('出牌阶段可以主动发动涅槃', !(npRes && 'error' in npRes), npRes)
     check('主动涅槃回复至3点体力', pt.hp === 3, `hp=${pt.hp}`)
     check('主动涅槃摸三张牌', pt.hand.length === 3, pt.hand.map((c: any) => c.id))
-    check('主动涅槃消耗限定技', pt.usedLimitedSkills.includes('pangtong_niepan'), pt.usedLimitedSkills)
+    check('主动涅槃消耗限定技', pt.usedLimitedSkills.includes('pangtong_jie_niepan'), pt.usedLimitedSkills)
 
     // 覆火②：造成伤害时改为火焰伤害；覆火①：造成火焰伤害后摸一张
     const foe = s.generals[1]
     const ptHandBefore = pt.hand.length
     const foeHpBefore = foe.hp
     dealDamage(s, pt, foe, 1)
-    const fhAsk = findPending(s, 'pangtong_fuhuo_convert')
+    const fhAsk = findPending(s, 'pangtong_jie_fuhuo_convert')
     check('覆火②造成伤害时询问是否改为火焰伤害', !!fhAsk, queue(s))
     if (fhAsk) {
         s.pendingResponseQueue = [fhAsk]
@@ -1278,7 +1278,7 @@ console.log('[谋庞统：主动涅槃 / 覆火 / 连环增加目标]')
 }
 {
     // 连环：孙权对已横置的曹操出杀，庞统可把同样横置的庞统加为目标
-    const s = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong', 'caocao', 'zhenji'], 161)
+    const s = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong_jie', 'caocao', 'zhenji'], 161)
     const pt = s.generals[0]
     const cc = s.generals[1]
     const sq = s.generals[3]
@@ -1292,9 +1292,9 @@ console.log('[谋庞统：主动涅槃 / 覆火 / 连环增加目标]')
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
     s.deck = Array.from({ length: 12 }, (_, i) => card('lhd' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
     const lhUse = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'lh-slash', targetIndices: [1] } as any)
-    check('连环：出杀结算被延后到增加目标询问', !(lhUse && 'error' in lhUse) && !!findPending(s, 'pangtong_lianhuan'),
+    check('连环：出杀结算被延后到增加目标询问', !(lhUse && 'error' in lhUse) && !!findPending(s, 'pangtong_jie_lianhuan'),
         lhUse ?? queue(s))
-    const lhAsk = findPending(s, 'pangtong_lianhuan')
+    const lhAsk = findPending(s, 'pangtong_jie_lianhuan')
     if (lhAsk) {
         s.pendingResponseQueue = [lhAsk]
         const lhRes = handleRespond(s, pt.playerId, { action: 'confirm', targetIndices: [0] } as any)
@@ -1303,7 +1303,7 @@ console.log('[谋庞统：主动涅槃 / 覆火 / 连环增加目标]')
         check('连环：额外目标也需响应【闪】', dodgeAsks.length === 2,
             s.pendingResponseQueue.map((p: any) => p.type))
         check('连环：额外目标无视距离加入结算',
-            s.log.some((l: any) => l.text.includes('对【曹操】、【谋庞统】使用了')),
+            s.log.some((l: any) => l.text.includes('对【曹操】、【界庞统】使用了')),
             s.log.slice(-6).map((l: any) => l.text))
     }
 }
@@ -1320,8 +1320,8 @@ console.log('[谋庞统：主动涅槃 / 覆火 / 连环增加目标]')
     check('耀武：决斗造成的伤害也触发（虚拟决斗无色，自己摸一张）', hx.hand.length === 1, hx.hand.length)
 }
 {
-    // AI 谋庞统：残血且手牌见底时主动涅槃
-    const s = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong', 'caocao', 'zhenji'], 162)
+    // AI 界庞统：残血且手牌见底时主动涅槃
+    const s = build(['sunquan', 'huatuo', 'jiangwei'], ['pangtong_jie', 'caocao', 'zhenji'], 162)
     const pt = s.generals[0]
     s.activeGeneralIndex = 0
     s.activePlayerFaction = Faction.COOL
@@ -1330,7 +1330,7 @@ console.log('[谋庞统：主动涅槃 / 覆火 / 连环增加目标]')
     pt.hand = []
     s.deck = Array.from({ length: 12 }, (_, i) => card('np3d' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
     aiAct(s, AI_PLAYER_ID)
-    check('AI 谋庞统残血时会主动涅槃', pt.usedLimitedSkills.includes('pangtong_niepan'),
+    check('AI 界庞统残血时会主动涅槃', pt.usedLimitedSkills.includes('pangtong_jie_niepan'),
         { hp: pt.hp, used: pt.usedLimitedSkills, log: s.log.slice(-4).map((l: any) => l.text) })
 }
 

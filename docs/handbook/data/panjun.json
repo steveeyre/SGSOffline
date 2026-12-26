@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "44dae5bc9f23c201cbc60ecf2bbe04b041cc1305aa2f76e4e549c276ce86f44c",
+  "sourceHash": "25bd837853900fb75dbe83c48b392a681c41c538979c08f274a1c6282f05a1a1",
   "group": {
     "id": "panjun",
     "name": "潘濬",
@@ -514,6 +514,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "潘濬 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「观微」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -549,7 +552,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

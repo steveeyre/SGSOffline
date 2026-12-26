@@ -3,7 +3,7 @@ schema: 3
 id: liyixiejing
 name: 李异谢旌
 status: auto-draft
-sourceHash: b19ec69a7eb7bfaa06b89b24db00636c69c5b00f928fb140fa918c52dfa5b00e
+sourceHash: c1cda7287058cc9a1a705d243a93b906ecb78ff9efa853d8f10b0c1737581be6
 ---
 
 # 李异谢旌（liyixiejing）
@@ -17,7 +17,8 @@ sourceHash: b19ec69a7eb7bfaa06b89b24db00636c69c5b00f928fb140fa918c52dfa5b00e
 - 合并形态数：1
 - 审校优先级：2
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`b19ec69a7eb7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c1cda7287058`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: lvmeng_mou
 name: 谋吕蒙
 status: auto-draft
-sourceHash: be797d337725d1bfb113d5002b459c24dcd7c4d3c9dbd4d5d488f6df0b2e5956
+sourceHash: 43756499f931aff479353e8acb8fe3c2d4989dba1ae5f50c68c114bbf5841cd0
 ---
 
 # 谋吕蒙（lvmeng_mou）
@@ -17,7 +17,8 @@ sourceHash: be797d337725d1bfb113d5002b459c24dcd7c4d3c9dbd4d5d488f6df0b2e5956
 - 合并形态数：1
 - 审校优先级：9（变体（谋））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`be797d337725`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`43756499f931`
 - 同族其他技能组（技能组不同，不合并）：[SP吕蒙（lvmeng_sp）](../generals/lvmeng_sp.md)、[界吕蒙（lvmeng_jie）](../generals/lvmeng_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

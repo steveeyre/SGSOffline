@@ -3,7 +3,7 @@ schema: 3
 id: zhouyu_mou
 name: 谋周瑜
 status: auto-draft
-sourceHash: 7e8cffe6306276ec6b047ae616b8854aa60256fd72cb6a1dd6ab55f27ee26f8c
+sourceHash: 46120d108f2d29e97bc9304f2b109ef2c5f895dc2dd1d3f1a198264aa0ef8e99
 ---
 
 # 谋周瑜（zhouyu_mou）
@@ -17,7 +17,8 @@ sourceHash: 7e8cffe6306276ec6b047ae616b8854aa60256fd72cb6a1dd6ab55f27ee26f8c
 - 合并形态数：1
 - 审校优先级：9（变体（谋））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7e8cffe63062`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`46120d108f2d`
 - 同族其他技能组（技能组不同，不合并）：[周瑜 / 界周瑜（zhouyu）](../generals/zhouyu&zhouyu_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: qinmi
 name: 秦宓
 status: auto-draft
-sourceHash: 15e44ddcecaf49a46c7e4b2a1fcce76d7d33cb77e3f2b4a5ccfcf84971ed8488
+sourceHash: cb5c7b2e870b4779881e4f8d55afb38ec129723041d8744d92cc51e56a25fc9a
 ---
 
 # 秦宓（qinmi）
@@ -17,7 +17,8 @@ sourceHash: 15e44ddcecaf49a46c7e4b2a1fcce76d7d33cb77e3f2b4a5ccfcf84971ed8488
 - 合并形态数：1
 - 审校优先级：11（无检查引用：专对）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`15e44ddcecaf`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`cb5c7b2e870b`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

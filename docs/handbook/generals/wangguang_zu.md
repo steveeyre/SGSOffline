@@ -3,7 +3,7 @@ schema: 3
 id: wangguang_zu
 name: 族王广
 status: auto-draft
-sourceHash: 3e14a9d91f82f7e2ff7f7f37ba40d9acb6fb4e968d0713a2ae037bbae9365108
+sourceHash: 6e6f78d5740c4540a88247a9eeb884fcc8e9715bba707a5e87f43f997dae8710
 ---
 
 # 族王广（wangguang_zu）
@@ -17,7 +17,8 @@ sourceHash: 3e14a9d91f82f7e2ff7f7f37ba40d9acb6fb4e968d0713a2ae037bbae9365108
 - 合并形态数：1
 - 审校优先级：26（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3e14a9d91f82`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6e6f78d5740c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

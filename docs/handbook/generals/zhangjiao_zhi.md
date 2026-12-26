@@ -3,7 +3,7 @@ schema: 3
 id: zhangjiao_zhi
 name: 志张角
 status: auto-draft
-sourceHash: c12300d2626d6e9a77f29a57ce24ebcd58ae8651dd60501b3b8ff40ac231c37a
+sourceHash: 45c60fb637b04c8360d2191e3be85e60cbc118589cbbda68d76fe3141d5c2c11
 ---
 
 # 志张角（zhangjiao_zhi）
@@ -17,7 +17,8 @@ sourceHash: c12300d2626d6e9a77f29a57ce24ebcd58ae8651dd60501b3b8ff40ac231c37a
 - 合并形态数：1
 - 审校优先级：10（长文本技能：众信）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c12300d2626d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`45c60fb637b0`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

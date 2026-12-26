@@ -3,7 +3,7 @@ schema: 3
 id: yanrou
 name: 阎柔
 status: auto-draft
-sourceHash: 27fc56bee2ad3baea8c7f1f4d717375ef42bbf1abd5b04831afb082ed3840c1c
+sourceHash: e66d58e59e42a99aebdf3583b472f1ca330046e03bfbdc2d4d0092417240d061
 ---
 
 # 阎柔（yanrou）
@@ -17,7 +17,8 @@ sourceHash: 27fc56bee2ad3baea8c7f1f4d717375ef42bbf1abd5b04831afb082ed3840c1c
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`27fc56bee2ad`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e66d58e59e42`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

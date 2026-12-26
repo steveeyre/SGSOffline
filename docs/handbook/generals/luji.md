@@ -3,7 +3,7 @@ schema: 3
 id: luji
 name: 陆绩
 status: auto-draft
-sourceHash: 9f07b13966d3cda574c2574c0b8c8774dc7a4dc75d46919aebd123b0753697ed
+sourceHash: 755655da3d33f539331d01929b2ae7765b49c0b737cdf8c4c8d7313fd362753a
 ---
 
 # 陆绩（luji）
@@ -17,7 +17,8 @@ sourceHash: 9f07b13966d3cda574c2574c0b8c8774dc7a4dc75d46919aebd123b0753697ed
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`9f07b13966d3`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`755655da3d33`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a6f76669e0e2d45867c23d709d6a9af77c166574278cf18878d12f9868bd7d23",
+  "sourceHash": "a1716760d6b69b153ab0d8c48c06852a4645090a615569320659aaed5c515bc7",
   "group": {
     "id": "quhuang",
     "name": "屈晃",
@@ -419,6 +419,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「切谏」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「切谏」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -450,7 +453,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

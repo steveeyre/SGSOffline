@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8e24be0af9184e41de4bcf21d3345f0e48f6400bad420c507f9addcb8509e2d1",
+  "sourceHash": "d57474a1945b92caec223ae4900fad1f9fee0cbd4d8bf6751732c44052cfe1ef",
   "group": {
     "id": "wangjun",
     "name": "王濬",
@@ -354,6 +354,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「踏浪」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「乘流」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -391,7 +394,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

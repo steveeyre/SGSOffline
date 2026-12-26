@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "09cfe44586ae35e5daf96bf1c7798920ad8fabd491829b7d78c234dfe8d908ed",
+  "sourceHash": "51f3e3660462255c3718de493d3a24eb9064ecaaf7637927ab1d50f9773f7a85",
   "group": {
     "id": "xushao",
     "name": "许劭 / 界许劭",
@@ -855,6 +855,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "许劭 的定位是「特殊」，通用模板无法推断核心循环与首选打法：请说明主要职责、强势回合、最怕的应对。",
     "界许劭 的定位是「特殊」，通用模板无法推断核心循环与首选打法：请说明主要职责、强势回合、最怕的应对。",
@@ -889,7 +892,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

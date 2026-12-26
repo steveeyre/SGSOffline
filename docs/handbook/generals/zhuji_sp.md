@@ -3,7 +3,7 @@ schema: 3
 id: zhuji_sp
 name: SP朱绩
 status: auto-draft
-sourceHash: d37efbcb394ce87542b775432eda8958979769ce36c3b1b57e42e2b71c379978
+sourceHash: 90ce871c7a829975d5289602289dd57cbb07f021d254c2cff78d8453227c03d9
 ---
 
 # SP朱绩（zhuji_sp）
@@ -17,7 +17,8 @@ sourceHash: d37efbcb394ce87542b775432eda8958979769ce36c3b1b57e42e2b71c379978
 - 合并形态数：1
 - 审校优先级：11（变体（SP）；长文本技能：事尊）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d37efbcb394c`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`90ce871c7a82`
 - 同族其他技能组（技能组不同，不合并）：[朱绩（zhuji）](../generals/zhuji.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

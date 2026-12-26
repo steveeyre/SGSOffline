@@ -1,0 +1,696 @@
+/* ================================================================
+   桌面与外框
+   ================================================================ */
+
+.game-main, .game-log-sidebar {
+    position: relative;
+    z-index: 1;
+}
+
+.game-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+    position: relative;
+}
+
+/* 手牌条钉在底边：从 flex 流里抽出来，用 padding 给上方武将行预留同高空间。
+   它原来排在 .my-row 之后（还要再让 88px 给操作坞），矮窗口里两行武将
+   就把它整个顶到可视区之外，被这里的 overflow:hidden 裁掉 —— 手牌区整块消失。 */
+.game-main {
+    /* 底边带高度统一由 .game-page 上的 --hand-band-h 决定（右栏主视角要跟它等高） */
+    padding-bottom: var(--hand-band-h);
+}
+
+.game-main > .hand-area {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    /* 底边带高度固定成预留的 --hand-band-h：视角卡的技能按钮/技能标签再多，
+       也只能在卡内滚动，不能把整条带子顶高去压武将行（矮窗口里会直接叠在武将卡上） */
+    height: var(--hand-band-h);
+    max-height: var(--hand-band-h);
+    overflow: hidden;
+}
+
+/* 我方座位压到桌面下半部：上面整段空场留给中央出牌区 */
+.game-main > .my-row {
+    margin-top: auto;
+    margin-bottom: 0;
+}
+
+.game-page {
+    width: 100%;
+    height: 100%;
+    /* 底边带高度（手牌条 / 左下装备栏 / 右下主视角三者共用同一个值）：
+       定义在容器上，右栏虽然不在 .game-main 里也能读到它，三块的下沿才对得齐 */
+    --hand-band-h: clamp(184px, 25cqh, 234px);
+    /* 尺寸容器：对局内的 cq 单位、固定定位都以本界面为基准，
+       左右手对弈时每个分屏按自己的半屏尺寸排版 */
+    container: game-page / size;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+    position: relative;
+    background:
+        radial-gradient(64% 44% at 50% 0%, rgba(255, 246, 222, 0.30) 0%, transparent 72%),
+        radial-gradient(118% 96% at 50% 50%, transparent 70%, rgba(26, 20, 13, 0.30) 100%),
+        linear-gradient(178deg, var(--board-100) 0%, var(--board-150) 42%, var(--board-300) 100%);
+}
+
+/* 案面肌理：库存织锦底图压到 14% 叠加，加纤维细纹；比纯 CSS 渐变更像真桌布 */
+.game-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+        repeating-linear-gradient(0deg, rgba(120, 100, 60, 0.028) 0 1px, transparent 1px 4px),
+        url('/image/system/backdrop/tableBg3.jpg');
+    background-size: 100% 100%, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    opacity: 0.24;
+    mix-blend-mode: multiply;
+}
+
+/* 窄木框 + 金线：整桌只留这一圈硬边，避免大面积深色 */
+.game-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    border: 1px solid rgba(201, 162, 83, 0.42);
+    box-shadow:
+        inset 0 0 0 8px rgba(30, 22, 16, 0.9),
+        inset 0 0 0 9px rgba(201, 162, 83, 0.30),
+        inset 0 0 70px rgba(20, 14, 8, 0.30);
+}
+
+/* ================================================================
+   武将行
+   ================================================================ */
+
+/* ── 武将行（圆桌布局） ── */
+/* 顺序敏感（同特异性靠先后决定）：align-items 要排在 .my-row 之前；padding 要排在 @container game-page (max-height: 560px) 里的 .generals-row 之前 */
+.generals-row {
+    align-items: flex-start;
+    padding: 8px 24px;
+}
+
+.opp-row {
+    background: linear-gradient(180deg, rgba(26, 107, 200, 0.08) 0%, transparent 100%);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.my-row {
+    background: linear-gradient(0deg, rgba(200, 96, 26, 0.08) 0%, transparent 100%);
+    border-top: 1px solid var(--color-border);
+    align-items: flex-end;
+}
+
+.opp-row, .my-row {
+    background: none;
+    border: none;
+}
+
+.generals-row.opp-row { order: 0; }
+
+.generals-row.my-row { order: 0; }
+
+.generals-row {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    gap: 104px;
+}
+
+/* ================================================================
+   武将面板
+   ================================================================ */
+
+/* 顺序敏感（同特异性靠先后决定）：transform 要排在 .general-panel:hover 之前 */
+.general-panel.active { transform: translateY(-2px); }
+
+/* 被点击查看手牌的武将面板（绿色虚线框） */
+.general-panel.viewing {
+    box-shadow: 0 0 0 2px var(--heal);
+    cursor: pointer;
+}
+
+.general-panel.chained { border-color: var(--indigo-400); }
+
+/* 已公开亮出的手牌不在武将卡上画：展示口径统一在卡左侧的卡牌简表（.hand-peek .peek-revealed） */
+
+.general-dead-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-16);
+    font-weight: 700;
+    color: var(--board-500);
+    animation: deathSeal var(--t4) var(--ease-spring) both;
+}
+
+/* 阵亡印章：朱砂方印砸下 + 压暗底由浅转深，替代原来一帧变灰的硬切 */
+@keyframes deathSeal {
+    0% {
+        opacity: 0;
+        background: rgba(0, 0, 0, 0);
+        transform: scale(1.18) rotate(-4deg);
+    }
+
+    55% {
+        opacity: 1;
+        background: rgba(60, 6, 4, 0.55);
+        transform: scale(0.97) rotate(0.6deg);
+    }
+
+    100% {
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.6);
+        transform: scale(1) rotate(0);
+    }
+}
+
+html[data-fx="0"] .general-dead-overlay {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .general-dead-overlay {
+        animation: none;
+    }
+}
+
+.general-acted-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    /* 压过标记栏：角标是"本回合已动过"，被贴纸盖住就白做了 */
+    z-index: 7;
+    font-size: var(--text-12);
+    font-weight: 600;
+    color: var(--faction-qun);
+    background: rgba(0, 0, 0, 0.6);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: var(--font-ui);
+    pointer-events: none;
+}
+
+/* 当前行动者：和「已行动」同一个位置，朱砂小印写「行动中」——印泥渐层 + 内金线，不再是纯红块 */
+.general-active-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    z-index: 7;
+    font-size: var(--text-12);
+    font-weight: 600;
+    color: var(--paper-50);
+    text-shadow: 0 1px 1px rgba(74, 18, 10, 0.55);
+    background:
+        linear-gradient(180deg, rgba(255, 214, 186, 0.42) 0%, rgba(255, 214, 186, 0) 54%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 42%, var(--vermilion-700) 100%);
+    border: 1px solid var(--vermilion-700);
+    padding: 1px 5px;
+    border-radius: 4px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 206, 0.5),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.42),
+        0 1px 3px rgba(40, 12, 6, 0.4);
+    font-family: var(--font-ui);
+    pointer-events: none;
+}
+
+/* 手里选着距离受限的牌（杀 / 顺手牵羊 / 兵粮寸断）却够不到这张卡：整张半透明，不报数值 */
+.general-panel.unreachable { opacity: 0.38; }
+
+.hp-bar-fill[data-level="full"] { background: var(--hp-vivid); }
+
+.hp-bar-fill[data-level="high"] { background: var(--hp-high); }
+
+.hp-bar-fill[data-level="medium"] { background: var(--warn); }
+
+.hp-bar-fill[data-level="low"] { background: var(--faction-shu); }
+
+.general-portrait-placeholder {
+    font-weight: 700;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-body);
+    font-size: var(--text-46);
+    color: rgba(212, 160, 48, 0.32);
+    letter-spacing: 2px;
+}
+
+.general-card-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.62) 100%);
+    pointer-events: none;
+}
+
+.hp-gems {
+    display: flex;
+    /* 一排列完，绝不折行：勾玉是"当前体力"的一排读数，折成两行就会被误读成两段 */
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 1px 0;
+    min-height: 18px;
+}
+
+/* 勾玉是素材（public/image/system/magatamas）：编号即当前体力值对应的颜色，
+   所以掉血时整排会跟着变色，和实体牌的读法一致。ON 只留下投影，OFF 的"空"由 0.png 自己画。 */
+.hp-gem.on {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.hp-gem.off {
+    opacity: 0.9;
+}
+
+.general-panel.dead {
+    /* 抬到 0.8：阵亡印要读得清，同时仍明显比在场武将暗 */
+    opacity: 0.8;
+    pointer-events: none;
+    filter: grayscale(1) brightness(0.52);
+}
+
+.general-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 3px 2px 2px;
+    gap: 3px;
+    flex: none;
+}
+
+/* 武将卡压缩：为牌桌与手牌区留出垂直空间 */
+/* 顺序敏感（同特异性靠先后决定）：height 要排在 @container game-page (max-height: 760px) 里的 .general-card-img 之前 */
+.general-card-img { height: 118px; }
+
+.general-panel.active .general-portrait { filter: brightness(1.12) saturate(1.05); }
+
+/* 施法者：出手瞬间的蓄力高光 */
+.general-panel.fx-cast {
+    animation: fxCasterGlow var(--t6) ease-out;
+    z-index: 5;
+}
+
+.general-panel.fx-pointer::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 10px;
+    border: 2px solid rgba(255, 205, 80, 0.95);
+    box-shadow: 0 0 18px rgba(255, 190, 60, 0.65);
+    pointer-events: none;
+    animation: fxTargetRing var(--t6) ease-out;
+}
+
+.general-panel.fx-pointer::after {
+    content: '▼';
+    font-size: var(--text-20);
+    top: -24px;
+    text-shadow: 0 0 10px rgba(255, 200, 60, 1), 0 0 18px rgba(255, 150, 40, 0.8);
+}
+
+/* 血珠增减：掉血先裂后灭，回血充能 */
+.hp-gem {
+    width: 15px;
+    height: 18px;
+    display: block;
+    object-fit: contain;
+    transition: opacity var(--t2) ease, filter var(--t2) ease;
+}
+
+.hp-gem.breaking { animation: fxGemBreak var(--t2) ease-out; }
+
+.hp-gem.charging { animation: fxGemCharge 0.28s ease-out; }
+
+.general-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px;
+    transition: transform var(--t1) ease, box-shadow var(--t1) ease, border-color var(--t1) ease;
+    width: 108px;
+    background: linear-gradient(180deg, rgba(255, 252, 240, 0.9) 0%, rgba(255, 252, 240, 0) 40%),
+        linear-gradient(180deg, var(--paper-50) 0%, var(--paper-150) 62%, var(--paper-250) 100%);
+    border: 1px solid rgba(52, 42, 28, 0.55);
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62),
+        0 8px 20px rgba(24, 17, 10, 0.34);
+}
+
+.general-panel:hover {
+    transform: translateY(-3px);
+    border-color: var(--edge-strong);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+        0 10px 22px rgba(80, 60, 28, 0.30);
+}
+
+.general-panel.faction-warm {
+    border-color: var(--debuff);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+        0 0 0 1px rgba(176, 58, 46, 0.28),
+        0 6px 16px rgba(80, 60, 28, 0.24);
+}
+
+.general-panel.faction-cool {
+    border-color: var(--indigo-300);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+        0 0 0 1px rgba(51, 86, 107, 0.28),
+        0 6px 16px rgba(80, 60, 28, 0.24);
+}
+
+.general-panel.active {
+    border-color: var(--color-warm);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+        0 0 0 2px rgba(176, 58, 46, 0.55),
+        0 0 18px rgba(176, 58, 46, 0.25),
+        0 8px 20px rgba(80, 60, 28, 0.28);
+}
+
+/* 选中目标：金色边框 + 呼吸光效；不再叠加黄色卡内光晕、流光扫光与四角准星 */
+.general-panel.target {
+    border-color: var(--gold-300);
+    box-shadow:
+        0 0 0 2px rgba(231, 192, 101, 0.92),
+        0 0 12px rgba(231, 192, 101, 0.38);
+    animation: targetSelectedBreath var(--t7) ease-in-out infinite;
+    z-index: 4;
+}
+
+@keyframes targetSelectedBreath {
+    0%, 100% {
+        box-shadow:
+            0 0 0 2px rgba(231, 192, 101, 0.88),
+            0 0 8px rgba(231, 192, 101, 0.28);
+    }
+    50% {
+        box-shadow:
+            0 0 0 2px rgba(246, 216, 140, 1),
+            0 0 18px rgba(231, 192, 101, 0.62);
+    }
+}
+
+html[data-fx="0"] .general-panel.target { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .general-panel.target { animation: none; }
+}
+
+/* 旧的目标流光/光晕装饰整体停用，仅保留上面的边框呼吸 */
+.target-lock { display: none; }
+
+.general-card-img {
+    width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: auto;
+    background: radial-gradient(90% 70% at 50% 20%, rgba(196, 178, 140, 0.85) 0%, rgba(232, 220, 192, 0.95) 72%),
+        var(--paper-200);
+    border: 1px solid rgba(95, 79, 46, 0.32);
+    border-radius: 3px;
+}
+
+.general-portrait {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    filter: saturate(0.94) contrast(1.04) brightness(1.0);
+}
+
+/* 武将名与勾玉同一排：名字靠左、体力靠右，下缘一条细线把这排和手牌数分开。
+   勾玉原来独占一行，名字那行左半条一直空着，两行合一行直接省一张卡的高度。 */
+.general-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    padding-bottom: 2px;
+    border-bottom: 1px solid rgba(95, 79, 46, 0.26);
+}
+
+.general-name {
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    color: var(--ink-700);
+    letter-spacing: 2px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.general-name-row .hp-gems {
+    padding: 0;
+    min-height: 0;
+    flex: none;
+}
+
+.general-hand-count {
+    font-size: var(--text-12);
+    font-family: var(--font-ui);
+    color: var(--ink-400);
+}
+
+/* 体力角标：右上角直接显示 hp/maxHp（势力角标已去掉） */
+.hp-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 3;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    font-weight: 700;
+    line-height: 16px;
+    border-radius: 3px;
+    color: var(--paper-50);
+    background: linear-gradient(180deg, rgba(64, 52, 32, 0.88), rgba(38, 30, 18, 0.9));
+    border: 1px solid rgba(255, 240, 210, 0.35);
+    box-shadow: 0 1px 4px rgba(60, 45, 20, 0.4);
+}
+
+/* 护甲：甲胄图标 + 中间数字（不再是「+N」） */
+.hp-badge .armor-tag {
+    margin-left: 3px;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--info-light);
+    text-shadow: none;
+}
+.hp-badge .armor-icon {
+    position: relative;
+    width: 17px;
+    height: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--info-light);
+}
+.hp-badge .armor-icon svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    stroke: rgba(255, 248, 230, 0.75);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+.hp-badge .armor-icon b {
+    position: relative;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--paper-pure);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.portrait-hand-count {
+    position: absolute;
+    z-index: 3;
+    left: 4px;
+    bottom: 4px;
+    padding: 0 6px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    border-radius: 3px;
+    line-height: 16px;
+    color: var(--paper-50);
+    background: rgba(52, 42, 26, 0.85);
+    border: 1px solid rgba(255, 240, 210, 0.30);
+}
+
+/* 帅/锋角标：形状一致，配色跟随阵营（暖色红 / 冷色蓝），不再按座位角色固定 */
+.commander-badge,
+.flank-badge {
+    position: absolute;
+    z-index: 3;
+    top: 4px;
+    left: 4px;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: 700;
+}
+
+.general-panel.faction-warm .commander-badge,
+.general-panel.faction-warm .flank-badge {
+    background: linear-gradient(180deg, var(--vermilion-500), var(--vermilion-700));
+    color: var(--paper-50);
+    border: 1px solid var(--paper-150);
+    box-shadow: 0 0 10px rgba(232, 192, 90, 0.55);
+}
+
+.general-panel.faction-cool .commander-badge,
+.general-panel.faction-cool .flank-badge {
+    background: linear-gradient(180deg, var(--indigo-500), var(--indigo-600));
+    color: var(--paper-pure);
+    border: 1px solid var(--paper-pure);
+    box-shadow: 0 0 8px rgba(185, 198, 210, 0.45);
+}
+
+/* 4v4 座位角标：阵营 + 座位号 + 主公标记，胶囊形才装得下 */
+.four-seat-badge {
+    position: absolute;
+    z-index: 3;
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.general-panel.faction-warm .four-seat-badge {
+    background: linear-gradient(180deg, var(--vermilion-500), var(--vermilion-700));
+    color: var(--paper-50);
+    border: 1px solid var(--paper-150);
+}
+
+.general-panel.faction-cool .four-seat-badge {
+    background: linear-gradient(180deg, var(--indigo-500), var(--indigo-600));
+    color: var(--paper-pure);
+    border: 1px solid var(--paper-pure);
+}
+
+.four-seat-badge.lord {
+    box-shadow: 0 0 10px rgba(232, 192, 90, 0.85), inset 0 0 0 1px rgba(255, 226, 150, 0.9);
+}
+
+/* 斗地主身份角标：地主金边朱底、农民冷底，每张座位卡都直接写出身份 */
+.ddz-role-badge {
+    position: absolute;
+    z-index: 3;
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+.ddz-role-badge.landlord {
+    background: linear-gradient(180deg, var(--vermilion-500), var(--vermilion-700));
+    color: var(--paper-50);
+    border: 1px solid var(--gold-300);
+    box-shadow: 0 0 8px rgba(232, 192, 90, 0.65);
+}
+.ddz-role-badge.farmer {
+    background: linear-gradient(180deg, var(--indigo-500), var(--indigo-600));
+    color: var(--paper-pure);
+    border: 1px solid var(--paper-pure);
+}
+
+/* 当前行动者卡底的细进度条：对方在思考时来回流动，我方回合静态金线 */
+.general-turn-bar {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    z-index: 6;
+}
+.general-turn-bar-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background:
+        linear-gradient(90deg, transparent 0%, rgba(255, 214, 130, 0.95) 38%, rgba(255, 244, 210, 0.95) 50%, rgba(255, 214, 130, 0.95) 62%, transparent 100%);
+    background-size: 45% 100%;
+    background-repeat: no-repeat;
+    background-position: 0% 0;
+    animation: turnBarSweep var(--t7) linear infinite;
+}
+@keyframes turnBarSweep {
+    0% { background-position: -50% 0; }
+    100% { background-position: 150% 0; }
+}
+html[data-fx="0"] .general-turn-bar-fill { animation: none; background-position: 50% 0; }
+@media (prefers-reduced-motion: reduce) { .general-turn-bar-fill { animation: none; background-position: 50% 0; } }
+
+/* 目标提示：可选（呼吸描边） / 不可选（压暗） */
+.general-panel.targetable:not(.target) {
+    animation: fxTargetableBreath var(--t8) ease-in-out infinite;
+    border-color: var(--color-warm);
+    box-shadow: 0 0 0 2px rgba(176, 58, 46, 0.45),
+        0 0 16px rgba(176, 58, 46, 0.22);
+    /* 选目标改成点卡后，候选卡必须有"可点"的感觉 */
+    cursor: pointer;
+}
+
+.general-panel.untargetable {
+    opacity: 0.62;
+    filter: grayscale(0.6);
+}

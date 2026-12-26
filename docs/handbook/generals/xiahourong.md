@@ -3,7 +3,7 @@ schema: 3
 id: xiahourong
 name: 夏侯荣
 status: auto-draft
-sourceHash: e325f631ddde6072384f9e55b633a52a9369929b4fb66e5cc4cd189d6676812d
+sourceHash: 8b5d5cef6809eb0fb45fc08b79822f1d683134e59fbded15efe825cced520399
 ---
 
 # 夏侯荣（xiahourong）
@@ -17,7 +17,8 @@ sourceHash: e325f631ddde6072384f9e55b633a52a9369929b4fb66e5cc4cd189d6676812d
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e325f631ddde`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8b5d5cef6809`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

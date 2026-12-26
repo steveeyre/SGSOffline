@@ -3,7 +3,7 @@ schema: 3
 id: yuejin
 name: 乐进 / 界乐进
 status: auto-draft
-sourceHash: 4b3bfa729caeeb2297d85dd8804917bb756c3d7b8c057203f66eacf97fd7fb2e
+sourceHash: 8e92b90327dc83e8e2eb48d8fc12408bd3a1af93ab26df6ec7c2bf7be47f94dd
 ---
 
 # 乐进 / 界乐进（yuejin）
@@ -17,7 +17,8 @@ sourceHash: 4b3bfa729caeeb2297d85dd8804917bb756c3d7b8c057203f66eacf97fd7fb2e
 - 合并形态数：2
 - 审校优先级：5（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4b3bfa729cae`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8e92b90327dc`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -42,7 +43,7 @@ sourceHash: 4b3bfa729caeeb2297d85dd8804917bb756c3d7b8c057203f66eacf97fd7fb2e
 - 乐进（yuejin） · `yuejin_xiaoguo`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：其他角色的结束阶段，你可以弃置一张手牌，令该角色选择一项：1.弃置一张装备牌且你摸一张牌；2.受到1点伤害。
   - 引用：实现 10 处（`src/engine/turn-end-phase.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-engine-rules.ts`×1 等 6 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

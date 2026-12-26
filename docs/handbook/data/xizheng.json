@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "935b2632538c1e4fee1801dc3d549231fed4a52d8f08f665fa483ba8276f7f63",
+  "sourceHash": "7a46b0733f7167971ceaf98b55cb74a87dbc9c3e78554d513693a3b51f4bd4b7",
   "group": {
     "id": "xizheng",
     "name": "郤正",
@@ -535,6 +535,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「耽意」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「文灿」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -565,7 +568,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

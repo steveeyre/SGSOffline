@@ -3,7 +3,7 @@ schema: 3
 id: zhanghuyuechen
 name: 张虎乐綝
 status: auto-draft
-sourceHash: d407096b306405dad70bdee4f82081ea3ebbcb9c1feb10023c00ada8ac18749c
+sourceHash: 66f9f27bd78ba79f09944fad9fd5dde6462f0e58c0f90576844659a4281ea6fa
 ---
 
 # 张虎乐綝（zhanghuyuechen）
@@ -17,7 +17,8 @@ sourceHash: d407096b306405dad70bdee4f82081ea3ebbcb9c1feb10023c00ada8ac18749c
 - 合并形态数：1
 - 审校优先级：12（无检查引用：突袭；无检查引用：骁果）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d407096b3064`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`66f9f27bd78b`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

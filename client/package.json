@@ -31,6 +31,8 @@
         "bench:focus": "node scripts/run-engine-checks.mjs checks/engine/_focus-bench.ts",
         "selfplay:bug": "node scripts/batch-selfplay.mjs --profile=bug",
         "selfplay:review": "node scripts/batch-selfplay.mjs --profile=strength",
+        "selfplay:four": "node scripts/batch-selfplay.mjs --mode=four --profile=bug",
+        "selfplay:bloody": "node scripts/batch-selfplay.mjs --mode=bloody --profile=bug",
         "selfplay:pair:calib": "node scripts/pair-selfplay-calib.mjs",
         "repro": "node scripts/run-engine-checks.mjs checks/engine/_batch-game.ts --format=text",
         "bug": "node scripts/run-engine-checks.mjs checks/engine/_bug-report.ts",

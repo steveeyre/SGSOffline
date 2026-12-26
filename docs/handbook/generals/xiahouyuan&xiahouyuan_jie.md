@@ -3,7 +3,7 @@ schema: 3
 id: xiahouyuan
 name: 夏侯渊 / 界夏侯渊
 status: auto-draft
-sourceHash: 1af74d597d673562ad84c9ec8ea72f269079b8beb2747b8710d80dcd966178d2
+sourceHash: a50fb5fdd48e1d792b4f4510fc214905638fc60e420944e23d26eb3426c584b4
 ---
 
 # 夏侯渊 / 界夏侯渊（xiahouyuan）
@@ -17,7 +17,8 @@ sourceHash: 1af74d597d673562ad84c9ec8ea72f269079b8beb2747b8710d80dcd966178d2
 - 合并形态数：2
 - 审校优先级：13（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1af74d597d67`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a50fb5fdd48e`
 - 同族其他技能组（技能组不同，不合并）：[SP夏侯渊（xiahouyuan_sp）](../generals/xiahouyuan_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
@@ -43,7 +44,7 @@ sourceHash: 1af74d597d673562ad84c9ec8ea72f269079b8beb2747b8710d80dcd966178d2
 - 夏侯渊（xiahouyuan） · `xiahouyuan_shensu`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：可选一至两项：①跳过判定和摸牌阶段；②跳过出牌阶段弃一张装备牌。每选一项视为对一名角色使用一张无距离限制的【杀】。
   - 引用：实现 9 处（`src/engine/turn-action-phase.ts`×2、`src/engine/turn-manager.ts`×2、`src/engine/turn-start-phase.ts`×2 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 设变（xiahouyuan_shebian）
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f29e1ff3c7917d2885bd0fd590c7c5e15a9162a84839982781c93f3f4b5099bb",
+  "sourceHash": "a2e986255b76ca1fc66b2eaf1c3249441d0fbf0a2d6f460440628a1b0b2f8c28",
   "group": {
     "id": "wutugu",
     "name": "兀突骨",
@@ -367,6 +367,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「燃殇」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「燃殇」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -401,7 +404,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

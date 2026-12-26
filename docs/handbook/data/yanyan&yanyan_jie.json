@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a10e9571b5dec7e8142117803719048b8e5c9a0e2574ab980b63bd24ceef0440",
+  "sourceHash": "6c3d63696d8356d5166045b081a4874a47fba689d01ffde5cd70ea6a3c9be1f0",
   "group": {
     "id": "yanyan",
     "name": "严颜 / 界严颜",
@@ -567,6 +567,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「拒战」上的文本/数值不同（涉及 界严颜、严颜）：哪些操作可共用、哪些必须按形态分开？",
     "「拒战」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -598,7 +601,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

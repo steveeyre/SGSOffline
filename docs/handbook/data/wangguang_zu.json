@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3e14a9d91f82f7e2ff7f7f37ba40d9acb6fb4e968d0713a2ae037bbae9365108",
+  "sourceHash": "6e6f78d5740c4540a88247a9eeb884fcc8e9715bba707a5e87f43f997dae8710",
   "group": {
     "id": "wangguang_zu",
     "name": "族王广",
@@ -662,6 +662,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
     "「离论」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -701,7 +704,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

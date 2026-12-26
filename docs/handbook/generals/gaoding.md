@@ -3,7 +3,7 @@ schema: 3
 id: gaoding
 name: 高定
 status: auto-draft
-sourceHash: e1deda25ab240922907e8fffefc0651341d3270a97f9d466bd1635af5e0473c0
+sourceHash: 6317f41aebc54dadf90b62734feaf71fe2ee0ee9e162c4d21e1d13e8f7b5b186
 ---
 
 # 高定（gaoding）
@@ -17,7 +17,8 @@ sourceHash: e1deda25ab240922907e8fffefc0651341d3270a97f9d466bd1635af5e0473c0
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e1deda25ab24`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6317f41aebc5`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

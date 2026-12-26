@@ -3,7 +3,7 @@ schema: 3
 id: sunquan_zhi
 name: 志孙权
 status: auto-draft
-sourceHash: 9c27a77047f05e44469c11af1a71cd8a11a43d66230db0a7ed5697e3d4ee3681
+sourceHash: f750be8032bc69d5f937fee245447bf799f7e6f46ff0aa8c183d2e8fcfe52b0e
 ---
 
 # 志孙权（sunquan_zhi）
@@ -17,7 +17,8 @@ sourceHash: 9c27a77047f05e44469c11af1a71cd8a11a43d66230db0a7ed5697e3d4ee3681
 - 合并形态数：1
 - 审校优先级：10（长文本技能：镇舷）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`9c27a77047f0`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f750be8032bc`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

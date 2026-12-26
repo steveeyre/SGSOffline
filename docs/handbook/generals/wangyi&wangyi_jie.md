@@ -3,7 +3,7 @@ schema: 3
 id: wangyi
 name: 王异 / 界王异
 status: auto-draft
-sourceHash: 51cb615217f0029bed79539a3091fe1683a4f7720b7600badd936c97ccae204e
+sourceHash: 800f596fa7bb6aa96a3987ef8be86a543a722fc2009853ecef57d8a046ecc333
 ---
 
 # 王异 / 界王异（wangyi）
@@ -17,7 +17,8 @@ sourceHash: 51cb615217f0029bed79539a3091fe1683a4f7720b7600badd936c97ccae204e
 - 合并形态数：2
 - 审校优先级：7（变体（界））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`51cb615217f0`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`800f596fa7bb`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -43,7 +44,7 @@ sourceHash: 51cb615217f0029bed79539a3091fe1683a4f7720b7600badd936c97ccae204e
 - 王异（wangyi） · `wangyi_zhenlie`（被动技（passive）；on_used_as_target）
   - 权威描述：当你成为其他角色使用【杀】或普通锦囊牌的目标后，你可以失去1点体力，令此牌对你无效，然后你弃置其一张牌。
   - 引用：实现 13 处（`src/engine/game-actions/respond-confirm.ts`×3、`src/engine/game-actions/card-play-tricks.ts`×2、`src/engine/game-actions/card-play.ts`×2 等 8 个文件）；AI 2 处（`src/engine/local-ai-play-candidates.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhenlie-aocai.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 秘计（wangyi_miji）
 
@@ -53,7 +54,7 @@ sourceHash: 51cb615217f0029bed79539a3091fe1683a4f7720b7600badd936c97ccae204e
 - 王异（wangyi） · `wangyi_miji`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以摸X张牌（X为你已损失的体力值），然后可以将等量的手牌交给其他角色。
   - 引用：实现 9 处（`src/engine/turn-end-phase.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-spec-optional-2.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

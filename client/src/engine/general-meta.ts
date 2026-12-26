@@ -125,7 +125,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     zhurong_jie: ['damage', 'control'],
     zhangzhaozhanghong_jie: ['support', 'control'],
     dongzhuo: ['tank', 'damage'],
-    pangtong: ['core', 'damage'],
+    pangtong_jie: ['core', 'damage'],
     yanliangwenchou_jie: ['damage', 'core'],
     zhoufei_jie: ['support', 'control'],
     bulianshi_jie: ['support'],
@@ -582,8 +582,8 @@ const SKILL_SYNERGY: Array<[string, string, number]> = [
     ['lvmeng_keji', 'wolong_huoji', 8],
     ['lvmeng_keji', 'guanyinping_xuehen', 8],
     // 属性传导（同角色）
-    ['pangtong_lianhuan', 'guanyinping_xuehen', 10],
-    ['pangtong_lianhuan', 'cenhun_lianhuo', 8],
+    ['pangtong_jie_lianhuan', 'guanyinping_xuehen', 10],
+    ['pangtong_jie_lianhuan', 'cenhun_lianhuo', 8],
     // 回复 → 良助摸牌
     ['huatuo_qingnang', 'sp_sunshangxiang_liangzhu', 10],
     // 手牌最多 → 骄恣加伤

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f841627dcdfb06240c827801df417d458fcb7d132830f499c4b87ed4ac72a47e",
+  "sourceHash": "ed715206286fdbc8bd758db5070600aca36945c2a7f921fe2f0e5b3b7bb8a72b",
   "group": {
     "id": "lusu_sp",
     "name": "SP鲁肃",
@@ -423,6 +423,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "SP鲁肃 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「赈济」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -479,7 +482,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: masu_jie
 name: 界马谡
 status: auto-draft
-sourceHash: d0da329a5c8243652af45aa7c5b3663de5883026e1272a245f9310be2c619643
+sourceHash: 2f0fb0a6cb3ae7d61f64d4a6229559b03d680a533087f697701c5919f68a6acf
 ---
 
 # 界马谡（masu_jie）
@@ -17,7 +17,8 @@ sourceHash: d0da329a5c8243652af45aa7c5b3663de5883026e1272a245f9310be2c619643
 - 合并形态数：1
 - 审校优先级：9（变体（界））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d0da329a5c82`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`2f0fb0a6cb3a`
 - 同族其他技能组（技能组不同，不合并）：[谋马谡（masu_mou）](../generals/masu_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

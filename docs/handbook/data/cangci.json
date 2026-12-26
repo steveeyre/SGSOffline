@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2b1ee1266da721089919682c53849a94887ba4c2978590c572e91dd8c4d9189f",
+  "sourceHash": "25622dd1b7b922ee44a36efaf077e646cc198f471ee3a68f93b889c8d711c9a6",
   "group": {
     "id": "cangci",
     "name": "仓慈",
@@ -503,6 +503,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「抑挫」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「抑挫」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -536,7 +539,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

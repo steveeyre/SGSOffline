@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bf2098ef4a0a95c558670fee31cd76bc8ef66922dff3e54e6122f3ab50163541",
+  "sourceHash": "4148eeada798c956f18b8f2c130627043eac6ebec37458b71047c255bb9a8c28",
   "group": {
     "id": "yanfuren",
     "name": "严夫人",
@@ -432,6 +432,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「保城」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
   ],
@@ -467,7 +470,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

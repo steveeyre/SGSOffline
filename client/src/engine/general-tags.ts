@@ -107,7 +107,7 @@ export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     zhaoyan: [1, 1, 5, 0, 5, 0, 8, 4, 9, 1], // 赵俨
     mazhong: [0, 3, 3, 0, 4, 0, 8, 4, 9, 2], // 马忠
     fuhuanghou_sp: [3, 2, 4, 1, 1, 0, 6, 5, 6, 5], // SP伏皇后
-    pangtong: [0, 3, 3, 2, 2, -1, 7, 3, 8, 3], // 谋庞统
+    pangtong_jie: [0, 3, 3, 2, 2, -1, 7, 3, 8, 3], // 界庞统
     chengong_sp: [4, 1, 3, 5, 0, 0, 5, 6, 5, 3], // SP陈宫
     guanping_jie: [0, 2, 4, 0, 4, 0, 7, 4, 4, 2], // 界关平
     lusu_shen: [0, 3, 1, 4, 0, 0, 7, 4, 9, 3], // 神鲁肃
@@ -643,6 +643,6 @@ export const TAG_SLOT_WEIGHTS: Readonly<Record<TagSlot, TagVector>> = {
 export const TAG_SOURCE = {
     rows: 574,
     slots: 13,
-    xlsxSha256: 'fc2d990305f17b7aa410d8a48f36ebde5e65b2c0b8665af373b49028adc4b4a3',
+    xlsxSha256: '7eaae45746e87af59c5feb1396b13692df934745b3fe6abab06d2396e1c79722',
 } as const
 

@@ -3,7 +3,7 @@ schema: 3
 id: yangqiu
 name: 阳球
 status: auto-draft
-sourceHash: 1449b3803f98f9d0dd32219cdacf800c995cf05c364e3ce9c34e6e855d4012bb
+sourceHash: 1382a76a07571dcfbbf66fd934e5315edc55de3e22c1e770dff459036b14f152
 ---
 
 # 阳球（yangqiu）
@@ -17,7 +17,8 @@ sourceHash: 1449b3803f98f9d0dd32219cdacf800c995cf05c364e3ce9c34e6e855d4012bb
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1449b3803f98`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1382a76a0757`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -6911,22 +6911,22 @@ export const GENERALS: GeneralDefinition[] = [
 
     // ── 直伤 · 属性传导（3 个）──
     {
-        id: 'pangtong', name: '谋庞统', maxHp: 3, gender: 'male', kingdom: 'shu',
+        id: 'pangtong_jie', name: '界庞统', maxHp: 3, gender: 'male', kingdom: 'shu',
         skills: [
             {
-                id: 'pangtong_lianhuan', name: '连环',
+                id: 'pangtong_jie_lianhuan', name: '连环',
                 description: '你可以将一张手牌当【铁索连环】使用或重铸。每回合限一次，一名角色首次对连环状态的目标使用牌时，你可以为此牌增加任意名处于连环状态的目标。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
-                id: 'pangtong_niepan', name: '涅槃',
+                id: 'pangtong_jie_niepan', name: '涅槃',
                 description: '限定技，出牌阶段或你处于濒死状态时，你可以弃置你区域里所有的牌，摸三张牌，将体力值回复至3点，复原武将牌，并获得技能“覆火”。',
                 type: SkillType.LIMITED, trigger: SkillTrigger.ON_DYING,
             },
         ],
         grantedSkills: [
             {
-                id: 'pangtong_fuhuo', name: '覆火',
+                id: 'pangtong_jie_fuhuo', name: '覆火',
                 description: '①当你造成或受到火焰伤害后，你摸一张牌；②你造成伤害时，可以改为造成等量的火焰伤害。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_DAMAGE_DEALT,
             },
@@ -8613,7 +8613,7 @@ export const GENERALS: GeneralDefinition[] = [
         ],
     },
     {
-        id: 'yangfeng_mou', name: '谋杨奉', maxHp: 3, gender: 'male', kingdom: 'qun',
+        id: 'yangfeng_mou', name: '谋杨奉', maxHp: 4, gender: 'male', kingdom: 'qun',
         skills: [
             {
                 id: 'yangfeng_mou_zhuobo', name: '逐波',
@@ -10091,7 +10091,7 @@ export const BRAWL_POOL_IDS: string[] = [
     'liuchen', 'yanliangwenchou_jie', 'diaochan_jie', 'huaxiong_jie', 'xiahourong', 'liyixiejing',
     'liubei_sp', 'yanfuren_sp', 'yanliang_xing',
     // 直伤 · 属性传导（3）
-    'pangtong', 'caimao', 'cenhun',
+    'pangtong_jie', 'caimao', 'cenhun',
     // 直伤 · 循环直伤（1）
     'wangjun_shan',
     // 控制 · 限制出牌（11）

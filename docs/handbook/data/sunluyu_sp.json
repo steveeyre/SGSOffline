@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9230e2379fb4e53312ed389f820545578ce12ec3fa4aefdc244b9f1b7e4ffdec",
+  "sourceHash": "accd11d4af2dc4aa92dda819dcc20c7ed77d0aaac93492800756132024e7f127",
   "group": {
     "id": "sunluyu_sp",
     "name": "SP孙鲁育",
@@ -552,6 +552,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「魅步」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「穆穆」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -594,7 +597,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

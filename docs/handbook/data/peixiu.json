@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "55d4ee8bf539348cab327b45c228d3422e25e31aedce2e6b9626458c13b5be45",
+  "sourceHash": "91e72982097f5878f99cc55c84245cf7424191629171a7a8f44e110641714422",
   "group": {
     "id": "peixiu",
     "name": "裴秀",
@@ -492,6 +492,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「行图」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「爵制」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -524,7 +527,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

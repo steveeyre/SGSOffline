@@ -3,7 +3,7 @@ schema: 3
 id: sunjian_shan
 name: 闪孙坚
 status: auto-draft
-sourceHash: 90b20f3009f63a5eba9df10c4206b1ae20c5b44c9ee17eba7998a4a24788aaa6
+sourceHash: 20626f378e56b7514e8c996155eccff1b9f6885701a5194639a8108712f99ece
 ---
 
 # 闪孙坚（sunjian_shan）
@@ -17,7 +17,8 @@ sourceHash: 90b20f3009f63a5eba9df10c4206b1ae20c5b44c9ee17eba7998a4a24788aaa6
 - 合并形态数：1
 - 审校优先级：11（变体（闪）；长文本技能：绝烈）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`90b20f3009f6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`20626f378e56`
 - 同族其他技能组（技能组不同，不合并）：[孙坚 / 界孙坚（sunjian）](../generals/sunjian&sunjian_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

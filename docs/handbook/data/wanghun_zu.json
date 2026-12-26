@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6774d80ed52bbc5ad27f2efc21ddbf85e0ea4bfac5acf608d789e0954fa1ae74",
+  "sourceHash": "95555f14042e91f5e98f2b3aaf6e207dfe571039f4f2bd604a3cee9b8fb864aa",
   "group": {
     "id": "wanghun_zu",
     "name": "族王浑",
@@ -670,6 +670,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
     "「抚循」的给牌/分配目标：给谁、给什么、自己至少留几张？",
@@ -706,7 +709,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

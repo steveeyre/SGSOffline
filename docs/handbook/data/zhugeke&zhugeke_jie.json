@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2ee8b3c929aa29d90342354c541e5389160baacc3407d9b312014a9cdcb475f5",
+  "sourceHash": "65909cc2af912f94685a522ee841c2e8772dabcc68c0ad7bd881b5ab51591ac2",
   "group": {
     "id": "zhugeke",
     "name": "诸葛恪 / 界诸葛恪",
@@ -922,6 +922,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「傲才」上的文本/数值不同（涉及 诸葛恪、界诸葛恪）：哪些操作可共用、哪些必须按形态分开？",
     "「傲才」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -961,7 +964,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1028713aad1120327c878ac4841a01ba5e938d2d2f30181296d25a4b1b5ec4cd",
+  "sourceHash": "896f2ddd2caee0dc9662a851f9aa25d67c779fd1b9c2564a3159fdbdc0684130",
   "group": {
     "id": "machao_shan",
     "name": "闪马超",
@@ -421,6 +421,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「追命」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「飏驹」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -472,7 +475,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

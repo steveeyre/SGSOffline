@@ -3,7 +3,7 @@ schema: 3
 id: ganning_sp
 name: SP甘宁
 status: auto-draft
-sourceHash: 27d6d3d5a8d208ccecec9eb9438d4e655a0ef4bad3e90faf9ee18d0fc62473e8
+sourceHash: 16f00141d03c68f6b8a52b22209d791f2225dcdb2a10048fb461379b8924e622
 ---
 
 # SP甘宁（ganning_sp）
@@ -16,14 +16,14 @@ sourceHash: 27d6d3d5a8d208ccecec9eb9438d4e655a0ef4bad3e90faf9ee18d0fc62473e8
 - 定位：控制 / 减少手牌
 - 合并形态数：1
 - 审校优先级：9（变体（SP））
-- 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`27d6d3d5a8d2`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：5 条操作逻辑
+- 本文件源哈希：`16f00141d03c`
 - 同族其他技能组（技能组不同，不合并）：[甘宁（ganning）](../generals/ganning.md)、[界甘宁（ganning_jie）](../generals/ganning_jie.md)、[神甘宁（ganning_shen）](../generals/ganning_shen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **使用时机 · 奇袭**：「奇袭」的限次/限定使用时机：什么局面值得交、什么局面应保留？
-- [ ] **发动时机 · 奇袭**：「奇袭」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/ganning_sp.json`。
 
 ## 成员一览
 
@@ -46,6 +46,18 @@ sourceHash: 27d6d3d5a8d208ccecec9eb9438d4e655a0ef4bad3e90faf9ee18d0fc62473e8
   - 权威描述：结束阶段，你可以使用X张本回合置入弃牌堆的【杀】（X为“奇袭”的可发动次数）。
   - 引用：实现 6 处（`src/engine/game-actions/zhugeliang-sp-skills.ts`×5、`src/engine/activation-preselect.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-21.ts`×2、`checks/engine/_checks-zhugeliang-sp.ts`×2）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 奇袭每回合初始限一次，结算期间每有一张黑色牌置入弃牌堆，本回合可发动次数+1；先多用黑牌过牌、弃置攒够次数，再集中拆迁。
+- 奇袭拆迁目标优先级：先破集火目标的防具、防御马与关键手牌；手牌多的人拆一张影响小，手牌少的人优先破防。
+- 发动时机：出牌阶段先拆关键防御再出杀；敌方握有桃、无懈时优先拆掉，避免关键救援被打断。
+- 奋威在结束阶段回收本回合置入弃牌堆的杀，数量等于奇袭可发动次数；回合内注意保留本回合用过的杀，不要提前打光。
+- 奇袭可用装备区黑牌发动；自身兼顾拆牌与进攻时，先留杀闪再拆，避免拆完空手挨集火。
+
+来源：[锦帆游侠甘宁拆迁思路（站点：三国杀官方社区）](https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1441545)
 
 ## 已内化通用口径（无需逐条确认）
 

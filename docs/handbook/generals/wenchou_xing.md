@@ -3,7 +3,7 @@ schema: 3
 id: wenchou_xing
 name: 星文丑
 status: auto-draft
-sourceHash: af5ad75ab774ef38a69a163665a6f318634f7a2fede7fe2b4435599c0bcfeae4
+sourceHash: f160b45a232bb761e9034cd6b47cbec8ad3feda14c3ecf197a1668dd3e01538f
 ---
 
 # 星文丑（wenchou_xing）
@@ -17,7 +17,8 @@ sourceHash: af5ad75ab774ef38a69a163665a6f318634f7a2fede7fe2b4435599c0bcfeae4
 - 合并形态数：1
 - 审校优先级：8（长文本技能：连战）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`af5ad75ab774`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f160b45a232b`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

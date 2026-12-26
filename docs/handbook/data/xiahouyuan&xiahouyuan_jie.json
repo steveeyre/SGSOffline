@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1af74d597d673562ad84c9ec8ea72f269079b8beb2747b8710d80dcd966178d2",
+  "sourceHash": "a50fb5fdd48e1d792b4f4510fc214905638fc60e420944e23d26eb3426c584b4",
   "group": {
     "id": "xiahouyuan",
     "name": "夏侯渊 / 界夏侯渊",
@@ -1011,6 +1011,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「神速」上的文本/数值不同（涉及 界夏侯渊、夏侯渊）：哪些操作可共用、哪些必须按形态分开？",
     "「神速」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -1057,7 +1060,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

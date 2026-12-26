@@ -3,7 +3,7 @@ schema: 3
 id: ruanji
 name: 阮籍
 status: auto-draft
-sourceHash: 1430088aa1b8129ec1a924e023155dee481226b5d13fa1d695b808754ffe3c3a
+sourceHash: b2796d1777a354276d13e7fd23557414f58cac32f63308bb7d625e01e8cbb799
 ---
 
 # 阮籍（ruanji）
@@ -17,7 +17,8 @@ sourceHash: 1430088aa1b8129ec1a924e023155dee481226b5d13fa1d695b808754ffe3c3a
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1430088aa1b8`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b2796d1777a3`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

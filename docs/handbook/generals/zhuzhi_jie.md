@@ -3,7 +3,7 @@ schema: 3
 id: zhuzhi_jie
 name: 界朱治
 status: auto-draft
-sourceHash: 7b1e003623e0195d5871eefcf9da81168668731f4323e5d737d0d4ad1d7d45a2
+sourceHash: 7708adf1a3dfc606727633421ffdc90230a8c453d1ddf25c820ca4c7ebe916ff
 ---
 
 # 界朱治（zhuzhi_jie）
@@ -17,7 +17,8 @@ sourceHash: 7b1e003623e0195d5871eefcf9da81168668731f4323e5d737d0d4ad1d7d45a2
 - 合并形态数：1
 - 审校优先级：9（变体（界）；长文本技能：安国）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7b1e003623e0`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7708adf1a3df`
 - 同族其他技能组（技能组不同，不合并）：[SP朱治（zhuzhi_sp）](../generals/zhuzhi_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -3,7 +3,7 @@ schema: 3
 id: zhurong_mou
 name: 谋祝融
 status: auto-draft
-sourceHash: f67a59af19598556a9ad49c09555a802f0be172901ceb60a7efdce57e78c8143
+sourceHash: 2eb396303a501de3fbef7dc0d701043859a922b900814c2b4ca860f04cbc75ff
 ---
 
 # 谋祝融（zhurong_mou）
@@ -17,7 +17,8 @@ sourceHash: f67a59af19598556a9ad49c09555a802f0be172901ceb60a7efdce57e78c8143
 - 合并形态数：1
 - 审校优先级：12（变体（谋）；无检查引用：牙镰）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f67a59af1959`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`2eb396303a50`
 - 同族其他技能组（技能组不同，不合并）：[SP祝融（zhurong_sp）](../generals/zhurong_sp.md)、[界祝融（zhurong_jie）](../generals/zhurong_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

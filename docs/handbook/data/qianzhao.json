@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7740b063e47d8ed1db75a82924d159efd76dd152ad95197bd335ae321a1086ee",
+  "sourceHash": "81f60c55accf3e644938304a0b9f93bd2d8e3f57950677f6410ef8d27d28ea68",
   "group": {
     "id": "qianzhao",
     "name": "牵招",
@@ -515,6 +515,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「威抚」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「威抚」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -552,7 +555,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

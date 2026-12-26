@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "707997486a63cb3a132869a057e8e77fe60debe4a477d9a2b972e1424c534415",
+  "sourceHash": "5908062e7fb009bbe49735facd3894482f2787f52d90a9b9651cd4bc20706302",
   "group": {
     "id": "jiangwei_sp",
     "name": "SP姜维",
@@ -398,6 +398,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「幽复」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「暗计」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
@@ -444,7 +447,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

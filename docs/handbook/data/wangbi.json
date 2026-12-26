@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1984e86f8ec9851725594dd1b5fe22fe13f661568b8e381323f5faa052ee202e",
+  "sourceHash": "8f242aabf14f675af6176d87efb83cdfdb9d2a13c059020262e62a68cf7770e3",
   "group": {
     "id": "wangbi",
     "name": "王必",
@@ -373,6 +373,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「指逆」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
   ],
@@ -407,7 +410,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

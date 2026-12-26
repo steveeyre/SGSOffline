@@ -3,7 +3,7 @@ schema: 3
 id: zhuran_jie
 name: 界朱然
 status: auto-draft
-sourceHash: 8b76046c0bf69144da00bde849444295008886b7e35a1663032357cece1c154e
+sourceHash: a0af453342d8b608df89b9d26c58ee8fa6ada5ddcd881daa1894f5b1e7147298
 ---
 
 # 界朱然（zhuran_jie）
@@ -17,7 +17,8 @@ sourceHash: 8b76046c0bf69144da00bde849444295008886b7e35a1663032357cece1c154e
 - 合并形态数：1
 - 审校优先级：7（变体（界））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8b76046c0bf6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a0af453342d8`
 - 同族其他技能组（技能组不同，不合并）：[谋朱然（zhuran_mou）](../generals/zhuran_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

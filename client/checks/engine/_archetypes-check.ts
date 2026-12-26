@@ -47,7 +47,7 @@ const EXPECTED_TAGS = { generals: 97, tags: 143 }
  * 主分类 / 顺序变动后按新表重算此常量：增删武将、改主分类或改武将 id 都会让它变，
  * 具体是哪一次变的不写在源码里，看 git log。
  */
-const PRIMARY_FINGERPRINT = '3d5eacb1'
+const PRIMARY_FINGERPRINT = '47649d18'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。

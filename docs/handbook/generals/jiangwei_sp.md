@@ -3,7 +3,7 @@ schema: 3
 id: jiangwei_sp
 name: SP姜维
 status: auto-draft
-sourceHash: 707997486a63cb3a132869a057e8e77fe60debe4a477d9a2b972e1424c534415
+sourceHash: 5908062e7fb009bbe49735facd3894482f2787f52d90a9b9651cd4bc20706302
 ---
 
 # SP姜维（jiangwei_sp）
@@ -17,7 +17,8 @@ sourceHash: 707997486a63cb3a132869a057e8e77fe60debe4a477d9a2b972e1424c534415
 - 合并形态数：1
 - 审校优先级：9（变体（SP））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`707997486a63`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5908062e7fb0`
 - 同族其他技能组（技能组不同，不合并）：[姜维 / 界姜维（jiangwei）](../generals/jiangwei&jiangwei_jie.md)、[谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

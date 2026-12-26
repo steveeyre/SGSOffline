@@ -3,7 +3,7 @@ schema: 3
 id: zhangfei
 name: 张飞 / 界张飞
 status: auto-draft
-sourceHash: 415ecc16aefa1b656de6f7fd2f7013c9438e0fb56be1e086cb4f9647b9e766b2
+sourceHash: ce400dc9ce86d013e6dfdf5aa9b5b2884563169a18e865a0aa598427411be85e
 ---
 
 # 张飞 / 界张飞（zhangfei）
@@ -16,14 +16,14 @@ sourceHash: 415ecc16aefa1b656de6f7fd2f7013c9438e0fb56be1e086cb4f9647b9e766b2
 - 定位：菜刀 / 多刀
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`415ecc16aefa`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`ce400dc9ce86`
 - 同族其他技能组（技能组不同，不合并）：[SP张飞（zhangfei_sp）](../generals/zhangfei_sp.md)、[谋张飞（zhangfei_mou）](../generals/zhangfei_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「咆哮」上的文本/数值不同（涉及 界张飞、张飞）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **使用时机 · 替身**：「替身」的限次/限定使用时机：什么局面值得交、什么局面应保留？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhangfei.json`。
 
 ## 成员一览
 
@@ -42,7 +42,7 @@ sourceHash: 415ecc16aefa1b656de6f7fd2f7013c9438e0fb56be1e086cb4f9647b9e766b2
 - 张飞（zhangfei） · `zhangfei_paoxiao`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，你使用【杀】不计入次数限制。
   - 引用：实现 11 处（`src/engine/general-meta.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/base.ts`×1 等 7 个文件）；AI 13 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×3、`src/engine/ai-forecast.ts`×2 等 7 个文件）；检查 10 处（`checks/engine/_checks-skills-1.ts`×3、`checks/modes/_checks-oddity.ts`×3、`checks/engine/_checks-engine-rules.ts`×1 等 6 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 替身（zhangfei_tishen）
 
@@ -50,6 +50,20 @@ sourceHash: 415ecc16aefa1b656de6f7fd2f7013c9438e0fb56be1e086cb4f9647b9e766b2
   - 权威描述：限定技，准备阶段，你可以将体力回复至体力上限，摸以此法回复的体力值数张牌。
   - 引用：实现 7 处（`src/engine/turn-start-phase.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1 等 5 个文件）；AI 2 处（`src/engine/local-ai.ts`×2）；检查 7 处（`checks/engine/_checks-spec-optional-23.ts`×3、`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-skills-3b.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 咆哮：使用杀无次数限制，但出杀不是锁定的；没有杀/距离/补牌时不要把所有杀一次打光，蓄爆等包养或收人头更赚。
+- 界张飞咆哮：杀被闪抵消后，本回合下一次杀伤害+1；第一刀被闪可继续追击，也可先杀有闪的队友/防具队友触发加伤，再用加伤杀打敌方核心；注意加伤只在本回合。
+- 替身（限定技）：准备阶段回复体力至上限并摸回复值数张牌；尽量掉2~3血后发动，别满血空开；1血濒危或急需手牌击杀时也必须开；上回合结束后的体力影响替身收益。
+- 武器与距离：张飞摸牌白且怕断距离，丈八蛇矛、诸葛连弩、方天画戟很重要；没有杀/蓄爆时别随便挂武器，防被拆顺借刀。
+- 配合与安全：和刘备/曹叡/郭嘉等给牌/卖血将配合；4血无防御，替身没交前有威慑，但别真把自己卖进对方斩杀线，留桃/闪。
+- 标张飞没有替身，纯靠蓄杀+包养打一波；一波打不下来或手牌被限制就很难再起。
+- 有酒时先酒杀再连续出杀；方天画戟可在最后一张手牌为杀时多目标。
+
+来源：[当阳怒吼——张飞/界张飞（三国杀十周年）](http://sanguosha.game.360.cn/211282862/211290422/211374732.html)、[张飞标准版与界限突破攻略（3DM手游）](https://shouyou.3dmgame.com/gl/50810.html)
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9c27a77047f05e44469c11af1a71cd8a11a43d66230db0a7ed5697e3d4ee3681",
+  "sourceHash": "f750be8032bc69d5f937fee245447bf799f7e6f46ff0aa8c183d2e8fcfe52b0e",
   "group": {
     "id": "sunquan_zhi",
     "name": "志孙权",
@@ -461,6 +461,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「镇舷」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
   ],
@@ -491,7 +494,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

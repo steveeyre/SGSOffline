@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "74a3887c336b4725f2daa55e61a17dfa4738ed8886622b5c1fcb07fb28a6b5ef",
+  "sourceHash": "80e8d72560ad8a59c7411f85b29af2e0d01e1834f3fde9cac270fac00496976a",
   "group": {
     "id": "zhuji",
     "name": "朱绩",
@@ -601,6 +601,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「竭逐」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「竭逐」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -649,7 +652,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

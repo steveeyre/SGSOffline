@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c36c9413c1f56ebf5295e469a8fd54f78415034816687f5bf5f2b90a43519af2",
+  "sourceHash": "ee524e78700733732c610b53b2b91ff7f4079baabe5fcd212a791478b15fe9e4",
   "group": {
     "id": "xunguan_zu",
     "name": "族荀灌",
@@ -582,6 +582,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「遁迹」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「云影」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -620,7 +623,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

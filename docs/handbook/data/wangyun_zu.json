@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f9cd0af0de5cfac7a6b0cdd303965bb93248346aa066dba419350160a2ca601b",
+  "sourceHash": "ca04de18c04ead2b85550370d22279d855f515cb9fbc93bfbd30a279487b2c34",
   "group": {
     "id": "wangyun_zu",
     "name": "族王允",
@@ -630,6 +630,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
     "「解悬」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -667,7 +670,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

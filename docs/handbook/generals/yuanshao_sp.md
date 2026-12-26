@@ -3,7 +3,7 @@ schema: 3
 id: yuanshao_sp
 name: SP袁绍
 status: auto-draft
-sourceHash: 250b6e09c9180b61d6765ec4b96b1b065324498f40b654d99ba22f6f3df4a039
+sourceHash: 92a6828f59b44301f5b77e7f2d28be6116ee5de3a7c3e4ad09e56f4e2c8d061f
 ---
 
 # SP袁绍（yuanshao_sp）
@@ -17,7 +17,8 @@ sourceHash: 250b6e09c9180b61d6765ec4b96b1b065324498f40b654d99ba22f6f3df4a039
 - 合并形态数：1
 - 审校优先级：17（变体（SP）；无检查引用：会盟；无检查引用：雄望）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`250b6e09c918`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`92a6828f59b4`
 - 同族其他技能组（技能组不同，不合并）：[界袁绍（yuanshao_jie）](../generals/yuanshao_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a8d5cd2d78777d49b81777d10b9c547a841a11b72b2e75d0363df2371974a066",
+  "sourceHash": "c0bca9db30637ea3c99cbb79ea7c57c9ffa8e9fff2bcb7d1604854ac14852eef",
   "group": {
     "id": "zhuzhi_sp",
     "name": "SP朱治",
@@ -537,6 +537,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「安国」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「安国」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -578,7 +581,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

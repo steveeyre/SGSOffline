@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8b76046c0bf69144da00bde849444295008886b7e35a1663032357cece1c154e",
+  "sourceHash": "a0af453342d8b608df89b9d26c58ee8fa6ada5ddcd881daa1894f5b1e7147298",
   "group": {
     "id": "zhuran_jie",
     "name": "界朱然",
@@ -356,6 +356,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「胆守」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「胆守」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -394,7 +397,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -74,23 +74,23 @@ import {
 import { kongchengBlocksTarget } from '../target-predicates'
 
 
-/** 覆火②（谋庞统）：造成伤害时可改为等量火焰伤害 */
+/** 覆火②（界庞统）：造成伤害时可改为等量火焰伤害 */
 export const respondPangtongFuhuoConvert: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const fuhuoAttacker = state.generals[(ctx.pangtong_fuhuo_attackerIndex as number) ?? -1]
-    const fuhuoTarget = state.generals[(ctx.pangtong_fuhuo_targetIndex as number) ?? -1]
-    const pangtong_fuhuo_amount = (ctx.pangtong_fuhuo_amount as number) ?? 1
-    const pangtong_fuhuo_cardId = ctx.pangtong_fuhuo_cardId as string | undefined
-    const pangtong_fuhuo_opts = (ctx.pangtong_fuhuo_opts as DamageOpts | undefined) ?? {}
+    const fuhuoAttacker = state.generals[(ctx.pangtong_jie_fuhuo_attackerIndex as number) ?? -1]
+    const fuhuoTarget = state.generals[(ctx.pangtong_jie_fuhuo_targetIndex as number) ?? -1]
+    const pangtong_jie_fuhuo_amount = (ctx.pangtong_jie_fuhuo_amount as number) ?? 1
+    const pangtong_jie_fuhuo_cardId = ctx.pangtong_jie_fuhuo_cardId as string | undefined
+    const pangtong_jie_fuhuo_opts = (ctx.pangtong_jie_fuhuo_opts as DamageOpts | undefined) ?? {}
     if (!fuhuoAttacker?.alive || !fuhuoTarget?.alive) return
     if (String(data.action ?? '') === 'confirm') {
         addLog(state, `【${getGeneralName(fuhuoAttacker)}】【覆火】将此伤害改为火焰伤害`)
-        dealDamage(state, fuhuoAttacker, fuhuoTarget, pangtong_fuhuo_amount, pangtong_fuhuo_cardId,
-            { ...pangtong_fuhuo_opts, nature: 'fire' })
+        dealDamage(state, fuhuoAttacker, fuhuoTarget, pangtong_jie_fuhuo_amount, pangtong_jie_fuhuo_cardId,
+            { ...pangtong_jie_fuhuo_opts, nature: 'fire' })
         return
     }
-    dealDamage(state, fuhuoAttacker, fuhuoTarget, pangtong_fuhuo_amount, pangtong_fuhuo_cardId, pangtong_fuhuo_opts)
+    dealDamage(state, fuhuoAttacker, fuhuoTarget, pangtong_jie_fuhuo_amount, pangtong_jie_fuhuo_cardId, pangtong_jie_fuhuo_opts)
 }
 
 
@@ -483,16 +483,16 @@ export const respondSunshaoYidian: ResponseHandler = (state, general, pending, d
 export const respondPangtongLianhuan: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const cardId = ctx.pangtong_lianhuan_cardId as string | undefined
-    const caster = state.generals[(ctx.pangtong_lianhuan_casterIndex as number) ?? -1]
-    const base = [...((ctx.pangtong_lianhuan_baseTargets as number[] | undefined) ?? [])]
+    const cardId = ctx.pangtong_jie_lianhuan_cardId as string | undefined
+    const caster = state.generals[(ctx.pangtong_jie_lianhuan_casterIndex as number) ?? -1]
+    const base = [...((ctx.pangtong_jie_lianhuan_baseTargets as number[] | undefined) ?? [])]
     const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
     if (!cardId || !caster?.alive) return
     const card = caster.hand.find(c => c.id === cardId)
     if (!card) return
     const resume = (targetIndices: number[]) => handleUseCardImpl(state, caster.playerId, {
         cardId, targetIndices,
-        extra: { ...((ctx.pangtong_lianhuan_extra as Record<string, unknown> | undefined) ?? {}), __lianhuanResume: true },
+        extra: { ...((ctx.pangtong_jie_lianhuan_extra as Record<string, unknown> | undefined) ?? {}), __lianhuanResume: true },
     } as IntentUseCard)
     const picked = [...new Set((data.targetIndices as number[] | undefined) ?? [])]
         .filter(i => candidates.includes(i))
@@ -911,13 +911,13 @@ export const respondWankangSlash: ResponseHandler = (state, general, pending, da
 // ─────────────────────────────────────────────────────────────
 // 本模块实现的响应处理器：模块求值时自登记（原集中在 skill-wiring.ts）
 // ─────────────────────────────────────────────────────────────
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_fuhuo_convert', respondPangtongFuhuoConvert)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_jie_fuhuo_convert', respondPangtongFuhuoConvert)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xizheng_danyi', respondDanyi)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xizheng_wenkan', respondWenkanChoice)
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'tianfeng_shi_sijian_target', respondTianfengSijianTarget)
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'lisu_kuizhu', respondLisuKuizhuTarget)
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'lisu_kuizhu_damage', respondLisuKuizhuDamage)
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_lianhuan', respondPangtongLianhuan)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_jie_lianhuan', respondPangtongLianhuan)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wuyan_lanjiang_ask', respondWuyanLanjiangAsk)
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'lvfan_diaodu', respondLvfanDiaoduTarget)
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'sunshao_bizheng', respondSunshaoBizhengTarget)

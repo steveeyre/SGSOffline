@@ -3,7 +3,7 @@ schema: 3
 id: yufan
 name: 虞翻 / 界虞翻
 status: auto-draft
-sourceHash: 840f78f87d7956080cf2e8770a67d380ee5227f16e1a7a7e2b4082c2e3b74568
+sourceHash: c3f85c9606425f89554a06ed7c4f5b4227ae4e9efd4c2ac8fb00445cf436d517
 ---
 
 # 虞翻 / 界虞翻（yufan）
@@ -17,7 +17,8 @@ sourceHash: 840f78f87d7956080cf2e8770a67d380ee5227f16e1a7a7e2b4082c2e3b74568
 - 合并形态数：2
 - 审校优先级：9（变体（界））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`840f78f87d79`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c3f85c960642`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -44,7 +45,7 @@ sourceHash: 840f78f87d7956080cf2e8770a67d380ee5227f16e1a7a7e2b4082c2e3b74568
 - 虞翻（yufan） · `yufan_zongxuan`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当你的牌因弃置而置入弃牌堆时，你可以将其中若干张牌置于牌堆顶。
   - 引用：实现 3 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-1b.ts`×5、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 直言（yufan_zhiyan）
 
@@ -54,7 +55,7 @@ sourceHash: 840f78f87d7956080cf2e8770a67d380ee5227f16e1a7a7e2b4082c2e3b74568
 - 虞翻（yufan） · `yufan_zhiyan`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以令一名角色摸一张牌并展示之，若此牌为装备牌，其使用此牌并回复1点体力。
   - 引用：实现 5 处（`src/engine/game-actions/respond-target-pick.ts`×2、`src/engine/turn-end-phase.ts`×2、`src/engine/game-actions/respond-confirm.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-core.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ## 已内化通用口径（无需逐条确认）
 

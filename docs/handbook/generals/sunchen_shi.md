@@ -3,7 +3,7 @@ schema: 3
 id: sunchen_shi
 name: 势孙綝
 status: auto-draft
-sourceHash: 732edba6b57e54ea80c11c30aa9f36a5cc10aa44069bd8747224ceb8716074f9
+sourceHash: 4711bf785c4e14397c4cbde95ab04277d8f8c2bd43816375303244d1791e4945
 ---
 
 # 势孙綝（sunchen_shi）
@@ -17,7 +17,8 @@ sourceHash: 732edba6b57e54ea80c11c30aa9f36a5cc10aa44069bd8747224ceb8716074f9
 - 合并形态数：1
 - 审校优先级：11（变体（势）；长文本技能：戮连）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`732edba6b57e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4711bf785c4e`
 - 同族其他技能组（技能组不同，不合并）：[孙綝（sunchen）](../generals/sunchen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

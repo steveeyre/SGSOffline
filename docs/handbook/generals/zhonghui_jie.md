@@ -3,7 +3,7 @@ schema: 3
 id: zhonghui_jie
 name: 界钟会
 status: auto-draft
-sourceHash: 0331183872247ffae29868c2f7cce71ac322a0326c771a0c02a87e7d00014450
+sourceHash: 2f72562a16c20e36804b5f90ef9575eb4a6044e5a6d0adc6e92890d0abb3901e
 ---
 
 # 界钟会（zhonghui_jie）
@@ -17,7 +17,8 @@ sourceHash: 0331183872247ffae29868c2f7cce71ac322a0326c771a0c02a87e7d00014450
 - 合并形态数：1
 - 审校优先级：9（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`033118387224`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`2f72562a16c2`
 - 同族其他技能组（技能组不同，不合并）：[族钟会（zhonghui_zu）](../generals/zhonghui_zu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "adf5f14eb8bab05d11314b0cdb46ff15b18d7d63edb7fc4608225bb4a3c1de6f",
+  "sourceHash": "d3e01c0f91b099c7b0a51226197de7d01968e8704e64f3d4707f56ead5797256",
   "group": {
     "id": "xuhuang_xing",
     "name": "星徐晃",
@@ -272,6 +272,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「治严」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「治严」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -301,7 +304,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1a91b41fd54d98588254144fd0913476c9ea22cc06089b7a0e915d4d514dc2ae",
+  "sourceHash": "110d63b1272f13cc91f676764a24a2b7f2162359632b92236736399ac42e820e",
   "group": {
     "id": "yujin_jie",
     "name": "界于禁",
@@ -391,6 +391,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「镇军」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
   ],
@@ -436,7 +439,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

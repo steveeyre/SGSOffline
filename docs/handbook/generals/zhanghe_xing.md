@@ -3,7 +3,7 @@ schema: 3
 id: zhanghe_xing
 name: 星张郃
 status: auto-draft
-sourceHash: 39df342a8b21961343a72fa67001b3d9b29c64606bac60d9aaa2c0f6157cbb0a
+sourceHash: 0a9d8ea27fa16841ef48e7106be685dc8aed20b56764fd072fe201f097231dde
 ---
 
 # 星张郃（zhanghe_xing）
@@ -17,7 +17,8 @@ sourceHash: 39df342a8b21961343a72fa67001b3d9b29c64606bac60d9aaa2c0f6157cbb0a
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`39df342a8b21`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`0a9d8ea27fa1`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

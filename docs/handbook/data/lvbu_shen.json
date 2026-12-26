@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5bcebd094913b09d3976857cfd7e4ca27574f0a40b5e28b15200916ebf92a42f",
+  "sourceHash": "fe5a008a00bd3fe52242384ca1d327e88265c093e39b24773aef805b5aad4c6d",
   "group": {
     "id": "lvbu_shen",
     "name": "神吕布",
@@ -763,6 +763,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「狂暴」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「无谋」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -822,7 +825,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

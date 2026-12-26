@@ -7,6 +7,7 @@
  */
 import { Faction, GameState } from 'sgsoffline-shared'
 import { addLog, resetActedFlags } from '../../engine/game-state'
+import { triggerRoundEndHooks, triggerRoundStartHooks } from '../../engine/round-hooks'
 
 export interface TdSeatMeta {
     star: number
@@ -64,9 +65,15 @@ export function nextTdSeat(
 
 /** 所有存活单位各行动过一次 = 一个新轮次 */
 export function bumpTdRound(state: GameState): void {
-    state.roundState.roundNumber++
-    state.roundState.turnsThisRound = 0
+    const rs = state.roundState
+    // 与爬塔 / 统率三军 / 4v4 等共用同一份轮末清单
+    if ((rs.roundNumber ?? 0) > 0) triggerRoundEndHooks(state)
+    rs.roundNumber++
+    // 塔防同样由这里推进 roundSerial，turn-start-phase 对本变体跳过按座位重复自增
+    state.roundSerial = (state.roundSerial ?? 0) + 1
+    rs.turnsThisRound = 0
     resetActedFlags(state, Faction.WARM)
     resetActedFlags(state, Faction.COOL)
-    addLog(state, `═══ 第 ${state.roundState.roundNumber} 轮开始 ═══`)
+    triggerRoundStartHooks(state)
+    addLog(state, `═══ 第 ${rs.roundNumber} 轮开始 ═══`)
 }

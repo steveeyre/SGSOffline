@@ -3,7 +3,7 @@ schema: 3
 id: pangtong_sp
 name: SP庞统
 status: auto-draft
-sourceHash: 5441d40a0d279c673e55eced7965e8affacf0aab5944fde410f21f17c0011a2f
+sourceHash: b77126c720e06fe529fb0c48bb767f8c6be79e4fd76ff81671c7c8e658a71df0
 ---
 
 # SP庞统（pangtong_sp）
@@ -17,8 +17,9 @@ sourceHash: 5441d40a0d279c673e55eced7965e8affacf0aab5944fde410f21f17c0011a2f
 - 合并形态数：1
 - 审校优先级：11（变体（SP））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5441d40a0d27`
-- 同族其他技能组（技能组不同，不合并）：[神庞统（pangtong_shen）](../generals/pangtong_shen.md)、[谋庞统（pangtong）](../generals/pangtong.md)
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b77126c720e0`
+- 同族其他技能组（技能组不同，不合并）：[神庞统（pangtong_shen）](../generals/pangtong_shen.md)、[界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 

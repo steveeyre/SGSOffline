@@ -117,7 +117,7 @@ export const GENERAL_IMAGE: Record<string, string> = {
     guanyinping: '/generals/guanyinping.webp',
     zhurong_jie: '/generals/zhurong_jie.webp',
     liushan_jie: '/generals/liushan_jie.webp',
-    pangtong: '/generals/pangtong.webp',
+    pangtong_jie: '/generals/pangtong_jie.webp',
     zhugeliang_jie: '/generals/zhugeliang_jie.webp',
     zhugeliang_sp: '/generals/zhugeliang_sp.webp',
     zhangfei_jie: '/generals/zhangfei_jie.webp',

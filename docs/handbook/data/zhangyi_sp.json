@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d3ad54e05ccfbbed8b7cd7a85888adb3fd4345b55adb577ba77e29505f6051d2",
+  "sourceHash": "e304b7550993116b9475232fac3ba18c0c5283343ed8f05f52edb94cfbbd5643",
   "group": {
     "id": "zhangyi_sp",
     "name": "SP张翼",
@@ -468,6 +468,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "SP张翼 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「殿军」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -511,7 +514,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

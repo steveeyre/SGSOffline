@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8a853f5570102b9a45b1c90708fc1bcda17fd158b5f397db86b5757abc754e2d",
+  "sourceHash": "f3984097a476bd9ecc5fec5cdab9c1bae7c9337ba5a71d40adc47416c2686979",
   "group": {
     "id": "lvlingqi",
     "name": "吕玲绮",
@@ -379,6 +379,9 @@
     }
   ],
   "advancedItems": [],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [],
   "commonTopicIds": [
     "focus-fire",
@@ -408,7 +411,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

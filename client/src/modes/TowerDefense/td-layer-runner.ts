@@ -14,10 +14,11 @@ import {
     type BattleResult,
     type BattleSession,
 } from '../Roguelike/roguelike-battle'
-import { TACTICS, tacticEffects } from '../Roguelike/roguelike-run'
+import { TACTICS, makeConsumableCard, tacticEffects } from '../Roguelike/roguelike-run'
 import { runSelfPlayStep } from '../../engine/selfplay-step'
 import { attachTdSeats, markTdBattle } from './td-turn'
 import { tdDifficultyModifiers } from './td-tables'
+import { TD_ENEMY_EQUIPMENT_POOL } from './td-cards'
 import { TD_FLOOR_LABEL, type TdBattleKind, type TdFloor } from './td-types'
 import type { TdUnit, TdFighter } from './td-battle'
 
@@ -65,14 +66,24 @@ export function orderSeatsBySpeed(units: TdUnit[]): TdUnit[] {
 }
 
 /** 把这场对局里所有还没回到牌堆的牌收回来，保证层间张数守恒 */
-function collectDeck(state: GameState): Card[] {
-    const out: Card[] = [...state.deck, ...state.discard]
+export function collectTdBattleDeck(state: GameState, excludeIds: Set<string> = new Set()): Card[] {
+    const out: Card[] = []
+    const pushCard = (card: Card | undefined) => {
+        if (!card || excludeIds.has(card.id)) return
+        // 木牛流马等宝物下面压着的牌也是公有牌堆的一部分：收回来时拆成独立牌，避免丢牌或重复计数
+        const under = card.underCards ?? []
+        if (under.length > 0) {
+            for (const c of under) pushCard(c)
+            card.underCards = []
+        }
+        out.push(card)
+    }
+    for (const card of [...state.deck, ...state.discard]) pushCard(card)
     for (const g of state.generals) {
-        out.push(...g.hand)
-        out.push(...g.judgeZone)
-        for (const slot of ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const) {
-            const card = (g.equip as unknown as Record<string, Card | undefined>)[slot]
-            if (card) out.push(card)
+        for (const card of [...g.hand, ...g.judgeZone]) pushCard(card)
+        const equip = g.equip as unknown as Record<string, Card | undefined>
+        for (const slot of ['weapon', 'armor', 'plus_horse', 'minus_horse', 'treasure'] as const) {
+            pushCard(equip[slot])
         }
     }
     return out
@@ -143,6 +154,26 @@ export function beginTdLayerBattle(input: TdLayerInput): TdLayerHandoff {
     // 难度 4：精英 / 首领层多给敌方一条随机战法
     const extra = mods.eliteBossExtraTactic && kind !== 'normal' ? extraEnemyTactic(input.seed) : ''
 
+    // 敌人构筑：精英 / 首领单位自带的战法与开局装备落到引擎参数
+    const enemyTacticLabels: string[] = []
+    for (const u of enemyOrder) {
+        for (const key of u.tacticKeys) {
+            const label = TACTICS.find(t => t.key === key)?.label
+            if (label && ENEMY_TACTICS[label] && !enemyTacticLabels.includes(label)) enemyTacticLabels.push(label)
+        }
+    }
+    if (extra && !enemyTacticLabels.includes(extra)) enemyTacticLabels.push(extra)
+    const enemyEquip: { index: number; card: Card }[] = []
+    const tempEquipIds = new Set<string>()
+    for (const [i, u] of enemyOrder.entries()) {
+        if (!u.equipName) continue
+        const poolEntry = TD_ENEMY_EQUIPMENT_POOL.find(e => e.name === u.equipName)
+        const card = poolEntry ? makeConsumableCard(poolEntry.key) : undefined
+        if (!card) continue
+        enemyEquip.push({ index: i, card })
+        tempEquipIds.add(card.id)
+    }
+
     // 难度 5：首领战封印我方一个技能（只影响本场，不改战场上的记录）
     const sealed = mods.sealOneSkillAtBoss && kind === 'boss' ? sealOneSkill(allyOrder) : null
     const allySkills = allyOrder.map(u =>
@@ -159,7 +190,8 @@ export function beginTdLayerBattle(input: TdLayerInput): TdLayerHandoff {
         enemyExtraHand: mods.enemyStartHand,
         enemyExtraDraw: mods.enemyDraw,
         enemyExtraMaxHp: mods.enemyMaxHp,
-        enemyTactics: extra ? [extra] : [],
+        enemyTactics: enemyTacticLabels,
+        enemyEquip,
         maxRounds: 40,
         victory: KILL_VICTORY,
         tactic: tacticEffects(tacticLabels),
@@ -180,7 +212,7 @@ export function beginTdLayerBattle(input: TdLayerInput): TdLayerHandoff {
 
     return {
         session,
-        enemyTactics: extra ? [extra] : [],
+        enemyTactics: enemyTacticLabels,
         settle: (result: BattleResult) => {
             const allyHp: Record<string, number> = {}
             allyOrder.forEach((u, i) => {
@@ -191,7 +223,7 @@ export function beginTdLayerBattle(input: TdLayerInput): TdLayerHandoff {
             const enemyAlive = enemyOrder.filter((u, i) => enemyGenerals[i]?.alive).map(u => u.uid)
             return {
                 result,
-                deck: collectDeck(state),
+                deck: collectTdBattleDeck(state, tempEquipIds),
                 allyHp,
                 allyAlive,
                 enemyAlive,

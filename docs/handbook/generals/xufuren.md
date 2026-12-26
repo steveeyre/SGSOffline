@@ -3,7 +3,7 @@ schema: 3
 id: xufuren
 name: 徐夫人
 status: auto-draft
-sourceHash: 3aa6122aadb4e64a412942d856a0b9b717a8551e9760871afab67b31463bf260
+sourceHash: 1f04eed2d5fec11587ac3d762c28dfe0d220651285b93a2e0bab5d3ccf0b3197
 ---
 
 # 徐夫人（xufuren）
@@ -17,7 +17,8 @@ sourceHash: 3aa6122aadb4e64a412942d856a0b9b717a8551e9760871afab67b31463bf260
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3aa6122aadb4`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1f04eed2d5fe`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "17ff50d2d8dff35bfcf3b0c8b93fa2c0964b3634615fa9be7ddb33136445252e",
+  "sourceHash": "5104249b613075e6f571385d44d9f8b448bc323070acc11f6393ab0cc89291c5",
   "group": {
     "id": "wenyang",
     "name": "文鸯",
@@ -696,6 +696,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「却敌」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「却敌」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -742,7 +745,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

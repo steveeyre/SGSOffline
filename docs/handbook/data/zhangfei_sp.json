@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3d0d29cc0f402c48be9c855a257675444f12ff28608213e8da2a4e53a3fb6a42",
+  "sourceHash": "0d411668e826ecc93456606125464da554d157d183add57414ae29163c03516b",
   "group": {
     "id": "zhangfei_sp",
     "name": "SP张飞",
@@ -433,6 +433,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「暴喝」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「暴喝」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -486,7 +489,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

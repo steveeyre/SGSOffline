@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_jing
 name: 赵云-竞 / SP赵云
 status: auto-draft
-sourceHash: 5b8c15035c619364ad3f7b1d2b395d9176fedd4e40cbc6b2ce5e0d08282f1f17
+sourceHash: 4adbadf93c91dd1196150be0a790f28c12d817e3ec714060ec80ce8a11cb4205
 ---
 
 # 赵云-竞 / SP赵云（zhaoyun_jing）
@@ -17,7 +17,8 @@ sourceHash: 5b8c15035c619364ad3f7b1d2b395d9176fedd4e40cbc6b2ce5e0d08282f1f17
 - 合并形态数：2
 - 审校优先级：7（变体（竞）；变体（SP））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5b8c15035c61`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`4adbadf93c91`
 - 同族其他技能组（技能组不同，不合并）：[赵云（zhaoyun）](../generals/zhaoyun.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

@@ -2276,11 +2276,11 @@ export function handleUseSkillImpl(
             return useCaseSimayiShenZhiheng(caseArgs)
 
         // ── 连环（庞统）：一张手牌当【铁索连环】
-        case 'pangtong_lianhuan':
+        case 'pangtong_jie_lianhuan':
             return useCasePangtongLianhuan(caseArgs)
 
         // ── 涅槃（庞统）：出牌阶段主动发动限定技
-        case 'pangtong_niepan':
+        case 'pangtong_jie_niepan':
             return useCasePangtongNiepan(caseArgs)
         // ── 双雄（界颜良文丑）：与弃置牌颜色不同的手牌当【决斗】
         case 'yanliang_shuangxiong':

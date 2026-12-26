@@ -12,6 +12,8 @@ import { runRoguelikeBattle } from '../../../src/modes/Roguelike/roguelike-battl
 import { type MapNode, nodeById } from '../../../src/modes/Roguelike/roguelike-map'
 import {
     applyBattleResult,
+    beginInitialTactic,
+    chooseTactic,
     clearPending,
     continueDuel,
     createRun,
@@ -124,6 +126,9 @@ function fightNode(run: RunState, node: MapNode, spec: BattleSpec, step: number,
 function play(): Record<string, unknown> {
     const started = Date.now()
     const run = createRun(seed, difficulty)
+    // 与交互开局对齐：先抽初始战法三选一，非交互直接落第一项（否则批量永远少一个战法）
+    beginInitialTactic(run)
+    chooseTactic(run, 0)
     const battles: BattleRecord[] = []
     let steps = 0
     let actStep = 0

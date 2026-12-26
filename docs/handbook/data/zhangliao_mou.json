@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fc6aa908edcbce1ab75f251183dd3048e46b19c95437c0d13bc8da970dde8869",
+  "sourceHash": "f7842cbe905409ae95f7fa65352ba4e8bf7eb540dd15ea3f8338483bb58dc2fc",
   "group": {
     "id": "zhangliao_mou",
     "name": "谋张辽",
@@ -432,6 +432,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「登锋」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「登锋」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -489,7 +492,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

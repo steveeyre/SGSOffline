@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "732edba6b57e54ea80c11c30aa9f36a5cc10aa44069bd8747224ceb8716074f9",
+  "sourceHash": "4711bf785c4e14397c4cbde95ab04277d8f8c2bd43816375303244d1791e4945",
   "group": {
     "id": "sunchen_shi",
     "name": "势孙綝",
@@ -527,6 +527,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「逆固」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「逆固」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -569,7 +572,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

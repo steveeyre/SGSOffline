@@ -3,7 +3,7 @@ schema: 3
 id: liuzan
 name: 留赞
 status: auto-draft
-sourceHash: e864536d4026c960af1ef322917449881bb809aaa0f5a93bcb906cd832890862
+sourceHash: 13b0d38f53559fcdcc39c8be40c1489289d599a3edbf004d29aa04500f5d39ef
 ---
 
 # 留赞（liuzan）
@@ -17,7 +17,8 @@ sourceHash: e864536d4026c960af1ef322917449881bb809aaa0f5a93bcb906cd832890862
 - 合并形态数：1
 - 审校优先级：9（无检查引用：奋音）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e864536d4026`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`13b0d38f5355`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

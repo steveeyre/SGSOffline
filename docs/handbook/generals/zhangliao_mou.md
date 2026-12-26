@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao_mou
 name: 谋张辽
 status: auto-draft
-sourceHash: fc6aa908edcbce1ab75f251183dd3048e46b19c95437c0d13bc8da970dde8869
+sourceHash: f7842cbe905409ae95f7fa65352ba4e8bf7eb540dd15ea3f8338483bb58dc2fc
 ---
 
 # 谋张辽（zhangliao_mou）
@@ -17,7 +17,8 @@ sourceHash: fc6aa908edcbce1ab75f251183dd3048e46b19c95437c0d13bc8da970dde8869
 - 合并形态数：1
 - 审校优先级：7（变体（谋））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`fc6aa908edcb`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f7842cbe9054`
 - 同族其他技能组（技能组不同，不合并）：[张辽 / 界张辽（zhangliao）](../generals/zhangliao&zhangliao_jie.md)、[闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)、[神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

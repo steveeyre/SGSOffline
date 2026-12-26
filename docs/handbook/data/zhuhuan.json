@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "477ffc04c4c910dac0f59d99128cc06e3db62b7ed573c44962c0526c44303807",
+  "sourceHash": "00adcdfb7e1df73887acd040ca9840ccefd8c28c3383b777588bb011e1586f52",
   "group": {
     "id": "zhuhuan",
     "name": "界朱桓",
@@ -394,6 +394,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「平寇」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -426,7 +429,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

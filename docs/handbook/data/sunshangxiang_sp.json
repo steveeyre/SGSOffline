@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9454ad056b55e3d42cbf6d7959bd74c316fe024dac4f3870355e824fb49af845",
+  "sourceHash": "9aadc2fc3ba2c8bd971eabe54f8abfef312e37f501731670a476aa7491362602",
   "group": {
     "id": "sunshangxiang_sp",
     "name": "SP孙尚香",
@@ -460,6 +460,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「良助」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -498,7 +501,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

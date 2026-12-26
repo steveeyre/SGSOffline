@@ -3,7 +3,7 @@ schema: 3
 id: xiaoqiao
 name: 小乔 / 界小乔
 status: auto-draft
-sourceHash: 42b6b029bfac7c2917042a6171f77ba38d1fa5e8d5f13b0c5e8ffafead29b72e
+sourceHash: 30d5610416c72f79dca298e09a3b571129c791d626a8de7eb8504405fdbd3777
 ---
 
 # 小乔 / 界小乔（xiaoqiao）
@@ -16,15 +16,13 @@ sourceHash: 42b6b029bfac7c2917042a6171f77ba38d1fa5e8d5f13b0c5e8ffafead29b72e
 - 定位：辅助 / 受伤补牌
 - 合并形态数：2
 - 审校优先级：11（变体（界）；长文本技能：天香）
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`42b6b029bfac`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`30d5610416c7`
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「天香、红颜」上的文本/数值不同（涉及 界小乔、小乔）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **卖血安全线 · 天香**：「天香」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
-- [ ] **代价取舍 · 天香**：「天香」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-- [ ] **转化优先级 · 红颜**：「红颜」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xiaoqiao.json`。
 
 ## 成员一览
 
@@ -43,7 +41,7 @@ sourceHash: 42b6b029bfac7c2917042a6171f77ba38d1fa5e8d5f13b0c5e8ffafead29b72e
 - 小乔（xiaoqiao） · `xiaoqiao_tianxiang`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害时，你可以弃置一张♥手牌并选择一名其他角色。若如此做，你将此伤害转移给该角色，然后其摸X张牌（X为该角色已损失的体力值）。
   - 引用：实现 9 处（`src/engine/game-actions/xiaoqiao-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-common.ts`×1 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-ai.ts`×4、`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-engine-rules.ts`×1 等 5 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 红颜（xiaoqiao_hongyan）
 
@@ -53,7 +51,21 @@ sourceHash: 42b6b029bfac7c2917042a6171f77ba38d1fa5e8d5f13b0c5e8ffafead29b72e
 - 界小乔（xiaoqiao_jie） · `xiaoqiao_jie_hongyan`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，你的♠牌视为♥牌。游戏开始时，你选择获得其他男性角色的一个含颜色或花色的技能。
   - 引用：实现 9 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/setup.ts`×2、`src/engine/hand-tendency.ts`×2 等 6 个文件）；AI 3 处（`src/engine/ai-synergy.ts`×2、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-4b.ts`×2、`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-skills-4.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 天香首要用途是转移伤害：优先弹给敌方集火目标，或弹给已损失体力多且能靠摸牌/卖血获益的队友（郭嘉等）。
+- 不要无脑天香：把伤害转给满血敌人通常只让其摸1张，适合配合酒杀补刀；对方残血且有桃或卖血收益时，要算清是否在帮对手过牌。
+- 红颜：黑桃视为红桃，黑桃牌可当红桃牌用于天香，也提高判定为红桃的概率；火攻等需要看花色的场景要记得黑桃会按红桃展示。
+- 卖血安全线：1血时只要手里有红桃手牌也能发动天香挡伤害；体力流失（如张春华）不能发动天香，不要把它当卖血收益。
+- 形态差异：标/界小乔天香结算不同，界小乔可选择令目标失去1体力并获得弃牌，或令其受到来源1点伤害后摸牌；按目标是否卖血将/是否残血选择分支。
+- 天香刷牌优先找残血队友（2体力队友最佳），其次找卖血将、获得牌便能发动技能的队友或手牌利用率高的队友。
+- 尽量保持红桃手牌过回合；铁索连环可把自己和集火对象连上，配合属性伤害与天香打输出。
+
+来源：[小乔技能解析与使用技巧（4399手游网）](https://a.4399.cn/gl/35079123_83975.html)、[小乔使用技巧（三国杀官方社区）](https://club.sanguosha.com/young/forum.php?goto=findpost&mod=redirect&pid=12859206&ptid=700684)
 
 ## 已内化通用口径（无需逐条确认）
 

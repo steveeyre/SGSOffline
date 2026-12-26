@@ -3,7 +3,7 @@ schema: 3
 id: zhouchu
 name: 周处
 status: auto-draft
-sourceHash: 67b7d26cef6f4e3a2389e3e53b03d65c74b32f3b8cfb2834e20f520213d1ea1c
+sourceHash: fbc436fd421cb6202e7da532ff57863ae1a90bc3ab1b48764eb3c645785191f7
 ---
 
 # 周处（zhouchu）
@@ -17,7 +17,8 @@ sourceHash: 67b7d26cef6f4e3a2389e3e53b03d65c74b32f3b8cfb2834e20f520213d1ea1c
 - 合并形态数：1
 - 审校优先级：13（无检查引用：善断；长文本技能：善断）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`67b7d26cef6f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`fbc436fd421c`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

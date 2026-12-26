@@ -3,7 +3,7 @@ schema: 3
 id: gongsunzan_sp
 name: SP公孙瓒
 status: auto-draft
-sourceHash: 6efc1f1aaca9484b656ca05bebf21775af5ba2ff1622245c1c8434914baaa4a3
+sourceHash: c90ae6c850da5d5758aad2de8549fef2ca49d582c2766d1cca17d0a6dde86532
 ---
 
 # SP公孙瓒（gongsunzan_sp）
@@ -17,7 +17,8 @@ sourceHash: 6efc1f1aaca9484b656ca05bebf21775af5ba2ff1622245c1c8434914baaa4a3
 - 合并形态数：1
 - 审校优先级：5（变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`6efc1f1aaca9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c90ae6c850da`
 - 同族其他技能组（技能组不同，不合并）：[谋公孙瓒（gongsunzan_mou）](../generals/gongsunzan_mou.md)、[公孙瓒（gongsunzan）](../generals/gongsunzan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

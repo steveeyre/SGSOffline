@@ -467,8 +467,8 @@ export function handleSkillActivateConfirm(
         // ── 矜谨（SP秦朗）：调整手牌上限后，由伤害来源选择弃置张数
         case 'qinlang_sp_jinjin':
             return confirmCaseQinlangSpJinjin({ state, targetGeneral, pending, data, ctx, action, name })
-        // ── 涅槃（谋庞统）：限定技，弃置区域内所有牌，摸两张，体力回复至2点，复原武将牌并修改【连环】
-        case 'pangtong_niepan':
+        // ── 涅槃（界庞统）：限定技，弃置区域内所有牌，摸两张，体力回复至2点，复原武将牌并修改【连环】
+        case 'pangtong_jie_niepan':
             resolvePangtongNiepan(state, targetGeneral)
             return
         // ── 激昂（孙策 / 界孙策）：使用或被指定为红色【杀】/【决斗】的目标后摸一张牌

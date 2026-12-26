@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5b57ad2c27cdeb8a42977f3cd4d294624c08fda94a4b67de9df3dd094b838ad6",
+  "sourceHash": "67d852f8c6761d1161126267ccbf739929566755705ab79694144c24adc4c786",
   "group": {
     "id": "zhujun_shan",
     "name": "闪朱儁",
@@ -437,6 +437,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「拒降」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「拒降」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -479,7 +482,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

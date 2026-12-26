@@ -3,7 +3,7 @@ schema: 3
 id: weizi
 name: 卫兹
 status: auto-draft
-sourceHash: 34516e4ebba61eea97479a64cadc797405be33567acec3637dfab39257216e55
+sourceHash: 82bd816f967385a7195d81d5ea01fa9c44817647ab9911744a089ae2faf771fa
 ---
 
 # 卫兹（weizi）
@@ -17,7 +17,8 @@ sourceHash: 34516e4ebba61eea97479a64cadc797405be33567acec3637dfab39257216e55
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`34516e4ebba6`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`82bd816f9673`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

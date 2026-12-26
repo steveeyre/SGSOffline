@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d5c2fcdd152ec172d5a168b341be3932b785d5cc6cf595c6f85bb407a1776408",
+  "sourceHash": "6b2cdbafe304d060f2071dcaca611d05684e85d22c6bbb0e2c7d3c88feae789e",
   "group": {
     "id": "zhuran_mou",
     "name": "谋朱然",
@@ -500,6 +500,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「镇御」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「截路」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -538,7 +541,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

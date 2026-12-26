@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cfe0e5e41ec4fda72e70e15b8e2e46adeb918fbc4dcec436a7ae5f166bac95ef",
+  "sourceHash": "3d48b5566e1be8ed2945006533a6066009a6648d71f284b65312901f76ba795a",
   "group": {
     "id": "zhanghe_sp",
     "name": "SP张郃",
@@ -297,6 +297,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「周旋」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -337,7 +340,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

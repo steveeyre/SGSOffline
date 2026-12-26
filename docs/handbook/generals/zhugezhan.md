@@ -3,7 +3,7 @@ schema: 3
 id: zhugezhan
 name: 诸葛瞻
 status: auto-draft
-sourceHash: 3ebe92c67aff1f66972924897bdfa3c2497ad6ad16043ddf123fa6906a8bf6fd
+sourceHash: 20d3f88068e531b90ddf8b7ced9a3384f301ec2dd023e760b0fc40686cbe34b5
 ---
 
 # 诸葛瞻（zhugezhan）
@@ -17,7 +17,8 @@ sourceHash: 3ebe92c67aff1f66972924897bdfa3c2497ad6ad16043ddf123fa6906a8bf6fd
 - 合并形态数：1
 - 审校优先级：9（长文本技能：罪论；无检查引用：父荫）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`3ebe92c67aff`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`20d3f88068e5`
 - 同族其他技能组（技能组不同，不合并）：[族诸葛瞻（zhugezhan_zu）](../generals/zhugezhan_zu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

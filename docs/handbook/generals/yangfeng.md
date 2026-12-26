@@ -3,7 +3,7 @@ schema: 3
 id: yangfeng
 name: 杨奉
 status: auto-draft
-sourceHash: 9ad56aecdb3f578fb095e4b674e54277ab9d3cd76c4e45e503bda367a88d004a
+sourceHash: 5af85cca7df9abc9c2b3adf4c97b596f3743074e13f3253fd99637841eca653f
 ---
 
 # 杨奉（yangfeng）
@@ -17,7 +17,8 @@ sourceHash: 9ad56aecdb3f578fb095e4b674e54277ab9d3cd76c4e45e503bda367a88d004a
 - 合并形态数：1
 - 审校优先级：10（长文本技能：威命）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`9ad56aecdb3f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5af85cca7df9`
 - 同族其他技能组（技能组不同，不合并）：[谋杨奉（yangfeng_mou）](../generals/yangfeng_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

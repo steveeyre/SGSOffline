@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "eef5f670e61955402f33e9d19ec60d46494fca5d5fb432ef13033209f7f4a5df",
+  "sourceHash": "508d2f6135d096ec156ad47ad33967322806b7603a434a02c75dd68905d554ad",
   "group": {
     "id": "zhonghui_zu",
     "name": "族钟会",
@@ -688,6 +688,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「迂志」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「迂志」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -733,7 +736,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

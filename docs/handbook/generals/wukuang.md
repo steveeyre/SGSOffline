@@ -3,7 +3,7 @@ schema: 3
 id: wukuang
 name: 吴匡
 status: auto-draft
-sourceHash: ec80b37f3b4ad04fd8c1fd9e547727cf3a43a5d49884aa1cebcb4d9590a2eeda
+sourceHash: 526c3ef08fb22a13869aac7f95aa93012f96a089a1fc7b6502de1b9fbeda2406
 ---
 
 # 吴匡（wukuang）
@@ -17,7 +17,8 @@ sourceHash: ec80b37f3b4ad04fd8c1fd9e547727cf3a43a5d49884aa1cebcb4d9590a2eeda
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ec80b37f3b4a`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`526c3ef08fb2`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: yanliangwenchou_jie
 name: 界颜良文丑
 status: auto-draft
-sourceHash: 79f3a43453b748225ac2784590cd31645e6f7a5b0c58adb7f95c641710a987dc
+sourceHash: 02f09440ee55057a2e39a06aad8cfcb45c27c448d3b849774733473dc42dac31
 ---
 
 # 界颜良文丑（yanliangwenchou_jie）
@@ -17,7 +17,8 @@ sourceHash: 79f3a43453b748225ac2784590cd31645e6f7a5b0c58adb7f95c641710a987dc
 - 合并形态数：1
 - 审校优先级：5（变体（界））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`79f3a43453b7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`02f09440ee55`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

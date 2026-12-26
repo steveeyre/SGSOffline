@@ -3,7 +3,7 @@ schema: 3
 id: xiahoushi
 name: 界夏侯氏
 status: auto-draft
-sourceHash: cf3df53a4b247045131e0de989f351957ce7e6704fa6d4b8502adcd02d8b019d
+sourceHash: 3dc3f06e2ea8e84f1d1ed0aa756593dc33074dc10491e35356c8b3181b812147
 ---
 
 # 界夏侯氏（xiahoushi）
@@ -17,7 +17,8 @@ sourceHash: cf3df53a4b247045131e0de989f351957ce7e6704fa6d4b8502adcd02d8b019d
 - 合并形态数：1
 - 审校优先级：10（变体（界）；无检查引用：燕语）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`cf3df53a4b24`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`3dc3f06e2ea8`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: yanghu
 name: 羊祜
 status: auto-draft
-sourceHash: 8a65f14f97124211f00f4aba509a1d4f331b39fbfdc222bfc4ec698b0bc136d6
+sourceHash: a10e282372c1bef98b5f5af5af703e122dfc16aa24405bc19ff416e866fd969d
 ---
 
 # 羊祜（yanghu）
@@ -17,7 +17,8 @@ sourceHash: 8a65f14f97124211f00f4aba509a1d4f331b39fbfdc222bfc4ec698b0bc136d6
 - 合并形态数：1
 - 审校优先级：16（无检查引用：怀远；无检查引用：德彰）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8a65f14f9712`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`a10e282372c1`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

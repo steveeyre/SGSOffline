@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2c3ec3a6e9a74e8f394dde78d926478b6de58feccc3677261b57e3864eb03026",
+  "sourceHash": "d2ad1102a8bb9ea5f1a5e0c91f7e590571cfed4a589d52d358b48dfcc9e07dac",
   "group": {
     "id": "xujing_sp",
     "name": "SP许靖",
@@ -360,6 +360,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「赏誉」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「才瑕」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -401,7 +404,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4b8d1d9b716637e0cf848045c217af13a5bca27870c1db0bcf1d184fe928f2ed",
+  "sourceHash": "3ea3a788feac28fc93b126b5ed32791e180974462ab2561832f58592e36f523c",
   "group": {
     "id": "liufeng_sp",
     "name": "SP刘封",
@@ -286,6 +286,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「怀兵」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
   ],
@@ -325,7 +328,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

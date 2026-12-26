@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "840f78f87d7956080cf2e8770a67d380ee5227f16e1a7a7e2b4082c2e3b74568",
+  "sourceHash": "c3f85c9606425f89554a06ed7c4f5b4227ae4e9efd4c2ac8fb00445cf436d517",
   "group": {
     "id": "yufan",
     "name": "虞翻 / 界虞翻",
@@ -959,6 +959,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「纵玄、直言」上的文本/数值不同（涉及 界虞翻、虞翻）：哪些操作可共用、哪些必须按形态分开？",
     "「纵玄」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
@@ -999,7 +1002,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

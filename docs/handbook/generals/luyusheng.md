@@ -3,7 +3,7 @@ schema: 3
 id: luyusheng
 name: 陆郁生
 status: auto-draft
-sourceHash: 0ba03540dfcdb8f4c2d5a81e17907b251f7161a1da950900a156f5b24fe976b2
+sourceHash: 7dcf47428d092482852b10309c3cfb0af68e4632e05783e00f12a327054c1d86
 ---
 
 # 陆郁生（luyusheng）
@@ -17,7 +17,8 @@ sourceHash: 0ba03540dfcdb8f4c2d5a81e17907b251f7161a1da950900a156f5b24fe976b2
 - 合并形态数：1
 - 审校优先级：9（无检查引用：藏心）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0ba03540dfcd`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`7dcf47428d09`
 - 同族其他技能组（技能组不同，不合并）：[族陆郁生（luyusheng_zu）](../generals/luyusheng_zu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

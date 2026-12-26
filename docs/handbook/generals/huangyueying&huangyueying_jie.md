@@ -3,7 +3,7 @@ schema: 3
 id: huangyueying
 name: 黄月英 / 界黄月英
 status: auto-draft
-sourceHash: a79592ef743b09765649f9c2241d32551efef48c3b1a32c631daa92da13fd130
+sourceHash: af008963bd0675e1e10cc00ad05614719b266dd1de155d9a89bee845daa53fba
 ---
 
 # 黄月英 / 界黄月英（huangyueying）
@@ -16,16 +16,14 @@ sourceHash: a79592ef743b09765649f9c2241d32551efef48c3b1a32c631daa92da13fd130
 - 定位：牌差 / 多摸牌
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`a79592ef743b`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`af008963bd06`
 - 同族其他技能组（技能组不同，不合并）：[谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「集智、奇才」上的文本/数值不同（涉及 界黄月英、黄月英）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **代价取舍 · 集智**：「集智」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-- [ ] **补牌分配 · 集智**：「集智」补牌后的资源分配：优先给谁、自己留多少防御？
-- [ ] **代价取舍 · 奇才**：「奇才」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huangyueying.json`。
 
 ## 成员一览
 
@@ -44,7 +42,7 @@ sourceHash: a79592ef743b09765649f9c2241d32551efef48c3b1a32c631daa92da13fd130
 - 黄月英（huangyueying） · `huangyueying_jizhi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用一张非延时锦囊牌时，你可以摸一张牌。
   - 引用：实现 13 处（`src/engine/game-actions/damage.ts`×3、`src/engine/game-actions/jiangwei-sp-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 10 个文件）；AI 4 处（`src/engine/ai-synergy.ts`×2、`src/engine/ai-keep.ts`×1、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-skills-1.ts`×7、`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 奇才（huangyueying_qicai）
 
@@ -54,7 +52,21 @@ sourceHash: a79592ef743b09765649f9c2241d32551efef48c3b1a32c631daa92da13fd130
 - 黄月英（huangyueying） · `huangyueying_qicai`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，你使用锦囊牌无距离限制。
   - 引用：实现 18 处（`src/engine/game-actions/card-play-tricks.ts`×3、`src/engine/game-actions/huangyueying-skills.ts`×2、`src/engine/game-actions/respond.ts`×2 等 11 个文件）；AI 9 处（`src/engine/local-ai-play.ts`×6、`src/engine/ai-play-skill-offers.ts`×1、`src/engine/local-ai-play-candidates.ts`×1 等 4 个文件）；检查 1 处（`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 集智爆发：每使用一张非转化锦囊摸1张，先用无中/顺手/铁索重铸等低风险锦囊滚雪球，再决定是否用关键锦囊；手里锦囊越多越要留防御牌，别为了过牌把闪/桃全打光。
+- 当前集智版本：使用非转化锦囊摸1；若摸到的是基本牌，可视情况弃置该基本牌令本回合手牌上限+1，防御压力大/手牌溢出时用，缺杀闪时优先保留基本牌。
+- 奇才：使用锦囊无距离限制，顺手/兵粮可跨距离控关键目标；界黄月英的防具被其他角色弃置时取消，优先装备八卦/仁王/藤甲等防具，不怕被拆。
+- 锦囊不要乱用：无懈要留给关键锦囊；顺手/过河拆桥优先拆敌方核心防具/距离/桃闪；铁索重铸可当集智过牌，也可连环敌方核心配合属性伤害。
+- 3血脆皮：手牌上限低，爆发后容易空城被集火；回合外至少留闪/桃/无懈，没有防御牌时宁可少用一张锦囊。
+- 集智是滚雪球技能：先用容易产生收益的锦囊，再用杀/装备收尾；手牌溢出时优先处理多余锦囊而不是弃掉闪桃。
+- 界黄月英防具被拆无效，可更大胆地挂防具；但仍怕强命和体力流失。
+
+来源：[黄月英使用攻略（三国杀官方社区）](https://club.sanguosha.com/thread-67058-1-1.html)、[界黄月英玩法介绍（三国杀移动版官网）](https://www.sanguosha.cn/pc/hero-detail-203.html)
 
 ## 已内化通用口径（无需逐条确认）
 

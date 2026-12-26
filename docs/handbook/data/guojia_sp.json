@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c35d5e5b74c13f125ac5b5c07f156d80d4862528a4d27f65b827c65e57b51064",
+  "sourceHash": "b2c26ba6e8311ce6d635f4fe75e8ea257a6030a6f18a19f694147805526b61a9",
   "group": {
     "id": "guojia_sp",
     "name": "SP郭嘉",
@@ -427,26 +427,49 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "代价取舍",
-      "skill": "先谋",
-      "text": "「先谋」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
+      "title": "谋郭嘉攻略（三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2712994",
+      "rules": [
+        "先谋状态：开局通常选阳，阳状态观看牌堆顶五张并获得至多X张，未拿满X张可保留遗计；阴状态观看一名角色手牌并弃置至多X张，弃牌数达到X会触发闪电判定，尽量少于X避免自伤。",
+        "先谋的X为本回合失去的牌数：本回合可适度多用牌/卖牌提高X，但不要把防御牌打空；回合结束时才结算，需提前规划。",
+        "论世：保持黑红手牌数量相等，把多余颜色的牌用掉或转化，以便把一张手牌当不可响应的无懈可击保护队友或打断关键锦囊。",
+        "遗计：通过阳状态获得后，受伤摸2并分配至多2张，优先给核心队友补防御/关键牌。"
+      ],
+      "covers": [
+        "代价取舍",
+        "补牌分配"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "先谋",
-      "text": "「先谋」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "谋郭嘉调整与打法分析（哔哩哔哩）",
+      "source": "https://www.bilibili.com/video/BV1cDWMeLEqt/",
+      "rules": [
+        "22排位常见循环：自己回合用牌后发动先谋阳过牌并拿遗计，队友回合靠遗计递牌，再用先谋阴拆对手，注意手牌颜色结构维持论世。"
+      ],
+      "covers": []
     }
   ],
-  "reviewQuestions": [
-    "「先谋」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-    "「先谋」补牌后的资源分配：优先给谁、自己留多少防御？"
+  "guideRules": [
+    "先谋状态：开局通常选阳，阳状态观看牌堆顶五张并获得至多X张，未拿满X张可保留遗计；阴状态观看一名角色手牌并弃置至多X张，弃牌数达到X会触发闪电判定，尽量少于X避免自伤。",
+    "先谋的X为本回合失去的牌数：本回合可适度多用牌/卖牌提高X，但不要把防御牌打空；回合结束时才结算，需提前规划。",
+    "论世：保持黑红手牌数量相等，把多余颜色的牌用掉或转化，以便把一张手牌当不可响应的无懈可击保护队友或打断关键锦囊。",
+    "遗计：通过阳状态获得后，受伤摸2并分配至多2张，优先给核心队友补防御/关键牌。",
+    "22排位常见循环：自己回合用牌后发动先谋阳过牌并拿遗计，队友回合靠遗计递牌，再用先谋阴拆对手，注意手牌颜色结构维持论世。"
   ],
+  "guideSources": [
+    {
+      "title": "谋郭嘉攻略（三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2712994"
+    },
+    {
+      "title": "谋郭嘉调整与打法分析（哔哩哔哩）",
+      "source": "https://www.bilibili.com/video/BV1cDWMeLEqt/"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "focus-fire",
@@ -492,7 +515,31 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": [
+      {
+        "title": "谋郭嘉攻略（三国杀官方社区）",
+        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2712994",
+        "rules": [
+          "先谋状态：开局通常选阳，阳状态观看牌堆顶五张并获得至多X张，未拿满X张可保留遗计；阴状态观看一名角色手牌并弃置至多X张，弃牌数达到X会触发闪电判定，尽量少于X避免自伤。",
+          "先谋的X为本回合失去的牌数：本回合可适度多用牌/卖牌提高X，但不要把防御牌打空；回合结束时才结算，需提前规划。",
+          "论世：保持黑红手牌数量相等，把多余颜色的牌用掉或转化，以便把一张手牌当不可响应的无懈可击保护队友或打断关键锦囊。",
+          "遗计：通过阳状态获得后，受伤摸2并分配至多2张，优先给核心队友补防御/关键牌。"
+        ],
+        "covers": [
+          "代价取舍",
+          "补牌分配"
+        ]
+      },
+      {
+        "title": "谋郭嘉调整与打法分析（哔哩哔哩）",
+        "source": "https://www.bilibili.com/video/BV1cDWMeLEqt/",
+        "rules": [
+          "22排位常见循环：自己回合用牌后发动先谋阳过牌并拿遗计，队友回合靠遗计递牌，再用先谋阴拆对手，注意手牌颜色结构维持论世。"
+        ],
+        "covers": []
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

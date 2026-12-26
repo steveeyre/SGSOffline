@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5441d40a0d279c673e55eced7965e8affacf0aab5944fde410f21f17c0011a2f",
+  "sourceHash": "b77126c720e06fe529fb0c48bb767f8c6be79e4fd76ff81671c7c8e658a71df0",
   "group": {
     "id": "pangtong_sp",
     "name": "SP庞统",
@@ -549,6 +549,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「过论」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「过论」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -582,10 +585,10 @@
       ]
     },
     {
-      "id": "pangtong",
-      "name": "谋庞统",
+      "id": "pangtong_jie",
+      "name": "界庞统",
       "memberIds": [
-        "pangtong"
+        "pangtong_jie"
       ]
     }
   ],
@@ -596,7 +599,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

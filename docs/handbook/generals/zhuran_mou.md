@@ -3,7 +3,7 @@ schema: 3
 id: zhuran_mou
 name: 谋朱然
 status: auto-draft
-sourceHash: d5c2fcdd152ec172d5a168b341be3932b785d5cc6cf595c6f85bb407a1776408
+sourceHash: 6b2cdbafe304d060f2071dcaca611d05684e85d22c6bbb0e2c7d3c88feae789e
 ---
 
 # 谋朱然（zhuran_mou）
@@ -17,7 +17,8 @@ sourceHash: d5c2fcdd152ec172d5a168b341be3932b785d5cc6cf595c6f85bb407a1776408
 - 合并形态数：1
 - 审校优先级：14（变体（谋）；无检查引用：镇御）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d5c2fcdd152e`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6b2cdbafe304`
 - 同族其他技能组（技能组不同，不合并）：[界朱然（zhuran_jie）](../generals/zhuran_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

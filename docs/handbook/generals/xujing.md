@@ -3,7 +3,7 @@ schema: 3
 id: xujing
 name: 许靖
 status: auto-draft
-sourceHash: f1adc724ac343090194f7388e5db0d830a3f7b497ef41b024666e5b9e9c73b08
+sourceHash: 36e919614c53392788ce09c91382651b91c22aaf7ad67c012a1b1f666b853d9a
 ---
 
 # 许靖（xujing）
@@ -17,7 +17,8 @@ sourceHash: f1adc724ac343090194f7388e5db0d830a3f7b497ef41b024666e5b9e9c73b08
 - 合并形态数：1
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f1adc724ac34`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`36e919614c53`
 - 同族其他技能组（技能组不同，不合并）：[SP许靖（xujing_sp）](../generals/xujing_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

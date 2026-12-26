@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "10e30a7fd23fe11fa8f559fe183751a97374b9bd59b58b4ba79f86f6d76fb6bf",
+  "sourceHash": "079d794cdf9db579a3ecc9b1327dc1711a06ab09d3b0a97a571586bfc5438a84",
   "group": {
     "id": "zhujun",
     "name": "朱儁",
@@ -240,6 +240,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「摧破」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -271,7 +274,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

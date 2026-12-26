@@ -1,7 +1,7 @@
 /**
  * 操作坞注册表检查：`pages/game/dock/respond/` 下的响应块与注册表必须自洽。
  *
- * 背景：这 58 个块原来是 `GamePage.tsx` 里 2,254 行并列 JSX，兜底块（出牌/放弃）靠**手写清单**
+ * 背景：这些响应块原来是 `GamePage.tsx` 里 2,254 行并列 JSX，兜底块（出牌/放弃）靠**手写清单**
  * 排除掉所有专属类型。新增一个专属块却忘了补清单，就会出现两层按钮同时亮——这种错
  * 类型系统看不出来、构建也通过，只有玩到那个技能才暴露。拆成注册表后，把这条约束写成检查：
  *
@@ -29,8 +29,13 @@ const claimed = new Map<string, string[]>()
 for (const file of files) {
     if (file === fallbackFile) continue
     const text = readFileSync(join(dir, file), 'utf8')
-    const guardEnd = text.indexOf('return')
-    const guard = guardEnd < 0 ? text : text.slice(0, guardEnd)
+    // 守卫必须从导出组件函数里找起：块文件顶部可能有带 return 的小工具函数，
+    // 直接从全文件第一个 return 截断会把组件的 ResponseType 守卫整段漏掉。
+    // 去掉注释后再找首个 return：注释里写「提前 return」或工具函数里的 return 都不能截断组件守卫。
+    const stripped = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    const fnStart = stripped.indexOf('export function')
+    const guardEnd = stripped.indexOf('return', fnStart < 0 ? 0 : fnStart)
+    const guard = guardEnd < 0 ? stripped : stripped.slice(0, guardEnd)
     const types = new Set([...guard.matchAll(/ResponseType\.(\w+)/g)].map((m) => m[1]))
     for (const type of types) {
         const list = claimed.get(type) ?? []
@@ -51,6 +56,15 @@ check(
     '同一询问类型只有一个块认领',
     duplicated.length === 0,
     duplicated.map(([type, list]) => `${type}: ${list.join(' / ')}`).join('；')
+)
+
+/** 不属于操作坞响应块、由血战面板自己处理的类型 */
+const NON_RESPOND_BLOCK_HANDLED = new Set(['BLOODY_REPLACE_GENERAL', 'BLOODY_KEEP_HAND'])
+const unclaimed = [...handled].filter((t) => !claimed.has(t) && !NON_RESPOND_BLOCK_HANDLED.has(t))
+check(
+    'handled-types 里的每个类型都有响应块认领',
+    unclaimed.length === 0,
+    `无块认领：${unclaimed.join(', ')}（从块守卫里删掉类型会让兜底块也跳过它，界面直接空白）`
 )
 
 // index.ts：导入数、数组元素数、文件数三者对齐

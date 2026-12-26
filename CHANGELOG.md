@@ -27440,3 +27440,277 @@ ode scripts/run-engine-checks.mjs checks/engine/_checks-guojia-sp.ts：33 条全
 
 - `node scripts/run-engine-checks.mjs checks/repo/_ledger-recurrence-check.ts`、`checks/repo/_round-basis-check.ts`、`checks/repo/_handbook-check.ts`：全部通过。
 - `checks/engine/_variant-check.ts`、`_checks-mou-mashu-huangyueying-20261226.ts`、`_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+
+### 2026-12-26 F-1023 基建：新増 4v4 / 血战到底批量自对弈入口（selfplay:four / selfplay:bloody）
+
+#### 修复前现象
+
+- `scripts/batch-selfplay.mjs` 只驱动经典模式 `_batch-game.ts`，4v4 与血战到底虽然有完整 AI 对局断言，但没有批量入口，无法用种子段扩样排查卡死/超时/拒绝动作。
+
+#### 改动位置
+
+- `client/scripts/batch-selfplay.mjs`：新增 `--mode=classic|four|bloody`（默认 classic），透传给单局入口并按模式命名默认产物目录；4v4/血战分支给出对应的单局复跑命令；`--generals` / `--patch` 在非 classic 模式下拒绝并说明。
+- `client/checks/engine/_batch-game.ts`：4v4 走 `createFourMatch(...true)` + `advanceFourAiDraft`（AI 禁选布阵、7/8 号位置换），血战走 `createBloodyMatch` + `advanceBloodyAiDraft`（AI 禁选布阵、替补由 AI 响应），统一由 `runSelfPlayLoop` 跑全 AI 对局；记录与 JSON 行新增 `mode` 字段。
+- `client/package.json` 与根 `package.json`：新增 `selfplay:four` / `selfplay:bloody`，根目录同名转发脚本可用。
+- `docs/design/test-selfplay.md`：批量入口表补 4v4 / 血战两行及模式差异说明。
+
+#### 验证
+
+- `npm run selfplay:four -- --seeds=6102 --count=1 --fast --repeat=2 --out=.batch/smoke-four-6102`：完成 2 / 卡死 0 / 拒绝 0，确定性差异 0。
+- `npm run selfplay:bloody -- --seeds=6010 --count=1 --fast --repeat=2 --out=.batch/smoke-bloody-6010`：完成 2 / 卡死 0 / 拒绝 0，确定性差异 0（该种子此前因【恢拓】重复出队卡死）。
+- `node scripts/run-engine-checks.mjs checks/engine/_batch-game.ts --mode=classic --seed=8000 --pool=brawl --fast --format=text`：经典路径正常。
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+
+### 2026-12-26 F-1024 基建：client 目录清理（对局页 CSS 分段、选目标响应块合并、素材评审浮层按需加载）
+
+#### 修复前现象
+
+- `client/src/pages/GamePage.css` 为 7,134 行（约 217 KB）单文件巨石，`GamePagePair.css` 仅 32 行覆盖却单独挂载；`GamePage.tsx` 静态 import 素材评审浮层（`AssetReviewOverlay.tsx` 60 KB + `asset-review-data.ts` 45 KB + CSS 17 KB），普通对局也会把评审代码打进主包。
+- `pages/game/dock/respond/` 下 11 个「点武将卡选目标」响应块各自 9 行且仅 `ResponseType` 不同，重复维护；操作坞注册表检查原先用全文件首个 `return` 截断守卫，会漏掉注释/工具函数里的 return 之后的真实守卫，也没有校验「handled-types 每个类型都有块认领」。
+- `client/AGENTS.md` 重复根 `AGENTS.md` 的自对弈触发词且 `--trace` 已是 review 档默认；`index.html` 描述只列了统率三军/斗地主/欢乐成双；`checks/engine/_zzz-roles-probe.ts` 无任何引用与文档，属一次性探查残留。
+
+#### 改动位置
+
+- `client/src/pages/GamePage.css` 改为 `@import` 清单，规则按原层叠顺序纯拆分到 `client/src/pages/game/game-page/01-shell.css` ~ `08-polish.css` 共 8 段（拼接后按行核对与原文件内容/顺序一致，仅统一为 LF）；原 `GamePagePair.css` 并入 `08-polish.css`，删除 `GamePagePair.css` 与 `GamePage.tsx` 的单独 import；`checks/repo/_page-css.ts` 展开入口供 `_hand-band-check` / `_response-tables-check` / `_selectors-check` / `_skill-buttons-check` 共用。
+- `client/src/pages/game/dock/respond/respond-board-target.tsx`：合并 11 个选目标壳（choose/dianhu/ganglie/leiji/liuli/luanwu×2/qizhi/shensu/shuomeng/tianxiang），删除 11 个旧 tsx；`index.ts` 保留在首个旧块位置并同步 import/注册表；`handled-types.ts` 注释指向统一块；`_dock-registry-check.ts` 改为去注释后从 `export function` 起找 return，并新增「handled-types 的每个类型都有响应块认领」断言。
+- `client/src/pages/game/AssetReviewGate.tsx` 新增按需加载门（`?review=1` / `?assetReview=1` / 会话标记或 F9 才拉起）；`AssetReviewOverlay.tsx` 增加 `defaultOpen`；`GamePage.tsx` 改用 `AssetReviewGate`；`vite.config.ts` 在 `SGSOFFLINE_STANDALONE=1` 时开启 `inlineDynamicImports`，`scripts/build-standalone.mjs` 传入该环境变量，保证单文件版仍为单 JS 单 CSS。
+- `client/index.html` 描述补齐 4v4/血战到底/爬塔/塔防；`client/AGENTS.md` 收敛为目录入口差异并指回根约定；删除 `client/checks/engine/_zzz-roles-probe.ts`。
+- 未动 `client/src/pages/GamePage.tsx` 的组件级拆分（局部状态与闭包密集，按约定留待独立纯搬迁批次）。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_dock-registry-check.ts`、`_hand-band-check.ts`、`_response-tables-check.ts`、`_selectors-check.ts`、`_skill-buttons-check.ts`、`_design-token-check.ts`、`_media-check.ts`、`_ledger-recurrence-check.ts`：全部通过。
+- `npx vite build`：通过；产物主包与 `AssetReviewOverlay-*.js`（59 KB）+ CSS（12 KB）分 chunk。
+- `$env:SGSOFFLINE_STANDALONE='1'; npx vite build --base ./`：通过；产物仅 1 个 JS + 1 个 CSS，动态 import 已并回入口。
+
+### 2026-12-26 F-1025 修复：爬塔战斗漏接开局钩子与轮次钩子（【怀橘】【巨贾】【述志】【暮锐】）
+
+#### 文本依据
+
+- 怀橘：游戏开始时获得 3 个“橘”；巨贾：游戏开始时多摸体力上限张牌；述志：游戏开始时在【清正】/【奸雄】中二选一改为限定技。
+- 暮锐：每轮开始时可使用一张牌；镇胆（闪赵云）、迂志（族钟会）、传舆（胡烈）、择才（姜维 SP）等同样依赖每轮开始/结束统一钩子。
+
+#### 修复前现象
+
+- `createRoguelikeBattle` 从未调用 `applyStartMarks` / `applyStartHandBonuses` / `runGlobalGameStartHooks`：选到陆绩没有“橘”、糜竺少摸 3 张、界曹操没有述志询问，开局类技能批量静默失效。
+- `bumpRogueRound` 只递增 `roundNumber` 并重置 acted，不调用 `triggerRoundEndHooks` / `triggerRoundStartHooks`；`roundSerial` 仍在下一回合 `turn-start-phase` 才自增。每轮开始/结束技能在爬塔不触发，谋马谡【斩战】临时技能也不清理。
+- 只读探针：`npm run check -- roguelike` 原有断言全绿但均未覆盖开局/轮次类技能；新增断言前糜竺起手与同条件武将相同、张翼轮初无询问。
+
+#### 改动位置
+
+- `client/src/modes/Roguelike/roguelike-battle.ts`：发初始手牌前调用 `applyStartMarks`，发完调用 `applyStartHandBonuses`，建局末尾调用 `runGlobalGameStartHooks` 与 `triggerRoundStartHooks`，并把 `turnStartResume` 用于开局询问队列。
+- `client/src/modes/Roguelike/rogue-turn.ts`：`bumpRogueRound` 在递增前调用 `triggerRoundEndHooks`，推进 `roundNumber` 与 `roundSerial` 后调用 `triggerRoundStartHooks`。
+- `client/src/engine/turn-start-phase.ts`：`variant === 'roguelike'` 跳过按座位重复自增 `roundSerial`，与爬塔统一轮次推进对齐。
+- `client/src/engine/turn-advance.ts`：爬塔回合切换若轮次钩子压入询问，挂起准备阶段并置 `turnStartResume`，避免被下一次 `runTurnStart` 覆盖。
+- `client/checks/modes/Roguelike/_checks-roguelike.ts`：新增怀橘标记、巨贾摸牌、述志询问、暮锐轮初询问、`roundSerial` 同步、轮末清理临时技能断言。
+
+#### 验证
+
+- `npm run check -- roguelike`：全部通过（新增 7 条开局/轮次断言）。
+- `npm run check:selfplay-roguelike`：全部通过。
+
+### 2026-12-26 F-1026 基建：爬塔斗将在界面层断链，且敌方守擂不继承体力
+
+#### 文本依据
+
+- 设计稿 `docs/design/mode-roguelike-spire.md:503`：斗将双方各自记体力，胜者留场并回复 1 点体力，直到一方队列打空。
+
+#### 修复前现象
+
+- `RoguelikePage.finishBattle` 只结算并返回地图，全文件没有任何 `run.duel` / `continueDuel` 处理；首场 1v1 结束后 `run.current` 仍指向斗将节点，`nodeState` 判为已完成并解锁下一层，界面无法打完剩余 KOF 或绕过未结束节点。
+- `DuelState.coolHp` 只声明从未读写：`nextDuelBattle` 只带我方 `allyHp`，`battleSpecFor` 只传我方起始体力，敌方每场重新满血且守擂胜利不回 1 点体力。
+- 只读探针：`rg "continueDuel|\\.duel" src/modes/Roguelike/RoguelikePage.tsx` 无结果；`continueDuel` 仅在 `roguelike-run.ts` 与批量/自对弈检查中被调用。
+
+#### 改动位置
+
+- `client/src/modes/Roguelike/roguelike-run.ts`：`nextChoices` 在 `run.duel && !run.duel.winner` 时返回空锁住地图；`nextDuelBattle` 带出 `coolHp`；`applyDuelResult` 接受敌方剩余体力，为守擂胜者 +1 并记录；`BattleReport` 增加 `enemyHp`，`battleSpecFor` 输出 `startEnemyHp`。
+- `client/src/modes/Roguelike/roguelike-battle.ts`：`BattleOptions` 增加 `enemyStartHp`，建局在敌方体力上限修正后夹取并应用；`BattleResult` / 采集结果增加 `enemyHp`。
+- `client/src/modes/Roguelike/roguelike-session.ts`：`battleOptionsFor` 透传 `startEnemyHp`；新增 `pendingDuelBattle(run)` 给出下一场节点与建局参数。
+- `client/src/modes/Roguelike/RoguelikePage.tsx`：载入存档时若存在未结束斗将，直接弹出下一场战前确认。
+- `client/checks/modes/Roguelike/_selfplay-roguelike.ts`：新增敌方胜者体力继承、`startEnemyHp` 透传、每场后仍可继续、斗将未结束锁图、全部打完后解除挂起等断言。
+
+#### 验证
+
+- `npm run check:selfplay-roguelike`：全部通过（含新增 9 条斗将断言）。
+- `npm run check -- roguelike`：全部通过。
+
+### 2026-12-26 F-1027 基建：爬塔商店取消改造不撤销售罄、事件放弃选牌不退金币
+
+#### 文本依据
+
+- 商店删牌每店限两次、首单 8 折、放弃改造应退回金币；事件“拾得新兵”需花 30 金币往共用牌堆加牌，放弃选牌不应白扣金币。
+
+#### 修复前现象
+
+- `buy` 对删牌/升级/加牌先扣金币并 `run.shopBought.push(item.key)`，随后才进入二次选牌；`clearPending` 只退金币不撤销 `shopBought`。取消删牌会白耗一次次数，下一次直接按原价；取消升级/加牌则货位永久灰掉。
+- `resolveEvent` 的“拾得新兵”先扣 30 金币再挂 `deckAdd` pending（未带 `refund`），放弃后金币不退。
+- 只读探针：`clearPending` 原实现只有 `run.gold += refund`；`resolveEvent` 的 `deckAddChoice` 返回对象无 `refund` 字段。
+
+#### 改动位置
+
+- `client/src/modes/Roguelike/roguelike-run.ts`：`deckRemove`/`deckUpgrade`/`deckAdd` pending 增加 `shopKey`；商店二级选择写入 `shopKey: item.key`；`clearPending` 退款时按 `shopKey` 撤回 `shopBought` 最后一项；事件“拾得新兵” pending 增加 `refund: GOLD_BY_NODE.event`；`deckAddChoice` 返回类型收窄为 `Extract<PendingChoice, { kind: 'deckAdd' }>`。
+- `client/checks/modes/Roguelike/_checks-roguelike.ts`：新增“放弃拾得新兵退回 30 金币”“取消商店删牌退回金币并撤销售罄记录”“取消后重新购买仍按首单 8 折”断言。
+- `client/checks/modes/Roguelike/_selfplay-roguelike.ts`：扩展商店删牌取消用例，校验 `shopBought` 与再次首单 8 折。
+
+#### 验证
+
+- `npm run check -- roguelike`：全部通过（事件退款、商店取消断言）。
+- `npm run check:selfplay-roguelike`：全部通过（商店取消与再次购买断言）。
+
+### 2026-12-26 F-1028 基建：爬塔招募固定取首将、战后随机依赖旧序列且失败触发【忍辱负重】
+
+#### 文本依据
+
+- 忍辱负重：每胜一场随机一名我方武将体力上限永久 +1（不超过 5），失败不应触发。
+- 商店普通/稀有招募应从对应招募池选取，不应永远固定取候选列表第一个。
+
+#### 修复前现象
+
+- `recruit` 恒定 `candidates[0]`；普通招募连战役偏好都不传，固定顺序导致同局/跨局重复招募同一批首将。
+- `applyBattleResult` 未重设随机种子，战后消耗品/招募/牌堆改造沿用战斗结束后的全局随机状态；难度 0 回血与忍辱负重成长写在 `outcome !== 'win'` 判定之前，战斗失败仍回血/加体力上限并写日志。
+- 只读探针：`recruit` 原实现无 `setRandomSeed`/`randomInt`；`applyBattleResult` 原顺序为“难度 0 → 忍辱负重 → 判负返回”。
+
+#### 改动位置
+
+- `client/src/modes/Roguelike/roguelike-run.ts`：`recruit` 保留稀有招募战役优先人选，其余候选按 `run.seed + nodesCleared/battlesWon/队伍规模` 定种用 `randomInt` 抽取；`applyBattleResult` 开头按 `run.seed + nodesCleared * 613 + battlesWon * 17 + act * 31` 重设种子；将难度 0 与忍辱负重移入胜利分支。
+- `client/src/modes/Roguelike/roguelike-battle-settle.ts` / `roguelike-battle.ts`：新增 `allWarmDeadReason(state)`，3 人仍为“三人全部阵亡”，单人开局为“我方主将阵亡”，其余按人数输出，避免单人局硬编码三人。
+- `client/checks/modes/Roguelike/_checks-roguelike.ts`：新增“普通招募按种子随机而不是固定首个”“单人开局全灭文案不写三人”断言。
+- `client/checks/modes/Roguelike/_selfplay-roguelike.ts`：新增“忍辱负重失败不提升体力上限”“战后奖励不受此前随机序列影响”断言；修正牌堆“四花色各 13 张”断言不再把 `CardSuit.NONE` 当实体花色。
+
+#### 验证
+
+- `npm run check -- roguelike`：全部通过（招募随机、单人阵亡文案断言）。
+- `npm run check:selfplay-roguelike`：全部通过（忍辱负重失败、奖励定种、四花色断言）。
+
+### 2026-12-26 F-1029 基建：爬塔批量自对弈对齐交互口径（初始战法、非交互精简与商店消费）
+
+#### 文本依据
+
+- 交互开局必定做初始战法三选一；非交互批量只用于评估同一套规则与数值，必须与交互口径一致，否则胜率与构筑统计失真。
+
+#### 修复前现象
+
+- `_batch-roguelike.ts` 调 `createRun` 后从不调用 `beginInitialTactic`，批量每局少一个战法；`beginInitialTactic` 对非交互直接 return。
+- `removeCheapest` 直接删 `run.deck[0]`，非交互营地/精英精简固定删第一张（可能是装备或核心牌）；`buyBest` 进店只买一件就结束，金币大量剩余。
+
+#### 改动位置
+
+- `client/src/modes/Roguelike/roguelike-run.ts`：`beginInitialTactic` 对非交互也抽三选一，但不挂 `pending`，由调用方直接 `chooseTactic`；`removeCheapest` 按“基础牌（桃最后）→ 锦囊 → 装备”的牌质优先级选牌；`buyBest` 循环购买到买不起为止，并在二级选择后自动选默认项、清理回店弹窗。
+- `client/checks/modes/Roguelike/_batch-roguelike.ts`：开局调用 `beginInitialTactic` + `chooseTactic(run, 0)`。
+- `client/checks/modes/Roguelike/_checks-roguelike.ts`：新增“非交互精简不删牌堆第一张装备”“非交互初始战法三选一不挂 pending / 可直接落地”断言。
+
+#### 验证
+
+- `npm run check -- roguelike`：全部通过（新增 3 条批量口径断言）。
+- `npm run selfplay:roguelike -- --from=1200 --count=5`：完成 5/5、异常 0；失败原因已显示“我方主将阵亡”，战法选取 Top 不再为空；5 局均在第 1 幕第 1 层战斗失败（样本较小，留待更多种子评估首层难度）。
+- `npm run build`：类型检查与 vite 构建通过。
+- `npm run check:regression`：通过。
+
+
+### 2026-12-26 F-1030 基建：GamePage 尾部四个弹窗纯搬迁到 pages/game/game-modals.tsx
+
+#### 修复前现象
+
+- `client/src/pages/GamePage.tsx` 2,681 行，教练建议、记牌器、弃牌堆、报 bug 四组弹窗 JSX 与主体逻辑混在同一组件返回里，纯展示模板占 120 余行，继续拆分牌桌区块前先清掉尾部噪音。
+
+#### 改动位置
+
+- 新增 `client/src/pages/game/game-modals.tsx`：`CoachModal` / `PoolStatsModal` / `DiscardPileModal` / `BugReportDialog`，只接收原局部变量与回调，DOM 结构、className、文案与事件（含 Ctrl/Meta+Enter 提交、Esc 关闭、遮罩点击关闭）逐行保持。
+- `client/src/pages/GamePage.tsx`：移除四段内联 JSX，改为条件渲染上述组件；`GamePage.tsx` 约 2,681 → 2,576 行。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_selectors-check.ts`、`checks/repo/_client-view-check.ts`、`checks/repo/_media-check.ts`、`checks/repo/_ledger-recurrence-check.ts`、`checks/engine/_checks-engine-rules.ts`：通过。
+- `npx vite build`：通过（渲染模板纯搬迁，无构建行为变化）。
+
+
+### 2026-12-26 F-1031 基建：爬塔战况简报与信息弹窗从 GamePage 拆到 pages/game/rogue-brief.tsx
+
+#### 修复前现象
+
+- `client/src/pages/GamePage.tsx` 中爬塔战况 `<details>`（敌方/我方战法、环境、胜利条件、公有牌堆）与 `createPortal` 信息弹窗内联在同一组件里（约 163 行），并携带只此一处使用的 `tacticTip` 与 `TACTICS` / `createPortal` 导入；继续拆牌桌区块前先清掉这块与牌桌无关的爬塔展示逻辑。
+
+#### 改动位置
+
+- 新增 `client/src/pages/game/rogue-brief.tsx`：`RogueBattleBrief` 组件，原样承接战况简报与公有牌堆/我方战法弹窗，`tacticTip` 随组件迁入；`deckOpen/tacticsOpen` 与开关回调改为 props，DOM、className、文案与 portal 目标保持不变。
+- `client/src/pages/GamePage.tsx`：移除内联简报/弹窗、`tacticTip`、`TACTICS` 与 `createPortal` 导入，改为渲染 `RogueBattleBrief`；行数约 2,576 → 2,415 行（累计自 2,681 行起减 266 行）。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_selectors-check.ts`、`checks/repo/_client-view-check.ts`、`checks/repo/_media-check.ts`、`checks/repo/_ledger-recurrence-check.ts`：通过。
+- `npx vite build`：通过。
+
+
+### 2026-12-26 F-1032 基建：右侧栏标题/页签/菜单从 GamePage 拆到 pages/game/game-log-sidebar-header.tsx
+
+#### 修复前现象
+
+- `client/src/pages/GamePage.tsx` 的右侧栏头部（标题、最近行动/日志页签、菜单按钮与下拉菜单、新开一局确认）约有 140 行内联 JSX，并携带只此一处使用的 `PAUSE_FAST` / `PAUSE_NORMAL` / `saveSettings` / `setLocalPace`。
+
+#### 改动位置
+
+- 新增 `client/src/pages/game/game-log-sidebar-header.tsx`：`GameLogSidebarHeader` 原样承接标题、页签、菜单与新开一局按钮；菜单里的节奏、音效、语音、语音量、留白继续写 `saveSettings` 与 `setLocalPace`，新开一局确认框由父组件传入的 `onNewGame` 打开。className、角色、提示文案、菜单项与快捷键行为保持不变。
+- `client/src/pages/GamePage.tsx`：移除内联头部与上述四个不再使用的导入，改为渲染 `GameLogSidebarHeader`；行数 2,415 → 2,312 行（累计自 2,681 行起减 369 行）。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+- `checks/repo/` 37 项（除 `_images-check`）逐片运行：全过；`npm run check -- repo` 当前因工作区未跟踪的 `client/public/generals/zhangte.jpg` 触发 `_images-check`「原画目录只保留 webp」失败，非本改动引入。
+- `npx vite build`：通过。
+
+
+### 2026-12-26 F-1033 基建：牌桌顶部信息条与快捷入口从 GamePage 拆到 pages/game/game-top-bars.tsx
+
+#### 修复前现象
+
+- `client/src/pages/GamePage.tsx` 中塔防战斗信息条、顶部对局状态条（轮次 / 阶段 / 行动者 / 牌堆）与记牌·弃牌·扣置拼点快捷入口约有 66 行内联 JSX，并让页面直接导入 `td-session` 的 `getTdSession` / `isTdBattleActive` / `tdBattleBarInfo`。
+
+#### 改动位置
+
+- 新增 `client/src/pages/game/game-top-bars.tsx`：`GameTopBars` 原样承接塔防顶部信息条、对局状态条与三枚快捷入口；塔防快照读取、`GENERAL_NAMES` 名称解析与提示文案保持不变，`onOpenPoolStats` / `onOpenDiscard` 由父组件传入。
+- `client/src/pages/GamePage.tsx`：移除上述内联区块与三项 `td-session` 导入，改为渲染 `GameTopBars`；行数 2,312 → 2,258 行（累计自 2,681 行起减 423 行）。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+- `_client-view-check`、`_selectors-check`、`_media-check`、`_dock-registry-check`、`_ledger-recurrence-check`、`_hand-band-check`、`_response-tables-check`、`_skill-buttons-check`：通过。
+- `npx vite build`：通过。
+
+
+### 2026-12-26 F-1034 基建：右侧栏日志筛选/最近行动/日志列表从 GamePage 拆到 pages/game/game-log-list.tsx
+
+#### 修复前现象
+
+- `client/src/pages/GamePage.tsx` 里日志筛选条、最近行动列表、复盘提示、爬塔简报挂载点与日志行列表是约 62 行内联 JSX，并直接导入 `LogRow` 与 `PlayFeedList`。
+
+#### 改动位置
+
+- 新增 `client/src/pages/game/game-log-list.tsx`：`GameLogList` 原样承接筛选条、`PlayFeedList`、复盘提示、`rogueBrief`（保持排在日志行之前的原位置）与 `action-log` 列表/展开按钮；`LogFilter` 类型与提示文案不变。
+- `client/src/pages/GamePage.tsx`：移除内联区块与 `LogRow` / `PlayFeedList` 导入，改为渲染 `GameLogList`；行数 2,258 → 2,224 行。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+- `_client-view-check`、`_selectors-check`、`_media-check`、`_dock-registry-check`、`_hand-band-check`、`_response-tables-check`、`_skill-buttons-check`：通过。
+- `npx vite build`：通过。
+
+### 2026-12-26 F-1035 基建：右栏主视角武将卡与技能行从 GamePage 拆到 pages/game/game-view-card-panel.tsx
+
+#### 修复前现象
+
+- `client/src/pages/GamePage.tsx` 的右栏底部主视角块（`ViewCard` + `ViewSkillRow` + 响应期 `ZhenshanRow`）是约 56 行内联 JSX，并让页面直接导入这三个子组件。
+
+#### 改动位置
+
+- 新增 `client/src/pages/game/game-view-card-panel.tsx`：`GameViewCardPanel` 原样承接主视角武将卡、主动技按钮（含黄盖苦肉直接结算、丈八/木牛激活）与赈赡响应行；`displayGeneral` / `activeGeneral` 归一为 `null` 后传给 `ViewCard`，保持原渲染条件与回调。
+- `client/src/pages/GamePage.tsx`：移除内联区块及 `ViewCard` / `ViewSkillRow` / `ZhenshanRow` 导入（仅保留 `roleLabelOf`），改为渲染 `GameViewCardPanel`；行数 2,224 → 2,192 行。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+- 上述 7 项 repo 检查：通过。
+- `_design-token-check` 当前因并行工作区 `modes/TowerDefense/TowerDefensePage.css:595` 的 `11px` 失败，与本改动无关。
+- `npx vite build`：通过。

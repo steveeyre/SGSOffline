@@ -3,7 +3,7 @@ schema: 3
 id: wangling_zu
 name: 族王凌
 status: auto-draft
-sourceHash: 5188d39863cfcdd47eabdee828de8a12d95f9cf6b78351b6644ea4f4c8dcb9bb
+sourceHash: 03c978c897a68c196d872aa91ef22fa6b7b6c4ba3fb29d1a5e5537f9af90780d
 ---
 
 # 族王凌（wangling_zu）
@@ -17,7 +17,8 @@ sourceHash: 5188d39863cfcdd47eabdee828de8a12d95f9cf6b78351b6644ea4f4c8dcb9bb
 - 合并形态数：1
 - 审校优先级：22（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5188d39863cf`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`03c978c897a6`
 - 同族其他技能组（技能组不同，不合并）：[王凌（wangling）](../generals/wangling.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

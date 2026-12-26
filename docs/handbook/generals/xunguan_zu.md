@@ -3,7 +3,7 @@ schema: 3
 id: xunguan_zu
 name: 族荀灌
 status: auto-draft
-sourceHash: c36c9413c1f56ebf5295e469a8fd54f78415034816687f5bf5f2b90a43519af2
+sourceHash: ee524e78700733732c610b53b2b91ff7f4079baabe5fcd212a791478b15fe9e4
 ---
 
 # 族荀灌（xunguan_zu）
@@ -17,7 +17,8 @@ sourceHash: c36c9413c1f56ebf5295e469a8fd54f78415034816687f5bf5f2b90a43519af2
 - 合并形态数：1
 - 审校优先级：15（变体（族）；长文本技能：云影）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c36c9413c1f5`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ee524e787007`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

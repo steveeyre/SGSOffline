@@ -3,7 +3,7 @@ schema: 3
 id: zhangxuan
 name: 张璇
 status: auto-draft
-sourceHash: b6732b3bf8e79a329acff286c2a197c5e6b60041f9d06dda097b49ec08f7eca3
+sourceHash: 1e47cf03360358ec9f005d05f4de56b022c4c9ae5fc481849022154c1f64777a
 ---
 
 # 张璇（zhangxuan）
@@ -17,7 +17,8 @@ sourceHash: b6732b3bf8e79a329acff286c2a197c5e6b60041f9d06dda097b49ec08f7eca3
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b6732b3bf8e7`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1e47cf033603`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

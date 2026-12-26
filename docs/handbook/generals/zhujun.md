@@ -3,7 +3,7 @@ schema: 3
 id: zhujun
 name: 朱儁
 status: auto-draft
-sourceHash: 10e30a7fd23fe11fa8f559fe183751a97374b9bd59b58b4ba79f86f6d76fb6bf
+sourceHash: 079d794cdf9db579a3ecc9b1327dc1711a06ab09d3b0a97a571586bfc5438a84
 ---
 
 # 朱儁（zhujun）
@@ -17,7 +17,8 @@ sourceHash: 10e30a7fd23fe11fa8f559fe183751a97374b9bd59b58b4ba79f86f6d76fb6bf
 - 合并形态数：1
 - 审校优先级：2
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`10e30a7fd23f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`079d794cdf9d`
 - 同族其他技能组（技能组不同，不合并）：[闪朱儁（zhujun_shan）](../generals/zhujun_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

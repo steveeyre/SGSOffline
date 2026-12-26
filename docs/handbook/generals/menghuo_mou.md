@@ -3,7 +3,7 @@ schema: 3
 id: menghuo_mou
 name: 谋孟获
 status: auto-draft
-sourceHash: 24f9b66121f5b28bda1e2bc335b008f6bde189dba6644420a27d9fae02d6420f
+sourceHash: 42bbd0f8e4c4f126f6a6895a342129b2f31adc56e259c137e78c9e5fffb30f23
 ---
 
 # 谋孟获（menghuo_mou）
@@ -17,7 +17,8 @@ sourceHash: 24f9b66121f5b28bda1e2bc335b008f6bde189dba6644420a27d9fae02d6420f
 - 合并形态数：1
 - 审校优先级：11（变体（谋））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`24f9b66121f5`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`42bbd0f8e4c4`
 - 同族其他技能组（技能组不同，不合并）：[孟获（menghuo）](../generals/menghuo.md)、[SP孟获（menghuo_sp）](../generals/menghuo_sp.md)、[界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

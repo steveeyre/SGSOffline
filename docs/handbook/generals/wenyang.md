@@ -3,7 +3,7 @@ schema: 3
 id: wenyang
 name: 文鸯
 status: auto-draft
-sourceHash: 17ff50d2d8dff35bfcf3b0c8b93fa2c0964b3634615fa9be7ddb33136445252e
+sourceHash: 5104249b613075e6f571385d44d9f8b448bc323070acc11f6393ab0cc89291c5
 ---
 
 # 文鸯（wenyang）
@@ -17,7 +17,8 @@ sourceHash: 17ff50d2d8dff35bfcf3b0c8b93fa2c0964b3634615fa9be7ddb33136445252e
 - 合并形态数：1
 - 审校优先级：13（无检查引用：仇决）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`17ff50d2d8df`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5104249b6130`
 - 同族其他技能组（技能组不同，不合并）：[SP文鸯（wenyang_sp）](../generals/wenyang_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

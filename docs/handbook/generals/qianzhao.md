@@ -3,7 +3,7 @@ schema: 3
 id: qianzhao
 name: 牵招
 status: auto-draft
-sourceHash: 7740b063e47d8ed1db75a82924d159efd76dd152ad95197bd335ae321a1086ee
+sourceHash: 81f60c55accf3e644938304a0b9f93bd2d8e3f57950677f6410ef8d27d28ea68
 ---
 
 # 牵招（qianzhao）
@@ -17,7 +17,8 @@ sourceHash: 7740b063e47d8ed1db75a82924d159efd76dd152ad95197bd335ae321a1086ee
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`7740b063e47d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`81f60c55accf`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

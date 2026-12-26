@@ -3,7 +3,7 @@ schema: 3
 id: zhujun_shan
 name: 闪朱儁
 status: auto-draft
-sourceHash: 5b57ad2c27cdeb8a42977f3cd4d294624c08fda94a4b67de9df3dd094b838ad6
+sourceHash: 67d852f8c6761d1161126267ccbf739929566755705ab79694144c24adc4c786
 ---
 
 # 闪朱儁（zhujun_shan）
@@ -17,7 +17,8 @@ sourceHash: 5b57ad2c27cdeb8a42977f3cd4d294624c08fda94a4b67de9df3dd094b838ad6
 - 合并形态数：1
 - 审校优先级：9（变体（闪））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`5b57ad2c27cd`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`67d852f8c676`
 - 同族其他技能组（技能组不同，不合并）：[朱儁（zhujun）](../generals/zhujun.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

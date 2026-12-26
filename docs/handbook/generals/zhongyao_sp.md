@@ -3,7 +3,7 @@ schema: 3
 id: zhongyao_sp
 name: SP钟繇
 status: auto-draft
-sourceHash: e516471f81c4f98aa3c4e14727839ddfeafd94dd17105ebb823d249ba9ac658d
+sourceHash: d42491a241be85931def8c6c1266a835b3833e9e36ab1e563d91b8200d9eae85
 ---
 
 # SP钟繇（zhongyao_sp）
@@ -17,7 +17,8 @@ sourceHash: e516471f81c4f98aa3c4e14727839ddfeafd94dd17105ebb823d249ba9ac658d
 - 合并形态数：1
 - 审校优先级：17（变体（SP）；无检查引用：佐定；无检查引用：挥毫）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e516471f81c4`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`d42491a241be`
 - 同族其他技能组（技能组不同，不合并）：[钟繇（zhongyao）](../generals/zhongyao.md)、[族钟繇（zhongyao_zu）](../generals/zhongyao_zu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

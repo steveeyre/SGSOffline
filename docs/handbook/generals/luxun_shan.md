@@ -3,7 +3,7 @@ schema: 3
 id: luxun_shan
 name: 闪陆逊
 status: auto-draft
-sourceHash: f77e711b6973597ef74edd9541123421b5aaed58a7f523b452baf6ffeaf74ca1
+sourceHash: 1be34924384a6032bb2f52bb73d8f3f167506b00117cac2158268177b4883d98
 ---
 
 # 闪陆逊（luxun_shan）
@@ -17,7 +17,8 @@ sourceHash: f77e711b6973597ef74edd9541123421b5aaed58a7f523b452baf6ffeaf74ca1
 - 合并形态数：1
 - 审校优先级：14（变体（闪）；无检查引用：逐北）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f77e711b6973`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`1be34924384a`
 - 同族其他技能组（技能组不同，不合并）：[界陆逊（luxun_jie）](../generals/luxun_jie.md)、[谋陆逊（luxun_mou）](../generals/luxun_mou.md)、[SP陆逊（luxun_sp）](../generals/luxun_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

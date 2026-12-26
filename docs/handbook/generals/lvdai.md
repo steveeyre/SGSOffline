@@ -3,7 +3,7 @@ schema: 3
 id: lvdai
 name: 吕岱
 status: auto-draft
-sourceHash: 2bf89ca5aa55138d85d370dd9244825b88b6ed643b5f5f7c22088bdf9b3d34a2
+sourceHash: 9fb4fbdd22d89e8b6d3d447415ac62d379a93106a9e818f796511499d6ed4e85
 ---
 
 # 吕岱（lvdai）
@@ -17,7 +17,8 @@ sourceHash: 2bf89ca5aa55138d85d370dd9244825b88b6ed643b5f5f7c22088bdf9b3d34a2
 - 合并形态数：1
 - 审校优先级：2
 - 需作者确认：无必须确认项（基础口径已内化）
-- 本文件源哈希：`2bf89ca5aa55`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`9fb4fbdd22d8`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

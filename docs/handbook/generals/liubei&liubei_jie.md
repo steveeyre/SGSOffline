@@ -3,7 +3,7 @@ schema: 3
 id: liubei
 name: 刘备 / 界刘备
 status: auto-draft
-sourceHash: b4dbcff96abb707e6e363b60d07579cf0da06a46b4011e6fd377a11895ba2163
+sourceHash: 90e5b91c6b2ee1e45f3c120a27e667d0f906ab609efa85dcb886de569ae6b0a4
 ---
 
 # 刘备 / 界刘备（liubei）
@@ -16,15 +16,14 @@ sourceHash: b4dbcff96abb707e6e363b60d07579cf0da06a46b4011e6fd377a11895ba2163
 - 定位：辅助 / 主动补牌
 - 合并形态数：2
 - 审校优先级：13（无 AI 引用：激将；主公技模式差异；变体（界））
-- 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`b4dbcff96abb`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：5 条操作逻辑
+- 本文件源哈希：`90e5b91c6b2e`
 - 同族其他技能组（技能组不同，不合并）：[神刘备（liubei_shen）](../generals/liubei_shen.md)、[SP刘备（liubei_sp）](../generals/liubei_sp.md)、[闪刘备（liubei_shan）](../generals/liubei_shan.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「仁德」上的文本/数值不同（涉及 界刘备、刘备）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **给牌目标 · 仁德**：「仁德」的给牌/分配目标：给谁、给什么、自己至少留几张？
-- [ ] **转化优先级 · 仁德**：「仁德」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/liubei.json`。
 
 ## 成员一览
 
@@ -43,7 +42,7 @@ sourceHash: b4dbcff96abb707e6e363b60d07579cf0da06a46b4011e6fd377a11895ba2163
 - 刘备（liubei） · `liubei_rende`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可将若干张手牌给予其他角色。每通过此技能给出第二张牌时，回复1点体力。
   - 引用：实现 7 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/respond-batch.ts`×1、`src/engine/game-actions/skill-use.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×2、`src/engine/ai-damage.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 6 处（`checks/engine/_checks-engine-rules.ts`×1、`checks/engine/_checks-skills-2.ts`×1、`checks/engine/_checks-zero-assert.ts`×1 等 6 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 激将（liubei_jijiang）
 
@@ -54,6 +53,18 @@ sourceHash: b4dbcff96abb707e6e363b60d07579cf0da06a46b4011e6fd377a11895ba2163
   - 权威描述：主公技，回合结束时，若你本回合未使用过【杀】，你可以选择一名其他蜀势力角色，其可以使用一张【杀】。
   - 引用：实现 6 处（`src/engine/game-actions/lord-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/lord-more-skills.ts`×1 等 5 个文件）；AI 0 处（无）；检查 7 处（`checks/engine/_checks-brawl-state.ts`×4、`checks/engine/_skill-confirm-policy.ts`×3）；登记：否
 - 文本一致性：一致
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 仁德给牌：把牌集中给最能把牌转化成收益的核心（张飞、黄月英、孙尚香、华佗等），不要平均撒牌；给完后自己至少保留闪/桃/无懈等防御牌。
+- 界刘备：每名角色每阶段只能给一次，出手前一次想清楚给谁哪些牌，避免先给一张再想补牌时已不能给同一人；把第二张仁德牌留给关键时点（回复体力或视为使用杀/酒等基本牌）。
+- 标刘备：凑满2张触发回复体力，血线不安全时优先凑2张给核心并回血；满血且无回复需求时再考虑牌效最大化。
+- 激将：有蜀势力队友时，需要用杀或响应南蛮入侵/决斗时优先发动激将，省下自己的杀；可先把杀给蜀将再激将形成联动；无主公位模式按无此技能处理。
+- 激将倾向进攻与防守两端：回合外可用蜀将的杀响应南蛮/决斗，回合内缺杀时也能让蜀将代出。
+
+来源：[三国杀刘备使用攻略（3DM手游）](https://shouyou.3dmgame.com/gl/50751.html)
 
 ## 已内化通用口径（无需逐条确认）
 

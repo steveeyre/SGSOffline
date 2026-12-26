@@ -3,7 +3,7 @@ schema: 3
 id: xuwen
 name: 徐妏
 status: auto-draft
-sourceHash: d010cbcf1bcaab0f4f3977f35b4123641836c074798f88dccbab88410f9d0a2b
+sourceHash: e6999a517986b2b26e5fce5c93f04bcb16daaf489f485704016a2ed2dcadb278
 ---
 
 # 徐妏（xuwen）
@@ -17,7 +17,8 @@ sourceHash: d010cbcf1bcaab0f4f3977f35b4123641836c074798f88dccbab88410f9d0a2b
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`d010cbcf1bca`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e6999a517986`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

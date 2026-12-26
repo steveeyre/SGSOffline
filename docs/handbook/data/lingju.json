@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c69ee7d2a4a650c91069601485170c7ad8fdd3b80a2e3805f91c053ebc5d9015",
+  "sourceHash": "53ba563341d1de3ecc5a30ced1c59ee99d7675abe2dfc7e137afb0f0fca5cacc",
   "group": {
     "id": "lingju",
     "name": "灵雎",
@@ -511,6 +511,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「竭缘」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「竭缘」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -545,7 +548,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

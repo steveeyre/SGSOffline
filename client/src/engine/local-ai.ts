@@ -699,7 +699,7 @@ export const SKILL_SCORE: Record<string, number> = {
     pangtong_shen_luansuo: 12, pangtong_shen_fengliao: 14, pangtong_shen_kunyu: 10, lejiu_cuijin: 12,
     // 16：三牌以上差 / 团队级或不可响应（利诱式换牌、额外回合、封锁闪桃酒）
     xushao_pingjian: 16, lusu_jie_dimeng: 16, wangyun_zu_mingjie: 16, zhangliao_shan_zhengbing: 16,
-    yangzhong_zu_kudu: 16, lusu_jing_dingzhou: 16, pangtong_niepan: 16, caomao_sp_juejin: 16,
+    yangzhong_zu_kudu: 16, lusu_jing_dingzhou: 16, pangtong_jie_niepan: 16, caomao_sp_juejin: 16,
     weiyan_qimou: 16, gaoshun_xianzhen: 16, masu_sanyao: 16, tianchou_shandao: 16,
     yanghuiyu_quanfeng: 16,
     // 18：顶档（一次性获得两名武将的技能并回满）
@@ -796,7 +796,7 @@ export const SKILL_SCORE: Record<string, number> = {
     lifeng_shuliang: 12, luzhi_weijing: 12, lvboshe_shefu: 12, zhenghun_pitian: 12,
     zhujun_shan_fendi: 12, haozhao_zhengu: 12, kanze_xiashu: 12, zhangjiao_zhi_zhongxin: 12,
     jianggan_sp_zongheng: 12, jianggan_sp_duibian: 12, luxun_sp_congfeng: 12, zhanghuyuechen_tuxi: 12,
-    quancong_zhenshan: 12, guanping_jie_longyin: 14, guanping_jie_jieyong: 12, pangtong_lianhuan: 12, pangtong_fuhuo: 12,
+    quancong_zhenshan: 12, guanping_jie_longyin: 14, guanping_jie_jieyong: 12, pangtong_jie_lianhuan: 12, pangtong_jie_fuhuo: 12,
     caopi_jie_fangzhu: 12, chengong_sp_shefu: 12, fuhuanghou_sp_mitu: 12, fuhuanghou_sp_qianliu: 12,
     caomao_qianlong: 12, sunjian_shan_juelie: 12, caoying_xingshang: 12, luotong_jinjian: 12,
     zhurong_mou_yalian: 12, weiyan_kuanggu: 12, guanyinping_xuehen: 12, wujing_heji: 12,
@@ -1095,7 +1095,7 @@ export const COMMANDER_FIT: Record<string, number> = {
     guojia_jie: 22, wolong_jie: 14, lusu_jie: 12, xunyu: 12, chenqun: 8, kuailiangkuaiyue: 8,
     sunjian_jie: 8, zhoufei_jie: 6, bulianshi_jie: 6, caoren_mou: 6, zhangzhaozhanghong_jie: 6,
     zhugeliang_jie: 8, sunce_jie: 2, xiahouyuan_jie: 0, guanyinping: 2, taishici_jie: 4,
-    gaoshun_jie: 2, dongzhuo: -4, pangtong: 6, liushan_jie: 10, zhoufang: 4,
+    gaoshun_jie: 2, dongzhuo: -4, pangtong_jie: 6, liushan_jie: 10, zhoufang: 4,
     // 乱斗池主帅候选补齐：定位含 support / tank 但此前没有先验的武将。
     // 口径同表头：支援核心 12–18、一般辅助 8–12、坦克 4–10、输出/坦克混合 2–6。
     guojia_mou: 18, lusu_mou: 14, guyong_jie: 12, fazheng_jie: 12, liwan: 12,

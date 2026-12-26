@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5b8c15035c619364ad3f7b1d2b395d9176fedd4e40cbc6b2ce5e0d08282f1f17",
+  "sourceHash": "4adbadf93c91dd1196150be0a790f28c12d817e3ec714060ec80ce8a11cb4205",
   "group": {
     "id": "zhaoyun_jing",
     "name": "赵云-竞 / SP赵云",
@@ -1054,6 +1054,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「救主」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「冲阵」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -1132,7 +1135,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

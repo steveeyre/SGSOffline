@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8542f92ba9be40b56b367d364a16a644df8a21419ce3d7854c41fc4836d2ff6f",
+  "sourceHash": "83032c83fb7585307fc1c49a3018ecc4c3dc152ffe2e8dabc86adb454f22afa8",
   "group": {
     "id": "zhenji",
     "name": "甄姬 / 界甄姬",
@@ -961,6 +961,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "同组形态在「洛神」上的文本/数值不同（涉及 界甄姬、甄姬）：哪些操作可共用、哪些必须按形态分开？"
   ],
@@ -999,7 +1002,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

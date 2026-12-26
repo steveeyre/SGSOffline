@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bd84e8d0193d9848f7e909653d17d94991d60ac1b151ce2fa50f2df51eb6b85c",
+  "sourceHash": "f0537d988c1a59a41847b872e26e9321ab49ce4e25849c667eb824da0333bf84",
   "group": {
     "id": "zhangyi",
     "name": "张翼",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "28c6f500095d680535dd84cdbbebca83264af4766c1f9622ef9ab8dba5065c45",
+      "sourceHash": "5e8007d4155efa8b8a20f1e1c0feb1017c803354bd3625d73e7b6cc9fd559df8",
       "general": {
         "id": "zhangyi",
         "name": "张翼",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 4,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -83,6 +83,10 @@
               {
                 "file": "checks/engine/_checks-xunshu-zu.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/modes/Roguelike/_checks-roguelike.ts",
+                "count": 1
               }
             ]
           }
@@ -131,7 +135,7 @@
       "generalRefs": {
         "implRefs": 17,
         "aiRefs": 0,
-        "checkRefs": 35,
+        "checkRefs": 36,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packages.ts",
@@ -179,6 +183,10 @@
           {
             "file": "checks/engine/_checks-xunshu-zu.ts",
             "count": 34
+          },
+          {
+            "file": "checks/modes/Roguelike/_checks-roguelike.ts",
+            "count": 1
           }
         ]
       },
@@ -253,7 +261,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 4,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -287,6 +295,10 @@
               {
                 "file": "checks/engine/_checks-xunshu-zu.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/modes/Roguelike/_checks-roguelike.ts",
+                "count": 1
               }
             ]
           }
@@ -400,6 +412,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「暮锐」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「暮锐」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -436,7 +451,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

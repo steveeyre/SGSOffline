@@ -3,7 +3,7 @@ schema: 3
 id: liyan
 name: 李严
 status: auto-draft
-sourceHash: 9c3c8f43bee816b8d813e5ab38449521fd8caec8a1907bfdcbe0590947f3cdcf
+sourceHash: 86007cbddc3a105acac541da14d53b59faeac550185cc3d93c56ed29a9768c79
 ---
 
 # 李严（liyan）
@@ -17,7 +17,8 @@ sourceHash: 9c3c8f43bee816b8d813e5ab38449521fd8caec8a1907bfdcbe0590947f3cdcf
 - 合并形态数：1
 - 审校优先级：6（长文本技能：督粮）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`9c3c8f43bee8`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`86007cbddc3a`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

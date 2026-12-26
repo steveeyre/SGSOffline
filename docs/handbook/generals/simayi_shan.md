@@ -3,7 +3,7 @@ schema: 3
 id: simayi_shan
 name: 闪司马懿
 status: auto-draft
-sourceHash: bbc0ae87712d9bbf59ef58318fedaf31a564188c52de7284e125ff635900897c
+sourceHash: e3757e911b64babb8964960d6b0546c0d5eba0c06a9811cd0b44d5a86ce56618
 ---
 
 # 闪司马懿（simayi_shan）
@@ -17,7 +17,8 @@ sourceHash: bbc0ae87712d9bbf59ef58318fedaf31a564188c52de7284e125ff635900897c
 - 合并形态数：1
 - 审校优先级：24（变体（闪）；无检查引用：鹰视；无检查引用：蜕骨；长文本技能：蜕骨；无检查引用：背誓）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`bbc0ae87712d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e3757e911b64`
 - 同族其他技能组（技能组不同，不合并）：[司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)、[神司马懿（simayi_shen）](../generals/simayi_shen.md)、[SP司马懿（simayi_sp）](../generals/simayi_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

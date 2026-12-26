@@ -3,7 +3,7 @@ schema: 3
 id: yangwan
 name: 杨婉
 status: auto-draft
-sourceHash: 1b93c71791e5df10cf7ce12efb4375e08130fe2988973263c963d5312d6b9522
+sourceHash: b4eba428c3e8be3cf3bcb716ed85e7de0fe926f391bcffc5f1047128e3dc5f34
 ---
 
 # 杨婉（yangwan）
@@ -17,7 +17,8 @@ sourceHash: 1b93c71791e5df10cf7ce12efb4375e08130fe2988973263c963d5312d6b9522
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`1b93c71791e5`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b4eba428c3e8`
 - 同族其他技能组（技能组不同，不合并）：[谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

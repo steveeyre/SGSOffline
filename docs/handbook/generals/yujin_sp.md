@@ -3,7 +3,7 @@ schema: 3
 id: yujin_sp
 name: SP于禁
 status: auto-draft
-sourceHash: 0cfa02a6f734ea81131f8ce3662a47f3db928fa3aacc5ef04e060922170dfd1e
+sourceHash: c7f5cceb7975c6ca827427ede001a474ebdab6931440fbe58daff82e67d54c91
 ---
 
 # SP于禁（yujin_sp）
@@ -17,7 +17,8 @@ sourceHash: 0cfa02a6f734ea81131f8ce3662a47f3db928fa3aacc5ef04e060922170dfd1e
 - 合并形态数：1
 - 审校优先级：9（变体（SP））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`0cfa02a6f734`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`c7f5cceb7975`
 - 同族其他技能组（技能组不同，不合并）：[界于禁（yujin_jie）](../generals/yujin_jie.md)、[谋于禁（yujin_mou）](../generals/yujin_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

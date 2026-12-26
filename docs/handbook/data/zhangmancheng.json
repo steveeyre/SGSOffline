@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "71774e83147ab091488606730889ffbe9518781f2b10a4571e37821ee30ad66a",
+  "sourceHash": "f968b84f003e0f8bd17b3f4acc03a50a2b6d401d8ffc50e46fd6aeb5ba8698be",
   "group": {
     "id": "zhangmancheng",
     "name": "张曼成",
@@ -415,6 +415,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「掠城」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「螽集」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -445,7 +448,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

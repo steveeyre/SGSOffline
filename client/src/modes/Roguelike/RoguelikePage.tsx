@@ -46,6 +46,7 @@ import {
     loadRun,
     newRun,
     openBattle,
+    pendingDuelBattle,
     saveRun,
     settleBattle,
 } from './roguelike-session'
@@ -231,7 +232,18 @@ export default function RoguelikePage() {
 
     useEffect(() => {
         const saved = loadRun()
-        if (saved) setRun(saved)
+        if (saved) {
+            setRun(saved)
+            // 斗将上次只打完 1v1：回到地图时直接弹出下一场战前确认，避免节点被当成已完成而跳过
+            const duel = pendingDuelBattle(saved)
+            if (duel) {
+                setPreBattle({
+                    nodeId: duel.nodeId,
+                    spec: duel.spec,
+                    order: [...(duel.spec.deploy ?? saved.roster)],
+                })
+            }
+        }
         // 战斗结算的提示要跨过 /game 页面的跳转，暂存在 sessionStorage
         try {
             const pending = sessionStorage.getItem(NOTICE_KEY)

@@ -16,6 +16,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { check, finishChecks } from '../harness'
+import { readGamePageCss } from './_page-css'
 import { ACTIVE_SKILL_IDS, ACTIVE_SKILLS_FOR, panelSkillDefsOf } from '../../src/pages/game/skill-buttons'
 import { getGeneralById, skillBaseId } from '../../src/engine/generals'
 
@@ -24,7 +25,7 @@ const read = (...parts: string[]) => readFileSync(join(root, 'src', ...parts), '
 
 const buttonsText = read('pages', 'game', 'skill-buttons.ts')
 const generalsText = read('engine', 'generals.ts')
-const pageCss = read('pages', 'GamePage.css')
+const pageCss = readGamePageCss()
 
 /**
  * 引擎只在出牌阶段经 `useSkill` 接受的主动技：没有按钮 = 这个技能少一个时机。

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4a7f543dcf73a73683ee3cfa1c406200ad9cb9a2c23adc5af5c3019b6dd3fee1",
+  "sourceHash": "145caa46ee8953ce3f536f680a148fdd8d15ce140fbc8c90dc3efca885764833",
   "group": {
     "id": "sunquan_shen",
     "name": "神孙权",
@@ -404,6 +404,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「驭衡」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
   ],
@@ -448,7 +451,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

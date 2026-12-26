@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c12300d2626d6e9a77f29a57ce24ebcd58ae8651dd60501b3b8ff40ac231c37a",
+  "sourceHash": "45c60fb637b04c8360d2191e3be85e60cbc118589cbbda68d76fe3141d5c2c11",
   "group": {
     "id": "zhangjiao_zhi",
     "name": "志张角",
@@ -483,6 +483,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「众信」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「众信」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
@@ -519,7 +522,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

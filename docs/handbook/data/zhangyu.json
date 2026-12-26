@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7ce64062b869ce122dace12f4acebeadeca0f010c4590531f01dc56e5fc25545",
+  "sourceHash": "6a7206b079afd1cfe82c7b962482e24e581d5566038f755b4a72f1fd957730a9",
   "group": {
     "id": "zhangyu",
     "name": "张裕",
@@ -630,6 +630,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "张裕 的定位是「特殊」，通用模板无法推断核心循环与首选打法：请说明主要职责、强势回合、最怕的应对。",
     "「相谶」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -669,7 +672,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

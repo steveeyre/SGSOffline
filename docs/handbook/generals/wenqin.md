@@ -3,7 +3,7 @@ schema: 3
 id: wenqin
 name: 文钦
 status: auto-draft
-sourceHash: 8a6c91a779e4a4330d22d52144a36f3332a0b06e277bbead1d3d8c04f1fc728b
+sourceHash: 090768ee74e5c1e8e98614c9b8b640dd3ac0782bd73a4bdc4730165a59b873ff
 ---
 
 # 文钦（wenqin）
@@ -17,7 +17,8 @@ sourceHash: 8a6c91a779e4a4330d22d52144a36f3332a0b06e277bbead1d3d8c04f1fc728b
 - 合并形态数：1
 - 审校优先级：7（无检查引用：犷骜）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8a6c91a779e4`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`090768ee74e5`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -16,11 +16,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { check, finishChecks } from '../harness'
+import { readGamePageCss } from './_page-css'
 
 const root = process.cwd()
 const read = (...parts: string[]) => readFileSync(join(root, 'src', ...parts), 'utf8')
 
-const pageCss = read('pages', 'GamePage.css')
+const pageCss = readGamePageCss()
 const displayParts = read('pages', 'game', 'display-parts.tsx')
 
 /** 取某条规则块（首个匹配）的声明体 */

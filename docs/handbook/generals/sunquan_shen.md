@@ -3,7 +3,7 @@ schema: 3
 id: sunquan_shen
 name: 神孙权
 status: auto-draft
-sourceHash: 4a7f543dcf73a73683ee3cfa1c406200ad9cb9a2c23adc5af5c3019b6dd3fee1
+sourceHash: 145caa46ee8953ce3f536f680a148fdd8d15ce140fbc8c90dc3efca885764833
 ---
 
 # 神孙权（sunquan_shen）
@@ -17,7 +17,8 @@ sourceHash: 4a7f543dcf73a73683ee3cfa1c406200ad9cb9a2c23adc5af5c3019b6dd3fee1
 - 合并形态数：1
 - 审校优先级：9（变体（神））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`4a7f543dcf73`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`145caa46ee89`
 - 同族其他技能组（技能组不同，不合并）：[孙权 / 孙权-竞（sunquan）](../generals/sunquan&sunquan_jing.md)、[SP孙权（sunquan_sp）](../generals/sunquan_sp.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

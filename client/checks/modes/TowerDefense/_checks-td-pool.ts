@@ -76,6 +76,13 @@ console.log('[三区流转：谁进消耗区、谁进弃牌堆]')
     check('第 4 个战法被拒', !assignTactic(state, 'tac_3', 'middle').ok, '未拦')
     check('战法记在所在层', state.tactics.middle.length === MAX_TACTICS_PER_FLOOR, String(state.tactics.middle.length))
 
+    const dupState = createField(105, 1)
+    dupState.phase = 'deploy'
+    dupState.fee = 10
+    dupState.hand.push(tactic('dup_a'), { ...tactic('dup_b'), tacticKey: 'dup_a' })
+    check('同层第一个战法可以装', assignTactic(dupState, 'dup_a', 'middle').ok, '')
+    check('同层同名战法不能重复装', !assignTactic(dupState, 'dup_b', 'middle').ok, '未拦')
+
     const eq = makeEquipmentCard(TD_EQUIPMENT_POOL[0])
     const eh = makeExtraHandCard(BasicCardName.ATTACK)
     state.hand.push(eq, eh)
@@ -136,6 +143,14 @@ console.log('[卡池改造：升星 / 删卡 / 加卡 / 术法升级]')
     check('2★ 可以升到 3★', upgradeGeneralCard(state, gen.id).ok && gen.star === 3, String(gen.star))
     check('3★ 不能继续升', !upgradeGeneralCard(state, gen.id).ok, '未拦')
     check('升星后费用与部署占用同步', gen.cost === 3 && gen.deploy === 3, `${gen.cost}/${gen.deploy}`)
+    const mainCardState = createField(106, 1)
+    const mainCard = makeGeneralCard('guanyu', 1)
+    mainCard.isMain = true
+    mainCard.cost = 0
+    addCard(mainCardState, mainCard)
+    upgradeGeneralCard(mainCardState, mainCard.id)
+    check('主将升星后费用仍为 0', mainCard.star === 2 && mainCard.cost === 0 && mainCard.deploy === 2,
+        `${mainCard.star}/${mainCard.cost}/${mainCard.deploy}`)
 
     check('加卡后可以从卡池删卡', (() => {
         const ok = removeCard(state, gen.id).ok

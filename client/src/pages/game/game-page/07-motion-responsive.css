@@ -1,0 +1,1102 @@
+/* ================================================================
+   动效与拖拽
+   ================================================================ */
+
+.fx-pointer {
+    animation: fxTargetPulse var(--t6) ease-out;
+    z-index: 4;
+}
+
+.fx-pointer::after {
+    content: '▼';
+    position: absolute;
+    left: 50%;
+    top: -20px;
+    transform: translateX(-50%);
+    color: var(--accent-amber);
+    font-size: var(--text-16);
+    text-shadow: 0 0 8px rgba(255, 200, 60, 0.9);
+    pointer-events: none;
+    animation: fxArrowDrop var(--t6) ease-out;
+}
+
+.fx-hit { animation: fxHitFlash 0.9s ease-out; }
+
+.fx-card-flight {
+    position: fixed;
+    left: 50%;
+    top: 44%;
+    z-index: 70;
+    padding: 10px 16px;
+    min-width: 64px;
+    text-align: center;
+    border-radius: 6px;
+    background: var(--paper-50);
+    color: var(--slate-900);
+    border: 1px solid var(--paper-400);
+    font-family: var(--font-ui);
+    font-size: var(--text-16);
+    font-weight: 700;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    animation: fxCardFlight var(--t6) var(--ease-spring);
+}
+
+/* 打出的牌：光晕 + 更明显的入场 */
+.fx-card-flight::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 12px;
+    background: radial-gradient(circle, rgba(255, 220, 130, 0.55), rgba(255, 190, 60, 0) 70%);
+    z-index: -1;
+    animation: fxCardHalo var(--t6) ease-out;
+}
+
+body.card-dragging, body.card-dragging * { cursor: grabbing !important; }
+
+/* 拖拽期间的合法目标：常亮呼吸，不必先 hover 才看得见 */
+body.card-dragging .general-panel.drag-allowed {
+    border-color: var(--gold-500) !important;
+    animation: dragTargetBreath var(--t8) ease-in-out infinite;
+}
+
+/* 光标压到目标上：描边锁死 + 抬起，配合磁吸 */
+body.card-dragging .general-panel.drag-allowed:hover {
+    border-color: var(--gold-300) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+        0 0 0 2px rgba(224, 178, 90, 0.9),
+        0 0 28px rgba(232, 176, 70, 0.5) !important;
+    transform: translateY(-3px) scale(1.02);
+    animation: none;
+}
+
+/* 其余面板压暗，把注意力留给合法目标 */
+body.card-dragging .general-panel:not(.drag-allowed) {
+    filter: saturate(0.62) brightness(0.82);
+}
+
+@keyframes dragTargetBreath {
+    0%, 100% {
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+            0 0 0 1px rgba(168, 128, 47, 0.38),
+            0 0 10px rgba(200, 150, 60, 0.18);
+    }
+    50% {
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+            0 0 0 1px rgba(206, 164, 74, 0.78),
+            0 0 20px rgba(220, 168, 60, 0.42);
+    }
+}
+
+body.card-dragging .general-panel.drag-allowed:hover::after {
+    content: '拖过即选中';
+    position: absolute;
+    left: 50%;
+    bottom: -22px;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(168, 128, 47, 0.6);
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    white-space: nowrap;
+    color: var(--line-900);
+    background: rgba(250, 243, 226, 0.96);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* 已扫选目标的箭头与顺序徽标 */
+.card-drag-arrow {
+    stroke: none;
+}
+
+.card-drag-badge {
+    font-family: var(--font-display);
+    font-size: var(--text-14);
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: rgba(255, 251, 240, 0.92);
+    stroke-width: 3px;
+}
+
+/* 光标虚线流动，方向一眼可见 */
+.card-drag-line.cursor {
+    animation: dragFlow var(--t6) linear infinite;
+}
+
+@keyframes dragFlow {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -30; }
+}
+
+/* 无目标牌 / 群体锦囊的投放区：贴着手牌上方出现，松手即用 */
+.card-drop-zone {
+    position: fixed;
+    z-index: 9997;
+    transform: translate(-50%, -50%);
+    padding: 9px 20px;
+    border: 1px dashed rgba(168, 128, 47, 0.75);
+    border-radius: 4px;
+    background: rgba(250, 244, 226, 0.78);
+    box-shadow: 0 6px 22px rgba(50, 38, 16, 0.26),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    font-family: var(--font-display);
+    font-size: var(--text-14);
+    letter-spacing: 2px;
+    color: var(--gold-700);
+    pointer-events: none;
+    animation: dropZoneIn var(--t2) ease-out both;
+}
+
+.card-drop-zone.aoe {
+    border-color: rgba(107, 74, 134, 0.72);
+    color: var(--buff);
+}
+
+@keyframes dropZoneIn {
+    from { opacity: 0; transform: translate(-50%, -44%) scale(0.96); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* 弃牌阶段的拖拽落点：弃牌小框直接变亮，并挂出提示 */
+body.card-dragging.discard-drag .table-chip-discard {
+    position: relative;
+    border-color: var(--gold-500);
+    animation: dragTargetBreath var(--t8) ease-in-out infinite;
+}
+
+body.card-dragging.discard-drag .table-chip-discard::after {
+    content: '拖到这里弃置';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(168, 128, 47, 0.6);
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    white-space: nowrap;
+    color: var(--line-900);
+    background: rgba(250, 243, 226, 0.96);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* 特效档位「关闭」与系统减动效：拖拽的呼吸与流动一并停下，功能不受影响 */
+html[data-fx="0"] .card-drop-zone,
+html[data-fx="0"] .card-drag-line.cursor,
+html[data-fx="0"] body.card-dragging .general-panel.drag-allowed,
+html[data-fx="0"] body.card-dragging.discard-drag .table-chip-discard {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-drop-zone,
+    .card-drag-line.cursor,
+    body.card-dragging .general-panel.drag-allowed,
+    body.card-dragging.discard-drag .table-chip-discard {
+        animation: none;
+    }
+}
+
+
+/* ================================================================
+   自适应（容器查询）
+   ================================================================ */
+
+@container game-page (max-height: 760px) {
+    .generals-row { padding: 4px 24px; }
+    .generals-row.opp-row > .general-panel:first-child, .generals-row.opp-row > .general-panel:last-child {
+        margin-top: 12px;
+    }
+    .hand-peek .peek-stack { grid-template-rows: repeat(3, 26px); }
+    .action-unit-choice {
+        position: absolute;
+        padding: 12px 18px;
+        gap: 8px 10px;
+        max-height: calc(100% - 12px);
+        overflow-y: auto;
+    }
+    .action-btns {
+        flex: 0 1 auto;
+        min-height: 0;
+        gap: 4px;
+        padding: 4px 10px;
+        overflow-y: auto;
+    }
+    .action-btns .btn {
+        padding: 3px 9px;
+        font-size: var(--text-12);
+    }
+    /* 矮窗口：询问文字缩一点，长句也能整段显示 */
+    .skill-confirm-label { font-size: var(--text-12); }
+    .hand-area { min-height: clamp(152px, 25cqh, 184px); }
+}
+
+@container game-page (max-height: 660px) {
+    .general-card-img { height: clamp(64px, 11cqh, 96px); }
+}
+
+@container game-page (max-height: 560px) {
+    .general-card-img { height: 48px; }
+    .generals-row { padding: 2px 16px; }
+    .generals-row.opp-row > .general-panel:first-child, .generals-row.opp-row > .general-panel:last-child {
+        margin-top: 8px;
+    }
+    .action-btns { max-height: 30cqh; }
+    .skill-confirm-label { font-size: var(--text-12); }
+    /* 极矮视口中间区可能没高度，询问面板回到视口居中避免被裁掉 */
+    .action-unit-choice {
+        position: fixed;
+        max-height: none;
+        overflow-y: visible;
+    }
+}
+
+/* ================================================================
+   武将行（续）
+   ================================================================ */
+
+/* 圆桌错位在 v2 已不再使用，留着会和左右装备/判定栏打架 */
+.generals-row.opp-row > .general-panel:first-child {
+    margin-top: 0;
+    margin-right: 0;
+}
+
+.generals-row.opp-row > .general-panel:last-child {
+    margin-top: 0;
+    margin-left: 0;
+}
+
+/* ================================================================
+   自适应（容器查询）（续）
+   ================================================================ */
+
+/* 窄屏：左右栏跟着收，避免挤压牌桌 */
+@container game-page (max-width: 1100px) {
+    .generals-row { gap: 64px; }
+    /* 卡外栏位在窄屏收窄，但两格并排的±1 马还要装得下两字 */
+    .general-equip-zone { width: 52px; }
+    .general-equip-zone .equip-item { font-size: var(--text-12); }
+    /* 主视角在右栏里，宽度跟着栏走，这里只收立绘 */
+    .view-face { width: 66px; height: 86px; }
+    .equip-dock { width: 118px; }
+}
+
+/* 更窄（笔记本竖屏 / 分屏）：两栏都收到最小可读尺寸，宁可字小也不让底边带互相压 */
+@container game-page (max-width: 900px) {
+    .equip-dock { width: 100px; padding: 4px 6px; }
+    .equip-slot { min-height: 22px; padding: 0 4px; gap: 4px; }
+    /* 花色点数让位给牌名：138→100 之后四个字的名字就放不下了 */
+    .equip-slot-meta { display: none; }
+    .view-face { width: 56px; height: 74px; }
+    .view-name { font-size: var(--text-12); }
+    .view-gauge { gap: 2px; }
+}
+
+@container game-page (min-width: 1200px) {
+    .hotseat-pane .general-panel { width: 152px; }
+    .hotseat-pane .general-card-img { height: 172px; }
+    .hotseat-pane .general-name { font-size: var(--text-14); }
+    .hotseat-pane .generals-row { gap: 16px; }
+    .hotseat-pane .generals-row.opp-row > .general-panel:first-child, .hotseat-pane .generals-row.opp-row > .general-panel:last-child {
+        margin-left: 56px;
+        margin-right: 56px;
+    }
+}
+
+/* 2K / 4K：字号与侧栏跟着放大，别让宽屏只剩一片空桌 */
+@container game-page (min-width: 1500px) {
+    .game-log-sidebar {
+        width: 282px;
+    }
+
+    .log-entry {
+        font-size: var(--text-14);
+        line-height: 1.55;
+    }
+
+    .view-card {
+        padding: 10px 12px 11px;
+    }
+
+    .view-face {
+        width: 88px;
+        height: 112px;
+    }
+
+    .equip-dock {
+        width: 152px;
+    }
+
+    .hand-area {
+        padding: 0;
+    }
+
+    .action-guide {
+        font-size: var(--text-14);
+        padding: 4px 11px;
+    }
+
+    .game-center.ask-overlay {
+        width: min(680px, 78cqw);
+    }
+
+    .game-center.ask-overlay .action-choice-label {
+        font-size: var(--text-16);
+    }
+
+    .game-center.ask-overlay .btn,
+    .action-btns.action-dock .btn {
+        font-size: var(--text-14);
+        min-height: 34px;
+        padding: 7px 20px;
+    }
+
+    .pending-response-banner {
+        font-size: var(--text-14);
+        padding: 10px 22px;
+    }
+}
+
+@container game-page (min-width: 2100px) {
+    .game-log-sidebar {
+        width: 320px;
+    }
+
+    .log-entry {
+        font-size: var(--text-14);
+    }
+
+    .game-center.ask-overlay {
+        width: min(760px, 70cqw);
+    }
+
+    .game-center.ask-overlay .action-choice-label {
+        font-size: var(--text-16);
+    }
+
+    .game-center.ask-overlay .btn,
+    .action-btns.action-dock .btn {
+        font-size: var(--text-14);
+        min-height: 36px;
+    }
+}
+
+/* ================================================================
+   动画关键帧
+   ================================================================ */
+
+/* 脉冲只让外发光呼吸：投影与内高光在每一帧都保留，否则跳动时卡面会"塌"一下 */
+@keyframes judgePulseLei {
+    0%, 100% {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(160, 120, 255, 0.55), inset 0 1px 0 rgba(215, 195, 255, 0.32);
+    }
+
+    50% {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 18px rgba(190, 160, 255, 0.95), inset 0 1px 0 rgba(215, 195, 255, 0.32);
+    }
+}
+
+@keyframes judgePulseLe {
+    0%, 100% {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(255, 140, 50, 0.5), inset 0 1px 0 rgba(255, 210, 160, 0.35);
+    }
+
+    50% {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 18px rgba(255, 170, 60, 0.95), inset 0 1px 0 rgba(255, 210, 160, 0.35);
+    }
+}
+
+@keyframes judgePulseBing {
+    0%, 100% {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(90, 150, 230, 0.5), inset 0 1px 0 rgba(180, 215, 255, 0.32);
+    }
+
+    50% {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 18px rgba(120, 180, 255, 0.95), inset 0 1px 0 rgba(180, 215, 255, 0.32);
+    }
+}
+
+@keyframes decisionPop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 10px)) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes askPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes logSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes errorPop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@keyframes fxTargetPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 205, 80, 0);
+    }
+
+    25% {
+        box-shadow: 0 0 0 4px rgba(255, 205, 80, 0.85);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 205, 80, 0);
+    }
+}
+
+@keyframes fxArrowDrop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -14px);
+    }
+
+    30% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    75% {
+        opacity: 1;
+        transform: translate(-50%, 4px);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, 6px);
+    }
+}
+
+@keyframes fxHitFlash {
+    0% {
+        filter: none;
+        transform: translateX(0);
+    }
+
+    18% {
+        filter: brightness(1.9) saturate(1.6);
+        box-shadow: 0 0 22px rgba(255, 60, 60, 0.9);
+        transform: translateX(-5px) rotate(-0.6deg);
+    }
+
+    34% {
+        transform: translateX(4px) rotate(0.5deg);
+    }
+
+    52% {
+        transform: translateX(-2px);
+    }
+
+    100% {
+        filter: none;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fxCardFlight {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 80px) scale(0.6) rotate(-12deg);
+    }
+
+    30% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1.05) rotate(0);
+    }
+
+    70% {
+        opacity: 1;
+        transform: translate(-50%, -6px) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -30px) scale(0.9);
+    }
+}
+
+@keyframes negatePulse {
+    0%, 100% {
+        box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.35), 0 0 14px rgba(255, 77, 79, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 0 3px rgba(255, 77, 79, 0.7), 0 0 26px rgba(255, 77, 79, 0.6);
+    }
+}
+
+@keyframes view-face-acting {
+    0%, 100% {
+        box-shadow: 0 0 0 2px rgba(232, 192, 90, 0.55), 0 0 12px rgba(232, 192, 90, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 0 2px rgba(248, 216, 130, 0.95), 0 0 22px rgba(232, 192, 90, 0.75);
+    }
+}
+
+@keyframes fxCasterGlow {
+    0% {
+        filter: none;
+        transform: translateY(0);
+    }
+
+    22% {
+        filter: brightness(1.35) saturate(1.3);
+        transform: translateY(-4px);
+    }
+
+    55% {
+        filter: brightness(1.12);
+        transform: translateY(-1px);
+    }
+
+    100% {
+        filter: none;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fxTargetRing {
+    0% {
+        opacity: 0;
+        transform: scale(1.28);
+    }
+
+    30% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes fxCardHalo {
+    0% {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+
+    35% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+@keyframes fxGemBreak {
+    0% {
+        transform: scale(1);
+        filter: none;
+    }
+
+    40% {
+        transform: scale(1.45);
+        filter: brightness(2.4) saturate(1.6);
+    }
+
+    100% {
+        transform: scale(0.55);
+        filter: none;
+        opacity: 0.3;
+    }
+}
+
+@keyframes fxGemCharge {
+    0% {
+        transform: scale(0.35);
+        opacity: 0.2;
+    }
+
+    60% {
+        transform: scale(1.25);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes fxTargetableBreath {
+    0%, 100% {
+        box-shadow: 0 0 0 1px rgba(176, 58, 46, 0.40), 0 0 10px rgba(176, 58, 46, 0.16);
+    }
+
+    50% {
+        box-shadow: 0 0 0 2px rgba(176, 58, 46, 0.70), 0 0 18px rgba(176, 58, 46, 0.30);
+    }
+}
+
+@keyframes playBannerIn {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.84);
+    }
+
+    16% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    32% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    72% {
+        opacity: 1;
+        transform: translate(-50%, -54%) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -62%) scale(1);
+    }
+}
+
+@keyframes aiPulse {
+    0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.8);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+}
+
+/* ================================================================
+   询问条（技能确认 / 选目标 / 交牌…）的矮窗口适配
+   放在文件末尾：@container (min-width: 2100px) 把按钮放大到 14px/34px，
+   矮而宽的窗口下那套尺寸会把询问条撑高到必须滚动，这里用同等特异性覆盖回去。
+   ================================================================ */
+
+@container game-page (max-height: 660px) {
+    .game-center.ask-overlay .btn,
+    .action-btns.action-dock .btn {
+        min-height: 28px;
+        padding: 4px 12px;
+        font-size: var(--text-12);
+    }
+
+    /* 询问条按容器高度给足预算：常见的一行说明 + 两行按钮不必滚动即可看全 */
+    .action-btns.action-dock {
+        max-height: 34cqh;
+        max-width: min(1000px, 95cqw);
+    }
+}
+
+@container game-page (max-height: 560px) {
+    .game-center.ask-overlay .btn,
+    .action-btns.action-dock .btn {
+        min-height: 26px;
+        padding: 3px 10px;
+        font-size: var(--text-12);
+    }
+
+    .action-btns.action-dock { max-height: 38cqh; }
+}
+
+/* 明置的手牌（清单视图）：与牌面视图同一套金色标记 */
+.hand-chip.revealed {
+    outline: 2px solid rgba(255, 214, 102, 0.85);
+    outline-offset: -2px;
+}
+
+/* ================================================================
+   深色日志栏：案面亮、承载信息的栏位深
+   ================================================================ */
+
+.game-log-sidebar {
+    background:
+        linear-gradient(180deg, rgba(255, 240, 210, 0.06) 0%, rgba(255, 240, 210, 0) 26%),
+        linear-gradient(180deg, rgba(28, 23, 17, 0.92) 0%, rgba(14, 11, 8, 0.96) 100%);
+    border-left: 1px solid rgba(201, 162, 83, 0.26);
+    box-shadow: inset 1px 0 0 rgba(255, 240, 210, 0.07), inset 12px 0 24px -18px rgba(0, 0, 0, 0.6);
+}
+
+.game-log-sidebar .game-log-sidebar-header {
+    color: var(--paper-100);
+    border-bottom-color: rgba(201, 162, 83, 0.22);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent);
+}
+
+/* 深底上的观战小签：亮金描边（浅底那套 --gold-700 在深底读不出来） */
+.game-log-sidebar .log-sidebar-title-spectator {
+    color: var(--gold-200);
+    border-color: var(--gold-500);
+}
+
+.game-log-sidebar .log-sidebar-tools {
+    letter-spacing: 0;
+}
+
+.game-log-sidebar .log-entry {
+    color: var(--paper-200);
+    border-bottom-color: rgba(255, 240, 210, 0.08);
+}
+
+.game-log-sidebar .log-entry-clickable:hover {
+    color: var(--gold-200);
+    background: rgba(255, 240, 210, 0.06);
+}
+
+.game-log-sidebar .log-skill { color: var(--gold-200); }
+
+.game-log-sidebar .log-damage { color: var(--vermilion-400); }
+
+.game-log-sidebar .log-general { color: var(--gold-300); }
+
+/* 阵亡：深罩 + 朱砂方印 + 身份小字，读作一方印章压在立绘上 */
+.general-dead-overlay {
+    box-shadow: inset 0 0 0 2px rgba(176, 58, 46, 0.5);
+    font-family: var(--font-display);
+    font-size: var(--text-34);
+    letter-spacing: 0.18em;
+    text-indent: 0;
+    color: var(--paper-50);
+    text-shadow: 0 0 14px rgba(176, 58, 46, 0.85), 0 2px 5px rgba(0, 0, 0, 0.9);
+    flex-direction: column;
+    gap: 3px;
+}
+.general-dead-overlay .dead-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px 2px 11px;
+    border: 2px solid rgba(214, 78, 58, 0.95);
+    border-radius: 4px;
+    color: var(--gold-100);
+    background: rgba(120, 24, 16, 0.55);
+    box-shadow: 0 0 12px rgba(176, 58, 46, 0.65), inset 0 0 0 1px rgba(255, 214, 190, 0.35);
+    font-size: var(--text-20);
+    line-height: 1.15;
+    letter-spacing: 0.12em;
+    text-indent: 0;
+    transform: rotate(-4deg);
+}
+.general-dead-overlay .dead-role {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    color: var(--paper-200);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* ================================================================
+   牌桌右上小框与询问条：承载信息的件一律深色
+   ================================================================ */
+
+.table-chip {
+    color: var(--paper-100);
+    background: linear-gradient(180deg, rgba(38, 31, 23, 0.84) 0%, rgba(16, 13, 10, 0.92) 100%);
+    border: 1px solid rgba(201, 162, 83, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.10), 0 2px 8px rgba(20, 14, 8, 0.35);
+}
+
+.table-chip b { color: var(--gold-200); }
+
+.table-chip.click:hover {
+    filter: none;
+    color: var(--paper-50);
+    background: linear-gradient(180deg, rgba(52, 42, 30, 0.9) 0%, rgba(26, 20, 14, 0.94) 100%);
+    border-color: var(--gold-400);
+}
+
+/* 中央询问：一行白字压在深色短条上，不再是一块浮起来的浅纸 */
+.pending-response-banner {
+    padding: 7px 20px;
+    color: var(--paper-100);
+    background: linear-gradient(180deg, rgba(36, 29, 22, 0.88) 0%, rgba(14, 11, 8, 0.94) 100%);
+    border: 1px solid rgba(201, 162, 83, 0.36);
+    border-radius: 3px;
+    box-shadow: 0 8px 22px rgba(15, 10, 6, 0.42), inset 0 1px 0 rgba(255, 240, 210, 0.12);
+}
+
+.pending-response-banner::after {
+    border-color: rgba(201, 162, 83, 0.22);
+}
+
+/* ================================================================
+   座位形态：一套规则，两套摆法
+   A · 6 席（默认）竖卡：立绘在上、深色信息条在下，装备与判定收进条内横排
+   B · 4 席（欢乐成双，.layout-pair）立绘裸挂案面，深色信息条贴朝桌心的一侧
+   ================================================================ */
+
+/* 席间留白按统率三军拉开：6 席横向铺满案面，比挤在一起的 58px 透气 */
+.game-page .generals-row { gap: 88px; }
+
+/* 窄屏（笔记本 1280 之类）6 席铺不下：自动收回席间留白，别让第一/最后一席出框 */
+@container game-page (max-width: 1240px) {
+    .game-page .generals-row { gap: 40px; }
+}
+
+/* 6 席：卡底收成深框，立绘与信息条共用一条外沿 */
+.game-page:not(.layout-pair) .general-panel {
+    /* 108 → 140：装备栏并排两匹马 + 席间留白，按统率三军的座位尺度放大 */
+    width: 140px;
+    flex-direction: column;
+    gap: 0;
+    padding: 3px;
+    background: linear-gradient(180deg, rgba(26, 20, 14, 0.62) 0%, rgba(16, 12, 9, 0.72) 100%);
+    border-color: rgba(201, 162, 83, 0.34);
+    border-radius: 4px;
+}
+
+/* 信息条多了两行，立绘相应收一点，整卡仍是偏竖的长方形 */
+.game-page:not(.layout-pair) .general-panel .general-card-img { height: 112px; }
+
+.game-page:not(.layout-pair) .general-panel .general-info {
+    padding: 4px 5px 5px;
+    gap: 3px;
+    background: linear-gradient(180deg, rgba(12, 9, 6, 0.95) 0%, rgba(24, 19, 13, 0.92) 100%);
+    border-radius: 0 0 2px 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.14);
+}
+
+.game-page:not(.layout-pair) .general-panel .general-name {
+    color: var(--paper-100);
+    font-size: var(--text-14);
+    text-shadow: none;
+    letter-spacing: 1px;
+}
+
+.game-page:not(.layout-pair) .general-panel .general-name-row { border-bottom-color: rgba(255, 240, 210, 0.18); }
+
+.game-page:not(.layout-pair) .general-panel .general-hand-count { color: var(--paper-300); }
+
+/* 6 席：当前行动者仍要一眼看到，朱红描边压过深框 */
+.game-page:not(.layout-pair) .general-panel.active { border-color: var(--color-warm); }
+
+/* 卡外挂的装备区会压到相邻座位：6 席收到条内，按固定 3 行排（武器 / 防具 / ±1 马并排） */
+.game-page:not(.layout-pair) .general-panel .general-equip-zone {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 15px;
+    gap: 2px;
+    /* 卡已放宽到 140，两列各自有 64px，不必再出血到卡边：槽位与名字、勾玉同一条左线 */
+    width: 100%;
+    margin: 2px 0 0;
+    pointer-events: auto;
+}
+
+/* 深条上的装备格：金色左侧类型条 + 极淡底，靠"栏"的排布读出来，不做四个描边框 */
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item {
+    height: 15px;
+    padding: 0 2px 0 3px;
+    gap: 1px;
+    border: 0;
+    border-left: 2px solid rgba(201, 162, 83, 0.62);
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.18) 0%, rgba(201, 162, 83, 0.05) 100%);
+    color: var(--paper-100);
+}
+
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item .equip-meta { color: var(--paper-300); }
+
+/* 并排两格的可用宽度只有整行的一半：徽记与花色点数收到 10px，把 12px 留给马名 */
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item .equip-badge,
+
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item .equip-meta { font-size: var(--text-num); }
+
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item.empty {
+    background: none;
+    border: 0;
+    color: rgba(232, 222, 200, 0.40);
+}
+
+
+/* ── B · 裸立绘 ── */
+.game-page.layout-pair .generals-row { gap: 64px; }
+
+.game-page.layout-pair .general-panel {
+    width: auto;
+    background: none;
+    border: none;
+    padding: 0;
+    gap: 0;
+    box-shadow: none;
+    flex-direction: column;
+}
+
+/* 我的席位在桌下方：信息条翻到立绘上沿，仍然朝桌心 */
+.game-page.layout-pair .my-row .general-panel { flex-direction: column-reverse; }
+
+.game-page.layout-pair .general-panel .general-card-img {
+    width: 140px;
+    height: 148px;
+    box-shadow: 0 10px 24px rgba(20, 14, 8, 0.5), inset 0 0 0 1px rgba(255, 240, 210, 0.30);
+}
+
+.game-page.layout-pair .general-panel .general-info {
+    /* 与 6 席同宽：140px 才装得下并排两匹马与马名 */
+    width: 140px;
+    flex: none;
+    padding: 4px 6px 5px;
+    gap: 2px;
+    background: linear-gradient(180deg, rgba(18, 14, 10, 0.90) 0%, rgba(18, 14, 10, 0.72) 100%);
+    border-radius: 0 0 3px 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16);
+}
+
+.game-page.layout-pair .my-row .general-panel .general-info {
+    border-radius: 3px 3px 0 0;
+    box-shadow: inset 0 -1px 0 rgba(255, 240, 210, 0.16);
+}
+
+.game-page.layout-pair .general-panel .general-name {
+    color: var(--paper-100);
+    font-size: var(--text-14);
+    text-shadow: none;
+}
+
+.game-page.layout-pair .general-panel .general-name-row { border-bottom-color: rgba(255, 240, 210, 0.20); }
+
+.game-page.layout-pair .general-panel .general-hand-count { color: var(--paper-300); }
+
+/* 4 席：装备同样占用固定 3 行，只是行高更紧凑 */
+.game-page.layout-pair .general-panel .general-equip-zone {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 14px;
+    gap: 2px;
+    width: 100%;
+    margin: 2px 0 0;
+    pointer-events: auto;
+}
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item {
+    height: 14px;
+    padding: 0 2px 0 3px;
+    gap: 1px;
+    border: 0;
+    border-left: 2px solid rgba(201, 162, 83, 0.62);
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.18) 0%, rgba(201, 162, 83, 0.05) 100%);
+    color: var(--paper-100);
+}
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item .equip-meta { color: var(--paper-300); }
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item .equip-badge,
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item .equip-meta { font-size: var(--text-num); }
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item.empty {
+    background: none;
+    border: 0;
+    color: rgba(232, 222, 200, 0.40);
+}
+
+/* ── 两种形态共用的收尾细节 ── */
+
+/* 阵亡印按卡宽收字号：108px 的卡上 34px 连字距会顶到边框 */
+.game-page:not(.layout-pair) .general-dead-overlay {
+    font-size: var(--text-26);
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+}
+
+.game-page.layout-pair .general-dead-overlay {
+    font-size: var(--text-26);
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+}
+
+/* 裸立绘形态：阵亡罩只盖立绘那一段，信息条照常显示体力与手牌 */
+.game-page.layout-pair .general-panel .general-dead-overlay {
+    inset: 0;
+    height: 140px;
+}
+.game-page.layout-pair .my-row .general-panel .general-dead-overlay {
+    top: auto;
+    bottom: 0;
+}
+
+/* ================================================================
+   矮窗口：武将行跟着收（必须放在文件最后，压过上面那条固定 112px 的卡图高度）
+   底边带固定占 --hand-band-h，两行武将若不收，座位会被压到手牌条下面，
+   矮窗口里更是把手牌条整个顶出可视区。
+   ================================================================ */
+
+@container game-page (max-height: 760px) {
+    .game-page:not(.layout-pair) .general-panel .general-card-img { height: clamp(64px, 12cqh, 96px); }
+    .game-page:not(.layout-pair) .general-panel .general-info { padding: 2px 4px 3px; gap: 2px; }
+    .game-page:not(.layout-pair) .general-panel .general-name { font-size: var(--text-12); }
+}
+
+@container game-page (max-height: 600px) {
+    .game-page:not(.layout-pair) .general-panel .general-card-img { height: 56px; }
+}
+@container game-page (max-height: 760px) {
+    .game-page.layout-pair .general-panel .general-card-img { height: clamp(84px, 14cqh, 132px); }
+    .game-page.layout-pair .general-panel .general-info { padding: 2px 4px 3px; gap: 2px; }
+}
+
+@container game-page (max-height: 640px) {
+    .game-page.layout-pair .general-panel .general-card-img { height: 72px; }
+}
+
+/* 空槽彻底留白：±1 马的槽位标记也不画。
+   两格空马位原来会各挂一个半透明的「-1」「+1」，看着像"这里有字但被禁用"。
+   槽位本身仍占 18px，出装时高度不跳。 */
+.equip-item.empty .equip-badge { display: none; }

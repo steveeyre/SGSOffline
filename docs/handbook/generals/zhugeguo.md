@@ -3,7 +3,7 @@ schema: 3
 id: zhugeguo
 name: 诸葛果
 status: auto-draft
-sourceHash: f7ef5ee816316db06aa74a56d1fa400278476d095f7f17e0395291dd41d8a66c
+sourceHash: d2385340ed63e3cfc00b1c525a140e9d1dd5c62c08d577820fcbb86cae4173a1
 ---
 
 # 诸葛果（zhugeguo）
@@ -17,7 +17,8 @@ sourceHash: f7ef5ee816316db06aa74a56d1fa400278476d095f7f17e0395291dd41d8a66c
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f7ef5ee81631`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`d2385340ed63`
 - 同族其他技能组（技能组不同，不合并）：[族诸葛果（zhugeguo_zu）](../generals/zhugeguo_zu.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

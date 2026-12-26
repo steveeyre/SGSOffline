@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d3041b28dedca9d6b77c82a38b0d4aec87c2cd350b09702505fd5f7dec3603e7",
+  "sourceHash": "67d0ed33ffd53802286a46f6a5f3990d6bd5a400dba8fd7b51d288859c90759f",
   "group": {
     "id": "mengda",
     "name": "孟达",
@@ -301,6 +301,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「苟得」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「苟得」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
@@ -332,7 +335,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

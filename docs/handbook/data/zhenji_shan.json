@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "43a713f6040a96b2a5389eefc1687d9c7f94770740823e7e1ca892354c023c40",
+  "sourceHash": "ffeee4960dee78f02c7cbcc16a2e0290bae4a92b0f6a44d1de06d108b62fb34a",
   "group": {
     "id": "zhenji_shan",
     "name": "闪甄姬",
@@ -429,6 +429,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「济乡」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「济乡」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
@@ -471,7 +474,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

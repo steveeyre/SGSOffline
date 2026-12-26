@@ -3,7 +3,7 @@ schema: 3
 id: maliang
 name: 马良
 status: auto-draft
-sourceHash: 71da7e64180c2cc24dbbab1725639837299299c414dd4f49ddf62d4a5b6e7d45
+sourceHash: 51a796d639bf30f065f0503cc3ab8c45e05010174101c1233ca6280c6bd4ad2f
 ---
 
 # 马良（maliang）
@@ -17,7 +17,8 @@ sourceHash: 71da7e64180c2cc24dbbab1725639837299299c414dd4f49ddf62d4a5b6e7d45
 - 合并形态数：1
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`71da7e64180c`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`51a796d639bf`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

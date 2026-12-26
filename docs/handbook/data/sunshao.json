@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "835ba0838378d1547191a0b0afe874d4e9272af2abd4783fe8204da4ba5c971c",
+  "sourceHash": "44eeff3e4b3e9c64cf99666c216ee6228304ce35224a75411066d5bef4c2ea3d",
   "group": {
     "id": "sunshao",
     "name": "孙邵",
@@ -416,6 +416,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「弼政」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「弼政」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -447,7 +450,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "57eaa6026b9dbea3d2293d002964de733bd2bb3c76f11b1fd2fe58e65ead8d8c",
+  "sourceHash": "151416f59079c7482d38d7d4008374c87efdd251108b4ffb487d8a69def85fef",
   "group": {
     "id": "shamoke",
     "name": "沙摩柯",
@@ -282,6 +282,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「蒺藜」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -307,7 +310,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

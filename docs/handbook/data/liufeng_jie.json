@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e52e2002416d893f2d4854ef0fe91f4660c3286ddea734966d38ff6131ee3adb",
+  "sourceHash": "fe2d88713b63d861aad2c3d39ed8fd78894ba7bd521b27b419c909b930ca1bdd",
   "group": {
     "id": "liufeng_jie",
     "name": "界刘封",
@@ -566,6 +566,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「陷嗣」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「侵凌」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -608,7 +611,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: liulanzhi
 name: 刘兰芝
 status: auto-draft
-sourceHash: e05b3c5b6c8190f8a7c3b83ea571112f1f2a05db1f033bd8a916a9c4f22eb89c
+sourceHash: f5df63b439107aaec42d406591652fcb109fee9ae555572b2e819167cab5977f
 ---
 
 # 刘兰芝（liulanzhi）
@@ -17,7 +17,8 @@ sourceHash: e05b3c5b6c8190f8a7c3b83ea571112f1f2a05db1f033bd8a916a9c4f22eb89c
 - 合并形态数：1
 - 审校优先级：10（长文本技能：相赴）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`e05b3c5b6c81`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`f5df63b43910`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: manchong_jie
 name: 界满宠
 status: auto-draft
-sourceHash: c1d7c66441c98639d14667523bb81ef2c1196794fd077a2c2c133b50db401d4c
+sourceHash: 8401ca7d19da1833b03f4c559cdd9feb53fe7770ff8a6d30c2ad4b1a19d63b70
 ---
 
 # 界满宠（manchong_jie）
@@ -17,7 +17,8 @@ sourceHash: c1d7c66441c98639d14667523bb81ef2c1196794fd077a2c2c133b50db401d4c
 - 合并形态数：1
 - 审校优先级：9（变体（界））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c1d7c66441c9`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`8401ca7d19da`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

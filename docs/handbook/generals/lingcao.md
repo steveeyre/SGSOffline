@@ -3,7 +3,7 @@ schema: 3
 id: lingcao
 name: 凌操
 status: auto-draft
-sourceHash: ab19b64299ddff76f6ceedc432cc8410e8738a9e6768842fc61df0549316eb35
+sourceHash: b1ac74a7875ec21fdcc19a7a1c33389c22d722b06303ee123cb2fa4767a090b8
 ---
 
 # 凌操（lingcao）
@@ -17,7 +17,8 @@ sourceHash: ab19b64299ddff76f6ceedc432cc8410e8738a9e6768842fc61df0549316eb35
 - 合并形态数：1
 - 审校优先级：5（无检查引用：独锋）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`ab19b64299dd`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`b1ac74a7875e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "119faef70cfa671572d81109f82a1fff6207d2e6a0de7ece8b7169aa66d0d5eb",
+  "sourceHash": "1442b62ad36285c7192bbeea874de635e3dfbe334208bb8196a5e124d991b82c",
   "group": {
     "id": "sundeng_jie",
     "name": "界孙登",
@@ -290,6 +290,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「匡弼」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -317,7 +320,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

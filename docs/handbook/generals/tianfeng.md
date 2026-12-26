@@ -3,7 +3,7 @@ schema: 3
 id: tianfeng
 name: 田丰
 status: auto-draft
-sourceHash: 8dcaf22f356d0fa02d26c66cea09190c9242460e4efdb3d1501f374d2ac53f3c
+sourceHash: 0a4580e88ae14d34b93ad10292b9ef3ab6f366c9fbfa10db3305d668398e9ed9
 ---
 
 # 田丰（tianfeng）
@@ -17,7 +17,8 @@ sourceHash: 8dcaf22f356d0fa02d26c66cea09190c9242460e4efdb3d1501f374d2ac53f3c
 - 合并形态数：1
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`8dcaf22f356d`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`0a4580e88ae1`
 - 同族其他技能组（技能组不同，不合并）：[势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

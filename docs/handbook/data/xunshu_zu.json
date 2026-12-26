@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "819778036ac62820748e1bf3d60c65efd0decac43ef7c8a68f7c158a3b1d741c",
+  "sourceHash": "78ca0857373dccb7a75af54dba2175af4c3a52e0621572ecfdddf44143f4acf7",
   "group": {
     "id": "xunshu_zu",
     "name": "族荀淑",
@@ -571,6 +571,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「神君」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「八龙」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -605,7 +608,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

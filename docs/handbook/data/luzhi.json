@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "493d67c65634518e72c331284de221c12913067ae20fd2fdd11ecfa310dfcd99",
+  "sourceHash": "43a54c07d817b752781f5d18b82da0a4c8c5e3836e9935c5250b5706d04e5fe0",
   "group": {
     "id": "luzhi",
     "name": "鲁芝",
@@ -516,6 +516,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「清忠」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「清忠」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -550,7 +553,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

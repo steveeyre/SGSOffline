@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a1185f2686050faba16187a110d6c3ea385a4b0433f9e3f4de736016a8bbec3b",
+  "sourceHash": "b6f44654ad7a01a6233465a34bde5555b4998ad222b5a7b3e44cc94a15705033",
   "group": {
     "id": "zhangzhi",
     "name": "张芝",
@@ -342,6 +342,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「笔心」补牌后的资源分配：优先给谁、自己留多少防御？"
   ],
@@ -366,7 +369,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

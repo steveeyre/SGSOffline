@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "da6b411fbd801a7a1108676e2a2d25c87e55e14aaeb18335e7a9e109f4134e7a",
+  "sourceHash": "6b4c98d7b0ae57169809e5702f5f845eacd6274827e457b7504c661984bdd6b9",
   "group": {
     "id": "zhongyao",
     "name": "钟繇",
@@ -506,6 +506,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「活墨」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「活墨」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
@@ -554,7 +557,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

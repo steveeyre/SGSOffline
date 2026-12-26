@@ -7,6 +7,7 @@
 import {
     applyBattleResult,
     beginInitialTactic,
+    continueDuel,
     createRun,
     frenzyThreshold,
     tacticAffinityOf,
@@ -44,6 +45,7 @@ export function battleOptionsFor(run: RunState, spec: BattleSpec, seed: number):
         leaderId: spec.leaderId,
         npcId: spec.npcId,
         allyStartHp: spec.startHp,
+        enemyStartHp: spec.startEnemyHp,
         allyMaxHp: spec.maxHp,
         allySkills: spec.skills,
         enemySkills: spec.enemySkills,
@@ -115,6 +117,15 @@ export function openBattle(run: RunState, spec: BattleSpec, seed: number): Battl
 /** 战斗结束回写单局状态（体力保留、奖励、幕推进） */
 export function settleBattle(run: RunState, nodeId: string, result: BattleResult): void {
     applyBattleResult(run, nodeId, result)
+}
+
+/** 斗将节点打完一场但整条队列未分胜负时，返回下一场 1v1 的节点与建局参数 */
+export function pendingDuelBattle(run: RunState): { nodeId: string; spec: BattleSpec } | undefined {
+    if (run.defeated || run.cleared) return undefined
+    if (!run.duel || run.duel.winner) return undefined
+    if (!run.current) return undefined
+    const spec = continueDuel(run)
+    return spec ? { nodeId: run.current, spec } : undefined
 }
 
 interface RunSave {

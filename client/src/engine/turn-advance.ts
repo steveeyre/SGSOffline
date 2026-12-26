@@ -520,6 +520,13 @@ export function advanceRoguelikeTurn(state: GameState): void {
     state.activePlayerFaction = next.faction
     state.currentActionUnit = undefined
     // 爬塔不使用统率三军的行动单元步骤
+    // 轮末 / 轮初钩子可能压入询问（如【迂志】轮末选项、【传舆】/【呈策】轮初询问）：
+    // 先把下一位行动者记好并挂起，待队列清空后由 resumeStalledTurn 补跑准备阶段
+    if (state.pendingResponseQueue.length > 0) {
+        state.turnPhase = TurnPhase.TURN_START
+        state.turnStartResume = true
+        return
+    }
     runTurnStart(state)
 }
 
@@ -533,6 +540,12 @@ export function advanceTowerDefenseTurn(state: GameState): void {
     state.activeGeneralIndex = seat.index
     state.activePlayerFaction = next.faction
     state.currentActionUnit = undefined
+    // 轮末 / 轮初钩子可能压入询问：先把下一位行动者记好并挂起，待队列清空后由 resumeStalledTurn 补跑准备阶段
+    if (state.pendingResponseQueue.length > 0) {
+        state.turnPhase = TurnPhase.TURN_START
+        state.turnStartResume = true
+        return
+    }
     runTurnStart(state)
 }
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "61ac3ab2ce0bd9582f7efdefd3e437b93d4e14afa8ac325afe2fab528a9a8030",
+  "sourceHash": "647469523f9e3ccf5bfe4f2b6711179acfb09bf62c1fa8f960db3446efecdfc9",
   "group": {
     "id": "lidian_ji",
     "name": "骥李典",
@@ -509,6 +509,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「断津」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「慨公」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
@@ -538,7 +541,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

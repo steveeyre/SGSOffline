@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ba3546647c9b9aa5189257f99ba5f1002340f6ba2cc361cc5881b827d05bd436",
+  "sourceHash": "642eb4e7f1bb0c5214d771e2cbeacedf7f20352beee69335b4c441691bd3092b",
   "group": {
     "id": "lvbu_mou",
     "name": "谋吕布",
@@ -456,6 +456,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「无双」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「利驭」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -509,7 +512,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

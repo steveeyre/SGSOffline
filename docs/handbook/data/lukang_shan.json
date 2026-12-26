@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c8fa9b4f2016428d7c1fbb0f057431455a6f5c466c0fe0f306d279094aa22512",
+  "sourceHash": "2ce53ad3683b2fcdd5da57fb24a9c55fb064af0abdb47ead212d9d8c02564ac7",
   "group": {
     "id": "lukang_shan",
     "name": "闪陆抗",
@@ -476,6 +476,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「筑围」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「筑围」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -517,7 +520,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

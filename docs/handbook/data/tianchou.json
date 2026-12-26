@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "beecf47636ec32e5488df9ee48038c37e6ecb38687ed615b7accde3194e1f1cb",
+  "sourceHash": "492d9e3df9e9b402b9a281dc6d73f6b9f9403046d3c001026fee5a3d2c354809",
   "group": {
     "id": "tianchou",
     "name": "田畴",
@@ -309,6 +309,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「善刀」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「善刀」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？"
@@ -338,7 +341,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

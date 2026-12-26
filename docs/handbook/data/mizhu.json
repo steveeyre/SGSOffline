@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "79db553a25808a0820cfde458b266e931c222f262bd50a48ca1aa45533d2e9af",
+  "sourceHash": "414c38c46c0489a3f70b0a4ddea74013e7f285a81f7bfbf184f0e26d364661d6",
   "group": {
     "id": "mizhu",
     "name": "糜竺",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "78478f96d6a5effd462e21ee77a42faf38b3ca2d3272dd926cf5c1123bd5e414",
+      "sourceHash": "388c0e219617be888d56fd5fcce833c5d4fd89b6ed00b64bb997b413064a7e13",
       "general": {
         "id": "mizhu",
         "name": "糜竺",
@@ -151,7 +151,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 2,
-        "checkRefs": 18,
+        "checkRefs": 24,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -212,6 +212,10 @@
           {
             "file": "checks/modes/HappyPair/_checks-pair.ts",
             "count": 8
+          },
+          {
+            "file": "checks/modes/Roguelike/_checks-roguelike.ts",
+            "count": 6
           },
           {
             "file": "checks/modes/_checks-oddity.ts",
@@ -548,6 +552,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「资援」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「资援」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -579,7 +586,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

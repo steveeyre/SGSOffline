@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5a1f8fa27c75de6d093963c824b5eb00ebead05b41f2193c8ffc3fc64a86450a",
+  "sourceHash": "1ee50375476ee54872169f9a7ce1a4c77ab978f878215a317d3005b5c1c60eb2",
   "group": {
     "id": "changxi",
     "name": "昌豨",
@@ -315,6 +315,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "昌豨 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「反侧」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -353,7 +356,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

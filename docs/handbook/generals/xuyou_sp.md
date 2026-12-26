@@ -3,7 +3,7 @@ schema: 3
 id: xuyou_sp
 name: SP许攸
 status: auto-draft
-sourceHash: c2a4de307562bbe1fa5b3732a7527a0d752d3a9aa7ec104c02a18efeba20f348
+sourceHash: 6117a12ae61cad7463f801c3fab6af7300e699c5f5486098408cf77a419a7315
 ---
 
 # SP许攸（xuyou_sp）
@@ -17,7 +17,8 @@ sourceHash: c2a4de307562bbe1fa5b3732a7527a0d752d3a9aa7ec104c02a18efeba20f348
 - 合并形态数：1
 - 审校优先级：13（变体（SP））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`c2a4de307562`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`6117a12ae61c`
 - 同族其他技能组（技能组不同，不合并）：[许攸（xuyou）](../generals/xuyou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

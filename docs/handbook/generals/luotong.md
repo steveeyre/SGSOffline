@@ -3,7 +3,7 @@ schema: 3
 id: luotong
 name: 骆统
 status: auto-draft
-sourceHash: 18e031e568602ad436824d61c544b468630cccb5b35805148be5eaef59973a6e
+sourceHash: 5d3ba645f2c1ca7aa833e52f00b9878868c563a07e8b9b3a7da130be2fa6b483
 ---
 
 # 骆统（luotong）
@@ -17,7 +17,8 @@ sourceHash: 18e031e568602ad436824d61c544b468630cccb5b35805148be5eaef59973a6e
 - 合并形态数：1
 - 审校优先级：10（无检查引用：仁政；无检查引用：进谏）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`18e031e56860`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`5d3ba645f2c1`
 - 同族其他技能组（技能组不同，不合并）：[谋骆统（luotong_mou）](../generals/luotong_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点

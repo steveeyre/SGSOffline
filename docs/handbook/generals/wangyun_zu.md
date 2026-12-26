@@ -3,7 +3,7 @@ schema: 3
 id: wangyun_zu
 name: 族王允
 status: auto-draft
-sourceHash: f9cd0af0de5cfac7a6b0cdd303965bb93248346aa066dba419350160a2ca601b
+sourceHash: ca04de18c04ead2b85550370d22279d855f515cb9fbc93bfbd30a279487b2c34
 ---
 
 # 族王允（wangyun_zu）
@@ -17,7 +17,8 @@ sourceHash: f9cd0af0de5cfac7a6b0cdd303965bb93248346aa066dba419350160a2ca601b
 - 合并形态数：1
 - 审校优先级：26（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`f9cd0af0de5c`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`ca04de18c04e`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

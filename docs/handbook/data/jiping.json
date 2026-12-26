@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0c338b55d8108e67f34d3b6975d1cd6714ad3523004969a62c92b22e7d8ae386",
+  "sourceHash": "410de72bfd87c004d54c39743bcb0f9f293e761e82d4f8a1a522914b2997479c",
   "group": {
     "id": "jiping",
     "name": "吉平",
@@ -395,6 +395,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「酖毒」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
   ],
@@ -426,7 +429,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

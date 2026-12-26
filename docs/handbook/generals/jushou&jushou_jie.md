@@ -3,7 +3,7 @@ schema: 3
 id: jushou
 name: 沮授 / 界沮授
 status: auto-draft
-sourceHash: 16abfd166da84d86bab719bc2ecd1c005305558a6367a661840209c3ddbfc852
+sourceHash: e0800dcf8a03e2765e97abe03aa2ed82dde237e2adf570200a1abc3f5da8badc
 ---
 
 # 沮授 / 界沮授（jushou）
@@ -16,16 +16,14 @@ sourceHash: 16abfd166da84d86bab719bc2ecd1c005305558a6367a661840209c3ddbfc852
 - 定位：牌差 / 多摸牌
 - 合并形态数：2
 - 审校优先级：11（变体（界）；长文本技能：渐营）
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`16abfd166da8`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：8 条操作逻辑
+- 本文件源哈希：`e0800dcf8a03`
 - 同族其他技能组（技能组不同，不合并）：[谋沮授（jushou_mou）](../generals/jushou_mou.md)
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **形态差异**：同组形态在「渐营、矢北」上的文本/数值不同（涉及 沮授、界沮授）：哪些操作可共用、哪些必须按形态分开？
-- [ ] **转化优先级 · 渐营**：「渐营」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
-- [ ] **补牌分配 · 渐营**：「渐营」补牌后的资源分配：优先给谁、自己留多少防御？
-- [ ] **卖血安全线 · 矢北**：「矢北」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/jushou.json`。
 
 ## 成员一览
 
@@ -44,7 +42,7 @@ sourceHash: 16abfd166da84d86bab719bc2ecd1c005305558a6367a661840209c3ddbfc852
 - 界沮授（jushou_jie） · `jushou_jie_jianying`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：①当你于你的出牌阶段内使用牌时，若此牌与你本阶段使用的上一张牌点数或花色相同，你可以摸一张牌；②出牌阶段限一次，你可以将一张牌当任意一张基本牌使用（若你本阶段使用的上一张牌有花色，此牌花色视为与上一张牌花色相同）。
   - 引用：实现 9 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/game-actions/skill-use.ts`×2、`src/engine/hand-tendency.ts`×2 等 5 个文件）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-skills-24.ts`×6、`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-phase-limit-95.ts`×2 等 5 个文件）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
 
 ### 矢北（jushou_shibei）
 
@@ -54,7 +52,22 @@ sourceHash: 16abfd166da84d86bab719bc2ecd1c005305558a6367a661840209c3ddbfc852
 - 沮授（jushou） · `jushou_shibei`（锁定技（locked）；受到伤害后（on_damage_received））
   - 权威描述：锁定技，当你受到伤害后：若此伤害是你本回合第一次受到的伤害，你回复1点体力；否则你失去1点体力。
   - 引用：实现 2 处（`src/engine/game-actions/jushou-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-core.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
-- 文本一致性：存在 2 种不同描述（差异见上方“需作者确认”）
+- 文本一致性：存在 2 种不同描述
+
+## 专属操作逻辑（攻略内化）
+
+> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+
+- 形态差异：标沮授渐营只在出牌阶段内与上一张牌同花色或同点数才摸牌；界沮授出牌阶段使用牌即可触发渐营，且多一个出牌阶段限一次的把牌当任意基本牌使用（花色视同上一张牌）的转化。
+- 形态差异：矢北标/界一致——本回合第一次受伤回1点体力，之后每次受伤失1点体力。
+- 渐营牌序：规划手里同花色、同点数的牌依次打出；优先衔接点数覆盖面广的牌（如3点锦囊多、易配对），有连弩时屯同花色杀打连续输出。
+- 转化优先级：界沮授的基本牌转化出牌阶段限一次，关键回血/救急时再用；转化牌先看渐营花色是否衔接，别为了转化打断过牌链条。
+- 渐营补牌：摸到的牌优先留闪、桃、无懈；手牌基数越大渐营期望越高，补牌辅助与沮授相性好。
+- 矢北安全线：第一下受伤回血不亏，从第二下开始每血都是真掉；面对多伤将和高嘲讽目标不要硬吃第二刀，也可配合友方卖血将白嫖第一次回血。
+- 渐营靠出牌链条过牌，出牌前先把手牌按花色/点数排好顺序；断链的手牌留在回合外当防御，不要为了凑渐营把闪桃打出去。
+- 矢北是回合内越卖血越亏：第一刀回血后，后续必须靠队友保血或手牌防御，别把自己当成能反复卖血的卖血将。
+
+来源：[沮授界沮授攻略：渐营过牌与矢北卖血（站点：三国杀官方社区）](https://club.sanguosha.com/young/forum.php?mod=viewthread&ordertype=2&tid=1418961)、[沮授武将攻略（站点：三国杀移动版官网）](https://www.sanguosha.cn/index.php/pc/guide-info-160.html)
 
 ## 已内化通用口径（无需逐条确认）
 

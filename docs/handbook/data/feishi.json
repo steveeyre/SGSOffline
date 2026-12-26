@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ab829a88c63ee151a118da9a887254ba09639293a799d74bdce907015b9725a6",
+  "sourceHash": "4a10a2b16337858c9417f25c88850d8c9088410287b8d37ffdf537bad38dbdd6",
   "group": {
     "id": "feishi",
     "name": "费诗",
@@ -498,6 +498,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "费诗 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「攒和」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -531,7 +534,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

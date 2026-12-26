@@ -3,7 +3,7 @@ schema: 3
 id: zhugeshan
 name: 诸葛尚
 status: auto-draft
-sourceHash: efc4653b265f80e4e01a48ece66ed3fddb826573f7754b1c06e91c6b3ba87ba9
+sourceHash: 476618f04b00a18adf6bb146719dc56fdc7f14528a1390969d28aec4c6f2674f
 ---
 
 # 诸葛尚（zhugeshan）
@@ -17,7 +17,8 @@ sourceHash: efc4653b265f80e4e01a48ece66ed3fddb826573f7754b1c06e91c6b3ba87ba9
 - 合并形态数：1
 - 审校优先级：12
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 本文件源哈希：`efc4653b265f`
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`476618f04b00`
 
 ## 需作者确认：进阶操作 / 定位疑点
 

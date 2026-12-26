@@ -1073,8 +1073,8 @@ export function respondSkillActivateConfirm(
         payload.action = 'confirm'
         return
     }
-    // 涅槃（谋庞统）：限定技，濒死时弃置全部区域牌换 3 点体力与【覆火】—— 手里还有【桃】就先吃桃，留住限定技
-    if (skillId === 'pangtong_niepan') {
+    // 涅槃（界庞统）：限定技，濒死时弃置全部区域牌换 3 点体力与【覆火】—— 手里还有【桃】就先吃桃，留住限定技
+    if (skillId === 'pangtong_jie_niepan') {
         if (!(self?.hand ?? []).some(isPeach)) payload.action = 'confirm'
         return
     }
@@ -1083,14 +1083,14 @@ export function respondSkillActivateConfirm(
         if (!(self?.hand ?? []).some(isPeach)) payload.action = 'confirm'
         return
     }
-    // 覆火（谋庞统）：改为火焰伤害能触发自己的摸牌，目标是敌方就改
-    if (skillId === 'pangtong_fuhuo_convert') {
-        const fuhuoVictim = state.generals[(ctx.pangtong_fuhuo_targetIndex as number) ?? -1]
+    // 覆火（界庞统）：改为火焰伤害能触发自己的摸牌，目标是敌方就改
+    if (skillId === 'pangtong_jie_fuhuo_convert') {
+        const fuhuoVictim = state.generals[(ctx.pangtong_jie_fuhuo_targetIndex as number) ?? -1]
         if (fuhuoVictim?.alive && isEnemy(state, fuhuoVictim, playerId)) payload.action = 'confirm'
         return
     }
-    // 连环（谋庞统）：只给伤害类牌增加连环状态的敌方目标
-    if (skillId === 'pangtong_lianhuan') {
+    // 连环（界庞统）：只给伤害类牌增加连环状态的敌方目标
+    if (skillId === 'pangtong_jie_lianhuan') {
         const lianhuanCands = (ctx.candidateIndices as number[] | undefined) ?? []
         const lianhuanFoes = lianhuanCands.filter(i => isEnemy(state, state.generals[i], playerId))
         if (lianhuanFoes.length > 0) {

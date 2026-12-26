@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0db17ed2f742c9bd7e612de442c160eb03144ecc9839d053250eabab2f6ca766",
+  "sourceHash": "7fabb310c86f4607961cbffd87df6d562c10249aaea58f471b27ba42d80b99ff",
   "group": {
     "id": "zhanghe_shan",
     "name": "闪张郃",
@@ -538,6 +538,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「穷途」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「穷途」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -588,7 +591,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

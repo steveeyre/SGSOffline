@@ -1235,7 +1235,7 @@ const LIANHUAN_EXTRA_TRICK_NAMES: string[] = [
 
 
 /**
- * 连环（谋庞统）：每回合限一次，一名角色首次对连环状态的目标使用牌时，
+ * 连环（界庞统）：每回合限一次，一名角色首次对连环状态的目标使用牌时，
  * 为此牌增加任意名处于连环状态的目标。
  *
  * 【杀】把额外目标并进同一次结算（目标上限与距离由 lianhuanExtraTargets 豁免），
@@ -1250,7 +1250,7 @@ export function maybePangtongLianhuanDefer(
 ): boolean {
     if (extra?.__lianhuanResume) return false
     if (card.virtual || targets.length === 0 || !targets.some(t => t.chained)) return false
-    const owner = state.generals.find(g => g.alive && hasSkill(g, 'pangtong_lianhuan')
+    const owner = state.generals.find(g => g.alive && hasSkill(g, 'pangtong_jie_lianhuan')
         && (state.turnSerial === undefined || g.lianhuanTurn !== state.turnSerial))
     if (!owner) return false
     const slashLike = isSlashLikeCard(card)
@@ -1287,13 +1287,13 @@ export function maybePangtongLianhuanDefer(
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(owner),
         context: {
-            skillId: 'pangtong_lianhuan', skillName: '连环',
+            skillId: 'pangtong_jie_lianhuan', skillName: '连环',
             description: `为${cardFullName(card)}增加任意名连环状态的角色为目标`,
-            pangtong_lianhuan_cardId: card.id,
-            pangtong_lianhuan_casterIndex: casterIdx,
-            pangtong_lianhuan_baseTargets: targets.map(t => state.generals.indexOf(t)),
+            pangtong_jie_lianhuan_cardId: card.id,
+            pangtong_jie_lianhuan_casterIndex: casterIdx,
+            pangtong_jie_lianhuan_baseTargets: targets.map(t => state.generals.indexOf(t)),
             candidateIndices: candidates,
-            pangtong_lianhuan_extra: { ...(extra ?? {}) },
+            pangtong_jie_lianhuan_extra: { ...(extra ?? {}) },
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【连环】为此牌增加连环状态的目标`)

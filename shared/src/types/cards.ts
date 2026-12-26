@@ -306,7 +306,7 @@ export interface Card {
     jinmieUserIndex?: number
     /** 薪传（谋戏志才）：已触发过薪传的回合序号 */
     xinchuanFiredTurn?: number
-    /** 连环（谋庞统）：本牌以此技能额外增加的目标下标 */
+    /** 连环（界庞统）：本牌以此技能额外增加的目标下标 */
     lianhuanExtraTargets?: number[]
     /** 忠义（关羽）：使用这张【杀】的角色下标（结算完毕后弃置其“忠义”牌） */
     zhongyiOwnerIndex?: number

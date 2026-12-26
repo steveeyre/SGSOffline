@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "78f88c712d8127c18a1f5181c087139d692d2adf6b576baa5cd5b6736b0a7eef",
+  "sourceHash": "484774006a4513185b65ba4a76254765ca29e9c72390c4e37410fc6b495e9f8d",
   "group": {
     "id": "caozhen",
     "name": "曹真",
@@ -413,6 +413,9 @@
       "status": "pending"
     }
   ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
   "reviewQuestions": [
     "「镇敌」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
     "「镇敌」补牌后的资源分配：优先给谁、自己留多少防御？",
@@ -453,7 +456,8 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": ""
+    "notes": "",
+    "guides": []
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

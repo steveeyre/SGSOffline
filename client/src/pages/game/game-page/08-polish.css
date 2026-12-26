@@ -1,0 +1,1505 @@
+/* ================================================================
+   操作坞（询问条）落地：从"浮在手牌区上方"改为"工具行右端、与「整理手牌」并排"
+   ----------------------------------------------------------------
+   圆桌时代它吸在 bottom:190px，矮窗口里会压住下排武将卡的装备栏。
+   搬进 .hand-tools 后是流内元素。这几条必须排在 .action-btns.action-dock:not(:empty)
+   之后：两者特异性同级（0,3,0），靠先后决定谁生效。
+   ================================================================ */
+
+.hand-tools .action-btns.action-dock {
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    z-index: auto;
+    width: auto;
+    max-width: none;
+    /* 34cqh / 38cqh 那两档 max-height 是给浮层留的预算；流内按内容自然撑开 */
+    max-height: none;
+    overflow: visible;
+    /* 装不下时先换行（右对齐），而不是向左溢出盖住「整理手牌」 */
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.hand-tools .action-btns.action-dock:not(:empty) {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+/* 引导语在工具行里压成一行；按钮本身沿用 .btn 的深色承托，和左边的「整理手牌」同一套 */
+.hand-tools .action-btns.action-dock .action-hint {
+    max-width: 340px;
+    font-size: var(--text-12);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--paper-300);
+}
+
+.hand-tools .action-btns.action-dock .btn {
+    flex: none;
+    /* 出牌 / 结束出牌 / 确定 / 取消：底边带上最大的可点目标。
+       比「整理手牌」（20 高）大一号，扫一眼就能找到，误点成本最低 */
+    min-height: 38px;
+    padding: 0 24px;
+    font-size: var(--text-16);
+    letter-spacing: 2px;
+}
+
+.hand-tools .action-btns.action-dock .btn-primary {
+    min-width: 104px;
+}
+
+/* 「是否发动【X】」与旁边 38px 的按钮同一行，字号跟上去才不像脚注 */
+.hand-tools .action-btns.action-dock .action-guide {
+    font-size: var(--text-14);
+    padding: 7px 12px;
+}
+
+/* ── 第十一轮：视角卡的技能行搬到立绘右侧 ────────────────────────
+   原来技能区是立绘下方一条 24px 的横带（grid 两列），技能一多就按优先级折叠进「…」；
+   右栏（名字 / 身份 / 手牌上限）却有大半张卡的空白。现在 children 进右栏，按钮竖排。 */
+.view-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: flex-start;
+}
+
+.view-card .view-info {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 4px;
+}
+
+.view-card .view-skills {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding-top: 5px;
+    border-top: 1px dashed rgba(95, 79, 46, 0.30);
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* 一颗按钮占满右栏宽度：名字短的（强易）也不会缩成一小块 */
+.view-card .view-skills .btn {
+    width: 100%;
+    justify-content: center;
+}
+
+.view-card .view-skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.view-card .view-skill-tag {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* ── 第十二轮：座位卡左侧的手牌（一张牌背 = 一张手牌，不叠压） ────── */
+.hand-peek {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    width: auto;
+    padding: 0;
+    border-right: 0;
+    max-height: none;
+    overflow: visible;
+}
+
+/* 卡左外侧，与卡留出 10px：牌背不再贴着卡的描边 */
+.hand-peek.peek-absolute {
+    /* 旧简表那条 position: absolute 随旧规则一起删了，这里得自己带上 */
+    position: absolute;
+    top: 34px;
+    right: 100%;
+    margin-right: 10px;
+    /* 压在邻卡之上，而不是被邻卡盖住 */
+    z-index: 4;
+    /* 只是一摞说明，不抢邻卡的点击与悬停 */
+    pointer-events: none;
+}
+
+.peek-count {
+    align-self: flex-end;
+    font-family: var(--font-ui);
+    /* 10px：四个字宽 ~32，塞得进两卡之间的让位（44），不会压到邻卡 */
+    font-size: var(--text-num);
+    line-height: 1.2;
+    letter-spacing: 0;
+    /* 牌桌是浅纸色：这一行用墨色，纸色在这里读不出来 */
+    color: var(--ink-500);
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(255, 248, 230, 0.55);
+}
+
+/* 一列 5 张、每张 26 高，摆满就往左边再起一列（direction: rtl 让新增的列向左长，不压卡面）。
+   用网格而不是 flex-wrap：明牌比牌背高一两像素时 flex-wrap 会误判成「装不下」而换列 */
+.peek-stack {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, 26px);
+    grid-auto-columns: 20px;
+    gap: 3px;
+    justify-content: end;
+    align-items: end;
+    direction: rtl;
+}
+
+.peek-card {
+    /* 列是 rtl 排的，牌面里的字要排回 ltr，否则「♠7」会变成「7♠」 */
+    direction: ltr;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 26px;
+    box-sizing: border-box;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(40, 26, 8, 0.35);
+}
+
+/* 牌背直接用素材（image/system/card-back.png）：一张牌背 = 一张手牌，靠数而不是靠叠 */
+.peek-back {
+    background-image: url('/image/system/card-back.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    border: 1px solid rgba(92, 70, 38, 0.5);
+}
+
+/* 正面：明置的牌翻过来，左上角花色点数、下面牌名（放不下就省略） */
+.peek-revealed {
+    gap: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--paper-50), var(--paper-300));
+    border: 1px solid var(--gold-500);
+    color: var(--ink-800);
+    box-shadow: 0 0 5px rgba(255, 214, 120, 0.45);
+}
+
+.peek-revealed .peek-pip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    height: 10px;
+    font-style: normal;
+    line-height: 10px;
+}
+
+.peek-revealed .peek-suit {
+    width: 6px;
+    height: 6px;
+    display: block;
+}
+
+.peek-revealed .peek-value {
+    font-family: var(--font-ui);
+    font-size: var(--text-num);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.peek-revealed .peek-name {
+    font-family: var(--font-body);
+    font-size: var(--text-num);
+    font-style: normal;
+    height: 11px;
+    line-height: 11px;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.peek-more {
+    direction: ltr;
+    align-self: flex-end;
+    font-family: var(--font-ui);
+    font-size: var(--text-num);
+    line-height: 1.2;
+    color: var(--ink-500);
+    text-shadow: 0 1px 0 rgba(255, 248, 230, 0.55);
+}
+
+/* 护甲只剩一枚「+N」：体力已经全交给勾玉，右上角不再重复写 4/4 */
+.hp-badge.armor-only {
+    padding: 1px 4px;
+}
+
+/* 每张座位卡的左侧都挂着一摞手牌：相邻卡之间让出这一摞的宽度，
+   否则第二张卡的手牌摞会压在左邻的原画上 */
+.general-panel + .general-panel {
+    margin-left: 44px;
+}
+
+/* ── 第十三轮：按钮按文字自适应，不再撑满一条 ─────────────────
+   坞里的「选择一项」按钮文案是整句（「令其交给你一张牌，然后其视为对你使用雷【杀】」），
+   原来一颗吃掉大半个坞宽度，两句话就把整条坞铺满。改成宽度跟文字走、超过就折行、
+   字号比主操作按钮（出牌 / 取消 / 结束出牌）小一档。 */
+.action-btns.action-dock .btn-skill {
+    max-width: min(460px, 100%);
+    /* 与主操作按钮同级（16）：字号不缩，改由宽度与折行来适配 */
+    font-size: var(--text-16);
+    padding: 6px 14px;
+    line-height: 1.35;
+    white-space: normal;
+    text-align: center;
+}
+
+/* ── 第十四轮：坞按钮收小、工具行锁成一行（手牌区高度永不被挤） ─────────
+   实拍里「出牌 / 结束出牌」是 38px 高、24px 内边距的大按钮，引导语又不许折，
+   工具行整体换行长到三行，把固定高度的底边带吃掉，手牌牌面被裁掉一截。
+   改法：按钮回到 28px / 14px 字，工具行定高 30px 且不换行，
+   排不下时压缩引导语（省略号），而不是把行高撑起来。 */
+.hand-tools {
+    height: 30px;
+    min-height: 30px;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: 2px;
+}
+
+.hand-tools .action-btns.action-dock {
+    /* 一行排不下先压引导语，不换行：换行会把工具行撑高，直接吃手牌 */
+    flex-wrap: nowrap;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.hand-tools .action-btns.action-dock .action-guide,
+.hand-tools .action-btns.action-dock .action-hint {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 340px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hand-tools .action-btns.action-dock .btn {
+    /* 与「整理手牌」同一档，比它高一号找得到，又不至于占掉一行 */
+    min-height: 28px;
+    padding: 0 14px;
+    font-size: var(--text-14);
+    letter-spacing: 1px;
+}
+
+.hand-tools .action-btns.action-dock .btn-primary {
+    min-width: 72px;
+}
+
+/* 引导语撤掉之后，工具行左边只剩「整理手牌」，右边按钮组改在剩余宽度里居中，
+   不再贴到最右端：一排读过去是「整理手牌 … 出牌 结束出牌」，视觉重心在中间。 */
+.hand-tools-dock {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+}
+
+/* 手牌牌面只吃工具行剩下的高度：底边带定高之后这里不必再算 */
+.hand-main {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hand-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+    /* 顶部让位从 10 收到 6：这一条是「工具行 30 + 上下留白」之后剩下的高度，
+       牌高 135（1440 宽）刚好整张落在带子里，不再被下沿裁掉一条 */
+    padding-top: 6px;
+}
+
+/* ── 第十五轮：「整理手牌」不折行、技能询问只问不发说明书、主视角名字落到立绘下 ──
+   实拍里「整理手牌（7）」被压成「整理手 / 牌（7）」两行：按钮在 30px 高的工具行里
+   没有 nowrap，宽度一紧就把四个字拆开。按钮文案是固定的，本来不该参与折行。 */
+.hand-tools .btn-tool {
+    white-space: nowrap;
+    flex: none;
+}
+
+.hand-tools .btn::before {
+    border-radius: inherit;
+}
+
+.hand-tools .btn-tool.active {
+    border-color: var(--gold-400);
+    color: var(--gold-200);
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+
+.hand-keys-hint {
+    flex: none;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 0.5px;
+    color: rgba(232, 222, 200, 0.66);
+    padding: 0 4px;
+    white-space: nowrap;
+    user-select: none;
+}
+
+@media (max-width: 1280px) {
+    .hand-keys-hint { display: none; }
+}
+
+/* 「是否发动【X】」后面原来还跟着一整句技能原文（摸三张、弃三张、依据弃置的牌…），
+   一条询问被撑成两行、把坞挤掉一半。这类说明只该出现在技能面板与悬停上。 */
+.hand-tools .action-btns.action-dock .skill-confirm-label {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 主视角卡：名字 / 身份从立绘右侧搬到立绘下方，把右列整段让给技能；
+   勾玉列顶对齐立绘上边界（原来被名字往下推了一行）。 */
+.view-card .view-main {
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.view-card .view-left {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.view-card .view-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    max-width: 100%;
+}
+
+.view-card .view-title .view-name {
+    font-size: var(--text-12);
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+
+.view-card .view-title .view-sub {
+    font-size: var(--text-12);
+    line-height: 1.2;
+    letter-spacing: 0;
+    margin-top: 1px;
+}
+
+.view-card .view-gauge {
+    align-self: flex-start;
+    justify-content: flex-start;
+    padding-top: 0;
+}
+
+/* ================================================================
+   第十八轮：最近出牌面板 / 标记图形化 / 目标反馈 / 手牌状态分级
+   ================================================================ */
+
+/* ── 右侧栏：动态 / 日志（备用）切换 ── */
+.game-log-sidebar-header {
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+.log-side-tabs {
+    order: 3;
+    flex: 1 0 100%;
+    display: flex;
+    gap: 4px;
+    padding: 2px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(201, 162, 83, 0.18);
+    letter-spacing: 0;
+}
+.log-side-tab {
+    flex: 1 1 0;
+    min-height: 26px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--paper-300);
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background var(--t1), color var(--t1), box-shadow var(--t1);
+}
+.log-side-tab:hover { color: var(--gold-200); background: rgba(255, 240, 210, 0.08); }
+.log-side-tab.active {
+    color: var(--ink-800);
+    font-weight: 700;
+    background: linear-gradient(180deg, var(--gold-200), var(--gold-400));
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* ── 最近出牌面板 ── */
+.play-feed {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 8px 14px;
+    scrollbar-width: thin;
+}
+/* 角色回合结束：在「最近行动」里做一条分隔线 */
+.play-feed-turn-sep {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 2px 2px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    color: rgba(232, 222, 200, 0.55);
+    white-space: nowrap;
+}
+.play-feed-turn-sep::before,
+.play-feed-turn-sep::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201, 162, 83, 0.45), transparent);
+}
+.play-feed-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.8;
+    padding: 24px 18px;
+    color: rgba(232, 222, 200, 0.55);
+    font-size: var(--text-12);
+}
+.play-feed-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px 6px 10px;
+    border-radius: 7px;
+    background: rgba(255, 240, 210, 0.045);
+    border: 1px solid rgba(255, 240, 210, 0.06);
+    border-left: 3px solid rgba(201, 162, 83, 0.5);
+    animation: pf-item-in var(--t2) ease-out both;
+}
+.play-feed-item.mine {
+    background: rgba(201, 162, 83, 0.11);
+    border-color: rgba(201, 162, 83, 0.28);
+}
+.pf-portrait {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(201, 162, 83, 0.35);
+    color: var(--gold-200);
+    font-size: var(--text-12);
+    font-weight: 700;
+}
+.pf-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.pf-main { flex: 1 1 auto; min-width: 0; }
+.pf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--text-12);
+    line-height: 1.4;
+}
+.pf-tone {
+    flex: none;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+    background: rgba(201, 162, 83, 0.22);
+    color: var(--gold-200);
+}
+.pf-actor { color: var(--paper-100); font-weight: 700; }
+.pf-target { color: var(--paper-300); opacity: 0.9; }
+.pf-target i { font-style: normal; margin-right: 2px; color: var(--gold-300); }
+.pf-action {
+    margin-top: 2px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.5;
+    color: var(--paper-200);
+    word-break: break-word;
+}
+.pf-dmg {
+    flex: none;
+    align-self: center;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: var(--text-16);
+    color: var(--vermilion-400);
+    text-shadow: 0 0 8px rgba(176, 58, 46, 0.55);
+}
+.play-feed-item.tone-skill { border-left-color: var(--info); }
+.play-feed-item.tone-skill .pf-tone { background: rgba(111, 159, 224, 0.2); color: var(--tone-skill-fg); }
+.play-feed-item.tone-respond { border-left-color: var(--tone-respond-line); }
+.play-feed-item.tone-respond .pf-tone { background: rgba(95, 179, 154, 0.2); color: var(--tone-respond-fg); }
+.play-feed-item.tone-damage { border-left-color: var(--vermilion-500); }
+.play-feed-item.tone-damage .pf-tone { background: rgba(176, 58, 46, 0.26); color: var(--tone-damage-fg); }
+.play-feed-item.tone-death { border-left-color: var(--tone-death-line); opacity: 0.82; }
+.play-feed-item.tone-death .pf-tone { background: rgba(138, 127, 114, 0.25); color: var(--tone-death-fg); }
+.play-feed-item.tone-nullify { border-left-color: var(--tone-nullify-line); }
+.play-feed-item.tone-nullify .pf-tone { background: rgba(161, 132, 216, 0.22); color: var(--tone-nullify-fg); }
+.play-feed-item.tone-awaken { border-left-color: var(--tone-awaken-line); }
+.play-feed-item.tone-awaken .pf-tone { background: rgba(230, 162, 60, 0.25); color: var(--tone-awaken-fg); }
+
+/* ── 标记令牌：圆珠字形 + 进度点 + 数量 ── */
+.chain-badge.mark-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 5px 1px 2px;
+    min-height: 18px;
+    border-radius: 999px;
+    background: rgba(16, 13, 10, 0.86);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 0 0 1px currentColor;
+    line-height: 1;
+    font-size: 10px;
+}
+.chain-badge.mark-status {
+    gap: 3px;
+    padding: 1px 6px 1px 4px;
+    border-radius: 4px;
+    background: rgba(16, 13, 10, 0.9);
+}
+.mark-glyph {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-style: normal;
+    font-family: var(--font-display, var(--font-ui));
+    font-size: var(--text-num);
+    font-weight: 700;
+    color: var(--ink-950);
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor, inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+}
+.mark-status .mark-glyph {
+    color: var(--ink-950);
+    border-radius: 3px;
+}
+.mark-pips { display: inline-flex; gap: 1px; }
+.mark-pips i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 240, 210, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(255, 240, 210, 0.25);
+}
+.mark-pips i.on {
+    background: currentColor;
+    box-shadow: 0 0 4px currentColor;
+}
+.mark-count {
+    font-family: var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-12);
+    line-height: 1;
+    color: inherit;
+}
+
+/* ── 目标选择：序号徽标 + 可取消目标 chip ── */
+.target-order-badge {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    z-index: 12;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold-deep));
+    border: 2px solid var(--ink-900);
+    color: var(--ink-800);
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 12px rgba(255, 210, 96, 0.55);
+    pointer-events: none;
+    animation: target-badge-pop var(--t2) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.ask-target-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    border: 1px solid rgba(242, 204, 112, 0.55) !important;
+    background: rgba(201, 162, 83, 0.2) !important;
+    color: var(--paper-50) !important;
+    font-family: var(--font-ui);
+    transition: background var(--t1), transform var(--t1), border-color var(--t1);
+}
+.ask-target-chip b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--gold-300);
+    color: var(--ink-800);
+    font-size: 10px;
+    line-height: 1;
+}
+.ask-target-chip i { font-style: normal; opacity: 0.75; font-size: var(--text-14); line-height: 1; }
+.ask-target-chip:hover {
+    background: rgba(201, 162, 83, 0.38) !important;
+    border-color: var(--gold-100) !important;
+    transform: translateY(-1px);
+}
+
+/* ── 技能按钮类别融合：装备主动 / 限定 / 觉醒 + 转换技阴阳开关 ── */
+/* 装备主动技能不再染青色描边：与普通技能按钮同用纸金配色，避免按钮边缘出现突兀绿边 */
+.btn.btn-skill.skill-cat-limited {
+    border-color: rgba(226, 152, 72, 0.8);
+    box-shadow: inset 3px 0 0 rgba(226, 152, 72, 0.9), 0 0 10px rgba(226, 152, 72, 0.25);
+}
+.btn.btn-skill.skill-cat-awaken {
+    border-color: rgba(168, 130, 224, 0.82);
+    box-shadow: inset 3px 0 0 rgba(168, 130, 224, 0.9), 0 0 10px rgba(168, 130, 224, 0.28);
+}
+/* ── 技能类型 icon：觉醒 / 限定 / 君主 / 锁 / 使命 / 转换 ── */
+.skill-trait-icons {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: 2px;
+    line-height: 1;
+}
+
+/* 技能类型角标：与装备类型图标统一为「暗底金边菱形 + 金色图标」 */
+.skill-trait-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    line-height: 0;
+    background: url('/ui/sgsol/table/game__seat/sdc_equip_btn.png') center / 100% 100% no-repeat;
+    color: var(--gold-200);
+    box-sizing: border-box;
+}
+
+.skill-trait-img {
+    width: 10px;
+    height: 10px;
+    object-fit: contain;
+    filter: none;
+}
+
+.skill-trait-img.trait-locked {
+    width: 10px;
+    height: 8px;
+    filter: none;
+}
+
+.skill-trait-svg { display: inline-flex; align-items: center; justify-content: center; }
+.skill-trait-svg svg { width: 9px; height: 9px; display: block; overflow: visible; }
+
+.trait-awakened,
+.trait-limited,
+.trait-lord,
+.trait-mission,
+.trait-locked { color: var(--gold-200); }
+.trait-conversion.yang,
+.trait-conversion.yin { filter: none; }
+
+.view-skill-tag.tag-cat-limited { border-color: rgba(226, 152, 72, 0.58); color: var(--tag-limited-fg); }
+.view-skill-tag.tag-cat-awaken { border-color: rgba(168, 130, 224, 0.58); color: var(--tag-awaken-fg); }
+.view-skill-tag.tag-cat-locked { opacity: 0.74; border-style: dashed; }
+.view-skill-tag.tag-cat-lord { border-color: rgba(255, 210, 110, 0.58); color: var(--tag-lord-fg); }
+.view-skill-tag.tag-cat-mission { border-color: rgba(120, 190, 235, 0.56); color: var(--tag-mission-fg); }
+.view-skill-tag.tag-cat-conversion { border-color: rgba(201, 162, 83, 0.55); }
+.view-skill-tag.tag-cat-passive { color: var(--paper-200); }
+
+/* 觉醒 / 限定发动后置灰；势力技不满足当前势力也置灰 */
+.view-skill-tag.is-spent {
+    filter: grayscale(0.95) brightness(0.78);
+    opacity: 0.48;
+}
+.view-skill-tag.skill-kingdom-locked {
+    filter: grayscale(0.9) brightness(0.8);
+    opacity: 0.4;
+}
+
+.skill-kind-passive { cursor: default; }
+
+/* ── 手牌分级：可用 / 不可用 / 可转化 ── */
+.playing-card.card-visual-unusable {
+    filter: grayscale(0.15) brightness(0.98);
+    opacity: 0.92;
+}
+.playing-card.card-visual-usable:not(.selected) {
+    border-color: rgba(236, 214, 150, 0.9);
+    box-shadow: 0 0 0 1px rgba(255, 230, 160, 0.35), 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+.playing-card.card-visual-convertible:not(.selected) {
+    border-color: rgba(132, 172, 240, 0.88);
+    box-shadow: 0 0 0 1px rgba(132, 172, 240, 0.35), 0 0 12px rgba(96, 140, 230, 0.28), 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+.cf-state-glow {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 2px rgba(255, 218, 120, 0.55);
+    animation: usable-card-breathe var(--t9) ease-in-out infinite;
+}
+.cf-state-tag {
+    position: absolute;
+    right: 3px;
+    bottom: 16px;
+    z-index: 4;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: 700;
+    pointer-events: none;
+}
+.cf-state-tag.convertible {
+    color: var(--slate-900);
+    background: linear-gradient(180deg, var(--sky-200), var(--sky-400));
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.hand-chip.card-visual-unusable { opacity: 0.92; filter: grayscale(0.1); }
+.hand-chip.card-visual-usable { border-color: rgba(236, 214, 150, 0.7); }
+.hand-chip.card-visual-convertible { border-color: rgba(132, 172, 240, 0.75); }
+.chip-conv {
+    flex: none;
+    margin-left: 3px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--sky-400);
+    color: var(--slate-900);
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+}
+
+/* ── 手牌上限 / 弃牌阶段提示：贴在手牌工具行右端 ── */
+.hand-limit-pill,
+.hand-discard-pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 18px;
+    white-space: nowrap;
+    user-select: none;
+}
+.hand-limit-pill {
+    color: var(--paper-200);
+    background: rgba(20, 17, 13, 0.7);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+}
+.hand-limit-pill b { color: var(--paper-50); font-variant-numeric: tabular-nums; }
+.hand-limit-pill.over {
+    color: var(--rose-200);
+    border-color: rgba(230, 90, 70, 0.85);
+    background: rgba(120, 28, 20, 0.65);
+    animation: hand-over-pulse var(--t7) ease-in-out infinite;
+}
+.hand-limit-pill.over b { color: var(--tone-damage-fg); }
+.hand-discard-pill {
+    color: var(--tone-awaken-fg);
+    background: rgba(96, 64, 16, 0.72);
+    border: 1px solid rgba(230, 162, 60, 0.7);
+}
+.hand-discard-pill.ready {
+    color: var(--mint-200);
+    border-color: rgba(110, 200, 120, 0.85);
+    background: rgba(24, 78, 36, 0.72);
+}
+.hand-discard-pill b { font-variant-numeric: tabular-nums; }
+.hand-cards.over-limit {
+    background: linear-gradient(to top, rgba(220, 70, 50, 0.14), transparent 58%);
+}
+.hand-cards.discard-stage {
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.32);
+    background: linear-gradient(to top, rgba(230, 162, 60, 0.1), transparent 55%);
+}
+@media (max-width: 1440px) {
+    .hand-discard-pill:not(.ready) { display: none; }
+    .hand-keys-hint { display: none; }
+}
+
+/* ── 大按钮层级：主行动 / 取消 / 结束回合统一 ── */
+.action-btns.action-dock .btn.btn-dock-primary:not(:disabled),
+.hand-tools .action-btns.action-dock .btn.btn-dock-primary:not(:disabled) {
+    color: var(--ink-800);
+    border-color: var(--gold-200);
+    background: linear-gradient(180deg, var(--gold-soft) 0%, var(--gold-400) 58%, var(--gold-500) 100%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 14px rgba(232, 190, 90, 0.32);
+    font-weight: 700;
+}
+.action-btns.action-dock .btn.btn-dock-primary:not(:disabled):hover,
+.hand-tools .action-btns.action-dock .btn.btn-dock-primary:not(:disabled):hover {
+    filter: brightness(1.08);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 214, 110, 0.5);
+}
+.action-btns.action-dock .btn.btn-dock-primary:disabled,
+.hand-tools .action-btns.action-dock .btn.btn-dock-primary:disabled {
+    background: rgba(70, 62, 48, 0.55);
+    border-color: rgba(201, 162, 83, 0.25);
+    color: rgba(232, 222, 200, 0.45);
+    box-shadow: none;
+}
+.action-btns.action-dock .btn.btn-dock-cancel,
+.hand-tools .action-btns.action-dock .btn.btn-dock-cancel {
+    color: rgba(232, 222, 200, 0.85);
+    border-color: rgba(255, 240, 210, 0.2);
+    background: rgba(20, 16, 12, 0.45);
+    box-shadow: none;
+}
+.action-btns.action-dock .btn.btn-dock-cancel:hover,
+.hand-tools .action-btns.action-dock .btn.btn-dock-cancel:hover {
+    color: var(--rose-100);
+    border-color: rgba(230, 90, 70, 0.55);
+    background: rgba(120, 28, 20, 0.35);
+}
+.action-btns.action-dock .btn.btn-dock-end,
+.hand-tools .action-btns.action-dock .btn.btn-dock-end {
+    color: rgba(232, 222, 200, 0.78);
+    border-color: rgba(255, 240, 210, 0.12);
+    background: rgba(20, 16, 12, 0.3);
+    box-shadow: none;
+}
+.hand-tools .action-btns.action-dock .btn.btn-dock-end.dock-end-ready {
+    color: var(--gold-100);
+    border-color: rgba(212, 175, 55, 0.55);
+    background: rgba(80, 58, 20, 0.55);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.22);
+}
+
+/* ── 动效层次 ── */
+@keyframes pf-item-in {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes target-badge-pop {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes usable-card-breathe {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+}
+@keyframes hand-over-pulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(230, 90, 70, 0); }
+    50% { box-shadow: 0 0 10px rgba(230, 90, 70, 0.55); }
+}
+html[data-fx="1"] .cf-state-glow,
+html[data-fx="1"] .hand-limit-pill.over,
+html[data-fx="1"] .play-feed-item {
+    animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .pf-item-in,
+    .target-order-badge,
+    .cf-state-glow,
+    .hand-limit-pill.over,
+    .play-feed-item {
+        animation: none !important;
+    }
+}
+
+/* ================================================================
+   三国杀OL「保留」UI 素材落地
+   ================================================================ */
+
+/* 主视角卡底纹：龙纹暗底作最底层，不遮文字 */
+.view-card { position: relative; isolation: isolate; }
+.view-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/ui/sgsol/table/game__gamewindow/skill2025_bg_card.png') center / cover no-repeat;
+    opacity: 0.34;
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+/* 回合/座位状态条：行动中徽标与主视角手牌计数共用 */
+.general-active-badge {
+    background: url('/ui/sgsol/table/game__seat/SeatRoundState_0.png') center / 100% 100% no-repeat;
+    border-color: rgba(201, 162, 83, 0.55);
+    color: var(--gold-100);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    padding: 1px 9px;
+    border-radius: 6px;
+}
+.view-hand-limit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 18px;
+    padding: 0 7px;
+    box-sizing: border-box;
+    background: url('/ui/sgsol/table/game__seat/SeatRoundState_0.png') center / 100% 100% no-repeat;
+    border-radius: 6px;
+    color: var(--gold-100);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
+}
+
+/* 姓名条底板 */
+.view-title {
+    padding: 1px 6px 2px;
+    border-radius: 4px;
+    background: url('/ui/sgsol/table/Common__baseUI1/general_name_bg.png') center / 100% 100% no-repeat;
+}
+
+/* 座位选中光框：绿=可指定目标，金=已选目标 */
+.seat-select-frame {
+    position: absolute;
+    inset: -3px;
+    z-index: 8;
+    border-radius: 8px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    pointer-events: none;
+}
+.seat-select-frame.green { background-image: url('/ui/sgsol/table/game__seatBottom/seat_select_state_1.png'); opacity: 0.85; }
+.seat-select-frame.gold { background-image: url('/ui/sgsol/table/game__seatBottom/seat_select_state_3.png'); opacity: 0.92; }
+
+/* 阵亡墨印 */
+.general-dead-overlay .dead-stamp {
+    width: 86px;
+    max-width: 78%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+    transform: rotate(-4deg);
+}
+
+/* 技能锁标、装备类型图标：素材本身已带金色描边 */
+.equip-slot-label {
+    width: 22px;
+    height: 22px;
+    background: url('/ui/sgsol/table/game__seat/sdc_equip_btn.png') center / 100% 100% no-repeat;
+}
+.equip-slot.pickable .equip-slot-label,
+.equip-slot.selected .equip-slot-label {
+    background-image: url('/ui/sgsol/table/game__seat/sdc_equip_btn_select.png');
+}
+.equip-slot-label .equip-type-icon { width: 13px; height: 13px; }
+
+/* 装备槽底·回纹圆角 + 装备选中光框·长条 */
+.equip-slot {
+    position: relative;
+    background:
+        url('/ui/sgsol/table/game__seat/sdc_game_equip_empty.png') center / 100% 100% no-repeat,
+        linear-gradient(90deg, rgba(201, 162, 83, 0.16) 0%, rgba(201, 162, 83, 0.04) 100%);
+}
+.equip-slot.empty {
+    background: url('/ui/sgsol/table/game__seat/sdc_game_equip_empty.png') center / 100% 100% no-repeat;
+    border-color: transparent;
+}
+.equip-slot.pickable::after,
+.equip-slot.selected::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: url('/ui/sgsol/table/game__seat/select_equip_light_frame.png') center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+/* 标记：名称条暖光椭圆 + 图标墨黑菱形 + 数字圆角灰底 */
+.chain-badge.mark-token {
+    background:
+        url('/ui/sgsol/table/game__seat/marker_icon_namebg1.png') center / 100% 100% no-repeat,
+        rgba(16, 13, 10, 0.9);
+}
+.mark-glyph {
+    background: url('/ui/sgsol/table/game__seat/marker_icon_bg.png') center / 100% 100% no-repeat;
+    color: var(--gold-100);
+    border-radius: 2px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.55);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+}
+.mark-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 2px;
+    box-sizing: border-box;
+    border-radius: 3px;
+    background: url('/ui/sgsol/table/game__seat/seat_state_bg_new.png') center / 100% 100% no-repeat;
+    color: var(--paper-50);
+    font-size: 10px;
+    line-height: 1;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
+}
+
+/* 状态框·金色光环：套在目标序号徽标外圈 */
+.target-order-badge {
+    background:
+        url('/ui/sgsol/table/game__seat/state_icon_frame_light.png') center / 100% 100% no-repeat,
+        radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold-mid) 70%, var(--gold-800));
+    border-color: rgba(255, 228, 160, 0.4);
+}
+
+/* 标记面板底·圆角暗卡：其余技能浮层 */
+.view-skill-more-panel {
+    background: var(--ink-950);
+    border: 12px solid transparent;
+    border-image: url('/ui/sgsol/table/game__seat/marker_view_bg.png') 12 fill stretch;
+    border-radius: 6px;
+}
+
+/* 判定图标背后套状态金环 */
+.judge-icon {
+    padding: 2px;
+    box-sizing: content-box;
+    background: url('/ui/sgsol/table/game__seat/state_icon_frame_light.png') center / 100% 100% no-repeat;
+}
+.general-judge-zone.judge-many .judge-icon { padding: 1px; }
+
+/* 桌面右侧『最近行动 / 日志』页签选中态：只保留单一金色底，不再叠加第二张素材色块 */
+.log-side-tab.active {
+    background: linear-gradient(180deg, var(--gold-200), var(--gold-400));
+    color: var(--ink-900);
+    border: 1px solid rgba(232, 192, 90, 0.55);
+    text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55);
+}
+
+/* 弹窗关闭按钮·菱形 X */
+.discard-modal-close {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform var(--t1), filter var(--t1);
+}
+.discard-modal-close img { width: 26px; height: 26px; display: block; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65)); }
+.discard-modal-close:hover { transform: scale(1.08); filter: brightness(1.16); }
+
+/* 返回 / 收起图标·方框箭头 */
+.log-sidebar-btn-icon {
+    width: 14px;
+    height: 14px;
+    margin-right: 3px;
+    vertical-align: -2px;
+    object-fit: contain;
+    filter: brightness(0.45) saturate(1.2);
+    pointer-events: none;
+}
+
+/* ================================================================
+   第十九轮：焦点收敛 / 三态统一 / 事件流 / 弃牌贴牌
+   ================================================================ */
+
+/* ── 右侧栏降权：页签只留一条金色下划线，不再整块实心金抢焦点 ── */
+.log-side-tabs {
+    gap: 14px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid rgba(201, 162, 83, 0.2);
+    border-radius: 0;
+    background: transparent;
+}
+.log-side-tab {
+    position: relative;
+    flex: 0 0 auto;
+    min-height: 26px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(232, 222, 200, 0.62);
+    font-size: var(--text-12);
+    letter-spacing: 0.6px;
+}
+.log-side-tab:hover {
+    color: var(--gold-100);
+    background: transparent;
+}
+.log-side-tab.active {
+    color: var(--gold-100);
+    font-weight: 700;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: none;
+}
+.log-side-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.25), var(--gold-200), rgba(201, 162, 83, 0.25));
+    box-shadow: 0 0 6px rgba(242, 204, 112, 0.35);
+}
+
+/* ── 目标三态：候选=轻呼吸金线；选中=金色呼吸边；不可用=去饱和压暗 ── */
+.general-panel.targetable:not(.target) {
+    border-color: rgba(236, 208, 138, 0.78);
+    box-shadow:
+        0 0 0 1px rgba(231, 192, 101, 0.45),
+        0 0 10px rgba(231, 192, 101, 0.18);
+}
+
+.general-panel.untargetable {
+    opacity: 0.5;
+    filter: grayscale(0.85) brightness(0.82);
+}
+
+.general-panel.unreachable {
+    opacity: 0.42;
+    filter: grayscale(0.75) brightness(0.85);
+}
+
+/* 粗重的 APK 座位光框不再叠加：目标只保留金色边框与呼吸光效 */
+.seat-select-frame { display: none !important; }
+
+/* 最近行动点选定位：短促外扩描边，不覆盖选中目标的呼吸边 */
+.general-panel.seat-ping {
+    outline: 2px solid rgba(255, 218, 120, 0.95);
+    outline-offset: 0;
+    z-index: 5;
+    animation: seatPingOutline var(--t7) var(--ease-out) both;
+}
+@keyframes seatPingOutline {
+    0% { outline-color: rgba(255, 218, 120, 0.95); outline-offset: 0; }
+    100% { outline-color: rgba(255, 218, 120, 0); outline-offset: 7px; }
+}
+
+/* 目标序号角标贴到右上缘，避开左上座位角标（帅/锋/阵营） */
+.target-order-badge {
+    top: -7px;
+    right: -7px;
+    left: auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 4px;
+    font-size: var(--text-12);
+    border-width: 1px;
+}
+
+/* ── 手牌上限 / 弃牌阶段：轻量胶囊 + 细进度条，贴着手牌工具行右端 ── */
+.hand-limit-pill,
+.hand-discard-pill {
+    gap: 5px;
+    padding: 1px 7px;
+    background: rgba(16, 13, 10, 0.5);
+    border-color: rgba(255, 240, 210, 0.2);
+}
+.hand-limit-pill { color: rgba(232, 222, 200, 0.82); }
+.hand-pill-text { display: inline-flex; align-items: center; gap: 3px; }
+.hand-pill-meter {
+    display: inline-block;
+    width: 34px;
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(255, 240, 210, 0.16);
+}
+.hand-pill-meter i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.72), var(--gold-100));
+    transition: width var(--t1) var(--ease-out);
+}
+.hand-limit-pill.over .hand-pill-meter i {
+    background: linear-gradient(90deg, var(--vermilion-500), var(--vermilion-400));
+}
+.hand-discard-pill .hand-pill-meter i {
+    background: linear-gradient(90deg, rgba(230, 162, 60, 0.75), var(--gold-100));
+}
+.hand-discard-pill.ready .hand-pill-meter i {
+    background: linear-gradient(90deg, rgba(110, 200, 120, 0.75), var(--mint-200));
+}
+.hand-cards.discard-stage {
+    box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.2);
+    background: linear-gradient(to top, rgba(230, 162, 60, 0.06), transparent 45%);
+}
+
+/* 弃牌候选 / 已选：直接标在牌面角落，不再让玩家对照上方文字数牌 */
+.playing-card.discard-candidate { cursor: pointer; }
+.playing-card.discard-candidate:not(.discard-mark) {
+    box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.28);
+}
+.playing-card.discard-mark {
+    border-color: var(--vermilion-400);
+    box-shadow:
+        0 0 0 2px rgba(230, 90, 70, 0.62),
+        0 0 12px rgba(230, 90, 70, 0.28);
+}
+.cf-discard-tag {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 6;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--vermilion-400), var(--vermilion-500));
+    border: 1px solid rgba(255, 226, 206, 0.72);
+    color: var(--paper-50);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+.hand-chip.discard-candidate:not(.discard-mark) {
+    border-color: rgba(230, 162, 60, 0.32);
+}
+.hand-chip.discard-mark {
+    border-color: var(--vermilion-400);
+    box-shadow: 0 0 0 1px rgba(230, 90, 70, 0.45);
+}
+.chip-discard {
+    flex: none;
+    margin-left: 3px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--vermilion-500);
+    color: var(--paper-50);
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+}
+
+/* ── 操作坞：弃牌未选够=描边提示态，选够=唯一实心金确认态 ── */
+.action-btns.action-dock .btn.btn-dock-primary.discard-pending:not(:disabled),
+.hand-tools .action-btns.action-dock .btn.btn-dock-primary.discard-pending:not(:disabled) {
+    color: var(--gold-100);
+    border-color: rgba(230, 162, 60, 0.72);
+    background: rgba(66, 46, 18, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.18);
+}
+.action-btns.action-dock .btn.btn-dock-primary.discard-ready:not(:disabled),
+.hand-tools .action-btns.action-dock .btn.btn-dock-primary.discard-ready:not(:disabled) {
+    color: var(--ink-900);
+    border-color: var(--gold-100);
+    background: linear-gradient(180deg, var(--gold-soft) 0%, var(--gold-300) 55%, var(--gold-500) 100%);
+    box-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.4),
+        0 0 16px rgba(255, 214, 110, 0.48);
+}
+
+/* ── 最近行动：单行事件流，头像 + 色调圆点 + 角色/动作/目标 ── */
+.ask-band { max-width: 420px; }
+.play-feed {
+    gap: 2px;
+    padding: 6px 6px 12px;
+}
+.play-feed-item {
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px 5px 8px;
+    border-radius: 6px;
+    border: 0;
+    border-left-width: 2px;
+    border-left-style: solid;
+    background: rgba(255, 240, 210, 0.035);
+    animation-duration: var(--t1);
+}
+.play-feed-item.mine { background: rgba(201, 162, 83, 0.085); }
+.play-feed-item.locatable { cursor: pointer; }
+.play-feed-item.locatable:hover { background: rgba(255, 240, 210, 0.085); }
+.pf-portrait {
+    width: 22px;
+    height: 22px;
+    border-color: rgba(201, 162, 83, 0.28);
+}
+.pf-portrait span { font-size: 10px; }
+.pf-line {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 5px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.45;
+}
+.pf-tone-dot {
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold-300);
+}
+.pf-tone-dot.tone-use { background: var(--gold-300); }
+.pf-tone-dot.tone-skill { background: var(--info); }
+.pf-tone-dot.tone-respond { background: var(--tone-respond-line); }
+.pf-tone-dot.tone-damage { background: var(--vermilion-400); }
+.pf-tone-dot.tone-death { background: var(--tone-death-line); }
+.pf-tone-dot.tone-nullify { background: var(--tone-nullify-line); }
+.pf-tone-dot.tone-awaken { background: var(--tone-awaken-line); }
+.pf-link {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+.pf-link:disabled { cursor: default; opacity: 1; }
+.pf-actor { color: var(--paper-50); font-weight: 700; }
+.pf-actor.pf-link:hover:not(:disabled),
+.pf-target-link:hover:not(:disabled) { color: var(--gold-100); text-decoration: underline; }
+.pf-target {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    color: var(--paper-300);
+    opacity: 1;
+}
+.pf-target i { margin-right: 0; }
+.pf-target-link { color: var(--gold-200); }
+.pf-action {
+    display: inline;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--paper-200);
+}
+.pf-dmg {
+    margin-left: auto;
+    align-self: center;
+    font-size: var(--text-14);
+    line-height: 1;
+}
+
+/* ── 微反馈分档：条目 160ms / 角标 180ms / 候选呼吸 2.8s ── */
+.target-order-badge { animation-duration: 180ms; }
+.cf-state-glow { animation-duration: 2.8s; }
+.hand-limit-pill.over { animation-duration: 2.2s; }
+html[data-fx="1"] .general-panel.seat-ping { animation: none; outline: none; }
+@media (prefers-reduced-motion: reduce) {
+    .general-panel.seat-ping,
+    .play-feed-item,
+    .target-order-badge,
+    .cf-state-glow,
+    .hand-limit-pill.over {
+        animation: none !important;
+    }
+    .hand-pill-meter i { transition: none; }
+}
+
+
+/* ---- 原 GamePagePair.css：欢乐成双座位覆盖（保持在 GamePage 样式最后） ---- */
+/* 欢乐成双：1、4 号位固定在上排，2、3 号位固定在下排（逆时针）。
+   人类执冷色时，把己方行整体移到上方，保证 1 号位始终在左上角。 */
+.game-main.pair-mine-top .generals-row.my-row {
+    order: -1;
+    align-items: flex-start;
+    border-top: none;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.game-main.pair-mine-top .generals-row.opp-row {
+    order: 1;
+    align-items: flex-end;
+    border-bottom: none;
+    border-top: 1px solid var(--color-border);
+}
+
+/* ── 窄窗 / 矮屏：成双的两排座位压缩行距与内边距，把高度留给装备栏与手牌 ── */
+@media (max-width: 820px) {
+    .game-main.pair-mine-top .generals-row.my-row,
+    .game-main.pair-mine-top .generals-row.opp-row {
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+}
+
+@media (max-height: 640px) {
+    .game-main.pair-mine-top .generals-row.my-row,
+    .game-main.pair-mine-top .generals-row.opp-row {
+        gap: 6px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+    }
+}
