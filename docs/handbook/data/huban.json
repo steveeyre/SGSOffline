@@ -1,0 +1,382 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "d5d208a39d4f72833f9bfe3b27317c99745e503a33a1f7a91e4ffb4776c767d2",
+  "group": {
+    "id": "huban",
+    "name": "胡班",
+    "family": "胡班",
+    "primaryId": "huban",
+    "memberIds": [
+      "huban"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "76b2a96a626f0935c793b4bd5b544a39d6d839b4432256106bd4124d79b70516",
+      "general": {
+        "id": "huban",
+        "name": "胡班",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "特殊辅助",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "huban_huiyun",
+          "name": "晖云",
+          "description": "你可以将一张牌当【火攻】使用，然后于此牌结算结束后选择一项（每个选项每轮限一次）：1.令目标可以使用其展示的牌，然后重铸你的所有手牌；2.令目标可以使用一张手牌，然后重铸展示牌；3.令目标摸一张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 5,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-helpers.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/card-play-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/responses/support.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 6,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-50.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huban_huiyun-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "晖云",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huban_huiyun-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "晖云",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 4,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「辅助 / 特殊辅助」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "huban_huiyun",
+      "name": "晖云",
+      "variants": [
+        {
+          "id": "huban_huiyun",
+          "name": "晖云",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "你可以将一张牌当【火攻】使用，然后于此牌结算结束后选择一项（每个选项每轮限一次）：1.令目标可以使用其展示的牌，然后重铸你的所有手牌；2.令目标可以使用一张手牌，然后重铸展示牌；3.令目标摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "huban",
+              "name": "胡班"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 5,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-helpers.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/card-play-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/responses/support.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "胡班"
+      ]
+    },
+    {
+      "id": "huban_huiyun-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "晖云",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "胡班"
+      ]
+    },
+    {
+      "id": "huban_huiyun-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "晖云",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "胡班"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "定位与运行逻辑",
+      "skill": null,
+      "text": "胡班 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "晖云",
+      "text": "「晖云」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "晖云",
+      "text": "「晖云」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "胡班 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+    "「晖云」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「晖云」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "card-economy",
+    "trick-usage",
+    "card-conversion",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "huban",
+      "name": "胡班",
+      "memberIds": [
+        "huban"
+      ]
+    }
+  ],
+  "reviewScore": 4,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

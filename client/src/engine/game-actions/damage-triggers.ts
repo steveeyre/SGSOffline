@@ -525,7 +525,7 @@ export function triggerDamagePassiveSkills(
     queueGangliePrompts(state, target, attacker, damageAmount)
 
     // 遗计：每受1点伤害可发动一次
-    const yijiSkillId2 = hasSkill(target, 'guojia_jie_yiji') || hasSkill(target, 'guojia_mou_yiji')
+    const yijiSkillId2 = ['guojia_jie_yiji', 'guojia_mou_yiji', 'guojia_sp_yiji'].some(id => hasSkill(target, id))
         ? 'guojia_jie_yiji'
         : hasSkill(target, 'guojia_yiji') ? 'guojia_yiji' : undefined
     if (yijiSkillId2 && state.deck.length > 0) {

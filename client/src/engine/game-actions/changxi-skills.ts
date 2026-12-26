@@ -19,7 +19,7 @@
  *     代选用价值最低的那张（玩家不逐张点选）。差值 d = 你手牌数 − 对方手牌数：
  *     d>0 你给一张、d<0 对方给一张、d=0 双方各给一张。调整后 d' 对应：
  *     未变化（d=0）→【桃】；变为 0（|d|=2）→【酒】；变为相反数（|d|=1）→【闪】；正负性不变 →【杀】。
- *   - 每轮每项限一次（xiangfuRound / xiangfuUsed）。
+ *   - 每回合每项限一次（xiangfuTurn / xiangfuUsed）。
  *   - 【杀】需要选目标；【桃】只在自己已受伤时回复 1 点；【酒】给本回合下一张【杀】+1 伤害；
  *     【闪】没有响应窗口，只写日志（与原文「视为使用」一致，不产生实际结算）。
  *
@@ -255,18 +255,19 @@ const runXiangfu: SkillHandler = (state, general, data) => {
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
         return { error: '只能在你的出牌阶段发动' }
     }
-    const round = state.roundSerial ?? 0
-    if (general.xiangfuRound !== round) {
-        general.xiangfuRound = round
+    const turn = state.turnSerial ?? 0
+    if (general.xiangfuTurn !== turn) {
+        general.xiangfuTurn = turn
         general.xiangfuUsed = []
     }
-    if ((general.xiangfuUsed ?? []).length >= 4) return { error: '本轮四项已全部发动过' }
+    if ((general.xiangfuUsed ?? []).length >= 4) return { error: '本回合四项已全部发动过' }
+    const myGender = getGeneralById(general.generalId)?.gender
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive && g !== general && getGeneralById(g.generalId)?.gender === 'male')
+        .filter(({ g }) => g.alive && g !== general && getGeneralById(g.generalId)?.gender !== myGender)
         .map(({ i }) => i)
-    if (candidates.length === 0) return { error: '没有其他男性角色' }
-    askChooseTarget(state, general, XIANGFU, '相赴', '选择一名其他男性角色交换手牌', candidates)
+    if (candidates.length === 0) return { error: '没有其他异性角色' }
+    askChooseTarget(state, general, XIANGFU, '相赴', '选择一名其他异性角色交换手牌', candidates)
     return
 }
 
@@ -316,7 +317,7 @@ function finishXiangfu(state: GameState, ownerIdx: number, targetIdx: number, d0
     }
     const used = general.xiangfuUsed ?? []
     if (used.includes(item)) {
-        addLog(state, `【${getGeneralName(general)}】【相赴】手牌差由${d0}变为${d1}，对应【${XIANG_ITEMS[item]}】本轮已发动过`)
+        addLog(state, `【${getGeneralName(general)}】【相赴】手牌差由${d0}变为${d1}，对应【${XIANG_ITEMS[item]}】本回合已发动过`)
         return
     }
     general.xiangfuUsed = [...used, item]
@@ -363,7 +364,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIANGFU, ((state, genera
     const ctx = skillPendingCtx(pending, XIANGFU)
     const cands = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
-    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名其他男性角色' }
+    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名其他异性角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
     state.pendingResponseQueue.shift()

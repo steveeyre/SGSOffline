@@ -71,7 +71,7 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
         [ResponseType.SKILL_SHENSU_TARGET]: `${whoName}：选择神速杀的目标`,
         [ResponseType.SKILL_SHENSU_EQUIP]: `${whoName}：选择弃哪件装备（神速二）`,
         [ResponseType.SKILL_FANKUI_PICK]: `${whoName}：选择获取伤害来源的一张牌（反馈）`,
-        [ResponseType.SKILL_GUANXING_ARRANGE]: `${whoName}：${ctx?.mode === 'qianlong' ? '潜龙 — 选择获得的牌并排列牌堆底' : ctx?.mode === 'aocai' ? '傲才 — 观看牌堆顶并选择一张可用的【闪】' : '观星 — 排列牌堆顶/底'}`,
+        [ResponseType.SKILL_GUANXING_ARRANGE]: `${whoName}：${ctx?.mode === 'yanjiao' ? '严教 — 将亮出的牌分成等和两组并分配给双方' : ctx?.mode === 'qianlong' ? '潜龙 — 选择获得的牌并排列牌堆底' : ctx?.mode === 'aocai' ? '傲才 — 观看牌堆顶并选择一张可用的【闪】' : '观星 — 排列牌堆顶/底'}`,
         [ResponseType.SKILL_YINGHUN_CHOOSE]: `${whoName}：英魂 — 选一名角色和模式`,
         [ResponseType.SKILL_TIANXIANG_CHOOSE]: `${whoName}：天香 — 选择转移伤害的目标`,
         [ResponseType.SKILL_TIANXIANG_OPTION]: `${whoName}：天香 — 选择后续效果`,
@@ -98,6 +98,8 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
         [ResponseType.SKILL_AREA_PICK]: ctx?.description ? `${whoName}：${ctx.description}` : `${whoName}：选择对方区域内的一张牌`,
         [ResponseType.LANDLORD_REWARD]: `${whoName}：${isPair ? '同阵营阵亡补偿' : '阵亡奖励'} — 摸两张牌或回复1点体力`,
         [ResponseType.FOUR_MULLIGAN]: ctx?.description ? `${whoName}：${ctx.description}` : `等待${whoName}置换起始手牌`,
+        [ResponseType.BLOODY_REPLACE_GENERAL]: `${whoName}：血战到底 — 从备选池选择一名新武将上场`,
+        [ResponseType.BLOODY_KEEP_HAND]: `${whoName}：血战到底 — 选择至多 5 张手牌保留`,
     }
     return descMap[pendingResponse.type] ?? `等待${whoName}响应`
 }

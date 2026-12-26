@@ -86,6 +86,12 @@ function withNumberVariants(id: string): string[] {
     return [`${id}1`, id, `${id}2`, `${id}3`]
 }
 
+/** 技能 id 与 QS 素材拼音不一致时的手工别名（技能文本与素材台词一致才登记） */
+const SKILL_VOICE_ALIASES: Record<string, Array<{ base: string; prefixes?: string[] }>> = {
+    zengling: [{ base: 'zenhui' }],
+    wenkan: [{ base: 'wencan', prefixes: ['ny_tenth_'] }],
+}
+
 export function skillVoiceCandidates(generalId: string, skillRef: string): string[] {
     const skillId = resolveSkillId(generalId, skillRef)
     const { form, base } = splitSkillId(generalId, skillId)
@@ -93,10 +99,24 @@ export function skillVoiceCandidates(generalId: string, skillRef: string): strin
     const out: string[] = []
     // 只试前 4 个前缀：覆盖了 66% 的技能，ol/mobile 等冷门前缀的边际收益
     // 抵不上每条缺语音技能多发的十几个 HEAD 请求。
-    for (const prefix of prefixesOf(form).slice(0, 4)) {
-        for (const name of withNumberVariants(`${prefix}${base}`)) {
-            // 同名 ogg 优先，缺失时回退到官方 OL 补全的 mp3
-            out.push(`${SKILL_DIR}/${name}.ogg`, `${SKILL_DIR}/${name}.mp3`)
+    const prefixes = prefixesOf(form).slice(0, 4)
+    const variants: Array<{ base: string; prefixes: string[] }> = [
+        { base, prefixes },
+        ...(SKILL_VOICE_ALIASES[base] ?? []).map((alias) => ({
+            base: alias.base,
+            prefixes: alias.prefixes ?? prefixes,
+        })),
+    ]
+    // 精确到 `skill/<技能 id><n>.mp3` 的官方补全文件（放在通用前缀之后，不改变已有首选命中）
+    if (/^[a-zA-Z0-9_]+$/.test(skillId) && skillId !== base) {
+        variants.push({ base: skillId, prefixes: [''] })
+    }
+    for (const variant of variants) {
+        for (const prefix of variant.prefixes) {
+            for (const name of withNumberVariants(`${prefix}${variant.base}`)) {
+                // 同名 ogg 优先，缺失时回退到官方 OL 补全的 mp3
+                out.push(`${SKILL_DIR}/${name}.ogg`, `${SKILL_DIR}/${name}.mp3`)
+            }
         }
     }
     return [...new Set(out)]
@@ -148,16 +168,58 @@ const DEATH_DIR = 'death'
 const WIN_DIR = 'win'
 const GENERAL_ID_RE = /^[a-z0-9_]+$/
 
+/**
+ * QS / OL 素材里有不少语音按扩展包前缀命名（`tenyear_guyong`、`xing_xuhuang`、
+ * `mobilemou_guojia`、`spsunquan`），而本地 generalId 把形态写在后缀。
+ * 除了精确同名文件，再按「同角色」补一组变体前缀与本体回退；只用于阵亡/胜利，
+ * 技能语音仍严格按技能 id 判定，避免拿别的技能凑。
+ */
+const VARIANT_SUFFIXES = new Set(['sp', 'xing', 'shen', 'mou', 'jie', 'zu', 'shi', 'jing', 'shu', 'shan'])
+const VARIANT_PREFIXES: Record<string, string[]> = {
+    sp: ['mobilesp_', 'sp_', 'sp', 'mobile_', 'mobile'],
+    xing: ['xing_', 'xing'],
+    shen: ['mobile_shen', 'mobile_shen_', 'shen_', 'shen'],
+    mou: ['mobilemou_', 'thmou_', 'olmou_', 'mou_'],
+    jie: ['tenyear_', 'oljie_', 'nos_', 'jie_'],
+    zu: ['kezu_', 'zu_'],
+    shi: ['bsshi_', 'mobilebs_', 'ol_', 'shi_', 'wis_'],
+    shu: ['shu_'],
+    shan: ['shan_'],
+    jing: [],
+}
+const COMMON_VOICE_PREFIXES = ['ol_', 'mobile_', 'tenyear_', 'nos_', 'ny_10th_', 'th_']
+
+function generalVoiceIds(generalId: string): string[] {
+    if (!GENERAL_ID_RE.test(generalId)) return []
+    const ids: string[] = []
+    const add = (id: string) => {
+        if (id !== generalId && GENERAL_ID_RE.test(id) && !ids.includes(id)) ids.push(id)
+    }
+    const cut = generalId.lastIndexOf('_')
+    if (cut > 0) {
+        const root = generalId.slice(0, cut)
+        const suffix = generalId.slice(cut + 1)
+        if (VARIANT_SUFFIXES.has(suffix)) {
+            for (const prefix of VARIANT_PREFIXES[suffix] ?? []) add(`${prefix}${root}`)
+            add(root)
+        }
+    }
+    for (const prefix of COMMON_VOICE_PREFIXES) add(`${prefix}${generalId}`)
+    return ids
+}
+
+function voicePaths(dir: string, generalId: string): string[] {
+    if (!GENERAL_ID_RE.test(generalId)) return []
+    return [generalId, ...generalVoiceIds(generalId)]
+        .flatMap((id) => [`${dir}/${id}.ogg`, `${dir}/${id}.mp3`])
+}
+
 export function deathVoicePaths(generalId: string): string[] {
-    return GENERAL_ID_RE.test(generalId)
-        ? [`${DEATH_DIR}/${generalId}.ogg`, `${DEATH_DIR}/${generalId}.mp3`]
-        : []
+    return voicePaths(DEATH_DIR, generalId)
 }
 
 export function winVoicePaths(generalId: string): string[] {
-    return GENERAL_ID_RE.test(generalId)
-        ? [`${WIN_DIR}/${generalId}.ogg`, `${WIN_DIR}/${generalId}.mp3`]
-        : []
+    return voicePaths(WIN_DIR, generalId)
 }
 
 // ── 播放 ──────────────────────────────────────────────────────

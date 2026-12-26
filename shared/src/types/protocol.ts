@@ -3,7 +3,7 @@
  * 特效与日志条目、客户端意图（`Intent*`：本地对局里玩家这一步要做什么，由 dispatch 消费）。
  */
 import { ActionUnitType, CardCategory, EquipSlot, Faction, GameMode, GamePhase, SeatRole, TurnPhase, type Card, type EquipZone } from './cards'
-import type { DeployState, FourDraftState, GameVariant, GeneralPoolVersion, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
+import type { BloodyBattleClientView, BloodyDraftClientView, DeployState, FourDraftState, GameVariant, GeneralPoolVersion, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
 
 export interface GeneralClientView {
     generalId: string
@@ -168,6 +168,9 @@ export interface GameStateClientView {
     pairHumanSide?: Faction
     fourDraft?: FourDraftState
     fourHumanSide?: Faction
+    bloodyDraft?: BloodyDraftClientView
+    bloodyHumanSide?: Faction
+    bloodyBattle?: BloodyBattleClientView
     myPlayerId: string
     myFaction: Faction
     pickState?: GeneralPickState
@@ -278,6 +281,9 @@ export enum ResponseType {
     LANDLORD_REWARD = 'landlord_reward',                    // 农民阵亡奖励：存活农民二选一（摸2张 / 回复1点体力）
     // ── 4v4 ──
     FOUR_MULLIGAN = 'four_mulligan',                        // 7/8 号位：可选任意张手牌置换一次
+    // ── 血战到底 ──
+    BLOODY_REPLACE_GENERAL = 'bloody_replace_general',      // 阵亡替补：从备选池选择新武将
+    BLOODY_KEEP_HAND = 'bloody_keep_hand',                  // 阵亡替补：手牌超过 5 张时选择保留至多 5 张
 }
 
 export interface PendingResponse {
@@ -411,6 +417,8 @@ export interface IntentRespond {
     generalIndex?: number
     /** 技能发动时提前选好的单个目标 */
     targetIndex?: number
+    /** 血战到底替补：从备选池选中的武将 id */
+    generalId?: string
     /** 技能发动时提前选好的多个目标 */
     targetIndices?: number[]
     /** 具体动作（如 'peach' / 'jiuzhu' / 'jijiu'） */

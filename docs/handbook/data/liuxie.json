@@ -1,0 +1,728 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "953d0114cc3440b9853cfd69e12c30bede61f259c78a57796847311f639cfcb5",
+  "group": {
+    "id": "liuxie",
+    "name": "刘协",
+    "family": "刘协",
+    "primaryId": "liuxie",
+    "memberIds": [
+      "liuxie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "97bfbb300800cdee31f0aabdc4dd313362702ab3f85ab0bfd59f96c24ff992a0",
+      "general": {
+        "id": "liuxie",
+        "name": "刘协",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "主动补牌",
+        "tags": [
+          "额外摸牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "liuxie_tianming",
+          "name": "天命",
+          "description": "当你成为【杀】的目标后，你可以弃置两张牌（不足则全弃）并摸两张牌。然后全场体力值唯一最多的其他角色也可以如此做。",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 10,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 10,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/responses/support.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-29.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "liuxie_mizhao",
+          "name": "密诏",
+          "description": "出牌阶段限一次，你可以将所有手牌（至少一张）交给一名其他角色，令其与你选择的另一名其他角色拼点。赢的角色视为对没赢的角色使用一张普通【杀】。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 6,
+            "checkRefs": 6,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/game-actions/pindian.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "liuxie_zhuiting",
+          "name": "坠庭",
+          "description": "主公技，在一张锦囊牌对你生效前，其他群势力角色可将一张与之颜色相同的手牌当【无懈可击】使用。",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": true,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/card-utils.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shixie.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 8,
+        "aiRefs": 1,
+        "checkRefs": 17,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 5
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-score.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-shixie.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-4.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-29.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuxie_tianming-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "天命",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuxie_tianming-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "天命",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuxie_mizhao-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "密诏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuxie_mizhao-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "密诏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuxie_mizhao-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "密诏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuxie_zhuiting-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "坠庭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuxie_zhuiting-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "坠庭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 12,
+      "reviewReasons": [
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "liuxie_tianming",
+      "name": "天命",
+      "variants": [
+        {
+          "id": "liuxie_tianming",
+          "name": "天命",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你成为【杀】的目标后，你可以弃置两张牌（不足则全弃）并摸两张牌。然后全场体力值唯一最多的其他角色也可以如此做。"
+          ],
+          "owners": [
+            {
+              "id": "liuxie",
+              "name": "刘协"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 10,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 10,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/responses/support.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-29.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "liuxie_mizhao",
+      "name": "密诏",
+      "variants": [
+        {
+          "id": "liuxie_mizhao",
+          "name": "密诏",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以将所有手牌（至少一张）交给一名其他角色，令其与你选择的另一名其他角色拼点。赢的角色视为对没赢的角色使用一张普通【杀】。"
+          ],
+          "owners": [
+            {
+              "id": "liuxie",
+              "name": "刘协"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 6,
+            "checkRefs": 6,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/game-actions/pindian.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "liuxie_zhuiting",
+      "name": "坠庭",
+      "variants": [
+        {
+          "id": "liuxie_zhuiting",
+          "name": "坠庭",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": true,
+          "descriptions": [
+            "主公技，在一张锦囊牌对你生效前，其他群势力角色可将一张与之颜色相同的手牌当【无懈可击】使用。"
+          ],
+          "owners": [
+            {
+              "id": "liuxie",
+              "name": "刘协"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/card-utils.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shixie.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "刘协"
+      ]
+    },
+    {
+      "id": "liuxie_tianming-trigger",
+      "category": "时机",
+      "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "天命",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "刘协"
+      ]
+    },
+    {
+      "id": "liuxie_tianming-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "天命",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "刘协"
+      ]
+    },
+    {
+      "id": "liuxie_mizhao-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "密诏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "刘协"
+      ]
+    },
+    {
+      "id": "liuxie_mizhao-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "密诏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "刘协"
+      ]
+    },
+    {
+      "id": "liuxie_mizhao-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "密诏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "刘协"
+      ]
+    },
+    {
+      "id": "liuxie_zhuiting-trigger",
+      "category": "时机",
+      "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "坠庭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "刘协"
+      ]
+    },
+    {
+      "id": "liuxie_zhuiting-commander",
+      "category": "模式",
+      "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+      "skill": "坠庭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "刘协"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "代价取舍",
+      "skill": "天命",
+      "text": "「天命」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "天命",
+      "text": "「天命」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "给牌目标",
+      "skill": "密诏",
+      "text": "「密诏」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "转化优先级",
+      "skill": "密诏",
+      "text": "「密诏」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「天命」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「天命」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「密诏」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「密诏」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "slash-hit",
+    "trick-usage",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "mode-commander",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "liuxie",
+      "name": "刘协",
+      "memberIds": [
+        "liuxie"
+      ]
+    }
+  ],
+  "reviewScore": 12,
+  "reviewReasons": [
+    "主公技模式差异"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

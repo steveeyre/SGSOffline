@@ -35,6 +35,7 @@ export interface ConversionStateHolder {
     fenyueYang?: boolean
     douzhenYang?: boolean
     panghongPingzhiYang?: boolean
+    guojiaSpXianmouYang?: boolean
 }
 
 type YangReader = (g: ConversionStateHolder) => boolean
@@ -63,6 +64,7 @@ const CONVERSION_READERS: Record<string, YangReader> = {
     chenzhi_quanshi: (g) => g.chenzhiQuanShiYang !== false,
     luxun_mou_junmou: (g) => g.luxunMouJunmouYang !== false,
     yangfeng_xuetu: (g) => g.yangfengXuetuYang !== false,
+    guojia_sp_xianmou: (g) => g.guojiaSpXianmouYang !== false,
 }
 
 /** 这个技能当前是不是阳形态；非转换技或没有形态字段时返回 undefined */

@@ -25,7 +25,8 @@ import {
 import { getGeneralName } from '../generals'
 import { addLog } from '../game-state'
 import { indexOfGeneral } from './base'
-import { loseHp, registerDamageHook } from './damage'
+import { loseHp } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { registerDeathKillerRewardHook, registerDyingStartHook } from './dying-hooks'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
@@ -234,8 +235,17 @@ export function handleYinzhanDiscard(
 ): { error: string } | void {
     const ctx = skillPendingCtx(pending, YINZHAN)
     const target = state.generals[ctx.weiyan_shi_yinzhan_targetIndex ?? -1]
+    const availableCards = target
+        ? target.hand.length + Object.values(target.equip ?? {}).filter((c) => !!c).length
+        : 0
+    // 目标在「结算结束后」之前已阵亡（或区域被清空）：没有牌可弃，安静跳过询问。
+    // 生成询问时目标还有牌，但伤害结算后可能阵亡/被移走，不能把 stale 询问当成需要选牌。
+    if (!target || availableCards === 0) {
+        state.pendingResponseQueue.shift()
+        return
+    }
     const id = (data.cardIds ?? (data.cardId ? [data.cardId] : []))[0]
-    if (!target || !id) return { error: '需要选择一张牌' }
+    if (!id) return { error: '需要选择一张牌' }
     state.pendingResponseQueue.shift()
     let card: Card | undefined
     const hi = target.hand.findIndex(c => c.id === id)

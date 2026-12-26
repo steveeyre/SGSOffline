@@ -65,7 +65,9 @@ export const BASE_SCORE = {
 
 /** §2 装备基础分 */
 export const EQUIP_BASE: Record<string, number> = {
-    [EquipmentCardName.PLUS_HORSE]: 70,
+    // +1 马是慢速防御件，70 分压过拆/杀/伤害锦囊，多个错手都是先上马错过进攻节奏；
+    // 防御价值仍由 equipmentScore 的 tempo.defense 按局势补，不在这里给满。
+    [EquipmentCardName.PLUS_HORSE]: 45,
     [EquipmentCardName.MINUS_HORSE]: 40,
     [EquipmentCardName.EIGHT_TRIGRAMS]: 55,
     [EquipmentCardName.NIOH_SHIELD]: 55,
@@ -75,7 +77,9 @@ export const EQUIP_BASE: Record<string, number> = {
     [EquipmentCardName.ICE_SWORD]: 35,
     [EquipmentCardName.QINGGANG_SWORD]: 40,
     [EquipmentCardName.GUDING_BLADE]: 35,
-    [EquipmentCardName.DOUBLE_SWORDS]: 30,
+    // 双剑的拆迁收益依赖命中【杀】后才触发，裸装备价值低于同档武器；
+    // 先装双剑压过南蛮等即时进攻牌属于高估。
+    [EquipmentCardName.DOUBLE_SWORDS]: 20,
     [EquipmentCardName.GREEN_DRAGON]: 35,
     [EquipmentCardName.STONE_AXE]: 40,
     [EquipmentCardName.ZHANGBA_SPEAR]: 30,
@@ -313,8 +317,24 @@ export function equipmentScore(card: Card, ctx: EquipContext): number {
         case EquipmentCardName.EIGHT_TRIGRAMS:
         case EquipmentCardName.NIOH_SHIELD:
         case EquipmentCardName.SILVER_LION:
-        case EquipmentCardName.PLUS_HORSE:
             score += ctx.tempo.defense
+            // 谋刘璋【据土】①：手牌数大于体力值时，受到伤害可弃一张红色牌防止伤害。
+            // 手里红牌足够时防具的保命价值被技能大幅替代，不能再按满额防御节奏压过即时伤害牌。
+            if (ctx.active.generalId === 'liuzhang_mou'
+                && ctx.active.hand.length > ctx.active.hp
+                && ctx.active.hand.some((c) => c.suit === 'heart' || c.suit === 'diamond')) {
+                score -= Math.min(35, ctx.tempo.defense)
+            }
+            break
+        case EquipmentCardName.PLUS_HORSE:
+            // +1 马只是慢速防御件，进攻回合不该按防具全额吃 defense 节奏分，
+            // 否则会压过南蛮/万箭这类立刻改变场面的进攻牌。
+            score += Math.round(ctx.tempo.defense * 0.5)
+            if (ctx.active.generalId === 'liuzhang_mou'
+                && ctx.active.hand.length > ctx.active.hp
+                && ctx.active.hand.some((c) => c.suit === 'heart' || c.suit === 'diamond')) {
+                score -= Math.min(20, Math.round(ctx.tempo.defense * 0.5))
+            }
             break
     }
     if (card.equipSlot === EquipSlot.WEAPON) {
@@ -517,6 +537,9 @@ export function turnValueOf(
 export function viableActions<T extends { score: number }>(candidates: T[], threshold: number): T[] {
     return candidates.filter((candidate) => candidate.score >= threshold)
 }
+
+
+
 
 
 

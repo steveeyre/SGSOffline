@@ -339,4 +339,12 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
         if (deps.maybeXianyingEnd(state)) return
         deps.advanceTurnGuarded(state)
     },
+
+    // 馈珠（李肃）/ 绝途（羊祜·族）：询问结束后进入弃牌阶段（或跳过）
+    'lisu_kuizhu_resume': (state, general) => {
+        enterDiscardPhaseOrSkip(state, general)
+    },
+    'yangzhong_zu_juetu_resume': (state, general) => {
+        enterDiscardPhaseOrSkip(state, general)
+    },
 }

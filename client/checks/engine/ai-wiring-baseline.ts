@@ -138,10 +138,13 @@ export const PROBED_GENERALS: readonly string[] = [
     'jiangwei_sp', 'heyan', 'wufu', 'huangchengyan', 'yanfuren_sp',
     'pangdegong', 'zhangmancheng', 'huzun', 'weifeng',
     'zhugeguo', 'wenchou_xing', 'yanliang_xing', 'zhupeilan', 'zerong',
+    'shixie',
+    'guojia_sp',
+    'caojie_jie', 'chentai', 'dongyuan', 'huangyueying_mou', 'masu_mou', 'sunluyu_sp', 'zhangchangpu',
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 272
+export const POOL_ACTIVE_SKILLS = 275
 
 /**
  * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。
@@ -155,7 +158,9 @@ export const POOL_ACTIVE_SKILLS = 272
  *     wangjun_shan,xuyou_sp,zhanghe_shan,zhoufang,zhugejin_xing --games=12`
  * 新增零触发直接写进这个数组，门禁会要求补分诊。
  */
-export const ZERO_TRIGGER: readonly string[] = []
+export const ZERO_TRIGGER: readonly string[] = [
+    'caojie_jie_huimin', 'chentai_jiuxian',
+]
 
 /**
  * 主动技零触发的分诊：键是技能 id，值是「为什么它零触发」。四类答案，都不许写 TODO：
@@ -166,5 +171,8 @@ export const ZERO_TRIGGER: readonly string[] = []
  *
  * 2026-12-15：上一版 11 条已全部复核有触发，随 `ZERO_TRIGGER` 一起清空（原因见上）。
  */
-export const ZERO_TRIGGER_TRIAGE: Readonly<Record<string, string>> = {}
+export const ZERO_TRIGGER_TRIAGE: Readonly<Record<string, string>> = {
+    caojie_jie_huimin: '低频（4 局复核 0 次，待复跑）', // 界曹节【惠民】
+    chentai_jiuxian: '低频（4 局复核 0 次，待复跑）', // 陈泰【救陷】
+}
 

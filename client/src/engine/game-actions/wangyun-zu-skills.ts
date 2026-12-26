@@ -9,7 +9,7 @@ import {
     ResponseType, TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
-import { cardFullName, cardNameOf } from '../card-utils'
+import { cardDisplayName, cardFullName, cardNameOf } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
@@ -1046,6 +1046,33 @@ export function maybeCangzhuoNullify(state: GameState, user: GeneralInstance, ca
     }
     return false
 }
+
+/** 藏拙（界卧龙诸葛）：记录一个牌名；未满 X 个时继续询问 */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wolong_jie_cangzhuo', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    const max = ctx.wolong_jie_cangzhuo_max ?? 1
+    // action 是"这次记录的牌名"，`done` 表示到此为止，`decline` 表示不发动。
+    // 原来只排除了 done，于是点"不发动"会把字符串 decline 当牌名记进 cangzhuoNames，
+    // 还写一条「记录【decline】」的日志，并继续追问（checks/engine/_decline-probe.ts 抓到）。
+    const action = data.action as string | undefined
+    const name = action && action !== 'done' && action !== 'decline' ? action : undefined
+    const names = [...(general.cangzhuoNames ?? [])]
+    if (name) {
+        if (names.length >= max) return
+        names.push(name)
+        general.cangzhuoNames = names
+        general.cangzhuoRound = currentRound(state)
+        addLog(state, `【${getGeneralName(general)}】【藏拙】记录【${cardDisplayName({ name } as Card)}】`)
+    }
+    if (name && names.length < max) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: { ...ctx, wolong_jie_cangzhuo_max: max },
+        })
+    }
+}) as ResponseHandler)
 
 // ─────────────────────────────────────────────────────────────
 // 界孙登 · 匡弼

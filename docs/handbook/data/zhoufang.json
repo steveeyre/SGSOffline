@@ -1,0 +1,569 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "f5c713bc13df6ee97438767e2779bf25ec0517e035d4411b54aaeed8ae0db346",
+  "group": {
+    "id": "zhoufang",
+    "name": "周鲂",
+    "family": "周鲂",
+    "primaryId": "zhoufang",
+    "memberIds": [
+      "zhoufang"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "9063ffc588de39a2583c4d05896ddf6c6bac88feddc801676e46c96df49a6204",
+      "general": {
+        "id": "zhoufang",
+        "name": "周鲂",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "多摸牌",
+        "tags": [
+          "牌差/需牌",
+          "额外摸牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "zhoufang_duanfa",
+          "name": "断发",
+          "description": "出牌阶段，你可以弃置任意张黑色牌，然后摸等量的牌（本阶段以此法弃置的牌的总数至多为你的体力上限）。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 4,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "zhoufang_youdi",
+          "name": "诱敌",
+          "description": "结束阶段，你可以令一名其他角色弃置你的一张手牌，若此牌不为【杀】，你获得其一张牌；若为黑色牌，你摸一张牌。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-39.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 5,
+        "aiRefs": 2,
+        "checkRefs": 10,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-skills-4.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-39.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoufang_duanfa-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "断发",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoufang_duanfa-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "断发",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoufang_duanfa-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "断发",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoufang_youdi-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "诱敌",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoufang_youdi-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "诱敌",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoufang_youdi-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "诱敌",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 4,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "zhoufang_duanfa",
+      "name": "断发",
+      "variants": [
+        {
+          "id": "zhoufang_duanfa",
+          "name": "断发",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段，你可以弃置任意张黑色牌，然后摸等量的牌（本阶段以此法弃置的牌的总数至多为你的体力上限）。"
+          ],
+          "owners": [
+            {
+              "id": "zhoufang",
+              "name": "周鲂"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 4,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "zhoufang_youdi",
+      "name": "诱敌",
+      "variants": [
+        {
+          "id": "zhoufang_youdi",
+          "name": "诱敌",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "结束阶段，你可以令一名其他角色弃置你的一张手牌，若此牌不为【杀】，你获得其一张牌；若为黑色牌，你摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "zhoufang",
+              "name": "周鲂"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-39.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周鲂"
+      ]
+    },
+    {
+      "id": "zhoufang_duanfa-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "断发",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周鲂"
+      ]
+    },
+    {
+      "id": "zhoufang_duanfa-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "断发",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周鲂"
+      ]
+    },
+    {
+      "id": "zhoufang_duanfa-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "断发",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周鲂"
+      ]
+    },
+    {
+      "id": "zhoufang_youdi-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "诱敌",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周鲂"
+      ]
+    },
+    {
+      "id": "zhoufang_youdi-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "诱敌",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周鲂"
+      ]
+    },
+    {
+      "id": "zhoufang_youdi-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "诱敌",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周鲂"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "断发",
+      "text": "「断发」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "代价取舍",
+      "skill": "断发",
+      "text": "「断发」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "诱敌",
+      "text": "「诱敌」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "诱敌",
+      "text": "「诱敌」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「断发」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「断发」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「诱敌」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「诱敌」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "card-economy",
+    "slash-hit",
+    "healing-survival",
+    "hand-management",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "zhoufang",
+      "name": "周鲂",
+      "memberIds": [
+        "zhoufang"
+      ]
+    }
+  ],
+  "reviewScore": 4,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

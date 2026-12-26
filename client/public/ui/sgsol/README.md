@@ -9,6 +9,6 @@
 - `select_result/`：选将、结算、MVP、胜负
 - `other/`：少量未分类图集
 
-完整清单见 `docs/UI素材/三国杀OL互通版UI素材清单.md`，缩略预览见 `docs/UI素材/previews/`。
+完整清单见 `docs/ui-assets/sgsol-ui-inventory.md`，缩略预览见 `docs/ui-assets/previews/`。
 
 版权归游卡桌游/三国杀OL所有，仅作风格研究与个人非商用参考，不要二次分发或商用。

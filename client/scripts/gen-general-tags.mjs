@@ -1,5 +1,5 @@
 /**
- * 从 docs/武将标签/generals-tags.xlsx 生成 client/src/engine/general-tags.ts。
+ * 从 docs/general-tags/generals-tags.xlsx 生成 client/src/engine/general-tags.ts。
  *
  *   npm run tags:gen
  *
@@ -24,7 +24,7 @@ const args = new Map(process.argv.slice(2).map((arg) => {
     return [key, rest.join('=')]
 }))
 const strict = args.has('strict')
-const xlsxPath = resolve(repoDir, args.get('xlsx') ?? join('docs', '武将标签', 'generals-tags.xlsx'))
+const xlsxPath = resolve(repoDir, args.get('xlsx') ?? join('docs', 'general-tags', 'generals-tags.xlsx'))
 const outPath = resolve(clientDir, args.get('out') ?? join('src', 'engine', 'general-tags.ts'))
 
 const DIMS = ['R', 'A', 'O', 'C', 'S', 'K', 'Q', 'G', 'D', 'X']
@@ -204,7 +204,7 @@ if (stale.length > 0) {
 // ── 写出 ────────────────────────────────────────────────────────────────
 const lines = []
 lines.push('/**')
-lines.push(' * 武将十维能力向量与 13 个位置权重，数据来自 `docs/武将标签/generals-tags.xlsx`。')
+lines.push(' * 武将十维能力向量与 13 个位置权重，数据来自 `docs/general-tags/generals-tags.xlsx`。')
 lines.push(' *')
 lines.push(' * 本文件由 `npm run tags:gen`（`scripts/gen-general-tags.mjs`）生成，禁止手改：')
 lines.push(' * 改表 → 重新生成 → 跑 `npm run check`。位置分不落盘，按 docs/design/data-position-score.md 的公式现算。')

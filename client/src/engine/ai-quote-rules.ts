@@ -60,6 +60,20 @@ export function xiangfuItemWanted(item: number, wounded: boolean): boolean {
     return item === 1 || item === 2 || (item === 4 && wounded)
 }
 
+/** 相赴换来的基本牌现在能不能兑现：手里已有【杀】就不必再换【杀】，没【杀】换【酒】也接不上。 */
+export function xiangfuItemUsable(
+    item: number,
+    hasSlash: boolean,
+    canAttack: boolean,
+    hasFoe: boolean,
+    wounded: boolean,
+): boolean {
+    if (item === 4) return wounded
+    if (item === 2) return canAttack && hasSlash && hasFoe
+    if (item === 1) return canAttack && !hasSlash && hasFoe
+    return false
+}
+
 export interface JuezhiPlan {
     /** 交出的两张牌：应答侧原样照交，保证点数与报价时算的是同一档 */
     cardIds: string[]

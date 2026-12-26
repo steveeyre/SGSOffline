@@ -28,9 +28,8 @@ import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     discardCardsOf, hasSkill, indexOfGeneral, recoverHp,
 } from './base'
-import {
-    askChooseTarget, dealDamage, registerDamageInterceptHook,
-} from './damage'
+import { askChooseTarget, dealDamage } from './damage';
+import { registerDamageInterceptHook } from './damage-hook-registry';
 import { askPickCard } from './skill-primitives'
 import { registerDyingRescueAskHook, registerDeathBeforeDiscardHook } from './dying-hooks'
 

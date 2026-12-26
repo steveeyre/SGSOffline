@@ -14,7 +14,8 @@ import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
-import { dealDamage, loseHp, registerDamageInterceptHook, removeCardFromHandOrEquip } from './damage'
+import { dealDamage, loseHp, removeCardFromHandOrEquip } from './damage';
+import { registerDamageInterceptHook } from './damage-hook-registry';
 import { askPickCard } from './skill-primitives'
 import { registerDelayedPindian, revealDelayedPindian } from './delayed-pindian'
 import { startDelayedPindian } from './delayed-pindian-start'

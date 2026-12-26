@@ -67,7 +67,8 @@ import {
     registerHpChangeHook,
     virtualCardRegistry,
 } from './base'
-import { drawForGeneral, loseHp, registerDamageHook } from './damage'
+import { drawForGeneral, loseHp } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerCardLostHook } from './card-loss-hooks'

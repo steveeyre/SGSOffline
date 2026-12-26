@@ -1,0 +1,479 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "8d07de80ee5cadeab772e38236fa175b98377de0470f71dfcfa729f3d91bb654",
+  "group": {
+    "id": "qiaozhou",
+    "name": "谯周",
+    "family": "谯周",
+    "primaryId": "qiaozhou",
+    "memberIds": [
+      "qiaozhou"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "1b1fb64d04d289661e0a7374d776edcbc6edcad4d99b811c253d50463e64b1c7",
+      "general": {
+        "id": "qiaozhou",
+        "name": "谯周",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "限制出牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "qiaozhou_zhiming",
+          "name": "知命",
+          "description": "准备阶段，或弃牌阶段结束时，你摸一张牌，然后你可以将一张牌置于牌堆顶。",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-manager.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "qiaozhou_xingbu",
+          "name": "星卜",
+          "description": "结束阶段，你可以亮出牌堆顶的三张  ，然后你可以选择一名其他角色，令其根据本次亮出的红色牌数执行对应的效果：为3，其摸牌阶段多摸两张牌、出牌阶段使用【杀】的次数上限+1；为2，其出牌阶段使用【杀】的次数上限-1、跳过弃牌阶段；不大于1，其准备阶段弃置一张手牌。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-43.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 9,
+        "aiRefs": 1,
+        "checkRefs": 7,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 6
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-43.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "qiaozhou_zhiming-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "知命",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "qiaozhou_xingbu-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "星卜",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "qiaozhou_xingbu-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "星卜",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "qiaozhou_xingbu-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "星卜",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "无检查引用：知命",
+        "长文本技能：星卜"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 限制出牌」归类是否符合你的操作口径？",
+        "技能「知命」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "qiaozhou_zhiming",
+      "name": "知命",
+      "variants": [
+        {
+          "id": "qiaozhou_zhiming",
+          "name": "知命",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "准备阶段，或弃牌阶段结束时，你摸一张牌，然后你可以将一张牌置于牌堆顶。"
+          ],
+          "owners": [
+            {
+              "id": "qiaozhou",
+              "name": "谯周"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-manager.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "qiaozhou_xingbu",
+      "name": "星卜",
+      "variants": [
+        {
+          "id": "qiaozhou_xingbu",
+          "name": "星卜",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "结束阶段，你可以亮出牌堆顶的三张  ，然后你可以选择一名其他角色，令其根据本次亮出的红色牌数执行对应的效果：为3，其摸牌阶段多摸两张牌、出牌阶段使用【杀】的次数上限+1；为2，其出牌阶段使用【杀】的次数上限-1、跳过弃牌阶段；不大于1，其准备阶段弃置一张手牌。"
+          ],
+          "owners": [
+            {
+              "id": "qiaozhou",
+              "name": "谯周"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-43.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谯周"
+      ]
+    },
+    {
+      "id": "qiaozhou_zhiming-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "知命",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谯周"
+      ]
+    },
+    {
+      "id": "qiaozhou_xingbu-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "星卜",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谯周"
+      ]
+    },
+    {
+      "id": "qiaozhou_xingbu-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "星卜",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谯周"
+      ]
+    },
+    {
+      "id": "qiaozhou_xingbu-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "星卜",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谯周"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "判定与控顶",
+      "skill": "知命",
+      "text": "「知命」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "知命",
+      "text": "「知命」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "星卜",
+      "text": "「星卜」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "星卜",
+      "text": "「星卜」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「知命」的判定/控顶策略：什么时候改判或控顶，哪些判定值得交牌？",
+    "「知命」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「星卜」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「星卜」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "slash-hit",
+    "hand-management",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "qiaozhou",
+      "name": "谯周",
+      "memberIds": [
+        "qiaozhou"
+      ]
+    }
+  ],
+  "reviewScore": 9,
+  "reviewReasons": [
+    "无检查引用：知命",
+    "长文本技能：星卜"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

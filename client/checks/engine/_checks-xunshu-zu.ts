@@ -25,6 +25,7 @@ import {
 } from '../../src/engine/game-actions/zhangyi-skills'
 import { xiangfuItemOf, xiangfuItemWanted, fanceQuoteScore } from '../../src/engine/ai-quote-rules'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
+import { listPlayOptions } from '../../src/engine/local-ai'
 import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
 import { markCentralCard } from '../../src/engine/game-actions/base'
 
@@ -465,8 +466,9 @@ console.log('[AI 报价与面板口径：反侧 / 相赴 不再空转]')
     lz.playerId = 'lz-me'
     s.generals[4].playerId = 'lz-ally'
     s.generals[5].playerId = 'lz-ally-2'
+    // 手里没有【杀】时换到的【杀】才可兑现（手里已有【杀】再换杀不计收益，见 xiangfuItemUsable）。
     lz.hand = [
-        card('lz-1', 'slash', CardSuit.SPADE, 7), card('lz-2', 'slash', CardSuit.HEART, 8),
+        card('lz-1', 'dodge', CardSuit.HEART, 10), card('lz-2', 'dodge', CardSuit.SPADE, 4),
         card('lz-3', 'dodge', CardSuit.DIAMOND, 9), card('lz-4', 'wine', CardSuit.CLUB, 3),
     ]
     lz.xiangfuUsed = [4]
@@ -486,6 +488,38 @@ console.log('[AI 报价与面板口径：反侧 / 相赴 不再空转]')
 }
 
 {
+    // 决策标尺 brawl-1001-70 / brawl-1001-52 / brawl-1033-98：相赴能免费换出【桃】【酒】，
+    // 但固定 42 分压不过装备/铁索。带伤时【桃】按已损体力计价，必须明显高于旧值。
+    const buildXf = (hp: number): any => {
+        const s: any = build(['liulanzhi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'machao'], 3403)
+        s.activeGeneralIndex = ME
+        s.generals[ME].hp = hp
+        s.generals[ME].hand = [
+            card('xf-score-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('xf-score-dodge', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
+        ]
+        for (const i of [0, 1, 2, 4, 5]) {
+            s.generals[i].hand = [
+                card(`xf-score-${i}-a`, BasicCardName.DODGE, CardSuit.HEART, 2),
+                card(`xf-score-${i}-b`, BasicCardName.DODGE, CardSuit.CLUB, 3),
+            ]
+        }
+        return s
+    }
+    const wounded = buildXf(1)
+    const woundedOpts = listPlayOptions(wounded, wounded.generals[ME].playerId)
+    const woundedXf = woundedOpts.find((o) => o.key === 'skill:liulanzhi_xiangfu')
+    check('相赴：1 血时能换【桃】的相赴按保命牌估值，明显优先于普通动作',
+        !!woundedXf && woundedXf.score >= 90,
+        { keys: woundedOpts.map((o) => `${o.key}:${o.score}`) })
+    const healthy = buildXf(3)
+    const healthyOpts = listPlayOptions(healthy, healthy.generals[ME].playerId)
+    check('相赴：满血且只能换【桃】时不报价',
+        !healthyOpts.some((o) => o.key === 'skill:liulanzhi_xiangfu'),
+        { keys: healthyOpts.map((o) => `${o.key}:${o.score}`) })
+}
+
+{
     // 根因（seed 6013 卡死）：一名玩家操控三名武将，playerId 相同。相赴的选目标分支按 playerId
     // 找「自己」，拿到的是同队第一名武将的手牌数；报价按真正的行动者算 → 报价说「能换到【酒】」，
     // 选目标却挑了另一个目标，换完仍是已用项，两名相赴持有者把同一张牌来回换到步数耗尽。
@@ -500,7 +534,7 @@ console.log('[AI 报价与面板口径：反侧 / 相赴 不再空转]')
         card('xf-xs-3', 'dodge', CardSuit.DIAMOND, 9), card('xf-xs-4', 'wine', CardSuit.CLUB, 3),
         card('xf-xs-5', 'peach', CardSuit.HEART, 4),
     ]
-    responder.hand = [card('xf-r-1', 'slash', CardSuit.SPADE, 6), card('xf-r-2', 'dodge', CardSuit.DIAMOND, 4)]
+    responder.hand = [card('xf-r-1', BasicCardName.ATTACK, CardSuit.SPADE, 6), card('xf-r-2', BasicCardName.DODGE, CardSuit.DIAMOND, 4)]
     responder.xiangfuUsed = []
     s.generals[0].hand = [card('xf-c-1', 'peach', CardSuit.HEART, 3), card('xf-c-2', 'dodge', CardSuit.CLUB, 2),
         card('xf-c-3', 'wine', CardSuit.SPADE, 9)]

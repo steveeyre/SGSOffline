@@ -1,0 +1,873 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "d4e329da915787e7a3be33d508a65e6fb900fc70f9a0f60a3779b4c0e29e1f12",
+  "group": {
+    "id": "caomao",
+    "name": "曹髦",
+    "family": "曹髦",
+    "primaryId": "caomao",
+    "memberIds": [
+      "caomao"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "0f4321095726833be2b2c980245053390e365ad33167ce44cc1b5258300dfb7c",
+      "general": {
+        "id": "caomao",
+        "name": "曹髦",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "菜刀",
+        "sub": "多刀",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "caomao_qianlong",
+          "name": "潜龙",
+          "description": "当你受到伤害后，你可以亮出牌堆顶的三张牌，获得其中的任意张牌（至多为你已损失的体力值数张），然后将剩余的牌以任意顺序置于牌堆底。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 2,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caomao-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-27.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "caomao_fensi",
+          "name": "忿肆",
+          "description": "锁定技，准备阶段，你对一名体力值不小于你的角色造成1点伤害。若该角色不为你，其视为对你使用一张【杀】。",
+          "type": "locked",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "caomao_juetao",
+          "name": "决讨",
+          "description": "限定技，出牌阶段开始时，若你的体力值为1，你可以选择一名角色，依次使用牌堆底的牌直到不能使用为止（只能指定你或该角色为目标）。",
+          "type": "limited",
+          "trigger": "on_action_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 1,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/turn-action-phase.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-27.ts",
+                "count": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "caomao_zhushi",
+          "name": "助势",
+          "description": "主公技，每名其他魏势力的角色的回合限一次，当该角色回复体力时，其可以令你摸一张牌。",
+          "type": "passive",
+          "trigger": "on_hp_changed",
+          "commanderOnly": true,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 4
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 12,
+        "aiRefs": 0,
+        "checkRefs": 21,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/damage-triggers.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/game-start.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/index.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-confirm-cases.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-core.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packages.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/session-context.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-caomao-sp.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-27.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-37.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-6.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_qianlong-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "潜龙",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_fensi-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "忿肆",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_fensi-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "忿肆",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_juetao-trigger",
+          "category": "时机",
+          "text": "触发时机 on_action_start：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "决讨",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_juetao-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "决讨",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_juetao-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "决讨",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_zhushi-trigger",
+          "category": "时机",
+          "text": "触发时机 on_hp_changed：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "助势",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_zhushi-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "助势",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_zhushi-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "助势",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caomao_zhushi-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "助势",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 21,
+      "reviewReasons": [
+        "无检查引用：忿肆",
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
+        "技能「忿肆」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "caomao_qianlong",
+      "name": "潜龙",
+      "variants": [
+        {
+          "id": "caomao_qianlong",
+          "name": "潜龙",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你受到伤害后，你可以亮出牌堆顶的三张牌，获得其中的任意张牌（至多为你已损失的体力值数张），然后将剩余的牌以任意顺序置于牌堆底。"
+          ],
+          "owners": [
+            {
+              "id": "caomao",
+              "name": "曹髦"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 2,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caomao-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-27.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caomao_fensi",
+      "name": "忿肆",
+      "variants": [
+        {
+          "id": "caomao_fensi",
+          "name": "忿肆",
+          "type": "locked",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，准备阶段，你对一名体力值不小于你的角色造成1点伤害。若该角色不为你，其视为对你使用一张【杀】。"
+          ],
+          "owners": [
+            {
+              "id": "caomao",
+              "name": "曹髦"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caomao_juetao",
+      "name": "决讨",
+      "variants": [
+        {
+          "id": "caomao_juetao",
+          "name": "决讨",
+          "type": "limited",
+          "trigger": "on_action_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "限定技，出牌阶段开始时，若你的体力值为1，你可以选择一名角色，依次使用牌堆底的牌直到不能使用为止（只能指定你或该角色为目标）。"
+          ],
+          "owners": [
+            {
+              "id": "caomao",
+              "name": "曹髦"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 1,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/turn-action-phase.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-27.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caomao_zhushi",
+      "name": "助势",
+      "variants": [
+        {
+          "id": "caomao_zhushi",
+          "name": "助势",
+          "type": "passive",
+          "trigger": "on_hp_changed",
+          "commanderOnly": true,
+          "descriptions": [
+            "主公技，每名其他魏势力的角色的回合限一次，当该角色回复体力时，其可以令你摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "caomao",
+              "name": "曹髦"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 4
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_qianlong-damage",
+      "category": "时机",
+      "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+      "skill": "潜龙",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_fensi-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "忿肆",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_fensi-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "忿肆",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_juetao-trigger",
+      "category": "时机",
+      "text": "触发时机 on_action_start：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "决讨",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_juetao-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "决讨",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_juetao-limited",
+      "category": "次数",
+      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+      "skill": "决讨",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_zhushi-trigger",
+      "category": "时机",
+      "text": "触发时机 on_hp_changed：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "助势",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_zhushi-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "助势",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_zhushi-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "助势",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    },
+    {
+      "id": "caomao_zhushi-commander",
+      "category": "模式",
+      "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+      "skill": "助势",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹髦"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "卖血安全线",
+      "skill": "潜龙",
+      "text": "「潜龙」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "转化优先级",
+      "skill": "忿肆",
+      "text": "「忿肆」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "使用时机",
+      "skill": "决讨",
+      "text": "「决讨」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "助势",
+      "text": "「助势」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「潜龙」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「忿肆」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+    "「决讨」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「助势」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "slash-hit",
+    "multi-slash",
+    "healing-survival",
+    "hurt-gain",
+    "card-conversion",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "mode-commander",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "caomao_sp",
+      "name": "SP曹髦",
+      "memberIds": [
+        "caomao_sp"
+      ]
+    },
+    {
+      "id": "caomao",
+      "name": "曹髦",
+      "memberIds": [
+        "caomao"
+      ]
+    }
+  ],
+  "reviewScore": 21,
+  "reviewReasons": [
+    "无检查引用：忿肆",
+    "主公技模式差异"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

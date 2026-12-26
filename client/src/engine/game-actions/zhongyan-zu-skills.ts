@@ -72,7 +72,8 @@ import {
     registerHealHook,
     virtualCardRegistry,
 } from './base'
-import { drawForGeneral, registerDamageHook } from './damage'
+import { drawForGeneral } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerCardUsedHook } from './card-used-hooks'
 

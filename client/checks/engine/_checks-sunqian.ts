@@ -58,8 +58,8 @@ function slashSunqian(s: any): void {
     const def = getGeneralById('sunqian')!
     const qianya = def.skills.find(sk => sk.id === 'sunqian_qianya')!
     const shuomeng = def.skills.find(sk => sk.id === 'sunqian_shuomeng')!
-    check('谦雅文本：【杀】或锦囊、任意张牌',
-        qianya.description.includes('【杀】或锦囊牌') && qianya.description.includes('任意张牌'),
+    check('谦雅文本：【杀】或锦囊、若干张牌',
+        qianya.description.includes('【杀】或锦囊牌') && qianya.description.includes('若干张牌'),
         qianya.description)
     check('说盟文本：每个阶段结束时、失去至少2张牌',
         shuomeng.description.includes('每个阶段结束时') && shuomeng.description.includes('至少2张牌'),

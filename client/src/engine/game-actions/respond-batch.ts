@@ -5,7 +5,7 @@ import { chizhangBlocksCard } from './legal-gates'
  * 仍留在主干的私有函数与 turn-manager 入口由 initRespondBatch(deps) 注入。
  */
 import { rememberCards } from '../ai-memory'
-import { anyoneHasNegate, canLiuxieZhuitingNegateCard, canRespondNegate, canUseQiongtu, cardDisplayName, cardFullName } from '../card-utils'
+import { anyoneHasNegate, canLiuxieZhuitingNegateCard, canRespondNegate, canUseGuojiaSpLunshiAsNegate, canUseQiongtu, cardDisplayName, cardFullName } from '../card-utils'
 import { cardNameLength, cardNameLengthOf } from '../card-name-length'
 import { claimDeckDraws, recordDraws } from '../combat-stats'
 import { drawCards } from '../deck'
@@ -425,6 +425,55 @@ export function handleNegateRespondImpl(
         nw.passedPlayerIds = []
         nw.startedAt = Date.now()
         nw.anyoneHasNegate = anyoneHasNegate(state)
+        return
+    }
+
+    // ── 论世（SP郭嘉）：黑色手牌数等于红色手牌数时，将一张手牌当不能被响应的【无懈可击】使用 ──
+    if (data.skillId === 'guojia_sp_lunshi' && data.cardId) {
+        const general = state.generals[data.generalIndex]
+        if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
+        if (!controlsGeneral(state, playerId, general)) return { error: '不能操作对方武将' }
+        if (!hasSkill(general, 'guojia_sp_lunshi')) return { error: '你没有此技能' }
+        if (!canUseGuojiaSpLunshiAsNegate(state, general)) {
+            return { error: '【论世】：当前不是普通锦囊对其他角色生效，或黑色/红色手牌数不相等' }
+        }
+        if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) {
+            return { error: '【伏骑】：你不能响应此牌' }
+        }
+        if (cannotUseHandCards(state, general)) {
+            return { error: '【雄乱】：本回合不能使用或打出手牌' }
+        }
+        if (jianECannotNegate(general, nw.isCurrentlyNegated ? nw.lastNegateCardId : nw.trickCardId)) {
+            return { error: '【謇谔】：本回合不能再抵消牌' }
+        }
+        const cardIdx = general.hand.findIndex(c => c.id === data.cardId)
+        if (cardIdx === -1) return { error: '手牌中没有此牌' }
+        const card = general.hand[cardIdx]
+        if (!nw.isCurrentlyNegated && chizhangBlocksCard(state, nw.trickCardId, general, card)) {
+            return { error: '【鸱张】：不能使用或打出该颜色的牌响应此牌' }
+        }
+        general.hand.splice(cardIdx, 1)
+        const playedCard: Card = {
+            ...card, name: TrickCardName.NEGATE, category: CardCategory.TRICK,
+            trickType: TrickType.INSTANT, virtual: true,
+        }
+        state.discard.push(playedCard)
+        const lunshiCounter = nw.isCurrentlyNegated
+        nw.isCurrentlyNegated = !nw.isCurrentlyNegated
+        noteNegateFx(state, data.generalIndex, lunshiCounter)
+        nw.lastNegateByIdx = data.generalIndex
+        nw.negateCount = (nw.negateCount ?? 0) + 1
+        nw.lastNegateBySkill = true
+        nw.lastNegateCardId = playedCard.id
+        markJianENegate(state, general)
+        const trickName = cardDisplayName({ name: nw.trickCardName })
+        addLog(state, nw.isCurrentlyNegated
+            ? `【${getGeneralName(general)}】发动【论世】，将${cardFullName(card)}当不能被响应的【无懈可击】使用，抵消了【${trickName}】对【${nw.trickTargetName}】的效果`
+            : `【${getGeneralName(general)}】发动【论世】，将${cardFullName(card)}当不能被响应的【无懈可击】使用，反制无懈，【${trickName}】继续生效`)
+        noteNegateCardUse(state, general, playedCard)
+        applyNegateResolvedHooks(state, general)
+        // 不能被响应：不再进入反制链，直接结算本窗口
+        resolveNegateWindow(state)
         return
     }
 

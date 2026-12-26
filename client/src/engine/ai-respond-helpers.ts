@@ -32,7 +32,7 @@ import { isBlackCard, canPlayAsNegate, isDodgeCard, isSlashCard } from './card-u
 import { damageSeverity } from './ai-damage'
 import { chainSplashValue, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
 import { guessHand, handDodgeChance } from './ai-memory'
-import { getAttackRange } from './game-state'
+import { controlsGeneral, getAttackRange } from './game-state'
 import { getGeneralById } from './generals'
 import { damageBackfire, cardNeedScore } from './ai-synergy'
 import { isLordRole } from './lord-role'
@@ -923,8 +923,8 @@ export function planPeachSave(
     const options: SaveOption[] = []
     for (const index of queue) {
         const g = state.generals[index]
-        if (!g?.alive || g.playerId !== playerId) continue
-        const method = bestSaveMethod(state, index, dyingIndex, playerId)
+        if (!g?.alive || !controlsGeneral(state, playerId, g)) continue
+        const method = bestSaveMethod(state, index, dyingIndex, g.playerId)
         if (method) options.push({ index, method })
     }
     if (options.length === 0) return undefined
@@ -942,7 +942,7 @@ export function negateOptions(state: GameState, playerId: string): Array<{ index
         .map((g, index) => ({
             index,
             g,
-            cards: g.alive && g.playerId === playerId
+            cards: g.alive && controlsGeneral(state, playerId, g)
                 && !(nw?.fuqiBlockedIndices ?? []).includes(index)
                 ? g.hand.filter((c) => canPlayAsNegate(g, c) && !blockedByQianxiView(g, c)
                     // 鸱张（黄祖）：与结算层同一口径，被同色封锁的无懈不能报成候选

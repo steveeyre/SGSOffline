@@ -39,14 +39,36 @@ export function respondSkillActivateConfirm(
     // 默认放弃；下列分支只在确有收益时改为 confirm
     payload.action = 'decline'
 
-    // 谋陆逊
-    if (skillId === 'luxun_mou_junmou_choose') {
+    // 先谋（SP郭嘉）：阳看牌堆顶并获得（牌堆非空即可），阴需要有手牌的敌人供弃牌
+    if (skillId === 'guojia_sp_xianmou') {
         if (!self?.alive) return
-        const reds = self.hand.filter((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
-        const blacks = self.hand.length - reds
-        payload.action = Math.max(reds, blacks) >= 2 ? 'yin' : 'yang'
+        if (ctx.guojia_sp_xianmou_form === 'yin') {
+            const hasFoeHand = state.generals.some((g) => g.alive && g !== self
+                && isEnemy(state, g, playerId) && g.hand.length > 0)
+            payload.action = hasFoeHand ? 'confirm' : 'decline'
+        } else {
+            payload.action = state.deck.length > 0 ? 'confirm' : 'decline'
+        }
         return
     }
+
+    // 张昌蒲·严教：给自己人分牌；没有队友时不给敌方送牌
+    if (skillId === 'zhangchangpu_yanjiao') {
+        if (!self?.alive) return
+        const cands = ((ctx as any).targetCandidates as number[] | undefined) ?? []
+        const allies = cands.filter((i) => {
+            const g = state.generals[i]
+            return !!g?.alive && g !== self && !isEnemy(state, g, playerId)
+        })
+        const pick = allies.sort((a, b) => state.generals[a].hand.length - state.generals[b].hand.length)[0]
+        if (pick !== undefined) {
+            payload.action = 'confirm'
+            payload.targetIndices = [pick]
+        }
+        return
+    }
+
+    // 谋陆逊
     if (skillId === 'luxun_mou_junmou') {
         if (self?.alive && self.hand.length > 0
             && state.generals.some((g) => g.alive && g !== self)) payload.action = 'confirm'
@@ -892,11 +914,11 @@ export function respondSkillActivateConfirm(
         if (src?.alive && isEnemy(state, src, playerId)) payload.action = 'confirm'
         return
     }
-    // 法恩（SP陈群）：令翻面/横置的角色摸一张牌，纯收益
-    if (skillId === 'chenqun_sp_faen') {
+    // 法恩（界陈群 / SP陈群）：令翻面/横置的角色摸一张牌，纯收益
+    if (skillId === 'chenqun_sp_faen' || skillId === 'chenqun_faen') {
         // 法恩：令刚翻面/横置的角色摸一张。被翻面、横置的多半是敌人（被打控制），
         // 给对面补一张等于抵消控制收益，只在自己或队友身上发动。
-        const feTarget = state.generals[(ctx.chenqun_faen_spTargetIndex as number) ?? -1]
+        const feTarget = state.generals[(ctx[(skillId === 'chenqun_faen' ? 'chenqun_faen_targetIndex' : 'chenqun_faen_spTargetIndex')] as number) ?? -1]
         if (feTarget?.alive && !isEnemy(state, feTarget, playerId)) payload.action = 'confirm'
         return
     }
@@ -1008,7 +1030,7 @@ export function respondSkillActivateConfirm(
 
     // 乱斗版扩展（二）：无额外代价、只有收益的时机技直接确认
     const aiAutoConfirm = new Set([
-        'xunyu_jieming', 'xunyu_jieming_draw', 'chenqun_faen', 'caoren_jiewei_front', 'xiahouyuan_shebian',
+        'xunyu_jieming', 'xunyu_jieming_draw', 'caoren_jiewei_front', 'xiahouyuan_shebian',
         'wujing_heji',
         'xunyu_quhu', 'taishici_tianyi', 'gaoshun_xianzhen', 'zhurong_lierend',
         'yanliang_shuangxiong',

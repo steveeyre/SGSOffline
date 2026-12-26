@@ -1,0 +1,594 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "1e0dfbfe10305a9843a53cb5bb0def55c62f4aecb72c60584adf58ab176baa15",
+  "group": {
+    "id": "chenqun_sp",
+    "name": "SP陈群",
+    "family": "陈群",
+    "primaryId": "chenqun_sp",
+    "memberIds": [
+      "chenqun_sp"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "0af336fb1e4f7890835116310b12ba32ddc0fb8d88c66eee1969908fb9f17dc4",
+      "general": {
+        "id": "chenqun_sp",
+        "name": "SP陈群",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "SP",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "条件补牌",
+        "tags": [
+          "牌差/爆发式牌差",
+          "3血无防"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "chenqun_sp_dingpin",
+          "name": "定品",
+          "description": "出牌阶段，你可以弃置一张手牌（不能是本回合使用或弃置过的类型），令一名已受伤的角色进行一次判定，若结果为：黑色，该角色摸X张牌（X为其已损失的体力值），且本回合不能再对其发动此技能；红色，你翻面。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 5,
+            "checkRefs": 0,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/sunquan-zhi-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-tail.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "chenqun_sp_faen",
+          "name": "法恩",
+          "description": "当一名角色翻面或横置后，你可以令其摸一张牌。",
+          "type": "passive",
+          "trigger": "on_hp_changed",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/sunquan-zhi-skills.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 1,
+        "checkRefs": 3,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-score.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "role-tag-3hp",
+          "category": "风险",
+          "text": "3 血无防侧写：前期优先保命与留【闪】/防具，不要把自己当肉盾。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "chenqun_sp_dingpin-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "定品",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "chenqun_sp_dingpin-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "定品",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "chenqun_sp_dingpin-flip",
+          "category": "代价",
+          "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+          "skill": "定品",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "chenqun_sp_dingpin-judge-flow",
+          "category": "结算",
+          "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+          "skill": "定品",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "chenqun_sp_dingpin-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "定品",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "chenqun_sp_faen-trigger",
+          "category": "时机",
+          "text": "触发时机 on_hp_changed：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "法恩",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "chenqun_sp_faen-flip",
+          "category": "代价",
+          "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+          "skill": "法恩",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "chenqun_sp_faen-chain",
+          "category": "联动",
+          "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+          "skill": "法恩",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 14,
+      "reviewReasons": [
+        "变体（SP）",
+        "无检查引用：定品"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
+        "技能「定品」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "变体：未找到同名基武将；确认把「陈群」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "chenqun_sp_dingpin",
+      "name": "定品",
+      "variants": [
+        {
+          "id": "chenqun_sp_dingpin",
+          "name": "定品",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段，你可以弃置一张手牌（不能是本回合使用或弃置过的类型），令一名已受伤的角色进行一次判定，若结果为：黑色，该角色摸X张牌（X为其已损失的体力值），且本回合不能再对其发动此技能；红色，你翻面。"
+          ],
+          "owners": [
+            {
+              "id": "chenqun_sp",
+              "name": "SP陈群"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 5,
+            "checkRefs": 0,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/sunquan-zhi-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-tail.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "chenqun_sp_faen",
+      "name": "法恩",
+      "variants": [
+        {
+          "id": "chenqun_sp_faen",
+          "name": "法恩",
+          "type": "passive",
+          "trigger": "on_hp_changed",
+          "commanderOnly": false,
+          "descriptions": [
+            "当一名角色翻面或横置后，你可以令其摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "chenqun_sp",
+              "name": "SP陈群"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/sunquan-zhi-skills.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "role-tag-3hp",
+      "category": "风险",
+      "text": "3 血无防侧写：前期优先保命与留【闪】/防具，不要把自己当肉盾。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "chenqun_sp_dingpin-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "定品",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "chenqun_sp_dingpin-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "定品",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "chenqun_sp_dingpin-flip",
+      "category": "代价",
+      "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+      "skill": "定品",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "chenqun_sp_dingpin-judge-flow",
+      "category": "结算",
+      "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+      "skill": "定品",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "chenqun_sp_dingpin-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "定品",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "chenqun_sp_faen-trigger",
+      "category": "时机",
+      "text": "触发时机 on_hp_changed：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "法恩",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "chenqun_sp_faen-flip",
+      "category": "代价",
+      "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+      "skill": "法恩",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    },
+    {
+      "id": "chenqun_sp_faen-chain",
+      "category": "联动",
+      "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+      "skill": "法恩",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP陈群"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "定品",
+      "text": "「定品」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "代价取舍",
+      "skill": "定品",
+      "text": "「定品」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "法恩",
+      "text": "「法恩」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「定品」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「定品」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「法恩」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "retain-defense",
+    "control-disrupt",
+    "delayed-judge",
+    "healing-survival",
+    "hand-management",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "chenqun",
+      "name": "界陈群",
+      "memberIds": [
+        "chenqun"
+      ]
+    },
+    {
+      "id": "chenqun_zu",
+      "name": "族陈群",
+      "memberIds": [
+        "chenqun_zu"
+      ]
+    },
+    {
+      "id": "chenqun_sp",
+      "name": "SP陈群",
+      "memberIds": [
+        "chenqun_sp"
+      ]
+    },
+    {
+      "id": "chenqun_shi",
+      "name": "势陈群",
+      "memberIds": [
+        "chenqun_shi"
+      ]
+    }
+  ],
+  "reviewScore": 14,
+  "reviewReasons": [
+    "变体（SP）",
+    "无检查引用：定品"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

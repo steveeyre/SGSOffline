@@ -2,10 +2,10 @@
  * 单机引擎回归检查：npm run check --workspace=client
  * 全部用例使用固定随机种子，失败时退出码非 0。
  */
-import { Faction, GamePhase, TurnPhase, CardSuit, CardCategory, ActionUnitType, BasicCardName, TrickCardName, EquipSlot, EquipmentCardName, ResponseType, SkillType } from 'sgsoffline-shared'
+import { Faction, GamePhase, TurnPhase, CardSuit, CardCategory, ActionUnitType, BasicCardName, TrickCardName, EquipSlot, EquipmentCardName, ResponseType, SkillType, SkillTrigger } from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, toClientView } from '../../src/engine/game-state'
-import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS } from '../../src/engine/generals'
+import { GENERALS, getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS } from '../../src/engine/generals'
 import { dealDamage, handleNegateRespond, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, triggerJiangJieDiscard, triggerQingzheng, triggerShuzhiChoose, syncCardState, kingdomOf, performSkillJudge, maybeHongyuan, triggerCongshi, triggerLipanTurnEnd } from '../../src/engine/game-actions'
 import { currentPhaseKey, discardCardsOf, markCentralCard } from '../../src/engine/game-actions/base'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
@@ -912,6 +912,40 @@ console.log('[界孙策 · 技能区省略顺序]')
     check('界孙策激昂②失去1点体力并获得该牌',
         sc.hp === 3 && sc.hand.some(c => c.id === 'jj3') && !s.discard.some(c => c.id === 'jj3'),
         `hp=${sc.hp} hand=${sc.hand.map(c => c.id).join(',')}`)
+}
+
+const caocaoJieSkills = getGeneralById('caocao_jie')?.skills ?? []
+const triggerOf = (id: string) => caocaoJieSkills.find((sk) => sk.id === id)?.trigger
+check('界曹操三技能触发时机各不相同：清正=出牌阶段开始时',
+    triggerOf('caocao_jie_qingzheng') === SkillTrigger.ON_ACTION_START, triggerOf('caocao_jie_qingzheng'))
+check('界曹操三技能触发时机各不相同：述志=游戏开始时',
+    triggerOf('caocao_jie_shuzhi') === SkillTrigger.ON_GAME_START, triggerOf('caocao_jie_shuzhi'))
+check('界曹操三技能触发时机各不相同：横槊=准备阶段',
+    triggerOf('caocao_jie_hengshuo') === SkillTrigger.ON_TURN_START, triggerOf('caocao_jie_hengshuo'))
+{
+    // 防止再次把「游戏开始时 / 出牌阶段开始时 / 回合结束时 / 判定阶段 / 摸牌阶段」笼统写成 ON_TURN_START
+    const allDefs = GENERALS.flatMap((g) => [...g.skills, ...(g.grantedSkills ?? [])])
+    const leadingTiming = (desc: string): SkillTrigger | null => {
+        let d = desc.trim()
+        for (let i = 0; i < 5; i++) {
+            d = d.replace(/^(锁定技|主公技|转换技|限定技|觉醒技|使命技|边锋技|主将技|团队技)[，,、：:]?/g, '').trim()
+        }
+        if (d.startsWith('游戏开始时')) return SkillTrigger.ON_GAME_START
+        if (d.startsWith('出牌阶段开始时')) return SkillTrigger.ON_ACTION_START
+        if (d.startsWith('准备阶段') || d.startsWith('回合开始时')) return SkillTrigger.ON_TURN_START
+        if (d.startsWith('回合结束时') || d.startsWith('结束阶段')) return SkillTrigger.ON_TURN_END
+        if (d.startsWith('判定阶段')) return SkillTrigger.ON_JUDGE
+        if (d.startsWith('摸牌阶段')) return SkillTrigger.ON_DRAW_CARDS
+        return null
+    }
+    const bad = allDefs.filter((sk) => {
+        const expected = leadingTiming(sk.description)
+        if (!expected || expected === sk.trigger) return false
+        if (sk.type === SkillType.ACTIVE && sk.trigger === SkillTrigger.ACTIVE) return false
+        return true
+    })
+    check('全部技能描述的起始时机与 SkillTrigger 一致',
+        bad.length === 0, bad.slice(0, 6).map((sk) => `${sk.id}:${sk.trigger}→${leadingTiming(sk.description)}`).join('，'))
 }
 
 console.log('[述志]')

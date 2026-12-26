@@ -21,6 +21,7 @@ import { shefuNegateOnUseWithResume } from './shefu'
 import { resolveSkillJudge } from './judge'
 import { handleDodgeSucceeded, markJianENegate } from './dodge-response'
 import { maybeShize } from './skill-core'
+import { resolveYanjiaoArrange } from './zhangchangpu-skills'
 import { IntentUseSkill } from 'sgsoffline-shared'
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipSlot, GameState, GeneralInstance, PendingResponse, ResponseType, TurnPhase } from 'sgsoffline-shared'
 
@@ -381,6 +382,11 @@ export function respondSkillGuanxingArrange(
             }
         }
         return
+    }
+
+    // 严教（张昌蒲）：目标将亮出的牌分到「给张昌蒲 / 给目标角色 / 未分组」
+    if (ctx.mode === 'yanjiao') {
+        return resolveYanjiaoArrange(state, targetGeneral, pending, data)
     }
 
     const guanxingCards = ctx.guanxingCards ?? []

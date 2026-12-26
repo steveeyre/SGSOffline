@@ -2916,6 +2916,7 @@ export { borrowHolderCandidates, virtualTrickTargetCandidates, virtualTrickUsabl
 import { takeCardFromArea } from './skill-primitives'
 export { takeCardFromArea }
 
+// 以下响应处理器实现于本模块：由本模块求值时自登记，避免集中到 skill-wiring.ts
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'lukai_xuanzhu_place', chooseXuanzhuPlace)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lukai_xuanzhu_name', chooseXuanzhuName)
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'lukai_xuanzhu_slash_target', chooseXuanzhuSlashTarget)
@@ -2990,3 +2991,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'jianggan_mou_mingfang_c
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'jianggan_mou_mingfang_target', chooseMingfangTarget)
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'jianggan_mou_mingfang_end', chooseMingfangEndTarget)
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caoren_mou_jushou', pickCaorenMouJushouCard)
+
+// 周处善断：确认选项后的四种分支结算
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouchu_shanduan_draw', (state, general, pending, data) => confirmShanduanChoice(state, general, pending, data, 'draw'))
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouchu_shanduan_range', (state, general, pending, data) => confirmShanduanChoice(state, general, pending, data, 'action'))
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouchu_shanduan_sha', (state, general, pending, data) => confirmShanduanChoice(state, general, pending, data, 'action'))
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouchu_shanduan_limit', (state, general, pending, data) => confirmShanduanChoice(state, general, pending, data, 'discard'))

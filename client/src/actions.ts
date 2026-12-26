@@ -1,4 +1,5 @@
 import {
+    Faction,
     IntentChooseActionUnit,
     IntentDeployGenerals,
     IntentDiscard,
@@ -11,6 +12,10 @@ import {
 } from 'sgsoffline-shared'
 import {
     dispatchLocalChooseActionUnit,
+    dispatchLocalBloodyBan,
+    dispatchLocalBloodyChooseActor,
+    dispatchLocalBloodyDeploy,
+    dispatchLocalBloodyPick,
     dispatchLocalDeployGenerals,
     dispatchLocalDiscard,
     dispatchLocalEndTurn,
@@ -59,6 +64,14 @@ export const emit = {
     fourPick: (generalId: string) => dispatchLocalFourPick(generalId),
 
     fourDeploy: (generalId: string) => dispatchLocalFourDeploy(generalId),
+
+    bloodyBan: (generalId: string) => dispatchLocalBloodyBan(generalId),
+
+    bloodyPick: (generalId: string) => dispatchLocalBloodyPick(generalId),
+
+    bloodyDeploy: (side: Faction, lineup: string[]) => dispatchLocalBloodyDeploy(side, lineup),
+
+    bloodyChooseActor: (seat: number) => dispatchLocalBloodyChooseActor(seat),
 
     deployGenerals: (data: IntentDeployGenerals) =>
         dispatchLocalDeployGenerals(data.commander, data.flankA, data.flankB),

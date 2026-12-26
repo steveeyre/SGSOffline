@@ -36,6 +36,9 @@ import { maybeWangbiYingying } from './game-actions/wangbi-skills'
 import { maybeXujingBoming, sweepXujingEjianLoss } from './game-actions/zhanghe-xing-skills'
 import { maybeShenpeiBeizhan } from './game-actions/shenpei-skills'
 import { maybeChenqunShiDingpinTurnEnd } from './game-actions/sunquan-zhi-skills'
+import { maybeGuojiaSpXianmouTurnEnd } from './game-actions/guojia-sp-skills'
+import { maybeChentaiChenyongEnd } from './game-actions/chentai-skills'
+import { maybeDongyuanChengenTurnEnd } from './game-actions/dongyuan-skills'
 import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhiEnd } from './game-actions/jiaxu-sp-skills'
 import { maybeLvbosheQingjunEnd } from './game-actions/lvboshe-skills'
 import { maybeWangjiJieJinquEnd } from './game-actions/wangji-jie-skills'
@@ -205,6 +208,12 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeXiaanDebtEnd(state, general)
     // 果毅（SP罗宪）：本回合失去过牌就按失去牌的类型数依次执行
     maybeGuoyiEnd(state, general)
+    // 先谋（SP郭嘉）：一名角色的回合结束时，若其本回合失去过牌，按转换技形态发动
+    maybeGuojiaSpXianmouTurnEnd(state)
+    // 沉勇（陈泰）：结束阶段按本回合使用牌的类别数摸牌
+    maybeChentaiChenyongEnd(state, general)
+    // 承恩（董予安）：每回合结束时，若当前回合角色手牌数不大于董予安，可与一名角色拼点
+    maybeDongyuanChengenTurnEnd(state, general)
     // 整备（界郝昭）：自己的结束阶段开始时二选一；
     // 无前③（神吕布）：手里没有伤害类卡牌时从牌堆/弃牌堆补一张。
     maybeWendPhaseTail(state, general)

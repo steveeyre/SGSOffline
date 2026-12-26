@@ -506,12 +506,19 @@ console.log('[界曹叡：明鉴后首次造成伤害可发动恢拓]')
         !!ht && ht.targetGeneralIndex === 3 && pendingCtx(ht).caorui_huituo_amount === 1, queue(s))
     check('明鉴：恢拓只询问一次', ally.mingjianHuituoOwner === undefined, ally.mingjianHuituoOwner)
     if (ht) {
-        s.pendingResponseQueue = [ht]
+        const sentinel = {
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: 0,
+            context: { skillId: 'test_sentinel', skillName: '队列哨兵' },
+        } as any
+        s.pendingResponseQueue = [ht, sentinel]
         const conf = handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         const pick = findPending(s, 'caorui_huituo')
         check('明鉴：恢拓确认后选择判定角色',
             !(conf && 'error' in conf) && !!pick && pick.type === ResponseType.SKILL_CHOOSE_TARGET,
             queue(s))
+        check('明鉴：恢拓确认不误删队列后续待响应',
+            s.pendingResponseQueue.includes(sentinel), queue(s))
     }
 }
 

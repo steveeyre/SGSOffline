@@ -1,0 +1,437 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "b6732b3bf8e79a329acff286c2a197c5e6b60041f9d06dda097b49ec08f7eca3",
+  "group": {
+    "id": "zhangxuan",
+    "name": "张璇",
+    "family": "张璇",
+    "primaryId": "zhangxuan",
+    "memberIds": [
+      "zhangxuan"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "0865d0feb65e7803427f901b2760fa76f16983a02b933dd106abb481bc12904c",
+      "general": {
+        "id": "zhangxuan",
+        "name": "张璇",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "wu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "特殊控制",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "zhangxuan_tongli",
+          "name": "同礼",
+          "description": "出牌阶段，当你使用牌指定目标后，若你本阶段使用过X张牌（X为你手牌中的花色数），你可以令此牌效果额外执行X次。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "zhangxuan_shezang",
+          "name": "奢葬",
+          "description": "每轮限一次，当你进入濒死状态时，或当其他角色于你的回合内进入濒死状态时，你可以从牌堆底开始依次获得每种花色的牌各一张。",
+          "type": "passive",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 20,
+        "aiRefs": 0,
+        "checkRefs": 4,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+            "count": 14
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/transient-marks.ts",
+            "count": 4
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangxuan_tongli-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "同礼",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangxuan_tongli-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "同礼",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangxuan_shezang-trigger",
+          "category": "时机",
+          "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "奢葬",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangxuan_shezang-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "奢葬",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangxuan_shezang-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "奢葬",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「控制 / 特殊控制」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "zhangxuan_tongli",
+      "name": "同礼",
+      "variants": [
+        {
+          "id": "zhangxuan_tongli",
+          "name": "同礼",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段，当你使用牌指定目标后，若你本阶段使用过X张牌（X为你手牌中的花色数），你可以令此牌效果额外执行X次。"
+          ],
+          "owners": [
+            {
+              "id": "zhangxuan",
+              "name": "张璇"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "zhangxuan_shezang",
+      "name": "奢葬",
+      "variants": [
+        {
+          "id": "zhangxuan_shezang",
+          "name": "奢葬",
+          "type": "passive",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "descriptions": [
+            "每轮限一次，当你进入濒死状态时，或当其他角色于你的回合内进入濒死状态时，你可以从牌堆底开始依次获得每种花色的牌各一张。"
+          ],
+          "owners": [
+            {
+              "id": "zhangxuan",
+              "name": "张璇"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张璇"
+      ]
+    },
+    {
+      "id": "zhangxuan_tongli-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "同礼",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张璇"
+      ]
+    },
+    {
+      "id": "zhangxuan_tongli-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "同礼",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张璇"
+      ]
+    },
+    {
+      "id": "zhangxuan_shezang-trigger",
+      "category": "时机",
+      "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "奢葬",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张璇"
+      ]
+    },
+    {
+      "id": "zhangxuan_shezang-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "奢葬",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张璇"
+      ]
+    },
+    {
+      "id": "zhangxuan_shezang-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "奢葬",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张璇"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "定位与运行逻辑",
+      "skill": null,
+      "text": "张璇 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "张璇 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "healing-survival",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "zhangxuan",
+      "name": "张璇",
+      "memberIds": [
+        "zhangxuan"
+      ]
+    }
+  ],
+  "reviewScore": 8,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

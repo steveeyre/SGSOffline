@@ -104,6 +104,75 @@ export interface FourDraftState {
     deployLog: FourDeployRecord[]
 }
 
+/** 血战到底：禁选与同时布阵态（下标 0–3 分别对应 1–4 号位 / 5–8 号位） */
+export interface BloodyDraftState {
+    /** 翻开的 24 名候选武将 id */
+    candidates: string[]
+    /** 按顺序记录的已禁武将 id（暖先手 1-1-1-1-1-1，每方 3 个） */
+    banned: string[]
+    /** 已完成的禁将步数（0–6） */
+    banCursor: number
+    /** 各方已选武将 id（各 9 个） */
+    picked: Record<Faction, string[]>
+    /** 已完成的选将步数（0–17） */
+    pickCursor: number
+    /** 各方提交的 4 席布阵，未提交为空数组；亮出前对对方隐藏 */
+    deploy: Record<Faction, string[]>
+    /** 各方是否已提交布阵 */
+    deployReady: Record<Faction, boolean>
+}
+
+/** 血战到底：阵亡替补尚未完成的选择 */
+export interface BloodyReplacePending {
+    seatIndex: number
+    side: Faction
+    /** 该方备选池中可选的新武将 id */
+    candidates: string[]
+    /** 阵亡时定格的原有全部手牌 id（手牌 >5 时由选手从中选至多 5 张保留） */
+    handCardIds: string[]
+    stage: 'general' | 'hand'
+    chosenGeneralId?: string
+}
+
+/** 血战到底：对局进行态 */
+export interface BloodyBattleState {
+    /** 各方备选池（9 选 − 4 上阵），阵亡时按序消耗 */
+    reserves: Record<Faction, string[]>
+    /** 各方累计阵亡数（达到 6 即失败） */
+    deaths: Record<Faction, number>
+    /** 本行动轮已行动过的座位下标 */
+    actedSeats: number[]
+    /** 当前等待哪一方选择未行动角色行动 */
+    waitingActorSide?: Faction
+    /** 最近一次被选为正常行动角色的阵营（额外回合不改写它） */
+    lastSelectedSide?: Faction
+    /** 正在进行的阵亡替补 */
+    pendingReplace?: BloodyReplacePending
+    /** 当前行动角色在自己回合内阵亡，替补完成后中止该回合 */
+    turnAbortedByDeath?: boolean
+}
+
+/** 血战到底布阵的客户端视图：对方未亮出的布阵不下发 */
+export interface BloodyDraftClientView {
+    candidates: string[]
+    banned: string[]
+    banCursor: number
+    picked: Record<Faction, string[]>
+    pickCursor: number
+    deployReady: Record<Faction, boolean>
+    deploy: Partial<Record<Faction, string[]>>
+}
+
+/** 血战到底对局态的客户端视图：对方备选池与待选武将按需脱敏 */
+export interface BloodyBattleClientView {
+    reserves: Partial<Record<Faction, string[]>>
+    deaths: Record<Faction, number>
+    actedSeats: number[]
+    waitingActorSide?: Faction
+    pendingReplace?: BloodyReplacePending
+    turnAbortedByDeath?: boolean
+}
+
 /** 欢乐成双选将态：四个座位各一个池，同时进行 */
 export interface PairPickState {
     /** [1号位池, 2号位池, 3号位池, 4号位池] */
@@ -231,6 +300,12 @@ export interface GameState {
     fourHumanSide?: Faction
     /** 4v4：7/8 号位手牌置换尚未结束，队列清空后补跑开局技能与首回合 */
     fourSetupResume?: boolean
+    /** 血战到底：禁选 / 同时布阵态 */
+    bloodyDraft?: BloodyDraftState
+    /** 血战到底：本地玩家执哪个阵营 */
+    bloodyHumanSide?: Faction
+    /** 血战到底：对局进行态（备选池、阵亡数、行动轮） */
+    bloodyBattle?: BloodyBattleState
     /** 4v4 造王：敌方忠臣被己方击杀后，立即判此阵营获胜 */
     fourZaowangWinFaction?: Faction
     /** 游戏结束时由引擎（主公/主帅阵亡）或路由写入的胜方 */
@@ -554,6 +629,8 @@ export interface NegateWindow {
     negateCount?: number
     /** 辟奇（闪邓艾）：本次结算中可用【闪】当【无懈可击】的角色座位（目标及其相邻角色） */
     pibiSeats?: number[]
+    /** 论世（SP郭嘉）：本次窗口是普通锦囊即将对除使用者以外的目标生效（可用手牌当不可响应无懈） */
+    lunshiEligible?: boolean
     /** 延时锦囊判定上下文：无懈结算后继续/跳过判定 */
     delayedTrickJudgeContext?: {
         judgingGeneralIndex: number
@@ -582,6 +659,8 @@ export interface NegateWindowClientView {
     lastNegateByIdx?: number
     /** 本窗口内已经打出的【无懈可击】次数（反制链编号：0 = 首次询问，1 = 第一次反制……） */
     negateCount?: number
+    /** 论世（SP郭嘉）：本次窗口满足普通锦囊对除使用者以外目标生效的条件 */
+    lunshiEligible?: boolean
 }
 
 // ─────────────────────────────────────────────────────────────

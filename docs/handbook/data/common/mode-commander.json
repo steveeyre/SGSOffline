@@ -1,0 +1,212 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "9ae8a3e8ef47c45f780d721cea6e968333a3575e51ac50fe2c1267e0534514a0",
+  "id": "mode-commander",
+  "title": "模式与主公技",
+  "summary": "模式与主公技：4v4 有主公位、主公技生效；统率三军 / 2v2 / 斗地主无主公位、主公技不生效。",
+  "rules": [
+    "先确认当前模式：4v4 有主公角色且主公技生效；统率三军、2v2、斗地主按无主公位处理，主公技不生效。",
+    "无主公位模式不要为“主公技”留牌/选将；按白板技能计算武将强度与操作。",
+    "身份局仅作者明确要求时才作为评估/操作口径；默认团队模式不玩身份猜测。",
+    "团队模式关注队友配合与集火，不用身份局的内奸/反贼思维留牌。",
+    "模式限定的牌堆/规则差异以当前模式配置为准（竞技牌堆/乱斗池等）。"
+  ],
+  "checks": [
+    "检查主公技在无主公位模式是否被正确门控为不生效。",
+    "为“4v4 主公技生效/其他模式白板”补断言。"
+  ],
+  "related": [
+    {
+      "id": "caocao",
+      "name": "曹操 / 界曹操",
+      "file": "caocao&caocao_jie"
+    },
+    {
+      "id": "caofang",
+      "name": "曹芳",
+      "file": "caofang"
+    },
+    {
+      "id": "caomao",
+      "name": "曹髦",
+      "file": "caomao"
+    },
+    {
+      "id": "caomao_sp",
+      "name": "SP曹髦",
+      "file": "caomao_sp"
+    },
+    {
+      "id": "caopi_jie",
+      "name": "界曹丕",
+      "file": "caopi_jie"
+    },
+    {
+      "id": "caorui",
+      "name": "界曹叡",
+      "file": "caorui"
+    },
+    {
+      "id": "caoshuang",
+      "name": "曹爽",
+      "file": "caoshuang"
+    },
+    {
+      "id": "dongzhao_sp",
+      "name": "SP董昭",
+      "file": "dongzhao_sp"
+    },
+    {
+      "id": "dongzhuo",
+      "name": "界董卓",
+      "file": "dongzhuo"
+    },
+    {
+      "id": "huangchengyan",
+      "name": "黄承彦",
+      "file": "huangchengyan"
+    },
+    {
+      "id": "jiangwan_jing",
+      "name": "蒋琬-竞",
+      "file": "jiangwan_jing"
+    },
+    {
+      "id": "lingju",
+      "name": "灵雎",
+      "file": "lingju"
+    },
+    {
+      "id": "liubei",
+      "name": "刘备 / 界刘备",
+      "file": "liubei&liubei_jie"
+    },
+    {
+      "id": "liuchen",
+      "name": "界刘谌",
+      "file": "liuchen"
+    },
+    {
+      "id": "liushan_jie",
+      "name": "界刘禅",
+      "file": "liushan_jie"
+    },
+    {
+      "id": "liuxie",
+      "name": "刘协",
+      "file": "liuxie"
+    },
+    {
+      "id": "liuyan",
+      "name": "刘焉",
+      "file": "liuyan"
+    },
+    {
+      "id": "lusu_shen",
+      "name": "神鲁肃",
+      "file": "lusu_shen"
+    },
+    {
+      "id": "lvbu",
+      "name": "吕布 / 界吕布 / 吕布-竞",
+      "file": "lvbu&lvbu_jie&lvbu_jing"
+    },
+    {
+      "id": "shixie",
+      "name": "士燮",
+      "file": "shixie"
+    },
+    {
+      "id": "simazhao",
+      "name": "司马昭",
+      "file": "simazhao"
+    },
+    {
+      "id": "sunce",
+      "name": "孙策 / 界孙策",
+      "file": "sunce&sunce_jie"
+    },
+    {
+      "id": "sunjian",
+      "name": "孙坚 / 界孙坚",
+      "file": "sunjian&sunjian_jie"
+    },
+    {
+      "id": "sunquan",
+      "name": "孙权 / 孙权-竞",
+      "file": "sunquan&sunquan_jing"
+    },
+    {
+      "id": "sunquan_sp",
+      "name": "SP孙权",
+      "file": "sunquan_sp"
+    },
+    {
+      "id": "sunxiu_jie",
+      "name": "界孙休",
+      "file": "sunxiu_jie"
+    },
+    {
+      "id": "yuanshao_jie",
+      "name": "界袁绍",
+      "file": "yuanshao_jie"
+    },
+    {
+      "id": "yuanshu_mou",
+      "name": "谋袁术",
+      "file": "yuanshu_mou"
+    },
+    {
+      "id": "zhangjiao",
+      "name": "张角 / 界张角",
+      "file": "zhangjiao&zhangjiao_jie"
+    },
+    {
+      "id": "zhangyu",
+      "name": "张裕",
+      "file": "zhangyu"
+    }
+  ],
+  "relatedGroupIds": [
+    "caocao",
+    "caofang",
+    "caomao",
+    "caomao_sp",
+    "caopi_jie",
+    "caorui",
+    "caoshuang",
+    "dongzhao_sp",
+    "dongzhuo",
+    "huangchengyan",
+    "jiangwan_jing",
+    "lingju",
+    "liubei",
+    "liuchen",
+    "liushan_jie",
+    "liuxie",
+    "liuyan",
+    "lusu_shen",
+    "lvbu",
+    "shixie",
+    "simazhao",
+    "sunce",
+    "sunjian",
+    "sunquan",
+    "sunquan_sp",
+    "sunxiu_jie",
+    "yuanshao_jie",
+    "yuanshu_mou",
+    "zhangjiao",
+    "zhangyu"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "作者确认口径 + 现有 AI/检查实现（待审校）",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

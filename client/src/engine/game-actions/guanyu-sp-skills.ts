@@ -18,7 +18,8 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { askChooseTarget, drawForGeneral, registerDamageHook } from './damage'
+import { askChooseTarget, drawForGeneral } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { cardKeepValue, hasSkill, indexOfGeneral } from './base'
 
 export interface GuanyuSpSkillDeps {

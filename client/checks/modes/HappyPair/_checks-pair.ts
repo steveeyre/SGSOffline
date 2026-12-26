@@ -25,6 +25,7 @@ import { listPlayOptions } from '../../../src/engine/local-ai'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../../src/engine/local-match'
 import { buildPairPools, getPairGeneralPool, getPairPointPickPool, pairSeatsOf } from '../../../src/modes/HappyPair/pair-draft'
 import { createPairMatch, pairBoardSeats, pairPickGeneral, pairPointPick, setupPairPlay } from '../../../src/modes/HappyPair/pair-match'
+import { bumpPairRound } from '../../../src/modes/HappyPair/pair-turn'
 import { assert, check, finishChecks } from '../../harness'
 
 console.log('[欢乐成双：池与牌堆]')
@@ -439,6 +440,38 @@ console.log('[欢乐成双：4 号位限定技【飞扬】]')
     handleRespond(fyDecline, HUMAN_PLAYER_ID, { action: 'decline' })
     assert(fyDecline.log.some((l) => l.text.includes('放弃发动【飞扬】')), '日志记录放弃【飞扬】')
     assert(!declineSeat4.usedLimitedSkills.includes('huanle_feiyang'), '放弃【飞扬】不记入限定技已用')
+}
+
+console.log('[欢乐成双：统一开局钩子与轮次钩子]')
+{
+    const hooksA = fixedPairState(['yanghu', 'liubei_shen', 'zhanghe_jie', 'dongzhao'], 9112)
+    assert(hooksA.generals[0].huaiyuanSui?.length === 3,
+        `怀远：初始手牌成为“绥”且不含首回合摸牌（实际 ${hooksA.generals[0].huaiyuanSui?.length}）`)
+    assert(hooksA.generals[1].chained && hooksA.generals[1].jieyingBonus === true,
+        '结营：开局横置并获得手牌上限加成')
+    assert(hooksA.generals[2].qiaobianStartDrawn === true && hooksA.generals[2].hand.length === 6,
+        `巧变：开局额外摸两张（实际 ${hooksA.generals[2].hand.length} 张）`)
+    assert(hooksA.generals[3].miaolueStarted === true
+        && hooksA.generals[3].hand.filter((c) => String(c.name) === 'mantian_guohai').length === 2,
+        '妙略：开局获得两张【瞒天过海】')
+
+    const hooksB = fixedPairState(['luji', 'zhanghuyuechen', 'mizhu', 'huatuo'], 9113)
+    assert(hooksB.generals[0].orangeMarks === 3, '怀橘：开局获得3个“橘”')
+    assert(hooksB.generals[1].jueMarks === 4, '袭爵：开局获得4个“爵”')
+    assert(hooksB.generals[2].jujiaDrawn === true && hooksB.generals[2].hand.length === 7,
+        `巨贾：3体力上限开局额外摸3张（实际 ${hooksB.generals[2].hand.length} 张）`)
+
+    const roundHooks = fixedPairState(['zhaoyun_shan', 'masu_mou', 'huatuo', 'sunquan'], 9114)
+    assert(roundHooks.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'masu_mou_chengce'),
+        '第 1 轮开始时触发呈策')
+    roundHooks.pendingResponseQueue = []
+    roundHooks.turnStartResume = false
+    const beforeRound = roundHooks.roundState!.roundNumber
+    bumpPairRound(roundHooks)
+    const ids = roundHooks.pendingResponseQueue.map((p) => pendingCtx(p).skillId)
+    assert(roundHooks.roundState!.roundNumber === beforeRound + 1, 'bumpPairRound 推进轮号')
+    assert(ids.includes('zhaoyun_shan_zhendan_draw'), '欢乐成双轮结束时触发镇胆')
+    assert(ids.includes('masu_mou_chengce'), '欢乐成双新轮开始时触发呈策')
 }
 
 console.log('[选将：场上不重复]')

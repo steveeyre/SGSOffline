@@ -87,6 +87,8 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     // 界于禁 / 界孙亮：本体（yujin / sunliang）未实装，镇军·毅重·溃诛·掣政都是界版独有
     'yujin_jie_zhenjun', 'yujin_jie_yizhong',
     'sunliang_jie_kuizhu', 'sunliang_jie_chezheng',
+    // 界曹节：本体曹节未实装，守玺 / 惠民都是界版独有
+    'caojie_jie_shouxi', 'caojie_jie_huimin',
 ])
 
 const defs = new Map<string, { general: string; description: string }[]>()

@@ -146,36 +146,40 @@ function adjustHandSuitsTo(state: GameState, target: GeneralInstance, owner: Gen
     const ownerSuits = suitsOf(owner)
     let targetSuits = suitsOf(target)
     if (ownerSuits.size === 0) return
-    // 多：逐组弃掉某个花色的所有手牌，直到花色数相同
-    while (targetSuits.size > ownerSuits.size) {
-        const groups = new Map<CardSuit, Card[]>()
-        for (const c of target.hand) {
-            if (c.suit === CardSuit.NONE) continue
-            const arr = groups.get(c.suit) ?? []
-            arr.push(c)
-            groups.set(c.suit, arr)
-        }
-        const suit = [...groups.keys()].sort((a, b) => (groups.get(a)!.length - groups.get(b)!.length))[0]
-        const toDiscard = groups.get(suit)
-        if (!suit || !toDiscard?.length) break
-        discardCardsOf(state, target, toDiscard)
-        targetSuits = suitsOf(target)
-    }
-    // 少：从牌堆/弃牌堆补缺少的花色各一张
-    for (const suit of ownerSuits) {
-        if (targetSuits.has(suit)) continue
-        const deckIdx = state.deck.findIndex(c => c.suit === suit)
-        if (deckIdx >= 0) {
-            const [picked] = state.deck.splice(deckIdx, 1)
-            target.hand.push(picked)
-        } else {
-            const discIdx = state.discard.findIndex(c => c.suit === suit)
-            if (discIdx >= 0) {
-                const [picked] = state.discard.splice(discIdx, 1)
-                target.hand.push(picked)
+    if (targetSuits.size > ownerSuits.size) {
+        // 多：逐组弃掉某个花色的所有手牌，直到花色数相同
+        while (targetSuits.size > ownerSuits.size) {
+            const groups = new Map<CardSuit, Card[]>()
+            for (const c of target.hand) {
+                if (c.suit === CardSuit.NONE) continue
+                const arr = groups.get(c.suit) ?? []
+                arr.push(c)
+                groups.set(c.suit, arr)
             }
+            const suit = [...groups.keys()].sort((a, b) => (groups.get(a)!.length - groups.get(b)!.length))[0]
+            const toDiscard = groups.get(suit)
+            if (!suit || !toDiscard?.length) break
+            target.hand = target.hand.filter(c => !toDiscard.includes(c))
+            discardCardsOf(state, target, toDiscard)
+            targetSuits = suitsOf(target)
         }
-        targetSuits = suitsOf(target)
+    } else if (targetSuits.size < ownerSuits.size) {
+        // 少：从牌堆/弃牌堆补缺少的花色各一张
+        for (const suit of ownerSuits) {
+            if (targetSuits.has(suit)) continue
+            const deckIdx = state.deck.findIndex(c => c.suit === suit)
+            if (deckIdx >= 0) {
+                const [picked] = state.deck.splice(deckIdx, 1)
+                target.hand.push(picked)
+            } else {
+                const discIdx = state.discard.findIndex(c => c.suit === suit)
+                if (discIdx >= 0) {
+                    const [picked] = state.discard.splice(discIdx, 1)
+                    target.hand.push(picked)
+                }
+            }
+            targetSuits = suitsOf(target)
+        }
     }
     addLog(state, `【${getGeneralName(target)}】因【礼下】将手牌花色数调整为与【${getGeneralName(owner)}】相同（${suitsOf(target).size}种）`)
 }

@@ -235,15 +235,16 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
 
 ## 文档分流
 
-`docs/` 按用途分三类，新增文档按内容归位；索引见 `docs/README.md`：
+`docs/` 按用途分四类，新增文档按内容归位；索引见 `docs/README.md`：
 
 | 目录 | 放什么 | 写法 |
 |---|---|---|
 | `docs/design/` | 口径与设计 | 描述当前实现，不写日期流水；数字与行号以 HEAD 为准；**不写死计数**（武将数 / 技能数 / 检查片数 / 将池规模 / 表行数随数据变化，正文只写口径与产出命令，实际数字看 `reports/`） |
 | `docs/log/` | 变更记录与实施日志 | 按时间追加，允许写当时的片数、行号与结论 |
 | `docs/reports/` | 命令生成的快照 | 不入库（`.gitignore` 已忽略），只留生成命令 |
+| `docs/handbook/` | 自动生成的武将操作手册草稿 | 机器生成（`client/scripts/gen-general-handbook.mjs`）；作者确认写 `annotations/<id>.json`，不要直接改生成文件 |
 
-问题修复台账只写在根目录 `CHANGELOG.md`；`docs/武将标签/generals-tags.xlsx` 是手工维护的数据文件，不属于以上三类。
+问题修复台账只写在根目录 `CHANGELOG.md`；`docs/general-tags/generals-tags.xlsx` 是手工维护的数据文件，不属于以上三类。
 
 命名：`design/` 用 `<领域>-<主题>.md`（`arch-` / `ai-` / `data-` / `mode-` / `test-`，全小写 ASCII）；
 `log/` 用 `YYYY-MM-DD-<主题>.md`。改名属于结构改动，必须同步 `README.md`、`AGENTS.md` 与代码注释里的路径，
@@ -258,8 +259,8 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
 
 - 结构改动（移动、拆分、改名、批量替换）与行为改动**分开提交**；混在一起就无法二分定位回归。
 - 移动文件用一次提交完成并保持 `npm run check` 通过，不要边移边改逻辑。
-- 临时脚本只放 `checks/`（共用 `harness.ts`）或 `.batch/`；`src/` 下不新增 `_` 前缀脚本。
-  验证日志同样进 `.batch/`，不要落仓库根目录。
+- 临时脚本只放 `client/checks/`（共用 `harness.ts`）或 `client/.batch/`；`src/` 下不新增 `_` 前缀脚本。
+  验证日志同样进 `client/.batch/`，不要落仓库根目录，也不要在仓库根目录再建 `.batch/`（历史遗留已归档到 `client/.batch/legacy-root/`）。
 - 基础设施检查各写一片、各跑一个进程：`_checks-core`（原语与状态位）、`_checks-engine-rules`（引擎机制与模式规则）、
   `_checks-ai`（AI 决策）、`_checks-skills-1..5`（武将技能）。新增断言按主题放进已有分片：
   与具体武将无关的结算 / 日志 / 统计 / 询问流程 / 模式规则进 `_checks-engine-rules`，AI 决策进 `_checks-ai`，

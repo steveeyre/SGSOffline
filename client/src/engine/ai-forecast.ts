@@ -316,8 +316,21 @@ export function predictDuel(
     const unknownRate = guess.unknown > 0
         ? Math.max(0, guess.expected.slash - known) / guess.unknown
         : 0
-    // 目标杀数不超过我们手里的杀数时，先出杀的一方会先接不上
-    const winChance = atMostChance(guess.unknown, unknownRate, Math.floor(ourSlashes) - known)
+    // 无双：技能持有者发起/成为【决斗】目标时，对方每次需连续打出两张【杀】。
+    // 任意一方有无双都会把对方的每轮消耗从 1 张提高到 2 张；双方都有则各自都是 2 张。
+    const hasWushuang = (g: GeneralView | undefined) => !!g && (
+        hasSkill(g, 'lvbu_wushuang')
+        || hasSkill(g, 'lvbu_mou_wushuang')
+        || hasSkill(g, 'lvlingqi_wushuang')
+    )
+    const active = state.generals[state.activeGeneralIndex]
+    const targetNeed = hasWushuang(active) ? 2 : 1
+    const activeNeed = hasWushuang(target) ? 2 : 1
+    // 目标先响应：目标能完整响应 floor(t / targetNeed) 轮，我方只能响应 floor(ourSlashes / activeNeed) 轮。
+    // 目标在下一轮先接不上则我方赢；若双方都能撑同样轮数，目标先耗尽同样由我方赢。
+    const ourRounds = Math.floor(ourSlashes / activeNeed)
+    const maxUnknown = targetNeed * (ourRounds + 1) - 1 - known
+    const winChance = atMostChance(guess.unknown, unknownRate, maxUnknown)
     return { winChance, expectedDamage: winChance }
 }
 
@@ -328,13 +341,18 @@ export interface AoePrediction {
 }
 
 /** 南蛮入侵 / 万箭齐发：双方各自的期望掉血（藤甲免疫，按手牌估计能否响应） */
-export function predictAoe(state: GameState, playerId: string, kind: 'barbarians' | 'arrows', card?: Card): AoePrediction {
+export function predictAoe(
+    state: GameState, playerId: string, kind: 'barbarians' | 'arrows', card?: Card,
+    sourceIndex: number = state.activeGeneralIndex ?? -1,
+): AoePrediction {
     const faction = state.players[playerId]?.faction
     const answerKind = kind === 'barbarians' ? 'slash' : 'dodge'
     let enemyLoss = 0
     let allyLoss = 0
     state.generals.forEach((g, index) => {
         if (!g.alive) return
+        // 施放者本人不在群体锦囊的目标范围内：旧版把施放者算进己方，己方没有响应牌时净收益会少算 1。
+        if (index === sourceIndex) return
         // 与 evaluateAoe 共用同一免疫表：藤甲、祝融巨象、黑色 AOE 遇帷幕、智迟、不能被牌指定等
         if (aoeImmune(state, g, kind, card)) return
         // 己方手牌本就是明的，敌方用记忆层折算：明牌有杀/闪就一定挡得住

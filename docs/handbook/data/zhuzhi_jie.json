@@ -1,0 +1,395 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "7b1e003623e0195d5871eefcf9da81168668731f4323e5d737d0d4ad1d7d45a2",
+  "group": {
+    "id": "zhuzhi_jie",
+    "name": "界朱治",
+    "family": "朱治",
+    "primaryId": "zhuzhi_jie",
+    "memberIds": [
+      "zhuzhi_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "9c4ed90ce04bc42f0f816a7ce2cfa39d61570781a8d6b110bf8477c0fbd2b874",
+      "general": {
+        "id": "zhuzhi_jie",
+        "name": "界朱治",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "界",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "多摸牌",
+        "tags": [
+          "辅助/条件补牌",
+          "防御/团队防御"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "zhuzhi_anguo",
+          "name": "安国",
+          "description": "出牌阶段限一次，你可以选择一名角色并选择其中一项令其执行：1.其可以使用一张【杀】，然后其将手牌中【杀】数补至1；2.将弃牌堆中的一张随机装备牌置入其装备栏；3.其将手牌中【闪】数量补至1，然后你摸一张牌；4.令其获得1点“护甲”。当一名角色执行“安国”的一项后，若其此阶段因此技能获得的牌数不大于1，其继续执行下一项。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 7,
+            "checkRefs": 8,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-batch.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 5,
+        "aiRefs": 2,
+        "checkRefs": 8,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-4b.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-50.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhuzhi_anguo-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "安国",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhuzhi_anguo-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "安国",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "变体（界）",
+        "长文本技能：安国"
+      ],
+      "reviewQuestions": [
+        "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
+        "变体：未找到同名基武将；确认把「朱治」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "zhuzhi_anguo",
+      "name": "安国",
+      "variants": [
+        {
+          "id": "zhuzhi_anguo",
+          "name": "安国",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以选择一名角色并选择其中一项令其执行：1.其可以使用一张【杀】，然后其将手牌中【杀】数补至1；2.将弃牌堆中的一张随机装备牌置入其装备栏；3.其将手牌中【闪】数量补至1，然后你摸一张牌；4.令其获得1点“护甲”。当一名角色执行“安国”的一项后，若其此阶段因此技能获得的牌数不大于1，其继续执行下一项。"
+          ],
+          "owners": [
+            {
+              "id": "zhuzhi_jie",
+              "name": "界朱治"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 7,
+            "checkRefs": 8,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-batch.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界朱治"
+      ]
+    },
+    {
+      "id": "zhuzhi_anguo-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "安国",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界朱治"
+      ]
+    },
+    {
+      "id": "zhuzhi_anguo-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "安国",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界朱治"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "安国",
+      "text": "「安国」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "安国",
+      "text": "「安国」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「安国」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「安国」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "retain-defense",
+    "card-economy",
+    "slash-hit",
+    "equipment-range",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "zhuzhi_jie",
+      "name": "界朱治",
+      "memberIds": [
+        "zhuzhi_jie"
+      ]
+    },
+    {
+      "id": "zhuzhi_sp",
+      "name": "SP朱治",
+      "memberIds": [
+        "zhuzhi_sp"
+      ]
+    }
+  ],
+  "reviewScore": 9,
+  "reviewReasons": [
+    "变体（界）",
+    "长文本技能：安国"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

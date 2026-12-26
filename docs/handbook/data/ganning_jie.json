@@ -1,0 +1,647 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "7442a923d7fe8eeb368f26470b318081d26eb981d3da61c21aec4cacec5e8e3f",
+  "group": {
+    "id": "ganning_jie",
+    "name": "界甘宁",
+    "family": "甘宁",
+    "primaryId": "ganning_jie",
+    "memberIds": [
+      "ganning_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "6566454bc0e4bde9e2c6d3e76ad1041e5c0ceb601e2fcc59aea5ab6b37243c0d",
+      "general": {
+        "id": "ganning_jie",
+        "name": "界甘宁",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "界",
+        "baseGeneralId": "ganning",
+        "baseGeneralName": "甘宁"
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "破坏手牌",
+        "tags": [
+          "防御/团队保护"
+        ]
+      },
+      "pools": [
+        "balance",
+        "balance_ext",
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "ganning_jie_qixi",
+          "name": "奇袭",
+          "description": "出牌阶段限一次，你可以弃置一名角色区域内的一张牌，然后你可以弃置一张黑色牌并复原此技能。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 5,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/ganning-jie-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhouyu-jie.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "ganning_jie_fenwei",
+          "name": "奋威",
+          "description": "限定技，当一张锦囊牌指定多个目标后，你可以令此牌对其中任意个目标无效，此牌结算后，再对其余目标额外结算一次。",
+          "type": "limited",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": "ganning_fenwei",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/card-play-tricks.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 8
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 12,
+        "aiRefs": 1,
+        "checkRefs": 17,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 8
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zhouyu-jie.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_position-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/modes/_checks-oddity.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "ganning_jie_qixi-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "奇袭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "ganning_jie_qixi-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "奇袭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "ganning_jie_qixi-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "奇袭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "ganning_jie_qixi-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "奇袭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "ganning_jie_fenwei-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "奋威",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "ganning_jie_fenwei-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "奋威",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "ganning_jie_fenwei-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "奋威",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "ganning_jie_fenwei-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "奋威",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 11,
+      "reviewReasons": [
+        "变体（界）"
+      ],
+      "reviewQuestions": [
+        "定位：按「牌差 / 破坏手牌」归类是否符合你的操作口径？",
+        "变体：确认与基武将「甘宁」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "ganning_jie_qixi",
+      "name": "奇袭",
+      "variants": [
+        {
+          "id": "ganning_jie_qixi",
+          "name": "奇袭",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以弃置一名角色区域内的一张牌，然后你可以弃置一张黑色牌并复原此技能。"
+          ],
+          "owners": [
+            {
+              "id": "ganning_jie",
+              "name": "界甘宁"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 5,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/ganning-jie-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhouyu-jie.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "ganning_fenwei",
+      "name": "奋威",
+      "variants": [
+        {
+          "id": "ganning_jie_fenwei",
+          "name": "奋威",
+          "type": "limited",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "限定技，当一张锦囊牌指定多个目标后，你可以令此牌对其中任意个目标无效，此牌结算后，再对其余目标额外结算一次。"
+          ],
+          "owners": [
+            {
+              "id": "ganning_jie",
+              "name": "界甘宁"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/card-play-tricks.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 8
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    },
+    {
+      "id": "ganning_jie_qixi-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "奇袭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    },
+    {
+      "id": "ganning_jie_qixi-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "奇袭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    },
+    {
+      "id": "ganning_jie_qixi-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "奇袭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    },
+    {
+      "id": "ganning_jie_qixi-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "奇袭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    },
+    {
+      "id": "ganning_jie_fenwei-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "奋威",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    },
+    {
+      "id": "ganning_jie_fenwei-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "奋威",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    },
+    {
+      "id": "ganning_jie_fenwei-limited",
+      "category": "次数",
+      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+      "skill": "奋威",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    },
+    {
+      "id": "ganning_jie_fenwei-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "奋威",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界甘宁"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "奇袭",
+      "text": "「奇袭」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "代价取舍",
+      "skill": "奇袭",
+      "text": "「奇袭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "使用时机",
+      "skill": "奋威",
+      "text": "「奋威」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「奇袭」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「奇袭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「奋威」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  ],
+  "commonTopicIds": [
+    "focus-fire",
+    "control-disrupt",
+    "card-economy",
+    "trick-usage",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "ganning",
+      "name": "甘宁",
+      "memberIds": [
+        "ganning"
+      ]
+    },
+    {
+      "id": "ganning_jie",
+      "name": "界甘宁",
+      "memberIds": [
+        "ganning_jie"
+      ]
+    },
+    {
+      "id": "ganning_sp",
+      "name": "SP甘宁",
+      "memberIds": [
+        "ganning_sp"
+      ]
+    },
+    {
+      "id": "ganning_shen",
+      "name": "神甘宁",
+      "memberIds": [
+        "ganning_shen"
+      ]
+    }
+  ],
+  "reviewScore": 11,
+  "reviewReasons": [
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

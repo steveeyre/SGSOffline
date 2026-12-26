@@ -13,7 +13,8 @@ import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { detachCardFromHandOrEquip, discardCardsOf, hasSkill, indexOfGeneral } from './base'
-import { askSkill, dealDamage, drawForGeneral, registerDamageInterceptHook } from './damage'
+import { askSkill, dealDamage, drawForGeneral } from './damage';
+import { registerDamageInterceptHook } from './damage-hook-registry';
 import { askPickCard } from './skill-primitives'
 
 const JUTU = 'liuzhang_mou_jutu'

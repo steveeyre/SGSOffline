@@ -76,5 +76,5 @@ npm run check:regression     # 引擎改动回归
 
 ## 相关文档
 
-- 同属选将阶段：[mode-point-pick.md](mode-point-pick.md)（点将）、[mode-oddity.md](mode-oddity.md)（奇技）
+- 同属选将阶段：[mode-pick-extras.md](mode-pick-extras.md)（选将附加规则：奇技 / 点将）
 - 工程结构与命令：[arch-overview.md](arch-overview.md)

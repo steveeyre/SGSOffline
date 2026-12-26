@@ -1,0 +1,478 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "f1adc724ac343090194f7388e5db0d830a3f7b497ef41b024666e5b9e9c73b08",
+  "group": {
+    "id": "xujing",
+    "name": "许靖",
+    "family": "许靖",
+    "primaryId": "xujing",
+    "memberIds": [
+      "xujing"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "1e913372db22082444a3f706013ba1aae81ded6997631c3754b3158cdc0372aa",
+      "general": {
+        "id": "xujing",
+        "name": "许靖",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "利用废牌",
+        "tags": [
+          "牌差/需牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "xujing_boming",
+          "name": "博名",
+          "description": "你获得过牌的回合结束时，你可展示所有手牌，令至多X名角色各摸一张牌（X为本次与上次展示牌中相同的牌数），若恰好令X名角色摸牌，你可使用一张手牌。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhanghe-xing-skills.ts",
+                "count": 3
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xujing_ejian",
+          "name": "恶荐",
+          "description": "你使用锦囊牌结算后，可令一名目标角色随机获得一张♠牌。有角色失去最后一张因此获得的手牌后，其失去1点体力，你摸一张牌。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 2,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhanghe-xing-skills.ts",
+                "count": 5
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 13,
+        "aiRefs": 2,
+        "checkRefs": 5,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/card-play-tail.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/card-play-tricks.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/card-play.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/card-use.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/game-start.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-confirm-cases.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-core.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-4b.ts",
+            "count": 3
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xujing_boming-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "博名",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xujing_ejian-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "恶荐",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xujing_ejian-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "恶荐",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 4,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「牌差 / 利用废牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "xujing_boming",
+      "name": "博名",
+      "variants": [
+        {
+          "id": "xujing_boming",
+          "name": "博名",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "你获得过牌的回合结束时，你可展示所有手牌，令至多X名角色各摸一张牌（X为本次与上次展示牌中相同的牌数），若恰好令X名角色摸牌，你可使用一张手牌。"
+          ],
+          "owners": [
+            {
+              "id": "xujing",
+              "name": "许靖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhanghe-xing-skills.ts",
+                "count": 3
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xujing_ejian",
+      "name": "恶荐",
+      "variants": [
+        {
+          "id": "xujing_ejian",
+          "name": "恶荐",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "你使用锦囊牌结算后，可令一名目标角色随机获得一张♠牌。有角色失去最后一张因此获得的手牌后，其失去1点体力，你摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "xujing",
+              "name": "许靖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 2,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhanghe-xing-skills.ts",
+                "count": 5
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "许靖"
+      ]
+    },
+    {
+      "id": "xujing_boming-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "博名",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "许靖"
+      ]
+    },
+    {
+      "id": "xujing_ejian-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "恶荐",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "许靖"
+      ]
+    },
+    {
+      "id": "xujing_ejian-lose-hp",
+      "category": "代价",
+      "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+      "skill": "恶荐",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "许靖"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "补牌分配",
+      "skill": "博名",
+      "text": "「博名」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "卖血安全线",
+      "skill": "恶荐",
+      "text": "「恶荐」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "恶荐",
+      "text": "「恶荐」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「博名」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「恶荐」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「恶荐」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "control-disrupt",
+    "card-economy",
+    "trick-usage",
+    "hurt-gain",
+    "team-targeting",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "xujing_sp",
+      "name": "SP许靖",
+      "memberIds": [
+        "xujing_sp"
+      ]
+    },
+    {
+      "id": "xujing",
+      "name": "许靖",
+      "memberIds": [
+        "xujing"
+      ]
+    }
+  ],
+  "reviewScore": 4,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

@@ -1480,10 +1480,9 @@ export type PendingContext = {
     zhaogu_mirror_trick?: TrickCardName
     zhaogu_mirror_suit?: CardSuit
     zhaogu_mirror_value?: number
-    /** 问计（SP刘琦）：发起者下标、交牌者下标与交出的牌类别 */
+    /** 问计（SP刘琦）：发起者下标、交牌者下标 */
     liuqi_sp_wenji_owner?: number
     liuqi_sp_wenji_target?: number
-    liuqi_sp_wenji_category?: CardCategory
     /** 问计（SP刘琦）：选项1选择“视为使用”的已记录牌 */
     liuqi_sp_wenji_use_card?: {
         name: string
@@ -1508,6 +1507,65 @@ export type PendingContext = {
     shixie_lixia_debt_targets?: number[]
     shixie_lixia_debt_owner?: number
     shixie_lixia_debt_extra?: Record<string, unknown>
+
+    /** 先谋（SP郭嘉）：当前转换技形态、X（本回合失去牌数） */
+    guojia_sp_xianmou_form?: 'yang' | 'yin'
+    guojia_sp_xianmou_x?: number
+    /** 先谋·阳：观看的牌堆顶牌 id（按牌堆顺序） */
+    guojia_sp_xianmou_top_ids?: string[]
+    /** 先谋·阴：被观看手牌的目标下标 */
+    guojia_sp_xianmou_target?: number
+    /** 先谋·阳：通用选牌面板展示牌堆顶牌时的来源标签 */
+    guojia_sp_xianmou_source_label?: string
+
+    /** 守玺（界曹节）：成为伤害牌目标时的牌 id/牌名/标签/使用者下标 */
+    caojie_jie_shouxi_cardId?: string
+    caojie_jie_shouxi_cardName?: string
+    caojie_jie_shouxi_cardLabel?: string
+    caojie_jie_shouxi_userIndex?: number
+    /** 魅步（SP孙鲁育）：目标角色下标 */
+    sunluyu_sp_meibu_targetIndex?: number
+    /** 穆穆（SP孙鲁育）：动作（discard/gain） */
+    sunluyu_sp_mumu_action?: 'discard' | 'gain'
+    /** 止息（SP孙鲁育）：被授予者下标、弃牌花色与阶段键 */
+    sunluyu_sp_zhixi_ownerIndex?: number
+    sunluyu_sp_zhixi_suit?: CardSuit
+    sunluyu_sp_zhixi_phaseKey?: string
+    sunluyu_sp_zhixi_cardId?: string
+    /** 救陷（陈泰）：重铸张数 */
+    chentai_jiuxian_count?: number
+    /** 沉勇（陈泰）：本回合使用牌的类别数 */
+    chentai_chenyong_count?: number
+    /** 泽光（董予安）：伤害牌 id 与重铸得牌 id 列表 */
+    dongyuan_zeguang_cardId?: string
+    dongyuan_zeguang_give_ids?: string[]
+    /** 承恩（董予安）：拼点牌 id、拼点发起者下标与剩余待询问牌 id */
+    dongyuan_chengen_cardId?: string
+    dongyuan_chengen_cardIds?: string[]
+    dongyuan_chengen_initiatorIndex?: number
+    dongyuan_chengen_remainingIds?: string[]
+    /** 严教（张昌蒲）：发起者下标与当前亮出的牌是否存在可分配的非空等和两组 */
+    zhangchangpu_yanjiao_ownerIndex?: number
+    zhangchangpu_yanjiao_hasSplit?: boolean
+    /** 呈策（谋马谡）：发动者 / 目标下标与当前替换位置 */
+    masu_mou_chengce_ownerIndex?: number
+    masu_mou_chengce_targetIndex?: number
+    masu_mou_chengce_replaceIndex?: number
+    /** 心战（谋马谡）：牌 id、牌使用者 / 技能持有者 / 唯一目标下标与类别 */
+    masu_mou_xinzhan_cardId?: string
+    masu_mou_xinzhan_userIndex?: number
+    masu_mou_xinzhan_ownerIndex?: number
+    masu_mou_xinzhan_targetIndex?: number
+    masu_mou_xinzhan_targetIndices?: number[]
+    /** 并才（谋黄月英）：发动者 / 牌使用者 / 第一张基本牌 id 与目标下标 */
+    huangyueying_mou_bingcai_ownerIndex?: number
+    huangyueying_mou_bingcai_userIndex?: number
+    huangyueying_mou_bingcai_cardId?: string
+    huangyueying_mou_bingcai_targetIndices?: number[]
+    /** 理贤（谋黄月英）：发动者下标、选择的牌名与牌 id */
+    huangyueying_mou_lixian_ownerIndex?: number
+    huangyueying_mou_lixian_name?: string
+    huangyueying_mou_lixian_cardId?: string
 
     /** 智诫（甘夫人）：本阶段被展示手牌的出牌角色下标 */
     ganfuren_zhijie_target?: number

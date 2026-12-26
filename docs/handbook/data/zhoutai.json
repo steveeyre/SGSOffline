@@ -1,0 +1,531 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "6cf71baaaf700db85e279395b89ce31e0586a3ced4fb61c2238441fd5289bdbb",
+  "group": {
+    "id": "zhoutai",
+    "name": "周泰",
+    "family": "周泰",
+    "primaryId": "zhoutai",
+    "memberIds": [
+      "zhoutai"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "990fcda921ad5b8d3de0c679f1ca04a00dfd44fe151c8188d64a82e2de0214a6",
+      "general": {
+        "id": "zhoutai",
+        "name": "周泰",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "zhoutai_buqu",
+          "name": "不屈",
+          "description": "锁定技，当你处于濒死状态时，将牌堆顶的一张牌置于你的武将牌上，称为“创”。若此牌点数与已有的“创”均不相同，则你将体力回复至1点，否则你将此“创”置入弃牌堆（若你的武将牌上有“创”，你的手牌上限为“创”数）。",
+          "type": "locked",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhoutai-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "zhoutai_fenji",
+          "name": "奋激",
+          "description": "当一名角色被另一名角色弃置或获得而失去手牌后，你可以失去1点体力，令该角色摸两张牌。",
+          "type": "passive",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-47.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 8,
+        "aiRefs": 0,
+        "checkRefs": 10,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 4
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/engine/_checks-otherwise.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-47.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/_checks-oddity.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoutai_buqu-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "不屈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoutai_buqu-hand-limit",
+          "category": "留牌",
+          "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+          "skill": "不屈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoutai_buqu-rank",
+          "category": "留牌",
+          "text": "注意点数条件：留牌时保留可用点数组合，避免拆散。",
+          "skill": "不屈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoutai_buqu-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "不屈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoutai_fenji-trigger",
+          "category": "时机",
+          "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "奋激",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoutai_fenji-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "奋激",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhoutai_fenji-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "奋激",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 11,
+      "reviewReasons": [
+        "无检查引用：不屈",
+        "长文本技能：不屈"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "技能「不屈」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "zhoutai_buqu",
+      "name": "不屈",
+      "variants": [
+        {
+          "id": "zhoutai_buqu",
+          "name": "不屈",
+          "type": "locked",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你处于濒死状态时，将牌堆顶的一张牌置于你的武将牌上，称为“创”。若此牌点数与已有的“创”均不相同，则你将体力回复至1点，否则你将此“创”置入弃牌堆（若你的武将牌上有“创”，你的手牌上限为“创”数）。"
+          ],
+          "owners": [
+            {
+              "id": "zhoutai",
+              "name": "周泰"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhoutai-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "zhoutai_fenji",
+      "name": "奋激",
+      "variants": [
+        {
+          "id": "zhoutai_fenji",
+          "name": "奋激",
+          "type": "passive",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "descriptions": [
+            "当一名角色被另一名角色弃置或获得而失去手牌后，你可以失去1点体力，令该角色摸两张牌。"
+          ],
+          "owners": [
+            {
+              "id": "zhoutai",
+              "name": "周泰"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-47.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周泰"
+      ]
+    },
+    {
+      "id": "zhoutai_buqu-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "不屈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周泰"
+      ]
+    },
+    {
+      "id": "zhoutai_buqu-hand-limit",
+      "category": "留牌",
+      "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+      "skill": "不屈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周泰"
+      ]
+    },
+    {
+      "id": "zhoutai_buqu-rank",
+      "category": "留牌",
+      "text": "注意点数条件：留牌时保留可用点数组合，避免拆散。",
+      "skill": "不屈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周泰"
+      ]
+    },
+    {
+      "id": "zhoutai_buqu-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "不屈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周泰"
+      ]
+    },
+    {
+      "id": "zhoutai_fenji-trigger",
+      "category": "时机",
+      "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "奋激",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周泰"
+      ]
+    },
+    {
+      "id": "zhoutai_fenji-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "奋激",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周泰"
+      ]
+    },
+    {
+      "id": "zhoutai_fenji-lose-hp",
+      "category": "代价",
+      "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+      "skill": "奋激",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "周泰"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "卖血安全线",
+      "skill": "奋激",
+      "text": "「奋激」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "代价取舍",
+      "skill": "奋激",
+      "text": "「奋激」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「奋激」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「奋激」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "healing-survival",
+    "hand-management",
+    "hurt-gain",
+    "team-targeting",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "zhoutai",
+      "name": "周泰",
+      "memberIds": [
+        "zhoutai"
+      ]
+    }
+  ],
+  "reviewScore": 11,
+  "reviewReasons": [
+    "无检查引用：不屈",
+    "长文本技能：不屈"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

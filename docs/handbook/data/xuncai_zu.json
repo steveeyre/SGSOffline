@@ -1,0 +1,830 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "259adf6802a7880a18c40e556b8210aa026c5ddeaeb2544688cd6326ee10e682",
+  "group": {
+    "id": "xuncai_zu",
+    "name": "族荀采",
+    "family": "荀采",
+    "primaryId": "xuncai_zu",
+    "memberIds": [
+      "xuncai_zu"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "85862dbede5a951fe69b8e0fd55eb95522586fcb96ec37fb9cd9b9781ddbac22",
+      "general": {
+        "id": "xuncai_zu",
+        "name": "族荀采",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "wei",
+        "variantPrefix": "族",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "直伤",
+        "sub": "技能直伤",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "xuncai_zu_lieshi",
+          "name": "烈誓",
+          "description": "出牌阶段，你可以选择一项：1.废除判定区并受到1点火焰伤害；2.弃置所有【闪】；3.弃置所有【杀】。然后令一名其他角色选择其他两项中的一项。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 8,
+            "checkRefs": 13,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xuncai-zu-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/responses/direct-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-play-skill-offers.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 9
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-17.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xuncai_zu_dianzhan",
+          "name": "点盏",
+          "description": "锁定技，当你每轮第一次使用一种花色的牌后，你依次执行以下所有项：1.横置此牌的唯一目标；2.重铸此花色的所有手牌。若你均执行，你摸一张牌。",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "xuncai_zu_huanyin",
+          "name": "还阴",
+          "description": "锁定技，当你进入濒死状态时，你将手牌摸至四张。",
+          "type": "locked",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xuncai-zu-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "xuncai_zu_daojie",
+          "name": "蹈节",
+          "description": "锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 4,
+        "aiRefs": 0,
+        "checkRefs": 12,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-3.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-17.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "技能伤害优先打残血/无防/关键目标；但不要为输出耗尽救命牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_lieshi-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "烈誓",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_lieshi-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "烈誓",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_lieshi-judge-flow",
+          "category": "结算",
+          "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+          "skill": "烈誓",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_dianzhan-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "点盏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_dianzhan-chain",
+          "category": "联动",
+          "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+          "skill": "点盏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_dianzhan-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "点盏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_huanyin-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "还阴",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_daojie-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "蹈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_daojie-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "蹈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuncai_zu_daojie-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "蹈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 23,
+      "reviewReasons": [
+        "变体（族）",
+        "无检查引用：点盏",
+        "无检查引用：还阴"
+      ],
+      "reviewQuestions": [
+        "定位：按「直伤 / 技能直伤」归类是否符合你的操作口径？",
+        "技能「点盏」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "技能「还阴」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "变体：未找到同名基武将；确认把「荀采」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "xuncai_zu_lieshi",
+      "name": "烈誓",
+      "variants": [
+        {
+          "id": "xuncai_zu_lieshi",
+          "name": "烈誓",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段，你可以选择一项：1.废除判定区并受到1点火焰伤害；2.弃置所有【闪】；3.弃置所有【杀】。然后令一名其他角色选择其他两项中的一项。"
+          ],
+          "owners": [
+            {
+              "id": "xuncai_zu",
+              "name": "族荀采"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 8,
+            "checkRefs": 13,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xuncai-zu-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/responses/direct-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-play-skill-offers.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 9
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-17.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xuncai_zu_dianzhan",
+      "name": "点盏",
+      "variants": [
+        {
+          "id": "xuncai_zu_dianzhan",
+          "name": "点盏",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你每轮第一次使用一种花色的牌后，你依次执行以下所有项：1.横置此牌的唯一目标；2.重铸此花色的所有手牌。若你均执行，你摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "xuncai_zu",
+              "name": "族荀采"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xuncai_zu_huanyin",
+      "name": "还阴",
+      "variants": [
+        {
+          "id": "xuncai_zu_huanyin",
+          "name": "还阴",
+          "type": "locked",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你进入濒死状态时，你将手牌摸至四张。"
+          ],
+          "owners": [
+            {
+              "id": "xuncai_zu",
+              "name": "族荀采"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xuncai-zu-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xuncai_zu_daojie",
+      "name": "蹈节",
+      "variants": [
+        {
+          "id": "xuncai_zu_daojie",
+          "name": "蹈节",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。"
+          ],
+          "owners": [
+            {
+              "id": "xuncai_zu",
+              "name": "族荀采"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "技能伤害优先打残血/无防/关键目标；但不要为输出耗尽救命牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_lieshi-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "烈誓",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_lieshi-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "烈誓",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_lieshi-judge-flow",
+      "category": "结算",
+      "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+      "skill": "烈誓",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_dianzhan-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "点盏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_dianzhan-chain",
+      "category": "联动",
+      "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+      "skill": "点盏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_dianzhan-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "点盏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_huanyin-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "还阴",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_daojie-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "蹈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_daojie-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "蹈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    },
+    {
+      "id": "xuncai_zu_daojie-lose-hp",
+      "category": "代价",
+      "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+      "skill": "蹈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀采"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "卖血安全线",
+      "skill": "烈誓",
+      "text": "「烈誓」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "烈誓",
+      "text": "「烈誓」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "点盏",
+      "text": "「点盏」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "还阴",
+      "text": "「还阴」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-5",
+      "kind": "卖血安全线",
+      "skill": "蹈节",
+      "text": "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「烈誓」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「烈誓」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「点盏」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「还阴」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "slash-hit",
+    "trick-usage",
+    "delayed-judge",
+    "healing-survival",
+    "hurt-gain",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "xuncai_zu",
+      "name": "族荀采",
+      "memberIds": [
+        "xuncai_zu"
+      ]
+    }
+  ],
+  "reviewScore": 23,
+  "reviewReasons": [
+    "变体（族）",
+    "无检查引用：点盏",
+    "无检查引用：还阴"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

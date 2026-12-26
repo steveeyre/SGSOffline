@@ -1,0 +1,831 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "5bcebd094913b09d3976857cfd7e4ca27574f0a40b5e28b15200916ebf92a42f",
+  "group": {
+    "id": "lvbu_shen",
+    "name": "神吕布",
+    "family": "吕布",
+    "primaryId": "lvbu_shen",
+    "memberIds": [
+      "lvbu_shen"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "b2a804d6a8e5449a948dfa1210d9e6629320b84c7a99690a4b2a1602cc2c1405",
+      "general": {
+        "id": "lvbu_shen",
+        "name": "神吕布",
+        "maxHp": 5,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "神",
+        "baseGeneralId": "lvbu",
+        "baseGeneralName": "吕布"
+      },
+      "archetype": {
+        "category": "菜刀",
+        "sub": "强中",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "shenlvbu_kuangbao",
+          "name": "狂暴",
+          "description": "锁定技，①游戏开始时，你获得2个“暴怒”标记；②当你造成或受到1点伤害后，你获得1个“暴怒”标记。",
+          "type": "locked",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lvbu-shen-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/zhugeliang-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-lvbu-shen.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "lvbu_shen_wumou",
+          "name": "无谋",
+          "description": "锁定技，你的普通锦囊牌只能当作普通【杀】使用或者打出；你以此法使用的【杀】指定的目标数等同于转化前普通锦囊牌指定的目标。",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 3,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/lvbu-shen-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-lvbu-shen.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_import-guard-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "lvbu_shen_wuqian",
+          "name": "无前",
+          "description": "①出牌阶段，你可以移去2个“暴怒”标记令一名角色防具牌失效且你获得技能“无双”，直至你下次使用伤害类卡牌未造成伤害；②你使用【杀】的次数+X（X为当前被“无双”的角色数）；③结束阶段，若你的手牌中没有伤害类卡牌，你从牌堆或者弃牌堆中获得一张伤害类卡牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/base.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/lvbu-shen-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-lvbu-shen.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "lvbu_shen_shenfen",
+          "name": "神愤",
+          "description": "出牌阶段限一次，你可以移去6个“暴怒”标记，对所有其他角色各造成1点伤害，然后这些角色依次弃置装备区里的所有牌并依次弃置四张手牌，若如此做，你翻面。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 8,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lvbu-shen-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-lvbu-shen.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 2,
+        "aiRefs": 0,
+        "checkRefs": 17,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-lvbu-shen.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "shenlvbu_kuangbao-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "狂暴",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvbu_shen_wumou-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "无谋",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvbu_shen_wumou-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "无谋",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvbu_shen_wuqian-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "无前",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvbu_shen_shenfen-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "神愤",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvbu_shen_shenfen-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "神愤",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvbu_shen_shenfen-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "神愤",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvbu_shen_shenfen-flip",
+          "category": "代价",
+          "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+          "skill": "神愤",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 17,
+      "reviewReasons": [
+        "变体（神）",
+        "长文本技能：无前"
+      ],
+      "reviewQuestions": [
+        "定位：按「菜刀 / 强中」归类是否符合你的操作口径？",
+        "变体：确认与基武将「吕布」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "shenlvbu_kuangbao",
+      "name": "狂暴",
+      "variants": [
+        {
+          "id": "shenlvbu_kuangbao",
+          "name": "狂暴",
+          "type": "locked",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，①游戏开始时，你获得2个“暴怒”标记；②当你造成或受到1点伤害后，你获得1个“暴怒”标记。"
+          ],
+          "owners": [
+            {
+              "id": "lvbu_shen",
+              "name": "神吕布"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lvbu-shen-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/zhugeliang-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-lvbu-shen.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "lvbu_shen_wumou",
+      "name": "无谋",
+      "variants": [
+        {
+          "id": "lvbu_shen_wumou",
+          "name": "无谋",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，你的普通锦囊牌只能当作普通【杀】使用或者打出；你以此法使用的【杀】指定的目标数等同于转化前普通锦囊牌指定的目标。"
+          ],
+          "owners": [
+            {
+              "id": "lvbu_shen",
+              "name": "神吕布"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 3,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/lvbu-shen-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-lvbu-shen.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_import-guard-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "lvbu_shen_wuqian",
+      "name": "无前",
+      "variants": [
+        {
+          "id": "lvbu_shen_wuqian",
+          "name": "无前",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "①出牌阶段，你可以移去2个“暴怒”标记令一名角色防具牌失效且你获得技能“无双”，直至你下次使用伤害类卡牌未造成伤害；②你使用【杀】的次数+X（X为当前被“无双”的角色数）；③结束阶段，若你的手牌中没有伤害类卡牌，你从牌堆或者弃牌堆中获得一张伤害类卡牌。"
+          ],
+          "owners": [
+            {
+              "id": "lvbu_shen",
+              "name": "神吕布"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/base.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/lvbu-shen-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-lvbu-shen.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "lvbu_shen_shenfen",
+      "name": "神愤",
+      "variants": [
+        {
+          "id": "lvbu_shen_shenfen",
+          "name": "神愤",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以移去6个“暴怒”标记，对所有其他角色各造成1点伤害，然后这些角色依次弃置装备区里的所有牌并依次弃置四张手牌，若如此做，你翻面。"
+          ],
+          "owners": [
+            {
+              "id": "lvbu_shen",
+              "name": "神吕布"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 8,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lvbu-shen-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-lvbu-shen.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    },
+    {
+      "id": "shenlvbu_kuangbao-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "狂暴",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    },
+    {
+      "id": "lvbu_shen_wumou-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "无谋",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    },
+    {
+      "id": "lvbu_shen_wumou-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "无谋",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    },
+    {
+      "id": "lvbu_shen_wuqian-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "无前",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    },
+    {
+      "id": "lvbu_shen_shenfen-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "神愤",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    },
+    {
+      "id": "lvbu_shen_shenfen-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "神愤",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    },
+    {
+      "id": "lvbu_shen_shenfen-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "神愤",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    },
+    {
+      "id": "lvbu_shen_shenfen-flip",
+      "category": "代价",
+      "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+      "skill": "神愤",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "神吕布"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "卖血安全线",
+      "skill": "狂暴",
+      "text": "「狂暴」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "转化优先级",
+      "skill": "无谋",
+      "text": "「无谋」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "发动时机",
+      "skill": "无前",
+      "text": "「无前」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "发动时机",
+      "skill": "神愤",
+      "text": "「神愤」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-5",
+      "kind": "代价取舍",
+      "skill": "神愤",
+      "text": "「神愤」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「狂暴」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「无谋」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+    "「无前」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「神愤」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「神愤」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "slash-hit",
+    "trick-usage",
+    "equipment-range",
+    "hand-management",
+    "hurt-gain",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "lvbu",
+      "name": "吕布 / 界吕布 / 吕布-竞",
+      "memberIds": [
+        "lvbu",
+        "lvbu_jie",
+        "lvbu_jing"
+      ]
+    },
+    {
+      "id": "lvbu_mou",
+      "name": "谋吕布",
+      "memberIds": [
+        "lvbu_mou"
+      ]
+    },
+    {
+      "id": "lvbu_shen",
+      "name": "神吕布",
+      "memberIds": [
+        "lvbu_shen"
+      ]
+    }
+  ],
+  "reviewScore": 17,
+  "reviewReasons": [
+    "变体（神）",
+    "长文本技能：无前"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

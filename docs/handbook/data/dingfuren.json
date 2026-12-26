@@ -1,0 +1,594 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "85aabfcb4237c49693224d97c5040b09e7d33e64d65b62f257b15cd935f84a6c",
+  "group": {
+    "id": "dingfuren",
+    "name": "丁夫人",
+    "family": "丁夫人",
+    "primaryId": "dingfuren",
+    "memberIds": [
+      "dingfuren"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "357b6493a7a95bf11f852a985300af65b6b7647d592b121318f3d52c80ad81ec",
+      "general": {
+        "id": "dingfuren",
+        "name": "丁夫人",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "条件补牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "dingfuren_fengyan",
+          "name": "讽言",
+          "description": "出牌阶段各限一次，你可以选择一名体力值/手牌数不大于你的其他角色，令其交给你一张手牌/视为对其使用一张无次数限制的【杀】。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 5,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-active-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-card-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-damage-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-phase-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-state-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-active.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "dingfuren_fudao",
+          "name": "抚悼",
+          "description": "游戏开始时，你选择一名其他角色：1.当你或其每回合第一次使用牌指定另一方为目标后，各摸两张牌；2.当你或该角色死亡后，杀死你或其的角色获得“决裂”标记（“决裂”角色：1.受到你或“抚悼”角色造成的伤害+1；2.使用黑色牌指定你为目标后本回合不能再使用牌）。",
+          "type": "passive",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-active-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-card-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-damage-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-phase-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-state-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 16,
+        "aiRefs": 2,
+        "checkRefs": 8,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/brawl-active-skills.ts",
+            "count": 6
+          },
+          {
+            "file": "src/engine/game-actions/brawl-card-skills.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/brawl-damage-skills.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/brawl-phase-skills.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/brawl-state-skills.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 2
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-active.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defs.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dingfuren_fengyan-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "讽言",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dingfuren_fengyan-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "讽言",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dingfuren_fengyan-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "讽言",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dingfuren_fudao-trigger",
+          "category": "时机",
+          "text": "触发时机 on_game_start：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "抚悼",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dingfuren_fudao-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "抚悼",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dingfuren_fudao-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "抚悼",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 10,
+      "reviewReasons": [
+        "长文本技能：抚悼"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "dingfuren_fengyan",
+      "name": "讽言",
+      "variants": [
+        {
+          "id": "dingfuren_fengyan",
+          "name": "讽言",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段各限一次，你可以选择一名体力值/手牌数不大于你的其他角色，令其交给你一张手牌/视为对其使用一张无次数限制的【杀】。"
+          ],
+          "owners": [
+            {
+              "id": "dingfuren",
+              "name": "丁夫人"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 5,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-active-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-card-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-damage-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-phase-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-state-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-active.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "dingfuren_fudao",
+      "name": "抚悼",
+      "variants": [
+        {
+          "id": "dingfuren_fudao",
+          "name": "抚悼",
+          "type": "passive",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "游戏开始时，你选择一名其他角色：1.当你或其每回合第一次使用牌指定另一方为目标后，各摸两张牌；2.当你或该角色死亡后，杀死你或其的角色获得“决裂”标记（“决裂”角色：1.受到你或“抚悼”角色造成的伤害+1；2.使用黑色牌指定你为目标后本回合不能再使用牌）。"
+          ],
+          "owners": [
+            {
+              "id": "dingfuren",
+              "name": "丁夫人"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-active-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-card-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-damage-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-phase-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/brawl-state-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "丁夫人"
+      ]
+    },
+    {
+      "id": "dingfuren_fengyan-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "讽言",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "丁夫人"
+      ]
+    },
+    {
+      "id": "dingfuren_fengyan-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "讽言",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "丁夫人"
+      ]
+    },
+    {
+      "id": "dingfuren_fengyan-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "讽言",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "丁夫人"
+      ]
+    },
+    {
+      "id": "dingfuren_fudao-trigger",
+      "category": "时机",
+      "text": "触发时机 on_game_start：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "抚悼",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "丁夫人"
+      ]
+    },
+    {
+      "id": "dingfuren_fudao-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "抚悼",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "丁夫人"
+      ]
+    },
+    {
+      "id": "dingfuren_fudao-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "抚悼",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "丁夫人"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "给牌目标",
+      "skill": "讽言",
+      "text": "「讽言」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "转化优先级",
+      "skill": "讽言",
+      "text": "「讽言」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "抚悼",
+      "text": "「抚悼」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「讽言」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「讽言」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+    "「抚悼」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "slash-hit",
+    "hand-management",
+    "card-conversion",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "dingfuren",
+      "name": "丁夫人",
+      "memberIds": [
+        "dingfuren"
+      ]
+    }
+  ],
+  "reviewScore": 10,
+  "reviewReasons": [
+    "长文本技能：抚悼"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

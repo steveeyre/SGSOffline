@@ -1,0 +1,689 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "51e72059a643a2d3aca73eb6ffe1c411c07ace4d6363d55cc79c4863eb5d78cb",
+  "group": {
+    "id": "huangchengyan",
+    "name": "黄承彦",
+    "family": "黄承彦",
+    "primaryId": "huangchengyan",
+    "memberIds": [
+      "huangchengyan"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "a1f2ff45eb3ba0e1ad2e03bb86b1ce1bb2115443297052615a2441e2a8e95030",
+      "general": {
+        "id": "huangchengyan",
+        "name": "黄承彦",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "特殊控制",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "huangchengyan_jiezhen",
+          "name": "解阵",
+          "description": "出牌阶段限一次，你可以令一名其他角色将其所有技能替换为“八阵”（锁定技、限定技、主公技除外），你的下个回合开始时或当其发动【八卦阵】进行判定后，其失去“八阵”并获得原技能，然后你获得其区域里的一张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 6,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "huangchengyan_zecai",
+          "name": "择才",
+          "description": "限定技，一轮游戏结束时，你可以令一名其他角色获得技能“集智”直到下一轮游戏结束。",
+          "type": "limited",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "huangchengyan_yinshi",
+          "name": "隐世",
+          "description": "锁定技，①当你受到属性伤害或锦囊牌造成的伤害时，防止此伤害；②当一名角色发动【八卦阵】进行判定时，你获得其生效的判定牌。",
+          "type": "locked",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 22,
+        "aiRefs": 0,
+        "checkRefs": 8,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+            "count": 17
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/transient-marks.ts",
+            "count": 3
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 7
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_jiezhen-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "解阵",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_jiezhen-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "解阵",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_jiezhen-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "解阵",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_jiezhen-judge-flow",
+          "category": "结算",
+          "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+          "skill": "解阵",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_jiezhen-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "解阵",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_zecai-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "择才",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_zecai-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "择才",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_zecai-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "择才",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_yinshi-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "隐世",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_yinshi-judge-flow",
+          "category": "结算",
+          "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+          "skill": "隐世",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangchengyan_yinshi-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "隐世",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 14,
+      "reviewReasons": [
+        "长文本技能：解阵"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 特殊控制」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "huangchengyan_jiezhen",
+      "name": "解阵",
+      "variants": [
+        {
+          "id": "huangchengyan_jiezhen",
+          "name": "解阵",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以令一名其他角色将其所有技能替换为“八阵”（锁定技、限定技、主公技除外），你的下个回合开始时或当其发动【八卦阵】进行判定后，其失去“八阵”并获得原技能，然后你获得其区域里的一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "huangchengyan",
+              "name": "黄承彦"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 6,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "huangchengyan_zecai",
+      "name": "择才",
+      "variants": [
+        {
+          "id": "huangchengyan_zecai",
+          "name": "择才",
+          "type": "limited",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "限定技，一轮游戏结束时，你可以令一名其他角色获得技能“集智”直到下一轮游戏结束。"
+          ],
+          "owners": [
+            {
+              "id": "huangchengyan",
+              "name": "黄承彦"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "huangchengyan_yinshi",
+      "name": "隐世",
+      "variants": [
+        {
+          "id": "huangchengyan_yinshi",
+          "name": "隐世",
+          "type": "locked",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，①当你受到属性伤害或锦囊牌造成的伤害时，防止此伤害；②当一名角色发动【八卦阵】进行判定时，你获得其生效的判定牌。"
+          ],
+          "owners": [
+            {
+              "id": "huangchengyan",
+              "name": "黄承彦"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_jiezhen-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "解阵",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_jiezhen-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "解阵",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_jiezhen-limited",
+      "category": "次数",
+      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+      "skill": "解阵",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_jiezhen-judge-flow",
+      "category": "结算",
+      "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+      "skill": "解阵",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_jiezhen-commander",
+      "category": "模式",
+      "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+      "skill": "解阵",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_zecai-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "择才",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_zecai-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "择才",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_zecai-limited",
+      "category": "次数",
+      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+      "skill": "择才",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_yinshi-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "隐世",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_yinshi-judge-flow",
+      "category": "结算",
+      "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+      "skill": "隐世",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    },
+    {
+      "id": "huangchengyan_yinshi-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "隐世",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄承彦"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "定位与运行逻辑",
+      "skill": null,
+      "text": "黄承彦 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "使用时机",
+      "skill": "解阵",
+      "text": "「解阵」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "发动时机",
+      "skill": "解阵",
+      "text": "「解阵」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "使用时机",
+      "skill": "择才",
+      "text": "「择才」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-5",
+      "kind": "卖血安全线",
+      "skill": "隐世",
+      "text": "「隐世」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "黄承彦 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+    "「解阵」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「解阵」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「择才」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「隐世」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  ],
+  "commonTopicIds": [
+    "direct-damage",
+    "control-disrupt",
+    "trick-usage",
+    "delayed-judge",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "mode-commander",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "huangchengyan",
+      "name": "黄承彦",
+      "memberIds": [
+        "huangchengyan"
+      ]
+    }
+  ],
+  "reviewScore": 14,
+  "reviewReasons": [
+    "长文本技能：解阵"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

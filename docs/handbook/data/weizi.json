@@ -1,0 +1,559 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "34516e4ebba61eea97479a64cadc797405be33567acec3637dfab39257216e55",
+  "group": {
+    "id": "weizi",
+    "name": "卫兹",
+    "family": "卫兹",
+    "primaryId": "weizi",
+    "memberIds": [
+      "weizi"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "ec6edefe7abcb7e963046fb5beb64ef657f79de1c86a57a15ea581579564a761",
+      "general": {
+        "id": "weizi",
+        "name": "卫兹",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "条件补牌",
+        "tags": [
+          "给牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "weizi_yuanzi",
+          "name": "援资",
+          "description": "每轮限一次，其他角色的准备阶段，你可以交给其所有手牌。然后当其本回合造成伤害后，若你手牌数不大于其，你可以摸两张牌。",
+          "type": "active",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 2,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/weizi-skills.ts",
+                "count": 5
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-16.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-weizi.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "weizi_liejie",
+          "name": "烈节",
+          "description": "当你受到伤害后，你可以弃置至多三张牌并摸等量的牌，然后你可以弃置伤害来源至多X张牌（X为你以此法弃置的红色牌数）。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/weizi-skills.ts",
+                "count": 7
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-17.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-weizi.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 24,
+        "aiRefs": 2,
+        "checkRefs": 16,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/damage-triggers.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-batch.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-confirm-cases.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-skill-activate.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-tail.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-target-pick.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-core.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/weizi-skills.ts",
+            "count": 10
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-16.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-17.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-31.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-weizi.ts",
+            "count": 10
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "weizi_yuanzi-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "援资",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "weizi_yuanzi-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "援资",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "weizi_liejie-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "烈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "weizi_liejie-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "烈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "weizi_liejie-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "烈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "weizi_yuanzi",
+      "name": "援资",
+      "variants": [
+        {
+          "id": "weizi_yuanzi",
+          "name": "援资",
+          "type": "active",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "每轮限一次，其他角色的准备阶段，你可以交给其所有手牌。然后当其本回合造成伤害后，若你手牌数不大于其，你可以摸两张牌。"
+          ],
+          "owners": [
+            {
+              "id": "weizi",
+              "name": "卫兹"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 2,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/weizi-skills.ts",
+                "count": 5
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-16.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-weizi.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "weizi_liejie",
+      "name": "烈节",
+      "variants": [
+        {
+          "id": "weizi_liejie",
+          "name": "烈节",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你受到伤害后，你可以弃置至多三张牌并摸等量的牌，然后你可以弃置伤害来源至多X张牌（X为你以此法弃置的红色牌数）。"
+          ],
+          "owners": [
+            {
+              "id": "weizi",
+              "name": "卫兹"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/weizi-skills.ts",
+                "count": 7
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-17.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-weizi.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "卫兹"
+      ]
+    },
+    {
+      "id": "weizi_yuanzi-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "援资",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "卫兹"
+      ]
+    },
+    {
+      "id": "weizi_yuanzi-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "援资",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "卫兹"
+      ]
+    },
+    {
+      "id": "weizi_liejie-damage",
+      "category": "时机",
+      "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+      "skill": "烈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "卫兹"
+      ]
+    },
+    {
+      "id": "weizi_liejie-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "烈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "卫兹"
+      ]
+    },
+    {
+      "id": "weizi_liejie-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "烈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "卫兹"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "给牌目标",
+      "skill": "援资",
+      "text": "「援资」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "援资",
+      "text": "「援资」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "卖血安全线",
+      "skill": "烈节",
+      "text": "「烈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "代价取舍",
+      "skill": "烈节",
+      "text": "「烈节」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「援资」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「援资」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「烈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「烈节」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "control-disrupt",
+    "card-economy",
+    "hand-management",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "weizi",
+      "name": "卫兹",
+      "memberIds": [
+        "weizi"
+      ]
+    }
+  ],
+  "reviewScore": 6,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

@@ -57,6 +57,9 @@ import { aiPairDraft } from '../modes/HappyPair/pair-draft'
 import { pairSeatsOf } from '../modes/HappyPair/pair-draft'
 import { advanceFourAiDraft, fourBanGeneral, fourCurrentSide, fourDeployGeneral, fourPickGeneral } from '../modes/FourVFour/four-draft'
 import { createFourMatch, setupFourPlay } from '../modes/FourVFour/four-match'
+import { advanceBloodyAiDraft, bloodyBanGeneral, bloodyCurrentSide, bloodyDeployLineup, bloodyPickGeneral } from '../modes/BloodyBattle/bloody-draft'
+import { createBloodyMatch, setupBloodyPlay } from '../modes/BloodyBattle/bloody-match'
+import { chooseBloodyActor } from '../modes/BloodyBattle/bloody-turn'
 import { readStorageItem, removeStorageItem, safeStorage, writeStorageItem } from './storage-keys'
 import { clearLastResult, recordLastResult } from './match-result'
 import { getSettings, saveSettings } from './settings'
@@ -76,6 +79,8 @@ let activeLandlordSide: LandlordSide | null = null
 let activePairSide: Faction | null = null
 /** 4v4：本地玩家执哪个阵营（其他模式为 null） */
 let activeFourSide: Faction | null = null
+/** 血战到底：本地玩家执哪个阵营（其他模式为 null） */
+let activeBloodySide: Faction | null = null
 /** 左右手对弈：两边都是本地玩家，不跑 AI */
 let hotseatMode = false
 /** 爬塔战斗：规则钩子与胜负条件都在模式层，这里只负责逐步驱动并把结果交回去 */
@@ -315,6 +320,7 @@ export function startLocalMatch(humanFaction: Faction, seed?: number, skillLimit
     activeLandlordSide = null
     activePairSide = null
     activeFourSide = null
+    activeBloodySide = null
     activeGame = createLocalMatch(humanFaction, seed, false, undefined, skillLimitRule, weaponEnhance)
     beginMatchLog(activeGame, getRandomSeed(), 'classic', { humanFaction })
     initMatchStore({ mode: GameMode.CLASSIC, hotseat: false, landlordSide: null, myFaction: humanFaction, nickname: '我' })
@@ -326,6 +332,7 @@ export function startLocalHotseatMatch(seed?: number, skillLimitRule?: SkillLimi
     activeLandlordSide = null
     activePairSide = null
     activeFourSide = null
+    activeBloodySide = null
     activeGame = createLocalMatch(Faction.WARM, seed, true, undefined, skillLimitRule, weaponEnhance)
     beginMatchLog(activeGame, getRandomSeed(), 'hotseat', { hotseat: true })
     initMatchStore({ mode: GameMode.CLASSIC, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '暖方' })
@@ -337,6 +344,7 @@ export function startLocalFourHotseatMatch(seed?: number, skillLimitRule?: Skill
     activeLandlordSide = null
     activePairSide = null
     activeFourSide = null
+    activeBloodySide = null
     activeGame = createFourMatch(Faction.WARM, seed, false, skillLimitRule, weaponEnhance, true, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'four_vs_four', { hotseat: true, humanFaction: Faction.WARM })
     initMatchStore({ mode: GameMode.FOUR_VS_FOUR, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
@@ -348,6 +356,7 @@ export function startLocalPairHotseatMatch(seed?: number, oddityMode = false, sk
     activeLandlordSide = null
     activePairSide = null
     activeFourSide = null
+    activeBloodySide = null
     activeGame = createPairMatch(Faction.WARM, seed, false, oddityMode, skillLimitRule, weaponEnhance, true, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'huanle_shuang', { hotseat: true, humanFaction: Faction.WARM })
     initMatchStore({ mode: GameMode.HUANLE_SHUANG, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
@@ -359,6 +368,7 @@ export function startLocalLandlordHotseatMatch(seed?: number, oddityMode = false
     activeLandlordSide = null
     activePairSide = null
     activeFourSide = null
+    activeBloodySide = null
     activeGame = createLandlordMatch('landlord', seed, false, oddityMode, skillLimitRule, weaponEnhance, true, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'doudizhu', { hotseat: true, humanFaction: Faction.WARM })
     initMatchStore({ mode: GameMode.DOUDIZHU, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
@@ -370,6 +380,7 @@ export function startLocalLandlordMatch(side: LandlordSide, seed?: number, oddit
     activeLandlordSide = side
     activePairSide = null
     activeFourSide = null
+    activeBloodySide = null
     // 玩家先选将，AI 等人类席位全部确定后再补
     activeGame = createLandlordMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance, false, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'doudizhu', {
@@ -390,6 +401,7 @@ export function startLocalPairMatch(side: Faction, seed?: number, oddityMode = f
     activeLandlordSide = null
     activePairSide = side
     activeFourSide = null
+    activeBloodySide = null
     // 玩家先选将，AI 等人类席位全部确定后再补
     activeGame = createPairMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance, false, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'huanle_shuang', { humanFaction: side })
@@ -408,6 +420,7 @@ export function startLocalFourMatch(side: Faction, seed?: number, skillLimitRule
     activeLandlordSide = null
     activePairSide = null
     activeFourSide = side
+    activeBloodySide = null
     const game = createFourMatch(side, seed, false, skillLimitRule, weaponEnhance, false, poolVersion)
     activeGame = game
     advanceFourAiDraft(game, side, () => setupFourPlay(game))
@@ -471,6 +484,102 @@ export function dispatchLocalFourDeploy(generalId: string): void {
     }
     useGameStore.getState().setError(null)
     publish()
+}
+
+/** 血战到底：本地单机（本地玩家执一方，AI 补另一方的禁选/选将与布阵） */
+export function startLocalBloodyMatch(side: Faction, seed?: number, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean, poolVersion?: GeneralPoolVersion): void {
+    hotseatMode = false
+    activeLandlordSide = null
+    activePairSide = null
+    activeFourSide = null
+    activeBloodySide = side
+    const game = createBloodyMatch(side, seed, false, skillLimitRule, weaponEnhance, false, poolVersion)
+    activeGame = game
+    advanceBloodyAiDraft(game, side, () => setupBloodyPlay(game))
+    beginMatchLog(game, getRandomSeed(), 'bloody_battle', { humanFaction: side })
+    initMatchStore({
+        mode: GameMode.BLOODY_BATTLE,
+        hotseat: false,
+        landlordSide: null,
+        myFaction: side,
+        nickname: side === Faction.WARM ? '暖色' : '冷色',
+    })
+}
+
+/** 血战到底本地双人对战：冷/暖各由一名本地玩家依次操作，热座切换视图 */
+export function startLocalBloodyHotseatMatch(seed?: number, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean, poolVersion?: GeneralPoolVersion): void {
+    hotseatMode = true
+    activeLandlordSide = null
+    activePairSide = null
+    activeFourSide = null
+    activeBloodySide = null
+    activeGame = createBloodyMatch(Faction.WARM, seed, false, skillLimitRule, weaponEnhance, true, poolVersion)
+    beginMatchLog(activeGame, getRandomSeed(), 'bloody_battle', { hotseat: true, humanFaction: Faction.WARM })
+    initMatchStore({ mode: GameMode.BLOODY_BATTLE, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
+}
+
+function bloodyDraftSideForActor(state: GameState): Faction | undefined {
+    const draft = state.bloodyDraft
+    if (!draft) return undefined
+    if (hotseatMode) return bloodyCurrentSide(draft)
+    return state.bloodyHumanSide ?? activeBloodySide ?? undefined
+}
+
+function advanceBloodyDraftAfterHuman(state: GameState): void {
+    if (hotseatMode || state.mode !== GameMode.BLOODY_BATTLE || !state.bloodyDraft) return
+    if (state.phase === GamePhase.PLAYING || state.phase === GamePhase.GAME_OVER) return
+    const humanSide = state.bloodyHumanSide ?? activeBloodySide
+    if (!humanSide) return
+    advanceBloodyAiDraft(state, humanSide, () => setupBloodyPlay(state))
+}
+
+export function dispatchLocalBloodyBan(generalId: string): void {
+    const state = activeGame
+    if (!state) return
+    const side = bloodyDraftSideForActor(state)
+    if (!side) return useGameStore.getState().setError('当前不是血战到底禁将阶段')
+    const result = bloodyBanGeneral(state, side, generalId)
+    if ('error' in result) return useGameStore.getState().setError(result.error)
+    advanceBloodyDraftAfterHuman(state)
+    useGameStore.getState().setError(null)
+    publish()
+}
+
+export function dispatchLocalBloodyPick(generalId: string): void {
+    const state = activeGame
+    if (!state) return
+    const side = bloodyDraftSideForActor(state)
+    if (!side) return useGameStore.getState().setError('当前不是血战到底选将阶段')
+    const result = bloodyPickGeneral(state, side, generalId)
+    if ('error' in result) return useGameStore.getState().setError(result.error)
+    advanceBloodyDraftAfterHuman(state)
+    useGameStore.getState().setError(null)
+    publish()
+}
+
+/** 双方同时布阵：一次提交本方 4 席顺序；热座需显式指定提交哪一方 */
+export function dispatchLocalBloodyDeploy(side: Faction, lineup: string[]): void {
+    const state = activeGame
+    if (!state) return
+    const submitSide = hotseatMode ? side : (state.bloodyHumanSide ?? activeBloodySide ?? side)
+    const result = bloodyDeployLineup(state, submitSide, lineup)
+    if ('error' in result) return useGameStore.getState().setError(result.error)
+    if (hotseatMode) {
+        if (result.done) setupBloodyPlay(state)
+    } else {
+        advanceBloodyDraftAfterHuman(state)
+    }
+    useGameStore.getState().setError(null)
+    publish()
+}
+
+/** 血战到底：当前等待选角的一方点选本方未行动角色 */
+export function dispatchLocalBloodyChooseActor(seat: number): void {
+    runHuman((state) => {
+        const side = hotseatMode ? state.bloodyBattle?.waitingActorSide : state.bloodyHumanSide
+        if (!side) return { error: '当前不是血战到底选角阶段' }
+        return chooseBloodyActor(state, side, seat)
+    }, { kind: 'bloody_choose_actor', payload: { seat } })
 }
 
 /** 人类席位是否已全部选好武将（奇技模式下奇技也要选） */
@@ -593,6 +702,7 @@ export function exitLocalMatch(): void {
     activeLandlordSide = null
     activePairSide = null
     activeFourSide = null
+    activeBloodySide = null
     const store = useGameStore.getState()
     store.setGameState(null)
     store.setWinnerFaction(null)
@@ -737,6 +847,10 @@ export function rematchLocalMatch(opts: LocalRematchOptions = {}): void {
     const poolVersion = state?.poolVersion
     if (hotseatMode) {
         const mode = state?.mode
+        if (mode === GameMode.BLOODY_BATTLE) {
+            startLocalBloodyHotseatMatch(opts.seed, skillLimitRule, weaponEnhance, poolVersion)
+            return
+        }
         if (mode === GameMode.FOUR_VS_FOUR) {
             startLocalFourHotseatMatch(opts.seed, skillLimitRule, weaponEnhance, poolVersion)
             return
@@ -757,6 +871,13 @@ export function rematchLocalMatch(opts: LocalRematchOptions = {}): void {
             ? (activeLandlordSide === 'landlord' ? 'farmers' : 'landlord')
             : activeLandlordSide
         startLocalLandlordMatch(side, opts.seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
+        return
+    }
+    if (activeBloodySide) {
+        const side = opts.swapSide
+            ? (activeBloodySide === Faction.WARM ? Faction.COOL : Faction.WARM)
+            : activeBloodySide
+        startLocalBloodyMatch(side, opts.seed, skillLimitRule, weaponEnhance, poolVersion)
         return
     }
     if (activeFourSide) {
@@ -787,6 +908,12 @@ function fillAiDraftByRule(state: GameState): void {
         if (hotseatMode || !state.fourDraft) return
         if (state.phase !== GamePhase.GENERAL_PICK && state.phase !== GamePhase.DEPLOY) return
         advanceFourAiDraft(state, state.fourHumanSide, () => setupFourPlay(state))
+        return
+    }
+    if (state.mode === GameMode.BLOODY_BATTLE) {
+        if (hotseatMode || !state.bloodyDraft) return
+        if (state.phase !== GamePhase.GENERAL_PICK && state.phase !== GamePhase.DEPLOY) return
+        advanceBloodyDraftAfterHuman(state)
         return
     }
     if (hotseatMode || state.phase !== GamePhase.GENERAL_PICK) return
@@ -940,6 +1067,28 @@ function pushViewToStore(state: GameState): void {
     if (state.mode === GameMode.FOUR_VS_FOUR && state.fourDraft
         && (state.phase === GamePhase.GENERAL_PICK || state.phase === GamePhase.DEPLOY)) {
         const faction = fourCurrentSide(state.fourDraft) ?? Faction.WARM
+        store.setMyFaction(faction)
+        store.setGameState(faction === Faction.COOL ? coolView : warmView)
+        return
+    }
+    // 血战到底热座：禁选跟随当前操作方；布阵只切到尚未提交的一方；对局中跟随待响应/待选角/当前行动方
+    if (state.mode === GameMode.BLOODY_BATTLE) {
+        const bb = state.bloodyBattle
+        let faction: Faction = Faction.WARM
+        if (state.phase === GamePhase.GENERAL_PICK || state.phase === GamePhase.DEPLOY) {
+            const draft = state.bloodyDraft
+            if (draft) {
+                if (draft.deployReady[Faction.WARM] && !draft.deployReady[Faction.COOL]) faction = Faction.COOL
+                else if (draft.deployReady[Faction.COOL] && !draft.deployReady[Faction.WARM]) faction = Faction.WARM
+                else faction = bloodyCurrentSide(draft) ?? Faction.WARM
+            }
+        } else if (bb?.pendingReplace) {
+            faction = bb.pendingReplace.side
+        } else if (bb?.waitingActorSide) {
+            faction = bb.waitingActorSide
+        } else if (state.activeGeneralIndex >= 0) {
+            faction = state.generals[state.activeGeneralIndex]?.faction ?? Faction.WARM
+        }
         store.setMyFaction(faction)
         store.setGameState(faction === Faction.COOL ? coolView : warmView)
         return
@@ -1212,7 +1361,7 @@ export const RESUME_KEY = 'sgsoffline.resumeMatch.v1'
  * 存档契约版本：`pending.context` / state 字段改名、增删都要 bump，旧存档按版本校验直接丢弃。
  * 导出给检查用——检查里写死版本号会在下一次 bump 时静默变成「过期契约」测试。
  */
-export const RESUME_VERSION = 78
+export const RESUME_VERSION = 79
 
 export interface ResumeSave {
     version: number
@@ -1224,6 +1373,7 @@ export interface ResumeSave {
     landlordSide: LandlordSide | null
     pairSide: Faction | null
     fourSide: Faction | null
+    bloodySide: Faction | null
     humanFaction: Faction | null
     matchLog: MatchLogRecord | null
     /** AI 的公开明牌记忆：不随存档接回的话，读档后 AI 会“忘牌” */
@@ -1319,6 +1469,7 @@ function flushResumeSave(): void {
         landlordSide: activeLandlordSide,
         pairSide: activePairSide,
         fourSide: activeFourSide,
+        bloodySide: activeBloodySide,
         humanFaction: state.players[HUMAN_PLAYER_ID]?.faction ?? null,
         matchLog: exportCurrentMatchLog(),
         aiMemory: exportMemory(state),
@@ -1380,6 +1531,7 @@ export function resumeLocalMatch(): boolean {
     activeLandlordSide = save.landlordSide
     activePairSide = save.pairSide
     activeFourSide = save.fourSide ?? null
+    activeBloodySide = save.bloodySide ?? null
     // 种子固定、游标续接：恢复后的摸牌与 AI 决策和存档时完全一致
     setRandomSeed(save.seed)
     setRandomCursor(save.cursor)
@@ -1424,6 +1576,7 @@ function nicknameForResume(save: ResumeSave): string {
     if (save.mode === GameMode.DOUDIZHU) return save.landlordSide === 'farmers' ? '农民' : '地主'
     if (save.mode === GameMode.HUANLE_SHUANG) return save.humanFaction === Faction.COOL ? '冷方' : '暖方'
     if (save.mode === GameMode.FOUR_VS_FOUR) return save.humanFaction === Faction.COOL ? '冷方' : '暖方'
+    if (save.mode === GameMode.BLOODY_BATTLE) return save.humanFaction === Faction.COOL ? '冷色' : '暖色'
     return '我'
 }
 

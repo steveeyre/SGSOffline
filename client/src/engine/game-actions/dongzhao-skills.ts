@@ -83,9 +83,14 @@ function makeMantianCard(state: GameState, n: number): Card {
 }
 
 /** 妙略①：游戏开始时获得两张【瞒天过海】 */
-export function initDongzhaoMiaolueState(state: GameState): void {
-    for (const general of state.generals) {
+export function initDongzhaoMiaolueState(state: GameState, onlyIndex?: number): void {
+    for (let i = 0; i < state.generals.length; i++) {
+        if (onlyIndex !== undefined && i !== onlyIndex) continue
+        const general = state.generals[i]
         if (!general.alive || !hasMiaolue(general)) continue
+        if (onlyIndex === undefined && general.generalPile?.some(c => c.name === 'mantian_guohai')) continue
+        if (general.miaolueStarted) continue
+        general.miaolueStarted = true
         const cards = [makeMantianCard(state, 0), makeMantianCard(state, 1)]
         general.hand.push(...cards)
         addLog(state, `【${getGeneralName(general)}】【妙略】游戏开始时获得两张【瞒天过海】`)

@@ -489,8 +489,9 @@ function resumeBibuUse(
 }
 
 /** 抚悼：游戏开始时选择一名其他角色作为同伴（local-match 调用） */
-export function triggerDingfurenFudaoStart(state: GameState): void {
+export function triggerDingfurenFudaoStart(state: GameState, onlyIndex?: number): void {
     for (const g of state.generals) {
+        if (onlyIndex !== undefined && indexOfGeneral(state, g) !== onlyIndex) continue
         if (!g.alive || !hasSkill(g, DING_FUDAO)) continue
         const cands = state.generals
             .map((x, i) => ({ x, i }))

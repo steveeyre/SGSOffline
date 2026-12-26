@@ -1,0 +1,562 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "9ad56aecdb3f578fb095e4b674e54277ab9d3cd76c4e45e503bda367a88d004a",
+  "group": {
+    "id": "yangfeng",
+    "name": "杨奉",
+    "family": "杨奉",
+    "primaryId": "yangfeng",
+    "memberIds": [
+      "yangfeng"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "7392af72e2e40dd7c94c14360c4199b5eff42a94df359f624bede7ef60529cff",
+      "general": {
+        "id": "yangfeng",
+        "name": "杨奉",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "条件补牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "yangfeng_xuetu",
+          "name": "血途",
+          "description": "转换技，出牌阶段限一次，阳：你可以令一名角色回复1点体力；阴：你可以令一名角色摸两张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 10,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/conversion-skill.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/yangfeng-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-yangfeng.ts",
+                "count": 10
+              }
+            ]
+          }
+        },
+        {
+          "id": "yangfeng_weiming",
+          "name": "威命",
+          "description": "使命技，出牌阶段开始时，你选择一名未被记录过的其他角色，记录之。成功：若你杀死一名未被记录过的角色，则“血途”改为“出牌阶段每项限一次，你可以：1.令一名角色回复1点体力；2.令一名角色摸两张牌”。失败：若一名被记录过的角色死亡，则“血途”改为“转换技，出牌阶段限一次，阳：你可以回复1点体力，令一名角色弃置两张牌；阴：你可以摸一张牌，对一名角色造成1点伤害”。",
+          "type": "passive",
+          "trigger": "on_action_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/yangfeng-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-yangfeng.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 35,
+        "aiRefs": 6,
+        "checkRefs": 23,
+        "implFiles": [
+          {
+            "file": "src/engine/conversion-skill.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/skill-packages.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/yangfeng-skills.ts",
+            "count": 25
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-action-phase.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-end-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 5
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-12.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-yangfeng.ts",
+            "count": 21
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangfeng_xuetu-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "血途",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangfeng_xuetu-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "血途",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangfeng_xuetu-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "血途",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangfeng_weiming-trigger",
+          "category": "时机",
+          "text": "触发时机 on_action_start：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "威命",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangfeng_weiming-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "威命",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangfeng_weiming-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "威命",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangfeng_weiming-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "威命",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 10,
+      "reviewReasons": [
+        "长文本技能：威命"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "yangfeng_xuetu",
+      "name": "血途",
+      "variants": [
+        {
+          "id": "yangfeng_xuetu",
+          "name": "血途",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "转换技，出牌阶段限一次，阳：你可以令一名角色回复1点体力；阴：你可以令一名角色摸两张牌。"
+          ],
+          "owners": [
+            {
+              "id": "yangfeng",
+              "name": "杨奉"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 10,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/conversion-skill.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/yangfeng-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-yangfeng.ts",
+                "count": 10
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "yangfeng_weiming",
+      "name": "威命",
+      "variants": [
+        {
+          "id": "yangfeng_weiming",
+          "name": "威命",
+          "type": "passive",
+          "trigger": "on_action_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "使命技，出牌阶段开始时，你选择一名未被记录过的其他角色，记录之。成功：若你杀死一名未被记录过的角色，则“血途”改为“出牌阶段每项限一次，你可以：1.令一名角色回复1点体力；2.令一名角色摸两张牌”。失败：若一名被记录过的角色死亡，则“血途”改为“转换技，出牌阶段限一次，阳：你可以回复1点体力，令一名角色弃置两张牌；阴：你可以摸一张牌，对一名角色造成1点伤害”。"
+          ],
+          "owners": [
+            {
+              "id": "yangfeng",
+              "name": "杨奉"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/yangfeng-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-yangfeng.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨奉"
+      ]
+    },
+    {
+      "id": "yangfeng_xuetu-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "血途",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨奉"
+      ]
+    },
+    {
+      "id": "yangfeng_xuetu-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "血途",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨奉"
+      ]
+    },
+    {
+      "id": "yangfeng_xuetu-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "血途",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨奉"
+      ]
+    },
+    {
+      "id": "yangfeng_weiming-trigger",
+      "category": "时机",
+      "text": "触发时机 on_action_start：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "威命",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨奉"
+      ]
+    },
+    {
+      "id": "yangfeng_weiming-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "威命",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨奉"
+      ]
+    },
+    {
+      "id": "yangfeng_weiming-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "威命",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨奉"
+      ]
+    },
+    {
+      "id": "yangfeng_weiming-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "威命",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨奉"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "血途",
+      "text": "「血途」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "血途",
+      "text": "「血途」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "威命",
+      "text": "「威命」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "威命",
+      "text": "「威命」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「血途」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「血途」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「威命」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「威命」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "slash-hit",
+    "healing-survival",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "yangfeng",
+      "name": "杨奉",
+      "memberIds": [
+        "yangfeng"
+      ]
+    },
+    {
+      "id": "yangfeng_mou",
+      "name": "谋杨奉",
+      "memberIds": [
+        "yangfeng_mou"
+      ]
+    }
+  ],
+  "reviewScore": 10,
+  "reviewReasons": [
+    "长文本技能：威命"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

@@ -1,0 +1,746 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "049409b36d20418ec31c42c5dce90dbdf69996cbdbb1fc6a9737e95adedea76c",
+  "group": {
+    "id": "xuhuang",
+    "name": "徐晃 / 界徐晃",
+    "family": "徐晃",
+    "primaryId": "xuhuang",
+    "memberIds": [
+      "xuhuang",
+      "xuhuang_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "04e618f338150b72b2a22b18340eac8b0911c5b32f2e82742b984c8c4e5d9ea3",
+      "general": {
+        "id": "xuhuang",
+        "name": "徐晃",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "限制摸牌",
+        "tags": []
+      },
+      "pools": [
+        "classic2013",
+        "balance",
+        "balance_ext"
+      ],
+      "skills": [
+        {
+          "id": "xuhuang_duanliang",
+          "name": "断粮",
+          "description": "①你可以将一张黑色非锦囊牌当【兵粮寸断】使用；②你对距离为2的其他角色使用【兵粮寸断】无距离限制。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 3,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 7,
+        "aiRefs": 2,
+        "checkRefs": 20,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/skill-packages.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 9
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-xuhuang-sp.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuhuang_duanliang-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "断粮",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuhuang_duanliang-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "断粮",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuhuang_duanliang-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "断粮",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 2,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「控制 / 限制摸牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "af7e14a1a99948df0c68c6336ad96e1d32c2b7ac228c15dd4923c96274ef8e85",
+      "general": {
+        "id": "xuhuang_jie",
+        "name": "界徐晃",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "界",
+        "baseGeneralId": "xuhuang",
+        "baseGeneralName": "徐晃"
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "限制摸牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "xuhuang_jie_duanliang",
+          "name": "断粮",
+          "description": "①你可以将一张黑色非锦囊牌当【兵粮寸断】使用；②你对手牌数不小于你的其他角色使用【兵粮寸断】无距离限制。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": "xuhuang_duanliang",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 4,
+            "implRefs": 8,
+            "aiRefs": 7,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 3
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "xuhuang_jiezi",
+          "name": "截輜",
+          "description": "锁定技，当一名其他角色跳过摸牌阶段后，你摸一张牌。",
+          "type": "locked",
+          "trigger": "on_draw_cards",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-phase-flow.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 1,
+        "checkRefs": 17,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_position-check.ts",
+            "count": 8
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuhuang_jie_duanliang-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "断粮",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuhuang_jie_duanliang-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "断粮",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuhuang_jie_duanliang-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "断粮",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xuhuang_jiezi-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "截輜",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 10,
+      "reviewReasons": [
+        "变体（界）",
+        "无检查引用：截輜"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 限制摸牌」归类是否符合你的操作口径？",
+        "技能「截輜」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "变体：确认与基武将「徐晃」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "xuhuang_duanliang",
+      "name": "断粮",
+      "variants": [
+        {
+          "id": "xuhuang_duanliang",
+          "name": "断粮",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "①你可以将一张黑色非锦囊牌当【兵粮寸断】使用；②你对距离为2的其他角色使用【兵粮寸断】无距离限制。"
+          ],
+          "owners": [
+            {
+              "id": "xuhuang",
+              "name": "徐晃"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 3,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xuhuang_jie_duanliang",
+          "name": "断粮",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "①你可以将一张黑色非锦囊牌当【兵粮寸断】使用；②你对手牌数不小于你的其他角色使用【兵粮寸断】无距离限制。"
+          ],
+          "owners": [
+            {
+              "id": "xuhuang_jie",
+              "name": "界徐晃"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 4,
+            "implRefs": 8,
+            "aiRefs": 7,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 3
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xuhuang_jiezi",
+      "name": "截輜",
+      "variants": [
+        {
+          "id": "xuhuang_jiezi",
+          "name": "截輜",
+          "type": "locked",
+          "trigger": "on_draw_cards",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当一名其他角色跳过摸牌阶段后，你摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "xuhuang_jie",
+              "name": "界徐晃"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-phase-flow.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "徐晃",
+        "界徐晃"
+      ]
+    },
+    {
+      "id": "xuhuang_duanliang-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "断粮",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "徐晃",
+        "界徐晃"
+      ]
+    },
+    {
+      "id": "xuhuang_duanliang-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "断粮",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "徐晃",
+        "界徐晃"
+      ]
+    },
+    {
+      "id": "xuhuang_duanliang-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "断粮",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "徐晃",
+        "界徐晃"
+      ]
+    },
+    {
+      "id": "xuhuang_jiezi-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "截輜",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界徐晃"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「断粮」上的文本/数值不同（涉及 徐晃、界徐晃）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "截輜",
+      "text": "「截輜」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「断粮」上的文本/数值不同（涉及 徐晃、界徐晃）：哪些操作可共用、哪些必须按形态分开？",
+    "「截輜」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "trick-usage",
+    "equipment-range",
+    "delayed-judge",
+    "hand-management",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo"
+  ],
+  "familyGroups": [
+    {
+      "id": "xuhuang",
+      "name": "徐晃 / 界徐晃",
+      "memberIds": [
+        "xuhuang",
+        "xuhuang_jie"
+      ]
+    },
+    {
+      "id": "xuhuang_sp",
+      "name": "SP徐晃",
+      "memberIds": [
+        "xuhuang_sp"
+      ]
+    }
+  ],
+  "reviewScore": 10,
+  "reviewReasons": [
+    "变体（界）",
+    "无检查引用：截輜"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

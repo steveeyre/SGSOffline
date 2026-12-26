@@ -60,4 +60,6 @@ export const HANDLED_RESPONSE_TYPES: ReadonlySet<ResponseType> = new Set([
     ResponseType.SKILL_ZHONGYONG_GIVE, // respond-skill-zhongyong-give
     ResponseType.SKILL_ZHONGYONG_SLASH, // respond-skill-zhongyong-slash
     ResponseType.TRICK_TARGET_CARD_PICK, // respond-trick-target-card-pick
+    ResponseType.BLOODY_REPLACE_GENERAL, // BloodyGamePanels（血战到底替补）
+    ResponseType.BLOODY_KEEP_HAND, // BloodyGamePanels（血战到底留牌）
 ])

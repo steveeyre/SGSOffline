@@ -39,6 +39,7 @@ import { bumpTdRound, isTdBattle, nextTdSeat } from '../modes/TowerDefense/td-tu
 import { duduanContinue } from './turn-duduan'
 import { continueYangyiQueues } from './game-actions/yangyi-skills'
 import { runFourStartOfGame } from '../modes/FourVFour/four-start'
+import { advanceBloodyBattleTurn, finishBloodyAbortedTurn } from '../modes/BloodyBattle/bloody-turn'
 
 export interface TurnAdvanceDeps {
     startNewRound: typeof import('./turn-manager').startNewRound
@@ -359,6 +360,12 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
         return
     }
 
+    // 血战到底：双方交替从未行动角色中选角；额外回合结束后仍回到原选角方次
+    if (state.mode === GameMode.BLOODY_BATTLE) {
+        advanceBloodyBattleTurn(state)
+        return
+    }
+
     const faction = state.activePlayerFaction
     const unit = state.currentActionUnit!
 
@@ -386,6 +393,11 @@ export function resumeStalledTurn(state: GameState): boolean {
     if (state.phase !== 'playing') return false
     if (state.pendingResponseQueue.length > 0) return false
     if (state.negateWindow) return false
+    // 血战到底：行动角色在自己的回合内阵亡且替补已完成 → 中止原回合，转下一次选角
+    if (state.mode === GameMode.BLOODY_BATTLE && state.bloodyBattle?.turnAbortedByDeath) {
+        finishBloodyAbortedTurn(state)
+        return true
+    }
     const general = getActiveGeneral(state)
     if (!general) return false
     // 角色在自己的回合内阵亡：其回合立即结束，跳完剩余阶段直接进入回合收尾
@@ -488,6 +500,13 @@ export function advanceFourTurn(state: GameState): void {
     state.activeGeneralIndex = seat.index
     state.activePlayerFaction = next.faction
     state.currentActionUnit = undefined
+    // 轮末 / 轮初钩子可能压入询问（如【迂志】轮末选项、【传舆】/【呈策】轮初询问）：
+    // 先把下一位行动者记好并挂起，待队列清空后由 resumeStalledTurn 补跑准备阶段
+    if (state.pendingResponseQueue.length > 0) {
+        state.turnPhase = TurnPhase.TURN_START
+        state.turnStartResume = true
+        return
+    }
     runTurnStart(state)
 }
 

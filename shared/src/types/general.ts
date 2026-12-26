@@ -1103,6 +1103,10 @@ export interface GeneralBrawlMarks {
 
     /** 巧计（界貂蝉）：游戏开始时选择获得的技能 ID */
     qiaojiSkill?: string
+    /** 妙略（董昭）：游戏开始获得两张【瞒天过海】是否已结算（替补登场补跑开局钩子时防重复发放） */
+    miaolueStarted?: boolean
+    /** 巧变（界张郃）：游戏开始时额外摸两张是否已结算 */
+    qiaobianStartDrawn?: boolean
 
     // ── 谋庞统 / 界吕布 / 刘焉 / 谯周 ──
     /** 铁索连环可指定任意名目标（仅爬塔「锁江连舟」战法写入，与武将技能无关） */
@@ -1539,8 +1543,6 @@ export interface GeneralBrawlMarks {
     dianweiMouKangyongTurn?: number
 
     // ── 谋陆逊 ──
-    /** 隽谋：是否已完成开局阴阳选择 */
-    luxunMouJunmouChosen?: boolean
     /** 隽谋：当前是否为阳（undefined 时按阳处理） */
     luxunMouJunmouYang?: boolean
     /** 隽谋：失效到的阶段键（本阶段内不再触发） */
@@ -2698,6 +2700,12 @@ export interface GeneralCommonMarks {
     /** 飞白：最近一次由自己使用的牌花色（供回复加成判定） */
     feibaiLastSuit?: string
 
+    // ── SP郭嘉（先谋 / 论世 / ☆遗计） ──
+    /** 先谋：转换技当前形态是否阳（缺省视为阳） */
+    guojiaSpXianmouYang?: boolean
+    /** 先谋：本回合已经询问过的回合序号 */
+    guojiaSpXianmouAskedTurn?: number
+
     // ── 乱斗池第十一批（族荀淑 / 族荀灌 / 昌豨 / 刘兰芝 / 张翼 / 步骘改版） ──
     /** 神君（族荀淑）：被记为“神君”的手牌 id */
     shenjunCards?: string[]
@@ -3056,6 +3064,78 @@ export interface GeneralCommonMarks {
     jiejiMode?: 'deal' | 'take'
     /** 诫节：生效的回合序号（到你的下个回合开始失效） */
     jiejiCastTurn?: number
+
+    // ── 2026-12-25 界曹节 / SP孙鲁育 / 陈泰 / 董予安 / 刘兰芝相赴 ──
+    /** 守玺（界曹节）：本回合已发动过的回合序号 */
+    caojieJieShouxiUsedTurn?: number
+    /** 守玺：正在等待结算的伤害牌 id */
+    caojieJieShouxiCardId?: string
+    /** 守玺：该伤害牌本回合实际对你造成过伤害 */
+    caojieJieShouxiDamaged?: boolean
+    /** 惠民（界曹节）：本阶段已发动过的阶段键 */
+    caojieJieHuiminUsedPhase?: string
+    /** 惠民：手牌上限加成（至你的下个回合开始） */
+    caojieJieHuiminBonus?: number
+    /** ☆止息（SP孙鲁育通过魅步授予）：生效阶段的阶段键 */
+    sunluyuSpZhixiPhaseKey?: string
+    /** ☆止息：授予者（SP孙鲁育）下标 */
+    sunluyuSpZhixiOwnerIndex?: number
+    /** ☆止息：发动魅步时弃置的牌的花色 */
+    sunluyuSpZhixiSuit?: CardSuit
+    /** 穆穆（SP孙鲁育）：本阶段已发动过的阶段键 */
+    sunluyuSpMumuPhaseKey?: string
+    /** 救陷（陈泰）：本阶段已发动过的阶段键 */
+    chentaiJiuxianUsedPhase?: string
+    /** 救陷：本次视为使用的【决斗】牌 id */
+    chentaiJiuxianDuelCardId?: string
+    /** 救陷：本次【决斗】的目标下标 */
+    chentaiJiuxianDuelTargetIndex?: number
+    /** 沉勇（陈泰）：本结束阶段已询问过的阶段键 */
+    chentaiChenyongAskedPhase?: string
+    /** 泽光（董予安）：本回合已发动过的回合序号 */
+    dongyuanZeguangUsedTurn?: number
+    /** 泽光：正在等待结算的伤害牌 id */
+    dongyuanZeguangCardId?: string
+    /** 泽光：本次重铸后摸到的牌 id（造成伤害后可交给一名角色） */
+    dongyuanZeguangRecastIds?: string[]
+    /** 承恩（董予安）：本回合结束时已询问过的回合序号 */
+    dongyuanChengenAskedTurn?: number
+    /** 相赴（刘兰芝）：本回合已发动过的回合序号（每回合每项限一次） */
+    xiangfuTurn?: number
+
+    // ── 张昌蒲（严教 / 省身） ──
+    /** 严教（张昌蒲）：本回合已发动过的回合序号 */
+    zhangchangpuYanjiaoTurn?: number
+    /** 省身（张昌蒲）：下一次严教额外亮出的牌数 */
+    zhangchangpuYanjiaoBonus?: number
+    /** 严教：本回合因未分组牌数大于 1 造成的手牌上限 -1 */
+    zhangchangpuTurnPenalty?: number
+
+    // ── 谋马谡（呈策 / 心战） ──
+    /** 呈策（谋马谡）：当前正在处理的两张牌堆顶牌 */
+    mashuMouChengceTop?: Card[]
+    /** 心战（谋马谡）：本回合首次【杀】的回合序号 */
+    mashuMouXinzhanSlashTurn?: number
+    /** 心战（谋马谡）：本回合首次普通锦囊的回合序号 */
+    mashuMouXinzhanTrickTurn?: number
+    /** 呈策：令目标获得心战到期的轮次 */
+    mashuMouXinzhanRound?: number
+    /** 呈策：本轮随机三张非伤害手牌视为【杀】的牌 id */
+    mashuMouSlashCardIds?: string[]
+    /** 呈策：上述视为【杀】的到期轮次 */
+    mashuMouSlashRound?: number
+
+    // ── 谋黄月英（理贤 / 并才） ──
+    /** 理贤（谋黄月英）：并才已经添加过的锦囊牌名 */
+    huangyueyingMouLixianNames?: string[]
+    /** 理贤：已经以此法使用过的不同锦囊牌名 */
+    huangyueyingMouLixianUsedNames?: string[]
+    /** 理贤：本回合已询问过结束阶段发动的回合序号 */
+    huangyueyingMouLixianEndTurn?: number
+    /** 理贤：本回合已询问过准备阶段发动的回合序号 */
+    huangyueyingMouLixianPrepTurn?: number
+    /** 并才：本回合已处理过第一张基本牌的回合序号 */
+    huangyueyingMouBingcaiTurn?: number
 }
 
 /** 回合的六个阶段（秘会的阶段分摊以此为准） */

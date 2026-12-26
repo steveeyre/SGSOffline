@@ -1,0 +1,559 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "493d67c65634518e72c331284de221c12913067ae20fd2fdd11ecfa310dfcd99",
+  "group": {
+    "id": "luzhi",
+    "name": "鲁芝",
+    "family": "鲁芝",
+    "primaryId": "luzhi",
+    "memberIds": [
+      "luzhi"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "20bf9af94f555d37bdb02bc5c15f68ccfb2a2b836dc13f85dd4da1d5324e9a8e",
+      "general": {
+        "id": "luzhi",
+        "name": "鲁芝",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "条件补牌",
+        "tags": [
+          "额外摸牌",
+          "防御/肉盾"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "luzhi_qingzhong",
+          "name": "清忠",
+          "description": "出牌阶段开始时，你可以摸两张牌，然后本阶段结束时，你与一名全场手牌数最少的角色交换手牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 8,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/turn-action-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-discard-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-b.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-26.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "luzhi_weijing",
+          "name": "卫境",
+          "description": "每轮限一次，当你需要使用【杀】或【闪】时，你可以视为使用一张【杀】或【闪】。",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 3,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/dodge-response.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/duel-response.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-batch.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_rule-reconcile-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 2,
+        "aiRefs": 0,
+        "checkRefs": 14,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-15.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-4.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-26.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "luzhi_qingzhong-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "清忠",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "luzhi_weijing-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "卫境",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "luzhi_weijing-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "卫境",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "luzhi_weijing-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "卫境",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "luzhi_qingzhong",
+      "name": "清忠",
+      "variants": [
+        {
+          "id": "luzhi_qingzhong",
+          "name": "清忠",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段开始时，你可以摸两张牌，然后本阶段结束时，你与一名全场手牌数最少的角色交换手牌。"
+          ],
+          "owners": [
+            {
+              "id": "luzhi",
+              "name": "鲁芝"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 8,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/turn-action-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-discard-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-b.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-26.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "luzhi_weijing",
+      "name": "卫境",
+      "variants": [
+        {
+          "id": "luzhi_weijing",
+          "name": "卫境",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "每轮限一次，当你需要使用【杀】或【闪】时，你可以视为使用一张【杀】或【闪】。"
+          ],
+          "owners": [
+            {
+              "id": "luzhi",
+              "name": "鲁芝"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 3,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/dodge-response.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/duel-response.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-batch.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_rule-reconcile-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "鲁芝"
+      ]
+    },
+    {
+      "id": "luzhi_qingzhong-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "清忠",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "鲁芝"
+      ]
+    },
+    {
+      "id": "luzhi_weijing-trigger",
+      "category": "时机",
+      "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "卫境",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "鲁芝"
+      ]
+    },
+    {
+      "id": "luzhi_weijing-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "卫境",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "鲁芝"
+      ]
+    },
+    {
+      "id": "luzhi_weijing-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "卫境",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "鲁芝"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "清忠",
+      "text": "「清忠」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "清忠",
+      "text": "「清忠」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "转化优先级",
+      "skill": "卫境",
+      "text": "「卫境」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「清忠」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「清忠」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「卫境」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "retain-defense",
+    "card-economy",
+    "slash-hit",
+    "hand-management",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "luzhi",
+      "name": "鲁芝",
+      "memberIds": [
+        "luzhi"
+      ]
+    }
+  ],
+  "reviewScore": 6,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

@@ -1,6 +1,6 @@
 # 待响应上下文（pending.context）的字段归属与命名
 
-`client/src/engine/pending-context.ts` 的 `PendingContext` 类型目前有 870 个可选字段。
+`client/src/engine/pending-context.ts` 的 `PendingContext` 类型是一个平铺的大对象（字段数以文件为准，不在文档写死）。
 它被当作整条响应链的公共背包：任何技能都能往里塞键，读取方靠字符串键取回。
 `context` 的静态类型是 `Record<string, unknown>`，键名写错 `tsc` 不会报，症状只会是「结算里少了一步」。
 
@@ -53,6 +53,110 @@ const dirList = ctx.laiyinger_xiaowu_dirList // 只会匹配公共协议键与 l
 运行时仍复用 `pendingCtx()`，不改变上下文形状，也不影响 `_context-keys-check` 与 `map:ctx` 的扫描。
 迁移按技能族逐个进行，未前缀化或跨技能共享的字段继续走 `pendingCtx()`。
 
+## 语义分类与命名模板
+
+`PendingContext` 里剩下的待还字段只有少数是「某个武将的私产」。按出现位置量出来的分布（只出现在一个文件的 vs 跨文件的，见 `npm run map:ctx -- --dist`）表明多数字段是响应链上的公共语义，用「谁用得最多」来定归属一定会错。所以先按**语义类别**分类，再谈归属和命名。
+
+### 两级判据
+
+1. **先判语义类别**：这个键描述的是「谁」（角色）、「哪张牌」（素材）、「几次/几张」（数量）、「进行到哪一步」（进度）、「可选什么」（候选）、「怎么续跑」（快照）、「结果如何」（标记）、「允不允许」（开关）。
+2. **再判归属**：私有状态 → `<skillId>` 前缀；公共语义 → 响应阶段前缀
+   （阶段名取 [arch-trigger-model.md](arch-trigger-model.md) 的锚点：判伤前、出杀、闪避、濒死、弃牌、回合结束）。
+
+顺序不能反。先按归属切，会得到「这个字段几十个技能都在用，算谁的」这种无解问题；
+先按语义切，公共字段自然落到「素材」「数量」这些阶段无关的桶里，归属问题就变成「该不该带前缀」。
+
+### 类别与命名模板
+
+| 类别 | 判据（键名里的词根） | 命名模板 | 正例 |
+|---|---|---|---|
+| 锚点与角色 | `index` `owner` `source` `user` `attacker` `victim` `giver` `receiver` `target` `partner` `seat` | `<skillId>_<角色>Index` | `luotong_jinjian_attackerIndex` |
+| 牌与素材 | `card` `suit` `value` `name` `nature` `label` `category` `kind` `trick` `virtual` `equip` `judge` | `<skillId>_<素材>Id` / `_suit` / `_value` | `chengui_yingtu_recipeId`（示例形态） |
+| 数量 | `count` `amount` `remaining` `max` `min` `times` `cost` `cap` | `<skillId>_<语义>Count` / `_Amount` / `_Remaining` | `machao_mou_tieqi_mouyi_amount` |
+| 候选与可选 | `candidate` `pool` `indices` `choices` `options` `queue` `slots` `allowed` | `<skillId>_candidateIds` / `_pool` / `_queue` | `xunshi_zu_qingjue_cardIds`（候选牌集合） |
+| 进度与子阶段 | `stage` `phase` `step` `cursor` `current` `first` `next` `skip` `defer` `locked` | `<skillId>_<阶段>Phase` / `_Stage` / `_Step` | `zhangzhi_bixin_phase` |
+| 续跑快照 | `resume` `useData` `opts` `snapshot` `ctx` | `<skillId>_resume<语义>` / `<skillId>_<语义>Opts` | `shefuUseData`（设伏续跑，服务三个设伏技能） |
+| 结果标记 | `used` `lost` `negated` `declined` `gained` `drawn` `shown` `judged` `stolen` | `<skillId>_<语义>Used` / `_Lost` / `_Declined` | `fenweiNegated` |
+| 开关与强制 | `allow` `mandatory` `optional` `unavoidable` `confirm` `prevent` `noDodge` `noRespond` | `<skillId>_<语义>Allowed` / `_Mandatory` | `liegongNoDodge` |
+| 私有参数 | 除上以外的都落这里 —— 这类名字只对写它的人有意义 | 必须先读结算代码改成有语义的名字 | `benyuX` → `benyu_?` |
+
+### 三个必须先读代码才能动的桶
+
+- **私有参数**：跨技能通用或一个实现服务多个同名技能的字段（`description`、`faction`、`options`、`killDamage`、`prepSkill`、`liyu`、`mouyiGain`、`tianduYang`）进白名单不前缀化；其余逐个读完结算再改成有语义的名字（已改的映射见 [log/2026-12-26-design-docs-trim.md](../log/2026-12-26-design-docs-trim.md)）。
+- **一个实现服务多个技能**：`shefu*` 字段服务吕伯奢 / 陈宫（SP）/ 程昱三个设伏，
+  前缀取技能名（`shefu`）而不是武将 id。
+- **跨阶段复用**：`attackCard`（几十个技能读写）、`allowEquip`、`anxuReceiverIndex`
+  这类，前缀只能是响应阶段，不能是技能 id。
+
+### 命令
+
+```bash
+npm run map:ctx:tax          # 打印各类别计数与样例
+npm run map:ctx:tax -- --write   # 重写 checks/data/ctx-taxonomy.tsv（逐字段：类别/范围/出现文件）
+```
+
+分类是**关键词初筛**，不替代逐条复核：`allowEquip` 会因词根含 `equip` 落到「牌与素材」，实际是开关；
+`beigeVictimIndex` 因词根含 `min` 落到「数量」，实际是角色。按类别批量改名之前，先修正它附近的错分。
+
+### 推进顺序
+
+1. 单字母占位名：已全部读出语义并改名（映射见迁移日志）。
+2. 单文件私有字段：按武将包整批前缀化，每批重写基线。
+3. 私有参数（初筛几十个）：读结算后再定类别。
+4. 跨文件公共语义：最后做，且要先补一张「阶段 → 字段」表（见下节），
+   否则仍会退回「按谁用得最多判归属」。
+
+## 响应阶段与字段分布
+
+`PendingContext` 的字段在响应链上只出现在三个位置：**询问前写入**、**结算时读取**、**续跑时重建**。
+一个字段落在哪几段，决定了它该不该带技能前缀、以及改名时要注意什么。逐字段结果由命令生成（`checks/data/ctx-stages.tsv`）。
+
+### 三个阶段与代码入口
+
+| 阶段 | 代码入口 | 字段在这里做什么 |
+|---|---|---|
+| 询问 | `pendingResponseQueue.push({ type, context: {...} })` | 提问时把「谁、哪张牌、几张、什么选项」塞进 context |
+| 结算 | 响应处理器里的 `ctx.xxx`（`respond-*.ts`、`responses/*`、`skill-response.ts`） | 作答回来时取出这些值执行结算 |
+| 续跑 | `resume*` / `continue*` 函数（`respond-tail.ts`、`stage-impls.ts`、`skill-asks-branches.ts`） | 二次询问后重建上一段的状态，再继续结算 |
+
+三段的边界不是类型边界：同一个 `pending.context` 对象会跨越整条链，所以「字段属于哪个技能」
+和「字段属于哪个阶段」是两个正交的问题 —— 前者决定前缀，后者决定它能不能被安全地重命名
+（续跑段读不到的字段，改名就是静默改结算）。
+
+### 阶段组合与命名要求
+
+| 出现位置 | 含义 | 命名要求 |
+|---|---|---|
+| 询问 + 结算 | 最常见：提问时写入、作答时读取 | 正常按 `<skillId>_<语义>` 前缀化 |
+| 询问 + 结算 + 续跑 | 会跨越二次询问，续跑函数里要重建 | 前缀化可以，但改名要连 `resume*` 一起看；漏一处就是「续跑后状态丢失」 |
+| 只在结算 | 由更早的步骤或 `state` / `general` 塞进来，不经过 push | 先找写入源（可能在 `general` 上，属于两处存，改要连 `shared` 一起） |
+| 只在询问 | 目前没有 `ctx.x` 读取方，可能是给界面/AI 的提示字段，也可能是死字段 | 先确认读取方（AI 侧可能通过 `ai-*` 读），确认为死字段就删声明 |
+| 只在续跑 | 仅续跑函数用 | 通常该并进前一段的语义，命名要写清「重建什么」 |
+
+### 命令
+
+```bash
+npm run map:ctx:stage            # 打印阶段组合计数与样例
+npm run map:ctx:stage -- --write # 重写 checks/data/ctx-stages.tsv（field / 出现位置）
+```
+
+判据是「标识符出现在哪段文本里」：先在 `pendingResponseQueue.push` 的括号块里找，再在
+`ctx.xxx` 的读取集合里找，最后在 `function resume*` / `function continue*` 的函数体里找。
+三个阶段都不出现的字段标 `未判定`，这类通常是类型声明残留，按死字段处理。
+
+### 判读注意
+
+- **「只在结算」不是私有**：这批字段的写入源常在更早的 `skill-use.ts` / 回合阶段文件里，
+  它们绕过 push 直接把值塞进后续 `pending.context`。改名时不能只改读取方。
+- **「只在询问」要先查读取方再动手**：AI 侧（`ai-respond-*`、`ai-skill-option`）会按 `skillId` 读这些键，
+  但用的是 `ctx.xxx`，会被算进「结算」；剩下确实没人读的，就是死字段。
+- **没人读的两种，处理方式不同**：只在询问里出现、也没有任何读取方的，按「只写不读」处理
+  （删声明连同写点）；三段全不出现的，按「全仓零引用」处理。两条都有断言守着，
+  见本文「守护」。删写点时要留意 **JSON 尾逗号**：删完属性后若对象还有后续键，必须补逗号，否则 `tsc` 报
+  `TS1005: ',' expected`。
+- 阶段组合只是**判读线索**，不是命名的一部分：名字里不要再写 `_ask` / `_settle`，
+  阶段会随实现变化，技能归属不会。
+
 ## 存量
 
 一次性把几百个字段全改名会让 review 不可读，所以存量走基线文件：
@@ -64,10 +168,10 @@ const dirList = ctx.laiyinger_xiaowu_dirList // 只会匹配公共协议键与 l
   志张角众信、乌突骨悍勇、黄权（谋）巧对 / 推城、荀氏（族）清绝、钟琰（族）观骨、张志洗墨、
   糜芳活饿、蒋干（SP）对辩、王基（界）奇制 / 进趋、麻袋（星）阴风、李严赴汉、赵云（转）诈夺、
   张春华缄灭、董允舍宴、孙乾说梦、马谡智满、马超（转）追命、张郃（星）智略、肉鸽兵临。
-- 全仓零引用的死字段已删除（`911 → 870`），并加第三条断言防回流：
+- 全仓零引用的死字段已删除，并加第三条断言防回流：
   「没有声明了却没人读的上下文键」。
-- 只写不读的字段（净删 43 个，`870 → 826`）也已删除，并加第四条断言：「没有只写不读的上下文键」。
-  这批的判断依据见 [data-context-stages.md](data-context-stages.md)：出现在 `pendingResponseQueue.push`
+- 只写不读的字段也已删除，并加第四条断言：「没有只写不读的上下文键」。
+  这批的判断依据见下文「响应阶段与字段分布」：出现在 `pendingResponseQueue.push`
   的对象字面量里、却没有任何 `ctx.xxx` / 解构读取，就是只写不读。
   判断读取方时**必须把 `checks/` 算进去**：`pindianStage` 只被检查代码读，第一版探针漏掉 `checks/`
   就误删了它（已按 HEAD 恢复 6 处写点并放回基线）。
@@ -202,7 +306,7 @@ npm run map:ctx:owner        # 按 context 字面量里的 skillId 推归属，�
 | 9 | 白名单与待还基线不重叠 | 「待还」数字造假 |
 | 10 | 白名单条目都是现存的上下文键 | 字段搬走后留下僵尸条目 |
 | 11 | 归属快照覆盖全部待还字段 | 快照过期（`npm run map:ctx:owner`） |
-| 12 | 无归属字段数不超过基线（当前 6） | 新写技能私有 `context` 却漏 `skillId` |
+| 12 | 无归属字段数不超过基线（基线值见检查脚本） | 新写技能私有 `context` 却漏 `skillId` |
 
 第 4 条挡不住「写了没人读」——写点本身就是一次出现，所以第 5 条也拦不住它，第 7 条才拦。
 
@@ -222,7 +326,7 @@ npm run map:ctx:owner        # 按 context 字面量里的 skillId 推归属，�
 `wangyi_zhenlie_declined` 这四个**根本不是上下文键**的字段养进了 `PendingContext`。
 
 现在 `extra` 有自己的窄类型 `TrickEffectExtra`（`negate.ts`），只放「跟着这一张锦囊走」的值；
-那四个字段随之迁出（`PendingContext` 828 → 824）。第十条就是这个边界的守卫：
+那四个字段随之迁出。第十条就是这个边界的守卫：
 `PendingContext` 字段一旦被 `effect.extra?.x` 读到，说明它其实属于 `TrickEffectExtra`，直接红。
 
 允许两边都用的只有 6 个，因为它们是「上下文键，锦囊效果顺手带一程」，代码里登记在
@@ -231,7 +335,6 @@ npm run map:ctx:owner        # 按 context 字面量里的 skillId 推归属，�
 
 注意第十条只认 `effect.extra` / `eff.extra` / `deferred.extra` 三个名字：`data.extra` 是玩家意图的
 `Record<string, unknown>`，跟 `PendingContext` 没关系，混进来会误报 9 个键。
-
 
 ## 归属的唯一入口
 
@@ -252,115 +355,10 @@ context: { skillId: 'jiaxu_luanwu', luanwuUserIndex: generalIdx, remainingIndice
 | 函数内常量 | `skills.ts` 里 `const sid = 'weiyan_qimou'` | 是（跟随声明） |
 | 形参 / 局部函数调用 | `skillId: data.skillId`、`baozuSkillOf(owner)` | 否，落进无归属 |
 
-第三种落进无归属不算欠账——它由运行时决定，改不成字面量。这也是「无归属 73」里最大的一块。
+第三种落进无归属不算欠账——它由运行时决定，改不成字面量。这也是无归属字段里最大的一块。
 
 链阶段协议（`requiredAttacks`、`neededHp`、`judgingGeneralIndex`、`remainingPicks`、
 `fuqiNoRespond` 等）本来就跨技能，正确地**没有** `skillId`，判据上归白名单而不是靠补 `skillId` 硬凑。
-
-
-
-## 已还清单（按语义改名的收尾）
-
-`shensuPhase` → `xiahouyuan_shensu_phase`（1 = 神速①跳过判定+摸牌、2 = 神速②弃装备跳过出牌阶段；
-界神速多选项不写）。原来写了两个值却没人读，接上读取方后由日志标注与「②出牌阶段必须已跳过」的幂等校正消费，
-基神速一/二 的 9 条断言在 `_checks-skills-3b.ts`。
-
-`X` / `Y` 这种单字母占位名已全部读出语义并改名（`chengqiX` 除外，见下）：
-
-| 旧名 | 新名 | 语义来源 |
-|---|---|---|
-| `benyuX` | `chengyu_benyu_attackerHandCount` | 贲育：伤害来源的手牌数，作为「摸至 / 弃至」的基准 |
-| `chenyaX` | `wanghun_zu_chenya_nameLength` | 沉雅：要求重铸的牌名字数（取目标手牌数） |
-| `huaiyiX` | `gongsunyuan_huaiyi_maxPicks` | 怀异：本次最多可选的牌数 |
-| `huanghanX` | `zhongyu_zu_huanghan_drawCount` | 惶汗：摸牌数 |
-| `jianzhuanX` | `caoshuang_mou_jianzhuan_activateCount` | 渐专：本阶段第几次发动（X） |
-| `jiejianX` | `zhongyu_zu_jiejian_cardOrdinal` | 捷谏：本回合使用的第几张牌 |
-| `jieliY` | `zhongyao_zu_jieli_maxNameLength` | 诫厉：本回合用过的牌名字数最大值（Y） |
-| `jinjinX` | `qinlang_sp_jinjin_handLimitGap` | 竲谨：手牌上限与体力的差值 |
-| `sankuangX` | `xunchen_zu_sankuang_givenCardCount` | 三恇：本次给出的牌数 |
-| `shanjiaX` | `caochun_shanjia_discardCount` | 缮甲：摸完后需弃置的张数 |
-| `xiaofanX` | `pengyang_xiaofan_lostCategoryCount` | 嚣翻：已损失牌类别的计数（X，决定观看张数 X+1） |
-| `xieshuX` | `zhonghui_zu_xieshu_discardCount` | 挟术：弃置张数 |
-| `xinchuanX` | `xizhicai_mou_xinchuan_drawCount` | 薪传：先摸的张数 |
-| `jieliCandidates` | `zhongyao_zu_jieli_candidateIndices` | 诫厉：可选目标的座位集合 |
-| `chengqiX`（`GeneralInstance` 上也有一份） | `zhongyao_zu_chengqi_nameLength` | 承启：转化牌的名字数之和 X；`shared` 与引擎一起改 |
-| `chengqiName`（同上） | `zhongyao_zu_chengqi_name` | 承启：本次选定的牌名 |
-| `chengqiCostIds` | `zhongyao_zu_chengqi_costIds` | 承启：本次转化的牌 id |
-
-按「单文件私有包」整批还的 60 个（47 个技能前缀，涉及 34 个文件），挑几个典型的：
-
-| 旧名 | 新名 |
-|---|---|
-| `xuanzhuName` / `xuanzhuSuit` / `xuanzhuValue` / `xuanzhuYangForm` | `lukai_xuanzhu_cardName` / `_suit` / `_value` / `_yangForm` |
-| `sheyanCardId` / `sheyanExtra` / `sheyanExtraTarget` | `dongyun_sheyan_cardId` / `_extra` / `_extraTarget` |
-| `anGuoStep` / `anGuoGained` / `anGuoSlashCardId` | `zhuzhi_anguo_step` / `_gained` / `_slashCardId` |
-| `runweiTargetIndex` / `runweiOwnerIndex` | `luyusheng_runwei_targetIndex` / `_ownerIndex` |
-| `shiyuStep`（`shiyuGuesses` 保留原名） | `wangyuanji_shiyu_step` |
-
-两个字段没能改：`shiyuGuesses`（王元姬诗娱）与 `qizhiJiePartner`（王基奇制）同时是
-`GeneralInstance` 的字段，前缀化要连 `shared` 一起改，退回原名留在基线。
-全量映射见 `docs/log/2026-12-09-index-wiring.md` §24。
-
-**shared 同名集中处理（18 个）**：先按「`general.x` / `state.x` 与 `ctx.x` 同时出现」筛出真·两处存的字段，
-`shared/src/types/general.ts` 与引擎一起改：`bixinCardIds/Category/Stage` → `zhangzhi_bixin_*`、
-`fumanCardId` → `mazhong_fuman_cardId`、`huiyunShownCardId/TargetIndex` → `huban_huiyun_*`、
-`jueweiRepeatCardId` → `lujing_zu_juewei_repeatCardId`、`manwangStep` → `menghuo_sp_manwang_step`、
-`mituOpponentIndex` → `fuhuanghou_sp_mitu_opponentIndex`、`qizhiJiePartner` → `wangji_jie_qizhi_partner`、
-`tieqiVictimIndex` → `machao_mou_tieqi_victimIndex`、`xingbuMode` → `qiaozhou_xingbu_mode`、
-`xianyingDiscardCounts` → `qinlang_xianying_discardCounts`、`daoshuPhaseKey` → `jianggan_daoshu_phaseKey`、
-`weifengYang` → `zhangliao_xing_weifeng_yang`、`shiyuGuesses` → `wangyuanji_shiyu_guesses`、
-`congfengYang` → `luxun_sp_congfeng_yang`、`guanguSourceIndex` → `zhongyan_zu_guangu_sourceIndex`。
-
-同名但不是「两处存同一值」的（`extraTargetIndex`、`fendiTargetIndex`、`tianduYang`、`pingjianTiming`、
-`xiantuTargetIndex`）保持原样 —— 它们确实是公共语义，按武将前缀反而错。
-
-**私有参数（40 个）**：逐个读完结算再定名，例如 `bingjiAs` → `zhaoyan_sp_bingji_asCard`、
-`cangqiUpgrade` → `simayi_jing_cangqi_upgradeOwnerIndex`、`hyRed/hyBlack` → `gongsunyuan_huaiyi_redCount/blackCount`、
-`jinjuQizhi` → `wangji_jinqu_qizhiLimit`、`moukuiSlash` → `fuwan_moukui_slashInfo`、
-`xiaoguoJie` → `yuejin_xiaoguo_areaPick`、`zhongyongAll` → `zhoucang_zhongyong_allCards`。
-剩下 8 个是跨技能通用或共享实现族，进白名单：`description`、`faction`、`options`、`killDamage`、
-`prepSkill`、`liyu`、`mouyiGain`、`tianduYang`。
-
-**单文件字段再收一批（39 个，22 个文件）**：基线从 652 降到 613，前缀化 176 → 215。
-做法是先把「只出现在 1 个文件」的 55 个列出来，再用「字段名首词的拼音 → `generals.ts` 里唯一匹配的技能 id」
-生成候选，人工复核后定名：
-
-| 旧名 | 新名 | 依据 |
-|---|---|---|
-| `bolongOwnerIndex` / `bolongTargetIndex` | `wangling_zu_bolong_ownerIndex` / `_targetIndex` | 驳龙是族王凌唯一技能 |
-| `chenqingOwnerIndex` | `caiwenji_sp_chenqing_ownerIndex` | 陈情（SP蔡文姬） |
-| `moshiCategory` / `moshiName` | `caiwenji_sp_moshi_category` / `_name` | 模式（SP蔡文姬） |
-| `fuxunGiveToIndex` / `fuxunConvertName` / `fuxunCostCardId` | `wanghun_zu_fuxun_*` | 抚循（族王浑）三个子阶段 |
-| `daoshuTargetIndex` / `daoshuCardSuit` | `jianggan_daoshu_*` | 稻述（蒋干） |
-| `shijiHolderIndex` / `shijiSuit` / `shijiValue` | `zhoubuyi_shiji_*` | 识记（周不疑）虚拟锦囊三元组 |
-| `tuxiMouGainIds` / `tuxiMouDiscardCount` | `zhangliao_mou_tuxi_*` | 突袭（谋）与界版分开 |
-| `tuxiJieSkipAction` | `zhangliao_jie_tuxi_skipAction` | 突袭（界） |
-| `fendiMax` | `zhujun_shan_fendi_max` | 分地（朱儁·山） |
-| `xuanqiuCtx` | `fuhuanghou_xuanqiu_resumeCtx` | 旋丘续跑快照 |
-| `zhenlieDeclined` | `wangyi_zhenlie_declined` | 贞烈（王异，界版共用同一键） |
-
-这一批又踩到「同名字段在 `GeneralInstance` 上」：`dinganDrewIndices` 与 `silunRemaining` 两处
-`tsc` 报 `Property does not exist`，必须连 `shared/src/types/general.ts` 一起改（见下「两个坑」）。
-
-同批判定为**不该按武将前缀**、留在基线的：`shefu*`（8 个，三个设伏共用 `shefu.ts`）、
-`jinjin*`（3 个，`promptVirtualTrickTargets` 的 `kind: 'jinjin'` 公共询问形状）、
-`fubingName` / `fubingCount`（同在 `shefu.ts`，属设伏族的「伏兵」子询问）、
-`virtualTrickNoSelf`、`discardedCardId`、`firstOwnerIndex`、`declinedIntervenors`（响应链公共语义）。
-
-**批量收口（335 个，128 个文件）**：基线从 613 降到 **278**，前缀化 215 → 550。
-前两批靠「字段只出现在一个文件 / 只被一处写」，这批剩下的都是跨 2–3 个文件的，改用**两条互证的机械判据**，
-不靠读名字猜归属：
-
-1. 取该字段每个写入点的前 50 行，只保留其中**唯一**出现的技能 id（从 `generals.ts` 的 1625 个真 id 里匹配，
-   `baseOf` 把 `_jie_` / `_jing_` / `_mou_` / `_sp_` 变体归到基 id）；
-2. 「字段名首词」要与该 id 的片段互证（`anxuReceiverIndex` ↔ `bulianshi_anxu`）。
-
-两条都满足才出候选，任一不满足就留空待人工判断——这条纪律来自用户明确的「不接受按名字猜归属」。
-产物 `.batch/p2-attr-map.json`（335 条旧→新），全仓替换 `src` / `checks` / `shared/src`。
-
-为什么必须用写入点而不是读取点：一个公共字段（`attackCard`）会被几十个技能读，写入点却只有出牌流程一处；
-按读取点取邻域 id 会把它错判给「最后一个读它的武将」。这也是剩下 278 个迟迟不能继续的原因——
-它们多是响应链公共语义（`attackerIndex`、`allowEquip`、`attackCardId` 这类），要先扩白名单再谈前缀化。
 
 ## 两个坑
 
@@ -371,7 +369,7 @@ context: { skillId: 'jiaxu_luanwu', luanwuUserIndex: generalIdx, remainingIndice
 - **改字段会作废旧存档**：`local-dispatch.ts` 的断点续局把整局 `state`（含 `pending.context` 与
   `GeneralInstance` 上的私有字段）写进 `localStorage`。批量改名后旧存档里的键读不出来，
   `chengqiX` 这种「读不到就当 0」的字段会静默改变结算。所以每轮批量改名要同步 bump
-  `RESUME_VERSION`（当前 23），让版本校验把旧存档直接丢弃。
+  `RESUME_VERSION`（值以 `local-dispatch.ts` 为准），让版本校验把旧存档直接丢弃。
 - **归属 ≠ 出现位置**：一个字段出现在某个武将包里，不代表它归该武将 ——
   `bixinCardIds` 写在 `zhongyan-zu-skills.ts`，实际载体却是 `general`。
   改名前的判据要看读取的前缀是 `ctx.` 还是 `general.`。
@@ -380,6 +378,7 @@ context: { skillId: 'jiaxu_luanwu', luanwuUserIndex: generalIdx, remainingIndice
 
 - [arch-trigger-model.md](arch-trigger-model.md) — 五种挂法与响应链的阶段划分（字段在哪个阶段被写）
 - [arch-overview.md](arch-overview.md) — `game-actions/` 各模块职责，字段读写方分布在这些模块
-- [../log/2026-12-08-onboarding-review.md](../log/2026-12-08-onboarding-review.md) — 评审里「908 个上下文字段」的来源与九项方案
+- [../log/2026-12-08-onboarding-review.md](../log/2026-12-08-onboarding-review.md) — 评审里「上下文字段膨胀」的来源与九项方案
 - [../log/2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) — P2-② 的实施记录（改名映射、基线与断言）
-- [../log/2026-12-10-context-shared.md](../log/2026-12-10-context-shared.md) — 白名单的边界、分组数字与剩余 200 的下一步
+- [../log/2026-12-10-context-shared.md](../log/2026-12-10-context-shared.md) — 白名单的边界与下一步
+- [../log/2026-12-26-design-docs-trim.md](../log/2026-12-26-design-docs-trim.md) — 迁出的改名已还清单与本次文档整理

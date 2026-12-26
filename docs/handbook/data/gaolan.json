@@ -1,0 +1,554 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "bae527abe9ceac337894defd7cd4f2f832f3150b56e410bc1b40072f964149f4",
+  "group": {
+    "id": "gaolan",
+    "name": "高览",
+    "family": "高览",
+    "primaryId": "gaolan",
+    "memberIds": [
+      "gaolan"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "602197dad839ef7c046bc26144b55c804ce4475f10945e002ddfd7f60df22390",
+      "general": {
+        "id": "gaolan",
+        "name": "高览",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "菜刀",
+        "sub": "多刀",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "gaolan_jungong",
+          "name": "峻攻",
+          "description": "出牌阶段，你可以弃置X张牌或者失去X点体力，视为使用一张无距离次数限制的【杀】（X为你本阶段此前发动过此技能的次数+1），然后当此【杀】造成伤害后，此技能失效直至本回合结束。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 5,
+            "checkRefs": 9,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/responses/slash.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2b.ts",
+                "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "gaolan_dengli",
+          "name": "等力",
+          "description": "当你使用【杀】指定一名角色为目标时，或当你成为其他角色使用【杀】的目标时，若你与其体力值相等，你可以摸一张牌。",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/responses/slash.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2b.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 9,
+        "aiRefs": 0,
+        "checkRefs": 9,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 7
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-2b.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-50.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "gaolan_jungong-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "峻攻",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "gaolan_jungong-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "峻攻",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "gaolan_jungong-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "峻攻",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "gaolan_jungong-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "峻攻",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "gaolan_dengli-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "等力",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "gaolan_jungong",
+      "name": "峻攻",
+      "variants": [
+        {
+          "id": "gaolan_jungong",
+          "name": "峻攻",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段，你可以弃置X张牌或者失去X点体力，视为使用一张无距离次数限制的【杀】（X为你本阶段此前发动过此技能的次数+1），然后当此【杀】造成伤害后，此技能失效直至本回合结束。"
+          ],
+          "owners": [
+            {
+              "id": "gaolan",
+              "name": "高览"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 5,
+            "checkRefs": 9,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/responses/slash.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2b.ts",
+                "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "gaolan_dengli",
+      "name": "等力",
+      "variants": [
+        {
+          "id": "gaolan_dengli",
+          "name": "等力",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你使用【杀】指定一名角色为目标时，或当你成为其他角色使用【杀】的目标时，若你与其体力值相等，你可以摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "gaolan",
+              "name": "高览"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/responses/slash.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2b.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "高览"
+      ]
+    },
+    {
+      "id": "gaolan_jungong-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "峻攻",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "高览"
+      ]
+    },
+    {
+      "id": "gaolan_jungong-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "峻攻",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "高览"
+      ]
+    },
+    {
+      "id": "gaolan_jungong-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "峻攻",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "高览"
+      ]
+    },
+    {
+      "id": "gaolan_jungong-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "峻攻",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "高览"
+      ]
+    },
+    {
+      "id": "gaolan_dengli-trigger",
+      "category": "时机",
+      "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "等力",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "高览"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "卖血安全线",
+      "skill": "峻攻",
+      "text": "「峻攻」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "转化优先级",
+      "skill": "峻攻",
+      "text": "「峻攻」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "等力",
+      "text": "「等力」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「峻攻」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「峻攻」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+    "「等力」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "control-disrupt",
+    "slash-hit",
+    "multi-slash",
+    "equipment-range",
+    "hurt-gain",
+    "card-conversion",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "gaolan",
+      "name": "高览",
+      "memberIds": [
+        "gaolan"
+      ]
+    }
+  ],
+  "reviewScore": 6,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

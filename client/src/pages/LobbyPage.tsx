@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
-import { getResumeInfo, resumeLocalMatch, startLocalFourHotseatMatch, startLocalFourMatch, startLocalHotseatMatch, startLocalLandlordHotseatMatch, startLocalLandlordMatch, startLocalMatch, startLocalPairHotseatMatch, startLocalPairMatch, type ResumeInfo } from '../engine/local-dispatch'
+import { getResumeInfo, resumeLocalMatch, startLocalBloodyHotseatMatch, startLocalBloodyMatch, startLocalFourHotseatMatch, startLocalFourMatch, startLocalHotseatMatch, startLocalLandlordHotseatMatch, startLocalLandlordMatch, startLocalMatch, startLocalPairHotseatMatch, startLocalPairMatch, type ResumeInfo } from '../engine/local-dispatch'
 import type { LandlordSide } from '../modes/FightTheLandlord/landlord-match'
 import { DIFFICULTY_DESC, type Difficulty } from '../modes/Roguelike/roguelike-run'
 import { getGeneralPool, getPoolPreference, setPoolPreference, type GeneralPoolVersion } from '../engine/generals'
@@ -23,12 +23,13 @@ const MODE_CARDS: { mode: GameMode; name: string; meta: string }[] = [
     { mode: GameMode.HUANLE_SHUANG, name: '欢乐成双', meta: '2v2' },
     { mode: GameMode.CLASSIC, name: '统率三军', meta: '3v3' },
     { mode: GameMode.FOUR_VS_FOUR, name: '王者之战', meta: '4v4' },
+    { mode: GameMode.BLOODY_BATTLE, name: '血战到底', meta: '8人双阵营' },
 ]
 
 function getModePreference(): GameMode {
     try {
         const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(MODE_KEY) : null
-        if (stored === GameMode.DOUDIZHU || stored === GameMode.HUANLE_SHUANG || stored === GameMode.FOUR_VS_FOUR || stored === GameMode.CLASSIC) {
+        if (stored === GameMode.DOUDIZHU || stored === GameMode.HUANLE_SHUANG || stored === GameMode.FOUR_VS_FOUR || stored === GameMode.BLOODY_BATTLE || stored === GameMode.CLASSIC) {
             return stored
         }
     } catch {
@@ -212,10 +213,11 @@ export default function LobbyPage() {
         const modeName = info.mode === GameMode.DOUDIZHU ? '斗地主'
             : info.mode === GameMode.HUANLE_SHUANG ? '欢乐成双'
                 : info.mode === GameMode.FOUR_VS_FOUR ? '王者之战'
-                    : '统率三军'
+                        : info.mode === GameMode.BLOODY_BATTLE ? '血战到底'
+                            : '统率三军'
         const stage = info.phase === GamePhase.PLAYING
             ? `第 ${info.round} 回合`
-            : info.phase === GamePhase.DEPLOY ? '部署中' : '选将中'
+            : info.phase === GamePhase.DEPLOY ? '布阵中' : '选将中'
         return `${modeName}${info.hotseat ? '（本地对战）' : ''} · ${stage}`
     }
 
@@ -255,6 +257,10 @@ export default function LobbyPage() {
                 startLocalFourHotseatMatch(seed, skillLimitRule, weaponEnhance, poolVersion)
                 return
             }
+            if (mode === GameMode.BLOODY_BATTLE) {
+                startLocalBloodyHotseatMatch(seed, skillLimitRule, weaponEnhance, poolVersion)
+                return
+            }
             startLocalHotseatMatch(seed, skillLimitRule, weaponEnhance)
             return
         }
@@ -277,6 +283,13 @@ export default function LobbyPage() {
                 : side === 'warm' ? Faction.WARM
                     : (Math.random() < 0.5 ? Faction.COOL : Faction.WARM)
             startLocalFourMatch(faction, seed, skillLimitRule, weaponEnhance, poolVersion)
+            return
+        }
+        if (mode === GameMode.BLOODY_BATTLE) {
+            const faction = side === 'cool' ? Faction.COOL
+                : side === 'warm' ? Faction.WARM
+                    : (Math.random() < 0.5 ? Faction.COOL : Faction.WARM)
+            startLocalBloodyMatch(faction, seed, skillLimitRule, weaponEnhance, poolVersion)
             return
         }
         const faction = side === 'cool' ? Faction.COOL
@@ -307,7 +320,7 @@ export default function LobbyPage() {
                 { value: 'warm', label: '执暖 2·3 号位' },
                 { value: 'hotseat', label: '本地对战' },
             ]
-            : mode === GameMode.FOUR_VS_FOUR
+            : mode === GameMode.FOUR_VS_FOUR || mode === GameMode.BLOODY_BATTLE
                 ? [
                     { value: 'random', label: '随机' },
                     { value: 'cool', label: '执冷' },

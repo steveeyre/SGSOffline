@@ -1,0 +1,550 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "0d3096a297b729fc9b2ac94f1e51e25555dee7a377b2932cc3c354ec7933e3c0",
+  "group": {
+    "id": "liuzhang_mou",
+    "name": "谋刘璋",
+    "family": "刘璋",
+    "primaryId": "liuzhang_mou",
+    "memberIds": [
+      "liuzhang_mou"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "54e5ad71827967c763216db406b353ac3040e382354af2d535b31caf4fc933d5",
+      "general": {
+        "id": "liuzhang_mou",
+        "name": "谋刘璋",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "谋",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "团队保护",
+        "tags": [
+          "给牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "liuzhang_mou_jutu",
+          "name": "据土",
+          "description": "①若你手牌数大于体力值，当你受到伤害时，你可以弃置一张红色牌防止该伤害；②每回合结束时，若你本回合未受到过伤害且手牌数小于等于体力值，你可以摸两张牌。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/liuzhang-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-12.ts",
+                "count": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "liuzhang_mou_renshan",
+          "name": "仁善",
+          "description": "每回合限X次，你可以交给一名手牌数不大于你的其他角色一张牌（X为你的体力值）。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/liuzhang-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-12.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 2,
+        "aiRefs": 2,
+        "checkRefs": 6,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-policy.ts",
+            "count": 2
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-12.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuzhang_mou_jutu-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "据土",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuzhang_mou_jutu-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "据土",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuzhang_mou_jutu-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "据土",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuzhang_mou_jutu-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "据土",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuzhang_mou_jutu-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "据土",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuzhang_mou_renshan-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "仁善",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liuzhang_mou_renshan-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "仁善",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 11,
+      "reviewReasons": [
+        "变体（谋）"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 团队保护」归类是否符合你的操作口径？",
+        "变体：未找到同名基武将；确认把「刘璋」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "liuzhang_mou_jutu",
+      "name": "据土",
+      "variants": [
+        {
+          "id": "liuzhang_mou_jutu",
+          "name": "据土",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "①若你手牌数大于体力值，当你受到伤害时，你可以弃置一张红色牌防止该伤害；②每回合结束时，若你本回合未受到过伤害且手牌数小于等于体力值，你可以摸两张牌。"
+          ],
+          "owners": [
+            {
+              "id": "liuzhang_mou",
+              "name": "谋刘璋"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/liuzhang-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-12.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "liuzhang_mou_renshan",
+      "name": "仁善",
+      "variants": [
+        {
+          "id": "liuzhang_mou_renshan",
+          "name": "仁善",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "每回合限X次，你可以交给一名手牌数不大于你的其他角色一张牌（X为你的体力值）。"
+          ],
+          "owners": [
+            {
+              "id": "liuzhang_mou",
+              "name": "谋刘璋"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/liuzhang-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-12.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋刘璋"
+      ]
+    },
+    {
+      "id": "liuzhang_mou_jutu-damage",
+      "category": "时机",
+      "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+      "skill": "据土",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋刘璋"
+      ]
+    },
+    {
+      "id": "liuzhang_mou_jutu-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "据土",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋刘璋"
+      ]
+    },
+    {
+      "id": "liuzhang_mou_jutu-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "据土",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋刘璋"
+      ]
+    },
+    {
+      "id": "liuzhang_mou_jutu-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "据土",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋刘璋"
+      ]
+    },
+    {
+      "id": "liuzhang_mou_jutu-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "据土",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋刘璋"
+      ]
+    },
+    {
+      "id": "liuzhang_mou_renshan-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "仁善",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋刘璋"
+      ]
+    },
+    {
+      "id": "liuzhang_mou_renshan-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "仁善",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋刘璋"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "卖血安全线",
+      "skill": "据土",
+      "text": "「据土」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "代价取舍",
+      "skill": "据土",
+      "text": "「据土」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "给牌目标",
+      "skill": "仁善",
+      "text": "「仁善」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "发动时机",
+      "skill": "仁善",
+      "text": "「仁善」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「据土」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「据土」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「仁善」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「仁善」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "retain-defense",
+    "control-disrupt",
+    "hand-management",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "liuzhang_mou",
+      "name": "谋刘璋",
+      "memberIds": [
+        "liuzhang_mou"
+      ]
+    }
+  ],
+  "reviewScore": 11,
+  "reviewReasons": [
+    "变体（谋）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

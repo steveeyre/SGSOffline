@@ -235,6 +235,8 @@ export function finishTurnTail(state: GameState): void {
         general.yinglueDiscardPenalty = undefined
         // 流矢②（曹性）：本回合的手牌上限-1 只在本回合有效
         general.liushiTurnPenalty = undefined
+        // 严教（张昌蒲）：本回合的手牌上限-1 只在本回合有效
+        general.zhangchangpuTurnPenalty = undefined
         // 将驰（界曹彰）/ 陷阵（界高顺）：「本回合【杀】不计入手牌上限」只在本回合有效。
         // 回合开始才清会让它在其他角色的回合里继续生效（穆荫会拿它比较全场手牌上限）
         general.slashNotInHandLimit = false

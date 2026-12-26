@@ -88,6 +88,7 @@ npm run check:affected                                                          
 
 ## 相关文档
 
+- 技能规则审计（检测器 A/B/C/D 判据、命令与修复流水线）：[test-skill-audit.md](test-skill-audit.md)
 - 工程结构与检查命令：[arch-overview.md](arch-overview.md)
 - 自对弈验证与回归节奏：[test-selfplay.md](test-selfplay.md)
 - 决策 A/B：[test-decision-ab.md](test-decision-ab.md)

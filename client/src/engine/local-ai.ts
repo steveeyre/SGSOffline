@@ -22,10 +22,10 @@ import {
 import { xiaofanCardUsable } from './game-actions/xiaofan-usable'
 import { DiscardTrace } from './local-ai-play'
 import { aiState } from './local-ai-state'
-import { getActiveGeneral, checkGameOver, getAttackRange, getHandLimit } from './game-state'
+import { controlsGeneral, getActiveGeneral, checkGameOver, getAttackRange, getHandLimit } from './game-state'
 import { isLordRole } from './lord-role'
 import { getGeneralById, getSkillDefById, skillBaseId, skillMatches } from './generals'
-import { canPlayAsNegate, canUseChengqiAsNegate, isBlackCard, isDodgeCard, isPeachCard, isRedCard, isSlashCard } from './card-utils'
+import { canPlayAsNegate, canUseChengqiAsNegate, canUseGuojiaSpLunshiAsNegate, isBlackCard, isDodgeCard, isPeachCard, isRedCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { targetedThisTurn } from './game-actions/target-registry'
 import { canResetChainTarget, slashIgnoresQuota, wineUsableThisTurn } from './game-actions/base'
@@ -40,6 +40,7 @@ import {
     pingjianVisitorSkills,
 } from './game-actions'
 import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
+import { aiChooseBloodyActor } from '../modes/BloodyBattle/bloody-actor'
 import { slashMaxTargets } from './game-actions/card-play'
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
@@ -1035,6 +1036,16 @@ export const SKILL_SCORE: Record<string, number> = {
     zhaoyun_mou_longdan: 16, zhaoyun_mou_jizhu: 14,
     yangwan_youyan: 14, yangwan_zhuihuan: 12,
     yangwan_mou_mingxuan: 12, yangwan_mou_xianchou: 14,
+    shixie_bili: 10, shixie_lixia: 14, shixie_xiuwen: 8,
+    guojia_sp_xianmou: 14, guojia_sp_lunshi: 14, guojia_sp_yiji: 10,
+    liuxie_zhuiting: 8, sunjian_polu: 10,
+    caojie_jie_shouxi: 16, caojie_jie_huimin: 14,
+    sunluyu_sp_meibu: 12, sunluyu_sp_mumu: 14, sunluyu_sp_zhixi: 10,
+    chentai_jiuxian: 16, chentai_chenyong: 14,
+    dongyuan_hexu: 8, dongyuan_zeguang: 12, dongyuan_chengen: 12,
+    zhangchangpu_yanjiao: 16, zhangchangpu_shenshen: 14,
+    masu_mou_chengce: 16, masu_mou_xinzhan: 14,
+    huangyueying_mou_lixian: 14, huangyueying_mou_bingcai: 12,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */
@@ -2085,21 +2096,24 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
     if (state.negateWindow) {
         const nw = state.negateWindow
         if (nw.passedPlayerIds?.includes(playerId)) return false
-        const ownIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive)
+        const ownIndex = state.generals.findIndex((g) => g.alive && controlsGeneral(state, playerId, g))
         const negateTeam = negateOptions(state, playerId)
         const negateOwner = negateTeam[0]
         // 穷途（闪张郃）：群势力、本回合未发动时可不打实体牌，视为使用【无懈可击】
-        const qiongtuIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive
+        const qiongtuIndex = state.generals.findIndex((g) => controlsGeneral(state, playerId, g) && g.alive
             && knowsSkill(g, 'zhanghe_shan_qiongtu')
             && skillKingdomAllowed(g, 'zhanghe_shan_qiongtu')
             && g.qiongtuTurn !== state.turnSerial)
         // 承启（族钟繇）：两张手牌当【无懈可击】，是实体无懈 / 穷途之后的替代响应
-        const chengqiIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive
+        const chengqiIndex = state.generals.findIndex((g) => controlsGeneral(state, playerId, g) && g.alive
             && knowsSkill(g, 'zhongyao_zu_chengqi') && canUseChengqiAsNegate(g))
+        // 论世（SP郭嘉）：黑红手牌数相等时，一张手牌当不可响应无懈
+        const lunshiIndex = state.generals.findIndex((g) => controlsGeneral(state, playerId, g) && g.alive
+            && knowsSkill(g, 'guojia_sp_lunshi') && canUseGuojiaSpLunshiAsNegate(state, g))
         // 盟谟（SP鲁肃）：无懈窗口里弃至等量、视为无懈并交换手牌与装备区。
         // 它不白给——换来的牌可能更差，所以这里按牌价算净差，只选「换过来更值钱」的对象。
         // 不能接着上一条【盟谟】再报一次（原因见 mengmoChainBlocked）。
-        const mengmoIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive
+        const mengmoIndex = state.generals.findIndex((g) => controlsGeneral(state, playerId, g) && g.alive
             && knowsSkill(g, 'lusu_sp_mengmo') && g.hand.length > 0 && !mengmoChainBlocked(state))
         const mengmoPick = mengmoIndex >= 0 ? bestMengmoPartner(state, mengmoIndex) : undefined
         const target = state.generals[nw.trickTargetIndex]
@@ -2313,6 +2327,25 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
                 return true
             }
         }
+        // 论世（SP郭嘉）：不可响应的虚拟无懈，付一张最便宜的手牌
+        if (lunshiIndex >= 0 && negateValue >= negateThreshold) {
+            const lsGeneral = state.generals[lunshiIndex]
+            const lsCard = [...lsGeneral.hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+            if (lsCard) {
+                const lunshiResult = handleNegateRespond(state, playerId, {
+                    generalIndex: lunshiIndex,
+                    skillId: 'guojia_sp_lunshi',
+                    cardId: lsCard.id,
+                })
+                if (!lunshiResult || !('error' in lunshiResult)) {
+                    endDecision(dc, 'negate', 'negate:play', [], {
+                        negateValue, threshold: negateThreshold, trick: name,
+                    })
+                    writeNegateTrace('play')
+                    return true
+                }
+            }
+        }
         // 盟谟（SP鲁肃）：不花无懈牌，代价是把手牌与装备区跟人换一遍。要求换过来的牌更值钱。
         if (mengmoIndex >= 0 && mengmoPick && mengmoPick.gain >= 20 && negateValue >= negateThreshold) {
             const mengmoResult = handleNegateRespond(state, playerId, {
@@ -2356,8 +2389,13 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         return aiRespond(state, playerId)
     }
 
-    // 斗地主/欢乐成双/4v4/爬塔没有统率三军的行动单元概念，直接由座次轮转
-    if (!isSpireVariant(state.variant)
+    // 血战到底：没有统率行动单元；等待选角时由本方 AI 选一名未行动角色，选完再出牌
+    if (state.mode === GameMode.BLOODY_BATTLE) {
+        if (state.bloodyBattle?.waitingActorSide) {
+            if (aiChooseBloodyActor(state, playerId)) return true
+            return false
+        }
+    } else if (!isSpireVariant(state.variant)
         && state.mode !== GameMode.DOUDIZHU && state.mode !== GameMode.HUANLE_SHUANG
         && state.mode !== GameMode.FOUR_VS_FOUR
         && aiChooseUnit(state, playerId)) return true

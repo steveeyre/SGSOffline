@@ -706,11 +706,11 @@
         rgba(232, 192, 90, 0.55) 72%,
         rgba(201, 162, 83, 0.14) 100%) border-box;
     background-size: 220% 100%;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask: linear-gradient(var(--ink-950) 0 0) content-box, linear-gradient(var(--ink-950) 0 0);
     -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(var(--ink-950) 0 0) content-box, linear-gradient(var(--ink-950) 0 0);
     mask-composite: exclude;
-    animation: generalPickGoldFlow 2.4s linear infinite;
+    animation: generalPickGoldFlow var(--t9) linear infinite;
 }
 @keyframes generalPickGoldFlow {
     from { background-position: 100% 0; }

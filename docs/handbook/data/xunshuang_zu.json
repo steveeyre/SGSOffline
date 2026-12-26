@@ -1,0 +1,703 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "4d89ba8d16461af7ad46a45f230c433f96c0a81a9c01a044c1d5b35a1573ae06",
+  "group": {
+    "id": "xunshuang_zu",
+    "name": "族荀爽",
+    "family": "荀爽",
+    "primaryId": "xunshuang_zu",
+    "memberIds": [
+      "xunshuang_zu"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "163c3d380f7a8ae5cf7187506bf826129358886daab86a1e827c7ed8b7835ee1",
+      "general": {
+        "id": "xunshuang_zu",
+        "name": "族荀爽",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "族",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "多摸牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "xunshuang_zu_banji",
+          "name": "佯疾",
+          "description": "准备阶段，或你已损体力值变化过的阶段结束时，你可以使用一张牌。若此牌未造成伤害，你可以将一张牌当做【乐不思蜀】对当前回合角色使用。",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
+                "count": 3
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-phase.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xunshuang_zu_dandao",
+          "name": "耽道",
+          "description": "锁定技，每名角色首次判定后，你的体力上限 +1。",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/judge-extra-hooks.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xunshuang_zu_qingli",
+          "name": "清励",
+          "description": "锁定技，每回合结束时，你将手牌摸至已损失体力值（至多摸至 5）。",
+          "type": "locked",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xunshuang_zu_daojie",
+          "name": "蹈节",
+          "description": "锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去 1 点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-phase.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 2,
+        "aiRefs": 0,
+        "checkRefs": 7,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-damage.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defs.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-phase.ts",
+            "count": 4
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshuang_zu_banji-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "佯疾",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshuang_zu_dandao-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "耽道",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshuang_zu_dandao-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "耽道",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshuang_zu_dandao-judge-flow",
+          "category": "结算",
+          "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+          "skill": "耽道",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshuang_zu_qingli-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "清励",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshuang_zu_qingli-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "清励",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshuang_zu_daojie-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "蹈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshuang_zu_daojie-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "蹈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 17,
+      "reviewReasons": [
+        "变体（族）"
+      ],
+      "reviewQuestions": [
+        "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
+        "变体：未找到同名基武将；确认把「荀爽」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "xunshuang_zu_banji",
+      "name": "佯疾",
+      "variants": [
+        {
+          "id": "xunshuang_zu_banji",
+          "name": "佯疾",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "准备阶段，或你已损体力值变化过的阶段结束时，你可以使用一张牌。若此牌未造成伤害，你可以将一张牌当做【乐不思蜀】对当前回合角色使用。"
+          ],
+          "owners": [
+            {
+              "id": "xunshuang_zu",
+              "name": "族荀爽"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
+                "count": 3
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-phase.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xunshuang_zu_dandao",
+      "name": "耽道",
+      "variants": [
+        {
+          "id": "xunshuang_zu_dandao",
+          "name": "耽道",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，每名角色首次判定后，你的体力上限 +1。"
+          ],
+          "owners": [
+            {
+              "id": "xunshuang_zu",
+              "name": "族荀爽"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/judge-extra-hooks.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xunshuang_zu_qingli",
+      "name": "清励",
+      "variants": [
+        {
+          "id": "xunshuang_zu_qingli",
+          "name": "清励",
+          "type": "locked",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，每回合结束时，你将手牌摸至已损失体力值（至多摸至 5）。"
+          ],
+          "owners": [
+            {
+              "id": "xunshuang_zu",
+              "name": "族荀爽"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xunshuang_zu_daojie",
+      "name": "蹈节",
+      "variants": [
+        {
+          "id": "xunshuang_zu_daojie",
+          "name": "蹈节",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去 1 点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。"
+          ],
+          "owners": [
+            {
+              "id": "xunshuang_zu",
+              "name": "族荀爽"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-phase.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    },
+    {
+      "id": "xunshuang_zu_banji-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "佯疾",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    },
+    {
+      "id": "xunshuang_zu_dandao-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "耽道",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    },
+    {
+      "id": "xunshuang_zu_dandao-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "耽道",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    },
+    {
+      "id": "xunshuang_zu_dandao-judge-flow",
+      "category": "结算",
+      "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+      "skill": "耽道",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    },
+    {
+      "id": "xunshuang_zu_qingli-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "清励",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    },
+    {
+      "id": "xunshuang_zu_qingli-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "清励",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    },
+    {
+      "id": "xunshuang_zu_daojie-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "蹈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    },
+    {
+      "id": "xunshuang_zu_daojie-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "蹈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀爽"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "使用时机",
+      "skill": "耽道",
+      "text": "「耽道」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "卖血安全线",
+      "skill": "蹈节",
+      "text": "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「耽道」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "control-disrupt",
+    "card-economy",
+    "trick-usage",
+    "delayed-judge",
+    "healing-survival",
+    "hurt-gain",
+    "action-ordering",
+    "endgame-lethal",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "xunshuang_zu",
+      "name": "族荀爽",
+      "memberIds": [
+        "xunshuang_zu"
+      ]
+    }
+  ],
+  "reviewScore": 17,
+  "reviewReasons": [
+    "变体（族）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

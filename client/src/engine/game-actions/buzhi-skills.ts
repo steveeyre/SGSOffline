@@ -23,7 +23,8 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
 import { currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral } from './base'
-import { askChooseTarget, dealDamage, drawForGeneral, loseHp, registerDamageHook, registerDamageInterceptHook, removeCardFromHandOrEquip } from './damage'
+import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage';
+import { registerDamageHook, registerDamageInterceptHook } from './damage-hook-registry';
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { askPickCard } from './skill-primitives'
 

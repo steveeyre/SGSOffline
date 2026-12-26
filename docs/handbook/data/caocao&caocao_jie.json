@@ -1,0 +1,1610 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "454dfca3f5e9ada6fdedac713efef095db3ca5c7304ad0aa84a917d7f19b9878",
+  "group": {
+    "id": "caocao",
+    "name": "曹操 / 界曹操",
+    "family": "曹操",
+    "primaryId": "caocao",
+    "memberIds": [
+      "caocao",
+      "caocao_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "098e50ad62b047fc087844f1f8b5b12c8826ca192795f746295fee7b2ae27e0d",
+      "general": {
+        "id": "caocao",
+        "name": "曹操",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "classic2013"
+      ],
+      "skills": [
+        {
+          "id": "caocao_jianxiong",
+          "name": "奸雄",
+          "description": "你受到伤害后，可获得造成此伤害的牌。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 10,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 10,
+            "aiRefs": 6,
+            "checkRefs": 26,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caoying-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shefu.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-liuqi-sp.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_limited-offer-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_media-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caocao_hengshuo",
+          "name": "横槊",
+          "description": "主公技，准备阶段，你可以对一名魏势力角色使用一张无距离限制的【杀】",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": true,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 22,
+        "aiRefs": 2,
+        "checkRefs": 2031,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 8
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 12
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_bug-report-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 103
+          },
+          {
+            "file": "checks/engine/_checks-ai-legality.ts",
+            "count": 23
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 191
+          },
+          {
+            "file": "checks/engine/_checks-b22.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-b23.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-bianyue.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-1221.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-brawl-active.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-card.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-damage.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defs.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jianxiong-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "奸雄",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_hengshuo-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "横槊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_hengshuo-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "横槊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_hengshuo-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "横槊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "ef532fe86673d855d31a50ca135ffa3b8e32e055ccd8821cebf1beff3af6bc1c",
+      "general": {
+        "id": "caocao_jie",
+        "name": "界曹操",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "界",
+        "baseGeneralId": "caocao",
+        "baseGeneralName": "曹操"
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "balance",
+        "balance_ext",
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "caocao_jie_jianxiong",
+          "name": "奸雄",
+          "description": "当你受到伤害后，你可以获得对你造成伤害的牌和一张本回合进入弃牌堆的牌。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": "caocao_jianxiong",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 14,
+            "baseOnlyImplRefs": 10,
+            "implRefs": 24,
+            "aiRefs": 11,
+            "checkRefs": 32,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caoying-skills.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-shefu.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-liuqi-sp.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_limited-offer-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_media-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caocao_jie_qingzheng",
+          "name": "清正",
+          "description": "出牌阶段开始时，你可以弃置手牌中一种花色的所有牌，并观看一名有手牌的其他角色的手牌，弃置其中一种花色的所有牌，若其被弃置的牌数小于你弃置的牌数，你对其造成1点伤害。",
+          "type": "passive",
+          "trigger": "on_action_start",
+          "commanderOnly": false,
+          "baseSkillId": "caocao_qingzheng",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 13,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 13,
+            "aiRefs": 3,
+            "checkRefs": 15,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 7
+              },
+              {
+                "file": "src/engine/game-actions/skill-hooks.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/caomao-sp-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-caomao-sp.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/HappyPair/_checks-pair.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caocao_jie_shuzhi",
+          "name": "述志",
+          "description": "游戏开始时，你将【清正】或【奸雄】之一修改为限定技。",
+          "type": "passive",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "baseSkillId": "caocao_shuzhi",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/setup.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-common.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/HappyPair/_checks-pair.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caocao_jie_hengshuo",
+          "name": "横槊",
+          "description": "主公技，准备阶段，你可以对一名魏势力角色使用一张无距离限制的【杀】",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": true,
+          "baseSkillId": "caocao_hengshuo",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 6,
+            "aiRefs": 2,
+            "checkRefs": 8,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 14,
+        "aiRefs": 2,
+        "checkRefs": 21,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 8
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 4
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-treasures.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_skill-confirm-policy.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/HappyPair/_checks-pair.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/_checks-oddity.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/repo/_media-check.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_jianxiong-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "奸雄",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_qingzheng-trigger",
+          "category": "时机",
+          "text": "触发时机 on_action_start：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "清正",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_qingzheng-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "清正",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_qingzheng-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "清正",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_shuzhi-trigger",
+          "category": "时机",
+          "text": "触发时机 on_game_start：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "述志",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_shuzhi-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "述志",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_shuzhi-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "述志",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_hengshuo-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "横槊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_hengshuo-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "横槊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caocao_jie_hengshuo-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "横槊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 19,
+      "reviewReasons": [
+        "变体（界）",
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "变体：确认与基武将「曹操」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "caocao_jianxiong",
+      "name": "奸雄",
+      "variants": [
+        {
+          "id": "caocao_jianxiong",
+          "name": "奸雄",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "你受到伤害后，可获得造成此伤害的牌。"
+          ],
+          "owners": [
+            {
+              "id": "caocao",
+              "name": "曹操"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 10,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 10,
+            "aiRefs": 6,
+            "checkRefs": 26,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caoying-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shefu.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-liuqi-sp.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_limited-offer-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_media-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caocao_jie_jianxiong",
+          "name": "奸雄",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你受到伤害后，你可以获得对你造成伤害的牌和一张本回合进入弃牌堆的牌。"
+          ],
+          "owners": [
+            {
+              "id": "caocao_jie",
+              "name": "界曹操"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 14,
+            "baseOnlyImplRefs": 10,
+            "implRefs": 24,
+            "aiRefs": 11,
+            "checkRefs": 32,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caoying-skills.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-shefu.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-liuqi-sp.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_limited-offer-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_media-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caocao_hengshuo",
+      "name": "横槊",
+      "variants": [
+        {
+          "id": "caocao_hengshuo",
+          "name": "横槊",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": true,
+          "descriptions": [
+            "主公技，准备阶段，你可以对一名魏势力角色使用一张无距离限制的【杀】"
+          ],
+          "owners": [
+            {
+              "id": "caocao",
+              "name": "曹操"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caocao_jie_hengshuo",
+          "name": "横槊",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": true,
+          "descriptions": [
+            "主公技，准备阶段，你可以对一名魏势力角色使用一张无距离限制的【杀】"
+          ],
+          "owners": [
+            {
+              "id": "caocao_jie",
+              "name": "界曹操"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 6,
+            "aiRefs": 2,
+            "checkRefs": 8,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caocao_qingzheng",
+      "name": "清正",
+      "variants": [
+        {
+          "id": "caocao_jie_qingzheng",
+          "name": "清正",
+          "type": "passive",
+          "trigger": "on_action_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段开始时，你可以弃置手牌中一种花色的所有牌，并观看一名有手牌的其他角色的手牌，弃置其中一种花色的所有牌，若其被弃置的牌数小于你弃置的牌数，你对其造成1点伤害。"
+          ],
+          "owners": [
+            {
+              "id": "caocao_jie",
+              "name": "界曹操"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 13,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 13,
+            "aiRefs": 3,
+            "checkRefs": 15,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 7
+              },
+              {
+                "file": "src/engine/game-actions/skill-hooks.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/caomao-sp-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-caomao-sp.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/HappyPair/_checks-pair.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caocao_shuzhi",
+      "name": "述志",
+      "variants": [
+        {
+          "id": "caocao_jie_shuzhi",
+          "name": "述志",
+          "type": "passive",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "游戏开始时，你将【清正】或【奸雄】之一修改为限定技。"
+          ],
+          "owners": [
+            {
+              "id": "caocao_jie",
+              "name": "界曹操"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/setup.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-common.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/HappyPair/_checks-pair.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹操",
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_jianxiong-damage",
+      "category": "时机",
+      "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+      "skill": "奸雄",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹操",
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_hengshuo-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "横槊",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹操",
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_hengshuo-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "横槊",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹操",
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_hengshuo-commander",
+      "category": "模式",
+      "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+      "skill": "横槊",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹操",
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_jie_qingzheng-trigger",
+      "category": "时机",
+      "text": "触发时机 on_action_start：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "清正",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_jie_qingzheng-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "清正",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_jie_qingzheng-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "清正",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_jie_shuzhi-trigger",
+      "category": "时机",
+      "text": "触发时机 on_game_start：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "述志",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_jie_shuzhi-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "述志",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界曹操"
+      ]
+    },
+    {
+      "id": "caocao_jie_shuzhi-limited",
+      "category": "次数",
+      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+      "skill": "述志",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界曹操"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「奸雄」上的文本/数值不同（涉及 曹操、界曹操）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "卖血安全线",
+      "skill": "奸雄",
+      "text": "「奸雄」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "清正",
+      "text": "「清正」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "使用时机",
+      "skill": "述志",
+      "text": "「述志」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「奸雄」上的文本/数值不同（涉及 曹操、界曹操）：哪些操作可共用、哪些必须按形态分开？",
+    "「奸雄」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「清正」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「述志」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  ],
+  "commonTopicIds": [
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "slash-hit",
+    "equipment-range",
+    "hand-management",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "mode-commander",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "caocao",
+      "name": "曹操 / 界曹操",
+      "memberIds": [
+        "caocao",
+        "caocao_jie"
+      ]
+    }
+  ],
+  "reviewScore": 19,
+  "reviewReasons": [
+    "主公技模式差异",
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

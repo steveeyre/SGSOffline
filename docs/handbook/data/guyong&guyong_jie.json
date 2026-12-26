@@ -1,0 +1,932 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "c19764fc88195a2b35861d2799ef088eb6e3ddb9d027bf6ebe49aece66bbf871",
+  "group": {
+    "id": "guyong",
+    "name": "顾雍 / 界顾雍",
+    "family": "顾雍",
+    "primaryId": "guyong",
+    "memberIds": [
+      "guyong",
+      "guyong_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "cbc8b90c027e14e499a4987f3e107c1307cc7008198eb2892bd23de1d26cb7f9",
+      "general": {
+        "id": "guyong",
+        "name": "顾雍",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "利用废牌",
+        "tags": []
+      },
+      "pools": [
+        "balance",
+        "balance_ext"
+      ],
+      "skills": [
+        {
+          "id": "guyong_shenxing",
+          "name": "慎行",
+          "description": "出牌阶段，你可以弃置两张牌，然后摸一张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 3,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "guyong_bingyi",
+          "name": "秉壹",
+          "description": "结束阶段，你可以展示所有手牌。若你的手牌颜色均相同，你令至多等同于你手牌数名角色各摸一张牌。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 2,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 4,
+        "aiRefs": 2,
+        "checkRefs": 13,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 12
+          },
+          {
+            "file": "checks/engine/_checks-skills-3.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guyong_shenxing-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "慎行",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guyong_shenxing-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "慎行",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guyong_bingyi-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "秉壹",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 4,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「牌差 / 利用废牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "a326ce8c5bae8721152cce02394c343265f57375d42c6f26cd0491d10a84b6ef",
+      "general": {
+        "id": "guyong_jie",
+        "name": "界顾雍",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "界",
+        "baseGeneralId": "guyong",
+        "baseGeneralName": "顾雍"
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "主动补牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "guyong_jie_shenxing",
+          "name": "慎行",
+          "description": "出牌阶段，你可以弃置两张牌，摸一张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": "guyong_shenxing",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 8,
+            "aiRefs": 7,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "guyong_jie_bingyi",
+          "name": "秉壹",
+          "description": "每阶段限一次，当你的牌因弃置而置入弃牌堆后，你可以展示所有手牌，若这些牌颜色均相同，你与至多手牌数名角色各摸一张牌。",
+          "type": "passive",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "baseSkillId": "guyong_bingyi",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 6,
+            "implRefs": 14,
+            "aiRefs": 4,
+            "checkRefs": 14,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 12
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 2,
+        "checkRefs": 10,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-3.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/repo/_media-check.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guyong_jie_shenxing-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "慎行",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guyong_jie_shenxing-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "慎行",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guyong_jie_bingyi-trigger",
+          "category": "时机",
+          "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "秉壹",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guyong_jie_bingyi-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "秉壹",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guyong_jie_bingyi-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "秉壹",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "变体（界）"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
+        "变体：确认与基武将「顾雍」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "guyong_shenxing",
+      "name": "慎行",
+      "variants": [
+        {
+          "id": "guyong_jie_shenxing",
+          "name": "慎行",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段，你可以弃置两张牌，摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "guyong_jie",
+              "name": "界顾雍"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 8,
+            "aiRefs": 7,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "guyong_shenxing",
+          "name": "慎行",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段，你可以弃置两张牌，然后摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "guyong",
+              "name": "顾雍"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 3,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "guyong_bingyi",
+      "name": "秉壹",
+      "variants": [
+        {
+          "id": "guyong_bingyi",
+          "name": "秉壹",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "结束阶段，你可以展示所有手牌。若你的手牌颜色均相同，你令至多等同于你手牌数名角色各摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "guyong",
+              "name": "顾雍"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 2,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "guyong_jie_bingyi",
+          "name": "秉壹",
+          "type": "passive",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "descriptions": [
+            "每阶段限一次，当你的牌因弃置而置入弃牌堆后，你可以展示所有手牌，若这些牌颜色均相同，你与至多手牌数名角色各摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "guyong_jie",
+              "name": "界顾雍"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 6,
+            "implRefs": 14,
+            "aiRefs": 4,
+            "checkRefs": 14,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3.ts",
+                "count": 12
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "顾雍"
+      ]
+    },
+    {
+      "id": "guyong_shenxing-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "慎行",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "顾雍",
+        "界顾雍"
+      ]
+    },
+    {
+      "id": "guyong_shenxing-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "慎行",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "顾雍",
+        "界顾雍"
+      ]
+    },
+    {
+      "id": "guyong_bingyi-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "秉壹",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "顾雍"
+      ]
+    },
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界顾雍"
+      ]
+    },
+    {
+      "id": "guyong_jie_bingyi-trigger",
+      "category": "时机",
+      "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "秉壹",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界顾雍"
+      ]
+    },
+    {
+      "id": "guyong_jie_bingyi-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "秉壹",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界顾雍"
+      ]
+    },
+    {
+      "id": "guyong_jie_bingyi-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "秉壹",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界顾雍"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「慎行、秉壹」上的文本/数值不同（涉及 界顾雍、顾雍）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "慎行",
+      "text": "「慎行」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "慎行",
+      "text": "「慎行」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "使用时机",
+      "skill": "秉壹",
+      "text": "「秉壹」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-5",
+      "kind": "代价取舍",
+      "skill": "秉壹",
+      "text": "「秉壹」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「慎行、秉壹」上的文本/数值不同（涉及 界顾雍、顾雍）：哪些操作可共用、哪些必须按形态分开？",
+    "「慎行」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「慎行」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「秉壹」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「秉壹」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "control-disrupt",
+    "card-economy",
+    "hand-management",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "guyong",
+      "name": "顾雍 / 界顾雍",
+      "memberIds": [
+        "guyong",
+        "guyong_jie"
+      ]
+    }
+  ],
+  "reviewScore": 9,
+  "reviewReasons": [
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

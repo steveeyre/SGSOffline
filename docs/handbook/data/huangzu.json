@@ -1,0 +1,478 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "64c8951202e828e9a13d45c48f19de1335d8ea302cea4dae5c424aab45b77ef5",
+  "group": {
+    "id": "huangzu",
+    "name": "黄祖",
+    "family": "黄祖",
+    "primaryId": "huangzu",
+    "memberIds": [
+      "huangzu"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "91a4270e1ab7c557757c619b3d5bae56973395fd277c519b699af7769522a96e",
+      "general": {
+        "id": "huangzu",
+        "name": "黄祖",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "菜刀",
+        "sub": "强中",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "huangzu_chizhang",
+          "name": "鸱张",
+          "description": "你使用伤害类卡牌无距离限制。当你使用手牌中除闪电外的伤害类卡牌指定目标后，你可以弃置若干张手牌，令其他角色不能使用或者打出与你以此法弃置牌颜色相同的牌响应此牌。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "huangzu_duanyang",
+          "name": "断鞅",
+          "description": "每回合限一次，当你不因使用失去手牌后，你可以将其中随机一张【杀】置于武将牌上，并于本阶段结束时使用之（无次数限制）；当你以此法使用【杀】造成伤害后，你可以重铸受伤角色区域里的至多两张牌，然后你摸四张牌。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 4,
+        "aiRefs": 0,
+        "checkRefs": 9,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-card.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defs.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-hand.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangzu_chizhang-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "鸱张",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangzu_chizhang-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "鸱张",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangzu_chizhang-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "鸱张",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangzu_duanyang-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "断鞅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huangzu_duanyang-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "断鞅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [
+        "长文本技能：断鞅"
+      ],
+      "reviewQuestions": [
+        "定位：按「菜刀 / 强中」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "huangzu_chizhang",
+      "name": "鸱张",
+      "variants": [
+        {
+          "id": "huangzu_chizhang",
+          "name": "鸱张",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "你使用伤害类卡牌无距离限制。当你使用手牌中除闪电外的伤害类卡牌指定目标后，你可以弃置若干张手牌，令其他角色不能使用或者打出与你以此法弃置牌颜色相同的牌响应此牌。"
+          ],
+          "owners": [
+            {
+              "id": "huangzu",
+              "name": "黄祖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "huangzu_duanyang",
+      "name": "断鞅",
+      "variants": [
+        {
+          "id": "huangzu_duanyang",
+          "name": "断鞅",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "每回合限一次，当你不因使用失去手牌后，你可以将其中随机一张【杀】置于武将牌上，并于本阶段结束时使用之（无次数限制）；当你以此法使用【杀】造成伤害后，你可以重铸受伤角色区域里的至多两张牌，然后你摸四张牌。"
+          ],
+          "owners": [
+            {
+              "id": "huangzu",
+              "name": "黄祖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄祖"
+      ]
+    },
+    {
+      "id": "huangzu_chizhang-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "鸱张",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄祖"
+      ]
+    },
+    {
+      "id": "huangzu_chizhang-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "鸱张",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄祖"
+      ]
+    },
+    {
+      "id": "huangzu_chizhang-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "鸱张",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄祖"
+      ]
+    },
+    {
+      "id": "huangzu_duanyang-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "断鞅",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄祖"
+      ]
+    },
+    {
+      "id": "huangzu_duanyang-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "断鞅",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄祖"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "代价取舍",
+      "skill": "鸱张",
+      "text": "「鸱张」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "使用时机",
+      "skill": "断鞅",
+      "text": "「断鞅」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "断鞅",
+      "text": "「断鞅」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「鸱张」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「断鞅」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「断鞅」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "slash-hit",
+    "equipment-range",
+    "delayed-judge",
+    "hand-management",
+    "hurt-gain",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "huangzu",
+      "name": "黄祖",
+      "memberIds": [
+        "huangzu"
+      ]
+    }
+  ],
+  "reviewScore": 8,
+  "reviewReasons": [
+    "长文本技能：断鞅"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

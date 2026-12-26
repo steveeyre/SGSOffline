@@ -9,7 +9,7 @@
  * - 需要写对局日志时用 `beforeAiAct` / `afterAiAct` / `onAiAction` 回调，由调用方决定记不记；
  * - 返回值只回答「这一步有没有推进」，可见性判断（新日志、新特效）留给调用方。
  */
-import { Faction, GameState, ResponseType } from 'sgsoffline-shared'
+import { Faction, GameMode, GameState, ResponseType } from 'sgsoffline-shared'
 import { addLog, checkGameOver } from './game-state'
 // 从具体子模块导入，不走 game-actions 桶文件：Worker 里的单步推进不该把整个结算入口拖进来
 import { checkAndOpenNegateWindow, processAutoExecutePending } from './game-actions/skill-core'
@@ -57,6 +57,9 @@ export function stateSignature(state: GameState): string {
         state.deck.length,
         state.discard.length,
         state.generals.map((g) => `${g.hp}/${g.hand.length}/${g.alive ? 1 : 0}`).join(','),
+        state.mode === GameMode.BLOODY_BATTLE
+            ? `${state.bloodyBattle?.waitingActorSide ?? '-'}/${state.bloodyBattle?.actedSeats.length ?? 0}/${state.bloodyBattle?.pendingReplace?.stage ?? '-'}/${state.bloodyBattle?.turnAbortedByDeath ? 1 : 0}`
+            : '-',
     ].join('|')
 }
 
@@ -79,12 +82,19 @@ function aiControlsGeneral(state: GameState, ctx: AdvanceContext, owner: { playe
     return !!aiFaction && owner.faction === aiFaction
 }
 
+/** 血战到底的替补/留牌待响应绝不能被“自动跳过”吞掉，否则座位会停在阵亡状态 */
+function isBloodyProtectedPending(state: GameState, pending: GameState['pendingResponseQueue'][number]): boolean {
+    return state.mode === GameMode.BLOODY_BATTLE
+        && (pending.type === ResponseType.BLOODY_REPLACE_GENERAL || pending.type === ResponseType.BLOODY_KEEP_HAND)
+}
+
 function noteStalledPending(state: GameState, ctx: AdvanceContext): void {
     const front = state.pendingResponseQueue[0]
     if (!front) {
         stalledPending = null
         return
     }
+    if (isBloodyProtectedPending(state, front)) return
     if (stalledPending?.pending !== front) {
         stalledPending = { pending: front, steps: 0 }
         return
@@ -182,7 +192,7 @@ export function advanceOnce(state: GameState, ctx: AdvanceContext): boolean {
                 const stuckOwner = state.generals[head.targetGeneralIndex]
                 const ownerIsAi = !stuckOwner || !stuckOwner.alive
                     || aiControlsGeneral(state, ctx, stuckOwner)
-                if (ownerIsAi) {
+                if (ownerIsAi && !isBloodyProtectedPending(state, head)) {
                     if (head.type === ResponseType.PEACH_SAVE_ASK) {
                         // 濒死询问绝不能被丢弃：按“无人救援”结算，否则该角色会以 0 体力继续行动
                         handleRespond(state, stuckOwner?.playerId ?? ctx.aiPlayerId, { action: 'skip_all' })

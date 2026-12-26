@@ -62,7 +62,8 @@ import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import { applyIronChainHooks, applyNegateResolvedHooks, applySlashDodgedHooks, applySlashPreHooks } from '../rule-hooks'
 import { continueJudgePhase, continueTurnFromJudge, continueFromPrepPhase, findJudgeIntervenor, judgeInterveneSkillName, finishTurn, continueDelayedTrickJudge, beginActionPhase, beginExtraActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, finishDrawPhaseAfterXunxun, proceedAfterShuomeng, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, notifyDrawPhaseSkipped, enterDiscardPhaseOrSkip, enterDiscardPhase, startJudgePhase, continueEndPhase, runTurnStart, finishDiscardPhaseTail, finishDiscardPhaseIfSettled, resumeShuomengPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, GOUDE_DRAW, KINGDOM_NAMES, applyFieldMove, baozuSkillOf, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, isWithinDistanceOne, kingdomCount, kingdomOf, lowValueCard, markCentralCard, markGoude, maybeTianfengSijian, movableFieldCards, noteCardLoss, noteFenjiActiveLoss, recoverHp, registerDiscardBatchHook, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit, zhenyuBlockedReason , hasWushuangSkill } from './base'
-import { askChooseTarget, askJiushiAfterDamage, askLuoying, askSkill, chainGeneral, checkKuanshiPrevent, checkMingzhe, dealDamage, drawForGeneral, expireXushaoJiePassive, handleDeath, loseHp, maybeHuaiyuanDeathTransfer, maybePingjian, maybeShanduanDamage, maybeShangshi, maybeWeishuDiscard, maybeZongxuan, mingdianCandidates, pingjianSkillPool, pushTongxieDamageAsk, registerDamageHook, registerDamageInterceptHook, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerChenqing, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerNishou, triggerXianfuDamage, triggerYimou, triggerZhendanDraw, type TongxieDamageQueue } from './damage'
+import { askChooseTarget, askJiushiAfterDamage, askLuoying, askSkill, chainGeneral, checkKuanshiPrevent, checkMingzhe, dealDamage, drawForGeneral, expireXushaoJiePassive, handleDeath, loseHp, maybeHuaiyuanDeathTransfer, maybePingjian, maybeShanduanDamage, maybeShangshi, maybeWeishuDiscard, maybeZongxuan, mingdianCandidates, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerChenqing, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerNishou, triggerXianfuDamage, triggerYimou, triggerZhendanDraw, type TongxieDamageQueue } from './damage';
+import { registerDamageHook, registerDamageInterceptHook } from './damage-hook-registry';
 import { askJizhiOnTrickUse, jizhiDrawOnce, triggerDamagePassiveSkills } from './damage'
 import { initDamageJudge } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -902,7 +903,7 @@ export function confirmCaseGuojiaYiji({
         targetGeneral.hand.push(...yijiCards);
         addLog(state, `【${name}】发动【遗计】，摸了 ${yijiCards.length} 张牌`);
         // 界郭嘉是「至多两张手牌」，任意手牌都能交出去；经典郭嘉只能分配刚观看的两张
-        const anyHand = hasSkill(targetGeneral, 'guojia_jie_yiji') || hasSkill(targetGeneral, 'guojia_mou_yiji')
+        const anyHand = hasSkill(targetGeneral, 'guojia_jie_yiji') || hasSkill(targetGeneral, 'guojia_mou_yiji') || hasSkill(targetGeneral, 'guojia_sp_yiji')
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_YIJI_DISTRIBUTE,
             targetGeneralIndex: state.generals.indexOf(targetGeneral),
@@ -2578,9 +2579,10 @@ export function confirmCaseCaochongChengxiang({
 }
 
 export function confirmCaseCaoruiHuituo({
-    state, targetGeneral, pending, data, ctx, action, name,
+    state, targetGeneral, pending: _pending, data: _data, ctx, action: _action, name: _name,
 }: ConfirmCaseArgs): { error: string } | void {
-    state.pendingResponseQueue.shift()
+    // 确认入口 handleSkillActivateConfirm 已先 shift 掉自身；这里再 shift 会误删紧随其后的待响应
+    // （例如血战阵亡替补、多目标锦囊的后续目标询问）
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: state.generals.indexOf(targetGeneral),

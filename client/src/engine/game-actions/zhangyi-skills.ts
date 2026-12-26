@@ -25,7 +25,8 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
 import { registerCardUsedHook } from './card-used-hooks'
-import { registerDamageHook, askChooseTarget, askSkill, drawForGeneral } from './damage'
+import { askChooseTarget, askSkill, drawForGeneral } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { hasSkill, indexOfGeneral } from './base'
 
 export const MURUI = 'zhangyi_murui'

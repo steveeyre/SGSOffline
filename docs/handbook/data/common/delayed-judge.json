@@ -1,0 +1,338 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "f5a5b6bbca1f4a9d45907b4aea016544a80d531191df4792b467db44ceca30fe",
+  "id": "delayed-judge",
+  "title": "延时锦囊与判定",
+  "summary": "延时锦囊与判定：先看判定牌/改判与下家行动收益，再决定贴谁、改不改。",
+  "rules": [
+    "乐/兵粮贴给下回合行动最痛/最依赖摸牌出牌的敌人；优先给核心而非残血无牌者。",
+    "贴之前看判定牌与改判技能：己方有改判时先算能否必中，敌方有改判时先骗/拆。",
+    "闪电只在高风险/落后搏命或己方能改判/免疫时放；不要给队友埋雷。",
+    "八卦/判定类防具按最坏结果留后路；关键判定前保留改判牌/花色。",
+    "判定牌生效后记得触发“获得判定牌”类技能；牌堆顶控制与判定顺序联动。"
+  ],
+  "checks": [
+    "为延时锦囊目标排序（核心/行动收益最高）补断言。",
+    "检查改判/判定牌获得技能的时机与所有权。"
+  ],
+  "related": [
+    {
+      "id": "caiwenji_jie",
+      "name": "界蔡文姬",
+      "file": "caiwenji_jie"
+    },
+    {
+      "id": "caofang",
+      "name": "曹芳",
+      "file": "caofang"
+    },
+    {
+      "id": "caorui",
+      "name": "界曹叡",
+      "file": "caorui"
+    },
+    {
+      "id": "caoshuang",
+      "name": "曹爽",
+      "file": "caoshuang"
+    },
+    {
+      "id": "caozhi_jie",
+      "name": "界曹植",
+      "file": "caozhi_jie"
+    },
+    {
+      "id": "chenqun_sp",
+      "name": "SP陈群",
+      "file": "chenqun_sp"
+    },
+    {
+      "id": "cuiyan",
+      "name": "崔琰",
+      "file": "cuiyan"
+    },
+    {
+      "id": "daqiao",
+      "name": "大乔 / 界大乔",
+      "file": "daqiao&daqiao_jie"
+    },
+    {
+      "id": "dengai",
+      "name": "界邓艾",
+      "file": "dengai"
+    },
+    {
+      "id": "dingfeng_xing",
+      "name": "星丁奉",
+      "file": "dingfeng_xing"
+    },
+    {
+      "id": "dongzhuo",
+      "name": "界董卓",
+      "file": "dongzhuo"
+    },
+    {
+      "id": "guanlu",
+      "name": "管辂",
+      "file": "guanlu"
+    },
+    {
+      "id": "guojia",
+      "name": "郭嘉 / 界郭嘉",
+      "file": "guojia&guojia_jie"
+    },
+    {
+      "id": "guojia_mou",
+      "name": "谋郭嘉",
+      "file": "guojia_mou"
+    },
+    {
+      "id": "guojia_sp",
+      "name": "SP郭嘉",
+      "file": "guojia_sp"
+    },
+    {
+      "id": "guozhao_shan",
+      "name": "闪郭照",
+      "file": "guozhao_shan"
+    },
+    {
+      "id": "hanhaoshihuan",
+      "name": "界韩浩史涣",
+      "file": "hanhaoshihuan"
+    },
+    {
+      "id": "heqi_shi",
+      "name": "势贺齐",
+      "file": "heqi_shi"
+    },
+    {
+      "id": "huangchengyan",
+      "name": "黄承彦",
+      "file": "huangchengyan"
+    },
+    {
+      "id": "huangzu",
+      "name": "黄祖",
+      "file": "huangzu"
+    },
+    {
+      "id": "huzun",
+      "name": "胡遵",
+      "file": "huzun"
+    },
+    {
+      "id": "lisu",
+      "name": "李肃",
+      "file": "lisu"
+    },
+    {
+      "id": "liubiao",
+      "name": "刘表",
+      "file": "liubiao"
+    },
+    {
+      "id": "liuyan",
+      "name": "刘焉",
+      "file": "liuyan"
+    },
+    {
+      "id": "lukang",
+      "name": "陆抗",
+      "file": "lukang"
+    },
+    {
+      "id": "lusu_mou",
+      "name": "谋鲁肃",
+      "file": "lusu_mou"
+    },
+    {
+      "id": "machao",
+      "name": "马超 / 界马超 / 谋马超",
+      "file": "machao&machao_jie&machao_mou"
+    },
+    {
+      "id": "pengyang",
+      "name": "彭羕",
+      "file": "pengyang"
+    },
+    {
+      "id": "qianzhao",
+      "name": "牵招",
+      "file": "qianzhao"
+    },
+    {
+      "id": "quhuang",
+      "name": "屈晃",
+      "file": "quhuang"
+    },
+    {
+      "id": "simayi",
+      "name": "司马懿 / 司马懿-竞",
+      "file": "simayi&simayi_jing"
+    },
+    {
+      "id": "simayi_sp",
+      "name": "SP司马懿",
+      "file": "simayi_sp"
+    },
+    {
+      "id": "weiguan",
+      "name": "卫瓘",
+      "file": "weiguan"
+    },
+    {
+      "id": "wolong_jie",
+      "name": "界卧龙诸葛",
+      "file": "wolong_jie"
+    },
+    {
+      "id": "xiahoudun",
+      "name": "夏侯惇 / 夏侯惇-竞",
+      "file": "xiahoudun&xiahoudun_jing"
+    },
+    {
+      "id": "xiahouyuan",
+      "name": "夏侯渊 / 界夏侯渊",
+      "file": "xiahouyuan&xiahouyuan_jie"
+    },
+    {
+      "id": "xizhicai",
+      "name": "戏志才",
+      "file": "xizhicai"
+    },
+    {
+      "id": "xuelingyun",
+      "name": "薛灵芸",
+      "file": "xuelingyun"
+    },
+    {
+      "id": "xuhuang",
+      "name": "徐晃 / 界徐晃",
+      "file": "xuhuang&xuhuang_jie"
+    },
+    {
+      "id": "xuncai_zu",
+      "name": "族荀采",
+      "file": "xuncai_zu"
+    },
+    {
+      "id": "xuncan_zu",
+      "name": "族荀粲",
+      "file": "xuncan_zu"
+    },
+    {
+      "id": "xunshuang_zu",
+      "name": "族荀爽",
+      "file": "xunshuang_zu"
+    },
+    {
+      "id": "yangci_zu",
+      "name": "族杨赐",
+      "file": "yangci_zu"
+    },
+    {
+      "id": "yanghuiyu",
+      "name": "羊徽瑜",
+      "file": "yanghuiyu"
+    },
+    {
+      "id": "yujin_sp",
+      "name": "SP于禁",
+      "file": "yujin_sp"
+    },
+    {
+      "id": "zhangjiao",
+      "name": "张角 / 界张角",
+      "file": "zhangjiao&zhangjiao_jie"
+    },
+    {
+      "id": "zhangliang",
+      "name": "张梁",
+      "file": "zhangliang"
+    },
+    {
+      "id": "zhangxiu",
+      "name": "张绣",
+      "file": "zhangxiu"
+    },
+    {
+      "id": "zhenji",
+      "name": "甄姬 / 界甄姬",
+      "file": "zhenji&zhenji_jie"
+    },
+    {
+      "id": "zhugejin",
+      "name": "诸葛瑾 / 界诸葛瑾",
+      "file": "zhugejin&zhugejin_jie"
+    },
+    {
+      "id": "zhugeliang",
+      "name": "诸葛亮 / 界诸葛亮",
+      "file": "zhugeliang&zhugeliang_jie"
+    }
+  ],
+  "relatedGroupIds": [
+    "caiwenji_jie",
+    "caofang",
+    "caorui",
+    "caoshuang",
+    "caozhi_jie",
+    "chenqun_sp",
+    "cuiyan",
+    "daqiao",
+    "dengai",
+    "dingfeng_xing",
+    "dongzhuo",
+    "guanlu",
+    "guojia",
+    "guojia_mou",
+    "guojia_sp",
+    "guozhao_shan",
+    "hanhaoshihuan",
+    "heqi_shi",
+    "huangchengyan",
+    "huangzu",
+    "huzun",
+    "lisu",
+    "liubiao",
+    "liuyan",
+    "lukang",
+    "lusu_mou",
+    "machao",
+    "pengyang",
+    "qianzhao",
+    "quhuang",
+    "simayi",
+    "simayi_sp",
+    "weiguan",
+    "wolong_jie",
+    "xiahoudun",
+    "xiahouyuan",
+    "xizhicai",
+    "xuelingyun",
+    "xuhuang",
+    "xuncai_zu",
+    "xuncan_zu",
+    "xunshuang_zu",
+    "yangci_zu",
+    "yanghuiyu",
+    "yujin_sp",
+    "zhangjiao",
+    "zhangliang",
+    "zhangxiu",
+    "zhenji",
+    "zhugejin",
+    "zhugeliang"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "作者确认口径 + 现有 AI/检查实现（待审校）",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

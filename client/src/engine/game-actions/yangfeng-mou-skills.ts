@@ -21,7 +21,8 @@ import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral, recoverHp } from './base'
-import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp, registerDamageInterceptHook } from './damage'
+import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp } from './damage';
+import { registerDamageInterceptHook } from './damage-hook-registry';
 import { cardsDiscardedThisTurn } from './generals-shared'
 import { registerDyingQueueHook } from './dying-hooks'
 import { clearDyingRescuePrompts, enterDyingState } from './dying'

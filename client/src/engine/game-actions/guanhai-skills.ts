@@ -14,7 +14,8 @@ import { cardFullName, valueName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { askChooseTarget, drawForGeneral, registerDamageHook } from './damage'
+import { askChooseTarget, drawForGeneral } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { detachCardFromHandOrEquip, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 
 export interface GuanhaiSkillDeps {

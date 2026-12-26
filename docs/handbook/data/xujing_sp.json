@@ -1,0 +1,410 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "2c3ec3a6e9a74e8f394dde78d926478b6de58feccc3677261b57e3864eb03026",
+  "group": {
+    "id": "xujing_sp",
+    "name": "SP许靖",
+    "family": "许靖",
+    "primaryId": "xujing_sp",
+    "memberIds": [
+      "xujing_sp"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "6c1be5e3f428f21a56776894cbdbfdb37759ed9784eb7e5ae0bbdc7826e6cd26",
+      "general": {
+        "id": "xujing_sp",
+        "name": "SP许靖",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "SP",
+        "baseGeneralId": "xujing",
+        "baseGeneralName": "许靖"
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "主动补牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "xujing_sp_shangyu",
+          "name": "赏誉",
+          "description": "锁定技，游戏开始时，你获得一张【杀】并标记之，然后将之交给一名角色：1.当一名角色使用此【杀】造成伤害后，你与其各摸一张牌；2.当此【杀】进入弃牌堆后，你将之交给一名本回合未以此法获得过此【杀】的角色。",
+          "type": "locked",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xujing-sp-skills.ts",
+                "count": 3
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xujing_sp_caixia",
+          "name": "才瑕",
+          "description": "当你造成或受到伤害后，你可以摸至多X张牌（X为游戏人数且至多为5），此技能失效直到你之后累计使用等量张牌。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xujing-sp-skills.ts",
+                "count": 3
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 1,
+        "checkRefs": 9,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-4b.ts",
+            "count": 8
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xujing_sp_shangyu-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "赏誉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xujing_sp_caixia-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "才瑕",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "变体（SP）",
+        "长文本技能：赏誉"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
+        "变体：确认与基武将「许靖」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "xujing_sp_shangyu",
+      "name": "赏誉",
+      "variants": [
+        {
+          "id": "xujing_sp_shangyu",
+          "name": "赏誉",
+          "type": "locked",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，游戏开始时，你获得一张【杀】并标记之，然后将之交给一名角色：1.当一名角色使用此【杀】造成伤害后，你与其各摸一张牌；2.当此【杀】进入弃牌堆后，你将之交给一名本回合未以此法获得过此【杀】的角色。"
+          ],
+          "owners": [
+            {
+              "id": "xujing_sp",
+              "name": "SP许靖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xujing-sp-skills.ts",
+                "count": 3
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xujing_sp_caixia",
+      "name": "才瑕",
+      "variants": [
+        {
+          "id": "xujing_sp_caixia",
+          "name": "才瑕",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你造成或受到伤害后，你可以摸至多X张牌（X为游戏人数且至多为5），此技能失效直到你之后累计使用等量张牌。"
+          ],
+          "owners": [
+            {
+              "id": "xujing_sp",
+              "name": "SP许靖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xujing-sp-skills.ts",
+                "count": 3
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP许靖"
+      ]
+    },
+    {
+      "id": "xujing_sp_shangyu-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "赏誉",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP许靖"
+      ]
+    },
+    {
+      "id": "xujing_sp_caixia-damage",
+      "category": "时机",
+      "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+      "skill": "才瑕",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP许靖"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "给牌目标",
+      "skill": "赏誉",
+      "text": "「赏誉」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "卖血安全线",
+      "skill": "才瑕",
+      "text": "「才瑕」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "才瑕",
+      "text": "「才瑕」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「赏誉」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「才瑕」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「才瑕」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "slash-hit",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo"
+  ],
+  "familyGroups": [
+    {
+      "id": "xujing_sp",
+      "name": "SP许靖",
+      "memberIds": [
+        "xujing_sp"
+      ]
+    },
+    {
+      "id": "xujing",
+      "name": "许靖",
+      "memberIds": [
+        "xujing"
+      ]
+    }
+  ],
+  "reviewScore": 9,
+  "reviewReasons": [
+    "变体（SP）",
+    "长文本技能：赏誉"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

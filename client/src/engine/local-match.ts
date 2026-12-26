@@ -15,18 +15,10 @@ import { deckMetaFromDeck } from './deck-meta'
 import { addLog, createGeneralInstance } from './game-state'
 import { applyLordSkillModeRule } from './lord-skill-rules'
 import { initGameActions } from './game-actions/lifecycle'
-import { triggerDingfurenFudaoStart } from './game-actions/brawl-state-skills'
-import { triggerLuxunMouJunmouChoose } from './game-actions/luxun-mou-skills'
-import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart, triggerHongyanChoose } from './game-actions/setup'
-import { initDongzhaoMiaolueState } from './game-actions/dongzhao-skills'
-import { initCangzhuoRecordsState } from './game-actions/wangyun-zu-skills'
-import { initXujingShangyuState } from './game-actions/xujing-sp-skills'
-import { initChengfanMarksState } from './game-actions/sunquan-zhi-skills'
-import { initQianlongState } from './game-actions/caomao-sp-skills'
+import { applyStartHandBonuses, applyStartMarks, runGlobalGameStartHooks } from './game-actions/game-start'
 import { getGeneralById, getGeneralPool, getPoolPreference, type GeneralPoolVersion } from './generals'
 import { drawCards } from './deck'
 import { newRandomSeed, randomInt, setRandomSeed, shuffleInPlace } from './rng'
-import { hasDefinedSkill } from './skill-state'
 
 export const HUMAN_PLAYER_ID = 'human'
 export const AI_PLAYER_ID = 'ai'
@@ -256,57 +248,14 @@ export function localDeployGenerals(
         const deck = createDeck('tongshuai161', state.weaponEnhance === true)
         state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
         state.deck = shuffleDeck(deck)
-        // 怀橘（陆绩）：游戏开始时获得3个“橘”
-        for (const general of state.generals) {
-            const def = getGeneralById(general.generalId)
-            if (!def) continue
-            if (hasDefinedSkill(def, 'luji_huaiyu')) {
-                general.orangeMarks = 3
-                addLog(state, `【${def.name}】发动【怀橘】，获得3个“橘”`)
-            }
-            // 袭爵（张虎乐綝）：游戏开始时获得4个“爵”
-            if (hasDefinedSkill(def, 'zhanghuyuechen_xijue')) {
-                general.jueMarks = 4
-                addLog(state, `【${def.name}】发动【袭爵】，获得4个“爵”`)
-            }
-            // 结营（神刘备）：游戏开始时横置自己（手牌上限+2 的标记一并打上）
-            if (hasDefinedSkill(def, 'liubei_shen_jieying')) {
-                general.chained = true
-                general.jieyingBonus = true
-                addLog(state, `【${def.name}】发动【结营】，游戏开始时横置自己`)
-            }
-        }
+        // 开局标记（怀橘、袭爵、结营）与起始手牌无关，发牌前先补
+        applyStartMarks(state)
         for (const general of state.generals) {
             const isWarmCommander = general.faction === Faction.WARM && general.seatRole === SeatRole.COMMANDER
             general.hand = drawCards(state, isWarmCommander ? 5 : 4)
         }
-        // 怀远（羊祜）：“绥”为你的初始手牌
-        for (const general of state.generals) {
-            const def = getGeneralById(general.generalId)
-            if (!def || !hasDefinedSkill(def, 'yanghu_huaiyuan')) continue
-            general.huaiyuanSui = general.hand.map((c) => c.id)
-            addLog(state, `【${def.name}】的初始手牌成为“绥”（${general.huaiyuanSui.length}张）`)
-        }
-        // 巨贾（糜竺）：游戏开始时多摸 X 张牌（X 为体力上限）
-        for (const general of state.generals) {
-            const def = getGeneralById(general.generalId)
-            if (!def || !hasDefinedSkill(def, 'mizhu_jujia')) continue
-            if (general.jujiaDrawn) continue
-            const jujiaCards = drawCards(state, general.maxHp)
-            general.hand.push(...jujiaCards)
-            general.jujiaDrawn = true
-            addLog(state, `【${def.name}】发动【巨贾】，游戏开始时多摸${jujiaCards.length}张牌`)
-        }
-        // 巧变（张郃-竞）：游戏开始时额外摸两张牌
-        for (const general of state.generals) {
-            const def = getGeneralById(general.generalId)
-            if (!def || !hasDefinedSkill(def, 'zhanghe_jing_qiaobian')) continue
-            const qiaobianCards = drawCards(state, 2)
-            general.hand.push(...qiaobianCards)
-            addLog(state, `【${def.name}】发动【巧变】，游戏开始时额外摸${qiaobianCards.length}张牌`)
-        }
-        // 抚悼（丁夫人）：游戏开始时选择同伴
-        triggerDingfurenFudaoStart(state)
+        // 怀远、巨贾、巧变：发完起始手牌后结算
+        applyStartHandBonuses(state)
         state.phase = GamePhase.PLAYING
         state.turnPhase = TurnPhase.TURN_START
         state.activePlayerFaction = Faction.COOL
@@ -318,31 +267,7 @@ export function localDeployGenerals(
             waitingForYield: true,
             currentActionStep: 0,
         }
-        triggerShuzhiChoose(state)
-        // 巧计（界貂蝉）：游戏开始时从【离间】【离魂】中选择一个获得
-        triggerQiaojiChoose(state)
-        // 隽谋（谋陆逊）：游戏开始时选择阴阳状态
-        triggerLuxunMouJunmouChoose(state)
-        // 先辅（戏志才）：游戏开始时选择一名其他角色
-        triggerXianfuChooseAll(state)
-        // 技能实现：燔心（SP诸葛亮）指定对象、役魂（界左慈）选择花色
-        triggerZhugeliangSpGameStart(state)
-        // 势力技武将（闪张辽 / 闪张郃 / SP许攸）：开局选定势力
-        triggerKingdomChoose(state)
-        // 藏拙（界卧龙诸葛）：游戏开始时记录牌名
-        initCangzhuoRecordsState(state)
-        // 盈门（界许劭）：游戏开始时将四张武将牌置于武将牌上，称为“访客”
-        for (const general of state.generals) refillYingmenVisitors(state, general)
-        // 赏誉（SP许靖）：游戏开始时获得并标记一张【杀】，然后交给一名角色
-        initXujingShangyuState(state)
-        // 承帆（志孙权）：游戏开始时获得2个“志”
-        initChengfanMarksState(state)
-        // 潜龙（SP曹髦）：游戏开始时获得2个“决”
-        initQianlongState(state)
-        // 红颜（界小乔）：游戏开始时选择获得其他男性角色的一个含颜色或花色的技能
-        triggerHongyanChoose(state)
-        // 妙略①（董昭）：游戏开始时获得两张【瞒天过海】
-        initDongzhaoMiaolueState(state)
+        runGlobalGameStartHooks(state)
     }
     return { allDeployed }
 }

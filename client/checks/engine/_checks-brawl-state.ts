@@ -1088,6 +1088,14 @@ function declineResponses(state: any): void {
                 && (g.grantedSkills ?? []).some((s: any) => s.id === 'sunyi_hunzi')
                 && (g.grantedSkills ?? []).some((s: any) => s.id === 'zhouyu_jie_yingzi')
         })())
+    check('魂姿：孙翊授予界孙坚版英魂登记',
+        (() => {
+            const g = getGeneralById('sunyi') as any
+            const jie = getGeneralById('sunjian_jie') as any
+            const yinghun = (g?.grantedSkills ?? []).find((s: any) => s.id === 'sunjian_yinghun')
+            const jieYinghun = (jie?.skills ?? []).find((s: any) => s.id === 'sunjian_yinghun')
+            return !!yinghun && !!jieYinghun && yinghun.description === jieYinghun.description
+        })())
     check('蜜饴：技能定义与乱斗池登记', has('caoyi', 'caoyi_miyi'))
     check('寅君：技能定义与乱斗池登记', has('caoyi', 'caoyi_yinjun'))
     check('育贤：技能定义与乱斗池登记', has('xuxin', 'xuxin_yuxian'))

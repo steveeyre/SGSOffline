@@ -1,0 +1,529 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "0092780327b081a57d3f8ea235b5128daa7e0a3be91f382522406fcca0dbeb10",
+  "group": {
+    "id": "masu_mou",
+    "name": "谋马谡",
+    "family": "马谡",
+    "primaryId": "masu_mou",
+    "memberIds": [
+      "masu_mou"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "512de3264093b2be11f1c8b81d9be99c96a27d39d3cbcb17027a4d90018a2b11",
+      "general": {
+        "id": "masu_mou",
+        "name": "谋马谡",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "谋",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "影响手牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "masu_mou_chengce",
+          "name": "呈策",
+          "description": "每轮开始时，你可以观看牌堆顶的两张牌并可以用手牌替换其中的牌，然后你令一名其他角色选择其中一张牌获得。若其本次获得非伤害牌，你获得三张非伤害牌，并令其获得“心战”直到本轮结束；若其本次获得伤害牌，你获得三张伤害牌，并令其随机三张非伤害手牌视为【杀】直到本轮结束。",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/mashu-mou-round.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/mashu-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/modes/BloodyBattle/_checks-bloody.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/FourVFour/_checks-four.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/HappyPair/_checks-pair.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "masu_mou_xinzhan",
+          "name": "心战",
+          "description": "你每回合首次使用【杀】或首次使用普通锦囊牌指定其他角色为唯一目标时，你可以猜测此牌是否会被响应，此牌结算完毕后，若你猜对，你观看此牌目标的手牌并获得其一张手牌；若你猜错，其视为对你使用一张【决斗】。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/mashu-mou-round.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/mashu-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
+                "count": 6
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 14,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/modes/BloodyBattle/_checks-bloody.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/HappyPair/_checks-pair.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "masu_mou_chengce-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "呈策",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "masu_mou_chengce-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "呈策",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "masu_mou_xinzhan-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "心战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "masu_mou_xinzhan-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "心战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "masu_mou_xinzhan-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "心战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 13,
+      "reviewReasons": [
+        "变体（谋）",
+        "长文本技能：呈策"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 影响手牌」归类是否符合你的操作口径？",
+        "变体：未找到同名基武将；确认把「马谡」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "masu_mou_chengce",
+      "name": "呈策",
+      "variants": [
+        {
+          "id": "masu_mou_chengce",
+          "name": "呈策",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "每轮开始时，你可以观看牌堆顶的两张牌并可以用手牌替换其中的牌，然后你令一名其他角色选择其中一张牌获得。若其本次获得非伤害牌，你获得三张非伤害牌，并令其获得“心战”直到本轮结束；若其本次获得伤害牌，你获得三张伤害牌，并令其随机三张非伤害手牌视为【杀】直到本轮结束。"
+          ],
+          "owners": [
+            {
+              "id": "masu_mou",
+              "name": "谋马谡"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/mashu-mou-round.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/mashu-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/modes/BloodyBattle/_checks-bloody.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/FourVFour/_checks-four.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/HappyPair/_checks-pair.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "masu_mou_xinzhan",
+      "name": "心战",
+      "variants": [
+        {
+          "id": "masu_mou_xinzhan",
+          "name": "心战",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "你每回合首次使用【杀】或首次使用普通锦囊牌指定其他角色为唯一目标时，你可以猜测此牌是否会被响应，此牌结算完毕后，若你猜对，你观看此牌目标的手牌并获得其一张手牌；若你猜错，其视为对你使用一张【决斗】。"
+          ],
+          "owners": [
+            {
+              "id": "masu_mou",
+              "name": "谋马谡"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/mashu-mou-round.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/mashu-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
+                "count": 6
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋马谡"
+      ]
+    },
+    {
+      "id": "masu_mou_chengce-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "呈策",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋马谡"
+      ]
+    },
+    {
+      "id": "masu_mou_chengce-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "呈策",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋马谡"
+      ]
+    },
+    {
+      "id": "masu_mou_xinzhan-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "心战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋马谡"
+      ]
+    },
+    {
+      "id": "masu_mou_xinzhan-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "心战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋马谡"
+      ]
+    },
+    {
+      "id": "masu_mou_xinzhan-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "心战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋马谡"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "转化优先级",
+      "skill": "呈策",
+      "text": "「呈策」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "呈策",
+      "text": "「呈策」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "使用时机",
+      "skill": "心战",
+      "text": "「心战」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "转化优先级",
+      "skill": "心战",
+      "text": "「心战」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「呈策」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+    "「呈策」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「心战」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「心战」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "slash-hit",
+    "trick-usage",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "masu_jie",
+      "name": "界马谡",
+      "memberIds": [
+        "masu_jie"
+      ]
+    },
+    {
+      "id": "masu_mou",
+      "name": "谋马谡",
+      "memberIds": [
+        "masu_mou"
+      ]
+    }
+  ],
+  "reviewScore": 13,
+  "reviewReasons": [
+    "变体（谋）",
+    "长文本技能：呈策"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

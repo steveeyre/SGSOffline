@@ -1,0 +1,463 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "af5ad75ab774ef38a69a163665a6f318634f7a2fede7fe2b4435599c0bcfeae4",
+  "group": {
+    "id": "wenchou_xing",
+    "name": "星文丑",
+    "family": "星文丑",
+    "primaryId": "wenchou_xing",
+    "memberIds": [
+      "wenchou_xing"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "c5601ea2096055bd9a08247dd77138b0b49c27d5e41444f9764dbe31ae86e218",
+      "general": {
+        "id": "wenchou_xing",
+        "name": "星文丑",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "菜刀",
+        "sub": "多刀",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "wenchou_xing_lianzhan",
+          "name": "连战",
+          "description": "当你使用伤害牌指定唯一目标时，你可以额外选择一个目标或令此牌额外结算一次。此牌结算结束后，若此牌对目标角色造成过伤害的次数为：2，你可以回复 1 点体力（若你未受伤则改为摸两张牌）；0，目标角色视为对你使用一张同名牌。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhugeguo-skills.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "wenchou_xing_weiming",
+          "name": "威名",
+          "description": "锁定技，当你成为其他角色使用牌的目标时，若其体力值小于你或其本轮受到过你造成的伤害，你令其随机弃置一张手牌（若其两个条件均满足，则你摸一张牌）。",
+          "type": "locked",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhugeguo-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 4,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/zhugeguo-skills.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 3
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wenchou_xing_lianzhan-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "连战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wenchou_xing_lianzhan-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "连战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wenchou_xing_lianzhan-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "连战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wenchou_xing_weiming-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "威名",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wenchou_xing_weiming-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "威名",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [
+        "长文本技能：连战"
+      ],
+      "reviewQuestions": [
+        "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "wenchou_xing_lianzhan",
+      "name": "连战",
+      "variants": [
+        {
+          "id": "wenchou_xing_lianzhan",
+          "name": "连战",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你使用伤害牌指定唯一目标时，你可以额外选择一个目标或令此牌额外结算一次。此牌结算结束后，若此牌对目标角色造成过伤害的次数为：2，你可以回复 1 点体力（若你未受伤则改为摸两张牌）；0，目标角色视为对你使用一张同名牌。"
+          ],
+          "owners": [
+            {
+              "id": "wenchou_xing",
+              "name": "星文丑"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhugeguo-skills.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "wenchou_xing_weiming",
+      "name": "威名",
+      "variants": [
+        {
+          "id": "wenchou_xing_weiming",
+          "name": "威名",
+          "type": "locked",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你成为其他角色使用牌的目标时，若其体力值小于你或其本轮受到过你造成的伤害，你令其随机弃置一张手牌（若其两个条件均满足，则你摸一张牌）。"
+          ],
+          "owners": [
+            {
+              "id": "wenchou_xing",
+              "name": "星文丑"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhugeguo-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星文丑"
+      ]
+    },
+    {
+      "id": "wenchou_xing_lianzhan-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "连战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星文丑"
+      ]
+    },
+    {
+      "id": "wenchou_xing_lianzhan-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "连战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星文丑"
+      ]
+    },
+    {
+      "id": "wenchou_xing_lianzhan-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "连战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星文丑"
+      ]
+    },
+    {
+      "id": "wenchou_xing_weiming-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "威名",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星文丑"
+      ]
+    },
+    {
+      "id": "wenchou_xing_weiming-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "威名",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星文丑"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "转化优先级",
+      "skill": "连战",
+      "text": "「连战」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "连战",
+      "text": "「连战」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "威名",
+      "text": "「威名」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "威名",
+      "text": "「威名」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「连战」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+    "「连战」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「威名」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「威名」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "slash-hit",
+    "multi-slash",
+    "healing-survival",
+    "hand-management",
+    "hurt-gain",
+    "card-conversion",
+    "team-targeting",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "wenchou_xing",
+      "name": "星文丑",
+      "memberIds": [
+        "wenchou_xing"
+      ]
+    }
+  ],
+  "reviewScore": 8,
+  "reviewReasons": [
+    "长文本技能：连战"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

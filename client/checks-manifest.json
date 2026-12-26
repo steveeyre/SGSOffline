@@ -290,6 +290,10 @@
         "note": "4v4：阵型、禁选布阵、开局置换、主公奖惩与胜负"
     },
     {
+        "entry": "checks/modes/BloodyBattle/_checks-bloody.ts",
+        "note": "血战到底：禁选布阵、8 席开局、行动轮选角、阵亡替补与 6 死判负"
+    },
+    {
         "entry": "checks/modes/_checks-oddity.ts",
         "note": "奇偶"
     },
@@ -548,6 +552,10 @@
     {
         "entry": "checks/repo/_doc-links-check.ts",
         "note": "文档相对链接、design/log 命名与 README 索引"
+    },
+    {
+        "entry": "checks/repo/_handbook-check.ts",
+        "note": "武将操作手册（docs/handbook）源哈希 / 文件完整性（调用 handbook:check）"
     },
     {
         "entry": "checks/repo/_dock-registry-check.ts",
@@ -1152,6 +1160,26 @@
     {
         "entry": "checks/engine/_checks-coop-new-generals.ts",
         "note": "乱斗池断言：协力机制、谋张飞（咆哮/协击）、谋赵云（龙胆/积著）、杨婉（诱言/追还）、谋杨婉（暝眩/陷仇）。"
+    },
+    {
+        "entry": "checks/engine/_checks-shixie.ts",
+        "note": "乱斗池断言：士燮（避乱/礼下/修文）、刘协（坠庭）、孙坚/界孙坚（破虏）。"
+    },
+    {
+        "entry": "checks/engine/_checks-guojia-sp.ts",
+        "note": "乱斗池断言：SP郭嘉（先谋/论世/☆遗计），以及董和·抑盈、志孙权文本同步。"
+    },
+    {
+        "entry": "checks/engine/_checks-new-four-20261225.ts",
+        "note": "乱斗池断言：界曹节（守玺/惠民）、SP孙鲁育（魅步/穆穆/☆止息）、陈泰（救陷/沉勇）、董予安（和煦/泽光/承恩）与刘兰芝·相赴调整。"
+    },
+    {
+        "entry": "checks/engine/_checks-zhangchangpu-20261225.ts",
+        "note": "乱斗池断言：张昌蒲（严教/省身）与司马朗·兴化描述调整。"
+    },
+    {
+        "entry": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
+        "note": "乱斗池断言：谋马谡（呈策/心战）与谋黄月英（理贤/并才）。"
     }
 ]
 

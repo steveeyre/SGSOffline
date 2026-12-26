@@ -17,7 +17,8 @@ import { GameState, GeneralInstance, ResponseType, SkillType, TurnPhase } from '
 import { addLog } from '../game-state'
 import { GENERALS, getGeneralName, getSkillDefById } from '../generals'
 import { randomInt } from '../rng'
-import { loseHp, drawForGeneral, askChooseTarget, registerDamageHook } from './damage'
+import { loseHp, drawForGeneral, askChooseTarget } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral, registerHpChangeHook } from './base'
 import { pendingCtx, skillPendingCtx } from '../pending-context'

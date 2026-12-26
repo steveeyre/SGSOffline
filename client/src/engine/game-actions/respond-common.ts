@@ -8,7 +8,7 @@ import { drawCards, ensureDeck } from '../deck'
 import { cardFullName } from '../card-utils'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import { randomInt } from '../rng'
-import { getSkillOption } from '../skill-registry'
+import { getSkillOption, registerSkillResponse } from '../skill-registry'
 import { pendingCtx, PendingContext } from '../pending-context'
 import { continueFromPrepPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, changeMaxHp, discardCardsOf, cardKeepValue, checkTuntian, clearCentralMark, detachCardFromHandOrEquip, findCardAnywhere, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markGoude, recoverHp, registerDiscardBatchHook, tryResetChain, virtualCardRegistry } from './base'
@@ -1047,3 +1047,10 @@ export function applyTianqi(state: GameState, owner: GeneralInstance, target: Ge
 
 // 督粮（李严）：弃置类失去手牌（含弃牌阶段、技能弃置）后判定使命是否失败
 registerDiscardBatchHook((state) => maybeLiyanDuliangFailure(state))
+
+// 荐降（蒯良蒯越）：并列最少者由发动者选定
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'kuailiang_jiandjiang_target',
+    (state, general, _pending, data) => {
+        state.pendingResponseQueue.shift()
+        return resolveJiandjiangTarget(state, general, data.targetIndex as number | undefined)
+    })

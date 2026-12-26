@@ -1,0 +1,708 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "4c71023231ab71c36a436c70f34eb9e66d28a90b44dc3230f296435878c5ac01",
+  "group": {
+    "id": "liushan_jie",
+    "name": "界刘禅",
+    "family": "刘禅",
+    "primaryId": "liushan_jie",
+    "memberIds": [
+      "liushan_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "9a94061af794d8625fe2280e73bd8e13e51cf59abe7a99d052f64b06eabe39d8",
+      "general": {
+        "id": "liushan_jie",
+        "name": "界刘禅",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "界",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "特殊辅助",
+        "tags": [
+          "防御/肉盾"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "liushan_jie_xiangle",
+          "name": "享乐",
+          "description": "锁定技，当你成为一名角色使用【杀】的目标后，该角色选择一项：1.弃置一张基本牌；2.令此【杀】对你无效。",
+          "type": "locked",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": "liushan_xiangle",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "liushan_jie_fangquan",
+          "name": "放权",
+          "description": "出牌阶段开始前，你可以跳过出牌阶段，令你本回合的手牌上限等于体力上限。若如此做，本回合结束时，你可以弃置一张手牌，令一名其他角色执行一个额外的回合。",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": "liushan_fangquan",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 2,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/turn-action-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "liushan_jie_ruoyu",
+          "name": "若愚",
+          "description": "主公技，觉醒技，准备阶段，若你是体力值最小的角色，你加1点体力上限并回复1点体力，然后获得技能“激将”。",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": true,
+          "baseSkillId": "liushan_ruoyu",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 14,
+        "aiRefs": 2,
+        "checkRefs": 17,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 8
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-score.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 3
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-skills-3.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zero-assert.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-zhenlie-aocai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/modes/_checks-oddity.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_xiangle-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "享乐",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_xiangle-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "享乐",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_xiangle-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "享乐",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_fangquan-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "放权",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_fangquan-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "放权",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_fangquan-hand-limit",
+          "category": "留牌",
+          "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+          "skill": "放权",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_ruoyu-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "若愚",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_ruoyu-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "若愚",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "liushan_jie_ruoyu-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "若愚",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 15,
+      "reviewReasons": [
+        "变体（界）",
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 特殊辅助」归类是否符合你的操作口径？",
+        "变体：未找到同名基武将；确认把「刘禅」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "liushan_xiangle",
+      "name": "享乐",
+      "variants": [
+        {
+          "id": "liushan_jie_xiangle",
+          "name": "享乐",
+          "type": "locked",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你成为一名角色使用【杀】的目标后，该角色选择一项：1.弃置一张基本牌；2.令此【杀】对你无效。"
+          ],
+          "owners": [
+            {
+              "id": "liushan_jie",
+              "name": "界刘禅"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "liushan_fangquan",
+      "name": "放权",
+      "variants": [
+        {
+          "id": "liushan_jie_fangquan",
+          "name": "放权",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段开始前，你可以跳过出牌阶段，令你本回合的手牌上限等于体力上限。若如此做，本回合结束时，你可以弃置一张手牌，令一名其他角色执行一个额外的回合。"
+          ],
+          "owners": [
+            {
+              "id": "liushan_jie",
+              "name": "界刘禅"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 2,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/turn-action-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "liushan_ruoyu",
+      "name": "若愚",
+      "variants": [
+        {
+          "id": "liushan_jie_ruoyu",
+          "name": "若愚",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": true,
+          "descriptions": [
+            "主公技，觉醒技，准备阶段，若你是体力值最小的角色，你加1点体力上限并回复1点体力，然后获得技能“激将”。"
+          ],
+          "owners": [
+            {
+              "id": "liushan_jie",
+              "name": "界刘禅"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_xiangle-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "享乐",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_xiangle-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "享乐",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_xiangle-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "享乐",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_fangquan-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "放权",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_fangquan-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "放权",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_fangquan-hand-limit",
+      "category": "留牌",
+      "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+      "skill": "放权",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_ruoyu-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "若愚",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_ruoyu-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "若愚",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    },
+    {
+      "id": "liushan_jie_ruoyu-commander",
+      "category": "模式",
+      "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+      "skill": "若愚",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界刘禅"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "定位与运行逻辑",
+      "skill": null,
+      "text": "界刘禅 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "代价取舍",
+      "skill": "享乐",
+      "text": "「享乐」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "放权",
+      "text": "「放权」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "界刘禅 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+    "「享乐」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「放权」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "slash-hit",
+    "healing-survival",
+    "hand-management",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "mode-commander",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "liushan_jie",
+      "name": "界刘禅",
+      "memberIds": [
+        "liushan_jie"
+      ]
+    }
+  ],
+  "reviewScore": 15,
+  "reviewReasons": [
+    "变体（界）",
+    "主公技模式差异"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

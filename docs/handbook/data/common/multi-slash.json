@@ -1,0 +1,440 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "7f293d483a8c302e1683ec66103e750452a2903472025728e1f89b78c49724b5",
+  "id": "multi-slash",
+  "title": "多刀与连杀",
+  "summary": "多刀、连杀与额外出杀：先排行动顺序与目标，避免第一刀打空导致后续全废。",
+  "rules": [
+    "多刀先算总伤害与斩杀线，再分配每一刀；优先打最可能命中的目标，不要第一刀浪费在必闪目标上。",
+    "先破防（拆闪/防具/压血）再连杀；有强中/必中手段留给关键目标。",
+    "每刀之间根据响应与手牌变化调整目标；目标濒死先确认桃/救援再决定后续刀。",
+    "攻击范围/次数有限时先打能反击的核心敌人，不要为了刷牌打队友或空放。",
+    "连杀前留足回合外防御，避免打完被反杀。"
+  ],
+  "checks": [
+    "为“多刀时集中同一目标/先破闪后连杀”补决策断言。",
+    "检查额外出杀是否计入次数/武器/技能限制。"
+  ],
+  "related": [
+    {
+      "id": "caiwenji_sp",
+      "name": "SP蔡文姬",
+      "file": "caiwenji_sp"
+    },
+    {
+      "id": "caochun",
+      "name": "曹纯",
+      "file": "caochun"
+    },
+    {
+      "id": "caomao",
+      "name": "曹髦",
+      "file": "caomao"
+    },
+    {
+      "id": "caoxing",
+      "name": "曹性",
+      "file": "caoxing"
+    },
+    {
+      "id": "caoyi",
+      "name": "曹轶",
+      "file": "caoyi"
+    },
+    {
+      "id": "chentai_zu",
+      "name": "族陈泰",
+      "file": "chentai_zu"
+    },
+    {
+      "id": "dianwei_mou",
+      "name": "谋典韦",
+      "file": "dianwei_mou"
+    },
+    {
+      "id": "dingfeng",
+      "name": "丁奉 / 界丁奉",
+      "file": "dingfeng&dingfeng_jie"
+    },
+    {
+      "id": "dongcheng",
+      "name": "董承",
+      "file": "dongcheng"
+    },
+    {
+      "id": "dongzhuo_xing",
+      "name": "星董卓",
+      "file": "dongzhuo_xing"
+    },
+    {
+      "id": "gaolan",
+      "name": "高览",
+      "file": "gaolan"
+    },
+    {
+      "id": "gaoshun_jie",
+      "name": "界高顺",
+      "file": "gaoshun_jie"
+    },
+    {
+      "id": "gongsunzan",
+      "name": "公孙瓒",
+      "file": "gongsunzan"
+    },
+    {
+      "id": "guanhai",
+      "name": "管亥",
+      "file": "guanhai"
+    },
+    {
+      "id": "guanping_sp",
+      "name": "SP关平",
+      "file": "guanping_sp"
+    },
+    {
+      "id": "guanyu_sp",
+      "name": "SP关羽",
+      "file": "guanyu_sp"
+    },
+    {
+      "id": "huanggai",
+      "name": "黄盖 / 界黄盖",
+      "file": "huanggai&huanggai_jie"
+    },
+    {
+      "id": "huatuo_sp",
+      "name": "SP华佗",
+      "file": "huatuo_sp"
+    },
+    {
+      "id": "huojun",
+      "name": "霍峻",
+      "file": "huojun"
+    },
+    {
+      "id": "huzun",
+      "name": "胡遵",
+      "file": "huzun"
+    },
+    {
+      "id": "jiangwei_mou",
+      "name": "谋姜维",
+      "file": "jiangwei_mou"
+    },
+    {
+      "id": "jiangwei_sp",
+      "name": "SP姜维",
+      "file": "jiangwei_sp"
+    },
+    {
+      "id": "lechen",
+      "name": "乐綝",
+      "file": "lechen"
+    },
+    {
+      "id": "lingcao",
+      "name": "凌操",
+      "file": "lingcao"
+    },
+    {
+      "id": "linglie",
+      "name": "凌烈",
+      "file": "linglie"
+    },
+    {
+      "id": "litong",
+      "name": "李通 / 界李通",
+      "file": "litong&litong_jie"
+    },
+    {
+      "id": "liubei_shen",
+      "name": "神刘备",
+      "file": "liubei_shen"
+    },
+    {
+      "id": "liuyan",
+      "name": "刘焉",
+      "file": "liuyan"
+    },
+    {
+      "id": "lujing_zu",
+      "name": "族陆景",
+      "file": "lujing_zu"
+    },
+    {
+      "id": "lukang_zu",
+      "name": "族陆康",
+      "file": "lukang_zu"
+    },
+    {
+      "id": "lvbu",
+      "name": "吕布 / 界吕布 / 吕布-竞",
+      "file": "lvbu&lvbu_jie&lvbu_jing"
+    },
+    {
+      "id": "lvlingqi",
+      "name": "吕玲绮",
+      "file": "lvlingqi"
+    },
+    {
+      "id": "machao_sp",
+      "name": "SP马超",
+      "file": "machao_sp"
+    },
+    {
+      "id": "madai_xing",
+      "name": "星马岱",
+      "file": "madai_xing"
+    },
+    {
+      "id": "menghuo_mou",
+      "name": "谋孟获",
+      "file": "menghuo_mou"
+    },
+    {
+      "id": "peixiu",
+      "name": "裴秀",
+      "file": "peixiu"
+    },
+    {
+      "id": "qianzhao",
+      "name": "牵招",
+      "file": "qianzhao"
+    },
+    {
+      "id": "qinlang",
+      "name": "秦朗",
+      "file": "qinlang"
+    },
+    {
+      "id": "sunquan_zhi",
+      "name": "志孙权",
+      "file": "sunquan_zhi"
+    },
+    {
+      "id": "taishici_jie",
+      "name": "界太史慈",
+      "file": "taishici_jie"
+    },
+    {
+      "id": "weiyan",
+      "name": "魏延",
+      "file": "weiyan"
+    },
+    {
+      "id": "wenchou_xing",
+      "name": "星文丑",
+      "file": "wenchou_xing"
+    },
+    {
+      "id": "wenqin",
+      "name": "文钦",
+      "file": "wenqin"
+    },
+    {
+      "id": "wenyang_sp",
+      "name": "SP文鸯",
+      "file": "wenyang_sp"
+    },
+    {
+      "id": "wuban_zu",
+      "name": "族吴班",
+      "file": "wuban_zu"
+    },
+    {
+      "id": "wufu",
+      "name": "伍孚",
+      "file": "wufu"
+    },
+    {
+      "id": "wujing",
+      "name": "吴景",
+      "file": "wujing"
+    },
+    {
+      "id": "xiahouyuan",
+      "name": "夏侯渊 / 界夏侯渊",
+      "file": "xiahouyuan&xiahouyuan_jie"
+    },
+    {
+      "id": "xiahouyuan_sp",
+      "name": "SP夏侯渊",
+      "file": "xiahouyuan_sp"
+    },
+    {
+      "id": "xunguan_zu",
+      "name": "族荀灌",
+      "file": "xunguan_zu"
+    },
+    {
+      "id": "xuyou_sp",
+      "name": "SP许攸",
+      "file": "xuyou_sp"
+    },
+    {
+      "id": "yanfuren",
+      "name": "严夫人",
+      "file": "yanfuren"
+    },
+    {
+      "id": "yanrou",
+      "name": "阎柔",
+      "file": "yanrou"
+    },
+    {
+      "id": "zhangfei",
+      "name": "张飞 / 界张飞",
+      "file": "zhangfei&zhangfei_jie"
+    },
+    {
+      "id": "zhangfei_mou",
+      "name": "谋张飞",
+      "file": "zhangfei_mou"
+    },
+    {
+      "id": "zhangfei_sp",
+      "name": "SP张飞",
+      "file": "zhangfei_sp"
+    },
+    {
+      "id": "zhanghe_xing",
+      "name": "星张郃",
+      "file": "zhanghe_xing"
+    },
+    {
+      "id": "zhangmancheng",
+      "name": "张曼成",
+      "file": "zhangmancheng"
+    },
+    {
+      "id": "zhangren",
+      "name": "张任",
+      "file": "zhangren"
+    },
+    {
+      "id": "zhangxiu_mou",
+      "name": "谋张绣",
+      "file": "zhangxiu_mou"
+    },
+    {
+      "id": "zhangyi",
+      "name": "张翼",
+      "file": "zhangyi"
+    },
+    {
+      "id": "zhaoyan_sp",
+      "name": "SP赵俨",
+      "file": "zhaoyan_sp"
+    },
+    {
+      "id": "zhaoyun",
+      "name": "赵云",
+      "file": "zhaoyun"
+    },
+    {
+      "id": "zhaoyun_mou",
+      "name": "谋赵云",
+      "file": "zhaoyun_mou"
+    },
+    {
+      "id": "zhaoyun_shi",
+      "name": "势赵云",
+      "file": "zhaoyun_shi"
+    },
+    {
+      "id": "zhoucang",
+      "name": "周仓 / 界周仓",
+      "file": "zhoucang&zhoucang_jie"
+    },
+    {
+      "id": "zhugeshan",
+      "name": "诸葛尚",
+      "file": "zhugeshan"
+    },
+    {
+      "id": "zhuji",
+      "name": "朱绩",
+      "file": "zhuji"
+    }
+  ],
+  "relatedGroupIds": [
+    "caiwenji_sp",
+    "caochun",
+    "caomao",
+    "caoxing",
+    "caoyi",
+    "chentai_zu",
+    "dianwei_mou",
+    "dingfeng",
+    "dongcheng",
+    "dongzhuo_xing",
+    "gaolan",
+    "gaoshun_jie",
+    "gongsunzan",
+    "guanhai",
+    "guanping_sp",
+    "guanyu_sp",
+    "huanggai",
+    "huatuo_sp",
+    "huojun",
+    "huzun",
+    "jiangwei_mou",
+    "jiangwei_sp",
+    "lechen",
+    "lingcao",
+    "linglie",
+    "litong",
+    "liubei_shen",
+    "liuyan",
+    "lujing_zu",
+    "lukang_zu",
+    "lvbu",
+    "lvlingqi",
+    "machao_sp",
+    "madai_xing",
+    "menghuo_mou",
+    "peixiu",
+    "qianzhao",
+    "qinlang",
+    "sunquan_zhi",
+    "taishici_jie",
+    "weiyan",
+    "wenchou_xing",
+    "wenqin",
+    "wenyang_sp",
+    "wuban_zu",
+    "wufu",
+    "wujing",
+    "xiahouyuan",
+    "xiahouyuan_sp",
+    "xunguan_zu",
+    "xuyou_sp",
+    "yanfuren",
+    "yanrou",
+    "zhangfei",
+    "zhangfei_mou",
+    "zhangfei_sp",
+    "zhanghe_xing",
+    "zhangmancheng",
+    "zhangren",
+    "zhangxiu_mou",
+    "zhangyi",
+    "zhaoyan_sp",
+    "zhaoyun",
+    "zhaoyun_mou",
+    "zhaoyun_shi",
+    "zhoucang",
+    "zhugeshan",
+    "zhuji"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "作者确认口径 + 现有 AI/检查实现（待审校）",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

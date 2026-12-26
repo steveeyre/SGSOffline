@@ -50,7 +50,8 @@ import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { clearCentralMark, getCentralCards, hasSkill, indexOfGeneral, recoverHp } from './base'
-import { drawForGeneral, loseHp, registerDamageHook } from './damage'
+import { drawForGeneral, loseHp } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerSlashDodgedHook } from '../rule-hooks'
 

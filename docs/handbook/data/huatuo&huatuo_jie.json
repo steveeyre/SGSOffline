@@ -1,0 +1,1354 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "d8adfdf812f0877e22267ac0a64d6c6b5128fb13dbf3637644d4046ccef41bea",
+  "group": {
+    "id": "huatuo",
+    "name": "华佗 / 界华佗",
+    "family": "华佗",
+    "primaryId": "huatuo",
+    "memberIds": [
+      "huatuo",
+      "huatuo_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "c2a6f6fcdad11b2fffd1a99ae0a660bd82d4e44e5ff472123a128501bd11b954",
+      "general": {
+        "id": "huatuo",
+        "name": "华佗",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "回复",
+        "sub": "",
+        "tags": []
+      },
+      "pools": [
+        "classic2013",
+        "balance",
+        "balance_ext"
+      ],
+      "skills": [
+        {
+          "id": "huatuo_jijiu",
+          "name": "急救",
+          "description": "你的回合外，你可以将一张红色牌当【桃】使用。",
+          "type": "passive",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [
+            {
+              "id": "huatuo_jie",
+              "name": "界华佗"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "huatuo_qingnang",
+          "name": "青囊",
+          "description": "出牌阶段限一次，你可以弃置一张手牌，令一名已受伤的角色回复1点体力。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 9,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 9,
+            "aiRefs": 4,
+            "checkRefs": 8,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 33,
+        "aiRefs": 3,
+        "checkRefs": 2164,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/card-play-tail.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/card-play-tricks.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/card-play.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/index.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-confirm-cases.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-confirm.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packages.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/skill-wiring.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 19
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 2
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 99
+          },
+          {
+            "file": "checks/engine/_checks-ai-legality.ts",
+            "count": 24
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 169
+          },
+          {
+            "file": "checks/engine/_checks-b22.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-b24.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-bianyue.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-active.ts",
+            "count": 12
+          },
+          {
+            "file": "checks/engine/_checks-brawl-card.ts",
+            "count": 29
+          },
+          {
+            "file": "checks/engine/_checks-brawl-damage.ts",
+            "count": 24
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defs.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-brawl-hand.ts",
+            "count": 25
+          },
+          {
+            "file": "checks/engine/_checks-brawl-phase.ts",
+            "count": 27
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "桃与回复优先保证自己/核心队友不进斩杀线，注意手牌上限与溢出。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jijiu-trigger",
+          "category": "时机",
+          "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "急救",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jijiu-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "急救",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jijiu-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "急救",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jijiu-shared",
+          "category": "复用",
+          "text": "与 界华佗 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+          "skill": "急救",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_qingnang-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_qingnang-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_qingnang-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_qingnang-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "无检查引用：急救"
+      ],
+      "reviewQuestions": [
+        "定位：按「回复」归类是否符合你的操作口径？",
+        "技能「急救」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "技能「急救」被 2 名武将共用：确认同名机制是否完全一致；若不一致应拆独立基 id 或单独写差异。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "56045d276bf0e4244bcfa4327e9d24649919a2fc136b4443d5066f71fd5aab8f",
+      "general": {
+        "id": "huatuo_jie",
+        "name": "界华佗",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "界",
+        "baseGeneralId": "huatuo",
+        "baseGeneralName": "华佗"
+      },
+      "archetype": {
+        "category": "回复",
+        "sub": "",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "huatuo_jijiu",
+          "name": "急救",
+          "description": "你的回合外，你可以将一张红色牌当【桃】使用。",
+          "type": "passive",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [
+            {
+              "id": "huatuo",
+              "name": "华佗"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "huatuo_jie_qingnang",
+          "name": "青囊",
+          "description": "出牌阶段限一次，你可以弃置一张手牌，令一名角色回复1点体力。若你弃置的牌为红色，你本阶段可以再次发动此技能（每名角色每阶段限一次）。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": "huatuo_qingnang",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 9,
+            "implRefs": 11,
+            "aiRefs": 4,
+            "checkRefs": 14,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "huatuo_jie_puji",
+          "name": "普济",
+          "description": "当你对一名角色使用【桃】后，你令目标角色选择是否重铸一张黑色牌，然后其可以展示所有手牌，若均为红色，你摸一张牌。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": "huatuo_puji",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/huatuo-jie-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-zhouyu-jie.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 25,
+        "aiRefs": 1,
+        "checkRefs": 19,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/skill-use.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 17
+          },
+          {
+            "file": "src/engine/general-playbook.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 2
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 2
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-4.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zhouyu-jie.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_position-check.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/modes/_checks-oddity.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "桃与回复优先保证自己/核心队友不进斩杀线，注意手牌上限与溢出。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jijiu-trigger",
+          "category": "时机",
+          "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "急救",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jijiu-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "急救",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jijiu-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "急救",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jijiu-shared",
+          "category": "复用",
+          "text": "与 华佗 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+          "skill": "急救",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jie_qingnang-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jie_qingnang-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jie_qingnang-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jie_qingnang-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jie_qingnang-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "青囊",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jie_puji-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "普济",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jie_puji-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "普济",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huatuo_jie_puji-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "普济",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 14,
+      "reviewReasons": [
+        "变体（界）",
+        "无检查引用：急救"
+      ],
+      "reviewQuestions": [
+        "定位：按「回复」归类是否符合你的操作口径？",
+        "技能「急救」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "技能「急救」被 2 名武将共用：确认同名机制是否完全一致；若不一致应拆独立基 id 或单独写差异。",
+        "变体：确认与基武将「华佗」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "huatuo_jijiu",
+      "name": "急救",
+      "variants": [
+        {
+          "id": "huatuo_jijiu",
+          "name": "急救",
+          "type": "passive",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "descriptions": [
+            "你的回合外，你可以将一张红色牌当【桃】使用。"
+          ],
+          "owners": [
+            {
+              "id": "huatuo",
+              "name": "华佗"
+            },
+            {
+              "id": "huatuo_jie",
+              "name": "界华佗"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "huatuo_qingnang",
+      "name": "青囊",
+      "variants": [
+        {
+          "id": "huatuo_jie_qingnang",
+          "name": "青囊",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以弃置一张手牌，令一名角色回复1点体力。若你弃置的牌为红色，你本阶段可以再次发动此技能（每名角色每阶段限一次）。"
+          ],
+          "owners": [
+            {
+              "id": "huatuo_jie",
+              "name": "界华佗"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 9,
+            "implRefs": 11,
+            "aiRefs": 4,
+            "checkRefs": 14,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "huatuo_qingnang",
+          "name": "青囊",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以弃置一张手牌，令一名已受伤的角色回复1点体力。"
+          ],
+          "owners": [
+            {
+              "id": "huatuo",
+              "name": "华佗"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 9,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 9,
+            "aiRefs": 4,
+            "checkRefs": 8,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "huatuo_puji",
+      "name": "普济",
+      "variants": [
+        {
+          "id": "huatuo_jie_puji",
+          "name": "普济",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你对一名角色使用【桃】后，你令目标角色选择是否重铸一张黑色牌，然后其可以展示所有手牌，若均为红色，你摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "huatuo_jie",
+              "name": "界华佗"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/huatuo-jie-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-zhouyu-jie.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "桃与回复优先保证自己/核心队友不进斩杀线，注意手牌上限与溢出。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗",
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jijiu-trigger",
+      "category": "时机",
+      "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "急救",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗",
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jijiu-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "急救",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗",
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jijiu-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "急救",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗",
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jijiu-shared",
+      "category": "复用",
+      "text": "与 界华佗 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+      "skill": "急救",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗"
+      ]
+    },
+    {
+      "id": "huatuo_qingnang-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "青囊",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗",
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_qingnang-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "青囊",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗",
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_qingnang-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "青囊",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗",
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_qingnang-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "青囊",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "华佗",
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jijiu-shared",
+      "category": "复用",
+      "text": "与 华佗 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+      "skill": "急救",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jie_qingnang-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "青囊",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jie_puji-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "普济",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jie_puji-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "普济",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界华佗"
+      ]
+    },
+    {
+      "id": "huatuo_jie_puji-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "普济",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界华佗"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「青囊」上的文本/数值不同（涉及 界华佗、华佗）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "使用时机",
+      "skill": "青囊",
+      "text": "「青囊」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "发动时机",
+      "skill": "青囊",
+      "text": "「青囊」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "普济",
+      "text": "「普济」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「青囊」上的文本/数值不同（涉及 界华佗、华佗）：哪些操作可共用、哪些必须按形态分开？",
+    "「青囊」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「青囊」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「普济」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "healing-survival",
+    "hand-management",
+    "hurt-gain",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "huatuo",
+      "name": "华佗 / 界华佗",
+      "memberIds": [
+        "huatuo",
+        "huatuo_jie"
+      ]
+    },
+    {
+      "id": "huatuo_sp",
+      "name": "SP华佗",
+      "memberIds": [
+        "huatuo_sp"
+      ]
+    }
+  ],
+  "reviewScore": 14,
+  "reviewReasons": [
+    "无检查引用：急救",
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

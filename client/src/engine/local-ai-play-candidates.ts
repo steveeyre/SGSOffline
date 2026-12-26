@@ -62,9 +62,9 @@ import './ai-skill'
 import { tauntScore, tauntVector } from './ai-taunt'
 import './ai-synergy'
 import { analyzeStrategy } from './ai-strategy'
-import { chainSplashValue, delayedSuccessChance, doomedFlankInfo, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
+import { chainSplashValue, delayedSuccessChance, doomedFlankInfo, aoeImmune, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
 import { damageBackfire } from './ai-synergy'
-import { damageSeverity } from './ai-damage'
+import { damageAppetite, damageSeverity, damageTriggerValue } from './ai-damage'
 import './ai-guanxing'
 import {
     duplicateEquipPenalty, duplicateKeepDelta, equipKeepValue, keepBaseOf, keepTieBreak,
@@ -73,7 +73,7 @@ import {
 import './ai-pimc'
 import './ai-ismcts'
 import './ai-value'
-import { enemyPlans, guessHand, handDodgeChance, knownSuits, predictEnemyTurn } from './ai-memory'
+import { enemyPlans, guessHand, handDodgeChance, predictEnemyTurn } from './ai-memory'
 import './public-events'
 import './hand-tendency'
 import { killEndsGame, lethalLine, responseOdds } from './lethal'
@@ -332,7 +332,14 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             const value = estimateAction({
                 preset: BASE_SCORE.duel,
                 gain: Math.max(0, Math.round(outlook.expectedDamage * 6 + aoeSynergy * 14)),
-                risk: strategy.enemySaving ? 8 : 0,
+                risk: (strategy.enemySaving ? 8 : 0)
+                    // 决斗输了是自己掉 1 血：胜率不是 1 时，失败面要按自伤计入风险。
+                    + Math.round((1 - outlook.winChance) * 16)
+                    // 敌方钟繇【佐定】：本阶段尚未造成伤害时，我方用♠牌指定目标后，
+                    // 钟繇可以令其中一名目标摸一张牌（对单目标决斗就是给目标补一张，
+                    // 新摸到的【杀】还能直接接决斗）；按“补牌 + 可能接住”计风险。
+                    + (duel.suit === CardSuit.SPADE && (state.damageThisActionPhase ?? 0) === 0
+                        && enemies.some(({ g }) => g.alive && knowsSkill(g, 'zhongyao_zuoding')) ? 35 : 0),
                 strategic: tempo.output +
                     terms(duelTarget.g, { defense: (1 - outlook.winChance) * 0.5, killChance }),
             })
@@ -348,9 +355,14 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // 生擒目标只剩 1 血时，任何群体伤害都可能把他打死：整张 AOE 不打
         const captureTarget = avoidKillIndex !== undefined ? state.generals[avoidKillIndex] : undefined
         if (captureTarget?.alive && captureTarget.hp <= 1) return null
-        // 逐目标判响应/免疫/卖血收益的 aoe_team_value 模型（原实验开关）从没有 A/B 证据，已删除：
-        // 统一走 predictAoe 的净收益口径
+        // 底账沿用 predictAoe 的“敌方期望命中 − 己方期望命中”，只额外扣掉受伤即得利技能
+        // （死志摸二拼点、抚宁交牌回血）折算的命中价值：1 点体力≈14 分，不能把敌方卖血当净赚。
         const aoe = predictAoe(state, playerId, kind, card)
+        const evaluatedAoe = evaluateAoe(state, playerId, kind, card)
+        const triggerAdjust = evaluatedAoe.targets.reduce((sum, target) => {
+            const saved = Math.min(1, target.triggerValue / 14) * target.hitChance
+            return sum + (target.ally ? saved : -saved)
+        }, 0)
         // 能直接打死「阵亡即结束对局」的角色时，净收益不再是准入门槛：这一发赢下整局。
         // 只看敌方：自己的主帅被这一发打死反而是负收益，仍走下面的净收益判断。
         // 必须同时满足“确实只剩 1 血”“不被藤甲/帷幕等免疫”“可能没有响应”，
@@ -359,7 +371,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const wins = state.generals.some((g, index) => g.alive && g.faction !== state.players[playerId]?.faction
             && g.hp <= 1
             && !aoeImmune(state, g, kind, card)
-            && killEndsGame(state, index)
+            && killEndsGame(state, index, state.players[playerId]?.faction)
             && 1 - guessHand(state, playerId, index).atLeastOne(answerKind) > 0)
         // 队友被这一发打进濒死的团队成本：只按期望掉血算账会漏掉「还要不要救、救了亏不亏、会不会少一个回合」。
         // 队友马上行动和还要过 1~2 个敌人再动价值不同：欢乐成双按座位顺序数出下次行动前还会行动的敌人，
@@ -402,9 +414,17 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             const cost = futureLoss + (teamPeaches > 0 ? 0.8 : 0)
             allyDyingPenalty += hitChance * cost
         }
-        const net = aoe.net - allyDyingPenalty - allyFinishingPenalty
-        if (net < 0 && !wins) return null
-        if (net === 0 && !wins && !(enemies.length > otherAllies.length && hand.length >= 3)) return null
+        const net = aoe.net + triggerAdjust - allyDyingPenalty - allyFinishingPenalty
+        // 净收益不足 0.65 个期望命中时，AOE 不值得把牌丢进弃牌堆赌响应/卖血；
+        // 但场上有 1 血敌人时，这一发能直接收人（即使账面只小赚）仍放行。
+        if (net < 0.65 && !wins) {
+            const canFinishOneHp = net >= 0 && enemies.some(({ g, index }) => g.alive && g.hp <= 1
+                && !aoeImmune(state, g, kind, card)
+                && 1 - guessHand(state, playerId, index).atLeastOne(answerKind) > 0)
+            if (!canFinishOneHp && !(net === 0 && enemies.length > otherAllies.length && hand.length >= 3)) {
+                return null
+            }
+        }
         return estimateAction({
             preset: kind === 'barbarians' ? BASE_SCORE.barbarians : BASE_SCORE.arrows,
             gain: wins ? 120 : Math.round(net * 14),
@@ -443,17 +463,21 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const suitCover = mySuits.size / 4
         // 目标排序与【杀】同一口径：命中率 × 这一点的实际价值，再给本回合集火目标加权。
         // 只看命中率会让“明牌花色正好齐”的卖血将（郭嘉）排到集火目标前面。
-        const fireTargetScore = (entry: { chance: number; severity: number; index: number }) =>
-            entry.chance * entry.severity + focusBias(entry.index)
-        const fireTargets = enemies
+        const fireTargetScore = (entry: { chance: number; severity: number; targetValue: number; index: number }) =>
+            entry.chance * (entry.severity + entry.targetValue) + focusBias(entry.index)
+        // 目标不知道我方手牌，我们也不知道目标手牌：目标展示哪张牌不会按我方花色覆盖来挑，
+        // 不能把“我方缺某个花色”当成必然落空；命中率按我方手牌花色覆盖比例估。
+        const fireChance = suitCover
+        // 迫切需要伤害（自己或敌人已到 1 血）时，即使不是高命中也会赌火攻；
+        // 其余情况仍要求覆盖过半、手里付得起牌，避免平白浪费两张牌。
+        const fireUrgent = active.hp <= 1 || enemies.some(({ g }) => g.alive && g.hp <= 1)
+        const canTryFire = fireChance > 0
+            && (fireUrgent ? hand.length >= 2 : fireChance >= 0.5 && hand.length >= 3)
+        const fireTargets = canTryFire ? enemies
             .filter(({ g, index }) => g.hand.length > 0 && !blockedByWeimu(g, fireAttack) &&
                 canCardTarget(state, active, fireAttack, index) &&
                 !(index === avoidKillIndex && g.hp <= 1))
             .map((entry) => {
-                const guess = guessByIndex.get(entry.index) ?? guessHand(state, playerId, entry.index)
-                const guaranteed = [...knownSuits(state, entry.index)].some((suit) => mySuits.has(suit))
-                const chance = guaranteed ? 1 : guess.unknown === 0 ? 0 :
-                    1 - Math.pow(1 - suitCover, guess.unknown)
                 // 非斩杀目标按“打他到底亏不亏”估值，走【杀】同一套 backfire 口径：
                 // 否则满血郭嘉的遗计会让火攻被当成一份满值伤害。
                 const severity = entry.g.hp <= 1
@@ -462,14 +486,14 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 const chain = entry.g.chained
                     ? chainSplashValue(state, active, entry.index, 1, 'fire')
                     : 0
-                return { ...entry, chance, severity: severity + chain, chain }
+                // 与【杀】同一目标口径：除了这一点的伤害/反击，还要计入主帅/嘲讽/斩杀等目标价值。
+                const targetValue = terms(entry.g, { defense: (1 - fireChance) * 0.4 })
+                return { ...entry, chance: fireChance, severity: severity + chain, targetValue, chain }
             })
-            // 先剔除命中率不足一半的候选，再排序：集火加权把低命中目标顶到第一会让整张火攻白扔
-            .filter((entry) => entry.chance >= 0.5)
             .sort((a, b) => fireTargetScore(b) - fireTargetScore(a) || a.index - b.index)
+            : []
         const fireTarget = fireTargets[0]
-        // 火攻要弃一张同花色牌才命中：命中率不足一半、或手牌太少（付完就没防御）时不赌
-        if (fireTarget && fireTarget.chance >= 0.5 && hand.length >= 3) {
+        if (fireTarget) {
             const backfire = fireTarget.g.hp > 1
                 ? Math.max(0, 14 - fireTarget.severity) * fireTarget.chance
                 : 0
@@ -634,7 +658,11 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
 
     // 层 2：斩杀准备——酒只在下一张杀值得加伤时喝，分数高于杀以保证先喝。
     // 集火目标且酒杀大概率命中时不再限制对方体力；手牌溢出时酒本来也要弃，喝掉换伤害。
-    const handLimit = getHandLimit(active, state.generals)
+    // 强命（无双 / 铁骑等）：有这些技能时对方有【闪】也按能命中处理。
+    const wineStrongHit = knowsSkill(active, 'lvbu_wushuang')
+        || knowsSkill(active, 'lvbu_mou_wushuang')
+        || knowsSkill(active, 'machao_tieqi')
+        || knowsSkill(active, 'machao_mou_tieqi')
     const wineWorthTarget = (g: GeneralView): boolean => {
         // 没有武器时攻击范围只有 1：够不到的目标这一刀落空，酒就是白喝。
         // 集火目标也一样——够不到就是够不到，交给下面的命中率判断没有意义。
@@ -643,20 +671,26 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const normalDamage = sample ? slashDamageAgainst(state, active, g, sample) : 1
         const wineDamage = sample ? slashDamageAgainst(state, active, g, sample, 1) : 2
         if (wineDamage <= normalDamage) return false // 白银狮子把酒杀压回 1 点
-        if (g.hp <= wineDamage) return true
-        // 满血卖血将挨这一下本来就想触发技能，酒杀只会把收益送给他 —— 这条否决
-        // 原挂在 damage_appetite 开关下、默认关闭，开关删除后按“不否决”口径走。
         const idx = state.generals.indexOf(g)
         const hit = sample
             ? predictSlash(g, sample, {
                 damage: wineDamage,
                 ignoresArmor: armorIgnoredAgainst(state, active, g),
+                cannotDodge: wineStrongHit,
                 dodgeChance: handDodgeChance(state, playerId, idx),
             }).hitChance
             : 0
-        if (idx === strategy.focusIndex && hit >= 0.65) return true
-        if (hand.length > handLimit) return true
-        return g.hp <= 3 && g.hand.length === 0 && !g.equip.armor && hit >= 0.99
+        // 不喝酒原因 1：杀不中——自己无强中，对方有【闪】/防具把这一刀挡掉；
+        // 贞烈（王异/界王异）可失去 1 点体力直接令此【杀】无效，强中也不能绕过，同样算杀不中。
+        const slashInvalidatedBySkill = knowsSkill(g, 'wangyi_zhenlie') || knowsSkill(g, 'wangyi_jie_zhenlie')
+        if (hit <= 0 || slashInvalidatedBySkill) return false
+        // 能打死时不再考虑目标受伤后的收益：哪怕对方 2 血有【桃】，能杀中也先用酒杀。
+        if (g.hp <= wineDamage) return true
+        // 不喝酒原因 2：对方被杀有收益（卖血将、酒杀留 1 血会觉醒/能力更强等）。
+        const damageGain = damageTriggerValue(g, { state, source: active, amount: 1 }) > 0
+            || knowsSkill(g, 'caomao_sp_qianlong')
+        if (damageGain || damageAppetite(g) > 0.2) return false
+        return true
     }
     // 藏诸葛连弩诱闪（考题31）：诸葛连弩还在手里未装备、手里有【酒】和至少两张【杀】、
     // 首张杀未出且目标手里有牌时，先打普通杀（不装诸葛连弩、不喝酒）诱出【闪】；
@@ -674,14 +708,9 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 反正引擎会把「酒→自己」接管成决斗并判「目标无效」，这里先不报。
     const douzhenWineBlocked = !!wineCard && knowsSkill(active, 'liyixiejing_douzhen')
         && active.douzhenActive === true && active.douzhenYang !== false && isBlackCard(wineCard)
-    if (wineReady && canAttack && slashesInHand.length > 0 && !cyclePending && !hsWineBlocked
-        && !douzhenWineBlocked) {
-        const worthWine = inRangeFoes.some(({ g }) => wineWorthTarget(g) && !baitBeforeCrossbow(g))
-        if (worthWine) {
-            offer('wine', BASE_SCORE.wine + 60 + tempo.burst, ['burst'], () => use(wineCard, [self]), undefined,
-                { kind: 'card', cardId: wineCard.id, targetIndices: [self] })
-        }
-    }
+    // 酒要等实际选出的【杀】目标确定后再报价（见下方 canAttack 块），
+    // 否则会按 focusIndex/第一个敌人判断“值得喝酒”，最后一刀却砍到另一个目标
+    // （例如空手但受伤害会攒“决”的 SP 曹髦），白白把酒喝掉。
 
     // 长醉（严夫人）：手牌里没有真【酒】时，拿装备牌当【酒】——反正这个回合的每一刀都吃酒
     if (!wineCard && canAttack && slashesInHand.length > 0
@@ -790,8 +819,10 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         offer('wufu_zhonge', 46, ['value'], () => useSkill('wufu_zhonge', [zt.index]),
             undefined, skillAction('wufu_zhonge', [zt.index]), false)
     }
-    if (knowsSkill(active, 'wufu_juekai') && !onceUsed('wufu_juekai')) {
-        offer('wufu_juekai', 36, ['value'], () => useSkill('wufu_juekai', []),
+    if (knowsSkill(active, 'wufu_juekai') && !active.usedLimitedSkills.includes('wufu_juekai') && !onceUsed('wufu_juekai')) {
+        // 忠锷本回合已发动过时，绝忾相当于把限一次的忠锷重置成第二次：给足分数，别为了贴闪电把限定技留烂。
+        const resetsZhonge = onceUsed('wufu_zhonge')
+        offer('wufu_juekai', resetsZhonge ? 62 : 36, ['value'], () => useSkill('wufu_juekai', []),
             undefined, skillAction('wufu_juekai', []), false)
     }
     if (knowsSkill(active, 'huangchengyan_jiezhen') && !onceUsed('huangchengyan_jiezhen') && enemies[0]) {
@@ -1103,6 +1134,12 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             .slice()
             .sort((a, b) => slashScoreAgainst(slash, b.g, b.index) - slashScoreAgainst(slash, a.g, a.index)
                 || a.index - b.index)[0]
+        // 酒按“这刀实际要砍的人”判断（与下方 needsWineFirst 同口径），不再拿 focusIndex 顶替。
+        if (wineReady && slash && slashTarget && !cyclePending && !hsWineBlocked && !douzhenWineBlocked
+            && wineWorthTarget(slashTarget.g) && !baitBeforeCrossbow(slashTarget.g)) {
+            offer('wine', BASE_SCORE.wine + 60 + tempo.burst, ['burst'], () => use(wineCard, [self]), undefined,
+                { kind: 'card', cardId: wineCard.id, targetIndices: [self] })
+        }
         // 这一杀实际被闪开的概率：手牌里的闪 + 防具（青釭剑无视防具）
         const slashOdds = (target: GeneralView, source: Card | undefined) => predictSlash(
             target,
@@ -1213,12 +1250,21 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 return slashDamageAgainst(state, active, ally, c) >= ally.hp
             })
             if (!sacrificeSlash) continue
-            const value = estimateAction({
+            let value = estimateAction({
                 preset: BASE_SCORE.slash,
                 gain: 40,
                 risk: 0,
                 strategic: Math.max(0, tempo.output) + 24,
             })
+            // 有可杀的敌人时，自收必死边锋只能作为低优先兜底，不能压过对敌出杀：
+            // 标尺 brawl-1003-124 中收 4 张手牌的己方边锋 148 分压过对敌杀 85 / 借刀 68，
+            // 评测差 357（收己方边牌 = 只换 2 张，还白送刀；对敌杀才有压制）。
+            if (slashTarget) {
+                const capped = Math.min(value.immediate, 45)
+                if (capped < value.immediate) {
+                    value = { ...value, immediate: capped, strategic: value.strategic - (value.immediate - capped) }
+                }
+            }
             offer('slash_ally', value.immediate, ['value', 'burst'],
                 () => use(sacrificeSlash, [allyIndex]), value,
                 { kind: 'card', cardId: sacrificeSlash.id, targetIndices: [allyIndex] })
@@ -1276,7 +1322,8 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                         defense: odds.dodgeChance,
                         killChance: odds.killChance,
                     }) - holdPenalty(dodge, { peaches, dodges, danger })
-                offer('longdan', score, ['burst', 'value'], () => use(dodge, [slashTarget.index]))
+                offer('longdan', score, ['burst', 'value'], () => use(dodge, [slashTarget.index]),
+                    { kind: 'card', cardId: dodge.id, targetIndices: [slashTarget.index] })
             }
         }
         if (!slash && slashTarget && knowsSkill(active, 'zhongyao_huomo')
@@ -1792,13 +1839,15 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 亮牌后的「摸 / 交牌 / 重铸」二选一已有应答策略，缺的就是这个报价。
     if (knowsSkill(active, 'huban_huiyun') && (active.huiyunTurn ?? -1) !== (state.turnSerial ?? 0)
         && hand.length >= 2) {
-        const hyFoe = enemies
-            .filter(({ g, index }) => g.alive && g.hand.length > 0 && g.hp <= 2 && !zhichiImmuneNow(state, index))
-            .sort((a, b) => a.g.hp - b.g.hp)[0]
         const hyCard = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const hyFoe = hyCard ? enemies
+            .filter(({ g, index }) => g.alive && g.hand.length > 0 && g.hp <= 2
+                && !zhichiImmuneNow(state, index) && !blockedByWeimu(g, hyCard))
+            .sort((a, b) => a.g.hp - b.g.hp)[0] : undefined
         if (hyFoe && hyCard) {
             offer('huban_huiyun', 44 + (hyFoe.g.hp === 1 ? 8 : 0), ['burst'], () =>
-                useSkill('huban_huiyun', [hyFoe.index], [hyCard.id]))
+                useSkill('huban_huiyun', [hyFoe.index], [hyCard.id]),
+            undefined, skillAction('huban_huiyun', [hyFoe.index], [hyCard.id]))
         }
     }
     // 联诛（吴匡）：手牌不到 5 张时把张数调到 5 等于纯白摸（内层只挑比自己当前手牌大的档）。
@@ -2228,7 +2277,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         const jxFoe = enemies.filter(({ g }) => g.alive).sort((a, b) => a.g.hp - b.g.hp || a.index - b.index)[0]
         if (jxCard && jxFoe) {
-            offer('menghuo_mou_jixu', 56 + (jxFoe.g.hp <= 2 ? 6 : 0), ['burst', 'value'], () =>
+            offer('menghuo_mou_jixu', 56 + Math.min(48, jxFoe.g.hand.length * 16) + (jxFoe.g.hp <= 2 ? 6 : 0), ['burst', 'value'], () =>
                 useSkill('menghuo_mou_jixu', [jxFoe.index], [jxCard.id]),
                 skillAction('menghuo_mou_jixu', [jxFoe.index], [jxCard.id]))
         }
@@ -2246,16 +2295,22 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 两条路我们都不亏；手里有黑牌、且还有没被点过名的目标就报。
     if (knowsSkill(active, 'dongbai_lianzhu')
         && active.lianzhuPhaseKey !== currentPhaseKey(state)) {
-        const lzBlack = [...hand]
+        const lzBlackCards = [...hand]
             .filter((c) => (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB) && keepValue(c) <= 70)
-            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+            .sort((a, b) => keepValue(a) - keepValue(b))
+        const lzBlack = lzBlackCards[0]
         const lzBeen = active.lianzhuTargets ?? []
-        const lzTarget = [{ index: self, g: active }, ...allies, ...enemies]
+        const lzCandidates = [{ index: self, g: active }, ...allies, ...enemies]
             .filter(({ g, index }) => index !== self && g.alive && !lzBeen.includes(index))
+        const lzTarget = [...lzCandidates]
             .sort((a, b) => (enemies.some((e) => e.index === b.index) ? 1 : 0)
                 - (enemies.some((e) => e.index === a.index) ? 1 : 0) || b.g.hand.length - a.g.hand.length)[0]
         if (lzBlack && lzTarget) {
-            offer('dongbai_lianzhu', 46, ['value', 'control'], () =>
+            // 连诛每次交给一张黑牌：目标手牌 <4 时通常宁可让董白摸两张，且未横置目标还能继续换人重复。
+            // 手里黑牌/未点名目标越多，可重复次数越多（每次至少净赚 1 张），不能固定 46 分压不过普通出杀。
+            const lzBudget = Math.min(lzBlackCards.length, lzCandidates.length)
+            const lzScore = Math.min(118, 56 + 16 * lzBudget)
+            offer('dongbai_lianzhu', lzScore, ['value', 'control'], () =>
                 useSkill('dongbai_lianzhu', [lzTarget.index], [lzBlack.id]),
                 skillAction('dongbai_lianzhu', [lzTarget.index], [lzBlack.id]))
         }

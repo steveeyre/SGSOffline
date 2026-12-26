@@ -1,0 +1,562 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "1257d77733c3b33fc60d7118454cae2f64e586f51be18fa4f4c78f20bd56d61d",
+  "group": {
+    "id": "lvboshe",
+    "name": "吕伯奢",
+    "family": "吕伯奢",
+    "primaryId": "lvboshe",
+    "memberIds": [
+      "lvboshe"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "318df857023dee539efa4aca0fe67ed11c36a68481437d835aea44c31cd9bac9",
+      "general": {
+        "id": "lvboshe",
+        "name": "吕伯奢",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "影响手牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "lvboshe_qingjun",
+          "name": "请君",
+          "description": "每轮结束时，你可以令一名其他角色执行一个额外回合，然后你和攻击范围内包含其的角色各摸两张牌并发动“设伏”。此回合结束时：移去所有“伏兵”；未于本回合受到伤害的“设伏”角色各视为对其使用一张【杀】。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lvboshe-skills.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-qingjun.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-23.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "lvboshe_shefu",
+          "name": "设伏",
+          "description": "结束阶段，你可以扣置一张牌为“伏兵”，其他角色于你的回合外使用手牌时，你可以移去一张颜色和类别均与之相同的“伏兵”，令之无效。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 11,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 11,
+            "aiRefs": 1,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/shefu.ts",
+                "count": 8
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shefu.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-qingjun.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 14,
+        "aiRefs": 2,
+        "checkRefs": 16,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/index.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/lvboshe-skills.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-confirm-cases.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/skill-core.ts",
+            "count": 3
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-wiring.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-advance.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-end-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-qingjun.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-shefu.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-23.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvboshe_qingjun-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "请君",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvboshe_qingjun-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "请君",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvboshe_qingjun-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "请君",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvboshe_shefu-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "设伏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "lvboshe_shefu-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "设伏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「控制 / 影响手牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "lvboshe_qingjun",
+      "name": "请君",
+      "variants": [
+        {
+          "id": "lvboshe_qingjun",
+          "name": "请君",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "每轮结束时，你可以令一名其他角色执行一个额外回合，然后你和攻击范围内包含其的角色各摸两张牌并发动“设伏”。此回合结束时：移去所有“伏兵”；未于本回合受到伤害的“设伏”角色各视为对其使用一张【杀】。"
+          ],
+          "owners": [
+            {
+              "id": "lvboshe",
+              "name": "吕伯奢"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lvboshe-skills.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-qingjun.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-23.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "lvboshe_shefu",
+      "name": "设伏",
+      "variants": [
+        {
+          "id": "lvboshe_shefu",
+          "name": "设伏",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "结束阶段，你可以扣置一张牌为“伏兵”，其他角色于你的回合外使用手牌时，你可以移去一张颜色和类别均与之相同的“伏兵”，令之无效。"
+          ],
+          "owners": [
+            {
+              "id": "lvboshe",
+              "name": "吕伯奢"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 11,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 11,
+            "aiRefs": 1,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/shefu.ts",
+                "count": 8
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shefu.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-qingjun.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "吕伯奢"
+      ]
+    },
+    {
+      "id": "lvboshe_qingjun-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "请君",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "吕伯奢"
+      ]
+    },
+    {
+      "id": "lvboshe_qingjun-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "请君",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "吕伯奢"
+      ]
+    },
+    {
+      "id": "lvboshe_qingjun-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "请君",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "吕伯奢"
+      ]
+    },
+    {
+      "id": "lvboshe_shefu-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "设伏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "吕伯奢"
+      ]
+    },
+    {
+      "id": "lvboshe_shefu-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "设伏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "吕伯奢"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "卖血安全线",
+      "skill": "请君",
+      "text": "「请君」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "转化优先级",
+      "skill": "请君",
+      "text": "「请君」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「请君」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「请君」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "control-disrupt",
+    "slash-hit",
+    "equipment-range",
+    "hurt-gain",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo"
+  ],
+  "familyGroups": [
+    {
+      "id": "lvboshe",
+      "name": "吕伯奢",
+      "memberIds": [
+        "lvboshe"
+      ]
+    }
+  ],
+  "reviewScore": 6,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

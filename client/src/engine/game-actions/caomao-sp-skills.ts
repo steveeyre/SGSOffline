@@ -136,10 +136,27 @@ export function syncQianlongCardGains(state: GameState): void {
 }
 
 /** 给“获得牌”统计打基线（开局手牌不算获得） */
-export function initQianlongState(state: GameState): void {
-    const baseline = new Map<number, Set<string>>()
-    state.generals.forEach((g, i) => baseline.set(i, areaCardIds(g)))
-    gainBaseline.set(state, baseline)
+export function initQianlongState(state: GameState, onlyIndex?: number): void {
+    const baseline = gainBaseline.get(state) ?? new Map<number, Set<string>>()
+    if (onlyIndex !== undefined) {
+        baseline.set(onlyIndex, areaCardIds(state.generals[onlyIndex]))
+        gainBaseline.set(state, baseline)
+        return
+    }
+    const fresh = new Map<number, Set<string>>()
+    state.generals.forEach((g, i) => fresh.set(i, areaCardIds(g)))
+    gainBaseline.set(state, fresh)
+}
+
+/** 潜龙“获得牌”基线：跨线程/续局时随会话上下文携带，否则克隆体首动作会漏一次“获得牌”触发 */
+export function exportQianlongBaseline(state: GameState): Array<[number, string[]]> {
+    const baseline = gainBaseline.get(state)
+    return baseline ? [...baseline].map(([idx, ids]) => [idx, [...ids]]) : []
+}
+
+export function importQianlongBaseline(state: GameState, entries: Array<[number, string[]]> | null | undefined): void {
+    if (!entries || entries.length === 0) return
+    gainBaseline.set(state, new Map(entries.map(([idx, ids]) => [idx, new Set(ids)])))
 }
 
 /**

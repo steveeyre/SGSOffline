@@ -1,0 +1,1020 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "15405020924a6bf72a19d0194c989935a3885f46bb2ea7c43cf895c8454b5934",
+  "group": {
+    "id": "huanggai",
+    "name": "黄盖 / 界黄盖",
+    "family": "黄盖",
+    "primaryId": "huanggai",
+    "memberIds": [
+      "huanggai",
+      "huanggai_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "aa3dfcd287f3a2100e38a3d55d8ab467efcb83ba86b28c3b33bffcd10a984c55",
+      "general": {
+        "id": "huanggai",
+        "name": "黄盖",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "爆发式牌差",
+        "tags": []
+      },
+      "pools": [
+        "classic2013",
+        "balance",
+        "balance_ext"
+      ],
+      "skills": [
+        {
+          "id": "huanggai_kurou",
+          "name": "苦肉",
+          "description": "出牌阶段，你可失去1点体力，然后摸两张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 10,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 10,
+            "aiRefs": 8,
+            "checkRefs": 15,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/skill-max-uses.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-keep.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_max-uses-sync-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 11,
+        "aiRefs": 3,
+        "checkRefs": 33,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 5
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 2
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 2
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 17
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_position-check.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_kurou-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "苦肉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_kurou-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "苦肉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 2,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「牌差 / 爆发式牌差」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "acc1f8fb6eba3b147c6b84e2e5ea20d9003dd126aaa2893e4199cb836e3f6e5f",
+      "general": {
+        "id": "huanggai_jie",
+        "name": "界黄盖",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "界",
+        "baseGeneralId": "huanggai",
+        "baseGeneralName": "黄盖"
+      },
+      "archetype": {
+        "category": "菜刀",
+        "sub": "多刀",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "huanggai_jie_kurou",
+          "name": "苦肉",
+          "description": "出牌阶段限一次，你可以弃置一张牌，失去1点体力。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": "huanggai_kurou",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 10,
+            "implRefs": 12,
+            "aiRefs": 10,
+            "checkRefs": 20,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/skill-max-uses.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/ai-keep.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 8
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_max-uses-sync-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "huanggai_zhaxiang",
+          "name": "诈降",
+          "description": "锁定技，当你失去1点体力后，你摸三张牌，然后若此时是你的出牌阶段，你本阶段：使用红色【杀】无距离限制且不能被【闪】响应、使用【杀】的次数上限+1。",
+          "type": "locked",
+          "trigger": "on_hp_changed",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 11,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 11,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 8
+              },
+              {
+                "file": "src/engine/game-actions/huanggai-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/responses/slash.ts",
+                "count": 1
+              },
+              {
+                "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 11,
+        "aiRefs": 1,
+        "checkRefs": 12,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 5
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 2
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 2
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-skills-3b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/_checks-oddity.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_jie_kurou-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "苦肉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_jie_kurou-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "苦肉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_jie_kurou-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "苦肉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_jie_kurou-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "苦肉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_zhaxiang-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "诈降",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_zhaxiang-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "诈降",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_zhaxiang-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "诈降",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huanggai_zhaxiang-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "诈降",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "变体（界）"
+      ],
+      "reviewQuestions": [
+        "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
+        "变体：确认与基武将「黄盖」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "huanggai_kurou",
+      "name": "苦肉",
+      "variants": [
+        {
+          "id": "huanggai_jie_kurou",
+          "name": "苦肉",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以弃置一张牌，失去1点体力。"
+          ],
+          "owners": [
+            {
+              "id": "huanggai_jie",
+              "name": "界黄盖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 10,
+            "implRefs": 12,
+            "aiRefs": 10,
+            "checkRefs": 20,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/skill-max-uses.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/ai-keep.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 8
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_max-uses-sync-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "huanggai_kurou",
+          "name": "苦肉",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段，你可失去1点体力，然后摸两张牌。"
+          ],
+          "owners": [
+            {
+              "id": "huanggai",
+              "name": "黄盖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 10,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 10,
+            "aiRefs": 8,
+            "checkRefs": 15,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/skill-max-uses.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-keep.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_max-uses-sync-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "huanggai_zhaxiang",
+      "name": "诈降",
+      "variants": [
+        {
+          "id": "huanggai_zhaxiang",
+          "name": "诈降",
+          "type": "locked",
+          "trigger": "on_hp_changed",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你失去1点体力后，你摸三张牌，然后若此时是你的出牌阶段，你本阶段：使用红色【杀】无距离限制且不能被【闪】响应、使用【杀】的次数上限+1。"
+          ],
+          "owners": [
+            {
+              "id": "huanggai_jie",
+              "name": "界黄盖"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 11,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 11,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 8
+              },
+              {
+                "file": "src/engine/game-actions/huanggai-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/responses/slash.ts",
+                "count": 1
+              },
+              {
+                "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄盖"
+      ]
+    },
+    {
+      "id": "huanggai_kurou-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "苦肉",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄盖",
+        "界黄盖"
+      ]
+    },
+    {
+      "id": "huanggai_kurou-lose-hp",
+      "category": "代价",
+      "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+      "skill": "苦肉",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "黄盖",
+        "界黄盖"
+      ]
+    },
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界黄盖"
+      ]
+    },
+    {
+      "id": "huanggai_jie_kurou-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "苦肉",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界黄盖"
+      ]
+    },
+    {
+      "id": "huanggai_jie_kurou-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "苦肉",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界黄盖"
+      ]
+    },
+    {
+      "id": "huanggai_zhaxiang-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "诈降",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界黄盖"
+      ]
+    },
+    {
+      "id": "huanggai_zhaxiang-lose-hp",
+      "category": "代价",
+      "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+      "skill": "诈降",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界黄盖"
+      ]
+    },
+    {
+      "id": "huanggai_zhaxiang-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "诈降",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界黄盖"
+      ]
+    },
+    {
+      "id": "huanggai_zhaxiang-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "诈降",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界黄盖"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「苦肉」上的文本/数值不同（涉及 界黄盖、黄盖）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "卖血安全线",
+      "skill": "苦肉",
+      "text": "「苦肉」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "发动时机",
+      "skill": "苦肉",
+      "text": "「苦肉」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "卖血安全线",
+      "skill": "诈降",
+      "text": "「诈降」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-5",
+      "kind": "补牌分配",
+      "skill": "诈降",
+      "text": "「诈降」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「苦肉」上的文本/数值不同（涉及 界黄盖、黄盖）：哪些操作可共用、哪些必须按形态分开？",
+    "「苦肉」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「苦肉」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「诈降」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「诈降」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "slash-hit",
+    "multi-slash",
+    "equipment-range",
+    "hurt-gain",
+    "response-negate",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "huanggai",
+      "name": "黄盖 / 界黄盖",
+      "memberIds": [
+        "huanggai",
+        "huanggai_jie"
+      ]
+    }
+  ],
+  "reviewScore": 9,
+  "reviewReasons": [
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

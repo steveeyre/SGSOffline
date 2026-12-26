@@ -13,6 +13,8 @@
         "check:affected": "node scripts/skill-change-guard.mjs --run",
         "check:skill-text": "node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts",
         "tags:gen": "node scripts/gen-general-tags.mjs",
+        "handbook:gen": "node scripts/gen-general-handbook.mjs",
+        "handbook:check": "node scripts/gen-general-handbook.mjs --check",
         "calibrate:value": "node scripts/run-engine-checks.mjs checks/engine/_value-calibrate.ts --games 12",
         "check:selfplay": "node scripts/run-engine-checks.mjs checks/engine/_selfplay.ts 20",
         "check:selfplay:fast": "node scripts/run-engine-checks.mjs checks/engine/_selfplay.ts 20 --fast",

@@ -12,11 +12,10 @@ import {
 import { createDeck, shuffleDeck } from '../../engine/cards'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
-import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/game-state'
+import { addLog, createGeneralInstance } from '../../engine/game-state'
 import { applyLordSkillModeRule } from '../../engine/lord-skill-rules'
-import { refillYingmenVisitors, triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll, triggerHongyanChoose } from '../../engine/game-actions/setup'
-import { initCangzhuoRecordsState } from '../../engine/game-actions/wangyun-zu-skills'
-import { initXujingShangyuState } from '../../engine/game-actions/xujing-sp-skills'
+import { applyStartHandBonuses, applyStartMarks, runGlobalGameStartHooks } from '../../engine/game-actions/game-start'
+import { triggerRoundStartHooks } from '../../engine/round-hooks'
 import { getGeneralById, type GeneralPoolVersion } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, isHotseatState } from '../../engine/local-match'
 import { newRandomSeed, setRandomSeed } from '../../engine/rng'
@@ -231,32 +230,13 @@ export function setupLandlordPlay(state: GameState): void {
     state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
     state.deck = shuffleDeck(deck)
 
-    // 怀橘（陆绩）、袭爵（张虎乐綝）：游戏开始时补标记
-    // 用 hasSkillOnGeneral 而非 def.skills，奇技授予的同名技能同样在开局补标记
-    for (const general of state.generals) {
-        const name = getGeneralById(general.generalId)?.name ?? general.generalId
-        if (hasSkillOnGeneral(general, 'luji_huaiyu')) {
-            general.orangeMarks = 3
-            addLog(state, `【${name}】发动【怀橘】，获得3个“橘”`)
-        }
-        if (hasSkillOnGeneral(general, 'zhanghuyuechen_xijue')) {
-            general.jueMarks = 4
-            addLog(state, `【${name}】发动【袭爵】，获得4个“爵”`)
-        }
-    }
+    // 开局标记（怀橘、袭爵、结营）：用 hasSkillOnGeneral 而非 def.skills，奇技授予的同名技能同样补齐
+    applyStartMarks(state)
     for (const general of state.generals) {
         general.hand = drawCards(state, 4)
     }
-    // 巨贾（糜竺）：游戏开始时多摸 X 张牌（X 为体力上限）
-    for (const general of state.generals) {
-        if (!hasSkillOnGeneral(general, 'mizhu_jujia')) continue
-        if (general.jujiaDrawn) continue
-        const jujiaCards = drawCards(state, general.maxHp)
-        general.hand.push(...jujiaCards)
-        general.jujiaDrawn = true
-        const name = getGeneralById(general.generalId)?.name ?? general.generalId
-        addLog(state, `【${name}】发动【巨贾】，游戏开始时多摸${jujiaCards.length}张牌`)
-    }
+    // 怀远、巨贾、巧变：发完起始手牌后结算
+    applyStartHandBonuses(state)
 
     state.phase = GamePhase.PLAYING
     state.turnPhase = TurnPhase.TURN_START
@@ -267,19 +247,10 @@ export function setupLandlordPlay(state: GameState): void {
     state.attackUsedThisTurn = 0
     state.generals.forEach((g) => resetSkillUses(g))
     addLog(state, '═══ 第 1 大回合开始 ═══ 地主先手')
-    triggerShuzhiChoose(state)
-    // 先辅（戏志才）：游戏开始时选择一名其他角色
-    triggerXianfuChooseAll(state)
-    // 势力技武将（闪张辽 / 闪张郃 / SP许攸）：开局选定势力
-    triggerKingdomChoose(state)
-    // 藏拙（界卧龙诸葛）：游戏开始时记录牌名
-    initCangzhuoRecordsState(state)
-    // 盈门（界许劭）：游戏开始时将四张武将牌置于武将牌上，称为“访客”
-    for (const general of state.generals) refillYingmenVisitors(state, general)
-    // 赏誉（SP许靖）：游戏开始时获得并标记一张【杀】，然后交给一名角色
-    initXujingShangyuState(state)
-    // 红颜（界小乔）：游戏开始时选择获得其他男性角色的一个含颜色或花色的技能
-    triggerHongyanChoose(state)
+    // 与统率三军/4v4 对齐的全局「游戏开始时」钩子
+    runGlobalGameStartHooks(state)
+    // 第 1 轮「每轮开始时」钩子；之后每轮由 bumpLandlordRound 触发
+    triggerRoundStartHooks(state)
     if (state.pendingResponseQueue.length === 0) runTurnStart(state)
     // 有“游戏开始时”技能在询问：记下标记，队列清空后由 resumeStalledTurn 补跑
     else state.turnStartResume = true

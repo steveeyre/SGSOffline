@@ -1,0 +1,607 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "a10e9571b5dec7e8142117803719048b8e5c9a0e2574ab980b63bd24ceef0440",
+  "group": {
+    "id": "yanyan",
+    "name": "严颜 / 界严颜",
+    "family": "严颜",
+    "primaryId": "yanyan",
+    "memberIds": [
+      "yanyan",
+      "yanyan_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "0efe6b05e8945e94269f9cca436009f7f93c015df68c38a1e6bc6dbce544d6cf",
+      "general": {
+        "id": "yanyan",
+        "name": "严颜",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [],
+      "skills": [
+        {
+          "id": "yanyan_juzhan",
+          "name": "拒战",
+          "description": "转换技，阳：当你成为其他角色使用【杀】的目标后，你可以与其各摸一张牌，然后其本回合不能再对你使用牌；阴：当你使用【杀】指定目标后，你可以获得其一张牌，然后你本回合不能再对其使用牌。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/conversion-skill.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-16.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 4,
+        "aiRefs": 2,
+        "checkRefs": 11,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 2
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-4.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-16.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yanyan_juzhan-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "拒战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 2,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "6687b5dbe434311e6e4361f711783971bc94e4016ab98379a82ca142dabf3e9b",
+      "general": {
+        "id": "yanyan_jie",
+        "name": "界严颜",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "界",
+        "baseGeneralId": "yanyan",
+        "baseGeneralName": "严颜"
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "yanyan_jie_juzhan",
+          "name": "拒战",
+          "description": "当你成为其他角色使用【杀】的目标后，你可以与其各摸一张牌，然后其本回合不能再对你使用牌。当你使用【杀】指定目标后，你可以获得其一张牌，然后你本回合不能再对其使用牌。",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": "yanyan_juzhan",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 14,
+            "aiRefs": 2,
+            "checkRefs": 10,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 8
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/conversion-skill.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-16.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-46.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 2,
+        "aiRefs": 0,
+        "checkRefs": 5,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-2b.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-46.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_tactical-matrix.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yanyan_jie_juzhan-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "拒战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 5,
+      "reviewReasons": [
+        "变体（界）"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "变体：确认与基武将「严颜」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "yanyan_juzhan",
+      "name": "拒战",
+      "variants": [
+        {
+          "id": "yanyan_jie_juzhan",
+          "name": "拒战",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你成为其他角色使用【杀】的目标后，你可以与其各摸一张牌，然后其本回合不能再对你使用牌。当你使用【杀】指定目标后，你可以获得其一张牌，然后你本回合不能再对其使用牌。"
+          ],
+          "owners": [
+            {
+              "id": "yanyan_jie",
+              "name": "界严颜"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 14,
+            "aiRefs": 2,
+            "checkRefs": 10,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 8
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/conversion-skill.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-16.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-46.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "yanyan_juzhan",
+          "name": "拒战",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "转换技，阳：当你成为其他角色使用【杀】的目标后，你可以与其各摸一张牌，然后其本回合不能再对你使用牌；阴：当你使用【杀】指定目标后，你可以获得其一张牌，然后你本回合不能再对其使用牌。"
+          ],
+          "owners": [
+            {
+              "id": "yanyan",
+              "name": "严颜"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/conversion-skill.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-16.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "严颜",
+        "界严颜"
+      ]
+    },
+    {
+      "id": "yanyan_juzhan-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "拒战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "严颜"
+      ]
+    },
+    {
+      "id": "yanyan_jie_juzhan-trigger",
+      "category": "时机",
+      "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "拒战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界严颜"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「拒战」上的文本/数值不同（涉及 界严颜、严颜）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "拒战",
+      "text": "「拒战」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「拒战」上的文本/数值不同（涉及 界严颜、严颜）：哪些操作可共用、哪些必须按形态分开？",
+    "「拒战」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "retain-defense",
+    "slash-hit",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo"
+  ],
+  "familyGroups": [
+    {
+      "id": "yanyan",
+      "name": "严颜 / 界严颜",
+      "memberIds": [
+        "yanyan",
+        "yanyan_jie"
+      ]
+    }
+  ],
+  "reviewScore": 5,
+  "reviewReasons": [
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

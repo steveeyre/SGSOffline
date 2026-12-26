@@ -55,6 +55,16 @@
    "id": "zhuzhi_anguo_after_slash",
    "file": "game-actions\\respond-batch.ts",
    "note": ""
+  },
+  {
+   "id": "lisu_kuizhu_resume",
+   "file": "game-actions\\\\skill-asks.ts",
+   "note": "第 9 类：autoExecute 内部续接标记，由 AUTO_EXECUTE_HANDLERS 回收弃牌阶段"
+  },
+  {
+   "id": "yangzhong_zu_juetu_resume",
+   "file": "game-actions\\\\skill-asks.ts",
+   "note": "第 9 类：autoExecute 内部续接标记，由 AUTO_EXECUTE_HANDLERS 扣置/续接弃牌阶段"
   }
  ]
 }

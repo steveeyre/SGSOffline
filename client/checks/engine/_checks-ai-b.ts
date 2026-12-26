@@ -25,7 +25,7 @@ import {
     maybeBolanActionPhasePrompt, expireBolan,
     maybeXiongjinActionStart, maybeXiongjinDiscardPhase, maybeJinjinReturn, maybeShijiEnd, maybeSilunPrep,
     maybeShanduanPhase, maybeHuaiyuanLosses, maybeHuaiyuanDeathTransfer, maybeWeishuDraw, maybeWeishuDiscard,
-    askLuoying, maybeTianfengSijian, noteExpansionCardUsed
+    askLuoying, maybeTianfengSijian, noteExpansionCardUsed, takeRejectedActions
 } from '../../src/engine/game-actions'
 import { createLocalMatch, localDeployGenerals, pickSequenceFor, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { cardUseInfo, skillUseInfo, borrowSwordPairOk } from '../../src/engine/legal-actions'
@@ -7185,6 +7185,28 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
             && log.includes('饮【酒】') && !log.includes('装备了'),
             { chosenKey: chosen?.key, act: chosen?.act, log })
     }
+    {
+        // 杀配额已经用完、手里还握着【杀】时，【诸葛连弩】的价值不是攻击距离而是「续杀」。
+        // 修复前武器分只看扩距离，会先偷牌/过牌，把连弩续杀拖到回合结束。
+        const { s, A, warm } = buildExam31Pair('exam31-quota')
+        const plusHorse = card('exam31-quota-plus-horse', EquipmentCardName.PLUS_HORSE, CardSuit.HEART, 13,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.PLUS_HORSE })
+        A.hand = [
+            ...A.hand.filter((c: any) => c.name !== BasicCardName.WINE && c.name !== BasicCardName.DODGE),
+            plusHorse,
+        ]
+        s.attackUsedThisTurn = 1
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        check('诸葛连弩：本回合杀配额已用完且手里还有杀时，先装弩续杀而不是先偷牌',
+            acted && chosen?.key === 'equip_weapon' && A.equip.weapon?.name === EquipmentCardName.CROSSBOW,
+            {
+                chosenKey: chosen?.key, act: chosen?.act,
+                scores: trace?.candidates?.map((c: any) => `${c.key}:${c.final ?? c.score}`),
+            })
+    }
 }
 
 // 考题32 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
@@ -7500,6 +7522,18 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         void A
     }
     {
+        // 有可杀的敌人时，主动收己方必死边锋不能压过对敌出杀（seed1003 错手回归）。
+        const both = buildExam33('exam33-enemy')
+        both.B.equip.minus_horse = card('exam33-enemy-b-horse', EquipmentCardName.MINUS_HORSE, CardSuit.HEART, 13,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.MINUS_HORSE })
+        const opts = listPlayOptions(both.s, both.warm)
+        const ally = opts.find((o) => o.key === 'slash_ally')
+        const enemy = opts.find((o) => o.key === 'slash')
+        check('考题33边界：有可杀敌人时，对敌出杀优先于自收必死边锋',
+            !!ally && !!enemy && enemy.score > ally.score,
+            { keys: opts.map((o) => `${o.key}:${o.score}`) })
+    }
+    {
         const one = buildExam33('exam33-one', { onlyDEnemy: true })
         const info = doomedFlankInfo(one.s, one.warm, 3)
         const opts = listPlayOptions(one.s, one.warm)
@@ -7804,6 +7838,139 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
     check('强峙：AI 跨双方区域凑满三张，询问被消化',
         !findPending(s, 'zhenghun_qiangzhi_pick') && before - after === 3,
         `before=${before} after=${after} queue=${queue(s)}`)
+}
+
+{
+    // 界张春华【翦灭】：黑牌更多但【杀】全是黑牌，选黑会先弃光自己的杀再发起必输决斗；应改选红。
+    const s = createLocalMatch(Faction.COOL, 9128)
+    const self: any = {
+        hand: [
+            card('jm-red1', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+            card('jm-red2', TrickCardName.DISMANTLE, CardSuit.HEART, 3, CardCategory.TRICK),
+            card('jm-black1', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+            card('jm-black2', BasicCardName.THUNDER_SLASH, CardSuit.CLUB, 9),
+            card('jm-black3', BasicCardName.WINE, CardSuit.CLUB, 3),
+            card('jm-black4', EquipmentCardName.ZHANGBA_SPEAR, CardSuit.SPADE, 12, CardCategory.EQUIPMENT),
+        ],
+    }
+    const opts = [{ action: 'red', label: '红色' }, { action: 'black', label: '黑色' }]
+    const choice = pickSkillOption(s, self, AI_PLAYER_ID, 'zhangchunhua_jianmie', opts, {})
+    const oppChoice = pickSkillOption(s, self, AI_PLAYER_ID, 'zhangchunhua_jianmie_opp', opts, {})
+    check('翦灭：弃多颜色会弃掉自己全部【杀】时改选能留住【杀】的颜色',
+        choice === 'red' && oppChoice === 'red', { choice, oppChoice })
+}
+
+{
+    // 法恩（界陈群）：只给自己/队友摸牌；敌方被横置时不能白送对手一张牌
+    const s = build(['zhangfei', 'liubei', 'huatuo'], ['chenqun', 'caocao', 'zhenji'], 9128)
+    const foePayload: any = {}
+    respondSkillActivateConfirm(s, AI_PLAYER_ID, { skillId: 'chenqun_faen', chenqun_faen_targetIndex: 3 } as any, 0, foePayload)
+    const allyPayload: any = {}
+    respondSkillActivateConfirm(s, AI_PLAYER_ID, { skillId: 'chenqun_faen', chenqun_faen_targetIndex: 1 } as any, 0, allyPayload)
+    check('法恩（界陈群）：横置/翻面的是敌人时不给其摸牌，只有队友才发动',
+        foePayload.action === 'decline' && allyPayload.action === 'confirm', { foePayload, allyPayload })
+}
+
+{
+    // 截路（谋朱然）：弃牌优先装备，敌人藤甲点数小；手里有【桃】12 时先截路再吃桃可稳定追加 1 点伤害
+    const s = build(['liru', 'caocao', 'liubei'], ['zhuran_mou', 'guojia', 'zhenji'], 7741)
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 7
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    const zr = s.generals[0]
+    zr.hp = 1
+    zr.hand = [
+        card('jl-p', BasicCardName.PEACH, CardSuit.HEART, 12),
+        card('jl-l', TrickCardName.LIGHTNING, CardSuit.SPADE, 1, CardCategory.TRICK),
+    ]
+    const jlTarget = s.generals[3]
+    jlTarget.chained = true
+    jlTarget.equip.armor = card('jl-v', EquipmentCardName.VINE, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    jlTarget.hand = [
+        card('jl-h1', BasicCardName.PEACH, CardSuit.HEART, 8),
+        card('jl-h2', BasicCardName.DODGE, CardSuit.DIAMOND, 9),
+    ]
+    aiAct(s, AI_PLAYER_ID)
+    const log = s.log.map((l) => l.text).join(' | ')
+    check('截路：能借藤甲低点数弃牌加桃触发伤害时，先截路而不是先贴闪电',
+        log.includes('【截路】'), log)
+}
+
+{
+    // 相赴由【一心】复制给男性角色后，合法目标应是其他女性；全场只有男性时不能报价，否则引擎会拒
+    const s = build(['caocao', 'liubei', 'huatuo'], ['sunquan', 'guojia', 'machao'], 7740)
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 7
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = s.generals[3].faction
+    const holder = s.generals[3]
+    holder.acquiredSkills = ['liulanzhi_xiangfu']
+    holder.hp = Math.max(1, holder.maxHp - 1)
+    holder.hand = [
+        card('xf-1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('xf-2', BasicCardName.DODGE, CardSuit.HEART, 2),
+    ]
+    takeRejectedActions()
+    aiAct(s, AI_PLAYER_ID)
+    const rejected = takeRejectedActions()
+    check('相赴（一心复制给男性）：全场无其他女性时不再报价，避免引擎拒绝',
+        !rejected.some((r) => r.action.includes('liulanzhi_xiangfu')), rejected)
+}
+
+{
+    // 换装：已有诸葛连弩、手里只有丈八蛇矛且没有【杀】时，长手武器只多 reachGain 20 分；
+    // 旧口径 `<= 20` 会把等号一起跳过，AI 永远不会把连弩换成能打到更远目标的武器。
+    const s = build(['caocao', 'liubei', 'huatuo'], ['sunquan', 'guojia', 'machao'], 7742)
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 7
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    const sw = s.generals[0]
+    sw.hand = [card('sw-zb', EquipmentCardName.ZHANGBA_SPEAR, CardSuit.SPADE, 12,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 3 })]
+    sw.equip.weapon = card('sw-xb', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+    const wkeys = listPlayOptions(s, sw.playerId!).map((o) => o.key)
+    check('换装：连弩换成长手武器只多 reachGain 20 分时也要报价，不能被阈值等号卡住',
+        wkeys.includes('equip_weapon'), wkeys)
+}
+
+{
+    // 截路：可连续发动多次，只有最后一次弃牌会承接“下一张进入弃牌堆的牌”。
+    // 多个横置目标时先弃高点数装备的曹操（Q12 方天），把低点数装备的刘备（♠2 藤甲）留到最后，
+    // 否则最后一次弃掉 Q12 后手里的【桃】12 追不上，伤害白丢。
+    const s = build(['liru', 'caocao', 'liubei'], ['zhuran_mou', 'guojia', 'zhenji'], 7743)
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 7
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    const zr2 = s.generals[0]
+    zr2.hp = 1
+    zr2.hand = [
+        card('jl2-p', BasicCardName.PEACH, CardSuit.HEART, 12),
+        card('jl2-l', TrickCardName.LIGHTNING, CardSuit.SPADE, 1, CardCategory.TRICK),
+    ]
+    const highFoe = s.generals[4]
+    highFoe.chained = true
+    highFoe.hand = [card('jl2-h', BasicCardName.DODGE, CardSuit.DIAMOND, 8)]
+    highFoe.equip.weapon = card('jl2-w', EquipmentCardName.FANGTIAN_HALBERD, CardSuit.DIAMOND, 12,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 4 })
+    const lowFoe = s.generals[5]
+    lowFoe.chained = true
+    lowFoe.hand = [
+        card('jl2-a', BasicCardName.PEACH, CardSuit.HEART, 8),
+        card('jl2-b', BasicCardName.DODGE, CardSuit.DIAMOND, 9),
+        card('jl2-c', BasicCardName.ATTACK, CardSuit.CLUB, 6),
+    ]
+    lowFoe.equip.armor = card('jl2-v', EquipmentCardName.VINE, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    s.log = []
+    aiAct(s, AI_PLAYER_ID)
+    const firstJl = s.log.map((l) => l.text).join(' | ')
+    check('截路：多个横置目标时先弃高点数装备目标，把低点数目标留到最后',
+        firstJl.includes('重置【曹操】并弃置♦Q【方天画戟】') && !firstJl.includes('重置【刘备】'), firstJl)
 }
 
 finishChecks('检查')

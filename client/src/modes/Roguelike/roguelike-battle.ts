@@ -24,7 +24,8 @@ import { drawCards as drawCardsRaw } from '../../engine/deck'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { addLog, createGeneralInstance, getAttackRange, hasSkillOnGeneral } from '../../engine/game-state'
 import { applyLordSkillModeRule } from '../../engine/lord-skill-rules'
-import { chainGeneral, dealDamage, registerDamageHook } from '../../engine/game-actions/damage'
+import { chainGeneral, dealDamage } from '../../engine/game-actions/damage';
+import { registerDamageHook } from '../../engine/game-actions/damage-hook-registry';
 import { performSkillJudge } from '../../engine/game-actions/judge'
 import {
     registerDrawPhaseHook,

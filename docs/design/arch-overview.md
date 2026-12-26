@@ -29,7 +29,7 @@ SGSOffline/
 │   ├── scripts/              执行器、离线打包、复盘与审计流水线
 │   └── src/
 │       ├── engine/           规则引擎、规则 AI、本地对局调度
-│       ├── modes/            统率三军（引擎内建 3v3）、欢乐成双（HappyPair）、斗地主（FightTheLandlord）、肉鸽（Roguelike）、塔防（TowerDefense）
+│       ├── modes/            统率三军（引擎内建 3v3）、欢乐成双（HappyPair）、斗地主（FightTheLandlord）、4v4（FourVFour）、肉鸽（Roguelike）、塔防（TowerDefense）
 │       ├── pages/            大厅、选将、对战（pages/game）、本地对战、结算
 │       ├── fx/               出牌/受击/技能特效与音画同步模块
 │       ├── store/            Zustand 状态
@@ -78,7 +78,7 @@ AI 只读取公开信息与自己的手牌，不读取对手暗牌。
 - **FightTheLandlord**：`landlord-match.ts` 建局与落座，`landlord-draft.ts` 三方选将，`landlord-turn.ts` 地主专技与回合差异
 - **HappyPair**：`pair-match.ts` 四方落座，`pair-draft.ts` 四池选将与固定座次（1/4 冷、2/3 暖）
 - **FourVFour**（4v4）：`four-formations.ts` 阵型、`four-draft.ts` 禁选布阵与 AI 代选、`four-match.ts` 建局落座、`four-start.ts` 开局置换、`four-turn.ts` 座次推进；规则说明见 `docs/design/mode-four-v-four.md`
-- **Roguelike**（肉鸽）：`roguelike-run.ts` 爬塔进度与战利品、`roguelike-battle.ts` 战斗接入、其余文件负责事件/敌人/遗物与存档；规则说明见 `docs/design/mode-roguelike-spire.md`，自对弈入口 `checks/engine/_selfplay-roguelike.ts`
+- **Roguelike**（肉鸽）：`roguelike-run.ts` 爬塔进度与战利品、`roguelike-battle.ts` 战斗接入（战斗结算拆在 `roguelike-battle-settle.ts`，战役表在 `roguelike-campaigns.ts`）、其余文件负责事件/敌人/遗物与存档；规则说明见 `docs/design/mode-roguelike-spire.md`，自对弈入口 `checks/engine/_selfplay-roguelike.ts`
 - **TowerDefense**（塔防）：`td-turn.ts` 接管座次与回合、波次与商店经济、战斗接入 `roguelike-battle`；规则说明见 `docs/design/mode-roguelike-tower-defense.md`，自对弈入口 `scripts/batch-tower-defense.mjs` → `checks/modes/TowerDefense/_selfplay-td.ts`
 
 自对弈入口按模式放在 `client/checks/modes/<模式>/`，模式目录下的 `selfplay-*.ts` 只提供纯函数驱动，不再内嵌命令行入口。
@@ -168,6 +168,6 @@ npm run check:ci
 
 - 技能挂载点（五种挂法、锚点与 `order`、锚点总表）：[arch-trigger-model.md](arch-trigger-model.md)
 - 验证命令与自对弈口径：[test-selfplay.md](test-selfplay.md)
-- 模式实现：[mode-roguelike-spire.md](mode-roguelike-spire.md)（爬塔）、[mode-four-v-four.md](mode-four-v-four.md)（4v4）、[mode-oddity.md](mode-oddity.md) / [mode-point-pick.md](mode-point-pick.md)（选将附加规则）
+- 模式实现：[mode-roguelike-spire.md](mode-roguelike-spire.md)（爬塔）、[mode-four-v-four.md](mode-four-v-four.md)（4v4）、[mode-pick-extras.md](mode-pick-extras.md)（选将附加规则：奇技 / 点将）
 - 模式设计稿：[mode-roguelike-tower-defense.md](mode-roguelike-tower-defense.md)（塔防）
 - 位置评分链路：[data-position-score.md](data-position-score.md) → [data-general-calibration.md](data-general-calibration.md)

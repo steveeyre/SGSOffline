@@ -1,0 +1,575 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "097b470fc92976d1036ddb828c55188c4eef15f22cc377a3c1d1da47891339c1",
+  "group": {
+    "id": "caochong_shu",
+    "name": "数曹冲",
+    "family": "数曹冲",
+    "primaryId": "caochong_shu",
+    "memberIds": [
+      "caochong_shu"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "fc172fe1dfc007ec5cf2402b0cdebb6505ae0bce0c2a92aad68b5fa4d467b79e",
+      "general": {
+        "id": "caochong_shu",
+        "name": "数曹冲",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "团队保护",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "caochong_shu_chengxiang",
+          "name": "称象",
+          "description": "你的手牌上限 +2。当你成为其他角色使用牌的目标时，你可以弃置至少两张 能通过加、减、乘、除和括号（每张牌恰好使用一次）算出此牌点数的 牌，以取消此牌的任意个目标，然后你摸两张牌",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 1,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/caochong-sp-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-b22.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "caochong_shu_renxin",
+          "name": "仁心",
+          "description": "当其他角色进入濒死状态时，你可以翻面并弃置一张装备牌，令其将体力回复至1点。",
+          "type": "passive",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caochong-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-b22.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 6,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-b22.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-1221.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zhangfei-sp.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caochong_shu_chengxiang-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "称象",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caochong_shu_chengxiang-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "称象",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caochong_shu_chengxiang-hand-limit",
+          "category": "留牌",
+          "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+          "skill": "称象",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caochong_shu_chengxiang-rank",
+          "category": "留牌",
+          "text": "注意点数条件：留牌时保留可用点数组合，避免拆散。",
+          "skill": "称象",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caochong_shu_renxin-trigger",
+          "category": "时机",
+          "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "仁心",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caochong_shu_renxin-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "仁心",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caochong_shu_renxin-flip",
+          "category": "代价",
+          "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+          "skill": "仁心",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caochong_shu_renxin-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "仁心",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「辅助 / 团队保护」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "caochong_shu_chengxiang",
+      "name": "称象",
+      "variants": [
+        {
+          "id": "caochong_shu_chengxiang",
+          "name": "称象",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "你的手牌上限 +2。当你成为其他角色使用牌的目标时，你可以弃置至少两张 能通过加、减、乘、除和括号（每张牌恰好使用一次）算出此牌点数的 牌，以取消此牌的任意个目标，然后你摸两张牌"
+          ],
+          "owners": [
+            {
+              "id": "caochong_shu",
+              "name": "数曹冲"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 1,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/caochong-sp-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-b22.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caochong_shu_renxin",
+      "name": "仁心",
+      "variants": [
+        {
+          "id": "caochong_shu_renxin",
+          "name": "仁心",
+          "type": "passive",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "descriptions": [
+            "当其他角色进入濒死状态时，你可以翻面并弃置一张装备牌，令其将体力回复至1点。"
+          ],
+          "owners": [
+            {
+              "id": "caochong_shu",
+              "name": "数曹冲"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caochong-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-b22.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    },
+    {
+      "id": "caochong_shu_chengxiang-trigger",
+      "category": "时机",
+      "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "称象",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    },
+    {
+      "id": "caochong_shu_chengxiang-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "称象",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    },
+    {
+      "id": "caochong_shu_chengxiang-hand-limit",
+      "category": "留牌",
+      "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+      "skill": "称象",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    },
+    {
+      "id": "caochong_shu_chengxiang-rank",
+      "category": "留牌",
+      "text": "注意点数条件：留牌时保留可用点数组合，避免拆散。",
+      "skill": "称象",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    },
+    {
+      "id": "caochong_shu_renxin-trigger",
+      "category": "时机",
+      "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "仁心",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    },
+    {
+      "id": "caochong_shu_renxin-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "仁心",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    },
+    {
+      "id": "caochong_shu_renxin-flip",
+      "category": "代价",
+      "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+      "skill": "仁心",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    },
+    {
+      "id": "caochong_shu_renxin-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "仁心",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "数曹冲"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "代价取舍",
+      "skill": "称象",
+      "text": "「称象」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "称象",
+      "text": "「称象」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "仁心",
+      "text": "「仁心」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「称象」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「称象」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「仁心」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "equipment-range",
+    "healing-survival",
+    "hand-management",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "caochong_shu",
+      "name": "数曹冲",
+      "memberIds": [
+        "caochong_shu"
+      ]
+    }
+  ],
+  "reviewScore": 8,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

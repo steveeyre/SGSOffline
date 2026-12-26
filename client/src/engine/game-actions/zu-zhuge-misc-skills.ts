@@ -75,7 +75,8 @@ import {
     clanSkillIdOf, clearCentralMark, currentRound, detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, getDiscardPileCards, hasSkill, indexOfGeneral, kingdomOf,
     recoverHp, sameClan, virtualCardRegistry,
 } from './base'
-import { askChooseTarget, dealDamage, drawForGeneral, loseHp, registerDamageHook, removeCardFromHandOrEquip } from './damage'
+import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { registerGeneralTriggerHook } from './general-trigger-hooks'
 import { registerPhaseEndHook } from './phase-end-hooks'
 

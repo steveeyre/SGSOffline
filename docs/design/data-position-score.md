@@ -6,7 +6,7 @@
 
 本文分两层：
 
-1. **评估表层**：`docs/武将标签/generals-tags.xlsx` 的十维能力向量与 13 个位置权重。它是人工维护的口径来源，覆盖四池并集（乱斗池 + 统率三军三池）的武将，并提供统率三军、欢乐成双、斗地主的位置权重。
+1. **评估表层**：`docs/general-tags/generals-tags.xlsx` 的十维能力向量与 13 个位置权重。它是人工维护的口径来源，覆盖四池并集（乱斗池 + 统率三军三池）的武将，并提供统率三军、欢乐成双、斗地主的位置权重。
 2. **引擎执行层**：`position-score.ts` 直接读取评估表生成的标签与权重；四池内武将走标签层，四池之外的武将回退到 `position-roles.ts` 的七类定位 + 八维能力向量近似。
 
 改评估表不会自动改引擎；两层如何对应、何时需要同步，见第 4 节。
@@ -122,7 +122,7 @@ xlsx 的「主要定位」是约 30 个描述性分组（额外摸牌、多刀�
 
 ### 3.1 位置权重
 
-「维度权重」表按 13 个位置给出十维权重。**唯一源头是 `src/engine/general-tags.ts` 的 `TAG_SLOT_WEIGHTS`**（由 `npm run tags:gen` 从 `docs/武将标签/generals-tags.xlsx` 的「维度权重」页生成），这里不再抄一份数值：抄一份的下场是表改了文档忘了改，两边各说各话。需要看当前数值时：
+「维度权重」表按 13 个位置给出十维权重。**唯一源头是 `src/engine/general-tags.ts` 的 `TAG_SLOT_WEIGHTS`**（由 `npm run tags:gen` 从 `docs/general-tags/generals-tags.xlsx` 的「维度权重」页生成），这里不再抄一份数值：抄一份的下场是表改了文档忘了改，两边各说各话。需要看当前数值时：
 
 - 看代码：`TAG_SLOT_WEIGHTS` / `TAG_SLOT_ORDER`；
 - 看渲染后的整表：`npm run report:position > ../docs/reports/position-scores.md`（生成物，不入库）。
@@ -173,7 +173,7 @@ SlotScore = 10 × 118 / 44 = 26.8
 
 引擎的位置分不再手写近似，而是把评估表的十维向量与 13 个座位权重**生成进代码**：
 
-- **数据**：`npm run tags:gen`（`scripts/gen-general-tags.mjs`）读 `docs/武将标签/generals-tags.xlsx`，
+- **数据**：`npm run tags:gen`（`scripts/gen-general-tags.mjs`）读 `docs/general-tags/generals-tags.xlsx`，
   生成 `client/src/engine/general-tags.ts`：**四池并集**（乱斗池 + 统率三军三池）每名武将的十维向量 + 13 个座位权重，
   规模随池常量变化、不写死。生成时逐行核对表内 13 列位置分缓存值，不一致会整列告警（见 4.4）。
   三池那部分行曾整批抄自同源变体（标张飞的向量取自界张飞），已按本体逐行重估（F-326），
@@ -455,7 +455,7 @@ DeployScore(assignment) = Σ_{i=1..3} PositionScore(g_i, p_i)
 
 ## 11. 代码与命令
 
-- 评估表：`docs/武将标签/generals-tags.xlsx`（「武将标签」「维度权重」两个工作表）
+- 评估表：`docs/general-tags/generals-tags.xlsx`（「武将标签」「维度权重」两个工作表）
 - 生成数据：`client/src/engine/general-tags.ts`（勿手改，`npm run tags:gen` 生成）
 - 生成器与 xlsx 读取：`client/scripts/gen-general-tags.mjs` / `client/scripts/lib/xlsx-read.mjs`
 - 标签换算与座位映射：`client/src/engine/tag-score.ts`
@@ -487,5 +487,5 @@ DeployScore(assignment) = Σ_{i=1..3} PositionScore(g_i, p_i)
 ## 相关文档
 
 - 数据生产：[data-general-calibration.md](data-general-calibration.md)（用自对弈给十维取观测值，结果只进 CSV，不自动改表）
-- 数据文件：`武将标签/generals-tags.xlsx`（手工维护）；生成物：`client/src/engine/general-tags.ts`
+- 数据文件：`general-tags/generals-tags.xlsx`（手工维护）；生成物：`client/src/engine/general-tags.ts`
 - 消费方：[ai-decision-chain.md](ai-decision-chain.md)（选将/部署）、[ai-taunt-vector.md](ai-taunt-vector.md)（威胁分）

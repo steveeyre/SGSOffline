@@ -1,0 +1,2882 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "040663352cbaa45965c5799d24a2ec43b71967bf9abb7734affe3a61f4e32533",
+  "id": "burst-tempo",
+  "title": "蓄爆与节奏",
+  "summary": "蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。",
+  "rules": [
+    "蓄爆前先确保自身防御与行动权：被乐/翻面/集火时优先保命而非存牌。",
+    "关键回合（手牌/装备/敌方残血）集中资源打收益；优势期不盲目刷爆发留空档。",
+    "需要蓄牌/弃牌的技能按“本回合能打出多少”规划，别为蓄而蓄导致弃牌阶段溢出。",
+    "判断节奏看双方血量/手牌/关键技能可用性：落后可搏命，领先先控场。",
+    "爆发后回合外无牌时提前留防御/回应。"
+  ],
+  "checks": [
+    "检查 AI 是否只在关键回合使用限定技/爆发资源，而非冷却好就放。",
+    "为“蓄爆前先保命/留防御”补断言。"
+  ],
+  "related": [
+    {
+      "id": "baoxin",
+      "name": "鲍信",
+      "file": "baoxin"
+    },
+    {
+      "id": "bianyue",
+      "name": "卞玥",
+      "file": "bianyue"
+    },
+    {
+      "id": "bulianshi_jie",
+      "name": "界步练师",
+      "file": "bulianshi_jie"
+    },
+    {
+      "id": "buzhi",
+      "name": "步骘",
+      "file": "buzhi"
+    },
+    {
+      "id": "caifuren",
+      "name": "蔡夫人 / 界蔡夫人",
+      "file": "caifuren&caifuren_jie"
+    },
+    {
+      "id": "caimao",
+      "name": "蔡瑁",
+      "file": "caimao"
+    },
+    {
+      "id": "caiwenji_jie",
+      "name": "界蔡文姬",
+      "file": "caiwenji_jie"
+    },
+    {
+      "id": "caiwenji_sp",
+      "name": "SP蔡文姬",
+      "file": "caiwenji_sp"
+    },
+    {
+      "id": "cangci",
+      "name": "仓慈",
+      "file": "cangci"
+    },
+    {
+      "id": "caoang",
+      "name": "曹昂",
+      "file": "caoang"
+    },
+    {
+      "id": "caocao",
+      "name": "曹操 / 界曹操",
+      "file": "caocao&caocao_jie"
+    },
+    {
+      "id": "caochong_shu",
+      "name": "数曹冲",
+      "file": "caochong_shu"
+    },
+    {
+      "id": "caochun",
+      "name": "曹纯",
+      "file": "caochun"
+    },
+    {
+      "id": "caofang",
+      "name": "曹芳",
+      "file": "caofang"
+    },
+    {
+      "id": "caojie_jie",
+      "name": "界曹节",
+      "file": "caojie_jie"
+    },
+    {
+      "id": "caomao",
+      "name": "曹髦",
+      "file": "caomao"
+    },
+    {
+      "id": "caomao_sp",
+      "name": "SP曹髦",
+      "file": "caomao_sp"
+    },
+    {
+      "id": "caopi_jie",
+      "name": "界曹丕",
+      "file": "caopi_jie"
+    },
+    {
+      "id": "caoren",
+      "name": "曹仁",
+      "file": "caoren"
+    },
+    {
+      "id": "caoren_mou",
+      "name": "谋曹仁",
+      "file": "caoren_mou"
+    },
+    {
+      "id": "caoren_sp",
+      "name": "SP曹仁",
+      "file": "caoren_sp"
+    },
+    {
+      "id": "caorui",
+      "name": "界曹叡",
+      "file": "caorui"
+    },
+    {
+      "id": "caoshuang",
+      "name": "曹爽",
+      "file": "caoshuang"
+    },
+    {
+      "id": "caoshuang_mou",
+      "name": "谋曹爽",
+      "file": "caoshuang_mou"
+    },
+    {
+      "id": "caosong",
+      "name": "曹嵩",
+      "file": "caosong"
+    },
+    {
+      "id": "caoxian",
+      "name": "曹宪",
+      "file": "caoxian"
+    },
+    {
+      "id": "caoxing",
+      "name": "曹性",
+      "file": "caoxing"
+    },
+    {
+      "id": "caoyi",
+      "name": "曹轶",
+      "file": "caoyi"
+    },
+    {
+      "id": "caoying",
+      "name": "曹婴",
+      "file": "caoying"
+    },
+    {
+      "id": "caozhang",
+      "name": "曹彰",
+      "file": "caozhang"
+    },
+    {
+      "id": "caozhen",
+      "name": "曹真",
+      "file": "caozhen"
+    },
+    {
+      "id": "caozhi_jie",
+      "name": "界曹植",
+      "file": "caozhi_jie"
+    },
+    {
+      "id": "cenhun",
+      "name": "岑昏",
+      "file": "cenhun"
+    },
+    {
+      "id": "chendeng",
+      "name": "陈登",
+      "file": "chendeng"
+    },
+    {
+      "id": "chendeng_sp",
+      "name": "SP陈登",
+      "file": "chendeng_sp"
+    },
+    {
+      "id": "chengong",
+      "name": "陈宫 / 界陈宫",
+      "file": "chengong&chengong_jie"
+    },
+    {
+      "id": "chengong_sp",
+      "name": "SP陈宫",
+      "file": "chengong_sp"
+    },
+    {
+      "id": "chengpu",
+      "name": "程普 / 界程普",
+      "file": "chengpu&chengpu_jie"
+    },
+    {
+      "id": "chengui",
+      "name": "陈珪",
+      "file": "chengui"
+    },
+    {
+      "id": "chengyu",
+      "name": "程昱",
+      "file": "chengyu"
+    },
+    {
+      "id": "chengyu_sp",
+      "name": "SP程昱",
+      "file": "chengyu_sp"
+    },
+    {
+      "id": "chenlin",
+      "name": "陈琳",
+      "file": "chenlin"
+    },
+    {
+      "id": "chenlin_mou",
+      "name": "谋陈琳",
+      "file": "chenlin_mou"
+    },
+    {
+      "id": "chenqun",
+      "name": "界陈群",
+      "file": "chenqun"
+    },
+    {
+      "id": "chenqun_shi",
+      "name": "势陈群",
+      "file": "chenqun_shi"
+    },
+    {
+      "id": "chenqun_sp",
+      "name": "SP陈群",
+      "file": "chenqun_sp"
+    },
+    {
+      "id": "chenqun_zu",
+      "name": "族陈群",
+      "file": "chenqun_zu"
+    },
+    {
+      "id": "chenshi",
+      "name": "陈式",
+      "file": "chenshi"
+    },
+    {
+      "id": "chentai",
+      "name": "陈泰",
+      "file": "chentai"
+    },
+    {
+      "id": "chentai_zu",
+      "name": "族陈泰",
+      "file": "chentai_zu"
+    },
+    {
+      "id": "chenzhi",
+      "name": "陈祗",
+      "file": "chenzhi"
+    },
+    {
+      "id": "chunyuqiong_mou",
+      "name": "谋淳于琼",
+      "file": "chunyuqiong_mou"
+    },
+    {
+      "id": "cuiyan",
+      "name": "崔琰",
+      "file": "cuiyan"
+    },
+    {
+      "id": "daqiao",
+      "name": "大乔 / 界大乔",
+      "file": "daqiao&daqiao_jie"
+    },
+    {
+      "id": "dengai_shan",
+      "name": "闪邓艾",
+      "file": "dengai_shan"
+    },
+    {
+      "id": "dengai_sp",
+      "name": "SP邓艾",
+      "file": "dengai_sp"
+    },
+    {
+      "id": "dengzhi",
+      "name": "邓芝",
+      "file": "dengzhi"
+    },
+    {
+      "id": "dianwei_jie",
+      "name": "界典韦",
+      "file": "dianwei_jie"
+    },
+    {
+      "id": "dianwei_mou",
+      "name": "谋典韦",
+      "file": "dianwei_mou"
+    },
+    {
+      "id": "diaochan",
+      "name": "貂蝉 / 界貂蝉",
+      "file": "diaochan&diaochan_jie"
+    },
+    {
+      "id": "diaochan_shen",
+      "name": "神貂蝉",
+      "file": "diaochan_shen"
+    },
+    {
+      "id": "diaochan_sp",
+      "name": "SP貂蝉",
+      "file": "diaochan_sp"
+    },
+    {
+      "id": "dingfeng",
+      "name": "丁奉 / 界丁奉",
+      "file": "dingfeng&dingfeng_jie"
+    },
+    {
+      "id": "dingfeng_xing",
+      "name": "星丁奉",
+      "file": "dingfeng_xing"
+    },
+    {
+      "id": "dingfuren",
+      "name": "丁夫人",
+      "file": "dingfuren"
+    },
+    {
+      "id": "dongbai",
+      "name": "董白",
+      "file": "dongbai"
+    },
+    {
+      "id": "dongcheng",
+      "name": "董承",
+      "file": "dongcheng"
+    },
+    {
+      "id": "donghe",
+      "name": "董和",
+      "file": "donghe"
+    },
+    {
+      "id": "dongyuan",
+      "name": "董予安",
+      "file": "dongyuan"
+    },
+    {
+      "id": "dongyun",
+      "name": "董允",
+      "file": "dongyun"
+    },
+    {
+      "id": "dongzhao",
+      "name": "董昭",
+      "file": "dongzhao"
+    },
+    {
+      "id": "dongzhao_sp",
+      "name": "SP董昭",
+      "file": "dongzhao_sp"
+    },
+    {
+      "id": "dongzhuo_xing",
+      "name": "星董卓",
+      "file": "dongzhuo_xing"
+    },
+    {
+      "id": "duyu",
+      "name": "杜预",
+      "file": "duyu"
+    },
+    {
+      "id": "duyu_sp",
+      "name": "SP杜预",
+      "file": "duyu_sp"
+    },
+    {
+      "id": "fazheng_jie",
+      "name": "界法正",
+      "file": "fazheng_jie"
+    },
+    {
+      "id": "feishi",
+      "name": "费诗",
+      "file": "feishi"
+    },
+    {
+      "id": "feiyi",
+      "name": "费祎",
+      "file": "feiyi"
+    },
+    {
+      "id": "fuhuanghou_jie",
+      "name": "界伏皇后",
+      "file": "fuhuanghou_jie"
+    },
+    {
+      "id": "fuhuanghou_sp",
+      "name": "SP伏皇后",
+      "file": "fuhuanghou_sp"
+    },
+    {
+      "id": "fuwan",
+      "name": "伏完 / 界伏完",
+      "file": "fuwan&fuwan_jie"
+    },
+    {
+      "id": "ganfuren",
+      "name": "甘夫人",
+      "file": "ganfuren"
+    },
+    {
+      "id": "ganning_jie",
+      "name": "界甘宁",
+      "file": "ganning_jie"
+    },
+    {
+      "id": "ganning_shen",
+      "name": "神甘宁",
+      "file": "ganning_shen"
+    },
+    {
+      "id": "ganning_sp",
+      "name": "SP甘宁",
+      "file": "ganning_sp"
+    },
+    {
+      "id": "gaoding",
+      "name": "高定",
+      "file": "gaoding"
+    },
+    {
+      "id": "gaolan",
+      "name": "高览",
+      "file": "gaolan"
+    },
+    {
+      "id": "gaoshun_jie",
+      "name": "界高顺",
+      "file": "gaoshun_jie"
+    },
+    {
+      "id": "gongsundu",
+      "name": "公孙度",
+      "file": "gongsundu"
+    },
+    {
+      "id": "gongsunyuan_jie",
+      "name": "界公孙渊",
+      "file": "gongsunyuan_jie"
+    },
+    {
+      "id": "gongsunzan",
+      "name": "公孙瓒",
+      "file": "gongsunzan"
+    },
+    {
+      "id": "gongsunzan_mou",
+      "name": "谋公孙瓒",
+      "file": "gongsunzan_mou"
+    },
+    {
+      "id": "gongsunzan_sp",
+      "name": "SP公孙瓒",
+      "file": "gongsunzan_sp"
+    },
+    {
+      "id": "guanhai",
+      "name": "管亥",
+      "file": "guanhai"
+    },
+    {
+      "id": "guanlu",
+      "name": "管辂",
+      "file": "guanlu"
+    },
+    {
+      "id": "guanning",
+      "name": "管宁",
+      "file": "guanning"
+    },
+    {
+      "id": "guanping_jie",
+      "name": "界关平",
+      "file": "guanping_jie"
+    },
+    {
+      "id": "guanping_sp",
+      "name": "SP关平",
+      "file": "guanping_sp"
+    },
+    {
+      "id": "guanyinping",
+      "name": "关银屏",
+      "file": "guanyinping"
+    },
+    {
+      "id": "guanyu",
+      "name": "关羽 / 界关羽",
+      "file": "guanyu&guanyu_jie"
+    },
+    {
+      "id": "guanyu_mou",
+      "name": "谋关羽",
+      "file": "guanyu_mou"
+    },
+    {
+      "id": "guanyu_sp",
+      "name": "SP关羽",
+      "file": "guanyu_sp"
+    },
+    {
+      "id": "guohuai_jie",
+      "name": "界郭淮",
+      "file": "guohuai_jie"
+    },
+    {
+      "id": "guojia",
+      "name": "郭嘉 / 界郭嘉",
+      "file": "guojia&guojia_jie"
+    },
+    {
+      "id": "guojia_mou",
+      "name": "谋郭嘉",
+      "file": "guojia_mou"
+    },
+    {
+      "id": "guojia_sp",
+      "name": "SP郭嘉",
+      "file": "guojia_sp"
+    },
+    {
+      "id": "guotu_jie",
+      "name": "界郭图逢纪",
+      "file": "guotu_jie"
+    },
+    {
+      "id": "guozhao_shan",
+      "name": "闪郭照",
+      "file": "guozhao_shan"
+    },
+    {
+      "id": "guyong",
+      "name": "顾雍 / 界顾雍",
+      "file": "guyong&guyong_jie"
+    },
+    {
+      "id": "handang_jie",
+      "name": "界韩当",
+      "file": "handang_jie"
+    },
+    {
+      "id": "hanhaoshihuan",
+      "name": "界韩浩史涣",
+      "file": "hanhaoshihuan"
+    },
+    {
+      "id": "haozhao",
+      "name": "界郝昭",
+      "file": "haozhao"
+    },
+    {
+      "id": "hejin",
+      "name": "何进",
+      "file": "hejin"
+    },
+    {
+      "id": "heqi_shi",
+      "name": "势贺齐",
+      "file": "heqi_shi"
+    },
+    {
+      "id": "hetaihou",
+      "name": "何太后",
+      "file": "hetaihou"
+    },
+    {
+      "id": "heyan",
+      "name": "何晏",
+      "file": "heyan"
+    },
+    {
+      "id": "huaman",
+      "name": "花鬘",
+      "file": "huaman"
+    },
+    {
+      "id": "huangchengyan",
+      "name": "黄承彦",
+      "file": "huangchengyan"
+    },
+    {
+      "id": "huangfusong",
+      "name": "皇甫嵩",
+      "file": "huangfusong"
+    },
+    {
+      "id": "huanggai",
+      "name": "黄盖 / 界黄盖",
+      "file": "huanggai&huanggai_jie"
+    },
+    {
+      "id": "huangquan",
+      "name": "黄权",
+      "file": "huangquan"
+    },
+    {
+      "id": "huangquan_mou",
+      "name": "谋黄权",
+      "file": "huangquan_mou"
+    },
+    {
+      "id": "huangyueying",
+      "name": "黄月英 / 界黄月英",
+      "file": "huangyueying&huangyueying_jie"
+    },
+    {
+      "id": "huangzhong_shan",
+      "name": "闪黄忠",
+      "file": "huangzhong_shan"
+    },
+    {
+      "id": "huangzu",
+      "name": "黄祖",
+      "file": "huangzu"
+    },
+    {
+      "id": "huanjie",
+      "name": "桓阶",
+      "file": "huanjie"
+    },
+    {
+      "id": "huanjie_shi",
+      "name": "势桓阶",
+      "file": "huanjie_shi"
+    },
+    {
+      "id": "huatuo",
+      "name": "华佗 / 界华佗",
+      "file": "huatuo&huatuo_jie"
+    },
+    {
+      "id": "huatuo_sp",
+      "name": "SP华佗",
+      "file": "huatuo_sp"
+    },
+    {
+      "id": "huaxiong_jie",
+      "name": "界华雄",
+      "file": "huaxiong_jie"
+    },
+    {
+      "id": "huban",
+      "name": "胡班",
+      "file": "huban"
+    },
+    {
+      "id": "hulie",
+      "name": "胡烈",
+      "file": "hulie"
+    },
+    {
+      "id": "huojun",
+      "name": "霍峻",
+      "file": "huojun"
+    },
+    {
+      "id": "huzun",
+      "name": "胡遵",
+      "file": "huzun"
+    },
+    {
+      "id": "jianggan",
+      "name": "蒋干",
+      "file": "jianggan"
+    },
+    {
+      "id": "jianggan_mou",
+      "name": "谋蒋干",
+      "file": "jianggan_mou"
+    },
+    {
+      "id": "jiangqin",
+      "name": "蒋钦",
+      "file": "jiangqin"
+    },
+    {
+      "id": "jiangwan_jing",
+      "name": "蒋琬-竞",
+      "file": "jiangwan_jing"
+    },
+    {
+      "id": "jiangwei",
+      "name": "姜维 / 界姜维",
+      "file": "jiangwei&jiangwei_jie"
+    },
+    {
+      "id": "jiangwei_mou",
+      "name": "谋姜维",
+      "file": "jiangwei_mou"
+    },
+    {
+      "id": "jiangwei_sp",
+      "name": "SP姜维",
+      "file": "jiangwei_sp"
+    },
+    {
+      "id": "jianyong",
+      "name": "界简雍",
+      "file": "jianyong"
+    },
+    {
+      "id": "jiaxu",
+      "name": "贾诩 / 界贾诩 / SP贾诩",
+      "file": "jiaxu&jiaxu_jie&jiaxu_sp"
+    },
+    {
+      "id": "jiping",
+      "name": "吉平",
+      "file": "jiping"
+    },
+    {
+      "id": "jushou",
+      "name": "沮授 / 界沮授",
+      "file": "jushou&jushou_jie"
+    },
+    {
+      "id": "jushou_mou",
+      "name": "谋沮授",
+      "file": "jushou_mou"
+    },
+    {
+      "id": "kanze",
+      "name": "阚泽",
+      "file": "kanze"
+    },
+    {
+      "id": "kuailiangkuaiyue",
+      "name": "蒯良蒯越",
+      "file": "kuailiangkuaiyue"
+    },
+    {
+      "id": "laiyinger",
+      "name": "来莺儿",
+      "file": "laiyinger"
+    },
+    {
+      "id": "lechen",
+      "name": "乐綝",
+      "file": "lechen"
+    },
+    {
+      "id": "lidian",
+      "name": "李典 / 界李典",
+      "file": "lidian&lidian_jie"
+    },
+    {
+      "id": "lidian_ji",
+      "name": "骥李典",
+      "file": "lidian_ji"
+    },
+    {
+      "id": "lifeng",
+      "name": "李丰",
+      "file": "lifeng"
+    },
+    {
+      "id": "lijue_guosi",
+      "name": "李傕郭汜",
+      "file": "lijue_guosi"
+    },
+    {
+      "id": "lingcao",
+      "name": "凌操",
+      "file": "lingcao"
+    },
+    {
+      "id": "linglie",
+      "name": "凌烈",
+      "file": "linglie"
+    },
+    {
+      "id": "liru",
+      "name": "界李儒",
+      "file": "liru"
+    },
+    {
+      "id": "lisu",
+      "name": "李肃",
+      "file": "lisu"
+    },
+    {
+      "id": "litong",
+      "name": "李通 / 界李通",
+      "file": "litong&litong_jie"
+    },
+    {
+      "id": "liuba",
+      "name": "刘巴",
+      "file": "liuba"
+    },
+    {
+      "id": "liubei",
+      "name": "刘备 / 界刘备",
+      "file": "liubei&liubei_jie"
+    },
+    {
+      "id": "liubei_shan",
+      "name": "闪刘备",
+      "file": "liubei_shan"
+    },
+    {
+      "id": "liubei_shen",
+      "name": "神刘备",
+      "file": "liubei_shen"
+    },
+    {
+      "id": "liubei_sp",
+      "name": "SP刘备",
+      "file": "liubei_sp"
+    },
+    {
+      "id": "liubian",
+      "name": "刘辩",
+      "file": "liubian"
+    },
+    {
+      "id": "liubiao",
+      "name": "刘表",
+      "file": "liubiao"
+    },
+    {
+      "id": "liuchen",
+      "name": "界刘谌",
+      "file": "liuchen"
+    },
+    {
+      "id": "liufeng_jie",
+      "name": "界刘封",
+      "file": "liufeng_jie"
+    },
+    {
+      "id": "liufeng_sp",
+      "name": "SP刘封",
+      "file": "liufeng_sp"
+    },
+    {
+      "id": "liujinliupei",
+      "name": "刘衿刘佩",
+      "file": "liujinliupei"
+    },
+    {
+      "id": "liulanzhi",
+      "name": "刘兰芝",
+      "file": "liulanzhi"
+    },
+    {
+      "id": "liuqi",
+      "name": "刘琦",
+      "file": "liuqi"
+    },
+    {
+      "id": "liuqi_sp",
+      "name": "SP刘琦",
+      "file": "liuqi_sp"
+    },
+    {
+      "id": "liushan_jie",
+      "name": "界刘禅",
+      "file": "liushan_jie"
+    },
+    {
+      "id": "liuxie",
+      "name": "刘协",
+      "file": "liuxie"
+    },
+    {
+      "id": "liuyan",
+      "name": "刘焉",
+      "file": "liuyan"
+    },
+    {
+      "id": "liuyao",
+      "name": "刘繇",
+      "file": "liuyao"
+    },
+    {
+      "id": "liuyong",
+      "name": "刘永",
+      "file": "liuyong"
+    },
+    {
+      "id": "liuzan",
+      "name": "留赞",
+      "file": "liuzan"
+    },
+    {
+      "id": "liuzhang_mou",
+      "name": "谋刘璋",
+      "file": "liuzhang_mou"
+    },
+    {
+      "id": "liwan",
+      "name": "李婉",
+      "file": "liwan"
+    },
+    {
+      "id": "liyan",
+      "name": "李严",
+      "file": "liyan"
+    },
+    {
+      "id": "luji",
+      "name": "陆绩",
+      "file": "luji"
+    },
+    {
+      "id": "lujing_zu",
+      "name": "族陆景",
+      "file": "lujing_zu"
+    },
+    {
+      "id": "lukai",
+      "name": "陆凯",
+      "file": "lukai"
+    },
+    {
+      "id": "lukang",
+      "name": "陆抗",
+      "file": "lukang"
+    },
+    {
+      "id": "lukang_shan",
+      "name": "闪陆抗",
+      "file": "lukang_shan"
+    },
+    {
+      "id": "lukang_zu",
+      "name": "族陆康",
+      "file": "lukang_zu"
+    },
+    {
+      "id": "luotong",
+      "name": "骆统",
+      "file": "luotong"
+    },
+    {
+      "id": "luotong_mou",
+      "name": "谋骆统",
+      "file": "luotong_mou"
+    },
+    {
+      "id": "luoxian",
+      "name": "罗宪",
+      "file": "luoxian"
+    },
+    {
+      "id": "luoxian_sp",
+      "name": "SP罗宪",
+      "file": "luoxian_sp"
+    },
+    {
+      "id": "lusu_jie",
+      "name": "界鲁肃",
+      "file": "lusu_jie"
+    },
+    {
+      "id": "lusu_mou",
+      "name": "谋鲁肃",
+      "file": "lusu_mou"
+    },
+    {
+      "id": "lusu_shen",
+      "name": "神鲁肃",
+      "file": "lusu_shen"
+    },
+    {
+      "id": "lusu_sp",
+      "name": "SP鲁肃",
+      "file": "lusu_sp"
+    },
+    {
+      "id": "lutan_zu",
+      "name": "族陆昙",
+      "file": "lutan_zu"
+    },
+    {
+      "id": "luxun_jie",
+      "name": "界陆逊",
+      "file": "luxun_jie"
+    },
+    {
+      "id": "luxun_mou",
+      "name": "谋陆逊",
+      "file": "luxun_mou"
+    },
+    {
+      "id": "luxun_shan",
+      "name": "闪陆逊",
+      "file": "luxun_shan"
+    },
+    {
+      "id": "luxun_sp",
+      "name": "SP陆逊",
+      "file": "luxun_sp"
+    },
+    {
+      "id": "luyusheng",
+      "name": "陆郁生",
+      "file": "luyusheng"
+    },
+    {
+      "id": "luyusheng_zu",
+      "name": "族陆郁生",
+      "file": "luyusheng_zu"
+    },
+    {
+      "id": "luzhi",
+      "name": "鲁芝",
+      "file": "luzhi"
+    },
+    {
+      "id": "lvboshe",
+      "name": "吕伯奢",
+      "file": "lvboshe"
+    },
+    {
+      "id": "lvbu",
+      "name": "吕布 / 界吕布 / 吕布-竞",
+      "file": "lvbu&lvbu_jie&lvbu_jing"
+    },
+    {
+      "id": "lvbu_mou",
+      "name": "谋吕布",
+      "file": "lvbu_mou"
+    },
+    {
+      "id": "lvbu_shen",
+      "name": "神吕布",
+      "file": "lvbu_shen"
+    },
+    {
+      "id": "lvdai",
+      "name": "吕岱",
+      "file": "lvdai"
+    },
+    {
+      "id": "lvfan",
+      "name": "吕范",
+      "file": "lvfan"
+    },
+    {
+      "id": "lvlingqi",
+      "name": "吕玲绮",
+      "file": "lvlingqi"
+    },
+    {
+      "id": "lvmeng_jie",
+      "name": "界吕蒙",
+      "file": "lvmeng_jie"
+    },
+    {
+      "id": "lvmeng_mou",
+      "name": "谋吕蒙",
+      "file": "lvmeng_mou"
+    },
+    {
+      "id": "lvmeng_sp",
+      "name": "SP吕蒙",
+      "file": "lvmeng_sp"
+    },
+    {
+      "id": "machao",
+      "name": "马超 / 界马超 / 谋马超",
+      "file": "machao&machao_jie&machao_mou"
+    },
+    {
+      "id": "machao_shan",
+      "name": "闪马超",
+      "file": "machao_shan"
+    },
+    {
+      "id": "machao_sp",
+      "name": "SP马超",
+      "file": "machao_sp"
+    },
+    {
+      "id": "madai",
+      "name": "界马岱",
+      "file": "madai"
+    },
+    {
+      "id": "madai_xing",
+      "name": "星马岱",
+      "file": "madai_xing"
+    },
+    {
+      "id": "maliang",
+      "name": "马良",
+      "file": "maliang"
+    },
+    {
+      "id": "malun",
+      "name": "马伦",
+      "file": "malun"
+    },
+    {
+      "id": "manchong_jie",
+      "name": "界满宠",
+      "file": "manchong_jie"
+    },
+    {
+      "id": "masu_jie",
+      "name": "界马谡",
+      "file": "masu_jie"
+    },
+    {
+      "id": "mazhong",
+      "name": "马忠",
+      "file": "mazhong"
+    },
+    {
+      "id": "mengda",
+      "name": "孟达",
+      "file": "mengda"
+    },
+    {
+      "id": "menghuo",
+      "name": "孟获",
+      "file": "menghuo"
+    },
+    {
+      "id": "menghuo_jie",
+      "name": "界孟获",
+      "file": "menghuo_jie"
+    },
+    {
+      "id": "menghuo_mou",
+      "name": "谋孟获",
+      "file": "menghuo_mou"
+    },
+    {
+      "id": "menghuo_sp",
+      "name": "SP孟获",
+      "file": "menghuo_sp"
+    },
+    {
+      "id": "mizhu",
+      "name": "糜竺",
+      "file": "mizhu"
+    },
+    {
+      "id": "pangde",
+      "name": "庞德 / 界庞德",
+      "file": "pangde&pangde_jie"
+    },
+    {
+      "id": "pangdegong",
+      "name": "庞德公",
+      "file": "pangdegong"
+    },
+    {
+      "id": "panghong",
+      "name": "庞宏",
+      "file": "panghong"
+    },
+    {
+      "id": "pangtong",
+      "name": "谋庞统",
+      "file": "pangtong"
+    },
+    {
+      "id": "pangtong_shen",
+      "name": "神庞统",
+      "file": "pangtong_shen"
+    },
+    {
+      "id": "pangtong_sp",
+      "name": "SP庞统",
+      "file": "pangtong_sp"
+    },
+    {
+      "id": "panjun",
+      "name": "潘濬",
+      "file": "panjun"
+    },
+    {
+      "id": "peixiu",
+      "name": "裴秀",
+      "file": "peixiu"
+    },
+    {
+      "id": "pengyang",
+      "name": "彭羕",
+      "file": "pengyang"
+    },
+    {
+      "id": "qianzhao",
+      "name": "牵招",
+      "file": "qianzhao"
+    },
+    {
+      "id": "qiaozhou",
+      "name": "谯周",
+      "file": "qiaozhou"
+    },
+    {
+      "id": "qinlang",
+      "name": "秦朗",
+      "file": "qinlang"
+    },
+    {
+      "id": "qinlang_sp",
+      "name": "SP秦朗",
+      "file": "qinlang_sp"
+    },
+    {
+      "id": "quancong",
+      "name": "界全琮",
+      "file": "quancong"
+    },
+    {
+      "id": "quhuang",
+      "name": "屈晃",
+      "file": "quhuang"
+    },
+    {
+      "id": "renwan",
+      "name": "任婉",
+      "file": "renwan"
+    },
+    {
+      "id": "ruanyu",
+      "name": "阮瑀",
+      "file": "ruanyu"
+    },
+    {
+      "id": "shamoke",
+      "name": "沙摩柯",
+      "file": "shamoke"
+    },
+    {
+      "id": "shenpei",
+      "name": "审配",
+      "file": "shenpei"
+    },
+    {
+      "id": "shixie",
+      "name": "士燮",
+      "file": "shixie"
+    },
+    {
+      "id": "shu_zhangliang",
+      "name": "数张梁",
+      "file": "shu_zhangliang"
+    },
+    {
+      "id": "simalang",
+      "name": "司马朗",
+      "file": "simalang"
+    },
+    {
+      "id": "simayi",
+      "name": "司马懿 / 司马懿-竞",
+      "file": "simayi&simayi_jing"
+    },
+    {
+      "id": "simayi_shan",
+      "name": "闪司马懿",
+      "file": "simayi_shan"
+    },
+    {
+      "id": "simayi_shen",
+      "name": "神司马懿",
+      "file": "simayi_shen"
+    },
+    {
+      "id": "simazhao",
+      "name": "司马昭",
+      "file": "simazhao"
+    },
+    {
+      "id": "sunce",
+      "name": "孙策 / 界孙策",
+      "file": "sunce&sunce_jie"
+    },
+    {
+      "id": "sunchen",
+      "name": "孙綝",
+      "file": "sunchen"
+    },
+    {
+      "id": "sunchen_shi",
+      "name": "势孙綝",
+      "file": "sunchen_shi"
+    },
+    {
+      "id": "sundeng_jie",
+      "name": "界孙登",
+      "file": "sundeng_jie"
+    },
+    {
+      "id": "sunjian",
+      "name": "孙坚 / 界孙坚",
+      "file": "sunjian&sunjian_jie"
+    },
+    {
+      "id": "sunjian_shan",
+      "name": "闪孙坚",
+      "file": "sunjian_shan"
+    },
+    {
+      "id": "sunjun",
+      "name": "孙峻",
+      "file": "sunjun"
+    },
+    {
+      "id": "sunluban_jie",
+      "name": "界孙鲁班",
+      "file": "sunluban_jie"
+    },
+    {
+      "id": "sunluyu",
+      "name": "孙鲁育",
+      "file": "sunluyu"
+    },
+    {
+      "id": "sunluyu_sp",
+      "name": "SP孙鲁育",
+      "file": "sunluyu_sp"
+    },
+    {
+      "id": "sunqian",
+      "name": "孙乾 / 界孙乾",
+      "file": "sunqian&sunqian_jie"
+    },
+    {
+      "id": "sunquan",
+      "name": "孙权 / 孙权-竞",
+      "file": "sunquan&sunquan_jing"
+    },
+    {
+      "id": "sunquan_shen",
+      "name": "神孙权",
+      "file": "sunquan_shen"
+    },
+    {
+      "id": "sunquan_sp",
+      "name": "SP孙权",
+      "file": "sunquan_sp"
+    },
+    {
+      "id": "sunquan_zhi",
+      "name": "志孙权",
+      "file": "sunquan_zhi"
+    },
+    {
+      "id": "sunshangxiang",
+      "name": "孙尚香 / 界孙尚香",
+      "file": "sunshangxiang&sunshangxiang_jie"
+    },
+    {
+      "id": "sunshangxiang_sp",
+      "name": "SP孙尚香",
+      "file": "sunshangxiang_sp"
+    },
+    {
+      "id": "sunshangxiang_xing",
+      "name": "星孙尚香",
+      "file": "sunshangxiang_xing"
+    },
+    {
+      "id": "sunshao",
+      "name": "孙邵",
+      "file": "sunshao"
+    },
+    {
+      "id": "sunxiu_jie",
+      "name": "界孙休",
+      "file": "sunxiu_jie"
+    },
+    {
+      "id": "sunyi",
+      "name": "孙翊",
+      "file": "sunyi"
+    },
+    {
+      "id": "sunziliufang",
+      "name": "孙资刘放",
+      "file": "sunziliufang"
+    },
+    {
+      "id": "taishici_jie",
+      "name": "界太史慈",
+      "file": "taishici_jie"
+    },
+    {
+      "id": "taishici_sp",
+      "name": "SP太史慈",
+      "file": "taishici_sp"
+    },
+    {
+      "id": "taoqian",
+      "name": "陶谦",
+      "file": "taoqian"
+    },
+    {
+      "id": "tianchou",
+      "name": "田畴",
+      "file": "tianchou"
+    },
+    {
+      "id": "tianfeng",
+      "name": "田丰",
+      "file": "tianfeng"
+    },
+    {
+      "id": "tianfeng_shi",
+      "name": "势田丰",
+      "file": "tianfeng_shi"
+    },
+    {
+      "id": "wangai",
+      "name": "王皑",
+      "file": "wangai"
+    },
+    {
+      "id": "wangchang_zu",
+      "name": "族王昶",
+      "file": "wangchang_zu"
+    },
+    {
+      "id": "wangchen_zu",
+      "name": "族王沈",
+      "file": "wangchen_zu"
+    },
+    {
+      "id": "wangguan",
+      "name": "王瓘",
+      "file": "wangguan"
+    },
+    {
+      "id": "wangguang_zu",
+      "name": "族王广",
+      "file": "wangguang_zu"
+    },
+    {
+      "id": "wanghun_zu",
+      "name": "族王浑",
+      "file": "wanghun_zu"
+    },
+    {
+      "id": "wangji",
+      "name": "王基 / 界王基",
+      "file": "wangji&wangji_jie"
+    },
+    {
+      "id": "wangjun_shan",
+      "name": "闪王濬",
+      "file": "wangjun_shan"
+    },
+    {
+      "id": "wangling",
+      "name": "王凌",
+      "file": "wangling"
+    },
+    {
+      "id": "wangling_zu",
+      "name": "族王凌",
+      "file": "wangling_zu"
+    },
+    {
+      "id": "wanglun_zu",
+      "name": "族王沦",
+      "file": "wanglun_zu"
+    },
+    {
+      "id": "wangmingshan_zu",
+      "name": "族王明山",
+      "file": "wangmingshan_zu"
+    },
+    {
+      "id": "wangping",
+      "name": "王平",
+      "file": "wangping"
+    },
+    {
+      "id": "wangrong",
+      "name": "王荣",
+      "file": "wangrong"
+    },
+    {
+      "id": "wangyi",
+      "name": "王异 / 界王异",
+      "file": "wangyi&wangyi_jie"
+    },
+    {
+      "id": "wangyuanji",
+      "name": "王元姬",
+      "file": "wangyuanji"
+    },
+    {
+      "id": "wangyun_zu",
+      "name": "族王允",
+      "file": "wangyun_zu"
+    },
+    {
+      "id": "weifeng",
+      "name": "魏讽",
+      "file": "weifeng"
+    },
+    {
+      "id": "weiguan",
+      "name": "卫瓘",
+      "file": "weiguan"
+    },
+    {
+      "id": "weiyan",
+      "name": "魏延",
+      "file": "weiyan"
+    },
+    {
+      "id": "weiyan_shi",
+      "name": "势魏延",
+      "file": "weiyan_shi"
+    },
+    {
+      "id": "weizi",
+      "name": "卫兹",
+      "file": "weizi"
+    },
+    {
+      "id": "wenchou_xing",
+      "name": "星文丑",
+      "file": "wenchou_xing"
+    },
+    {
+      "id": "wenpin",
+      "name": "文聘 / 文聘-竞",
+      "file": "wenpin&wenpin_jing"
+    },
+    {
+      "id": "wenpin_sp",
+      "name": "SP文聘",
+      "file": "wenpin_sp"
+    },
+    {
+      "id": "wenqin",
+      "name": "文钦",
+      "file": "wenqin"
+    },
+    {
+      "id": "wenyang",
+      "name": "文鸯",
+      "file": "wenyang"
+    },
+    {
+      "id": "wolong_jie",
+      "name": "界卧龙诸葛",
+      "file": "wolong_jie"
+    },
+    {
+      "id": "wuban_zu",
+      "name": "族吴班",
+      "file": "wuban_zu"
+    },
+    {
+      "id": "wufu",
+      "name": "伍孚",
+      "file": "wufu"
+    },
+    {
+      "id": "wuguotai_jie",
+      "name": "界吴国太",
+      "file": "wuguotai_jie"
+    },
+    {
+      "id": "wujing",
+      "name": "吴景",
+      "file": "wujing"
+    },
+    {
+      "id": "wukuang",
+      "name": "吴匡",
+      "file": "wukuang"
+    },
+    {
+      "id": "wutugu",
+      "name": "兀突骨",
+      "file": "wutugu"
+    },
+    {
+      "id": "wuxian_zu",
+      "name": "族吴苋",
+      "file": "wuxian_zu"
+    },
+    {
+      "id": "wuyan",
+      "name": "吾彦",
+      "file": "wuyan"
+    },
+    {
+      "id": "wuyi",
+      "name": "吴懿",
+      "file": "wuyi"
+    },
+    {
+      "id": "xiahoudun",
+      "name": "夏侯惇 / 夏侯惇-竞",
+      "file": "xiahoudun&xiahoudun_jing"
+    },
+    {
+      "id": "xiahoudun_mou",
+      "name": "谋夏侯惇",
+      "file": "xiahoudun_mou"
+    },
+    {
+      "id": "xiahoujie",
+      "name": "夏侯杰",
+      "file": "xiahoujie"
+    },
+    {
+      "id": "xiahourong",
+      "name": "夏侯荣",
+      "file": "xiahourong"
+    },
+    {
+      "id": "xiahoushi",
+      "name": "界夏侯氏",
+      "file": "xiahoushi"
+    },
+    {
+      "id": "xiahouyuan",
+      "name": "夏侯渊 / 界夏侯渊",
+      "file": "xiahouyuan&xiahouyuan_jie"
+    },
+    {
+      "id": "xiahouyuan_sp",
+      "name": "SP夏侯渊",
+      "file": "xiahouyuan_sp"
+    },
+    {
+      "id": "xiangchong",
+      "name": "向宠",
+      "file": "xiangchong"
+    },
+    {
+      "id": "xiaoqiao",
+      "name": "小乔 / 界小乔",
+      "file": "xiaoqiao&xiaoqiao_jie"
+    },
+    {
+      "id": "xinxianying",
+      "name": "辛宪英",
+      "file": "xinxianying"
+    },
+    {
+      "id": "xizheng",
+      "name": "郤正",
+      "file": "xizheng"
+    },
+    {
+      "id": "xizhicai",
+      "name": "戏志才",
+      "file": "xizhicai"
+    },
+    {
+      "id": "xizhicai_mou",
+      "name": "谋戏志才",
+      "file": "xizhicai_mou"
+    },
+    {
+      "id": "xuelingyun",
+      "name": "薛灵芸",
+      "file": "xuelingyun"
+    },
+    {
+      "id": "xuelingyun_sp",
+      "name": "SP薛灵芸",
+      "file": "xuelingyun_sp"
+    },
+    {
+      "id": "xuezong",
+      "name": "薛综",
+      "file": "xuezong"
+    },
+    {
+      "id": "xuhuang",
+      "name": "徐晃 / 界徐晃",
+      "file": "xuhuang&xuhuang_jie"
+    },
+    {
+      "id": "xuhuang_xing",
+      "name": "星徐晃",
+      "file": "xuhuang_xing"
+    },
+    {
+      "id": "xujing",
+      "name": "许靖",
+      "file": "xujing"
+    },
+    {
+      "id": "xujing_sp",
+      "name": "SP许靖",
+      "file": "xujing_sp"
+    },
+    {
+      "id": "xumu",
+      "name": "徐母",
+      "file": "xumu"
+    },
+    {
+      "id": "xuncai_zu",
+      "name": "族荀采",
+      "file": "xuncai_zu"
+    },
+    {
+      "id": "xuncan_zu",
+      "name": "族荀粲",
+      "file": "xuncan_zu"
+    },
+    {
+      "id": "xunguan_zu",
+      "name": "族荀灌",
+      "file": "xunguan_zu"
+    },
+    {
+      "id": "xunshi_zu",
+      "name": "族荀莳",
+      "file": "xunshi_zu"
+    },
+    {
+      "id": "xunxu",
+      "name": "荀勖",
+      "file": "xunxu"
+    },
+    {
+      "id": "xunyou",
+      "name": "荀攸 / 界荀攸",
+      "file": "xunyou&xunyou_jie"
+    },
+    {
+      "id": "xunyou_zu",
+      "name": "族荀攸",
+      "file": "xunyou_zu"
+    },
+    {
+      "id": "xunyu",
+      "name": "界荀彧",
+      "file": "xunyu"
+    },
+    {
+      "id": "xunyu_sp",
+      "name": "SP荀彧",
+      "file": "xunyu_sp"
+    },
+    {
+      "id": "xunyu_zu",
+      "name": "族荀彧",
+      "file": "xunyu_zu"
+    },
+    {
+      "id": "xushao",
+      "name": "许劭 / 界许劭",
+      "file": "xushao&xushao_jie"
+    },
+    {
+      "id": "xusheng",
+      "name": "徐盛",
+      "file": "xusheng"
+    },
+    {
+      "id": "xushi",
+      "name": "徐氏",
+      "file": "xushi"
+    },
+    {
+      "id": "xushu",
+      "name": "界徐庶",
+      "file": "xushu"
+    },
+    {
+      "id": "xuwen",
+      "name": "徐妏",
+      "file": "xuwen"
+    },
+    {
+      "id": "xuxin",
+      "name": "徐馨",
+      "file": "xuxin"
+    },
+    {
+      "id": "xuyou",
+      "name": "许攸",
+      "file": "xuyou"
+    },
+    {
+      "id": "xuyou_sp",
+      "name": "SP许攸",
+      "file": "xuyou_sp"
+    },
+    {
+      "id": "yanfuren_sp",
+      "name": "SP严夫人",
+      "file": "yanfuren_sp"
+    },
+    {
+      "id": "yangbiao_zu",
+      "name": "族杨彪",
+      "file": "yangbiao_zu"
+    },
+    {
+      "id": "yangci_zu",
+      "name": "族杨赐",
+      "file": "yangci_zu"
+    },
+    {
+      "id": "yangfeng",
+      "name": "杨奉",
+      "file": "yangfeng"
+    },
+    {
+      "id": "yangfeng_mou",
+      "name": "谋杨奉",
+      "file": "yangfeng_mou"
+    },
+    {
+      "id": "yanghu",
+      "name": "羊祜",
+      "file": "yanghu"
+    },
+    {
+      "id": "yanghuiyu",
+      "name": "羊徽瑜",
+      "file": "yanghuiyu"
+    },
+    {
+      "id": "yangqiu",
+      "name": "阳球",
+      "file": "yangqiu"
+    },
+    {
+      "id": "yangwan",
+      "name": "杨婉",
+      "file": "yangwan"
+    },
+    {
+      "id": "yangwan_mou",
+      "name": "谋杨婉",
+      "file": "yangwan_mou"
+    },
+    {
+      "id": "yangxiu_zu",
+      "name": "族杨修",
+      "file": "yangxiu_zu"
+    },
+    {
+      "id": "yangyan",
+      "name": "杨艳",
+      "file": "yangyan"
+    },
+    {
+      "id": "yangyi",
+      "name": "杨仪",
+      "file": "yangyi"
+    },
+    {
+      "id": "yangzhong_zu",
+      "name": "族杨众",
+      "file": "yangzhong_zu"
+    },
+    {
+      "id": "yanliang_xing",
+      "name": "星颜良",
+      "file": "yanliang_xing"
+    },
+    {
+      "id": "yanliangwenchou_jie",
+      "name": "界颜良文丑",
+      "file": "yanliangwenchou_jie"
+    },
+    {
+      "id": "yanrou",
+      "name": "阎柔",
+      "file": "yanrou"
+    },
+    {
+      "id": "yanyan",
+      "name": "严颜 / 界严颜",
+      "file": "yanyan&yanyan_jie"
+    },
+    {
+      "id": "yuanshao_jie",
+      "name": "界袁绍",
+      "file": "yuanshao_jie"
+    },
+    {
+      "id": "yuanshao_sp",
+      "name": "SP袁绍",
+      "file": "yuanshao_sp"
+    },
+    {
+      "id": "yuanshu",
+      "name": "袁术",
+      "file": "yuanshu"
+    },
+    {
+      "id": "yuanshu_mou",
+      "name": "谋袁术",
+      "file": "yuanshu_mou"
+    },
+    {
+      "id": "yuejin",
+      "name": "乐进 / 界乐进",
+      "file": "yuejin&yuejin_jie"
+    },
+    {
+      "id": "yuejiu",
+      "name": "乐就",
+      "file": "yuejiu"
+    },
+    {
+      "id": "yufan",
+      "name": "虞翻 / 界虞翻",
+      "file": "yufan&yufan_jie"
+    },
+    {
+      "id": "yujin_mou",
+      "name": "谋于禁",
+      "file": "yujin_mou"
+    },
+    {
+      "id": "yujin_sp",
+      "name": "SP于禁",
+      "file": "yujin_sp"
+    },
+    {
+      "id": "zaozhi",
+      "name": "枣祗",
+      "file": "zaozhi"
+    },
+    {
+      "id": "zerong",
+      "name": "笮融",
+      "file": "zerong"
+    },
+    {
+      "id": "zhangbu",
+      "name": "张布",
+      "file": "zhangbu"
+    },
+    {
+      "id": "zhangchangpu",
+      "name": "张昌蒲",
+      "file": "zhangchangpu"
+    },
+    {
+      "id": "zhangchunhua_jie",
+      "name": "界张春华",
+      "file": "zhangchunhua_jie"
+    },
+    {
+      "id": "zhangfei",
+      "name": "张飞 / 界张飞",
+      "file": "zhangfei&zhangfei_jie"
+    },
+    {
+      "id": "zhangfei_sp",
+      "name": "SP张飞",
+      "file": "zhangfei_sp"
+    },
+    {
+      "id": "zhanghe_jie",
+      "name": "界张郃",
+      "file": "zhanghe_jie"
+    },
+    {
+      "id": "zhanghe_shan",
+      "name": "闪张郃",
+      "file": "zhanghe_shan"
+    },
+    {
+      "id": "zhanghe_sp",
+      "name": "SP张郃",
+      "file": "zhanghe_sp"
+    },
+    {
+      "id": "zhanghe_xing",
+      "name": "星张郃",
+      "file": "zhanghe_xing"
+    },
+    {
+      "id": "zhanghu",
+      "name": "张虎",
+      "file": "zhanghu"
+    },
+    {
+      "id": "zhanghua",
+      "name": "张华",
+      "file": "zhanghua"
+    },
+    {
+      "id": "zhanghuyuechen",
+      "name": "张虎乐綝",
+      "file": "zhanghuyuechen"
+    },
+    {
+      "id": "zhangjiao",
+      "name": "张角 / 界张角",
+      "file": "zhangjiao&zhangjiao_jie"
+    },
+    {
+      "id": "zhangjiao_shan",
+      "name": "闪张角",
+      "file": "zhangjiao_shan"
+    },
+    {
+      "id": "zhangjiao_zhi",
+      "name": "志张角",
+      "file": "zhangjiao_zhi"
+    },
+    {
+      "id": "zhangliao_shan",
+      "name": "闪张辽",
+      "file": "zhangliao_shan"
+    },
+    {
+      "id": "zhangliao_shen",
+      "name": "神张辽",
+      "file": "zhangliao_shen"
+    },
+    {
+      "id": "zhangmancheng",
+      "name": "张曼成",
+      "file": "zhangmancheng"
+    },
+    {
+      "id": "zhangni",
+      "name": "张嶷",
+      "file": "zhangni"
+    },
+    {
+      "id": "zhangrang",
+      "name": "张让",
+      "file": "zhangrang"
+    },
+    {
+      "id": "zhangrang_xing",
+      "name": "星张让",
+      "file": "zhangrang_xing"
+    },
+    {
+      "id": "zhangren",
+      "name": "张任",
+      "file": "zhangren"
+    },
+    {
+      "id": "zhangsong_jie",
+      "name": "界张松",
+      "file": "zhangsong_jie"
+    },
+    {
+      "id": "zhangxingcai",
+      "name": "张星彩",
+      "file": "zhangxingcai"
+    },
+    {
+      "id": "zhangxiu",
+      "name": "张绣",
+      "file": "zhangxiu"
+    },
+    {
+      "id": "zhangxiu_mou",
+      "name": "谋张绣",
+      "file": "zhangxiu_mou"
+    },
+    {
+      "id": "zhangxuan",
+      "name": "张璇",
+      "file": "zhangxuan"
+    },
+    {
+      "id": "zhangyi",
+      "name": "张翼",
+      "file": "zhangyi"
+    },
+    {
+      "id": "zhangyi_sp",
+      "name": "SP张翼",
+      "file": "zhangyi_sp"
+    },
+    {
+      "id": "zhangyu",
+      "name": "张裕",
+      "file": "zhangyu"
+    },
+    {
+      "id": "zhangzhaozhanghong_jie",
+      "name": "界张昭张纮",
+      "file": "zhangzhaozhanghong_jie"
+    },
+    {
+      "id": "zhangzhi",
+      "name": "张芝",
+      "file": "zhangzhi"
+    },
+    {
+      "id": "zhaoyan",
+      "name": "赵俨",
+      "file": "zhaoyan"
+    },
+    {
+      "id": "zhaoyan_sp",
+      "name": "SP赵俨",
+      "file": "zhaoyan_sp"
+    },
+    {
+      "id": "zhaoyun_jie",
+      "name": "界赵云",
+      "file": "zhaoyun_jie"
+    },
+    {
+      "id": "zhaoyun_jing",
+      "name": "赵云-竞 / SP赵云",
+      "file": "zhaoyun_jing&zhaoyun_sp"
+    },
+    {
+      "id": "zhaoyun_mou",
+      "name": "谋赵云",
+      "file": "zhaoyun_mou"
+    },
+    {
+      "id": "zhaoyun_shan",
+      "name": "闪赵云",
+      "file": "zhaoyun_shan"
+    },
+    {
+      "id": "zhaoyun_shen",
+      "name": "神赵云",
+      "file": "zhaoyun_shen"
+    },
+    {
+      "id": "zhaoyun_shi",
+      "name": "势赵云",
+      "file": "zhaoyun_shi"
+    },
+    {
+      "id": "zhenghun",
+      "name": "郑浑",
+      "file": "zhenghun"
+    },
+    {
+      "id": "zhenji",
+      "name": "甄姬 / 界甄姬",
+      "file": "zhenji&zhenji_jie"
+    },
+    {
+      "id": "zhenji_shan",
+      "name": "闪甄姬",
+      "file": "zhenji_shan"
+    },
+    {
+      "id": "zhonghui_jie",
+      "name": "界钟会",
+      "file": "zhonghui_jie"
+    },
+    {
+      "id": "zhonghui_zu",
+      "name": "族钟会",
+      "file": "zhonghui_zu"
+    },
+    {
+      "id": "zhongyan",
+      "name": "钟琰",
+      "file": "zhongyan"
+    },
+    {
+      "id": "zhongyan_zu",
+      "name": "族钟琰",
+      "file": "zhongyan_zu"
+    },
+    {
+      "id": "zhongyao",
+      "name": "钟繇",
+      "file": "zhongyao"
+    },
+    {
+      "id": "zhongyao_sp",
+      "name": "SP钟繇",
+      "file": "zhongyao_sp"
+    },
+    {
+      "id": "zhongyao_zu",
+      "name": "族钟繇",
+      "file": "zhongyao_zu"
+    },
+    {
+      "id": "zhongyu",
+      "name": "钟毓",
+      "file": "zhongyu"
+    },
+    {
+      "id": "zhongyu_zu",
+      "name": "族钟毓",
+      "file": "zhongyu_zu"
+    },
+    {
+      "id": "zhoubuyi",
+      "name": "周不疑",
+      "file": "zhoubuyi"
+    },
+    {
+      "id": "zhoucang",
+      "name": "周仓 / 界周仓",
+      "file": "zhoucang&zhoucang_jie"
+    },
+    {
+      "id": "zhouchu",
+      "name": "周处",
+      "file": "zhouchu"
+    },
+    {
+      "id": "zhoufang",
+      "name": "周鲂",
+      "file": "zhoufang"
+    },
+    {
+      "id": "zhoufei_jie",
+      "name": "界周妃",
+      "file": "zhoufei_jie"
+    },
+    {
+      "id": "zhoutai",
+      "name": "周泰",
+      "file": "zhoutai"
+    },
+    {
+      "id": "zhouyu",
+      "name": "周瑜 / 界周瑜",
+      "file": "zhouyu&zhouyu_jie"
+    },
+    {
+      "id": "zhouyu_mou",
+      "name": "谋周瑜",
+      "file": "zhouyu_mou"
+    },
+    {
+      "id": "zhugedan_shan",
+      "name": "闪诸葛诞",
+      "file": "zhugedan_shan"
+    },
+    {
+      "id": "zhugedan_zu",
+      "name": "族诸葛诞",
+      "file": "zhugedan_zu"
+    },
+    {
+      "id": "zhugeguo",
+      "name": "诸葛果",
+      "file": "zhugeguo"
+    },
+    {
+      "id": "zhugeguo_zu",
+      "name": "族诸葛果",
+      "file": "zhugeguo_zu"
+    },
+    {
+      "id": "zhugejin",
+      "name": "诸葛瑾 / 界诸葛瑾",
+      "file": "zhugejin&zhugejin_jie"
+    },
+    {
+      "id": "zhugejin_mou",
+      "name": "谋诸葛瑾",
+      "file": "zhugejin_mou"
+    },
+    {
+      "id": "zhugejin_xing",
+      "name": "星诸葛瑾",
+      "file": "zhugejin_xing"
+    },
+    {
+      "id": "zhugeke",
+      "name": "诸葛恪 / 界诸葛恪",
+      "file": "zhugeke&zhugeke_jie"
+    },
+    {
+      "id": "zhugeliang_shi",
+      "name": "势诸葛亮",
+      "file": "zhugeliang_shi"
+    },
+    {
+      "id": "zhugeshan",
+      "name": "诸葛尚",
+      "file": "zhugeshan"
+    },
+    {
+      "id": "zhugezhan",
+      "name": "诸葛瞻",
+      "file": "zhugezhan"
+    },
+    {
+      "id": "zhugezhan_zu",
+      "name": "族诸葛瞻",
+      "file": "zhugezhan_zu"
+    },
+    {
+      "id": "zhuhuan",
+      "name": "界朱桓",
+      "file": "zhuhuan"
+    },
+    {
+      "id": "zhuji",
+      "name": "朱绩",
+      "file": "zhuji"
+    },
+    {
+      "id": "zhuji_sp",
+      "name": "SP朱绩",
+      "file": "zhuji_sp"
+    },
+    {
+      "id": "zhujun",
+      "name": "朱儁",
+      "file": "zhujun"
+    },
+    {
+      "id": "zhujun_shan",
+      "name": "闪朱儁",
+      "file": "zhujun_shan"
+    },
+    {
+      "id": "zhuran_jie",
+      "name": "界朱然",
+      "file": "zhuran_jie"
+    },
+    {
+      "id": "zhuran_mou",
+      "name": "谋朱然",
+      "file": "zhuran_mou"
+    },
+    {
+      "id": "zhurong_jie",
+      "name": "界祝融",
+      "file": "zhurong_jie"
+    },
+    {
+      "id": "zhurong_mou",
+      "name": "谋祝融",
+      "file": "zhurong_mou"
+    },
+    {
+      "id": "zhurong_sp",
+      "name": "SP祝融",
+      "file": "zhurong_sp"
+    },
+    {
+      "id": "zhuzhi_jie",
+      "name": "界朱治",
+      "file": "zhuzhi_jie"
+    },
+    {
+      "id": "zhuzhi_sp",
+      "name": "SP朱治",
+      "file": "zhuzhi_sp"
+    },
+    {
+      "id": "zumao",
+      "name": "祖茂",
+      "file": "zumao"
+    },
+    {
+      "id": "zuoci_jie",
+      "name": "界左慈",
+      "file": "zuoci_jie"
+    }
+  ],
+  "relatedGroupIds": [
+    "baoxin",
+    "bianyue",
+    "bulianshi_jie",
+    "buzhi",
+    "caifuren",
+    "caimao",
+    "caiwenji_jie",
+    "caiwenji_sp",
+    "cangci",
+    "caoang",
+    "caocao",
+    "caochong_shu",
+    "caochun",
+    "caofang",
+    "caojie_jie",
+    "caomao",
+    "caomao_sp",
+    "caopi_jie",
+    "caoren",
+    "caoren_mou",
+    "caoren_sp",
+    "caorui",
+    "caoshuang",
+    "caoshuang_mou",
+    "caosong",
+    "caoxian",
+    "caoxing",
+    "caoyi",
+    "caoying",
+    "caozhang",
+    "caozhen",
+    "caozhi_jie",
+    "cenhun",
+    "chendeng",
+    "chendeng_sp",
+    "chengong",
+    "chengong_sp",
+    "chengpu",
+    "chengui",
+    "chengyu",
+    "chengyu_sp",
+    "chenlin",
+    "chenlin_mou",
+    "chenqun",
+    "chenqun_shi",
+    "chenqun_sp",
+    "chenqun_zu",
+    "chenshi",
+    "chentai",
+    "chentai_zu",
+    "chenzhi",
+    "chunyuqiong_mou",
+    "cuiyan",
+    "daqiao",
+    "dengai_shan",
+    "dengai_sp",
+    "dengzhi",
+    "dianwei_jie",
+    "dianwei_mou",
+    "diaochan",
+    "diaochan_shen",
+    "diaochan_sp",
+    "dingfeng",
+    "dingfeng_xing",
+    "dingfuren",
+    "dongbai",
+    "dongcheng",
+    "donghe",
+    "dongyuan",
+    "dongyun",
+    "dongzhao",
+    "dongzhao_sp",
+    "dongzhuo_xing",
+    "duyu",
+    "duyu_sp",
+    "fazheng_jie",
+    "feishi",
+    "feiyi",
+    "fuhuanghou_jie",
+    "fuhuanghou_sp",
+    "fuwan",
+    "ganfuren",
+    "ganning_jie",
+    "ganning_shen",
+    "ganning_sp",
+    "gaoding",
+    "gaolan",
+    "gaoshun_jie",
+    "gongsundu",
+    "gongsunyuan_jie",
+    "gongsunzan",
+    "gongsunzan_mou",
+    "gongsunzan_sp",
+    "guanhai",
+    "guanlu",
+    "guanning",
+    "guanping_jie",
+    "guanping_sp",
+    "guanyinping",
+    "guanyu",
+    "guanyu_mou",
+    "guanyu_sp",
+    "guohuai_jie",
+    "guojia",
+    "guojia_mou",
+    "guojia_sp",
+    "guotu_jie",
+    "guozhao_shan",
+    "guyong",
+    "handang_jie",
+    "hanhaoshihuan",
+    "haozhao",
+    "hejin",
+    "heqi_shi",
+    "hetaihou",
+    "heyan",
+    "huaman",
+    "huangchengyan",
+    "huangfusong",
+    "huanggai",
+    "huangquan",
+    "huangquan_mou",
+    "huangyueying",
+    "huangzhong_shan",
+    "huangzu",
+    "huanjie",
+    "huanjie_shi",
+    "huatuo",
+    "huatuo_sp",
+    "huaxiong_jie",
+    "huban",
+    "hulie",
+    "huojun",
+    "huzun",
+    "jianggan",
+    "jianggan_mou",
+    "jiangqin",
+    "jiangwan_jing",
+    "jiangwei",
+    "jiangwei_mou",
+    "jiangwei_sp",
+    "jianyong",
+    "jiaxu",
+    "jiping",
+    "jushou",
+    "jushou_mou",
+    "kanze",
+    "kuailiangkuaiyue",
+    "laiyinger",
+    "lechen",
+    "lidian",
+    "lidian_ji",
+    "lifeng",
+    "lijue_guosi",
+    "lingcao",
+    "linglie",
+    "liru",
+    "lisu",
+    "litong",
+    "liuba",
+    "liubei",
+    "liubei_shan",
+    "liubei_shen",
+    "liubei_sp",
+    "liubian",
+    "liubiao",
+    "liuchen",
+    "liufeng_jie",
+    "liufeng_sp",
+    "liujinliupei",
+    "liulanzhi",
+    "liuqi",
+    "liuqi_sp",
+    "liushan_jie",
+    "liuxie",
+    "liuyan",
+    "liuyao",
+    "liuyong",
+    "liuzan",
+    "liuzhang_mou",
+    "liwan",
+    "liyan",
+    "luji",
+    "lujing_zu",
+    "lukai",
+    "lukang",
+    "lukang_shan",
+    "lukang_zu",
+    "luotong",
+    "luotong_mou",
+    "luoxian",
+    "luoxian_sp",
+    "lusu_jie",
+    "lusu_mou",
+    "lusu_shen",
+    "lusu_sp",
+    "lutan_zu",
+    "luxun_jie",
+    "luxun_mou",
+    "luxun_shan",
+    "luxun_sp",
+    "luyusheng",
+    "luyusheng_zu",
+    "luzhi",
+    "lvboshe",
+    "lvbu",
+    "lvbu_mou",
+    "lvbu_shen",
+    "lvdai",
+    "lvfan",
+    "lvlingqi",
+    "lvmeng_jie",
+    "lvmeng_mou",
+    "lvmeng_sp",
+    "machao",
+    "machao_shan",
+    "machao_sp",
+    "madai",
+    "madai_xing",
+    "maliang",
+    "malun",
+    "manchong_jie",
+    "masu_jie",
+    "mazhong",
+    "mengda",
+    "menghuo",
+    "menghuo_jie",
+    "menghuo_mou",
+    "menghuo_sp",
+    "mizhu",
+    "pangde",
+    "pangdegong",
+    "panghong",
+    "pangtong",
+    "pangtong_shen",
+    "pangtong_sp",
+    "panjun",
+    "peixiu",
+    "pengyang",
+    "qianzhao",
+    "qiaozhou",
+    "qinlang",
+    "qinlang_sp",
+    "quancong",
+    "quhuang",
+    "renwan",
+    "ruanyu",
+    "shamoke",
+    "shenpei",
+    "shixie",
+    "shu_zhangliang",
+    "simalang",
+    "simayi",
+    "simayi_shan",
+    "simayi_shen",
+    "simazhao",
+    "sunce",
+    "sunchen",
+    "sunchen_shi",
+    "sundeng_jie",
+    "sunjian",
+    "sunjian_shan",
+    "sunjun",
+    "sunluban_jie",
+    "sunluyu",
+    "sunluyu_sp",
+    "sunqian",
+    "sunquan",
+    "sunquan_shen",
+    "sunquan_sp",
+    "sunquan_zhi",
+    "sunshangxiang",
+    "sunshangxiang_sp",
+    "sunshangxiang_xing",
+    "sunshao",
+    "sunxiu_jie",
+    "sunyi",
+    "sunziliufang",
+    "taishici_jie",
+    "taishici_sp",
+    "taoqian",
+    "tianchou",
+    "tianfeng",
+    "tianfeng_shi",
+    "wangai",
+    "wangchang_zu",
+    "wangchen_zu",
+    "wangguan",
+    "wangguang_zu",
+    "wanghun_zu",
+    "wangji",
+    "wangjun_shan",
+    "wangling",
+    "wangling_zu",
+    "wanglun_zu",
+    "wangmingshan_zu",
+    "wangping",
+    "wangrong",
+    "wangyi",
+    "wangyuanji",
+    "wangyun_zu",
+    "weifeng",
+    "weiguan",
+    "weiyan",
+    "weiyan_shi",
+    "weizi",
+    "wenchou_xing",
+    "wenpin",
+    "wenpin_sp",
+    "wenqin",
+    "wenyang",
+    "wolong_jie",
+    "wuban_zu",
+    "wufu",
+    "wuguotai_jie",
+    "wujing",
+    "wukuang",
+    "wutugu",
+    "wuxian_zu",
+    "wuyan",
+    "wuyi",
+    "xiahoudun",
+    "xiahoudun_mou",
+    "xiahoujie",
+    "xiahourong",
+    "xiahoushi",
+    "xiahouyuan",
+    "xiahouyuan_sp",
+    "xiangchong",
+    "xiaoqiao",
+    "xinxianying",
+    "xizheng",
+    "xizhicai",
+    "xizhicai_mou",
+    "xuelingyun",
+    "xuelingyun_sp",
+    "xuezong",
+    "xuhuang",
+    "xuhuang_xing",
+    "xujing",
+    "xujing_sp",
+    "xumu",
+    "xuncai_zu",
+    "xuncan_zu",
+    "xunguan_zu",
+    "xunshi_zu",
+    "xunxu",
+    "xunyou",
+    "xunyou_zu",
+    "xunyu",
+    "xunyu_sp",
+    "xunyu_zu",
+    "xushao",
+    "xusheng",
+    "xushi",
+    "xushu",
+    "xuwen",
+    "xuxin",
+    "xuyou",
+    "xuyou_sp",
+    "yanfuren_sp",
+    "yangbiao_zu",
+    "yangci_zu",
+    "yangfeng",
+    "yangfeng_mou",
+    "yanghu",
+    "yanghuiyu",
+    "yangqiu",
+    "yangwan",
+    "yangwan_mou",
+    "yangxiu_zu",
+    "yangyan",
+    "yangyi",
+    "yangzhong_zu",
+    "yanliang_xing",
+    "yanliangwenchou_jie",
+    "yanrou",
+    "yanyan",
+    "yuanshao_jie",
+    "yuanshao_sp",
+    "yuanshu",
+    "yuanshu_mou",
+    "yuejin",
+    "yuejiu",
+    "yufan",
+    "yujin_mou",
+    "yujin_sp",
+    "zaozhi",
+    "zerong",
+    "zhangbu",
+    "zhangchangpu",
+    "zhangchunhua_jie",
+    "zhangfei",
+    "zhangfei_sp",
+    "zhanghe_jie",
+    "zhanghe_shan",
+    "zhanghe_sp",
+    "zhanghe_xing",
+    "zhanghu",
+    "zhanghua",
+    "zhanghuyuechen",
+    "zhangjiao",
+    "zhangjiao_shan",
+    "zhangjiao_zhi",
+    "zhangliao_shan",
+    "zhangliao_shen",
+    "zhangmancheng",
+    "zhangni",
+    "zhangrang",
+    "zhangrang_xing",
+    "zhangren",
+    "zhangsong_jie",
+    "zhangxingcai",
+    "zhangxiu",
+    "zhangxiu_mou",
+    "zhangxuan",
+    "zhangyi",
+    "zhangyi_sp",
+    "zhangyu",
+    "zhangzhaozhanghong_jie",
+    "zhangzhi",
+    "zhaoyan",
+    "zhaoyan_sp",
+    "zhaoyun_jie",
+    "zhaoyun_jing",
+    "zhaoyun_mou",
+    "zhaoyun_shan",
+    "zhaoyun_shen",
+    "zhaoyun_shi",
+    "zhenghun",
+    "zhenji",
+    "zhenji_shan",
+    "zhonghui_jie",
+    "zhonghui_zu",
+    "zhongyan",
+    "zhongyan_zu",
+    "zhongyao",
+    "zhongyao_sp",
+    "zhongyao_zu",
+    "zhongyu",
+    "zhongyu_zu",
+    "zhoubuyi",
+    "zhoucang",
+    "zhouchu",
+    "zhoufang",
+    "zhoufei_jie",
+    "zhoutai",
+    "zhouyu",
+    "zhouyu_mou",
+    "zhugedan_shan",
+    "zhugedan_zu",
+    "zhugeguo",
+    "zhugeguo_zu",
+    "zhugejin",
+    "zhugejin_mou",
+    "zhugejin_xing",
+    "zhugeke",
+    "zhugeliang_shi",
+    "zhugeshan",
+    "zhugezhan",
+    "zhugezhan_zu",
+    "zhuhuan",
+    "zhuji",
+    "zhuji_sp",
+    "zhujun",
+    "zhujun_shan",
+    "zhuran_jie",
+    "zhuran_mou",
+    "zhurong_jie",
+    "zhurong_mou",
+    "zhurong_sp",
+    "zhuzhi_jie",
+    "zhuzhi_sp",
+    "zumao",
+    "zuoci_jie"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "作者确认口径 + 现有 AI/检查实现（待审校）",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

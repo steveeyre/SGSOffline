@@ -1,6 +1,6 @@
 # 武将标签校准：欢乐成双均衡自对弈
 
-用全 AI 对局给 `docs/武将标签/generals-tags.xlsx` 的十维能力向量取观测值，重点回答三件事：
+用全 AI 对局给 `docs/general-tags/generals-tags.xlsx` 的十维能力向量取观测值，重点回答三件事：
 **回合外牌差（R）、回合内牌差（A）、伤害输出（O）**，同时给出控制（C）、生存（S）、配合供给（G）。
 
 与 `selfplay:bug` / `selfplay:review` 的区别：
@@ -55,7 +55,7 @@ npm run selfplay:pair:calib -- --cycles=2 --search
 | `--max-steps=N` | 单局最大步数（默认 60000） |
 | `--out=DIR` | 产物目录（默认 `.batch/pair-calib-<时间>`） |
 | `--patch=FILE` | 把补丁集同时套在暖/冷两方（开关类实验） |
-| `--tags=PATH` | 武将标签表（默认 `docs/武将标签/generals-tags.xlsx`） |
+| `--tags=PATH` | 武将标签表（默认 `docs/general-tags/generals-tags.xlsx`） |
 | `--reuse=DIR` | 复用已有批次的 `games.jsonl` 重新汇总，不再跑对局 |
 | `--min-games=N` | “样本充足”阈值（默认 8，低于它不进差异清单） |
 | `--allow-rejected=N` | 允许的拒绝动作总数（默认 0） |
@@ -104,7 +104,7 @@ node scripts/run-engine-checks.mjs checks/modes/HappyPair/_pair-calib-game.ts \
 2. 再看 `calibration.csv` 的绝对列（`回合内净牌差/回合`、`伤害/回合`、`控制/场`…），判断是标签偏了，还是 AI 没打出该武将的上限：
    - 观测高、标签低 → 标签可能低估，或该武将在快搜索下“躺赢”；
    - 观测低、标签高 → 先看 `技能/回合` 是否异常低（AI 不会用），再考虑下调。
-3. 单武将样本 < `--min-games` 时不进差异清单；要更稳就加 `--cycles=8`（646 局）或换 `--lineup-seed` 再跑一轮。
+3. 单武将样本 < `--min-games` 时不进差异清单；要更稳就加 `--cycles=8`或换 `--lineup-seed` 再跑一轮。
 4. 结果只写到 `calibration.xlsx` / `calibration.csv`，**不会修改** `generals-tags.xlsx`；确认后的分值由人工粘回原表。
 
 建议分的算法：把观测值转成池内 z 分数，再映射到标签表**同维度**的均值/标准差，最后夹到该维度的取值区间。

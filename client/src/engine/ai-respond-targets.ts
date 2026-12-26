@@ -11,7 +11,7 @@ import {
     TrickCardName,
 } from 'sgsoffline-shared'
 import type { Card, Faction, GameState, GeneralInstance, PendingResponse } from 'sgsoffline-shared'
-import { getAttackRange, getHandLimit } from './game-state'
+import { controlsGeneral, getAttackRange, getHandLimit } from './game-state'
 import { getGeneralById } from './generals'
 import { isLordRole } from './lord-role'
 import { isWeak } from './ai-policy'
@@ -49,7 +49,7 @@ import { stealableEquipSlots } from './general-playbook'
 import { EquipSlot } from 'sgsoffline-shared'
 import type { PendingContext } from './pending-context'
 import { equippedCards, isDodge, isEnemy, isPeach, isSlash, lowestValueCards, equipCardValue, zhimengTarget } from './ai-respond-branches'
-import { JUEZHI_MIN_GAIN, planJuezhi, xiangfuItemOf, xiangfuItemWanted } from './ai-quote-rules'
+import { JUEZHI_MIN_GAIN, planJuezhi, xiangfuItemOf, xiangfuItemWanted, xiangfuItemUsable } from './ai-quote-rules'
 
 export { respondSkillPickCard } from './ai-respond-skill-pick'
 
@@ -70,6 +70,21 @@ export function respondChooseTarget(
         const pick = (foes.length > 0 ? foes : pool)
             .sort((a, b) => a.g.hp - b.g.hp || a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
         if (pick) payload.targetIndex = pick.i
+        return
+    }
+    // 先谋·阴（SP郭嘉）：观看并弃置敌方手牌，优先手牌数更多的敌人
+    if (skillId === 'guojia_sp_xianmou_yin_target') {
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g.hand.length > 0)
+        const foes = pool.filter(({ g }) => isEnemy(state, g!, playerId))
+        const pick = [...foes].sort((a, b) => b.g.hand.length - a.g.hand.length
+            || a.g.hp - b.g.hp || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else {
+            payload.action = 'decline'
+        }
         return
     }
     // 横槊（曹操 / 界曹操）：优先对敌方魏势力角色出杀
@@ -481,17 +496,32 @@ if (skillId === 'malun_bianmei_target') {
         const xfSelf = state.generals[targetIndex]
         const xfPool = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
         const xfSelfHand = xfSelf?.hand.length ?? 0
-        const xfUsed = xfSelf?.xiangfuUsed ?? []
+        const xfUsed = xfSelf && xfSelf.xiangfuTurn === state.turnSerial ? (xfSelf.xiangfuUsed ?? []) : []
         // 和报价同一套判定：先挑「这次能换到一张没用过、且有用的基本牌」的男性，
         // 挑不到才退到「他给我牌」的候选。选错目标会让 1 张牌在两人之间来回换而没有进展。
         const xfWounded = (xfSelf?.hp ?? 0) < (xfSelf?.maxHp ?? 3)
-        const xfFresh = xfPool.filter(({ g }) => {
+        const xfHasSlash = !!xfSelf?.hand.some((c) => isSlash(c))
+        // 敌我按技能持有者自己的阵营判：playerId 可能同队共用或为夹具自定义值，
+        // `state.players[playerId]` 查不到时 isEnemy 会把全场都当己方。
+        const xfIsEnemy = (g: GeneralInstance): boolean =>
+            xfSelf?.faction ? g.faction !== xfSelf.faction : isEnemy(state, g, playerId)
+        const xfHasFoe = state.generals.some((g) => g.alive && xfIsEnemy(g))
+        // 与报价侧同一顺序：先挑能兑现的项（队友给的酒 > 桃 > 杀 > 给敌人的酒），同档手牌多的优先。
+        const xfRank = (g: GeneralInstance, i: number): number => {
             const item = xiangfuItemOf(xfSelfHand - g.hand.length)
-            return xiangfuItemWanted(item, xfWounded) && !xfUsed.includes(item)
-        })
+            if (!xiangfuItemWanted(item, xfWounded) || xfUsed.includes(item)) return -1
+            if (!xiangfuItemUsable(item, xfHasSlash, true, xfHasFoe, xfWounded)) return -1
+            if (item === 2) return xfIsEnemy(g) ? 0 : 4
+            if (item === 4) return 3
+            if (item === 1) return 2
+            return 0
+        }
+        const xfFresh = xfPool
+            .map((x) => ({ ...x, rank: xfRank(x.g, x.i) }))
+            .filter(({ rank }) => rank >= 0)
         const xfRich = xfPool.filter(({ g }) => g.hand.length > xfSelfHand)
-        const xfAlly = xfPool.filter(({ g }) => !isEnemy(state, g, playerId))
-        const xfPick = xfFresh.sort((a, b) => b.g.hand.length - a.g.hand.length || a.i - b.i)[0]
+        const xfAlly = xfPool.filter(({ g }) => !xfIsEnemy(g))
+        const xfPick = xfFresh.sort((a, b) => b.rank - a.rank || b.g.hand.length - a.g.hand.length || a.i - b.i)[0]
             ?? xfRich.sort((a, b) => b.g.hand.length - a.g.hand.length || a.i - b.i)[0]
             ?? xfAlly.sort((a, b) => b.g.hand.length - a.g.hand.length || a.i - b.i)[0]
             ?? xfPool[0]
@@ -646,7 +676,7 @@ if (skillId === 'malun_bianmei_target') {
     const bzPool = candidates
         .map((i) => ({ i, g: state.generals[i] }))
         .filter(({ g }) => !!g?.alive)
-    const bzAllies = bzPool.filter(({ g }) => g.playerId === playerId)
+    const bzAllies = bzPool.filter(({ g }) => controlsGeneral(state, playerId, g))
     const bzPick = (bzAllies.length > 0 ? bzAllies : bzPool)
         .sort((a, b) => (Math.min(5, b.g.maxHp) - b.g.hand.length)
             - (Math.min(5, a.g.maxHp) - a.g.hand.length) || a.i - b.i)[0]

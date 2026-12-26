@@ -1,0 +1,423 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "c587ba7fea988eb49345e5f8b131a2d445c52d50dbb5e45cc9324b2c8b0ec724",
+  "group": {
+    "id": "luotong_mou",
+    "name": "谋骆统",
+    "family": "骆统",
+    "primaryId": "luotong_mou",
+    "memberIds": [
+      "luotong_mou"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "b3c492e99a2738c0e0694536bace187629159ba1c0fb1cad3bda44ccc5b26460",
+      "general": {
+        "id": "luotong_mou",
+        "name": "谋骆统",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "谋",
+        "baseGeneralId": "luotong",
+        "baseGeneralName": "骆统"
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "伤害节奏",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "luotong_mou_juce",
+          "name": "举策",
+          "description": "当你于回合内使用第一张基本牌或普通锦囊牌指定目标时，你可以多选择一名角色为目标。若如此做，该角色于其下个回合内使用第一张基本牌或普通锦囊牌时，额外选择你为目标。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/five-new-generals-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-five-new-generals.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "luotong_mou_kangming",
+          "name": "抗明",
+          "description": "当一张目标包含你的牌结算结束后，你摸一张牌并选择一项：1.展示一张本回合未以此法展示过的且可对使用者使用的【杀】或普通锦囊牌，视为对使用者使用之；2.摸两张牌，此技能失效直到你的回合开始或结束。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/five-new-generals-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-five-new-generals.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 4,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-five-new-generals.ts",
+            "count": 3
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "luotong_mou_juce-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "举策",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "luotong_mou_kangming-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "抗明",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "luotong_mou_kangming-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "抗明",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "变体（谋）"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 伤害节奏」归类是否符合你的操作口径？",
+        "变体：确认与基武将「骆统」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "luotong_mou_juce",
+      "name": "举策",
+      "variants": [
+        {
+          "id": "luotong_mou_juce",
+          "name": "举策",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你于回合内使用第一张基本牌或普通锦囊牌指定目标时，你可以多选择一名角色为目标。若如此做，该角色于其下个回合内使用第一张基本牌或普通锦囊牌时，额外选择你为目标。"
+          ],
+          "owners": [
+            {
+              "id": "luotong_mou",
+              "name": "谋骆统"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/five-new-generals-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-five-new-generals.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "luotong_mou_kangming",
+      "name": "抗明",
+      "variants": [
+        {
+          "id": "luotong_mou_kangming",
+          "name": "抗明",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "当一张目标包含你的牌结算结束后，你摸一张牌并选择一项：1.展示一张本回合未以此法展示过的且可对使用者使用的【杀】或普通锦囊牌，视为对使用者使用之；2.摸两张牌，此技能失效直到你的回合开始或结束。"
+          ],
+          "owners": [
+            {
+              "id": "luotong_mou",
+              "name": "谋骆统"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/five-new-generals-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-five-new-generals.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋骆统"
+      ]
+    },
+    {
+      "id": "luotong_mou_juce-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "举策",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋骆统"
+      ]
+    },
+    {
+      "id": "luotong_mou_kangming-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "抗明",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋骆统"
+      ]
+    },
+    {
+      "id": "luotong_mou_kangming-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "抗明",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋骆统"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "转化优先级",
+      "skill": "抗明",
+      "text": "「抗明」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "抗明",
+      "text": "「抗明」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「抗明」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+    "「抗明」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "slash-hit",
+    "trick-usage",
+    "card-conversion",
+    "team-targeting",
+    "endgame-lethal",
+    "burst-tempo"
+  ],
+  "familyGroups": [
+    {
+      "id": "luotong",
+      "name": "骆统",
+      "memberIds": [
+        "luotong"
+      ]
+    },
+    {
+      "id": "luotong_mou",
+      "name": "谋骆统",
+      "memberIds": [
+        "luotong_mou"
+      ]
+    }
+  ],
+  "reviewScore": 9,
+  "reviewReasons": [
+    "变体（谋）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

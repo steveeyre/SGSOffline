@@ -1,0 +1,555 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "d407096b306405dad70bdee4f82081ea3ebbcb9c1feb10023c00ada8ac18749c",
+  "group": {
+    "id": "zhanghuyuechen",
+    "name": "张虎乐綝",
+    "family": "张虎乐綝",
+    "primaryId": "zhanghuyuechen",
+    "memberIds": [
+      "zhanghuyuechen"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "566acec4d869bcb3f917f040bc0a947e35fea0deab3823e2e9fe1ec609926f2c",
+      "general": {
+        "id": "zhanghuyuechen",
+        "name": "张虎乐綝",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "减少手牌",
+        "tags": [
+          "牌差/偷牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "zhanghuyuechen_xijue",
+          "name": "袭爵",
+          "description": "①游戏开始时，或回合结束时，你获得X个“爵”标记（若为回合结束时，X为你本回合造成的伤害值；否则X为4）；②你可以移去1个“爵”标记，于对应时机发动一次“突袭”或“骁果”。",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/game-start.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-finish.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-phase-flow.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "zhanghuyuechen_tuxi",
+          "name": "突袭",
+          "description": "摸牌阶段，你可以少摸任意张牌，然后获得等量名其他角色的各一张手牌。",
+          "type": "passive",
+          "trigger": "on_draw_cards",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-phase-flow.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "zhanghuyuechen_xiaoguo",
+          "name": "骁果",
+          "description": "其他角色的结束阶段，你可以弃置一张基本牌，令其选择一项：1.弃置一张装备牌，并令你摸一张牌；2.受到你对其造成的1点伤害。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 2,
+        "aiRefs": 1,
+        "checkRefs": 12,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-otherwise.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-skill-text.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/HappyPair/_checks-pair.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhanghuyuechen_xijue-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "袭爵",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhanghuyuechen_tuxi-draw",
+          "category": "时机",
+          "text": "摸牌阶段与技能冲突：比较稳定摸牌与技能收益后再选。",
+          "skill": "突袭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhanghuyuechen_xiaoguo-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "骁果",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhanghuyuechen_xiaoguo-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "骁果",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 12,
+      "reviewReasons": [
+        "无检查引用：突袭",
+        "无检查引用：骁果"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 减少手牌」归类是否符合你的操作口径？",
+        "技能「突袭」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "技能「骁果」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "zhanghuyuechen_xijue",
+      "name": "袭爵",
+      "variants": [
+        {
+          "id": "zhanghuyuechen_xijue",
+          "name": "袭爵",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "①游戏开始时，或回合结束时，你获得X个“爵”标记（若为回合结束时，X为你本回合造成的伤害值；否则X为4）；②你可以移去1个“爵”标记，于对应时机发动一次“突袭”或“骁果”。"
+          ],
+          "owners": [
+            {
+              "id": "zhanghuyuechen",
+              "name": "张虎乐綝"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/game-start.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-finish.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-phase-flow.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "zhanghuyuechen_tuxi",
+      "name": "突袭",
+      "variants": [
+        {
+          "id": "zhanghuyuechen_tuxi",
+          "name": "突袭",
+          "type": "passive",
+          "trigger": "on_draw_cards",
+          "commanderOnly": false,
+          "descriptions": [
+            "摸牌阶段，你可以少摸任意张牌，然后获得等量名其他角色的各一张手牌。"
+          ],
+          "owners": [
+            {
+              "id": "zhanghuyuechen",
+              "name": "张虎乐綝"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-phase-flow.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "zhanghuyuechen_xiaoguo",
+      "name": "骁果",
+      "variants": [
+        {
+          "id": "zhanghuyuechen_xiaoguo",
+          "name": "骁果",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "其他角色的结束阶段，你可以弃置一张基本牌，令其选择一项：1.弃置一张装备牌，并令你摸一张牌；2.受到你对其造成的1点伤害。"
+          ],
+          "owners": [
+            {
+              "id": "zhanghuyuechen",
+              "name": "张虎乐綝"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张虎乐綝"
+      ]
+    },
+    {
+      "id": "zhanghuyuechen_xijue-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "袭爵",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张虎乐綝"
+      ]
+    },
+    {
+      "id": "zhanghuyuechen_tuxi-draw",
+      "category": "时机",
+      "text": "摸牌阶段与技能冲突：比较稳定摸牌与技能收益后再选。",
+      "skill": "突袭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张虎乐綝"
+      ]
+    },
+    {
+      "id": "zhanghuyuechen_xiaoguo-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "骁果",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张虎乐綝"
+      ]
+    },
+    {
+      "id": "zhanghuyuechen_xiaoguo-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "骁果",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张虎乐綝"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "补牌分配",
+      "skill": "突袭",
+      "text": "「突袭」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "代价取舍",
+      "skill": "骁果",
+      "text": "「骁果」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "骁果",
+      "text": "「骁果」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「突袭」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「骁果」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「骁果」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "control-disrupt",
+    "equipment-range",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "zhanghuyuechen",
+      "name": "张虎乐綝",
+      "memberIds": [
+        "zhanghuyuechen"
+      ]
+    }
+  ],
+  "reviewScore": 12,
+  "reviewReasons": [
+    "无检查引用：突袭",
+    "无检查引用：骁果"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

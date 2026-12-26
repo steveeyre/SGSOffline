@@ -1,0 +1,293 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "54ca273ff050619aa879e8113b6e7cf70461a51f213ab957860bb5e8f6ff73e7",
+  "group": {
+    "id": "caozhang",
+    "name": "曹彰",
+    "family": "曹彰",
+    "primaryId": "caozhang",
+    "memberIds": [
+      "caozhang"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "8e9926028f0fc97e3d7d87d02448cb6da4ef75a1ebeae81df8df5d906e1763a3",
+      "general": {
+        "id": "caozhang",
+        "name": "曹彰",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "特殊控制",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "caozhang_jiangchi",
+          "name": "将驰",
+          "description": "准备阶段，你可以选择至多两名角色，令其于本回合使用基本牌结算后翻面。若其中包含你，你可以摸三张牌或使用一张【杀】。",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xuhuang-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 6,
+        "aiRefs": 1,
+        "checkRefs": 21,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/xuhuang-sp-skills.ts",
+            "count": 4
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/engine/_checks-xuhuang-sp.ts",
+            "count": 14
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caozhang_jiangchi-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "将驰",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caozhang_jiangchi-flip",
+          "category": "代价",
+          "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+          "skill": "将驰",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 7,
+      "reviewReasons": [
+        "无检查引用：将驰"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 特殊控制」归类是否符合你的操作口径？",
+        "技能「将驰」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "caozhang_jiangchi",
+      "name": "将驰",
+      "variants": [
+        {
+          "id": "caozhang_jiangchi",
+          "name": "将驰",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "准备阶段，你可以选择至多两名角色，令其于本回合使用基本牌结算后翻面。若其中包含你，你可以摸三张牌或使用一张【杀】。"
+          ],
+          "owners": [
+            {
+              "id": "caozhang",
+              "name": "曹彰"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xuhuang-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹彰"
+      ]
+    },
+    {
+      "id": "caozhang_jiangchi-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "将驰",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹彰"
+      ]
+    },
+    {
+      "id": "caozhang_jiangchi-flip",
+      "category": "代价",
+      "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
+      "skill": "将驰",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "曹彰"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "定位与运行逻辑",
+      "skill": null,
+      "text": "曹彰 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "将驰",
+      "text": "「将驰」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "曹彰 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+    "「将驰」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "slash-hit",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "caozhang",
+      "name": "曹彰",
+      "memberIds": [
+        "caozhang"
+      ]
+    }
+  ],
+  "reviewScore": 7,
+  "reviewReasons": [
+    "无检查引用：将驰"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

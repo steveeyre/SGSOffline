@@ -1,5 +1,6 @@
 import { Faction, GameState } from 'sgsoffline-shared'
 import { addLog, resetActedFlags } from '../../engine/game-state'
+import { triggerRoundEndHooks, triggerRoundStartHooks } from '../../engine/round-hooks'
 
 /** 欢乐成双：按存活座次找到下一个行动者；wrapped 表示一整轮结束 */
 export function nextPairSeat(state: GameState): { index: number; wrapped: boolean } | null {
@@ -16,9 +17,12 @@ export function nextPairSeat(state: GameState): { index: number; wrapped: boolea
 /** 欢乐成双：四名角色各走完一个回合后进入新的大回合 */
 export function bumpPairRound(state: GameState): void {
     const rs = state.roundState
+    // 与统率三军 / 4v4 / 血战共用每轮结束 / 开始钩子
+    triggerRoundEndHooks(state)
     rs.roundNumber++
     rs.currentActionStep = 0
     resetActedFlags(state, Faction.WARM)
     resetActedFlags(state, Faction.COOL)
+    triggerRoundStartHooks(state)
     addLog(state, `═══ 第 ${rs.roundNumber} 大回合开始 ═══`)
 }

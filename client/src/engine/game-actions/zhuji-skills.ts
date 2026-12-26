@@ -24,7 +24,8 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, registerSkillHandler, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { askChooseTarget, dealDamage, drawForGeneral, registerDamageHook } from './damage'
+import { askChooseTarget, dealDamage, drawForGeneral } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { registerDamageAftershock } from './damage-aftershock'
 import {
     discardCardsOf, findCardAnywhere, hasSkill, indexOfGeneral, registerDiscardBatchHook, virtualCardRegistry,

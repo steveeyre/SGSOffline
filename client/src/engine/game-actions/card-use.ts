@@ -487,6 +487,25 @@ export function handleUseCardImpl(
         return wmOutcome
     }
 
+    // 呈策（谋马谡）：令目标随机三张非伤害手牌视为【杀】
+    if (!data.extra?.recast && card.category !== CardCategory.BASIC
+        && (general.mashuMouSlashCardIds ?? []).includes(card.id)) {
+        const bcSlash: Card = {
+            ...card,
+            name: BasicCardName.ATTACK,
+            category: CardCategory.BASIC,
+            trickType: undefined,
+            nature: undefined,
+        }
+        const bcOutcome = deps.handleBasicCard(state, general, bcSlash, cardIdx, targets)
+        if (bcOutcome && 'error' in bcOutcome) return bcOutcome
+        general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
+        noteXujingSpCaixiaCardUsed(general)
+        noteZhenyiUsedName(general, card)
+        addLog(state, `【${getGeneralName(general)}】【呈策】将${cardFullName(card)}视为【杀】使用`)
+        return bcOutcome
+    }
+
     // 竭勇（界关平）：手牌中最后一张红色牌当【杀】使用（由客户端 / AI 用 extra.jieyong 声明，
     // 非锁定技，不能自动把最后一张红桃【桃】抢成【杀】）
     if (data.extra?.jieyong && jieyongLastRed(general, card)) {

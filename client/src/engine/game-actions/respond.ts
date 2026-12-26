@@ -43,6 +43,8 @@ import './card-use'
 import './skill-packs-load'
 import '../turn-phase-flow'
 import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
+import { finalizeBloodyReplacement, validateBloodyKeepIds } from '../../modes/BloodyBattle/bloody-replace'
+import { runBloodyStartOfGameSeat } from '../../modes/BloodyBattle/bloody-start'
 // 龙吟（SP关平）：打出【杀】时的询问
 import { maybeAskGuanpingSpLongyinOnPlay } from './guanping-sp-skills'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
@@ -1792,6 +1794,55 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             state.deck.push(...chosen)
             state.deck = shuffleInPlace(state.deck)
             addLog(state, `【${getGeneralName(targetGeneral)}】置换${chosen.length}张起始手牌`)
+            return
+        }
+
+        // ── 血战到底：阵亡替补（先选新武将，再在手牌 >5 时选保留至多 5 张） ──
+        case ResponseType.BLOODY_REPLACE_GENERAL: {
+            const replace = state.bloodyBattle?.pendingReplace
+            if (!replace || replace.seatIndex !== pending.targetGeneralIndex) {
+                return { error: '当前没有待替补的武将' }
+            }
+            if (replace.stage !== 'general') return { error: '当前不在选择替补武将阶段' }
+            const generalId = data.generalId
+            if (!generalId || !replace.candidates.includes(generalId)) {
+                return { error: '选择的武将不在本方备选池中' }
+            }
+            state.pendingResponseQueue.shift()
+            replace.chosenGeneralId = generalId
+            replace.stage = 'hand'
+            if (replace.handCardIds.length > 5) {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.BLOODY_KEEP_HAND,
+                    targetGeneralIndex: replace.seatIndex,
+                    context: {
+                        skillName: '阵亡替补',
+                        description: `选择至多 5 张手牌保留给【${getGeneralById(generalId)?.name ?? generalId}】`,
+                    },
+                })
+                addLog(state, `【${getGeneralName(targetGeneral)}】的替补武将确定为【${getGeneralById(generalId)?.name ?? generalId}】，选择保留至多 5 张手牌`)
+                return
+            }
+            const res = finalizeBloodyReplacement(state, replace.seatIndex, generalId, [...replace.handCardIds])
+            if (res && 'error' in res) return res
+            addLog(state, `【${getGeneralName(targetGeneral)}】的替补武将【${getGeneralById(generalId)?.name ?? generalId}】上场，保留${replace.handCardIds.length}张手牌`)
+            runBloodyStartOfGameSeat(state, replace.seatIndex)
+            return
+        }
+
+        case ResponseType.BLOODY_KEEP_HAND: {
+            const replace = state.bloodyBattle?.pendingReplace
+            if (!replace || replace.seatIndex !== pending.targetGeneralIndex || replace.stage !== 'hand' || !replace.chosenGeneralId) {
+                return { error: '当前不在选择保留手牌阶段' }
+            }
+            const checked = validateBloodyKeepIds(state, Array.isArray(data.cardIds) ? data.cardIds as string[] : [])
+            if ('error' in checked) return checked
+            state.pendingResponseQueue.shift()
+            const chosenId = replace.chosenGeneralId
+            const res = finalizeBloodyReplacement(state, replace.seatIndex, chosenId, checked.keepIds)
+            if (res && 'error' in res) return res
+            addLog(state, `【${getGeneralById(chosenId)?.name ?? chosenId}】替补上场，保留${checked.keepIds.length}张手牌`)
+            runBloodyStartOfGameSeat(state, replace.seatIndex)
             return
         }
 

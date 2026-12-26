@@ -417,7 +417,7 @@ const DONGHE_FUXU = 'donghe_fuxu'
 
 const DONGHE_FUXU_GIVE = 'donghe_fuxu_give'
 
-/** 由 skill-packages 注入：抑盈挂起用牌后恢复结算 */
+/** 由 skill-packages 注入：抑盈挂起用牌，结算时先要求弃手牌再恢复结算 */
 let handSkillDeps: {
     resumeCardUse: (state: GameState, playerId: string, data: unknown) => unknown
 } = {
@@ -490,7 +490,7 @@ registerCardGainHook((state, receiver, added, prevOwn) => {
                 skillName: '抑盈',
                 description: `【${getGeneralName(receiver)}】于摸牌阶段外获得${added.length}张牌，选择一项`,
                 options: [
-                    { action: 'tax', label: '令其本回合每使用一张牌后须弃置一张手牌，否则此牌无效' },
+                    { action: 'tax', label: '令其本回合每使用一张牌时须弃置一张手牌，否则此牌无效' },
                     { action: 'adjust', label: '令其将手牌调整至体力上限' },
                 ],
                 donghe_yiying_owner: ownerIdx,
@@ -632,7 +632,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DONGHE_YIYING, ((stat
     if (action === 'tax') {
         target.dongheYiyingTaxTurn = state.turnSerial ?? 0
         target.dongheYiyingTaxOwner = indexOfGeneral(state, owner)
-        addLog(state, `【${getGeneralName(owner)}】【抑盈】令【${getGeneralName(target)}】本回合每使用一张牌后须弃置一张手牌，否则此牌无效`)
+        addLog(state, `【${getGeneralName(owner)}】【抑盈】令【${getGeneralName(target)}】本回合每使用一张牌时须弃置一张手牌，否则此牌无效`)
         return
     }
     const maxHp = target.maxHp
@@ -677,7 +677,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, DONGHE_YIYING_ADJUST, ((stat
     addLog(state, `【${getGeneralName(general)}】因【抑盈】将手牌调整至体力上限，弃置${cards.map((c) => cardFullName(c)).join('、')}`)
 }) as ResponseHandler)
 
-/** 抑盈（董和）：本回合每使用一张牌后须弃置一张手牌，否则此牌无效 */
+/** 抑盈（董和）：本回合每使用一张牌时须弃置一张手牌，否则此牌无效 */
 export function maybeYiyingTaxDefer(
     state: GameState,
     user: GeneralInstance,
@@ -706,7 +706,7 @@ export function maybeYiyingTaxDefer(
         context: {
             skillId: DONGHE_YIYING_DISCARD,
             skillName: '抑盈',
-            description: `使用${cardFullName(card)}后须弃置一张手牌，否则此牌无效`,
+            description: `使用${cardFullName(card)}时须弃置一张手牌，否则此牌无效`,
             candidateCardIds: cands,
             count: 1,
             mode: 'discard',
@@ -720,7 +720,7 @@ export function maybeYiyingTaxDefer(
             },
         },
     })
-    addLog(state, `【${taxOwnerName}】【抑盈】令【${getGeneralName(user)}】使用${cardFullName(card)}后须弃置一张手牌，否则此牌无效`)
+    addLog(state, `【${taxOwnerName}】【抑盈】令【${getGeneralName(user)}】使用${cardFullName(card)}时须弃置一张手牌，否则此牌无效`)
     return true
 }
 
@@ -934,3 +934,4 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CHENGPU_DUZUO_TARGET, ((
     owner.chengpuShiDuzuoIgnoreIds = [...(owner.chengpuShiDuzuoIgnoreIds ?? []), found.card.id]
     addLog(state, `【${getGeneralName(owner)}】【督佐】令【${getGeneralName(target)}】从${found.from === 'deck' ? '牌堆' : '弃牌堆'}获得${cardFullName(found.card)}`)
 }) as ResponseHandler)
+

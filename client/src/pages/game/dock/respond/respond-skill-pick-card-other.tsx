@@ -96,9 +96,11 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
         >
         {[...foreignGroups.entries()].map(([ownerIdx, ownerCards]) => {
             const owner = dock.gameState.generals[ownerIdx]
+            const sourceLabel = pctx?.guojia_sp_xianmou_source_label
+                ?? (watchOwnerIdx !== undefined ? '对方' : '该角色')
             const ownerName = owner
                 ? (GENERAL_NAMES[owner.generalId] ?? owner.generalId)
-                : (watchOwnerIdx !== undefined ? '对方' : '该角色')
+                : sourceLabel
             return ownerCards.map(({ card, area }) => (
                 <CardPickFace key={card.id} card={card}
                     tag={`${ownerName}·${area === 'hand' ? '手牌' : area === 'equip' ? '装备' : '判定区'}`}

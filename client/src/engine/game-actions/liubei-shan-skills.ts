@@ -21,7 +21,8 @@ import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { indexOfGeneral, hasSkill } from './base'
-import { askChooseTarget, dealDamage, drawForGeneral, loseHp, registerDamageInterceptHook } from './damage'
+import { askChooseTarget, dealDamage, drawForGeneral, loseHp } from './damage';
+import { registerDamageInterceptHook } from './damage-hook-registry';
 import { registerDamageAftershock } from './damage-aftershock'
 import { recoverHp } from './base'
 import { engineDeps } from './generals-shared'

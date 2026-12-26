@@ -164,6 +164,25 @@ const setup = (seed: number) => {
     check('饮战：两个条件没同时成立不获得被弃置的牌', !wy.hand.some(c => c.id === 'yz-x'), wy.hand.map(c => c.id))
 }
 
+// ── ⑥c：饮战 —— 询问入队后目标阵亡/无牌 → 结算结束后安静跳过，不拒绝动作 ──
+{
+    const { s, wy, foe } = setup(9610)
+    wy.hp = 3
+    wy.hand = []
+    foe.hp = 4
+    foe.hand = [slash('yz-dead')]
+    wy.yinzhanCardId = 'yz-k'
+    dealDamage(s, wy, foe, 1, 'yz-k', { fromSlash: true } as any)
+    const ask = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === 'weiyan_shi_yinzhan_discard')
+    check('饮战：目标阵亡/区域清空后结算结束询问被安静跳过', !!ask && (() => {
+        foe.hand = []
+        foe.equip = {} as any
+        const res = handleRespond(s, wy.playerId, {} as any)
+        return (!res || !(res as any).error)
+            && !s.pendingResponseQueue.some(p => (p.context as any)?.skillId === 'weiyan_shi_yinzhan_discard')
+    })(), queue(s))
+}
+
 // ── ⑦：饮战 —— 条件都不满足 → 不加伤也不弃牌 ───────────────
 {
     const { s, wy, foe } = setup(9606)

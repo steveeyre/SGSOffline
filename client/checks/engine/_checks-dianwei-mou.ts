@@ -5,7 +5,7 @@
  * 拼点没赢的反向【杀】；亢勇回合开始回满、回合结束失去等量体力且至少保留 1 点。
  */
 import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
-import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
+import { BALANCE_EXT_POOL_IDS, BALANCE_POOL_IDS, BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { resolvePindian } from '../../src/engine/game-actions/pindian'
 import {
@@ -28,6 +28,7 @@ function activeWith(id: string, seed: number): { s: any; me: any } {
 console.log('[谋典韦：狂战 / 亢勇]')
 {
     check('谋典韦在乱斗池', BRAWL_POOL_IDS.includes('dianwei_mou'))
+    check('谋典韦不属于平衡池', !BALANCE_POOL_IDS.includes('dianwei_mou') && !BALANCE_EXT_POOL_IDS.includes('dianwei_mou'))
     const def = getGeneralById('dianwei_mou')
     check('谋典韦 4 体力 5 体力上限', def?.maxHp === 5 && def?.startingHp === 4,
         `${def?.maxHp}/${def?.startingHp}`)

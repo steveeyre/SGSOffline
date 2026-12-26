@@ -1,0 +1,609 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "98294b859777220ad6cd9f7f9c79d754b0031bab8a8fff0364ab20d6068359fd",
+  "group": {
+    "id": "guanyu_sp",
+    "name": "SP关羽",
+    "family": "关羽",
+    "primaryId": "guanyu_sp",
+    "memberIds": [
+      "guanyu_sp"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "270ddbbab02789ea1f867b6897fcda30c79cb4b8be96d40f0425937bbc89d35b",
+      "general": {
+        "id": "guanyu_sp",
+        "name": "SP关羽",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "SP",
+        "baseGeneralId": "guanyu",
+        "baseGeneralName": "关羽"
+      },
+      "archetype": {
+        "category": "菜刀",
+        "sub": "多刀",
+        "tags": [
+          "辅助/特殊辅助"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "guanyu_sp_wusheng",
+          "name": "武圣",
+          "description": "你可以将一张手牌当【杀】使用或打出。出牌阶段开始时，你可以令一名其他角色展示手牌，然后此阶段你对其使用的前X张【杀】无距离及次数限制且结算后你摸一张牌（X为其以此法展示的红色牌数）。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 14,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 14,
+            "aiRefs": 7,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/guanyu-sp-skills.ts",
+                "count": 7
+              },
+              {
+                "file": "src/engine/game-actions/card-use.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/base.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/card-play-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-22.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-guanyu-sp.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "guanyu_sp_yijue",
+          "name": "义绝",
+          "description": "锁定技，准备阶段，其他角色依次选择是否交给你一张牌，然后以此法交给你牌的角色本回合首次受到你【杀】的伤害时，你防止此伤害。",
+          "type": "locked",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/guanyu-sp-skills.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 1,
+        "checkRefs": 10,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-guanyu-sp.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-22.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guanyu_sp_wusheng-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "武圣",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guanyu_sp_wusheng-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "武圣",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guanyu_sp_wusheng-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "武圣",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guanyu_sp_yijue-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "义绝",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guanyu_sp_yijue-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "义绝",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "guanyu_sp_yijue-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "义绝",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 10,
+      "reviewReasons": [
+        "变体（SP）",
+        "无检查引用：义绝"
+      ],
+      "reviewQuestions": [
+        "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
+        "技能「义绝」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "变体：确认与基武将「关羽」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "guanyu_sp_wusheng",
+      "name": "武圣",
+      "variants": [
+        {
+          "id": "guanyu_sp_wusheng",
+          "name": "武圣",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "你可以将一张手牌当【杀】使用或打出。出牌阶段开始时，你可以令一名其他角色展示手牌，然后此阶段你对其使用的前X张【杀】无距离及次数限制且结算后你摸一张牌（X为其以此法展示的红色牌数）。"
+          ],
+          "owners": [
+            {
+              "id": "guanyu_sp",
+              "name": "SP关羽"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 14,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 14,
+            "aiRefs": 7,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/guanyu-sp-skills.ts",
+                "count": 7
+              },
+              {
+                "file": "src/engine/game-actions/card-use.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/base.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/card-play-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-22.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-guanyu-sp.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "guanyu_sp_yijue",
+      "name": "义绝",
+      "variants": [
+        {
+          "id": "guanyu_sp_yijue",
+          "name": "义绝",
+          "type": "locked",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，准备阶段，其他角色依次选择是否交给你一张牌，然后以此法交给你牌的角色本回合首次受到你【杀】的伤害时，你防止此伤害。"
+          ],
+          "owners": [
+            {
+              "id": "guanyu_sp",
+              "name": "SP关羽"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/guanyu-sp-skills.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP关羽"
+      ]
+    },
+    {
+      "id": "guanyu_sp_wusheng-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "武圣",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP关羽"
+      ]
+    },
+    {
+      "id": "guanyu_sp_wusheng-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "武圣",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP关羽"
+      ]
+    },
+    {
+      "id": "guanyu_sp_wusheng-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "武圣",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP关羽"
+      ]
+    },
+    {
+      "id": "guanyu_sp_yijue-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "义绝",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP关羽"
+      ]
+    },
+    {
+      "id": "guanyu_sp_yijue-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "义绝",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP关羽"
+      ]
+    },
+    {
+      "id": "guanyu_sp_yijue-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "义绝",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP关羽"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "补牌分配",
+      "skill": "武圣",
+      "text": "「武圣」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "给牌目标",
+      "skill": "义绝",
+      "text": "「义绝」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "使用时机",
+      "skill": "义绝",
+      "text": "「义绝」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「武圣」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「义绝」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「义绝」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "focus-fire",
+    "slash-hit",
+    "multi-slash",
+    "equipment-range",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "guanyu",
+      "name": "关羽 / 界关羽",
+      "memberIds": [
+        "guanyu",
+        "guanyu_jie"
+      ]
+    },
+    {
+      "id": "guanyu_sp",
+      "name": "SP关羽",
+      "memberIds": [
+        "guanyu_sp"
+      ]
+    },
+    {
+      "id": "guanyu_mou",
+      "name": "谋关羽",
+      "memberIds": [
+        "guanyu_mou"
+      ]
+    }
+  ],
+  "reviewScore": 10,
+  "reviewReasons": [
+    "变体（SP）",
+    "无检查引用：义绝"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

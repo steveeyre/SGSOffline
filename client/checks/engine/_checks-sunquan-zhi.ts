@@ -44,9 +44,9 @@ function setup(marks = 2) {
     check('承帆文本：至多 8 个“志”、不再有准备阶段移除',
         chengfan.description.includes('至多拥有8个') && !chengfan.description.includes('准备阶段'),
         chengfan.description)
-    check('镇舷文本：同点数获得 / 相邻使用 / 无距离和次数限制',
+    check('镇舷文本：同点数获得 / 相差1 使用 / 无距离和次数限制',
         zhenxian.description.includes('点数相同')
-        && zhenxian.description.includes('相邻')
+        && zhenxian.description.includes('点数相差1')
         && zhenxian.description.includes('无距离和次数限制')
         && !zhenxian.description.includes('出牌阶段结束时'),
         zhenxian.description)

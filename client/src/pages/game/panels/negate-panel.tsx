@@ -37,6 +37,7 @@ type ChengqiPick = { idx: number; ids: string[] }
 
 export function NegatePanel({ window: nw, generals, myFaction, onRespond }: NegatePanelProps) {
     const [chengqiPick, setChengqiPick] = useState<ChengqiPick | null>(null)
+    const [lunshiPick, setLunshiPick] = useState<number | null>(null)
     const trickName = cardNameOf(nw.trickCardName)
     // 反制链编号：窗口里已经打出的无懈次数（0 = 首次询问，1 = 第一次反制……）
     const negateChain = nw.negateCount ?? 0
@@ -71,6 +72,16 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
             .slice(0, 2)
             .reduce((sum, n) => sum + n, 0) >= 4
 
+    /** 论世（SP郭嘉）：普通锦囊对除使用者以外的目标生效时，黑红手牌数相等即可将一张手牌当不可响应无懈 */
+    const canLunshi = (g: GeneralClientView): boolean => {
+        if (!nw.lunshiEligible || !hasSkillOf(g, 'guojia_sp_lunshi') || hasSkillOf(g, 'pengyang_tuishi')) return false
+        const hand = g.hand ?? []
+        if (hand.length === 0) return false
+        const black = hand.filter((c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB).length
+        const red = hand.filter((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
+        return black === red
+    }
+
     /**
      * 盟谟（SP鲁肃）：把手牌弃至与一名其他角色等量，视为【无懈可击】并与其换区。
      * 目标是「手牌数不多于你」的其他存活角色，所以这里要连目标一起给出来。
@@ -93,6 +104,7 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
             && !hasSkillOf(g, 'pengyang_tuishi')
             && ((g.hand ?? []).some((c) => c.name === TrickCardName.NEGATE)
                 || convertCardsOf(g).length > 0 || canQiongtu(g) || canChengqi(g)
+                || canLunshi(g)
                 || mengmoPartners(g, idx).length > 0
                 || (hasSkillOf(g, 'caoren_mou_jushou')
                     && Object.values(g.equip ?? {}).some(Boolean)))
@@ -194,6 +206,39 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                                 </button>
                             )
                         ) : null
+                        const lunshiButton = canLunshi(g) ? (
+                            lunshiPick === idx ? (
+                                <div key={`${idx}-lunshi-pick`} className="negate-chengqi-pick">
+                                    <div className="negate-chengqi-hint">
+                                        选择一张手牌当不能被响应的【无懈可击】（黑色手牌数 = 红色手牌数）
+                                    </div>
+                                    <CardPickPanel
+                                        title={`${name}·论世：选择一张手牌当不可响应的【无懈可击】`}
+                                        hint={`己方 ${name} 手牌`}>
+                                        {(g.hand ?? []).map((c) => (
+                                            <CardPickFace key={c.id} card={c}
+                                                tag={`${suitSymbol(c.suit)}${valueName(c.value)} ${cardNameOf(c.name)}`}
+                                                selected={false}
+                                                onClick={() => {
+                                                    onRespond({
+                                                        generalIndex: idx,
+                                                        skillId: 'guojia_sp_lunshi',
+                                                        cardId: c.id,
+                                                    })
+                                                    setLunshiPick(null)
+                                                }} />
+                                        ))}
+                                    </CardPickPanel>
+                                    <button className="btn btn-secondary"
+                                        onClick={() => setLunshiPick(null)}>取消</button>
+                                </div>
+                            ) : (
+                                <button key={`${idx}-lunshi`} className="btn btn-skill"
+                                    onClick={() => setLunshiPick(idx)}>
+                                    {name} - 论世（手牌当不可响应无懈）
+                                </button>
+                            )
+                        ) : null
                         const jushouEquips = hasSkillOf(g, 'caoren_mou_jushou')
                             ? Object.values(g.equip ?? {}).filter(Boolean) as Card[]
                             : []
@@ -234,6 +279,7 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                             return [
                                 qiongtuButton,
                                 chengqiButton,
+                                lunshiButton,
                                 ...mengmoButtons,
                                 ...jushouButtons,
                                 <button key={idx} className="btn btn-skill"
@@ -249,6 +295,7 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                         return [
                             qiongtuButton,
                             chengqiButton,
+                            lunshiButton,
                             ...mengmoButtons,
                             ...jushouButtons,
                             ...negateCards.map(({ card, label }) => (

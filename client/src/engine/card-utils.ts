@@ -184,7 +184,27 @@ export function canLiuxieZhuitingNegateCard(state: GameState, general: GeneralIn
     return cardColorOf(card) === nw.trickCardColor
 }
 
-/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途 / 承启 / 据守 / 坠庭） */
+/**
+ * 论世（SP郭嘉）：普通锦囊即将对除使用者以外的目标角色生效时，若黑色手牌数等于红色手牌数，
+ * 可将一张手牌当不可响应的【无懈可击】使用。
+ */
+export function canUseGuojiaSpLunshiAsNegate(state: GameState, general: GeneralInstance): boolean {
+    if (!general.alive) return false
+    if (!hasSkillId(general, 'guojia_sp_lunshi')) return false
+    if (hasSkillId(general, 'pengyang_tuishi')) return false
+    if (!state.negateWindow?.lunshiEligible) return false
+    if (general.hand.length === 0) return false
+    let black = 0
+    let red = 0
+    for (const card of general.hand) {
+        const color = cardColorOf(card)
+        if (color === 'black') black++
+        else if (color === 'red') red++
+    }
+    return black === red
+}
+
+/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途 / 承启 / 据守 / 坠庭 / 论世） */
 export function canRespondNegate(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive) return false
     if (general.hand.some(c => canPlayAsNegate(general, c))) return true
@@ -193,7 +213,7 @@ export function canRespondNegate(state: GameState, general: GeneralInstance): bo
     if (state.negateWindow?.pibiSeats?.includes(state.generals.indexOf(general))
         && general.hand.some(c => c.name === BasicCardName.DODGE)) return true
     return canUseQiongtu(state, general) || canUseChengqiAsNegate(general)
-        || canUseJushouAsNegate(general)
+        || canUseJushouAsNegate(general) || canUseGuojiaSpLunshiAsNegate(state, general)
 }
 
 /** 检查所有武将中是否有人持有（或可转化出）无懈可击 */

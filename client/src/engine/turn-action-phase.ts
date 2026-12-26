@@ -49,6 +49,7 @@ import { maybeLutanKuquStart } from './game-actions/zu-xun-lu-skills'
 import { maybeShenmeiActionStart } from './game-actions/laiyinger-skills'
 import { maybeJiangweiSpActionStart } from './game-actions/jiangwei-sp-skills'
 import { maybeFozongActionStart } from './game-actions/zhugeguo-skills'
+import { maybeSunluyuSpActionStart } from './game-actions/sunluyu-sp-skills'
 
 /** 独锋废除装备栏的顺序（武器/防具/+马/-马/宝物） */
 export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
@@ -362,6 +363,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     for (const g of state.generals) g.phaseStartHandCount = g.hand.length
     triggerZhendu(state, general)
     triggerMeibu(state, general)
+    maybeSunluyuSpActionStart(state, general)
     // 别君①（李婉）：其他角色的出牌阶段限一次，其可交给李婉一张手牌
     maybeLiwanBiejunGive(state, general)
     triggerMumu(state, general)

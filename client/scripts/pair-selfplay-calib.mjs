@@ -10,7 +10,7 @@
  *   - 均衡不是「固定组合」，而是按“欠场次优先 + 随机抖动 + 重复搭档惩罚”逐局生成，
  *     整批结束后每名武将的出场次数、每个座位的出场次数都尽量相等；
  *   - 逐局记录逐武将的回合内/回合外净牌差、供给、控制、输出、承伤、回复，
- *     汇总成 calibration.csv，并与 docs/武将标签/generals-tags.xlsx 的 R/A/O/C/S/G 对比。
+ *     汇总成 calibration.csv，并与 docs/general-tags/generals-tags.xlsx 的 R/A/O/C/S/G 对比。
  *
  * 产物：summary.txt / summary.json / games.jsonl / failing.jsonl / lineups.jsonl /
  *       generals.json / calibration.csv / calibration.xlsx / tags-diff.md
@@ -65,7 +65,7 @@ function usage() {
         '  --max-steps=N      单局最大步数（默认 60000）',
         '  --out=DIR          产物目录（默认 .batch/pair-calib-<时间>）',
         '  --patch=FILE       把补丁集同时套在暖/冷两方（做开关类实验）',
-        '  --tags=PATH        武将标签表（默认 docs/武将标签/generals-tags.xlsx）',
+        '  --tags=PATH        武将标签表（默认 docs/general-tags/generals-tags.xlsx）',
         '  --reuse=DIR        复用已有批次的 games.jsonl 重新汇总，不再跑对局',
         '  --xlsx=PATH        额外另存一份 xlsx 参考表（不会改动 generals-tags.xlsx）',
         '  --min-games=N      “样本充足”阈值（默认 8）',
@@ -130,7 +130,7 @@ const allowRejected = integer('allow-rejected', 0)
 const minGames = integer('min-games', 8)
 const fast = flags.has('search') ? false : true
 const patchPath = values.patch ? resolve(process.cwd(), values.patch) : undefined
-const tagsPath = resolve(repoDir, values.tags ?? join('docs', '武将标签', 'generals-tags.xlsx'))
+const tagsPath = resolve(repoDir, values.tags ?? join('docs', 'general-tags', 'generals-tags.xlsx'))
 const reuseDir = values.reuse ? resolve(process.cwd(), values.reuse) : undefined
 const xlsxPath = values.xlsx ? resolve(process.cwd(), values.xlsx) : undefined
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-')
@@ -967,7 +967,7 @@ const overviewRows = [
     ['标签表（只读）', tags ? `${basename(tags.path)}（${tags.rows} 行，匹配 ${summaryJson.generals.filter((row) => tags.scores.has(row.name)).length} 名）` : `读取失败：${tagsError ?? '-'}`],
     ['口径', 'A/R=自己回合内外的净牌差；G=给队友+令队友摸牌；C=从敌方获得+弃置敌方；O=实际伤害'],
     ['注意', '本表是观测参考，不是最终结论；技能/回合明显偏低的项先怀疑 AI 未使用技能'],
-    ['原表', '未修改 docs/武将标签/generals-tags.xlsx'],
+    ['原表', '未修改 docs/general-tags/generals-tags.xlsx'],
 ]
 
 writeXlsx(workbookPath, [

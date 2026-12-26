@@ -17,7 +17,8 @@ import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { askChooseTarget, askSkill, drawForGeneral, registerDamageHook } from './damage'
+import { askChooseTarget, askSkill, drawForGeneral } from './damage';
+import { registerDamageHook } from './damage-hook-registry';
 import { askPickCard } from './skill-primitives'
 import { clearCentralMark, hasSkill, indexOfGeneral } from './base'
 import { noteSkillUsesReset } from '../rule-reconciler'

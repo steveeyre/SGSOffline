@@ -19,7 +19,7 @@ import { usableCardIds } from '../legal-actions'
 
 import { hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, drawForGeneral } from './damage'
-import { registerDamageHook } from './damage'
+import { registerDamageHook } from './damage-hook-registry';
 import { skillPendingCtx } from '../pending-context'
 
 /** index.ts 注入的依赖：诱进的拼点结果要用的虚拟杀 */
@@ -54,8 +54,20 @@ export interface LuxunShanSkillDeps {
 }
 
 let deps: LuxunShanSkillDeps
+let zhubeiDamageHookRegistered = false
 export function initLuxunShanSkills(d: LuxunShanSkillDeps): void {
     deps = d
+    // 逐北①的伤害钩子必须在 damage 模块初始化完成后再注册；
+    // 模块顶层（打包环里）执行时 damageHooks 可能尚未建立，因此延后到 init。
+    if (!zhubeiDamageHookRegistered) {
+        zhubeiDamageHookRegistered = true
+        registerDamageHook((state, attacker, target, amount) => {
+            if (!attacker || !target || amount <= 0) return amount
+            if (!hasSkill(attacker, 'luxun_shan_zhubei')) return amount
+            if (!zhubeiTargetsDamage(state, target)) return amount
+            return amount + 1
+        })
+    }
 }
 
 /** 诱进：记录拼点点数下限（本回合内不能使用 / 打出点数更小的手牌） */
@@ -82,13 +94,7 @@ export function zhubeiTargetsDamage(state: GameState, target: GeneralInstance): 
     return (target.damageTakenThisTurn ?? 0) > 0 || target.handEmptiedTurn === state.turnSerial
 }
 
-// 逐北①：对这些角色造成的伤害 +1
-registerDamageHook((state, attacker, target, amount) => {
-    if (!attacker || !target || amount <= 0) return amount
-    if (!hasSkill(attacker, 'luxun_shan_zhubei')) return amount
-    if (!zhubeiTargetsDamage(state, target)) return amount
-    return amount + 1
-})
+// 逐北①：对这些角色造成的伤害 +1（钩子在 initLuxunShanSkills 中注册）
 
 // ─────────────────────────────────────────────────────────────
 // 诱进

@@ -24,6 +24,7 @@ import { damageBackfire, lossBenefit } from './ai-synergy'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { isBlackCard } from './card-utils'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
+import { findBestYanjiaoSplit } from './game-actions/zhangchangpu-skills'
 import { getAttackRange } from './game-state'
 import { bestStealSlot, kongchengGiftBlocked, pickTianxiangOption, pickTianxiangTarget, pickYijiReceiver, pickYinghunPlan, stealableEquipSlots } from './general-playbook'
 import type { PendingContext } from './pending-context'
@@ -31,6 +32,7 @@ import { randomInt } from './rng'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { CardCategory, CardSuit, EquipSlot, EquipmentCardName, ResponseType, TrickCardName } from 'sgsoffline-shared'
 import type { Card, GameState, PendingResponse } from 'sgsoffline-shared'
+import { chooseBloodyAiKeepIds, chooseBloodyAiReplacement } from '../modes/BloodyBattle/bloody-replace'
 
 export { initAiRespondBranches, type AiRespondBranchDeps } from './ai-respond/deps'
 // 下面这些是 ai-respond-targets.ts 等外部模块从本文件取的活绑定，转手再导出
@@ -245,6 +247,20 @@ export function respondSkillInteractions(
             }
             break
         }
+        case ResponseType.BLOODY_REPLACE_GENERAL: {
+            const id = chooseBloodyAiReplacement(state, targetIndex)
+            if (id) {
+                payload.action = 'replace'
+                payload.generalId = id
+            }
+            break
+        }
+        case ResponseType.BLOODY_KEEP_HAND: {
+            const ids = chooseBloodyAiKeepIds(state, targetIndex)
+            payload.action = 'keep'
+            payload.cardIds = ids
+            break
+        }
         case ResponseType.SKILL_PICK_CARD: {
             respondSkillPickCard(state, playerId, ctx, targetIndex, payload)
             break
@@ -416,6 +432,28 @@ export function respondSkillInteractions(
                 }
                 payload.topCardIds = bestIds
                 payload.bottomCardIds = cards.filter((c) => !bestIds.includes(c.id)).map((c) => c.id)
+                break
+            }
+            if (ctx.mode === 'yanjiao') {
+                // 严教：左栏给张昌蒲、右栏给自己的等和两组；未分组的牌进弃牌堆
+                const ownerIdx = Number(ctx.zhangchangpu_yanjiao_ownerIndex)
+                const owner = state.generals[ownerIdx]
+                const ownerAlly = !!owner && !isEnemy(state, owner, playerId)
+                const best = cards.length >= 2
+                    ? findBestYanjiaoSplit(cards, (ownerCards, targetCards) => {
+                        const used = new Set([...ownerCards, ...targetCards].map((c) => c.id))
+                        const leftover = cards.length - used.size
+                        const ownerValue = ownerCards.reduce((s, c) => s + keepValue(c), 0)
+                        const targetValue = targetCards.reduce((s, c) => s + keepValue(c), 0)
+                        const penalty = leftover > 1 ? 8 : 0
+                        return ownerAlly
+                            ? ownerValue + targetValue - penalty
+                            : targetValue - ownerValue + penalty
+                    })
+                    : null
+                payload.action = 'guanxing'
+                payload.topCardIds = best ? best.ownerIds : []
+                payload.bottomCardIds = best ? best.targetIds : []
                 break
             }
             const plan = planGuanxing({

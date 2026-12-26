@@ -33,7 +33,7 @@ modified: 2026-1222-0047-59
 - 响应队列统一处理「使用杀 → 出闪 → 鬼才 → 天香 → 濒死求桃」等链式交互
 - 武将技能文本以 `client/src/engine/generals.ts` 为权威，`npm run check` 会校验文本、变体 id 与 `context` 键的读写是否配对
 - 规则 AI 分四层：出牌评分（ai-policy）、公开信息记忆（ai-memory）、结果预测（ai-forecast）、集火与意图分析（ai-strategy），只使用公开信息，不读取对手暗牌
-- 武将位置评分与标签见 `docs/武将标签/generals-tags.xlsx`，观测口径与校准流程见 [docs/design/data-general-calibration.md](docs/design/data-general-calibration.md)
+- 武将位置评分与标签见 `docs/general-tags/generals-tags.xlsx`，观测口径与校准流程见 [docs/design/data-general-calibration.md](docs/design/data-general-calibration.md)
 
 ## 快速开始
 ### 方式一：构建离线单文件
@@ -104,7 +104,9 @@ SGSOffline/
 │       └── actions.ts         页面操作 → 本地引擎的派发层
 ├── shared/                    引擎与页面共用的类型定义
 ├── docs/                      开发文档：design（口径）、log（实施记录）、reports（快照，不入库）
-│   └── 武将标签/               generals-tags.xlsx（手工维护的位置评分数据）
+│   ├── general-tags/          generals-tags.xlsx（手工维护的位置评分数据）
+│   ├── ui-assets/             UI 素材与动效调研
+│   └── general-voices/        武将语音台词对照
 ├── SGSOffline.html            离线单文件（构建生成，不纳入版本控制）
 └── package.json               npm workspaces 根配置
 ```

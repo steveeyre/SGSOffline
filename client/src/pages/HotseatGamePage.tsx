@@ -8,8 +8,10 @@ export default function HotseatGamePage() {
     const views = useGameStore((s) => s.hotseatViews)
     if (!views?.warm || !views?.cool) return null
     const ddz = views.warm.mode === 'doudizhu'
-    // 两块分屏共用同一份对局状态，行动方两块屏看到的一致
-    const active = views.warm.activePlayerFaction
+    // 两块分屏共用同一份对局状态；有优先响应者时（如置换手牌 / 血战选角与替补）按响应者阵营高亮
+    const pendingIdx = views.warm.pendingResponse?.targetGeneralIndex ?? views.cool.pendingResponse?.targetGeneralIndex
+    const pendingFaction = pendingIdx !== undefined ? views.warm.generals[pendingIdx]?.faction : undefined
+    const active = pendingFaction ?? views.warm.activePlayerFaction
     return (
         <HotseatSplit
             warmLabel={ddz ? '地主' : '暖方'}

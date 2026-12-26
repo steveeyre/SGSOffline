@@ -61,7 +61,7 @@ function recordedOf(general: GeneralInstance): WenjiRecordedCard[] {
 }
 
 /** 问计：记录对你造成过伤害的基本牌或普通锦囊牌（供选项1“视为使用”）。 */
-registerDamageAftershock('afterDamageCard', 45, ({ state: _state, target, amount, card }) => {
+registerDamageAftershock('afterDamageCard', 46, ({ state: _state, target, amount, card }) => {
     if (amount <= 0 || !card || !target.alive || !wenjiOwner(target)) return
     const isBasic = card.category === CardCategory.BASIC
     const isInstantTrick = card.category === CardCategory.TRICK && card.trickType === TrickType.INSTANT

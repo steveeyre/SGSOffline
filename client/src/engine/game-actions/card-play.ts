@@ -1126,6 +1126,23 @@ export function dispatchCardUse(
     maybeXujingShangyuPass(state)
     // 「此牌被使用后」通知（萦香等）：结算完成后再触发
     runCardUsedHooks(state, general, card, targets)
+    // 并才（谋黄月英）：令每回合第一张基本牌对目标再结算一次
+    if (card.mashuMouBingcaiExtra && !card.mashuMouBingcaiResolved) {
+        card.mashuMouBingcaiResolved = true
+        const bingcaiOwner = state.generals[card.mashuMouBingcaiOwnerIndex ?? -1]
+        const bingcaiTargets = targets.filter((t) => t?.alive)
+        if (bingcaiOwner?.alive) {
+            addLog(state, `【${getGeneralName(bingcaiOwner)}】【并才】令${cardFullName(card)}再结算一次`)
+            const copy: Card = { ...card, virtual: true, mashuMouBingcaiExtra: false }
+            if (card.category === CardCategory.BASIC && isSlashLikeCard(card)) {
+                if (bingcaiTargets.length > 0) {
+                    handleSlashUse(state, general, copy, -1, bingcaiTargets, false, { skipAttackLimit: true })
+                }
+            } else {
+                handleBasicCard(state, general, copy, -1, bingcaiTargets)
+            }
+        }
+    }
     return outcome
 }
 

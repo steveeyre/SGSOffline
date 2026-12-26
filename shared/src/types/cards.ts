@@ -24,6 +24,8 @@ export enum SeatRole {
     LEADER = 'leader',
     /** 4v4 主公：阵营核心，主公阵亡即败，不享受 3v3 主帅专属规则 */
     FOUR_LORD = 'four_lord',
+    /** 血战到底：双阵营 8 席的普通角色，无主公/主帅位 */
+    BLOODY_FIGHTER = 'bloody_fighter',
 }
 
 /** 游戏阶段 */
@@ -41,6 +43,8 @@ export enum GameMode {
     DOUDIZHU = 'doudizhu',
     HUANLE_SHUANG = 'huanle_shuang',
     FOUR_VS_FOUR = 'four_vs_four',
+    /** 血战到底：8 席双阵营，冷色 1–4 号位 / 暖色 5–8 号位 */
+    BLOODY_BATTLE = 'bloody_battle',
 }
 
 /** 开局技能规则：limited=同一武将技能/武器效果每回合至多发动五次，unlimited=无限制 */
@@ -210,7 +214,9 @@ export enum SkillType {
 
 /** 技能触发时机 */
 export enum SkillTrigger {
+    ON_GAME_START = 'on_game_start',
     ON_TURN_START = 'on_turn_start',
+    ON_ACTION_START = 'on_action_start',
     ON_DRAW_CARDS = 'on_draw_cards',
     ON_USE_CARD = 'on_use_card',
     ON_USED_AS_TARGET = 'on_used_as_target',
@@ -375,6 +381,16 @@ export interface Card {
     yingboBonus?: boolean
     /** 英博：本轮首次使用此牌名，结算后可交给一名其他角色 */
     yingboGiveOwner?: number
+    /** 心战（谋马谡）：本次猜测的发动者、目标与猜测结果 */
+    mashuMouXinzhanOwnerIndex?: number
+    mashuMouXinzhanTargetIndex?: number
+    mashuMouXinzhanGuess?: boolean
+    /** 心战：此牌结算中是否被响应 */
+    mashuMouXinzhanResponded?: boolean
+    /** 并才（谋黄月英）：第一张基本牌再结算一次标记与发动者下标 */
+    mashuMouBingcaiExtra?: boolean
+    mashuMouBingcaiOwnerIndex?: number
+    mashuMouBingcaiResolved?: boolean
 }
 
 // ─────────────────────────────────────────────────────────────

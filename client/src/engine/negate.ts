@@ -1,4 +1,4 @@
-import { CardSuit, GameState, TrickCardName, type NegateWindow } from 'sgsoffline-shared'
+import { CardSuit, GameState, TrickCardName, TrickType, type NegateWindow } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from './game-state'
 import { anyoneHasNegate, canRespondNegate, cardDisplayName } from './card-utils'
 import { getGeneralName } from './generals'
@@ -63,7 +63,33 @@ export function pushNegateCheck(
         if (deferredEffect) deferredEffect.extra = { ...(deferredEffect.extra ?? {}), unavoidable: true }
         return false
     }
+    // 坠庭（刘协）：记录被响应锦囊的颜色，供其他群势力角色用同色手牌当【无懈可击】
+    // 颜色需要在 anyoneHasNegate 之前算好，否则坠庭的可用牌无法参与“是否有人能无懈”判定
+    const trickCard = trickCardId
+        ? (findCardAnywhere(state, trickCardId) ?? virtualCardRegistry.get(trickCardId))
+        : undefined
+    const trickCardColor = trickCard
+        ? (trickCard.suit === CardSuit.HEART || trickCard.suit === CardSuit.DIAMOND
+            ? 'red'
+            : trickCard.suit === CardSuit.SPADE || trickCard.suit === CardSuit.CLUB ? 'black' : undefined)
+        : undefined
+    // 论世（SP郭嘉）：普通锦囊即将对除使用者以外的目标角色生效时，可用手牌当不可响应无懈
+    // 延时锦囊不是普通锦囊；需要对「除使用者以外的目标」生效，自己对自己使用的单目标锦囊不触发
+    const delayedTrick = trickCard
+        ? trickCard.trickType === TrickType.DELAYED
+        : (trickCardName === TrickCardName.OVERINDULGENCE
+            || trickCardName === TrickCardName.SUPPLY_SHORTAGE
+            || trickCardName === TrickCardName.LIGHTNING)
+    const lunshiEligible = !delayedTrick && trickTargetIndex !== trickUserIndex
+    const prevWindow = state.negateWindow
+    state.negateWindow = {
+        trickCardName, trickUserIndex, trickTargetIndex, trickTargetName, trickCardColor,
+        lunshiEligible,
+        isCurrentlyNegated: false, hasFollowUpResponse: hasFollowUpResponse ?? false,
+        passedPlayerIds: [], startedAt: Date.now(), anyoneHasNegate: false,
+    } as NegateWindow
     const hasNegate = anyoneHasNegate(state)
+    state.negateWindow = prevWindow
 
     // 伏骑（麹义）：与你距离为1的其他角色不能打出【无懈可击】响应此牌
     const fuqiBlocked = fuqiBlockedIndices(state, trickUserIndex)
@@ -78,16 +104,6 @@ export function pushNegateCheck(
         }
     }
 
-    // 坠庭（刘协）：记录被响应锦囊的颜色，供其他群势力角色用同色手牌当【无懈可击】
-    const trickCard = trickCardId
-        ? (findCardAnywhere(state, trickCardId) ?? virtualCardRegistry.get(trickCardId))
-        : undefined
-    const trickCardColor = trickCard
-        ? (trickCard.suit === CardSuit.HEART || trickCard.suit === CardSuit.DIAMOND
-            ? 'red'
-            : trickCard.suit === CardSuit.SPADE || trickCard.suit === CardSuit.CLUB ? 'black' : undefined)
-        : undefined
-
     // 无论有没有人有无懈都要开窗口（没人有时3秒后自动结算）
     const nextWindow: NegateWindow = {
         trickCardName,
@@ -95,6 +111,7 @@ export function pushNegateCheck(
         trickTargetIndex,
         trickTargetName,
         trickCardColor,
+        lunshiEligible,
         isCurrentlyNegated: false,
         deferredEffect,
         hasFollowUpResponse: hasFollowUpResponse ?? false,

@@ -17,6 +17,7 @@
 import type { GameState } from 'sgsoffline-shared'
 import { exportDeckTop, exportMemory, importDeckTop, importMemory, type MemoryEntry } from './ai-memory'
 import { exportJianmieColors, importJianmieColors } from './game-actions/jianmie-colors'
+import { exportQianlongBaseline, importQianlongBaseline } from './game-actions/caomao-sp-skills'
 import {
     exportDeclines, exportSurplus, importDeclines, importSurplus,
     type DeclineSnapshot, type SurplusSnapshot,
@@ -37,6 +38,8 @@ export interface SessionContext {
     deckTop: string[]
     /** 翦灭先选方的暂存颜色 */
     jianmie: Array<[number, string]>
+    /** 潜龙（SP曹髦）“获得牌”基线（按座位记录区域牌 id） */
+    qianlong: Array<[number, string[]]>
     /** 对手「没响应/没出」的公开事件 */
     declines: DeclineSnapshot[]
     /** 弃牌阶段弃掉关键牌的公开事件 */
@@ -61,6 +64,7 @@ export function exportSessionContext(state: GameState): SessionContext {
         memory: exportMemory(state),
         deckTop: exportDeckTop(state),
         jianmie: exportJianmieColors(state),
+        qianlong: exportQianlongBaseline(state),
         declines: exportDeclines(state),
         surplus: exportSurplus(state),
         handBaselines: exportHandBaselines(state),
@@ -78,6 +82,7 @@ export function importSessionContext(state: GameState, context: SessionContext |
     importMemory(state, context.memory)
     importDeckTop(state, context.deckTop)
     importJianmieColors(state, context.jianmie)
+    importQianlongBaseline(state, context.qianlong)
     importDeclines(state, context.declines)
     importSurplus(state, context.surplus)
     importHandBaselines(state, context.handBaselines)

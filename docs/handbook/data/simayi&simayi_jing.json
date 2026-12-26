@@ -1,0 +1,1203 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "cafa366158c264be7bd51ca92f3bcd008f3def7d56c50847760db7fe4ea66a60",
+  "group": {
+    "id": "simayi",
+    "name": "司马懿 / 司马懿-竞",
+    "family": "司马懿",
+    "primaryId": "simayi",
+    "memberIds": [
+      "simayi",
+      "simayi_jing"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "c480dcb1f7e6efc73b2b566ea10ad1beec9cafb96df5acc984fcebb780cb6be8",
+      "general": {
+        "id": "simayi",
+        "name": "司马懿",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "受伤补牌",
+        "tags": []
+      },
+      "pools": [
+        "classic2013"
+      ],
+      "skills": [
+        {
+          "id": "simayi_fankui",
+          "name": "反馈",
+          "description": "你受到1点伤害后，可获得伤害来源的一张牌。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 4,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/simayi-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "simayi_guicai",
+          "name": "鬼才",
+          "description": "一名角色的判定牌生效前，你可打出一张手牌代替之。",
+          "type": "passive",
+          "trigger": "on_judge",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 3,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/simayi-sp-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/turn-judge-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-simayi-sp.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 30,
+        "aiRefs": 2,
+        "checkRefs": 54,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/base.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/fangzhu.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-confirm.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/respond-tail.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/skill-packages.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 4
+          },
+          {
+            "file": "src/engine/game-actions/wangbi-skills.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 8
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/pending-context.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 28
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-simayi-shan.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-simayi-sp.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sunquan-sp.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-wukuang.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zhangni.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-zhongyao-sp.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_position-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/modes/_checks-oddity.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_fankui-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "反馈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_guicai-judge",
+          "category": "时机",
+          "text": "判定前检查改判牌/花色；只为关键判定（乐/兵粮/闪电/八卦等）交牌。",
+          "skill": "鬼才",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_guicai-judge-flow",
+          "category": "结算",
+          "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+          "skill": "鬼才",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「辅助 / 受伤补牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "a9273b81aa3d1fc4e1fa27179ccfa08ae32348c8b4021e7d8d28461f34208671",
+      "general": {
+        "id": "simayi_jing",
+        "name": "司马懿-竞",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "竞",
+        "baseGeneralId": "simayi",
+        "baseGeneralName": "司马懿"
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "控制判定",
+        "tags": []
+      },
+      "pools": [
+        "balance",
+        "balance_ext",
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "simayi_jing_guicai",
+          "name": "鬼才",
+          "description": "一名角色的判定牌生效前，你可以打出一张牌代替之。",
+          "type": "passive",
+          "trigger": "on_judge",
+          "commanderOnly": false,
+          "baseSkillId": "simayi_guicai",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 12,
+            "aiRefs": 5,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-judge-phase.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/simayi-sp-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-simayi-sp.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "simayi_jing_jiaozhao",
+          "name": "矫诏",
+          "description": "出牌阶段限一次，你可以将一张牌当任意基本牌使用。修改一：每轮限一次，你可以将一张牌当任意基本牌或普通锦囊牌使用。修改二：每轮限一次，你可以视为使用一张基本牌或普通锦囊牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": "simayi_jiaozhao",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 3,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "simayi_jing_cangqi",
+          "name": "藏器",
+          "description": "当你受到1点伤害后，你可以获得伤害来源的一张牌，并修改一次“矫诏”。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": "simayi_cangqi",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/simayi-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 12,
+        "aiRefs": 2,
+        "checkRefs": 8,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 4
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 6
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-4b.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_jing_guicai-judge",
+          "category": "时机",
+          "text": "判定前检查改判牌/花色；只为关键判定（乐/兵粮/闪电/八卦等）交牌。",
+          "skill": "鬼才",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_jing_guicai-judge-flow",
+          "category": "结算",
+          "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+          "skill": "鬼才",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_jing_jiaozhao-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "矫诏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_jing_jiaozhao-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "矫诏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_jing_jiaozhao-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "矫诏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "simayi_jing_cangqi-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "藏器",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 13,
+      "reviewReasons": [
+        "变体（竞）"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 控制判定」归类是否符合你的操作口径？",
+        "变体：确认与基武将「司马懿」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "simayi_fankui",
+      "name": "反馈",
+      "variants": [
+        {
+          "id": "simayi_fankui",
+          "name": "反馈",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "你受到1点伤害后，可获得伤害来源的一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "simayi",
+              "name": "司马懿"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 4,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/simayi-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "simayi_guicai",
+      "name": "鬼才",
+      "variants": [
+        {
+          "id": "simayi_guicai",
+          "name": "鬼才",
+          "type": "passive",
+          "trigger": "on_judge",
+          "commanderOnly": false,
+          "descriptions": [
+            "一名角色的判定牌生效前，你可打出一张手牌代替之。"
+          ],
+          "owners": [
+            {
+              "id": "simayi",
+              "name": "司马懿"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 3,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/simayi-sp-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/turn-judge-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-simayi-sp.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "simayi_jing_guicai",
+          "name": "鬼才",
+          "type": "passive",
+          "trigger": "on_judge",
+          "commanderOnly": false,
+          "descriptions": [
+            "一名角色的判定牌生效前，你可以打出一张牌代替之。"
+          ],
+          "owners": [
+            {
+              "id": "simayi_jing",
+              "name": "司马懿-竞"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 12,
+            "aiRefs": 5,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-judge-phase.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/simayi-sp-skills.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-forecast.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-simayi-sp.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "simayi_jiaozhao",
+      "name": "矫诏",
+      "variants": [
+        {
+          "id": "simayi_jing_jiaozhao",
+          "name": "矫诏",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以将一张牌当任意基本牌使用。修改一：每轮限一次，你可以将一张牌当任意基本牌或普通锦囊牌使用。修改二：每轮限一次，你可以视为使用一张基本牌或普通锦囊牌。"
+          ],
+          "owners": [
+            {
+              "id": "simayi_jing",
+              "name": "司马懿-竞"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 3,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "simayi_cangqi",
+      "name": "藏器",
+      "variants": [
+        {
+          "id": "simayi_jing_cangqi",
+          "name": "藏器",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你受到1点伤害后，你可以获得伤害来源的一张牌，并修改一次“矫诏”。"
+          ],
+          "owners": [
+            {
+              "id": "simayi_jing",
+              "name": "司马懿-竞"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/simayi-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿"
+      ]
+    },
+    {
+      "id": "simayi_fankui-damage",
+      "category": "时机",
+      "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+      "skill": "反馈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿"
+      ]
+    },
+    {
+      "id": "simayi_guicai-judge",
+      "category": "时机",
+      "text": "判定前检查改判牌/花色；只为关键判定（乐/兵粮/闪电/八卦等）交牌。",
+      "skill": "鬼才",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿",
+        "司马懿-竞"
+      ]
+    },
+    {
+      "id": "simayi_guicai-judge-flow",
+      "category": "结算",
+      "text": "涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。",
+      "skill": "鬼才",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿",
+        "司马懿-竞"
+      ]
+    },
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿-竞"
+      ]
+    },
+    {
+      "id": "simayi_jing_jiaozhao-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "矫诏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿-竞"
+      ]
+    },
+    {
+      "id": "simayi_jing_jiaozhao-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "矫诏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿-竞"
+      ]
+    },
+    {
+      "id": "simayi_jing_jiaozhao-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "矫诏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿-竞"
+      ]
+    },
+    {
+      "id": "simayi_jing_cangqi-damage",
+      "category": "时机",
+      "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+      "skill": "藏器",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马懿-竞"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「鬼才」上的文本/数值不同（涉及 司马懿、司马懿-竞）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "卖血安全线",
+      "skill": "反馈",
+      "text": "「反馈」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "转化优先级",
+      "skill": "矫诏",
+      "text": "「矫诏」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "发动时机",
+      "skill": "矫诏",
+      "text": "「矫诏」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-5",
+      "kind": "卖血安全线",
+      "skill": "藏器",
+      "text": "「藏器」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「鬼才」上的文本/数值不同（涉及 司马懿、司马懿-竞）：哪些操作可共用、哪些必须按形态分开？",
+    "「反馈」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「矫诏」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+    "「矫诏」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「藏器」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "retain-defense",
+    "control-disrupt",
+    "trick-usage",
+    "delayed-judge",
+    "hurt-gain",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "simayi",
+      "name": "司马懿 / 司马懿-竞",
+      "memberIds": [
+        "simayi",
+        "simayi_jing"
+      ]
+    },
+    {
+      "id": "simayi_shen",
+      "name": "神司马懿",
+      "memberIds": [
+        "simayi_shen"
+      ]
+    },
+    {
+      "id": "simayi_shan",
+      "name": "闪司马懿",
+      "memberIds": [
+        "simayi_shan"
+      ]
+    },
+    {
+      "id": "simayi_sp",
+      "name": "SP司马懿",
+      "memberIds": [
+        "simayi_sp"
+      ]
+    }
+  ],
+  "reviewScore": 13,
+  "reviewReasons": [
+    "变体（竞）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

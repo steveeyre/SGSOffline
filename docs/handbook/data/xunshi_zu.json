@@ -1,0 +1,714 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "1f5b3fdf279a2976f660f8194eeefa869b85935db9ac93c4470008a29cde3a5b",
+  "group": {
+    "id": "xunshi_zu",
+    "name": "族荀莳",
+    "family": "荀莳",
+    "primaryId": "xunshi_zu",
+    "memberIds": [
+      "xunshi_zu"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "06cb6cedb7986bc6fa565500fa569dd9c7ecc2dc51efacb6d8cc2bf51a65818a",
+      "general": {
+        "id": "xunshi_zu",
+        "name": "族荀莳",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "wei",
+        "variantPrefix": "族",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "少弃牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "xunshi_zu_qingjue",
+          "name": "清绝",
+          "description": "锁定技，①你手牌中每个花色仅一张的牌不计入手牌上限。②当你每回合体力值首次变化后，你弃置手牌中任意张花色数量不为一的牌，并执行以下等量项：1.将这些牌交给一名其他角色；2.获得手牌中未拥有花色的牌各一张。",
+          "type": "locked",
+          "trigger": "on_hp_changed",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/wutugu-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-20.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-wutugu.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xunshi_zu_yingxiang",
+          "name": "萦香",
+          "description": "锁定技，其他角色获得你的牌称为“萦香”。“萦香”被使用后，你和有“萦香”的角色各摸一张牌。若“萦香”不因使用而失去，你发动一次“清绝”（每轮限一次）。",
+          "type": "locked",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/wutugu-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-wutugu.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "xunshi_zu_daojie",
+          "name": "蹈节",
+          "description": "锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/wutugu-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-wutugu.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 1,
+        "checkRefs": 8,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-20.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-21.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-wutugu.ts",
+            "count": 5
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_qingjue-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "清绝",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_qingjue-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "清绝",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_qingjue-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "清绝",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_qingjue-hand-limit",
+          "category": "留牌",
+          "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+          "skill": "清绝",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_qingjue-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "清绝",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_yingxiang-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "萦香",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_yingxiang-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "萦香",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_daojie-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "蹈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_daojie-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "蹈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "xunshi_zu_daojie-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "蹈节",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 17,
+      "reviewReasons": [
+        "变体（族）",
+        "长文本技能：清绝"
+      ],
+      "reviewQuestions": [
+        "定位：按「牌差 / 少弃牌」归类是否符合你的操作口径？",
+        "变体：未找到同名基武将；确认把「荀莳」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "xunshi_zu_qingjue",
+      "name": "清绝",
+      "variants": [
+        {
+          "id": "xunshi_zu_qingjue",
+          "name": "清绝",
+          "type": "locked",
+          "trigger": "on_hp_changed",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，①你手牌中每个花色仅一张的牌不计入手牌上限。②当你每回合体力值首次变化后，你弃置手牌中任意张花色数量不为一的牌，并执行以下等量项：1.将这些牌交给一名其他角色；2.获得手牌中未拥有花色的牌各一张。"
+          ],
+          "owners": [
+            {
+              "id": "xunshi_zu",
+              "name": "族荀莳"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/wutugu-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-20.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-wutugu.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xunshi_zu_yingxiang",
+      "name": "萦香",
+      "variants": [
+        {
+          "id": "xunshi_zu_yingxiang",
+          "name": "萦香",
+          "type": "locked",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，其他角色获得你的牌称为“萦香”。“萦香”被使用后，你和有“萦香”的角色各摸一张牌。若“萦香”不因使用而失去，你发动一次“清绝”（每轮限一次）。"
+          ],
+          "owners": [
+            {
+              "id": "xunshi_zu",
+              "name": "族荀莳"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/wutugu-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-wutugu.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "xunshi_zu_daojie",
+      "name": "蹈节",
+      "variants": [
+        {
+          "id": "xunshi_zu_daojie",
+          "name": "蹈节",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。"
+          ],
+          "owners": [
+            {
+              "id": "xunshi_zu",
+              "name": "族荀莳"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/wutugu-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-wutugu.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_qingjue-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "清绝",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_qingjue-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "清绝",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_qingjue-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "清绝",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_qingjue-hand-limit",
+      "category": "留牌",
+      "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+      "skill": "清绝",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_qingjue-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "清绝",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_yingxiang-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "萦香",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_yingxiang-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "萦香",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_daojie-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "蹈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_daojie-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "蹈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    },
+    {
+      "id": "xunshi_zu_daojie-lose-hp",
+      "category": "代价",
+      "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+      "skill": "蹈节",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "族荀莳"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "给牌目标",
+      "skill": "清绝",
+      "text": "「清绝」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "使用时机",
+      "skill": "清绝",
+      "text": "「清绝」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "萦香",
+      "text": "「萦香」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "卖血安全线",
+      "skill": "蹈节",
+      "text": "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「清绝」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「清绝」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「萦香」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "trick-usage",
+    "hand-management",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "xunshi_zu",
+      "name": "族荀莳",
+      "memberIds": [
+        "xunshi_zu"
+      ]
+    }
+  ],
+  "reviewScore": 17,
+  "reviewReasons": [
+    "变体（族）",
+    "长文本技能：清绝"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

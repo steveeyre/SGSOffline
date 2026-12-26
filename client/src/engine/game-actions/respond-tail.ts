@@ -35,7 +35,7 @@ import { markDaili, noteExpansionCardUsed, settleJiewuShow, settleJiewuTop } fro
 import { handleDuelResponse } from './duel-response'
 import { performSkillJudge, maybeTriggerLeiji } from './judge'
 import { handleDodgeResponse, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
-import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
+import { AUTO_EXECUTE_HANDLERS, registerAutoExecute } from './auto-execute'
 import { runCardPlayedHooks } from './card-used-hooks'
 import './card-use'
 import './skill-packs-load'
@@ -56,10 +56,10 @@ import './options'
 import './responses/card-advantage'
 import './responses/control'
 import { askPickCard, settleSankuang } from './responses/shared'
-import { shefuNegateOnUseWithResume } from './shefu'
+import { shefuNegateOnUseWithResume, type ShefuResume } from './shefu'
 import './responses/slash'
 import './responses/support'
-import { respondSkillFankuiPick, applyQiaobianSkip, respondSkillGuanxingArrange, respondFireAttackShow, respondSkillTuxiChoose, respondJudgeIntervene, respondSkillMijiGive, respondSkillLuanwuResponse, respondSkillShuomengCard } from './respond-simple'
+import { respondSkillFankuiPick, applyQiaobianSkip, respondSkillGuanxingArrange, respondFireAttackShow, respondSkillTuxiChoose, respondJudgeIntervene, respondSkillMijiGive, respondSkillLuanwuResponse, respondSkillShuomengCard, resolveLuanwuSlashUse } from './respond-simple'
 import { handleConfirmDecline, respondTrickTargetCardPick, respondPeachSaveAsk } from './respond-confirm'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 import { handleNegateRespondImpl, tryAoeVirtualDodge, confirmCaseZhangliaoTuxi, confirmCaseDaqiaoLiuli, applyZhenshanResponse } from './respond-batch'
@@ -1450,5 +1450,30 @@ export function startXiaofanResponse(
         },
     })
 }
+
+// 玄注（陆凯）：自动执行的收尾结算
+registerAutoExecute('lukai_xuanzhu_settle', (state, general) => settleXuanzhu(state, general))
+
+// 设伏之后续接乱武 / 借刀杀人：放弃则按原流程执行，无效则只推进收尾
+registerAutoExecute('shefu_resume', (state, _general, _pending, ctx) => {
+    const resume = ctx.shefuResume as ShefuResume | undefined
+    if (!resume) return
+    const negated = !!ctx.shefuNegated
+    if (resume.kind === 'luanwu_slash') {
+        if (negated) {
+            state.pendingLuanwu = {
+                jiaxu_luanwu_userIndex: resume.jiaxu_luanwu_userIndex,
+                jiaxu_luanwu_remainingIndices: resume.jiaxu_luanwu_remainingIndices,
+            }
+            return
+        }
+        resolveLuanwuSlashUse(state, resume.userIndex, resume.cardId,
+            resume.jiaxu_luanwu_userIndex, resume.jiaxu_luanwu_remainingIndices, resume.jiaxu_luanwu_nearestIndices)
+    } else if (resume.kind === 'borrow_slash') {
+        if (negated) return
+        resolveBorrowSwordSlashUse(state, resume.userIndex, resume.cardId,
+            resume.bladeUserIndex, resume.killTargetIndex)
+    }
+})
 
 

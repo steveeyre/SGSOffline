@@ -2,7 +2,7 @@
  * 技能实现：谋陆逊（吴 3 体力）。
  *
  * 隽谋（转换技）：
- *   - 游戏开始时可选阴阳状态；开局默认阳。
+ *   - 开局默认阳，没有开局选阴阳的流程。
  *   - 一张目标包含你的牌结算结束后（card-used-hook），可选择一张手牌：
  *       阳：此牌视为无距离与次数限制的火【杀】并选择摸 1 / 摸 2（摸 2 则本阶段失效）；
  *       阴：此颜色的手牌本回合不计入手牌上限，并横置至多两名角色（横置两名则本阶段失效）。
@@ -73,42 +73,6 @@ function isRedSuit(suit: CardSuit): boolean {
 function colorOfCard(card: Card): 'red' | 'black' {
     return isRedSuit(card.suit) ? 'red' : 'black'
 }
-
-// ─────────────────────────────────────────────────────────────
-// 开局选阴阳
-// ─────────────────────────────────────────────────────────────
-
-/** 游戏开始时：谋陆逊选择【隽谋】初始阴阳状态（由 local-match 建局时调用） */
-export function triggerLuxunMouJunmouChoose(state: GameState): void {
-    for (let i = 0; i < state.generals.length; i++) {
-        const g = state.generals[i]
-        if (!g.alive || !hasSkill(g, JUNMOU) || g.luxunMouJunmouChosen) continue
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: i,
-            context: {
-                skillId: `${JUNMOU}_choose`,
-                skillName: '隽谋',
-                description: '选择【隽谋】的初始阴阳状态（放弃则保持阳）',
-                options: [
-                    { action: 'yang', label: '阳：此牌视为火【杀】' },
-                    { action: 'yin', label: '阴：此颜色手牌不计上限并横置' },
-                ],
-                mandatory: false,
-            },
-        })
-        addLog(state, `【${getGeneralName(g)}】发动【隽谋】，选择初始阴阳状态`)
-    }
-}
-
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${JUNMOU}_choose`, ((state, general, _pending, data) => {
-    state.pendingResponseQueue.shift()
-    if (!general.alive || !hasSkill(general, JUNMOU)) return
-    general.luxunMouJunmouChosen = true
-    // 阳为默认；选择阴才置 false
-    general.luxunMouJunmouYang = data.action !== 'yin'
-    addLog(state, `【${getGeneralName(general)}】【隽谋】初始状态：${general.luxunMouJunmouYang ? '阳' : '阴'}`)
-}) as ResponseHandler)
 
 // ─────────────────────────────────────────────────────────────
 // 隽谋：成为牌的目标，此牌结算后

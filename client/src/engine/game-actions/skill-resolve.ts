@@ -2653,3 +2653,11 @@ registerSkillHandler('lujing_zu_tanfeng', guardSkill('lujing_zu_tanfeng', useLuj
 registerSkillHandler('lukang_zu_gucheng', guardSkill('lukang_zu_gucheng', useLukangGucheng))
 registerSkillHandler('yangxiu_zu_jiewu', guardSkill('yangxiu_zu_jiewu', useYangxiuJiewu))
 registerSkillHandler('wangling_zu_bolong', guardSkill('wangling_zu_bolong', useWanglingBolong))
+
+// 钟会（界）迂志：选牌响应；resolveYuzhiReveal 实现于本模块
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhonghui_zu_yuzhi_reveal',
+    (state, general, _pending, data) => {
+        state.pendingResponseQueue.shift()
+        const picked = (data.cardIds as string[] | undefined)?.[0] ?? (data.cardId as string | undefined)
+        resolveYuzhiReveal(state, general, picked)
+    })

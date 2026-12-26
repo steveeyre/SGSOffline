@@ -27,6 +27,8 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { type DamageOpts } from '../damage-opts'
+import { damageHooks, damageInterceptHooks, registerDamageHook, registerDamageInterceptHook, type DamageHook, type DamageHookInfo, type DamageInterceptArgs } from './damage-hook-registry'
+export { registerDamageHook, registerDamageInterceptHook, type DamageHook, type DamageHookInfo, type DamageInterceptArgs }
 import { baoheBonusAgainst } from './shadow-cards'
 import { addFx, addLog, getActiveGeneral, getAttackRange, getHandLimit, maybeChunlaoPickup } from '../game-state'
 import { cardFullName } from '../card-utils'
@@ -382,65 +384,6 @@ export function expireXushaoJiePassive(
  * 登记在 `afterDamageAliveCard` 的 order 50（潜龙之后、评鉴之前）。
  */
 
-
-/**
- * 伤害修正钩子：供模式层接入全局伤害规则（爬塔模式的〖狂暴〗即用此实现）。
- * 返回修正后的伤害值，返回 0 视为不造成伤害。钩子摯到比的顺序执行。
- */
-export interface DamageHookInfo {
-    /** 造成伤害的牌 ID；体力流失等无牌伤害为 undefined */
-    cardId?: string
-    /** 此伤害是否来自【杀】 */
-    fromSlash?: boolean
-    /** 此伤害是否来自【决斗】 */
-    fromDuel?: boolean
-    /** 造成伤害的牌名（能在场上 / 各牌区按 id 找回时才有） */
-    cardName?: string
-    /** 伤害属性（藤甲、火攻连营等依赖它） */
-    nature?: 'normal' | 'fire' | 'thunder'
-}
-
-export type DamageHook = (
-    state: GameState,
-    attacker: GeneralInstance | null,
-    target: GeneralInstance,
-    amount: number,
-    info?: DamageHookInfo,
-) => number
-
-const damageHooks: DamageHook[] = []
-
-/** 注册伤害钩子，返回注销函数；不注册时引擎行为不变 */
-export function registerDamageHook(hook: DamageHook): () => void {
-    damageHooks.push(hook)
-    return () => {
-        const i = damageHooks.indexOf(hook)
-        if (i >= 0) damageHooks.splice(i, 1)
-    }
-}
-
-/**
- * 伤害拦截钩子：命中即「这次伤害由询问接管」，dealDamage 立刻返回。
- * 与 damageHooks（只能改数值）不同，拦截方负责 push 询问，并在玩家放弃时自行恢复结算。
- */
-export type DamageInterceptArgs = {
-    state: GameState
-    attacker: GeneralInstance | null
-    target: GeneralInstance
-    amount: number
-    damageCardId?: string
-    resumeOpts: DamageOpts
-}
-
-const damageInterceptHooks: Array<(args: DamageInterceptArgs) => boolean> = []
-
-export function registerDamageInterceptHook(hook: (args: DamageInterceptArgs) => boolean): () => void {
-    damageInterceptHooks.push(hook)
-    return () => {
-        const i = damageInterceptHooks.indexOf(hook)
-        if (i >= 0) damageInterceptHooks.splice(i, 1)
-    }
-}
 
 /** 伤害钩子用的牌名：按实例 id 从各牌区找回，找不到则不判定牌名 */
 function hookCardNameOf(state: GameState, cardId: string): string | undefined {

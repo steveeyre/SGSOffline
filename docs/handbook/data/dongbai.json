@@ -1,0 +1,609 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "16400792e492a678606aab8017c3a33df8c0b524487a936fbcb4f45c06c0d507",
+  "group": {
+    "id": "dongbai",
+    "name": "董白",
+    "family": "董白",
+    "primaryId": "dongbai",
+    "memberIds": [
+      "dongbai"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "f1f68d2598497b4ac21a638b8abf3c5e21874dd45cdbaaa0f75635f2e7f77fd5",
+      "general": {
+        "id": "dongbai",
+        "name": "董白",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "破坏手牌",
+        "tags": [
+          "控制/影响手牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "dongbai_lianzhu",
+          "name": "连诛",
+          "description": "出牌阶段限一次，你可以展示并交给一名其他角色一张黑色牌，其选择一项：1.你摸两张牌；2.弃置两张牌。然后若其：1.未横置，你可对本回合未成为过本技能目标的一名角色重复此流程；2.选择与本回合上个选择不同，横置其。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/generals-shared.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-generals-shared.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "dongbai_xiahui",
+          "name": "黠慧",
+          "description": "锁定技，你的黑色牌不计入手牌上限；当其他角色获得你的黑色牌后，将这些牌标记为“黠慧”牌：1.其体力值减少前不能使用、打出或弃置“黠慧”牌；2.每名角色回合结束时，若有角色本回合手牌中的“黠慧”牌减少，你可对一名角色发动“连诛”。",
+          "type": "locked",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/generals-shared.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 13,
+        "aiRefs": 0,
+        "checkRefs": 12,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/card-use.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/dongbai-skills.ts",
+            "count": 7
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-end-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-legality.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-generals-shared.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_lianzhu-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "连诛",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_lianzhu-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "连诛",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_lianzhu-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "连诛",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_lianzhu-chain",
+          "category": "联动",
+          "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+          "skill": "连诛",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_lianzhu-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "连诛",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_xiahui-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "黠慧",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_xiahui-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "黠慧",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_xiahui-hand-limit",
+          "category": "留牌",
+          "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+          "skill": "黠慧",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongbai_xiahui-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "黠慧",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 15,
+      "reviewReasons": [
+        "长文本技能：连诛",
+        "无检查引用：黠慧",
+        "长文本技能：黠慧"
+      ],
+      "reviewQuestions": [
+        "定位：按「牌差 / 破坏手牌」归类是否符合你的操作口径？",
+        "技能「黠慧」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "dongbai_lianzhu",
+      "name": "连诛",
+      "variants": [
+        {
+          "id": "dongbai_lianzhu",
+          "name": "连诛",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以展示并交给一名其他角色一张黑色牌，其选择一项：1.你摸两张牌；2.弃置两张牌。然后若其：1.未横置，你可对本回合未成为过本技能目标的一名角色重复此流程；2.选择与本回合上个选择不同，横置其。"
+          ],
+          "owners": [
+            {
+              "id": "dongbai",
+              "name": "董白"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 7,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/generals-shared.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-generals-shared.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "dongbai_xiahui",
+      "name": "黠慧",
+      "variants": [
+        {
+          "id": "dongbai_xiahui",
+          "name": "黠慧",
+          "type": "locked",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，你的黑色牌不计入手牌上限；当其他角色获得你的黑色牌后，将这些牌标记为“黠慧”牌：1.其体力值减少前不能使用、打出或弃置“黠慧”牌；2.每名角色回合结束时，若有角色本回合手牌中的“黠慧”牌减少，你可对一名角色发动“连诛”。"
+          ],
+          "owners": [
+            {
+              "id": "dongbai",
+              "name": "董白"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/generals-shared.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_lianzhu-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "连诛",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_lianzhu-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "连诛",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_lianzhu-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "连诛",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_lianzhu-chain",
+      "category": "联动",
+      "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+      "skill": "连诛",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_lianzhu-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "连诛",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_xiahui-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "黠慧",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_xiahui-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "黠慧",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_xiahui-hand-limit",
+      "category": "留牌",
+      "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+      "skill": "黠慧",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    },
+    {
+      "id": "dongbai_xiahui-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "黠慧",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "董白"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "给牌目标",
+      "skill": "连诛",
+      "text": "「连诛」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "连诛",
+      "text": "「连诛」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "黠慧",
+      "text": "「黠慧」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「连诛」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「连诛」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「黠慧」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "hand-management",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "dongbai",
+      "name": "董白",
+      "memberIds": [
+        "dongbai"
+      ]
+    }
+  ],
+  "reviewScore": 15,
+  "reviewReasons": [
+    "长文本技能：连诛",
+    "无检查引用：黠慧",
+    "长文本技能：黠慧"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

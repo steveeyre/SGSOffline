@@ -3,7 +3,7 @@
 本目录下的 `.ogg` 全部取自 `C:\softwares\games\QSanguosha2026-11\audio`。
 浏览器可直接播放，运行时 URL 为 `/audio/<子目录>/<文件名>.ogg`（Vite public 根目录）。
 
-> **2026-12 补充**：`skill/` 与 `death/` 下新增了一批 `.mp3`，来自三国杀OL官方资源直链（经 BWIKI 收录的 `web.sanguosha.com/.../voice/spell/...` 抓取），用于补齐 QS 素材缺失的技能/阵亡台词；`voice.ts` 会按「同名 `.ogg` 优先、`.mp3` 兜底」探测。完整武将-技能-台词对照见 `docs/武将语音/武将-技能-台词对照.md`。
+> **2026-12 补充**：`skill/` 与 `death/` 下新增了一批 `.mp3`，来自三国杀OL官方资源直链（经 BWIKI 收录的 `web.sanguosha.com/.../voice/spell/...` 抓取），用于补齐 QS 素材缺失的技能/阵亡台词；`voice.ts` 会按「同名 `.ogg` 优先、`.mp3` 兜底」探测，并对阵亡/胜利按同角色变体前缀与本体回退（如 `xuhuang_xing` → `xing_xuhuang.ogg`、`zhaoyun_jing` → `zhaoyun.ogg`）。技能候选在通用前缀之后还会尝试 `skill/<完整 skillId><n>.mp3`，供官方按技能原 id 命名的补全文件精确命中（如 `shixie_bili1.mp3`、`zhujun_shan_jujiang1.mp3`）。2026-12-26 补入的阵亡文件有 `death/diaochan_sp.mp3`、`death/wukuang.mp3`、`death/lukang_zu.mp3`、`death/caojie_jie.mp3`、`death/zhangchangpu.mp3`、`death/huangyueying_mou.mp3`；技能文件有 `lukang_zu_xiubei1/2.mp3`、`lukang_zu_gucheng1/2.mp3`、`zhangchangpu_shenshen1/2.mp3`、`machao_mashu1.mp3`、`zhujun_shan_jujiang1/2.mp3`、`shixie_bili1/2.mp3`。BWIKI 其余新武将页没有可下载语音，胜利语音仍只有 QS 的 38 个文件。完整武将-技能-台词对照与覆盖率见 `docs/general-voices/general-skill-voice-lines.md`。
 
 本项目只使用以下四类：
 
@@ -24,9 +24,9 @@
 | `card/female/` | 66 | 女性武将出牌/响应牌时的配音 | 是 |
 | `card/common/` | 83 | 通用牌类别音效 + 扩展/皮肤/模式变体语音 | 部分（见 §3.2） |
 | `equip/` | 16 | 装备牌音效 | 是 |
-| `skill/` | 6766 | 技能台词，文件名 = QS 技能 id + 句号 | 是 |
-| `death/` | 1624 | 阵亡台词；其中 10 个 `bgm_*` 不是台词 | 是（排除 `bgm_*`） |
-| `win/` | 38 | 胜利台词，只覆盖少数武将 | 是（必须做存在性检查） |
+| `skill/` | 7311 | 技能台词，文件名 = QS 技能 id / OL 技能 id / 完整 skillId + 句号（含 QS `ogg` 与官方补全 `mp3`） | 是 |
+| `death/` | 1782 | 阵亡台词；其中 10 个 `bgm_*` 不是台词（含 QS `ogg` 与官方补全 `mp3`） | 是（排除 `bgm_*`） |
+| `win/` | 38 | 胜利台词，只覆盖少数武将 | 是（必须做存在性检查，支持同角色变体回退） |
 | `system/` | 42 | 界面音效、受伤音、胜负音、判定、BGM 等 | 否（备用） |
 | `system/BGM/` | 4 | 背景音乐 | 否 |
 
@@ -149,9 +149,9 @@ QS 的技能 id 不带武将前缀，且变体用前缀区分。
 
 ### 3.3 阵亡与胜利
 
-- 阵亡：`death/<generalId>.ogg`，`generalId` 直接用 SGSOffline 的武将 id（如 `caocao`、`simayi`）。
-- 胜利：`win/<generalId>.ogg`。**只有 38 个文件，绝大多数武将没有胜利语音**。
-  播放前必须检查文件是否存在；缺失时建议不播，或用 `system/win.ogg`（胜利音效）代替，不要复用技能语音。
+- 阵亡：`death/<generalId>.ogg|mp3`；同名文件缺失时按同角色变体前缀（`tenyear_`、`xing_`、`mobilemou_`、`spsunquan` 等）与本体回退，具体见 `voice.ts` 的 `generalVoiceIds`。
+- 胜利：`win/<generalId>.ogg|mp3`，同样支持同角色变体前缀与本体回退。**素材本体只有 38 个文件，绝大多数武将没有胜利语音**；
+  播放前仍会做存在性检查，缺失时建议不播，或用 `system/win.ogg`（胜利音效）代替，不要复用技能语音。
 - 部分 `death/` 下的 `bgm_*.ogg`（如 `bgm_caoren.ogg`）是阵亡相关背景音乐，不是台词，映射时应排除。
 
 ## 4. 权威文本来源（校验用，不在本仓库内）

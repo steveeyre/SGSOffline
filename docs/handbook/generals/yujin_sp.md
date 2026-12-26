@@ -1,0 +1,86 @@
+---
+schema: 3
+id: yujin_sp
+name: SP于禁
+status: auto-draft
+sourceHash: 0cfa02a6f734ea81131f8ce3662a47f3db928fa3aacc5ef04e060922170dfd1e
+---
+
+# SP于禁（yujin_sp）
+
+> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
+
+## 快速卡片
+
+- 技能组：SP于禁（yujin_sp）
+- 定位：控制 / 限制出牌
+- 合并形态数：1
+- 审校优先级：9（变体（SP））
+- 需作者确认：2 项进阶操作 / 定位疑点（见下）
+- 本文件源哈希：`0cfa02a6f734`
+- 同族其他技能组（技能组不同，不合并）：[界于禁（yujin_jie）](../generals/yujin_jie.md)、[谋于禁（yujin_mou）](../generals/yujin_mou.md)
+
+## 需作者确认：进阶操作 / 定位疑点
+
+- [ ] **发动时机 · 厉行**：「厉行」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
+- [ ] **补牌分配 · 贪生**：「贪生」补牌后的资源分配：优先给谁、自己留多少防御？
+
+## 成员一览
+
+| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
+| --- | --- | --- | --- | --- | --- |
+| SP于禁（yujin_sp） | 4 / male / wei | `brawl` | 控制 / 限制出牌 | 厉行、贪生 | auto-draft |
+
+## 技能组与差异
+
+### 厉行（yujin_sp_lixing）
+
+- SP于禁（yujin_sp） · `yujin_sp_lixing`（主动技（active）；使用牌时（on_use_card））
+  - 权威描述：你可以将一张黑色基本牌或装备牌当【兵粮寸断】对自己或其他角色使用；当一名角色成为其他角色使用牌的目标时，若其判定区里有同色的牌，你可以取消之。
+  - 引用：实现 3 处（`src/engine/game-actions/skill-use.ts`×2、`src/engine/game-actions/yujin-sp-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-yujin-sp.ts`×8）；登记：否
+- 文本一致性：一致
+
+### 贪生（yujin_sp_tansheng）
+
+- SP于禁（yujin_sp） · `yujin_sp_tansheng`（被动技（passive）；摸牌阶段（on_draw_cards））
+  - 权威描述：当一名角色跳过摸牌阶段后，你可以与其各摸一张牌。
+  - 引用：实现 1 处（`src/engine/game-actions/yujin-sp-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-yujin-sp.ts`×2）；登记：否
+- 文本一致性：一致
+
+## 已内化通用口径（无需逐条确认）
+
+> 以下为通用模板/通用逻辑直接内化的基础操作口径；如发现例外，在作者注解里补充，不必逐条确认。
+
+- **定位**（SP于禁）：限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。
+- **时机 · 厉行**（SP于禁）：触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。
+- **结算 · 厉行**（SP于禁）：涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。
+- **留牌 · 厉行**（SP于禁）：注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。
+- **时机 · 贪生**（SP于禁）：摸牌阶段与技能冲突：比较稳定摸牌与技能收益后再选。
+
+## 通用逻辑
+
+- [补牌](../common/card-draw.md)：摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。
+- [集火](../common/focus-fire.md)：多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。
+- [控制与拆牌](../common/control-disrupt.md)：拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。
+- [装备与距离](../common/equipment-range.md)：装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。
+- [延时锦囊与判定](../common/delayed-judge.md)：延时锦囊与判定：先看判定牌/改判与下家行动收益，再决定贴谁、改不改。
+- [目标选择与队友协作](../common/team-targeting.md)：目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。
+- [牌序与动作顺序](../common/action-ordering.md)：牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。
+- [蓄爆与节奏](../common/burst-tempo.md)：蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。
+
+## 形态详情
+
+### SP于禁（yujin_sp）
+
+- 定位：控制 / 限制出牌
+- 体力/性别/势力：4 / male / wei
+- 将池：`brawl`
+- 变体关系：SP（未找到同名基武将，按独立卡处理）
+- 技能：厉行（`yujin_sp_lixing`）、贪生（`yujin_sp_tansheng`）
+
+## 重新生成
+
+```bash
+cd client
+npm run handbook:gen -- --ids=yujin_sp
+```

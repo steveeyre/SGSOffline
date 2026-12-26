@@ -135,12 +135,22 @@ export function lethalLine(
  * 因为「己方也要掉血、净收益不为正」被当成亏牌丢掉 —— 而三 3v3 是主帅阵亡即结束，
  * 这一发是赢下整局的一击，不是一次普通伤害。判定口径与 game-state 的 checkGameOver 一致。
  */
-export function killEndsGame(state: GameState, targetIndex: number): boolean {
+export function killEndsGame(state: GameState, targetIndex: number, killerFaction?: Faction): boolean {
     const target = state.generals[targetIndex]
     if (!target?.alive) return false
-    // 4v4：只有主公阵亡结束对局
+    // 血战到底：累计第 6 次阵亡才结束对局，单个角色阵亡不决定胜负
+    if (state.mode === GameMode.BLOODY_BATTLE) {
+        const deaths = state.bloodyBattle?.deaths?.[target.faction] ?? 0
+        return deaths + 1 >= 6
+    }
+    // 4v4：主公阵亡且己方无存活【造王】继位者才结束；造王指定的敌方忠臣被该方击杀也直接获胜
     if (state.mode === GameMode.FOUR_VS_FOUR) {
-        return target.seatRole === SeatRole.FOUR_LORD
+        const hasLivingSuccessor = state.generals.some((g) =>
+            g.alive && g !== target && g.faction === target.faction
+            && !!target.faction && g.zaowangSuccessorFaction === target.faction)
+        if (target.seatRole === SeatRole.FOUR_LORD && !hasLivingSuccessor) return true
+        return !!target.zaowangRewardFaction && !!killerFaction
+            && String(target.zaowangRewardFaction) === String(killerFaction)
     }
     // 欢乐成双：某方全员阵亡才结束，单个角色阵亡不决定胜负
     if (state.mode === GameMode.HUANLE_SHUANG) {

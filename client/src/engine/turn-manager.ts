@@ -1,6 +1,4 @@
-import { triggerHulieChuanyuRoundEnd, triggerHulieChuanyuRoundStart } from './game-actions/brawl-phase-skills'
-import { triggerHuangchengyanZecaiRoundEnd } from './game-actions/jiangwei-sp-skills'
-import { clearZhugeguoPackRound } from './game-actions/zhugeguo-skills'
+import { triggerRoundEndHooks, triggerRoundStartHooks } from './round-hooks'
 import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
     GameState,
@@ -36,7 +34,6 @@ export { enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, pro
 import { initTurnJudgePhase, maybeChigang, startJudgePhase, maybeGuixiang, runJudgePhase, processNextJudge, continueDelayedTrickJudge, nextJudgeReceiver, maybeQinxue, resolveJudge, hasBlackCard, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase, checkTiandu } from './turn-judge-phase'
 export { startJudgePhase, continueDelayedTrickJudge, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase } from './turn-judge-phase'
 import { initTurnEndPhase, runEndPhaseSkills } from './turn-end-phase'
-import { maybeMuruiRoundStart } from './game-actions/zhangyi-skills'
 import { maybeKuizhuPhaseEnd } from './game-actions/sunliang-jie-skills'
 import { yanjingPhaseSkips } from './game-actions/huangfusong-skills'
 import { maybeXumouJudge } from './game-actions/simayi-sp-skills'
@@ -56,7 +53,7 @@ import { noteDeckDraws } from './combat-stats'
 import { applyDrawPhaseHooks } from './rule-hooks'
 import {
     dealDamage, triggerQingzheng, triggerXiashu, triggerKuanshi, triggerLizhan,
-    triggerShenduan, triggerYonglueQueue, triggerZhendanDraw, triggerJuejing,
+    triggerShenduan, triggerYonglueQueue, triggerJuejing,
     triggerJiangJieDiscard,
     resolveYonglueAttack, checkTuntian, markCardStateBaseline, syncCardState, triggerXuanfeng,
     triggerBifa, triggerBifaTurnStart, triggerZhendu, triggerQiluan, triggerMeibu,
@@ -68,7 +65,7 @@ import {
     maybePingjian, expirePingjian, resolveNishouPendingSwap, maybeHongyuan, checkZhuwei, cardKeepValue,
     triggerJianzhuanPhaseEnd, triggerFanshiAwaken, applyJianzhuanOption, jianzhuanAvailableOptions,
     chainGeneral, loseHp, refillYingmenVisitors, grantJilue, expireXuehenCards,
-    triggerYuzhiRoundStart, triggerYuzhiRoundEnd, triggerJieliEnd, triggerJianjiTurnEnd,
+    triggerJieliEnd, triggerJianjiTurnEnd,
     triggerMuyinTurnStart,
     resolveLuoshenJudge,
     performSkillJudge,
@@ -136,16 +133,9 @@ export function handleYieldChoice(
  */
 export function startNewRound(state: GameState): void {
     const rs = state.roundState
-    // 镇胆②（闪赵云）：每轮结束时摸X张牌，然后本轮此技能失效
-    for (const g of state.generals) {
-        if (g.alive && hasSkillById(g, 'zhaoyun_shan_zhendan')) triggerZhendanDraw(state, g)
-    }
-    // 迂志（族钟会）②：每轮结束时弃置标记牌，并按条件选择一项
-    triggerYuzhiRoundEnd(state)
-    // 传舆（胡烈）：每轮结束
-    triggerHulieChuanyuRoundEnd(state)
-  triggerHuangchengyanZecaiRoundEnd(state)
-    clearZhugeguoPackRound(state)
+    // roundNumber 0 是开局首轮（由选择先手/让先进入），此前没有可结束的轮次；
+    // 首轮若误触发“每轮结束时”技能，会让南蛮入侵等技能在开局白拿收益
+    if (rs.roundNumber > 0) triggerRoundEndHooks(state)
     rs.turnsThisRound = 0
     rs.roundNumber++
     rs.currentActionStep = 0
@@ -157,12 +147,7 @@ export function startNewRound(state: GameState): void {
     resetActedFlags(state, Faction.WARM)
     resetActedFlags(state, Faction.COOL)
 
-    // 迂志（族钟会）①：每轮开始时展示一张手牌、标记并摸 X 张牌
-    triggerYuzhiRoundStart(state)
-    // 暮锐（张翼）①：每轮开始时可使用一张牌
-    maybeMuruiRoundStart(state)
-    // 传舆（胡烈）：每轮开始
-    triggerHulieChuanyuRoundStart(state)
+    triggerRoundStartHooks(state)
 
     addLog(state, `═══ 第 ${rs.roundNumber} 大回合开始 ═══ 先手方：${factionName(rs.firstMover)}`)
 

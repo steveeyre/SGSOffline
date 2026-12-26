@@ -1,5 +1,5 @@
 /**
- * 武将十维能力向量与 13 个位置权重，数据来自 `docs/武将标签/generals-tags.xlsx`。
+ * 武将十维能力向量与 13 个位置权重，数据来自 `docs/general-tags/generals-tags.xlsx`。
  *
  * 本文件由 `npm run tags:gen`（`scripts/gen-general-tags.mjs`）生成，禁止手改：
  * 改表 → 重新生成 → 跑 `npm run check`。位置分不落盘，按 docs/design/data-position-score.md 的公式现算。
@@ -45,7 +45,7 @@ export const TAG_SLOT_LABELS: Readonly<Record<TagSlot, string>> = {
     farmerSecond: '斗地主农民后动',
 }
 
-/** 四池并集（乱斗池 + 统率三军三池）565 名武将的十维向量，键为武将 id */
+/** 四池并集（乱斗池 + 统率三军三池）574 名武将的十维向量，键为武将 id */
 export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     xushao_jie: [7, 7, 7, 7, 7, 0, 8, 5, 8, 10], // 界许劭
     zhangyu: [6, 6, 6, 6, 6, 0, 7, 6, 8, 10], // 张裕
@@ -612,6 +612,15 @@ export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     zhaoyun_mou: [3, 3, 3, 3, 3, 0, 6, 4, 6, 3], // 谋赵云
     yangwan: [3, 3, 3, 3, 3, 0, 6, 4, 6, 3], // 杨婉
     yangwan_mou: [3, 3, 3, 3, 3, 0, 6, 4, 6, 3], // 谋杨婉
+    shixie: [3, 3, 3, 3, 3, 0, 6, 4, 6, 3], // 士燮
+    guojia_sp: [7, 3, 3, 4, 4, 0, 6, 10, 10, 5], // SP郭嘉
+    caojie_jie: [5, 4, 2, 5, 4, 0, 6, 8, 8, 4], // 界曹节
+    sunluyu_sp: [2, 3, 3, 8, 4, 0, 9, 7, 8, 4], // SP孙鲁育
+    chentai: [6, 2, 2, 5, 6, 0, 6, 8, 8, 4], // 陈泰
+    dongyuan: [4, 4, 5, 5, 5, 0, 7, 9, 8, 4], // 董予安
+    zhangchangpu: [4, 4, 2, 6, 4, 0, 7, 8, 8, 4], // 张昌蒲
+    masu_mou: [5, 5, 3, 6, 5, 0, 8, 8, 8, 5], // 谋马谡
+    huangyueying_mou: [6, 6, 3, 5, 5, 0, 7, 8, 8, 5], // 谋黄月英
 }
 
 /** 13 个位置的十维权重；位置分 = 10 × Σ(w·d) / Σ|w| */
@@ -632,8 +641,8 @@ export const TAG_SLOT_WEIGHTS: Readonly<Record<TagSlot, TagVector>> = {
 }
 
 export const TAG_SOURCE = {
-    rows: 565,
+    rows: 574,
     slots: 13,
-    xlsxSha256: '6c1768f4462553cf5d0148da872fde836b7c99901133ad6b7c74f35951d53b53',
+    xlsxSha256: 'fc2d990305f17b7aa410d8a48f36ebde5e65b2c0b8665af373b49028adc4b4a3',
 } as const
 

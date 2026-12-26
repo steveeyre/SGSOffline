@@ -20,6 +20,7 @@ import { resolveBianmei, resolveJuanwang } from './zhangni-skills'
 import { resolveGuanluJiyiPindian } from './guanlu-skills'
 import { applyYangbiaoYichiWin } from './wang-yang-zu-skills'
 import { resolveDianweiMouKuangzhanPindian } from './dianwei-mou-skills'
+import { resolveDongyuanChengenPindian } from './dongyuan-skills'
 
 
 /** 拼点流程用到的 index.ts 结算函数（伤害、虚拟杀、修备收益等） */
@@ -752,6 +753,11 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
             })
             break
         }
+        // 承恩（董予安）：赢则可使用拼点牌（无距离限制）；没赢则对手可对其使用一张【杀】
+        case 'dongyuan_chengen': {
+            resolveDongyuanChengenPindian(state, initiator, opponent, won, initiatorCard, opponentCard)
+            break
+        }
         default:
             break
     }
@@ -838,3 +844,14 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanlu_guanxiang', (
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_mou_jibian', respondJibian)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongyuan_chengen', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (data.action === 'decline' || data.action === 'cancel') return
+    if (!general.alive || !hasSkill(general, 'dongyuan_chengen')) return
+    const raw = (data.targetIndices as number[] | undefined) ?? data.targetIndex
+    const targetIdx = Array.isArray(raw) ? raw[0] : typeof raw === 'number' ? raw : undefined
+    const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
+    if (!target?.alive || target === general || target.hand.length === 0) return
+    pindianStart(state, general, target, 'dongyuan_chengen', '承恩')
+}) as ResponseHandler)

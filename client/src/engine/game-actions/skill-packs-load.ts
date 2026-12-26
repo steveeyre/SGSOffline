@@ -267,3 +267,15 @@ import './simazhao-skills'
 import './guotu-jie-skills'
 // 士燮
 import './shixie-skills'
+// SP郭嘉
+import './guojia-sp-skills'
+// 界曹节 / SP孙鲁育 / 陈泰 / 董予安
+import './caojie-jie-skills'
+import './sunluyu-sp-skills'
+import './chentai-skills'
+import './dongyuan-skills'
+// 张昌蒲
+import './zhangchangpu-skills'
+// 谋马谡 / 谋黄月英
+import './mashu-mou-skills'
+import './huangyueying-mou-skills'

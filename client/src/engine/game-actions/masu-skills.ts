@@ -8,7 +8,10 @@
 import { ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
+import { pendingCtx } from '../pending-context'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasCardInArea, hasSkill } from './base'
+import { dealDamage } from './damage'
 import { registerDamagePreventHook, type DamagePreventCtx } from './damage-prevent-hooks'
 
 registerDamagePreventHook('zhiman', 10, (ctx: DamagePreventCtx) => {
@@ -32,3 +35,21 @@ registerDamagePreventHook('zhiman', 10, (ctx: DamagePreventCtx) => {
     addLog(state, `【${getGeneralName(attacker)}】可发动【制蛮】`)
     return true
 })
+
+/** 散谣（马谡）：对选中的至多 X 名目标各造成 1 点伤害 */
+const respondMasuSanyaoTarget: ResponseHandler = (state, general, pending, data) => {
+    const syCtx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    const syCands = syCtx.candidateIndices ?? []
+    const syMax = Math.max(1, syCtx.maxPicks ?? 1)
+    const syPicks = [...new Set((data.targetIndices ?? (data.targetIndex !== undefined ? [data.targetIndex] : []))
+        .filter((i: number) => syCands.includes(i)))].slice(0, syMax)
+    if (syPicks.length === 0) return
+    for (const idx of syPicks) {
+        const victim = state.generals[idx]
+        if (!victim?.alive) continue
+        addLog(state, `【${getGeneralName(general)}】【散谣】对【${getGeneralName(victim)}】造成1点伤害`)
+        dealDamage(state, general, victim, 1)
+    }
+}
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'masu_sanyao_target', respondMasuSanyaoTarget)

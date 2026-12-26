@@ -1,0 +1,558 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "c5743ad4d8d186231c667bffe27f17e78d4f65f835992bf53830cc57efccb318",
+  "group": {
+    "id": "yangyan",
+    "name": "杨艳",
+    "family": "杨艳",
+    "primaryId": "yangyan",
+    "memberIds": [
+      "yangyan"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "63ae1abca929d0a8b92239f67ae0ec5b3a9ad6e1db8c437c213f3f43c0ea29ca",
+      "general": {
+        "id": "yangyan",
+        "name": "杨艳",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "多摸牌",
+        "tags": [
+          "条件视为【闪】",
+          "牌差/拆牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "yangyan_xuanbei",
+          "name": "选备",
+          "description": "出牌阶段限一次，你可以选择一名其他角色区域内的一张牌，令其将此牌当无距离限制的【杀】对你使用。然后若此【杀】未对你造成伤害，则你摸一张牌，否则你摸两张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 4,
+            "checkRefs": 6,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-tail.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "yangyan_xianwan",
+          "name": "娴婉",
+          "description": "当你需要使用【杀】／【闪】时，若你横置/未横置，你可以重置/横置你的武将牌，视为使用之。",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/slash-or-aoe.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/dodge-response.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/duel-response.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 11,
+        "aiRefs": 0,
+        "checkRefs": 15,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/respond-simple.ts",
+            "count": 9
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/engine/_checks-skills-4.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangyan_xuanbei-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "选备",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangyan_xuanbei-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "选备",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangyan_xuanbei-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "选备",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangyan_xianwan-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "娴婉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangyan_xianwan-chain",
+          "category": "联动",
+          "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+          "skill": "娴婉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangyan_xianwan-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "娴婉",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "yangyan_xuanbei",
+      "name": "选备",
+      "variants": [
+        {
+          "id": "yangyan_xuanbei",
+          "name": "选备",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以选择一名其他角色区域内的一张牌，令其将此牌当无距离限制的【杀】对你使用。然后若此【杀】未对你造成伤害，则你摸一张牌，否则你摸两张牌。"
+          ],
+          "owners": [
+            {
+              "id": "yangyan",
+              "name": "杨艳"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 4,
+            "checkRefs": 6,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-tail.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "yangyan_xianwan",
+      "name": "娴婉",
+      "variants": [
+        {
+          "id": "yangyan_xianwan",
+          "name": "娴婉",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你需要使用【杀】／【闪】时，若你横置/未横置，你可以重置/横置你的武将牌，视为使用之。"
+          ],
+          "owners": [
+            {
+              "id": "yangyan",
+              "name": "杨艳"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": true,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/respond.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/slash-or-aoe.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/dodge-response.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/duel-response.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨艳"
+      ]
+    },
+    {
+      "id": "yangyan_xuanbei-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "选备",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨艳"
+      ]
+    },
+    {
+      "id": "yangyan_xuanbei-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "选备",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨艳"
+      ]
+    },
+    {
+      "id": "yangyan_xuanbei-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "选备",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨艳"
+      ]
+    },
+    {
+      "id": "yangyan_xianwan-trigger",
+      "category": "时机",
+      "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "娴婉",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨艳"
+      ]
+    },
+    {
+      "id": "yangyan_xianwan-chain",
+      "category": "联动",
+      "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+      "skill": "娴婉",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨艳"
+      ]
+    },
+    {
+      "id": "yangyan_xianwan-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "娴婉",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨艳"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "选备",
+      "text": "「选备」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "选备",
+      "text": "「选备」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "转化优先级",
+      "skill": "娴婉",
+      "text": "「娴婉」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「选备」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「选备」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「娴婉」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "card-economy",
+    "slash-hit",
+    "equipment-range",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "yangyan",
+      "name": "杨艳",
+      "memberIds": [
+        "yangyan"
+      ]
+    }
+  ],
+  "reviewScore": 8,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

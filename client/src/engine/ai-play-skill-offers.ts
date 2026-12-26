@@ -208,7 +208,13 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
             .filter(({ g }) => g.alive)
             .sort((a, b) => enemyTargetScore(state, b.g) - enemyTargetScore(state, a.g))[0]
         if (qiuxinTarget) {
-            offer('skill:qiuxin', 43, ['control'],
+            // 求心本身不造成伤害，价值在于后续同目标的第一张【杀】/普通锦囊结算后
+            // 再免费视为一张【杀】/普通锦囊。手里有【杀】且够得到目标时，
+            // 这等于白送一张牌，必须排在普通【杀】之前（标尺 brawl-1049-325：
+            // 求心 43 分压不过【杀】70 分，基准差 45.4）。
+            const canSlashTarget = hand.some(isSlashCard)
+                && getAttackRange(active, qiuxinTarget.g, state.generals).inRange
+            offer('skill:qiuxin', canSlashTarget ? 96 : 43, ['control'],
                 () => useSkill('wanglun_zu_qiuxin', [qiuxinTarget.index]), skillAction('wanglun_zu_qiuxin', [qiuxinTarget.index]))
         }
     }

@@ -28,7 +28,7 @@ import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { indexOfGeneral, hasSkill } from './base'
-import { registerDamageHook } from './damage'
+import { registerDamageHook } from './damage-hook-registry';
 import { pendingCtx } from '../pending-context'
 
 export const XIAOHUANG = 'xumu_xiaohuang'

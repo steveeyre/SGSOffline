@@ -21,8 +21,10 @@ import { getGeneralById, getGeneralPool, getSkillDefById } from '../../../src/en
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill } from '../../../src/engine/game-actions'
 import { continueTurnFromJudge, resumeStalledTurn } from '../../../src/engine/turn-manager'
 import { aiLandlordDraft, buildLandlordPools, getLandlordGeneralPool, getLandlordPointPickPool, landlordSeatBonus } from '../../../src/modes/FightTheLandlord/landlord-draft'
-import { createLandlordMatch, landlordPickGeneral, landlordPointPick, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
+import { createLandlordMatch, landlordPickGeneral, landlordPointPick, setupLandlordPlay, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
+import { bumpLandlordRound } from '../../../src/modes/FightTheLandlord/landlord-turn'
 import { aiAct, aiPlayOne, aiRespond } from '../../../src/engine/local-ai'
+import { negateOptions, planPeachSave } from '../../../src/engine/ai-respond-helpers'
 import { aiState } from '../../../src/engine/local-ai-state'
 import { AI_PLAYER_ID } from '../../../src/engine/local-match'
 import { assert, buildMatch, card, check, finishChecks, queue } from '../../harness'
@@ -165,8 +167,20 @@ const aiFarmerB = aiState2.generals[2]
 aiFarmerB.hand = [card('ai-kylin', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5, CardCategory.EQUIPMENT, { equipSlot: 'weapon' })]
 const aiActed = aiAct(aiState2, AI_PLAYER_ID)
 assert(aiActed, 'AI 能接管后位农民（独立 playerId）的行动')
-assert((aiState2.fx ?? []).some((e) => e.kind === 'use' && e.actor === 2),
-    'AI 接管后位农民用牌的动效座位为 2')
+// 选将可能抽到出牌阶段有主动技的武将（如刘兰芝【相赴】）：AI 会先发动技能并停在选目标等应答，
+// 这里按真实调度先让 AI 应答待响应、再继续行动，直到它真正用出【麒麟弓】；断言的仍是动效座位归属。
+const hasAiUseFx = (): boolean => (aiState2.fx ?? []).some((e) => e.kind === 'use' && e.actor === 2)
+for (let step = 0; step < 20 && !hasAiUseFx(); step++) {
+    const head2 = aiState2.pendingResponseQueue[0]
+    if (head2) {
+        // 待响应的主人不一定是 AI_PLAYER_ID（如相赴换牌由对方应答）
+        const ownerPid = aiState2.generals[head2.targetGeneralIndex]?.playerId ?? AI_PLAYER_ID
+        if (!aiRespond(aiState2, ownerPid)) break
+    } else if (!aiAct(aiState2, AI_PLAYER_ID)) {
+        break
+    }
+}
+assert(hasAiUseFx(), 'AI 接管后位农民用牌的动效座位为 2')
 
 // 击杀只记到实际击杀者（SP吕蒙/后位农民），不能按阵营/共用 playerId 算到先位农民头上
 const killState = createLandlordMatch('landlord', 4346)
@@ -177,6 +191,43 @@ const bySeat = Object.fromEntries(killMetrics.map((m) => [m.seat, m]))
 assert(bySeat[2]?.kills === 1 && bySeat[1]?.kills === 0,
     `击杀归属实际击杀者（seat2=${bySeat[2]?.kills}，seat1=${bySeat[1]?.kills}）`)
 assert(ensureBattleStats(killState).cool.kills === 1, '农民阵营总击杀仍为 1')
+
+console.log('[斗地主：独立 playerId 的队友无懈与求桃候选]')
+// 两名农民 playerId 不同（human_f2 / ai_f2），但同属冷方：
+// 团队候选必须按阵营聚合，不能只看到当前 playerId 对应的那一名武将。
+const teamState = createLandlordMatch('landlord', 4347)
+finishDraft(teamState)
+teamState.pendingResponseQueue = []
+teamState.negateWindow = undefined
+const teamFarmer1 = teamState.generals[1]
+const teamFarmer2 = teamState.generals[2]
+teamFarmer1.hand = [card('team-neg-1', TrickCardName.NEGATE, CardSuit.SPADE, 7, CardCategory.TRICK, { trickType: TrickType.INSTANT })]
+teamFarmer2.hand = [card('team-neg-2', TrickCardName.NEGATE, CardSuit.CLUB, 8, CardCategory.TRICK, { trickType: TrickType.INSTANT })]
+const teamOptsFrom1 = negateOptions(teamState, teamFarmer1.playerId)
+const teamOptsFrom2 = negateOptions(teamState, teamFarmer2.playerId)
+assert(teamOptsFrom1.some((o) => o.index === 2), '以农民一视角：无懈候选包含农民二')
+assert(teamOptsFrom2.some((o) => o.index === 1), '以农民二视角：无懈候选包含农民一')
+
+const saveState = createLandlordMatch('landlord', 4348)
+finishDraft(saveState)
+saveState.pendingResponseQueue = []
+saveState.negateWindow = undefined
+const saveFarmer1 = saveState.generals[1]
+const saveFarmer2 = saveState.generals[2]
+saveFarmer1.alive = true
+saveFarmer1.hp = 0
+saveFarmer1.hand = [card('team-peach-1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+saveFarmer2.alive = true
+saveFarmer2.hand = [
+    card('team-peach-2a', BasicCardName.PEACH, CardSuit.DIAMOND, 4),
+    card('team-peach-2b', BasicCardName.PEACH, CardSuit.HEART, 6),
+]
+const teamSavePlan = planPeachSave(saveState, saveFarmer1.playerId, 1, {
+    dyingGeneralIndex: 1,
+    remainingAskers: [2],
+} as any)
+assert(teamSavePlan?.options.some((o) => o.index === 2) === true,
+    '求桃候选包含另一名农民（即使当前 playerId 是农民一）')
 
 console.log('[斗地主：飞扬]')
 const landlord = state.generals[0]
@@ -369,6 +420,39 @@ console.log('[斗地主：地主抓将扣掉队友向技能]')
     // 不依赖队友的技能不受影响
     const selfOnly = { id: 'zhangfei', skills: [{ id: 'zhangfei_paoxiao' }] }
     assert(landlordSeatBonus(selfOnly as any) === 0, '纯输出技能不扣分')
+}
+
+console.log('[斗地主：统一开局钩子与轮次钩子]')
+{
+    const fixedLandlordState = (ids: string[], seed: number) => {
+        const st = createLandlordMatch('landlord', seed, false)
+        const defs = ids.map((id) => getGeneralById(id)!)
+        st.landlordPick!.pools = defs.map((def) => [def])
+        st.landlordPick!.picked = defs.map((def) => def.id)
+        setupLandlordPlay(st)
+        return st
+    }
+    const hooks = fixedLandlordState(['yanghu', 'dongzhao', 'zhanghe_jie'], 9115)
+    // 地主 4 体力，1 号位首回合摸 2 张；“绥”只记初始 4 张
+    assert(hooks.generals[0].huaiyuanSui?.length === 4,
+        `怀远：地主初始手牌成为“绥”（实际 ${hooks.generals[0].huaiyuanSui?.length}）`)
+    assert(hooks.generals[1].miaolueStarted === true
+        && hooks.generals[1].hand.filter((c) => String(c.name) === 'mantian_guohai').length === 2,
+        '妙略：斗地主开局获得两张【瞒天过海】')
+    assert(hooks.generals[2].qiaobianStartDrawn === true && hooks.generals[2].hand.length === 6,
+        `巧变：斗地主开局额外摸两张（实际 ${hooks.generals[2].hand.length} 张）`)
+
+    const roundHooks = fixedLandlordState(['zhaoyun_shan', 'masu_mou', 'huatuo'], 9116)
+    assert(roundHooks.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'masu_mou_chengce'),
+        '斗地主第 1 轮开始时触发呈策')
+    roundHooks.pendingResponseQueue = []
+    roundHooks.turnStartResume = false
+    const beforeRound = roundHooks.roundState!.roundNumber
+    bumpLandlordRound(roundHooks)
+    const ids = roundHooks.pendingResponseQueue.map((p) => pendingCtx(p).skillId)
+    assert(roundHooks.roundState!.roundNumber === beforeRound + 1, 'bumpLandlordRound 推进轮号')
+    assert(ids.includes('zhaoyun_shan_zhendan_draw'), '斗地主轮结束时触发镇胆')
+    assert(ids.includes('masu_mou_chengce'), '斗地主新轮开始时触发呈策')
 }
 
 console.log('[选将：场上不重复]')

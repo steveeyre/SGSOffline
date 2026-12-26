@@ -21,6 +21,11 @@ import {
 } from './dying-hooks'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { Card, EquipSlot, Faction, GameMode, GamePhase, GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
+import {
+    clearBloodyNonHandCards,
+    incrementBloodyDeath,
+    prepareBloodyReplacement,
+} from '../../modes/BloodyBattle/bloody-replace'
 
 export interface DyingDeps {
     askChooseTarget: typeof import('./damage').askChooseTarget
@@ -349,8 +354,16 @@ export function handleDeath(
     try {
         handleDeathInner(state, attacker, target)
     } finally {
-        // 阵亡结算完成（或游戏已结束）后，再续接因濒死暂停的伤害后时点
-        resumeDeferredDamageTail?.(state, target)
+        if (state.mode === GameMode.BLOODY_BATTLE) {
+            // 血战到底：阵亡者的伤害尾不延续到替补新武将（按座位下标清理）
+            const deadSeat = state.generals.indexOf(target)
+            if (deadSeat >= 0 && state.pendingDamageTails?.length) {
+                state.pendingDamageTails = state.pendingDamageTails.filter((t) => t.targetIndex !== deadSeat)
+            }
+        } else {
+            // 阵亡结算完成（或游戏已结束）后，再续接因濒死暂停的伤害后时点
+            resumeDeferredDamageTail?.(state, target)
+        }
     }
 }
 
@@ -401,6 +414,12 @@ function handleDeathInner(
     })
     const tgtName = getGeneralName(target)
     addLog(state, `【${tgtName}】阵亡！`)
+
+    // 血战到底：无击杀奖惩；累计阵亡 6 立即判负；1–5 次冻结手牌进入替补
+    if (state.mode === GameMode.BLOODY_BATTLE) {
+        handleBloodyBattleDeath(state, attacker, target)
+        return
+    }
 
     // 主公/主帅/地主阵亡：插入胜负判定，游戏立刻结束，不再进行遗言、技能与奖惩结算
     const lordOrCommanderDied = state.mode === GameMode.DOUDIZHU
@@ -560,4 +579,97 @@ function handleDeathInner(
         attacker.hand.push(...bonus)
         addLog(state, `【${getGeneralName(attacker)}】获得击杀奖励，摸 2 张牌`)
     }
+}
+
+/** 血战到底：任一方累计阵亡 6 立即判负（不再结算后续阵亡询问） */
+function settleBloodyDefeat(state: GameState, loser: Faction): void {
+    const winner = loser === Faction.WARM ? Faction.COOL : Faction.WARM
+    const over = checkGameOver(state)
+    state.phase = GamePhase.GAME_OVER
+    state.winnerFaction = over.winnerFaction ?? winner
+    state.gameOverReason = over.reason ?? `${loser === Faction.WARM ? '暖色' : '冷色'}方累计阵亡6名武将`
+    state.gameOverSettled = false
+    state.pendingResponseQueue = []
+    state.negateWindow = undefined
+    state.pendingDamageTails = []
+    addLog(state, `游戏结束：${state.gameOverReason}`)
+}
+
+function handleBloodyBattleDeath(
+    state: GameState,
+    attacker: GeneralInstance | null,
+    target: GeneralInstance,
+): void {
+    const bb = state.bloodyBattle
+    if (!bb) return
+    const deadIdx = state.generals.indexOf(target)
+    const side = target.faction
+    const sideName = side === Faction.WARM ? '暖色' : '冷色'
+    const deaths = incrementBloodyDeath(state, side)
+    addLog(state, `【${sideName}方】累计阵亡 ${deaths} / 6 名武将`)
+
+    // 第 6 次阵亡：立即判负，不再进入阵亡询问与击杀后技能结算
+    if (deaths >= 6) {
+        state.discard.push(...target.hand)
+        target.hand = []
+        clearBloodyNonHandCards(state, target)
+        settleBloodyDefeat(state, side)
+        return
+    }
+
+    const killer = attacker && attacker !== target ? attacker : null
+
+    // 阵亡者/击杀者的「阵亡时」「杀死角色后」技能仍正常触发；规则层面不设击杀奖惩
+    runDeathSelfAskHooks({
+        state, dead: target, killer, askChooseTarget, askSkill, duanchangSkillOptions,
+    })
+    runDeathAskHooks(state, target)
+    runDeathKillerAfterAskHooks(state, target, killer)
+    if (attacker && attacker !== target && attacker.noRecoverUntilKill) {
+        attacker.noRecoverUntilKill = false
+        addLog(state, `【${getGeneralName(attacker)}】杀死角色，【燃己】的体力回复限制解除`)
+    }
+    if (attacker && attacker !== target) {
+        const killerIdx = state.generals.indexOf(attacker)
+        if (killerIdx >= 0) {
+            const counts = state.turnKillCounts ?? []
+            counts[killerIdx] = (counts[killerIdx] ?? 0) + 1
+            state.turnKillCounts = counts
+        }
+    }
+    state.turnDeathCount = (state.turnDeathCount ?? 0) + 1
+    runDeathKillerRewardHooks(state, target, killer)
+    triggerLingjuFenxin(state, attacker, target)
+    runDeathBeforeDiscardHooks(state, target)
+
+    // 只弃置手牌以外的区域牌；手牌冻结给替补留牌选择（>5 张时由选手选至多 5 张）
+    clearBloodyNonHandCards(state, target)
+    maybeHuaiyuanDeathTransfer(state, target)
+    runDeathAfterDiscardHooks(state, target)
+
+    // 当前行动者死在自己的回合（含额外回合）内：替补完成后中止原回合
+    if (deadIdx >= 0 && deadIdx === state.activeGeneralIndex) {
+        bb.turnAbortedByDeath = true
+    }
+
+    if (!prepareBloodyReplacement(state, target)) {
+        // 备选池提前耗尽（正常 9 选 4 上阵 + 5 备选，只会在第 6 死同时发生）：按判负处理
+        bb.deaths[side] = 6
+        addLog(state, `【${sideName}方】已无可用替补，累计阵亡视为 6 名`)
+        state.discard.push(...target.hand)
+        target.hand = []
+        settleBloodyDefeat(state, side)
+        return
+    }
+
+    state.pendingResponseQueue.push({
+        type: ResponseType.BLOODY_REPLACE_GENERAL,
+        targetGeneralIndex: deadIdx >= 0 ? deadIdx : 0,
+        context: {
+            skillName: '阵亡替补',
+            description: `【${sideName}方】选择一名备选武将继续战斗`,
+            bloodySide: side,
+        },
+    })
+    addLog(state, `【${sideName}方】选择替补武将上场（保留至多 5 张手牌）`)
 }

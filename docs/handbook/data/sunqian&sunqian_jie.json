@@ -1,0 +1,1138 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "ce7863be1bcf85cbf7bc2949315e271201e7b8ad68bef184125b73730538c1e3",
+  "group": {
+    "id": "sunqian",
+    "name": "孙乾 / 界孙乾",
+    "family": "孙乾",
+    "primaryId": "sunqian",
+    "memberIds": [
+      "sunqian",
+      "sunqian_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "f6574f9d8afe2a6d2687ee7ff85ab962fddc7c9204ccc94b454234ac2d95f76f",
+      "general": {
+        "id": "sunqian",
+        "name": "孙乾",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "主动补牌",
+        "tags": []
+      },
+      "pools": [
+        "balance",
+        "balance_ext"
+      ],
+      "skills": [
+        {
+          "id": "sunqian_qianya",
+          "name": "谦雅",
+          "description": "当你成为【杀】或锦囊牌的目标后，你可以将若干张牌交给一名其他角色。每阶段限一次，若你以此法交给了一名角色所有手牌或交给其他角色的手牌数大于等于你的体力值，则你可以摸一张牌。",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 12,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 12,
+            "aiRefs": 2,
+            "checkRefs": 15,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-sunqian.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-19.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunqian_shuomeng",
+          "name": "说盟",
+          "description": "每个阶段结束时，如果你本阶段失去至少2张牌，你可以与一名其他角色拼点。若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/shuomeng.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunqian.ts",
+                "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-dingfeng-jie.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 4,
+        "aiRefs": 2,
+        "checkRefs": 25,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-3b.ts",
+            "count": 9
+          },
+          {
+            "file": "checks/engine/_checks-sunqian.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_skill-confirm-policy.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunqian_qianya-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "谦雅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunqian_qianya-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "谦雅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunqian_shuomeng-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "说盟",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunqian_shuomeng-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "说盟",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "bb26c7e8f2115363cb3f5ab82d9457a7e6d7653d65967290c9b5b57c1852c79c",
+      "general": {
+        "id": "sunqian_jie",
+        "name": "界孙乾",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "界",
+        "baseGeneralId": "sunqian",
+        "baseGeneralName": "孙乾"
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "主动补牌",
+        "tags": [
+          "额外摸牌"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "sunqian_jie_qianya",
+          "name": "谦雅",
+          "description": "当你成为锦囊牌的目标后，你可以将若干张手牌交给一名其他角色。每阶段限一次，若你以此法交给了一名角色所有手牌或交给其他角色的手牌数大于等于你的体力值，则你可以摸一张牌。",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "baseSkillId": "sunqian_qianya",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 0,
+            "baseOnlyImplRefs": 12,
+            "implRefs": 12,
+            "aiRefs": 2,
+            "checkRefs": 17,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-sunqian.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-19.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunqian_jie_shuomeng",
+          "name": "说盟",
+          "description": "每个阶段结束时，如果你本阶段失去至少2张牌，你可以与一名其他角色拼点。若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": "sunqian_shuomeng",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 0,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 10,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/shuomeng.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunqian.ts",
+                "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-dingfeng-jie.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 6,
+        "aiRefs": 2,
+        "checkRefs": 13,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/card-play.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-dingfeng-jie.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-17.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-19.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-3b.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_skill-confirm-policy.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunqian_jie_qianya-trigger",
+          "category": "时机",
+          "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "谦雅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunqian_jie_qianya-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "谦雅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunqian_jie_shuomeng-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "说盟",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunqian_jie_shuomeng-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "说盟",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 11,
+      "reviewReasons": [
+        "变体（界）"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
+        "变体：确认与基武将「孙乾」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "sunqian_qianya",
+      "name": "谦雅",
+      "variants": [
+        {
+          "id": "sunqian_jie_qianya",
+          "name": "谦雅",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你成为锦囊牌的目标后，你可以将若干张手牌交给一名其他角色。每阶段限一次，若你以此法交给了一名角色所有手牌或交给其他角色的手牌数大于等于你的体力值，则你可以摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "sunqian_jie",
+              "name": "界孙乾"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 0,
+            "baseOnlyImplRefs": 12,
+            "implRefs": 12,
+            "aiRefs": 2,
+            "checkRefs": 17,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-sunqian.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-19.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunqian_qianya",
+          "name": "谦雅",
+          "type": "passive",
+          "trigger": "on_used_as_target",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你成为【杀】或锦囊牌的目标后，你可以将若干张牌交给一名其他角色。每阶段限一次，若你以此法交给了一名角色所有手牌或交给其他角色的手牌数大于等于你的体力值，则你可以摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "sunqian",
+              "name": "孙乾"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 12,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 12,
+            "aiRefs": 2,
+            "checkRefs": 15,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-target-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-3b.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-sunqian.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-skills-19.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "sunqian_shuomeng",
+      "name": "说盟",
+      "variants": [
+        {
+          "id": "sunqian_jie_shuomeng",
+          "name": "说盟",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "每个阶段结束时，如果你本阶段失去至少2张牌，你可以与一名其他角色拼点。若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。"
+          ],
+          "owners": [
+            {
+              "id": "sunqian_jie",
+              "name": "界孙乾"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 0,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 10,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/shuomeng.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunqian.ts",
+                "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-dingfeng-jie.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunqian_shuomeng",
+          "name": "说盟",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "每个阶段结束时，如果你本阶段失去至少2张牌，你可以与一名其他角色拼点。若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。"
+          ],
+          "owners": [
+            {
+              "id": "sunqian",
+              "name": "孙乾"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/shuomeng.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-simple.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunqian.ts",
+                "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-dingfeng-jie.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙乾",
+        "界孙乾"
+      ]
+    },
+    {
+      "id": "sunqian_qianya-trigger",
+      "category": "时机",
+      "text": "触发时机 on_used_as_target：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "谦雅",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙乾",
+        "界孙乾"
+      ]
+    },
+    {
+      "id": "sunqian_qianya-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "谦雅",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙乾",
+        "界孙乾"
+      ]
+    },
+    {
+      "id": "sunqian_shuomeng-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "说盟",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙乾",
+        "界孙乾"
+      ]
+    },
+    {
+      "id": "sunqian_shuomeng-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "说盟",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙乾",
+        "界孙乾"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「谦雅」上的文本/数值不同（涉及 界孙乾、孙乾）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "给牌目标",
+      "skill": "谦雅",
+      "text": "「谦雅」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "使用时机",
+      "skill": "谦雅",
+      "text": "「谦雅」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "转化优先级",
+      "skill": "说盟",
+      "text": "「说盟」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「谦雅」上的文本/数值不同（涉及 界孙乾、孙乾）：哪些操作可共用、哪些必须按形态分开？",
+    "「谦雅」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「谦雅」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「说盟」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "focus-fire",
+    "control-disrupt",
+    "slash-hit",
+    "trick-usage",
+    "hand-management",
+    "card-conversion",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "sunqian",
+      "name": "孙乾 / 界孙乾",
+      "memberIds": [
+        "sunqian",
+        "sunqian_jie"
+      ]
+    }
+  ],
+  "reviewScore": 11,
+  "reviewReasons": [
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

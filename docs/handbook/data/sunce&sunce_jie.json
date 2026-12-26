@@ -1,0 +1,1414 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "72a21472fa339535fd49394e5775fe5a2fbb11dfbc967f40cfe0beaccefb2b60",
+  "group": {
+    "id": "sunce",
+    "name": "孙策 / 界孙策",
+    "family": "孙策",
+    "primaryId": "sunce",
+    "memberIds": [
+      "sunce",
+      "sunce_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "6a086215b0082df92103fef9f27ecf6ab742ab74d2873c12ab2e206071efab11",
+      "general": {
+        "id": "sunce",
+        "name": "孙策",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "classic2013"
+      ],
+      "skills": [
+        {
+          "id": "sunce_jiang",
+          "name": "激昂",
+          "description": "当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可摸一张牌。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 4,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-keep.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunce_hunzi",
+          "name": "魂姿",
+          "description": "觉醒技，准备阶段，若你的体力值为1，你减1点体力上限，然后获得技能\"英姿\"和\"英魂\"。",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 3,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-taunt.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-taunt-profile.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunce_lijun",
+          "name": "立军",
+          "description": "主公技，其他吴势力角色的出牌阶段限一次，当其使用【杀】结算结束后，其可以将此【杀】交给你并摸一张牌",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": true,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 7,
+        "aiRefs": 9,
+        "checkRefs": 37,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/lord-more-skills.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/general-playbook.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-respond-helpers.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 4
+          },
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-taunt-profile.ts",
+            "count": 18
+          },
+          {
+            "file": "checks/engine/_position-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_skill-confirm-policy.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jiang-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "激昂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jiang-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "激昂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_hunzi-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "魂姿",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_lijun-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "立军",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_lijun-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "立军",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_lijun-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "立军",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 12,
+      "reviewReasons": [
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "44179c63d788846431043057c579989b2753407a8474c7c4388cb060e0094db7",
+      "general": {
+        "id": "sunce_jie",
+        "name": "界孙策",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "界",
+        "baseGeneralId": "sunce",
+        "baseGeneralName": "孙策"
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "balance",
+        "balance_ext",
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "sunce_jie_jiang",
+          "name": "激昂",
+          "description": "①当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌；②当每回合首次有【决斗】和红色【杀】因弃置进入弃牌堆后，你可以失去1点体力并获得之。",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": "sunce_jiang",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 9,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 17,
+            "aiRefs": 8,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-keep.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunce_jie_hunzi",
+          "name": "魂姿",
+          "description": "觉醒技，若你的体力值为1，你加1点体力上限，获得“英姿”和“英魂”，然后你选择一项：1.摸两张牌；2.回复1点体力。",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": "sunce_hunzi",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 2,
+            "implRefs": 7,
+            "aiRefs": 6,
+            "checkRefs": 12,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-taunt.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 7
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-taunt-profile.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunce_jie_lijun",
+          "name": "立军",
+          "description": "主公技，其他吴势力角色的出牌阶段限一次，当其使用【杀】结算结束后，其可以将此【杀】交给你并摸一张牌",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": true,
+          "baseSkillId": "sunce_lijun",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 6,
+            "aiRefs": 2,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 5,
+        "aiRefs": 5,
+        "checkRefs": 15,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/damage-triggers.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 4
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/engine/_skill-confirm-policy.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_jiang-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "激昂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_jiang-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "激昂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_jiang-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "激昂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_jiang-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "激昂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_jiang-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "激昂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_hunzi-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "魂姿",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_hunzi-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "魂姿",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_lijun-trigger",
+          "category": "时机",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "立军",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_lijun-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "立军",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunce_jie_lijun-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "立军",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 17,
+      "reviewReasons": [
+        "变体（界）",
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "变体：确认与基武将「孙策」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "sunce_jiang",
+      "name": "激昂",
+      "variants": [
+        {
+          "id": "sunce_jiang",
+          "name": "激昂",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "sunce",
+              "name": "孙策"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 8,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 8,
+            "aiRefs": 4,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-keep.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunce_jie_jiang",
+          "name": "激昂",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "descriptions": [
+            "①当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌；②当每回合首次有【决斗】和红色【杀】因弃置进入弃牌堆后，你可以失去1点体力并获得之。"
+          ],
+          "owners": [
+            {
+              "id": "sunce_jie",
+              "name": "界孙策"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 9,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 17,
+            "aiRefs": 8,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-core.ts",
+                "count": 6
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/damage-triggers.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-keep.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1b.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "sunce_hunzi",
+      "name": "魂姿",
+      "variants": [
+        {
+          "id": "sunce_hunzi",
+          "name": "魂姿",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "觉醒技，准备阶段，若你的体力值为1，你减1点体力上限，然后获得技能\"英姿\"和\"英魂\"。"
+          ],
+          "owners": [
+            {
+              "id": "sunce",
+              "name": "孙策"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 3,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-taunt.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-taunt-profile.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunce_jie_hunzi",
+          "name": "魂姿",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "觉醒技，若你的体力值为1，你加1点体力上限，获得“英姿”和“英魂”，然后你选择一项：1.摸两张牌；2.回复1点体力。"
+          ],
+          "owners": [
+            {
+              "id": "sunce_jie",
+              "name": "界孙策"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 2,
+            "implRefs": 7,
+            "aiRefs": 6,
+            "checkRefs": 12,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/general-playbook.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-taunt.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 7
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-taunt-profile.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "sunce_lijun",
+      "name": "立军",
+      "variants": [
+        {
+          "id": "sunce_jie_lijun",
+          "name": "立军",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": true,
+          "descriptions": [
+            "主公技，其他吴势力角色的出牌阶段限一次，当其使用【杀】结算结束后，其可以将此【杀】交给你并摸一张牌"
+          ],
+          "owners": [
+            {
+              "id": "sunce_jie",
+              "name": "界孙策"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 6,
+            "aiRefs": 2,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunce_lijun",
+          "name": "立军",
+          "type": "passive",
+          "trigger": "on_use_card",
+          "commanderOnly": true,
+          "descriptions": [
+            "主公技，其他吴势力角色的出牌阶段限一次，当其使用【杀】结算结束后，其可以将此【杀】交给你并摸一张牌"
+          ],
+          "owners": [
+            {
+              "id": "sunce",
+              "name": "孙策"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 5,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 5,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙策",
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_jiang-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "激昂",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙策",
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_jiang-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "激昂",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙策",
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_hunzi-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "魂姿",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙策",
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_lijun-trigger",
+      "category": "时机",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "立军",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙策",
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_lijun-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "立军",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙策",
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_lijun-commander",
+      "category": "模式",
+      "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+      "skill": "立军",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙策",
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_jie_jiang-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "激昂",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_jie_jiang-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "激昂",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_jie_jiang-lose-hp",
+      "category": "代价",
+      "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+      "skill": "激昂",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙策"
+      ]
+    },
+    {
+      "id": "sunce_jie_hunzi-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "魂姿",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙策"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「激昂、魂姿」上的文本/数值不同（涉及 孙策、界孙策）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "卖血安全线",
+      "skill": "激昂",
+      "text": "「激昂」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "使用时机",
+      "skill": "激昂",
+      "text": "「激昂」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "魂姿",
+      "text": "「魂姿」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-5",
+      "kind": "给牌目标",
+      "skill": "立军",
+      "text": "「立军」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「激昂、魂姿」上的文本/数值不同（涉及 孙策、界孙策）：哪些操作可共用、哪些必须按形态分开？",
+    "「激昂」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「激昂」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「魂姿」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「立军」的给牌/分配目标：给谁、给什么、自己至少留几张？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "slash-hit",
+    "trick-usage",
+    "healing-survival",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "mode-commander",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "sunce",
+      "name": "孙策 / 界孙策",
+      "memberIds": [
+        "sunce",
+        "sunce_jie"
+      ]
+    }
+  ],
+  "reviewScore": 17,
+  "reviewReasons": [
+    "主公技模式差异",
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

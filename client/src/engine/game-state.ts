@@ -19,6 +19,8 @@ import {
     LogMeta,
     EquipmentCardName,
     isSpireVariant,
+    type BloodyBattleClientView,
+    type BloodyDraftClientView,
 } from 'sgsoffline-shared'
 import { getGeneralById, skillMatches } from './generals'
 import { generalHasSkill, type SkillHolder, generalIdHasSkill } from './skill-state'
@@ -377,6 +379,77 @@ function describePendingResponse(state: GameState, pending?: PendingResponse): P
     return { ...pending, context: { ...pending.context, ...spec } }
 }
 
+/** 血战到底：把禁选/布阵与对局态按视角脱敏（对方未亮出的布阵、备选池与待选手牌不下发） */
+function buildBloodyViewsFor(state: GameState, myFaction: Faction): {
+    bloodyDraft?: BloodyDraftClientView
+    bloodyBattle?: BloodyBattleClientView
+} {
+    const draft = state.bloodyDraft
+    let bloodyDraft: BloodyDraftClientView | undefined
+    let revealed = false
+    if (draft) {
+        revealed = draft.deployReady[Faction.WARM] && draft.deployReady[Faction.COOL]
+        const deploy: Partial<Record<Faction, string[]>> = {}
+        if (revealed) {
+            deploy[Faction.WARM] = [...draft.deploy[Faction.WARM]]
+            deploy[Faction.COOL] = [...draft.deploy[Faction.COOL]]
+        } else if (draft.deployReady[myFaction]) {
+            deploy[myFaction] = [...draft.deploy[myFaction]]
+        }
+        bloodyDraft = {
+            candidates: [...draft.candidates],
+            banned: [...draft.banned],
+            banCursor: draft.banCursor,
+            picked: {
+                [Faction.WARM]: [...draft.picked[Faction.WARM]],
+                [Faction.COOL]: [...draft.picked[Faction.COOL]],
+            },
+            pickCursor: draft.pickCursor,
+            deployReady: { ...draft.deployReady },
+            deploy,
+        }
+    }
+    const bb = state.bloodyBattle
+    if (!bb) return { bloodyDraft }
+    const other = myFaction === Faction.WARM ? Faction.COOL : Faction.WARM
+    const reserves: Partial<Record<Faction, string[]>> = {}
+    if (revealed) {
+        reserves[Faction.WARM] = [...bb.reserves[Faction.WARM]]
+        reserves[Faction.COOL] = [...bb.reserves[Faction.COOL]]
+    } else {
+        reserves[myFaction] = [...bb.reserves[myFaction]]
+    }
+    let pendingReplace: BloodyBattleClientView['pendingReplace']
+    if (bb.pendingReplace) {
+        const p = bb.pendingReplace
+        if (p.side === myFaction) {
+            pendingReplace = {
+                ...p,
+                candidates: [...p.candidates],
+                handCardIds: [...p.handCardIds],
+            }
+        } else {
+            pendingReplace = {
+                seatIndex: p.seatIndex,
+                side: p.side,
+                candidates: [],
+                handCardIds: [],
+                stage: p.stage,
+                chosenGeneralId: p.chosenGeneralId,
+            }
+        }
+    }
+    const bloodyBattle: BloodyBattleClientView = {
+        reserves,
+        deaths: { ...bb.deaths },
+        actedSeats: [...bb.actedSeats],
+        waitingActorSide: bb.waitingActorSide,
+        pendingReplace,
+        turnAbortedByDeath: bb.turnAbortedByDeath,
+    }
+    return { bloodyDraft, bloodyBattle }
+}
+
 /**
  * 将服务端完整 GameState 转换为特定玩家视图（脱敏）
  * - 己方武将可见手牌
@@ -498,6 +571,7 @@ export function toClientView(
         }
     })
 
+    const bloodyViews = buildBloodyViewsFor(state, myFaction)
     return {
         variant: state.variant,
         phase: state.phase,
@@ -511,6 +585,9 @@ export function toClientView(
         pairHumanSide: state.pairHumanSide,
         fourDraft: state.fourDraft,
         fourHumanSide: state.fourHumanSide,
+        bloodyDraft: bloodyViews.bloodyDraft,
+        bloodyHumanSide: state.bloodyHumanSide,
+        bloodyBattle: bloodyViews.bloodyBattle,
         myPlayerId,
         myFaction,
         pickState: state.pickState,
@@ -536,6 +613,7 @@ export function toClientView(
             startedAt: state.negateWindow.startedAt,
             lastNegateByIdx: state.negateWindow.lastNegateByIdx,
             negateCount: state.negateWindow.negateCount ?? 0,
+            lunshiEligible: state.negateWindow.lunshiEligible,
         } : undefined,
         roundState: state.roundState,
         harvestPool: state.harvestPool,
@@ -620,7 +698,7 @@ export function cardNameById(state: GameState, id: string): string | undefined {
 export function controlsGeneral(
     state: GameState,
     playerId: string,
-    general: GeneralInstance | null | undefined,
+    general: { playerId: string; faction: Faction } | null | undefined,
 ): boolean {
     if (!general) return false
     if (general.playerId === playerId) return true
@@ -1020,12 +1098,28 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     delta += general.permanentHandLimit ?? 0
     // 流矢②（曹性）：令当前回合角色本回合手牌上限-1（回合结束清零）
     delta -= general.liushiTurnPenalty ?? 0
+    // 严教（张昌蒲）：未分组牌数大于 1 时本回合手牌上限-1（回合结束清零）
+    delta -= general.zhangchangpuTurnPenalty ?? 0
     // 巨贾（糜竺）：手牌上限+X（X 为体力上限）
     if (hasSkillOnGeneral(general, 'mizhu_jujia')) delta += general.maxHp
     // 绝境（神赵云）：手牌上限+2
     if (hasSkillOnGeneral(general, 'zhaoyun_shen_juejing')) delta += 2
     // 明鉴（曹叡）：其下个回合手牌上限+1
     if (general.mingjianBonus) delta += 1
+    // 惠民（界曹节）：手牌上限+X，至其下个回合开始（回合开始时清零）
+    if (hasSkillOnGeneral(general, 'caojie_jie_huimin')) delta += general.caojieJieHuiminBonus ?? 0
+    // 和煦（董予安）：每有一个类别的非伤害牌，手牌上限+1（最多 3 个类别）
+    if (hasSkillOnGeneral(general, 'dongyuan_hexu')) {
+        const cats = new Set<string>()
+        const areaCards = [
+            ...general.hand,
+            ...Object.values(general.equip).filter((c): c is Card => !!c),
+        ]
+        for (const c of areaCards) {
+            if (isNonDamageCardForHexu(c)) cats.add(String(c.category))
+        }
+        delta += Math.min(3, cats.size)
+    }
     // 穆荫（族吴苋）：永久手牌上限加成
     if (general.muyinBonus) delta += general.muyinBonus
     // 劫营（神甘宁）：持有“营”时手牌上限+1
@@ -1081,6 +1175,12 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
 /** 牌名是否为【杀】（含火杀/雷杀/冰杀/刺杀）；名单唯一来源在 card-utils */
 export function isSlashLikeCard(card: Card): boolean {
     return isSlashName(card.name)
+}
+
+/** 和煦用：非伤害牌（杀类基本牌与直伤锦囊以外的牌） */
+function isNonDamageCardForHexu(card: Card): boolean {
+    if (isSlashLikeCard(card)) return false
+    return !['duel', 'barbarians', 'arrows', 'fire_attack'].includes(String(card.name))
 }
 
 /**
@@ -1145,6 +1245,18 @@ export function checkGameOver(
         const farmers = state.generals.filter((g) => g.faction === Faction.COOL)
         if (farmers.length > 0 && farmers.every((g) => !g.alive)) {
             return { over: true, winnerFaction: Faction.WARM, reason: '农民全部阵亡' }
+        }
+        return { over: false }
+    }
+
+    // 血战到底：任一方累计阵亡 6 名武将即失败
+    if (state.mode === GameMode.BLOODY_BATTLE) {
+        const deaths = state.bloodyBattle?.deaths
+        if ((deaths?.[Faction.COOL] ?? 0) >= 6) {
+            return { over: true, winnerFaction: Faction.WARM, reason: '冷色方累计阵亡6名武将' }
+        }
+        if ((deaths?.[Faction.WARM] ?? 0) >= 6) {
+            return { over: true, winnerFaction: Faction.COOL, reason: '暖色方累计阵亡6名武将' }
         }
         return { over: false }
     }

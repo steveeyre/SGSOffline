@@ -271,6 +271,20 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     yangwan: ['support', 'control'],
     // 谋杨婉：暝眩出牌阶段给牌换收益，陷仇受伤后借刀杀人
     yangwan_mou: ['control', 'damage'],
+    // 士燮：避乱拉距离并补牌，礼下增减目标并限制目标下一次用牌
+    shixie: ['control', 'support'],
+    // SP郭嘉：先谋根据本回合失去牌数摸牌/看手牌弃牌，论世在手牌黑红数相等时可当不可响应无懈
+    guojia_sp: ['control', 'support'],
+    // 界曹节：守玺受伤牌目标反击并摸至手牌上限，惠民补牌并提升手牌上限
+    caojie_jie: ['tank', 'support'],
+    // 陈泰：救陷重铸半数手牌视为决斗并回复，沉勇按用牌类别摸牌
+    // （SP孙鲁育主分类「控制」与陈泰主分类「直伤」的默认定位一致，不重复登记）
+    // 董予安：和煦提升手牌上限，泽光重铸分牌，承恩拼点用牌或承受杀
+    dongyuan: ['control', 'support'],
+    // 谋马谡：呈策看顶牌令目标选牌、授予心战或视为杀，心战猜响应后看牌夺牌或触发决斗
+    masu_mou: ['control', 'support'],
+    // 谋黄月英：理贤将牌当锦囊使用，并才重铸并让第一张基本牌再结算一次
+    huangyueying_mou: ['core', 'support'],
 }
 
 /**

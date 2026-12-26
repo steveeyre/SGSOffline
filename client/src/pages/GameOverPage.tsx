@@ -130,7 +130,9 @@ export default function GameOverPage() {
         const winners = (statsState?.generals ?? []).filter((g) => g.faction === winnerFaction)
         const lordRole = (statsState?.mode ?? mode) === GameMode.FOUR_VS_FOUR
             ? SeatRole.FOUR_LORD
-            : SeatRole.COMMANDER
+            : (statsState?.mode ?? mode) === GameMode.BLOODY_BATTLE
+                ? undefined
+                : SeatRole.COMMANDER
         const speaker = winners.find((g) => g.seatRole === lordRole && g.alive)
             ?? winners.find((g) => g.alive)
             ?? winners[0]
@@ -151,7 +153,11 @@ export default function GameOverPage() {
         5 + s.kills * 1.5 + s.damageToEnemy * 0.25 + s.healing * 0.2 + (s.assists + s.selfDraws) * 0.1 + s.skillUses * 0.05
     const mvpGeneral = (() => {
         if (!statsState || !myFaction || hotseat) return null
-        const lordRole = statsState.mode === GameMode.FOUR_VS_FOUR ? SeatRole.FOUR_LORD : SeatRole.COMMANDER
+        const lordRole = statsState.mode === GameMode.FOUR_VS_FOUR
+            ? SeatRole.FOUR_LORD
+            : statsState.mode === GameMode.BLOODY_BATTLE
+                ? undefined
+                : SeatRole.COMMANDER
         const mine = statsState.generals
             .map((g, seat) => ({ g, seat }))
             .filter(({ g }) => g.faction === myFaction)

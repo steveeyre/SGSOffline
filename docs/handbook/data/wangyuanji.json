@@ -1,0 +1,525 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "8505d8e7e21992cacdea9b570fcd1a8f032cc3c1088986a5b1031f98991589fd",
+  "group": {
+    "id": "wangyuanji",
+    "name": "王元姬",
+    "family": "王元姬",
+    "primaryId": "wangyuanji",
+    "memberIds": [
+      "wangyuanji"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "07601f09f02a56a5aafff3b850e085d27fd8b07b4198b847ea7ee78cf131564c",
+      "general": {
+        "id": "wangyuanji",
+        "name": "王元姬",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "影响手牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "wangyuanji_shiyu",
+          "name": "识预",
+          "description": "每轮限一次，其他角色的回合开始时，你可以猜测其本回合使用的牌的类别，然后本回合结束时，你获得其X张牌并防止其本轮下一次对你造成的伤害（X为你猜对的类别数），然后你与其各对对方造成猜错数次1点伤害。若你均猜对，本轮此技能发动次数上限+1。",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/wangyuanji-skills.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "wangyuanji_shuaijian",
+          "name": "率俭",
+          "description": "回合开始时或结束时，你可以令一名手牌区/装备区里牌数为全场最多的角色将此区域内的牌数弃置至不为全场最多，然后令一名角色摸弃牌数张牌/回复弃牌数点体力。",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/wangyuanji-skills.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-18.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 10,
+        "aiRefs": 1,
+        "checkRefs": 15,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/index.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/respond-confirm-cases.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packages.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-finish.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-18.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-4b.ts",
+            "count": 11
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-18.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wangyuanji_shiyu-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "识预",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wangyuanji_shiyu-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "识预",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wangyuanji_shiyu-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "识预",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wangyuanji_shuaijian-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "率俭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wangyuanji_shuaijian-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "率俭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wangyuanji_shuaijian-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "率俭",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [
+        "长文本技能：识预"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 影响手牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "wangyuanji_shiyu",
+      "name": "识预",
+      "variants": [
+        {
+          "id": "wangyuanji_shiyu",
+          "name": "识预",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "每轮限一次，其他角色的回合开始时，你可以猜测其本回合使用的牌的类别，然后本回合结束时，你获得其X张牌并防止其本轮下一次对你造成的伤害（X为你猜对的类别数），然后你与其各对对方造成猜错数次1点伤害。若你均猜对，本轮此技能发动次数上限+1。"
+          ],
+          "owners": [
+            {
+              "id": "wangyuanji",
+              "name": "王元姬"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/wangyuanji-skills.ts",
+                "count": 2
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "wangyuanji_shuaijian",
+      "name": "率俭",
+      "variants": [
+        {
+          "id": "wangyuanji_shuaijian",
+          "name": "率俭",
+          "type": "passive",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "回合开始时或结束时，你可以令一名手牌区/装备区里牌数为全场最多的角色将此区域内的牌数弃置至不为全场最多，然后令一名角色摸弃牌数张牌/回复弃牌数点体力。"
+          ],
+          "owners": [
+            {
+              "id": "wangyuanji",
+              "name": "王元姬"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/wangyuanji-skills.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-18.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王元姬"
+      ]
+    },
+    {
+      "id": "wangyuanji_shiyu-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "识预",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王元姬"
+      ]
+    },
+    {
+      "id": "wangyuanji_shiyu-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "识预",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王元姬"
+      ]
+    },
+    {
+      "id": "wangyuanji_shiyu-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "识预",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王元姬"
+      ]
+    },
+    {
+      "id": "wangyuanji_shuaijian-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "率俭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王元姬"
+      ]
+    },
+    {
+      "id": "wangyuanji_shuaijian-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "率俭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王元姬"
+      ]
+    },
+    {
+      "id": "wangyuanji_shuaijian-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "率俭",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王元姬"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "代价取舍",
+      "skill": "率俭",
+      "text": "「率俭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "率俭",
+      "text": "「率俭」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「率俭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「率俭」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "retain-defense",
+    "control-disrupt",
+    "equipment-range",
+    "healing-survival",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "wangyuanji",
+      "name": "王元姬",
+      "memberIds": [
+        "wangyuanji"
+      ]
+    }
+  ],
+  "reviewScore": 8,
+  "reviewReasons": [
+    "长文本技能：识预"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

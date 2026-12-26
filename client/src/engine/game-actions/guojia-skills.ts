@@ -13,7 +13,7 @@ import { registerDamageAftershock } from './damage-aftershock'
 
 registerDamageAftershock('afterDamageAliveAsk', 20, ({ state, target, amount }) => {
     if (!target.alive) return
-    const yijiSkillId = hasSkill(target, 'guojia_jie_yiji') || hasSkill(target, 'guojia_mou_yiji')
+    const yijiSkillId = hasSkill(target, 'guojia_jie_yiji') || hasSkill(target, 'guojia_mou_yiji') || hasSkill(target, 'guojia_sp_yiji')
         ? 'guojia_jie_yiji'
         : hasSkill(target, 'guojia_yiji') ? 'guojia_yiji' : undefined
     if (!yijiSkillId || state.deck.length === 0) return

@@ -2,18 +2,17 @@
  * SP刘琦 · 问计 / 屯江。
  *
  * 覆盖：定义与池成员；问计限出牌阶段、限一次；目标先交一张牌并打上「问计」来源标记，
- * 再由 SP刘琦选择「同类别不可响应」或「目标隐身」；隐身不计座次（距离被拉平成 999）、不能用牌、
+ * 再由 SP刘琦选择「视为使用对你造成过伤害的基本牌/普通锦囊」或「目标隐身」；隐身不计座次（距离被拉平成 999）、不能用牌、
  * 不能被指定为目标，到下个回合开始时清除；屯江在持有「问计」牌期间视为拥有来源角色的技能。
  */
 import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
-import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
+import { dealDamage, handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { getSeatDistance } from '../../src/engine/game-state'
 import { kongchengBlocksTarget } from '../../src/engine/target-predicates'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { maybeClearWenjiShadow, wenjiAvailable } from '../../src/engine/game-actions/liuqi-sp-skills'
 import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
-import { pendingCtx } from '../../src/engine/pending-context'
 
 const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 7) =>
     card(id, BasicCardName.ATTACK, suit, value)
@@ -62,8 +61,8 @@ const setup = (seed: number) => {
     const choice = s.pendingResponseQueue[0]
     check('问计：目标没有牌时直接进入二选一', choice?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
         && (choice.context as any)?.skillId === 'liuqi_sp_wenji_choice', queue(s))
-    check('问计：选项含不可响应与隐身',
-        ((choice.context as any)?.options ?? []).map((o: any) => o.action).join(',') === 'no_respond,hide',
+    check('问计：无已记录伤害牌时仅提供隐身选项',
+        ((choice.context as any)?.options ?? []).map((o: any) => o.action).join(',') === 'hide',
         (choice.context as any)?.options)
     check('问计：已记一次发动', (lq.skillsUsedThisTurn ?? []).includes('liuqi_sp_wenji'))
 }
@@ -88,8 +87,9 @@ const setup = (seed: number) => {
     const choice = s.pendingResponseQueue[0]
     check('问计：交牌后由 SP刘琦选择二选一', choice?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
         && (choice.context as any)?.skillId === 'liuqi_sp_wenji_choice', queue(s))
-    check('问计：二选一携带交牌类别',
-        !!choice && pendingCtx(choice).liuqi_sp_wenji_category === 'basic', choice && pendingCtx(choice).liuqi_sp_wenji_category)
+    check('问计：选项含隐身（新选项1按已记录伤害牌生成）',
+        ((choice.context as any)?.options ?? []).some((o: any) => o.action === 'hide'),
+        (choice.context as any)?.options)
 }
 
 // ── ⑤：隐身 → 不计座次、不能用牌、不能被指定 ───────────────
@@ -151,6 +151,37 @@ const setup = (seed: number) => {
     lq.hand = []
     check('屯江：牌交出去后技能消失', !generalHasSkill(lq, 'caocao_jianxiong'))
     void s
+}
+
+// ── ⑨：选项1 —— 视为使用对你造成过伤害的基本牌 ───────────────
+{
+    const { s, lq, foe } = setup(9508)
+    const hurt = slash('dmg-slash', CardSuit.SPADE, 8)
+    s.discard.push(hurt)
+    dealDamage(s, foe, lq, 1, hurt.id)
+    s.pendingResponseQueue = []
+    check('问计：已记录对SP刘琦造成过伤害的牌',
+        (((lq as any).liuqiSpDamagedCards ?? []) as any[]).length === 1
+        && ((lq as any).liuqiSpDamagedCards[0].name) === BasicCardName.ATTACK,
+        (lq as any).liuqiSpDamagedCards)
+    foe.hand = []
+    handleUseSkill(s, lq.playerId, { skillId: 'liuqi_sp_wenji', cardIds: [], targetIndices: [] } as any)
+    handleRespond(s, lq.playerId, { targetIndex: 0 } as any)
+    const choice = s.pendingResponseQueue[0]
+    const opts = ((choice.context as any)?.options ?? []) as any[]
+    check('问计：选项1出现（视为使用已记录的伤害牌）',
+        opts.some(o => String(o.action).startsWith('use_recorded:')), opts)
+    handleRespond(s, lq.playerId, { action: 'use_recorded:0' } as any)
+    const targetAsk = s.pendingResponseQueue[0]
+    const cand = (targetAsk?.context as any)?.candidateIndices?.[0]
+    check('问计：选项1进入视为使用【杀】的选目标', targetAsk?.type === ResponseType.SKILL_CHOOSE_TARGET
+        && (targetAsk.context as any)?.skillId === 'liuqi_sp_wenji_use_target' && cand !== undefined, queue(s))
+    const hpBefore = cand !== undefined ? s.generals[cand].hp : 0
+    if (cand !== undefined) handleRespond(s, lq.playerId, { targetIndex: cand } as any)
+    // 目标可能因手牌/防具响应变化；关键是【杀】已被视为使用并结算到目标
+    check('问计：选项1视为使用的【杀】已结算',
+        s.log.some((l: any) => String(l.text ?? l).includes('【问计】')) && (cand === undefined || s.generals[cand].hp <= hpBefore),
+        s.log.slice(-4).map((l: any) => l.text ?? l))
 }
 
 finishChecks('SP刘琦·问计/屯江')

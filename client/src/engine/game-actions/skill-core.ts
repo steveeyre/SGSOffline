@@ -270,7 +270,8 @@ export function discardOneCardOf(state: GameState, victim: GeneralInstance): Car
  * 统率三军 / 欢乐成双中，己方存活人数少于对方时额外摸 1 张；斗地主模式不适用。
  */
 export function drawTwoCount(state: GameState, user: GeneralInstance): number {
-    if (state.mode === GameMode.DOUDIZHU || state.mode === GameMode.FOUR_VS_FOUR) return 2
+    // 斗地主、4v4、血战到底都按经典牌面固定摸 2 张；血战“未提及部分沿用经典身份玩法”，不继承统率/欢乐成双的人少补偿
+    if (state.mode === GameMode.DOUDIZHU || state.mode === GameMode.FOUR_VS_FOUR || state.mode === GameMode.BLOODY_BATTLE) return 2
     const myAlive = state.generals.filter(g => g.faction === user.faction && g.alive).length
     const oppAlive = state.generals.filter(g => g.faction !== user.faction && g.alive).length
     return oppAlive > myAlive ? 3 : 2
@@ -1162,7 +1163,7 @@ const basicLossBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
  */
 function syncCardLossCounts(state: GameState): void {
     const needed = state.generals.some(g => g.alive
-        && (hasSkill(g, 'chenqun_shi_dingpin') || hasSkill(g, 'lechen_gonghu')))
+        && (hasSkill(g, 'chenqun_shi_dingpin') || hasSkill(g, 'lechen_gonghu') || hasSkill(g, 'guojia_sp_xianmou')))
     if (!needed) {
         cardLossBaseline.delete(state)
         basicLossBaseline.delete(state)

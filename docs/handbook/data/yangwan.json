@@ -1,0 +1,445 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "1b93c71791e5df10cf7ce12efb4375e08130fe2988973263c963d5312d6b9522",
+  "group": {
+    "id": "yangwan",
+    "name": "杨婉",
+    "family": "杨婉",
+    "primaryId": "yangwan",
+    "memberIds": [
+      "yangwan"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "a4533c28af092eb681261d0ba200002902f3a1495f2aea9f2e645619dab49b6e",
+      "general": {
+        "id": "yangwan",
+        "name": "杨婉",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "条件补牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "yangwan_youyan",
+          "name": "诱言",
+          "description": "你的回合内限一次（弃牌阶段开始前复原此技能），当你的牌不因使用或打出而置入弃牌堆时，你可以从牌堆中获得本次置入弃牌堆的牌之外每种花色的牌各一张。",
+          "type": "passive",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/coop-new-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-coop-new-generals.ts",
+                "count": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "yangwan_zhuihuan",
+          "name": "追还",
+          "description": "结束阶段，你可以选择一名角色。然后该角色的下个准备阶段，若此期间内对其造成过伤害的角色体力值大于其，则受到其造成的2点伤害，否则随机弃置两张手牌。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/coop-new-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-coop-new-generals.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 20,
+        "aiRefs": 0,
+        "checkRefs": 8,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/coop-new-skills.ts",
+            "count": 16
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-coop-new-generals.ts",
+            "count": 7
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangwan_youyan-trigger",
+          "category": "时机",
+          "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "诱言",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangwan_youyan-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "诱言",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangwan_youyan-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "诱言",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangwan_zhuihuan-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "追还",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "yangwan_zhuihuan-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "追还",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "yangwan_youyan",
+      "name": "诱言",
+      "variants": [
+        {
+          "id": "yangwan_youyan",
+          "name": "诱言",
+          "type": "passive",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "descriptions": [
+            "你的回合内限一次（弃牌阶段开始前复原此技能），当你的牌不因使用或打出而置入弃牌堆时，你可以从牌堆中获得本次置入弃牌堆的牌之外每种花色的牌各一张。"
+          ],
+          "owners": [
+            {
+              "id": "yangwan",
+              "name": "杨婉"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/coop-new-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-coop-new-generals.ts",
+                "count": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "yangwan_zhuihuan",
+      "name": "追还",
+      "variants": [
+        {
+          "id": "yangwan_zhuihuan",
+          "name": "追还",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "结束阶段，你可以选择一名角色。然后该角色的下个准备阶段，若此期间内对其造成过伤害的角色体力值大于其，则受到其造成的2点伤害，否则随机弃置两张手牌。"
+          ],
+          "owners": [
+            {
+              "id": "yangwan",
+              "name": "杨婉"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/coop-new-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-coop-new-generals.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨婉"
+      ]
+    },
+    {
+      "id": "yangwan_youyan-trigger",
+      "category": "时机",
+      "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "诱言",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨婉"
+      ]
+    },
+    {
+      "id": "yangwan_youyan-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "诱言",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨婉"
+      ]
+    },
+    {
+      "id": "yangwan_youyan-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "诱言",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨婉"
+      ]
+    },
+    {
+      "id": "yangwan_zhuihuan-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "追还",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨婉"
+      ]
+    },
+    {
+      "id": "yangwan_zhuihuan-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "追还",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "杨婉"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "代价取舍",
+      "skill": "追还",
+      "text": "「追还」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「追还」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "control-disrupt",
+    "hand-management",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "yangwan",
+      "name": "杨婉",
+      "memberIds": [
+        "yangwan"
+      ]
+    },
+    {
+      "id": "yangwan_mou",
+      "name": "谋杨婉",
+      "memberIds": [
+        "yangwan_mou"
+      ]
+    }
+  ],
+  "reviewScore": 6,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

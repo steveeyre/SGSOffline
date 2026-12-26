@@ -1,0 +1,1177 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "032feab6e09b4c9ac894eae6e5a367d2f6aaeb10bdd2f434662d0ad08e670ea1",
+  "group": {
+    "id": "jiangwei",
+    "name": "姜维 / 界姜维",
+    "family": "姜维",
+    "primaryId": "jiangwei",
+    "memberIds": [
+      "jiangwei",
+      "jiangwei_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "207cdca99a43625cfdf3b912d6100a6eeef41f866ec90e130dfb45e59d07a450",
+      "general": {
+        "id": "jiangwei",
+        "name": "姜维",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "破坏手牌",
+        "tags": []
+      },
+      "pools": [
+        "classic2013",
+        "balance",
+        "balance_ext"
+      ],
+      "skills": [
+        {
+          "id": "jiangwei_tiaoxin",
+          "name": "挑衅",
+          "description": "出牌阶段限一次，指定一名你在其攻击范围内的角色，该角色须对你使用一张【杀】，否则你弃其一张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 7,
+            "checkRefs": 10,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-otherwise.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "jiangwei_zhiji",
+          "name": "志继",
+          "description": "觉醒技，准备阶段，若你没有手牌，你须回复1点体力或摸两张牌，然后减1点体力上限，获得技能\"观星\"。",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-taunt.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 29,
+        "aiRefs": 4,
+        "checkRefs": 27,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+            "count": 9
+          },
+          {
+            "file": "src/engine/game-actions/judge.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/round-hooks.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/transient-marks.ts",
+            "count": 3
+          },
+          {
+            "file": "src/engine/turn-action-phase.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-end-phase.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 4
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 10
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-otherwise.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-25.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-taunt-profile.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_tiaoxin-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "挑衅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_tiaoxin-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "挑衅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_tiaoxin-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "挑衅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_zhiji-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "志继",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_zhiji-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "志继",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「牌差 / 破坏手牌」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "7820bb0fbb8ca30a364a1a4e81a003e98f231b0279e4340ec90757787d388e24",
+      "general": {
+        "id": "jiangwei_jie",
+        "name": "界姜维",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "界",
+        "baseGeneralId": "jiangwei",
+        "baseGeneralName": "姜维"
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "减少手牌",
+        "tags": [
+          "牌堆顶"
+        ]
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "jiangwei_jie_tiaoxin",
+          "name": "挑衅",
+          "description": "出牌阶段限一次，你可以令一名其他角色选择一项：1.若你在其攻击范围内，对你使用一张【杀】；2.令你弃置其一张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": "jiangwei_tiaoxin",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 0,
+            "baseOnlyImplRefs": 6,
+            "implRefs": 6,
+            "aiRefs": 7,
+            "checkRefs": 13,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-otherwise.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "jiangwei_jie_zhiji",
+          "name": "志继",
+          "description": "觉醒技，准备阶段，若你没有手牌，你选择一项：1.回复1点体力；2.摸两张牌。若如此做，你减1点体力上限，获得技能“观星”。",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": "jiangwei_zhiji",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 0,
+            "baseOnlyImplRefs": 3,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-taunt.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 9,
+        "aiRefs": 3,
+        "checkRefs": 7,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/respond-simple.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-use.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-finish.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 2
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai-play.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-engine-rules.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "role-tag-deck",
+          "category": "操作",
+          "text": "牌堆顶标签：先看当前判定/下家摸牌需求，再决定是否改牌堆顶。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_jie_tiaoxin-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "挑衅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_jie_tiaoxin-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "挑衅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_jie_tiaoxin-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "挑衅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_jie_tiaoxin-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "挑衅",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_jie_zhiji-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "志继",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "jiangwei_jie_zhiji-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "志继",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "变体（界）"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 减少手牌」归类是否符合你的操作口径？",
+        "变体：确认与基武将「姜维」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "jiangwei_tiaoxin",
+      "name": "挑衅",
+      "variants": [
+        {
+          "id": "jiangwei_jie_tiaoxin",
+          "name": "挑衅",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以令一名其他角色选择一项：1.若你在其攻击范围内，对你使用一张【杀】；2.令你弃置其一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "jiangwei_jie",
+              "name": "界姜维"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 0,
+            "baseOnlyImplRefs": 6,
+            "implRefs": 6,
+            "aiRefs": 7,
+            "checkRefs": 13,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-otherwise.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-spec-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "jiangwei_tiaoxin",
+          "name": "挑衅",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，指定一名你在其攻击范围内的角色，该角色须对你使用一张【杀】，否则你弃其一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "jiangwei",
+              "name": "姜维"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 6,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 6,
+            "aiRefs": 7,
+            "checkRefs": 10,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/skill-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-otherwise.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "jiangwei_zhiji",
+      "name": "志继",
+      "variants": [
+        {
+          "id": "jiangwei_jie_zhiji",
+          "name": "志继",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "觉醒技，准备阶段，若你没有手牌，你选择一项：1.回复1点体力；2.摸两张牌。若如此做，你减1点体力上限，获得技能“观星”。"
+          ],
+          "owners": [
+            {
+              "id": "jiangwei_jie",
+              "name": "界姜维"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 0,
+            "baseOnlyImplRefs": 3,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-taunt.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "jiangwei_zhiji",
+          "name": "志继",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "觉醒技，准备阶段，若你没有手牌，你须回复1点体力或摸两张牌，然后减1点体力上限，获得技能\"观星\"。"
+          ],
+          "owners": [
+            {
+              "id": "jiangwei",
+              "name": "姜维"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-taunt.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/modes/_checks-oddity.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "姜维"
+      ]
+    },
+    {
+      "id": "jiangwei_tiaoxin-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "挑衅",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "姜维",
+        "界姜维"
+      ]
+    },
+    {
+      "id": "jiangwei_tiaoxin-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "挑衅",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "姜维",
+        "界姜维"
+      ]
+    },
+    {
+      "id": "jiangwei_tiaoxin-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "挑衅",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "姜维",
+        "界姜维"
+      ]
+    },
+    {
+      "id": "jiangwei_zhiji-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "志继",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "姜维",
+        "界姜维"
+      ]
+    },
+    {
+      "id": "jiangwei_zhiji-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "志继",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "姜维",
+        "界姜维"
+      ]
+    },
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界姜维"
+      ]
+    },
+    {
+      "id": "role-tag-deck",
+      "category": "操作",
+      "text": "牌堆顶标签：先看当前判定/下家摸牌需求，再决定是否改牌堆顶。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界姜维"
+      ]
+    },
+    {
+      "id": "jiangwei_jie_tiaoxin-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "挑衅",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界姜维"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「挑衅、志继」上的文本/数值不同（涉及 界姜维、姜维）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "挑衅",
+      "text": "「挑衅」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "挑衅",
+      "text": "「挑衅」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "志继",
+      "text": "「志继」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「挑衅、志继」上的文本/数值不同（涉及 界姜维、姜维）：哪些操作可共用、哪些必须按形态分开？",
+    "「挑衅」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「挑衅」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「志继」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "slash-hit",
+    "equipment-range",
+    "healing-survival",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "jiangwei",
+      "name": "姜维 / 界姜维",
+      "memberIds": [
+        "jiangwei",
+        "jiangwei_jie"
+      ]
+    },
+    {
+      "id": "jiangwei_mou",
+      "name": "谋姜维",
+      "memberIds": [
+        "jiangwei_mou"
+      ]
+    },
+    {
+      "id": "jiangwei_sp",
+      "name": "SP姜维",
+      "memberIds": [
+        "jiangwei_sp"
+      ]
+    }
+  ],
+  "reviewScore": 9,
+  "reviewReasons": [
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

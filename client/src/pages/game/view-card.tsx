@@ -34,6 +34,7 @@ export function roleLabelOf(general: GeneralClientView, mode: { isDdz: boolean; 
     if (mode.isDdz) return general.faction === Faction.WARM ? '地主' : '农民'
     if (mode.isPair) return general.faction === Faction.WARM ? '暖色方' : '冷色方'
     if (mode.isFour) {
+        if (general.seatRole === SeatRole.BLOODY_FIGHTER) return general.faction === Faction.WARM ? '暖色方' : '冷色方'
         const side = general.faction === Faction.WARM ? '暖方' : '冷方'
         return general.seatRole === SeatRole.FOUR_LORD ? `${side}主公` : `${side}忠臣`
     }

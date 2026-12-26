@@ -137,7 +137,7 @@ import { xiahuiLocksCard } from './game-actions/legal-gates'
 import { mingfaAvailable } from './game-actions/caozhen-skills'
 import { equipCardValue, DAMAGE_TRICK_NAMES, KILL_OFFER_KEYS, KILL_WINDOW_BOOST, isDamageCardLike, isEnemy, myGenerals, slotAlreadyMatches, isDelayedTrickInJudgeZone, equippedCards, surplusCardIds, junkCardIds, medianOf, skillAction, aiAct, enterPlayKeepContext, deepEatPeach } from './local-ai'
 import { peachExposure, peachKeepByRule, survivalWorth } from './ai-peach-keep'
-import { xiangfuItemOf, xiangfuItemWanted, fanceQuoteScore } from './ai-quote-rules'
+import { xiangfuItemOf, xiangfuItemWanted, xiangfuItemUsable, fanceQuoteScore } from './ai-quote-rules'
 
 import { offerExtendedSkillCandidates } from './ai-play-skill-offers'
 
@@ -482,7 +482,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 : (deepEatPeach(state, playerId, self, peach.id) ?? (surplusPeach || active.hp <= 1))
         }
         if (peach && eat) {
-            offer('peach', BASE_SCORE.peach + (surplusPeach ? 20 : 0) + (active.hp <= 1 ? 15 : 0)
+            offer('peach', BASE_SCORE.peach + (surplusPeach ? 20 : 0)
+                + (active.hp <= 1 ? 15 : 0)
                 + (eatForCards ? 12 : 0),
                 ['defense'], () => use(peach, []), undefined,
                 { kind: 'card', cardId: peach.id, targetIndices: [] })
@@ -1956,7 +1957,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 && !g.judgeZone.some(c => c.name === TrickCardName.SUPPLY_SHORTAGE))
             .sort((a, b) => (b.g.hand.length - a.g.hand.length) || (a.index - b.index))[0]
         if (lxBlack && lxTarget) {
-            offer('skill:lixing', 54 + (lxTarget.g.hand.length >= 3 ? 10 : 0), ['control'],
+            offer('skill:lixing', 54 + (lxTarget.g.hand.length >= 3 ? 28 : 0), ['control'],
                 () => useSkill('yujin_sp_lixing', [lxTarget.index], [lxBlack.id]),
                 skillAction('yujin_sp_lixing', [lxTarget.index], [lxBlack.id]))
         }
@@ -1979,11 +1980,12 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         const usedTargets = active.qiangxiTargetsPhase ?? []
         const qiangxiTarget = enemies
             .filter(({ index }) => !usedTargets.includes(index))
-            .sort((a, b) => (enemyTargetScore(state, b.g) - backfire(b.g)) - (enemyTargetScore(state, a.g) - backfire(a.g)))[0]
+            .sort((a, b) => (enemyTargetScore(state, b.g) - backfire(b.g) + (b.g.hp <= 1 ? 50 : 0))
+                - (enemyTargetScore(state, a.g) - backfire(a.g) + (a.g.hp <= 1 ? 50 : 0)))[0]
         if (qiangxiTarget) {
             const junkWeapon = equippedCards(active).find(c => c.equipSlot === EquipSlot.WEAPON && keepValue(c) <= 70)
             const paidIds = junkWeapon ? [junkWeapon.id] : []
-            const score = junkWeapon ? 62 : (qiangxiTarget.g.hp <= 1 ? 58 : 42)
+            const score = junkWeapon ? 62 : (qiangxiTarget.g.hp <= 1 ? 64 : 42)
             offer('skill:qiangxi', score - backfire(qiangxiTarget.g) * 0.5, ['burst', 'control'],
                 () => useSkill('dianwei_jie_qiangxi', [qiangxiTarget.index], paidIds),
                 skillAction('dianwei_jie_qiangxi', [qiangxiTarget.index], paidIds))
@@ -2398,7 +2400,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     }
     // 观骨（族钟琰）：每回合一次，阳面白看牌堆顶四张并取一张
     if (knowsSkill(active, 'zhongyan_zu_guangu') && active.guanguUsedTurn !== state.turnSerial) {
-        offer('skill:guangu', 46, ['value'],
+        offer('skill:guangu', 70, ['value'],
             () => useSkill('zhongyan_zu_guangu', []), skillAction('zhongyan_zu_guangu', []))
     }
     // 蛮王（SP孟获）：弃废牌依次执行收益项；已持有叛侵时只为回血再发动
@@ -2553,8 +2555,15 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 当前 lethalLine 只看已装备的武器，看不见「先装武器、再出杀」的两步斩杀。
     // 仅在已有即时斩杀时不介入；否则逐目标验证装备后确实新增一条杀斩杀路径，
     // 给这条武器候选与即时斩杀相同的优先级，而不是整体抬高武器分。
+    const slashQuotaLeft = () => Math.max(0, slashQuota(state, active) - state.attackUsedThisTurn)
+    const crossbowExtraSlashes = (card: Card): number => {
+        if (card.name !== EquipmentCardName.CROSSBOW) return 0
+        if (active.equip.weapon?.name === EquipmentCardName.CROSSBOW) return 0
+        if (slashesInHand.length === 0) return 0
+        return Math.max(0, slashesInHand.length - slashQuotaLeft())
+    }
     const weaponUnlocksLethal = (card: Card): boolean => {
-        if (card.equipSlot !== EquipSlot.WEAPON || killWindow || !canAttack || slashesInHand.length === 0) return false
+        if (card.equipSlot !== EquipSlot.WEAPON || killWindow || slashesInHand.length === 0) return false
         const equipped = {
             ...active,
             equip: { ...active.equip, weapon: card },
@@ -2563,12 +2572,75 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             ...state,
             generals: state.generals.map((general) => general === active ? equipped : general),
         }
+        // 诸葛连弩：杀配额已用完（或手里杀多于配额）时，装弩能立刻多出可用杀；
+        // 既可能直接构成多刀斩杀，也可能只是多一次压血。旧逻辑只看「扩距离」，
+        // 导致已出过杀后宁可先过牌/偷牌，把本回合的连弩斩杀/压血拖没。
+        if (card.name === EquipmentCardName.CROSSBOW && crossbowExtraSlashes(card) > 0) {
+            return enemies.some(({ index, g }) => {
+                if (index === avoidKillIndex || !g.alive) return false
+                if (!getAttackRange(equipped, g, simulated.generals).inRange) return false
+                let totalDamage = 0
+                for (const slash of slashesInHand) {
+                    if (!canUseSlashOn(slash, g)) continue
+                    totalDamage += slashDamageAgainst(simulated, equipped, g, slash)
+                }
+                return totalDamage >= g.hp
+            })
+        }
+        if (!canAttack) return false
         return enemies.some(({ index, g }) => {
             if (index === avoidKillIndex) return false
             if (getAttackRange(active, g, state.generals).inRange) return false
             // 距离函数按对象在阵容中的位置取座位，必须使用模拟后的数组。
             if (!getAttackRange(equipped, g, simulated.generals).inRange) return false
             return lethalLine(simulated, playerId, index, { wineReady, canSlash: true }).sources.includes('杀')
+        })
+    }
+    const canUseSlashOn = (slash: Card, target: GeneralView): boolean => {
+        const armor = target.equip.armor?.name
+        if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(slash)) return false
+        if (armor === EquipmentCardName.VINE && slashNature(slash) === 'normal') return false
+        return true
+    }
+    // 武器把攻击范围扩到新的敌人后，若手里的【杀】本来就能多指定目标（战神③、方天画戟等），
+    // 先装武器再出杀能多打一刀；只按 reachGain +20 算会输给先出的单目标【杀】。
+    const EQUIP_EXTRA_SLASH_TARGET_BOOST = 40
+    const equipUnlocksExtraSlashTarget = (card: Card): boolean => {
+        if (card.equipSlot !== EquipSlot.WEAPON || !canAttack || slashesInHand.length === 0) return false
+        const equipped = {
+            ...active,
+            hand: active.hand.filter((c) => c.id !== card.id),
+            equip: { ...active.equip, weapon: card },
+        } as typeof active
+        const simulated: GameState = {
+            ...state,
+            generals: state.generals.map((general) => general === active ? equipped : general),
+        }
+        const reachable = (g: GeneralView, generals: typeof state.generals) => enemies
+            .filter(({ index, g: foe }) => foe.alive && index !== avoidKillIndex
+                && getAttackRange(g, foe, generals).inRange).length
+        const beforeCount = reachable(active, state.generals)
+        const afterCount = reachable(equipped, simulated.generals)
+        if (afterCount <= beforeCount) return false
+        const bestTargetValue = (g: GeneralView, generals: typeof state.generals) => {
+            const inRange = enemies.filter(({ index, g: foe }) => foe.alive && index !== avoidKillIndex
+                && getAttackRange(g, foe, generals).inRange).map(({ g: foe }) => foe)
+            if (inRange.length === 0) return -Infinity
+            return Math.max(...inRange.flatMap((foe) =>
+                slashesInHand.map((slash) => slashTargetValue(state, foe, slash,
+                    slashDamageAgainst(state, g, foe, slash),
+                    g.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD))))
+        }
+        const beforeBest = bestTargetValue(active, state.generals)
+        const afterBest = bestTargetValue(equipped, simulated.generals)
+        // 空武器位、原来够不到（或只能摸到几乎不值得杀）的目标，装完能稳定杀到高价值目标才先装；
+        // 已有武器时不换装抢节奏，留给出杀/锦囊。
+        if (!active.equip.weapon && beforeBest < 15 && afterBest >= 30) return true
+        return slashesInHand.some((slash) => {
+            const capBefore = slashMaxTargets(state, active, slash)
+            const capAfter = slashMaxTargets(simulated, equipped, slash)
+            if (capAfter < 2) return false
+            return Math.min(capAfter, afterCount) > Math.min(capBefore, beforeCount)
         })
     }
     // 考题32：手里只剩一张【杀】时，先装备【诸葛连弩】作为“后面还有酒杀/连杀”的信号，
@@ -2584,11 +2656,28 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             && handDodgeChance(state, playerId, index) >= 0.1)
     for (const card of equipCards) {
         const slot = card.equipSlot!
+        const crossbowExtra = crossbowExtraSlashes(card)
+        const crossbowReach = crossbowExtra > 0 && (() => {
+            const equipped = { ...active, equip: { ...active.equip, weapon: card } } as typeof active
+            const generals = state.generals.map((g) => (g === active ? equipped : g))
+            return enemies.some(({ index, g }) => {
+                if (index === avoidKillIndex || !g.alive) return false
+                return getAttackRange(equipped, g, generals).inRange
+            })
+        })()
+        // 非斩杀场景只在杀配额已经用完时补分：配额还在时先按既有排序（诱闪、酒杀、过牌），
+        // 不能因为手里多一张杀就抢在诱敌之前装弩（考题31）。
+        const crossbowBonus = crossbowReach && slashQuotaLeft() === 0
+            ? 45 + Math.min(2, crossbowExtra - 1) * 15
+            : 0
         const score = equipmentScore(card, equipCtx(card))
-            + (weaponUnlocksLethal(card) ? KILL_WINDOW_BOOST : 0)
+            + (weaponUnlocksLethal(card) ? KILL_WINDOW_BOOST : crossbowBonus)
             + (crossbowSignal(card) ? CROSSBOW_SIGNAL_BOOST : 0)
+            + (equipUnlocksExtraSlashTarget(card) ? EQUIP_EXTRA_SLASH_TARGET_BOOST : 0)
         const current = active.equip[slot]
-        if (current && score - equipmentScore(current, equipCtx(current)) <= 20) continue
+        // 换装至少要有 20 分以上的提升才值得占一次出牌；恰好 20 分（例如连弩换长手武器只多
+        // reachGain +20）也要换，否则会被旧武器永久卡住。原先的 `<= 20` 把等号一起挡掉了。
+        if (current && score - equipmentScore(current, equipCtx(current)) < 20) continue
         // 张飞有咆哮不靠武器补攻击次数：武器不扩距离、不解锁斩杀、也不是连弩时先留在手里，
         // 避免装上后被拆或被借刀杀人利用。其他武将照常穿。
         const zhangfeiHoldWeapon = slot === EquipSlot.WEAPON && !current
@@ -2800,19 +2889,39 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 () => useSkill('changxi_fance'), skillAction('changxi_fance'))
         }
     }
-    // 相赴（刘兰芝）：每轮四项各限一次，和一名男性角色调整一张手牌换一张基本牌。
+    // 相赴（刘兰芝）：每回合四项各限一次，和一名其他异性角色调整一张手牌换一张基本牌。
     // 三类牌里【杀】【酒】【桃】才是收益，【闪】只是记录；猜得到会落到【闪】或已用项就不报，
     // 否则「换一张、只记一笔」会无限重复成死循环。每回合至多报 4 次兜底。
-    if (knowsSkill(active, 'liulanzhi_xiangfu') && (active.xiangfuUsed ?? []).length < 4) {
-        const xfMales = [...alliesButSelf, ...enemies]
-            .filter(({ g }) => g.alive && getGeneralById(g.generalId)?.gender === 'male')
+    const xfTurnUsed = active.xiangfuTurn === state.turnSerial ? (active.xiangfuUsed ?? []) : []
+    if (knowsSkill(active, 'liulanzhi_xiangfu') && xfTurnUsed.length < 4) {
+        // 相赴由【一心】复制给唯一目标后，持有者可能是男性（此时合法目标是女性），
+        // 不能写死成“找其他男性”，否则报价会被引擎以「没有其他异性角色」拒绝。
+        const xfMyGender = getGeneralById(active.generalId)?.gender
+        const xfOpposite = [...alliesButSelf, ...enemies]
+            .filter(({ g }) => g.alive && getGeneralById(g.generalId)?.gender !== xfMyGender)
         const xfWounded = active.hp < active.maxHp
-        const xfPlanned = xfMales.some(({ g }) => {
-            const item = xiangfuItemOf(active.hand.length - g.hand.length)
-            return xiangfuItemWanted(item, xfWounded) && !(active.xiangfuUsed ?? []).includes(item)
-        })
-        if (xfPlanned && active.hand.length > 0) {
-            offer('skill:liulanzhi_xiangfu', 42, ['value'],
+        const xfUsed = xfTurnUsed
+        // 与 ai-respond-targets 的选目标顺序一致：先筛掉「换到也接不上」的男性（手里已有杀时再换杀、
+        // 没杀时换酒都是白换），再按兑现价值挑，多个同分时优先手牌多的。
+        const xfHasSlash = slashesInHand.length > 0
+        const xfPick = xfOpposite
+            .map(({ g, index }) => ({ g, index, item: xiangfuItemOf(active.hand.length - g.hand.length) }))
+            .filter(({ item }) => xiangfuItemWanted(item, xfWounded) && !xfUsed.includes(item)
+                && xiangfuItemUsable(item, xfHasSlash, canAttack, slashFoes.length > 0, xfWounded))
+            .map((c) => {
+                const ally = alliesButSelf.some(({ index }) => index === c.index)
+                // 相赴换来的是不耗手牌的基本牌：桃按已损体力计价（1 血时近似保命牌）；
+                // 酒只有在和队友换牌（不把牌递给敌人）且手上有杀可接时才按普通酒收益再补一份“不占手牌”；
+                // 其余情况维持低优先兜底，避免把稳定装备/铁索的节奏让给一次换牌。
+                let score = 46
+                if (c.item === 4) score = 76 + Math.min(3, active.maxHp - active.hp) * 10
+                else if (c.item === 2 && ally) score = BASE_SCORE.wine + 60 + tempo.burst + 130
+                else if (c.item === 1) score = BASE_SCORE.slash + 20
+                return { ...c, score }
+            })
+            .sort((a, b) => b.score - a.score || b.g.hand.length - a.g.hand.length || a.index - b.index)[0]
+        if (xfPick && active.hand.length > 0) {
+            offer('skill:liulanzhi_xiangfu', xfPick.score, ['value'],
                 () => useSkill('liulanzhi_xiangfu'), skillAction('liulanzhi_xiangfu'))
         }
     }

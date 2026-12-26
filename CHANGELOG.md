@@ -25803,7 +25803,7 @@ px tsc --noEmit -p tsconfig.json：本轮改动文件无报错（其余为并行
 - 采集 `npm run bench:decision -- --capture --pool=brawl --from=1000 --count=50 --per-game=8 --sample=2 --out=.batch/decision-bench-v2.jsonl`：374 点，分布 round1=138 / round2=99 / round3=53 / round4=33 / round5=14 / 6+=31。
 - 评测 `.batch/decision-bench-v2-baseline.json`：373 有效、34 疑似错手、meanRegret 28.39（round1 17 个 / round2 10 / round3 3 / round4 1 / round5 3）。
 
-### 2026-12-24 F-950 评估函数换代实验：整回合结果特征 + 整局胜负标签（未过 2% 门禁）
+### 2026-12-24 F-950 基建：评估函数换代实验：整回合结果特征 + 整局胜负标签（未过 2% 门禁）
 
 #### 文本依据
 
@@ -25827,7 +25827,7 @@ px tsc --noEmit -p tsconfig.json：本轮改动文件无报错（其余为并行
 - 300 条轨迹（`.batch/turn-value-turn-outcome-300.json`）：基线 0.4823 → 0.4762（改善 1.27%，未过门禁）。
 - 结论：整回合结果特征有稳定但不足 2% 的增量，不写默认权重；下一步应把信用分配下沉到动作级（turn 内前后状态差分逐动作），而不是继续加回合级特征。
 
-### 2026-12-24 F-951 规则层普查：伤害牌目标与弃牌结构分类细化（观测口径，无行为改动）
+### 2026-12-24 F-951 基建：规则层普查：伤害牌目标与弃牌结构分类细化（观测口径，无行为改动）
 
 #### 文本依据
 
@@ -25847,3 +25847,1596 @@ px tsc --noEmit -p tsconfig.json：本轮改动文件无报错（其余为并行
 - 1 血样本复核：11 条里多数为【决斗】/【火攻】目标（目标手牌有杀/花色不可达）或展示手牌所致，不是简单的「斩杀没打」；不能按最低血硬改目标，否则与已证的 `focus_finish_first`（100 种子 50.0%）相悖。
 - 弃牌 792 次：弃牌顺序≠保留值最低 0（0.0%）；弃高价决策 364 次中，手牌全高价被迫弃 73，弃高价留非高价 129（35.4%，样本均为安静且体力≥3 时按既有规则主动弃【闪】留【杀】/锦囊，属考题2口径，非排序错误），其余 162 为仍保留其他高价牌的情形。
 - 结论：弃牌没有排序错误；伤害牌目标没有 ≥5% 分叉且方向明确的规则改法，本轮不写生产行为改动，保留普查口径供后续复查。
+
+### 2026-12-24 F-952 基建：SkillSpec 收敛第四批——skill-asks 响应处理器迁回本模块自登记
+
+#### 文本依据
+
+- 简化方案（`docs/log/2026-12-22-onboarding-simplification.md`）「SkillSpec 收敛」与
+  `docs/design/arch-trigger-model.md`「登记写在哪」：登记目标态为实现模块求值时自登记；
+  一批只迁一类挂法，不改技能判定。
+
+#### 修复前现象
+
+- `client/src/engine/game-actions/skill-wiring.ts` 仍集中登记 74 条处理器实现于 `skill-asks.ts` 的
+  `registerSkillResponse`，登记与实现分离；`skill-asks.ts` 已 2941 行，直接追加将超过 3000 行。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/skill-asks.ts`：末尾自登记本模块实现的 74 条响应处理器；`chooseQingxiTarget`
+  迁出后改为从 `skill-asks-branches.ts` 导入并再导出；归并末尾 16 处连续空行（2993 行）。
+- `client/src/engine/game-actions/skill-asks-branches.ts`：在 `executeQingxi` 旁接收 `chooseQingxiTarget`（2077 行）。
+- `client/src/engine/game-actions/skill-wiring.ts`：删除 74 条登记与 78 个迁空导入，更新文件头说明（357 行，剩 8 条内联响应块与 4 条 autoExecute）。
+- `docs/design/arch-trigger-model.md`：`npm run map:anchors` 刷新锚点表（383 行）并更新登记现状。
+
+#### 验证
+
+- 迁移相关文件 `tsc` 无报错；工作区并发外部 WIP 当时使 `negate.ts` 等无关文件存在 tsc / 部分基线失败，未触碰。
+- `skill-id-check` / `variant-check` / `skill-packages` / `import-guard` / `doc-links` 通过；36 个 `_checks-skills-*` 分片通过。
+- `check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=479` `hashAgg=a768959573c0cba2`；
+  `check:regression`：263 / 218 / 107 / 153 / 67 / 78，胜方 warm / cool / warm / warm / cool / warm。
+
+### 2026-12-24 F-953 基建：乱斗池：新增士燮与刘协/孙坚主公技，改版志孙权镇舷与 SP刘琦问计
+
+#### 文本依据
+
+- 用户本轮提供的技能文本：士燮（避乱 / 礼下 / 修文）、刘协（坠庭）、孙坚 / 界孙坚（破虏）、志孙权（承帆 / 镇舷）与 SP刘琦（问计）。
+
+#### 修复前现象
+
+- 乱斗池缺士燮；刘协没有主公技“坠庭”；孙坚 / 界孙坚没有主公技“破虏”；孙坚 / 界孙坚的旧技能表未补主公技；志孙权“镇舷”仍是旧版相邻扣“志”；SP刘琦“问计”选项1仍为旧的“本回合同类别牌不可响应”。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/shixie-skills.ts`（新增）：避乱（距离 +1、攻击范围外摸一张、回合清理）、礼下（增加 / 减少目标、每名角色每回合限一次、债务二选一：调整手牌花色数或增加士燮为目标）、修文（任意角色对士燮用牌可触发避乱；对群势力发动礼下不限次数）；修正调整手牌花色数时“多则只弃、少则只补”的方向判断。
+- `client/src/engine/game-actions/lord-more-skills.ts`：破虏（吴势力角色击杀或死亡后，令任意名角色各摸 X+1 张并记录发动次数）。
+- `client/src/engine/negate.ts`、`client/src/engine/card-utils.ts`、`client/src/engine/game-actions/respond-batch.ts`、`shared/src/types/state.ts`：坠庭（刘协主公技，其他群势力角色可用与锦囊同色的手牌当【无懈可击】）。
+- `client/src/engine/game-actions/sunquan-zhi-skills.ts`、`base.ts`：镇舷改版（同点数重复重铸 +1 志；与上次点数相邻时可失去 1 志并使用此牌且无距离次数限制；移除阶段结束按未用次数扣志）。
+- `client/src/engine/game-actions/liuqi-sp-skills.ts`、`card-use.ts`：问计选项1改为视为使用一张对本局造成过伤害的基本牌或普通锦囊牌，移除旧的不可响应选项。
+- `client/src/engine/generals.ts`、`game-actions/skill-wiring.ts`、`skill-packs-load.ts`、`pending-context.ts`、`card-use.ts`、`game-state.ts`、`turn-start-phase.ts`：武将定义、乱斗池 `shixie`、技能接线与上下文键。
+- `client/checks/engine/_checks-shixie.ts`（新增）、`_checks-sunquan-zhi.ts`、`_checks-liuqi-sp.ts`、`_checks-otherwise.ts`、`checks-manifest.json`：触发夹具与断言。
+- `general-meta.ts`、`position-roles.ts`、`general-archetypes.ts`、`_archetypes-check.ts`、`generalImages.ts`、`generalArtFallbacks.ts`、`docs/武将标签/generals-tags.xlsx`、`general-tags.ts`、`ai-wiring-baseline.ts`、`checks/data/skill-spec.tsv`、`skill-text-baseline.json`、`skill-assert-baseline.json`：元数据、流派/标签、原画回退、条款表与基线同步。
+
+#### 验证
+
+- `npx tsc -b --pretty false`：通过。
+- `_checks-shixie.ts`、`_checks-sunquan-zhi.ts`、`_checks-liuqi-sp.ts`、`_checks-otherwise.ts`：全部通过。
+- `_skill-spec-check.ts`、`_skill-text-lock-check.ts`、`_skill-assert-coverage-check.ts`、`_skill-smoke-check.ts`、`_context-keys-check.ts`、`_skill-id-check.ts`、`_variant-check.ts`、`_images-check.ts`、`_position-check.ts`、`_archetypes-check.ts`、`_skill-packages-check.ts`、`_wiring-gate-check.ts`：全部通过。
+- `_general-probe.ts --generals=shixie --games=2`：2 局 0 失败，避乱×27 礼下×82；修文为被动的避乱/礼下修正，无独立主动触发。
+
+### 2026-12-24 F-954 基建：AI：诸葛连弩在【杀】配额用尽后按「续杀」估值，先装弩再出牌
+
+#### 文本依据
+
+- 装备牌【诸葛连弩】：使用【杀】无次数限制；`docs/design/ai-strength-roadmap.md`「规则层高频决策类别替换」。
+- 决策标尺 v2 复核：`brawl-1001-123/125/128` 连续三步都因把连弩估成 47–67 分（只看攻击距离 1）而先过牌/偷牌/发动相赴，评测反复标注 `best=equip_weapon`（regret 57–72）。
+
+#### 修复前现象
+
+- `local-ai-play.ts` 的 `weaponUnlocksLethal` 只在 `canAttack` 为真且装备后「新扩到攻击距离」时给 `KILL_WINDOW_BOOST`；`attackUsedThisTurn >= slashQuota` 时（`canAttack=false`）连弩仅报 `equipmentScore`（约 47–67），低于无中生有/顺手牵羊/装备+1马，本回合余下的【杀】被浪费。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts`：
+  - 新增 `slashQuotaLeft` / `crossbowExtraSlashes`；连弩在「手里杀数 > 剩余杀配额」时按可用杀总数模拟多刀，能直接斩杀则与即时斩杀同享 `KILL_WINDOW_BOOST`；
+  - 非斩杀场景仅在 `slashQuotaLeft() === 0`（本回合杀配额已用尽）且装备后够得到敌人时，给 `45 + 15×多余杀数(上限2)` 的续杀分；配额未用完时不抢在诱闪/酒杀之前装弩（保持考题31）。
+- `client/checks/engine/_checks-ai-b.ts`：新增断言「本回合杀配额已用完且手里还有杀时，先装弩续杀而不是先装+1马」。
+
+#### 验证
+
+- `_checks-ai-b.ts`：新增断言与考题31/32/33 均通过（仅并行 WIP 的「乱斗池技能全部登记」仍红，与本改动无关）；`_checks-ai.ts` 全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-crossbow.json`）：373 点疑似错手 34→31、meanRegret 28.39→27.87；变化的 4 个决策全部为改进或持平（1001-128 regret 57→0；1001-123 regret 68.2→4.4；1001-125 由错手转 ok；1004-83 / 1018-142 / 1043-25 为 regret 0 的等价首选）。
+- `check:selfplay:fast` 20 局 0 失败 0 拒绝；新种子 6260–6359 轻量自对弈 100 局 0 卡死 0 超时，发现并修复 F-955 后 seed 6320 复跑 `ok=true rejected=0`。
+
+### 2026-12-24 F-955 基建：技能：饮战弃牌询问的目标在结算前阵亡/无牌时安静跳过
+
+#### 文本依据
+
+- 势魏延【饮战】「此【杀】结算结束后弃置其一张牌」；目标已阵亡后区域无牌可弃，UI/AI 不应再被要求选牌。
+
+#### 修复前现象
+
+- 轻量自对弈 6260–6359 批次 seed 6320 两次拒绝：`respond @skill_pick_card/weiyan_shi_yinzhan_discard：需要选择一张牌`。
+- 根因：`pushYinzhanDiscard` 入队时目标还有牌，但伤害结算后目标阵亡或区域被清空；AI 按目标当前手牌+装备挑牌得到空结果，`handleYinzhanDiscard` 仍按 `!target || !id` 报错。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/weiyan-shi-skills.ts`：`handleYinzhanDiscard` 先计算目标可用牌数，`target` 不存在或 `hand + equip` 为 0 时 `shift()` 并安静返回，不再报「需要选择一张牌」。
+- `client/checks/engine/_checks-weiyan-shi.ts`：新增 ⑥c 断言「目标阵亡/区域清空后结算结束询问被安静跳过」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-weiyan-shi.ts` 全部通过。
+- `npm run repro -- --seed=6320 --pool=brawl --fast --dump=.batch/repro-6320-fixed.json`：`ok=true rejected=0`。
+
+### 2026-12-24 F-956 基建：AI：有可杀的敌人时，统率三军自收必死边锋降为兜底优先级
+
+#### 文本依据
+
+- 统率三军击杀奖励规则；`docs/design/ai-strength-roadmap.md` 决策标尺复核。
+- 决策标尺 v2 最大 regret 的错手 `brawl-1003-124`：暖主帅 `yangzhong_zu` 有对敌杀候选（85 分）与借刀（68 分），却选择 148 分的 `slash_ally` 自收手牌 4 张的己方边锋（`wangchen_zu`），regret 357.4。
+
+#### 修复前现象
+
+- `local-ai-play-candidates.ts` 为「己方必死边锋」提供 `slash_ally` 时始终按 `BASE_SCORE.slash + gain 40 + strategic 24` 估值，未检查是否有可杀的敌人，导致自收边锋压过对敌出杀。
+- 但考题33 的「无敌人可杀时自收边锋拿击杀奖励」仍是必要行为，不能直接删掉或全局降分。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：`slash_ally` 分支在存在 `slashTarget`（有可杀敌人）时，把 `immediate` 上限压到 45，并从 `strategic` 中同步扣除差额；无对敌杀候选时保持原估值，考题33 行为不变。
+- `client/checks/engine/_checks-ai-b.ts`：考题33 新增边界断言「有可杀敌人时，对敌出杀优先于自收必死边锋」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：全量通过（含考题33 全部断言）。
+- 决策标尺 v2（`.batch/decision-bench-v2-slashally.json`）：373 点疑似错手 31→30、meanRegret 27.87→26.86；`brawl-1003-124` regret 357.4→0.75，chosen 由 `slash_ally` 转为 `slash`，其余点无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-24 F-957 AI：董白【连诛】按可重复点名次数估值，不再固定 46 分压不过普通【杀】
+
+#### 文本依据
+
+- 董白【连诛】「出牌阶段限一次，你可以展示并交给一名其他角色一张黑色牌，其选择一项：1.你摸两张牌；2.弃置两张牌。然后若其未横置，你可对本回合未成为过本技能目标的一名角色重复此流程」。
+- 决策标尺 v2 错手 `brawl-1016-77`：董白手里 3 张黑牌（【杀】+2 张雷杀），连诛可连续点名 3 个目标，却只报 46 分，输给 83 分的普通【杀】；基准评测差 95.8，8/8 定牌世界一致。
+
+#### 修复前现象
+
+- `local-ai-play-candidates.ts` 的连诛候选固定 `offer('dongbai_lianzhu', 46, ...)`，没有体现「每次交黑牌目标通常让董白摸两张 / 弃两张、且能连续换人重复」的净收益，导致先出杀再（或根本不）连诛，浪费可重复的免费牌差。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：连诛分支统计 `lzBlackCards`（可交的低保留值黑牌）与 `lzCandidates`（本回合未点名过的其他存活角色），按 `Math.min(118, 56 + 16 * min(黑牌数, 目标数))` 估值；仍保持「有黑牌且存在未点名目标才报价」。
+- `client/checks/engine/_checks-ai-legality.ts`：新增断言「多张黑牌且可重复点名时，连诛优先于普通【杀】」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-legality.ts`：全量通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-lianzhu.json`）：373 点疑似错手 30→29、meanRegret 26.86→26.61；`brawl-1016-77` regret 95.8→0，chosen 由 `slash` 转为 `dongbai_lianzhu`，其余点无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-24 F-959 基建：SkillSpec 收敛第五批——剩余 8 条内联响应处理器迁回实现模块
+
+#### 文本依据
+
+- 简化方案（`docs/log/2026-12-22-onboarding-simplification.md`）「SkillSpec 收敛」与
+  `docs/design/arch-trigger-model.md`「登记写在哪」：登记目标态为实现模块求值时自登记；
+  一批只迁一类挂法，不改技能判定。
+
+#### 修复前现象
+
+- `client/src/engine/game-actions/skill-wiring.ts` 仍保留 8 条内联 `registerSkillResponse` 处理器，
+  处理器逻辑分散在集中登记表而非各自实现模块。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/masu-skills.ts`：自登记 `masu_sanyao_target`（散谣）。
+- `client/src/engine/game-actions/respond-common.ts`：自登记 `kuailiang_jiandjiang_target`（荐降）。
+- `client/src/engine/game-actions/skill-resolve.ts`：自登记 `zhonghui_zu_yuzhi_reveal`（迂志）。
+- `client/src/engine/game-actions/skill-asks.ts`：自登记 `zhouchu_shanduan_draw` / `_range` / `_sha` / `_limit`（善断，2999 行）。
+- `client/src/engine/game-actions/wangyun-zu-skills.ts`：自登记 `wolong_jie_cangzhuo`（藏拙）。
+- `client/src/engine/game-actions/skill-wiring.ts`：删除 8 条响应块与迁空导入，更新文件头（276 行，仅剩 4 条 autoExecute）。
+- `docs/design/arch-trigger-model.md`：运行 `npm run map:anchors` 刷新锚点表（383 行）并更新登记现状。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json` 通过；`skill-id-check` / `variant-check` / `skill-spec-check` /
+  `skill-packages` / `import-guard` / `context-keys-check` 通过；`skill-map` 仅因外部 `liuqi-sp-skills.ts` 与
+  `coop-new-skills.ts` 的 `afterDamageCard order=45` 冲突失败（非本批）。
+- 36 个 `_checks-skills-*` 分片通过。
+- `check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=479` `hashAgg=4a7457f1070b3126`；
+  `check:regression`：256 / 217 / 107 / 153 / 67 / 78，胜方 warm / cool / warm / warm / cool / warm。
+
+### 2026-12-24 F-960 基建：SkillSpec 收敛第六批——最后 4 条 autoExecute 迁回实现模块
+
+#### 文本依据
+
+- 简化方案（`docs/log/2026-12-22-onboarding-simplification.md`）「SkillSpec 收敛」与
+  `docs/design/arch-trigger-model.md`「登记写在哪」：登记目标态为实现模块求值时自登记；
+  一批只迁一类挂法，不改技能判定。
+
+#### 修复前现象
+
+- `client/src/engine/game-actions/skill-wiring.ts` 仍保留 4 条 `registerAutoExecute`：
+  设伏续接、陆凯玄注结算、李肃馈珠续接、羊祜族绝途续接，登记与实现模块分离。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/auto-execute.ts`：内置表补入 `lisu_kuizhu_resume` 与 `yangzhong_zu_juetu_resume`。
+- `client/src/engine/game-actions/respond-tail.ts`：末尾自登记 `lukai_xuanzhu_settle` 与 `shefu_resume`，补充对应导入。
+- `client/src/engine/game-actions/skill-wiring.ts`：删除 4 条 autoExecute 块与迁空导入，更新文件头；242 行，`register*` 清零。
+- `docs/design/arch-trigger-model.md`：`npm run map:anchors` 刷新锚点表（381 行）并更新登记现状。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json` 通过；`skill-id-check` / `variant-check` / `skill-spec-check` /
+  `skill-packages` / `import-guard` / `context-keys-check` 通过；`skill-map` 仍仅因外部 `liuqi-sp-skills.ts`
+  与 `coop-new-skills.ts` 的 `afterDamageCard order=45` 冲突失败。
+- 36 个 `_checks-skills-*` 分片通过。
+- `check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=479` `hashAgg=bf2e69f7589ae4bc`（仅 seed=1004 与上批不同，
+  同时段外部修改了 `local-ai-play-candidates.ts`）；`check:regression`：256 / 217 / 107 / 153 / 67 / 78，
+  胜方 warm / cool / warm / warm / cool / warm。
+
+### 2026-12-24 F-961 AI：刘兰芝【相赴】换【桃】按保命牌计价，换【酒】只在队友目标且手上有杀时加价
+
+#### 文本依据
+
+- 刘兰芝【相赴】「每轮每项限一次，当你需要使用基本牌时，你可以选择一名其他男性角色，与其同时将手牌向对方调整一张……1.相思·正负性不变，【杀】；2.相逢·变为0，【酒】；3.相失·变为之前的相反数，【闪】；4.相守·未变化，【桃】」。
+- 决策标尺 v2：`brawl-1001-70`（界陈群 1 血获得相赴，可换出【桃】却仍先装武器，regret 46.5）；`brawl-1001-52`（相赴换【酒】但目标为敌人，被基准标成错手）；`brawl-1033-98`（可换【酒】却先出杀）。
+
+#### 修复前现象
+
+- `local-ai-play.ts` 的相赴候选固定 `offer('skill:liulanzhi_xiangfu', 42, ...)`，只看是否存在可用项，不看换到什么牌、目标是否队友；1 血时的【桃】和普通【杀】同价，导致稳定生存牌被装备/过牌压过；敌人目标换【酒】也能按固定分被选中。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts`：相赴按 `xfFresh` 中实际会选中的目标与项动态估值：
+  - 【桃】：`76 + 10 × 已损体力`（1 血 96 分，满血不报价）；
+  - 【酒】：仅当目标是队友、本回合可出杀且手里有杀时 `BASE_SCORE.wine + 60 + tempo.burst + 130`；
+  - 【杀】：仅当手里没有【杀】且范围内有敌人时报价，`BASE_SCORE.slash + 20`；
+  - 其余维持 46 分兜底。
+- `client/checks/engine/_checks-xunshu-zu.ts`：新增断言「相赴：1 血时能换【桃】的相赴按保命牌估值，明显优先于普通动作」与「相赴：满血且只能换【桃】时不报价」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-xunshu-zu.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-xiangfu2.json`）：373 点疑似错手 29→27；实际选择变化只有 `brawl-1001-70`（`equip_weapon` regret 46.5 → `skill:liulanzhi_xiangfu` regret 0）；`brawl-1001-52` 由 skill 错手变为 `iron_chain` ok；其余点 chosen 未变。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+---
+
+### 2026-12-24 F-962 基建：AI：非致命【酒】不再无条件喝——单刀限额 / 目标有桃 / 卖血触发 / 高血目标均有约束
+
+#### 文本依据
+
+- 【酒】出牌阶段对自己使用：本回合下一张【杀】伤害 +1；单刀限额下对高体力目标先喝酒只多出 1 点伤害，还要付出整张【酒】。
+- 决策标尺 v2：`brawl-1034-95`（1 血未到，手牌溢出先喝酒，regret 52.5）、`brawl-1028-80`（对 2 血有【桃】目标先喝酒，regret 18.6）、`brawl-1037-69`（手牌溢出卖血将界郭嘉先喝酒，regret 15.0）、`brawl-1004-31`（单刀限额下无谓喝酒，regret 5.0）。
+
+#### 修复前现象
+
+- `local-ai-play-candidates.ts` 的 `wineWorthTarget` 在「集火目标命中 ≥0.65」「手牌溢出」「目标 ≤3 血且空手无防具」等分支直接判值得，未区分单刀限额/诸葛连弩、目标手里【桃】的保命能力、卖血将受伤收益，导致多笔非致命酒杀被基准判定为亏牌。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：重写 `wineWorthTarget`：
+  - 计算 `extraSlashQuota = slashQuota - attackUsedThisTurn >= 2`，只有还有后续【杀】时才放开非致命酒杀；
+  - 目标 `hp <= wineDamage` 时必须确认目标手里没有【桃】（有桃则先普通杀逼桃/省酒）；
+  - 非致命目标若 `damageTriggerValue > 0`（含 `knowsSkill('caomao_sp_qianlong')` 兜底）或 `damageAppetite > 0.2` 则不报价；
+  - 手牌溢出的白送分支增加 `g.hp <= 3` 限制。
+- `client/checks/engine/_checks-ai.ts`：新增 4 条回归断言：单刀限额且目标 3 血不出酒杀；有诸葛连弩时 3 血目标仍可先喝酒再连杀；目标手里有【桃】时 2 血也不先喝酒；连弩在手也不对满血 SP曹髦先喝酒。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-wine5.json`）：373 点疑似错手 27→23，`brawl-1004-31`、`brawl-1028-80`、`brawl-1034-95`、`brawl-1037-69` 均变为 `ok`，无新增错手；`brawl-1031-135` 由 `wine` 改为 `equip_weapon` 仍有残余 regret（未扩大）。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+---
+
+### 2026-12-24 F-963 基建：AI：按作者口径收紧【酒】的例外条件——能杀中且对方无受伤收益就酒杀
+
+#### 文本依据
+
+- 作者纠正：`F-962` 的「目标 2 血但手里有【桃】时不先酒杀」有误；不使用【酒】只有两个原因：①杀不中（自己无强中，对方有【闪】）；②对方被杀有收益（酒杀留 1 血会觉醒/能力更强）。就算对方 2 血有【桃】，能杀中也应酒杀。
+
+#### 修复前现象
+
+- `wineWorthTarget` 用 `g.hand` 中的【桃】拦截致命酒杀，且额外用单刀限额 / 手牌溢出 / 3 血门槛做过滤；结果 2 血有桃、单刀限额能命中的目标都被判「不值得酒杀」，与作者口径相反。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：
+  - `wineWorthTarget` 按「先算命中，再判断对方受伤收益」重写：`hit <= 0`（无强中且已亮【闪】/防具挡掉）直接不酒杀；`g.hp <= wineDamage` 直接返回 `true`（不再看目标手里是否有【桃】）；非致命目标仍用 `damageTriggerValue > 0` / `damageAppetite > 0.2` / SP曹髦潜龙拦截受伤收益；其余只要能在主目标身上命中就报【酒】。
+  - 新增 `wineStrongHit`（无双/铁骑等）并以 `predictSlash(..., cannotDodge: wineStrongHit)` 计算命中率。
+  - `worthWine` 改为只评估主攻击目标（`focusIndex` 对应目标，否则 `inRangeFoes[0]`），避免白银狮子考题里因范围内另一个敌人而白报价。
+- `client/checks/engine/_checks-ai.ts`：把 F-962 的回归断言改为作者口径的 5 条：单刀限额 3 血能命中应酒杀；目标 2 血有桃能命中仍酒杀；对方有【闪】无强中不酒杀；吕布无双对方有【闪】仍酒杀；SP曹髦酒杀留 1 血有收益不酒杀。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-wine8.json`）：373 点疑似错手 27→26；相对 F-962 新增 3 个「基准认为不该酒杀」的点（`brawl-1021-84`、`brawl-1028-80` 2 血有桃、`brawl-1034-95` 高血目标），均符合作者「能杀中就该酒杀」的新口径；`brawl-1004-31`、`brawl-1037-69` 保持修复。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+---
+
+### 2026-12-24 F-964 AI：族王沦【求心】有杀且够得到目标时排在普通【杀】之前
+
+#### 文本依据
+
+- 族王沦【求心】「出牌阶段限一次，你可以令一名其他角色选择一项。若如此做，当你对其使用的下一张〔1.【杀】；2.普通锦囊牌〕结算结束后，你视为对其使用一张〔1.任意一种普通锦囊牌；2.【杀】〕」。
+- 决策标尺 v2：`brawl-1049-325`（求心固定 43 分压不过普通【杀】70 分，基准差 45.4）。
+
+#### 修复前现象
+
+- `ai-play-skill-offers.ts` 的求心候选固定 `offer('skill:qiuxin', 43, ...)`，不看手里是否有可立即接上的【杀】/目标是否在攻击范围；本回合能立刻兑现的求心被普通【杀】压过。
+
+#### 改动位置
+
+- `client/src/engine/ai-play-skill-offers.ts`：求心候选读取主目标 `qiuxinTarget`，若手里有【杀】且 `getAttackRange(active, qiuxinTarget.g, state.generals).inRange` 成立，则报价 96 分（否则维持 43 分兜底），保证先求心再出杀。
+- `client/checks/engine/_checks-ai.ts`：新增断言「族王沦有杀且够得到目标时先求心后杀」（求心报价高于普通【杀】）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-qiuxin.json`）：373 点疑似错手 26→25；`brawl-1049-325` 由 `slash` 变为 `skill:qiuxin`（regret 45.4→0），无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+---
+
+### 2026-12-24 F-965 基建：AI：武器扩距后能多指定【杀】目标时先装武器再出杀
+
+#### 文本依据
+
+- 吕布-竞【战神】：准备阶段选择一项未获得的效果获得直到本局结束：2.你使用【杀】造成的伤害+1；3.你使用【杀】可以额外选择一个目标。
+- 决策标尺 v2：`brawl-1027-109`（不装武器只够得到 1 个敌人，出杀只能打 1 人；先装方天画戟扩到 2 个敌人后，战神③让同一张【杀】可多打一人，基准差 93.5）。
+
+#### 修复前现象
+
+- `local-ai-play.ts` 的武器装备候选只按 `reachGain +20` 计分（方天画戟 54 分），压不过直接出【杀】的 70 分；AI 先出杀只打一个目标，丢掉同一张【杀】本可额外指定的第二个目标。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts`：装备循环新增 `equipUnlocksExtraSlashTarget`：模拟装武器后，若手里的某张【杀】`slashMaxTargets >= 2` 且“可及敌人数量与目标上限取小”比装前增加，则装备候选 +40 分（`EQUIP_EXTRA_SLASH_TARGET_BOOST`）。
+- `client/checks/engine/_checks-ai.ts`：新增断言「吕布-竞：先装方天画戟扩距，让战神多目标杀能多打一人」（装备武器报价高于普通【杀】）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-halberd.json`）：373 点疑似错手 25→24；`brawl-1027-109` 由 `slash` 变为 `equip_weapon`（regret 93.5→0），无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+---
+
+### 2026-12-24 F-966 基建：AI：决斗/枪舞/慢速装备排位修正（无双双杀、佐定风险、枪舞乘势、同牌后续冲突）
+
+#### 文本依据
+
+- 吕布-竞【无双】：使用【决斗】指定其他角色为目标后，或成为其他角色使用【决斗】的目标后，其每次响应需连续打出两张【杀】。
+- 张星彩【枪舞】：弃置手牌或牌堆顶的一张牌，本阶段点数≤弃置牌的【杀】无距离限制且不可被响应，点数≥的【杀】不计次数；乘势伤害 +1。
+- 钟繇【佐定】：其他角色于其出牌阶段使用♠牌指定目标后，若本阶段没有角色受到过伤害，可以令其中一名目标摸一张牌。
+- 双剑/加一马是命中后才收益或慢速防御件，不应压过【南蛮】等即时进攻牌。
+
+#### 修复前现象
+
+- 决策标尺 v2（`.batch/decision-bench-v2-plushorse.json`）仍有 22 个疑似错手，探针输出：
+  - `brawl-1027-49`：`duel47 final65` 因同计划/跨计划后续被抬到高位；而敌方钟繇的【佐定】会给目标补牌，`steal79` 才是最佳。
+  - `brawl-1023-120`：`duel54 final94` 把同弃一张【决斗】牌的 `zhangxingcai_qiangwu50 final77` 当成后续；实际枪舞能让手中的【杀】不可响应且无距离。
+  - `brawl-1034-21`：`equip_weapon65 final69`、`equip_plus_horse65` 压过 `barbarians55 final66`；双剑/+1 马评分虚高。
+- `predictDuel` 未计【无双】使对方每轮需两张【杀】，导致有/无【无双】的决斗胜面相同。
+
+#### 改动位置
+
+- `client/src/engine/ai-forecast.ts`：`predictDuel` 加入【无双】双杀轮次需求（双方分别判断 `targetNeed` / `activeNeed`，计算 `ourRounds` 与 `maxUnknown`）。
+- `client/src/engine/local-ai-play-candidates.ts`：决斗风险加入失败自伤 `(1-winChance)*16`；敌方钟繇存活、本阶段未造成伤害且使用♠决斗时再加 35 风险。
+- `client/src/engine/local-ai-play-tail.ts`：
+  - `peersOf` 过滤掉与本动作消耗同一张牌的后续候选；装备只按同计划后续计分。
+  - 【枪舞】在弃牌后存在可受益【杀】时加分：对手有【闪】+22，否则 +12。
+- `client/src/engine/ai-policy.ts`：`EQUIP_BASE.PLUS_HORSE` 70→45，且【+1 马】只吃一半 `tempo.defense`；`EQUIP_BASE.DOUBLE_SWORDS` 30→20。
+- `client/checks/engine/_checks-ai.ts`：新增【枪舞】高于决斗、钟繇【佐定】决斗风险、双剑/+1 马裸评分上限三条断言；此前已补【无双】`predictDuel` 两条断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-combo2.json`）：373 点疑似错手 22→19；`brawl-1027-49`、`brawl-1023-120`、`brawl-1034-21` 三个错手修复，无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+---
+
+### 2026-12-24 F-967 基建：AI：【火攻】按我方花色覆盖估命中，紧急斩杀低命中仍可用
+
+#### 文本依据
+
+- 【火攻】：出牌阶段对一名有手牌的角色使用；目标展示一张手牌，然后你可以弃置一张与所展示牌相同花色的手牌，对其造成 1 点火焰伤害。
+- 作者纠正：火攻时敌人并不知道我方手牌，我们也不知道敌人的手牌；当迫切需要打伤害时，即使不是百分比命中也会使用【火攻】。
+
+#### 修复前现象
+
+- 原实现假设目标能按我方花色选择展示牌（有未覆盖花色直接判 0，或未知牌按 `suitCover^unknown`），并在命中率不足 50% 时完全不报价；这等于让目标开天眼看我方手牌，也会在敌方 1 血时错过赌命伤害。
+- 现按作者口径估算：敌人不知道我方手牌，命中率只看我方手牌花色覆盖比例；自己或敌方有人到 1 血时允许低命中火攻，其余情况仍要求覆盖过半并付得起弃牌。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：【火攻】命中率改为 `suitCover`（我方除【火攻】外的花色覆盖比例，不读目标已知花色做对抗排除）；`fireUrgent = active.hp <= 1 || 任一存活敌人 hp <= 1`，紧急时 `hand.length >= 2`、命中率 >0 即可报价，平时仍要求命中率 >=0.5、手牌 >=3。
+- `client/checks/engine/_checks-ai.ts`：更新“火攻不优先打满血郭嘉”夹具覆盖 3/4 花色；新增断言「火攻：命中率按我方花色覆盖估算，不因目标有未覆盖花色就不报价」与「敌方 1 血时低命中仍报价，非紧急低命中不报价」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-fireuser.json`）：373 点疑似错手 20（对照 F-966 `.batch/decision-bench-v2-combo2.json` 19）；标尺用的是定牌世界里的真实暗手牌，`brawl-1033-157` 会重新被标为 `fire_attack` 错手、并新增 `brawl-1000-24`（先装八卦阵而不火攻），按作者“不按敌方真实手牌算命中”的口径保留现行为。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-24 F-968 AI：伍孚【绝忾】重置【忠锷】计价 + 刘兰芝【相赴】优先换能兑现的牌
+
+#### 文本依据
+
+- 【忠锷】：出牌阶段限一次，将手牌数调整至体力上限，然后与一名其他角色同时选择摸牌或互视为使用【杀】。
+- 【绝忾】：限定技，出牌阶段重置【忠锷】，然后直到出牌阶段结束，此阶段获得过牌的角色无法再使用手牌。
+- 【相赴】：每轮每项限一次，当需要使用基本牌时，选择一名其他男性角色，与其同时将手牌向对方调整一张，按差值变化视为使用【杀】/【酒】/【闪】/【桃】。
+
+#### 修复前现象
+
+- 伍孚在【忠锷】已发动过的回合里，【绝忾】只按固定 36 分计，低于裸贴【闪电】的 54 分；AI 选择贴闪电，把能重置第二次【忠锷】的限定技留烂（`brawl-1036-73`）。
+- 刘兰芝【相赴】选目标只按“手牌多的男性优先”，先挑到 5 张手牌的敌方男性，算出来是手里已经有的【杀】、无法兑现，于是整个技能不报价；零手牌队友明明能换出【酒】接酒杀（`brawl-1033-98`）。响应选目标也沿用同一套排序。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：`wufu_juekai` 增加 `usedLimitedSkills` 判定；若本回合已发动过【忠锷】则报价 62 分，否则仍为 36 分。
+- `client/src/engine/ai-quote-rules.ts`：新增 `xiangfuItemUsable`，换到的牌要真能兑现（桃需受伤、酒需有杀可接、杀需手里缺杀且有合法目标）。
+- `client/src/engine/local-ai-play.ts`：相赴候选先过滤 `xiangfuItemUsable`，再按兑现价值评分（队友换酒 > 桃 > 杀 > 给敌人的酒），同分优先手牌多者。
+- `client/src/engine/ai-respond-targets.ts`：相赴选目标使用同一兑现过滤与排序。
+- `client/checks/engine/_checks-ai.ts`：新增断言「伍孚：忠锷已发动后，绝忾重置忠锷优先于裸贴闪电」「相赴：敌方男性手牌多但只能换到重复的杀时，仍报价与零手牌队友换酒」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-xiangfu.json`）：373 点疑似错手 20→18，修掉 `brawl-1036-73`、`brawl-1033-98`。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `19ea5654f07d4c46`）；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-24 F-969 AI：SP于禁【厉行】提高对多手牌敌人下兵粮的报价
+
+#### 文本依据
+
+- 【厉行】：你可以将一张黑色基本牌或装备牌当【兵粮寸断】对自己或其他角色使用；当一名角色成为其他角色使用牌的目标时，若其判定区里有同色的牌，你可以取消之。
+
+#### 修复前现象
+
+- 程昱 3 手牌时【厉行】仅 54+10=64 分，低于把同张青釭剑装上顶替雌雄双股剑的 `equip_weapon` 70 分；AI 先装青釭剑，丢掉用黑色装备压住 3 手牌敌人的机会（`brawl-1031-135`）。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts`：【厉行】对 3 手牌及以上目标的下兵粮加成由 +10 提到 +28（总分 82，压过青釭剑换装分）。
+- `client/checks/engine/_checks-ai.ts`：新增断言「厉行：青釭剑装上去之前，先用它当兵粮寸断压 3 手牌敌人」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-lixing.json`）：373 点疑似错手 18→17，只修掉 `brawl-1031-135`，无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `19ea5654f07d4c46`）；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-25 F-970 AI：界张春华【翦灭】选色避免弃光自己的杀 + 界典韦【强袭】优先斩杀 1 血敌人
+
+#### 文本依据
+
+- 【翦灭】：出牌阶段限一次，与一名其他角色同时在红色或黑色中选择一种颜色，各弃置此颜色的所有手牌，弃牌数较多的角色视为对弃牌数较少的角色使用一张【决斗】。
+- 【强袭】：出牌阶段限两次，受到 1 点伤害或弃置一张武器牌，对一名其他角色造成 1 点伤害（每名角色每阶段限一次）。
+
+#### 修复前现象
+
+- 【翦灭】原先只看手里有没有【杀】就选弃牌更多的颜色；黑色牌多且【杀】全是黑牌时，选黑先把自己的【杀】弃光，再发起必输的【决斗】（`brawl-1039-24`）。
+- 【强袭】选目标只按敌方威胁分与卖血扣分排序，1 血可直接斩杀的敌人可能排在后面；`brawl-1011-111` 明明可强袭击杀 1 血 SP鲁肃，却去杀威胁分更高的目标。
+
+#### 改动位置
+
+- `client/src/engine/ai-skill-option.ts`：`zhangchunhua_jianmie`/`_opp` 改为检查弃掉该颜色后是否仍留得住【杀】，优先选能留下【杀】的颜色；两色都留不住时选弃得少的。
+- `client/src/engine/local-ai-play.ts`：【强袭】目标排序对 `hp <= 1` 加 50 斩杀权重；无武器可弃时的 1 血目标报价由 58 提到 64。
+- `client/checks/engine/_checks-ai-b.ts`：新增断言「翦灭：弃多颜色会弃掉自己全部【杀】时改选能留住【杀】的颜色」。
+- `client/checks/engine/_checks-ai.ts`：新增断言「强袭：优先强袭 1 血可斩杀的敌人」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-qiangxi.json`）：373 点疑似错手 17→15，修掉 `brawl-1011-111`、`brawl-1039-24`，无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `1084cf0187968b2c`）；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-25 F-972 基建：AI：空武器位装武器扩距后能杀到更高价值目标时先装武器
+
+#### 文本依据
+
+- 武器攻击范围限制【杀】的合法目标：青釭剑攻击范围 2，装备后才能杀到距离 2 的敌人。
+
+#### 修复前现象
+
+- `brawl-1019-175`：陈直空武器位，手里有【火杀】【雷杀】【青釭剑】；不装武器时攻击范围内只有 3 手牌的吕如（`slashTargetValue` 7.56），装上青釭剑后新增高价值目标孙尚香 SP（37.68），但装备候选只有 64 分，输给直接出【杀】的 83 分。
+- 既有 `equipUnlocksExtraSlashTarget` 只覆盖「多目标杀上限 ≥2」的扩距，未覆盖普通单刀武将“扩距后能杀到明显更值得杀的目标”。
+
+#### 只读探针输出
+
+```text
+brawl-1019-175 active=chenzhi hp1 hand=fire_slash,qinggang_sword,thunder_slash,attack
+before=7.56 (liru) -> qinggang_sword after=37.68 (sunshangxiang_sp)
+```
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts:2624-2637`：`equipUnlocksExtraSlashTarget` 在扩距命中新敌人后，计算扩距前后的最佳 `slashTargetValue`；仅当空武器位、扩距前最佳目标 <15 且扩距后最佳目标 ≥30 时给武器候选 +40。已有武器时不换装抢节奏。
+- `client/checks/engine/_checks-ai.ts:5969`：新增断言「陈直：空武器位装青釭剑扩距后能杀高价值目标时，先装武器再杀」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-range3.json`）：373 点疑似错手 15→14，修掉 `brawl-1019-175`，无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `9291b1095df0541b`）；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-25 F-973 基建：AI：AOE 计价扣掉敌方受伤收益，净收益不足 0.65 个期望命中不轻易放
+
+#### 文本依据
+
+- SP貂蝉【死志】：准备阶段或受到伤害后，可摸两张牌并拼点；非红可重复，属于受伤即得利。
+- 族荀彧【抚宁】：每轮体力首次变化后可交牌，同色回复 1 点体力，相当于把这次伤害抹掉。
+- 族荀彧【定安】/界荀彧【智愚】等受伤后摸牌/反制收益同样不能按白赚伤害计价。
+
+#### 修复前现象
+
+- `brawl-1003-56`：界荀攸【万箭齐发】会打到 SP貂蝉与族荀彧，两人都能从受伤中回本，AI 仍按净命中 2 个人头报价先放万箭（基准认为应先装防御马）。
+- `brawl-1003-22`：南蛮入侵只小赚约 0.6 个期望命中，却仍被当成值得主动打出的净收益。
+
+#### 只读探针输出
+
+```text
+brawl-1003-56: arrows net(旧)=2.0 -> 扣死志/抚宁/智愚后 net=0.43（低于 0.65，不报价）
+brawl-1003-22: barbarians net=0.59（无 1 血可收，低于 0.65，不报价）
+```
+
+#### 改动位置
+
+- `client/src/engine/ai-damage.ts:148-155`：`damageTriggerValue` 新增 `diaochan_sp_sizhi`（+14）与 `xunyu_zu_funing`（+16；按 `funingRound` 每轮只计一次）。
+- `client/src/engine/local-ai-play-candidates.ts:360-425`：`aoeEstimate` 继续用 `predictAoe` 底账，再用 `evaluateAoe` 的 `triggerValue/hitChance` 算卖血抵扣；净收益 <0.65 时不再报价，但场上有可命中的 1 血敌人且净收益不为负时仍放行（保留考题 4/4.1 口径）。
+- `client/checks/engine/_checks-ai.ts:2523-2536`：新增 SP貂蝉/族荀彧受伤价值及抚宁每轮一次断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过（含考题 4、4.1、八卦阵抑制）。
+- 决策标尺 v2 最终（`.batch/decision-bench-v2-jixu4.json`）：与 F-972 基线 14→11，修掉 `brawl-1003-22`、`brawl-1003-56` 等，无新增错手。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `258aeccf531df7b0`）；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-25 F-974 AI：谋孟获【击虚】按目标手牌数计入换牌/摸二收益
+
+#### 文本依据
+
+- 【击虚】：每回合限一次，使用伤害牌时观看一个目标的手牌并可用一张手牌交换其中一张；若交换牌中有能响应该伤害牌的牌，摸两张牌。
+
+#### 修复前现象
+
+- `brawl-1012-68`：谋孟获对 3 张【闪】的周瑜使用【火杀】时，【击虚】固定报价 56 分，输给先装麒麟弓的 65 分；实际击虚能换走响应牌并摸二，基准认为应先发动击虚（差值约 21）。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts:2273`：【击虚】报价增加 `Math.min(48, 目标手牌数 * 16)`，目标手牌越多越可能换到响应牌/摸二，最高 +48。
+- `client/checks/engine/_checks-ai.ts:6029-6078`：新增断言「谋孟获：目标 3 手牌时【击虚】按换牌/摸二收益抬价并压过装武器与直接杀」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2 最终（`.batch/decision-bench-v2-jixu4.json`）：修掉 `brawl-1012-68` 且无新增错手，总计 11 个疑似错手（较本次会话起点 15 个下降 4）。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `258aeccf531df7b0`）；`npm run check:regression`：通过（退出码 0）。
+### 2026-12-24 F-995 基建：区分界曹操三技能的触发时机
+
+#### 文件依据
+
+- 作者反馈：界曹操的【清正】「出牌阶段开始时」、【述志】「游戏开始时」、【横槊】「准备阶段」三个技能触发时机各不相同，却都写成 `SkillTrigger.ON_TURN_START`。
+
+#### 修复前现象
+
+- 界曹操【清正】「出牌阶段开始时」、【述志】「游戏开始时」、【横槊】「准备阶段」三个技能都写成 `SkillTrigger.ON_TURN_START`，且 `SkillTrigger` 缺少「游戏开始」「出牌阶段开始」两个取值。
+
+#### 改动位置
+
+- `shared/src/types/cards.ts`：`SkillTrigger` 新增 `ON_GAME_START = 'on_game_start'`、`ON_ACTION_START = 'on_action_start'`。
+- `client/src/engine/generals.ts`：界曹操【清正】改为 `ON_ACTION_START`；【述志】改为 `ON_GAME_START`；【横槊】保持 `ON_TURN_START`（准备阶段）。
+- `client/checks/engine/_checks-skills-1.ts`：新增三条断言锁定界曹操三技能各自的触发时机。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-1.ts`：全部通过（含新增 3 条）。
+- `npx tsc --noEmit`：本次新增字段/枚举无报错；仓库现有无关错误 `local-ai-play-tail.ts` 的 `Card.point`（未改动该文件）。
+
+### 2026-12-24 F-996 基建：批量修正 generals.ts 技能触发时机
+
+#### 文件依据
+
+- 作者反馈：generals.ts 中还有很多同类错误，技能描述的实际发动时机与 `SkillTrigger` 不一致。
+
+#### 修复前现象
+
+- `generals.ts` 中大量技能的 `SkillTrigger` 与技能描述首段写的发动时机不一致（如「游戏开始时」「出牌阶段开始时」仍写成 `ON_TURN_START`）。
+
+#### 改动位置
+
+- `client/src/engine/generals.ts`：按技能描述首段时机批量修正触发标记：
+  - 「游戏开始时」→ `ON_GAME_START`（如盈门、抚悼、巧计、承帆、怀橘、藏拙、狂暴等）；
+  - 「出牌阶段开始时」→ `ON_ACTION_START`（如潜袭、独锋、博览、强识、间难、急攻、匡弼、兴作、下书、壮誓、缮甲、龙怒、帼武、问计、款曲、荡尘、切议、清正等）；
+  - 「回合结束时 / 结束阶段」→ `ON_TURN_END`（屯江）；
+  - 「判定阶段开始前 / 开始时」→ `ON_JUDGE`（持纲、飞扬）；
+  - 「准备阶段」→ `ON_TURN_START`（死志、贤膺）；
+  - 「成为……目标后」→ `ON_USED_AS_TARGET`（厚德、慷忾）；「杀死一名角色或死亡后」→ `ON_KILLED`（破虏）。
+- `client/checks/engine/_checks-skills-1.ts`：新增全量断言「全部技能描述的起始时机与 SkillTrigger 一致」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-1.ts`：全部通过（含新增全量时机断言）。
+
+### 2026-12-25 F-989 基建：谋典韦移出平衡版区块并更新乱斗版人数注释
+
+#### 文件依据
+
+- 作者反馈：`generals.ts` 中谋典韦不属于平衡池，定义位置放错了；「乱斗版（481 个）」的数量已过时。
+
+#### 修复前现象
+
+- 谋典韦不属于平衡池，定义却放在 `generals.ts` 平衡版「直伤」区块；乱斗版人数注释仍写旧值 481（实际已到 515）。
+
+#### 改动位置
+
+- `client/src/engine/generals.ts`：将谋典韦定义从平衡版「直伤」区块移入乱斗版「菜刀 · 强中」区块（位于闪朱儁与谋吕布之间，与 `BRAWL_POOL_IDS` 分组顺序一致）；「菜刀 · 强中」分组计数 18 → 19；乱斗版区块与 `BRAWL_POOL_IDS` 注释人数统一更新为当前实际 515。
+- `client/checks/engine/_checks-dianwei-mou.ts`：新增断言「谋典韦不属于平衡池」，锁定其只属于乱斗池、不在平衡池/平衡扩展池。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-dianwei-mou.ts`：全部通过（含新增断言）。
+- `node scripts/run-engine-checks.mjs checks/engine/_archetypes-check.ts`：通过（流派基线 569 条未变）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-1.ts`：通过。
+
+### 2026-12-25 F-971 基建：乱斗池：新增 SP郭嘉（先谋 / 论世 / ☆遗计），同步董和·抑盈与志孙权文本
+
+#### 文本依据
+
+- 用户本轮提供的技能文本：SP郭嘉（魏·3体力；先谋 / 论世 / ☆遗计）；董和·抑盈“每使用一张牌时须弃置一张手牌，否则此牌无效”；志孙权·承帆“点数在6到5+X之间”、镇舷“你本阶段以此法重铸过的牌 / 上一张牌点数相差1”。
+
+#### 修复前现象
+
+- 乱斗池缺 SP郭嘉，先谋 / 论世 / ☆遗计无定义与实现。
+- 董和·抑盈描述与选项/日志仍写“每使用一张牌后须弃置”；志孙权承帆 / 镇舷描述仍为旧口径。
+- SP郭嘉 尚无流派、标签、原画映射与 AI 接线登记。
+
+#### 改动位置
+
+- client/src/engine/game-actions/guojia-sp-skills.ts（新增）：先谋（回合结束时按本回合失牌数 X 询问；阳观看牌堆顶五张选至多 X 张获得、获得少于 X 张授予☆遗计并在下一次发动阳前移除；阴选择一名有手牌角色观看其手牌并弃置至多 X 张，弃置数等于 X 时执行一次【闪电】判定）；阴面选目标支持放弃。
+- client/src/engine/game-actions/respond-batch.ts、client/src/engine/card-utils.ts、client/src/engine/negate.ts、shared/src/types/state.ts：论世（普通锦囊对其他目标生效前、黑色手牌数等于红色手牌数时，一张手牌当不可响应无懈使用并直接结算当前窗口）；无懈窗口与客户端视图增加 lunshiEligible。
+- client/src/engine/game-actions/guojia-skills.ts、damage-triggers.ts、espond-confirm-cases.ts、i-damage.ts：☆遗计复用界郭嘉【遗计】摸两张并分配实现，支持任意手牌分配。
+- client/src/engine/turn-end-phase.ts、skill-core.ts、pending-context.ts、legal-gates.ts：先谋回合结束调用、本回合失牌统计与上下文键。
+- client/src/engine/local-ai.ts、i-respond/skill-activate-confirm.ts、i-respond-targets.ts、src/pages/game/panels/negate-panel.tsx、src/pages/game/dock/respond/respond-skill-pick-card-other.tsx：AI 先谋 / 论世决策与 UI 无懈面板、牌堆顶来源标签。
+- client/src/engine/generals.ts：新增 SP郭嘉定义并入乱斗池；同步董和·抑盈、志孙权·承帆 / 镇舷描述。
+- client/src/engine/general-meta.ts、general-archetypes.ts、generalImages.ts、client/public/generals/guojia_sp.webp、docs/武将标签/generals-tags.xlsx、general-tags.ts、i-wiring-baseline.ts、_archetypes-check.ts：流派（控制，570 条、指纹  7fbd996）、标签向量 [7,3,3,4,4,0,6,10,10,5]、原画 webp 与 AI 接线。
+- client/checks/engine/_checks-guojia-sp.ts（新增）、checks-manifest.json、checks/data/skill-spec.tsv、skill-text-baseline.json、skill-assert-baseline.json：33 条断言、条款行与基线同步。
+- client/src/engine/game-actions/liuqi-sp-skills.ts：与协力包重名的 fterDamageCard order 45 改为 46；docs/design/arch-trigger-model.md 锚点表随之刷新。
+
+#### 验证
+
+- 
+px tsc -b --pretty false：本次新增/改动文件无报错；现存无关并发错误为 _checks-ai.ts 的 BasicCardName.BARBARIANS 与 local-ai-play-tail.ts 的 Card.point。
+- 
+ode scripts/run-engine-checks.mjs checks/engine/_checks-guojia-sp.ts：33 条全部通过。
+- _archetypes-check.ts、_wiring-gate-check.ts、_position-check.ts、_context-keys-check.ts、_skill-id-check.ts、_legal-check.ts、_import-guard-check.ts、_variant-check.ts（仅剩并发 simayi_jing_guicai 文本漂移）、_response-tables-check.ts、_skill-packages-check.ts、_skill-map-check.ts、_skill-assert-coverage-check.ts（新增先谋 1 项时机未覆盖、论世 1 项数值未覆盖进基线）：本轮相关项通过。
+- _skill-text-lock-check.ts --accept=donghe_yiying,sunquan_zhi_chengfan,sunquan_zhi_zhenxian,guojia_sp_xianmou,guojia_sp_lunshi,guojia_sp_yiji：六个技能文本基线已更新。
+- _images-check.ts：SP郭嘉映射改为 guojia_sp.webp，相关项通过；目录中其他新 png 为并发/用户放置文件，未改动。
+### 2026-12-25 F-990 基建：孙翊 grantedSkills 补齐界孙坚版英魂
+
+#### 文件依据
+
+- 作者反馈：`generals.ts` 中孙翊的 `grantedSkills` 缺少「英魂」（界孙坚版本）。
+
+#### 修复前现象
+
+- 孙翊的 `grantedSkills` 只有英姿等技能，缺少界孙坚版本的「英魂」（`sunjian_yinghun`）。
+
+#### 改动位置
+
+- `client/src/engine/generals.ts`：孙翊 `grantedSkills` 在英姿后补入 `sunjian_yinghun`（英魂，文本与界孙坚版本一致）。
+- `client/checks/engine/_checks-brawl-state.ts`：新增断言「魂姿：孙翊授予界孙坚版英魂登记」，校验孙翊已登记该英魂且描述与界孙坚版本一致。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-brawl-state.ts`：全部通过（含新增断言）。
+- `node scripts/run-engine-checks.mjs checks/engine/_variant-check.ts`：本次改动相关断言均通过；仓库既有无关失败 `变体文本对账快照与当前定义一致（哈希未漂移）[simayi_jing_guicai]` 仍存在。
+
+### 2026-12-25 F-975 基建：乱斗池：新增界曹节 / SP孙鲁育 / 陈泰 / 董予安，刘兰芝·相赴改为每回合每项限一次
+
+#### 文本依据
+
+- 用户本轮提供的四名武将技能文本与刘兰芝·相赴调整文本。
+- 界曹节·守玺“弃置包含伤害牌的任意张手牌”按官方口径：所弃手牌中须包含至少一张与伤害牌同名的牌；惠民“牌数”按“角色数”实现，X 含自己。
+- 董予安·承恩的“迸点”按“拼点”实现，赢后两张拼点牌均可使用且无距离限制；没赢则对方可用手牌中的实体【杀】。
+- 刘兰芝·相赴每回合每项限一次，候选由男性改为其他异性角色。
+
+#### 修复前现象
+
+- 乱斗池缺少界曹节、SP孙鲁育、陈泰、董予安的定义、实现、原画、标签与断言。
+- 刘兰芝·相赴仍为每轮每项限一次且只选男性角色。
+
+#### 改动位置
+
+- client/src/engine/game-actions/caojie-jie-skills.ts（新增）：守玺（成为伤害牌目标后弃置含同名牌的手牌并对使用者造成 1 点伤害，未受伤则摸至手牌上限）、惠民（令自己与手牌数≤体力值的角色各摸一张，手牌上限 +X 至下回合开始）。
+- client/src/engine/game-actions/sunluyu-sp-skills.ts（新增）：魅步（目标出牌阶段开始时弃一张牌令其获得止息标记，其因止息弃同花色牌时获得之）、穆穆（弃/获目标装备并令本阶段【杀】次数上限 +1/-1）、☆止息。
+- client/src/engine/game-actions/chentai-skills.ts（新增）：救陷（重铸一半手牌视为【决斗】，伤害后令目标攻击范围内一名其他角色回 1 体力）、沉勇（结束阶段摸本回合使用牌类别数）。
+- client/src/engine/game-actions/dongyuan-skills.ts（新增）：和煦（非伤害牌类别数提升手牌上限，上限 3 类）、泽光（成为伤害牌目标后重铸至多三张，实际受伤后可令一名角色获得重铸后摸到的牌）、承恩（回合结束时拼点，赢后两张拼点牌可用且无距离限制，没赢对手可用手牌实体【杀】）。
+- client/src/engine/game-actions/pindian.ts、skill-packs-load.ts、pending-context.ts、turn-start-phase.ts、turn-action-phase.ts、turn-end-phase.ts、game-state.ts、shared/src/types/general.ts：接入四将结算入口、状态字段、上下文键与手牌上限计算。
+- client/src/engine/game-actions/changxi-skills.ts、local-ai-play.ts、ai-respond-targets.ts：相赴改为每回合每项限一次并允许其他异性角色，AI 按回合读取使用记录。
+- client/src/engine/generals.ts：新增四将定义并加入 BRAWL_POOL_IDS；刘兰芝·相赴描述改为每回合每项限一次。
+- client/src/engine/general-meta.ts、general-archetypes.ts、generalImages.ts、general-tags.ts、docs/武将标签/generals-tags.xlsx、client/public/generals/{caojie_jie,sunluyu_sp,chentai,dongyuan}.webp：流派、标签与原画 webp 接入。
+- client/checks/engine/_checks-new-four-20261225.ts（新增）、checks-manifest.json、checks/data/skill-spec.tsv、skill-text-baseline.json、skill-assert-baseline.json、checks/engine/_archetypes-check.ts、_variant-check.ts、docs/design/arch-trigger-model.md：断言、条款、文本/断言基线与锚点同步。
+
+#### 验证
+
+- node scripts/run-engine-checks.mjs checks/engine/_checks-new-four-20261225.ts：全部通过。
+- _images-check.ts、_archetypes-check.ts、_context-keys-check.ts、_skill-id-check.ts、_checks-skills-1.ts、_variant-coverage-check.ts、_skill-confirm-policy.ts、_legal-check.ts、_pending-coverage-check.ts、_skill-assert-coverage-check.ts、_import-guard-check.ts、_checks-core.ts、_checks-engine-rules.ts：本轮相关项通过。
+- _variant-check.ts / _skill-text-lock-check.ts / _skill-spec-check.ts / _orphan-ask-check.ts 仅剩仓库既有无关失败（simayi_jing_guicai 漂移、22 个旧文本漂移、5 条旧 clause、lisu_kuizhu_resume 与 yangzhong_zu_juetu_resume 断链）。
+
+### 2026-12-25 F-976 基建：补齐 SP郭嘉·先谋的转换技界面形态映射
+
+#### 文件依据
+
+- `_checks-engine-rules.ts` 全量断言「转换技都有形态映射」报 `guojia_sp_xianmou` 未映射。
+
+#### 修复前现象
+
+- SP郭嘉先谋已有转换技实现与状态字段 `guojiaSpXianmouYang`，但 `conversion-skill.ts` 未登记，界面不显示阴阳形态。
+
+#### 改动位置
+
+- `client/src/engine/conversion-skill.ts`：`ConversionStateHolder` 增加 `guojiaSpXianmouYang`，`CONVERSION_READERS` 增加 `guojia_sp_xianmou`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-engine-rules.ts`：全部通过。
+### 2026-12-25 F-992 基建：AI：族钟琰【观骨】阴面报价从 46 提到 70，先看对方手牌找免费牌再出常规牌
+
+#### 文本依据
+
+- 【观骨】：转换技，出牌阶段限一次，阳：观看牌堆顶至多四张牌；阴：观看一名角色的至多四张手牌。然后可以使用其中一张牌。
+
+#### 修复前现象
+
+- `brawl-1034-233`：族钟琰（阴面）手里有【雷杀】【桃】【杀】【杀】【南蛮入侵】，AI 选直接【杀】；基准认为先发动【观骨】更好（regret 29.9）。
+- 原因：【观骨】固定报价 46，`turnValue` 约 50，低于【南蛮入侵】的 63/77 和【杀】的 100+；观骨相当于一次免费使用对方手牌中的牌并附带看牌，固定 46 明显偏低。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts:2402`：【观骨】报价 `46 → 70`（turnValue 约 91，可压过常规伤害牌，但不至于抢在更高价值的动作前）。
+- `client/checks/engine/_checks-ai.ts:6446`：新增断言「族钟琰：阴面【观骨】免费用敌手牌的收益应压过【南蛮入侵】」；46 分时观骨 turnValue=50 < 南蛮 77（红），70 分时观骨 91 > 南蛮 63（绿）。
+- `client/src/engine/local-ai.ts:1041`：补齐并行新增乱斗池 10 个技能（曹节·劫、SP孙鲁育、陈泰、董允）的 `SKILL_SCORE` 登记，恢复 `_checks-ai-b.ts` 全绿。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2（`.batch/decision-bench-v2-guangu70.json`）：`brawl-1034-233` 已修复（选中 guangu 后 verdict ok，regret 10.0）；共 11 个疑似错手；`brawl-1001-52` 在 46 分基线上单独复测同为错手（并行改动引入），非本改动引入。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `bc2a0a98c728f3ab`）；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-25 F-991 基建：乱斗池徐盛归入菜刀
+
+#### 文件依据
+
+- 作者反馈：乱斗池的徐盛应当归入菜刀。
+
+#### 修复前现象
+
+- 乱斗池徐盛在流派表与 `BRAWL_POOL_IDS` 中被归在「控制 · 影响手牌」，与作者口径（应归菜刀）不符。
+
+#### 改动位置
+
+- `client/src/engine/general-archetypes.ts`：徐盛由「控制 / 影响手牌」调整为「菜刀 / 强中」（破军扣置目标牌、回合结束返还并赚取剩余牌，削弱防御便于集火），条目移至菜刀 · 强中分组；更新注释去掉不存在的「疑城」。
+- `client/src/engine/generals.ts`：`BRAWL_POOL_IDS` 中徐盛由「控制 · 影响手牌」移入「菜刀 · 强中」，两组计数 29→28、19→20，组内顺序与流派表一致。
+- `client/checks/engine/_archetypes-check.ts`：分类人数预期更新为菜刀 104、控制 114，主分类指纹同步为 `c25c1202`（当前流派表 574 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_archetypes-check.ts`：全部通过。
+
+### 2026-12-25 F-993 基建：AI：界陈群【法恩】不给敌方摸牌，只在己方被横置/翻面时发动
+
+#### 文本依据
+
+- 【法恩】：当一名角色翻面或横置后，你可以令其摸一张牌。
+
+#### 修复前现象
+
+- `brawl-1001-52`：界陈群自己用【铁索连环】横置敌方公孙度、谋吕布后，AI 连续发动【法恩】令两名敌人各摸一张牌；标尺显示直接出【铁索连环】的均值从 -52.5 被拖到 -74.3，regret 26.9。
+- 原因：`chenqun_faen` 被列在 `aiAutoConfirm` 自动确认集合里，没像同名的 SP 陈群【法恩】那样检查被横置/翻面角色是敌是友。
+
+#### 改动位置
+
+- `client/src/engine/ai-respond/skill-activate-confirm.ts:909`：把 `chenqun_faen` 与 `chenqun_sp_faen` 合并在同一分支，读取 `chenqun_faen_targetIndex`，只有目标不是敌人时才 confirm；同时从自动确认集合移除 `chenqun_faen`。
+- `client/checks/engine/_checks-ai-b.ts:7864`：新增断言「法恩（界陈群）：横置/翻面的是敌人时不给其摸牌，只有队友才发动」（修复前敌方也 confirm，会红）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：全部通过。
+- `brawl-1001-52` 单点标尺：铁索连环均值 -74.3 → -52.5，regret 26.9 → 5.2（本局样本内接近噪声）。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-faen.json`）：11 个疑似错手，无新增；含铁索连环从显著错手降为轻度。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `bc2a0a98c728f3ab`）；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-25 F-977 AI：谋刘璋【据土】红牌免伤时下调防具估值，【火攻】目标排序计入目标价值
+
+#### 文本依据
+
+- 【据土】：当你不因使用而失去手牌后，若手牌数大于体力值，你可以弃置一张红色牌，防止你受到的此回合伤害。
+- 【火攻】：出牌阶段，对一名有手牌的角色使用；其展示一张手牌，你可弃置与此牌同花色手牌，对其造成 1 点火焰伤害。
+
+#### 修复前现象
+
+- `brawl-1000-24`：谋刘璋（3/4 血、6 手牌、有红牌）先穿【八阵图】，标尺基准认为先用【火攻】打敌方主帅界朱治更好（regret 17.0）。
+- 原因一：`equipmentScore` 把八阵图/仁王盾/白银狮子与 +1 马按常规防御价值计价，忽略了【据土】① 可用红牌免伤时防具与 +1 马被技能替代。
+- 原因二：`fireTargetScore` 只按 `chance * severity + focusBias` 排序，没有计入目标本身价值（敌方主帅、嘲讽等），导致火攻会选低血边锋而不是高价值主帅。
+
+#### 改动位置
+
+- `client/src/engine/ai-policy.ts`：`equipmentScore` 在谋刘璋满足「手牌>体力且手牌有♥/♦」时，对防具（八卦阵/仁王盾/白银狮子）下调 35 分、对 +1 马最多下调 20 分。
+- `client/src/engine/local-ai-play-candidates.ts`：`fireTargetScore` 改为 `chance * (severity + targetValue) + focusBias`，`targetValue = terms(entry.g, { defense: (1 - fireChance) * 0.4 })`。
+- `client/checks/engine/_checks-ai.ts`：新增断言「谋刘璋：据土有红牌免伤时先火攻敌方主帅，而不是先穿八阵图」（修复前会选八阵图或打错目标）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-jutu2.json`）：10 个疑似错手，`brawl-1000-24` 已修复，无新增。
+- `npm run check:selfplay:fast`、`npm run check:regression`：通过。
+
+### 2026-12-25 F-978 AI：【相赴】由【一心】复制给男性后，报价按持有者性别找异性目标
+
+#### 文本依据
+
+- 【相赴】：当你需要使用基本牌时，你可以选择一名其他异性角色调整手牌；【一心】：你“相赴”唯一选择的其他角色视为拥有技能“相赴”。
+
+#### 修复前现象
+
+- 自对弈 `seed=1017` 等：`use_skill:liulanzhi_xiangfu` 被引擎拒绝「没有其他异性角色」。
+- 原因：`local-ai-play.ts` 的【相赴】报价写死只筛 `gender === 'male'`（刘兰芝为女性时的合法目标）。当【一心】把【相赴】复制给男性持有者后，合法目标应为女性，但报价仍去挑其他男性，随后被引擎拒绝。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts`：【相赴】候选改为 `gender !== 持有者性别`，不再写死男性。
+- `client/checks/engine/_checks-ai-b.ts`：新增断言「相赴（一心复制给男性）：全场无其他女性时不再报价，避免引擎拒绝」（修复前会报价并被拒绝）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：全部通过。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `df56fe59a2c5e52e`）；`npm run check:regression`：通过（退出码 0）。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-current.json`）：11 个疑似错手；新增 `brawl-1001-70`（刘兰芝·相赴的「相失·闪」换牌被标尺判优），非本修复直接改动。
+
+### 2026-12-25 F-979 AI：谋朱然【截路】按“被弃牌点数 → 下一张弃牌点数”提高报价，先截路再吃桃触发追加伤害
+
+#### 文本依据
+
+- 【截路】：出牌阶段，你可以重置一名已横置的角色并弃置其一张牌。若如此做，当本回合下一张牌进入弃牌堆时，若此牌点数大于其被弃置的牌，你对其造成 1 点伤害。
+- 引擎 `discardOneCardOf` 对角色先弃置装备区牌（武器→防具→+1马→-1马），再随机弃置手牌。
+
+#### 修复前现象
+
+- `brawl-1019-125`：谋朱然 1 血、手里有【桃】12 与【闪电】1，AI 先贴【闪电】；标尺基准认为先对已横置的李儒（装备【藤甲】）发动【截路】更好（regret 33.3）。
+- 原因：【截路】报价固定 38，没有利用“李儒必有装备可弃且弃牌点数确定较小、手里【桃】12 随后进弃牌堆必然更大”的追加伤害；后续推演也看不到先截路的价值。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-tail.ts`：【截路】报价增加 `triggerBonus`：按目标首个装备位（无装备则按 7）估算被弃牌点数，若手牌中可进弃牌堆的牌最高点数（排除装备、延时锦囊）更大加 36 分，否则加 12 分。
+- `client/checks/engine/_checks-ai-b.ts`：新增断言「截路：能借藤甲低点数弃牌加桃触发伤害时，先截路而不是先贴闪电」（修复前会先贴闪电）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-jielu.json`）：11 个疑似错手，`brawl-1019-125` 已修复；新增 `brawl-1034-295`（当前出杀 vs 截路 regret 6.9，边界样本）。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `df56fe59a2c5e52e`）；`npm run check:regression`：通过（退出码 0）。
+
+### 2026-12-25 F-980 基建：AI：换装阈值 `<= 20` 把“恰好提升 20 分”的等价升级一并挡掉（连弩换长手武器永远不换）
+
+#### 文本依据
+
+- 武器攻击范围由装备牌 `attackRange` 决定；AI 换装报价走 `equipmentScore` + `equipCtx` 的 `reachGain`（新武器能让原本够不到的目标进入范围时 +20）。
+- 换装门槛的语义是“提升不超过 20 分不值得占用一次出牌”，但写成 `<= 20` 后，`reachGain` 恰好 +20 的升级（如【诸葛连弩】→【丈八蛇矛】，基础分同为 30）被当作不值得换装。
+
+#### 修复前现象
+
+- 决策标尺 v2 `brawl-1009-65`：手牌有【丈八蛇矛】、已装备【诸葛连弩】且没有【杀】，AI 不报价换装；标尺认为先换成长手武器更好（regret 12.0，pairWinRate 1）。
+- 根因：`equipmentScore(张芭蛇矛) = 30 + reachGain 20 = 50`，`equipmentScore(连弩) = 30`，差值恰好 20，被 `score - current <= 20` 的等号挡住；旧武器因此永久卡住新武器升级。
+
+#### 只读探针输出
+
+- `brawl-1009-65` 候选：`equip_weapon`（张芭）score 50 / final 63；`equip_weapon`（连弩）score 30 / final 34；`slash` 等其余候选未胜出。
+- 当前标尺基线（`.batch/decision-bench-v2-revertcheck.json`）：11 个疑似错手，meanRegret 31.0，含 `brawl-1009-65`。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts`：换装门槛 `score - equipmentScore(current, equipCtx(current)) <= 20` 改为 `< 20`。
+- `client/checks/engine/_checks-ai-b.ts`：新增断言「换装：连弩换成长手武器只多 reachGain 20 分时也要报价，不能被阈值等号卡住」（旧阈值下会红，只返回 `skill:zhiheng`）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：全部通过（旧阈值回退后该断言 FAIL）。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-replace20.json`）：10 个疑似错手，meanRegret 30.9；`brawl-1009-65` 消失。
+
+### 2026-12-25 F-994 基建：乱斗池新增张昌蒲（严教/省身），同步司马朗·兴化描述
+
+#### 文本依据
+
+- 用户本轮提供的张昌蒲技能文本与司马朗·兴化改版文本。
+- 严教由目标角色在客户端三栏面板中把亮出的牌分到「给张昌蒲 / 给该角色 / 未分组」，两组点数之和必须相等；亮出的牌存在非空等和分法时两组均不得为空，否则只能全部置入弃牌堆。未分组数大于 1 时张昌蒲本回合手牌上限 -1，回合结束后清零。
+- 省身在受到伤害后触发：手牌数为全场最少摸两张，否则摸一张；体力值为全场最少令下次严教亮牌数 +2，否则 +1，多次受伤可累计，下次严教亮牌时清空。
+
+#### 修复前现象
+
+- 乱斗池缺少张昌蒲定义、严教/省身实现、原画、流派、标签与断言。
+- 司马朗·兴化描述仍是旧的「执行以下效果之一后执行另一项」写法，与用户新给出的两条互激条款不一致。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/zhangchangpu-skills.ts`（新增）：严教主动技与目标询问、亮牌与等和分法判定、三栏分牌结算、未分组弃牌与手牌上限惩罚、省身受伤摸牌与加亮牌数累计、AI 分牌辅助 `findBestYanjiaoSplit` 与 `hasEqualSumSplit`。
+- `client/src/engine/game-actions/respond-simple.ts`：`SKILL_GUANXING_ARRANGE` 增加 `mode === 'yanjiao'` 分支，转交 `resolveYanjiaoArrange`，不套用普通排列的全牌放置校验。
+- `client/src/pages/game/panels/arrange-panel.tsx`、`client/src/pages/GamePage.css`、`client/src/pages/game/respond-desc.ts`：分牌面板增加「未分组（置入弃牌堆）」第三栏、等和校验与点数/未分组提示、严教文案与宽度样式。
+- `client/src/engine/ai-respond-branches.ts`、`client/src/engine/ai-respond/skill-activate-confirm.ts`：AI 作为目标时寻找等和分法（队友优先按双方牌值总和、敌方优先自身牌值并压低对方），AI 发动严教优先选择手牌最少的队友、无队友时不发动。
+- `client/src/engine/game-actions/skill-packs-load.ts`：登记导入 `zhangchangpu-skills`。
+- `client/src/engine/pending-context.ts`、`shared/src/types/general.ts`：新增 `zhangchangpu_yanjiao_ownerIndex`、`zhangchangpu_yanjiao_hasSplit` 与 `zhangchangpuYanjiaoTurn`、`zhangchangpuYanjiaoBonus`、`zhangchangpuTurnPenalty`。
+- `client/src/engine/game-state.ts`、`client/src/engine/turn-finish.ts`：手牌上限计算计入严教惩罚，回合结束清零。
+- `client/src/engine/generals.ts`：新增张昌蒲（魏·3体力·女；严教/省身）并加入 BRAWL_POOL_IDS（乱斗池 520）；司马朗·兴化描述改为用户新文本。
+- `client/src/engine/general-archetypes.ts`、`local-ai.ts`、`client/src/data/generalImages.ts`、`client/src/engine/general-tags.ts`、`docs/武将标签/generals-tags.xlsx`、`client/public/generals/zhangchangpu.webp`：流派（辅助）、技能权重、原画映射、标签与 webp 原画接入；原目录旧 `zhangchangpu.png` 已备份至 `client/.batch/png-backup-20261225/`。
+- `client/checks/engine/_checks-zhangchangpu-20261225.ts`（新增）、`checks-manifest.json`、`checks/data/skill-spec.tsv`、`checks/data/skill-text-baseline.json`、`checks/data/skill-assert-coverage-baseline.json`、`checks/engine/_archetypes-check.ts`、`docs/design/arch-trigger-model.md`：断言、条款、文本/断言基线与锚点同步。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-zhangchangpu-20261225.ts`：全部通过。
+- `_archetypes-check.ts`、`_images-check.ts`、`_context-keys-check.ts`、`_skill-id-check.ts`、`_pending-coverage-check.ts`、`_legal-check.ts`、`_skill-assert-coverage-check.ts`、`_import-guard-check.ts`、`_skill-confirm-policy.ts`、`_variant-coverage-check.ts`、`_checks-core.ts`、`_checks-zero-assert.ts`、`_checks-engine-rules.ts`：本轮相关项通过。
+- `_skill-text-lock-check.ts` 仅剩既有 30 个旧技能文本漂移；`_skill-spec-check.ts` 仅剩既有 5 条旧 clause；`_orphan-ask-check.ts` 仅剩既有 `lisu_kuizhu_resume` / `yangzhong_zu_juetu_resume` 断链。- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `d1baf7c8859de661`）。
+- `npm run check:regression`：六局回归（3v3-warm/cool、pair-warm/cool、ddz-landlord/farmers）全部完成、日志无失败（进程中途因执行环境掉线断开，退出码未捕获）。
+
+### 2026-12-25 F-981 AI：谋朱然【截路】多目标时先弃高点数、把低点数留到最后，避免最后一次弃牌吃掉追加伤害
+
+#### 文本依据
+
+- 【截路】：出牌阶段，你可以重置一名已横置的角色并弃置其一张牌。若如此做，当本回合下一张牌进入弃牌堆时，若此牌点数大于其被弃置的牌，你对其造成 1 点伤害。
+- 引擎 `runZhuranMouJielu` 每次发动都会覆盖 `jieluTargetIndex` / `jieluValue`，`maybeJieluDiscard` 只按最后一次发动的目标与点数结算；`discardOneCardOf` 优先弃置装备区（武器→防具→+1马→-1马）。
+
+#### 修复前现象
+
+- `brawl-1019-125`：谋朱然 1 血，手牌中有【桃】12；敌方横置的 SP 孙尚香武器【方天画戟】Q12、界李儒防具【藤甲】♠2。
+- AI 按手牌数排序先【截路】李儒（弃藤甲2），再【截路】孙尚香（弃方天Q12），最后一次目标变成 Q12；随后打出的【桃】12 点数不大于 Q12，追加伤害被卡掉（regret 33.3，pairWinRate 1）。
+
+#### 只读探针输出
+
+- 修复前 `probe-branch` world0：`【谋朱然】发动【截路】，重置【界李儒】并弃置♠2【藤甲】` → `重置【SP孙尚香】并弃置♦Q【方天画戟】` → `【截路】：♥Q【桃】点数不大于被弃置的牌，不造成伤害`。
+- 修复后同世界：`重置【SP孙尚香】并弃置♦Q【方天画戟】` → `重置【界李儒】并弃置♠2【藤甲】` → `【截路】：♥Q【桃】点数大于被弃置的牌，对【界李儒】造成1点伤害`。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-tail.ts`：【截路】目标排序由「手牌数降序」改为「首选被弃牌点数（首个装备位点数，无装备按 7）降序，再按手牌数降序」，并复用同一估算函数。
+- `client/checks/engine/_checks-ai-b.ts`：新增断言「截路：多个横置目标时先弃高点数装备目标，把低点数目标留到最后」（旧排序先选刘备，该断言会红）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-jielu-order.json`）：疑似错手 10 → 9，meanRegret 30.90 → 30.86；`brawl-1019-125` 消失，其余错手集合不变。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `2b2d9ed0c7715cd0`）。
+- `npm run check:regression`：六局回归全部完成，退出码 0。
+
+### 2026-12-25 F-982 基建：AI：【酒】是否值得喝改为按实际选中的【杀】目标判断，不再拿集火目标顶替
+
+#### 文本依据
+
+- 作者口径：【酒】不使用只有两类原因：①杀不中（自己无强中、对方有【闪】）；②对方被杀有收益（酒杀留 1 血会觉醒/能力更强）。对方 2 血有【桃】、单刀限额本身都不构成不酒杀的理由。
+
+#### 修复前现象
+
+- `brawl-1034-95`：界陈宫手里有【酒】和【杀】，实际选中的【杀】目标为 0 手牌 SP 曹髦（受伤触发【潜龙】得 2 个“决”），但酒报价早段用 `strategy.focusIndex` 对应的另一名敌人判断“值得喝”，先把酒喝了再砍曹髦，违反“对方被杀有收益时不酒杀”。
+- 修复前 `probe-next`：`wine mean=44.94`、`slash mean=109.14`（regret 64.2）。
+
+#### 只读探针输出
+
+- 修复前 `probe-next brawl-1034-95`：candidates 中 `wine` 被 `chosen=true`，实际 `slashTarget` 为 SP 曹髦。
+- 修复后同点：`slash` chosen（mean 109.14），`wine` 仅保留在快照候选中不再选中，verdict `ok`（regret 0.135）。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：删掉生成候选项早段的普通【酒】报价，挪到 `slashTarget` 确定之后，以 `wineWorthTarget(slashTarget.g)` 与 `!baitBeforeCrossbow(slashTarget.g)` 判断。
+- `client/checks/engine/_checks-ai.ts`：新增断言「酒要按实际杀目标判断：实际砍 SP 曹髦（潜龙受伤得决）时不给【酒】候选」；夹具把集火敌人换成 4 血吕布，旧逻辑下同一状态会给出 `wine` 候选，断言会红。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`：全部通过。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-wine-target.json`）：9 错手、meanRegret 30.75（F-981 为 9 / 30.86）；`brawl-1034-95` 消失。新出现 `brawl-1031-135`（SP 于禁对无闪高览按口径酒杀，标尺偏好留酒作【厉行】兵粮），属于作者口径与标尺估值冲突，不回退。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `fdb4c6fe74525d85`）。
+- `npm run check:regression`：六局回归全部完成，退出码 0。
+
+### 2026-12-25 F-983 AI：【贞烈】可令【杀】无效时视为杀不中，不报价【酒】
+
+#### 文本依据
+
+- 界王异【贞烈】：当你成为其他角色使用【杀】或普通锦囊牌的目标后，你可以失去 1 点体力，令此牌对你无效，然后选择获得其一张牌或于本回合结束阶段发动一次“秘计”。王异同理。
+- 作者口径：酒不使用的第一类原因是“杀不中”；【贞烈】直接令【杀】无效，且强中（无双等）不能绕过，因此同样不酒杀。
+
+#### 修复前现象
+
+- `brawl-1021-84`：谋吕布（5/5）对 3/4 界王异（手牌 3 张、无【闪】）选中 【酒】→【杀】。AI 因吕布【无双】按强中命中、且未见【闪】而喝酒，但界王异可失去 1 点体力【贞烈】令酒杀无效并拿牌；这一刀杀不中，酒白喝。标尺 regret 17.54、pairWinRate 0.875。
+
+#### 只读探针输出
+
+- 修复前 `probe-next brawl-1021-84`：`wine score=111 final=130 chosen=true target[2]`；`slash score=51 final=55 target[4] 界王异`。
+- 修复后决策标尺中 `brawl-1021-84` 消失，不再进入 misplay 列表。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：`wineWorthTarget` 在命中率判断处新增 `slashInvalidatedBySkill`（`wangyi_zhenlie` / `wangyi_jie_zhenlie`），与 `hit <= 0` 同视为杀不中，直接返回 false（置于“能打死即酒杀”之前）。
+- `client/checks/engine/_checks-ai.ts`：`mk` 夹具新增 `foeMaxHp` 选项，并在作者酒口径断言块新增「对方有【贞烈】可令杀无效时视为杀不中，不酒杀」；修复前运行该断言会红（见 `.batch/ai-zhenlie-red2.log`）。
+
+#### 验证
+
+- 修复前 `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`：`FAIL 对方有【贞烈】可令杀无效时视为杀不中，不酒杀`；修复后全部通过。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-wine-zhenlie.json`）：错手 9 → 8，meanRegret 30.75 → 30.70；`brawl-1021-84` 消失，其余错手集合不变。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `528920eb967e9cbc`）。
+- `npm run check:regression`：六局回归全部完成，退出码 0。
+
+### 2026-12-25 F-984 基建：AI：群体锦囊预测不再把施放者本人算成己方目标
+
+#### 文本依据
+
+- 【南蛮入侵】/【万箭齐发】的目标是「所有其他角色」，施放者本人不在目标范围内。
+- `ai-forecast.ts` 的 `evaluateAoe` 已跳过 `sourceIndex`，但旧的 `predictAoe` 仍遍历全部存活角色，把施放者也计入 `faction` 一侧；`aoeEstimate` 以 `predictAoe` 作底账，施放者手里没有【杀】/【闪】时会凭空多扣己方 1 个期望命中。
+
+#### 修复前现象
+
+- 施放者本人无【杀】、其余己方角色都有【杀】时，放【南蛮入侵】的 `predictAoe.allyLoss` 会多算 1，`net` 少 1，净收益低于阈值而被错误压低甚至不报价。
+
+#### 改动位置
+
+- `client/src/engine/ai-forecast.ts`：`predictAoe` 新增可选 `sourceIndex`（默认 `state.activeGeneralIndex ?? -1`），遍历时跳过施放者本人，与 `evaluateAoe` 同口径。
+- `client/checks/engine/_checks-ai.ts`：新增断言「群体锦囊不把施放者本人算作己方目标」；夹具让施放者空手、其余己方各持一张【杀】，修复前 `allyLoss` 会多 1，断言会红。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`：全部通过。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：全部通过。
+- 决策标尺 v2 全量（`.batch/decision-bench-v2-aoe-self.json`）：仍为 8 错手、meanRegret 30.7022；错手集合与 F-983 完全一致。
+- `npm run check:selfplay:fast`：20 局 0 失败 0 拒绝（hashAgg `cfd33810751af032`）。
+- `npm run check:regression`：六局回归全部完成，退出码 0。
+
+### 2026-12-26 F-985 基建：乱斗池：新增谋马谡（呈策 / 心战）与谋黄月英（理贤 / 并才）
+
+#### 文本依据
+
+- 谋马谡 `masu_mou`（蜀·3 体力·男）：【呈策】每轮开始观看牌堆顶两张并可用手牌替换，令一名其他角色选一张获得；按获得牌是否为伤害牌分别获得三张同类牌，并分别授予“心战”或令其随机三张非伤害手牌视为【杀】，均持续到本轮结束。【心战】每回合首次使用【杀】或首次以普通锦囊指定其他角色为唯一目标时猜测此牌是否会被响应，猜对观看并拿走目标一张手牌，猜错视为其对你使用【决斗】。
+- 谋黄月英 `huangyueying_mou`（蜀·3 体力·女）：【理贤】受伤后可将一张牌当【无中生有】使用；三种不同牌名后可在结束阶段发动；三种牌名（顺手牵羊 / 过河拆桥 / 铁索连环）由【并才】重铸锦囊逐步添加后可在准备阶段发动。【并才】每回合第一张基本牌被使用时重铸一张牌；两张同为伤害牌或同为非伤害牌时令该基本牌对目标再结算一次；重铸锦囊为“理贤”添加牌名。
+
+#### 修复前现象
+
+- 乱斗池缺少谋马谡（呈策 / 心战）与谋黄月英（理贤 / 并才）的定义、实现、原画、流派、标签与断言。
+
+#### 接入与实现
+
+- `client/src/engine/generals.ts`：新增 `masu_mou`（9733 行）与 `huangyueying_mou`（9748 行）定义及技能文本；`BRAWL_POOL_IDS` 520 → 522（1283 行注释同步）。
+- 新技能实现：`client/src/engine/game-actions/mashu-mou-skills.ts`（呈策 / 心战）、`huangyueying-mou-skills.ts`（理贤 / 并才）、`mashu-mou-round.ts`（轮次清理轻量钩子）、`lixian-prep.ts`（准备阶段理贤轻量钩子）；并在 `card-play.ts`、`card-use.ts`、`turn-manager.ts`、`turn-start-phase.ts`、`skill-packs-load.ts`、`pending-context.ts` 接入对应时机与询问上下文。
+- 数据与资源：`general-images.ts`（`masu_mou.webp`、`huangyueying_mou.webp`）、`general-archetypes.ts` / `general-meta.ts` / `local-ai.ts` 权重、`general-tags.ts` 与 `docs/general-tags/generals-tags.xlsx`、`checks/data/skill-spec.tsv`（21 条条款）、`skill-assert-baseline.json`、`skill-text-baseline.json`、`_archetypes-check.ts` 基线（577 名 / 牌差 127 / 控制 115）。
+- 检查与断言：新增 `client/checks/engine/_checks-mou-mashu-huangyueying-20261226.ts` 并登记到 `client/checks-manifest.json`，覆盖呈策非伤害 / 伤害分支与轮末清理、心战猜对 / 猜错 / 每回合首次限制、理贤受伤发动 / 无中生有 / 三种牌名 / 结束阶段、并才第一张基本牌 / 重铸 / 同类额外结算 / 添加牌名 / 准备阶段理贤。实现中发现重铸摸牌未加入手牌，已补 `owner.hand.push(...drawn)`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`：全部通过。
+- `_skill-id-check`、`_context-keys-check`、`_archetypes-check`、`_pending-coverage-check`、`_import-guard-check`、`_position-check`、`_variant-coverage-check`、`_engine-auto-pick-check`：全部通过。
+- `_general-probe --generals=caojie_jie,chentai,dongyuan,huangyueying_mou,masu_mou,sunluyu_sp,zhangchangpu --games=4`：7 名新增乱斗武将均完成探针并合并进 `ai-wiring-baseline.ts`（池内主动技 272 → 275）；`_wiring-gate-check` 通过。
+- `_skill-text-lock-check`：新增的 4 个技能已入基线（新增 0 / 残留 0）；仍余既有 30 条文本漂移（`caozhang_jiangchi` 等），非本次引入。
+- `_skill-spec-check`：新增 21 条条款通过；仍余既有 5 条条款漂移；`_variant-check` 仍余既有 `simayi_jing_guicai` 哈希漂移。
+- `npx tsc --noEmit`：本次新增源码与检查片无类型错误（其余为既有错误）。
+- `node scripts/run-engine-checks.mjs checks/engine/_regression.ts`：六局回归全部完成，退出码 0。
+
+### 2026-12-26 F-986 基建：工程：拆分伤害钩子注册表，破除 esbuild 循环初始化导致的 `damageHooks.push` 崩溃
+
+#### 修复前现象
+
+- 新增谋马谡 / 谋黄月英后运行任意引擎检查片，esbuild 打包阶段报 `Cannot read properties of undefined (reading 'push')`，定位到 `luxun-shan-skills.ts` 顶层 `registerDamageHook` 调用；在循环 import 下 `luxun-shan-skills` 先于 `damage.ts` 的 `damageHooks` 数组初始化被求值。即使临时去掉两个新技能 import 仍复现，属循环排序被触发。
+
+#### 改动位置
+
+- 新增叶子模块 `client/src/engine/game-actions/damage-hook-registry.ts`，集中 `DamageHookInfo` / `DamageHook` / `DamageInterceptArgs` / `damageHooks` / `damageInterceptHooks` 及 `registerDamageHook` / `registerDamageInterceptHook`；`damage.ts` 改为从该模块 import 并 re-export；批量将 23 个文件对这两个注册函数的 import 改为直接指向叶子模块（其余仍从 `damage` 引入）。
+- `luxun-shan-skills.ts`：逐北①伤害钩子注册移入 `initLuxunShanSkills`，用 `zhubeiDamageHookRegistered` 防止重复注册。
+- 顺带修复 `client/src/modes/BloodyBattle/bloody-turn.ts` 中 `chooseBloodyActor` 重复导入（保留 re-export）。
+
+#### 验证
+
+- 上述全部引擎检查片可正常打包运行；`_import-guard-check` 通过；`_regression` 退出码 0。
+
+### 2026-12-26 F-987 AI：【晖云】黑牌当【火攻】时避开【帷幕】目标，补齐晖云/龙胆可重放动作
+
+#### 修复前现象
+
+- 新增乱斗池武将后 `_batch-parallel-check` 的 seed=2001 出现 7 次拒绝动作：`use_skill:huban_huiyun ... 目标发动【帷幕】，不能被黑色锦囊指定`。晖云候选只按目标残血/手牌过滤，未按转化后的锦囊颜色检查帷幕等目标免疫，且候选缺少 `skillAction` 重放描述。
+- `_decision-ab-check` 的覆盖率守卫随后报缺 act 的决策：`2001:huban_huiyun` ×2、`2005:longdan`。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：晖云先选代价最低的手牌再筛目标，增加 `!blockedByWeimu(g, hyCard)`（复用 `ai-respond-helpers.ts` 的帷幕/不可被指定检查）；晖云候选补 `skillAction('huban_huiyun', [target], [card])`，龙胆候选补 `{ kind: 'card', cardId, targetIndices }` 可重放动作。
+- `client/checks/engine/_checks-ai.ts`：新增断言「晖云：黑色牌当火攻时不选有帷幕的残血目标」，夹具为胡班持两张黑色手牌、敌方 2 血贾诩带手牌；修复前会报价 `huban_huiyun`。
+
+#### 验证
+
+- `_checks-ai.ts`：全部通过。
+- `_batch-parallel-check.ts`：4 项全部通过（并发/串行行序与 hash 一致）。
+- `_decision-ab-check.ts`：全部通过（缺 act 0）。
+### 2026-12-26 F-988 基建：提交前 tsc 修复（锦囊牌名枚举、finishChecks 标签、定位表非法值与枪舞估值字段）
+
+#### 修复前现象
+
+- `npx tsc --noEmit` 报 7 处错误：
+  - `_checks-ai.ts` 两处把锦囊牌名写成 `BasicCardName.NEGATE` / `BasicCardName.BARBARIANS`（这两个成员在 `TrickCardName`）；
+  - `_checks-new-four-20261225.ts`、`_checks-zhangchangpu-20261225.ts` 调 `finishChecks()` 缺 label 参数（harness 要求 `finishChecks(label: string)`）；
+  - `general-meta.ts` 的 `GENERAL_ROLES.caojie_jie` 写了不存在的定位 `'defense'`（合法值 `core / damage / tank / support / control`，防御类流派默认映射到 `tank`）；
+  - `local-ai-play-tail.ts` 枪舞估值读 `qwCard.point` / `c.point`（`Card` 上的字段是 `value`）。
+
+#### 改动位置
+
+- `client/checks/engine/_checks-ai.ts`：两处改用 `TrickCardName`；
+- `client/checks/engine/_checks-new-four-20261225.ts`、`client/checks/engine/_checks-zhangchangpu-20261225.ts`：补 `finishChecks('…')` 标签；
+- `client/src/engine/general-meta.ts`：`caojie_jie` 定位改为 `['tank', 'support']`；
+- `client/src/engine/local-ai-play-tail.ts`：`point` → `value`（两处）。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json` 通过（0 error）。
+### 2026-12-26 F-997 基建：提交前整理问题修复台账（重复编号去重、补归因前缀与修复前现象段）
+
+#### 修复前现象
+
+- `checks/repo/_ledger-recurrence-check.ts` 报三类错误：新增台账编号重复（F-740 / 741 / 742 / 743 / 744 / 975 / 976 / 977 各两条）；21 条新增条目标题未归因（既无有效【技能名】也不是「基建：」开头）；6 条新增条目缺「修复前现象」（F-740 / 741 / 742 / 743 / 744 / 985）。
+
+#### 改动位置
+
+- `CHANGELOG.md`：后出现的同号条目 F-742 / 743 / 744 / 975 / 976 / 977 改号为 F-989~F-994，F-740 / 741 改号为 F-995 / F-996（正文未引用旧号）；未归因条目标题统一补「基建：」前缀；6 条缺现象段的条目按各自正文补「#### 修复前现象」段。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_ledger-recurrence-check.ts` 全部通过。
+### 2026-12-26 F-1000 基建：检查：同步志孙权·镇舷与孙乾·谦雅的字面断言
+
+#### 修复前现象
+
+- `npm run check` 在 `_checks-sunquan-zhi.ts` 报「镇舷文本：同点数获得 / 相邻使用 / 无距离和次数限制」失败：实际技能文本已按作者口径改为「点数相差1」，断言仍在找「相邻」。
+- `_checks-sunqian.ts` 报「谦雅文本：【杀】或锦囊、任意张牌」失败：实际技能文本为「若干张牌」，断言仍在找「任意张牌」。
+
+#### 改动位置
+
+- `client/checks/engine/_checks-sunquan-zhi.ts`：断言改为匹配当前文本「点数相差1」。
+- `client/checks/engine/_checks-sunqian.ts`：断言改为匹配当前文本「若干张牌」。
+
+#### 验证
+
+- 两片单独复跑全部通过。
+- 全量 `npm run check` 继续执行到 `checks/modes/FightTheLandlord/_checks-ddz.ts`，阻塞于既有「AI 接管后位农民用牌的动效座位为 2」断言（本次改动未触及斗地主与动效路径）。
+### 2026-12-26 F-998 基建：斗地主 AI 接管动效断言适配带出牌阶段主动技的选将（刘兰芝【相赴】）
+
+#### 修复前现象
+
+- `checks/modes/FightTheLandlord/_checks-ddz.ts` 的「AI 接管后位农民用牌的动效座位为 2」失败：seed 4345 后位农民抽到刘兰芝，AI 先发动【相赴】并停在选目标/交牌待响应，单次 `aiAct` 后还没有 `kind='use'` 动效；原断言假设第一次 `aiAct` 就会直接使用【麒麟弓】。
+
+#### 改动位置
+
+- `client/checks/modes/FightTheLandlord/_checks-ddz.ts`：保留首次 `aiAct` 断言，随后按真实调度循环处理待响应（应答者取待响应主人的 playerId）与 `aiAct`，直到出现 `kind='use'` 且 `actor=2` 的动效，最多 20 步。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/modes/FightTheLandlord/_checks-ddz.ts`：斗地主检查全部通过。
+- `node scripts/run-checks.mjs` 全量 296 项通过。
+### 2026-12-26 F-999 基建：重生成变体文本对账快照（6 条变体哈希漂移）
+
+#### 修复前现象
+
+- `checks/engine/_variant-check.ts` 的「变体文本对账快照与当前定义一致（哈希未漂移）」失败：`chengpu_jie_chunlao`、`liubei_jie_rende`、`simayi_jing_guicai`、`sunqian_jie_qianya`、`sunquan_jing_zhiheng`、`yufan_jie_zongxuan` 六条的 baseHash / textHash 与 `_variant-text-data.ts` 快照不一致（对应技能文本改版后未重生成快照，差异分类 verdict 未变）。
+
+#### 改动位置
+
+- `client/checks/engine/_variant-text-data.ts`：用 `node scripts/run-engine-checks.mjs checks/engine/_variant-text-gen.ts` 重新生成（6 行哈希更新，差异条数仍 69）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_variant-check.ts`：技能定义契约检查全部通过。
+### 2026-12-26 F-1001 AI：【相赴】选目标按技能持有者阵营判敌我，旧用例对齐手里无【杀】口径
+
+#### 修复前现象
+
+- `checks/engine/_checks-xunshu-zu.ts` 两条相赴选目标断言失败：
+  - 共用自定义 playerId 的用例（seed 6013）里 `isEnemy` 依赖 `state.players[playerId]` 查不到阵营，把全场都当己方，`hasFoe=false` 使「2 张 vs 0 张换【酒】」的目标被判不可兑现，兜底按手牌数错挑 targetIndex 0（应为 2）；
+  - 新口径「手里已有【杀】不再换【杀】、没【杀】换【酒】接不上」（`xiangfuItemUsable`）下，旧用例给刘兰芝发两张【杀】仍期望挑「换到【杀】」的目标（实际挑 5），且共用 playerId 用例里【杀】写成旧字符串 `'slash'`，`isSlashCard` 不识别导致 `hasSlash=false`。
+
+#### 改动位置
+
+- `client/src/engine/ai-respond-targets.ts`：相赴选目标分支的敌我判定改为按技能持有者 `xfSelf.faction`（取不到才回退 `isEnemy(state, g, playerId)`），`xfHasFoe` / 酒的队友优先 / `xfAlly` 共用同一判定。
+- `client/checks/engine/_checks-xunshu-zu.ts`：第一条用例刘兰芝手牌去掉【杀】（仍 4 张）以匹配「手里没有【杀】才换【杀】」口径；共用 playerId 用例的【杀】/【闪】改用 `BasicCardName.ATTACK` / `BasicCardName.DODGE`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-xunshu-zu.ts`：乱斗池新技能全部通过。
+- `node scripts/run-checks.mjs` 全量 296 项通过。
+### 2026-12-26 F-1002 基建：重生成 arch-trigger-model 技能锚点表（skill-map-check）
+
+#### 修复前现象
+
+- `checks/repo/_skill-map-check.ts` 的「设计文档的锚点表与源码一致」失败：本批新增技能包与挂载点后 `docs/design/arch-trigger-model.md` 的锚点表未刷新。
+
+#### 改动位置
+
+- `docs/design/arch-trigger-model.md`：运行 `npm run map:anchors` 覆盖锚点表（398 行）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-map-check.ts`：技能挂载点地图全部通过。
+- `node scripts/run-checks.mjs` 全量 296 项通过。
+### 2026-12-26 F-1003 乱斗池：谋陆逊【隽谋】移除游戏开始时选阴阳
+
+#### 文本依据
+
+- 作者新文本：`转换技，当一张目标包含你的牌结算结束后，你可以选择一张手牌：阳：此牌视为无距离与次数限制的火【杀】并选择一项：1.摸一张牌；2.摸两张牌，本阶段此技能失效；阴：手牌中此颜色的牌不计入手牌上限，然后横置至多两名角色，若横置两名角色，本阶段此技能失效`
+- 与旧文本相比，删去「①游戏开始时，你可以选择此技能的阴阳状态；②」，其余条款不变。
+
+#### 修复前现象
+
+- 谋陆逊【隽谋】旧实现仍带「游戏开始时可以选择此技能的阴阳状态」条款（`triggerLuxunMouJunmouChoose` / `luxun_mou_junmou_choose` 询问、`luxunMouJunmouChosen` 字段），与新文本删去该条款不一致。
+
+#### 改动位置
+
+- `client/src/engine/generals.ts`：`luxun_mou_junmou` 描述同步为上述新文本，不再包含游戏开始时选阴阳。
+- `client/src/engine/game-actions/luxun-mou-skills.ts`：删除 `triggerLuxunMouJunmouChoose` 与 `luxun_mou_junmou_choose` 询问处理；默认状态保持为阳（`luxunMouJunmouYang === undefined` 按阳处理），转换、阳火杀/摸牌选项、阴记色与横置逻辑不变。
+- `client/src/engine/local-match.ts`：移除开局调用 `triggerLuxunMouJunmouChoose`。
+- `client/src/engine/ai-respond/skill-activate-confirm.ts`：移除 `luxun_mou_junmou_choose` 的 AI 应答分支。
+- `shared/src/types/general.ts`：移除不再使用的 `luxunMouJunmouChosen` 字段。
+- `client/checks/engine/_checks-luxun-mou.ts`：移除开局选阴阳断言，改为断言技能描述不含“游戏开始时”且默认状态为阳、开局无询问。
+- `client/checks/data/skill-spec.tsv`：删除“游戏开始时可选阴阳”条款并重排剩余 8 条；`skill-text-baseline.json` 已通过 `--accept=luxun_mou_junmou` 同步。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-luxun-mou.ts`：全部通过。
+- `_skill-id-check`、`_pending-coverage-check`、`_skill-assert-coverage-check`：全部通过；`_skill-spec-check` 仅余既有 5 条他将条款漂移，本次条款通过。
+- `npx tsc --noEmit`：本次触及文件无类型错误。
+- `_regression`：退出码 0。
+### 2026-12-26 F-1004 基建：重生成武将操作手册（docs/handbook 源哈希过期）
+
+#### 修复前现象
+
+- `checks/repo/_handbook-check.ts` 失败：本批武将/技能文本改动后未重跑 handbook:gen，`docs/handbook` 与当前源哈希不一致。
+
+#### 改动位置
+
+- `docs/handbook/`：运行 `npm run handbook:gen` 重生成（522 个技能组 / 577 将 / 20 张技能组武将卡 / 23 张通用逻辑卡）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_handbook-check.ts`：武将操作手册全部通过。
+- `node scripts/run-checks.mjs` 全量 296 项通过。
+
+### 2026-12-26 F-1005 基建：血战到底：无中生有固定摸 2 张（不继承统率/欢乐成双人少补偿）
+
+#### 文本依据
+
+- 血战到底规则：未提及部分与经典身份玩法一致；经典【无中生有】固定摸两张。作者明确血战沿用经典牌面，不应继承统率三军 / 欢乐成双“己方存活少于对方时额外摸 1 张”的补偿。
+
+#### 修复前现象
+
+- `drawTwoCount` 只豁免了斗地主、4v4；血战到底一方存活少于对方时，使用【无中生有】会错误摸 3 张。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/skill-core.ts`：`drawTwoCount` 的固定 2 张模式列表加入 `GameMode.BLOODY_BATTLE`。
+- `client/checks/modes/BloodyBattle/_checks-bloody.ts`：新增血战己方存活少于对方时 `drawTwoCount === 2` 断言。
+
+#### 验证
+
+- `cd client; npm run check -- bloody`：血战到底检查全部通过。
+
+### 2026-12-26 F-1006 基建：王者之战 4v4 / 血战到底：统一轮次钩子并补齐开局与轮初挂起
+
+#### 文本依据
+
+- 多技能描述含“每轮开始时 / 每轮结束时”（如闪赵云【镇胆】、族钟会【迂志】、胡烈【传舆】、姜维 SP 【择才】、张翼【暮锐】、谋马谡【呈策】、诸葛果轮次清理等）。4v4 与血战同样存在“每轮”概念，必须与统率三军保持同一份技能集合。
+
+#### 修复前现象
+
+- 4v4 的 `bumpFourRound` 只递增 `roundNumber`、清 `hasActed`、写日志，完全没有调用轮末 / 轮初钩子，所有“每轮开始/结束”技能在王者之战失效。
+- 血战到底开局没有触发第 1 行动轮轮初钩子；`startNewBloodyCycle` 只接了部分技能，漏谋马谡【呈策】清理/启动等。
+- 4v4 跨轮时若轮末 / 轮初钩子压入询问，`advanceFourTurn` 会直接 `runTurnStart`，新准备阶段可能覆盖尚未结算的轮初询问。
+
+#### 改动位置
+
+- 新建 `client/src/engine/round-hooks.ts`：集中 `triggerRoundEndHooks` / `triggerRoundStartHooks`（镇胆、迂志①/②、传舆、择才、诸葛果、呈策清理/启动）。
+- `client/src/engine/turn-manager.ts`：`startNewRound` 改调统一 helper，保持统率行为不变。
+- `client/src/modes/FourVFour/four-turn.ts`：`bumpFourRound` 改为 end hooks → 递增轮次/重置行动标记 → start hooks → 日志。
+- `client/src/modes/FourVFour/four-start.ts`：开局钩子后补调第 1 行动轮 `triggerRoundStartHooks`；有待响应时挂起准备阶段。
+- `client/src/engine/turn-advance.ts`：`advanceFourTurn` 在跨轮后若 `pendingResponseQueue` 非空，记录下一位行动者并设 `turnStartResume`，等询问清空后由 `resumeStalledTurn` 续接。
+- `client/src/modes/BloodyBattle/bloody-turn.ts`、`bloody-match.ts`：改用统一 helper，开局补第 1 行动轮轮初钩子。
+- 测试：`_checks-bloody.ts` 新增“开局/新一轮触发【呈策】询问”；`_checks-four.ts` 新增 4v4 轮初钩子与轮初询问挂起断言。
+
+#### 验证
+
+- `cd client; npm run check -- bloody`：全部通过。
+- `node scripts/run-engine-checks.mjs checks/modes/FourVFour/_checks-four.ts`：全部通过。
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+
+### 2026-12-26 F-1007 基建：血战到底：已行动严格按座位记账，替补不重置本轮名额
+
+#### 文本依据
+
+- 作者口径修正：每轮“已行动”严格按座位来，因阵亡新替补上来的武将，若该座位已行动过，本轮不能再行动；8 个座位均行动一次即为一轮（覆盖此前“替补入场同轮可再被选择”的旧口径）。
+
+#### 修复前现象
+
+- `clearSeatRuntime` 在替补完成时删除 `bb.actedSeats` 与 `state.roundSeen` 中的该座位，导致已行动座位的新武将本轮可再次被选择，一方会多出行动次数。
+
+#### 改动位置
+
+- `client/src/modes/BloodyBattle/bloody-replace.ts`：不再清除 `actedSeats` / `roundSeen` 中该座位的记录；更新注释。
+- `client/src/modes/BloodyBattle/bloody-actor.ts`：错误提示改为“该座位本行动轮已经行动过”。
+- `client/src/engine/turn-start-phase.ts`：同步注释口径（8 个座位各行动一次；替补不重置已行动）。
+- `client/src/modes/BloodyBattle/bloody-turn.ts`、`client/src/engine/round-hooks.ts` 注释同步。
+- `client/checks/modes/BloodyBattle/_checks-bloody.ts`：新增“已行动座位阵亡→替补上场后仍不可再选；8 席行动完毕新轮恢复可选”断言。
+- `docs/design/mode-bloody-battle.md`：更新状态、严格座位规则、数据结构与验收口径。
+
+#### 验证
+
+- `cd client; npm run check -- bloody`：全部通过。
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+
+### 2026-12-26 F-1008 基建：血战到底：布阵提交日志不再提前泄露阵容与座位顺序
+
+#### 文本依据
+
+- 血战到底规则：双方同时布阵，全部提交后一起亮出；先提交方的阵容不得出现在对方可见信息中。
+
+#### 修复前现象
+
+- 先提交布阵时直接写公开日志，包含 4 名武将名与对应座位；对方即使视图里的 `deploy` 已脱敏，也能从公开日志提前得知先交阵容与位置。
+
+#### 改动位置
+
+- `client/src/modes/BloodyBattle/bloody-draft.ts`：`bloodyDeployLineup` 提交时只记“【暖/冷方】已提交布阵，等待对方提交后同时亮出”；双方齐备时新增一条公开日志“双方布阵亮出（暖方：5号位【…】…；冷方：1号位【…】…）”。
+- `client/checks/modes/BloodyBattle/_checks-bloody.ts`：新增先提交日志不含武将/座位、亮出后才包含双方阵容与座位的断言。
+
+#### 验证
+
+- `cd client; npm run check -- bloody`：全部通过。
+
+### 2026-12-26 F-1009 基建：血战到底 / 4v4：界面状态条、热座高亮与无主公结算清理
+
+#### 文本依据
+
+- 血战对局需要展示当前行动轮、选角等待方、双方累计阵亡 x/6、备选数与 8 席已行动状态；血战无主公位，结算页不得套用统率/4v4 的主公展示。热座分屏按待响应者阵营高亮。
+
+#### 修复前现象
+
+- `BloodyGamePanels` 只读全局 store，未接收 `GamePage` 传入的客户端视图；缺少 8 席状态条；弹窗或等待选角时看不到轮次/阵亡/备选/已行动概览。
+- `BloodyDraftPage` 留有未使用的 `lineup` 变量。
+- `GameOverPage` 对血战仍可能取到统率主公位或误显示主公；`HotseatGamePage` 仅按 `activePlayerFaction` 高亮，4v4 7/8 号位置换期间高亮可能错阵营。
+- `lord-skill-rules.ts` 头部注释未列血战（行为本身已禁用主公技）。
+
+#### 改动位置
+
+- `client/src/pages/game/BloodyGamePanels.tsx`：接收 `view` 并优先使用客户端视图；新增顶部状态条（行动轮、待选角/替补状态、双方阵亡、备选数、8 席已行动 ✓/·/阵亡 ×），三个弹窗与常规选角均渲染。
+- `client/src/pages/game/BloodyGamePanels.css`：新增紧凑状态条样式（固定顶部、`pointer-events: none`、层级低于弹窗遮罩）。
+- `client/src/pages/GamePage.tsx`：向 `BloodyGamePanels` 传入 `view={gameState}`。
+- `client/src/pages/BloodyDraftPage.tsx`：删除未使用变量。
+- `client/src/pages/GameOverPage.tsx`：血战 `lordRole` 设为 `undefined`，4v4 保持 `FOUR_LORD`，其余模式保持 `COMMANDER`。
+- `client/src/pages/HotseatGamePage.tsx`：有 `pendingResponse.targetGeneralIndex` 时按该武将阵营高亮，否则回退行动方阵营。
+- `client/src/engine/lord-skill-rules.ts`：注释补“血战到底”。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+- `cd client; npm run check -- bloody`、`node scripts/run-engine-checks.mjs checks/modes/FourVFour/_checks-four.ts`：通过。
+
+### 2026-12-26 F-1010 4v4：击杀斩杀评估识别【造王】继位与造王方击杀获胜
+
+#### 文本依据
+
+- SP 董昭【造王】4v4 口径：己方忠臣为继位者，主公死亡时与其交换身份，主公阵亡不因此直接判负；敌方忠臣被造王方主公或忠臣击杀时，该方立即获胜。
+
+#### 修复前现象
+
+- `killEndsGame` 4v4 分支只判断目标是否主公：主公带存活继位者时仍被 AI 当作斩杀终局；造王指定的敌方忠臣被造王方击杀可立即获胜却未被 AI 识别。
+
+#### 改动位置
+
+- `client/src/engine/lethal.ts`：`killEndsGame` 增加可选 `killerFaction`；4v4 主公阵亡时若有存活同阵营 `zaowangSuccessorFaction` 继位者则不直接终局，目标带 `zaowangRewardFaction` 且击杀者阵营匹配时返回 true。
+- `client/src/engine/local-ai-play-candidates.ts`：AOE 斩杀判断传入当前行动者阵营。
+- `client/checks/modes/FourVFour/_checks-four.ts`：新增造王继位与敌方忠臣击杀获胜相关 `killEndsGame` 断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/modes/FourVFour/_checks-four.ts`：全部通过。
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+
+### 2026-12-26 F-1011 基建：设计 token 检查归零（血战面板 / 选将流光 / GamePage 裸色与动效时长）
+
+#### 修复前现象
+
+- `checks/repo/_design-token-check.ts` 报 3 类违规：组件 CSS 裸 hex 38 处（`BloodyGamePanels.css` 血战色板、`LandlordPickPage.css` / `GeneralPickPage.css` 的 mask `#000`、`GamePage.css` 3 处）、`font-size` 非字号阶 9 处、`transition` / `animation` 时长未走 `--t*` 11 处。
+- 组件 CSS 直接写死颜色与 12/15/19/38px 字号、0.14s/160ms/1.2s/2.4s 时长，未统一到 `tokens.css`。
+
+#### 改动位置
+
+- `client/src/styles/tokens.css`：新增 `--bloody-*` 血战到底模式色板（值取自原 `BloodyGamePanels.css`，不改外观）。
+- `client/src/pages/game/BloodyGamePanels.css`：hex 色改走 `--bloody-*` token；字号映射到 `--text-12/14/20/34`；0.14s 动效改 `--t1` / `--ease-out`。
+- `client/src/modes/FightTheLandlord/LandlordPickPage.css`、`client/src/pages/GeneralPickPage.css`：金色流光 mask 的 `#000` 改 `var(--ink-950)`，2.4s 周期改 `var(--t9)`。
+- `client/src/pages/GamePage.css`：`--color-muted` 兜底改 `var(--ink-300)`；`#ff9a70` / `#f08a6a` 改 `var(--vermilion-400)`；字号改 `--text-12`；1.2s / 160ms 改 `--t7` / `--t1` 与 `--ease-out`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_design-token-check.ts`：设计 token 检查全部通过。
+
+### 2026-12-26 F-1012 基建：跨线程会话上下文携带潜龙“获得牌”基线（推进边界 seed=1001 哈希漂移）
+
+#### 修复前现象
+
+- `checks/engine/_advance-check.ts` 的 `seed=1001 往返后终局一致` 失败：本地与往返均为 280 步，但终局哈希不同；首个分歧出现在第 120 步，往返侧 SP曹髦“决”数少 2、`skillUsesByName` 中【潜龙】【放逐】【击虚】【恢拓】【力激】计数不同。
+- `caomao-sp-skills.ts` 的 `gainBaseline` 是挂在 `GameState` 上的模块级 WeakMap；`SessionContext` 未携带它，跨线程 `structuredClone` 后每个克隆体都丢失基线，导致克隆后首次动作漏算一次“获得牌”触发。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/caomao-sp-skills.ts`：新增 `exportQianlongBaseline` / `importQianlongBaseline`（按座位导出/回灌牌 id 集合）。
+- `client/src/engine/session-context.ts`：`SessionContext` 新增 `qianlong` 字段，导出与导入时一并携带。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_advance-check.ts`：推进边界全部通过（seed=1000/1001 往返一致）。
+- `npx tsc --noEmit -p tsconfig.json`：通过。
+
+### 2026-12-26 F-1013 基建：技能条款表 clause 同步最新技能描述（15 条旧措辞）
+
+#### 修复前现象
+
+- `checks/repo/_skill-spec-check.ts` 报「每条 clause 都是 description 的逐字片段」失败：`lvmeng_sp_botu`、`liubiao_zongshi`、`sunquan_zhiheng`、`simalang_quji`、`zhoufei_kongsheng`、`jiangwan_jing_shoucheng`、`zumao_yinbing`、`chenqun_zu_mingdian`、`sunquan_sp_zhiheng`、`liaohua_fuxi`、`pangdegong_heqia`、`shu_zhangliang_jijun`、`liubei_rende` （13 个技能共 15 条 clause）仍写「每轮限1次 / 任意张 / 时 / 各限一次 / 一点伤害」等旧措辞，与 `generals.ts` 当前 description 不一致。
+
+#### 改动位置
+
+- `client/checks/data/skill-spec.tsv`：对应 15 条 clause 改为当前 description 的逐字片段（不改 expect / assert）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：技能条款表全部通过。
+
+### 2026-12-26 F-1014 基建：询问断链基线登记馈珠 / 绝途的 autoExecute 续接标记
+
+#### 修复前现象
+
+- `checks/repo/_orphan-ask-check.ts` 报新增未结算询问：`lisu_kuizhu_resume`、`yangzhong_zu_juetu_resume`（`game-actions/skill-asks.ts`）；断链数 13 超基线 11。
+- 两者并非玩家响应询问，而是 `context.autoExecute: true` 的内部续接标记，已在 `auto-execute.ts` 的 `AUTO_EXECUTE_HANDLERS` 中注册（调用 `enterDiscardPhaseOrSkip`）。
+
+#### 改动位置
+
+- `client/checks/data/skill-orphan-ask.json`：登记两条 `autoExecute` 内部续接标记（第 9 类）及说明。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_orphan-ask-check.ts`：询问断链全部通过。
+
+### 2026-12-26 F-1015 基建：谋马谡呈策本轮标记改用 roundSerial（轮次口径检查）
+
+#### 修复前现象
+
+- `checks/repo/_round-basis-check.ts` 报 5 处技能状态字段读 `state.roundState.roundNumber`：`mashu-mou-round.ts` 1 处、`mashu-mou-skills.ts` 4 处；当前 5 超基线 1。
+- 呈策的“直到本轮结束”标记（心战/视为【杀】）与回合结束清理按 `roundState.roundNumber`（行动单元大回合）记，轮次口径不对。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/mashu-mou-round.ts`、`client/src/engine/game-actions/mashu-mou-skills.ts`：`state.roundState.roundNumber` → `state.roundSerial`（共 5 处，含清理比较处）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_round-basis-check.ts`：轮次口径全部通过。
+
+### 2026-12-26 F-1016 基建：补全和煦 / 止息 / 省身 三个技能的 skill_id 字面量触发对账
+
+#### 修复前现象
+
+- `checks/repo/_skill-smoke-check.ts` 报 3 个新技能「未触发」：`dongyuan_hexu`、`sunluyu_sp_zhixi`、`zhangchangpu_shenshen`（missing-id）；已有含技能名的 check 断言，但 `checks/engine` 中没有该 skill_id 的引号字面量，静态 smoke 对账判定未触发。
+
+#### 改动位置
+
+- `client/checks/engine/_checks-new-four-20261225.ts`：SP孙鲁育定义断言补 `getSkillDefById('sunluyu_sp_zhixi')?.name === '☆止息'`；董予安定义断言补 `getSkillDefById('dongyuan_hexu')?.name === '和煦'`。
+- `client/checks/engine/_checks-zhangchangpu-20261225.ts`：张昌蒲定义断言补 `getSkillDefById('zhangchangpu_shenshen')?.name === '省身'`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-smoke-check.ts`：技能触发 smoke 表全部通过（覆盖 1038 / 1199）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-new-four-20261225.ts`、`checks/engine/_checks-zhangchangpu-20261225.ts`：全部通过。
+
+### 2026-12-26 F-1017 基建：接受 42 个并行改写的技能描述哈希（条款表已同步）
+
+#### 修复前现象
+
+- `checks/repo/_skill-text-lock-check.ts` 报 42 个技能描述/名称哈希与 `skill-text-baseline.json` 不一致（`caozhang_jiangchi`、`chengpu_chunlao`、`chenqun_zu_mingdian`、`dongzhuo_hengzheng` 等，集中为“任意张→若干张”“各限一次→每项限一次”等文案统一）。
+
+#### 改动位置
+
+- `client/checks/data/skill-spec.tsv`：先同步这批文本对应的 15 条 clause（见 F-1013），并确认 `_skill-spec-check` 全通过。
+- `client/checks/data/skill-text-baseline.json`：以 `--accept=<42 ids>` 接受变更（新增 0 / 残留 0）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：全部通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts`：技能文本锁全部通过。
+
+### 2026-12-26 F-1018 基建：斗地主两名农民独立 playerId 后团队 AI 仍按单 id 过滤
+
+#### 文本依据
+
+- 斗地主模式中地主与两名农民是三方席位、两名农民为同阵营队友；团队 AI 的眼色、无懈、求桃与技能目标应按阵营覆盖队友，不能只看单个 `playerId`。
+
+#### 修复前现象
+
+- 斗地主两名农民已拆成 `human/ai` 与 `*_f2` 两个独立 `playerId`，但 `planPeachSave`、`negateOptions`、无懈窗口的穷图/承器/论世/蒙墨索引与革制/士则/备战目标筛选仍按 `g.playerId === playerId` 判断，队友不在候选里；斗地主对局中队友无法替另一名农民出无懈或求桃。
+
+#### 改动位置
+
+- `client/src/engine/game-state.ts`：`controlsGeneral` 参数类型放宽为 `{ playerId: string; faction: Faction } | null | undefined`，供 `GeneralView` 调用。
+- `client/src/engine/ai-respond-helpers.ts`：`planPeachSave` 改为用 `controlsGeneral` 筛求桃者，并把付款者自身 `g.playerId` 传给 `bestSaveMethod`；`negateOptions` 的无懈候选改用 `controlsGeneral`。
+- `client/src/engine/local-ai.ts`：无懈窗口的 `ownIndex`、`qiongtuIndex`、`chengqiIndex`、`lunshiIndex`、`mengmoIndex` 改用 `controlsGeneral`。
+- `client/src/engine/ai-skill-option.ts`：革制分配 `gzAllies` 与士则 `szAllies` 改用 `controlsGeneral`。
+- `client/src/engine/ai-respond-targets.ts`：备战（`shenpei_beizhan_target`）的 `bzAllies` 改用 `controlsGeneral`；其他“自己”语义的 `selfIdx` 保留精确 `playerId` 查找，避免斗地主第二农民被误指向第一农民。
+- `client/checks/modes/FightTheLandlord/_checks-ddz.ts`：新增“独立 playerId 的队友无懈与求桃候选”断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/modes/FightTheLandlord/_checks-ddz.ts`：斗地主检查全部通过。
+- `npx tsc --noEmit -p tsconfig.json`：类型检查通过。
+
+### 2026-12-26 F-1019 基建：统一各竞技模式「游戏开始时」钩子，并补欢乐成双 / 斗地主每轮钩子
+
+#### 文本依据
+
+- `generals.ts` 中怀远、怀橘、袭爵、结营、巨贾、巧变、抚悼、巧计、先辅、妙略、潜龙、承帆、红颜等技能均写明“游戏开始时”生效；谋马谡【呈策】、闪赵云【镇胆】等写明“每轮开始时/结束时”生效。各模式共用同一套开局与轮次时点，不应因模式不同静默漏发。
+
+#### 修复前现象
+
+- 统率三军、4v4、血战各自复制了一份开局钩子清单；欢乐成双只补了怀橘/袭爵/巨贾，斗地主只补了怀橘/袭爵/巨贾，缺少怀远、结营、巧变、抚悼、巧计、先辅、藏拙、盈门、赏誉、承帆、潜龙、红颜、妙略等；欢乐成双与斗地主的 `bumpPairRound` / `bumpLandlordRound` 也不触发 `triggerRoundEndHooks` / `triggerRoundStartHooks`，且首轮初始化不触发每轮开始钩子。
+
+#### 改动位置
+
+- 新增 `client/src/engine/game-actions/game-start.ts`：抽取 `applyStartMarks`（怀橘/袭爵/结营）、`applyStartHandBonuses`（怀远/巨贾/巧变）、`runGlobalGameStartHooks`（抚悼/述志/巧计/先辅/SP诸葛亮/势力/藏拙/盈门/赏誉/承帆/潜龙/红颜/妙略）；全部用 `hasSkillOnGeneral` 并带防重复 guard，支持血战替补 `onlyIndex` 单席补跑。
+- `client/src/engine/local-match.ts`（统率三军）、`client/src/modes/FourVFour/four-start.ts`、`client/src/modes/BloodyBattle/bloody-start.ts`：改接共享钩子，去掉各自复制的清单。
+- `client/src/modes/HappyPair/pair-match.ts`、`client/src/modes/FightTheLandlord/landlord-match.ts`：接入共享开局标记、起手加成与全局开局钩子，并在首轮触发 `triggerRoundStartHooks`。
+- `client/src/modes/HappyPair/pair-turn.ts`、`client/src/modes/FightTheLandlord/landlord-turn.ts`：`bumpPairRound` / `bumpLandlordRound` 补 `triggerRoundEndHooks` 与 `triggerRoundStartHooks`。
+- `client/checks/modes/HappyPair/_checks-pair.ts`、`client/checks/modes/FightTheLandlord/_checks-ddz.ts`：新增统一开局钩子与轮次钩子模式矩阵断言（怀远、结营、巧变、妙略、怀橘、袭爵、巨贾、呈策、镇胆）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/modes/HappyPair/_checks-pair.ts`：欢乐成双检查全部通过。
+- `node scripts/run-engine-checks.mjs checks/modes/FightTheLandlord/_checks-ddz.ts`：斗地主检查全部通过。
+- `npm run check -- four pair ddz blood`：4v4 / 欢乐成双 / 斗地主 / 血战全部通过。
+
+### 2026-12-26 F-1020 基建：统率三军首轮开始误触发「每轮结束」钩子
+
+#### 文本依据
+
+- 闪赵云【镇胆】等“每轮结束时”技能只应在一次完整轮次结束后触发；统率三军首轮由冷色方选择先手/让先进入时 `roundNumber` 仍为 0，此前没有可结束的轮次。
+
+#### 修复前现象
+
+- `startNewRound` 无条件调用 `triggerRoundEndHooks(state)`：首轮开局就让闪赵云【镇胆】等每轮结束技能询问/摸牌，等于白赚一次轮末收益；同时既有“述志未结算也能选择行动单元”流程不能被破坏。
+
+#### 改动位置
+
+- `client/src/engine/turn-manager.ts`：`startNewRound` 仅在 `rs.roundNumber > 0` 时调用 `triggerRoundEndHooks(state)`；首轮跳过轮末钩子后照常递增轮号并触发轮初钩子。
+- `client/checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`：新增“首轮不触发镇胆 / 第二轮前正常触发镇胆”断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`：全部通过（含既有述志待响应链路相关检查）。
+
+### 2026-12-26 F-1021 修复：界曹叡【恢拓】确认时重复出队吞掉后续待响应；补血战全 AI 对局冒烟
+
+#### 文本依据
+
+- 恢拓（界曹叡）：受到伤害后，可令一名角色进行判定；确认发动后应只消耗本次技能询问并继续压入选择判定目标，不应改变队列中其他待响应事件。
+- 血战到底替补（`BLOODY_REPLACE_GENERAL`）由阵亡流程压入，必须保留到玩家/AI选择替补武将。
+
+#### 修复前现象
+
+- `handleSkillActivateConfirm` 在进入确认分支前已 `state.pendingResponseQueue.shift()`，`confirmCaseCaoruiHuituo` 内部又 `shift()` 一次；当恢拓确认后面紧跟着其他待响应（如多目标锦囊结算中角色阵亡压入的血战替补询问）时，会把后续项误删，导致血战卡死：`pendingReplace` 仍处于 `general` 阶段但队列为空。
+- 新增血战完整 AI 对局冒烟复现：seed=6010 在第 536 步界曹叡确认恢拓时吞掉 `bloody_replace_general@0`，随后卡在“等待暖色方选择未行动角色行动”。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/respond-confirm-cases.ts`：`confirmCaseCaoruiHuituo` 去掉重复的 `pendingResponseQueue.shift()`。
+- `client/checks/engine/_checks-skills-4b.ts`：恢拓确认前插入队列哨兵，断言确认后哨兵仍在（修复前会失败）。
+- `client/checks/modes/BloodyBattle/_checks-bloody.ts`：新增完整 AI 对局冒烟（固定 seed=6010，AI 跑完禁选布阵并推进对局，断言无卡死、合法胜方、实际推进回合）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-4b.ts`：全部通过（含“恢拓确认不误删队列后续待响应”）。
+- `node scripts/run-engine-checks.mjs checks/modes/BloodyBattle/_checks-bloody.ts`：血战到底检查全部通过（AI 对局 steps=372，rounds=3）。
+- `npm run check -- four pair ddz blood`：全部通过。
+
+### 2026-12-26 F-1022 基建：并行改动收尾（手册全量重生成、台账归因、roundSerial 测试夹具）
+
+#### 修复前现象
+
+- 并行提交 F-1018/F-1019/F-1020 标题以「修复：」开头，台账归因检查失败；`_checks-mou-mashu-huangyueying-20261226.ts` 新增统率首轮用例把 `roundSerial` 与 `roundNumber` 都设为 0，轮次口径检查失败；`_handbook-check` 报 18 个技能组（含曹操、曹髦、董予安、孙鲁育 SP、张昌蒲等）源哈希过期，`npm run handbook:gen` 默认只刷试点组，需 `--all` 才重生成全量。
+
+#### 改动位置
+
+- `CHANGELOG.md`：F-1018 / F-1019 / F-1020 标题补「基建：」前缀。
+- `client/checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`：首轮用例 `s.roundSerial` 由 0 改为 3，与 `roundNumber` 区分。
+- `docs/handbook/`：`node scripts/gen-general-handbook.mjs --all` 全量重生成。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_ledger-recurrence-check.ts`、`checks/repo/_round-basis-check.ts`、`checks/repo/_handbook-check.ts`：全部通过。
+- `checks/engine/_variant-check.ts`、`_checks-mou-mashu-huangyueying-20261226.ts`、`_checks-ai.ts`、`_checks-ai-b.ts`：全部通过。

@@ -1,0 +1,8599 @@
+[
+  {
+    "id": "wangguang_zu",
+    "name": "族王广",
+    "groupId": "wangguang_zu",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 26,
+    "reviewReasons": [
+      "变体（族）",
+      "零实现引用：中流",
+      "无检查引用：中流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wanghun_zu",
+    "name": "族王浑",
+    "groupId": "wanghun_zu",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 26,
+    "reviewReasons": [
+      "变体（族）",
+      "零实现引用：中流",
+      "无检查引用：中流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wanglun_zu",
+    "name": "族王沦",
+    "groupId": "wanglun_zu",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 26,
+    "reviewReasons": [
+      "变体（族）",
+      "零实现引用：中流",
+      "无检查引用：中流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangyun_zu",
+    "name": "族王允",
+    "groupId": "wangyun_zu",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 26,
+    "reviewReasons": [
+      "变体（族）",
+      "零实现引用：中流",
+      "无检查引用：中流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangmingshan_zu",
+    "name": "族王明山",
+    "groupId": "wangmingshan_zu",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 25,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：剩墨",
+      "零实现引用：中流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "simayi_shan",
+    "name": "闪司马懿",
+    "groupId": "simayi_shan",
+    "archetype": "牌差 / 蓄势牌差",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 24,
+    "reviewReasons": [
+      "变体（闪）",
+      "无检查引用：鹰视",
+      "无检查引用：蜕骨",
+      "长文本技能：蜕骨",
+      "无检查引用：背誓"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dongzhao_sp",
+    "name": "SP董昭",
+    "groupId": "dongzhao_sp",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [],
+    "skillCount": 2,
+    "reviewScore": 23,
+    "reviewReasons": [
+      "变体（SP）",
+      "无 AI 引用：先略",
+      "长文本技能：先略",
+      "无 AI 引用：造王"
+    ],
+    "generated": true
+  },
+  {
+    "id": "pengyang",
+    "name": "彭羕",
+    "groupId": "pengyang",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 23,
+    "reviewReasons": [
+      "无检查引用：嚣翻",
+      "长文本技能：嚣翻",
+      "无检查引用：侻失",
+      "长文本技能：侻失",
+      "无检查引用：寸目"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xuncai_zu",
+    "name": "族荀采",
+    "groupId": "xuncai_zu",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 23,
+    "reviewReasons": [
+      "变体（族）",
+      "无检查引用：点盏",
+      "无检查引用：还阴"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yuanshu_mou",
+    "name": "谋袁术",
+    "groupId": "yuanshu_mou",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 23,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：矜名",
+      "零实现引用：伪帝"
+    ],
+    "generated": true
+  },
+  {
+    "id": "simazhao",
+    "name": "司马昭",
+    "groupId": "simazhao",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 5,
+    "reviewScore": 22,
+    "reviewReasons": [
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangling_zu",
+    "name": "族王凌",
+    "groupId": "wangling_zu",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 22,
+    "reviewReasons": [
+      "变体（族）",
+      "零实现引用：中流",
+      "无检查引用：中流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caomao",
+    "name": "曹髦",
+    "groupId": "caomao",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 21,
+    "reviewReasons": [
+      "无检查引用：忿肆",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wuxian_zu",
+    "name": "族吴苋",
+    "groupId": "wuxian_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 21,
+    "reviewReasons": [
+      "变体（族）",
+      "无检查引用：贵相",
+      "无检查引用：穆荫"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangjiao_jie",
+    "name": "界张角",
+    "groupId": "zhangjiao",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 21,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：雷击",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhongyan",
+    "name": "钟琰",
+    "groupId": "zhongyan",
+    "archetype": "特殊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 21,
+    "reviewReasons": [
+      "特殊/未分类流派",
+      "长文本技能：博览",
+      "无检查引用：仪法"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangyu",
+    "name": "张裕",
+    "groupId": "zhangyu",
+    "archetype": "特殊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 20,
+    "reviewReasons": [
+      "特殊/未分类流派",
+      "长文本技能：相谶",
+      "长文本技能：命定"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caocao_jie",
+    "name": "界曹操",
+    "groupId": "caocao",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 19,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caorui",
+    "name": "界曹叡",
+    "groupId": "caorui",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 19,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huaman",
+    "name": "花鬘",
+    "groupId": "huaman",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 19,
+    "reviewReasons": [
+      "无检查引用：象阵",
+      "无检查引用：芳踪",
+      "无检查引用：嬉战",
+      "长文本技能：嬉战"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liubei_shen",
+    "name": "神刘备",
+    "groupId": "liubei_shen",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 19,
+    "reviewReasons": [
+      "变体（神）",
+      "无检查引用：龙怒",
+      "长文本技能：龙怒",
+      "无检查引用：结营"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunxiu_jie",
+    "name": "界孙休",
+    "groupId": "sunxiu_jie",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 19,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：宴诛",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangchang_zu",
+    "name": "族王昶",
+    "groupId": "wangchang_zu",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 19,
+    "reviewReasons": [
+      "变体（族）",
+      "零实现引用：中流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xuncan_zu",
+    "name": "族荀粲",
+    "groupId": "xuncan_zu",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 19,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "ganning_shen",
+    "name": "神甘宁",
+    "groupId": "ganning_shen",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 18,
+    "reviewReasons": [
+      "变体（神）",
+      "长文本技能：魄袭",
+      "无检查引用：劫营",
+      "长文本技能：劫营"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yangzhong_zu",
+    "name": "族杨众",
+    "groupId": "yangzhong_zu",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 18,
+    "reviewReasons": [
+      "变体（族）",
+      "无检查引用：绝途"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangjiao_shan",
+    "name": "闪张角",
+    "groupId": "zhangjiao_shan",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 18,
+    "reviewReasons": [
+      "变体（闪）",
+      "无检查引用：相濡",
+      "无检查引用：悟道",
+      "无检查引用：惊雷"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhonghui_zu",
+    "name": "族钟会",
+    "groupId": "zhonghui_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 18,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：迂志",
+      "无检查引用：保族"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugedan_shan",
+    "name": "闪诸葛诞",
+    "groupId": "zhugedan_shan",
+    "archetype": "控制 / 攻击范围控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 18,
+    "reviewReasons": [
+      "变体（闪）",
+      "无检查引用：坐瞻",
+      "无检查引用：摧冰",
+      "无检查引用：阑干"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caomao_sp",
+    "name": "SP曹髦",
+    "groupId": "caomao_sp",
+    "archetype": "辅助 / 进攻辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：潜龙",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chentai_zu",
+    "name": "族陈泰",
+    "groupId": "chentai_zu",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：奋剑",
+      "长文本技能：动虚"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dongzhuo",
+    "name": "界董卓",
+    "groupId": "dongzhuo",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lusu_mou",
+    "name": "谋鲁肃",
+    "groupId": "lusu_mou",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：盟势"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lvbu_shen",
+    "name": "神吕布",
+    "groupId": "lvbu_shen",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（神）",
+      "长文本技能：无前"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunce_jie",
+    "name": "界孙策",
+    "groupId": "sunce",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunchen_zu",
+    "name": "族荀谌",
+    "groupId": "xunchen_zu",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（族）",
+      "无检查引用：三恇",
+      "无检查引用：卑势"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunshi_zu",
+    "name": "族荀莳",
+    "groupId": "xunshi_zu",
+    "archetype": "牌差 / 少弃牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：清绝"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunshuang_zu",
+    "name": "族荀爽",
+    "groupId": "xunshuang_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yangci_zu",
+    "name": "族杨赐",
+    "groupId": "yangci_zu",
+    "archetype": "控制 / 控制判定",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：谏直"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yangfeng_mou",
+    "name": "谋杨奉",
+    "groupId": "yangfeng_mou",
+    "archetype": "控制 / 伤害节奏",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：歧抉"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yuanshao_sp",
+    "name": "SP袁绍",
+    "groupId": "yuanshao_sp",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：会盟",
+      "无检查引用：雄望"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhongyao_sp",
+    "name": "SP钟繇",
+    "groupId": "zhongyao_sp",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 17,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：佐定",
+      "无检查引用：挥毫"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caoshuang_mou",
+    "name": "谋曹爽",
+    "groupId": "caoshuang_mou",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：渐专",
+      "无检查引用：返势"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dongzhuo_xing",
+    "name": "星董卓",
+    "groupId": "dongzhuo_xing",
+    "archetype": "牌差 / 破坏手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "长文本技能：雄进",
+      "长文本技能：暴袭"
+    ],
+    "generated": true
+  },
+  {
+    "id": "gaoshun_jie",
+    "name": "界高顺",
+    "groupId": "gaoshun_jie",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：陷阵",
+      "无检查引用：禁酒"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huangzhong_shan",
+    "name": "闪黄忠",
+    "groupId": "huangzhong_shan",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "变体（闪）",
+      "无检查引用：献馘"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jianggan_mou",
+    "name": "谋蒋干",
+    "groupId": "jianggan_mou",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "变体（谋）",
+      "无检查引用：明访",
+      "长文本技能：明访"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lvmeng_sp",
+    "name": "SP吕蒙",
+    "groupId": "lvmeng_sp",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：克己"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangchen_zu",
+    "name": "族王沈",
+    "groupId": "wangchen_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：岸然",
+      "无检查引用：中流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xumu",
+    "name": "徐母",
+    "groupId": "xumu",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "长文本技能：☆严教"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yanghu",
+    "name": "羊祜",
+    "groupId": "yanghu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "无检查引用：怀远",
+      "无检查引用：德彰"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyun_shen",
+    "name": "神赵云",
+    "groupId": "zhaoyun_shen",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "变体（神）",
+      "无检查引用：绝境",
+      "长文本技能：龙魂"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhongyao_zu",
+    "name": "族钟繇",
+    "groupId": "zhongyao_zu",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 16,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：承启",
+      "无检查引用：保族"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caopi_jie",
+    "name": "界曹丕",
+    "groupId": "caopi_jie",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caozhi_jie",
+    "name": "界曹植",
+    "groupId": "caozhi_jie",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：酒诗"
+    ],
+    "generated": true
+  },
+  {
+    "id": "diaochan_shen",
+    "name": "神貂蝉",
+    "groupId": "diaochan_shen",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（神）",
+      "长文本技能：迷朦"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dongbai",
+    "name": "董白",
+    "groupId": "dongbai",
+    "archetype": "牌差 / 破坏手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "长文本技能：连诛",
+      "无检查引用：黠慧",
+      "长文本技能：黠慧"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liru",
+    "name": "界李儒",
+    "groupId": "liru",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：灭计"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liushan_jie",
+    "name": "界刘禅",
+    "groupId": "liushan_jie",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luxun_mou",
+    "name": "谋陆逊",
+    "groupId": "luxun_mou",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：隽谋",
+      "长文本技能：绽炎"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luyusheng_zu",
+    "name": "族陆郁生",
+    "groupId": "luyusheng_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：坚白"
+    ],
+    "generated": true
+  },
+  {
+    "id": "machao_sp",
+    "name": "SP马超",
+    "groupId": "machao_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：追击",
+      "无检查引用：誓仇"
+    ],
+    "generated": true
+  },
+  {
+    "id": "simayi_shen",
+    "name": "神司马懿",
+    "groupId": "simayi_shen",
+    "archetype": "牌差 / 需牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（神）",
+      "无检查引用：忍戒",
+      "无检查引用：拜印"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunjian_jie",
+    "name": "界孙坚",
+    "groupId": "sunjian",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunguan_zu",
+    "name": "族荀灌",
+    "groupId": "xunguan_zu",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：云影"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunyu_sp",
+    "name": "SP荀彧",
+    "groupId": "xunyu_sp",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunyu_zu",
+    "name": "族荀彧",
+    "groupId": "xunyu_zu",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：定安"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xushao_jie",
+    "name": "界许劭",
+    "groupId": "xushao",
+    "archetype": "特殊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "特殊/未分类流派",
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yangbiao_zu",
+    "name": "族杨彪",
+    "groupId": "yangbiao_zu",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：间难"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yangwan_mou",
+    "name": "谋杨婉",
+    "groupId": "yangwan_mou",
+    "archetype": "控制 / 伤害节奏",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：暝眩",
+      "长文本技能：陷仇"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yangxiu_zu",
+    "name": "族杨修",
+    "groupId": "yangxiu_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：捷悟"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yuanshao_jie",
+    "name": "界袁绍",
+    "groupId": "yuanshao_jie",
+    "archetype": "直伤 / 群体锦囊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhongyan_zu",
+    "name": "族钟琰",
+    "groupId": "zhongyan_zu",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugeliang_sp",
+    "name": "SP诸葛亮",
+    "groupId": "zhugeliang_sp",
+    "archetype": "特殊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "特殊/未分类流派",
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chenqun_sp",
+    "name": "SP陈群",
+    "groupId": "chenqun_sp",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：定品"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dengai_shan",
+    "name": "闪邓艾",
+    "groupId": "dengai_shan",
+    "archetype": "控制 / 拆牌控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（闪）",
+      "长文本技能：辟奇",
+      "无检查引用：骤临"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guanyinping",
+    "name": "关银屏",
+    "groupId": "guanyinping",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "长文本技能：雪恨"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huangchengyan",
+    "name": "黄承彦",
+    "groupId": "huangchengyan",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "长文本技能：解阵"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huatuo_jie",
+    "name": "界华佗",
+    "groupId": "huatuo",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：急救"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liubei_shan",
+    "name": "闪刘备",
+    "groupId": "liubei_shan",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（闪）",
+      "长文本技能：积善",
+      "无检查引用：振鞘"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liuyan",
+    "name": "刘焉",
+    "groupId": "liuyan",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lusu_sp",
+    "name": "SP鲁肃",
+    "groupId": "lusu_sp",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：赈济"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luxun_shan",
+    "name": "闪陆逊",
+    "groupId": "luxun_shan",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（闪）",
+      "无检查引用：逐北"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lvbu_mou",
+    "name": "谋吕布",
+    "groupId": "lvbu_mou",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（谋）",
+      "无检查引用：无双"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wuban_zu",
+    "name": "族吴班",
+    "groupId": "wuban_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（族）",
+      "无检查引用：穆荫"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhuran_mou",
+    "name": "谋朱然",
+    "groupId": "zhuran_mou",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（谋）",
+      "无检查引用：镇御"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhurong_sp",
+    "name": "SP祝融",
+    "groupId": "zhurong_sp",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：探乱"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chendeng_sp",
+    "name": "SP陈登",
+    "groupId": "chendeng_sp",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chenqun",
+    "name": "界陈群",
+    "groupId": "chenqun",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：品第"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chenqun_zu",
+    "name": "族陈群",
+    "groupId": "chenqun_zu",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guanyu_mou",
+    "name": "谋关羽",
+    "groupId": "guanyu_mou",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "heqi_shi",
+    "name": "势贺齐",
+    "groupId": "heqi_shi",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（势）",
+      "长文本技能：绮胄"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jiaxu_sp",
+    "name": "SP贾诩",
+    "groupId": "jiaxu",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jushou_mou",
+    "name": "谋沮授",
+    "groupId": "jushou_mou",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：佐军"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lisu",
+    "name": "李肃",
+    "groupId": "lisu",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "无检查引用：利熏",
+      "长文本技能：利熏",
+      "长文本技能：馈珠"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liubei",
+    "name": "刘备",
+    "groupId": "liubei",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "无 AI 引用：激将",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liubei_jie",
+    "name": "界刘备",
+    "groupId": "liubei",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liuchen",
+    "name": "界刘谌",
+    "groupId": "liuchen",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lujing_zu",
+    "name": "族陆景",
+    "groupId": "lujing_zu",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lusu_shen",
+    "name": "神鲁肃",
+    "groupId": "lusu_shen",
+    "archetype": "辅助 / 进攻辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（神）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "masu_mou",
+    "name": "谋马谡",
+    "groupId": "masu_mou",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：呈策"
+    ],
+    "generated": true
+  },
+  {
+    "id": "simayi_jing",
+    "name": "司马懿-竞",
+    "groupId": "simayi",
+    "archetype": "控制 / 控制判定",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（竞）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunquan_jing",
+    "name": "孙权-竞",
+    "groupId": "sunquan",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（竞）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunquan_sp",
+    "name": "SP孙权",
+    "groupId": "sunquan_sp",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（SP）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "tianfeng_shi",
+    "name": "势田丰",
+    "groupId": "tianfeng_shi",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（势）",
+      "长文本技能：死谏"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wenyang",
+    "name": "文鸯",
+    "groupId": "wenyang",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "无检查引用：仇决"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wolong_jie",
+    "name": "界卧龙诸葛",
+    "groupId": "wolong_jie",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xiahouyuan_jie",
+    "name": "界夏侯渊",
+    "groupId": "xiahouyuan",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunshu_zu",
+    "name": "族荀淑",
+    "groupId": "xunshu_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunyou_zu",
+    "name": "族荀攸",
+    "groupId": "xunyou_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：百出"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xuyou_sp",
+    "name": "SP许攸",
+    "groupId": "xuyou_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhanghua",
+    "name": "张华",
+    "groupId": "zhanghua",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "无检查引用：弼昏"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangliao_shan",
+    "name": "闪张辽",
+    "groupId": "zhangliao_shan",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（闪）",
+      "长文本技能：突围"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhouchu",
+    "name": "周处",
+    "groupId": "zhouchu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "无检查引用：善断",
+      "长文本技能：善断"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugedan_zu",
+    "name": "族诸葛诞",
+    "groupId": "zhugedan_zu",
+    "archetype": "牌差 / 偷牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugejin_jie",
+    "name": "界诸葛瑾",
+    "groupId": "zhugejin",
+    "archetype": "控制 / 控制判定",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugezhan_zu",
+    "name": "族诸葛瞻",
+    "groupId": "zhugezhan_zu",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（族）",
+      "长文本技能：承望"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dengai",
+    "name": "界邓艾",
+    "groupId": "dengai",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：凿险"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dongyuan",
+    "name": "董予安",
+    "groupId": "dongyuan",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "gongsunzan_mou",
+    "name": "谋公孙瓒",
+    "groupId": "gongsunzan_mou",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（谋）",
+      "无检查引用：剿狄"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guojia_mou",
+    "name": "谋郭嘉",
+    "groupId": "guojia_mou",
+    "archetype": "辅助 / 受伤补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（谋）",
+      "无检查引用：遗计"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huaxiong_jie",
+    "name": "界华雄",
+    "groupId": "huaxiong_jie",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：耀武"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jianyong",
+    "name": "界简雍",
+    "groupId": "jianyong",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：纵适"
+    ],
+    "generated": true
+  },
+  {
+    "id": "laiyinger",
+    "name": "来莺儿",
+    "groupId": "laiyinger",
+    "archetype": "辅助 / 进攻辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "长文本技能：绡舞"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liuxie",
+    "name": "刘协",
+    "groupId": "liuxie",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "shixie",
+    "name": "士燮",
+    "groupId": "shixie",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunce",
+    "name": "孙策",
+    "groupId": "sunce",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangbi",
+    "name": "王必",
+    "groupId": "wangbi",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "无检查引用：指逆",
+      "无检查引用：炴营"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangrong",
+    "name": "王荣",
+    "groupId": "wangrong",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "长文本技能：吉占"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xushao",
+    "name": "许劭",
+    "groupId": "xushao",
+    "archetype": "特殊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "特殊/未分类流派"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhanghuyuechen",
+    "name": "张虎乐綝",
+    "groupId": "zhanghuyuechen",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "无检查引用：突袭",
+      "无检查引用：骁果"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangliao_shen",
+    "name": "神张辽",
+    "groupId": "zhangliao_shen",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（神）",
+      "无检查引用：止啼"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangyi_sp",
+    "name": "SP张翼",
+    "groupId": "zhangyi_sp",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：殿军"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyun_shi",
+    "name": "势赵云",
+    "groupId": "zhaoyun_shi",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（势）",
+      "无检查引用：武翊"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhongyao",
+    "name": "钟繇",
+    "groupId": "zhongyao",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "无检查引用：活墨",
+      "无检查引用：佐定"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhongyu",
+    "name": "钟毓",
+    "groupId": "zhongyu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "无检查引用：智对",
+      "无检查引用：捷思"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugeliang_shi",
+    "name": "势诸葛亮",
+    "groupId": "zhugeliang_shi",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（势）",
+      "无检查引用：空城"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugeshan",
+    "name": "诸葛尚",
+    "groupId": "zhugeshan",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhuhuan",
+    "name": "界朱桓",
+    "groupId": "zhuhuan",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：奋励"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhuji",
+    "name": "朱绩",
+    "groupId": "zhuji",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "长文本技能：竭逐",
+      "长文本技能：还施"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhurong_mou",
+    "name": "谋祝融",
+    "groupId": "zhurong_mou",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "变体（谋）",
+      "无检查引用：牙镰"
+    ],
+    "generated": true
+  },
+  {
+    "id": "bulianshi_jie",
+    "name": "界步练师",
+    "groupId": "bulianshi_jie",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caochong_jie",
+    "name": "界曹冲",
+    "groupId": "caochong_jie",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caojie_jie",
+    "name": "界曹节",
+    "groupId": "caojie_jie",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caoren_mou",
+    "name": "谋曹仁",
+    "groupId": "caoren_mou",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caoren_sp",
+    "name": "SP曹仁",
+    "groupId": "caoren_sp",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：伪溃"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caoxing",
+    "name": "曹性",
+    "groupId": "caoxing",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：斩腕"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caoying",
+    "name": "曹婴",
+    "groupId": "caoying",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "长文本技能：凌人",
+      "无检查引用：伏间"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chendeng",
+    "name": "陈登",
+    "groupId": "chendeng",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：丰积"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chengpu_jie",
+    "name": "界程普",
+    "groupId": "chengpu",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：醇醪"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chenqun_shi",
+    "name": "势陈群",
+    "groupId": "chenqun_shi",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（势）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chunyuqiong_mou",
+    "name": "谋淳于琼",
+    "groupId": "chunyuqiong_mou",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：顽抗"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dianwei_jie",
+    "name": "界典韦",
+    "groupId": "dianwei_jie",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dingfeng_jie",
+    "name": "界丁奉",
+    "groupId": "dingfeng",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：短兵"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dingfeng_xing",
+    "name": "星丁奉",
+    "groupId": "dingfeng_xing",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "长文本技能：荡尘",
+      "无检查引用：翦羽"
+    ],
+    "generated": true
+  },
+  {
+    "id": "fazheng_jie",
+    "name": "界法正",
+    "groupId": "fazheng_jie",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "fuhuanghou_sp",
+    "name": "SP伏皇后",
+    "groupId": "fuhuanghou_sp",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "ganning_jie",
+    "name": "界甘宁",
+    "groupId": "ganning_jie",
+    "archetype": "牌差 / 破坏手牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guojia_sp",
+    "name": "SP郭嘉",
+    "groupId": "guojia_sp",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：先谋"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guotu_jie",
+    "name": "界郭图逢纪",
+    "groupId": "guotu_jie",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guozhao_shan",
+    "name": "闪郭照",
+    "groupId": "guozhao_shan",
+    "archetype": "牌差 / 阶段牌差",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（闪）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "handang_jie",
+    "name": "界韩当",
+    "groupId": "handang_jie",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huangquan",
+    "name": "黄权",
+    "groupId": "huangquan",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：点虎"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huangyueying_mou",
+    "name": "谋黄月英",
+    "groupId": "huangyueying_mou",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：并才"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jianggan_sp",
+    "name": "SP蒋干",
+    "groupId": "jianggan_sp",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jiangwan_jing",
+    "name": "蒋琬-竞",
+    "groupId": "jiangwan_jing",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（竞）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jiaxu_jie",
+    "name": "界贾诩",
+    "groupId": "jiaxu",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jushou_jie",
+    "name": "界沮授",
+    "groupId": "jushou",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：渐营"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liufeng_jie",
+    "name": "界刘封",
+    "groupId": "liufeng_jie",
+    "archetype": "控制 / 控制距离",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liuqi_sp",
+    "name": "SP刘琦",
+    "groupId": "liuqi_sp",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liuzhang_mou",
+    "name": "谋刘璋",
+    "groupId": "liuzhang_mou",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lukai",
+    "name": "陆凯",
+    "groupId": "lukai",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "长文本技能：玄注",
+      "无检查引用：謇谔"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lukang_zu",
+    "name": "族陆康",
+    "groupId": "lukang_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lvmeng_jie",
+    "name": "界吕蒙",
+    "groupId": "lvmeng_jie",
+    "archetype": "牌差 / 少弃牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "menghuo_mou",
+    "name": "谋孟获",
+    "groupId": "menghuo_mou",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "pangtong",
+    "name": "谋庞统",
+    "groupId": "pangtong",
+    "archetype": "直伤 / 属性传导",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "pangtong_shen",
+    "name": "神庞统",
+    "groupId": "pangtong_shen",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（神）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "pangtong_sp",
+    "name": "SP庞统",
+    "groupId": "pangtong_sp",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "peixiu",
+    "name": "裴秀",
+    "groupId": "peixiu",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：行图"
+    ],
+    "generated": true
+  },
+  {
+    "id": "qinlang_sp",
+    "name": "SP秦朗",
+    "groupId": "qinlang_sp",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "qinmi",
+    "name": "秦宓",
+    "groupId": "qinmi",
+    "archetype": "防御 / 团队防御",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：专对"
+    ],
+    "generated": true
+  },
+  {
+    "id": "quancong",
+    "name": "界全琮",
+    "groupId": "quancong",
+    "archetype": "牌差 / 拆牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "simayi_sp",
+    "name": "SP司马懿",
+    "groupId": "simayi_sp",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunchen_shi",
+    "name": "势孙綝",
+    "groupId": "sunchen_shi",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（势）",
+      "长文本技能：戮连"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunjian_shan",
+    "name": "闪孙坚",
+    "groupId": "sunjian_shan",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（闪）",
+      "长文本技能：绝烈"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunluyu",
+    "name": "孙鲁育",
+    "groupId": "sunluyu",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：☆止息"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunluyu_sp",
+    "name": "SP孙鲁育",
+    "groupId": "sunluyu_sp",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunqian_jie",
+    "name": "界孙乾",
+    "groupId": "sunqian",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "taishici_jie",
+    "name": "界太史慈",
+    "groupId": "taishici_jie",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "taishici_sp",
+    "name": "SP太史慈",
+    "groupId": "taishici_sp",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：振锋"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangjun_shan",
+    "name": "闪王濬",
+    "groupId": "wangjun_shan",
+    "archetype": "直伤 / 循环直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（闪）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xiahoudun_jing",
+    "name": "夏侯惇-竞",
+    "groupId": "xiahoudun",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（竞）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xiaoqiao_jie",
+    "name": "界小乔",
+    "groupId": "xiaoqiao",
+    "archetype": "辅助 / 受伤补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：天香"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xizhicai_mou",
+    "name": "谋戏志才",
+    "groupId": "xizhicai_mou",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xuyou",
+    "name": "许攸",
+    "groupId": "xuyou",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：寸目"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yanfuren_sp",
+    "name": "SP严夫人",
+    "groupId": "yanfuren_sp",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：谗逆"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangchunhua_jie",
+    "name": "界张春华",
+    "groupId": "zhangchunhua_jie",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangfei_sp",
+    "name": "SP张飞",
+    "groupId": "zhangfei_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhanghe_shan",
+    "name": "闪张郃",
+    "groupId": "zhanghe_shan",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（闪）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangxingcai",
+    "name": "张星彩",
+    "groupId": "zhangxingcai",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：甚贤",
+      "长文本技能：枪舞"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyun_jie",
+    "name": "界赵云",
+    "groupId": "zhaoyun_jie",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyun_mou",
+    "name": "谋赵云",
+    "groupId": "zhaoyun_mou",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：积著"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhongyu_zu",
+    "name": "族钟毓",
+    "groupId": "zhongyu_zu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhoutai",
+    "name": "周泰",
+    "groupId": "zhoutai",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "无检查引用：不屈",
+      "长文本技能：不屈"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugeguo_zu",
+    "name": "族诸葛果",
+    "groupId": "zhugeguo_zu",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugejin_mou",
+    "name": "谋诸葛瑾",
+    "groupId": "zhugejin_mou",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：讨州"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhuji_sp",
+    "name": "SP朱绩",
+    "groupId": "zhuji_sp",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：事尊"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhurong_jie",
+    "name": "界祝融",
+    "groupId": "zhurong_jie",
+    "archetype": "直伤 / 群体锦囊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhuzhi_sp",
+    "name": "SP朱治",
+    "groupId": "zhuzhi_sp",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zuoci_jie",
+    "name": "界左慈",
+    "groupId": "zuoci_jie",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caofang",
+    "name": "曹芳",
+    "groupId": "caofang",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 10,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caoshuang",
+    "name": "曹爽",
+    "groupId": "caoshuang",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：擅专"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caoxiu_jie",
+    "name": "界曹休",
+    "groupId": "caoxiu_jie",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：千驹"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dingfuren",
+    "name": "丁夫人",
+    "groupId": "dingfuren",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：抚悼"
+    ],
+    "generated": true
+  },
+  {
+    "id": "ganfuren",
+    "name": "甘夫人",
+    "groupId": "ganfuren",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：智诫"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guanhai",
+    "name": "管亥",
+    "groupId": "guanhai",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：诱阙"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guanping_sp",
+    "name": "SP关平",
+    "groupId": "guanping_sp",
+    "archetype": "菜刀 / 连杀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：义继"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guanyu_sp",
+    "name": "SP关羽",
+    "groupId": "guanyu_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：义绝"
+    ],
+    "generated": true
+  },
+  {
+    "id": "linglie",
+    "name": "凌烈",
+    "groupId": "linglie",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：狩虎"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liulanzhi",
+    "name": "刘兰芝",
+    "groupId": "liulanzhi",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：相赴"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luotong",
+    "name": "骆统",
+    "groupId": "luotong",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "无检查引用：仁政",
+      "无检查引用：进谏"
+    ],
+    "generated": true
+  },
+  {
+    "id": "machao_shan",
+    "name": "闪马超",
+    "groupId": "machao_shan",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（闪）",
+      "无检查引用：飏驹"
+    ],
+    "generated": true
+  },
+  {
+    "id": "madai_xing",
+    "name": "星马岱",
+    "groupId": "madai_xing",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 10,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "pangde_jie",
+    "name": "界庞德",
+    "groupId": "pangde",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：马术"
+    ],
+    "generated": true
+  },
+  {
+    "id": "renwan",
+    "name": "任婉",
+    "groupId": "renwan",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：狷急"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunquan",
+    "name": "孙权",
+    "groupId": "sunquan",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunquan_zhi",
+    "name": "志孙权",
+    "groupId": "sunquan_zhi",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：镇舷"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunshangxiang_sp",
+    "name": "SP孙尚香",
+    "groupId": "sunshangxiang_sp",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：返乡"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangjun",
+    "name": "王濬",
+    "groupId": "wangjun",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "无检查引用：踏浪",
+      "无检查引用：乘流"
+    ],
+    "generated": true
+  },
+  {
+    "id": "weiguan",
+    "name": "卫瓘",
+    "groupId": "weiguan",
+    "archetype": "控制 / 控制判定",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：忠允"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wufu",
+    "name": "伍孚",
+    "groupId": "wufu",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：忠锷"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xiahoushi",
+    "name": "界夏侯氏",
+    "groupId": "xiahoushi",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：燕语"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xinxianying",
+    "name": "辛宪英",
+    "groupId": "xinxianying",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：才鉴"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xizhicai",
+    "name": "戏志才",
+    "groupId": "xizhicai",
+    "archetype": "辅助 / 受伤补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 10,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xuhuang_jie",
+    "name": "界徐晃",
+    "groupId": "xuhuang",
+    "archetype": "控制 / 限制摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：截輜"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xushu",
+    "name": "界徐庶",
+    "groupId": "xushu",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "变体（界）",
+      "无检查引用：潜心"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yangfeng",
+    "name": "杨奉",
+    "groupId": "yangfeng",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：威命"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangjiao_zhi",
+    "name": "志张角",
+    "groupId": "zhangjiao_zhi",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：众信"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caifuren_jie",
+    "name": "界蔡夫人",
+    "groupId": "caifuren",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caiwenji_jie",
+    "name": "界蔡文姬",
+    "groupId": "caiwenji_jie",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caiwenji_sp",
+    "name": "SP蔡文姬",
+    "groupId": "caiwenji_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "cenhun",
+    "name": "岑昏",
+    "groupId": "cenhun",
+    "archetype": "直伤 / 属性传导",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：链祸"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chengji",
+    "name": "成济",
+    "groupId": "chengji",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：畜鸣"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chengong_jie",
+    "name": "界陈宫",
+    "groupId": "chengong",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chengong_sp",
+    "name": "SP陈宫",
+    "groupId": "chengong_sp",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chengpu",
+    "name": "程普",
+    "groupId": "chengpu",
+    "archetype": "回复",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：疠火"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chengyu_sp",
+    "name": "SP程昱",
+    "groupId": "chengyu_sp",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：贲育"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chenlin_mou",
+    "name": "谋陈琳",
+    "groupId": "chenlin_mou",
+    "archetype": "牌差 / 偷牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "daqiao_jie",
+    "name": "界大乔",
+    "groupId": "daqiao",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "dianwei_mou",
+    "name": "谋典韦",
+    "groupId": "dianwei_mou",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "duyu",
+    "name": "杜预",
+    "groupId": "duyu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：昭讨"
+    ],
+    "generated": true
+  },
+  {
+    "id": "duyu_sp",
+    "name": "SP杜预",
+    "groupId": "duyu_sp",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "fuhuanghou_jie",
+    "name": "界伏皇后",
+    "groupId": "fuhuanghou_jie",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "ganning_sp",
+    "name": "SP甘宁",
+    "groupId": "ganning_sp",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "gongsunyuan_jie",
+    "name": "界公孙渊",
+    "groupId": "gongsunyuan_jie",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：怀异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guanyu_jie",
+    "name": "界关羽",
+    "groupId": "guanyu",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guojia_jie",
+    "name": "界郭嘉",
+    "groupId": "guojia",
+    "archetype": "辅助 / 受伤补牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guyong_jie",
+    "name": "界顾雍",
+    "groupId": "guyong",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "hanhaoshihuan",
+    "name": "界韩浩史涣",
+    "groupId": "hanhaoshihuan",
+    "archetype": "控制 / 限制摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huanggai_jie",
+    "name": "界黄盖",
+    "groupId": "huanggai",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huangquan_mou",
+    "name": "谋黄权",
+    "groupId": "huangquan_mou",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huangyueying_jie",
+    "name": "界黄月英",
+    "groupId": "huangyueying",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huangzhong_jie",
+    "name": "界黄忠",
+    "groupId": "huangzhong_jie",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：烈弓"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huanjie_shi",
+    "name": "势桓阶",
+    "groupId": "huanjie_shi",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（势）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huatuo",
+    "name": "华佗",
+    "groupId": "huatuo",
+    "archetype": "回复",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：急救"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jiangwei_jie",
+    "name": "界姜维",
+    "groupId": "jiangwei",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jiangwei_mou",
+    "name": "谋姜维",
+    "groupId": "jiangwei_mou",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "jiangwei_sp",
+    "name": "SP姜维",
+    "groupId": "jiangwei_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lifeng",
+    "name": "李丰",
+    "groupId": "lifeng",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：输粮",
+      "长文本技能：输粮"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liubei_sp",
+    "name": "SP刘备",
+    "groupId": "liubei_sp",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：乘变"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liuzan",
+    "name": "留赞",
+    "groupId": "liuzan",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：奋音"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lukang_shan",
+    "name": "闪陆抗",
+    "groupId": "lukang_shan",
+    "archetype": "牌差 / 装备牌差",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（闪）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luotong_mou",
+    "name": "谋骆统",
+    "groupId": "luotong_mou",
+    "archetype": "控制 / 伤害节奏",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lusu_jie",
+    "name": "界鲁肃",
+    "groupId": "lusu_jie",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lutan_zu",
+    "name": "族陆昙",
+    "groupId": "lutan_zu",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（族）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luxun_sp",
+    "name": "SP陆逊",
+    "groupId": "luxun_sp",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luyusheng",
+    "name": "陆郁生",
+    "groupId": "luyusheng",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：藏心"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lvbu_jie",
+    "name": "界吕布",
+    "groupId": "lvbu",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lvbu_jing",
+    "name": "吕布-竞",
+    "groupId": "lvbu",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（竞）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lvmeng_mou",
+    "name": "谋吕蒙",
+    "groupId": "lvmeng_mou",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "machao_jie",
+    "name": "界马超",
+    "groupId": "machao",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "manchong_jie",
+    "name": "界满宠",
+    "groupId": "manchong_jie",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "masu_jie",
+    "name": "界马谡",
+    "groupId": "masu_jie",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "qiaozhou",
+    "name": "谯周",
+    "groupId": "qiaozhou",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：知命",
+      "长文本技能：星卜"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sundeng_jie",
+    "name": "界孙登",
+    "groupId": "sundeng_jie",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：匡弼"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunjun",
+    "name": "孙峻",
+    "groupId": "sunjun",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：备诛",
+      "长文本技能：备诛"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunquan_shen",
+    "name": "神孙权",
+    "groupId": "sunquan_shen",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（神）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunshangxiang_jie",
+    "name": "界孙尚香",
+    "groupId": "sunshangxiang",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangguan",
+    "name": "王瓘",
+    "groupId": "wangguan",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：失路"
+    ],
+    "generated": true
+  },
+  {
+    "id": "weiyan",
+    "name": "魏延",
+    "groupId": "weiyan",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：狂骨"
+    ],
+    "generated": true
+  },
+  {
+    "id": "weiyan_shi",
+    "name": "势魏延",
+    "groupId": "weiyan_shi",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（势）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wenpin_sp",
+    "name": "SP文聘",
+    "groupId": "wenpin_sp",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wenyang_sp",
+    "name": "SP文鸯",
+    "groupId": "wenyang_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：覆阵"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wuguotai_jie",
+    "name": "界吴国太",
+    "groupId": "wuguotai_jie",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wujing",
+    "name": "吴景",
+    "groupId": "wujing",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：流兵"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xiahoudun_mou",
+    "name": "谋夏侯惇",
+    "groupId": "xiahoudun_mou",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xuelingyun_sp",
+    "name": "SP薛灵芸",
+    "groupId": "xuelingyun_sp",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：思泣"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xuezong",
+    "name": "薛综",
+    "groupId": "xuezong",
+    "archetype": "牌差 / 破坏手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：复难",
+      "长文本技能：诫训"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xujing_sp",
+    "name": "SP许靖",
+    "groupId": "xujing_sp",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：赏誉"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunyou_jie",
+    "name": "界荀攸",
+    "groupId": "xunyou",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xunyu",
+    "name": "界荀彧",
+    "groupId": "xunyu",
+    "archetype": "辅助 / 受伤补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yufan_jie",
+    "name": "界虞翻",
+    "groupId": "yufan",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yujin_mou",
+    "name": "谋于禁",
+    "groupId": "yujin_mou",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yujin_sp",
+    "name": "SP于禁",
+    "groupId": "yujin_sp",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangfei_jie",
+    "name": "界张飞",
+    "groupId": "zhangfei",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangfei_mou",
+    "name": "谋张飞",
+    "groupId": "zhangfei_mou",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangni",
+    "name": "张嶷",
+    "groupId": "zhangni",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "无检查引用：矢志"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangxiu_mou",
+    "name": "谋张绣",
+    "groupId": "zhangxiu_mou",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangzhaozhanghong_jie",
+    "name": "界张昭张纮",
+    "groupId": "zhangzhaozhanghong_jie",
+    "archetype": "牌差 / 少弃牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyan_sp",
+    "name": "SP赵俨",
+    "groupId": "zhaoyan_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyun_shan",
+    "name": "闪赵云",
+    "groupId": "zhaoyun_shan",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（闪）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhenji_jie",
+    "name": "界甄姬",
+    "groupId": "zhenji",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhenji_shan",
+    "name": "闪甄姬",
+    "groupId": "zhenji_shan",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（闪）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhonghui_jie",
+    "name": "界钟会",
+    "groupId": "zhonghui_jie",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhouyu_jie",
+    "name": "界周瑜",
+    "groupId": "zhouyu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhouyu_mou",
+    "name": "谋周瑜",
+    "groupId": "zhouyu_mou",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugezhan",
+    "name": "诸葛瞻",
+    "groupId": "zhugezhan",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "长文本技能：罪论",
+      "无检查引用：父荫"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhujun_shan",
+    "name": "闪朱儁",
+    "groupId": "zhujun_shan",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（闪）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhuzhi_jie",
+    "name": "界朱治",
+    "groupId": "zhuzhi_jie",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：安国"
+    ],
+    "generated": true
+  },
+  {
+    "id": "baoxin",
+    "name": "鲍信",
+    "groupId": "baoxin",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：募讨"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caimao",
+    "name": "蔡瑁",
+    "groupId": "caimao",
+    "archetype": "直伤 / 属性传导",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "cangci",
+    "name": "仓慈",
+    "groupId": "cangci",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caocao",
+    "name": "曹操",
+    "groupId": "caocao",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caochong_shu",
+    "name": "数曹冲",
+    "groupId": "caochong_shu",
+    "archetype": "辅助 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caoren",
+    "name": "曹仁",
+    "groupId": "caoren",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caoxian",
+    "name": "曹宪",
+    "groupId": "caoxian",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：知否"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chenzhi",
+    "name": "陈祗",
+    "groupId": "chenzhi",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：仇隙"
+    ],
+    "generated": true
+  },
+  {
+    "id": "cuiyan",
+    "name": "崔琰",
+    "groupId": "cuiyan",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "feishi",
+    "name": "费诗",
+    "groupId": "feishi",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "feiyi",
+    "name": "费祎",
+    "groupId": "feiyi",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "guanlu",
+    "name": "管辂",
+    "groupId": "guanlu",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：稽疑"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guanyu",
+    "name": "关羽",
+    "groupId": "guanyu",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：忠义"
+    ],
+    "generated": true
+  },
+  {
+    "id": "heyan",
+    "name": "何晏",
+    "groupId": "heyan",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "huangzu",
+    "name": "黄祖",
+    "groupId": "huangzu",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：断鞅"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huanjie",
+    "name": "桓阶",
+    "groupId": "huanjie",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：清政"
+    ],
+    "generated": true
+  },
+  {
+    "id": "hulie",
+    "name": "胡烈",
+    "groupId": "hulie",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：传舆"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huzun",
+    "name": "胡遵",
+    "groupId": "huzun",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "jiaxu",
+    "name": "贾诩",
+    "groupId": "jiaxu",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 3,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "jiping",
+    "name": "吉平",
+    "groupId": "jiping",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lechen",
+    "name": "乐綝",
+    "groupId": "lechen",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：共护"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lidian_ji",
+    "name": "骥李典",
+    "groupId": "lidian_ji",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：慨公"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lingju",
+    "name": "灵雎",
+    "groupId": "lingju",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：竭缘"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liubiao",
+    "name": "刘表",
+    "groupId": "liubiao",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "liujinliupei",
+    "name": "刘衿刘佩",
+    "groupId": "liujinliupei",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lukang",
+    "name": "陆抗",
+    "groupId": "lukang",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "malun",
+    "name": "马伦",
+    "groupId": "malun",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "mizhu",
+    "name": "糜竺",
+    "groupId": "mizhu",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "pangdegong",
+    "name": "庞德公",
+    "groupId": "pangdegong",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：和洽"
+    ],
+    "generated": true
+  },
+  {
+    "id": "panghong",
+    "name": "庞宏",
+    "groupId": "panghong",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：评骘"
+    ],
+    "generated": true
+  },
+  {
+    "id": "qianzhao",
+    "name": "牵招",
+    "groupId": "qianzhao",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "ruanji",
+    "name": "阮籍",
+    "groupId": "ruanji",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "sunjian",
+    "name": "孙坚",
+    "groupId": "sunjian",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunqian",
+    "name": "孙乾",
+    "groupId": "sunqian",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "sunshangxiang_xing",
+    "name": "星孙尚香",
+    "groupId": "sunshangxiang_xing",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "sunyi",
+    "name": "孙翊",
+    "groupId": "sunyi",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：激峭"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunziliufang",
+    "name": "孙资刘放",
+    "groupId": "sunziliufang",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "tianfeng",
+    "name": "田丰",
+    "groupId": "tianfeng",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "wangyuanji",
+    "name": "王元姬",
+    "groupId": "wangyuanji",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：识预"
+    ],
+    "generated": true
+  },
+  {
+    "id": "weifeng",
+    "name": "魏讽",
+    "groupId": "weifeng",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：惑众"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wenchou_xing",
+    "name": "星文丑",
+    "groupId": "wenchou_xing",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：连战"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wuyi",
+    "name": "吴懿",
+    "groupId": "wuyi",
+    "archetype": "辅助 / 进攻辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xuhuang_sp",
+    "name": "SP徐晃",
+    "groupId": "xuhuang_sp",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：长驱"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xuwen",
+    "name": "徐妏",
+    "groupId": "xuwen",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xuxin",
+    "name": "徐馨",
+    "groupId": "xuxin",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yanghuiyu",
+    "name": "羊徽瑜",
+    "groupId": "yanghuiyu",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yangyan",
+    "name": "杨艳",
+    "groupId": "yangyan",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yangyi",
+    "name": "杨仪",
+    "groupId": "yangyi",
+    "archetype": "牌差 / 爆发式牌差",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zerong",
+    "name": "笮融",
+    "groupId": "zerong",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：佛宗"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangchangpu",
+    "name": "张昌蒲",
+    "groupId": "zhangchangpu",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：严教"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhanghu",
+    "name": "张虎",
+    "groupId": "zhanghu",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：同援"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangjiao",
+    "name": "张角",
+    "groupId": "zhangjiao",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangliang",
+    "name": "张梁",
+    "groupId": "zhangliang",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangmancheng",
+    "name": "张曼成",
+    "groupId": "zhangmancheng",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangrang_xing",
+    "name": "星张让",
+    "groupId": "zhangrang_xing",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangxuan",
+    "name": "张璇",
+    "groupId": "zhangxuan",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhenghun",
+    "name": "郑浑",
+    "groupId": "zhenghun",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhugejin",
+    "name": "诸葛瑾",
+    "groupId": "zhugejin",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 3,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhugejin_xing",
+    "name": "星诸葛瑾",
+    "groupId": "zhugejin_xing",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caozhang",
+    "name": "曹彰",
+    "groupId": "caozhang",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：将驰"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caozhen_shi",
+    "name": "势曹真",
+    "groupId": "caozhen_shi",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（势）",
+      "长文本技能：伺锋"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chengpu_shi",
+    "name": "势程普",
+    "groupId": "chengpu_shi",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（势）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "diaochan_jie",
+    "name": "界貂蝉",
+    "groupId": "diaochan",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "diaochan_sp",
+    "name": "SP貂蝉",
+    "groupId": "diaochan_sp",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "fuwan_jie",
+    "name": "界伏完",
+    "groupId": "fuwan",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：谋溃"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guanping_jie",
+    "name": "界关平",
+    "groupId": "guanping_jie",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guohuai_jie",
+    "name": "界郭淮",
+    "groupId": "guohuai_jie",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "haozhao",
+    "name": "界郝昭",
+    "groupId": "haozhao",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "kanze",
+    "name": "阚泽",
+    "groupId": "kanze",
+    "archetype": "牌差 / 破坏手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：宽释"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lidian_jie",
+    "name": "界李典",
+    "groupId": "lidian",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liuba",
+    "name": "刘巴",
+    "groupId": "liuba",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：铸币"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liubian",
+    "name": "刘辩",
+    "groupId": "liubian",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：虚尊"
+    ],
+    "generated": true
+  },
+  {
+    "id": "liufeng_sp",
+    "name": "SP刘封",
+    "groupId": "liufeng_sp",
+    "archetype": "牌差 / 偷牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luxun_jie",
+    "name": "界陆逊",
+    "groupId": "luxun_jie",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "machao_mou",
+    "name": "谋马超",
+    "groupId": "machao",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "madai",
+    "name": "界马岱",
+    "groupId": "madai",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "menghuo_jie",
+    "name": "界孟获",
+    "groupId": "menghuo_jie",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "pangde",
+    "name": "庞德",
+    "groupId": "pangde",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：马术"
+    ],
+    "generated": true
+  },
+  {
+    "id": "quyi",
+    "name": "麹义",
+    "groupId": "quyi",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：伏骑"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunliang_jie",
+    "name": "界孙亮",
+    "groupId": "sunliang_jie",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunluban_jie",
+    "name": "界孙鲁班",
+    "groupId": "sunluban_jie",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangai",
+    "name": "王皑",
+    "groupId": "wangai",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：勤励"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangji_jie",
+    "name": "界王基",
+    "groupId": "wangji",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangyi_jie",
+    "name": "界王异",
+    "groupId": "wangyi",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wenpin_jing",
+    "name": "文聘-竞",
+    "groupId": "wenpin",
+    "archetype": "控制 / 控制距离",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（竞）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wenqin",
+    "name": "文钦",
+    "groupId": "wenqin",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：犷骜"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xiahouyuan_sp",
+    "name": "SP夏侯渊",
+    "groupId": "xiahouyuan_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xiangchong",
+    "name": "向宠",
+    "groupId": "xiangchong",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "无检查引用：同裳"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yujin_jie",
+    "name": "界于禁",
+    "groupId": "yujin_jie",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhanghe_jie",
+    "name": "界张郃",
+    "groupId": "zhanghe_jie",
+    "archetype": "控制 / 控制距离",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）",
+      "长文本技能：巧变"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangliao_mou",
+    "name": "谋张辽",
+    "groupId": "zhangliao_mou",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（谋）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangsong_jie",
+    "name": "界张松",
+    "groupId": "zhangsong_jie",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyun_jing",
+    "name": "赵云-竞",
+    "groupId": "zhaoyun_jing",
+    "archetype": "回复",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（竞）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyun_sp",
+    "name": "SP赵云",
+    "groupId": "zhaoyun_jing",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhoufei_jie",
+    "name": "界周妃",
+    "groupId": "zhoufei_jie",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugeke_jie",
+    "name": "界诸葛恪",
+    "groupId": "zhugeke",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhugeliang_jie",
+    "name": "界诸葛亮",
+    "groupId": "zhugeliang",
+    "archetype": "控制 / 控制判定",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhuran_jie",
+    "name": "界朱然",
+    "groupId": "zhuran_jie",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 7,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caifuren",
+    "name": "蔡夫人",
+    "groupId": "caifuren",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caochun",
+    "name": "曹纯",
+    "groupId": "caochun",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：缮甲"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caoyi",
+    "name": "曹轶",
+    "groupId": "caoyi",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "changxi",
+    "name": "昌豨",
+    "groupId": "changxi",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：反侧"
+    ],
+    "generated": true
+  },
+  {
+    "id": "chengong",
+    "name": "陈宫",
+    "groupId": "chengong",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "chengui",
+    "name": "陈珪",
+    "groupId": "chengui",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "chenlin",
+    "name": "陈琳",
+    "groupId": "chenlin",
+    "archetype": "牌差 / 爆发式牌差",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "chentai",
+    "name": "陈泰",
+    "groupId": "chentai",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "dengzhi",
+    "name": "邓芝",
+    "groupId": "dengzhi",
+    "archetype": "牌差 / 少弃牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "diaochan",
+    "name": "貂蝉",
+    "groupId": "diaochan",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "dingfeng",
+    "name": "丁奉",
+    "groupId": "dingfeng",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "dongzhao",
+    "name": "董昭",
+    "groupId": "dongzhao",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "gaoding",
+    "name": "高定",
+    "groupId": "gaoding",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "gaolan",
+    "name": "高览",
+    "groupId": "gaolan",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "guanning",
+    "name": "管宁",
+    "groupId": "guanning",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：遁世"
+    ],
+    "generated": true
+  },
+  {
+    "id": "guojia",
+    "name": "郭嘉",
+    "groupId": "guojia",
+    "archetype": "辅助 / 受伤补牌",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "hejin",
+    "name": "何进",
+    "groupId": "hejin",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "hetaihou",
+    "name": "何太后",
+    "groupId": "hetaihou",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "huangfusong",
+    "name": "皇甫嵩",
+    "groupId": "huangfusong",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "jianggan",
+    "name": "蒋干",
+    "groupId": "jianggan",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "jiangqin",
+    "name": "蒋钦",
+    "groupId": "jiangqin",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "jiangwei",
+    "name": "姜维",
+    "groupId": "jiangwei",
+    "archetype": "牌差 / 破坏手牌",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "jushou",
+    "name": "沮授",
+    "groupId": "jushou",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "kuailiangkuaiyue",
+    "name": "蒯良蒯越",
+    "groupId": "kuailiangkuaiyue",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "liaohua",
+    "name": "廖化",
+    "groupId": "liaohua",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "liuyao",
+    "name": "刘繇",
+    "groupId": "liuyao",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "liuyong",
+    "name": "刘永",
+    "groupId": "liuyong",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "liwan",
+    "name": "李婉",
+    "groupId": "liwan",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "liyan",
+    "name": "李严",
+    "groupId": "liyan",
+    "archetype": "牌差 / 偷牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：督粮"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luji",
+    "name": "陆绩",
+    "groupId": "luji",
+    "archetype": "防御 / 团队防御",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "luzhi",
+    "name": "鲁芝",
+    "groupId": "luzhi",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lvboshe",
+    "name": "吕伯奢",
+    "groupId": "lvboshe",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "machao",
+    "name": "马超",
+    "groupId": "machao",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "maliang",
+    "name": "马良",
+    "groupId": "maliang",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "mifang",
+    "name": "糜芳",
+    "groupId": "mifang",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "panjun",
+    "name": "潘濬",
+    "groupId": "panjun",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "ruanyu",
+    "name": "阮瑀",
+    "groupId": "ruanyu",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "shenpei",
+    "name": "审配",
+    "groupId": "shenpei",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "shu_zhangliang",
+    "name": "数张梁",
+    "groupId": "shu_zhangliang",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：集军"
+    ],
+    "generated": true
+  },
+  {
+    "id": "simalang",
+    "name": "司马朗",
+    "groupId": "simalang",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "simayi",
+    "name": "司马懿",
+    "groupId": "simayi",
+    "archetype": "辅助 / 受伤补牌",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "sunchen",
+    "name": "孙綝",
+    "groupId": "sunchen",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "sunshangxiang",
+    "name": "孙尚香",
+    "groupId": "sunshangxiang",
+    "archetype": "回复",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "taoqian",
+    "name": "陶谦",
+    "groupId": "taoqian",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "wangling",
+    "name": "王凌",
+    "groupId": "wangling",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：秘备"
+    ],
+    "generated": true
+  },
+  {
+    "id": "wangping",
+    "name": "王平",
+    "groupId": "wangping",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "weizi",
+    "name": "卫兹",
+    "groupId": "weizi",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xiahoujie",
+    "name": "夏侯杰",
+    "groupId": "xiahoujie",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：裂胆"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xiaoqiao",
+    "name": "小乔",
+    "groupId": "xiaoqiao",
+    "archetype": "辅助 / 受伤补牌",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xingganning",
+    "name": "星甘宁",
+    "groupId": "xingganning",
+    "archetype": "牌差 / 少弃牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xizheng",
+    "name": "郤正",
+    "groupId": "xizheng",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xuelingyun",
+    "name": "薛灵芸",
+    "groupId": "xuelingyun",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xufuren",
+    "name": "徐夫人",
+    "groupId": "xufuren",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xunxu",
+    "name": "荀勖",
+    "groupId": "xunxu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xunyou",
+    "name": "荀攸",
+    "groupId": "xunyou",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xushi",
+    "name": "徐氏",
+    "groupId": "xushi",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yanfuren",
+    "name": "严夫人",
+    "groupId": "yanfuren",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yangwan",
+    "name": "杨婉",
+    "groupId": "yangwan",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yanliang_xing",
+    "name": "星颜良",
+    "groupId": "yanliang_xing",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yanrou",
+    "name": "阎柔",
+    "groupId": "yanrou",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yuejiu",
+    "name": "乐就",
+    "groupId": "yuejiu",
+    "archetype": "辅助 / 进攻辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：催进"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangrang",
+    "name": "张让",
+    "groupId": "zhangrang",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：滔乱"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangxiu",
+    "name": "张绣",
+    "groupId": "zhangxiu",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhenji",
+    "name": "甄姬",
+    "groupId": "zhenji",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhoubuyi",
+    "name": "周不疑",
+    "groupId": "zhoubuyi",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhouyu",
+    "name": "周瑜",
+    "groupId": "zhouyu",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhugeguo",
+    "name": "诸葛果",
+    "groupId": "zhugeguo",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhupeilan",
+    "name": "朱佩兰",
+    "groupId": "zhupeilan",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "dengai_sp",
+    "name": "SP邓艾",
+    "groupId": "dengai_sp",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "gongsunzan",
+    "name": "公孙瓒",
+    "groupId": "gongsunzan",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "无检查引用：义从"
+    ],
+    "generated": true
+  },
+  {
+    "id": "gongsunzan_sp",
+    "name": "SP公孙瓒",
+    "groupId": "gongsunzan_sp",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huatuo_sp",
+    "name": "SP华佗",
+    "groupId": "huatuo_sp",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lingcao",
+    "name": "凌操",
+    "groupId": "lingcao",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "无检查引用：独锋"
+    ],
+    "generated": true
+  },
+  {
+    "id": "lingtong_jie",
+    "name": "界凌统",
+    "groupId": "lingtong",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "litong_jie",
+    "name": "界李通",
+    "groupId": "litong",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "luoxian_sp",
+    "name": "SP罗宪",
+    "groupId": "luoxian_sp",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "menghuo_sp",
+    "name": "SP孟获",
+    "groupId": "menghuo_sp",
+    "archetype": "直伤 / 群体锦囊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "xuchu_jie",
+    "name": "界许褚",
+    "groupId": "xuchu_jie",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yanliangwenchou_jie",
+    "name": "界颜良文丑",
+    "groupId": "yanliangwenchou_jie",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yanyan_jie",
+    "name": "界严颜",
+    "groupId": "yanyan",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "yuejin_jie",
+    "name": "界乐进",
+    "groupId": "yuejin",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhanghe_sp",
+    "name": "SP张郃",
+    "groupId": "zhanghe_sp",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（SP）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangliao_jie",
+    "name": "界张辽",
+    "groupId": "zhangliao",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "balance",
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhoucang_jie",
+    "name": "界周仓",
+    "groupId": "zhoucang",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 5,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
+    "id": "bianyue",
+    "name": "卞玥",
+    "groupId": "bianyue",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "buzhi",
+    "name": "步骘",
+    "groupId": "buzhi",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caosong",
+    "name": "曹嵩",
+    "groupId": "caosong",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caozhen",
+    "name": "曹真",
+    "groupId": "caozhen",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "chengyu",
+    "name": "程昱",
+    "groupId": "chengyu",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "chenshi",
+    "name": "陈式",
+    "groupId": "chenshi",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "daqiao",
+    "name": "大乔",
+    "groupId": "daqiao",
+    "archetype": "控制 / 限制出牌",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "dongcheng",
+    "name": "董承",
+    "groupId": "dongcheng",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "donghe",
+    "name": "董和",
+    "groupId": "donghe",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "dongyun",
+    "name": "董允",
+    "groupId": "dongyun",
+    "archetype": "防御 / 团队保护",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "gongsundu",
+    "name": "公孙度",
+    "groupId": "gongsundu",
+    "archetype": "控制 / 伤害节奏",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "guanqiujian",
+    "name": "毌丘俭",
+    "groupId": "guanqiujian",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "guyong",
+    "name": "顾雍",
+    "groupId": "guyong",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "huangyueying",
+    "name": "黄月英",
+    "groupId": "huangyueying",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "huban",
+    "name": "胡班",
+    "groupId": "huban",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "huojun",
+    "name": "霍峻",
+    "groupId": "huojun",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lidian",
+    "name": "李典",
+    "groupId": "lidian",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lijue_guosi",
+    "name": "李傕郭汜",
+    "groupId": "lijue_guosi",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "liuqi",
+    "name": "刘琦",
+    "groupId": "liuqi",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "luoxian",
+    "name": "罗宪",
+    "groupId": "luoxian",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lvfan",
+    "name": "吕范",
+    "groupId": "lvfan",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lvlingqi",
+    "name": "吕玲绮",
+    "groupId": "lvlingqi",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "mazhong",
+    "name": "马忠",
+    "groupId": "mazhong",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "mengda",
+    "name": "孟达",
+    "groupId": "mengda",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "qinlang",
+    "name": "秦朗",
+    "groupId": "qinlang",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "quhuang",
+    "name": "屈晃",
+    "groupId": "quhuang",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "sunshao",
+    "name": "孙邵",
+    "groupId": "sunshao",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "tianchou",
+    "name": "田畴",
+    "groupId": "tianchou",
+    "archetype": "直伤 / 群体锦囊",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "wangji",
+    "name": "王基",
+    "groupId": "wangji",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "wangyi",
+    "name": "王异",
+    "groupId": "wangyi",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "wukuang",
+    "name": "吴匡",
+    "groupId": "wukuang",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "wutugu",
+    "name": "兀突骨",
+    "groupId": "wutugu",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xiahoudun",
+    "name": "夏侯惇",
+    "groupId": "xiahoudun",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xiahourong",
+    "name": "夏侯荣",
+    "groupId": "xiahourong",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xiahouyuan",
+    "name": "夏侯渊",
+    "groupId": "xiahouyuan",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xuhuang_xing",
+    "name": "星徐晃",
+    "groupId": "xuhuang_xing",
+    "archetype": "辅助 / 主动补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xujing",
+    "name": "许靖",
+    "groupId": "xujing",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xusheng",
+    "name": "徐盛",
+    "groupId": "xusheng",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yangqiu",
+    "name": "阳球",
+    "groupId": "yangqiu",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yuanshu",
+    "name": "袁术",
+    "groupId": "yuanshu",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yufan",
+    "name": "虞翻",
+    "groupId": "yufan",
+    "archetype": "牌差 / 利用废牌",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zaozhi",
+    "name": "枣祗",
+    "groupId": "zaozhi",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangbu",
+    "name": "张布",
+    "groupId": "zhangbu",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhanghe_xing",
+    "name": "星张郃",
+    "groupId": "zhanghe_xing",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangren",
+    "name": "张任",
+    "groupId": "zhangren",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangyi",
+    "name": "张翼",
+    "groupId": "zhangyi",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangzhi",
+    "name": "张芝",
+    "groupId": "zhangzhi",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhaoyan",
+    "name": "赵俨",
+    "groupId": "zhaoyan",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [
+      "长文本技能：同协"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhaoyun",
+    "name": "赵云",
+    "groupId": "zhaoyun",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhoufang",
+    "name": "周鲂",
+    "groupId": "zhoufang",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhugeke",
+    "name": "诸葛恪",
+    "groupId": "zhugeke",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhugeliang",
+    "name": "诸葛亮",
+    "groupId": "zhugeliang",
+    "archetype": "控制 / 控制判定",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zumao",
+    "name": "祖茂",
+    "groupId": "zumao",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "balance_ext",
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "caoang",
+    "name": "曹昂",
+    "groupId": "caoang",
+    "archetype": "防御 / 团队防御",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "fuwan",
+    "name": "伏完",
+    "groupId": "fuwan",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "ganning",
+    "name": "甘宁",
+    "groupId": "ganning",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "huanggai",
+    "name": "黄盖",
+    "groupId": "huanggai",
+    "archetype": "牌差 / 爆发式牌差",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "huoyi",
+    "name": "霍弋",
+    "groupId": "huoyi",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lingtong",
+    "name": "凌统",
+    "groupId": "lingtong",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "litong",
+    "name": "李通",
+    "groupId": "litong",
+    "archetype": "菜刀 / 多刀",
+    "pools": [],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "liyixiejing",
+    "name": "李异谢旌",
+    "groupId": "liyixiejing",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lvbu",
+    "name": "吕布",
+    "groupId": "lvbu",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "lvdai",
+    "name": "吕岱",
+    "groupId": "lvdai",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "majun",
+    "name": "马钧",
+    "groupId": "majun",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "menghuo",
+    "name": "孟获",
+    "groupId": "menghuo",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "shamoke",
+    "name": "沙摩柯",
+    "groupId": "shamoke",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "wenpin",
+    "name": "文聘",
+    "groupId": "wenpin",
+    "archetype": "控制 / 控制距离",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "wuyan",
+    "name": "吾彦",
+    "groupId": "wuyan",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xuhuang",
+    "name": "徐晃",
+    "groupId": "xuhuang",
+    "archetype": "控制 / 限制摸牌",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yanyan",
+    "name": "严颜",
+    "groupId": "yanyan",
+    "archetype": "防御 / 肉盾",
+    "pools": [],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "yuejin",
+    "name": "乐进",
+    "groupId": "yuejin",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangfei",
+    "name": "张飞",
+    "groupId": "zhangfei",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangliao",
+    "name": "张辽",
+    "groupId": "zhangliao",
+    "archetype": "牌差 / 偷牌",
+    "pools": [
+      "classic2013"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhangliao_xing",
+    "name": "星张辽",
+    "groupId": "zhangliao_xing",
+    "archetype": "菜刀 / 加伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhoucang",
+    "name": "周仓",
+    "groupId": "zhoucang",
+    "archetype": "菜刀 / 多刀",
+    "pools": [
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "zhujun",
+    "name": "朱儁",
+    "groupId": "zhujun",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 2,
+    "reviewReasons": [],
+    "generated": true
+  }
+]

@@ -1,0 +1,1120 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "de12f9bc69f55951085b15a57e874533e8982be71480b12778d5a53aa3827c87",
+  "group": {
+    "id": "caifuren",
+    "name": "蔡夫人 / 界蔡夫人",
+    "family": "蔡夫人",
+    "primaryId": "caifuren",
+    "memberIds": [
+      "caifuren",
+      "caifuren_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "4395b7ed27fda65d6ea884da29d518d0bfe911176f06b3a2a557d049a30b8fdd",
+      "general": {
+        "id": "caifuren",
+        "name": "蔡夫人",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "影响手牌",
+        "tags": []
+      },
+      "pools": [
+        "balance_ext"
+      ],
+      "skills": [
+        {
+          "id": "caifuren_qieting",
+          "name": "窃听",
+          "description": "其他角色的回合结束时，若其本回合没有对其他角色使用过牌，你可以选择一项：1.将其装备区里的一张牌置入你的装备区；2.摸一张牌。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-common.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-10.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caifuren_xianzhou",
+          "name": "献州",
+          "description": "限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色，然后该角色选择一项：1.令你回复X点体力；2.对其攻击范围内的至多X名角色各造成1点伤害（X为你交给其的牌数）。",
+          "type": "limited",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [
+            {
+              "id": "caifuren_jie",
+              "name": "界蔡夫人"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 13,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 13,
+            "aiRefs": 7,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 16,
+        "aiRefs": 2,
+        "checkRefs": 10,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-end-phase.ts",
+            "count": 12
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-core.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-10.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-50.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_qieting-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "窃听",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-shared",
+          "category": "复用",
+          "text": "与 界蔡夫人 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「控制 / 影响手牌」归类是否符合你的操作口径？",
+        "技能「献州」被 2 名武将共用：确认同名机制是否完全一致；若不一致应拆独立基 id 或单独写差异。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "93abdf3102c426b8a0df14807a90d57114667213b25be96a86d29794e6e7e120",
+      "general": {
+        "id": "caifuren_jie",
+        "name": "界蔡夫人",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "qun",
+        "variantPrefix": "界",
+        "baseGeneralId": "caifuren",
+        "baseGeneralName": "蔡夫人"
+      },
+      "archetype": {
+        "category": "直伤",
+        "sub": "技能直伤",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "caifuren_jie_qieting",
+          "name": "窃听",
+          "description": "其他角色的回合结束时，若其本回合没有对其他角色造成过伤害，你可以选择一项（若其本回合没有对其他角色使用过牌，则改为至多两项）：1.将其装备区里的一张牌置入你的装备区；2.摸一张牌。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": "caifuren_qieting",
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 7,
+            "implRefs": 11,
+            "aiRefs": 4,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-common.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-10.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-42.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caifuren_xianzhou",
+          "name": "献州",
+          "description": "限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色，然后该角色选择一项：1.令你回复X点体力；2.对其攻击范围内的至多X名角色各造成1点伤害（X为你交给其的牌数）。",
+          "type": "limited",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [
+            {
+              "id": "caifuren",
+              "name": "蔡夫人"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 13,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 13,
+            "aiRefs": 7,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 4,
+        "aiRefs": 2,
+        "checkRefs": 2,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-42.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "技能伤害优先打残血/无防/关键目标；但不要为输出耗尽救命牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_jie_qieting-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "窃听",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caifuren_xianzhou-shared",
+          "category": "复用",
+          "text": "与 蔡夫人 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+          "skill": "献州",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 9,
+      "reviewReasons": [
+        "变体（界）"
+      ],
+      "reviewQuestions": [
+        "定位：按「直伤 / 技能直伤」归类是否符合你的操作口径？",
+        "技能「献州」被 2 名武将共用：确认同名机制是否完全一致；若不一致应拆独立基 id 或单独写差异。",
+        "变体：确认与基武将「蔡夫人」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "caifuren_qieting",
+      "name": "窃听",
+      "variants": [
+        {
+          "id": "caifuren_jie_qieting",
+          "name": "窃听",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "其他角色的回合结束时，若其本回合没有对其他角色造成过伤害，你可以选择一项（若其本回合没有对其他角色使用过牌，则改为至多两项）：1.将其装备区里的一张牌置入你的装备区；2.摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "caifuren_jie",
+              "name": "界蔡夫人"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 7,
+            "implRefs": 11,
+            "aiRefs": 4,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/respond-common.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 2
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-10.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-42.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "caifuren_qieting",
+          "name": "窃听",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "其他角色的回合结束时，若其本回合没有对其他角色使用过牌，你可以选择一项：1.将其装备区里的一张牌置入你的装备区；2.摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "caifuren",
+              "name": "蔡夫人"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-common.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-10.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-core.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caifuren_xianzhou",
+      "name": "献州",
+      "variants": [
+        {
+          "id": "caifuren_xianzhou",
+          "name": "献州",
+          "type": "limited",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色，然后该角色选择一项：1.令你回复X点体力；2.对其攻击范围内的至多X名角色各造成1点伤害（X为你交给其的牌数）。"
+          ],
+          "owners": [
+            {
+              "id": "caifuren",
+              "name": "蔡夫人"
+            },
+            {
+              "id": "caifuren_jie",
+              "name": "界蔡夫人"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 13,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 13,
+            "aiRefs": 7,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-use.ts",
+                "count": 5
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/options.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-synergy.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "蔡夫人"
+      ]
+    },
+    {
+      "id": "caifuren_qieting-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "窃听",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "蔡夫人",
+        "界蔡夫人"
+      ]
+    },
+    {
+      "id": "caifuren_xianzhou-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "献州",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "蔡夫人",
+        "界蔡夫人"
+      ]
+    },
+    {
+      "id": "caifuren_xianzhou-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "献州",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "蔡夫人",
+        "界蔡夫人"
+      ]
+    },
+    {
+      "id": "caifuren_xianzhou-limited",
+      "category": "次数",
+      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+      "skill": "献州",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "蔡夫人",
+        "界蔡夫人"
+      ]
+    },
+    {
+      "id": "caifuren_xianzhou-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "献州",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "蔡夫人",
+        "界蔡夫人"
+      ]
+    },
+    {
+      "id": "caifuren_xianzhou-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "献州",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "蔡夫人",
+        "界蔡夫人"
+      ]
+    },
+    {
+      "id": "caifuren_xianzhou-shared",
+      "category": "复用",
+      "text": "与 界蔡夫人 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+      "skill": "献州",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "蔡夫人"
+      ]
+    },
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "技能伤害优先打残血/无防/关键目标；但不要为输出耗尽救命牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界蔡夫人"
+      ]
+    },
+    {
+      "id": "caifuren_xianzhou-shared",
+      "category": "复用",
+      "text": "与 蔡夫人 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+      "skill": "献州",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界蔡夫人"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「窃听」上的文本/数值不同（涉及 界蔡夫人、蔡夫人）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "窃听",
+      "text": "「窃听」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "给牌目标",
+      "skill": "献州",
+      "text": "「献州」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "使用时机",
+      "skill": "献州",
+      "text": "「献州」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「窃听」上的文本/数值不同（涉及 界蔡夫人、蔡夫人）：哪些操作可共用、哪些必须按形态分开？",
+    "「窃听」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「献州」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「献州」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "equipment-range",
+    "healing-survival",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "caifuren",
+      "name": "蔡夫人 / 界蔡夫人",
+      "memberIds": [
+        "caifuren",
+        "caifuren_jie"
+      ]
+    }
+  ],
+  "reviewScore": 9,
+  "reviewReasons": [
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

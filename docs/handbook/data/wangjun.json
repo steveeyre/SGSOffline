@@ -1,0 +1,400 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "8e24be0af9184e41de4bcf21d3345f0e48f6400bad420c507f9addcb8509e2d1",
+  "group": {
+    "id": "wangjun",
+    "name": "王濬",
+    "family": "王濬",
+    "primaryId": "wangjun",
+    "memberIds": [
+      "wangjun"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "fd37ca8eecfddce5de3bf23f231847f48fc63401119c6a1b302305a73394f699",
+      "general": {
+        "id": "wangjun",
+        "name": "王濬",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "多摸牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "wangjun_talang",
+          "name": "踏浪",
+          "description": "摸牌阶段，你可以改为与手牌多你一张的角色交换手牌并重复此流程。",
+          "type": "active",
+          "trigger": "on_draw_cards",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangni-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "wangjun_chengliu",
+          "name": "乘流",
+          "description": "弃牌阶段，你可以改为与手牌数少于你的角色交换手牌至你的手牌不多于上限。然后你可以对期间失去牌的其他角色各造成1点伤害。",
+          "type": "active",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangni-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 7,
+        "aiRefs": 1,
+        "checkRefs": 13,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/card-play.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-finish.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-manager.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-chengliu-zunjian.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-shan18.ts",
+            "count": 7
+          },
+          {
+            "file": "checks/engine/_checks-zhangni.ts",
+            "count": 3
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wangjun_talang-draw",
+          "category": "时机",
+          "text": "摸牌阶段与技能冲突：比较稳定摸牌与技能收益后再选。",
+          "skill": "踏浪",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "wangjun_chengliu-trigger",
+          "category": "时机",
+          "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "乘流",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 10,
+      "reviewReasons": [
+        "无检查引用：踏浪",
+        "无检查引用：乘流"
+      ],
+      "reviewQuestions": [
+        "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
+        "技能「踏浪」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "技能「乘流」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "wangjun_talang",
+      "name": "踏浪",
+      "variants": [
+        {
+          "id": "wangjun_talang",
+          "name": "踏浪",
+          "type": "active",
+          "trigger": "on_draw_cards",
+          "commanderOnly": false,
+          "descriptions": [
+            "摸牌阶段，你可以改为与手牌多你一张的角色交换手牌并重复此流程。"
+          ],
+          "owners": [
+            {
+              "id": "wangjun",
+              "name": "王濬"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangni-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "wangjun_chengliu",
+      "name": "乘流",
+      "variants": [
+        {
+          "id": "wangjun_chengliu",
+          "name": "乘流",
+          "type": "active",
+          "trigger": "on_discard",
+          "commanderOnly": false,
+          "descriptions": [
+            "弃牌阶段，你可以改为与手牌数少于你的角色交换手牌至你的手牌不多于上限。然后你可以对期间失去牌的其他角色各造成1点伤害。"
+          ],
+          "owners": [
+            {
+              "id": "wangjun",
+              "name": "王濬"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangni-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王濬"
+      ]
+    },
+    {
+      "id": "wangjun_talang-draw",
+      "category": "时机",
+      "text": "摸牌阶段与技能冲突：比较稳定摸牌与技能收益后再选。",
+      "skill": "踏浪",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王濬"
+      ]
+    },
+    {
+      "id": "wangjun_chengliu-trigger",
+      "category": "时机",
+      "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "乘流",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "王濬"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "踏浪",
+      "text": "「踏浪」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "乘流",
+      "text": "「乘流」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「踏浪」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「乘流」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "card-economy",
+    "hand-management",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal"
+  ],
+  "familyGroups": [
+    {
+      "id": "wangjun",
+      "name": "王濬",
+      "memberIds": [
+        "wangjun"
+      ]
+    },
+    {
+      "id": "wangjun_shan",
+      "name": "闪王濬",
+      "memberIds": [
+        "wangjun_shan"
+      ]
+    }
+  ],
+  "reviewScore": 10,
+  "reviewReasons": [
+    "无检查引用：踏浪",
+    "无检查引用：乘流"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

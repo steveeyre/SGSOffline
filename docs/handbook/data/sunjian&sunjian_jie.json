@@ -1,0 +1,1159 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "27479ff1c4b4ea35b6f730d192f16176c120507d5bfd8f943fdf0d22ef3f616f",
+  "group": {
+    "id": "sunjian",
+    "name": "孙坚 / 界孙坚",
+    "family": "孙坚",
+    "primaryId": "sunjian",
+    "memberIds": [
+      "sunjian",
+      "sunjian_jie"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "6a713b5d61e2fa4f88cb567b732b0dc00f5af615a974786fba5acd200d0c8b85",
+      "general": {
+        "id": "sunjian",
+        "name": "孙坚",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "classic2013"
+      ],
+      "skills": [
+        {
+          "id": "sunjian_yinghun",
+          "name": "英魂",
+          "description": "准备阶段，若你已受伤，可令一名其他角色：摸X张牌然后弃一张牌；或摸一张牌然后弃X张牌（X为你已损失的体力值）。",
+          "type": "active",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [
+            {
+              "id": "sunjian_jie",
+              "name": "界孙坚"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 11,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/modes/FightTheLandlord/landlord-draft.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunjian_polu",
+          "name": "破虏",
+          "description": "主公技，当吴势力角色杀死一名角色或死亡后，你可以令任意名角色各摸X+1张牌（X为你此前发动过此技能的次数）。",
+          "type": "passive",
+          "trigger": "on_killed",
+          "commanderOnly": true,
+          "baseSkillId": null,
+          "sharedBy": [
+            {
+              "id": "sunjian_jie",
+              "name": "界孙坚"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shixie.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 5,
+        "aiRefs": 2,
+        "checkRefs": 23,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/position-roles.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-shixie.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_position-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_tactical-matrix.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_yinghun-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "英魂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_yinghun-shared",
+          "category": "复用",
+          "text": "与 界孙坚 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+          "skill": "英魂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_polu-trigger",
+          "category": "时机",
+          "text": "触发时机 on_killed：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "破虏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_polu-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "破虏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_polu-shared",
+          "category": "复用",
+          "text": "与 界孙坚 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+          "skill": "破虏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "技能「英魂」被 2 名武将共用：确认同名机制是否完全一致；若不一致应拆独立基 id 或单独写差异。",
+        "技能「破虏」被 2 名武将共用：确认同名机制是否完全一致；若不一致应拆独立基 id 或单独写差异。",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    },
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "7db807eb0bbc1d102aa87ccb8a812e41fafa2a7a23d03826c8cef40de8f461b4",
+      "general": {
+        "id": "sunjian_jie",
+        "name": "界孙坚",
+        "maxHp": 5,
+        "gender": "male",
+        "kingdom": "wu",
+        "variantPrefix": "界",
+        "baseGeneralId": "sunjian",
+        "baseGeneralName": "孙坚"
+      },
+      "archetype": {
+        "category": "牌差",
+        "sub": "多摸牌",
+        "tags": [
+          "防御/团队保护",
+          "卖血"
+        ]
+      },
+      "pools": [
+        "balance",
+        "balance_ext",
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "sunjian_yinghun",
+          "name": "英魂",
+          "description": "准备阶段，你可令一名其他角色：摸X张牌然后弃一张牌；或摸一张牌然后弃X张牌（X为你已损失的体力值）。",
+          "type": "active",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [
+            {
+              "id": "sunjian",
+              "name": "孙坚"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 11,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/modes/FightTheLandlord/landlord-draft.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunjian_wulie",
+          "name": "武烈",
+          "description": "限定技，结束阶段，你可以失去任意点体力，令等量的其他角色各获得1个“烈”标记（有“烈”的角色受到伤害时，防止此伤害，然后移去“烈”）。",
+          "type": "limited",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-3.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunjian_polu",
+          "name": "破虏",
+          "description": "主公技，当吴势力角色杀死一名角色或死亡后，你可以令任意名角色各摸X+1张牌（X为你此前发动过此技能的次数）。",
+          "type": "passive",
+          "trigger": "on_killed",
+          "commanderOnly": true,
+          "baseSkillId": null,
+          "sharedBy": [
+            {
+              "id": "sunjian",
+              "name": "孙坚"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shixie.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 4,
+        "aiRefs": 2,
+        "checkRefs": 12,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-taunt.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-shixie.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-skills-2.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-spec-optional-3.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_variant-check.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "role-tag-maixue",
+          "category": "风险",
+          "text": "卖血标签：确认这一下不会直接进入对手斩杀线；有桃/救兵时再考虑吃伤害换收益。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_yinghun-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "英魂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_yinghun-shared",
+          "category": "复用",
+          "text": "与 孙坚 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+          "skill": "英魂",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_wulie-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "武烈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_wulie-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "武烈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_wulie-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "武烈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_wulie-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "武烈",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_polu-trigger",
+          "category": "时机",
+          "text": "触发时机 on_killed：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "破虏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_polu-commander",
+          "category": "模式",
+          "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+          "skill": "破虏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunjian_polu-shared",
+          "category": "复用",
+          "text": "与 孙坚 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+          "skill": "破虏",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 15,
+      "reviewReasons": [
+        "变体（界）",
+        "主公技模式差异"
+      ],
+      "reviewQuestions": [
+        "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
+        "技能「英魂」被 2 名武将共用：确认同名机制是否完全一致；若不一致应拆独立基 id 或单独写差异。",
+        "技能「破虏」被 2 名武将共用：确认同名机制是否完全一致；若不一致应拆独立基 id 或单独写差异。",
+        "变体：确认与基武将「孙坚」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
+        "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "sunjian_yinghun",
+      "name": "英魂",
+      "variants": [
+        {
+          "id": "sunjian_yinghun",
+          "name": "英魂",
+          "type": "active",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "准备阶段，若你已受伤，可令一名其他角色：摸X张牌然后弃一张牌；或摸一张牌然后弃X张牌（X为你已损失的体力值）。",
+            "准备阶段，你可令一名其他角色：摸X张牌然后弃一张牌；或摸一张牌然后弃X张牌（X为你已损失的体力值）。"
+          ],
+          "owners": [
+            {
+              "id": "sunjian",
+              "name": "孙坚"
+            },
+            {
+              "id": "sunjian_jie",
+              "name": "界孙坚"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 11,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/hand-tendency.ts",
+                "count": 1
+              },
+              {
+                "file": "src/modes/FightTheLandlord/landlord-draft.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-damage.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "sunjian_polu",
+      "name": "破虏",
+      "variants": [
+        {
+          "id": "sunjian_polu",
+          "name": "破虏",
+          "type": "passive",
+          "trigger": "on_killed",
+          "commanderOnly": true,
+          "descriptions": [
+            "主公技，当吴势力角色杀死一名角色或死亡后，你可以令任意名角色各摸X+1张牌（X为你此前发动过此技能的次数）。"
+          ],
+          "owners": [
+            {
+              "id": "sunjian",
+              "name": "孙坚"
+            },
+            {
+              "id": "sunjian_jie",
+              "name": "界孙坚"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/lord-more-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-shixie.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "sunjian_wulie",
+      "name": "武烈",
+      "variants": [
+        {
+          "id": "sunjian_wulie",
+          "name": "武烈",
+          "type": "limited",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "限定技，结束阶段，你可以失去任意点体力，令等量的其他角色各获得1个“烈”标记（有“烈”的角色受到伤害时，防止此伤害，然后移去“烈”）。"
+          ],
+          "owners": [
+            {
+              "id": "sunjian_jie",
+              "name": "界孙坚"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 7,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 7,
+            "aiRefs": 2,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-end-phase.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/respond-confirm-cases.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-1.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-spec-optional-3.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_yinghun-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "英魂",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙坚",
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_yinghun-shared",
+      "category": "复用",
+      "text": "与 界孙坚 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+      "skill": "英魂",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_polu-trigger",
+      "category": "时机",
+      "text": "触发时机 on_killed：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "破虏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙坚",
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_polu-commander",
+      "category": "模式",
+      "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
+      "skill": "破虏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙坚",
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_polu-shared",
+      "category": "复用",
+      "text": "与 界孙坚 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+      "skill": "破虏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "孙坚"
+      ]
+    },
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以稳定牌差与手牌转化为核心；优先低代价、可重复的补牌/换牌，避免为一次收益打空手牌。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "role-tag-maixue",
+      "category": "风险",
+      "text": "卖血标签：确认这一下不会直接进入对手斩杀线；有桃/救兵时再考虑吃伤害换收益。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_yinghun-shared",
+      "category": "复用",
+      "text": "与 孙坚 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+      "skill": "英魂",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_wulie-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "武烈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_wulie-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "武烈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_wulie-limited",
+      "category": "次数",
+      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+      "skill": "武烈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_wulie-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "武烈",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙坚"
+      ]
+    },
+    {
+      "id": "sunjian_polu-shared",
+      "category": "复用",
+      "text": "与 孙坚 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。",
+      "skill": "破虏",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "界孙坚"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "形态差异",
+      "skill": null,
+      "text": "同组形态在「英魂」上的文本/数值不同（涉及 孙坚、界孙坚）：哪些操作可共用、哪些必须按形态分开？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "英魂",
+      "text": "「英魂」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "补牌分配",
+      "skill": "英魂",
+      "text": "「英魂」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "补牌分配",
+      "skill": "破虏",
+      "text": "「破虏」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-5",
+      "kind": "卖血安全线",
+      "skill": "武烈",
+      "text": "「武烈」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-6",
+      "kind": "使用时机",
+      "skill": "武烈",
+      "text": "「武烈」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "同组形态在「英魂」上的文本/数值不同（涉及 孙坚、界孙坚）：哪些操作可共用、哪些必须按形态分开？",
+    "「英魂」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「英魂」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「破虏」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「武烈」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「武烈」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "card-economy",
+    "slash-hit",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "mode-commander",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "sunjian",
+      "name": "孙坚 / 界孙坚",
+      "memberIds": [
+        "sunjian",
+        "sunjian_jie"
+      ]
+    },
+    {
+      "id": "sunjian_shan",
+      "name": "闪孙坚",
+      "memberIds": [
+        "sunjian_shan"
+      ]
+    }
+  ],
+  "reviewScore": 15,
+  "reviewReasons": [
+    "主公技模式差异",
+    "变体（界）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

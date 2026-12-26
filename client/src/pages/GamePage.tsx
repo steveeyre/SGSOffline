@@ -69,6 +69,8 @@ import { usePlayFx, type HandFlight } from './game/use-play-fx'
 import { useHandCardAnims, useHpFloatAnims, useSeatDrawAnims } from './game/use-board-anims'
 import { useVoice } from './game/use-voice'
 import { AssetReviewOverlay } from './game/AssetReviewOverlay'
+import BloodyGamePanels from './game/BloodyGamePanels'
+import './game/BloodyGamePanels.css'
 import { generalHasSkillMaybe, generalIdHasSkill } from '../engine/skill-state'
 
 
@@ -365,7 +367,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const { generals, turnPhase, activePlayerFaction, activeGeneralIndex, pendingResponse, log, roundState, attackUsedThisTurn } = gameState
     const isDdz = gameState.mode === 'doudizhu'
     const isPair = gameState.mode === 'huanle_shuang'
-    const isFour = gameState.mode === 'four_vs_four'
+    const isBloody = gameState.mode === 'bloody_battle'
+    const isFour = gameState.mode === 'four_vs_four' || isBloody
     // 模式判定以对局状态为准：刷新 / 会话丢失时 getRogueBattleStatus() 会返回 undefined，
     // 不能因此退回统率三军的行动单元面板。
     const rogueMode = isSpireVariant(gameState.variant)
@@ -2666,6 +2669,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 </div>
             </div>
         )}
+        {isBloody && <BloodyGamePanels faction={myFaction ?? undefined} view={gameState} />}
         <TooltipBubble tooltip={tooltip} />
         <AssetReviewOverlay />
         </>

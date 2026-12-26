@@ -4354,6 +4354,13 @@ html[data-fx="0"] .btn-skill.btn-skill-activating {
     align-items: flex-start;
 }
 
+.arrange-board.yanjiao {
+    width: min(1120px, 96vw);
+    max-width: min(1120px, 96vw);
+}
+
+.arrange-col.none .arrange-col-head { color: var(--color-muted, var(--ink-300)); }
+
 /* 观星 / 罪论面板底栏：原先靠行内 style 写右对齐与上间距 */
 .arrange-foot {
     display: flex;
@@ -6891,7 +6898,7 @@ html[data-fx="1"] .play-feed-item {
     outline: 2px solid rgba(255, 218, 120, 0.95);
     outline-offset: 0;
     z-index: 5;
-    animation: seatPingOutline 1.2s ease-out both;
+    animation: seatPingOutline var(--t7) var(--ease-out) both;
 }
 @keyframes seatPingOutline {
     0% { outline-color: rgba(255, 218, 120, 0.95); outline-offset: 0; }
@@ -6906,7 +6913,7 @@ html[data-fx="1"] .play-feed-item {
     min-width: 22px;
     height: 22px;
     padding: 0 4px;
-    font-size: 12px;
+    font-size: var(--text-12);
     border-width: 1px;
 }
 
@@ -6933,10 +6940,10 @@ html[data-fx="1"] .play-feed-item {
     height: 100%;
     border-radius: inherit;
     background: linear-gradient(90deg, rgba(201, 162, 83, 0.72), var(--gold-100));
-    transition: width 160ms ease-out;
+    transition: width var(--t1) var(--ease-out);
 }
 .hand-limit-pill.over .hand-pill-meter i {
-    background: linear-gradient(90deg, var(--vermilion-500), #ff9a70);
+    background: linear-gradient(90deg, var(--vermilion-500), var(--vermilion-400));
 }
 .hand-discard-pill .hand-pill-meter i {
     background: linear-gradient(90deg, rgba(230, 162, 60, 0.75), var(--gold-100));
@@ -6971,7 +6978,7 @@ html[data-fx="1"] .play-feed-item {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: linear-gradient(180deg, #f08a6a, var(--vermilion-500));
+    background: linear-gradient(180deg, var(--vermilion-400), var(--vermilion-500));
     border: 1px solid rgba(255, 226, 206, 0.72);
     color: var(--paper-50);
     font-family: var(--font-ui);
@@ -7034,7 +7041,7 @@ html[data-fx="1"] .play-feed-item {
     border-left-width: 2px;
     border-left-style: solid;
     background: rgba(255, 240, 210, 0.035);
-    animation-duration: 160ms;
+    animation-duration: var(--t1);
 }
 .play-feed-item.mine { background: rgba(201, 162, 83, 0.085); }
 .play-feed-item.locatable { cursor: pointer; }

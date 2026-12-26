@@ -9,7 +9,6 @@ import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-sha
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseSkill, processAutoExecutePending } from '../../src/engine/game-actions'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
-import { triggerLuxunMouJunmouChoose } from '../../src/engine/game-actions/luxun-mou-skills'
 import { getHandLimit } from '../../src/engine/game-state'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
@@ -40,26 +39,14 @@ console.log('[谋陆逊：隽谋 / 绽炎]')
     check('谋陆逊拥有隽谋与绽炎', (def?.skills ?? []).some((x: any) => x.id === 'luxun_mou_junmou')
         && (def?.skills ?? []).some((x: any) => x.id === 'luxun_mou_zhanyan'))
 
-    // 开局选阴阳：选阴
+    // 新口径：没有游戏开始时选阴阳，默认阳
     {
         const { s, me } = activeWith(401)
-        me.hand = [card('lm-choose-h', BasicCardName.PEACH, CardSuit.HEART, 3)]
-        triggerLuxunMouJunmouChoose(s)
-        const ask = findPending(s, 'luxun_mou_junmou_choose')
-        check('隽谋：开局询问初始阴阳', !!ask && ask.targetGeneralIndex === 3)
-        if (ask) handleRespond(s, HUMAN_PLAYER_ID, { action: 'yin' } as any)
-        check('隽谋：开局可选阴', me.luxunMouJunmouChosen === true && me.luxunMouJunmouYang === false,
-            `${me.luxunMouJunmouChosen}/${me.luxunMouJunmouYang}`)
-    }
-    // 开局选阴阳：放弃保持默认阳
-    {
-        const { s, me } = activeWith(402)
-        me.hand = [card('lm-choose-y', BasicCardName.PEACH, CardSuit.HEART, 3)]
-        triggerLuxunMouJunmouChoose(s)
-        const ask = findPending(s, 'luxun_mou_junmou_choose')
-        if (ask) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
-        check('隽谋：放弃则保持阳', me.luxunMouJunmouChosen === true && me.luxunMouJunmouYang !== false,
-            `${me.luxunMouJunmouYang}`)
+        const junmouDef = getGeneralById('luxun_mou')?.skills.find((x: any) => x.id === 'luxun_mou_junmou')
+        check('隽谋：技能文本不再含游戏开始时选择阴阳',
+            !!junmouDef && !String(junmouDef.description ?? '').includes('游戏开始时'), junmouDef?.description)
+        check('隽谋：默认状态为阳且开局没有选阴阳询问',
+            me.luxunMouJunmouYang !== false && s.pendingResponseQueue.length === 0)
     }
 
     // 隽谋·阳：成为目标→确认→选牌→摸1→火杀（无距离次数限制）→转阴
@@ -69,8 +56,7 @@ console.log('[谋陆逊：隽谋 / 绽炎]')
             card('lm-yang-slash', BasicCardName.DODGE, CardSuit.SPADE, 2),
             card('lm-yang-keep', BasicCardName.PEACH, CardSuit.HEART, 5),
         ]
-        me.luxunMouJunmouChosen = true
-        me.luxunMouJunmouYang = true
+                me.luxunMouJunmouYang = true
         runCardUsedHooks(s, s.generals[0], card('lm-used', BasicCardName.ATTACK, CardSuit.SPADE, 7), [me])
         const confirm = findPending(s, 'luxun_mou_junmou')
         check('隽谋：成为牌目标后询问是否发动', !!confirm)
@@ -107,8 +93,7 @@ console.log('[谋陆逊：隽谋 / 绽炎]')
             card('lm-d2-slash', BasicCardName.DODGE, CardSuit.CLUB, 4),
             card('lm-d2-keep', BasicCardName.PEACH, CardSuit.HEART, 6),
         ]
-        me.luxunMouJunmouChosen = true
-        me.luxunMouJunmouYang = true
+                me.luxunMouJunmouYang = true
         runCardUsedHooks(s, s.generals[0], card('lm-used2', BasicCardName.ATTACK, CardSuit.SPADE, 8), [me])
         if (findPending(s, 'luxun_mou_junmou')) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         if (findPending(s, 'luxun_mou_junmou_pick')) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lm-d2-slash'] } as any)
@@ -129,8 +114,7 @@ console.log('[谋陆逊：隽谋 / 绽炎]')
             card('lm-yin-heart', BasicCardName.PEACH, CardSuit.HEART, 3),
             card('lm-yin-spade', BasicCardName.DODGE, CardSuit.SPADE, 6),
         ]
-        me.luxunMouJunmouChosen = true
-        me.luxunMouJunmouYang = false
+                me.luxunMouJunmouYang = false
         runCardUsedHooks(s, s.generals[0], card('lm-used4', BasicCardName.ATTACK, CardSuit.SPADE, 10), [me])
         if (findPending(s, 'luxun_mou_junmou')) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         if (findPending(s, 'luxun_mou_junmou_pick')) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lm-yin-heart'] } as any)
@@ -157,8 +141,7 @@ console.log('[谋陆逊：隽谋 / 绽炎]')
     {
         const { s, me } = activeWith(435)
         me.hand = [card('lm-yin-one', BasicCardName.DODGE, CardSuit.SPADE, 6)]
-        me.luxunMouJunmouChosen = true
-        me.luxunMouJunmouYang = false
+                me.luxunMouJunmouYang = false
         runCardUsedHooks(s, s.generals[0], card('lm-used5', BasicCardName.ATTACK, CardSuit.SPADE, 11), [me])
         if (findPending(s, 'luxun_mou_junmou')) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         if (findPending(s, 'luxun_mou_junmou_pick')) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lm-yin-one'] } as any)

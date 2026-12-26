@@ -41,6 +41,14 @@ const badFirst = samples
     .filter(({ generalId, skillId, expect }) => skillVoiceCandidates(generalId, skillId)[0] !== expect)
     .map(({ generalId, skillId }) => `${generalId} ${skillId} -> ${skillVoiceCandidates(generalId, skillId)[0]}`)
 check('技能语音候选优先命中对应变体包', badFirst.length === 0, badFirst)
+check('技能 id 与素材拼音不一致时走手工别名',
+    skillVoiceCandidates('sunluban_jie', 'sunluban_jie_zengling').includes('skill/tenyearzenhui1.ogg')
+    && skillVoiceCandidates('xizheng', 'xizheng_wenkan').includes('skill/ny_tenth_wencan1.ogg'),
+    [skillVoiceCandidates('sunluban_jie', 'sunluban_jie_zengling').slice(0, 4),
+        skillVoiceCandidates('xizheng', 'xizheng_wenkan').slice(0, 4)])
+check('官方补全技能语音可按完整 skillId 精确命中',
+    skillVoiceCandidates('lukang_zu', 'lukang_zu_xiubei').includes('skill/lukang_zu_xiubei1.mp3'),
+    skillVoiceCandidates('lukang_zu', 'lukang_zu_xiubei').slice(-8))
 
 const badShape = samples
     .flatMap(({ generalId, skillId }) => skillVoiceCandidates(generalId, skillId))
@@ -89,12 +97,22 @@ if (existsSync(audioDir)) {
         [recastVoicePaths('male')[0], cardVoicePaths('male', '铁索连环')[0]])
 }
 
-// ── 阵亡 / 胜利台词：QS 按武将 id 一将一句，death 目录里还有 bgm_* 背景曲，
-//    路径只能拼 `death/<generalId>.ogg` / `win/<generalId>.ogg`，不接受外部串 ──
-check('阵亡台词按 death/<generalId>.ogg 取',
+// ── 阵亡 / 胜利台词：优先取同名文件；缺失时按同角色变体前缀 / 本体回退，
+//    变体素材常按扩展包前缀命名（tenyear_、xing_、mobilemou_、spsunquan），
+//    但不同角色（神郭嘉 ≠ 郭嘉）不能互相借用 ──
+check('阵亡台词优先取 death/<generalId>.ogg',
     deathVoicePaths('caocao')[0] === 'death/caocao.ogg', deathVoicePaths('caocao'))
-check('胜利台词按 win/<generalId>.ogg 取',
+check('胜利台词优先取 win/<generalId>.ogg',
     winVoicePaths('caocao')[0] === 'win/caocao.ogg', winVoicePaths('caocao'))
+check('阵亡台词支持同角色变体前缀回退',
+    deathVoicePaths('xuhuang_xing').includes('death/xing_xuhuang.ogg')
+    && deathVoicePaths('guyong_jie').includes('death/tenyear_guyong.ogg')
+    && deathVoicePaths('zhaoyun_jing').includes('death/zhaoyun.ogg'),
+    [deathVoicePaths('xuhuang_xing'), deathVoicePaths('guyong_jie'), deathVoicePaths('zhaoyun_jing')])
+check('胜利台词支持同角色变体前缀回退且不跨角色借用',
+    winVoicePaths('caomao_sp').includes('win/mobile_caomao.ogg')
+    && !winVoicePaths('guojia').includes('win/shenguojia.ogg'),
+    [winVoicePaths('caomao_sp'), winVoicePaths('guojia')])
 check('阵亡/胜利台词拒绝非法武将 id',
     deathVoicePaths('../../etc/passwd').length === 0 && winVoicePaths('ZhugeJin').length === 0
     && deathVoicePaths('').length === 0,

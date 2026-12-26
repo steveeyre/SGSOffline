@@ -45,6 +45,6 @@ docs/reports/
 
 # ── 武将标签的备份、校准产物与 Excel 锁文件 ──────
 # 只保留 generals-tags.xlsx 这一个手工维护的数据文件
-docs/武将标签/generals-tags backup-*.xlsx
-docs/武将标签/generals-calibration-*.xlsx
-docs/武将标签/~$*
+docs/general-tags/generals-tags backup-*.xlsx
+docs/general-tags/generals-calibration-*.xlsx
+docs/general-tags/~$*

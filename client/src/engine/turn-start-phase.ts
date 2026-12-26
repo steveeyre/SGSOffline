@@ -87,6 +87,7 @@ import { maybeFiveNewGeneralsTurnStart } from './game-actions/five-new-generals-
 import { maybeDianweiMouKangyongTurnStart } from './game-actions/dianwei-mou-skills'
 import { maybeCoopTurnStart, resetCoopTurnState } from './game-actions/coop-new-skills'
 import { maybeCaocaoHengshuoStart } from './game-actions/lord-more-skills'
+import { maybeHuangyueyingMouLixianPrep } from './game-actions/lixian-prep'
 
 export interface TurnStartPhaseDeps {
     advanceAfterTurn: typeof import('./turn-advance').advanceAfterTurn
@@ -327,13 +328,16 @@ export function runTurnStart(state: GameState): void {
     general.lianzhuPhaseKey = undefined
     // 燔心（SP诸葛亮）：被“燔心”指定的角色回合开始时，可移去其“暴怒”并摸等量牌
     maybeFanxinTurnStart(state, general)
-    // 轮次：每名存活角色各行动一次记为一轮（“每轮限一次”以此为基准）
+    // 轮次：每名存活角色各行动一次记为一轮（“每轮限一次”以此为基准）。
+    // 血战到底的“轮”由行动轮统一推进（8 个座位各行动一次；替补不重置已行动），这里不再按座位重复自增。
     const roundSelfIdx = state.generals.indexOf(general)
-    if ((state.roundSeen ?? []).includes(roundSelfIdx)) {
-        state.roundSerial = (state.roundSerial ?? 0) + 1
-        state.roundSeen = []
+    if (state.mode !== GameMode.BLOODY_BATTLE) {
+        if ((state.roundSeen ?? []).includes(roundSelfIdx)) {
+            state.roundSerial = (state.roundSerial ?? 0) + 1
+            state.roundSeen = []
+        }
+        state.roundSeen = [...(state.roundSeen ?? []), roundSelfIdx]
     }
-    state.roundSeen = [...(state.roundSeen ?? []), roundSelfIdx]
     // 同裳（向宠）：每轮开始自动指定共享装备的伙伴（不弹询问，避免在回合开始插队）
     maybeTongshangRoundStart(state)
     clearNewBatchTurnState(state)
@@ -449,6 +453,7 @@ export function runTurnStart(state: GameState): void {
     general.gongqiSuit = undefined
     general.yanyuRecast = 0
     general.handLimitDelta = 0
+    general.caojieJieHuiminBonus = 0
     general.runweiDelta = 0
     general.handLimitOverride = undefined
     general.jigongActive = false
@@ -1318,6 +1323,8 @@ export function runTurnStart(state: GameState): void {
     if (maybeZongshiTurnStart(state, general)) return
     // 神速（SP夏侯渊）：额外回合内使用牌无距离限制
     maybeShensuExtraTurnStart(state, general)
+    // 理贤（谋黄月英）：已添加三种牌名时，准备阶段可发动
+    maybeHuangyueyingMouLixianPrep(state, general)
     if (state.pendingResponseQueue.length > 0) {
         return
     }

@@ -984,3 +984,52 @@ SkillSpec 收敛第三批（响应处理器按实现模块迁出自登记）：
 验证：`npx tsc --noEmit -p tsconfig.json` 通过；repo 基线 7 项通过；36 个 `_checks-skills-*` 分片全过；
 `check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=423` `hashAgg=e9fd8aad0514c8f3`；
 `check:regression` 263 / 218 / 231 / 132 / 72 / 68，胜方 warm / cool / warm / cool / cool / warm。台账新增 F-948。
+
+SkillSpec 收敛第四批（`skill-asks.ts` 响应处理器迁回本模块自登记）：
+
+- `skill-asks.ts` 实现的 74 条单行 `registerSkillResponse` 从 `skill-wiring.ts` 迁到 `skill-asks.ts` 末尾自登记
+  （`skill-wiring.ts` 删除对应 74 条登记与 78 个迁空导入）。
+- 为把 `skill-asks.ts` 控制在约 3000 行内：把 `chooseQingxiTarget` 7 行移到 `skill-asks-branches.ts` 紧邻
+  `executeQingxi` 并由 `skill-asks.ts` 再导出；同时归并文件末尾 16 处连续空行。`skill-asks.ts` 2993 行、
+  `skill-asks-branches.ts` 2077 行、`skill-wiring.ts` 357 行；剩余 8 条内联响应块与 4 条 `registerAutoExecute`。
+- 未改任何处理器实现、分支顺序、常量、日志或技能判定；`npm run map:anchors` 刷新锚点表（383 行）。
+
+验证：迁移相关文件无 tsc 报错（当时工作区另有并发 WIP 导致 `negate.ts` 等外部改动存在 tsc / 基线失败，
+非本批造成）；`skill-id-check` / `variant-check` / `skill-packages` / `import-guard` / `doc-links` 通过；
+36 个 `_checks-skills-*` 分片全过；`check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=479` `hashAgg=a768959573c0cba2`；
+`check:regression` 6 局完成（263 / 218 / 107 / 153 / 67 / 78，胜方 warm / cool / warm / warm / cool / warm）。
+台账新增 F-952。
+
+SkillSpec 收敛第五批（剩余 8 条内联响应处理器迁回实现模块）：
+
+- `masu-skills.ts` 末尾自登记 `masu_sanyao_target`（散谣，处理器从 `skill-wiring.ts` 内联块迁入）。
+- `respond-common.ts` 末尾自登记 `kuailiang_jiandjiang_target`（荐降，复用本文件 `resolveJiandjiangTarget`）。
+- `skill-resolve.ts` 末尾自登记 `zhonghui_zu_yuzhi_reveal`（迂志，复用本文件 `resolveYuzhiReveal`）。
+- `skill-asks.ts` 末尾自登记 `zhouchu_shanduan_draw` / `_range` / `_sha` / `_limit` 四条善断确认分支（复用本文件 `confirmShanduanChoice`）；
+  压缩为单行登记后 2999 行。
+- `wangyun-zu-skills.ts` 藏拙段旁自登记 `wolong_jie_cangzhuo`（界卧龙诸葛）。
+- `skill-wiring.ts` 删除这 8 条响应块与 11 个迁空导入，更新文件头说明；现为 276 行，仅剩 4 条 `registerAutoExecute`。
+- 未改处理器实现、分支顺序、常量、日志或技能判定；已刷新 `docs/design/arch-trigger-model.md` 锚点表（383 行）。
+
+验证：`npx tsc --noEmit -p tsconfig.json` 通过；`skill-id-check` / `variant-check` / `skill-spec-check` /
+`skill-packages` / `import-guard` / `context-keys-check` 通过（`skill-map` 仅剩外部 `liuqi-sp-skills.ts` 与
+`coop-new-skills.ts` 的 `registerDamageAftershock|afterDamageCard order=45` 冲突）；36 个 `_checks-skills-*` 分片全过；
+`check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=479` `hashAgg=4a7457f1070b3126`；
+`check:regression`：256 / 217 / 107 / 153 / 67 / 78，胜方 warm / cool / warm / warm / cool / warm。台账新增 F-959。
+
+SkillSpec 收敛第六批（最后 4 条 `registerAutoExecute` 迁回实现模块）：
+
+- `auto-execute.ts` 的内置处理表补入 `lisu_kuizhu_resume`（李肃馈珠）与 `yangzhong_zu_juetu_resume`（羊祜族·绝途）：
+  两者都是询问结束后调用已导入的 `enterDiscardPhaseOrSkip(state, general)`。
+- `respond-tail.ts` 末尾自登记 `lukai_xuanzhu_settle`（直接调用本文件 `settleXuanzhu`）与 `shefu_resume`（复用本文件
+  `resolveBorrowSwordSlashUse` 与从 `respond-simple.ts` 导入的 `resolveLuanwuSlashUse`）。
+- `skill-wiring.ts` 删除 4 条 `registerAutoExecute` 块与迁空导入（`registerAutoExecute`、`resolveLuanwuSlashUse`、
+  `resolveBorrowSwordSlashUse`、`settleXuanzhu`、`ShefuResume`），更新文件头；现为 242 行，`register*` 调用清零。
+- 未改处理器实现、分支顺序、常量、日志或技能判定；已刷新 `docs/design/arch-trigger-model.md` 锚点表（381 行）。
+
+验证：`npx tsc --noEmit -p tsconfig.json` 通过；`skill-id-check` / `variant-check` / `skill-spec-check` /
+`skill-packages` / `import-guard` / `context-keys-check` 通过（`skill-map` 仅剩外部 `liuqi-sp-skills.ts` 与
+`coop-new-skills.ts` 的 `afterDamageCard order=45` 冲突）；36 个 `_checks-skills-*` 分片全过；
+`check:selfplay:fast` 20 局 0 失败 0 拒绝 `maxSteps=479` `hashAgg=bf2e69f7589ae4bc`（与上批仅 seed=1004 差异，
+同时间外部修改了 `local-ai-play-candidates.ts`）；`check:regression`：256 / 217 / 107 / 153 / 67 / 78，
+胜方 warm / cool / warm / warm / cool / warm。台账新增 F-960。

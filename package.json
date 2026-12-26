@@ -20,6 +20,8 @@
     "bug": "npm run bug --workspace=client --",
     "audit:rules": "npm run audit:rules --workspace=client --",
     "audit:inventory": "npm run audit:inventory --workspace=client",
+    "handbook:gen": "npm run handbook:gen --workspace=client --",
+    "handbook:check": "npm run handbook:check --workspace=client",
     "budget": "npm run budget --workspace=client",
     "budget:perf": "npm run budget:perf --workspace=client"
   },

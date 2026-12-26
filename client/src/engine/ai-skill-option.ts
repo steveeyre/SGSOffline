@@ -20,7 +20,7 @@ import {
     TrickCardName,
 } from 'sgsoffline-shared'
 import { decideUnregisteredSkill } from './ai-skill'
-import { getAttackRange, getHandLimit } from './game-state'
+import { controlsGeneral, getAttackRange, getHandLimit } from './game-state'
 import { getGeneralById } from './generals'
 import { isBlackCard } from './card-utils'
 import { isWeak } from './ai-policy'
@@ -1490,19 +1490,27 @@ function pickSkillOptionRaw(
         case 'zhangchunhua_jianmie': {
             const jmRed = self ? self.hand.filter(isRedCard).length : 0
             const jmBlack = self ? self.hand.filter(isBlackCard).length : 0
-            const jmHasSlash = (self?.hand ?? []).some(isSlash)
             const jmMore = jmRed >= jmBlack ? 'red' : 'black'
             const jmFewer = jmRed <= jmBlack ? 'red' : 'black'
-            // 手里有【杀】时尽量弃得多（弃牌多的一方发起【决斗】）
-            return jmHasSlash ? jmMore : jmFewer
+            // 弃牌多的一方发起【决斗】：只有弃掉该颜色后手里还留得住【杀】才配主动弃多，
+            // 否则等于把自己的【杀】全丢掉再发起必输的决斗。
+            const jmSlashAfter = (color: string) => (self?.hand ?? []).some((c) =>
+                isSlash(c) && (color === 'red' ? !isRedCard(c) : !isBlackCard(c)))
+            if (jmSlashAfter(jmMore)) return jmMore
+            if (jmSlashAfter(jmFewer)) return jmFewer
+            return jmFewer
         }
         case 'zhangchunhua_jianmie_opp': {
-            // 同时选色：看不到张春华选了什么，只按自己手牌决定弃多还是弃少
+            // 同时选色：看不到张春华选了什么，只按自己手牌决定弃多还是弃少（同样要留得住【杀】）
             const jmMyRed = self ? self.hand.filter(isRedCard).length : 0
             const jmMyBlack = self ? self.hand.filter(isBlackCard).length : 0
-            const jmMySlash = (self?.hand ?? []).some(isSlash)
-            if (jmMySlash) return jmMyRed >= jmMyBlack ? 'red' : 'black'
-            return jmMyRed <= jmMyBlack ? 'red' : 'black'
+            const jmMyMore = jmMyRed >= jmMyBlack ? 'red' : 'black'
+            const jmMyFewer = jmMyRed <= jmMyBlack ? 'red' : 'black'
+            const jmMySlashAfter = (color: string) => (self?.hand ?? []).some((c) =>
+                isSlash(c) && (color === 'red' ? !isRedCard(c) : !isBlackCard(c)))
+            if (jmMySlashAfter(jmMyMore)) return jmMyMore
+            if (jmMySlashAfter(jmMyFewer)) return jmMyFewer
+            return jmMyFewer
         }
         case 'zhonghui_paiyi': {
             const pyT = state.generals[(ctx.zhonghui_paiyi_targetIndex as number) ?? -1]
@@ -1548,7 +1556,7 @@ function pickSkillOptionRaw(
             const ownIdx = self ? state.generals.findIndex((g) => g.generalId === self.generalId) : -1
             const gzAllies = state.generals
                 .map((g, idx) => ({ g, idx }))
-                .filter(({ g, idx }) => g.alive && g.playerId === playerId && idx !== ownIdx)
+                .filter(({ g, idx }) => g.alive && controlsGeneral(state, playerId, g) && idx !== ownIdx)
                 .sort((a, b) => a.g.hand.length - b.g.hand.length)
             if (ownIdx >= 0 && has(`give_${ownIdx}`)
                 && (self?.hand.length ?? 0) <= (self?.hp ?? 3)) return `give_${ownIdx}`
@@ -1562,7 +1570,7 @@ function pickSkillOptionRaw(
             const szAllies = options
                 .map((o) => ({ o, idx: Number(o.action.replace('shize_', '')) }))
                 .filter(({ idx }) => Number.isInteger(idx) && state.generals[idx]?.alive
-                    && state.generals[idx].playerId === playerId)
+                    && controlsGeneral(state, playerId, state.generals[idx]))
             const szBlade = szAllies.find(({ idx }) => (state.generals[idx].hand ?? []).some((c) => isSlash(c)))
             if (szBlade) return szBlade.o.action
             const szSelf = szAllies.find(({ idx }) => idx === szOwn)

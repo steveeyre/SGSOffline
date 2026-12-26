@@ -2,7 +2,7 @@
  * 武将标签（十维能力向量）与座位权重的读取层。
  *
  * 数据在 `general-tags.ts` 里由 `npm run tags:gen` 从
- * `docs/武将标签/generals-tags.xlsx` 生成；本文件只负责取数、换算与座位映射，
+ * `docs/general-tags/generals-tags.xlsx` 生成；本文件只负责取数、换算与座位映射，
  * 口径见 docs/design/data-position-score.md 第 3 节：
  *
  *   SlotScore(d, slot) = 10 × Σ w·d / Σ|w|        （0–100，表内位置分列的口径）

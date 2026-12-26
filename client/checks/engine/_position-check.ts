@@ -206,7 +206,7 @@ console.log('[标签表]')
     check('池外武将走回退层', positionScore(d('litong'), 'commander', ctx(Faction.COOL)).source === 'traits')
     // 生成物带源表哈希：表被改过却没重跑 `npm run tags:gen`，这条立刻红，避免标签静默过期
     check('标签表哈希 = 源 xlsx 当前哈希', (() => {
-        const xlsx = join(process.cwd(), '..', 'docs', '武将标签', 'generals-tags.xlsx')
+        const xlsx = join(process.cwd(), '..', 'docs', 'general-tags', 'generals-tags.xlsx')
         if (!existsSync(xlsx)) return false
         const actual = createHash('sha256').update(readFileSync(xlsx)).digest('hex')
         return TAG_SOURCE.xlsxSha256 === actual

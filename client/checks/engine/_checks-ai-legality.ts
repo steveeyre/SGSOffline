@@ -215,6 +215,27 @@ console.log('[AI 出招合法性]')
         }
         check('连诛：手里有黑牌会报价', hasSkillOption(lianzhuState(true), 'dongbai_lianzhu'))
         check('连诛：只有红牌时不报价（黑牌是硬成本）', !hasSkillOption(lianzhuState(false), 'dongbai_lianzhu'))
+        {
+            // 决策标尺 brawl-1016-77：董白手里 3 张黑牌，连诛可连续点名换人重复，却只报 46 分输给普通【杀】。
+            const s: any = build(['sunquan', 'huatuo', 'caocao'], ['dongbai', 'zhenji', 'guojia'], 510)
+            s.phase = GamePhase.PLAYING
+            s.activeGeneralIndex = 0
+            s.turnPhase = TurnPhase.ACTION
+            s.turnSerial = 60
+            s.pendingResponseQueue = []
+            s.generals[0].hand = [
+                card('lzp-attack', BasicCardName.ATTACK, CardSuit.DIAMOND, 3),
+                card('lzp-wine', BasicCardName.WINE, CardSuit.SPADE, 9),
+                card('lzp-dismantle', TrickCardName.DISMANTLE, CardSuit.CLUB, 3, CardCategory.TRICK),
+                card('lzp-steal', TrickCardName.STEAL, CardSuit.SPADE, 4, CardCategory.TRICK),
+            ]
+            const opts = listPlayOptions(s, AI_PLAYER_ID)
+            const lz = opts.find((o) => o.key === 'dongbai_lianzhu')
+            const sl = opts.find((o) => o.key === 'slash')
+            check('连诛：多张黑牌且可重复点名时，连诛优先于普通【杀】',
+                !!lz && !!sl && lz.score > sl.score,
+                { keys: opts.map((o) => `${o.key}:${o.score}`) })
+        }
 
         /** 高定在出牌阶段；stageUsed 控制本阶段是否已经发过叛探 */
         const pantanState = (stageUsed: boolean): any => {

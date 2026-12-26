@@ -86,7 +86,7 @@ export function effectiveDamage(g: GeneralView, ctx: DamageContext = {}): number
 
 /** 按“每点伤害”结算的受伤技能：其余受伤技能每次伤害事件只触发一次 */
 const PER_POINT_TRIGGERS = new Set([
-    'guojia_yiji', 'guojia_jie_yiji',
+    'guojia_yiji', 'guojia_jie_yiji', 'guojia_sp_yiji',
     'xunyu_jieming',
     'fazheng_enyuan',
 ])
@@ -114,6 +114,7 @@ export function damageTriggerValue(g: GeneralView, ctx: DamageContext = {}): num
     if (hasDeck) {
         add('guojia_yiji', 8)
         add('guojia_jie_yiji', 9)
+        add('guojia_sp_yiji', 9)
         add('xiahoudun_ganglie', 7)
         add('xiahoudun_jing_ganglie', 8)
         add('caochong_chengxiang', 9)
@@ -144,6 +145,12 @@ export function damageTriggerValue(g: GeneralView, ctx: DamageContext = {}): num
     add('zhongyu_zu_huanghan', 4)
     add('simayi_shen_renjie', 2)
     add('simayi_shen_fangzhu', 5)
+    // 死志：受伤后摸二拼点，输/非红可继续，属于明确的受伤收益。
+    add('diaochan_sp_sizhi', 14)
+    // 抚宁：每轮首次体力变化后交牌，同色回 1 体力，等于把这次伤害抹掉。
+    if (g.funingRound === undefined || g.funingRound !== (state?.roundSerial ?? 0)) {
+        add('xunyu_zu_funing', 16)
+    }
 
     if (hasSkill(g, 'jushou_shibei') || hasSkill(g, 'jushou_jie_shibei')) {
         // 本回合第一次受伤立即回 1 体力，等于白挨；第二次开始额外失去 1 体力。

@@ -67,7 +67,7 @@ import {
 import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, ismctsBudget, DECISION_NODE_CAP, decisionClassOf, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
 import { ismcts } from './ai-ismcts'
 import { actionFeaturesOf, actionLogit, actionSnapshot, logistic, valueLogit, valueOf } from './ai-value'
-import { enemyPlans, knownHand } from './ai-memory'
+import { enemyPlans, knownHand, guessHand } from './ai-memory'
 import './public-events'
 import './hand-tendency'
 import './lethal'
@@ -419,7 +419,14 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         const qwCard = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
         const qwFoe = enemies.find(({ g }) => g.alive)
         if (qwCard && qwFoe) {
-            offer('zhangxingcai_qiangwu', 50, ['burst'],
+            // 枪舞的价值在“让手里的【杀】变成不可响应/无距离的乘势杀”：有可受益的【杀】时，
+            // 不能只按固定 50 分和一个慢速决斗比；对手有【闪】时收益更确定。
+            const qwPoint = qwCard.value ?? 13
+            const enabledSlash = hand.some((c) => c.id !== qwCard.id && isSlashCard(c) && (c.value ?? 13) <= qwPoint)
+            const dodgeRisk = enabledSlash && enemies.some(({ g, index }) => g.alive
+                && guessHand(state, active.playerId, index).atLeastOne('dodge'))
+            const qwScore = 50 + (enabledSlash ? (dodgeRisk ? 22 : 12) : 0)
+            offer('zhangxingcai_qiangwu', qwScore, ['burst'],
                 () => useSkill('zhangxingcai_qiangwu', [], [qwCard.id]), skillAction('zhangxingcai_qiangwu', [], [qwCard.id]))
         }
     }
@@ -441,12 +448,32 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 目标能不能被重置走 canResetChainTarget（与引擎的 tryResetChain 同一份判据）：
     // 结营（神刘备）会取消重置，选了他只会被引擎拒掉
     if (knowsSkill(active, 'zhuran_mou_jielu')) {
+        // 截路可以连续发动多次，但下一次进入弃牌堆只会结算最后一次的目标；
+        // 先把被弃牌点数大的目标打掉，把点数小的留到最后，避免最后一次弃牌反而更难被
+        // 下一张牌超过（例：先弃藤甲2 再弃方天Q12，手里【桃】12 就追不上）。
+        const jlDiscardEstimate = (g: GeneralView): number => {
+            const slot = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const)
+                .find(s => g.equip[s])
+            return (slot ? g.equip[slot]?.value : undefined) ?? 7
+        }
         const jlFoe = [...enemies]
             .filter(({ g }) => canResetChainTarget(g)
                 && (g.hand.length > 0 || equippedCards(g).length > 0))
-            .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
+            .sort((a, b) => jlDiscardEstimate(b.g) - jlDiscardEstimate(a.g)
+                || b.g.hand.length - a.g.hand.length)[0]
         if (jlFoe) {
-            offer('skill:jielu', 38, ['control'], () => useSkill('zhuran_mou_jielu', [jlFoe.index]), skillAction('zhuran_mou_jielu', [jlFoe.index]))
+            // 截路弃牌优先装备：有装备时被弃牌的点数确定；否则按手牌均值估计。
+            // 若手里有能在本次弃牌前打出的高点数牌（如【桃】12），下一张进入弃牌堆的牌
+            // 大概率大于被弃牌，追加伤害值得额外报价；否则只按拆牌/重置计价。
+            const discardEstimate = jlDiscardEstimate(jlFoe.g)
+            const nextDiscardValue = Math.max(0, ...hand
+                .filter((c) => c.category !== CardCategory.EQUIPMENT
+                    && c.name !== TrickCardName.LIGHTNING
+                    && c.name !== TrickCardName.OVERINDULGENCE
+                    && c.name !== TrickCardName.SUPPLY_SHORTAGE)
+                .map((c) => c.value))
+            const triggerBonus = nextDiscardValue > discardEstimate ? 36 : 12
+            offer('skill:jielu', 38 + triggerBonus, ['control'], () => useSkill('zhuran_mou_jielu', [jlFoe.index]), skillAction('zhuran_mou_jielu', [jlFoe.index]))
         }
     }
     // 断发：黑色废牌换牌由 `local-ai-play-candidates.ts` 统一出价（keepValue ≤ 70，一次把本阶段剩余额度换满）。
@@ -885,6 +912,19 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 回合总收益期望：本动作 + 同计划后续动作的折算；用它排序，避免孤立高分把整条线拆散。
     const peersOf = (index: number) => viable
         .filter((_, other) => other !== index)
+        // 同一张牌被本动作消耗后，后续动作不能再拿它当“后续收益”（例如决斗用掉【决斗】牌后
+        // 【枪舞】仍按弃【决斗】计价），否则会把二选一的动作当成能连续打出两次。
+        .filter((peer) => {
+            const mine = viable[index].act
+            const their = peer.act
+            const mineIds = mine?.kind === 'card' ? [mine.cardId] : (mine?.cardIds ?? [])
+            const theirIds = their?.kind === 'card' ? [their.cardId] : (their?.cardIds ?? [])
+            return !mineIds.some((id) => theirIds.includes(id))
+        })
+        // 装备只按同计划的后续计价，不再借用其它计划的最高分当“后续”，
+        // 否则先上 +1 马/防具/武器会凭空吸收拆/杀的收益，抢在进攻动作之前。
+        .filter((peer) => !viable[index].key.startsWith('equip_')
+            || peer.plans.some((otherPlan) => viable[index].plans.includes(otherPlan)))
         .map((peer) => ({ immediate: peer.score, plans: peer.plans }))
     const ranked = viable
         .map((option, index) => ({

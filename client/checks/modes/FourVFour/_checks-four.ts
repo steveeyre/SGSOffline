@@ -458,6 +458,17 @@ console.log('[4v4：主公阵亡胜负与斩杀判定]')
     st.generals[0].alive = true
     st.generals[1].alive = true
     assert(killEndsGame(st, 0) === true && killEndsGame(st, 1) === true, '击杀主公直接结束对局')
+    // 造王：主公阵亡时有存活继位者则不终局；敌方忠臣被造王方击杀直接获胜
+    st.generals[2].alive = true
+    st.generals[2].zaowangSuccessorFaction = C
+    assert(killEndsGame(st, 0) === false, '主公阵亡但己方有存活【造王】继位者时不直接终局')
+    st.generals[2].alive = false
+    assert(killEndsGame(st, 0) === true, '继位者已阵亡时主公阵亡仍终局')
+    st.generals[2].alive = true
+    st.generals[3].zaowangRewardFaction = C
+    assert(killEndsGame(st, 3, C) === true, '造王敌方忠臣被造王方击杀直接结束对局')
+    assert(killEndsGame(st, 3, W) === false, '造王敌方忠臣被对方击杀不触发造王胜利')
+    st.generals[3].zaowangRewardFaction = undefined
 }
 
 console.log('[4v4：座次轮转 1→8 与跳过阵亡]')
@@ -475,8 +486,11 @@ console.log('[4v4：座次轮转 1→8 与跳过阵亡]')
     st.roundState.roundNumber = 1
     st.generals[0].hasActed = true
     st.generals[4].hasActed = true
+    st.generals[0].acquiredSkills = [...(st.generals[0].acquiredSkills ?? []), 'masu_mou_chengce']
     bumpFourRound(st)
     assert(st.roundState.roundNumber === 2 && st.roundState.currentActionStep === 0, '一轮结束进入第 2 大回合')
+    assert(st.pendingResponseQueue.some((p) => p.context?.skillId === 'masu_mou_chengce'),
+        '4v4 大回合切换触发轮次开始钩子（呈策询问）')
     assert(!st.generals[0].hasActed && !st.generals[4].hasActed, '新大回合重置双方行动标记')
     assert(st.log.some((l) => l.text.includes('第 2 大回合开始')), '日志记录新大回合开始')
 }
@@ -489,6 +503,23 @@ console.log('[4v4：座次轮转 1→8 与跳过阵亡]')
     assert(st.activeGeneralIndex === 0 && st.activePlayerFaction === C,
         '8 号位回合结束后轮到 1 号位')
     assert(st.roundState.roundNumber === beforeRound + 1, '跨过 8 号位后大回合数 +1')
+}
+{
+    const st = activeFourState(4603)
+    st.activeGeneralIndex = 7
+    st.roundState.roundNumber = 1
+    st.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: 0,
+        context: { skillId: 'test_round_hook' },
+    })
+    advanceFourTurn(st)
+    assert(st.activeGeneralIndex === 0 && st.activePlayerFaction === C, '轮初有询问时也先记录下一位行动者')
+    assert(st.roundState.roundNumber === 2, '轮初有询问时也已完成大回合递增')
+    assert(st.turnPhase === TurnPhase.TURN_START && st.turnStartResume === true,
+        '轮初钩子有待响应时挂起准备阶段，避免队列被覆盖')
+    assert(st.pendingResponseQueue.length === 1 && st.pendingResponseQueue[0].context?.skillId === 'test_round_hook',
+        '挂起期间保留轮初钩子询问')
 }
 
 console.log('[4v4：同阵营手牌可见]')

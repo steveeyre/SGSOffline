@@ -1,0 +1,665 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "a4ef761108d9793ba275317280fe0d1726ea33321869df7c0dc542030dc9b926",
+  "group": {
+    "id": "huaman",
+    "name": "花鬘",
+    "family": "花鬘",
+    "primaryId": "huaman",
+    "memberIds": [
+      "huaman"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "70a5475cd38b68ace172fcda75f56e664c53d39b75cfe1859a5720bba48ac711",
+      "general": {
+        "id": "huaman",
+        "name": "花鬘",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "shu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "huaman_xiangzhen",
+          "name": "象阵",
+          "description": "锁定技，①【南蛮入侵】对你无效；②【南蛮入侵】结算结束后，若此牌造成过伤害，你与伤害来源各摸一张牌。",
+          "type": "locked",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/huaman-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/target-predicates.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "huaman_fangzong",
+          "name": "芳踪",
+          "description": "锁定技，①你使用伤害类卡牌不能对你攻击范围内的角色为目标；②攻击范围内含有你的其他角色使用伤害类卡牌时，不能指定你为目标；③结束阶段，你将手牌摸至X张（X为场上存活人数）。",
+          "type": "locked",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/huaman-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        },
+        {
+          "id": "huaman_xizhan",
+          "name": "嬉战",
+          "description": "锁定技，其他角色的回合开始时，你选择一项：【1】弃置一张牌令你本回合“芳踪”失效；【2】失去1点体力。若你以此法弃置的牌的花色为：【♠️】令其视为使用一张【酒】；【♥️】你视为使用一张【无中生有】;【♣️】你视为对其使用一张【铁索连环】；【♦️】你视为对其使用一张【火杀】。",
+          "type": "locked",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/huaman-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 7,
+        "aiRefs": 1,
+        "checkRefs": 9,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/card-play.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/gongsunzan-mou-skills.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-finish.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 1
+          }
+        ],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zero-assert.ts",
+            "count": 6
+          },
+          {
+            "file": "checks/engine/_tactical-matrix.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_xiangzhen-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "象阵",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_xiangzhen-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "象阵",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_fangzong-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "芳踪",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_fangzong-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "芳踪",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_xizhan-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "嬉战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_xizhan-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "嬉战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_xizhan-lose-hp",
+          "category": "代价",
+          "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+          "skill": "嬉战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_xizhan-chain",
+          "category": "联动",
+          "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+          "skill": "嬉战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_xizhan-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "嬉战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "huaman_xizhan-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "嬉战",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 19,
+      "reviewReasons": [
+        "无检查引用：象阵",
+        "无检查引用：芳踪",
+        "无检查引用：嬉战",
+        "长文本技能：嬉战"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "技能「象阵」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "技能「芳踪」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "技能「嬉战」没有检查引用：确认是否补一条最小断言或探针场景。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "huaman_xiangzhen",
+      "name": "象阵",
+      "variants": [
+        {
+          "id": "huaman_xiangzhen",
+          "name": "象阵",
+          "type": "locked",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，①【南蛮入侵】对你无效；②【南蛮入侵】结算结束后，若此牌造成过伤害，你与伤害来源各摸一张牌。"
+          ],
+          "owners": [
+            {
+              "id": "huaman",
+              "name": "花鬘"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/huaman-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/target-predicates.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "huaman_fangzong",
+      "name": "芳踪",
+      "variants": [
+        {
+          "id": "huaman_fangzong",
+          "name": "芳踪",
+          "type": "locked",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，①你使用伤害类卡牌不能对你攻击范围内的角色为目标；②攻击范围内含有你的其他角色使用伤害类卡牌时，不能指定你为目标；③结束阶段，你将手牌摸至X张（X为场上存活人数）。"
+          ],
+          "owners": [
+            {
+              "id": "huaman",
+              "name": "花鬘"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/huaman-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "huaman_xizhan",
+      "name": "嬉战",
+      "variants": [
+        {
+          "id": "huaman_xizhan",
+          "name": "嬉战",
+          "type": "locked",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，其他角色的回合开始时，你选择一项：【1】弃置一张牌令你本回合“芳踪”失效；【2】失去1点体力。若你以此法弃置的牌的花色为：【♠️】令其视为使用一张【酒】；【♥️】你视为使用一张【无中生有】;【♣️】你视为对其使用一张【铁索连环】；【♦️】你视为对其使用一张【火杀】。"
+          ],
+          "owners": [
+            {
+              "id": "huaman",
+              "name": "花鬘"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 0,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/huaman-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": []
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_xiangzhen-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "象阵",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_xiangzhen-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "象阵",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_fangzong-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "芳踪",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_fangzong-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "芳踪",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_xizhan-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "嬉战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_xizhan-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "嬉战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_xizhan-lose-hp",
+      "category": "代价",
+      "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
+      "skill": "嬉战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_xizhan-chain",
+      "category": "联动",
+      "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+      "skill": "嬉战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_xizhan-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "嬉战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    },
+    {
+      "id": "huaman_xizhan-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "嬉战",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "花鬘"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "补牌分配",
+      "skill": "象阵",
+      "text": "「象阵」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "芳踪",
+      "text": "「芳踪」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "卖血安全线",
+      "skill": "嬉战",
+      "text": "「嬉战」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "转化优先级",
+      "skill": "嬉战",
+      "text": "「嬉战」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「象阵」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「芳踪」补牌后的资源分配：优先给谁、自己留多少防御？",
+    "「嬉战」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+    "「嬉战」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  ],
+  "commonTopicIds": [
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "slash-hit",
+    "trick-usage",
+    "equipment-range",
+    "hurt-gain",
+    "card-conversion",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "huaman",
+      "name": "花鬘",
+      "memberIds": [
+        "huaman"
+      ]
+    }
+  ],
+  "reviewScore": 19,
+  "reviewReasons": [
+    "无检查引用：象阵",
+    "无检查引用：芳踪",
+    "无检查引用：嬉战",
+    "长文本技能：嬉战"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

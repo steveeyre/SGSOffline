@@ -669,15 +669,15 @@ console.log('[镇舷：点数不相邻则失去一个“志”]')
     s.deck = Array.from({ length: 6 }, (_, i) => card('zx-d' + i, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
     sq.hand = [
         card('zx-a', BasicCardName.DODGE, CardSuit.HEART, 3),
-        card('zx-b', BasicCardName.DODGE, CardSuit.SPADE, 7),
+        card('zx-b', BasicCardName.DODGE, CardSuit.SPADE, 3),
     ]
     sq.zhiMarks = 2
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhi_zhenxian', cardIds: ['zx-a'] } as any)
     const afterFirst = sq.zhiMarks
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhi_zhenxian', cardIds: ['zx-b'] } as any)
     check('镇舷：本回合第一次重铸不结算“志”', afterFirst === 2, afterFirst)
-    check('镇舷：重铸点数与本回合上次不相邻 ⇒ 失去一个“志”',
-        sq.zhiMarks === 1, { marks: '2->' + sq.zhiMarks })
+    check('镇舷：同点数重复重铸获得一个“志”',
+        sq.zhiMarks === 3, { marks: '2->' + sq.zhiMarks })
 }
 
 console.log('[矢志：体力上限为1时失去最后手牌 ⇒ 结束回合]')

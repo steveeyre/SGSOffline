@@ -6,6 +6,7 @@ import GeneralPickPage from './pages/GeneralPickPage'
 import LandlordPickPage from './modes/FightTheLandlord/LandlordPickPage'
 import PairPickPage from './modes/HappyPair/PairPickPage'
 import FourDraftPage from './pages/FourDraftPage'
+import BloodyDraftPage from './pages/BloodyDraftPage'
 import GamePage from './pages/GamePage'
 import HotseatGamePage from './pages/HotseatGamePage'
 import GameOverPage from './pages/GameOverPage'
@@ -50,7 +51,8 @@ export default function App() {
                         ? (gameState?.mode === 'doudizhu' ? <LandlordPickPage />
                             : gameState?.mode === 'huanle_shuang' ? <PairPickPage />
                                 : gameState?.mode === 'four_vs_four' ? <FourDraftPage />
-                                    : <GeneralPickPage />)
+                                    : gameState?.mode === 'bloody_battle' ? <BloodyDraftPage />
+                                        : <GeneralPickPage />)
                         : phase === GamePhase.PLAYING
                             ? <Navigate to="/game" replace />
                             : <Navigate to="/" replace />

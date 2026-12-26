@@ -317,3 +317,33 @@
   --gold-mid: #c9952d;
   --gold-800: #8f6418;
 }
+/* ── 血战到底模式色板（深色替补/留牌/状态面板；值取自 BloodyGamePanels.css 原色，不改外观）── */
+:root {
+  --bloody-text: #e7dfcc;
+  --bloody-round: #f3dfb0;
+  --bloody-gold: #ffcf6b;
+  --bloody-cool: #8ec5ff;
+  --bloody-warm: #ffb08a;
+  --bloody-seat: #d7dbe3;
+  --bloody-seat-dead: #9aa0aa;
+  --bloody-seat-acted-ink: #1b1b1b;
+  --bloody-seat-acted-bg: #c9b37a;
+  --bloody-seat-acted-edge: #e2cd96;
+  --bloody-panel-a: #1b1e27;
+  --bloody-panel-b: #12151c;
+  --bloody-panel-c: #0e1016;
+  --bloody-panel-text: #f3ead6;
+  --bloody-title: #f6e7bf;
+  --bloody-subtext: #b9c2d0;
+  --bloody-card-a: #252a35;
+  --bloody-card-b: #191d26;
+  --bloody-hover-edge: #f0c35e;
+  --bloody-selected-edge: #ffd36b;
+  --bloody-portrait-bg: #10131a;
+  --bloody-avatar: #d9b45c;
+  --bloody-meta: #9fa9b8;
+  --bloody-hand-a: #272c38;
+  --bloody-hand-b: #1b1f28;
+  --bloody-hand-sel-a: #3a3220;
+  --bloody-hand-sel-b: #262015;
+}
