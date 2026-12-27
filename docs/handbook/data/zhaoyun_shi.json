@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a8a044e32586290e97cc8b3fca69dcfa09d518d4420275b906346f20e0a7cffd",
+  "sourceHash": "45a12618a5df63865228188e10e43007dce83d3298c71aa4284dfbc050d1e8fd",
   "group": {
     "id": "zhaoyun_shi",
     "name": "势赵云",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4ee09c1583234aead1a432935a92db09d97e5b7e05a19a99425223a0bd6ca89b",
+      "sourceHash": "08ce21ba8ace172960c512e898c574bdc51011ff539006cf9a2fea18101fcd6f",
       "general": {
         "id": "zhaoyun_shi",
         "name": "势赵云",
@@ -88,7 +88,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 4,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": true,
             "implFiles": [
               {
@@ -114,6 +114,10 @@
               {
                 "file": "checks/engine/_checks-zhugeliang-sp.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -294,7 +298,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 4,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": true,
             "implFiles": [
               {
@@ -320,6 +324,10 @@
               {
                 "file": "checks/engine/_checks-zhugeliang-sp.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

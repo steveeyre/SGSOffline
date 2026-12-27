@@ -232,6 +232,7 @@ registerDamageAftershock('afterDamageAliveTail', 15, (ctx) => {
             `弃置【${getGeneralName(target)}】的一张牌`, {
                 count: 1,
                 mode: 'discard',
+                immediate: true,
                 candidateCardIds: victimCards,
                 extra: { sunliang_jie_chezheng_target: victimIdx },
             })

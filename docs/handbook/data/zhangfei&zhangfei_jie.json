@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ce400dc9ce86d013e6dfdf5aa9b5b2884563169a18e865a0aa598427411be85e",
+  "sourceHash": "51f17c3f11be5c2c8fad2510c83af4f71cda6e73376af3b2c97cb07bfe98e625",
   "group": {
     "id": "zhangfei",
     "name": "张飞 / 界张飞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4d5456ef50558ec32a47c627858b85b44ef5b2150e0f6fecaf5557f17b8a32eb",
+      "sourceHash": "d3eb8afeb16369e2e6f09e198cb66429a2d0755b2d98a559496a3e3ec729c079",
       "general": {
         "id": "zhangfei",
         "name": "张飞",
@@ -146,7 +146,7 @@
       "generalRefs": {
         "implRefs": 26,
         "aiRefs": 5,
-        "checkRefs": 500,
+        "checkRefs": 510,
         "implFiles": [
           {
             "file": "src/engine/game-actions/coop-new-skills.ts",
@@ -206,7 +206,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 53
+            "count": 56
           },
           {
             "file": "checks/engine/_checks-ai.ts",
@@ -226,11 +226,11 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 25
+            "count": 28
           },
           {
             "file": "checks/engine/_checks-brawl-damage.ts",
-            "count": 17
+            "count": 18
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",

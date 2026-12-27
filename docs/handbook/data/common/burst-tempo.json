@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "040663352cbaa45965c5799d24a2ec43b71967bf9abb7734affe3a61f4e32533",
+  "sourceHash": "8faae41cf95cf12863835d0cf8018f7896913978f1e42f40d06caf391722cde6",
   "id": "burst-tempo",
   "title": "蓄爆与节奏",
   "summary": "蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。",
@@ -1183,9 +1183,14 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_shen",
@@ -1443,6 +1448,11 @@
       "file": "wangai"
     },
     {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
+    },
+    {
       "id": "wangchang_zu",
       "name": "族王昶",
       "file": "wangchang_zu"
@@ -1651,11 +1661,6 @@
       "id": "xiahouyuan",
       "name": "夏侯渊 / 界夏侯渊",
       "file": "xiahouyuan&xiahouyuan_jie"
-    },
-    {
-      "id": "xiahouyuan_sp",
-      "name": "SP夏侯渊",
-      "file": "xiahouyuan_sp"
     },
     {
       "id": "xiangchong",
@@ -2076,6 +2081,11 @@
       "id": "zhangsong_jie",
       "name": "界张松",
       "file": "zhangsong_jie"
+    },
+    {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
     },
     {
       "id": "zhangxingcai",
@@ -2627,7 +2637,8 @@
     "pangde",
     "pangdegong",
     "panghong",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_shen",
     "pangtong_sp",
     "panjun",
@@ -2679,6 +2690,7 @@
     "tianfeng",
     "tianfeng_shi",
     "wangai",
+    "wangcan",
     "wangchang_zu",
     "wangchen_zu",
     "wangguan",
@@ -2721,7 +2733,6 @@
     "xiahourong",
     "xiahoushi",
     "xiahouyuan",
-    "xiahouyuan_sp",
     "xiangchong",
     "xiaoqiao",
     "xinxianying",
@@ -2806,6 +2817,7 @@
     "zhangrang_xing",
     "zhangren",
     "zhangsong_jie",
+    "zhangte",
     "zhangxingcai",
     "zhangxiu",
     "zhangxiu_mou",

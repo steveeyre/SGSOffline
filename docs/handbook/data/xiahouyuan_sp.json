@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0af51164246900f926fcb52bef3278ef60e30d4034fec51cc24e49d93e4d3430",
+  "sourceHash": "78b86ec01882328c753dae197ebc9a76204d57f659482c76b2128bf84fbde294",
   "group": {
     "id": "xiahouyuan_sp",
     "name": "SP夏侯渊",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e7c25814cb9a4223a3c243b3e3b90d12b4c2c6d99daa0df88764c38d80fe5bd0",
+      "sourceHash": "2bfeae5983894da8e1daf12b696dfdf32da292e8a86bd8bbedb7ab6c54611c90",
       "general": {
         "id": "xiahouyuan_sp",
         "name": "SP夏侯渊",
@@ -38,7 +38,7 @@
         {
           "id": "xiahouyuan_sp_shensu",
           "name": "神速",
-          "description": "每轮限一次，一名角色的回合结束后，你可以进行一个使用牌无距离限制的额外回合，在此回合结束时，你将武将牌翻面。",
+          "description": "每轮开始时，你可以进行一个使用牌无距离限制的额外回合，在此回合结束时，你将武将牌翻面。",
           "type": "passive",
           "trigger": "on_turn_start",
           "commanderOnly": false,
@@ -75,7 +75,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 4,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -98,7 +98,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-16.ts",
-            "count": 1
+            "count": 2
           }
         ]
       },
@@ -116,15 +116,6 @@
           "id": "xiahouyuan_sp_shensu-start",
           "category": "时机",
           "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
-          "skill": "神速",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
-          "id": "xiahouyuan_sp_shensu-limit",
-          "category": "次数",
-          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
           "skill": "神速",
           "status": "internalized",
           "confidence": "template",
@@ -181,7 +172,7 @@
           "trigger": "on_turn_start",
           "commanderOnly": false,
           "descriptions": [
-            "每轮限一次，一名角色的回合结束后，你可以进行一个使用牌无距离限制的额外回合，在此回合结束时，你将武将牌翻面。"
+            "每轮开始时，你可以进行一个使用牌无距离限制的额外回合，在此回合结束时，你将武将牌翻面。"
           ],
           "owners": [
             {
@@ -245,18 +236,6 @@
       ]
     },
     {
-      "id": "xiahouyuan_sp_shensu-limit",
-      "category": "次数",
-      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-      "skill": "神速",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "SP夏侯渊"
-      ]
-    },
-    {
       "id": "xiahouyuan_sp_shensu-flip",
       "category": "代价",
       "text": "翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。",
@@ -292,9 +271,7 @@
     "slash-hit",
     "multi-slash",
     "equipment-range",
-    "team-targeting",
     "endgame-lethal",
-    "burst-tempo",
     "skill-activation"
   ],
   "familyGroups": [

@@ -2,7 +2,7 @@
  * 锦囊与装备的使用结算：`handleTrickCard`（含目标合法性、延时锦囊入判定区）与 `handleEquipCard`。
  */
 import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, IntentUseSkill, IntentRespond, CardCategory, EquipmentCardName, SkillType, SkillTrigger, isSpireVariant } from 'sgsoffline-shared'
-import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard } from '../game-state'
+import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard, zhangteHasMostCategory } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, isSlashCard, suitSymbol, valueName } from '../card-utils'
 import '../card-name-length'
@@ -18,6 +18,7 @@ import { resolveTargets } from '../skill-registry'
 import { generalHasSkill, skillBlockedReason } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
 import '../legal-actions'
+import { cardLegalTargets } from '../legal-actions'
 import { pindianStart } from './pindian'
 import type { MoukuiJingMark } from '../transient-marks'
 import type { DamageOpts } from '../damage-opts'
@@ -25,7 +26,7 @@ import { pushNegateCheck, isExtraTrickResolution, type DeferredTrickEffect, type
 import { applySlashPreHooks } from '../rule-hooks'
 import { runEquipEnterHooks } from './equip-enter-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, judgeZoneAbolishedSkillLabel, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
 import './damage'
@@ -54,6 +55,7 @@ import { maybeFuzhenResolved } from './wenyang-sp-skills'
 import { huanshiWineBlocked, maybeJiezhuResolved, noteHuanshiSlash } from './zhuji-skills'
 import { noteCardTargets, noteTargetedCardRecord } from './target-registry'
 import { applyChenqunShiFaenExtra, maybeChenqunShiFaen, maybeLiwanLiandui } from './sunquan-zhi-skills'
+import { maybeWangyueDeferDuelRetarget, triggerWangyueCardResolved } from './wangyue-resolve'
 import './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
 import './options'
@@ -151,9 +153,9 @@ export function handleTrickCard(
             return { error: '目标发动【帷幕】，不能被黑色锦囊指定' }
         }
 
-        // 雄乱（张绣）：判定区已废除
+        // 雄乱（张绣）/ 烈誓（族荀采）：判定区已废除
         if (target.abolishedJudgeZone) {
-            return { error: `【${getGeneralName(target)}】的判定区已废除（雄乱），不能指定` }
+            return { error: `【${getGeneralName(target)}】的判定区已废除（${judgeZoneAbolishedSkillLabel(target)}），不能指定` }
         }
 
         // 闪电只能对自己使用（判定区由自己承担判定风险）
@@ -161,11 +163,12 @@ export function handleTrickCard(
             return { error: '【闪电】只能对自己使用' }
         }
 
-        // 兵粮寸断距离限制：距离 ≤ 1（奇才/立牧无视距离限制）
+        // 兵粮寸断距离限制：距离 ≤ 1（奇才/立牧/联诛中间牌无视距离限制）
         if (card.name === TrickCardName.SUPPLY_SHORTAGE) {
             if (!hasSkill(general, 'huangyueying_qicai') && !limuNoLimit(state, general, [target])
                 && !wenkanNoLimit(state, general, [target])
-                && !xianzhenNoLimit(state, general, [target])) {
+                && !xianzhenNoLimit(state, general, [target])
+                && !wukuangMiddleNoLimit(state, general, card)) {
                 const rangeInfo = getAttackRange(general, target, state.generals)
                 if (rangeInfo.distance > 1) return { error: '兵粮寸断目标距离太远（需距离1以内）' }
             }
@@ -252,6 +255,9 @@ export function handleTrickCard(
         }
     }
 
+    // 缮垣（张特）：手牌中装备牌最多时，基本/普通锦囊牌可以指定攻击范围内所有角色为目标
+    const shanyuanEquipMost = zhangteHasMostCategory(general, CardCategory.EQUIPMENT)
+
     if (name === TrickCardName.DISMANTLE || name === TrickCardName.STEAL
         || name === TrickCardName.DUEL || name === TrickCardName.NEAR_FAR
         || name === TrickCardName.BINGLIN || name === TrickCardName.CHUYI
@@ -273,11 +279,21 @@ export function handleTrickCard(
             ? targets.find(t => state.generals.indexOf(t) === card.forcedExtraTargetIndex)
             : undefined
         const extraTargetGeneral = qiaoshuoExtra ?? xianzhenExtra ?? qirangExtra ?? sunlubanExtra ?? forcedExtra
+        if (shanyuanEquipMost) {
+            const legal = new Set(cardLegalTargets(state, general, card))
+            if (!targets.every(t => legal.has(state.generals.indexOf(t)))) {
+                return { error: '【缮垣】的目标须在攻击范围内' }
+            }
+        }
         // 帼武③（吕玲绮）：本阶段使用普通锦囊牌可以多指定至多两个目标
         const guowuExtraCount = (general.lvlingqiGuowuExtraTargets ?? 0)
         const guowuExtras = !extraTargetGeneral && guowuExtraCount > 0 && targets.length > 1
             ? targets.slice(1, 1 + guowuExtraCount) : []
-        if (targets.length !== 1 && !extraTargetGeneral && guowuExtras.length === 0) return { error: '需要指定一名目标' }
+        const shanyuanExtras = !extraTargetGeneral && guowuExtras.length === 0
+            && shanyuanEquipMost && targets.length > 1 ? targets.slice(1) : []
+        if (targets.length !== 1 && !extraTargetGeneral && guowuExtras.length === 0 && shanyuanExtras.length === 0) {
+            return { error: '需要指定一名目标' }
+        }
         if (extraTargetGeneral) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -308,6 +324,23 @@ export function handleTrickCard(
                 })
             }
             targets = [targets[0]]
+        } else if (shanyuanExtras.length > 0) {
+            for (const et of shanyuanExtras) {
+                state.pendingResponseQueue.push({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: state.generals.indexOf(et),
+                    context: {
+                        autoExecute: true,
+                        skillId: 'extra_target_use',
+                        skillName: '缮垣',
+                        extraCardId: card.id,
+                        extraSourceIndex: state.generals.indexOf(general),
+                        extraTargetIndex: state.generals.indexOf(et),
+                        zhangte_shanyuan_ignore_range: true,
+                    },
+                })
+            }
+            targets = [targets[0]]
         }
         const target = targets[0]
         // 辞虑①（朱佩兰）：令此牌对其无效
@@ -332,7 +365,10 @@ export function handleTrickCard(
                 || limuNoLimit(state, general, [target])
                 || wenkanNoLimit(state, general, [target])
                 || xianzhenNoLimit(state, general, [target])
+                || wukuangMiddleNoLimit(state, general, card)
                 || general.infiniteRangePhase === true
+                || shanyuanEquipMost
+                || !!extra?.__sheyanAdded
             if (!tuixinFree && getAttackRange(general, target, state.generals).distance > 1) {
                 return { error: '【推心置腹】的目标距离太远（需距离1以内）' }
             }
@@ -354,10 +390,12 @@ export function handleTrickCard(
             && !limuNoLimit(state, general, [targets[0]])
             && !wenkanNoLimit(state, general, [targets[0]])
             && !xianzhenNoLimit(state, general, [targets[0]])
+            && !wukuangMiddleNoLimit(state, general, card)
             && !general.infiniteRangePhase
             && !(general.huxiaoNoRangeTurn !== undefined && general.huxiaoNoRangeTurn === state.turnSerial)
             && !card.noRange
-            && !extra?.__sheyanAdded) {
+            && !extra?.__sheyanAdded
+            && !shanyuanEquipMost) {
             const rangeInfo = getAttackRange(general, targets[0], state.generals)
             if (rangeInfo.distance > 1) return { error: '目标距离太远（需距离1以内）' }
         }
@@ -408,6 +446,10 @@ export function handleTrickCard(
     if (card.trickType === TrickType.INSTANT && !extra?.__sheyanResume
         && maybeSheyanDefer(state, general, card, targets, extra)) return
 
+    // 试锋②（王越）：其他角色使用【决斗】指定目标后，若目标不包含王越，可询问改目标
+    if (card.trickType === TrickType.INSTANT
+        && maybeWangyueDeferDuelRetarget(state, general, card, targets, extra)) return
+
     // 识变②（吴懿）：使用普通锦囊时，可额外指定「同伴攻击范围内」的一名角色
     if (card.trickType === TrickType.INSTANT && !extra?.__wuyiShibianExtra
         && maybeWuyiShibianExtraTrick(state, general, card, targets, extra)) return
@@ -429,8 +471,11 @@ export function handleTrickCard(
     if (!isExtraTrickResolution(extra)) {
         card.usedTurnSerial = state.turnSerial
         card.usedByIndex = indexOfGeneral(state, general)
-        state.discard.push(card)
-        markCentralCard(state, card)
+        // 试锋②获得此牌：牌已在王越手中，不再重复进入弃牌堆/中央区
+        if (!extra?.__wangyueObtainedCard) {
+            state.discard.push(card)
+            markCentralCard(state, card)
+        }
     }
 
     // 黄月英集智：立即摸牌（在无懈可击之前，摸到无懈可击可以使用）
@@ -812,7 +857,8 @@ export function handleEquipCard(
         return { error: '该装备栏已被废除，不能装备' }
     }
 
-    general.hand.splice(cardIdx, 1)
+    // cardIdx < 0 表示牌不来自手牌（从弃牌堆/装备区取出后直接使用），此时不能误删最后一张手牌。
+    if (cardIdx >= 0) general.hand.splice(cardIdx, 1)
 
     // 孙尚香枭姬：失去装备区牌时摸 2 张
     const oldEquip = general.equip[slot]
@@ -1539,3 +1585,48 @@ export function resolveTrickBorrowSword(a: TrickCaseArgs): { error: string } | v
     }
 }
 
+
+/**
+ * 试锋②（王越）询问续接：同意时把【决斗】从使用者手牌交给王越并把目标改为王越，
+ * 再按原使用者重新启动这张【决斗】的结算；拒绝时按原目标正常结算。
+ */
+export function resumeWangyueDuelUse(
+    state: GameState,
+    casterIndex: number,
+    cardId: string,
+    targetIndices: number[],
+    accept: boolean,
+): void {
+    const caster = state.generals[casterIndex]
+    if (!caster?.alive) return
+    const handIdx = caster.hand.findIndex(c => c.id === cardId)
+    if (handIdx < 0) return
+    const card = caster.hand[handIdx]
+    if (!accept) {
+        const originalTargets = targetIndices
+            .map(i => state.generals[i])
+            .filter((g): g is GeneralInstance => !!g?.alive)
+        if (originalTargets.length === 0) return
+        handleTrickCard(state, caster, card, handIdx, originalTargets, { __wangyueRetargetResume: true })
+        return
+    }
+    const owner = state.generals.find(g => g.alive && g !== caster && hasSkill(g, 'wangyue_shifeng'))
+    if (!owner) {
+        const originalTargets = targetIndices
+            .map(i => state.generals[i])
+            .filter((g): g is GeneralInstance => !!g?.alive)
+        if (originalTargets.length > 0) handleTrickCard(state, caster, card, handIdx, originalTargets, { __wangyueRetargetResume: true })
+        return
+    }
+    caster.hand.splice(handIdx, 1)
+    owner.hand.push(card)
+    owner.wangyueShifengRetargetTurn = state.turnSerial
+    addLog(state, `【${getGeneralName(owner)}】发动【试锋】，获得【${getGeneralName(caster)}】使用的${cardFullName(card)}，并将目标改为自己`)
+    const res = handleTrickCard(state, caster, card, -1, [owner], {
+        __wangyueRetargetResume: true,
+        __wangyueObtainedCard: true,
+    })
+    if (!(res && typeof res === 'object' && 'error' in res)) {
+        triggerWangyueCardResolved(state, caster, card, [owner])
+    }
+}

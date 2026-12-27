@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f9235ff76cf6ffb0c035b4e24ee6b164152a3976131a8bc611e9e7753370c5e0",
+  "sourceHash": "80eacfb311a0479fd719ec86249165f1fd6271045af0cab1f0579fde057b0558",
   "group": {
     "id": "chentai",
     "name": "陈泰",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d210e08ac80c4582a3cb816905cee61a03c3280f309839bb7e4771f5db7d8330",
+      "sourceHash": "a30d24e7a9817fc4e8e76f585f7d9e82b9e9b2d6bff22026f4f23f9880bd5957",
       "general": {
         "id": "chentai",
         "name": "陈泰",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -70,6 +70,10 @@
               },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -115,7 +119,7 @@
       "generalRefs": {
         "implRefs": 16,
         "aiRefs": 0,
-        "checkRefs": 11,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/game-actions/chentai-skills.ts",
@@ -147,6 +151,10 @@
           {
             "file": "checks/engine/_checks-new-four-20261225.ts",
             "count": 10
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -257,7 +265,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -278,6 +286,10 @@
               },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]

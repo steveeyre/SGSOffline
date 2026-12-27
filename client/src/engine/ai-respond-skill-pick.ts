@@ -4,13 +4,14 @@
 import { BasicCardName, CardCategory, CardSuit, TrickCardName } from 'sgsoffline-shared'
 import type { Card, GameState } from 'sgsoffline-shared'
 import { getAttackRange } from './game-state'
-import { buildKeepContext, keepValue, payCostList } from './ai-keep-context'
+import { buildKeepContext, keepValue, payCostList, staticKeepValue } from './ai-keep-context'
 import { getCentralCards, getDiscardPileCards } from './game-actions/base'
 import { cardNameLength } from './card-name-length'
 import { isPeachCard as isPeachPindian } from './card-utils'
 import type { PendingContext } from './pending-context'
 import { equippedCards, isDodge, isEnemy, isPeach, isSlash, lowestValueCards, equipCardValue } from './ai-respond-branches'
 import { JUEZHI_MIN_GAIN, planJuezhi } from './ai-quote-rules'
+import { pickFuningCards, pickQingjueCardIds } from './general-playbook'
 
 /** 技能选牌（SKILL_PICK_CARD）：按 skillId 从候选池里挑牌，写入 payload.cardIds
  *  搬迁自 local-ai.ts 的 switch 分支，块内 break 已逐条改成 return。 */
@@ -46,6 +47,19 @@ if (skillId_pick === 'luxun_mou_junmou_pick') {
     }
     const picked = [...pickPool].sort((a, b) => keepValue(a) - keepValue(b))[0] ?? pool[0]
     if (picked) payload.cardIds = [picked.id]
+    return
+}
+// 天妒（谋郭嘉）：弃两张手牌当普通锦囊，优先弃多出来的重复【闪】/【杀】，保留桃与锦囊。
+if (skillId_pick === 'guojia_mou_tiandu') {
+    const hand = self.hand
+    const dodgeCount = hand.filter((c) => c.name === BasicCardName.DODGE).length
+    const slashCount = hand.filter((c) => isSlash(c)).length
+    const tianduCost = (c: Card) => staticKeepValue(c)
+        - (c.name === BasicCardName.DODGE && dodgeCount > 1 ? 35 : 0)
+        - (isSlash(c) && slashCount > 1 ? 20 : 0)
+    const need = Math.max(1, Math.min(Number(ctx.count ?? 2), pool.length))
+    const picks = [...pool].sort((a, b) => tianduCost(a) - tianduCost(b)).slice(0, need)
+    if (picks.length > 0) payload.cardIds = picks.map((c) => c.id)
     return
 }
 // 横槊（曹操 / 界曹操）：选价值最低的【杀】用来准备阶段出杀
@@ -431,6 +445,35 @@ if (skillId_pick === 'qiaozhou_xingbu_discard') {
     payload.cardIds = lowestValueCards(pool, 1)
     return
 }
+// 诫厉（族钟繇）：从观看过的牌名字数最大的手牌里挑价值最低的交换（至多 maxSwap 张；牌再好也至少换一张试试）
+if (skillId_pick === 'yangci_zu_qieyi_top') {
+    // 切议：亮出的牌与所用牌颜色/类别不同时，把价值最低的手牌或装备置顶
+    const topPick = lowestValueCards(pool, 1)
+    if (topPick.length > 0) payload.cardIds = topPick
+    else payload.action = 'decline'
+    return
+}
+if (skillId_pick === 'zhongyao_zu_jieli_pick') {
+    const jlTarget = state.generals[(ctx.zhongyao_zu_jieli_targetIndex as number) ?? -1]
+    const jlMax = Math.max(0, (ctx.zhongyao_zu_jieli_maxSwap as number) ?? 0)
+    const jlPool = jlTarget?.hand.filter(c => candidates.includes(c.id)) ?? []
+    if (jlMax > 0 && jlPool.length > 0) {
+        const sorted = [...jlPool].sort((a, b) => keepValue(a) - keepValue(b))
+        const cheapest = sorted.filter(c => keepValue(c) <= 5)
+        const picks = (cheapest.length > 0 ? cheapest : sorted.slice(0, 1)).slice(0, jlMax)
+        payload.cardIds = picks.map(c => c.id)
+    } else if (jlMax > 0) {
+        payload.action = 'decline'
+    }
+    return
+}
+// 惶汗（族钟毓）：从手牌/装备区挑价值最低的若干张弃置
+if (skillId_pick === 'zhongyu_zu_huanghan_pick') {
+    const hhNeed = Math.max(0, (ctx.minCount as number) ?? (ctx.count as number) ?? 0)
+    const hhPick = lowestValueCards(pool, hhNeed)
+    if (hhPick.length > 0) payload.cardIds = hhPick
+    return
+}
 if (skillId_pick === 'zhonghui_zu_yuzhi_reveal') {
     // 迂志：X 是牌名字数，挑字数最多的手牌
     const best = [...pool].sort((a, b) => cardNameLength(b) - cardNameLength(a))[0]
@@ -753,7 +796,7 @@ if (skillId_pick === 'yufan_zongxuan' || skillId_pick === 'yufan_jie_zongxuan') 
     return
 }
 if (skillId_pick === 'wangguang_zu_lilun_pick') {
-    // 离论：候选已排除本回合重铸过的牌名，挑同名两张里总价值最低的
+    // 离论：候选含手牌与装备区；优先重铸「重铸后就能用」的牌名（杀/桃/装备/锦囊），再比总价值
     const byName = new Map<string, Card[]>()
     for (const card of pool) {
         const key = String(card.name)
@@ -761,10 +804,105 @@ if (skillId_pick === 'wangguang_zu_lilun_pick') {
         if (!arr.includes(card)) arr.push(card)
         byName.set(key, arr)
     }
+    const usableBonus = (c: Card): number => {
+        if (c.category === CardCategory.EQUIPMENT) return 28
+        if (isSlash(c)) {
+            const hit = state.generals.some(g => g.alive && g !== self
+                && isEnemy(state, g, playerId) && getAttackRange(self, g, state.generals).inRange)
+            return hit ? 34 : 8
+        }
+        if (c.name === BasicCardName.PEACH) return self.hp < self.maxHp ? 26 : 0
+        if (c.name === BasicCardName.WINE) return self.hand.some(x => isSlash(x)) ? 16 : 0
+        if (c.category === CardCategory.TRICK && c.name !== TrickCardName.NEGATE) return 18
+        if (isDodge(c)) return 4
+        return 0
+    }
     const pair = [...byName.values()]
         .filter((arr) => arr.length >= 2)
-        .sort((a, b) => (keepValue(a[0]) + keepValue(a[1])) - (keepValue(b[0]) + keepValue(b[1])))[0]
+        .sort((a, b) => (keepValue(a[0]) + keepValue(a[1]) - usableBonus(a[0]))
+            - (keepValue(b[0]) + keepValue(b[1]) - usableBonus(b[0])))[0]
     if (pair) payload.cardIds = pair.slice(0, 2).map((c) => c.id)
+    else payload.action = 'decline'
+    return
+}
+// 简远 / 沉雅：重铸低价值牌；全是高价值牌就放弃，避免把桃闪换掉
+if (skillId_pick === 'wanglun_zu_jianyuan_pick' || skillId_pick === 'wanghun_zu_chenya_pick') {
+    const worth = pool
+        .filter(c => keepValue(c) <= 55)
+        .sort((a, b) => keepValue(a) - keepValue(b))
+    if (worth.length > 0) payload.cardIds = worth.map(c => c.id)
+    else payload.action = 'decline'
+    return
+}
+// 抚循·交牌：给最低价值的牌
+if (skillId_pick === 'wanghun_zu_fuxun_give') {
+    payload.cardIds = lowestValueCards(pool, 1)
+    if (payload.cardIds.length === 0) payload.action = 'decline'
+    return
+}
+// 抚循·转化代价：挑最低价值的牌；变【酒】时尽量保留最后一张【杀】
+if (skillId_pick === 'wanghun_zu_fuxun_convert_cost') {
+    const convertName = String(ctx.wanghun_zu_fuxun_convertName ?? '')
+    const slashCount = pool.filter(c => isSlash(c)).length
+    const sorted = [...pool].sort((a, b) => keepValue(a) - keepValue(b))
+    const pick = (convertName === 'wine' && slashCount <= 1
+        ? sorted.find(c => !isSlash(c)) : undefined) ?? sorted[0]
+    if (pick) payload.cardIds = [pick.id]
+    else payload.action = 'decline'
+    return
+}
+// 驳龙·给牌 / 付牌：一律交最低价值的牌（含装备）
+if (skillId_pick === 'wangling_zu_bolong_give') {
+    payload.cardIds = lowestValueCards(pool, 1)
+    return
+}
+if (skillId_pick === 'wangling_zu_bolong_pay') {
+    const need = Math.max(1, pickCount)
+    payload.cardIds = lowestValueCards(pool, need)
+    return
+}
+// 铭戒②：从本回合弃牌堆候选里挑最值得复用的一张
+if (skillId_pick === 'wangyun_zu_mingjie_reuse') {
+    const central = getCentralCards(state).filter(c => candidates.includes(c.id))
+    const score = (c: Card): number => {
+        if (c.category === CardCategory.EQUIPMENT) {
+            const slot = (c as Card & { equipSlot?: keyof typeof self.equip }).equipSlot
+            return slot && !self.equip[slot] ? 80 : 52
+        }
+        if (isSlash(c)) {
+            const hit = state.generals.some(g => g.alive && g !== self && isEnemy(state, g, playerId)
+                && getAttackRange(self, g, state.generals).inRange)
+            return hit ? 84 : 15
+        }
+        if (c.name === BasicCardName.PEACH) return self.hp < self.maxHp ? 82 : 10
+        if (c.name === BasicCardName.WINE) return self.hand.some(x => isSlash(x)) ? 55 : 20
+        if (c.category === CardCategory.TRICK) {
+            if (c.name === TrickCardName.DRAW_TWO) return 86
+            if (c.name === TrickCardName.PEACH_GARDEN) return self.hp < self.maxHp ? 70 : 45
+            if (c.name === TrickCardName.STEAL) return 68
+            if (c.name === TrickCardName.DISMANTLE) return 64
+            if (c.name === TrickCardName.DUEL || c.name === TrickCardName.FIRE_ATTACK) return 66
+            if (c.name === TrickCardName.BARBARIANS || c.name === TrickCardName.ARROWS) return 58
+            return 48
+        }
+        return 25
+    }
+    const best = [...central].sort((a, b) => score(b) - score(a))[0]
+    // 允许依次使用多张：只继续使用有实际收益的牌，价值低时主动停手
+    if (best && score(best) >= 40) payload.cardIds = [best.id]
+    else payload.action = 'decline'
+    return
+}
+// 剩墨：优先选非极值点数（还能印基本牌）、留在手里价值高的一张
+if (skillId_pick === 'wangmingshan_zu_shengmo_pick') {
+    const central = getCentralCards(state).filter(c => candidates.includes(c.id))
+    const vals = getCentralCards(state).map(c => c.value)
+    const maxV = Math.max(...vals)
+    const minV = Math.min(...vals)
+    const nonExtreme = central.filter(c => c.value !== maxV && c.value !== minV)
+    const pick = [...(nonExtreme.length > 0 ? nonExtreme : central)]
+        .sort((a, b) => keepValue(b) - keepValue(a) || a.value - b.value)[0]
+    if (pick) payload.cardIds = [pick.id]
     else payload.action = 'decline'
     return
 }
@@ -1114,6 +1252,47 @@ if (skillId_pick === 'zhenghun_qiangzhi_pick') {
     const need = Math.max(0, Math.min(Number(ctx.count ?? 3), curPool.length))
     const picks = lowestValueCards(curPool, need)
     if (picks.length > 0) payload.cardIds = picks
+    return
+}
+// 清绝（族荀莳）：弃掉所有重复花色牌，触发「获得缺少花色」并把萦香牌交给队友。
+if (skillId_pick === 'xunshi_zu_qingjue') {
+    const pickedIds = pickQingjueCardIds(self.hand).filter((id) => candidates.length === 0 || candidates.includes(id))
+    if (pickedIds.length > 0) {
+        payload.cardIds = pickedIds
+        return
+    }
+}
+// 抚宁（族荀彧）：同色牌优先（回血）；交给自己时凑到「大于本回合受伤角色数」触发补牌。
+if (skillId_pick === 'xunyu_zu_funing_pick') {
+    const min = Math.max(1, Number(ctx.xunyu_zu_funing_min ?? 1))
+    const recipientIndex = Number(ctx.xunyu_zu_funing_recipientIndex ?? -1)
+    const pickedIds = pickFuningCards(state, targetIndex, recipientIndex, min)
+        .filter((id) => candidates.length === 0 || candidates.includes(id))
+    if (pickedIds.length >= min) {
+        payload.cardIds = pickedIds
+        return
+    }
+}
+// 佯疾（族荀爽）：引擎会替无目标牌挑「第一个其他角色」，因此第一个其他角色是队友时
+// 不能选【杀】/单体伤害锦囊去误伤队友；优先出能安全使用的【杀】或低价值安全牌。
+if (skillId_pick === 'xunshuang_zu_banji_card') {
+    const firstOther = state.generals.find((g) => g.alive && g !== self)
+    const firstOtherIsAlly = !!firstOther && !isEnemy(state, firstOther, playerId)
+    const safe = pool.filter((c) => {
+        if (c.category === CardCategory.EQUIPMENT) return true
+        if (c.name === BasicCardName.PEACH || c.name === BasicCardName.WINE) return true
+        if (c.name === TrickCardName.DRAW_TWO || c.name === TrickCardName.BARBARIANS
+            || c.name === TrickCardName.ARROWS || c.name === TrickCardName.PEACH_GARDEN) return true
+        if (isSlash(c)) return !firstOtherIsAlly
+        return c.category === CardCategory.TRICK && !firstOtherIsAlly
+    })
+    const slash = safe.filter((c) => isSlash(c))
+    const pick = slash.length > 0 ? slash[0] : [...safe].sort((a, b) => keepValue(a) - keepValue(b))[0]
+    if (pick) {
+        payload.cardIds = [pick.id]
+        return
+    }
+    payload.action = 'decline'
     return
 }
 // 兜底：张数按询问要求（minCount 优先——能付下限就不多付；没有则按 count；都没有则 1 张）。

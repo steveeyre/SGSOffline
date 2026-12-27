@@ -3,7 +3,7 @@
  *
  * 依赖方向：只 import game-actions 的具体子模块与引擎公共模块，不反向 import index。
  */
-import { Card, CardCategory, GameState, GeneralInstance, ResponseType, TrickType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, Card, CardCategory, GameState, GeneralInstance, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardDisplayName, cardFullName, SUIT_SYMBOL, suitSymbol } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
@@ -96,11 +96,26 @@ export function noteExpansionCardUsed(
             && !usedFromClanHand) {
             general.skillsUsedThisTurn = []
             noteSkillUsesReset(state, general, '*')
-            // 中流：本批新宗族技能的自有次数/轮次字段一并视为未发动过
+            // 中流：本批新宗族技能的自有次数/轮次字段一并视为未发动过。
+            // 注意：开济的「每名角色每轮限一次」是角色维度的独立账本，不随本技能是否发动过而清；
+            // 离论的「每种牌名每回合限一次」同理保留；限定技与各技能的自有阶段/回合标记才刷新。
             general.dianqueTurn = undefined
             general.shengmoRound = undefined
-            general.kaijiTargetsRound = undefined
+            general.lilunPhaseKey = undefined
+            general.bolongPhaseKey = undefined
+            general.anranPhaseKey = undefined
+            general.usedLimitedSkills = (general.usedLimitedSkills ?? []).filter(id => !hasSkill(general, id))
             addLog(state, `【${getGeneralName(general)}】【中流】此牌不来自同族角色的手牌，本回合技能视为未发动过`)
+        }
+        // 岸然牌：本回合使用的下一张牌不能为「岸然」牌；用出任意其他牌后标记随之消失。
+        // 响应里使用/打出的牌同样计入「下一张牌」并解除标记（作者确认口径）。
+        if (card.anranBlockTurn !== state.turnSerial) {
+            for (const c of general.hand) {
+                if (c.anranBlockTurn === state.turnSerial) c.anranBlockTurn = undefined
+            }
+            for (const c of Object.values(general.equip)) {
+                if (c && c.anranBlockTurn === state.turnSerial) c.anranBlockTurn = undefined
+            }
         }
     }
 
@@ -279,14 +294,14 @@ export function maybeJianbaiEnd(state: GameState, general: GeneralInstance): voi
 export function maybeJiewu(state: GameState, owner: GeneralInstance, card: Card, targetIndices: number[]): void {
     if (!hasSkill(owner, 'yangxiu_zu_jiewu')) return
     if (owner.jiewuTurn !== state.turnSerial) return
-    const tIdx = owner.jiewuTargetIndex
-    if (tIdx === undefined || tIdx < 0) return
+    const ownerIdx = indexOfGeneral(state, owner)
+    // 「使用牌指定其他角色为目标后，展示该角色的一张手牌」：被展示的是这张牌的目标角色，不是开局选定的可见角色
+    const tIdx = targetIndices.find(i => i !== ownerIdx && state.generals[i]?.alive && state.generals[i].hand.length > 0)
+    if (tIdx === undefined) return
     const target = state.generals[tIdx]
-    if (!target?.alive || target.hand.length === 0) return
-    if (!targetIndices.some(i => i !== indexOfGeneral(state, owner))) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
-        targetGeneralIndex: indexOfGeneral(state, owner),
+        targetGeneralIndex: ownerIdx,
         context: {
             skillId: 'yangxiu_zu_jiewu_show',
             skillName: '捷悟',
@@ -368,6 +383,13 @@ export function maybeJiejian(
     if (x <= 0) return
     if ((general.usedCardsTurnNoResponse ?? 0) !== x) return
     const candidates = targetIndices.filter(idx => state.generals[idx]?.alive)
+    // 桃、酒、无中生有等只指定自己的牌在引擎里 targetIndices 可能为空，按“目标包含自己”补上
+    if (candidates.length === 0) {
+        const selfOnly = (card.category === CardCategory.BASIC
+            && (card.name === BasicCardName.PEACH || card.name === BasicCardName.WINE))
+            || (card.category === CardCategory.TRICK && card.name === TrickCardName.DRAW_TWO)
+        if (selfOnly) candidates.push(indexOfGeneral(state, general))
+    }
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'zhongyu_zu_jiejian', '捷谏',
         `此牌为你本回合使用的第${x}张牌：令其中一名目标角色摸${x}张牌`,

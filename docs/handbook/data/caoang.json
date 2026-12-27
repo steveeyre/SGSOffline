@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bbee1a50954ca851276041b39b00f2b0b1002f5db710f8cd2219f994d906e067",
+  "sourceHash": "160ba9f16c7b1147da11e8486d4dd73f25f3737ddbe7f6d95056c651e0ee8ae2",
   "group": {
     "id": "caoang",
     "name": "曹昂",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7abe2e49f24cf46c217a6c183b09334435ea84bbe440916622c10fc9b54e2c3e",
+      "sourceHash": "0d6b817740c9017de4a4906f502d0561a10e8b5bae9f9e644b3832e3a001cd05",
       "general": {
         "id": "caoang",
         "name": "曹昂",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -86,7 +86,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 2
+                "count": 5
               },
               {
                 "file": "checks/engine/_checks-skills-1b.ts",
@@ -99,7 +99,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 1,
-        "checkRefs": 10,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -135,7 +135,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-1b.ts",
-            "count": 4
+            "count": 3
           },
           {
             "file": "checks/engine/_position-check.ts",
@@ -214,7 +214,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -251,7 +251,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 2
+                "count": 5
               },
               {
                 "file": "checks/engine/_checks-skills-1b.ts",

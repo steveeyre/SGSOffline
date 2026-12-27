@@ -24,6 +24,8 @@ import {
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { registerDamagePreventHook, type DamagePreventCtx } from './damage-prevent-hooks'
 import { dispatchCardUse } from './card-play'
+import { cardLegalTargets, cardUseInfoOutsideAction } from '../legal-actions'
+import { registerRecastHook } from './recast-hooks'
 
 export interface SunquanZhiSkillDeps {
     /** 翻面（含法恩 / 酒诗等连带效果），由 index.ts 注入 */
@@ -116,7 +118,76 @@ export function resolveChengfanDrawPhase(state: GameState, general: GeneralInsta
     return true
 }
 
+/**
+ * 镇舷：任意来源“重铸一张牌”后的统一处理。
+ * 以当前阶段为记录窗口：同点数获得“志”，与上一张点数相差 1 可失去“志”并使用该牌。
+ */
+export function noteZhenxianRecast(state: GameState, general: GeneralInstance, card: Card): void {
+    if (!general.alive || !hasSkill(general, 'sunquan_zhi_zhenxian')) return
+    const phase = currentPhaseKey(state)
+    if (general.chengfanRecastPhase !== phase) {
+        if (state.turnPhase === TurnPhase.ACTION && state.activeGeneralIndex === indexOfGeneral(state, general)) {
+            resetZhenxianPhase(state, general)
+        } else {
+            general.chengfanRecastPhase = phase
+            general.chengfanRecastValues = []
+            general.chengfanLastRecastValue = undefined
+        }
+    }
+    const prevValues = [...(general.chengfanRecastValues ?? [])]
+    const prevValue = general.chengfanLastRecastValue
+    const value = card.value
+    general.chengfanRecastValues = [...prevValues, value]
+    general.chengfanLastRecastValue = value
+
+    const same = prevValues.includes(value)
+    if (same) {
+        const before = general.zhiMarks ?? 0
+        general.zhiMarks = Math.min(ZHI_CAP, before + 1)
+        if ((general.zhiMarks ?? 0) > before) {
+            addLog(state, `【${getGeneralName(general)}】【镇舷】${cardFullName(card)}点数${value}与本阶段重铸过的牌相同，获得1个“志”（共${general.zhiMarks}个）`)
+        } else {
+            addLog(state, `【${getGeneralName(general)}】【镇舷】${cardFullName(card)}点数${value}与本阶段重铸过的牌相同，但“志”已达上限`)
+        }
+    }
+    const adjacent = prevValue !== undefined && Math.abs(prevValue - value) === 1
+    if (!adjacent) return
+    addLog(state, `【${getGeneralName(general)}】【镇舷】重铸${cardFullName(card)}：点数${value}与本阶段上一张重铸牌${prevValue}相邻`)
+
+    // 只有此刻能合法使用的牌才询问是否失去“志”使用；
+    // 【闪】【无懈可击】这类只能响应的牌、以及满血【桃】/已饮过【酒】等不可用牌不询问。
+    if ((general.zhiMarks ?? 0) <= 0 || !state.discard.includes(card)) return
+    const previewUsable = (() => {
+        general.hand.push(card)
+        card.noRange = true
+        card.noAttackLimit = true
+        const info = cardUseInfoOutsideAction(state, general, card)
+        const hi = general.hand.lastIndexOf(card)
+        if (hi >= 0) general.hand.splice(hi, 1)
+        delete card.noRange
+        delete card.noAttackLimit
+        return info.usable
+    })()
+    if (!previewUsable) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'sunquan_zhi_zhenxian_use',
+            skillName: '镇舷',
+            description: `是否失去1个“志”，使用刚重铸的${cardFullName(card)}（无距离和次数限制）？`,
+            options: [
+                { action: 'confirm', label: '失去1个“志”并使用' },
+                { action: 'decline', label: '不发动' },
+            ],
+            sunquan_zhi_zhenxian_cardId: card.id,
+        },
+    })
+}
+
 /** 镇舷：出牌阶段限 X 次的重铸；同点数重复获得“志”，与上次重铸点数相邻可失去1志并使用此牌 */
+registerRecastHook((state, general, card) => noteZhenxianRecast(state, general, card))
+
 const runZhenxianRecast: SkillHandler = (state, general, data) => {
     if (!hasSkill(general, 'sunquan_zhi_zhenxian')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
@@ -133,50 +204,27 @@ const runZhenxianRecast: SkillHandler = (state, general, data) => {
     const cardId = (data.cardIds ?? [])[0]
     const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
     if (!card) return { error: '请选择一张手牌' }
-    const prevValues = [...(general.chengfanRecastValues ?? [])]
-    const prevValue = general.chengfanLastRecastValue
     const removed = removeCardFromHandOrEquip(state, general, card.id)
     if ('error' in removed) return removed
-    const value = card.value
-    general.chengfanRecastValues = [...prevValues, value]
-    general.chengfanLastRecastValue = value
     general.chengfanRecastCount = (general.chengfanRecastCount ?? 0) + 1
     const got = draw(state, general, 1)
-
-    let zhiGained = false
-    if (prevValues.includes(value)) {
-        const before = general.zhiMarks ?? 0
-        general.zhiMarks = Math.min(ZHI_CAP, before + 1)
-        zhiGained = (general.zhiMarks ?? 0) > before
-    }
-    const adjacent = prevValue !== undefined && Math.abs(prevValue - value) === 1
-    const parts: string[] = []
-    if (prevValues.includes(value)) {
-        parts.push(zhiGained ? `点数${value}与本阶段已重铸的牌相同，获得1个“志”（共${general.zhiMarks}个）` : `点数${value}与本阶段已重铸的牌相同，但“志”已达上限`)
-    }
-    if (adjacent) parts.push(`点数${value}与本阶段上次重铸的${prevValue}相邻`)
-    addLog(state, `【${getGeneralName(general)}】【镇舷】重铸${cardFullName(card)}，摸${got}张牌${parts.length ? `；${parts.join('；')}` : ''}`)
-
-    if (adjacent && (general.zhiMarks ?? 0) > 0) {
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: indexOfGeneral(state, general),
-            context: {
-                skillId: 'sunquan_zhi_zhenxian_use',
-                skillName: '镇舷',
-                description: `是否失去1个“志”，使用刚重铸的${cardFullName(card)}（无距离和次数限制）？`,
-                options: [
-                    { action: 'confirm', label: '失去1个“志”并使用' },
-                    { action: 'decline', label: '不发动' },
-                ],
-                sunquan_zhi_zhenxian_cardId: card.id,
-            },
-        })
-    }
+    addLog(state, `【${getGeneralName(general)}】【镇舷】重铸${cardFullName(card)}，摸${got}张牌`)
+    noteZhenxianRecast(state, general, card)
     return
 }
 
 /** 镇舷：取回刚重铸的牌并尝试使用（无距离与次数限制） */
+const ZHENXIAN_TARGET = 'sunquan_zhi_zhenxian_target'
+
+function abandonZhenxianCard(state: GameState, general: GeneralInstance, card: Card): void {
+    const hi = general.hand.indexOf(card)
+    if (hi >= 0) general.hand.splice(hi, 1)
+    if (!state.discard.includes(card)) state.discard.push(card)
+    delete card.noRange
+    delete card.noAttackLimit
+    addLog(state, `【${getGeneralName(general)}】【镇舷】未能使用${cardFullName(card)}，置入弃牌堆`)
+}
+
 function useZhenxianRecastCard(state: GameState, general: GeneralInstance, cardId: string): void {
     const discardIdx = state.discard.findIndex(c => c.id === cardId)
     if (discardIdx < 0) return
@@ -184,40 +232,44 @@ function useZhenxianRecastCard(state: GameState, general: GeneralInstance, cardI
     general.hand.push(card)
     card.noRange = true
     card.noAttackLimit = true
-    let idx = general.hand.length - 1
-    const orders: GeneralInstance[][] = []
-    for (const t of state.generals) {
-        if (!t.alive || t === general) continue
-        orders.push([t])
+    // 需要目标的牌（【杀】/单体锦囊等）交由玩家选择目标（AI 由 respondChooseTarget 代选），
+    // 不再按座位顺序默认挑第一个能用的目标；无目标牌直接使用（装备/群体锦囊等）。
+    const candidates = cardLegalTargets(state, general, card)
+    if (candidates.length > 0) {
+        askChooseTarget(state, general, ZHENXIAN_TARGET, '镇舷',
+            `选择${cardFullName(card)}的目标（无距离和次数限制）`, candidates,
+            { sunquan_zhi_zhenxian_cardId: card.id })
+        return
     }
-    orders.push([general])
-    orders.push([])
-    let used = false
-    for (const targets of orders) {
-        if (general.hand[idx] !== card) {
-            const backIdx = state.discard.findIndex(c => c === card)
-            if (backIdx < 0) break
-            state.discard.splice(backIdx, 1)
-            general.hand.push(card)
-            idx = general.hand.length - 1
-        }
-        const outcome = dispatchCardUse(state, general, card, idx, targets)
-        if (!outcome || !('error' in outcome)) {
-            used = true
-            break
-        }
-    }
-    if (!used) {
-        const hi = general.hand.indexOf(card)
-        if (hi >= 0) general.hand.splice(hi, 1)
-        if (!state.discard.includes(card)) state.discard.push(card)
-        addLog(state, `【${getGeneralName(general)}】【镇舷】未能使用${cardFullName(card)}，置入弃牌堆`)
+    const idx = general.hand.indexOf(card)
+    const outcome = dispatchCardUse(state, general, card, idx, [])
+    if (outcome && 'error' in outcome) {
+        abandonZhenxianCard(state, general, card)
         return
     }
     addLog(state, `【${getGeneralName(general)}】【镇舷】失去1个“志”，使用${cardFullName(card)}（无距离和次数限制）`)
 }
 
 registerSkillHandler('sunquan_zhi_zhenxian', runZhenxianRecast)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ZHENXIAN_TARGET, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
+    if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
+    const target = state.generals[idx]
+    const cardId = String(ctx.sunquan_zhi_zhenxian_cardId ?? '')
+    const cardIdx = general.hand.findIndex(c => c.id === cardId)
+    if (!target || cardIdx < 0) return
+    state.pendingResponseQueue.shift()
+    const card = general.hand[cardIdx]
+    const outcome = dispatchCardUse(state, general, card, cardIdx, [target])
+    if (outcome && 'error' in outcome) {
+        abandonZhenxianCard(state, general, card)
+        return
+    }
+    addLog(state, `【${getGeneralName(general)}】【镇舷】失去1个“志”，使用${cardFullName(card)}（无距离和次数限制）`)
+}) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunquan_zhi_zhenxian_use', ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()

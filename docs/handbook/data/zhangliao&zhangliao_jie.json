@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0880c8b17112ad387848a6ce9afebbfc09816218fd1d52df03ecb9400314fedb",
+  "sourceHash": "ed744cb5d67db07804ee684fb27694231140c8547a27dbab6d47831ebe61b8e0",
   "group": {
     "id": "zhangliao",
     "name": "张辽 / 界张辽",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5d8d7f9fa92eca78238fa58c5478df071cfc4889b545de408356f5d787696361",
+      "sourceHash": "d02ac90f626570446508293cddee87f309e247d591bc1372f8ba7cfea7fabe5c",
       "general": {
         "id": "zhangliao",
         "name": "张辽",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 18,
+            "checkRefs": 20,
             "registered": false,
             "implFiles": [
               {
@@ -90,11 +90,11 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 6
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 8
               },
               {
-                "file": "checks/engine/_checks-engine-rules.ts",
+                "file": "checks/engine/_checks-ai.ts",
                 "count": 6
               },
               {
@@ -116,7 +116,7 @@
       "generalRefs": {
         "implRefs": 43,
         "aiRefs": 3,
-        "checkRefs": 39,
+        "checkRefs": 40,
         "implFiles": [
           {
             "file": "src/engine/game-actions/huanjie-skills.ts",
@@ -192,7 +192,7 @@
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 5
+            "count": 6
           },
           {
             "file": "checks/engine/_checks-shan18.ts",
@@ -267,7 +267,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c2809d0e6bf4c89bfdb192240e790541f2edafa8aa1d3ec49f77b4084904138b",
+      "sourceHash": "594f1b040446be3618f7e44f3c9cb921211fd420679097f8748dab434b4eef93",
       "general": {
         "id": "zhangliao_jie",
         "name": "界张辽",
@@ -303,7 +303,7 @@
             "baseOnlyImplRefs": 8,
             "implRefs": 15,
             "aiRefs": 3,
-            "checkRefs": 20,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
               {
@@ -355,11 +355,11 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 6
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 8
               },
               {
-                "file": "checks/engine/_checks-engine-rules.ts",
+                "file": "checks/engine/_checks-ai.ts",
                 "count": 6
               },
               {
@@ -515,7 +515,7 @@
             "baseOnlyImplRefs": 8,
             "implRefs": 15,
             "aiRefs": 3,
-            "checkRefs": 20,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
               {
@@ -567,11 +567,11 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 6
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 8
               },
               {
-                "file": "checks/engine/_checks-engine-rules.ts",
+                "file": "checks/engine/_checks-ai.ts",
                 "count": 6
               },
               {
@@ -609,7 +609,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 18,
+            "checkRefs": 20,
             "registered": false,
             "implFiles": [
               {
@@ -649,11 +649,11 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 6
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 8
               },
               {
-                "file": "checks/engine/_checks-engine-rules.ts",
+                "file": "checks/engine/_checks-ai.ts",
                 "count": 6
               },
               {

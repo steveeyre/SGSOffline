@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2ee37f004c64fc5647e5942bbc4d4ce19b0fa9da6855b66383fbbade2e90a6f8",
+  "sourceHash": "9a904a0b85189d71ae8bbc90c82c9b142208bf69cbb77102637af1162396e8e6",
   "id": "healing-survival",
   "title": "回复与生存",
   "summary": "回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。",
@@ -443,9 +443,9 @@
       "file": "mizhu"
     },
     {
-      "id": "pangtong",
-      "name": "谋庞统",
-      "file": "pangtong"
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
     },
     {
       "id": "pangtong_shen",
@@ -551,6 +551,11 @@
       "id": "tianfeng_shi",
       "name": "势田丰",
       "file": "tianfeng_shi"
+    },
+    {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
     },
     {
       "id": "wangrong",
@@ -1034,7 +1039,7 @@
     "menghuo_jie",
     "menghuo_sp",
     "mizhu",
-    "pangtong",
+    "pangtong_jie",
     "pangtong_shen",
     "pangtong_sp",
     "panjun",
@@ -1056,6 +1061,7 @@
     "taishici_sp",
     "taoqian",
     "tianfeng_shi",
+    "wangcan",
     "wangrong",
     "wangyuanji",
     "weiguan",

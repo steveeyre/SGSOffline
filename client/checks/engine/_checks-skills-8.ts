@@ -134,6 +134,24 @@ console.log('[SP伏皇后：潜流]')
     check('潜流：这四张已离开牌堆', s.deck.length === 0, s.deck.length)
 }
 
+// 潜流：使用者自己成为【杀】目标（如自己使用【杀】指定距离1内的角色）也要询问
+{
+    const s: any = build(['sunquan', 'liubei'], ['fuhuanghou_sp', 'caocao'])
+    s.deck = [
+        card('q1', BasicCardName.ATTACK, CardSuit.SPADE, 1),
+        card('q2', BasicCardName.ATTACK, CardSuit.HEART, 2),
+        card('q3', BasicCardName.ATTACK, CardSuit.CLUB, 3),
+        card('q4', BasicCardName.ATTACK, CardSuit.DIAMOND, 4),
+    ]
+    const ql = s.generals.find((g: any) => g.generalId === 'fuhuanghou_sp')
+    const target = s.generals.find((g: any) => g !== ql)
+    ql.hand = []
+    triggerQianliu(s, ql, target)
+    check('潜流：使用者自己成为【杀】目标后也询问',
+        !!findPending(s, 'fuhuanghou_sp_qianliu'),
+        s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId).join(','))
+}
+
 // ── 潜流：花色不全不同 → 顶/底分配 ──────────────────
 {
     const s: any = build(['fuhuanghou_sp', 'caocao'], ['sunquan', 'liubei'])

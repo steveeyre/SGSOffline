@@ -13,7 +13,7 @@ import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 import type { DamageOpts } from '../damage-opts'
 
 export type DamagePreventStage = 'lixun' | 'zhiman' | 'qingxi' | 'huaiyu' | 'tianxiang' | 'biejun' | 'weimu' | 'xiuhao'
-    | 'keshou' | 'jieyuan'
+    | 'keshou' | 'jieyuan' | 'gongqing'
 
 export interface DamagePreventCtx {
     state: GameState
@@ -46,6 +46,7 @@ const stages: Record<DamagePreventStage, Array<{ order: number; fn: DamagePreven
     xiuhao: [],
     keshou: [],
     jieyuan: [],
+    gongqing: [],
 }
 
 /** 在某个结算位置登记钩子；同 order 按登记先后执行 */

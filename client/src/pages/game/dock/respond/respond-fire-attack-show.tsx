@@ -15,20 +15,27 @@ export function RespondFireAttackShowBlock({ ctx: page }: { ctx: DockCtx }) {
     : undefined
     // 展示阶段任意手牌都行；弃置阶段只能弃与展示牌同花色的手牌
     const pickedOk = !!picked && (isShow || picked.suit === shownCard?.suit)
+    // 同三国杀 OL：弃牌阶段不再写提示文案，不同花色手牌直接置灰不可选（GamePage 处理），
+    // 没有同花色手牌时“弃牌造成伤害”保持禁用，只留“取消”可点。
     return (
     <>
-        <span className="skill-confirm-label">
-            {isShow
-                ? '火攻：点击一张手牌后点“展示”'
-                : `火攻：点击一张${shownCard ? suitSymbol(shownCard.suit) : ''}同花色手牌后点“弃置”，对目标造成1点火焰伤害`}
-        </span>
-        <button className="btn btn-skill" disabled={!pickedOk}
-            onClick={() => { if (picked) dock.handleRespond(picked.id) }}>
-            {isShow ? '展示' : '弃置'}
-            {picked && pickedOk ? ` ${suitSymbol(picked.suit)}${valueName(picked.value)}【${cardNameOf(picked.name)}】` : '所选手牌'}
-        </button>
-        {!isShow && (
-            <button className="btn" onClick={() => dock.handleRespond(undefined)}>放弃</button>
+        {isShow && (
+            <span className="skill-confirm-label">火攻：点击一张手牌后点“展示”</span>
+        )}
+        {isShow ? (
+            <button className="btn btn-skill" disabled={!pickedOk}
+                onClick={() => { if (picked) dock.handleRespond(picked.id) }}>
+                展示
+                {picked && pickedOk ? ` ${suitSymbol(picked.suit)}${valueName(picked.value)}【${cardNameOf(picked.name)}】` : '所选手牌'}
+            </button>
+        ) : (
+            <>
+                <button className="btn btn-skill" disabled={!pickedOk}
+                    onClick={() => { if (picked) dock.handleRespond(picked.id) }}>
+                    弃牌造成伤害
+                </button>
+                <button className="btn" onClick={() => dock.handleRespond(undefined)}>取消</button>
+            </>
         )}
     </>
     )

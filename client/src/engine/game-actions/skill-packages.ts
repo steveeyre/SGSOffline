@@ -87,6 +87,7 @@ import { initZhangfeiSpSkills } from './zhangfei-sp-skills'
 import { initSunlubanJieSkills } from './sunluban-jie-skills'
 import { initFiveNewGeneralsSkills } from './five-new-generals-skills'
 import { initZhangyuSkills } from './zhangyu-skills'
+import { initWangcanSkills } from './wangcan-skills'
 
 
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
@@ -117,6 +118,7 @@ export type SkillPackageDeps =
     & Parameters<typeof initWenyangSpSkills>[0]
     & Parameters<typeof initZhujiSkills>[0]
     & Parameters<typeof initZhangyuSkills>[0]
+    & Parameters<typeof initWangcanSkills>[0]
     & Parameters<typeof initGuojiaMouSkills>[0]
     & Parameters<typeof initZhugeliangSpSkills>[0]
     & Parameters<typeof initLvbuShenSkills>[0]
@@ -236,6 +238,7 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initZhangfeiSpSkills(deps)
     initSunlubanJieSkills(deps)
     initFiveNewGeneralsSkills(deps)
+    initWangcanSkills(deps)
 }
 
 

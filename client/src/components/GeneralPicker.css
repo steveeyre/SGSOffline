@@ -68,6 +68,53 @@
 
 .gp-close { flex: 0 0 auto; }
 
+.gp-roles {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 14px 0;
+}
+
+.gp-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(95, 79, 46, 0.34);
+    background: rgba(255, 255, 255, 0.35);
+    color: var(--ink-600);
+    font-family: var(--font-ui, inherit);
+    font-size: var(--text-12);
+    cursor: pointer;
+    transition: background var(--t1), border-color var(--t1), color var(--t1);
+}
+
+.gp-role:hover {
+    border-color: var(--gold-500);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.gp-role.active {
+    background: rgba(181, 138, 46, 0.18);
+    border-color: var(--gold-500);
+    color: var(--gold-700);
+    font-weight: 700;
+}
+
+.gp-role-count {
+    font-size: 10px;
+    opacity: 0.65;
+}
+
+.gp-role-note {
+    margin-left: auto;
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+}
+
 .gp-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
@@ -179,6 +226,12 @@
     font-family: var(--font-ui);
     background: rgba(240, 250, 236, 0.92);
     color: var(--jade-600);
+}
+
+.gp-more {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 4px 0;
 }
 
 .gp-empty { color: var(--color-text-muted); }

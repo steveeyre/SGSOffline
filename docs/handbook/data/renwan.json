@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2130f1c65209f5760a3b040f180074d21baacf9b75233c4e131e939ac4159e61",
+  "sourceHash": "bc3920936ee6eca26d0d4d90e765178e3c2877609d3a1cb19a4e64ffae686b2f",
   "group": {
     "id": "renwan",
     "name": "任婉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9c09cce97e52aaaa5dfaa7cae5a7b52972917f3ca95efcc8eeca4cf7702f8325",
+      "sourceHash": "44b9db7ac2c58e86522745ea41cc6c8a1dabb118c538c30e90c255f20857e661",
       "general": {
         "id": "renwan",
         "name": "任婉",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 6,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -70,6 +70,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -115,7 +119,7 @@
       "generalRefs": {
         "implRefs": 28,
         "aiRefs": 0,
-        "checkRefs": 5,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-active-new-skills.ts",
@@ -147,6 +151,10 @@
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 4
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -277,7 +285,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 6,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -298,6 +306,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -464,45 +476,60 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "定位与运行逻辑",
-      "skill": null,
-      "text": "任婉 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
-      "status": "pending"
+      "title": "【武将任婉】公式自爆卡车打法解析（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2064345",
+      "rules": [
+        "定位：任婉是直伤自爆型爆发将，靠狷急把自己压到1血触发纫霜，一轮打出多段直伤并印一张伤害锦囊，残局收割为主。",
+        "狷急出牌阶段每项限一次，三选一：与一名其他角色各回X点体力再各受X点伤害；弃至多X名角色各一张牌然后翻面；摸X张牌再弃等量张牌（X为本回合发动此技能次数）。",
+        "发动时机：出牌阶段按公式顺序选，单人目标按回血掉血项收尾，多人目标先拆牌翻面项铺垫；结算顺序为先回血再掉血，压到1血时先触发纫霜印锦囊，再给目标回血掉血。",
+        "代价取舍：回血掉血项是直伤核心，优先打满血敌人或卖血队友；自己血量紧张时确认有桃/队友救回，别把自己爆到濒死。",
+        "纫霜锁定技：体力值变为1时复原武将牌，然后可视为使用一张普通锦囊（每种牌名每轮限一次）；翻面状态下被纫霜复原，锦囊补在收割回合打出。",
+        "转化优先级：纫霜印锦囊优先选能补伤害的决斗、南蛮、万箭等；牌名每轮限一次，不要重复印同名锦囊。"
+      ],
+      "covers": [
+        "定位与运行逻辑",
+        "发动时机·狷急",
+        "代价取舍·狷急",
+        "转化优先级·纫霜"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "发动时机",
-      "skill": "狷急",
-      "text": "「狷急」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "代价取舍",
-      "skill": "狷急",
-      "text": "「狷急」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "转化优先级",
-      "skill": "纫霜",
-      "text": "「纫霜」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "【武将任婉】依旧没设计，但被削（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2065278",
+      "rules": [
+        "狷急回血掉血项一般配合纫霜：先把自己打到一血复原武将牌，再用该项打直伤；翻面项通常先开，给回血掉血项腾出手牌和状态。",
+        "直伤项可打满血敌人不亏真伤，也可打己方卖血将；拆牌翻面项只弃敌人的牌，队友不参与翻面。"
+      ],
+      "covers": [
+        "发动时机·狷急",
+        "代价取舍·狷急"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "任婉 的子流派是「特殊控制」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
-    "「狷急」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「狷急」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-    "「纫霜」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  "guideRules": [
+    "定位：任婉是直伤自爆型爆发将，靠狷急把自己压到1血触发纫霜，一轮打出多段直伤并印一张伤害锦囊，残局收割为主。",
+    "狷急出牌阶段每项限一次，三选一：与一名其他角色各回X点体力再各受X点伤害；弃至多X名角色各一张牌然后翻面；摸X张牌再弃等量张牌（X为本回合发动此技能次数）。",
+    "发动时机：出牌阶段按公式顺序选，单人目标按回血掉血项收尾，多人目标先拆牌翻面项铺垫；结算顺序为先回血再掉血，压到1血时先触发纫霜印锦囊，再给目标回血掉血。",
+    "代价取舍：回血掉血项是直伤核心，优先打满血敌人或卖血队友；自己血量紧张时确认有桃/队友救回，别把自己爆到濒死。",
+    "纫霜锁定技：体力值变为1时复原武将牌，然后可视为使用一张普通锦囊（每种牌名每轮限一次）；翻面状态下被纫霜复原，锦囊补在收割回合打出。",
+    "转化优先级：纫霜印锦囊优先选能补伤害的决斗、南蛮、万箭等；牌名每轮限一次，不要重复印同名锦囊。",
+    "狷急回血掉血项一般配合纫霜：先把自己打到一血复原武将牌，再用该项打直伤；翻面项通常先开，给回血掉血项腾出手牌和状态。",
+    "直伤项可打满血敌人不亏真伤，也可打己方卖血将；拆牌翻面项只弃敌人的牌，队友不参与翻面。"
   ],
+  "guideSources": [
+    {
+      "title": "【武将任婉】公式自爆卡车打法解析（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2064345"
+    },
+    {
+      "title": "【武将任婉】依旧没设计，但被削（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2065278"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -534,7 +561,38 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "【武将任婉】公式自爆卡车打法解析（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2064345",
+        "rules": [
+          "定位：任婉是直伤自爆型爆发将，靠狷急把自己压到1血触发纫霜，一轮打出多段直伤并印一张伤害锦囊，残局收割为主。",
+          "狷急出牌阶段每项限一次，三选一：与一名其他角色各回X点体力再各受X点伤害；弃至多X名角色各一张牌然后翻面；摸X张牌再弃等量张牌（X为本回合发动此技能次数）。",
+          "发动时机：出牌阶段按公式顺序选，单人目标按回血掉血项收尾，多人目标先拆牌翻面项铺垫；结算顺序为先回血再掉血，压到1血时先触发纫霜印锦囊，再给目标回血掉血。",
+          "代价取舍：回血掉血项是直伤核心，优先打满血敌人或卖血队友；自己血量紧张时确认有桃/队友救回，别把自己爆到濒死。",
+          "纫霜锁定技：体力值变为1时复原武将牌，然后可视为使用一张普通锦囊（每种牌名每轮限一次）；翻面状态下被纫霜复原，锦囊补在收割回合打出。",
+          "转化优先级：纫霜印锦囊优先选能补伤害的决斗、南蛮、万箭等；牌名每轮限一次，不要重复印同名锦囊。"
+        ],
+        "covers": [
+          "定位与运行逻辑",
+          "发动时机·狷急",
+          "代价取舍·狷急",
+          "转化优先级·纫霜"
+        ]
+      },
+      {
+        "title": "【武将任婉】依旧没设计，但被削（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2065278",
+        "rules": [
+          "狷急回血掉血项一般配合纫霜：先把自己打到一血复原武将牌，再用该项打直伤；翻面项通常先开，给回血掉血项腾出手牌和状态。",
+          "直伤项可打满血敌人不亏真伤，也可打己方卖血将；拆牌翻面项只弃敌人的牌，队友不参与翻面。"
+        ],
+        "covers": [
+          "发动时机·狷急",
+          "代价取舍·狷急"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

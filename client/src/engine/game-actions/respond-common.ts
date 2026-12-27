@@ -3,7 +3,7 @@
  */
 
 import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, CardSuit, IntentRespond, CardCategory } from 'sgsoffline-shared'
-import { addLog, maybeChunlaoPickup } from '../game-state'
+import { addFx, addLog, maybeChunlaoPickup } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardFullName } from '../card-utils'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
@@ -612,6 +612,7 @@ export function applyFenweiNegate(state: GameState, chosenIdx: number, trickName
             tryResetChain(state, g, '奋威')
         } else {
             g.chained = true
+            addFx(state, { kind: 'status', actor: chosenIdx, statusChange: 'chain' })
             if (jieyingOwnerAlive(state)) g.jieyingBonus = true
         }
         return

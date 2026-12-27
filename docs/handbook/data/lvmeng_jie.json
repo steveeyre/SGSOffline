@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4d17a5a1db4c325d53717edf3c90bd2fcb5f58bf0aa907453622cfd716f66ac0",
+  "sourceHash": "d09f30177be47013c219d6a0c51a62363bf797a7fedbd2c0a787389ee5d7aac4",
   "group": {
     "id": "lvmeng_jie",
     "name": "界吕蒙",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2db25ea9f388cdfaff56816bc2bd53206b8d6e7d68318461d550eb99942d5e6c",
+      "sourceHash": "6c02581f80f2e54fe9a590163d12ffa462df85ab1c3cd0d3b67cd1ddff6ee319",
       "general": {
         "id": "lvmeng_jie",
         "name": "界吕蒙",
@@ -193,7 +193,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 0,
-        "checkRefs": 166,
+        "checkRefs": 173,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -232,11 +232,11 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 26
+            "count": 31
           },
           {
             "file": "checks/engine/_checks-brawl-damage.ts",
-            "count": 17
+            "count": 19
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",

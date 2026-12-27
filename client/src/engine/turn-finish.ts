@@ -166,7 +166,7 @@ export function finishTurn(state: GameState): void {
     // 苦渡是「你可以重铸两张牌，令一名角色…」，由发动者选牌与目标，不能自动消耗限定技
     if (general && hasSkillById(general, 'yangzhong_zu_kudu')
         && !general.kuduUsed && general.hand.length >= 2
-        && state.generals.some(g => g.alive && g !== general)) {
+        && state.generals.some(g => g.alive)) {
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(general),

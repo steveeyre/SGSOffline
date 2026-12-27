@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5e439a599c8e4125c74d52b367dd9e04a41e1cfa67dc6440da7ccc9840119f2d",
+  "sourceHash": "3af308291afd9b805dfdc475831bf0006df58351c2a370b34902b62c014fd2aa",
   "group": {
     "id": "guanyu",
     "name": "关羽 / 界关羽",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3aae028152218be215574e3ea76397aa026afe0e031da6a160963f185598c4c2",
+      "sourceHash": "aff06899072ed7dc2becd40ecf36045ccdcfea8de62d5eb19dfef88768ec467d",
       "general": {
         "id": "guanyu",
         "name": "关羽",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 11,
-            "checkRefs": 19,
+            "checkRefs": 20,
             "registered": false,
             "implFiles": [
               {
@@ -130,6 +130,10 @@
               {
                 "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -186,7 +190,7 @@
       "generalRefs": {
         "implRefs": 76,
         "aiRefs": 3,
-        "checkRefs": 240,
+        "checkRefs": 249,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
@@ -262,7 +266,7 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 27
+            "count": 36
           },
           {
             "file": "checks/engine/_checks-attack-range.ts",
@@ -397,7 +401,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "bfca229107ef7b1f84a4ba1d2407377220efc84ec5ed74b8d5581fcd1f16eaba",
+      "sourceHash": "89d1b82fba1c57335bf0172aa764948f9a6ea0398a009a8c1e67ebb0a7296379",
       "general": {
         "id": "guanyu_jie",
         "name": "界关羽",
@@ -431,7 +435,7 @@
             "baseOnlyImplRefs": 8,
             "implRefs": 15,
             "aiRefs": 13,
-            "checkRefs": 25,
+            "checkRefs": 26,
             "registered": false,
             "implFiles": [
               {
@@ -513,6 +517,10 @@
               {
                 "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -531,7 +539,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 6,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -572,6 +580,10 @@
               },
               {
                 "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]
@@ -744,7 +756,7 @@
             "baseOnlyImplRefs": 8,
             "implRefs": 15,
             "aiRefs": 13,
-            "checkRefs": 25,
+            "checkRefs": 26,
             "registered": false,
             "implFiles": [
               {
@@ -826,6 +838,10 @@
               {
                 "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -850,7 +866,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 11,
-            "checkRefs": 19,
+            "checkRefs": 20,
             "registered": false,
             "implFiles": [
               {
@@ -927,6 +943,10 @@
               },
               {
                 "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]
@@ -1018,7 +1038,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 6,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -1059,6 +1079,10 @@
               },
               {
                 "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]

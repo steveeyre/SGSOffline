@@ -297,7 +297,6 @@ const TURN_SCOPED_BLOCKERS: Array<{
     turn: (g: GeneralInstance) => number | undefined
     reason: string
 }> = [
-    { skillId: 'wenyang_zhuifeng', turn: (g) => g.zhuifengDisabledTurn, reason: '本阶段【椎锋】已失效' },
     { skillId: 'gaolan_jungong', turn: (g) => g.jungongDisabledTurn, reason: '本回合【峻攻】已失效' },
     { skillId: 'zhonghui_zu_xieshu', turn: (g) => g.xieshuDisabledTurn, reason: '本回合【挟术】已失效' },
     { skillId: 'jianyong_qiaoshuo', turn: (g) => g.cannotUseTrickTurn, reason: '本回合【巧说】已失效' },

@@ -7,7 +7,7 @@
 import { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { currentPhaseKey, hasSkill } from './base'
+import { currentPhaseKey, equipCardsOf, hasSkill } from './base'
 import { askPickCard } from './skill-primitives'
 import { registerSkillHandler } from '../skill-registry'
 
@@ -16,14 +16,16 @@ function startLilun(state: GameState, general: GeneralInstance): { error: string
     // 出牌阶段限一次：用阶段键判断，额外出牌阶段可以再发动
     const lilunKey = currentPhaseKey(state)
     if (general.lilunPhaseKey === lilunKey) return { error: '本阶段【离论】已发动过' }
-    if (general.hand.length < 2) return { error: '至少需要两张手牌' }
+    const pool = [...general.hand, ...equipCardsOf(general)]
+    if (pool.length < 2) return { error: '至少需要两张手牌或装备区的牌' }
     if (general.lilunTurn !== state.turnSerial) {
         general.lilunTurn = state.turnSerial
         general.lilunNames = []
     }
     const used = new Set(general.lilunNames ?? [])
     const byName = new Map<string, Card[]>()
-    for (const card of general.hand) {
+    // 离论：两张牌名相同的牌可以来自手牌区 + 装备区（如两张同名装备；不同名的马不行）
+    for (const card of pool) {
         const key = String(card.name)
         if (used.has(key)) continue
         const arr = byName.get(key) ?? []
@@ -38,6 +40,7 @@ function startLilun(state: GameState, general: GeneralInstance): { error: string
         count: 2,
         mode: 'recast',
         candidateCardIds: candidates.map(c => c.id),
+        extra: { allowEquip: true, exactCount: true, mandatory: true },
     })
 }
 

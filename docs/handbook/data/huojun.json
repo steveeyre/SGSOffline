@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6e25e4b136a1761ad7258f4a6b749043371af6cacd8e191b62acd5e6bd7eb5ea",
+  "sourceHash": "51c49c935e9b24c26d538a8c3109be4f8567911e62c6abe6149ca8d62fe09587",
   "group": {
     "id": "huojun",
     "name": "霍峻",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4de02c58f1844595288c542ce8c6326f6be46fc766018f57e15fa1d3a3e62e8e",
+      "sourceHash": "5473ec3b6ef1ccbd7aea6a6543708ea6f635abcccd1b42dcbdd8e670378e9804",
       "general": {
         "id": "huojun",
         "name": "霍峻",
@@ -45,16 +45,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/zaozhi-skills.ts",
-                "count": 2
+                "count": 3
               }
             ],
             "aiFiles": [
@@ -65,7 +65,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -109,9 +117,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 30,
+        "implRefs": 32,
         "aiRefs": 0,
-        "checkRefs": 20,
+        "checkRefs": 23,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
@@ -119,7 +127,7 @@
           },
           {
             "file": "src/engine/game-actions/zaozhi-skills.ts",
-            "count": 22
+            "count": 24
           },
           {
             "file": "src/engine/game-state.ts",
@@ -142,7 +150,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 1
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
@@ -155,6 +163,10 @@
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 15
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -234,16 +246,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/zaozhi-skills.ts",
-                "count": 2
+                "count": 3
               }
             ],
             "aiFiles": [
@@ -254,7 +266,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]

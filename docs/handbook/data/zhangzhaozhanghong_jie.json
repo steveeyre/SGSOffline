@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3cce8db1811af6f3506f438e6561b91c946b3e2bd10af92bb3d35311ee90efb3",
+  "sourceHash": "4392621393a3706abc9f6cb7183ebb44419fa400376832f27d78a0dc649ded1e",
   "group": {
     "id": "zhangzhaozhanghong_jie",
     "name": "界张昭张纮",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d54876cccfaca892259be2614244507001ec7d1ca8506c5a20d16d93f4108505",
+      "sourceHash": "0a98a9324b9464eaa8d95ce4ff8c239fa89461a46357e37694429a72907c591f",
       "general": {
         "id": "zhangzhaozhanghong_jie",
         "name": "界张昭张纮",
@@ -93,20 +93,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 3,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-discard-phase.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/options.ts",
@@ -131,6 +127,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-24.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 1
               }
             ]
           }
@@ -139,7 +139,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 2,
-        "checkRefs": 7,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -171,6 +171,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-legality.ts",
             "count": 1
           },
           {
@@ -343,20 +347,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 3,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-discard-phase.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/options.ts",
@@ -381,6 +381,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-24.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 1
               }
             ]
           }
@@ -450,45 +454,70 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "发动时机",
-      "skill": "直谏",
-      "text": "「直谏」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "【武将攻略】界二张:固政有点东西哈（站点：TapTap）",
+      "source": "https://www.taptap.cn/moment/603910094119240896",
+      "rules": [
+        "直谏发动时机：出牌阶段可把一张装备牌置入一名其他角色装备区（可替换原装备），然后摸一张牌；辅助徐晃给黑装备、辅助神孙权看花色，进攻型队友补距离，防御差的队友补防具和防御马。",
+        "直谏补牌分配：局势不明朗、没击杀点时防具防御马先留给自己，自己只是回合外三血脆皮；急需过牌找牌破局时再把装备全直谏出去，谋求回合内最大化收益。",
+        "固政给牌目标：每阶段限一次，其他角色至少两张牌因弃置入弃牌堆后，可把其中一张交给该角色，其余归自己；先挑关键牌还给队友，多余牌自己收下补充装备和手牌。",
+        "固政使用时机：界版不限弃牌阶段，准备、判定、摸牌、出牌、弃牌、结束六个阶段内的弃牌都可触发；留意队友被拆、被顺手、主动弃牌等节点，比标版发动频次更高。"
+      ],
+      "covers": [
+        "发动时机·直谏",
+        "补牌分配·直谏",
+        "给牌目标·固政",
+        "使用时机·固政"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "直谏",
-      "text": "「直谏」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "三国杀界张昭张纮 - 武将技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/563",
+      "rules": [
+        "界二张定位辅助发育，自身脆弱会成为敌方优先攻击目标；直谏把装备分给队友同时自己摸牌，固政回收他人弃牌，两个技能都围绕装备与弃牌流转，留好关键装备牌别提前用光。"
+      ],
+      "covers": [
+        "发动时机·直谏",
+        "给牌目标·固政"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "给牌目标",
-      "skill": "固政",
-      "text": "「固政」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "使用时机",
-      "skill": "固政",
-      "text": "「固政」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
+      "title": "经天纬地——张昭和张纮（OL界限突破技能对照）（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/opus/1147123191432347656",
+      "rules": [
+        "OL界版固政每阶段限一次、至少弃置两张牌才触发；直谏可从手牌装备并顶掉原装备，给队友换新装备时注意原装备被替换后的去向，别把队友已有好防具换掉。"
+      ],
+      "covers": [
+        "使用时机·固政",
+        "补牌分配·直谏"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「直谏」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「直谏」补牌后的资源分配：优先给谁、自己留多少防御？",
-    "「固政」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-    "「固政」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  "guideRules": [
+    "直谏发动时机：出牌阶段可把一张装备牌置入一名其他角色装备区（可替换原装备），然后摸一张牌；辅助徐晃给黑装备、辅助神孙权看花色，进攻型队友补距离，防御差的队友补防具和防御马。",
+    "直谏补牌分配：局势不明朗、没击杀点时防具防御马先留给自己，自己只是回合外三血脆皮；急需过牌找牌破局时再把装备全直谏出去，谋求回合内最大化收益。",
+    "固政给牌目标：每阶段限一次，其他角色至少两张牌因弃置入弃牌堆后，可把其中一张交给该角色，其余归自己；先挑关键牌还给队友，多余牌自己收下补充装备和手牌。",
+    "固政使用时机：界版不限弃牌阶段，准备、判定、摸牌、出牌、弃牌、结束六个阶段内的弃牌都可触发；留意队友被拆、被顺手、主动弃牌等节点，比标版发动频次更高。",
+    "界二张定位辅助发育，自身脆弱会成为敌方优先攻击目标；直谏把装备分给队友同时自己摸牌，固政回收他人弃牌，两个技能都围绕装备与弃牌流转，留好关键装备牌别提前用光。",
+    "OL界版固政每阶段限一次、至少弃置两张牌才触发；直谏可从手牌装备并顶掉原装备，给队友换新装备时注意原装备被替换后的去向，别把队友已有好防具换掉。"
   ],
+  "guideSources": [
+    {
+      "title": "【武将攻略】界二张:固政有点东西哈（站点：TapTap）",
+      "source": "https://www.taptap.cn/moment/603910094119240896"
+    },
+    {
+      "title": "三国杀界张昭张纮 - 武将技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/563"
+    },
+    {
+      "title": "经天纬地——张昭和张纮（OL界限突破技能对照）（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/opus/1147123191432347656"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
     "card-draw",
@@ -518,7 +547,46 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "【武将攻略】界二张:固政有点东西哈（站点：TapTap）",
+        "source": "https://www.taptap.cn/moment/603910094119240896",
+        "rules": [
+          "直谏发动时机：出牌阶段可把一张装备牌置入一名其他角色装备区（可替换原装备），然后摸一张牌；辅助徐晃给黑装备、辅助神孙权看花色，进攻型队友补距离，防御差的队友补防具和防御马。",
+          "直谏补牌分配：局势不明朗、没击杀点时防具防御马先留给自己，自己只是回合外三血脆皮；急需过牌找牌破局时再把装备全直谏出去，谋求回合内最大化收益。",
+          "固政给牌目标：每阶段限一次，其他角色至少两张牌因弃置入弃牌堆后，可把其中一张交给该角色，其余归自己；先挑关键牌还给队友，多余牌自己收下补充装备和手牌。",
+          "固政使用时机：界版不限弃牌阶段，准备、判定、摸牌、出牌、弃牌、结束六个阶段内的弃牌都可触发；留意队友被拆、被顺手、主动弃牌等节点，比标版发动频次更高。"
+        ],
+        "covers": [
+          "发动时机·直谏",
+          "补牌分配·直谏",
+          "给牌目标·固政",
+          "使用时机·固政"
+        ]
+      },
+      {
+        "title": "三国杀界张昭张纮 - 武将技能介绍（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/hero/563",
+        "rules": [
+          "界二张定位辅助发育，自身脆弱会成为敌方优先攻击目标；直谏把装备分给队友同时自己摸牌，固政回收他人弃牌，两个技能都围绕装备与弃牌流转，留好关键装备牌别提前用光。"
+        ],
+        "covers": [
+          "发动时机·直谏",
+          "给牌目标·固政"
+        ]
+      },
+      {
+        "title": "经天纬地——张昭和张纮（OL界限突破技能对照）（站点：哔哩哔哩）",
+        "source": "https://www.bilibili.com/opus/1147123191432347656",
+        "rules": [
+          "OL界版固政每阶段限一次、至少弃置两张牌才触发；直谏可从手牌装备并顶掉原装备，给队友换新装备时注意原装备被替换后的去向，别把队友已有好防具换掉。"
+        ],
+        "covers": [
+          "使用时机·固政",
+          "补牌分配·直谏"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,14 +3,12 @@ schema: 3
 id: liuqi_sp
 name: SP刘琦
 status: auto-draft
-sourceHash: 91a49eb680c5f826205806a7560fb249a3f10e1b2e8962e0d375ebb841a318d3
+sourceHash: b58df2e61c4ad3056f001e246a3721ce9ab3008a2c96145a0cce876c9826615d
 ---
 
 # SP刘琦（liuqi_sp）
 
-> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
-
-## 快速卡片
+## 形态详情
 
 - 技能组：SP刘琦（liuqi_sp）
 - 定位：控制 / 减少手牌
@@ -18,8 +16,22 @@ sourceHash: 91a49eb680c5f826205806a7560fb249a3f10e1b2e8962e0d375ebb841a318d3
 - 审校优先级：11（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`91a49eb680c5`
+- 本文件源哈希：`b58df2e61c4a`
 - 同族其他技能组（技能组不同，不合并）：[刘琦（liuqi）](../generals/liuqi.md)
+
+### 成员一览
+
+| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
+| --- | --- | --- | --- | --- | --- |
+| SP刘琦（liuqi_sp） | 3 / male / qun | `brawl` | 控制 / 减少手牌 | 问计、屯江 | auto-draft |
+
+### SP刘琦（liuqi_sp）
+
+- 定位：控制 / 减少手牌
+- 体力/性别/势力：3 / male / qun
+- 将池：`brawl`
+- 变体关系：SP（基武将：刘琦（liuqi））
+- 技能：问计（`liuqi_sp_wenji`）、屯江（`liuqi_sp_tunjiang`）
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -28,19 +40,13 @@ sourceHash: 91a49eb680c5f826205806a7560fb249a3f10e1b2e8962e0d375ebb841a318d3
 - [ ] **转化优先级 · 屯江**：「屯江」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
 - [ ] **代价取舍 · 屯江**：「屯江」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
 
-## 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP刘琦（liuqi_sp） | 3 / male / qun | `brawl` | 控制 / 减少手牌 | 问计、屯江 | auto-draft |
-
 ## 技能组与差异
 
 ### 问计（liuqi_sp_wenji）
 
 - SP刘琦（liuqi_sp） · `liuqi_sp_wenji`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色交给你一张牌，然后你选择一项：1.你视为使用一张对你造成过伤害的基本牌或普通锦囊牌；2.其不计入距离和座次的计算，不能使用牌且不能成为任何牌的目标，直到回合结束。
-  - 引用：实现 1 处（`src/engine/game-actions/liuqi-sp-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-liuqi-sp.ts`×9、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/liuqi-sp-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-liuqi-sp.ts`×9、`checks/engine/_checks-preselect-four.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 屯江（liuqi_sp_tunjiang）
@@ -62,31 +68,6 @@ sourceHash: 91a49eb680c5f826205806a7560fb249a3f10e1b2e8962e0d375ebb841a318d3
 - **机制 · 屯江**（SP刘琦）：锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。
 - **代价 · 屯江**（SP刘琦）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
 - **结算 · 屯江**（SP刘琦）：转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。
-
-## 通用逻辑
-
-- [给牌](../common/card-giving.md)：把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。
-- [直伤](../common/direct-damage.md)：技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。
-- [集火](../common/focus-fire.md)：多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。
-- [控制与拆牌](../common/control-disrupt.md)：拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。
-- [锦囊使用](../common/trick-usage.md)：锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。
-- [装备与距离](../common/equipment-range.md)：装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。
-- [转化与虚拟牌](../common/card-conversion.md)：转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。
-- [目标选择与队友协作](../common/team-targeting.md)：目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。
-- [牌序与动作顺序](../common/action-ordering.md)：牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。
-- [残局与斩杀](../common/endgame-lethal.md)：残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。
-- [蓄爆与节奏](../common/burst-tempo.md)：蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。
-- [技能发动与代价](../common/skill-activation.md)：技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。
-
-## 形态详情
-
-### SP刘琦（liuqi_sp）
-
-- 定位：控制 / 减少手牌
-- 体力/性别/势力：3 / male / qun
-- 将池：`brawl`
-- 变体关系：SP（基武将：刘琦（liuqi））
-- 技能：问计（`liuqi_sp_wenji`）、屯江（`liuqi_sp_tunjiang`）
 
 ## 重新生成
 

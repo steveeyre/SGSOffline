@@ -580,7 +580,8 @@ registerDamageAftershock('afterDamageSettled', 61, ({ state, attacker, amount }:
     const lord = state.generals.find((g: GeneralInstance) => g.alive && g !== attacker
         && hasSkill(g, 'dongzhuo_baonue'))
     if (!lord) return
-    state.pendingResponseQueue.push({
+    // 造成伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, attacker),
         context: {

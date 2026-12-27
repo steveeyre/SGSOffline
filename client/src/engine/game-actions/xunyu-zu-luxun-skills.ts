@@ -195,10 +195,12 @@ function maybeFuning(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'xunyu_zu_funing')) return
     const round = state.roundSerial ?? 0
     if (general.funingRound === round) return
+    // 「每轮你的体力值首次变化后」：首次变化即消耗本轮机会；即使当时已满血或手牌不足，
+    // 本轮后续再变化也不再触发（不能等后面摸到牌再补发）。
+    general.funingRound = round
     const lost = general.maxHp - general.hp
     if (lost <= 0) return
     if (general.hand.length < lost) return
-    general.funingRound = round
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),

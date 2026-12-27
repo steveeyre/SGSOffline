@@ -16,7 +16,7 @@
  *   - 结算期间每失去一张牌摸等量张（card-lost-hook）。
  */
 import { BasicCardName, Card, CardSuit, GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-shared'
-import { addLog } from '../game-state'
+import { addFx, addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
@@ -203,6 +203,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${JUNMOU}_targets`, 
         if (!t.chained) {
             t.chained = true
             addLog(state, `【${getGeneralName(general)}】【隽谋】横置【${getGeneralName(t)}】`)
+            addFx(state, { kind: 'status', actor: i, statusChange: 'chain' })
         }
     }
     if (finals.length === 2) {
@@ -315,10 +316,10 @@ function startZhanyanRound(state: GameState, general: GeneralInstance): void {
         context: {
             skillId: `${ZHANYAN}_pick`,
             skillName: '绽炎',
-            description: '弃置任意张与展示牌花色相同的手牌（每张对展示此花色的角色各造成1点火焰伤害）',
+            description: '弃置若干张与展示牌花色相同的手牌（至少一张；每张对展示此花色的角色各造成1点火焰伤害）',
             mandatory: true,
             cardSelectOnActivate: true,
-            minCards: 0,
+            minCards: 1,
             maxCards: candidates.length,
             candidateCardIds: candidates.map((c) => c.id),
         },
@@ -344,6 +345,7 @@ registerSkillHandler(ZHANYAN, (state, general) => {
         if (!g?.alive || g.chained) continue
         g.chained = true
         addLog(state, `【${getGeneralName(general)}】【绽炎】横置曾对你造成伤害的【${getGeneralName(g)}】`)
+        addFx(state, { kind: 'status', actor: idx, statusChange: 'chain' })
     }
     const selfIdx = indexOfGeneral(state, general)
     const candidates = state.generals
@@ -398,15 +400,21 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHANYAN}_pick`, (s
     const selected = general.luxunMouZhanyanSelected ?? []
     const reveal = general.luxunMouZhanyanReveal ?? []
     const suits = new Set(reveal.map((r) => r.suit))
+    const declined = String(data.action ?? '') === 'decline'
+    if (declined) {
+        state.pendingResponseQueue.shift()
+        finishZhanyan(state, general)
+        return
+    }
+    if (rawIds.length === 0) return { error: '【绽炎】请选择至少一张与展示牌花色相同的手牌' }
     // 校验：只能弃置手牌且花色须与展示牌相同
     for (const id of rawIds) {
         const c = general.hand.find((h) => h.id === id)
         if (!c) return { error: '只能弃置手牌' }
         if (!suits.has(c.suit)) return { error: '只能弃置与展示牌花色相同的手牌' }
     }
-    const declined = String(data.action ?? '') === 'decline'
-    const ids = declined ? [] : rawIds
     state.pendingResponseQueue.shift()
+    const ids = rawIds
     if (!general.alive || !hasSkill(general, ZHANYAN)) {
         finishZhanyan(state, general)
         return

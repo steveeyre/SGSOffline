@@ -96,6 +96,10 @@
         "note": "可直接发起第三批：颂词 / 猝袭 / 天妒（提前选目标与手牌，确认一次即结算）"
     },
     {
+        "entry": "checks/engine/_checks-preselect-four.ts",
+        "note": "可直接发起第四批：问计 / 秘计 / 克己 / 烈刃（提前选目标与手牌，确认一次即结算）"
+    },
+    {
         "entry": "checks/engine/_checks-zhangliao-shen.ts",
         "note": "神张辽：夺锐由本人选装备栏、猝袭二选一由被猝袭者决定、跳过摸牌阶段日志归因"
     },
@@ -424,6 +428,22 @@
     {
         "entry": "checks/engine/_checks-wangchen-zu.ts",
         "note": "岸然/告变/中流（族王沈）"
+    },
+    {
+        "entry": "checks/engine/_checks-wang-zu.ts",
+        "note": "族王氏 8 组攻略内化（开济/抚循/驳龙/离论/求心/弹雀/剩墨/解悬/铭戒等）"
+    },
+    {
+        "entry": "checks/engine/_checks-zhong-zu.ts",
+        "note": "族钟氏 4 组攻略内化（挟术/惶汗/捷谏/承启/诫厉/保族/观骨/啸咏）"
+    },
+    {
+        "entry": "checks/engine/_checks-yang-zu.ts",
+        "note": "族杨氏 4 组攻略内化（切议/谏直/捷悟/间难/义叱/绝途/苦渡）"
+    },
+    {
+        "entry": "checks/engine/_checks-wu-zu.ts",
+        "note": "族吴氏 2 组攻略内化（斩钉/移荣/贵相/穆荫）"
     },
     {
         "entry": "checks/engine/_checks-guanhai.ts",
@@ -1180,6 +1200,19 @@
     {
         "entry": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
         "note": "乱斗池断言：谋马谡（呈策/心战）与谋黄月英（理贤/并才）。"
+    },
+    {
+        "entry": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+        "note": "乱斗池断言：张特（诳城/量资/缮垣）与谋庞统（寅谋/宏策）。"
+    },
+    {
+        "entry": "checks/engine/_checks-wangyue-wenyang-sunquan-20261227.ts",
+        "note": "乱斗池断言：王越（试锋/剑道）、文鸯·椎锋改版与志孙权·承帆/镇舷文本及外部重铸联动。"
+    },
+    {
+        "entry": "checks/engine/_checks-xun-zu-audit.ts",
+        "note": "族荀氏攻略第二轮复核：响应牌路径（三恇/点盏/定安/神君/遁迹/萦香）、三恇先蹈节、佯疾失体力、抚宁轮次消耗、蹈节失去其他锁定技、遁迹多牌转化。"
     }
 ]
+
 

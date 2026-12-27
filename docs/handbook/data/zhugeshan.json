@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "476618f04b00a18adf6bb146719dc56fdc7f14528a1390969d28aec4c6f2674f",
+  "sourceHash": "106bfc301021425486bdd19d7346259cd59393806b743fdddcc579db097daab5",
   "group": {
     "id": "zhugeshan",
     "name": "诸葛尚",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "876760bb869e5448b30f9d5996d53cd14ba8e72e7519c3fc3f0f928daa0331af",
+      "sourceHash": "1836699ada08f09164f8fabac82b92e464f9302612444c321227187a9a91df85",
       "general": {
         "id": "zhugeshan",
         "name": "诸葛尚",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -64,6 +64,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -327,7 +331,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -342,6 +346,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1

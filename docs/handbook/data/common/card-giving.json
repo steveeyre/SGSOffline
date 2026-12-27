@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c5aa563761b2564871432ea796a6835f0a85327959804fd2d8e174b6c2303499",
+  "sourceHash": "ba6daed52062a1b98cd411f1174040ffb6f9b56e4def3d890e17f6e397f89558",
   "id": "card-giving",
   "title": "给牌",
   "summary": "把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。",
@@ -303,6 +303,11 @@
       "file": "pangdegong"
     },
     {
+      "id": "pangtong_mou",
+      "name": "谋庞统",
+      "file": "pangtong_mou"
+    },
+    {
       "id": "qianzhao",
       "name": "牵招",
       "file": "qianzhao"
@@ -351,6 +356,11 @@
       "id": "tianfeng_shi",
       "name": "势田丰",
       "file": "tianfeng_shi"
+    },
+    {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
     },
     {
       "id": "wanghun_zu",
@@ -488,6 +498,11 @@
       "file": "zhangsong_jie"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxiu",
       "name": "张绣",
       "file": "zhangxiu"
@@ -596,6 +611,7 @@
     "menghuo_mou",
     "mizhu",
     "pangdegong",
+    "pangtong_mou",
     "qianzhao",
     "sunce",
     "sunchen_shi",
@@ -606,6 +622,7 @@
     "sunquan_sp",
     "taoqian",
     "tianfeng_shi",
+    "wangcan",
     "wanghun_zu",
     "wangling_zu",
     "wangyi",
@@ -633,6 +650,7 @@
     "zhangrang",
     "zhangrang_xing",
     "zhangsong_jie",
+    "zhangte",
     "zhangxiu",
     "zhangxiu_mou",
     "zhangzhaozhanghong_jie",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c7f5cceb7975c6ca827427ede001a474ebdab6931440fbe58daff82e67d54c91",
+  "sourceHash": "9d7405b4aa55252b005020fe483c2748a24e54ae567f78f5f70b000b77a6c0f6",
   "group": {
     "id": "yujin_sp",
     "name": "SP于禁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "193533503f97800cca9cdc9f3129c77cb601800a389ef8d00380f33156aac02e",
+      "sourceHash": "21e2e47f6b5c4084b82c0c1842c9901f22bb0880134ba8b8abc89885cf0d9372",
       "general": {
         "id": "yujin_sp",
         "name": "SP于禁",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -79,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-yujin-sp.ts",
                 "count": 8
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -246,7 +250,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -276,6 +280,10 @@
               {
                 "file": "checks/engine/_checks-yujin-sp.ts",
                 "count": 8
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

@@ -3,7 +3,7 @@ schema: 3
 id: burst-tempo
 title: 蓄爆与节奏
 status: auto-draft
-sourceHash: 040663352cbaa45965c5799d24a2ec43b71967bf9abb7734affe3a61f4e32533
+sourceHash: 8faae41cf95cf12863835d0cf8018f7896913978f1e42f40d06caf391722cde6
 ---
 
 # 通用操作逻辑：蓄爆与节奏
@@ -262,7 +262,8 @@ sourceHash: 040663352cbaa45965c5799d24a2ec43b71967bf9abb7734affe3a61f4e32533
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
@@ -314,6 +315,7 @@ sourceHash: 040663352cbaa45965c5799d24a2ec43b71967bf9abb7734affe3a61f4e32533
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王皑（wangai）](../generals/wangai.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王昶（wangchang_zu）](../generals/wangchang_zu.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
@@ -356,7 +358,6 @@ sourceHash: 040663352cbaa45965c5799d24a2ec43b71967bf9abb7734affe3a61f4e32533
 - [夏侯荣（xiahourong）](../generals/xiahourong.md)
 - [界夏侯氏（xiahoushi）](../generals/xiahoushi.md)
 - [夏侯渊 / 界夏侯渊（xiahouyuan）](../generals/xiahouyuan&xiahouyuan_jie.md)
-- [SP夏侯渊（xiahouyuan_sp）](../generals/xiahouyuan_sp.md)
 - [向宠（xiangchong）](../generals/xiangchong.md)
 - [小乔 / 界小乔（xiaoqiao）](../generals/xiaoqiao&xiaoqiao_jie.md)
 - [辛宪英（xinxianying）](../generals/xinxianying.md)
@@ -441,6 +442,7 @@ sourceHash: 040663352cbaa45965c5799d24a2ec43b71967bf9abb7734affe3a61f4e32533
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
 - [张任（zhangren）](../generals/zhangren.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)

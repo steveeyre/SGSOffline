@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b8350374607722f0b1eae01230b7204539216f4f7ef3535f410878adbf0421eb",
+  "sourceHash": "0a018d8fabec4aaf2e2d9aa97e90f5af5a9b8da41a549d7639a117022f6b432a",
   "id": "action-ordering",
   "title": "牌序与动作顺序",
   "summary": "牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。",
@@ -1163,9 +1163,14 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_sp",
@@ -1426,6 +1431,11 @@
       "id": "wangbi",
       "name": "王必",
       "file": "wangbi"
+    },
+    {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
     },
     {
       "id": "wangchang_zu",
@@ -2088,6 +2098,11 @@
       "file": "zhangsong_jie"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxingcai",
       "name": "张星彩",
       "file": "zhangxingcai"
@@ -2628,7 +2643,8 @@
     "mizhu",
     "pangdegong",
     "panghong",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_sp",
     "panjun",
     "peixiu",
@@ -2681,6 +2697,7 @@
     "tianfeng_shi",
     "wangai",
     "wangbi",
+    "wangcan",
     "wangchang_zu",
     "wangchen_zu",
     "wangguan",
@@ -2813,6 +2830,7 @@
     "zhangrang_xing",
     "zhangren",
     "zhangsong_jie",
+    "zhangte",
     "zhangxingcai",
     "zhangxiu",
     "zhangxiu_mou",

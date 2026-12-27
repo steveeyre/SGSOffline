@@ -1293,7 +1293,7 @@ function buildGroupFacts(group, factsById, ctx) {
 }
 
 function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
-    const { group, members, skills, ruleCandidates, advancedItems = [], guideRules = [], guideSources = [], review, commonTopicIds, familyGroups } = facts
+    const { group, members, skills, ruleCandidates, advancedItems = [], guides = [], guideRules = [], guideSources = [], review, commonTopicIds, familyGroups } = facts
     const lines = []
     lines.push('---')
     lines.push(`schema: ${facts.schema}`)
@@ -1305,11 +1305,11 @@ function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
     lines.push('')
     lines.push(`# ${group.name}（${group.id}）`)
     lines.push('')
-    lines.push(review.status === 'auto-draft'
-        ? '> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。'
-        : `> 状态：\`${review.status}\`。同一技能组的武将/变体合并在一张卡内；已合并作者注解，未确认部分仍为模板推导。`)
-    lines.push('')
-    lines.push('## 快速卡片')
+    if (review.status !== 'auto-draft') {
+        lines.push(`> 状态：\`${review.status}\`。同一技能组的武将/变体合并在一张卡内；已合并作者注解，未确认部分仍为模板推导。`)
+        lines.push('')
+    }
+    lines.push('## 形态详情')
     lines.push('')
     lines.push(`- 技能组：${members.map((member) => `${member.general.name}（${member.general.id}）`).join('、')}`)
     const archetypes = [...new Set(members.map((member) => `${member.archetype.category}${member.archetype.sub ? ` / ${member.archetype.sub}` : ''}`))]
@@ -1330,18 +1330,7 @@ function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
         lines.push(`- 同族其他技能组（技能组不同，不合并）：${text}`)
     }
     lines.push('')
-    lines.push('## 需作者确认：进阶操作 / 定位疑点')
-    lines.push('')
-    if (advancedItems.length) {
-        for (const item of advancedItems) {
-            const owner = item.skill ? ` · ${item.skill}` : ''
-            lines.push(`- [ ] **${item.kind}${owner}**：${item.text}`)
-        }
-    } else {
-        lines.push(`- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 \`common/\` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 \`annotations/groups/${group.id}.json\`。`)
-    }
-    lines.push('')
-    lines.push('## 成员一览')
+    lines.push('### 成员一览')
     lines.push('')
     lines.push('| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |')
     lines.push('| --- | --- | --- | --- | --- | --- |')
@@ -1351,6 +1340,37 @@ function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
         const arch = `${member.archetype.category}${member.archetype.sub ? ` / ${member.archetype.sub}` : ''}`
         const skillText = member.skills.map((s) => s.name).join('、')
         lines.push(`| ${g.name}（${g.id}） | ${g.maxHp} / ${g.gender} / ${g.kingdom} | ${poolText} | ${arch} | ${skillText} | ${member.review.status} |`)
+    }
+    lines.push('')
+    for (const member of members) {
+        const g = member.general
+        lines.push(`### ${g.name}（${g.id}）`)
+        lines.push('')
+        lines.push(`- 定位：${member.archetype.category}${member.archetype.sub ? ` / ${member.archetype.sub}` : ''}`)
+        lines.push(`- 体力/性别/势力：${g.maxHp} / ${g.gender} / ${g.kingdom}`)
+        lines.push(`- 将池：${member.pools.length ? member.pools.map((p) => `\`${p}\``).join('、') : '未入池'}`)
+        if (g.variantPrefix) {
+            lines.push(`- 变体关系：${g.variantPrefix}（${g.baseGeneralName ? `基武将：${g.baseGeneralName}（${g.baseGeneralId}）` : '未找到同名基武将，按独立卡处理'}）`)
+        } else {
+            lines.push('- 变体关系：无')
+        }
+        if (member.archetype.tags?.length) lines.push(`- 副标签：${member.archetype.tags.join('、')}`)
+        lines.push(`- 技能：${member.skills.map((s) => `${s.name}（\`${s.id}\`）`).join('、')}`)
+        if (member.review.confirmedRules?.length) {
+            lines.push(`- 作者已确认（本形态）：${member.review.confirmedRules.join('；')}`)
+        }
+        if (member.review.notes) lines.push(`- 作者注解（本形态）：${member.review.notes}`)
+        lines.push('')
+    }
+    lines.push('## 需作者确认：进阶操作 / 定位疑点')
+    lines.push('')
+    if (advancedItems.length) {
+        for (const item of advancedItems) {
+            const owner = item.skill ? ` · ${item.skill}` : ''
+            lines.push(`- [ ] **${item.kind}${owner}**：${item.text}`)
+        }
+    } else {
+        lines.push(`- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 \`common/\` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 \`annotations/groups/${group.id}.json\`。`)
     }
     lines.push('')
     lines.push('## 技能组与差异')
@@ -1368,18 +1388,83 @@ function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
         lines.push(`- 文本一致性：${allTexts.length > 1 ? `存在 ${allTexts.length} 种不同描述` : '一致'}`)
         lines.push('')
     }
-    if (guideRules.length) {
-        lines.push('## 专属操作逻辑（攻略内化）')
+    if (guides.length || guideRules.length) {
+        lines.push('## 攻略整理（多来源整合）')
         lines.push('')
-        lines.push('> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。')
+        lines.push('> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。')
         lines.push('')
-        for (const rule of guideRules) lines.push(`- ${rule}`)
-        if (guideSources.length) {
-            const sourceText = guideSources.map((item) => `[${item.title}](${item.source})`).join('、')
+        if (guides.length) {
+            lines.push('**攻略来源**')
             lines.push('')
-            lines.push(`来源：${sourceText}`)
+            guides.forEach((guide, index) => {
+                const link = guide.source ? `[${guide.title}](${guide.source})` : guide.title
+                lines.push(`- [${index + 1}] ${link}`)
+            })
+            lines.push('')
         }
-        lines.push('')
+        const normalize = (text) => String(text).replace(/[\s，。；、：:（）()【】\[\]“”"'·・]/g, '')
+        const skillDescKeys = [...new Set(skills.flatMap((entry) => entry.variants.flatMap((variant) => variant.descriptions ?? [])))]
+            .map((desc) => normalize(desc))
+            .filter(Boolean)
+        const isSkillText = (key) => skillDescKeys.some((desc) => key === desc
+            || (key.length >= 12 && (desc.includes(key) || key.includes(desc))))
+        const skillNames = [...new Set(skills.map((entry) => entry.name).filter(Boolean))]
+            .sort((a, b) => String(b).length - String(a).length)
+        const topicOrder = []
+        const topicMap = new Map()
+        const entryByKey = new Map()
+        const addPoint = (rawRule, sourceIndex) => {
+            const rule = String(rawRule ?? '').trim()
+            if (!rule) return
+            let topic = '其他要点'
+            let label = ''
+            let body = rule
+            const m = rule.match(/^([^：:]{1,24})[：:]\s*(.+)$/)
+            if (m) {
+                const head = m[1].trim()
+                const parts = head.split(/[·・]/).map((part) => part.trim()).filter(Boolean)
+                if (parts.length >= 2) {
+                    topic = parts[parts.length - 1]
+                    label = parts.slice(0, -1).join('·')
+                } else {
+                    topic = head
+                }
+                body = m[2].trim()
+            } else {
+                const hit = skillNames.find((name) => body.includes(name))
+                if (hit) topic = hit
+            }
+            if (!body) return
+            const key = normalize(body)
+            if (!key || isSkillText(key)) return
+            let entry = entryByKey.get(key)
+            if (!entry) {
+                if (!topicMap.has(topic)) {
+                    topicMap.set(topic, [])
+                    topicOrder.push(topic)
+                }
+                entry = { label, body, sources: new Set(), topic }
+                topicMap.get(topic).push(entry)
+                entryByKey.set(key, entry)
+            }
+            if (sourceIndex !== undefined) entry.sources.add(sourceIndex)
+        }
+        guides.forEach((guide, index) => {
+            for (const rule of guide.rules) addPoint(rule, index + 1)
+        })
+        if (entryByKey.size === 0) {
+            for (const rule of guideRules) addPoint(rule, undefined)
+        }
+        for (const topic of topicOrder) {
+            lines.push(`### ${topic}`)
+            lines.push('')
+            for (const entry of topicMap.get(topic)) {
+                const refs = entry.sources.size ? `（来源：${[...entry.sources].sort((a, b) => a - b).map((n) => `[${n}]`).join('、')}）` : ''
+                const prefix = entry.label ? `**${entry.label}**：` : ''
+                lines.push(`- ${prefix}${entry.body}${refs}`)
+            }
+            lines.push('')
+        }
     }
     if (review.confirmedRules?.length) {
         lines.push('## 作者已确认规则（本技能组）')
@@ -1403,39 +1488,6 @@ function renderGroupMarkdown(facts, generatedGroupFiles = new Map()) {
         lines.push(`- **${rule.category}${owner}**${scope}：${rule.text}`)
     }
     lines.push('')
-    lines.push('## 通用逻辑')
-    lines.push('')
-    if (commonTopicIds.length) {
-        for (const topicId of commonTopicIds) {
-            const topic = COMMON_TOPICS.find((item) => item.id === topicId)
-            if (topic) lines.push(`- [${topic.title}](../common/${topic.id}.md)：${topic.summary}`)
-        }
-    } else {
-        lines.push('- 本技能组暂未匹配到通用逻辑条目；通用规则见 [README](../README.md)。')
-    }
-    lines.push('')
-    lines.push('## 形态详情')
-    lines.push('')
-    for (const member of members) {
-        const g = member.general
-        lines.push(`### ${g.name}（${g.id}）`)
-        lines.push('')
-        lines.push(`- 定位：${member.archetype.category}${member.archetype.sub ? ` / ${member.archetype.sub}` : ''}`)
-        lines.push(`- 体力/性别/势力：${g.maxHp} / ${g.gender} / ${g.kingdom}`)
-        lines.push(`- 将池：${member.pools.length ? member.pools.map((p) => `\`${p}\``).join('、') : '未入池'}`)
-        if (g.variantPrefix) {
-            lines.push(`- 变体关系：${g.variantPrefix}（${g.baseGeneralName ? `基武将：${g.baseGeneralName}（${g.baseGeneralId}）` : '未找到同名基武将，按独立卡处理'}）`)
-        } else {
-            lines.push('- 变体关系：无')
-        }
-        if (member.archetype.tags?.length) lines.push(`- 副标签：${member.archetype.tags.join('、')}`)
-        lines.push(`- 技能：${member.skills.map((s) => `${s.name}（\`${s.id}\`）`).join('、')}`)
-        if (member.review.confirmedRules?.length) {
-            lines.push(`- 作者已确认（本形态）：${member.review.confirmedRules.join('；')}`)
-        }
-        if (member.review.notes) lines.push(`- 作者注解（本形态）：${member.review.notes}`)
-        lines.push('')
-    }
     lines.push('## 重新生成')
     lines.push('')
     lines.push('```bash')
@@ -1636,7 +1688,7 @@ function renderReadme(manifest, catalog) {
     lines.push('- `common/<topic>.md` / `data/common/<topic>.json`：跨武将复用的通用逻辑卡（给牌、补牌、过牌与牌差、直伤、集火、杀与命中、多刀、锦囊、控制、装备、判定、留牌防御、回复生存、手牌管理、卖血、转化、响应、队友协作、牌序、残局、蓄爆、模式、技能发动等）；')
     lines.push('- `manifest.json`：生成索引与源哈希（`inventory` / `entries` / `commonDocs`），不含全量目录；')
     lines.push('- `catalog.json`：全部武将的定位、所属技能组、优先级与是否已生成的目录快照（README 的审校队列取自这里）；')
-    lines.push('- `annotations/<id>.json`（单个形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）：作者确认规则与备注，生成时合并、不会被覆盖；`groups` 注解可用 `guides: [{ title, source, rules, covers }]` 写入公开攻略提炼出的专属操作逻辑，`covers` 命中后对应进阶确认项自动收起。')
+    lines.push('- `annotations/<id>.json`（单个形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）：作者确认规则与备注，生成时合并、不会被覆盖；`groups` 注解可用 `guides: [{ title, source, rules, covers }]` 写入公开攻略提炼出的专属操作逻辑，`covers` 命中后对应进阶确认项自动收起；`rules` 会同时按来源原样摘录到「攻略原文摘录（按来源引用）」并附原帖链接，供阅读对照。')
     lines.push('')
     return lines.join('\n')
 }
@@ -1844,7 +1896,9 @@ async function main() {
     rmSync(join(OUT_DIR, 'data', 'skills'), { recursive: true, force: true })
 
     const entryMap = new Map(
-        existingManifest?.schema === 4 ? (existingManifest.entries ?? []).map((e) => [e.id, e]) : [],
+        existingManifest?.schema === 4
+            ? (existingManifest.entries ?? []).filter((e) => groupById.has(e.id)).map((e) => [e.id, e])
+            : [],
     )
     const generatedGroupFiles = new Map()
     for (const entry of entryMap.values()) {

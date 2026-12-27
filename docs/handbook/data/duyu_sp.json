@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5b233a3d9e4efc85328e63c821e1417a8a72a536afdab9a96b8d5a9ae4aae36e",
+  "sourceHash": "a63c129f8c653ed0cee99d04f053bea447a6c335fd95a53c690da0a6958ea118",
   "group": {
     "id": "duyu_sp",
     "name": "SP杜预",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ee637b5772f7be0fdc68ce4fd96c35a03118deafc303ad2bb36ae6bee8fc2982",
+      "sourceHash": "87e311bdbb57a3b5875e445517f65533fa274cffd7a00799cc69b95485aa6365",
       "general": {
         "id": "duyu_sp",
         "name": "SP杜预",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 9,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -70,6 +70,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -115,7 +119,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 4,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -135,6 +139,10 @@
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 2
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -230,7 +238,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 9,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -251,6 +259,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6c3d63696d8356d5166045b081a4874a47fba689d01ffde5cd70ea6a3c9be1f0",
+  "sourceHash": "25061112d3e5ba4851f390bbe9a3f61264f3c7bdb7df3ffe4e72d67a283087e3",
   "group": {
     "id": "yanyan",
     "name": "严颜 / 界严颜",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0efe6b05e8945e94269f9cca436009f7f93c015df68c38a1e6bc6dbce544d6cf",
+      "sourceHash": "774b63178553955163029f63af47e4bbd862aa9f9a8b7ba9ba266b9b481a418b",
       "general": {
         "id": "yanyan",
         "name": "严颜",
@@ -48,7 +48,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -79,6 +79,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2b.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-16.ts",
                 "count": 2
@@ -189,7 +193,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6687b5dbe434311e6e4361f711783971bc94e4016ab98379a82ca142dabf3e9b",
+      "sourceHash": "e1641312c6e3ca502a106768caa400fad8f2a81795bc71ddc4fcfdb1acad7a3f",
       "general": {
         "id": "yanyan_jie",
         "name": "界严颜",
@@ -219,16 +223,16 @@
           "baseSkillId": "yanyan_juzhan",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 8,
-            "implRefs": 14,
+            "implRefs": 16,
             "aiRefs": 2,
-            "checkRefs": 10,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/card-play.ts",
-                "count": 8
+                "count": 10
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -256,7 +260,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2b.ts",
-                "count": 2
+                "count": 5
               },
               {
                 "file": "checks/engine/_checks-spec-optional-16.ts",
@@ -285,7 +289,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 5,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -304,7 +308,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-2b.ts",
-            "count": 2
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-spec-optional-46.ts",
@@ -377,16 +381,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 8,
-            "implRefs": 14,
+            "implRefs": 16,
             "aiRefs": 2,
-            "checkRefs": 10,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/card-play.ts",
-                "count": 8
+                "count": 10
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -414,7 +418,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2b.ts",
-                "count": 2
+                "count": 5
               },
               {
                 "file": "checks/engine/_checks-spec-optional-16.ts",
@@ -459,7 +463,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -490,6 +494,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-2b.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-16.ts",
                 "count": 2
@@ -551,29 +559,72 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "形态差异",
-      "skill": null,
-      "text": "同组形态在「拒战」上的文本/数值不同（涉及 界严颜、严颜）：哪些操作可共用、哪些必须按形态分开？",
-      "status": "pending"
+      "title": "三国杀严颜 技能介绍（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/pc/hero-detail-249.html",
+      "rules": [
+        "标准版拒战为转换技：阳——成为其他角色使用【杀】的目标后，与其各摸一张牌，然后其本回合不能再对你使用牌；阴——使用【杀】指定目标后，获得其一张牌，然后你本回合不能再对其使用牌；发动后切换形态。",
+        "界严颜拒战两个条件常驻、不转换：成为杀目标后与其各摸一张牌，对方本回合不能再对你用牌；自己杀指定目标后获得对方一张牌，自己本回合不能再对其用牌。",
+        "阳/防御形态用于挡住连续出杀或爆发敌人；阴/进攻形态用于拆脆弱敌人的手牌或装备，但用过阴后本回合不能再对该目标用牌。",
+        "补牌分配：拒战的各摸/拿牌在双方之间互换，注意留在自己手里的是防御牌还是要打出去的进攻牌，按局势选择当前处于合适的形态。"
+      ],
+      "covers": [
+        "形态差异",
+        "补牌分配·拒战"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "拒战",
-      "text": "「拒战」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "三国杀严颜 技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/400",
+      "rules": [
+        "标准版转换技阳/阴：阳为被杀后双方各摸一牌且对方本回合不能再对你用牌；阴为出杀后拿对方一牌且自己本回合不能再对其用牌。",
+        "根据局势判断使用拒战的时机，以便在需要时处于合适的形态：要防集火时留阳，要拆对方手牌装备时切阴。"
+      ],
+      "covers": [
+        "形态差异",
+        "补牌分配·拒战"
+      ]
+    },
+    {
+      "title": "2.103版本更新公告 新增身份武将严颜（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/news/20180912_6909_3018",
+      "rules": [
+        "转换技概念：发动后技能切换至另一形态，再次发动后切回初始形态；严颜初始为拒战1（阳）状态。",
+        "拒战1：其他角色对你出杀后，你和对方各摸1张牌，该回合内他不能再对你出牌；拒战2：你对其他角色出杀后，获得对方1张牌，本回合内你不能再对他出牌。"
+      ],
+      "covers": [
+        "形态差异",
+        "补牌分配·拒战"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "同组形态在「拒战」上的文本/数值不同（涉及 界严颜、严颜）：哪些操作可共用、哪些必须按形态分开？",
-    "「拒战」补牌后的资源分配：优先给谁、自己留多少防御？"
+  "guideRules": [
+    "标准版拒战为转换技：阳——成为其他角色使用【杀】的目标后，与其各摸一张牌，然后其本回合不能再对你使用牌；阴——使用【杀】指定目标后，获得其一张牌，然后你本回合不能再对其使用牌；发动后切换形态。",
+    "界严颜拒战两个条件常驻、不转换：成为杀目标后与其各摸一张牌，对方本回合不能再对你用牌；自己杀指定目标后获得对方一张牌，自己本回合不能再对其用牌。",
+    "阳/防御形态用于挡住连续出杀或爆发敌人；阴/进攻形态用于拆脆弱敌人的手牌或装备，但用过阴后本回合不能再对该目标用牌。",
+    "补牌分配：拒战的各摸/拿牌在双方之间互换，注意留在自己手里的是防御牌还是要打出去的进攻牌，按局势选择当前处于合适的形态。",
+    "标准版转换技阳/阴：阳为被杀后双方各摸一牌且对方本回合不能再对你用牌；阴为出杀后拿对方一牌且自己本回合不能再对其用牌。",
+    "根据局势判断使用拒战的时机，以便在需要时处于合适的形态：要防集火时留阳，要拆对方手牌装备时切阴。",
+    "转换技概念：发动后技能切换至另一形态，再次发动后切回初始形态；严颜初始为拒战1（阳）状态。",
+    "拒战1：其他角色对你出杀后，你和对方各摸1张牌，该回合内他不能再对你出牌；拒战2：你对其他角色出杀后，获得对方1张牌，本回合内你不能再对他出牌。"
   ],
+  "guideSources": [
+    {
+      "title": "三国杀严颜 技能介绍（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/pc/hero-detail-249.html"
+    },
+    {
+      "title": "三国杀严颜 技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/400"
+    },
+    {
+      "title": "2.103版本更新公告 新增身份武将严颜（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/news/20180912_6909_3018"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "focus-fire",
@@ -602,7 +653,46 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "三国杀严颜 技能介绍（站点：三国杀移动版官网）",
+        "source": "https://www.sanguosha.cn/pc/hero-detail-249.html",
+        "rules": [
+          "标准版拒战为转换技：阳——成为其他角色使用【杀】的目标后，与其各摸一张牌，然后其本回合不能再对你使用牌；阴——使用【杀】指定目标后，获得其一张牌，然后你本回合不能再对其使用牌；发动后切换形态。",
+          "界严颜拒战两个条件常驻、不转换：成为杀目标后与其各摸一张牌，对方本回合不能再对你用牌；自己杀指定目标后获得对方一张牌，自己本回合不能再对其用牌。",
+          "阳/防御形态用于挡住连续出杀或爆发敌人；阴/进攻形态用于拆脆弱敌人的手牌或装备，但用过阴后本回合不能再对该目标用牌。",
+          "补牌分配：拒战的各摸/拿牌在双方之间互换，注意留在自己手里的是防御牌还是要打出去的进攻牌，按局势选择当前处于合适的形态。"
+        ],
+        "covers": [
+          "形态差异",
+          "补牌分配·拒战"
+        ]
+      },
+      {
+        "title": "三国杀严颜 技能介绍（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/hero/400",
+        "rules": [
+          "标准版转换技阳/阴：阳为被杀后双方各摸一牌且对方本回合不能再对你用牌；阴为出杀后拿对方一牌且自己本回合不能再对其用牌。",
+          "根据局势判断使用拒战的时机，以便在需要时处于合适的形态：要防集火时留阳，要拆对方手牌装备时切阴。"
+        ],
+        "covers": [
+          "形态差异",
+          "补牌分配·拒战"
+        ]
+      },
+      {
+        "title": "2.103版本更新公告 新增身份武将严颜（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/news/20180912_6909_3018",
+        "rules": [
+          "转换技概念：发动后技能切换至另一形态，再次发动后切回初始形态；严颜初始为拒战1（阳）状态。",
+          "拒战1：其他角色对你出杀后，你和对方各摸1张牌，该回合内他不能再对你出牌；拒战2：你对其他角色出杀后，获得对方1张牌，本回合内你不能再对他出牌。"
+        ],
+        "covers": [
+          "形态差异",
+          "补牌分配·拒战"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

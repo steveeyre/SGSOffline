@@ -302,6 +302,7 @@ export function blockedByQianxiView(g: GeneralView, c: Card): boolean {
  * 候选层不滤掉的话，AI 报出的 payload 会被引擎整张拒绝并兜底成「放弃」。
  */
 export function handCardBlocked(state: GameState, g: GeneralView, c: Card): boolean {
+    if (c.anranBlockTurn !== undefined && c.anranBlockTurn === state.turnSerial) return true
     if (g.handForbiddenTurn !== undefined && g.handForbiddenTurn === state.turnSerial) return true
     if (g.zhendiBlockedTurn !== undefined && g.zhendiBlockedTurn === state.turnSerial && g.hp === g.zhendiHpMark) return true
     if (g.juntunBlockedTurn !== undefined && g.juntunBlockedTurn === state.turnSerial) return true
@@ -354,10 +355,10 @@ export function pickDodge(
         const black = [...pool].filter((c) => isBlackCard(c) && !unusable(c)).sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (black) return black.id
     }
-    // 龙胆：普通【杀】当闪（火杀/雷杀不可）
+    // 龙胆：任意【杀】当闪（普通杀与火杀/雷杀等属性杀均可）
     if (knowsSkill(g, 'zhaoyun_longdan')) {
         const slash = [...pool]
-            .filter((c) => c.name === BasicCardName.ATTACK && !unusable(c))
+            .filter((c) => isSlashCard(c) && !unusable(c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (slash) return slash.id
     }

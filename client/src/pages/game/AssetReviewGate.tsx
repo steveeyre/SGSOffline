@@ -4,20 +4,19 @@ const AssetReviewOverlay = lazy(() =>
     import('./AssetReviewOverlay').then((m) => ({ default: m.AssetReviewOverlay }))
 )
 
-const SESSION_FLAG = 'sgs-asset-review'
-
 function initialRequested(): boolean {
+    // 默认隐藏：只有地址栏显式带 ?review=1 / ?assetReview=1 才自动展开。
+    // 不再读 sessionStorage —— 一旦按过 F9，旧逻辑会让以后每次开局都自动弹出评审面板。
     try {
         const q = new URLSearchParams(window.location.search)
         return q.get('review') === '1' || q.get('assetReview') === '1'
-            || window.sessionStorage.getItem(SESSION_FLAG) === '1'
     } catch {
         return false
     }
 }
 
 /**
- * 素材评审浮层按需加载：默认不进对局主包，按 F9 或带 `?review=1` / 会话标记时才拉取。
+ * 素材评审浮层按需加载：默认不进对局主包、也不自动显示，按 F9 或带 `?review=1` 时才拉取。
  * 挂载后 F9 的开关仍由浮层自己处理。
  */
 export function AssetReviewGate() {
@@ -31,7 +30,6 @@ export function AssetReviewGate() {
         const onKey = (e: KeyboardEvent) => {
             if (e.key !== 'F9') return
             e.preventDefault()
-            try { window.sessionStorage.setItem(SESSION_FLAG, '1') } catch { /* 无痕模式等 */ }
             setState({ mounted: true, open: true })
         }
         window.addEventListener('keydown', onKey)

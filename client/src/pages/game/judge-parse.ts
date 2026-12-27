@@ -19,6 +19,20 @@ export type JudgeInfo = {
     cardName?: string
 }
 
+export type JudgeCardFace = Pick<JudgeInfo, 'suit' | 'value' | 'cardName'>
+
+/** 从「♠7【杀】」这种牌面标签取出花色点数；取不到返回 undefined */
+export function parseJudgeCardFace(face: string | undefined): JudgeCardFace | undefined {
+    if (!face) return undefined
+    const card = /([♠♥♣♦])\s*(10|[AKQJ]|[2-9])(?:【([^】]+)】)?/.exec(face.trim())
+    if (!card) return undefined
+    return {
+        suit: card[1] as JudgeInfo['suit'],
+        value: card[2],
+        cardName: card[3],
+    }
+}
+
 /** 从一条日志里取出判定牌；取不到返回 undefined */
 export function parseJudge(text: string): JudgeInfo | undefined {
     // 「判定区」是延时锦囊的放置区，不是判定，别把移牌/置牌日志当成翻牌
@@ -27,17 +41,16 @@ export function parseJudge(text: string): JudgeInfo | undefined {
     // 牌面要紧跟在“判定”这半句里（判定：♠7 / 判定（♠7） / 判定♠5），
     // 隔着别的句子出现花色就会被误判
     const segment = text.slice(at, at + 16)
-    const card = /([♠♥♣♦])\s*(10|[AKQJ]|[2-9])(?:【([^】]+)】)?/.exec(segment)
+    const card = parseJudgeCardFace(segment)
     if (!card) return undefined
     const seatName = /^【([^】]+)】/.exec(text)?.[1]
     // 判定来源：'】的【X】判定'（延时锦囊/闪电）优先，其次 '】【X】判定'（技能）
     const judgeName = /】的【([^】]+)】判定/.exec(text)?.[1]
+        ?? /】的(?:[♠♥♣♦]\s*(?:10|[AKQJ]|[2-9]))【([^】]+)】判定/.exec(text)?.[1]
         ?? /】【([^】]+)】判定/.exec(text)?.[1]
     return {
         seatName,
         judgeName,
-        suit: card[1] as JudgeInfo['suit'],
-        value: card[2],
-        cardName: card[3],
+        ...card,
     }
 }

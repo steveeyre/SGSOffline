@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "553c62d35ef5b814531b02d4b6cfda5ad02833cf217ec66da7b0f63da564e3d3",
+  "sourceHash": "34584577334c15dc639147c80285b823aab10212af3380abd90bfdb6ecacbead",
   "id": "card-economy",
   "title": "过牌与牌差",
   "summary": "过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。",
@@ -443,9 +443,14 @@
       "file": "menghuo_mou"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_sp",
@@ -566,6 +571,11 @@
       "id": "wangbi",
       "name": "王必",
       "file": "wangbi"
+    },
+    {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
     },
     {
       "id": "wangchen_zu",
@@ -813,6 +823,11 @@
       "file": "zhangrang"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxingcai",
       "name": "张星彩",
       "file": "zhangxingcai"
@@ -1029,7 +1044,8 @@
     "mengda",
     "menghuo",
     "menghuo_mou",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_sp",
     "panjun",
     "pengyang",
@@ -1054,6 +1070,7 @@
     "sunyi",
     "tianfeng",
     "wangbi",
+    "wangcan",
     "wangchen_zu",
     "wangguang_zu",
     "wanghun_zu",
@@ -1103,6 +1120,7 @@
     "zhangliao_shan",
     "zhangni",
     "zhangrang",
+    "zhangte",
     "zhangxingcai",
     "zhangzhaozhanghong_jie",
     "zhangzhi",

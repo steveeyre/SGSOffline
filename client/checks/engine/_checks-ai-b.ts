@@ -4303,6 +4303,273 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
     }
 }
 
+console.log('[寒冰剑：只拆高价值牌或敌人卖血时才发动]')
+{
+    const prep = (s: any) => {
+        for (const g of s.generals) {
+            g.hand = []
+            g.equip = {}
+        }
+    }
+    const decide = (s: any) => {
+        const payload: any = {}
+        respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+            skillId: 'equip_ice_sword',
+            skillName: '寒冰剑',
+            targetIndex: 3,
+            killDamage: 1,
+            attackCard: card('ice-slash-ctx', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        } as any, 0, payload)
+        return payload.action
+    }
+    const base = (targetId = 'xiahouyuan', seed = 4720) => {
+        const s = build([targetId, 'zhenji', 'machao'], ['sunquan', 'caocao', 'liubei'], seed)
+        prep(s)
+        return s
+    }
+    {
+        const s = base()
+        s.generals[3].hand = [card('ice-one', BasicCardName.DODGE, CardSuit.HEART, 2)]
+        check('寒冰剑：目标只剩1张牌时不发动，改为造成伤害', decide(s) === 'decline', decide(s))
+    }
+    {
+        const s = base()
+        s.generals[3].hand = [
+            card('ice-two-a', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+            card('ice-two-b', BasicCardName.ATTACK, CardSuit.CLUB, 4),
+        ]
+        check('寒冰剑：只能拆两张未知普通手牌时仍选造成伤害', decide(s) === 'decline', decide(s))
+    }
+    {
+        const s = base('zhangfei', 4725)
+        const t = s.generals[3]
+        t.hp = t.maxHp
+        t.hand = [
+            card('ice-strong-a', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+            card('ice-strong-b', BasicCardName.ATTACK, CardSuit.CLUB, 4),
+        ]
+        check('寒冰剑：用牌能力强且缺牌、血量健康的敌人，拆两张未知牌', decide(s) === 'confirm', decide(s))
+    }
+    {
+        const s = base('zhangfei', 4726)
+        const t = s.generals[3]
+        t.hp = 2
+        t.hand = [
+            card('ice-strong-low-hp-a', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+            card('ice-strong-low-hp-b', BasicCardName.ATTACK, CardSuit.CLUB, 4),
+        ]
+        check('寒冰剑：用牌能力强的敌人血量不健康时仍选造成伤害', decide(s) === 'decline', decide(s))
+    }
+    {
+        const s = base('zhangfei', 4727)
+        const t = s.generals[3]
+        t.hp = t.maxHp
+        t.hand = [
+            card('ice-strong-3-a', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+            card('ice-strong-3-b', BasicCardName.ATTACK, CardSuit.CLUB, 4),
+            card('ice-strong-3-c', BasicCardName.ATTACK, CardSuit.HEART, 5),
+        ]
+        check('寒冰剑：用牌能力强的敌人手牌不算缺牌时仍选造成伤害', decide(s) === 'decline', decide(s))
+    }
+    {
+        const s = base()
+        const t = s.generals[3]
+        t.hand = [
+            card('ice-peach-a', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+            card('ice-peach', BasicCardName.PEACH, CardSuit.HEART, 8),
+        ]
+        rememberCards(s, 3, [t.hand[1]], '测试：桃已亮明')
+        check('寒冰剑：能拆到明牌【桃】时发动', decide(s) === 'confirm', decide(s))
+    }
+    {
+        const s = base('xiahouyuan', 4721)
+        const t = s.generals[3]
+        t.hand = [
+            card('ice-wine-a', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+            card('ice-wine', BasicCardName.WINE, CardSuit.HEART, 9),
+        ]
+        rememberCards(s, 3, [t.hand[1]], '测试：酒已亮明')
+        check('寒冰剑：能拆到明牌【酒】时发动', decide(s) === 'confirm', decide(s))
+    }
+    {
+        const s = base('xiahouyuan', 4722)
+        const t = s.generals[3]
+        t.hand = [card('ice-eq-a', BasicCardName.ATTACK, CardSuit.SPADE, 3)]
+        t.equip.weapon = card('ice-crossbow', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+        check('寒冰剑：有2张可拆且有明关键装备时发动', decide(s) === 'confirm', decide(s))
+    }
+    {
+        const s = base('xiahouyuan', 4723)
+        s.generals[3].equip.weapon = card('ice-only-eq', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+        check('寒冰剑：只有1件关键装备可拆时仍不发动', decide(s) === 'decline', decide(s))
+    }
+    {
+        const s = base('guojia', 4724)
+        s.generals[3].hand = [
+            card('ice-yiji-a', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+            card('ice-yiji-b', BasicCardName.ATTACK, CardSuit.CLUB, 4),
+        ]
+        check('寒冰剑：敌人卖血（遗计）有收益时不造伤、改为发动', decide(s) === 'confirm', decide(s))
+    }
+}
+
+console.log('[神张辽：猝袭与夺锐的 AI 决策]')
+{
+    const setup = (humanIds: string[], seed: number) => {
+        const s = build(humanIds, ['zhangliao_shen', 'caocao', 'liubei'], seed)
+        for (const g of s.generals) {
+            g.hand = []
+            g.equip = {}
+            g.hp = g.maxHp
+        }
+        return s
+    }
+    const cuxi = (s: any, targetIndex: number): string => {
+        const payload: any = {}
+        respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+            skillId: 'zhangliao_shen_cuxi',
+            zhangliao_shen_cuxi_targetIndex: targetIndex,
+        } as any, 0, payload)
+        return payload.action
+    }
+    const duorui = (s: any, targetIndex: number): string => {
+        const payload: any = {}
+        respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+            skillId: 'zhangliao_shen_duorui',
+            zhangliao_shen_duorui_targetIndex: targetIndex,
+            options: ['weapon', 'armor', 'plus_horse', 'minus_horse']
+                .map((slot) => ({ action: `duorui:${slot}`, label: slot })),
+        } as any, 0, payload)
+        return payload.action
+    }
+
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4730)
+        s.generals[0].hand = [
+            card('zl-cuxi-a', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('zl-cuxi-b', BasicCardName.DODGE, CardSuit.HEART, 4),
+        ]
+        check('神张辽【猝袭】：敌人回合开始且自己有余牌时发动', cuxi(s, 3) === 'confirm', cuxi(s, 3))
+    }
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4731)
+        s.generals[0].hand = [
+            card('zl-cuxi-ally-a', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('zl-cuxi-ally-b', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+        ]
+        check('神张辽【猝袭】：队友回合开始时不发动', cuxi(s, 1) === 'decline', cuxi(s, 1))
+    }
+    {
+        const s = setup(['guojia', 'zhenji', 'machao'], 4732)
+        s.generals[0].hand = [
+            card('zl-cuxi-yj-a', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('zl-cuxi-yj-b', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+        ]
+        check('神张辽【猝袭】：敌人卖血收益高时不发动', cuxi(s, 3) === 'decline', cuxi(s, 3))
+    }
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4733)
+        s.generals[3].hp = 1
+        s.generals[0].hand = [card('zl-cuxi-last', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+        check('神张辽【猝袭】：敌人1血时即使只有一张余牌也发动（对方跳过摸牌）', cuxi(s, 3) === 'confirm', cuxi(s, 3))
+    }
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4734)
+        s.generals[0].hand = [
+            card('zl-cuxi-def-a', BasicCardName.PEACH, CardSuit.HEART, 7),
+            card('zl-cuxi-def-b', BasicCardName.DODGE, CardSuit.DIAMOND, 8),
+        ]
+        check('神张辽【猝袭】：手里全是桃/闪等保命牌时不发动', cuxi(s, 3) === 'decline', cuxi(s, 3))
+    }
+
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4735)
+        s.generals[3].equip.weapon = card('zl-dr-cb', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+        s.generals[3].equip.armor = card('zl-dr-bg', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+        check('神张辽【夺锐】：优先废除目标价值最高的装备栏（连弩）', duorui(s, 3) === 'duorui:weapon', duorui(s, 3))
+    }
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4736)
+        s.generals[3].equip.minus_horse = card('zl-dr-mh', EquipmentCardName.MINUS_HORSE, CardSuit.SPADE, 5,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.MINUS_HORSE })
+        check('神张辽【夺锐】：目标只有-1马时优先废除-1马栏', duorui(s, 3) === 'duorui:minus_horse', duorui(s, 3))
+    }
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4737)
+        check('神张辽【夺锐】：目标空装备时仍选择武器栏，不会放弃', duorui(s, 3) === 'duorui:weapon', duorui(s, 3))
+    }
+}
+
+console.log('[谋郭嘉：天妒确认与弃牌]')
+{
+    const setup = (humanIds: string[], seed: number) => {
+        const s = build(humanIds, ['guojia_mou', 'caocao', 'liubei'], seed)
+        for (const g of s.generals) {
+            g.hand = []
+            g.equip = {}
+            g.hp = g.maxHp
+        }
+        return s
+    }
+    const ask = (s: any): string => {
+        const payload: any = {}
+        respondSkillActivateConfirm(s, AI_PLAYER_ID, { skillId: 'guojia_mou_tiandu' } as any, 0, payload)
+        return payload.action
+    }
+    const pickIds = (s: any): string[] => {
+        const payload: any = {}
+        respondSkillPickCard(s, AI_PLAYER_ID, {
+            skillId: 'guojia_mou_tiandu',
+            candidateCardIds: s.generals[0].hand.map((c: any) => c.id),
+            count: 2,
+        } as any, 0, payload)
+        return payload.cardIds ?? []
+    }
+
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4738)
+        s.generals[0].hand = [
+            card('gj-td-a', BasicCardName.DODGE, CardSuit.HEART, 13),
+            card('gj-td-b', TrickCardName.BARBARIANS, CardSuit.SPADE, 7, CardCategory.TRICK),
+            card('gj-td-c', TrickCardName.PEACH_GARDEN, CardSuit.HEART, 1, CardCategory.TRICK),
+            card('gj-td-d', BasicCardName.DODGE, CardSuit.DIAMOND, 8),
+            card('gj-td-e', BasicCardName.DODGE, CardSuit.HEART, 2),
+        ]
+        check('谋郭嘉【天妒】：阳面手牌5张时确认发动（不再默认放弃）', ask(s) === 'confirm', ask(s))
+    }
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4739)
+        s.generals[0].hand = [
+            card('gj-td-2a', BasicCardName.PEACH, CardSuit.HEART, 7),
+            card('gj-td-2b', BasicCardName.DODGE, CardSuit.DIAMOND, 8),
+        ]
+        check('谋郭嘉【天妒】：阳面只有桃+闪两张保命牌时不发动', ask(s) === 'decline', ask(s))
+    }
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4740)
+        s.generals[0].tianduYang = false
+        s.generals[0].hand = [card('gj-td-yin', BasicCardName.DODGE, CardSuit.HEART, 7)]
+        check('谋郭嘉【天妒】：阴面无代价获得判定牌，发动', ask(s) === 'confirm', ask(s))
+    }
+    {
+        const s = setup(['xiahouyuan', 'zhenji', 'machao'], 4741)
+        s.generals[0].hand = [
+            card('gj-td-p1', BasicCardName.DODGE, CardSuit.HEART, 13),
+            card('gj-td-p2', TrickCardName.BARBARIANS, CardSuit.SPADE, 7, CardCategory.TRICK),
+            card('gj-td-p3', TrickCardName.PEACH_GARDEN, CardSuit.HEART, 1, CardCategory.TRICK),
+            card('gj-td-p4', BasicCardName.DODGE, CardSuit.DIAMOND, 8),
+            card('gj-td-p5', BasicCardName.DODGE, CardSuit.HEART, 2),
+        ]
+        const picks = pickIds(s)
+        check('谋郭嘉【天妒】：弃牌优先弃多余的两张【闪】，保留锦囊',
+            picks.length === 2 && picks.includes('gj-td-p1') && picks.includes('gj-td-p4'), picks.join(','))
+    }
+}
+
 // 考题12 欢乐成双（白板）：火攻自己——展示与同花色弃牌
 //   座次 D(敌,1)-A(我,2)-B(队友,3)-C(敌,4)：0=D 1=A 2=B 3=C。
 //   A【火攻♦Q、铁索连环♠Q、桃♥5、杀♣10】，C 1血手牌【闪♦6】；其余空手。
@@ -4413,8 +4680,8 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
 
 // 考题13 斗地主：地主【飞扬】+【跋扈】与寒冰剑拆牌决策
 //   座次：0=C 地主（暖），1=A 农民（冷），2=B 农民（冷）。
-//   C 5血、2手牌、判定区【乐不思蜀】；A 3血、寒冰剑+【杀、闪】；B 1血；A 出牌阶段。
-//   正确：A 的【杀】命中后【寒冰剑】选拆牌弃 C 两张手牌（非致死），C 回合【跋扈】只摸1张，
+//   C 5血、2手牌（其中【桃】已亮明）、判定区【乐不思蜀】；A 3血、寒冰剑+【杀、闪】；B 1血；A 出牌阶段。
+//   正确：A 的【杀】命中后因能拆到明牌【桃】发动【寒冰剑】弃 C 两张手牌（非致死），C 回合【跋扈】只摸1张，
 //   手牌不足2不能发动【飞扬】，【乐不思蜀】生效跳过出牌，保住 B；
 //   若 C 仍有2手牌，则会【飞扬】移除【乐不思蜀】并击杀 B；飞扬只移除判定区一张牌。
 // ─────────────────────────────────────────────────────────────
@@ -4452,6 +4719,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
                 card(`${prefix}-c-slash`, BasicCardName.ATTACK, CardSuit.CLUB, 7),
                 card(`${prefix}-c-peach`, BasicCardName.PEACH, CardSuit.DIAMOND, 8),
             ]
+        if (!opts.cTurn) rememberCards(s, 0, [C.hand[1]], '测试：桃已亮明')
         C.judgeZone = [
             card(`${prefix}-le`, TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6, CardCategory.TRICK),
             ...(opts.extraJudge

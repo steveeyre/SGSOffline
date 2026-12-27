@@ -687,7 +687,7 @@
     padding: 2px 8px;
     border-radius: 4px;
     text-align: center;
-    background: url('/ui/sgsol/table/Common__baseUI1/general_name_bg.png') center / 100% 100% no-repeat;
+    background: url('/image/ui/sgsol/table/Common__baseUI1/general_name_bg.png') center / 100% 100% no-repeat;
 }
 .general-pick-card { position: relative; }
 /* 可选中武将：悬停改为金色流光描边 + 外发光，不再叠 APK 黄色框素材 */

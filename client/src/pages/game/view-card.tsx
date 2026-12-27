@@ -13,7 +13,7 @@ import type { ReactNode } from 'react'
 import { Faction, SeatRole, type GeneralClientView } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../../data/generalImages'
 import { KingdomSeal } from '../../components/KingdomSeal'
-import { HpGems, GENERAL_NAMES } from './display-parts'
+import { HpGems, GENERAL_NAMES, ConversionStateBadges, WineStateBadge, GeneralMarkTokens } from './display-parts'
 
 export interface ViewCardProps {
     /** 当前视角武将；为 null 时只显示 children（如观战/无视角） */
@@ -57,6 +57,11 @@ export function ViewCard({ general, activeGeneral, isDdz, isPair, isFour, rogueM
                 <div className="view-left">
                     <div className={`view-face ${isActing ? 'acting' : ''}`}>
                         <KingdomSeal kingdom={general.kingdom} />
+                        <div className="general-marks general-marks-main">
+                            <GeneralMarkTokens general={general} showStates={false} />
+                        </div>
+                        <ConversionStateBadges general={general} inFace />
+                        <WineStateBadge general={general} inFace />
                         {image
                             ? <img src={image} alt={name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
                             : <span>{name[0]}</span>}

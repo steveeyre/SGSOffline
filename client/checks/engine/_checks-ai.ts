@@ -36,7 +36,7 @@ import { buildKeepContext } from '../../src/engine/ai-keep-context'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { respondChooseTarget } from '../../src/engine/ai-respond-targets'
 import { bestGiftTarget, bestGiftTargetByNeed, cardFit, cardNeedScore, damageBackfire, suitAffinity } from '../../src/engine/ai-synergy'
-import { duanliangTargetPriority, drawPhaseDrawEstimate, pickJieyinPayment, pickQingnangPlan, pickYijiReceiver, pickYinghunPlan, rendeOpportunity, rennengEquipScore, sunceSlashColorBonus } from '../../src/engine/general-playbook'
+import { duanliangTargetPriority, drawPhaseDrawEstimate, pickDinganFollowUpChoice, pickDinganPartner, pickDunjiTarget, pickFuningCards, pickFuningPlan, pickFushenMode, pickFushenTarget, pickJieyinPayment, pickLieshiChoice, pickLieshiTarget, pickQingjueCardIds, pickQingjueReceiver, pickQingnangPlan, pickSankuangTarget, pickYijiReceiver, pickYinghunPlan, planLieshi, rendeOpportunity, rennengEquipScore, sunceSlashColorBonus } from '../../src/engine/general-playbook'
 import { bestSaveMethod, pickYijiReceiverByNeed } from '../../src/engine/ai-respond-helpers'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { analyzeStrategy } from '../../src/engine/ai-strategy'
@@ -1023,6 +1023,35 @@ console.log('[牌序]')
             keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
         })
         return !keys.some((key) => key.includes('wuban_zu_zhanding'))
+    })())
+    // 斩钉命中后占用【杀】次数：次数已用尽时不再报价（只有未造成伤害才不计次数）。
+    check('族吴班的【斩钉】在本回合【杀】次数用尽后不报价', (() => {
+        let keys: string[] = []
+        actionState([card('zd4', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('wuban_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('zd4', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)]
+            s.attackUsedThisTurn = 1
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return !keys.some((key) => key.includes('wuban_zu_zhanding'))
+    })())
+    // 手牌富余（多于手牌上限）时，即使手里有真【杀】也可把多余废牌一并压进斩钉倾泻。
+    check('族吴班的【斩钉】在手牌富余时会把多张废牌压成【杀】', (() => {
+        let keys: string[] = []
+        let handLimit = 0
+        actionState([card('zd5', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('wuban_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hp = 2
+            s.generals[2].hand = [
+                card('zd5', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+                card('zd6', TrickCardName.LIGHTNING, CardSuit.CLUB, 6, CardCategory.TRICK),
+                card('zd7', TrickCardName.LIGHTNING, CardSuit.HEART, 7, CardCategory.TRICK),
+                card('zd8', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+            ]
+            handLimit = getHandLimit(s.generals[2], s.generals)
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return handLimit === 2 && keys.some((key) => key.includes('wuban_zu_zhanding'))
     })())
     // 界祝融【长标】：任意张手牌当无距离【杀】。断言钉「射程外有敌人 + 手里没有真【杀】」时会报价。
     check('界祝融的【长标】在敌人射程外时把废牌当【杀】', (() => {
@@ -2501,6 +2530,16 @@ console.log('[伤害价值]')
     const longdan = evaluateAoe(longdanState, AI_PLAYER_ID, 'barbarians', barbarians, 0)
     check('龙胆把杀当闪挡住南蛮',
         longdan.targets.find((t) => t.index === 3)!.hitChance === 0, longdan.targets)
+
+    // 龙胆把雷杀当【闪】：明牌有雷杀时万箭同样必被挡
+    const longdanArrowState = build(['zhaoyun_jing', 'zhenji', 'xiahoudun'], ['sunquan', 'huatuo', 'caocao'])
+    for (const g of longdanArrowState.generals.slice(3)) g.hand = []
+    longdanArrowState.generals[3].hand = [card('longdan-thunder', BasicCardName.THUNDER_SLASH, CardSuit.SPADE, 7)]
+    rememberCards(longdanArrowState, 3, longdanArrowState.generals[3].hand, '检查')
+    const arrowsLongdan = card('damage-arrows-ld', TrickCardName.ARROWS, CardSuit.HEART, 1, CardCategory.TRICK)
+    const longdanArrow = evaluateAoe(longdanArrowState, AI_PLAYER_ID, 'arrows', arrowsLongdan, 0)
+    check('龙胆把雷杀当闪挡住万箭',
+        longdanArrow.targets.find((t) => t.index === 3)!.hitChance === 0, longdanArrow.targets)
 }
 
 console.log('[伤害点数]')
@@ -5665,7 +5704,11 @@ console.log('[新校准规则：徐晃 / 孙策 / 曹操 / 夏侯惇]')
     check('龙胆：普通杀留牌价值抬到与闪同档（+10）',
         skillKeepDelta(zdSlash, zd) === 10 && skillKeepDelta(zdDodge, zd) === 0,
         `${skillKeepDelta(zdSlash, zd)} / ${skillKeepDelta(zdDodge, zd)}`)
-    check('龙胆：属性杀不能当闪，不享受等价加成', skillKeepDelta(zdFireSlash, zd) === 0)
+    check('龙胆：属性杀同样可当闪，补齐与闪的等价差额（+4）',
+        skillKeepDelta(zdFireSlash, zd) === 4, skillKeepDelta(zdFireSlash, zd))
+    check('龙胆：属性杀同样参与留牌/偷牌取舍',
+        longdanTheftDelta(zdFireSlash, zd, { theftBias: 0.3 }) === -8
+        && longdanTheftDelta(zdFireSlash, zd, { theftBias: -0.3 }) === 8)
     check('龙胆：非龙胆武将的普通杀不加成',
         skillKeepDelta(zdSlash, zdState.generals[1]) === 0)
     check('龙胆：敌人更想要杀时压低杀、抬高闪（留另一种）',
@@ -5980,7 +6023,10 @@ console.log('[新校准规则：徐晃 / 孙策 / 曹操 / 夏侯惇]')
     s.pendingResponseQueue = []
     s.generals[2] = createGeneralInstance(getGeneralById('wanglun_zu')!, AI_PLAYER_ID, Faction.WARM, roles[2])
     s.generals[2].hp = 3
-    s.generals[2].hand = [card('qx-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    s.generals[2].hand = [
+        card('qx-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('qx-trick', TrickCardName.DRAW_TWO, CardSuit.HEART, 6, CardCategory.TRICK, { trickType: 'instant' }),
+    ]
     s.generals[3].hp = 3
     s.generals[3].hand = []
     s.generals[4].alive = false
@@ -5988,7 +6034,7 @@ console.log('[新校准规则：徐晃 / 孙策 / 曹操 / 夏侯惇]')
     const opts = listPlayOptions(s, AI_PLAYER_ID)
     const qx = opts.find((o) => o.key === 'skill:qiuxin')
     const sl = opts.find((o) => o.key === 'slash')
-    check('族王沦有杀且够得到目标时先求心后杀', !!qx && !!sl && qx.score > sl.score,
+    check('族王沦有杀和普通锦囊且够得到目标时先求心后杀', !!qx && !!sl && qx.score > sl.score,
         { keys: opts.map((o) => `${o.key}:${o.score}`) })
 }
 
@@ -6584,6 +6630,175 @@ console.log('[新校准规则：徐晃 / 孙策 / 曹操 / 夏侯惇]')
     const opts = listPlayOptions(s, AI_PLAYER_ID)
     check('晖云：黑色牌当火攻时不选有帷幕的残血目标', !opts.some((o) => o.key === 'huban_huiyun'),
         { keys: opts.map((o) => `${o.key}:${o.score}`) })
+}
+
+{
+    // 族荀采·烈誓：自己缺闪时零成本选「弃闪」；目标缺杀只能吃火，优先挑这类目标而不是数杀闪总数。
+    const s = build(['xunyu', 'guanyu', 'machao'], ['xuncai_zu', 'caocao', 'zhenji'])
+    const self = s.generals[0]
+    const foeNoSlash = s.generals[3]
+    const foeManySlash = s.generals[4]
+    self.hp = 2
+    self.hand = [
+        card('ls-d', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        card('ls-a', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+    ]
+    ;(self as any).abolishedJudgeZone = true
+    foeNoSlash.hp = 3
+    foeNoSlash.hand = [card('ls-p', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    foeManySlash.hp = 2
+    foeManySlash.hand = [
+        card('ls-s1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('ls-s2', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+        card('ls-s3', BasicCardName.ATTACK, CardSuit.DIAMOND, 9),
+        card('ls-d4', BasicCardName.DODGE, CardSuit.HEART, 2),
+    ]
+    const plan = planLieshi(s, 0, [3, 4, 5])
+    check('族荀采：烈誓判定区已废除、杀闪都有时仍按目标损失发动', !!plan && plan.action !== 'lieshi_judge' && [3, 4, 5].includes(plan.targetIndex), plan)
+    const onlySlash = { ...self, hand: [card('ls-only-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)] } as any
+    const onlySlashPlan = planLieshi({ ...s, generals: s.generals.map((g: any, i: number) => (i === 0 ? onlySlash : g)) } as any, 0, [3, 4, 5])
+    check('族荀采：手里没有闪时不会报价引擎置灰的「弃闪」项', !onlySlashPlan || onlySlashPlan.action !== 'lieshi_dodge', onlySlashPlan)
+    const target = pickLieshiTarget(s, [3, 4], ['lieshi_judge', 'lieshi_slash'])
+    check('族荀采：烈誓目标按期望损失排序，优先缺【杀】的敌人', target === 3, { target })
+    const choice = pickLieshiChoice({ ...self, hp: 1, hand: [card('ls-d', BasicCardName.DODGE, CardSuit.DIAMOND, 2), card('ls-a2', BasicCardName.ATTACK, CardSuit.SPADE, 7)] } as any,
+        [{ action: 'lieshi_judge' }, { action: 'lieshi_dodge' }])
+    check('族荀采：1 血被烈誓时不选择吃火，宁弃闪', choice === 'lieshi_dodge', { choice })
+}
+{
+    // 族荀谌·三恇：选条件满足多、手牌刚好交完的敌人，而不是单纯手牌最多。
+    const s = build(['xunyu', 'guanyu', 'machao'], ['xunchen_zu', 'caocao', 'zhenji'])
+    const owner = s.generals[0]
+    const e3 = s.generals[3]
+    const e4 = s.generals[4]
+    owner.hand = [card('sk-1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    e3.hp = 2
+    e3.maxHp = 3
+    e3.hand = [card('sk-e3a', BasicCardName.ATTACK, CardSuit.SPADE, 7), card('sk-e3b', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    ;(e3 as any).equip = { [EquipSlot.WEAPON]: card('sk-e3w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 }) }
+    e4.hp = 4
+    e4.maxHp = 4
+    e4.hand = Array.from({ length: 6 }, (_, i) => card('sk-e4' + i, BasicCardName.ATTACK, CardSuit.CLUB, 2 + i))
+    const pick = pickSankuangTarget(s, 0, [3, 4, 5])
+    check('族荀谌：三恇优先条件多且手牌刚好交空的敌人', pick === 3, { pick })
+}
+{
+    // 族荀彧·定安/抚宁：搭档优先缺牌队友；残血同名牌多时弃牌优于伤害；抚宁优先交给自己回血。
+    const s = build(['xunchen_zu', 'guanyu', 'machao'], ['xunyu_zu', 'caocao', 'zhenji'])
+    const self = s.generals[0]
+    const ally = s.generals[1]
+    const foe = s.generals[3]
+    ally.hand = [card('da-1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    s.generals[2].hand = [card('da-7', BasicCardName.ATTACK, CardSuit.CLUB, 8), card('da-8', BasicCardName.DODGE, CardSuit.DIAMOND, 2), card('da-9', BasicCardName.ATTACK, CardSuit.HEART, 9)]
+    self.hand = [card('da-2', BasicCardName.ATTACK, CardSuit.CLUB, 8), card('da-3', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    foe.hand = [card('da-4', BasicCardName.ATTACK, CardSuit.HEART, 9), card('da-5', BasicCardName.ATTACK, CardSuit.HEART, 10), card('da-6', BasicCardName.ATTACK, CardSuit.HEART, 11)]
+    check('族荀彧：定安搭档优先手牌最少的队友', pickDinganPartner(s, 0, [0, 1, 2, 3, 4, 5]) === 1)
+    foe.hp = 2
+    check('族荀彧：定安残血且同名牌多时选择弃牌', pickDinganFollowUpChoice(foe, [{ action: 'damage' }, { action: 'discard' }]) === 'discard')
+    foe.hp = 1
+    check('族荀彧：定安能斩杀时选择伤害', pickDinganFollowUpChoice(foe, [{ action: 'damage' }, { action: 'discard' }]) === 'damage')
+    self.hp = 2
+    self.maxHp = 3
+    self.hand = [card('fn-1', BasicCardName.PEACH, CardSuit.HEART, 3), card('fn-2', BasicCardName.DODGE, CardSuit.DIAMOND, 2), card('fn-3', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    const plan = pickFuningPlan(s, 0)
+    check('族荀彧：抚宁能同色回血时交给自己', !!plan && plan.targetIndex === 0 && plan.willHeal, plan)
+    const opts = [{ action: 'confirm', label: '发动' }, { action: 'decline', label: '不发动' }]
+    check('族荀彧：抚宁可发动时 AI 选发动', pickSkillOption(s, self, AI_PLAYER_ID, 'xunyu_zu_funing', opts, {}) === 'confirm')
+}
+{
+    // 族荀莳·清绝 / 族荀攸·百出：重复花色是清绝燃料；百出留无懈。
+    const hand = [
+        card('qj-h1', BasicCardName.ATTACK, CardSuit.HEART, 7),
+        card('qj-h2', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('qj-s', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('qj-c', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('qj-d', BasicCardName.PEACH, CardSuit.DIAMOND, 4),
+    ]
+    const picks = pickQingjueCardIds(hand)
+    check('族荀莳：清绝只弃重复花色牌（两张红桃）', picks.length === 2 && picks.includes('qj-h1') && picks.includes('qj-h2'), picks)
+    const s = build(['xunyou_zu', 'guanyu', 'machao'], ['xunshi_zu', 'caocao', 'zhenji'])
+    s.generals[0].hand = hand.slice()
+    const recv = pickQingjueReceiver(s, 0, [0, 1, 2, 3, 4, 5])
+    check('族荀莳：清绝给牌优先缺牌队友', recv !== null && s.generals[recv].faction === s.generals[0].faction, { recv })
+    check('族荀莳：手牌倾向抬高同花色成组权重', handTendencyOf(s.generals[0]).suitPair > 1, handTendencyOf(s.generals[0]).suitPair)
+    check('族荀攸：百出留无懈倾向', handTendencyOf(s.generals[3]).negate > 1, handTendencyOf(s.generals[3]).negate)
+}
+{
+    // 族荀爽·佯疾：有可用牌就准备阶段出牌；贴乐只在敌方回合确认。
+    const s = build(['xunyu', 'guanyu', 'machao'], ['xunshuang_zu', 'caocao', 'zhenji'])
+    const self = s.generals[0]
+    const opts = [{ action: 'confirm', label: '发动' }, { action: 'decline', label: '不发动' }]
+    self.hand = [card('yj-trick', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK)]
+    check('族荀爽：佯疾手里有安全可用牌就发动', pickSkillOption(s, self, AI_PLAYER_ID, 'xunshuang_zu_banji', opts, {}) === 'confirm')
+    self.hand = [card('yj-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    check('族荀爽：佯疾下一手是队友且只有杀时不误伤', pickSkillOption(s, self, AI_PLAYER_ID, 'xunshuang_zu_banji', opts, {}) === 'decline')
+    self.hand = [card('yj-d', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    check('族荀爽：佯疾只有闪时不发动', pickSkillOption(s, self, AI_PLAYER_ID, 'xunshuang_zu_banji', opts, {}) === 'decline')
+    s.activeGeneralIndex = 3
+    check('族荀爽：佯疾敌方回合贴乐确认', pickSkillOption(s, self, AI_PLAYER_ID, 'xunshuang_zu_banji_le', opts, {}) === 'confirm')
+    s.activeGeneralIndex = 0
+    check('族荀爽：佯疾自己回合不给自己贴乐', pickSkillOption(s, self, AI_PLAYER_ID, 'xunshuang_zu_banji_le', opts, {}) === 'decline')
+}
+{
+    // 族荀粲·熨身：优先给受伤队友回血并让队友冰杀自己；无受伤队友时冰杀敌人。
+    const s = build(['xunyu', 'guanyu', 'machao'], ['xuncan_zu', 'caocao', 'zhenji'])
+    const self = s.generals[0]
+    const ally = s.generals[1]
+    const foe = s.generals[3]
+    self.hp = 3
+    self.maxHp = 3
+    self.hand = [card('fs-1', BasicCardName.ATTACK, CardSuit.SPADE, 7), card('fs-2', BasicCardName.DODGE, CardSuit.DIAMOND, 2), card('fs-3', BasicCardName.ATTACK, CardSuit.CLUB, 8), card('fs-4', BasicCardName.ATTACK, CardSuit.HEART, 9)]
+    ally.hp = 2
+    ally.maxHp = 4
+    foe.hp = 2
+    const t = pickFushenTarget(s, 0, [1, 2, 3, 4, 5])
+    check('族荀粲：熨身优先残血队友', t === 1, { t })
+    check('族荀粲：熨身对队友选让队友冰杀自己', pickFushenMode(s, 0, 1) === 'self')
+    ally.hp = 4
+    const t2 = pickFushenTarget(s, 0, [1, 2, 3, 4, 5])
+    check('族荀粲：无残血队友时熨身优先异性队友挂分钗', t2 === 2, { t2 })
+    self.fenchaiSeen = true
+    self.fenchaiFirst = 2
+    const t2b = pickFushenTarget(s, 0, [1, 2, 3, 4, 5])
+    check('族荀粲：已挂分钗后无残血队友时熨身选敌人', t2b === 3, { t2b })
+    check('族荀粲：熨身对敌人选冰杀敌人', pickFushenMode(s, 0, 3) === 'other')
+    self.fushenTarget = 3
+    const modeOpts = [{ action: 'self', label: '其冰杀我' }, { action: 'other', label: '我冰杀其' }]
+    check('族荀粲：熨身模式走 AI 选项', pickSkillOption(s, self, AI_PLAYER_ID, 'xuncan_zu_fushen_mode', modeOpts, {}) === 'other')
+}
+{
+    // 族荀灌·遁迹：优先本回合已掉血的敌人，为云影凑齐扣血与失手牌两项。
+    const s = build(['xunyu', 'guanyu', 'machao'], ['xunguan_zu', 'caocao', 'zhenji'])
+    const e3 = s.generals[3]
+    const e4 = s.generals[4]
+    e3.hp = 3
+    e4.hp = 4
+    ;(e3 as any).damageTakenThisTurn = 1
+    e3.hand = [card('dj-1', BasicCardName.ATTACK, CardSuit.SPADE, 7), card('dj-2', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    e4.hand = [card('dj-3', BasicCardName.ATTACK, CardSuit.CLUB, 8)]
+    check('族荀灌：遁迹优先本回合掉过血的敌人', pickDunjiTarget(s, 0, [3, 4], true) === 3)
+}
+
+{
+    // 报价接线：族荀采烈誓在「判定区已废除 + 杀闪都有」时仍会出现在出牌候选；族荀粲熨身在受伤队友存在时报价。
+    const s = build(['xunyu', 'guanyu', 'machao'], ['xuncai_zu', 'caocao', 'zhenji'])
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    const self = s.generals[0]
+    self.hp = 2
+    self.hand = [card('ls-off-d', BasicCardName.DODGE, CardSuit.DIAMOND, 2), card('ls-off-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    ;(self as any).abolishedJudgeZone = true
+    s.generals[3].hand = [card('ls-off-f', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    const sp = listPlayOptions(s, AI_PLAYER_ID)
+    check('族荀采：烈誓在判定区已废除时仍进入出牌候选', sp.some((o) => o.key === 'skill:lieshi'), sp.map((o) => o.key))
+
+    const s2 = build(['xunyu', 'guanyu', 'machao'], ['xuncan_zu', 'caocao', 'zhenji'])
+    s2.activeGeneralIndex = 0
+    s2.activePlayerFaction = Faction.COOL
+    s2.generals[1].hp = 2
+    s2.generals[1].maxHp = 4
+    s2.generals[0].hand = [card('fs-off-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    const sp2 = listPlayOptions(s2, AI_PLAYER_ID)
+    check('族荀粲：熨身在受伤队友存在时进入出牌候选', sp2.some((o) => o.key === 'skill:fushen'), sp2.map((o) => o.key))
 }
 
 finishChecks('检查')

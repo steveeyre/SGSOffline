@@ -840,10 +840,13 @@ function stationLabel(s: ReturnType<typeof currentStation>): string {
     return { chest: '宝箱（技能三选一）', camp: '营地（回耐久 / 招募）', shop: '商店' }[s.kind]
 }
 
-/** 技能 / 战法才有技能原文；其余商品只显示名字 */
+/** 技能 / 战法用原文，其余商品补一句用途说明 */
 function goodNote(good: TdShopGood | null): string | null {
     if (!good) return null
-    return good.kind === 'skill' || good.kind === 'tactic' ? good.text : null
+    if (good.kind === 'skill' || good.kind === 'tactic') return good.text
+    if (good.kind === 'equipment') return '装备牌：购得后进入军团卡池，部署阶段 1 费挂到一名我方武将装备区'
+    if (good.kind === 'extraHand') return '购得后进入军团卡池，部署阶段 1 费交给一名我方武将作为临时手牌'
+    return '购得后进入军团卡池，可部署上阵'
 }
 
 /**
@@ -907,7 +910,8 @@ function shopStation(run: TdRun, stock: TdShopItem[], act: () => void) {
                                                             targetKey: t.key,
                                                         })}
                                                     >
-                                                        {t.label}{t.price !== undefined ? `（${t.price} 金币）` : ''}
+                                                        <span>{t.label}{t.price !== undefined ? `（${t.price} 金币）` : ''}</span>
+                                                        {t.text && <small>{t.text}</small>}
                                                     </button>
                                                 ))}
                                             </div>

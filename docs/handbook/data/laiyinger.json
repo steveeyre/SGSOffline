@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "726579791bcb013aba2a215088d2bb3c0b02eeca581446a9e5f4b1293375c57b",
+  "sourceHash": "da874afb6cad29b3df7925d41ab768e3f3fb28dffd44c9a4b486381abf2cdaa8",
   "group": {
     "id": "laiyinger",
     "name": "来莺儿",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "745a143636383e1d21d3c4b47859a9f79d755a7d53cf279c42fc47f5a11f3f4c",
+      "sourceHash": "788c13f55febff1bcc74bc5ccc935dc67b9b624775da52d2fd211413ee3079fe",
       "general": {
         "id": "laiyinger",
         "name": "来莺儿",
@@ -149,9 +149,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 32,
+        "implRefs": 34,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/game-actions/laiyinger-skills.ts",
@@ -164,6 +164,10 @@
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
             "count": 1
+          },
+          {
+            "file": "src/engine/game-state.ts",
+            "count": 2
           },
           {
             "file": "src/engine/general-archetypes.ts",
@@ -203,6 +207,10 @@
           {
             "file": "checks/modes/FourVFour/_checks-four.ts",
             "count": 1
+          },
+          {
+            "file": "checks/repo/_client-view-check.ts",
+            "count": 3
           }
         ]
       },

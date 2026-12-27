@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6e5fda49e6271700b37068ab66ba05048e3d9ee241082cdc210c983fc7cd9db7",
+  "sourceHash": "c8d343b69d45241ccc4b3a154bd5da0027e7114c6e7da8dc94ad4deb5b1c1a54",
   "group": {
     "id": "chenqun_zu",
     "name": "族陈群",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7023b4178fe674762b97703ce18cac6cc96adbdf473e7372f5b4c804c20f48cd",
+      "sourceHash": "54992c45ac952e59509e8a8a96d5ab18bf228cd982745e45b0e072f1d7a55fe3",
       "general": {
         "id": "chenqun_zu",
         "name": "族陈群",
@@ -105,7 +105,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": true,
             "implFiles": [
               {
@@ -143,6 +143,10 @@
               {
                 "file": "checks/engine/_legal-check.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -446,7 +450,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": true,
             "implFiles": [
               {
@@ -484,6 +488,10 @@
               {
                 "file": "checks/engine/_legal-check.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

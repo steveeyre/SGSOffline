@@ -172,12 +172,14 @@ function attackRangeCount(state: GameState, target: GeneralInstance): number {
 // SP朱治 · 奉贽
 // ═════════════════════════════════════════════════════════════
 
-/** 一名其他角色手牌数增加时：SP朱治选择令其交一张牌或弃两张牌（每回合对每名角色限一次） */
+/** 你的回合内每名角色限一次：其他角色手牌数增加时，SP朱治选择令其交一张牌或弃两张牌 */
 function maybeZhuzhiSpFengzhiIncrease(state: GameState, receiver: GeneralInstance): void {
     if (!receiver?.alive) return
     const receiverIdx = indexOfGeneral(state, receiver)
     const holder = state.generals.find((g) => g.alive && g !== receiver && hasSkill(g, ZHUZHI_SP_FENGZHI))
     if (!holder) return
+    // 「你的回合内」：只在 SP朱治自己的回合触发，不能在其他角色的回合对其手牌增加发动
+    if (state.generals[state.activeGeneralIndex] !== holder) return
     const key = `${state.turnSerial ?? 0}:${receiverIdx}`
     if ((holder.zhuzhiSpFengzhiKeys ?? []).includes(key)) return
     if (state.pendingResponseQueue.some((p) => {

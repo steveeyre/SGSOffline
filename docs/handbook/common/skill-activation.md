@@ -3,7 +3,7 @@ schema: 3
 id: skill-activation
 title: 技能发动与代价
 status: auto-draft
-sourceHash: 24fd7698f99f56dff91502c051e225e6c6ba535e6fff37578d051c79a7c3da7c
+sourceHash: 1866cbbd0268becc3a7c65f6f2be63e3e19786f1b3c7da1326dcbe61f78ff828
 ---
 
 # 通用操作逻辑：技能发动与代价
@@ -242,7 +242,8 @@ sourceHash: 24fd7698f99f56dff91502c051e225e6c6ba535e6fff37578d051c79a7c3da7c
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
@@ -293,6 +294,7 @@ sourceHash: 24fd7698f99f56dff91502c051e225e6c6ba535e6fff37578d051c79a7c3da7c
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王皑（wangai）](../generals/wangai.md)
 - [王必（wangbi）](../generals/wangbi.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王昶（wangchang_zu）](../generals/wangchang_zu.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [族王广（wangguang_zu）](../generals/wangguang_zu.md)
@@ -414,6 +416,7 @@ sourceHash: 24fd7698f99f56dff91502c051e225e6c6ba535e6fff37578d051c79a7c3da7c
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
 - [张任（zhangren）](../generals/zhangren.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c67e46175f6a3e5a3b652a21471d3112d5d9cc9b92ac4286ee756168046ca716",
+  "sourceHash": "a193959b3b40e677feb18514578571d78b9bedfe68011d5735e5e8f01cc96263",
   "group": {
     "id": "zhugeguo_zu",
     "name": "族诸葛果",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "251292aaabc3d0e8ff59a015706ed81b10b6131eb00443f9a0138ef77f03198a",
+      "sourceHash": "f344d09ad3922192cdebad20771592fa13fabb075fecd29268b54d47caf13150",
       "general": {
         "id": "zhugeguo_zu",
         "name": "族诸葛果",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -74,6 +74,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -128,7 +132,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 4,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -151,6 +155,10 @@
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
             "count": 1
           }
         ]
@@ -266,7 +274,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -291,6 +299,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -433,37 +445,72 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "转化优先级",
-      "skill": "扶摇",
-      "text": "「扶摇」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "族诸葛果武将体验分析（第二版）：扶摇/纷势（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-2453334-1-1.html",
+      "rules": [
+        "扶摇：转换技，出牌阶段，你可以将手牌中展示过和未展示过的牌——阳：展示至两者数量相同；阴：弃置至两者数量相同。然后视为使用一张本阶段未以此法使用过的单目标普通锦囊牌，并重铸一张牌。",
+        "发动时机·扶摇：出牌阶段发动；先展示能用的手牌，对目标角色用牌，再接着使用手牌调整已展示/未展示数量，通过阴阳转换完成印牌；每次印牌后重铸一张牌，回合内把锦囊依次用一遍收益最大。",
+        "转化优先级·扶摇：可印的单目标普通锦囊为无中生有、顺手牵羊、过河拆桥、决斗、火攻、借刀等；本阶段已用过的牌名不能再印，优先把关键锦囊留给高价值目标。",
+        "纷势：宗族技，每回合限一次，若有同族角色手牌数等于势力数，你的锦囊牌可额外结算一次。",
+        "使用时机·纷势：场上有同族（诸葛）角色且其手牌数等于势力数时，锦囊可结算两次；关键锦囊（顺拆、决斗、火攻）留到满足纷势条件再用，收益翻倍。"
+      ],
+      "covers": [
+        "转化优先级·扶摇",
+        "发动时机·扶摇",
+        "使用时机·纷势"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "发动时机",
-      "skill": "扶摇",
-      "text": "「扶摇」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "新武将评测：族诸葛果攻略（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2315212",
+      "rules": [
+        "展示牌包括主动展示与通过火攻等技能展示的牌；数量相同是绝对值，单数手牌永远无法触发阳效果，阴效果弃牌即可触发；全部弃掉也算数量相同，但每次用牌数量必须有变化。"
+      ],
+      "covers": [
+        "转化优先级·扶摇"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "使用时机",
-      "skill": "纷势",
-      "text": "「纷势」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
+      "title": "蝶系扭扭将：族诸葛果攻略（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2314122",
+      "rules": [
+        "阴技能弃牌使展示与未展示数量相当即可印牌；一般把两类牌用到相差1张再发动，丢1张就能触发；两类各1张时也可全弃发动阴技能。",
+        "非必要别在阴状态出回合，否则下回合开始没有展示过牌，需要把手牌全弃才能再用阴技能；纷势满足同族手牌数=势力数时锦囊结算两次。"
+      ],
+      "covers": [
+        "发动时机·扶摇",
+        "使用时机·纷势"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「扶摇」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-    "「扶摇」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「纷势」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  "guideRules": [
+    "扶摇：转换技，出牌阶段，你可以将手牌中展示过和未展示过的牌——阳：展示至两者数量相同；阴：弃置至两者数量相同。然后视为使用一张本阶段未以此法使用过的单目标普通锦囊牌，并重铸一张牌。",
+    "发动时机·扶摇：出牌阶段发动；先展示能用的手牌，对目标角色用牌，再接着使用手牌调整已展示/未展示数量，通过阴阳转换完成印牌；每次印牌后重铸一张牌，回合内把锦囊依次用一遍收益最大。",
+    "转化优先级·扶摇：可印的单目标普通锦囊为无中生有、顺手牵羊、过河拆桥、决斗、火攻、借刀等；本阶段已用过的牌名不能再印，优先把关键锦囊留给高价值目标。",
+    "纷势：宗族技，每回合限一次，若有同族角色手牌数等于势力数，你的锦囊牌可额外结算一次。",
+    "使用时机·纷势：场上有同族（诸葛）角色且其手牌数等于势力数时，锦囊可结算两次；关键锦囊（顺拆、决斗、火攻）留到满足纷势条件再用，收益翻倍。",
+    "展示牌包括主动展示与通过火攻等技能展示的牌；数量相同是绝对值，单数手牌永远无法触发阳效果，阴效果弃牌即可触发；全部弃掉也算数量相同，但每次用牌数量必须有变化。",
+    "阴技能弃牌使展示与未展示数量相当即可印牌；一般把两类牌用到相差1张再发动，丢1张就能触发；两类各1张时也可全弃发动阴技能。",
+    "非必要别在阴状态出回合，否则下回合开始没有展示过牌，需要把手牌全弃才能再用阴技能；纷势满足同族手牌数=势力数时锦囊结算两次。"
   ],
+  "guideSources": [
+    {
+      "title": "族诸葛果武将体验分析（第二版）：扶摇/纷势（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-2453334-1-1.html"
+    },
+    {
+      "title": "新武将评测：族诸葛果攻略（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2315212"
+    },
+    {
+      "title": "蝶系扭扭将：族诸葛果攻略（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2314122"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "focus-fire",
     "control-disrupt",
@@ -500,7 +547,46 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "族诸葛果武将体验分析（第二版）：扶摇/纷势（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/thread-2453334-1-1.html",
+        "rules": [
+          "扶摇：转换技，出牌阶段，你可以将手牌中展示过和未展示过的牌——阳：展示至两者数量相同；阴：弃置至两者数量相同。然后视为使用一张本阶段未以此法使用过的单目标普通锦囊牌，并重铸一张牌。",
+          "发动时机·扶摇：出牌阶段发动；先展示能用的手牌，对目标角色用牌，再接着使用手牌调整已展示/未展示数量，通过阴阳转换完成印牌；每次印牌后重铸一张牌，回合内把锦囊依次用一遍收益最大。",
+          "转化优先级·扶摇：可印的单目标普通锦囊为无中生有、顺手牵羊、过河拆桥、决斗、火攻、借刀等；本阶段已用过的牌名不能再印，优先把关键锦囊留给高价值目标。",
+          "纷势：宗族技，每回合限一次，若有同族角色手牌数等于势力数，你的锦囊牌可额外结算一次。",
+          "使用时机·纷势：场上有同族（诸葛）角色且其手牌数等于势力数时，锦囊可结算两次；关键锦囊（顺拆、决斗、火攻）留到满足纷势条件再用，收益翻倍。"
+        ],
+        "covers": [
+          "转化优先级·扶摇",
+          "发动时机·扶摇",
+          "使用时机·纷势"
+        ]
+      },
+      {
+        "title": "新武将评测：族诸葛果攻略（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2315212",
+        "rules": [
+          "展示牌包括主动展示与通过火攻等技能展示的牌；数量相同是绝对值，单数手牌永远无法触发阳效果，阴效果弃牌即可触发；全部弃掉也算数量相同，但每次用牌数量必须有变化。"
+        ],
+        "covers": [
+          "转化优先级·扶摇"
+        ]
+      },
+      {
+        "title": "蝶系扭扭将：族诸葛果攻略（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2314122",
+        "rules": [
+          "阴技能弃牌使展示与未展示数量相当即可印牌；一般把两类牌用到相差1张再发动，丢1张就能触发；两类各1张时也可全弃发动阴技能。",
+          "非必要别在阴状态出回合，否则下回合开始没有展示过牌，需要把手牌全弃才能再用阴技能；纷势满足同族手牌数=势力数时锦囊结算两次。"
+        ],
+        "covers": [
+          "发动时机·扶摇",
+          "使用时机·纷势"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

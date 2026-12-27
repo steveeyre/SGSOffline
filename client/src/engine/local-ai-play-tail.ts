@@ -29,7 +29,7 @@ import './generals'
 import { isDodgeCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { targetedThisTurn } from './game-actions/target-registry'
-import { canResetChainTarget, getCentralCards } from './game-actions/base'
+import { canResetChainTarget, getCentralCards, hasCardInArea, hasWeimu } from './game-actions/base'
 import { fenjianDuelCard } from './game-actions/xiahourong-skills'
 import './turn-manager'
 import './game-actions/skill-core'
@@ -496,19 +496,26 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             offer('wangguan_miaoyan', 42, ['burst'], () => useSkill('wangguan_miaoyan', [myTarget.index], [myBlack.id]), skillAction('wangguan_miaoyan', [myTarget.index], [myBlack.id]))
         }
     }
-    // 解悬（族王允）：限定技，红牌当【顺手牵羊】/ 黑牌当【过河拆桥】
+    // 解悬（族王允）：限定技，红牌当【顺手牵羊】/ 黑牌当【过河拆桥】；可用手牌或装备区牌，装备牌发动可触发中流
     if (knowsSkill(active, 'wangyun_zu_jiexuan')
         && !active.usedLimitedSkills.includes('wangyun_zu_jiexuan')) {
         const jxYang = active.jiexuanYang !== false
         const jxRed = jxYang
             ? (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
             : (c: Card) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB
-        const jxCard = hand.filter((c) => jxRed(c) && keepValue(c) <= 4)[0]
+        const jxEquipped = equippedCards(active)
+        const jxCard = [...hand, ...jxEquipped].filter(jxRed)
+            .sort((a, b) => (keepValue(a) - (jxEquipped.includes(a) ? 14 : 0))
+                - (keepValue(b) - (jxEquipped.includes(b) ? 14 : 0)))[0]
         const jxFoe = [...enemies]
-            .filter(({ g }) => g.hand.length > 0 || equippedCards(g).length > 0 || g.judgeZone.length > 0)
-            .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
+            .filter(({ g }) => g.alive && hasCardInArea(g)
+                && (jxYang ? getAttackRange(active, g, state.generals).distance <= 1 : !hasWeimu(g)))
+            .sort((a, b) => (b.g.hand.length + equippedCards(b.g).length + b.g.judgeZone.length)
+                - (a.g.hand.length + equippedCards(a.g).length + a.g.judgeZone.length)
+                || a.g.hp - b.g.hp)[0]
         if (jxCard && jxFoe) {
-            offer('wangyun_zu_jiexuan', 46, ['control'], () => useSkill('wangyun_zu_jiexuan', [jxFoe.index], [jxCard.id]), skillAction('wangyun_zu_jiexuan', [jxFoe.index], [jxCard.id]))
+            const jxScore = jxEquipped.includes(jxCard) ? 60 : 46
+            offer('wangyun_zu_jiexuan', jxScore, ['control'], () => useSkill('wangyun_zu_jiexuan', [jxFoe.index], [jxCard.id]), skillAction('wangyun_zu_jiexuan', [jxFoe.index], [jxCard.id]))
         }
     }
     // 平讨（闪孙坚）：逼目标交牌或出杀

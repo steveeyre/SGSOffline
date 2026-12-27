@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "81ce3ad51136108165c0086421aa368bf622921c43dfc1ea4584681832e6d5bc",
+  "sourceHash": "f316f474a1436cf64a1161461248b9b380913cf182c85e844fe83b52c9d3c27c",
   "group": {
     "id": "liuyao",
     "name": "刘繇",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0ca360683f548b3374466dbbccdb906d163c0b3e660920d443c4c8b2c6d1fa01",
+      "sourceHash": "d53d5581c27dcbfe2df7d4026157a1653d1e1d98114b4b96f05f0d9a68fc4b9e",
       "general": {
         "id": "liuyao",
         "name": "刘繇",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 9,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -71,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-liuyao.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -265,7 +269,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 9,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -287,6 +291,10 @@
               {
                 "file": "checks/engine/_checks-liuyao.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

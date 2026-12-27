@@ -3,50 +3,53 @@ schema: 3
 id: xunshi_zu
 name: 族荀莳
 status: auto-draft
-sourceHash: fa9150378e67de2a96e34b54fbde25732eedb63da78008531c9cea14f183511a
+sourceHash: 9ff22478117a52bd98d31f1f88699b93193c74b8822ad2db323887bbe60b828a
 ---
 
 # 族荀莳（xunshi_zu）
 
-> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
-
-## 快速卡片
+## 形态详情
 
 - 技能组：族荀莳（xunshi_zu）
 - 定位：牌差 / 少弃牌
 - 合并形态数：1
 - 审校优先级：17（变体（族）；长文本技能：清绝）
-- 需作者确认：4 项进阶操作 / 定位疑点（见下）
-- 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`fa9150378e67`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`9ff22478117a`
 
-## 需作者确认：进阶操作 / 定位疑点
-
-- [ ] **给牌目标 · 清绝**：「清绝」的给牌/分配目标：给谁、给什么、自己至少留几张？
-- [ ] **使用时机 · 清绝**：「清绝」的限次/限定使用时机：什么局面值得交、什么局面应保留？
-- [ ] **补牌分配 · 萦香**：「萦香」补牌后的资源分配：优先给谁、自己留多少防御？
-- [ ] **卖血安全线 · 蹈节**：「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
-
-## 成员一览
+### 成员一览
 
 | 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
 | --- | --- | --- | --- | --- | --- |
 | 族荀莳（xunshi_zu） | 3 / female / wei | `brawl` | 牌差 / 少弃牌 | 清绝、萦香、蹈节 | auto-draft |
+
+### 族荀莳（xunshi_zu）
+
+- 定位：牌差 / 少弃牌
+- 体力/性别/势力：3 / female / wei
+- 将池：`brawl`
+- 变体关系：族（未找到同名基武将，按独立卡处理）
+- 技能：清绝（`xunshi_zu_qingjue`）、萦香（`xunshi_zu_yingxiang`）、蹈节（`xunshi_zu_daojie`）
+
+## 需作者确认：进阶操作 / 定位疑点
+
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunshi_zu.json`。
 
 ## 技能组与差异
 
 ### 清绝（xunshi_zu_qingjue）
 
 - 族荀莳（xunshi_zu） · `xunshi_zu_qingjue`（锁定技（locked）；on_hp_changed）
-  - 权威描述：锁定技，①你手牌中每个花色仅一张的牌不计入手牌上限。②当你每回合体力值首次变化后，你弃置手牌中任意张花色数量不为一的牌，并执行以下等量项：1.将这些牌交给一名其他角色；2.获得手牌中未拥有花色的牌各一张。
-  - 引用：实现 2 处（`src/engine/game-actions/wutugu-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-20.ts`×1、`checks/engine/_checks-wutugu.ts`×1）；登记：否
+  - 权威描述：锁定技，①你手牌中每个花色仅一张的牌不计入手牌上限。②当你每回合体力值首次变化后，你弃置手牌中若干张花色数量不为一的牌，并执行以下等量项：1.将这些牌交给一名其他角色；2.获得手牌中未拥有花色的牌各一张。
+  - 引用：实现 3 处（`src/engine/game-actions/wutugu-skills.ts`×1、`src/engine/game-state.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 3 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-20.ts`×1、`checks/engine/_checks-wutugu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 萦香（xunshi_zu_yingxiang）
 
 - 族荀莳（xunshi_zu） · `xunshi_zu_yingxiang`（锁定技（locked）；弃牌阶段（on_discard））
   - 权威描述：锁定技，其他角色获得你的牌称为“萦香”。“萦香”被使用后，你和有“萦香”的角色各摸一张牌。若“萦香”不因使用而失去，你发动一次“清绝”（每轮限一次）。
-  - 引用：实现 1 处（`src/engine/game-actions/wutugu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-wutugu.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/wutugu-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-wutugu.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 蹈节（xunshi_zu_daojie）
@@ -55,6 +58,31 @@ sourceHash: fa9150378e67de2a96e34b54fbde25732eedb63da78008531c9cea14f183511a
   - 权威描述：锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。
   - 引用：实现 2 处（`src/engine/game-actions/options.ts`×1、`src/engine/game-actions/wutugu-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-wutugu.ts`×1、`checks/engine/_legal-check.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 攻略整理（多来源整合）
+
+> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+
+**攻略来源**
+
+- [1] [如何让你的队友变身——族荀莳（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?authorid=2114897&mod=viewthread&tid=2314699)
+- [2] [三国杀族荀莳武将技能介绍（站点：三国杀OL官网）](https://www.sanguosha.com/hero/738)
+
+### 清绝
+
+- 手牌中每个花色仅一张的牌不计入手牌上限；每回合体力值首次变化后，弃置手牌中任意张花色数量不为一的牌，执行等量项：交给一名其他角色这些牌，或获得手牌中未拥有花色的牌各一张。（来源：[1]）
+- **使用时机**：必须体力变动（受伤、吃桃、蹈节掉血）才触发；启动手段优先靠蹈节主动掉1血，其次被敌人打伤或吃桃回血。（来源：[1]）
+- **给牌目标**：重复花色的牌优先交给队友变成萦香牌；单花色牌不能弃；手里全是四色单张时清绝无牌可弃，开局留重复花色牌不要凑全单张。（来源：[1]）
+- 族荀莳是防御过牌辅助，多时机触发；萦香牌在手可不断双方过牌，队友回合外留好萦香牌配合清绝循环。（来源：[2]）
+
+### 萦香
+
+- 其他角色获得你的牌称为“萦香”；萦香被使用后，你和有萦香的角色各摸一张牌；萦香未被使用而失去，每轮限一次再发动一次清绝。（来源：[1]）
+- **补牌分配**：队友拿到萦香牌后尽快使用完成双方过牌；留最后一张萦香牌配合技能重涛触发二次清绝，过牌最大化。（来源：[1]）
+
+### 蹈节卖血安全线
+
+- 每回合首次使用非伤害锦囊后，选失1点体力或失去一个锁定技，再令一名同族角色获得此牌；实战多数情况选掉1血主动启动清绝，3血脆皮注意血线。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 
@@ -71,32 +99,6 @@ sourceHash: fa9150378e67de2a96e34b54fbde25732eedb63da78008531c9cea14f183511a
 - **机制 · 蹈节**（族荀莳）：锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。
 - **次数 · 蹈节**（族荀莳）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
 - **代价 · 蹈节**（族荀莳）：失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。
-
-## 通用逻辑
-
-- [给牌](../common/card-giving.md)：把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。
-- [补牌](../common/card-draw.md)：摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。
-- [直伤](../common/direct-damage.md)：技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。
-- [留牌与防御](../common/retain-defense.md)：回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。
-- [控制与拆牌](../common/control-disrupt.md)：拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。
-- [过牌与牌差](../common/card-economy.md)：过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。
-- [锦囊使用](../common/trick-usage.md)：锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。
-- [手牌管理与弃牌](../common/hand-management.md)：手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。
-- [卖血与受伤收益](../common/hurt-gain.md)：卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。
-- [目标选择与队友协作](../common/team-targeting.md)：目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。
-- [牌序与动作顺序](../common/action-ordering.md)：牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。
-- [蓄爆与节奏](../common/burst-tempo.md)：蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。
-- [技能发动与代价](../common/skill-activation.md)：技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。
-
-## 形态详情
-
-### 族荀莳（xunshi_zu）
-
-- 定位：牌差 / 少弃牌
-- 体力/性别/势力：3 / female / wei
-- 将池：`brawl`
-- 变体关系：族（未找到同名基武将，按独立卡处理）
-- 技能：清绝（`xunshi_zu_qingjue`）、萦香（`xunshi_zu_yingxiang`）、蹈节（`xunshi_zu_daojie`）
 
 ## 重新生成
 

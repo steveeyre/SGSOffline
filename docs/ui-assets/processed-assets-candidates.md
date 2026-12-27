@@ -18,7 +18,7 @@
 
 ## 二、可直接用 / 仅需 9-slice（已进评审清单）
 
-| 文件（`/ui/sgsol/table/...` 等） | 尺寸 | 实际画面 | 处理方式 | 适合用途 |
+| 文件（`/image/ui/sgsol/table/...` 等） | 尺寸 | 实际画面 | 处理方式 | 适合用途 |
 |---|---|---|---|---|
 | `game__gamewindow/skill2025_option_normal.png` / `_select` / `_disable` | 308×101 | 一条完整的深褐描金技能选项条，正常 / 选中 / 禁用三态 | 9-slice（四边约 22–28px），文字用 DOM 叠加 | 技能按钮、技能二选一 |
 | `game__gamewindow/skill2025_bg_card.png` | 128×173 | 团龙暗纹竖卡底 | 直接缩放或低透明度叠纹理 | 小面板 / 技能区底 |

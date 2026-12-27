@@ -127,15 +127,22 @@ export function settleSankuang(
         addLog(state, `【${getGeneralName(owner)}】【卑势】记录首次三恇选中的【${getGeneralName(target)}】`)
         maybeBeishi(state)
     }
-    // “并获得你使用的牌”：从弃牌堆或使用者的装备区取回
+    // “并获得你使用的牌”：只认弃牌堆或使用者的装备区。
+    // 若此前【蹈节】等效果已把这张牌收回手牌，它不再是「你使用的牌」，目标拿不到。
+    // 目标手牌、装备区都为空的场景同样拿不到（没有牌可交，等于未完成交牌）。
+    const targetHadCards = opts.preHand > 0 || equipCardsOf(target).length > 0
     let usedCard: Card | undefined
-    if (opts.cardId) {
+    if (opts.cardId && targetHadCards) {
         const dIdx = state.discard.findIndex(c => c.id === opts.cardId)
         if (dIdx >= 0) {
             usedCard = state.discard.splice(dIdx, 1)[0]
         } else {
-            const detached = detachCardFromHandOrEquip(state, owner, opts.cardId)
-            if (detached && !('error' in detached)) usedCard = detached as Card
+            for (const slotName of Object.values(EquipSlot)) {
+                if (owner.equip[slotName]?.id === opts.cardId) {
+                    usedCard = clearEquipSlot(state, owner, slotName)
+                    break
+                }
+            }
         }
     }
     if (usedCard) {
@@ -151,11 +158,16 @@ export function settleSankuang(
 export function applyLieshiOption(state: GameState, general: GeneralInstance, key: string): void {
     const name = getGeneralName(general)
     if (key === 'judge') {
+        if (general.abolishedJudgeZone) {
+            addLog(state, `【${name}】【烈誓】判定区已废除，无法再次执行「废除判定区并受火伤」`)
+            return
+        }
         if (general.judgeZone.length > 0) {
             state.discard.push(...general.judgeZone)
             general.judgeZone = []
         }
         general.abolishedJudgeZone = true
+        general.abolishedJudgeZoneSource = '烈誓'
         addLog(state, `【${name}】【烈誓】废除判定区并受到1点火焰伤害`)
         dealDamage(state, null, general, 1, undefined, { nature: 'fire' })
         return
@@ -171,4 +183,4 @@ export function applyLieshiOption(state: GameState, general: GeneralInstance, ke
 
 // 下面两项原在本文件，2026-12-09 下移到 skill-primitives：技能包要 import 它们，
 // 经 responses/shared 会连成 包 → shared → index → 包 的环。
-export { askPickCard, LIESHI_OPTIONS, lieshiOptionUsable } from '../skill-primitives'
+export { askPickCard, LIESHI_OPTIONS, lieshiDisabledReason, lieshiOptionUsable } from '../skill-primitives'

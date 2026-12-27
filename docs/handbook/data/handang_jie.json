@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7a454e1677cefc13df883b5abbd2135c4a7ea9c5b51815a58229f83e9ba201b5",
+  "sourceHash": "ffca88ddc8ca80b244978ee9a06e5e8dd6e33637f44620d6156401679857b255",
   "group": {
     "id": "handang_jie",
     "name": "界韩当",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5e9b69cc36901883724977fff1c5d78f75f1ef023fb9b3e5a7031d06e350b285",
+      "sourceHash": "3d2a89b70521aae204347014a075d5d7b5eff593bb0a1d182782216bf606d5e8",
       "general": {
         "id": "handang_jie",
         "name": "界韩当",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 4,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -81,6 +81,10 @@
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -351,7 +355,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 4,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -381,6 +385,10 @@
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

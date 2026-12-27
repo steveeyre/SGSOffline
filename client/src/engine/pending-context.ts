@@ -42,6 +42,8 @@ export type PendingSkillOption = {
     desc?: string
     disabled?: boolean
     disabledReason?: string
+    /** 数值型选项：UI 会把同组带 amount 的选项渲染成「- 数值 +」步进器，而不是一排按钮 */
+    amount?: number
 }
 
 /**
@@ -75,7 +77,7 @@ export type ShefuResumeContext =
  * - eight_trigrams: 八卦阵
  * - leiji: 雷击（张角）——判定牌归属被指定的角色
  */
-export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'thunder' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'hongyi' | 'dingpin_sp' | 'tiandu_mou' | 'baonue' | 'zhangliang_jijun'
+export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'thunder' | 'shangshen' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'hongyi' | 'dingpin_sp' | 'tiandu_mou' | 'baonue' | 'zhangliang_jijun' | 'yangci_jiandzhi'
 
 export type PendingContext = {
     allowEquip?: boolean
@@ -163,6 +165,12 @@ export type PendingContext = {
     zhongyao_zu_chengqi_victim_holderIndex?: number
     zhongyao_zu_chengqi_name?: string
     zhongyao_zu_chengqi_nameLength?: number
+    /** 承启：令一名角色摸一张牌的询问（牌名字数等于 X 时） */
+    zhongyao_zu_chengqi_drawAmount?: number
+    /** 承启：先选摸牌角色、后继续使用牌的续接参数 */
+    zhongyao_zu_chengqi_resumeName?: string
+    zhongyao_zu_chengqi_resumeTargetIdx?: number
+    zhongyao_zu_chengqi_resumeVictimIdx?: number
     caochong_chengxiang_sumLimit?: number
     dongcheng_chengzhao_targetIndex?: number
     caiwenji_sp_chenqing_dyingIndex?: number
@@ -185,6 +193,7 @@ export type PendingContext = {
     zhuran_danshou_targetIndex?: number
     zhuran_danshou_item?: number
     daojieCardId?: string
+    daojieCardIds?: string[]
     daojieLockedSkillId?: string
     declinedIntervenors?: number[]
     delayedTrickCardId?: string
@@ -235,6 +244,8 @@ export type PendingContext = {
     /** 法恩（SP陈群）：令谁摸一张牌 */
     chenqun_faen_spTargetIndex?: number
     liushan_jie_fangquan_targetIndex?: number
+    /** 享乐（界刘禅）：本次【杀】的目标下标（与 attackCard / attackCardId 配对） */
+    liushan_jie_targetIndex?: number
     simayi_shen_fangzhu_drawCount?: number
     /** 放逐（界曹丕 / 潜龙获得）：'owner' 发动者确认 / 'choice' 被放逐者二选一 */
     caopi_jie_fangzhu_stage?: string
@@ -306,6 +317,8 @@ export type PendingContext = {
     /** 复难（薛综）：响应者下标与其打出的牌（确认后按 id 从弃牌堆取回交换） */
     xuezong_funan_responderIndex?: number
     xuezong_funan_responseCardId?: string
+    /** 薛综·复难：诫训已把复难改为强化版 */
+    xuezong_funan_upgraded?: boolean
     /** 伏骑（麹义）：该目标不能响应此牌，AOE 询问由 processAutoExecutePending 直接结算 */
     quyi_fuqi_noRespond?: boolean
     wanghun_zu_fuxun_convertName?: string
@@ -353,6 +366,10 @@ export type PendingContext = {
     equip_kylin_bow_afterDamage?: boolean
     zhongyu_zu_huanghan_discard?: number
     zhongyu_zu_huanghan_drawCount?: number
+    /** 惶汗：因次数大于 1 需复原的保族技能 id（选牌弃置完成后结算） */
+    zhongyu_zu_huanghan_baozuId?: string
+    /** 惶汗：选牌弃置阶段展示本次已摸的牌数 */
+    zhongyu_zu_huanghan_drawn?: number
     zhugejin_huanshi_ownerIndex?: number
     /** 缓释两段式：ask=问诸葛瑾是否发动，pick=由判定者从他手里挑牌 */
     zhugejin_huanshi_stage?: 'ask' | 'pick'
@@ -399,6 +416,9 @@ export type PendingContext = {
     zhongyu_zu_jiejian_cardOrdinal?: number
     zhongyao_zu_jieli_candidateIndices?: number[]
     zhongyao_zu_jieli_maxNameLength?: number
+    /** 诫厉：选牌交换的目标角色、最多交换张数 */
+    zhongyao_zu_jieli_targetIndex?: number
+    zhongyao_zu_jieli_maxSwap?: number
     xunyu_jieming_candidates?: number[]
     xunyu_jieming_mode?: number
     /** 举才（界曹丕）：获得摸牌的主公下标 */
@@ -472,6 +492,14 @@ export type PendingContext = {
     lujing_zu_juewei_repeatCardId?: string
     /** 绝途（族杨众）：发动者下标（令目标弃牌、花色比对与回到弃牌阶段都靠它） */
     yangzhong_zu_juetu_ownerIndex?: number
+    /** 谏直（族杨赐）：待分配判定牌、剩余判定次数与本回合用过的花色 */
+    yangci_zu_jiandzhi_cardId?: string
+    yangci_zu_jiandzhi_remaining?: number
+    yangci_zu_jiandzhi_usedSuits?: string[]
+    /** 间难（族杨彪）：已选选项，等待发动者选择执行角色 */
+    yangbiao_zu_jiannan_option?: number
+    /** 间难选项四：由被执行角色选择锦囊置顶或失去体力 */
+    yangbiao_zu_jiannan_opt4_trickId?: string
     gaolan_jungong_cost?: number
     manchong_junxing_count?: number
     manchong_junxing_targetIndex?: number
@@ -519,6 +547,8 @@ export type PendingContext = {
     zhurong_lierend_targetIndex?: number
     xuncai_zu_lieshi_ownerIndex?: number
     xuncai_zu_lieshi_remaining?: string[]
+    /** 烈誓：发动时已点好的目标下标（首问即选目标；选完自己选项后直接令其选择） */
+    xuncai_zu_lieshi_targetIndex?: number
     lvbu_liyu_triggered?: boolean
     lvbu_liyu_targetIndex?: number
     lvbu_liyu_userIndex?: number
@@ -601,8 +631,8 @@ export type PendingContext = {
     ganning_shen_poxi_targetIndex?: number
     zhangsong_qiangshi_victimIndex?: number
     caomao_qianlong_max?: number
-    /** 潜龙（SP曹髦）③：可失去的“决”数上限 */
-    caomao_qianlong_jueMax?: number
+    /** 决讨（SP曹髦）：可失去的“决”数上限 */
+    caomao_sp_juetao_jueMax?: number
     /** 岸然（族王沈）：这次询问来自「出牌阶段开始」还是「受到伤害后」 */
     wangchen_zu_anran_kind?: string
     /** 告变（族王沈）：本回合进入弃牌堆待使用的【杀】牌 id */
@@ -618,6 +648,8 @@ export type PendingContext = {
     xunyou_qice_targetIndices?: number[]
     /** 奇策：AI 在发动时预先选好的普通锦囊（缺省由面板/AI 兜底为 duel） */
     xunyou_qice_trick?: string
+    /** 奇策（族荀攸）：本次作为奇策代价弃置的全部实体手牌 id（供蹈节回收） */
+    xunyou_qice_costIds?: string[]
     /** 偕举（文钦）：依次视为使用【杀】的角色队列、当前位置与技能拥有者下标 */
     wenqin_xieju_users?: number[]
     wenqin_xieju_pos?: number
@@ -721,6 +753,8 @@ export type PendingContext = {
     xunchen_zu_sankuang_preHandCount?: number
     xunchen_zu_sankuang_targetIndex?: number
     xunchen_zu_sankuang_givenCardCount?: number
+    xuncan_zu_shangshen_ownerIndex?: number
+    xuncan_zu_shangshen_targetIndex?: number
     zhangchunhua_shangshi_target?: number
     /** 伤逝由弃牌阶段触发：结算后续接弃牌阶段的收尾流程 */
     zhangchunhua_shangshi_discardPhase?: boolean
@@ -875,7 +909,7 @@ export type PendingContext = {
     trickType?: string
     /** 拆/顺选牌时只允许选目标手牌（手牌不公开，随机抽一张） */
     onlyHand?: boolean
-    liuyan_tushe_count?: number
+    liuyan_tuyi_count?: number
     /** 屯田在弃牌阶段里触发：结算完要把弃牌阶段收尾，否则会停在「还需弃 0 张」 */
     dengai_tuntian_discardPhase?: boolean
     zhangliao_tuxi_cap?: number
@@ -1372,7 +1406,15 @@ export type PendingContext = {
     xunshu_zu_shenjun_suit?: CardSuit
     xunshu_zu_shenjun_value?: number
     xunguan_zu_dunji_cardId?: string
+    xunguan_zu_dunji_cardIds?: string[]
     xunguan_zu_dunji_ownerIdx?: number
+    /** 云影：先杀后摸（两项均满足、玩家选择先结算杀时带入目标询问） */
+    xunguan_zu_yunying_thenDraw?: boolean
+    /** 云影：顺序选择询问记录的两项状态 */
+    xunguan_zu_yunying_hpLost?: boolean
+    xunguan_zu_yunying_handLost?: boolean
+    xunguan_zu_yunying_ownerIdx?: number
+    xunguan_zu_yunying_targetIdx?: number
     // ── 步骘（窄读取补齐）──
     buzhi_hongde_candidates?: number[]
     buzhi_hongde_action?: string
@@ -1431,6 +1473,8 @@ export type PendingContext = {
     zhongyan_zu_guangu_kind?: string
     zhongyan_zu_guangu_sourceIndex?: number
     zhongyan_zu_guangu_viewedIds?: string[]
+    /** 观骨：本次最多可观看的牌数（选择“看几张”时用） */
+    zhongyan_zu_guangu_maxCount?: number
     /** 观骨：等待使用的那张牌 */
     /** 观骨：这张牌取走前的原区域（deck / hand）、来源角色下标、原下标（用不出去时复位） */
     zhongyan_zu_guangu_restoreKind?: string
@@ -1982,6 +2026,7 @@ export type PendingContext = {
     wangchang_zu_kaiji_cardId?: string
     /** 佯疾 / 款曲 / 暗流（族荀爽 / 鲁肃，窄读取补齐） */
     xunshuang_zu_banji_targetIndex?: number
+    xunshuang_zu_banji_cardId?: string
     lutan_zu_kuqu_targetIndex?: number
     lutan_zu_kuqu_remainItems?: number[]
     lutan_zu_anliu_ownerIndex?: number
@@ -2053,11 +2098,68 @@ export type PendingContext = {
     /** 铭戒（族王允）、平讨（闪孙坚） */
     wangyun_zu_mingjie_targetIndex?: number
     wangyun_zu_mingjie_cardId?: string
+    wangyun_zu_mingjie_usedIds?: string[]
     sunjian_shan_pingtao_ownerIndex?: number
     /** 独断（谋鲁肃） */
     lusu_mou_duduan_skip?: string
     /** 藏拙（界卧龙诸葛） */
     wolong_jie_cangzhuo_max?: number
+    /** 诳城（张特）：阶段 / 来源 / 目标 / 展示牌 / 伤害恢复参数 */
+    zhangte_kuangcheng_stage?: string
+    zhangte_kuangcheng_owner?: number
+    zhangte_kuangcheng_source?: number
+    zhangte_kuangcheng_count?: number
+    zhangte_kuangcheng_cardId?: string
+    zhangte_kuangcheng_shownIds?: string[]
+    zhangte_kuangcheng_shownCats?: string[]
+    zhangte_kuangcheng_opts?: DamageOpts
+    /** 量资（张特）：阶段键 */
+    zhangte_liangzi_phaseKey?: string
+    /** 缮垣（张特）：挑牌花色 / 牌 id / 目标下标 */
+    zhangte_shanyuan_suit?: CardSuit
+    zhangte_shanyuan_cardIds?: string[]
+    zhangte_shanyuan_value?: number
+    zhangte_shanyuan_damage_target?: number
+    zhangte_shanyuan_damage_owner?: number
+    /** 寅谋（谋庞统）：阶段、发起者 / 标记类型 / 观看的牌 */
+    pangtong_mou_yinmou_stage?: string
+    pangtong_mou_yinmou_owner?: number
+    pangtong_mou_yinmou_mark?: 'yang' | 'yin'
+    pangtong_mou_yinmou_cards?: Card[]
+    /** 宏策（谋庞统）：阶段、发起者、执行选项的角色 / 选项 / 锦囊牌名 / 重铸牌花色点数 */
+    pangtong_mou_hongce_stage?: string
+    pangtong_mou_hongce_owner?: number
+    pangtong_mou_hongce_actor?: number
+    pangtong_mou_hongce_option?: number
+    pangtong_mou_hongce_trick?: string
+    pangtong_mou_hongce_suit?: CardSuit
+    pangtong_mou_hongce_value?: number
+    /** 张特：缮垣额外目标不受原距离限制 */
+    zhangte_shanyuan_ignore_range?: boolean
+    /** 王越·试锋：改目标 / 反击决斗 */
+    wangyue_shifeng_stage?: string
+    wangyue_shifeng_caster_index?: number
+    wangyue_shifeng_card_id?: string
+    wangyue_shifeng_target_indices?: number[]
+    /** 王越·剑道：杀目标抉择 / 弃基本牌 / 偶数次弃非伤害牌 */
+    wangyue_jiandao_stage?: string
+    wangyue_jiandao_caster_index?: number
+    wangyue_jiandao_target_index?: number
+    wangyue_jiandao_card_id?: string
+
+    /** 王粲·散文：发动者、待弃置的新获得同名牌、展示的手牌 */
+    wangcan_sanwen_ownerIndex?: number
+    wangcan_sanwen_discardIds?: string[]
+    wangcan_sanwen_showIds?: string[]
+    /** 王粲·七哀：发动者与待交牌的其他角色座位 */
+    wangcan_qiai_ownerIndex?: number
+    wangcan_qiai_givers?: number[]
+    /** 王粲·登楼：发动者、阶段、待处理非基本牌、当前选用牌、借刀目标对 */
+    wangcan_denglou_ownerIndex?: number
+    wangcan_denglou_stage?: string
+    wangcan_denglou_remaining?: Card[]
+    wangcan_denglou_cardId?: string
+    wangcan_denglou_borrowPairs?: number[][]
 }
 
 /**

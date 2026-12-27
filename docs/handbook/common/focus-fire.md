@@ -3,7 +3,7 @@ schema: 3
 id: focus-fire
 title: 集火
 status: auto-draft
-sourceHash: 9ae3d8181cdc632fc13208124b02f589828f77ab695d4dc2a5e05786bc583fd9
+sourceHash: dac47458f2e3c3e7273814a8f13c5531324ab05b43d88609184b3b29b38a4c85
 ---
 
 # 通用操作逻辑：集火
@@ -198,7 +198,8 @@ sourceHash: 9ae3d8181cdc632fc13208124b02f589828f77ab695d4dc2a5e05786bc583fd9
 - [糜芳（mifang）](../generals/mifang.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [潘濬（panjun）](../generals/panjun.md)
 - [裴秀（peixiu）](../generals/peixiu.md)
@@ -323,6 +324,7 @@ sourceHash: 9ae3d8181cdc632fc13208124b02f589828f77ab695d4dc2a5e05786bc583fd9
 - [张曼成（zhangmancheng）](../generals/zhangmancheng.md)
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
 - [张任（zhangren）](../generals/zhangren.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)

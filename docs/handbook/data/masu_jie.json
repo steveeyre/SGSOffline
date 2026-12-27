@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2f0fb0a6cb3ae7d61f64d4a6229559b03d680a533087f697701c5919f68a6acf",
+  "sourceHash": "ad894458372b2dc9622093fad57a93ce9d4a24fa25a163e80feb808e0f2c714b",
   "group": {
     "id": "masu_jie",
     "name": "界马谡",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2045d82a028432a4db90d67f8f384d78bf6a9e5e254f036e28495781e16fd5ca",
+      "sourceHash": "8f80a180e7a1cadd81dc6c20bc25799ea0a2b1cae6a9dd70f98d0ae711728c82",
       "general": {
         "id": "masu_jie",
         "name": "界马谡",
@@ -38,7 +38,7 @@
         {
           "id": "masu_sanyao",
           "name": "散谣",
-          "description": "出牌阶段限一次，你可以弃置任意张牌，对等量名除你以外全场体力值最大的角色各造成1点伤害。",
+          "description": "出牌阶段限一次，你可以弃置若干张牌，对等量名除你以外全场体力值最大的角色各造成1点伤害。",
           "type": "active",
           "trigger": "active",
           "commanderOnly": false,
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -78,6 +78,10 @@
               },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               }
             ]
@@ -283,7 +287,7 @@
           "trigger": "active",
           "commanderOnly": false,
           "descriptions": [
-            "出牌阶段限一次，你可以弃置任意张牌，对等量名除你以外全场体力值最大的角色各造成1点伤害。"
+            "出牌阶段限一次，你可以弃置若干张牌，对等量名除你以外全场体力值最大的角色各造成1点伤害。"
           ],
           "owners": [
             {
@@ -296,7 +300,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -325,6 +329,10 @@
               },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               }
             ]
@@ -475,29 +483,49 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "发动时机",
-      "skill": "散谣",
-      "text": "「散谣」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "三国杀:马谡 武将词条（散谣/制蛮）（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%A9%AC%E8%B0%A1",
+      "rules": [
+        "散谣发动时机：出牌阶段限一次，弃任意张牌，对等量名除你以外全场体力值最大的角色各造成1点伤害；无距离强制扣血，优先打血量大的核心或准备卖血的敌人。",
+        "散谣代价取舍：弃牌数量等于受伤目标数；目标越多弃牌越多，残局只打一血大目标时弃一张即可；别把关键手牌或防御牌当素材弃掉。",
+        "制蛮配合散谣相当于无距离顺手牵羊：造成伤害时可防止此伤害，获得其区域里一张牌，优先拿敌方武器、防具。"
+      ],
+      "covers": [
+        "发动时机·散谣",
+        "代价取舍·散谣"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "代价取舍",
-      "skill": "散谣",
-      "text": "「散谣」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
+      "title": "蜀中无大将，尽出诸葛亮？那些你不知道的蜀国猛男们（站点：腾讯新闻）",
+      "source": "https://new.qq.com/rain/a/20210406A01AMI00",
+      "rules": [
+        "散谣强制扣血不需要出杀、断距离，克制需要出牌发动技能的武将；开场与残局场上血量差明显时最容易选中目标，优先压敌方大血线核心。"
+      ],
+      "covers": [
+        "发动时机·散谣"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「散谣」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「散谣」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  "guideRules": [
+    "散谣发动时机：出牌阶段限一次，弃任意张牌，对等量名除你以外全场体力值最大的角色各造成1点伤害；无距离强制扣血，优先打血量大的核心或准备卖血的敌人。",
+    "散谣代价取舍：弃牌数量等于受伤目标数；目标越多弃牌越多，残局只打一血大目标时弃一张即可；别把关键手牌或防御牌当素材弃掉。",
+    "制蛮配合散谣相当于无距离顺手牵羊：造成伤害时可防止此伤害，获得其区域里一张牌，优先拿敌方武器、防具。",
+    "散谣强制扣血不需要出杀、断距离，克制需要出牌发动技能的武将；开场与残局场上血量差明显时最容易选中目标，优先压敌方大血线核心。"
   ],
+  "guideSources": [
+    {
+      "title": "三国杀:马谡 武将词条（散谣/制蛮）（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%A9%AC%E8%B0%A1"
+    },
+    {
+      "title": "蜀中无大将，尽出诸葛亮？那些你不知道的蜀国猛男们（站点：腾讯新闻）",
+      "source": "https://new.qq.com/rain/a/20210406A01AMI00"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
     "focus-fire",
@@ -532,7 +560,31 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "三国杀:马谡 武将词条（散谣/制蛮）（站点：萌娘百科）",
+        "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%A9%AC%E8%B0%A1",
+        "rules": [
+          "散谣发动时机：出牌阶段限一次，弃任意张牌，对等量名除你以外全场体力值最大的角色各造成1点伤害；无距离强制扣血，优先打血量大的核心或准备卖血的敌人。",
+          "散谣代价取舍：弃牌数量等于受伤目标数；目标越多弃牌越多，残局只打一血大目标时弃一张即可；别把关键手牌或防御牌当素材弃掉。",
+          "制蛮配合散谣相当于无距离顺手牵羊：造成伤害时可防止此伤害，获得其区域里一张牌，优先拿敌方武器、防具。"
+        ],
+        "covers": [
+          "发动时机·散谣",
+          "代价取舍·散谣"
+        ]
+      },
+      {
+        "title": "蜀中无大将，尽出诸葛亮？那些你不知道的蜀国猛男们（站点：腾讯新闻）",
+        "source": "https://new.qq.com/rain/a/20210406A01AMI00",
+        "rules": [
+          "散谣强制扣血不需要出杀、断距离，克制需要出牌发动技能的武将；开场与残局场上血量差明显时最容易选中目标，优先压敌方大血线核心。"
+        ],
+        "covers": [
+          "发动时机·散谣"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

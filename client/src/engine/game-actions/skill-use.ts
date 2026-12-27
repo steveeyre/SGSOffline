@@ -29,7 +29,8 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import { enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, markCentralCard, recoverHp, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
+import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, drinkVirtualWine, findCardInHandOrEquip, getDiscardPileCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, judgeZoneAbolishedSkillLabel, markCentralCard, recoverHp, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
+import { huanshiWineBlocked } from './zhuji-skills'
 import { askSkill, checkMingzhe, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -452,7 +453,7 @@ function useCaseDaqiaoJieGuose(a: SkillUseCaseArgs): { error: string } | void {
     if (!card) return { error: '找不到该牌' }
     if (card.suit !== CardSuit.DIAMOND) return { error: '须为♦牌' }
     const target = targets[0]
-    if (target.abolishedJudgeZone) return { error: '目标的判定区已废除（雄乱）' }
+    if (target.abolishedJudgeZone) return { error: `目标的判定区已废除（${judgeZoneAbolishedSkillLabel(target)}）` }
     if (target.judgeZone.some(c => c.name === TrickCardName.OVERINDULGENCE)) return { error: '目标已有乐不思蜀' }
     const removedCard = detachCardFromHandOrEquip(state, general, cardIds[0])
     if ('error' in removedCard) return removedCard
@@ -734,7 +735,7 @@ function useCaseMenghuoSpManwang(a: SkillUseCaseArgs): { error: string } | void 
     if (cardIds.length === 0) return { error: '请选择至少一张牌弃置' }
     const mwCards: Card[] = []
     for (const id of cardIds) {
-        // 蛮王弃置的是“任意张牌”，手牌与装备区都可以
+        // 蛮王弃置的是“若干张牌”，手牌与装备区都可以
         const removed = removeCardFromHandOrEquip(state, general, id)
         if ('error' in removed) return removed
         mwCards.push(removed)
@@ -882,8 +883,8 @@ function useCaseWenyangZhuifeng(a: SkillUseCaseArgs): { error: string } | void {
         turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     })
     if (zfBlocked) return { error: zfBlocked }
-    if (general.skillsUsedThisTurn.filter((id) => id === 'wenyang_zhuifeng').length >= 2) {
-        return { error: '本阶段【椎锋】已使用两次' }
+    if (general.skillsUsedThisTurn.filter((id) => id === 'wenyang_zhuifeng').length >= 1) {
+        return { error: '本阶段【椎锋】已使用' }
     }
     if (targets.length !== 1) return { error: '请选择1名其他角色' }
     const zfTarget = targets[0]
@@ -1111,7 +1112,7 @@ function useCaseXuhuangJieDuanliang(a: SkillUseCaseArgs): { error: string } | vo
     if (!hasSkill(general, 'huangyueying_qicai') && !duanliangFree) {
         if (duanliangDistance > 1) return { error: '目标距离太远（需距离1以内）' }
     }
-    if (target.abolishedJudgeZone) return { error: '目标的判定区已废除（雄乱）' }
+    if (target.abolishedJudgeZone) return { error: `目标的判定区已废除（${judgeZoneAbolishedSkillLabel(target)}）` }
     if (target.judgeZone.some(c => c.name === TrickCardName.SUPPLY_SHORTAGE)) return { error: '目标已有兵粮寸断' }
     const removedCard = detachCardFromHandOrEquip(state, general, cardIds[0])
     if ('error' in removedCard) return removedCard
@@ -1145,7 +1146,7 @@ function useCaseYujinSpLixing(a: SkillUseCaseArgs): { error: string } | void {
     const target = targets[0]
     if (!target?.alive) return { error: '目标已死亡' }
     // 文本没有距离限制，也不限制目标：对自己或其他角色都可以
-    if (target.abolishedJudgeZone) return { error: '目标的判定区已废除（雄乱）' }
+    if (target.abolishedJudgeZone) return { error: `目标的判定区已废除（${judgeZoneAbolishedSkillLabel(target)}）` }
     if (target.judgeZone.some(c => c.name === TrickCardName.SUPPLY_SHORTAGE)) return { error: '目标已有兵粮寸断' }
     const removedCard = detachCardFromHandOrEquip(state, general, cardIds[0])
     if ('error' in removedCard) return removedCard
@@ -1178,7 +1179,7 @@ function useCaseDaqiaoGuose(a: SkillUseCaseArgs): { error: string } | void {
     if (!card) return { error: '找不到该牌' }
     if (card.suit !== CardSuit.DIAMOND) return { error: '须为♦牌' }
     const target = targets[0]
-    if (target.abolishedJudgeZone) return { error: '目标的判定区已废除（雄乱）' }
+    if (target.abolishedJudgeZone) return { error: `目标的判定区已废除（${judgeZoneAbolishedSkillLabel(target)}）` }
     if (target.judgeZone.some(c => c.name === TrickCardName.OVERINDULGENCE)) return { error: '目标已有乐不思蜀' }
     const removedCard = detachCardFromHandOrEquip(state, general, cardIds[0])
     if ('error' in removedCard) return removedCard
@@ -1408,6 +1409,7 @@ function useCaseXunyouZuQice(a: SkillUseCaseArgs): { error: string } | void {
         context: {
             skillId: 'xunyou_zu_qice',
             xunyou_qice_targetIndices: data.targetIndices ?? [],
+            xunyou_qice_costIds: zqCost.map(c => c.id),
             ...(typeof data.extra?.qiceTrick === 'string' ? { xunyou_qice_trick: data.extra.qiceTrick } : {}),
         },
     })
@@ -1873,6 +1875,7 @@ function useCaseZhangxiuXiongluan(a: SkillUseCaseArgs): { error: string } | void
         triggerNishou(state, general, eq)
     }
     general.abolishedJudgeZone = true
+    general.abolishedJudgeZoneSource = '雄乱'
     general.abolishedSlots = [...new Set([...(general.abolishedSlots ?? []), ...Object.values(EquipSlot)])]
     general.xiongluanTarget = state.generals.indexOf(xlTarget)
     general.xiongluanTurn = state.turnSerial
@@ -2007,10 +2010,10 @@ function useCaseMizhuZiyuan(a: SkillUseCaseArgs): { error: string } | void {
     markUsed('mizhu_ziyuan')
     addLog(state, `【${name}】发动【资援】，选择【${getGeneralName(zyTarget)}】`)
     askPickCard(state, general, 'mizhu_ziyuan', '资援',
-        '选择任意张点数之和为13的牌交给该角色', {
+        '选择若干张点数之和为13的牌交给该角色（至少一张）', {
         count: general.hand.length,
         mode: 'give',
-        extra: { mizhu_ziyuan_targetIndex: state.generals.indexOf(zyTarget) },
+        extra: { minCount: 1, mizhu_ziyuan_targetIndex: state.generals.indexOf(zyTarget) },
     })
     return
 }
@@ -2260,8 +2263,20 @@ export function handleUseSkillImpl(
         // ── 酒色（界董卓）：一张手牌或女性角色装备区的一张牌当【酒】
         case 'dongzhuo_jiuse':
             return useCaseDongzhuoJiuse(caseArgs)
-        // ── 火计（卧龙诸葛）：红色手牌当【火攻】
+        // ── 酒诗（界曹植 / SP曹髦授予）：出牌阶段正面朝上时翻面，视为使用一张【酒】
+        case 'caozhi_jie_jiushi': {
+            if (!hasSkill(general, 'caozhi_jie_jiushi')) return { error: '你没有此技能' }
+            if (general.flipped) return { error: '你的武将牌背面朝上，不能发动【酒诗】' }
+            if (huanshiWineBlocked(general)) return { error: '【还施】：只能在濒死时使用【酒】' }
+            if (!wineUsableThisTurn(state, general)) return { error: '本阶段已饮过酒' }
+            flipGeneral(state, general, '酒诗')
+            drinkVirtualWine(state, general)
+            addLog(state, `【${name}】发动【酒诗】，翻面视为使用一张【酒】，下一张【杀】伤害+1`)
+            return
+        }
+        // ── 火计（卧龙诸葛/界卧龙诸葛）：红色手牌当【火攻】
         case 'wolong_huoji':
+        case 'wolong_jie_huoji':
             return useCaseWolongHuoji(caseArgs)
         // ── 晖云（胡班）：一张牌当【火攻】使用
         case 'huban_huiyun':
@@ -2782,6 +2797,8 @@ export function triggerJianyuanChenya(state: GameState, skillUser: GeneralInstan
     const def = getSkillDefById(skillId)
     const isActive = !!def && (def.type === SkillType.ACTIVE || def.trigger === SkillTrigger.ACTIVE)
     if (!isActive) return
+    // 只响应“出牌阶段限一次”的技能，而不是任意主动技（如限定技/阶段不限次技能）
+    if (!(def?.description ?? '').includes('出牌阶段限一次')) return
     const userIdx = indexOfGeneral(state, skillUser)
     if (userIdx < 0) return
     const wanghun_zu_chenya_nameLength = skillUser.hand.length

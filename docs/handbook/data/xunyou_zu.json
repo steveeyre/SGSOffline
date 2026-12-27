@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "099f71f2bc422299cc0f944e2501cd6d707f7b05527a96f50719ff2a1d32d8fa",
+  "sourceHash": "31d75e84e1b0fe9376ee514d7406a040e8f3067c23c50576f109d289d0640111",
   "group": {
     "id": "xunyou_zu",
     "name": "族荀攸",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "aab240f76d93b56d5a92d7e3567a4d065b05964687d19a1d7c27f0b50e408b61",
+      "sourceHash": "2926a5451cf1aeec360d4ee7ad3948d1812f7991cd2f16640a3d81bc9c1d18ec",
       "general": {
         "id": "xunyou_zu",
         "name": "族荀攸",
@@ -89,7 +89,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -110,7 +110,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2b.ts",
-                "count": 4
+                "count": 5
               },
               {
                 "file": "checks/engine/_legal-check.ts",
@@ -127,7 +127,7 @@
       "generalRefs": {
         "implRefs": 5,
         "aiRefs": 0,
-        "checkRefs": 9,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -150,11 +150,11 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 3
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-skills-2b.ts",
-            "count": 4
+            "count": 8
           },
           {
             "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
@@ -334,7 +334,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -355,7 +355,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2b.ts",
-                "count": 4
+                "count": 5
               },
               {
                 "file": "checks/engine/_legal-check.ts",
@@ -469,37 +469,57 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "转化优先级",
-      "skill": "百出",
-      "text": "「百出」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "智可及愚不可及——族荀攸百出/奇策解析（站点：TapTap）",
+      "source": "https://www.taptap.cn/moment/629115742234609897",
+      "rules": [
+        "百出：使用牌结算结束后，此牌花色和类别组合为你首次使用则记录一个普通锦囊牌名；不为首次使用则本轮视为拥有奇策；牌名已被记录过，摸一张牌或回复1点体力。",
+        "转化优先级·百出：12种花色+类别组合（4花色×3类别）决定记录；优先记录牌堆数量多的无懈、过拆、顺手、无中、铁锁，保证后续运营拉开牌差。",
+        "拿到奇策后，用全部手牌奇策一张非伤害锦囊（无中、顺手、过拆、铁锁、五谷），配合蹈节可全部回收；奇策出牌阶段限一次。",
+        "补牌分配·百出：使用已记录牌名的牌时摸牌或回血，未受伤只能摸牌；摸到的牌优先留防御和高数量锦囊。",
+        "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；3血将，残局优先选失去锁定技保血线。"
+      ],
+      "covers": [
+        "转化优先级·百出",
+        "补牌分配·百出",
+        "卖血安全线·蹈节"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "百出",
-      "text": "「百出」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "卖血安全线",
-      "skill": "蹈节",
-      "text": "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
+      "title": "族荀攸：深密绝谟，慨然入幕（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/opus/867120254618173458",
+      "rules": [
+        "百出使用牌包括回合内外吃桃喝酒出杀、用装备锦囊、回合外出闪、濒死出桃、无懈；不包括决斗拼杀、南蛮万箭响应的杀闪。",
+        "记录组合优先选非伤害锦囊，方便后续奇策配合蹈节回收；奇策全部手牌转化后不留冗余牌，摸牌回血按场面取舍。"
+      ],
+      "covers": [
+        "转化优先级·百出",
+        "补牌分配·百出"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「百出」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-    "「百出」补牌后的资源分配：优先给谁、自己留多少防御？",
-    "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  "guideRules": [
+    "百出：使用牌结算结束后，此牌花色和类别组合为你首次使用则记录一个普通锦囊牌名；不为首次使用则本轮视为拥有奇策；牌名已被记录过，摸一张牌或回复1点体力。",
+    "转化优先级·百出：12种花色+类别组合（4花色×3类别）决定记录；优先记录牌堆数量多的无懈、过拆、顺手、无中、铁锁，保证后续运营拉开牌差。",
+    "拿到奇策后，用全部手牌奇策一张非伤害锦囊（无中、顺手、过拆、铁锁、五谷），配合蹈节可全部回收；奇策出牌阶段限一次。",
+    "补牌分配·百出：使用已记录牌名的牌时摸牌或回血，未受伤只能摸牌；摸到的牌优先留防御和高数量锦囊。",
+    "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；3血将，残局优先选失去锁定技保血线。",
+    "百出使用牌包括回合内外吃桃喝酒出杀、用装备锦囊、回合外出闪、濒死出桃、无懈；不包括决斗拼杀、南蛮万箭响应的杀闪。",
+    "记录组合优先选非伤害锦囊，方便后续奇策配合蹈节回收；奇策全部手牌转化后不留冗余牌，摸牌回血按场面取舍。"
   ],
+  "guideSources": [
+    {
+      "title": "智可及愚不可及——族荀攸百出/奇策解析（站点：TapTap）",
+      "source": "https://www.taptap.cn/moment/629115742234609897"
+    },
+    {
+      "title": "族荀攸：深密绝谟，慨然入幕（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/opus/867120254618173458"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -539,7 +559,36 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "智可及愚不可及——族荀攸百出/奇策解析（站点：TapTap）",
+        "source": "https://www.taptap.cn/moment/629115742234609897",
+        "rules": [
+          "百出：使用牌结算结束后，此牌花色和类别组合为你首次使用则记录一个普通锦囊牌名；不为首次使用则本轮视为拥有奇策；牌名已被记录过，摸一张牌或回复1点体力。",
+          "转化优先级·百出：12种花色+类别组合（4花色×3类别）决定记录；优先记录牌堆数量多的无懈、过拆、顺手、无中、铁锁，保证后续运营拉开牌差。",
+          "拿到奇策后，用全部手牌奇策一张非伤害锦囊（无中、顺手、过拆、铁锁、五谷），配合蹈节可全部回收；奇策出牌阶段限一次。",
+          "补牌分配·百出：使用已记录牌名的牌时摸牌或回血，未受伤只能摸牌；摸到的牌优先留防御和高数量锦囊。",
+          "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；3血将，残局优先选失去锁定技保血线。"
+        ],
+        "covers": [
+          "转化优先级·百出",
+          "补牌分配·百出",
+          "卖血安全线·蹈节"
+        ]
+      },
+      {
+        "title": "族荀攸：深密绝谟，慨然入幕（站点：哔哩哔哩）",
+        "source": "https://www.bilibili.com/opus/867120254618173458",
+        "rules": [
+          "百出使用牌包括回合内外吃桃喝酒出杀、用装备锦囊、回合外出闪、濒死出桃、无懈；不包括决斗拼杀、南蛮万箭响应的杀闪。",
+          "记录组合优先选非伤害锦囊，方便后续奇策配合蹈节回收；奇策全部手牌转化后不留冗余牌，摸牌回血按场面取舍。"
+        ],
+        "covers": [
+          "转化优先级·百出",
+          "补牌分配·百出"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

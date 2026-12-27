@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fe2d88713b63d861aad2c3d39ed8fd78894ba7bd521b27b419c909b930ca1bdd",
+  "sourceHash": "af78f0084d7ee1463f83d1e1a3e476f6c01301bd84fecde18f3672273d52e9b1",
   "group": {
     "id": "liufeng_jie",
     "name": "界刘封",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b14340fb525df3b0e6183d55e2d88cbe9886e2e11395f577e15c19758210a83f",
+      "sourceHash": "4cc68b5c391739a9360db4bcf6b231f7224910e14ed20e99443b50491055126f",
       "general": {
         "id": "liufeng_jie",
         "name": "界刘封",
@@ -121,7 +121,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 6,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -159,6 +159,10 @@
               {
                 "file": "checks/engine/_checks-skills-2b.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -412,7 +416,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 6,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -450,6 +454,10 @@
               {
                 "file": "checks/engine/_checks-skills-2b.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -543,37 +551,66 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "转化优先级",
-      "skill": "陷嗣",
-      "text": "「陷嗣」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "界刘封技能浅析丨孟达巧施连环计，刘封误上断头台（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=2442206",
+      "rules": [
+        "陷嗣转化优先级：准备阶段将至多两名角色的各一张牌置于武将牌上称为“逆”；优先拿敌方武器、防具与关键手牌，判定区的牌不能拿；可一名角色拿两张，也可两名各一张。逆为明牌，会被敌人凑两张当杀打你，残局注意逆的数量。",
+        "侵凌使用时机：每回合限一次，需要使用【杀】时弃一张牌转化；此杀造成伤害则摸一张牌，没打中则把弃置的牌置为“逆”，等于不断杀但多给敌人一张逆；侵凌转化的杀计入回合内杀次数，已出过真杀后注意次数上限。",
+        "侵凌转化优先级：优先弃冗余小牌、冗余装备；转化出的杀为无色杀，可无视仁王盾；不要把关键手牌或防御牌当素材弃掉。"
+      ],
+      "covers": [
+        "转化优先级·陷嗣",
+        "使用时机·侵凌",
+        "转化优先级·侵凌"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "使用时机",
-      "skill": "侵凌",
-      "text": "「侵凌」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
+      "title": "《三国杀OL互通版》角色攻略：界刘封技能浅析（站点：高手游）",
+      "source": "https://www.gaoshouyou.com/zhuanqu/995550.html",
+      "rules": [
+        "陷嗣连续执行两次放牌效果，可先点一名角色一张牌再点取消，或再点第二名角色；对牌的破坏力集中在拆敌方进攻装备，限制其攻击范围。"
+      ],
+      "covers": [
+        "转化优先级·陷嗣",
+        "转化优先级·侵凌"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "转化优先级",
-      "skill": "侵凌",
-      "text": "「侵凌」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "界刘封武将体验分析（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2251703",
+      "rules": [
+        "侵凌保证不断杀，无色杀可过仁王盾；缺点是该杀计入次数，若本回合真杀已用完，侵凌也无法再打出第二刀，爆发回合先规划好出杀顺序。"
+      ],
+      "covers": [
+        "使用时机·侵凌"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「陷嗣」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-    "「侵凌」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-    "「侵凌」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  "guideRules": [
+    "陷嗣转化优先级：准备阶段将至多两名角色的各一张牌置于武将牌上称为“逆”；优先拿敌方武器、防具与关键手牌，判定区的牌不能拿；可一名角色拿两张，也可两名各一张。逆为明牌，会被敌人凑两张当杀打你，残局注意逆的数量。",
+    "侵凌使用时机：每回合限一次，需要使用【杀】时弃一张牌转化；此杀造成伤害则摸一张牌，没打中则把弃置的牌置为“逆”，等于不断杀但多给敌人一张逆；侵凌转化的杀计入回合内杀次数，已出过真杀后注意次数上限。",
+    "侵凌转化优先级：优先弃冗余小牌、冗余装备；转化出的杀为无色杀，可无视仁王盾；不要把关键手牌或防御牌当素材弃掉。",
+    "陷嗣连续执行两次放牌效果，可先点一名角色一张牌再点取消，或再点第二名角色；对牌的破坏力集中在拆敌方进攻装备，限制其攻击范围。",
+    "侵凌保证不断杀，无色杀可过仁王盾；缺点是该杀计入次数，若本回合真杀已用完，侵凌也无法再打出第二刀，爆发回合先规划好出杀顺序。"
   ],
+  "guideSources": [
+    {
+      "title": "界刘封技能浅析丨孟达巧施连环计，刘封误上断头台（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=2442206"
+    },
+    {
+      "title": "《三国杀OL互通版》角色攻略：界刘封技能浅析（站点：高手游）",
+      "source": "https://www.gaoshouyou.com/zhuanqu/995550.html"
+    },
+    {
+      "title": "界刘封武将体验分析（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2251703"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -612,7 +649,43 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "界刘封技能浅析丨孟达巧施连环计，刘封误上断头台（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=2442206",
+        "rules": [
+          "陷嗣转化优先级：准备阶段将至多两名角色的各一张牌置于武将牌上称为“逆”；优先拿敌方武器、防具与关键手牌，判定区的牌不能拿；可一名角色拿两张，也可两名各一张。逆为明牌，会被敌人凑两张当杀打你，残局注意逆的数量。",
+          "侵凌使用时机：每回合限一次，需要使用【杀】时弃一张牌转化；此杀造成伤害则摸一张牌，没打中则把弃置的牌置为“逆”，等于不断杀但多给敌人一张逆；侵凌转化的杀计入回合内杀次数，已出过真杀后注意次数上限。",
+          "侵凌转化优先级：优先弃冗余小牌、冗余装备；转化出的杀为无色杀，可无视仁王盾；不要把关键手牌或防御牌当素材弃掉。"
+        ],
+        "covers": [
+          "转化优先级·陷嗣",
+          "使用时机·侵凌",
+          "转化优先级·侵凌"
+        ]
+      },
+      {
+        "title": "《三国杀OL互通版》角色攻略：界刘封技能浅析（站点：高手游）",
+        "source": "https://www.gaoshouyou.com/zhuanqu/995550.html",
+        "rules": [
+          "陷嗣连续执行两次放牌效果，可先点一名角色一张牌再点取消，或再点第二名角色；对牌的破坏力集中在拆敌方进攻装备，限制其攻击范围。"
+        ],
+        "covers": [
+          "转化优先级·陷嗣",
+          "转化优先级·侵凌"
+        ]
+      },
+      {
+        "title": "界刘封武将体验分析（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2251703",
+        "rules": [
+          "侵凌保证不断杀，无色杀可过仁王盾；缺点是该杀计入次数，若本回合真杀已用完，侵凌也无法再打出第二刀，爆发回合先规划好出杀顺序。"
+        ],
+        "covers": [
+          "使用时机·侵凌"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -7,12 +7,12 @@
  */
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
-import { cardFullName, hasBaguaArmor, isStabSlash } from '../card-utils'
+import { cardFullName, hasBaguaArmor, isSlashCard, isStabSlash } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { noteDecline } from '../public-events'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
-import { currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
+import { anranCardBlocked, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
 import { wanshaSpConvertsCard } from './jiaxu-sp-skills'
 import { zhaoyunMouLongdanCan } from './zhaoyun-mou-skills'
 import { armorDisabledByWuqian } from './lvbu-shen-skills'
@@ -20,6 +20,7 @@ import { yujinBlocks } from './luxun-shan-skills'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { maybeTriggerLeiji, performSkillJudge } from './judge'
+import { takeShengmoCardForResponse } from './shengmo-utils'
 
 /** 闪响应用到的 index.ts 私有函数 */
 export interface DodgeResponseDeps {
@@ -120,6 +121,13 @@ export function handleDodgeResponse(
     const ctx = pendingCtx<Required<Pick<PendingContext, 'attackerGeneralIndex' | 'dodgesReceived' | 'requiredDodges'>>>(pending)
     const attacker = ctx.attackerGeneralIndex >= 0 ? state.generals[ctx.attackerGeneralIndex] : null
     const action = data.action as string | undefined
+    // 岸然牌：本回合使用的下一张牌不能为「岸然」牌（含响应入口）
+    if (data.cardId) {
+        const handCard = targetGeneral.hand.find(c => c.id === data.cardId)
+        if (handCard && anranCardBlocked(state, handCard)) {
+            return { error: '【岸然】：这张牌本回合不能使用' }
+        }
+    }
     // 此【杀】不能被响应（伏骑/烈弓/诈降/天义）：只能放弃出【闪】
     if (ctx.unavoidable && (data.cardId || action)) {
         return { error: '此【杀】不能被【闪】响应' }
@@ -148,6 +156,20 @@ export function handleDodgeResponse(
                 }
             }
         }
+    }
+
+    // ── 剩墨（族王明山）：需要使用基本牌时，从本回合弃牌堆取牌，视为使用【闪】
+    if (action === 'shengmo') {
+        const sm = takeShengmoCardForResponse(state, targetGeneral, data.cardId, BasicCardName.DODGE)
+        if ('error' in sm) return sm
+        if (!sm.usable) return
+        ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
+        addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】视为使用【闪】（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
+        if (ctx.dodgesReceived >= ctx.requiredDodges) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】成功防御【杀】`)
+            handleDodgeSucceeded(state, targetGeneral, ctx)
+        }
+        return
     }
 
     // ── 镇胆①（闪赵云）：非基本手牌当【闪】打出
@@ -354,7 +376,7 @@ export function handleDodgeResponse(
         ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
         if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_shen_longhun')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
-        } else if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
+        } else if (card.name !== BasicCardName.DODGE && isSlashCard(card) && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
         } else if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_mou_longdan')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
@@ -372,7 +394,7 @@ export function handleDodgeResponse(
         noteExpansionCardUsed(state, targetGeneral, card, [], undefined, false)
         deps.markPlayedBasic(targetGeneral, card, BasicCardName.DODGE, state)
         // 冲阵（SP赵云）：以【龙胆】将【杀】当【闪】打出后
-        if (card.name === BasicCardName.ATTACK) {
+        if (isSlashCard(card)) {
             deps.triggerChongzhen(state, targetGeneral, card, ctx.attackerGeneralIndex)
         }
         // 雷击（张角）：使用【闪】选择目标后
@@ -633,7 +655,7 @@ function handleDodgeFailed(
 
 export function isCardUsableAsDodge(general: GeneralInstance, card: Card): boolean {
     if (card.name === BasicCardName.DODGE) return true
-    if (hasSkill(general, 'zhaoyun_longdan') && card.name === BasicCardName.ATTACK) return true
+    if (hasSkill(general, 'zhaoyun_longdan') && isSlashCard(card)) return true
     if (zhaoyunMouLongdanCan(general, card, BasicCardName.DODGE)) return true
     if (hasSkill(general, 'zhenji_qingguo') && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)) return true
     if (hasSkill(general, 'zhaoyun_shen_longhun') && card.suit === CardSuit.CLUB) return true
@@ -649,4 +671,30 @@ export function markJianENegate(state: GameState, general: GeneralInstance): voi
     if (!hasSkill(general, 'lukai_jiane') || general.jianEImmuneThisTurn === true) return
     general.jianEImmuneThisTurn = true
     addLog(state, `【${getGeneralName(general)}】发动【謇谔】，本回合不能再成为所有角色使用牌的目标`)
+}
+
+/**
+ * 剑道③（王越）：目标选择“不能响应此【杀】”时，把其【闪】响应直接按未闪中结算。
+ * 需先把对应【闪】询问移到队首，handleDodgeFailed 内部会自行 shift 掉它。
+ */
+export function resolveWangyueSlashNoDodge(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    attackerIndex: number,
+    card: Card,
+): boolean {
+    const targetIdx = state.generals.indexOf(targetGeneral)
+    const idx = state.pendingResponseQueue.findIndex(p =>
+        p.type === ResponseType.DODGE
+        && p.targetGeneralIndex === targetIdx
+        && pendingCtx(p).attackCard?.id === card.id,
+    )
+    if (idx < 0) return false
+    const [pending] = state.pendingResponseQueue.splice(idx, 1)
+    state.pendingResponseQueue.unshift(pending)
+    handleDodgeFailed(state, targetGeneral, {
+        attackerGeneralIndex: attackerIndex,
+        attackCard: card,
+    })
+    return true
 }

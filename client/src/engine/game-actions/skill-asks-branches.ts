@@ -559,8 +559,8 @@ export const chooseJinjinName: ResponseHandler = (state, general, pending, data)
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: 'xizhicai_mou_jinjin_pick', skillName: '金烬',
-            description: `移出本回合弃牌堆中任意张不同花色的牌（至多${maxPicks}张）`,
-            count: 1, minCount: 1, maxPicks, mode: 'discard',
+            description: `移出本回合弃牌堆中任意张不同花色的牌（至少一张，至多${maxPicks}张）`,
+            count: maxPicks, minCount: 1, maxPicks, mode: 'discard',
             candidateCardIds: pool.map(c => c.id),
             xizhicai_mou_jinjin_name: name,
         },
@@ -1297,7 +1297,7 @@ export const pickXianyingDiscard: ResponseHandler = (state, general, pending, da
 /** 贤膺：该牌于回合结束时是否还能被“视为使用” */
 function xianyingCardUsable(state: GameState, general: GeneralInstance, card: Card): boolean {
     if (card.category === CardCategory.BASIC) {
-        if (card.name === BasicCardName.ATTACK) {
+        if (isSlashLikeCard(card)) {
             return virtualSlashTargetIndices(state, general)
                 .some(i => getAttackRange(general, state.generals[i], state.generals).inRange)
         }
@@ -1420,7 +1420,7 @@ export const confirmXianyingEnd: ResponseHandler = (state, general, pending, dat
         continueXianyingEnd(state, general)
         return
     }
-    if (card.category === CardCategory.BASIC && card.name === BasicCardName.ATTACK) {
+    if (card.category === CardCategory.BASIC && isSlashLikeCard(card)) {
         const candidates = virtualSlashTargetIndices(state, general)
             .filter(i => getAttackRange(general, state.generals[i], state.generals).inRange)
         if (candidates.length === 0) {

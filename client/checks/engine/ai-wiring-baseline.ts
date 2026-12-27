@@ -141,10 +141,11 @@ export const PROBED_GENERALS: readonly string[] = [
     'shixie',
     'guojia_sp',
     'caojie_jie', 'chentai', 'dongyuan', 'huangyueying_mou', 'masu_mou', 'sunluyu_sp', 'zhangchangpu',
+    'zhangte', 'pangtong_mou', 'wangyue', 'wangcan',
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 275
+export const POOL_ACTIVE_SKILLS = 279
 
 /**
  * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。
@@ -159,7 +160,7 @@ export const POOL_ACTIVE_SKILLS = 275
  * 新增零触发直接写进这个数组，门禁会要求补分诊。
  */
 export const ZERO_TRIGGER: readonly string[] = [
-    'caojie_jie_huimin', 'chentai_jiuxian',
+    'caojie_jie_huimin', 'chentai_jiuxian', 'zhangte_liangzi',
 ]
 
 /**
@@ -174,5 +175,6 @@ export const ZERO_TRIGGER: readonly string[] = [
 export const ZERO_TRIGGER_TRIAGE: Readonly<Record<string, string>> = {
     caojie_jie_huimin: '低频（4 局复核 0 次，待复跑）', // 界曹节【惠民】
     chentai_jiuxian: '低频（4 局复核 0 次，待复跑）', // 陈泰【救陷】
+    zhangte_liangzi: '低频（2 局复核 0 次，待复跑）', // 张特【量资】
 }
 

@@ -20,7 +20,8 @@ registerDamageAftershock('afterDamageAliveCard', 10, ({ state, attacker, target,
     attacker.xianzhuDiscardCardId = undefined
     const xzCard = state.discard.find(c => c.id === xzCardId)
     if (!xzCard) return
-    state.pendingResponseQueue.push({
+    // 此【杀】造成伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(attacker),
         context: {

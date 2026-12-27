@@ -111,6 +111,13 @@ export function handleSkillActivateConfirm(
         return
     }
     if (action === "decline" || (!action && !data.cardId)) {
+        // 升级后的复难：放弃令其获得你使用的牌，但「获得其响应牌」仍结算
+        if (ctx.skillId === 'xuezong_funan' && ctx.xuezong_funan_upgraded) {
+            state.pendingResponseQueue.shift()
+            resolveFunan(state, targetGeneral, (ctx.xuezong_funan_responderIndex as number) ?? -1,
+                (ctx.xuezong_funan_responseCardId as string) ?? '', false)
+            return
+        }
         // 奋威（界甘宁）：多步选择中「结束」＝停止继续判无效，其余目标仍要补一次结算
         if (ctx.skillId === "ganning_jie_fenwei"
             && ((ctx.ganning_jie_fenwei_negated as number[] | undefined) ?? []).length > 0) {

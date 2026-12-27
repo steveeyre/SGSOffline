@@ -57,7 +57,13 @@ console.log('[突袭：获得牌后发动，弃牌数决定偷牌人数]')
     check('突袭：确认后进入置入弃牌堆的选牌', !!findPending(s, 'zhangliao_mou_tuxi_pick'), queue(s))
     check('突袭：候选只含本次获得的牌',
         JSON.stringify(pendingCtx(findPending(s, 'zhangliao_mou_tuxi_pick')!).candidateCardIds) === JSON.stringify(['g1']))
-
+    check('突袭：置入弃牌堆须为若干张≥1（询问 minCount=1）',
+        Number((findPending(s, 'zhangliao_mou_tuxi_pick')?.context as any)?.minCount) === 1,
+        (findPending(s, 'zhangliao_mou_tuxi_pick')?.context as any)?.minCount)
+    const tpZero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('突袭：置入 0 张被拒绝且询问保留',
+        !!tpZero && 'error' in tpZero && !!findPending(s, 'zhangliao_mou_tuxi_pick'),
+        { res: tpZero, q: queue(s) })
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['g1'] } as any)
     const targetCtx = findPending(s, 'zhangliao_mou_tuxi_target')
     check('突袭：弃1张后选择至多1名目标', !!targetCtx && targetCtx.context.maxPicks === 1, queue(s))

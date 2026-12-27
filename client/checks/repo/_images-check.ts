@@ -5,7 +5,7 @@
  * 长期没人发现；映射写错文件名则更隐蔽——`liushan_jie.webp` 在 jpg→webp 那次改名后
  * 就不存在了，界刘禅一直没图，直到逐条核对才暴露。
  */
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { BasicCardName, CardSuit, EquipmentCardName, TrickCardName } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
@@ -119,5 +119,28 @@ if (existsSync(cardDir)) {
 }
 
 console.log(`\n原画映射 ${entries.length} 条，目录文件 ${files.size} 个`)
+
+// ── 对局/选将界面引用的 OL UI 素材 ──
+// public/image/ui/sgsol 曾按“冗余参考素材”整目录清理，但源码仍在引用其中的装备类型图标、
+// 判定图标、座位底板等，导致对局里成片破图。这里按源码里的实际引用逐条核对文件存在，
+// 以后清理素材时再误删会直接红。
+function collectFiles(root: string, re: RegExp): string[] {
+    const out: string[] = []
+    for (const ent of readdirSync(root, { withFileTypes: true })) {
+        const p = join(root, ent.name)
+        if (ent.isDirectory()) out.push(...collectFiles(p, re))
+        else if (re.test(ent.name)) out.push(p)
+    }
+    return out
+}
+const uiRefs = new Set<string>()
+for (const file of collectFiles(join(process.cwd(), 'src'), /\.(?:tsx?|css)$/)) {
+    const text = readFileSync(file, 'utf8')
+    for (const m of text.matchAll(/\/image\/ui\/sgsol\/[A-Za-z0-9_./-]+\.(?:png|jpe?g|webp|gif|svg)/g)) uiRefs.add(m[0])
+}
+const missingUiRefs = [...uiRefs].sort().filter((ref) => !existsSync(join(process.cwd(), 'public', ref)))
+check('源码引用的 OL UI 素材（/image/ui/sgsol）都存在', missingUiRefs.length === 0, missingUiRefs)
+console.log(`OL UI 引用 ${uiRefs.size} 条`)
+
 finishChecks('原画资源检查')
 

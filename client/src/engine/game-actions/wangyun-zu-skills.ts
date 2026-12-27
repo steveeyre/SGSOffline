@@ -9,15 +9,16 @@ import {
     ResponseType, TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
-import { cardDisplayName, cardFullName, cardNameOf } from '../card-utils'
+import { cardDisplayName, cardFullName, cardNameOf, isBlackCard } from '../card-utils'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { pendingCtx } from '../pending-context'
 import {
-    clearCentralMark, currentPhaseKey, currentRound, detachCardFromHandOrEquip, generalAttackRange, getCentralCards, hasCardInArea,
-    hasSkill, indexOfGeneral, isLimitedSkillSpent, markCentralCard, sameClan,
+    clearCentralMark, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, generalAttackRange, getCentralCards, hasCardInArea,
+    hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, markCentralCard, sameClan,
 } from './base'
 import { askSkill, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -26,6 +27,7 @@ import { POKER_CATEGORY_NAMES, pokerCategory, pokerCategoryName } from './calc-p
 export interface WangyunZuDeps {
     handleBasicCard: (...args: any[]) => any
     handleTrickCard: (...args: any[]) => any
+    dispatchCardUse: (...args: any[]) => any
     useVirtualSlash: (...args: any[]) => any
     putDelayedTrickAs: (...args: any[]) => any
     askPickCard: (...args: any[]) => any
@@ -51,7 +53,7 @@ export function slashInDiscardThisTurn(state: GameState): number {
 // 族王允
 // ─────────────────────────────────────────────────────────────
 
-/** 解悬（族王允）：转换技 + 限定技，红牌当【顺手牵羊】/黑牌当【过河拆桥】 */
+/** 解悬（族王允）：转换技 + 限定技，红牌当【顺手牵羊】/黑牌当【过河拆桥】；可用手牌或装备区牌发动 */
 function runWangyunZuJiexuan(
     state: GameState,
     general: GeneralInstance,
@@ -60,24 +62,63 @@ function runWangyunZuJiexuan(
     if (!hasSkill(general, 'wangyun_zu_jiexuan')) return { error: '你没有此技能' }
     if (isLimitedSkillSpent(general, 'wangyun_zu_jiexuan')) return { error: '此限定技已使用' }
     const yang = general.jiexuanYang !== false
-    const card = general.hand.find(c => c.id === (data.cardIds ?? [])[0])
-    if (!card) return { error: '请选择一张手牌' }
+    const cardId = (data.cardIds ?? [])[0]
+    const handCard = general.hand.find(c => c.id === cardId)
+    const equipEntry = handCard ? undefined
+        : Object.entries(general.equip).find(([, c]) => c?.id === cardId) as [string, Card] | undefined
+    const card = handCard ?? equipEntry?.[1]
+    if (!card) return { error: '请选择一张手牌或装备区的牌' }
     if (yang && !isRed(card)) return { error: '【解悬】阳：需要一张红色牌' }
     if (!yang && !isBlack(card)) return { error: '【解悬】阴：需要一张黑色牌' }
     const targetIdx = (data.targetIndices ?? [])[0]
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
-    general.usedLimitedSkills.push('wangyun_zu_jiexuan')
-    general.jiexuanYang = !yang
-    const idx = general.hand.indexOf(card)
+    // 顺手牵羊：距离 1 以内；黑色锦囊被帷幕挡；过河拆桥需要目标区域有牌；顺手需要目标有牌
+    if (yang && getAttackRange(general, target, state.generals).distance > 1) {
+        return { error: '【解悬】的【顺手牵羊】只能对距离1以内的角色使用' }
+    }
+    if (!yang && hasWeimu(target)) {
+        return { error: `【解悬】的黑色【过河拆桥】对【${getGeneralName(target)}】的【帷幕】无效` }
+    }
+    if (!hasCardInArea(target)) {
+        return { error: `【${getGeneralName(target)}】没有可处理的牌` }
+    }
     const converted: Card = {
         ...card,
         name: yang ? TrickCardName.STEAL : TrickCardName.DISMANTLE,
         category: CardCategory.TRICK,
         trickType: TrickType.INSTANT,
     }
+    let source: { kind: 'hand'; idx: number } | { kind: 'equip'; slot: string } | undefined
+    if (handCard) {
+        source = { kind: 'hand', idx: general.hand.indexOf(handCard) }
+    } else if (equipEntry) {
+        const removed = detachCardFromHandOrEquip(state, general, card.id)
+        if ('error' in removed) return removed
+        source = { kind: 'equip', slot: equipEntry[0] }
+    }
+    if (!source) return { error: '找不到要使用的牌' }
     addLog(state, `【${getGeneralName(general)}】【解悬】将${cardFullName(card)}当【${yang ? '顺手牵羊' : '过河拆桥'}】使用`)
-    return deps.handleTrickCard(state, general, converted, idx, [target], undefined)
+    const outcome = deps.dispatchCardUse(state, general, converted, source.kind === 'hand' ? source.idx : -1, [target], {
+        __usedFromNonHand: source.kind === 'equip',
+    })
+    if (outcome && 'error' in outcome) {
+        // 失败回滚离区与装备位，避免白耗限定技/转换态
+        if (source.kind === 'equip') {
+            const slot = source.slot as keyof GeneralInstance['equip']
+            if (!general.equip[slot]) general.equip[slot] = card
+            const di = state.discard.findIndex(c => c.id === converted.id)
+            if (di >= 0) state.discard.splice(di, 1)
+        } else {
+            if (!general.hand.some(c => c.id === card.id)) general.hand.splice(Math.min(source.idx, general.hand.length), 0, card)
+            const di = state.discard.findIndex(c => c.id === converted.id)
+            if (di >= 0) state.discard.splice(di, 1)
+        }
+        return outcome
+    }
+    general.usedLimitedSkills.push('wangyun_zu_jiexuan')
+    general.jiexuanYang = !yang
+    return undefined
 }
 registerSkillHandler('wangyun_zu_jiexuan', runWangyunZuJiexuan)
 
@@ -121,11 +162,48 @@ const confirmWangyunZuMingjie: ResponseHandler = (state, general, pending, data)
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangyun_zu_mingjie_choice', confirmWangyunZuMingjie)
 
-/** 铭戒①：使用牌时额外选择被标记角色为目标（只对单目标牌生效） */
+function mingjieExtraTargetAllowed(state: GameState, user: GeneralInstance, extra: GeneralInstance, card?: Card): boolean {
+    if (extra === user) return false
+    if (!card) return true
+    if (card.category === CardCategory.BASIC && isSlashLikeCard(card)) {
+        if (kongchengBlocksTarget(extra)) return false
+        return getAttackRange(user, extra, state.generals).inRange
+    }
+    if (card.category === CardCategory.TRICK) {
+        // 黑色锦囊受帷幕限制
+        if (isBlackCard(card) && hasWeimu(extra)) return false
+        const name = String(card.name)
+        if (name === TrickCardName.STEAL) {
+            return getAttackRange(user, extra, state.generals).distance <= 1 && hasCardInArea(extra)
+        }
+        if (name === TrickCardName.DISMANTLE) return hasCardInArea(extra)
+        if (name === TrickCardName.DUEL) return !kongchengBlocksTarget(extra)
+        if (name === TrickCardName.FIRE_ATTACK) return extra.hand.length > 0
+        if (name === TrickCardName.BORROW_SWORD) return !!extra.equip.weapon
+        if (name === TrickCardName.SUPPLY_SHORTAGE) return getAttackRange(user, extra, state.generals).distance <= 1
+    }
+    return true
+}
+
+function mingjieReuseTargets(state: GameState, user: GeneralInstance, card: Card): number[] {
+    const name = String(card.name)
+    return state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, user)
+            && mingjieExtraTargetAllowed(state, user, g, card))
+        .filter(({ g }) => {
+            if (isSlashLikeCard(card) || name === TrickCardName.DUEL) return !kongchengBlocksTarget(g)
+            return true
+        })
+        .map(({ i }) => i)
+}
+
+/** 铭戒①：使用牌时额外选择被标记角色为目标（只对单目标牌生效，且仍受距离/帷幕/空城等限制） */
 export function maybeMingjieExtraTarget(
     state: GameState,
     user: GeneralInstance,
     targets: GeneralInstance[],
+    card?: Card,
 ): void {
     const idx = user.mingjieExtraIndex
     if (idx === undefined) return
@@ -136,11 +214,33 @@ export function maybeMingjieExtraTarget(
     }
     if (extra === user || targets.includes(extra)) return
     if (targets.length !== 1) return
+    if (!mingjieExtraTargetAllowed(state, user, extra, card)) return
     targets.push(extra)
     addLog(state, `【${getGeneralName(user)}】【铭戒】额外选择【${getGeneralName(extra)}】为目标`)
 }
 
-/** 铭戒②：被标记角色下个回合结束时，族王允可使用本回合进入弃牌堆的一张牌 */
+/** 铭戒②：被标记角色下个回合结束时，族王允可使用本回合进入弃牌堆的牌（可依次使用多张） */
+function mingjieReuseUsable(c: Card): boolean {
+    if (c.name === TrickCardName.NEGATE) return false
+    if (c.name === TrickCardName.BORROW_SWORD) return false // 需要两个目标，避免选择后无法完成结算
+    if (c.category === CardCategory.BASIC) {
+        return isSlashLikeCard(c) || c.name === BasicCardName.PEACH || c.name === BasicCardName.WINE
+    }
+    if (c.category === CardCategory.TRICK) return c.trickType === TrickType.INSTANT || c.trickType === TrickType.DELAYED
+    return c.category === CardCategory.EQUIPMENT
+}
+
+function askMingjieReuse(state: GameState, owner: GeneralInstance, usedIds: string[]): void {
+    const cands = getCentralCards(state).filter(c => mingjieReuseUsable(c) && !usedIds.includes(c.id))
+    if (cands.length === 0) return
+    deps.askPickCard(state, owner, 'wangyun_zu_mingjie_reuse', '铭戒',
+        '使用本回合使用过或被抵消的一张牌（可使用多张，结束请放弃）',
+        {
+            count: 1, mode: 'reuse', candidateCardIds: cands.map(c => c.id),
+            extra: { allowEquip: true, wangyun_zu_mingjie_usedIds: usedIds },
+        })
+}
+
 export function maybeMingjieEndUse(state: GameState, turnOwner: GeneralInstance): void {
     // 铭戒①：额外目标的时效是「其下个回合结束」，到点清掉，否则永久生效
     const turnIdx = state.generals.indexOf(turnOwner)
@@ -151,16 +251,12 @@ export function maybeMingjieEndUse(state: GameState, turnOwner: GeneralInstance)
         && g.mingjieTargetIndex === state.generals.indexOf(turnOwner))
     if (!owner) return
     owner.mingjieTargetIndex = undefined
-    const cands = getCentralCards(state).filter(c => c.name !== TrickCardName.NEGATE)
-    if (cands.length === 0) return
-    deps.askPickCard(state, owner, 'wangyun_zu_mingjie_reuse', '铭戒',
-        '使用本回合使用过或被抵消的一张牌',
-        { count: 1, mode: 'reuse', candidateCardIds: cands.map(c => c.id) })
+    askMingjieReuse(state, owner, [])
 }
 
 const MINGJIE_NEED_TARGET = new Set<string>([
     TrickCardName.STEAL, TrickCardName.DISMANTLE, TrickCardName.DUEL,
-    TrickCardName.FIRE_ATTACK, TrickCardName.BORROW_SWORD,
+    TrickCardName.FIRE_ATTACK,
     TrickCardName.OVERINDULGENCE, TrickCardName.SUPPLY_SHORTAGE,
 ])
 
@@ -169,20 +265,44 @@ const MINGJIE_NO_TARGET = new Set<string>([
     TrickCardName.BARBARIANS, TrickCardName.ARROWS, TrickCardName.IRON_CHAIN,
 ])
 
+/** 使用弃牌堆里的实体牌：先从弃牌堆取出，避免使用结算再 push 一份造成同 id 重复 */
+function dispatchMingjieCard(
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+): { error: string } | void {
+    const di = state.discard.findIndex(c => c.id === card.id)
+    if (di >= 0) state.discard.splice(di, 1)
+    clearCentralMark(card)
+    const outcome = deps.dispatchCardUse(state, general, card, -1, targets, { __usedFromNonHand: true })
+    if (outcome && 'error' in outcome) {
+        if (!state.discard.includes(card)) {
+            state.discard.push(card)
+            markCentralCard(state, card)
+        }
+        addLog(state, `【铭戒】使用${cardFullName(card)}未成立：${outcome.error}`)
+        return outcome
+    }
+    return undefined
+}
+
 const pickWangyunZuMingjie: ResponseHandler = (state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
+    const usedIds = ctx.wangyun_zu_mingjie_usedIds ?? []
+    const action = data.action as string | undefined
+    if (action === 'decline') return
     const id = (data.cardIds?.[0] ?? data.cardId) as string | undefined
     const card = id ? getCentralCards(state).find(c => c.id === id) : undefined
     if (!card) return
+    const nextUsed = [...usedIds, card.id]
     const name = String(card.name)
     if (isSlashLikeCard(card) || MINGJIE_NEED_TARGET.has(name)) {
-        const cands = state.generals
-            .map((g, i) => ({ g, i }))
-            .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, general)
-                && getAttackRange(general, g, state.generals).inRange)
-            .map(({ i }) => i)
+        const cands = mingjieReuseTargets(state, general, card)
         if (cands.length === 0) {
             addLog(state, `【${getGeneralName(general)}】【铭戒】没有可用目标，${cardFullName(card)}留在弃牌堆`)
+            askMingjieReuse(state, general, nextUsed)
             return
         }
         state.pendingResponseQueue.unshift({
@@ -194,21 +314,22 @@ const pickWangyunZuMingjie: ResponseHandler = (state, general, pending, data) =>
                 description: `为${cardFullName(card)}选择目标`,
                 candidateIndices: cands,
                 wangyun_zu_mingjie_cardId: card.id,
+                wangyun_zu_mingjie_usedIds: usedIds,
             },
         })
         return
     }
-    if (card.category === CardCategory.BASIC || MINGJIE_NO_TARGET.has(name)) {
-        const di = state.discard.indexOf(card)
-        if (di >= 0) state.discard.splice(di, 1)
-        clearCentralMark(card)
+    if (card.category === CardCategory.EQUIPMENT || card.category === CardCategory.BASIC
+        || MINGJIE_NO_TARGET.has(name)) {
         addLog(state, `【${getGeneralName(general)}】【铭戒】使用弃牌堆中的${cardFullName(card)}`)
-        if (card.category === CardCategory.BASIC) {
-            return deps.handleBasicCard(state, general, card, -1, [general])
-        }
-        return deps.handleTrickCard(state, general, { ...card }, -1, [], { __fromDiscard: true })
+        const targets = card.name === BasicCardName.PEACH || card.name === BasicCardName.WINE
+            ? [general] : []
+        const outcome = dispatchMingjieCard(state, general, card, targets)
+        if (!outcome) askMingjieReuse(state, general, nextUsed)
+        return
     }
     addLog(state, `【${getGeneralName(general)}】【铭戒】无法使用${cardFullName(card)}，放弃`)
+    askMingjieReuse(state, general, nextUsed)
 }
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wangyun_zu_mingjie_reuse', pickWangyunZuMingjie)
 
@@ -216,19 +337,16 @@ const pickWangyunZuMingjieTarget: ResponseHandler = (state, general, pending, da
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const cardId = ctx.wangyun_zu_mingjie_cardId
+    const usedIds = ctx.wangyun_zu_mingjie_usedIds ?? []
     const card = cardId ? getCentralCards(state).find(c => c.id === cardId) : undefined
     if (!card) return
     const targetIdx = data.targetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive) return
-    const di = state.discard.indexOf(card)
-    if (di >= 0) state.discard.splice(di, 1)
-    clearCentralMark(card)
     addLog(state, `【${getGeneralName(general)}】【铭戒】使用弃牌堆中的${cardFullName(card)}（目标【${getGeneralName(target)}】）`)
-    if (isSlashLikeCard(card)) {
-        return deps.useVirtualSlash(state, general, targetIdx!, { label: '【铭戒】' })
-    }
-    return deps.handleTrickCard(state, general, { ...card }, -1, [target], { __fromDiscard: true })
+    const outcome = dispatchMingjieCard(state, general, card, [target])
+    if (!outcome) askMingjieReuse(state, general, [...usedIds, card.id])
+    return outcome
 }
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangyun_zu_mingjie_reuse_target', pickWangyunZuMingjieTarget)
 

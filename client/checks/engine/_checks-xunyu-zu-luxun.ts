@@ -16,6 +16,7 @@ import { maybeCongfeng, maybeDinganNameUsed } from '../../src/engine/game-action
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { pendingCtx } from '../../src/engine/pending-context'
+import { pickFuningCards, pickFuningPlan } from '../../src/engine/general-playbook'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
@@ -272,6 +273,23 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     check('抚宁：每轮只发动一次', !findPending(s, 'xunyu_zu_funing'), queue(s))
 }
 
+{
+    // 抚宁门槛：已损失1体力且有1名角色受伤时，交给自己应拿 2 张同色牌，才能同时回血并补至上限
+    const s = build(['xunyu_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 4111)
+    const xz = s.generals[3]
+    xz.hp = 2
+    xz.maxHp = 3
+    xz.hand = [dodge('fn1', CardSuit.HEART), dodge('fn2', CardSuit.HEART)]
+    s.generals[0].hp = 3
+    s.generals[0].damageTakenThisTurn = 1
+    const plan = pickFuningPlan(s, 3)
+    check('抚宁 AI：已损失1且有1人受伤时同色牌拿 2 张',
+        plan?.targetIndex === 3 && plan.cardIds.length === 2 && plan.willHeal && plan.willRefill,
+        JSON.stringify(plan))
+    const picked = pickFuningCards(s, 3, 3, 1)
+    check('抚宁 AI：选牌同样按 2 张同色门槛', picked.length === 2, picked)
+}
+
 // ── ⑨：谄谀（摸体力值张牌后按点数最小手牌拼点，赢家换牌）────
 {
     const s = build(['luxun_sp', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 4110)
@@ -441,9 +459,11 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     negateWindowTimeout(s)
     const ask = findPending(s, 'xunyu_zu_daojie')
     check('蹈节：族荀彧的第一次普通锦囊结算后询问', !!ask, queue(s))
+    const daojieActions = ((pendingCtx(ask).options as any[]) ?? []).map(o => o.action)
     check('蹈节：选项含「失去1点体力」与「失去锁定技」',
-        ((pendingCtx(ask).options as any[]) ?? []).map(o => o.action).join() === 'loseHp,loseSkill',
-        ((pendingCtx(ask).options as any[]) ?? []).map(o => o.action))
+        daojieActions.includes('loseHp') && daojieActions.includes('loseSkill')
+        && pendingCtx(ask).daojieLockedSkillId === 'xunyu_zu_daojie',
+        daojieActions)
     check('蹈节：待响应里带着刚结算的锦囊牌 id',
         pendingCtx(ask).daojieCardId === 'st1', pendingCtx(ask).daojieCardId)
 

@@ -18,12 +18,11 @@ import { currentPhaseKey } from './game-actions/base'
 /** 说盟检查点对应的阶段，结算完据此回到该阶段的流程 */
 export type ShuomengResume = 'prep' | 'judge' | 'draw' | 'action' | 'discard' | 'end'
 
-/** 角色区域内的所有牌 id（手牌 / 装备区 / 判定区） */
+/** 角色拥有的牌 id（手牌 / 装备区）；判定区的牌不属于角色，离开判定区不算失去牌 */
 function areaCardIds(general: GeneralInstance): string[] {
     return [
         ...general.hand.map(c => c.id),
         ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
-        ...general.judgeZone.map(c => c.id),
     ]
 }
 

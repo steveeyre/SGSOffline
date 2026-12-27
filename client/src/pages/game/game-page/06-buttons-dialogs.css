@@ -569,7 +569,7 @@ html[data-fx="0"] .btn-skill.btn-skill-activating {
 
 .btn.btn-skill:disabled, .btn.btn-skill.btn-disabled {
     /* 保留的三国杀OL「选项条·禁用态」底图：不再只是滤镜压暗 */
-    background: url('/ui/sgsol/table/game__gamewindow/skill2025_option_disable.png') center / 100% 100% no-repeat;
+    background: url('/image/ui/sgsol/table/game__gamewindow/skill2025_option_disable.png') center / 100% 100% no-repeat;
     border-color: rgba(150, 136, 118, 0.35);
     color: rgba(232, 222, 204, 0.7);
     text-shadow: none;
@@ -879,6 +879,7 @@ html[data-fx="0"] .btn-skill.btn-skill-activating {
 
 .confirm-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
     padding: 14px 18px 18px;

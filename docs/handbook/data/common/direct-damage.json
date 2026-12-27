@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "aaa36c95a1ea396a818850e4152396ed6d2b1ac53d97a4e5b33d082ee21d22f8",
+  "sourceHash": "2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23",
   "id": "direct-damage",
   "title": "直伤",
   "summary": "技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。",
@@ -783,9 +783,9 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong",
-      "name": "谋庞统",
-      "file": "pangtong"
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
     },
     {
       "id": "pangtong_shen",
@@ -1418,6 +1418,11 @@
       "file": "zhangsong_jie"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxiu",
       "name": "张绣",
       "file": "zhangxiu"
@@ -1777,7 +1782,7 @@
     "mifang",
     "pangdegong",
     "panghong",
-    "pangtong",
+    "pangtong_jie",
     "pangtong_shen",
     "panjun",
     "pengyang",
@@ -1904,6 +1909,7 @@
     "zhangrang",
     "zhangrang_xing",
     "zhangsong_jie",
+    "zhangte",
     "zhangxiu",
     "zhangxiu_mou",
     "zhangyi",

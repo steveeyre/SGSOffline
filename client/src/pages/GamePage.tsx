@@ -27,9 +27,9 @@ import { ConfirmDialog, type ConfirmRequest } from '../components/ConfirmDialog'
 import { getAttackRange, getHandLimit } from '../engine/game-state'
 import { logReviewId } from '../engine/match-log'
 import { clearReviewQueue, copyText, getReviewQueue, pruneReviewQueue, pushReviewId } from '../engine/review'
-import { cardNameOf, suitSymbol, valueName } from '../engine/card-utils'
+import { cardNameOf, isSlashName, suitSymbol, valueName } from '../engine/card-utils'
 import { getGeneralById } from '../engine/generals'
-import { buildLocalBugReportMarkdown, exitLocalMatch, getCoachSuggestions, getLocalPace, getLocalState, getPoolStats, getRogueBattleStatus, isLocalMatchActive, type CoachSuggestion, type PoolStats } from '../engine/local-dispatch'
+import { buildLocalBugReportMarkdown, exitLocalMatch, getCoachSuggestions, getLocalPace, getLocalSeed, getLocalState, getPoolStats, getRogueBattleStatus, isLocalMatchActive, rematchLocalMatch, type CoachSuggestion, type PoolStats } from '../engine/local-dispatch'
 import { cardUseInfo, usableCardIds } from '../engine/legal-actions'
 import { pairBoardSeats } from '../modes/HappyPair/pair-match'
 import './GamePage.css'
@@ -47,7 +47,10 @@ import { condenseLogEntries, isMyFactionLogEntry, isEnemyLogEntry } from './game
 import { noteRender } from '../perf/render-count'
 import { ACTIVE_SKILLS_FOR, acquiredSkillDefs, panelSkillDefsOf, rennengSkillDefsFor, huangtianSkillDefsFor } from './game/skill-buttons'
 import { respondPromptAllowed } from './game/respond-prompt'
-import { discardNeedOf, equipSelectFilterOf, handCardMetricsOf, handSelectionLimitOf, sortHandCards } from './game/selectors'
+import {
+    arrangeHandCards, discardNeedOf, equipSelectFilterOf, fireAttackDiscardSuitOf, handCardMetricsOf, handConvertibleFilterOf,
+    handSelectionLimitOf, nextHandSortMode, type HandSortMode,
+} from './game/selectors'
 import { ArrangePanel } from './game/panels/arrange-panel'
 import { NegatePanel } from './game/panels/negate-panel'
 import { HandArea } from './game/hand-area'
@@ -56,7 +59,7 @@ import { roleLabelOf } from './game/view-card'
 import { EquipDock } from './game/equip-dock'
 import { ActionDock } from './game/dock/action-dock'
 import { AskBand } from './game/ask-band'
-import { PlayFeedList, usePlayFeed } from './game/play-feed'
+import { CenterPlayFeed } from './game/play-feed'
 import { boardTargetPromptOf } from './game/dock/board-target'
 import type { DockCtx } from './game/dock/context'
 import { ActionUnitPanel } from './game/panels/action-unit-panel'
@@ -79,6 +82,7 @@ import { generalHasSkillMaybe, generalIdHasSkill } from '../engine/skill-state'
 /** 只需要一名目标、且目标唯一时可以自动选中的牌（借刀杀人是两段目标，不在此列） */
 const SINGLE_TARGET_CARD_NAMES: string[] = [
     BasicCardName.ATTACK, BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH,
+    BasicCardName.ICE_SLASH, BasicCardName.ASSASSINATE,
     TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
     TrickCardName.FIRE_ATTACK, TrickCardName.OVERINDULGENCE, TrickCardName.SUPPLY_SHORTAGE,
 ]
@@ -125,6 +129,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const storeGameState = useGameStore((s) => s.gameState)
     const storeFaction = useGameStore((s) => s.myFaction)
     const isSpectator = useGameStore((s) => s.isSpectator)
+    const hotseat = useGameStore((s) => s.hotseat)
     const storeCardIds = useGameStore((s) => s.selectedCardIds)
     const storeTargets = useGameStore((s) => s.selectedTargets)
     const storeSelectionOwner = useGameStore((s) => s.selectionOwner)
@@ -250,20 +255,21 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             })
         })
     }
-    // 整理手牌：点一次只重排一次，牌序记在 handOrder 里，之后不再自动排序
-    const [handSortMode, setHandSortMode] = useState<'default' | 'type' | 'suit' | 'rank'>('default')
-    const [handOrder, setHandOrder] = useState<string[]>([])
+    // 整理手牌：类别 / 花色 / 点数三档循环，按钮显示当前档位；拖动可自由调整顺序；
+    // 两者都把新顺序同步回引擎，吴匡「最中间的牌」等按真实手牌顺序结算。
+    const [handSortMode, setHandSortMode] = useState<HandSortMode>('category')
+    // 点过“整理”后保持当前排序方式：后续任意己方武将新增手牌时自动按它重排
+    const handSortArmedRef = useRef(false)
+    const prevHandIdsRef = useRef<{ matchId: string | null; bySeat: Map<number, string[]> }>({
+        matchId: null,
+        bySeat: new Map(),
+    })
     // 日志面板默认只渲染最近若干条，超长对局里前面的日志可手动展开
     const [showAllLog, setShowAllLog] = useState(false)
     // 日志降噪：按事件类型筛选 + 折叠整个日志流（主视角卡仍常驻右栏底部）
     const [logFilter, setLogFilter] = useState<'all' | 'brief' | 'ally' | 'enemy'>('all')
-    // 右侧栏主视图：常驻出牌动态；游戏日志作为备用标签页
+    // 右侧栏主视图：常驻行动动态（来自完整日志并保留牌面/目标等关键信息）；日志作为备用标签页
     const [sideTab, setSideTab] = useState<'feed' | 'log'>('feed')
-    const playFeed = usePlayFeed(
-        gameState?.fx,
-        gameState?.matchId,
-        gameState?.fx && gameState.fx.length > 0 ? gameState.fx[gameState.fx.length - 1].seq : 0,
-    )
 
     // 复盘：点日志复制 ID，并攒成本机清单，之后一次性粘给分析脚本
     const [reviewNotice, setReviewNotice] = useState('')
@@ -530,8 +536,33 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         : []
     const viewSkillTags = displayGeneral ? panelSkillDefsOf(displayGeneral) : []
 
-    // 手牌展示顺序：整理手牌时拍下的牌序快照，新摸到的牌排在已整理部分之后
-    const sortedHandCards = sortHandCards(displayGeneral?.hand ?? [], handOrder)
+    // 手牌展示顺序直接沿用引擎手牌数组；整理手牌/拖动排序都会把新顺序写回引擎
+    // 联诛（吴匡）：本回合无法整理手牌，禁用整理按钮与拖动排序
+    const wukuangNoArrange = !!displayGeneral?.wukuangNoArrange
+    const sortedHandCards = displayGeneral?.hand ?? []
+    // 保持“整理”选中的排序方式：之后任何己方武将新增手牌都按当前档位自动重排并写回引擎
+    useEffect(() => {
+        const matchId = gameState?.matchId ?? null
+        const prev = prevHandIdsRef.current
+        if (prev.matchId !== matchId) {
+            prev.matchId = matchId
+            prev.bySeat.clear()
+        }
+        for (let i = 0; i < generals.length; i++) {
+            const g = generals[i]
+            if (g.faction !== myFaction) continue
+            const ids = (g.hand ?? []).map((c) => c.id)
+            const before = prev.bySeat.get(i)
+            prev.bySeat.set(i, ids)
+            if (!handSortArmedRef.current || !before || ids.length < 2 || g.wukuangNoArrange) continue
+            const beforeSet = new Set(before)
+            if (!ids.some((id) => !beforeSet.has(id))) continue
+            const sorted = arrangeHandCards(g.hand ?? [], handSortMode)
+            const nextIds = sorted.map((c) => c.id)
+            if (nextIds.every((id, j) => id === ids[j])) continue
+            emit.reorderHand({ generalIndex: i, cardIds: nextIds })
+        }
+    }, [generals, myFaction, handSortMode, gameState?.matchId])
     // 可交互：正在查看活动武将或响应武将；酒色还允许点女性角色的装备栏（那张牌能当【酒】）
     const isViewingJiuseEquipSource = activeSkillId === 'dongzhuo_jiuse'
         && displayGeneralIdx >= 0
@@ -550,14 +581,19 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         const ids = usableCardIds(st, engActive.playerId)
         return ids.length > 0 ? new Set(ids) : null
     })()
-    // 当前是否有可把牌转化的主动技能（武圣 / 龙胆之类）：用于区分「可转化」与彻底不可用
-    const hasConversionSkill = activeSkillDefs.some((s) => /当【|视为|可当/.test(s.desc ?? ''))
+    // 当前能否把这张牌经主动技能「转化」当别的牌用（武圣 / 奇袭之类）：
+    // 只认 selectors.ts 里登记的真转化技，不再按技能描述里的「视为」二字粗判
+    // （管辂【稽疑】是拼点凑牌，并没有转化手牌，曾让满血【桃】误标「转化」）
+    const convertibleCardFilter = handConvertibleFilterOf(activeSkillDefs.map((s) => s.id))
+    // 火攻弃牌阶段：与展示牌不同花色的手牌按“不可用手牌”置灰
+    const fireAttackDiscardSuit = fireAttackDiscardSuitOf(pendingResponse, myPendingResponse)
     const handCardVisual = (card: Card): 'usable' | 'unusable' | 'convertible' | undefined => {
+        if (fireAttackDiscardSuit !== undefined && card.suit !== fireAttackDiscardSuit) return 'unusable'
         if (selectedCardIds.includes(card.id)) return undefined
         if (activeSkillId) return handCardDimmed(card) ? 'unusable' : 'usable'
         if (!playableCardIdSet) return undefined
         if (playableCardIdSet.has(card.id)) return 'usable'
-        return hasConversionSkill ? 'convertible' : 'unusable'
+        return convertibleCardFilter?.(card) ? 'convertible' : 'unusable'
     }
     // 压暗只表示「当前选牌不收这张」（技能限牌名等场景）；出牌阶段「不可用牌」统一交给
     // cardVisual（card-visual-unusable）分级，不能再叠加 .dimmed 的双重压暗。
@@ -572,6 +608,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 压到牌面读不全时打开左侧窄条信息列，压到窄条也放不下时改显紧凑清单
     const handCardMetrics = handCardMetricsOf(sortedHandCards.length, handWidth, handHeight)
     const useHandListView = handCardMetrics.listMode && !handForceCardRow
+    // 紧凑清单里卡片按网格换行，拖动排序按横向位置判定不再成立；整理按钮仍可用
+    const handDragReorderEnabled = !!displayGeneral && isViewingMyGeneral && displayGeneralIdx >= 0
+        && !wukuangNoArrange && !useHandListView && (displayGeneral.hand?.length ?? 0) > 1
 
     // 弃牌阶段还需弃置的张数：手牌数 - 当前手牌上限。
     // 上限不能写成体力值——结营（+2）、巨贾、绝境、劫营这些加值都在 getHandLimit 里，
@@ -609,34 +648,32 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 明策：只能交给装备牌或【杀】
     const isMingceCard = (card: Card): boolean =>
-        card.category === CardCategory.EQUIPMENT
-        || card.name === BasicCardName.ATTACK
-        || card.name === BasicCardName.FIRE_SLASH
-        || card.name === BasicCardName.THUNDER_SLASH
+        card.category === CardCategory.EQUIPMENT || isSlashName(String(card.name))
 
     /**
-     * 整理手牌：点一次只做一次顺序调换（快照），之后保持该顺序，不会持续重排。
-     * 顺序循环：类别 → 花色 → 点数 → 恢复原序
+     * 整理手牌：每次点按在「类别 → 花色 → 点数」之间切换一档，按钮显示当前排序方式。
+     * 三档规则见 selectors.arrangeHandCards；整理结果会同步回引擎，拖动排序与吴匡
+     * 「最中间的牌」使用同一份手牌顺序。
      */
     function arrangeHand() {
-        const hand = displayGeneral?.hand ?? []
-        const next: 'default' | 'type' | 'suit' | 'rank' =
-            handSortMode === 'default' ? 'type'
-                : handSortMode === 'type' ? 'suit'
-                    : handSortMode === 'suit' ? 'rank' : 'default'
-        setHandSortMode(next)
-        if (next === 'default') {
-            setHandOrder([])
+        if (displayGeneral?.wukuangNoArrange) {
+            setError('联诛：本回合无法整理手牌')
             return
         }
-        const catRank = (c: Card) => c.category === CardCategory.BASIC ? 0 : c.category === CardCategory.TRICK ? 1 : 2
-        const suitRank = (s: CardSuit) => s === CardSuit.SPADE ? 0 : s === CardSuit.HEART ? 1 : s === CardSuit.CLUB ? 2 : 3
-        const sorted = [...hand].sort((a, b) => next === 'suit'
-            ? (suitRank(a.suit) - suitRank(b.suit)) || (a.value - b.value)
-            : next === 'rank'
-                ? (b.value - a.value) || (suitRank(a.suit) - suitRank(b.suit))
-                : (catRank(a) - catRank(b)) || (suitRank(a.suit) - suitRank(b.suit)) || (a.value - b.value))
-        setHandOrder(sorted.map(c => c.id))
+        if (!displayGeneral || !isViewingMyGeneral || displayGeneralIdx < 0) {
+            setError('只能整理己方手牌')
+            return
+        }
+        const hand = displayGeneral.hand ?? []
+        if (hand.length < 2) return
+        handSortArmedRef.current = true
+        const nextMode = nextHandSortMode(handSortMode)
+        setHandSortMode(nextMode)
+        const sorted = arrangeHandCards(hand, nextMode)
+        const currentIds = hand.map(c => c.id)
+        const nextIds = sorted.map(c => c.id)
+        if (nextIds.every((id, i) => id === currentIds[i])) return
+        emit.reorderHand({ generalIndex: displayGeneralIdx, cardIds: nextIds })
     }
 
     function handleCardClick(cardId: string) {
@@ -651,9 +688,21 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 : '先点选正在行动（或需要响应）的武将，再点它的手牌')
             return
         }
+        // 确认前选牌（cardSelectOnActivate）：候选清单之外的手牌不接收，避免点错后引擎回落成二次询问
+        {
+            const actCtx = pendingCtx(pendingResponse)
+            if (myPendingResponse && pendingResponse?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+                && actCtx?.cardSelectOnActivate && Array.isArray(actCtx.candidateCardIds)
+                && !(actCtx.candidateCardIds as string[]).includes(cardId)) return
+        }
         if (activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce') {
             const card = displayGeneral?.hand?.find(c => c.id === cardId)
             if (!card || !isMingceCard(card)) return
+        }
+        // 火攻弃牌阶段：不同花色的手牌不可选
+        if (fireAttackDiscardSuit !== undefined) {
+            const card = displayGeneral?.hand?.find(c => c.id === cardId)
+            if (card && card.suit !== fireAttackDiscardSuit) return
         }
         // 逆固：花色不能重复，重复花色直接忽略，避免多选后引擎静默少弃
         {
@@ -827,9 +876,20 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const isAoeCard = !isDdz && !activeSkillId && !!selectedCard
         && ['barbarians', 'arrows', 'peach_garden', 'harvest'].includes(selectedCard.name)
 
+    // 缮垣（张特）：手牌中装备牌最多时，使用基本/普通锦囊牌可指定攻击范围内所有角色为目标
+    const shanyuanEquipMostOn = (g: GeneralClientView | GeneralInstance | null | undefined): boolean => {
+        if (!g || !generalHasSkillMaybe(g, 'zhangte_shanyuan')) return false
+        const hand = (g as any).hand ?? []
+        const count = (cat: CardCategory) => hand.filter((c: any) => c.category === cat).length
+        const eq = count(CardCategory.EQUIPMENT)
+        return eq > 0 && eq >= count(CardCategory.BASIC) && eq >= count(CardCategory.TRICK)
+    }
+
     // 顺手牵羊 / 兵粮寸断只能指定距离 1 以内的其他角色（奇才无视距离限制）
     const canTargetWithSelectedCard = (idx: number, card: Card | undefined = selectedCard): boolean => {
         const targetView = generals[idx] as any
+        // 继锋的转化牌名与选中的源牌不同，目标是否合法交给引擎按转化后的牌名校验
+        if (activeSkillId === 'huoyi_jifeng' || activeSkillId === 'huojun_jieyu' || activeSkillId === 'wolong_jie_huoji') return !!targetView?.alive
         // 调虎离山 / 问计（已离场）：不能成为牌的目标
         if (card?.name === TrickCardName.DIAOHU_LISHAN) {
             if (!targetView || !targetView.alive || targetView === activeGeneral) return false
@@ -848,6 +908,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         const hasQicai =generalIdHasSkill(activeGeneral.generalId, 'huangyueying_qicai')
         if (hasQicai) return true
         // 客户端视图字段（alive/equip/generalId）足以计算距离
+        if (shanyuanEquipMostOn(activeGeneral)) return getAttackRange(activeGeneral, target, generals).inRange
         return getAttackRange(activeGeneral, target, generals).distance <= 1
     }
 
@@ -855,9 +916,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 只有一名敌人时优先锁敌人（给自己人上杀几乎没有意义），否则只在只有一个合法目标时选中
     const autoTargetIndexFor = (card: Card | undefined): number | null => {
         if (!card || !activeGeneral) return null
-        const isSlash = card.name === BasicCardName.ATTACK
-            || card.name === BasicCardName.FIRE_SLASH
-            || card.name === BasicCardName.THUNDER_SLASH
+        const isSlash = isSlashName(String(card.name))
         const isNearTrick = card.name === TrickCardName.STEAL || card.name === TrickCardName.SUPPLY_SHORTAGE
         if (!isSlash && !isNearTrick) return null
         const candidates = generals
@@ -879,9 +938,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (!selectedCard || !activeGeneral) return false
         const target = generals[idx]
         if (!target || !target.alive || idx === activeGeneralIndex) return false
-        const isSlash = selectedCard.name === BasicCardName.ATTACK
-            || selectedCard.name === BasicCardName.FIRE_SLASH
-            || selectedCard.name === BasicCardName.THUNDER_SLASH
+        const isSlash = isSlashName(String(selectedCard.name))
         if (isSlash) return !getAttackRange(activeGeneral, target, generals).inRange
         if (selectedCard.name === TrickCardName.STEAL || selectedCard.name === TrickCardName.SUPPLY_SHORTAGE) {
             return !canTargetWithSelectedCard(idx)
@@ -896,10 +953,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (isAoeCardName(card.name)) return null
         if (card.name === TrickCardName.BORROW_SWORD || card.name === TrickCardName.IRON_CHAIN) return null
         // 只有【杀】可能因武器/技能合法指定多人；其余牌的 targets 由引擎给出，唯一即锁
-        const isSlash = card.name === BasicCardName.ATTACK
-            || card.name === BasicCardName.FIRE_SLASH
-            || card.name === BasicCardName.THUNDER_SLASH
+        const isSlash = isSlashName(String(card.name))
         if (isSlash && maxTargetsForCard(card) > 1) return null
+        if (!isSlash && maxTargetsForCard(card) > 1) return null
         const state = getLocalState()
         const engineActive = state?.generals[state.activeGeneralIndex]
         if (!state || !engineActive || state.activeGeneralIndex !== activeGeneralIndex) return null
@@ -919,11 +975,17 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         // 调虎离山与铁索连环一样最多指定 2 名角色
         if (card.name === TrickCardName.DIAOHU_LISHAN) return 2
         if (card.name === TrickCardName.IRON_CHAIN) return Infinity
-        const isSlash = card.name === BasicCardName.ATTACK
-            || card.name === BasicCardName.FIRE_SLASH
-            || card.name === BasicCardName.THUNDER_SLASH
-        if (!isSlash) return SINGLE_TARGET_CARD_NAMES.includes(card.name as string) ? 1 : Infinity
+        const isSlash = isSlashName(String(card.name))
+        if (!isSlash) {
+            if (SINGLE_TARGET_CARD_NAMES.includes(card.name as string)) {
+                if (displayGeneral && shanyuanEquipMostOn(displayGeneral)
+                    && card.category !== CardCategory.EQUIPMENT) return Infinity
+                return 1
+            }
+            return Infinity
+        }
         if (!displayGeneral) return 1
+        if (shanyuanEquipMostOn(displayGeneral) && card.category !== CardCategory.EQUIPMENT) return Infinity
         let max = 1
         if (displayGeneral.equip.weapon?.name === EquipmentCardName.FANGTIAN_HALBERD) {
             const fangtianReady = gameState?.weaponEnhance === true
@@ -1197,7 +1259,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     type DragMark = { group: SVGGElement }
     const dragState = useRef<{
         card: Card
-        mode: 'play' | 'aoe' | 'discard'
+        mode: 'play' | 'aoe' | 'discard' | 'reorder'
         startX: number
         startY: number
         active: boolean
@@ -1216,6 +1278,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         ghostY: number
         tilt: number
         zone: HTMLDivElement | null
+        reorderShifted: HTMLElement[]
+        reorderCardsEl: HTMLElement | null
+        reorderBaseRects: DOMRect[] | null
+        reorderTo: number | null
         cleanup: () => void
     } | null>(null)
 
@@ -1259,17 +1325,18 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     }
 
     function startCardDrag(e: React.PointerEvent<HTMLDivElement>, card: Card): void {
-        if (e.button !== 0 || !canSelectCards) return
-        // 技能激活 / 响应阶段仍走点选，拖拽只负责出牌与弃牌
-        const discardMode = isDiscardPhase && isMyTurn && discardNeed > 0
-        const info = discardMode ? null : dragInfoFor(card)
-        if (!info && !discardMode) return
+        // 出牌 / 弃牌拖拽沿用原口径；此外只要己方手牌可整理，任何手牌都允许拖动改顺序
+        const discardMode = canSelectCards && isDiscardPhase && isMyTurn && discardNeed > 0
+        const info = canSelectCards && !discardMode ? dragInfoFor(card) : null
+        const canPlayDrag = canSelectCards && (discardMode || !!info)
+        const reorderAllowed = handDragReorderEnabled
+        if (e.button !== 0 || (!canPlayDrag && !reorderAllowed)) return
         const source = e.currentTarget
         const rect = source.getBoundingClientRect()
         // 分屏（欢乐成双）里两副牌桌各有一套 .general-panel / .hand-area，查询必须锁在当前这桌
         const scope: HTMLElement = source.closest('.game-page') ?? document.body
         const aoe = !!info && isAoeCardName(card.name)
-        const mode: 'play' | 'aoe' | 'discard' = discardMode ? 'discard' : aoe ? 'aoe' : 'play'
+        const mode: 'play' | 'aoe' | 'discard' | 'reorder' = discardMode ? 'discard' : info ? (aoe ? 'aoe' : 'play') : 'reorder'
         // 群体锦囊没有逐个点选的目标，但可以让所有存活者一起亮起来
         const aliveIdx = generals.map((g, i) => (g.alive ? i : -1)).filter((i) => i >= 0)
         // 拖拽期间不会发生其他出牌，合法目标固定：开局算一次即可
@@ -1308,6 +1375,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             ghostY: rect.top + rect.height / 2,
             tilt: 0,
             zone: null as HTMLDivElement | null,
+            reorderShifted: [] as HTMLElement[],
+            reorderCardsEl: null as HTMLElement | null,
+            reorderBaseRects: null as DOMRect[] | null,
+            reorderTo: null as number | null,
             cleanup: () => {},
         }
         let rafId = 0
@@ -1411,8 +1482,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             dragActiveRef.current = true
             tooltipLeave()
             setDragVisual({ cardId: card.id, allowed })
-            // 出牌时目标只来自扫选，先清掉点选残留；弃牌阶段不能动已有的多选
-            if (mode !== 'discard') {
+            // 出牌时目标只来自扫选，先清掉点选残留；弃牌阶段不能动已有的多选；整理手牌不改选牌
+            if (mode !== 'discard' && mode !== 'reorder') {
                 setSelection({ selectedCardIds: [card.id], selectedTargets: [] })
             }
 
@@ -1430,26 +1501,105 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             state.ghost = ghost
             placeGhost(x, y, 0, null)
 
-            const overlay = document.createElementNS(DRAG_SVG_NS, 'svg')
-            overlay.classList.add('card-drag-lines')
-            const cursorPath = document.createElementNS(DRAG_SVG_NS, 'path')
-            cursorPath.classList.add('card-drag-line', 'cursor')
-            cursorPath.style.stroke = toneColor
-            overlay.appendChild(cursorPath)
-            document.body.appendChild(overlay)
-            state.overlay = overlay
-            state.cursorPath = cursorPath
-            drawCursor(x, y)
+            if (mode !== 'reorder') {
+                const overlay = document.createElementNS(DRAG_SVG_NS, 'svg')
+                overlay.classList.add('card-drag-lines')
+                const cursorPath = document.createElementNS(DRAG_SVG_NS, 'path')
+                cursorPath.classList.add('card-drag-line', 'cursor')
+                cursorPath.style.stroke = toneColor
+                overlay.appendChild(cursorPath)
+                document.body.appendChild(overlay)
+                state.overlay = overlay
+                state.cursorPath = cursorPath
+                drawCursor(x, y)
+            }
 
             if (mode === 'discard') {
                 document.body.classList.add('discard-drag')
             } else if (mode === 'aoe') {
                 ensureZone('松手出牌 · 群体锦囊')
+            } else if (mode === 'reorder') {
+                document.body.classList.add('card-reordering')
             } else if (info && info.targets.length === 0) {
                 ensureZone('松手使用')
             }
 
             document.body.classList.add('card-dragging')
+        }
+
+        const clearReorderPreview = () => {
+            for (const el of state.reorderShifted) el.style.translate = ''
+            state.reorderShifted = []
+            state.reorderTo = null
+        }
+
+        /**
+         * 拖动经过手牌区时，让目标落点两侧的牌让位（空出一个牌位），学习三国杀 OL 的拖动表现；
+         * 不再画金色插入线。返回最终目标下标。
+         */
+        const updateReorderPreview = (x: number, y: number): number | null => {
+            const cardsEl = reorderAllowed
+                ? (source.closest('.hand-area')?.querySelector<HTMLElement>('.hand-cards')
+                    ?? scope.querySelector<HTMLElement>('.hand-cards'))
+                : null
+            if (!cardsEl) {
+                clearReorderPreview()
+                return null
+            }
+            const box = cardsEl.getBoundingClientRect()
+            if (x < box.left || x > box.right || y < box.top || y > box.bottom) {
+                clearReorderPreview()
+                return null
+            }
+            const els = Array.from(cardsEl.querySelectorAll<HTMLElement>('[data-card-id]'))
+            if (els.length === 0) {
+                clearReorderPreview()
+                return null
+            }
+            // 位置只量一次：之后卡牌用 translate 让位，不会改布局；每次重读会把让位量算进去造成抖动
+            if (state.reorderCardsEl !== cardsEl || state.reorderBaseRects?.length !== els.length) {
+                clearReorderPreview()
+                state.reorderCardsEl = cardsEl
+                state.reorderBaseRects = els.map(el => el.getBoundingClientRect())
+            }
+            const rects = state.reorderBaseRects!
+            let insertAt = rects.findIndex(r => x < r.left + r.width / 2)
+            if (insertAt < 0) insertAt = rects.length
+            const handIds = (displayGeneral?.hand ?? []).map(c => c.id)
+            const fromIdx = handIds.indexOf(card.id)
+            if (fromIdx < 0) {
+                clearReorderPreview()
+                return null
+            }
+            let toIdx = insertAt
+            if (insertAt > fromIdx) toIdx = insertAt - 1
+            // 拖到自己原位附近：所有牌归位，松手即取消
+            if (toIdx === fromIdx) {
+                clearReorderPreview()
+                return null
+            }
+            const step = Math.max(18, rects.length > 1
+                ? rects[1].left - rects[0].left
+                : rects[0].width * 0.72)
+            // 先清掉上一次的让位，再按新落点给区间内的牌施位移
+            for (const el of state.reorderShifted) el.style.translate = ''
+            const shifted: HTMLElement[] = []
+            if (insertAt < fromIdx) {
+                // 往左拖：落点到原位置之间的牌整体右移，空出落点处的牌位
+                for (let i = insertAt; i < fromIdx; i++) {
+                    els[i].style.translate = `${step}px 0`
+                    shifted.push(els[i])
+                }
+            } else {
+                // 往右拖：原位置之后到落点之前的牌整体左移，空出落点处的牌位
+                for (let i = fromIdx + 1; i < insertAt; i++) {
+                    els[i].style.translate = `${-step}px 0`
+                    shifted.push(els[i])
+                }
+            }
+            state.reorderShifted = shifted
+            state.reorderTo = toIdx
+            return toIdx
         }
 
         const processPoint = (x: number, y: number) => {
@@ -1465,17 +1615,18 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             const overDiscard = mode === 'discard' && dragHitRect(chip, x, y)
             const panel = el?.closest<HTMLElement>('.general-panel')
             const idx = panel ? Number(panel.dataset.generalIndex) : NaN
-            const valid = mode !== 'discard' && Number.isInteger(idx) && allowedSet.has(idx)
+            const valid = mode !== 'discard' && mode !== 'reorder' && Number.isInteger(idx) && allowedSet.has(idx)
             const snap = valid ? dragCenterOf(panel!) : null
 
             state.overHand = overHand
             state.overZone = overZone
             state.overDiscard = overDiscard
+            updateReorderPreview(x, y)
             const prevHover = state.hoverIdx
             state.hoverIdx = valid ? idx : null
             // 单目标牌扫到不在合法目标里的武将（范围外/不可选）就撤掉已扫目标：
             // 否则从手牌拖向够不到的敌人时，牌会按途中扫过的唯一合法目标（常是队友）结算。
-            if (mode !== 'discard' && maxTargets <= 1 && panel && !valid
+            if (mode !== 'discard' && mode !== 'reorder' && maxTargets <= 1 && panel && !valid
                 && readSelection().targets.length > 0) {
                 setSelection({ selectedTargets: [] })
                 rebuildMarks()
@@ -1547,14 +1698,19 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         const teardown = () => {
             cancelPending()
             setDragVisual(null)
-            document.body.classList.remove('card-dragging', 'discard-drag')
+            document.body.classList.remove('card-dragging', 'discard-drag', 'card-reordering')
             state.ghost?.remove()
             state.overlay?.remove()
             state.zone?.remove()
+            for (const el of state.reorderShifted) el.style.translate = ''
             state.ghost = null
             state.overlay = null
             state.cursorPath = null
             state.zone = null
+            state.reorderShifted = []
+            state.reorderCardsEl = null
+            state.reorderBaseRects = null
+            state.reorderTo = null
             state.marks.clear()
             state.points.clear()
             state.active = false
@@ -1591,12 +1747,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             const droppedOnHand = state.overHand
             const droppedOnZone = state.overZone
             const droppedOnDiscard = state.overDiscard
+            const reorderTo = state.reorderTo
             const targets = readSelection().targets
             // 松手位置的武将：够不到 / 不在本张牌合法目标里，就不能沿用之前扫过的目标
             const dropEl = ev ? document.elementFromPoint(ev.clientX, ev.clientY) : null
             const dropPanel = dropEl?.closest<HTMLElement>('.general-panel')
             const dropIdx = dropPanel ? Number(dropPanel.dataset.generalIndex) : NaN
-            const droppedOnIllegalGeneral = mode !== 'discard'
+            const droppedOnIllegalGeneral = mode !== 'discard' && mode !== 'reorder'
                 && Number.isInteger(dropIdx) && !allowedSet.has(dropIdx)
             const firstPoint = targets.length > 0
                 ? state.points.get(targets[targets.length - 1]) ?? null
@@ -1620,9 +1777,22 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             // 拖拽结束后浏览器仍会补发一次 click，交给 handleCardClick 吞掉
             setTimeout(() => { dragMoved.current = false }, 0)
 
+            if (!cancelled && reorderAllowed && droppedOnHand && reorderTo !== null && displayGeneralIdx >= 0) {
+                // 拖回手牌区松手：按插入指示线落位并同步回引擎
+                const handIds = (displayGeneral?.hand ?? []).map(c => c.id)
+                const fromIdx = handIds.indexOf(card.id)
+                if (fromIdx >= 0 && reorderTo !== fromIdx) {
+                    const next = handIds.filter((_, i) => i !== fromIdx)
+                    next.splice(Math.max(0, Math.min(reorderTo, next.length)), 0, card.id)
+                    emit.reorderHand({ generalIndex: displayGeneralIdx, cardIds: next })
+                }
+                if (mode !== 'discard' && mode !== 'reorder') clearSelection()
+                flyGhost(state.origin, 0.8)
+                return
+            }
             if (cancelled || droppedOnHand) {
-                // 弃牌阶段的取消不能连带清掉已勾选的其他牌
-                if (mode !== 'discard') clearSelection()
+                // 弃牌阶段的取消不能连带清掉已勾选的其他牌；整理手牌也不动当前选牌
+                if (mode !== 'discard' && mode !== 'reorder') clearSelection()
                 flyGhost(state.origin, 0.8)
                 return
             }
@@ -1711,8 +1881,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         dragState.current?.ghost?.remove()
         dragState.current?.overlay?.remove()
         dragState.current?.zone?.remove()
+        for (const el of dragState.current?.reorderShifted ?? []) el.style.translate = ''
         dragActiveRef.current = false
-        document.body.classList.remove('card-dragging', 'discard-drag')
+        document.body.classList.remove('card-dragging', 'discard-drag', 'card-reordering')
     }, [])
 
     // 出牌阶段手上还有能主动使用的牌时，结束出牌先二次确认，避免误点直接跳过。
@@ -1856,6 +2027,17 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             {/* 中央区域 */}
             <div className="game-center ask-overlay">
 
+                {/* 最近出牌常驻中央空白区：仿 OL 按牌面逐张展示，标注使用者、目标与动作；点击可定位对应武将卡。
+                    当前询问（等待你出【闪】等）半透明叠在最新一张牌面上，不再单独铺横幅 */}
+                <CenterPlayFeed
+                    log={log}
+                    generals={generals}
+                    myFaction={myFaction}
+                    onLocateSeat={locateSeatFromFeed}
+                    prompt={pendingResponse ? pendingResponseDescOf({ pendingResponse, generals, myFaction, isPair, jianmiePromptOwner }) : null}
+                    promptAlert={pendingResponse?.type === ResponseType.PEACH_SAVE_ASK}
+                />
+
                 {/* 让先选择（仅冷色方、仅第1大回合前） */}
                 {!isPair && !isFour && !rogueMode && roundState?.waitingForYield && myFaction === Faction.COOL && (
                     <div className="action-unit-choice">
@@ -1893,12 +2075,6 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         myFaction={myFaction}
                         onRespond={(payload) => emit.negateRespond(payload)}
                     />
-                )}
-
-                {pendingResponse && (
-                    <div className={`pending-response-banner ${pendingResponse.type === ResponseType.PEACH_SAVE_ASK ? 'dying-alert' : ''}`}>
-                        {pendingResponseDescOf({ pendingResponse, generals, myFaction, isPair, jianmiePromptOwner })}
-                    </div>
                 )}
 
             </div>
@@ -1959,8 +2135,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                                 toggleTarget(i)
                                             }
                                         } else {
-                                            // 未选牌时，点击己方武将 = 切换查看手牌
-                                            setViewingGeneralIdx(i === activeGeneralIndex ? null : i)
+                                            // 未选牌时，点击己方武将 = 切换查看手牌。
+                                            // 不能把「当前行动武将」特判成 null——响应/技能询问期间 null 会回落到响应者，
+                                            // 导致想看正在行动的己方武将手牌时怎么点都切不过去。
+                                            setViewingGeneralIdx(i === viewingGeneralIdx ? null : i)
                                         }
                                     } else {
                                         setViewingGeneralIdx(i === viewingGeneralIdx ? null : i)
@@ -2004,6 +2182,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     onToggleForceCardRow={() => setHandForceCardRow(v => !v)}
                     onArrange={arrangeHand}
                     sortMode={handSortMode}
+                    arrangeDisabled={wukuangNoArrange || !isViewingMyGeneral}
+                    arrangeDisabledText={wukuangNoArrange
+                        ? '联诛：本回合无法整理手牌'
+                        : !isViewingMyGeneral ? '只能整理己方手牌' : undefined}
                     handRef={handRef}
                     selectable={canSelectCards}
                     activeSkillId={activeSkillId}
@@ -2064,14 +2246,39 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 reviewCount={reviewCount}
                 onOpenCoach={openCoach}
                 onNewGame={() => {
+                    const seed = getLocalSeed()
+                    const canRematch = !rogueMode && seed !== null
+                    const rematch = (swapSide: boolean) => {
+                        if (seed === null) return
+                        rematchLocalMatch({ seed, swapSide })
+                        navigate('/pick')
+                    }
                     setConfirmRequest({
                         title: '新开一局',
-                        message: '返回模式选择？（本局进度不会保留）',
-                        confirmLabel: '返回',
-                        onConfirm: () => {
-                            exitLocalMatch()
-                            navigate('/')
-                        },
+                        message: canRematch
+                            ? `本局种子：${seed}。同种子会复现同一副牌序；换边会交换阵营并沿用种子。`
+                            : '返回模式选择？（本局进度不会保留）',
+                        choices: [
+                            ...(canRematch ? [{
+                                label: '同种子',
+                                title: `沿用种子 ${seed} 与当前阵营重开`,
+                                onClick: () => rematch(false),
+                            }] : []),
+                            ...(canRematch && !hotseat ? [{
+                                label: '换边',
+                                title: `沿用种子 ${seed} 并交换阵营重开`,
+                                onClick: () => rematch(true),
+                            }] : []),
+                            {
+                                label: '返回模式选择',
+                                primary: true,
+                                title: '返回模式选择（本局进度不会保留）',
+                                onClick: () => {
+                                    exitLocalMatch()
+                                    navigate('/')
+                                },
+                            },
+                        ],
                     })
                 }}
                 onOpenBug={() => setBugDialogOpen(true)}
@@ -2089,7 +2296,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 onToggleShowAll={() => setShowAllLog(v => !v)}
                 recentLimit={LOG_RECENT_LIMIT}
                 onLogRowClick={handleLogRowClick}
-                playFeed={playFeed}
+                log={log}
                 generals={generals}
                 myFaction={myFaction}
                 onLocateSeatFromFeed={locateSeatFromFeed}

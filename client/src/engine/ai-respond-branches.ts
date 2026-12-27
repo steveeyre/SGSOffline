@@ -30,7 +30,7 @@ import { bestStealSlot, kongchengGiftBlocked, pickTianxiangOption, pickTianxiang
 import type { PendingContext } from './pending-context'
 import { randomInt } from './rng'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
-import { CardCategory, CardSuit, EquipSlot, EquipmentCardName, ResponseType, TrickCardName } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName, ResponseType, TrickCardName } from 'sgsoffline-shared'
 import type { Card, GameState, PendingResponse } from 'sgsoffline-shared'
 import { chooseBloodyAiKeepIds, chooseBloodyAiReplacement } from '../modes/BloodyBattle/bloody-replace'
 
@@ -608,7 +608,11 @@ export function respondSkillInteractions(
                 const bkVictim = state.generals[bkVictimIndex]
                 const bkSelf = state.generals[targetIndex]
                 if (bkVictim && bkSelf && !getAttackRange(bkSelf, bkVictim, state.generals).inRange) break
-                // 借刀杀人找的是队友：武器交给使用者更有价值时，队友应放弃出杀交出武器，
+                // 被要求砍的是队友：宁可放弃出杀、把武器交给借刀者，也不能被敌人借刀杀队友
+                // （可能致死，或触发【断肠】等阵亡惩罚；武器再贵也不该拿队友换）。
+                if (pending.type === ResponseType.BORROW_SWORD_RESPONSE
+                    && bkVictim && !isEnemy(state, bkVictim, playerId)) break
+                // 借刀杀人找的是队友（使用者是队友）：武器交给使用者更有价值时，队友应放弃出杀交出武器，
                 // 而不是手里有杀就无条件砍敌方（题23：B 的诸葛连弩交给有三张杀的 A）。
                 if (pending.type === ResponseType.BORROW_SWORD_RESPONSE
                     && typeof ctx.userIndex === 'number' && bkVictim && bkSelf) {
@@ -745,9 +749,9 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_QIANLONG_JUE: {
-            // 潜龙③（SP曹髦）：只把 15 个以上的余量换掉——跌破门槛会当场失去那些技能
-            const qlMax = Math.max(1, (ctx.caomao_qianlong_jueMax as number) ?? 1)
-            payload.amount = Math.max(1, qlMax - 15)
+            // 决讨（SP曹髦）：只把 15 个以上的余量换掉——跌破门槛会当场失去那些技能
+            const jtMax = Math.max(1, (ctx.caomao_sp_juetao_jueMax as number) ?? 1)
+            payload.amount = Math.max(1, jtMax - 15)
             break
         }
         case ResponseType.SKILL_SHENSU_EQUIP: {
@@ -759,6 +763,39 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.TRICK_TARGET_CARD_PICK: {
+            // 开济（族王昶）：由被指定角色弃置王昶一张手牌；己方帮忙挑「拿到就能用」的牌，敌方挑最贵的拆
+            if (ctx.skillId === 'wangchang_zu_kaiji') {
+                const owner = state.generals[(ctx.targetIndex as number | undefined) ?? -1]
+                const picker = state.generals[targetIndex]
+                if (owner && picker) {
+                    if (owner.hand.length > 0) {
+                        const ally = !isEnemy(state, owner, playerId)
+                        let chosen: Card | undefined
+                        if (ally) {
+                            const usableScore = (c: Card): number => {
+                                if (c.category === CardCategory.EQUIPMENT) return 92
+                                if (isPeach(c)) return owner.hp < owner.maxHp ? 88 : 5
+                                if (isSlash(c)) {
+                                    const hit = state.generals.some(g => g.alive && g !== owner && isEnemy(state, g, playerId)
+                                        && getAttackRange(owner, g, state.generals).inRange)
+                                    return hit ? 84 : 20
+                                }
+                                if (c.name === BasicCardName.WINE) return owner.hand.some(x => isSlash(x)) ? 60 : 15
+                                if (c.category === CardCategory.TRICK && c.name !== TrickCardName.NEGATE) return 74
+                                return -keepValue(c)
+                            }
+                            chosen = [...owner.hand].sort((a, b) => usableScore(b) - usableScore(a))[0]
+                        } else {
+                            chosen = [...owner.hand].sort((a, b) => keepValue(b) - keepValue(a))[0]
+                        }
+                        if (chosen) {
+                            payload.action = 'hand'
+                            payload.cardId = chosen.id
+                            break
+                        }
+                    }
+                }
+            }
             // 选备（杨艳）：从目标区域内挑价值最高的牌
             if (ctx.trickType === 'xuanbei') {
                 const xbVictim = state.generals[(ctx.targetIndex as number | undefined) ?? -1]

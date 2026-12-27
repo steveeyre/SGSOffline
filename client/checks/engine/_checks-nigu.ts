@@ -10,7 +10,7 @@
  */
 import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
-import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 const NIGU_GIVE = 'sunchen_shi_nigu_give'
 
@@ -32,10 +32,14 @@ console.log('[逆固：弃牌后令攻击范围内的角色选择是否交牌]')
     const r = handleUseSkill(s, sc.playerId, { skillId: 'sunchen_shi_nigu', cardIds: [], targetIndices: [] } as any)
     check('逆固：出牌阶段可发动', !(r && ('error' in (r as object))), r)
     const first = s.pendingResponseQueue[0]
-    check('逆固：先弃置任意张花色不同的牌',
+    check('逆固：先弃置若干张花色不同的牌（若干张≥1）',
         !!first && first.type === ResponseType.SKILL_PICK_CARD
         && (first.context as { skillId?: string })?.skillId === 'sunchen_shi_nigu',
         queue(s))
+    const niguZero = handleRespond(s, sc.playerId, { cardIds: [] } as any)
+    check('逆固：弃 0 张被拒绝且询问保留',
+        !!niguZero && 'error' in niguZero && !!findPending(s, 'sunchen_shi_nigu'),
+        { res: niguZero, q: queue(s) })
     handleRespond(s, sc.playerId, { cardIds: ['ng1'] } as any)
 
     const asks = giveAsks(s)

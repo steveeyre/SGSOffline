@@ -23,6 +23,7 @@ import { askJibianIfNeeded } from '../pindian'
 import { finishGezhiDiscard, pushGezhiGive } from '../skill-asks'
 import { markBasicUsed, swapSeats, useVirtualSlash } from '../card-play-tail'
 import { performSkillJudge } from '../judge'
+import { notifyRecast } from '../recast-hooks'
 import { pushFieldMoveCardPick, pushFieldMoveDest } from '../respond-tail'
 import { recastAllHand } from '../respond'
 import { resolveMingdian } from '../skill-resolve'
@@ -497,8 +498,9 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'chenqun_zu_mingdian_pick',
                 skillName: '明典',
-                description: '重铸任意张基本牌（每轮每个牌名限一次）',
+                description: '重铸若干张基本牌（至少一张，每轮每个牌名限一次）',
                 count: candidates.length,
+                minCount: 1,
                 mode: 'recast',
                 candidateCardIds: candidates.map(c => c.id),
             },
@@ -731,6 +733,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (targetIdx === undefined) return
         const target = state.generals[targetIdx]
         if (!target?.alive || target === general) return
+        if (!general.skillsUsedThisTurn.includes('wanghun_zu_fuxun')) general.skillsUsedThisTurn.push('wanghun_zu_fuxun')
         if (ctx.wanghun_zu_fuxun_mode === 'gain') {
             if (target.hand.length === 0) return
             const pick = target.hand[randomInt(target.hand.length)]
@@ -769,10 +772,14 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_PICK_CARD|chenqun_zu_mingdian_pick': (state, general, pending, data) => {
         const action = data.action as string | undefined
-            const ids = [...new Set((data.cardIds as string[] | undefined)
-                ?? (data.cardId ? [data.cardId as string] : []))]
+        const ids = [...new Set((data.cardIds as string[] | undefined)
+            ?? (data.cardId ? [data.cardId as string] : []))]
+        if (action === 'decline') {
+            state.pendingResponseQueue.shift()
+            return
+        }
+        if (ids.length === 0) return { error: '请选择至少一张要重铸的基本牌' }
         state.pendingResponseQueue.shift()
-        if (action === 'decline') return
         return resolveMingdian(state, general, ids)
     },
 
@@ -802,8 +809,11 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         const ids = [...new Set((data.cardIds as string[] | undefined)
             ?? (data.cardId ? [data.cardId as string] : []))]
-        state.pendingResponseQueue.shift()
-        if (action === 'decline') return
+        if (action === 'decline') {
+            state.pendingResponseQueue.shift()
+            return
+        }
+        if (ids.length === 0) return { error: '请选择至少一张要重铸的牌' }
         const x = (ctx.wanghun_zu_chenya_nameLength as number) ?? 0
         const picked: Card[] = []
         for (const id of ids) {
@@ -812,7 +822,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             if (cardNameLength(card) !== x) return { error: `只能重铸牌名字数为${x}的牌` }
             picked.push(card)
         }
-        if (picked.length === 0) return { error: '请选择要重铸的牌' }
+        state.pendingResponseQueue.shift()
         for (const card of picked) {
             const idx = general.hand.indexOf(card)
             if (idx >= 0) general.hand.splice(idx, 1)
@@ -822,6 +832,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         general.hand.push(...drawn)
         const skillName = skillId === 'wanghun_zu_chenya_pick' ? '沉雅' : '简远'
         addLog(state, `【${getGeneralName(general)}】【${skillName}】重铸${picked.length}张牌，摸${drawn.length}张牌`)
+        for (const card of picked) notifyRecast(state, general, card)
         return
     },
 

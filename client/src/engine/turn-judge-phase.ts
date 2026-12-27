@@ -17,7 +17,7 @@ import {
     TrickCardName,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { addLog, getActiveGeneral, getHandLimit } from './game-state'
+import { addFx, addLog, getActiveGeneral, getHandLimit } from './game-state'
 import { anyoneHasNegate, cardFullName, isBlackCard } from './card-utils'
 import { ensureDeck } from './deck'
 import { getGeneralById, getGeneralName } from './generals'
@@ -230,6 +230,15 @@ export function continueDelayedTrickJudge(
     if (negated) {
         // 锦囊被无懈 → 移除该延时锦囊，不执行判定
         addLog(state, `${cardFullName(card)}对【${getGeneralName(general)}】的效果被无懈可击抵消`)
+        const gIdx = state.generals.indexOf(general)
+        if (gIdx >= 0) {
+            addFx(state, {
+                kind: 'judge',
+                actor: gIdx,
+                judgeName: card.name,
+                judgeOutcome: 'negated',
+            })
+        }
         general.judgeZone = general.judgeZone.filter(c => c.id !== card.id)
         state.discard.push(card)
         markCentralCard(state, card)
@@ -343,6 +352,22 @@ export function resolveJudge(
     const isHeart = judgeSuit === CardSuit.HEART
     const isClub = judgeSuit === CardSuit.CLUB
     const name = getGeneralName(general)
+    let judgeOutcome: 'effect' | 'dismiss' | 'hit' | 'miss' | 'transfer' | undefined
+    let judgeTargets: number[] = []
+    let judgeFxEmitted = false
+    const judgeSeat = state.generals.indexOf(general)
+    const emitJudgeFx = (outcome: NonNullable<typeof judgeOutcome>, targets: number[] = []): void => {
+        if (judgeSeat < 0) return
+        addFx(state, {
+            kind: 'judge',
+            actor: judgeSeat,
+            targets,
+            judgeName: delayedCard.name,
+            judgeCardName: cardFullName(judgeCard),
+            judgeOutcome: outcome,
+        })
+        judgeFxEmitted = true
+    }
     if (judgeSuit !== judgeCard.suit) {
         addLog(state, `【${name}】【红颜】将${cardFullName(judgeCard)}的♠视为♥`)
     }
@@ -351,8 +376,10 @@ export function resolveJudge(
         if (!isHeart) {
             addLog(state, `【${name}】乐不思蜀生效，跳过出牌阶段`)
             skipAction = true
+            judgeOutcome = 'effect'
         } else {
             addLog(state, `【${name}】乐不思蜀判定♥，解除`)
+            judgeOutcome = 'dismiss'
         }
         general.judgeZone = general.judgeZone.filter(c => c.id !== delayedCard.id)
         state.discard.push(delayedCard)
@@ -361,8 +388,10 @@ export function resolveJudge(
         if (!isClub) {
             addLog(state, `【${name}】兵粮寸断生效，跳过摸牌阶段`)
             skipDraw = true
+            judgeOutcome = 'effect'
         } else {
             addLog(state, `【${name}】兵粮寸断判定♣，解除`)
+            judgeOutcome = 'dismiss'
         }
         general.judgeZone = general.judgeZone.filter(c => c.id !== delayedCard.id)
         state.discard.push(delayedCard)
@@ -374,6 +403,8 @@ export function resolveJudge(
         if (hit) {
             state.discard.push(delayedCard)
             addLog(state, `【${name}】闪电判定${cardFullName(judgeCard)}，受到3点雷电伤害`)
+            // 判定结果事件先于伤害事件写入，动作流顺序才是「判定 → 伤害」
+            emitJudgeFx('hit')
             dealDamage(state, null, general, 3, delayedCard.id, { nature: 'thunder' })
         } else {
             const fromIdx = state.generals.indexOf(general)
@@ -381,12 +412,17 @@ export function resolveJudge(
             if (nextHolder) {
                 nextHolder.judgeZone.push(delayedCard)
                 addLog(state, `【${name}】闪电判定${cardFullName(judgeCard)}，未生效，移至【${getGeneralName(nextHolder)}】的判定区`)
+                judgeOutcome = 'transfer'
+                judgeTargets = [state.generals.indexOf(nextHolder)]
             } else {
                 state.discard.push(delayedCard)
+                judgeOutcome = 'miss'
             }
         }
         checkTiandu(state, general, judgeCard)
     }
+
+    if (!judgeFxEmitted && judgeOutcome) emitJudgeFx(judgeOutcome, judgeTargets)
 
     // 落英（界曹植）：其他角色的判定牌生效后仍在弃牌堆时，可询问获得
     askLuoying(state, [judgeCard], general)

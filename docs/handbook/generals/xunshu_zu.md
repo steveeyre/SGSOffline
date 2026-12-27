@@ -3,34 +3,38 @@ schema: 3
 id: xunshu_zu
 name: 族荀淑
 status: auto-draft
-sourceHash: 78ca0857373dccb7a75af54dba2175af4c3a52e0621572ecfdddf44143f4acf7
+sourceHash: 583318127d17d32b82ff6e7c3c0865abb0f18ebded85b637d2722ea2f527ba3d
 ---
 
 # 族荀淑（xunshu_zu）
 
-> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
-
-## 快速卡片
+## 形态详情
 
 - 技能组：族荀淑（xunshu_zu）
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：13（变体（族））
-- 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`78ca0857373d`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`583318127d17`
 
-## 需作者确认：进阶操作 / 定位疑点
-
-- [ ] **发动时机 · 神君**：「神君」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
-- [ ] **使用时机 · 八龙**：「八龙」的限次/限定使用时机：什么局面值得交、什么局面应保留？
-- [ ] **卖血安全线 · 蹈节**：「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
-
-## 成员一览
+### 成员一览
 
 | 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
 | --- | --- | --- | --- | --- | --- |
 | 族荀淑（xunshu_zu） | 3 / male / qun | `brawl` | 牌差 / 多摸牌 | 神君、八龙、蹈节 | auto-draft |
+
+### 族荀淑（xunshu_zu）
+
+- 定位：牌差 / 多摸牌
+- 体力/性别/势力：3 / male / qun
+- 将池：`brawl`
+- 变体关系：族（未找到同名基武将，按独立卡处理）
+- 技能：神君（`xunshu_zu_shenjun`）、八龙（`xunshu_zu_balong`）、蹈节（`xunshu_zu_daojie`）
+
+## 需作者确认：进阶操作 / 定位疑点
+
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunshu_zu.json`。
 
 ## 技能组与差异
 
@@ -38,14 +42,14 @@ sourceHash: 78ca0857373dccb7a75af54dba2175af4c3a52e0621572ecfdddf44143f4acf7
 
 - 族荀淑（xunshu_zu） · `xunshu_zu_shenjun`（主动技（active）；使用牌时（on_use_card））
   - 权威描述：当一名角色使用【杀】或普通锦囊牌时，你展示所有与此牌同名的手牌并记为“神君”，本阶段结束时，你可以将X张牌当任意“神君”牌使用（X为“神君”牌数）。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/xunshu-zu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-xunshu-zu.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/xunshu-zu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-xunshu-zu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 八龙（xunshu_zu_balong）
 
 - 族荀淑（xunshu_zu） · `xunshu_zu_balong`（锁定技（locked）；on_hp_changed）
   - 权威描述：锁定技，当你每回合体力值首次变化后，若你手牌中锦囊牌为唯一最多的类别，你展示手牌并将手牌摸至场上角色数张。
-  - 引用：实现 1 处（`src/engine/game-actions/xunshu-zu-skills.ts`×1）；AI 3 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-xunshu-zu.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/xunshu-zu-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-xunshu-zu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 蹈节（xunshu_zu_daojie）
@@ -54,6 +58,34 @@ sourceHash: 78ca0857373dccb7a75af54dba2175af4c3a52e0621572ecfdddf44143f4acf7
   - 权威描述：锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。
   - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-xunshu-zu.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 攻略整理（多来源整合）
+
+> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+
+**攻略来源**
+
+- [1] [族荀淑武将攻略：神君转化与八龙过牌（站点：三国杀官方社区）](https://club.sanguosha.com/thread-1738200-1-2.html)
+- [2] [三国杀之族荀淑的使用和结算（站点：哔哩哔哩）](https://www.bilibili.com/opus/939718155559763968)
+
+### 神君
+
+- 当一名角色使用杀或普通锦囊牌时，你展示所有同名手牌记为“神君”；本阶段结束时，你可将X张牌当任意神君牌使用（X为神君牌数）。（来源：[1]）
+- **发动时机**：全场出牌都会触发记录，回合内外的杀、闪、锦囊都算；想转化的牌不一定是本回合触发的牌名，多个阶段可多次攒神君记录。（来源：[1]）
+- 神君牌失去才移除记录，不因阶段结束清除；多张同名牌在手时可先留住关键牌，阶段结束再把亮出的神君牌全部飞出。（来源：[1]）
+
+### 八龙
+
+- 每回合体力值首次变化后，若手牌中锦囊牌为唯一最多的类别，展示手牌并摸至场上角色数张；维持锦囊牌占比才能触发过牌，别把锦囊打空。（来源：[1]）
+- **使用时机**：体力变化后才判定锦囊是否最多；先用非锦囊牌调整手牌结构，再让体力变化触发八龙补牌。（来源：[1]）
+
+### 蹈节卖血安全线
+
+- 每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令一名同族角色获得此牌；3血将，残血时优先选失去锁定技，别硬掉血。（来源：[1]）
+
+### 神君记录可跨阶段保留
+
+- 1号位回合记录杀，3号位回合记录过河拆桥，可在3号位出牌阶段结束后把这些牌当杀使用；想转化的牌不限于当前触发牌名。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 
@@ -66,30 +98,6 @@ sourceHash: 78ca0857373dccb7a75af54dba2175af4c3a52e0621572ecfdddf44143f4acf7
 - **机制 · 蹈节**（族荀淑）：锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。
 - **次数 · 蹈节**（族荀淑）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
 - **代价 · 蹈节**（族荀淑）：失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。
-
-## 通用逻辑
-
-- [补牌](../common/card-draw.md)：摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。
-- [直伤](../common/direct-damage.md)：技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。
-- [集火](../common/focus-fire.md)：多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。
-- [过牌与牌差](../common/card-economy.md)：过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。
-- [杀与命中](../common/slash-hit.md)：杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。
-- [锦囊使用](../common/trick-usage.md)：锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。
-- [卖血与受伤收益](../common/hurt-gain.md)：卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。
-- [目标选择与队友协作](../common/team-targeting.md)：目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。
-- [牌序与动作顺序](../common/action-ordering.md)：牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。
-- [残局与斩杀](../common/endgame-lethal.md)：残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。
-- [技能发动与代价](../common/skill-activation.md)：技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。
-
-## 形态详情
-
-### 族荀淑（xunshu_zu）
-
-- 定位：牌差 / 多摸牌
-- 体力/性别/势力：3 / male / qun
-- 将池：`brawl`
-- 变体关系：族（未找到同名基武将，按独立卡处理）
-- 技能：神君（`xunshu_zu_shenjun`）、八龙（`xunshu_zu_balong`）、蹈节（`xunshu_zu_daojie`）
 
 ## 重新生成
 

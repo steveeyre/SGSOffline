@@ -15,6 +15,7 @@ import {
 import { pendingCtx } from '../../../src/engine/pending-context'
 import { createDeck } from '../../../src/engine/cards'
 import { checkGameOver } from '../../../src/engine/game-state'
+import { pindianStart, resolvePindian } from '../../../src/engine/game-actions/pindian'
 import { ensureBattleStats, recordKill } from '../../../src/engine/combat-stats'
 import { finishGeneralMetrics } from '../../../src/engine/general-metrics'
 import { getGeneralById, getGeneralPool, getSkillDefById } from '../../../src/engine/generals'
@@ -590,6 +591,40 @@ console.log('[斗地主：奇策/族荀攸奇策按多方信息选择转化锦�
     const f = qiceProbe(fs)
     check('奇策：敌人带武器且可借刀打伤害/卸距离时选【借刀杀人】',
         f.keys.includes('skill:qice:borrow_sword') && f.log.includes('视为使用借刀杀人'), f.log)
+}
+
+console.log('[斗地主：驱虎拼点赢后 AI 可选目标里没有敌人时，不误伤队友]')
+{
+    // 种子 1390499082：界荀彧拼点赢界黄盖后，界黄盖攻击范围内只有两名农民（候选 [农民一, 界荀彧]）。
+    // 修复前 AI 按候选顺序取第一个，把 1 血队友直接打濒死；应按「敌人 > 自己 > 队友」选目标。
+    const st = createLandlordMatch('landlord', 1390499082, false)
+    const defs = ['huanggai_jie', 'huatuo', 'xunyu'].map((id) => getGeneralById(id)!)
+    st.landlordPick!.pools = defs.map((def) => [def])
+    st.landlordPick!.picked = defs.map((def) => def.id)
+    setupLandlordPlay(st)
+    st.pendingResponseQueue = []
+    st.turnStartResume = false
+    const [opp, mate, xy] = st.generals
+    opp.hp = 5; opp.maxHp = 5
+    mate.hp = 1; mate.maxHp = 3
+    xy.hp = 2; xy.maxHp = 3
+    xy.hand = [card('qh-dd-x', BasicCardName.ATTACK, CardSuit.HEART, 13)]
+    opp.hand = [card('qh-dd-o', BasicCardName.ATTACK, CardSuit.SPADE, 2)]
+    const xyCard = xy.hand[0]
+    const oppCard = opp.hand[0]
+    pindianStart(st, xy, opp, 'xunyu_quhu_skill', '驱虎')
+    // 双方拼点牌已由玩家/拼点选牌询问选定，直接结算
+    st.pendingResponseQueue = []
+    resolvePindian(st, xyCard, oppCard)
+    const ask = st.pendingResponseQueue[0]
+    const cands = ((ask?.context as any)?.candidateIndices as number[]) ?? []
+    check('斗地主·驱虎：候选包含队友与界荀彧自己，不含拼点对象',
+        pendingCtx(ask).skillId === 'xunyu_quhu_damage' && cands.includes(1) && cands.includes(2) && !cands.includes(0),
+        JSON.stringify(cands))
+    aiRespond(st, xy.playerId)
+    check('斗地主·驱虎：没有敌人可选时让界黄盖打界荀彧自己，而不是 1 血队友',
+        xy.hp === 1 && mate.hp === 1 && opp.hp === 5,
+        JSON.stringify({ xy: xy.hp, mate: mate.hp, opp: opp.hp, log: st.log.slice(-3).map((l: any) => l.text) }))
 }
 
 finishChecks('斗地主检查')

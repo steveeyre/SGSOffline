@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7493e9afa60d67ce25fcd23749905c9a63c36ddeffb67abcfa84325284aef394",
+  "sourceHash": "e7ae0435cdf828ae105afbe5df02310c77d34e78b99331d824ec9351f2a4d8ab",
   "group": {
     "id": "xiahoudun",
     "name": "夏侯惇 / 夏侯惇-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5200aa0549c28a264b28c70a1260c109e18a5ee6dc3e3d4840dd73e826bc016a",
+      "sourceHash": "7a9e3b2f5bfe816d63fddfa22e16193bc25e48f6b4e515fc5d6584f17dbae2a6",
       "general": {
         "id": "xiahoudun",
         "name": "夏侯惇",
@@ -124,7 +124,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 3,
-        "checkRefs": 350,
+        "checkRefs": 354,
         "implFiles": [
           {
             "file": "src/engine/game-actions/damage-triggers.ts",
@@ -176,7 +176,7 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 64
+            "count": 65
           },
           {
             "file": "checks/engine/_checks-b24.ts",
@@ -204,7 +204,7 @@
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 41
+            "count": 43
           },
           {
             "file": "checks/engine/_checks-ex-tricks.ts",

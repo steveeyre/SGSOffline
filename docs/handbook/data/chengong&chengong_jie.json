@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6a8d069f3fe152cab8f2cacfec042eab84677107d086f6c2ad29371b4f62f35a",
+  "sourceHash": "ea820876e2064a3bb90c5b735efe1577b1addfbc413bdbe4458e5413e5ee3c71",
   "group": {
     "id": "chengong",
     "name": "陈宫 / 界陈宫",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "57b4ed8bf35f688e7ad9734ebb4191d270b0178ce5de0ce36b286a32b5753d17",
+      "sourceHash": "a9a55f2b7df1fdb6fab27f142ac273701cbf92cf0a3669822f601216a4b1dec9",
       "general": {
         "id": "chengong",
         "name": "陈宫",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -100,6 +100,10 @@
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]
@@ -329,7 +333,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1dda2b26a49f1e512adc54d372f34ca57544aac52d86b473460d8caf2c0736a8",
+      "sourceHash": "996e5f1ac96e98dfe5d9ecc883545c579dfb07c61d9439696e77d8f620e9e60f",
       "general": {
         "id": "chengong_jie",
         "name": "界陈宫",
@@ -363,7 +367,7 @@
             "baseOnlyImplRefs": 9,
             "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 12,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -413,6 +417,10 @@
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-spec-check.ts",
@@ -630,7 +638,7 @@
             "baseOnlyImplRefs": 9,
             "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 12,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -680,6 +688,10 @@
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-spec-check.ts",
@@ -708,7 +720,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -757,6 +769,10 @@
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]

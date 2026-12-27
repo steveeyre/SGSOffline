@@ -74,6 +74,8 @@ export function enterDyingState(
     // 且最后入队以保证它是濒死结算的第一问（发动后本次濒死直接结束，其余询问作废）
 
     addLog(state, `【${tgtName}】进入濒死状态！`)
+    const dyingSeat = state.generals.indexOf(target)
+    if (dyingSeat >= 0) addFx(state, { kind: 'dying', actor: dyingSeat })
     // 定安（族荀彧）：本回合有角色进入过濒死状态则本回合不再发动
     state.dyingTurnSerial = state.turnSerial
     // 赍志(10) → 还阴(20)：各技能包登记在 dyingEntry；赍志回血后若已脱离濒死则整段中止
@@ -277,8 +279,12 @@ export function resolvePangtongNiepan(state: GameState, general: GeneralInstance
     state.discard.push(...removed)
     for (const eq of lostEquips) triggerNishou(state, general, eq)
     general.usedLimitedSkills.push('pangtong_jie_niepan')
+    const wasFlipped = general.flipped
+    const wasChained = general.chained
     general.flipped = false
     general.chained = false
+    if (wasFlipped) addFx(state, { kind: 'status', actor: state.generals.indexOf(general), statusChange: 'unflip' })
+    if (wasChained) addFx(state, { kind: 'status', actor: state.generals.indexOf(general), statusChange: 'unchain' })
     general.hp = Math.min(3, general.maxHp)
     general.acquiredSkills = [...new Set([...(general.acquiredSkills ?? []), 'pangtong_jie_fuhuo'])]
     const npDrawn = drawCards(state, 3)

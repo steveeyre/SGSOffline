@@ -26,5 +26,7 @@ export const GENERAL_ART_FALLBACK: Readonly<Record<string, string>> = {
     simazhao: 'simayi',
     /** 士燮：暂无专属原画，先借群势力武将原画（补图后改回自己的 id 并删掉此行） */
     shixie: 'zhangjiao',
+    /** 谋庞统：暂无专属原画，先借界庞统原画（补图后改回自己的 id 并删掉此行） */
+    pangtong_mou: 'pangtong_jie',
 }
 

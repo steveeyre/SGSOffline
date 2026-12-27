@@ -6,7 +6,7 @@ import {
     BasicCardName, Card, CardCategory, CardSuit, EquipSlot, GameState, GeneralInstance,
     ResponseType, TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
-import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
+import { addFx, addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { cardFullName, isSlashName } from '../card-utils'
@@ -50,11 +50,11 @@ function isRedSuit(suit: string): boolean {
     return suit === CardSuit.HEART || suit === CardSuit.DIAMOND
 }
 
+/** 角色拥有的牌 id（手牌 / 装备区）；判定区的牌不属于角色，不计入失去牌 */
 function allOwnedIds(g: GeneralInstance): Set<string> {
     const s = new Set<string>()
     for (const c of g.hand) s.add(c.id)
     for (const c of Object.values(g.equip)) if (c) s.add(c.id)
-    for (const c of g.judgeZone ?? []) s.add(c.id)
     return s
 }
 
@@ -457,7 +457,7 @@ registerDamageAftershock('afterDamage', 240, (ctx) => {
     askChooseTarget(state, target, 'xuelingyun_anzhi_black_target', '暗织',
         '选择一名角色（当前回合角色除外），其获得本回合进入弃牌堆的两张牌', cands, {
             xuelingyun_anzhi_owner: indexOfGeneral(state, target),
-        })
+        }, true)
 })
 
 const ASK_RENSHUANG_CONFIRM = 'renwan_renshuang_confirm'
@@ -554,7 +554,7 @@ registerCardStateSyncHook((state) => {
         const gi = indexOfGeneral(state, g)
         const prevIds = prevMap.get(gi) ?? new Set<string>()
         const curIds = allOwnedIds(g)
-        const curSetForRed = new Set([...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c), ...(g.judgeZone ?? [])]
+        const curSetForRed = new Set([...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c)]
             .filter(c => isRedSuit(c.suit)).map(c => c.id))
         const lostRed = [...prevIds].filter(id => !curSetForRed.has(id) && !curIds.has(id))
         const entered = lostRed.some(id => state.discard.some(c => c.id === id && isRedSuit(c.suit)))
@@ -613,7 +613,10 @@ registerCardStateSyncHook((state) => {
         }
         if (g.renwanRenshuangLastHp === 1) continue
         g.renwanRenshuangLastHp = 1
-        if (g.flipped) g.flipped = false
+        if (g.flipped) {
+            g.flipped = false
+            addFx(state, { kind: 'status', actor: state.generals.indexOf(g), statusChange: 'unflip' })
+        }
         tryResetChain(state, g, '纫霜')
         addLog(state, `【${getGeneralName(g)}】【纫霜】体力值变为1，复原武将牌`)
         const round = currentRound(state)
@@ -1055,7 +1058,8 @@ function pushSiqiUse(state: GameState, owner: GeneralInstance, cardIds: string[]
         }
         return
     }
-    state.pendingResponseQueue.push({
+    // 受伤后触发 / 使用牌后的连续询问，都插队首，避免落在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
         context: {
@@ -1092,7 +1096,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SIQI_USE, ((state
     }
     const cardId = action.slice(4)
     if (!cardIds.includes(cardId) || !state.deck.some(c => c.id === cardId)) return
-    state.pendingResponseQueue.push({
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
         context: {
@@ -1610,7 +1614,8 @@ registerDamageAftershock('afterDamage', 260, ({ state, target, amount }) => {
     if (amount <= 0 || !target.alive || !hasSkill(target, XUXIN_MINSHAN)) return
     const cands = state.generals.map((g, i) => ({ g, i })).filter(({ g }) => g.alive).map(({ i }) => i)
     if (cands.length === 0 || state.deck.length === 0) return
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {
@@ -2412,7 +2417,7 @@ registerDamageAftershock('afterDamageAny', 270, ({ state, attacker, target, amou
         if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'guanning_dunshi_damage')) continue
         owner.guanningDunshiEffectDoneTurn = state.turnSerial
         owner.guanningDunshiPendingDamageTurn = undefined
-        state.pendingResponseQueue.push({
+        state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: indexOfGeneral(state, owner),
             context: {

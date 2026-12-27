@@ -8,7 +8,7 @@ import {
     BasicCardName, Card, CardCategory, GameState, GeneralInstance,
     ResponseType, TrickCardName,
 } from 'sgsoffline-shared'
-import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
+import { addFx, addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { cardFullName, isRedCard } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
@@ -80,7 +80,7 @@ const runZhurongSpManhou: SkillHandler = (state, general, data) => {
             context: {
                 skillId: MANHOU, skillName: '蛮后',
                 description: '摸至多四张牌，并依次执行前等量项。摸几张？',
-                options: [1, 2, 3, 4].map(n => ({ action: String(n), label: `摸${n}张` })),
+                options: [1, 2, 3, 4].map(n => ({ action: String(n), amount: n, label: `摸${n}张` })),
             },
         })
         return
@@ -440,10 +440,12 @@ const runLiujinJiusi: SkillHandler = (state, general, data) => {
             general.jiusiTurn = prevTurn
             return used
         }
+        addFx(state, { kind: 'status', actor: state.generals.indexOf(general), statusChange: 'flip' })
         return used
     }
     recoverHp(state, general, 1)
     addLog(state, `【${getGeneralName(general)}】【纠思】翻面，视为使用一张【桃】`)
+    addFx(state, { kind: 'status', actor: state.generals.indexOf(general), statusChange: 'flip' })
 }
 registerSkillHandler('liujinliupei_jiusi', runLiujinJiusi)
 
@@ -519,7 +521,7 @@ const runZhongyuJiesi: SkillHandler = (state, general, data) => {
             context: {
                 skillId: JIESI, skillName: '捷思',
                 description: '选择一个1~5的正整数，随机获得牌堆中一张此牌名字数的牌',
-                options: [1, 2, 3, 4, 5].map(n => ({ action: `num${n}`, label: `${n}` })),
+                options: [1, 2, 3, 4, 5].map(n => ({ action: `num${n}`, amount: n, label: `${n}` })),
             },
         })
         return

@@ -3,7 +3,7 @@ schema: 3
 id: retain-defense
 title: 留牌与防御
 status: auto-draft
-sourceHash: db8a23915792d2fc1f3fdc57e28f7955115b183cd5a0508d7951ac3d43f70e21
+sourceHash: 6ed78ba72df89ed7dd5f505476af3ad68c5e407e97d3946a8526460b1c19841a
 ---
 
 # 通用操作逻辑：留牌与防御
@@ -162,7 +162,8 @@ sourceHash: db8a23915792d2fc1f3fdc57e28f7955115b183cd5a0508d7951ac3d43f70e21
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [糜竺（mizhu）](../generals/mizhu.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [牵招（qianzhao）](../generals/qianzhao.md)
@@ -253,6 +254,7 @@ sourceHash: db8a23915792d2fc1f3fdc57e28f7955115b183cd5a0508d7951ac3d43f70e21
 - [闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)
 - [张任（zhangren）](../generals/zhangren.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 - [张裕（zhangyu）](../generals/zhangyu.md)
 - [SP赵俨（zhaoyan_sp）](../generals/zhaoyan_sp.md)

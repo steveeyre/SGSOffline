@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d9d60432e1821713141ddd5835845026926d39646f6ab2ede5ea2b1a2a4af2cf",
+  "sourceHash": "0170aaa559c45be1e4dea9b9f7707f8a93bcdb97842387842edb143fd40f5eb8",
   "group": {
     "id": "xuyou",
     "name": "许攸",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e78c798ad2ecfe9a5001a9f4788dae5cd6d18cf79034a4ca264c92c5cc508578",
+      "sourceHash": "cd435237d3b9d44177fafa46eefcc8f4705932e446fd2f7fcbddb95cb641686e",
       "general": {
         "id": "xuyou",
         "name": "许攸",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 5,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -90,7 +90,7 @@
               },
               {
                 "file": "checks/repo/_selectors-check.ts",
-                "count": 1
+                "count": 2
               }
             ]
           }
@@ -186,7 +186,7 @@
       "generalRefs": {
         "implRefs": 14,
         "aiRefs": 1,
-        "checkRefs": 18,
+        "checkRefs": 19,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -254,7 +254,7 @@
           },
           {
             "file": "checks/repo/_selectors-check.ts",
-            "count": 1
+            "count": 2
           }
         ]
       },
@@ -377,7 +377,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 5,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -418,7 +418,7 @@
               },
               {
                 "file": "checks/repo/_selectors-check.ts",
-                "count": 1
+                "count": 2
               }
             ]
           }

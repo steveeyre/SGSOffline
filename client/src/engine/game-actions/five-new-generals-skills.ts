@@ -297,7 +297,8 @@ registerDamageAftershock('afterDamageSettled', 500, (ctx) => {
     const nextX = Math.min(4, before + 1)
     const names = damageCardNamesUpTo(nextX)
     if (names.length === 0) return
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {
@@ -335,7 +336,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENZHI_CHOUXI, ((sta
     }
     const candidates = othersAlive(state, general).map((g) => indexOfGeneral(state, g))
     if (candidates.length === 0) return
-    state.pendingResponseQueue.push({
+    // 仇隙的选目标紧随伤害后询问，不能被群伤余下目标插队
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {

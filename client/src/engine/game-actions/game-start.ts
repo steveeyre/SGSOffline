@@ -24,6 +24,7 @@ import { initCangzhuoRecordsState } from './wangyun-zu-skills'
 import { initXujingShangyuState } from './xujing-sp-skills'
 import { initChengfanMarksState } from './sunquan-zhi-skills'
 import { initQianlongState } from './caomao-sp-skills'
+import { maybePangtongMouYinmouGameStart } from './pangtong-mou-skills'
 
 function nameOf(general: GameState['generals'][number]): string {
     return getGeneralById(general.generalId)?.name ?? general.generalId
@@ -95,6 +96,8 @@ export function runGlobalGameStartHooks(state: GameState, onlyIndex?: number): v
     triggerQiaojiChoose(state)
     triggerXianfuChooseAll(state)
     triggerZhugeliangSpGameStart(state)
+    // 寅谋（谋庞统）：游戏开始时选择初始阴阳形态
+    maybePangtongMouYinmouGameStart(state)
     triggerKingdomChoose(state)
     initCangzhuoRecordsState(state)
     if (onlyIndex !== undefined) {

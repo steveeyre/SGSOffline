@@ -20,14 +20,13 @@
  *         （X为与你手牌数相同的角色数，至多为5）。
  *   泽烈：宗族技（后缀 `_zelie` 通用实现，lutan_zu_zelie）。
  *
- * 口径（未逐条确认处的简化，均写入 CHANGELOG）：
- * - 佯疾：仅实现准备阶段的发动入口；阶段结束时的入口未接入（已损体力值变化后）。使用牌由玩家选牌，
- *   目标按最直接规则自动取（杀取首名其他角色、桃/酒/装备取自己、群体锦囊按原牌对其余角色）。
- * - 伤神：自动执行（不做「可以」确认），【闪电】判定按字面：♠2~9 受 3 点无来源雷电伤害；
- *   随后受伤角色摸至四张。
- * - 分钗：记录首次被【熨身】选中的异性角色；判定的花色在判定结算处统一改写（不改牌面）。
- * - 款曲：以「选择项组合」的方式询问（12/13/23/单 1/2/3）；「获得一名角色一张牌」取当前回合角色或首名其他角色；
- *   剩余项对其依次自动执行。
+ * 口径：
+ * - 佯疾：准备阶段与已损体力值变化过的阶段结束入口均已接入；使用牌由玩家选牌与选目标，
+ *   未造成伤害时按「可以」询问是否转化【乐不思蜀】。
+ * - 伤神：按「可以」确认后执行【闪电】判定（受分钗/耽道影响），随后令受伤角色摸至四张。
+ * - 分钗：记录首次成为技能目标的异性角色；判定的花色在判定结算处统一改写（不改牌面）。
+ * - 款曲：以「选择项组合」的方式询问（12/13/23/单 1/2/3）；「获得一名角色一张牌」按当前局面选择目标；
+ *   剩余项对其依次执行。
  * - 暗流：每回合限一次由伤害触发，选至多 X 名角色自动询问（SKILL_CHOOSE_TARGET 多选）。
  */
 import {
@@ -44,7 +43,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
-import { getGeneralName } from '../generals'
+import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { registerAutoExecute } from './auto-execute'
@@ -52,10 +51,12 @@ import { registerDamageAftershock } from './damage-aftershock'
 import { askPickCard } from './skill-primitives'
 import {
     currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, hasSkill, indexOfGeneral, lowValueCard,
-    recoverHp, registerHealHook, virtualCardRegistry,
+    recoverHp, registerHpChangeHook, virtualCardRegistry,
 } from './base'
-import { dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip, askChooseTarget } from './damage'
+import { cardLegalTargets } from '../legal-actions'
 import { registerPhaseEndHook } from './phase-end-hooks'
+import { performSkillJudge } from './judge'
 
 export interface XunLuZuSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
@@ -93,7 +94,7 @@ const QINGLI = 'xunshuang_zu_qingli'
 export function maybeXunshuangBanjiPrep(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, BANJI)) return
     if (general.banjiTurn === state.turnSerial) return
-    if (general.hand.length === 0 && equipCardsOf(general).length === 0) return
+    if (general.hand.length === 0) return
     general.banjiTurn = state.turnSerial
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -133,14 +134,10 @@ export function maybeXunshuangBanjiPhaseEnd(state: GameState, general: GeneralIn
     addLog(state, `【${getGeneralName(general)}】【佯疾】阶段结束时（已损体力值变化过）可发动`)
 }
 
-// 佯疾：记录已损体力值变化的阶段（受到伤害 / 回复体力）
-registerDamageAftershock('afterDamageAliveAsk', 61, ({ state, target, amount }) => {
-    if (amount > 0 && target.alive && hasSkill(target, BANJI)) {
-        target.banjiLossChangedPhase = currentPhaseKey(state)
-    }
-})
-registerHealHook((state, target, healed) => {
-    if (healed > 0 && hasSkill(target, BANJI)) {
+// 佯疾：记录已损体力值变化的阶段（受伤、失去体力【蹈节】、回复体力等所有 HP 变化入口）
+registerHpChangeHook((state, target, before, after) => {
+    if (before === after) return
+    if (target.alive && hasSkill(target, BANJI)) {
         target.banjiLossChangedPhase = currentPhaseKey(state)
     }
 })
@@ -154,46 +151,34 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_BANJI, ((state, g
         { count: 1, mode: 'banji', candidateCardIds: ids, immediate: true })
 }) as ResponseHandler)
 
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_BANJI_CARD, ((state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
-    const ids = (data.cardIds ?? []).filter((x): x is string => typeof x === 'string')
-    const id = ids[0]
-    if (!id) return
-    const hi = general.hand.findIndex(c => c.id === id)
-    let card: Card | undefined
-    if (hi >= 0) card = general.hand[hi]
-    if (!card) return
-    const isEquip = card.category === CardCategory.EQUIPMENT
-    if (!isEquip) general.hand.splice(hi, 1)
+const banjiHeldCards = new WeakMap<GameState, Map<string, Card>>()
+
+function holdBanjiCard(state: GameState, card: Card): void {
+    let map = banjiHeldCards.get(state)
+    if (!map) { map = new Map(); banjiHeldCards.set(state, map) }
+    map.set(card.id, card)
+}
+
+function takeBanjiCard(state: GameState, cardId: string): Card | undefined {
+    const map = banjiHeldCards.get(state)
+    const card = map?.get(cardId)
+    map?.delete(cardId)
+    return card
+}
+
+/** 佯疾：把选定的牌真正用出去；若此牌未造成伤害再询问转化【乐不思蜀】 */
+function finishBanjiCardUse(
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+): void {
     const beforeDmg = general.damageDealtThisTurn ?? 0
-    let targets: GeneralInstance[] = []
-    if (card.category === CardCategory.BASIC) {
-        if (isSlashLikeCard(card)) {
-            const foe = state.generals.find(g => g.alive && g !== general)
-            if (!foe) { general.hand.push(card); return }
-            targets = [foe]
-        } else if (card.name === BasicCardName.PEACH || card.name === BasicCardName.WINE) {
-            targets = [general]
-        } else {
-            general.hand.push(card); return
-        }
-    } else if (card.category === CardCategory.TRICK) {
-        const noTarget = ['draw_two', 'barbarians', 'arrows', 'peach_garden', 'harvest'].includes(String(card.name))
-        if (!noTarget) {
-            const foe = state.generals.find(g => g.alive && g !== general)
-            if (!foe) { general.hand.push(card); return }
-            targets = [foe]
-        } else {
-            targets = state.generals.filter(g => g.alive && g !== general)
-        }
-    }
     addLog(state, `【${getGeneralName(general)}】【佯疾】使用${cardFullName(card)}`)
-    if (isEquip) {
-        general.hand.splice(hi, 1)
-    }
     const outcome = deps.dispatchCardUse(state, general, card, -1, targets)
     const afterDmg = general.damageDealtThisTurn ?? 0
-    const dealt = afterDmg > beforeDmg || (outcome === undefined && isSlashLikeCard(card) && targets.length > 0 && targets[0] && !targets[0].alive)
+    const dealt = afterDmg > beforeDmg
+        || (outcome === undefined && isSlashLikeCard(card) && targets.length > 0 && targets[0] && !targets[0].alive)
     if (outcome && 'error' in outcome) {
         general.hand.push(card)
         addLog(state, `【${getGeneralName(general)}】【佯疾】无法使用：${outcome.error}`)
@@ -213,6 +198,74 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_BANJI_CARD, ((state, gen
             ],
         },
     })
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_BANJI_CARD, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ids = (data.cardIds ?? []).filter((x): x is string => typeof x === 'string')
+    const id = ids[0]
+    if (!id) return
+    const hi = general.hand.findIndex(c => c.id === id)
+    const card = hi >= 0 ? general.hand[hi] : undefined
+    if (!card) return
+    let targets: GeneralInstance[] = []
+    let targetIndices: number[] = []
+    if (card.category === CardCategory.BASIC) {
+        if (isSlashLikeCard(card)) {
+            targetIndices = cardLegalTargets(state, general, card)
+            if (targetIndices.length === 0) {
+                addLog(state, `【${getGeneralName(general)}】【佯疾】${cardFullName(card)}没有合法目标`)
+                return
+            }
+        } else if (card.name === BasicCardName.PEACH || card.name === BasicCardName.WINE) {
+            targets = [general]
+        } else {
+            return
+        }
+    } else if (card.category === CardCategory.TRICK) {
+        const noTarget = ['draw_two', 'barbarians', 'arrows', 'peach_garden', 'harvest'].includes(String(card.name))
+        if (!noTarget) {
+            targetIndices = cardLegalTargets(state, general, card)
+            if (targetIndices.length === 0) {
+                addLog(state, `【${getGeneralName(general)}】【佯疾】${cardFullName(card)}没有合法目标`)
+                return
+            }
+        } else {
+            targets = state.generals.filter(g => g.alive && g !== general)
+        }
+    } else if (card.category !== CardCategory.EQUIPMENT) {
+        return
+    }
+    // 装备与无目标牌直接使用；需要目标且候选多于一个时交给玩家/AI 选择
+    general.hand.splice(hi, 1)
+    if (targetIndices.length > 1) {
+        holdBanjiCard(state, card)
+        askChooseTarget(state, general, 'xunshuang_zu_banji_target', '佯疾',
+            `为${cardFullName(card)}选择目标`, targetIndices, { xunshuang_zu_banji_cardId: card.id }, true)
+        return
+    }
+    if (targetIndices.length === 1) targets = [state.generals[targetIndices[0]]]
+    finishBanjiCardUse(state, general, card, targets)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunshuang_zu_banji_target', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const cardId = String(ctx.xunshuang_zu_banji_cardId ?? '')
+    if (String(data.action ?? '') === 'decline') {
+        state.pendingResponseQueue.shift()
+        const card = takeBanjiCard(state, cardId)
+        if (card && general.alive) general.hand.push(card)
+        return
+    }
+    const idx = data.targetIndex as number | undefined
+    if (idx === undefined || !cands.includes(idx) || !state.generals[idx]?.alive) {
+        return { error: '请选择合法目标' }
+    }
+    state.pendingResponseQueue.shift()
+    const card = takeBanjiCard(state, cardId)
+    if (!card) return
+    finishBanjiCardUse(state, general, card, [state.generals[idx]])
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_BANJI_LE, ((state, general, pending, data) => {
@@ -311,10 +364,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_FUSHEN_TARGET, ((sta
     if (!target?.alive || target === general) return
     if (target.hp < target.maxHp) recoverHp(state, target, 1)
     addLog(state, `【${getGeneralName(general)}】【熨身】令【${getGeneralName(target)}】回复1点体力`)
-    // 分钗：首次成为技能目标的异性角色
-    const tDef = (state.generals[tIdx!] as unknown as { gender?: string })
-    void tDef
-    if (!general.fenchaiSeen) {
+    // 分钗：首次成为技能目标的异性角色（同性目标不算）
+    const tGender = getGeneralById(target.generalId)?.gender
+    const selfGender = getGeneralById(general.generalId)?.gender
+    if (!general.fenchaiSeen && tGender && selfGender && tGender !== selfGender) {
         general.fenchaiSeen = true
         general.fenchaiFirst = tIdx
     }
@@ -350,33 +403,47 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FUSHEN_MODE, ((st
     if (outcome && 'error' in outcome) addLog(state, `【熨身】冰【杀】使用失败：${outcome.error}`)
 }) as ResponseHandler)
 
-// 伤神：每回合第一次有角色受到属性伤害后
+// 伤神：每回合第一次有角色受到属性伤害后（可选；按【闪电】判定流程处理，受【分钗】影响）
 registerDamageAftershock('afterDamageAny', 25, ({ state, target, nature, amount }) => {
     if (amount <= 0) return
     if (nature !== 'fire' && nature !== 'thunder' && nature !== 'ice') return
     const owner = state.generals.find(g => g.alive && hasSkill(g, SHANGSHEN))
     if (!owner) return
     if (owner.shangshenTurn === state.turnSerial) return
+    // 每回合只有第一次属性伤害会给出询问；不发动也不再补触发
     owner.shangshenTurn = state.turnSerial
-    addLog(state, `【${getGeneralName(owner)}】【伤神】发动：执行【闪电】判定，令【${getGeneralName(target)}】将手牌摸至四张`)
-    if (state.deck.length > 0) {
-        const jc = state.deck.shift()!
-        state.discard.push(jc)
-        addLog(state, `【${getGeneralName(owner)}】【伤神】判定：${cardFullName(jc)}`)
-        if (jc.suit === CardSuit.SPADE && jc.value >= 2 && jc.value <= 9) {
-            addLog(state, `【${getGeneralName(owner)}】【伤神】判定为♠${jc.value}，受到3点无来源雷电伤害`)
-            dealDamage(state, null, owner, 3, undefined, { nature: 'thunder' })
-        }
-    }
-    if (target.alive) {
-        const need = 4 - target.hand.length
-        if (need > 0) {
-            const drawn = drawForGeneral(state, target, need)
-            target.hand.push(...drawn)
-            addLog(state, `【${getGeneralName(owner)}】【伤神】令【${getGeneralName(target)}】摸${drawn.length}张牌至四张`)
-        }
-    }
+    const targetIdx = indexOfGeneral(state, target)
+    if (targetIdx < 0) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, owner),
+        context: {
+            skillId: SHANGSHEN,
+            skillName: '伤神',
+            description: `本回合首次有角色受到属性伤害：可执行一次【闪电】判定，并令【${getGeneralName(target)}】将手牌摸至四张`,
+            options: [
+                { action: 'confirm', label: '发动【伤神】' },
+                { action: 'decline', label: '不发动' },
+            ],
+            xuncan_zu_shangshen_ownerIndex: indexOfGeneral(state, owner),
+            xuncan_zu_shangshen_targetIndex: targetIdx,
+        },
+    })
+    addLog(state, `【${getGeneralName(owner)}】【伤神】可发动：执行【闪电】判定，令【${getGeneralName(target)}】将手牌摸至四张`)
 })
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SHANGSHEN, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') !== 'confirm') return
+    const ctx = pendingCtx(pending)
+    const ownerIdx = (ctx.xuncan_zu_shangshen_ownerIndex as number) ?? indexOfGeneral(state, general)
+    const owner = state.generals[ownerIdx]
+    const targetIdx = ctx.xuncan_zu_shangshen_targetIndex as number | undefined
+    if (!owner?.alive || targetIdx === undefined || !state.generals[targetIdx]?.alive) return
+    addLog(state, `【${getGeneralName(owner)}】【伤神】发动：执行【闪电】判定，令【${getGeneralName(state.generals[targetIdx])}】将手牌摸至四张`)
+    // 走统一技能判定流程：分钗的♥/♠改写、耽道、天妒等都在这里生效
+    performSkillJudge(state, owner, 'shangshen', '伤神', { xuncan_zu_shangshen_targetIndex: targetIdx })
+}) as ResponseHandler)
 
 void FENCHAI
 
@@ -528,7 +595,8 @@ registerDamageAftershock('afterDamageAliveAsk', 31, ({ state, target, amount }) 
         .map(({ i }) => i)
     if (cands.length === 0) return
     owner.anliuTurn = state.turnSerial
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, owner),
         context: {
@@ -568,6 +636,7 @@ function askAnliuDiscardNext(
                     '选择弃置自己的一张牌', {
                         count: 1, mode: 'discard',
                         candidateCardIds: pool.map(c => c.id),
+                        immediate: true,
                         extra: {
                             allowEquip: true, mandatory: true,
                             lutan_zu_anliu_ownerIndex: indexOfGeneral(state, owner),

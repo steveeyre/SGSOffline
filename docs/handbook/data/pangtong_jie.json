@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "08c2b9eb8fc98373a8517b2423ab62f0a2f07bfa98415eb94e596f33c7582e6b",
+  "sourceHash": "150066cb8b58aca98aa2c21abb1e58f17d09fc6f3ae4800e849e026b1965867a",
   "group": {
     "id": "pangtong_jie",
     "name": "界庞统",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "55201eef7ef1860a7c185ea8bd5c82a303fb9f85606887cdfe74340ccd9e2c5f",
+      "sourceHash": "4d33355340701d8cfe2e18a9be52c4b7c059058150d2139a807cd803c6c46a81",
       "general": {
         "id": "pangtong_jie",
         "name": "界庞统",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -95,6 +95,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-25.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
               }
             ]
           }
@@ -113,7 +117,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -155,6 +159,10 @@
               {
                 "file": "checks/engine/_checks-skills-1b.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
               }
             ]
           }
@@ -163,7 +171,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 2,
-        "checkRefs": 7,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -207,6 +215,10 @@
           },
           {
             "file": "checks/engine/_checks-spec-optional-25.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
             "count": 1
           }
         ]
@@ -339,7 +351,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -385,6 +397,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-25.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
               }
             ]
           }
@@ -415,7 +431,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -457,6 +473,10 @@
               {
                 "file": "checks/engine/_checks-skills-1b.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_variant-check.ts",
+                "count": 1
               }
             ]
           }
@@ -574,37 +594,94 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "使用时机",
-      "skill": "连环",
-      "text": "「连环」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
+      "title": "界庞统打法见解：连环与涅槃（站点：哔哩哔哩专栏）",
+      "source": "https://www.bilibili.com/opus/523166027849308110",
+      "rules": [
+        "连环：出牌阶段，可将一张手牌当【铁索连环】使用或重铸；每回合限一次，当一名角色首次对处于连环状态的目标使用牌时，你可为此牌增加任意名处于连环状态的目标。",
+        "使用时机·连环：出牌阶段把手牌转化为铁索；重铸是过牌手段，出牌前先决定手牌是连人还是重铸摸牌。",
+        "连环追加目标：队友出aoe、火杀、闪电等伤害牌命中连环目标时，顺势把场上其他连环角色追加进此牌，放大传导伤害；追加目标必须处于连环状态。",
+        "涅槃：限定技，出牌阶段或濒死状态时，你可弃置区域内所有牌，摸三张牌、回复三点体力、复原武将牌，然后获得【覆火】。",
+        "使用时机·涅槃：既可以濒死自救，也可以主动在出牌阶段满残血启动；限定技整局只一次，启动前确认队友已铺好可配合的牌。",
+        "补牌分配·涅槃：启动后摸三张，弃牌阶段弃掉无用手牌；先摸牌再回血复原，获得覆火后靠火焰传导再打一波，不要刚复活就把摸到的关键牌浪费在重铸上。"
+      ],
+      "covers": [
+        "使用时机·连环",
+        "使用时机·涅槃",
+        "补牌分配·涅槃"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "使用时机",
-      "skill": "涅槃",
-      "text": "「涅槃」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
+      "title": "三国杀界庞统 武将详情与技能介绍（站点：三国杀移动版官网）",
+      "source": "https://wwwtest.sanguosha.cn/hero-detail-268.html",
+      "rules": [
+        "连环可主动重铸换牌，也可连横敌我；手牌利用率高，回合内先过牌再决定连谁。",
+        "涅槃复活后清空区域内所有牌再摸3回3；复活瞬间手牌装备全换，依赖旧装备的配合提前安排。"
+      ],
+      "covers": [
+        "使用时机·连环",
+        "补牌分配·涅槃"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "补牌分配",
-      "skill": "涅槃",
-      "text": "「涅槃」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "OL界庞统攻略：连环串联与涅槃翻盘（站点：4399游戏吧）",
+      "source": "https://my.4399.com/mforums/thread-62082675-host-1",
+      "rules": [
+        "连环配合火攻、火杀、闪电传导伤害；先连住敌方关键目标，等队友出火焰伤害牌时再追加连环目标扩大战果。",
+        "每回合限一次追加目标，注意留给真正能打出传导伤害的牌；普通杀不传导，不必浪费追加机会。"
+      ],
+      "covers": [
+        "使用时机·连环"
+      ]
+    },
+    {
+      "title": "三国杀OL界庞统 武将详情（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/455",
+      "rules": [
+        "涅槃为限定技，濒死时可触发保命；出牌阶段主动启动等于一次高强度换血翻盘，前期不要把自己卖残导致被动复活没手牌。",
+        "复活获得的覆火属于复活后新技能；摸牌回血后优先防守一轮，等下回合再打火焰传导。"
+      ],
+      "covers": [
+        "使用时机·涅槃",
+        "补牌分配·涅槃"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「连环」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-    "「涅槃」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-    "「涅槃」补牌后的资源分配：优先给谁、自己留多少防御？"
+  "guideRules": [
+    "连环：出牌阶段，可将一张手牌当【铁索连环】使用或重铸；每回合限一次，当一名角色首次对处于连环状态的目标使用牌时，你可为此牌增加任意名处于连环状态的目标。",
+    "使用时机·连环：出牌阶段把手牌转化为铁索；重铸是过牌手段，出牌前先决定手牌是连人还是重铸摸牌。",
+    "连环追加目标：队友出aoe、火杀、闪电等伤害牌命中连环目标时，顺势把场上其他连环角色追加进此牌，放大传导伤害；追加目标必须处于连环状态。",
+    "涅槃：限定技，出牌阶段或濒死状态时，你可弃置区域内所有牌，摸三张牌、回复三点体力、复原武将牌，然后获得【覆火】。",
+    "使用时机·涅槃：既可以濒死自救，也可以主动在出牌阶段满残血启动；限定技整局只一次，启动前确认队友已铺好可配合的牌。",
+    "补牌分配·涅槃：启动后摸三张，弃牌阶段弃掉无用手牌；先摸牌再回血复原，获得覆火后靠火焰传导再打一波，不要刚复活就把摸到的关键牌浪费在重铸上。",
+    "连环可主动重铸换牌，也可连横敌我；手牌利用率高，回合内先过牌再决定连谁。",
+    "涅槃复活后清空区域内所有牌再摸3回3；复活瞬间手牌装备全换，依赖旧装备的配合提前安排。",
+    "连环配合火攻、火杀、闪电传导伤害；先连住敌方关键目标，等队友出火焰伤害牌时再追加连环目标扩大战果。",
+    "每回合限一次追加目标，注意留给真正能打出传导伤害的牌；普通杀不传导，不必浪费追加机会。",
+    "涅槃为限定技，濒死时可触发保命；出牌阶段主动启动等于一次高强度换血翻盘，前期不要把自己卖残导致被动复活没手牌。",
+    "复活获得的覆火属于复活后新技能；摸牌回血后优先防守一轮，等下回合再打火焰传导。"
   ],
+  "guideSources": [
+    {
+      "title": "界庞统打法见解：连环与涅槃（站点：哔哩哔哩专栏）",
+      "source": "https://www.bilibili.com/opus/523166027849308110"
+    },
+    {
+      "title": "三国杀界庞统 武将详情与技能介绍（站点：三国杀移动版官网）",
+      "source": "https://wwwtest.sanguosha.cn/hero-detail-268.html"
+    },
+    {
+      "title": "OL界庞统攻略：连环串联与涅槃翻盘（站点：4399游戏吧）",
+      "source": "https://my.4399.com/mforums/thread-62082675-host-1"
+    },
+    {
+      "title": "三国杀OL界庞统 武将详情（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/455"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -641,6 +718,13 @@
       "memberIds": [
         "pangtong_jie"
       ]
+    },
+    {
+      "id": "pangtong_mou",
+      "name": "谋庞统",
+      "memberIds": [
+        "pangtong_mou"
+      ]
     }
   ],
   "reviewScore": 11,
@@ -651,7 +735,60 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "界庞统打法见解：连环与涅槃（站点：哔哩哔哩专栏）",
+        "source": "https://www.bilibili.com/opus/523166027849308110",
+        "rules": [
+          "连环：出牌阶段，可将一张手牌当【铁索连环】使用或重铸；每回合限一次，当一名角色首次对处于连环状态的目标使用牌时，你可为此牌增加任意名处于连环状态的目标。",
+          "使用时机·连环：出牌阶段把手牌转化为铁索；重铸是过牌手段，出牌前先决定手牌是连人还是重铸摸牌。",
+          "连环追加目标：队友出aoe、火杀、闪电等伤害牌命中连环目标时，顺势把场上其他连环角色追加进此牌，放大传导伤害；追加目标必须处于连环状态。",
+          "涅槃：限定技，出牌阶段或濒死状态时，你可弃置区域内所有牌，摸三张牌、回复三点体力、复原武将牌，然后获得【覆火】。",
+          "使用时机·涅槃：既可以濒死自救，也可以主动在出牌阶段满残血启动；限定技整局只一次，启动前确认队友已铺好可配合的牌。",
+          "补牌分配·涅槃：启动后摸三张，弃牌阶段弃掉无用手牌；先摸牌再回血复原，获得覆火后靠火焰传导再打一波，不要刚复活就把摸到的关键牌浪费在重铸上。"
+        ],
+        "covers": [
+          "使用时机·连环",
+          "使用时机·涅槃",
+          "补牌分配·涅槃"
+        ]
+      },
+      {
+        "title": "三国杀界庞统 武将详情与技能介绍（站点：三国杀移动版官网）",
+        "source": "https://wwwtest.sanguosha.cn/hero-detail-268.html",
+        "rules": [
+          "连环可主动重铸换牌，也可连横敌我；手牌利用率高，回合内先过牌再决定连谁。",
+          "涅槃复活后清空区域内所有牌再摸3回3；复活瞬间手牌装备全换，依赖旧装备的配合提前安排。"
+        ],
+        "covers": [
+          "使用时机·连环",
+          "补牌分配·涅槃"
+        ]
+      },
+      {
+        "title": "OL界庞统攻略：连环串联与涅槃翻盘（站点：4399游戏吧）",
+        "source": "https://my.4399.com/mforums/thread-62082675-host-1",
+        "rules": [
+          "连环配合火攻、火杀、闪电传导伤害；先连住敌方关键目标，等队友出火焰伤害牌时再追加连环目标扩大战果。",
+          "每回合限一次追加目标，注意留给真正能打出传导伤害的牌；普通杀不传导，不必浪费追加机会。"
+        ],
+        "covers": [
+          "使用时机·连环"
+        ]
+      },
+      {
+        "title": "三国杀OL界庞统 武将详情（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/hero/455",
+        "rules": [
+          "涅槃为限定技，濒死时可触发保命；出牌阶段主动启动等于一次高强度换血翻盘，前期不要把自己卖残导致被动复活没手牌。",
+          "复活获得的覆火属于复活后新技能；摸牌回血后优先防守一轮，等下回合再打火焰传导。"
+        ],
+        "covers": [
+          "使用时机·涅槃",
+          "补牌分配·涅槃"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

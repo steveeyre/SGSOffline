@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7d58b4e1f588b8d9f76996987c147c322df1cacf4532c9854faf5d641b42b5a2",
+  "sourceHash": "9149b846866e1dfd97c55170ddd6d0f46108cdfe58298a31b251791ed4c8718d",
   "group": {
     "id": "guanlu",
     "name": "管辂",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3a98d40702cba468e2931615d66046b980d4cfce7494361da599bbab333605e4",
+      "sourceHash": "ca0972f45f106339524f71ea0296b89e0537fbff0461a851190c3716ac576d25",
       "general": {
         "id": "guanlu",
         "name": "管辂",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 5,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -75,6 +75,10 @@
               {
                 "file": "checks/engine/_checks-guanlu.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -93,7 +97,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -118,7 +122,11 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-guanlu.ts",
-                "count": 3
+                "count": 4
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -284,7 +292,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 5,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -310,6 +318,10 @@
               {
                 "file": "checks/engine/_checks-guanlu.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -340,7 +352,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -365,7 +377,11 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-guanlu.ts",
-                "count": 3
+                "count": 4
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

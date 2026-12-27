@@ -401,16 +401,17 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengyu_sp_shefu', m
 registerDamageAftershock('afterDamageSettled', 90, ({ state, attacker, target }) => {
     if (!attacker || !hasSkill(target, 'chengyu_sp_benyu')) return
     const byX = attacker.hand.length
+    // 受伤后的贲育询问立即结算（原 false 会把询问压到群伤余下目标之后）
     if (target.hand.length < byX) {
         askSkill(state, target, 'chengyu_sp_benyu_draw', '贲育',
-            `将手牌摸至${byX}张`, { chengyu_benyu_attackerHandCount: byX }, false)
+            `将手牌摸至${byX}张`, { chengyu_benyu_attackerHandCount: byX }, true)
     } else if (target.hand.length === byX) {
         askSkill(state, target, 'chengyu_sp_benyu_seal', '贲育',
             `令【${getGeneralName(attacker)}】所有技能无效直至本回合结束`,
-            { chengyu_benyu_attackerHandCount: byX, chengyu_benyu_sourceIndex: indexOfGeneral(state, attacker) }, false)
+            { chengyu_benyu_attackerHandCount: byX, chengyu_benyu_sourceIndex: indexOfGeneral(state, attacker) }, true)
     } else {
         askSkill(state, target, 'chengyu_sp_benyu_discard', '贲育',
             `将手牌数调整至${byX}张（弃置${target.hand.length - byX}张），对【${getGeneralName(attacker)}】造成1点伤害`,
-            { chengyu_benyu_attackerHandCount: byX, chengyu_benyu_sourceIndex: indexOfGeneral(state, attacker) }, false)
+            { chengyu_benyu_attackerHandCount: byX, chengyu_benyu_sourceIndex: indexOfGeneral(state, attacker) }, true)
     }
 })

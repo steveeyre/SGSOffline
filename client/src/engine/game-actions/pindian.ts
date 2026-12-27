@@ -5,7 +5,7 @@
  * 保持 index → pindian 单向（依赖方向守卫会检查这一点）。
  */
 import { Card, CardSuit, ResponseType, type GameState, type GeneralInstance } from 'sgsoffline-shared'
-import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
+import { addFx, addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { cardFullName, valueName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
@@ -358,6 +358,17 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         : 0
     const won = iVal > oVal
     addLog(state, `【${getGeneralName(initiator)}】与【${getGeneralName(opponent)}】拼点：${valueName(iVal)} vs ${opponentCard ? valueName(oVal) : '无牌'}，${won ? '赢' : '没赢'}`)
+    const initiatorSeat = state.generals.indexOf(initiator)
+    const opponentSeat = state.generals.indexOf(opponent)
+    if (initiatorSeat >= 0 && opponentSeat >= 0) {
+        addFx(state, {
+            kind: 'pindian',
+            actor: initiatorSeat,
+            targets: [opponentSeat],
+            pindianValues: [iVal, opponentCard ? oVal : 0],
+            pindianWon: won,
+        })
+    }
     // 修备（族陆康）：拼点没赢时获得同色基本牌与装备牌各一张。
     // 必须排在孤城分支之前——孤城每次「没赢」都会立刻结束并 return，放在后面会导致孤城期间永不结算。
     if (hasSkill(initiator, 'lukang_zu_xiubei') && !won) deps.applyXiubeiGain(state, initiator, initiatorCard)

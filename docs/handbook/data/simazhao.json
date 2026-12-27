@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "05899fcf834e81abf0268c17258ab281fae7da68f6d360bef00456910eeb782e",
+  "sourceHash": "f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd",
   "group": {
     "id": "simazhao",
     "name": "司马昭",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f91c8c7604665f4f334322370734d89e9222dbf5f896667d5e8cf346e1a186c9",
+      "sourceHash": "0fe0c10605ecb6ec41cd12d1707a82fc6ca28f7e946137232904af24915b06da",
       "general": {
         "id": "simazhao",
         "name": "司马昭",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -66,6 +66,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -157,7 +161,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -173,7 +177,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -227,7 +239,7 @@
       "generalRefs": {
         "implRefs": 5,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -261,8 +273,16 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-zhangfei-sp.ts",
             "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 2
           }
         ]
       },
@@ -439,7 +459,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -456,6 +476,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -583,7 +607,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -599,7 +623,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]

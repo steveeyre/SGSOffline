@@ -4,7 +4,7 @@
  * 断言目标：每条技能至少一条「修复前会失败」的行为断言，而不是只查文本。
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-zhongyan-zu.ts
  */
-import { BasicCardName, CardSuit, TurnPhase, TrickCardName } from 'sgsoffline-shared'
+import { BasicCardName, CardSuit, ResponseType, TurnPhase, TrickCardName } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, findPending, finishChecks } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
@@ -93,6 +93,9 @@ console.log('[孟获 / 族钟琰 / 张芝]')
         card('gg2-4', BasicCardName.WINE, CardSuit.DIAMOND, 6),
     ]
     handleUseSkill(s, zy.playerId, { skillId: GUANGU, cardIds: [], targetIndices: [], useCard: false } as any)
+    const countAsk = findPending(s, 'zhongyan_zu_guangu_count')
+    check('观骨：阳面先选择观看张数（至多四张）', !!countAsk, s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, zy.playerId, { action: 'guangu_view_4' } as any)
     const ask = findPending(s, GUANGU)
     check('观骨：不可使用的牌（满血的桃、闪）不进入候选',
         JSON.stringify(((ask?.context as any)?.candidateCardIds ?? [])) === JSON.stringify(['gg2-3', 'gg2-4']),
@@ -128,6 +131,10 @@ console.log('[孟获 / 族钟琰 / 张芝]')
         skillId: GUANGU, cardIds: [], targetIndices: [], useCard: false,
     } as any)
     check('观骨：阳面发动成功', !(res && 'error' in res), res)
+    check('观骨：排上观看张数确认',
+        !!findPending(s, 'zhongyan_zu_guangu_count'),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, zy.playerId, { action: 'guangu_view_4' } as any)
     const ask = findPending(s, GUANGU)
     check('观骨：排上选牌询问', !!ask, s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
     check('观骨：候选为牌堆顶四张里可用的牌',
@@ -141,6 +148,94 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     check('观骨：观看的牌数记入 viewedCount', zy.guanguViewedCount === 4, zy.guanguViewedCount)
     check('观骨：牌堆少一张', s.deck.length === deckBefore - 1, s.deck.length)
     check('观骨：形态由阳翻为阴', zy.guanguYang === false, zy.guanguYang)
+}
+
+{
+    // ── 观骨·阳：观看张数可选 1..4；只从选中的牌里取；剩余牌按原顺序留顶 ──
+    const s = build(['zhongyan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3210)
+    s.pendingResponseQueue = []
+    s.turnSerial = 9
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    const zy = s.generals[3]
+    zy.hand = []
+    s.generals[2].hand = []
+    s.deck = [
+        card('ggs-1', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+        card('ggs-2', BasicCardName.WINE, CardSuit.DIAMOND, 5),
+        card('ggs-3', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+        card('ggs-4', BasicCardName.DODGE, CardSuit.CLUB, 7),
+    ]
+    handleUseSkill(s, zy.playerId, { skillId: GUANGU, cardIds: [], targetIndices: [], useCard: false } as any)
+    const countAsk = findPending(s, 'zhongyan_zu_guangu_count')
+    const opts = ((countAsk?.context as any)?.options ?? []).map((o: any) => o.amount)
+    check('观骨：阳面观看张数可选 1..4',
+        JSON.stringify(opts) === JSON.stringify([1, 2, 3, 4]), opts)
+    handleRespond(s, zy.playerId, { action: 'guangu_view_2' } as any)
+    const ask2 = findPending(s, GUANGU)
+    check('观骨：选看2张时只从牌堆顶2张里给出候选',
+        JSON.stringify(((ask2?.context as any)?.candidateCardIds ?? [])) === JSON.stringify(['ggs-1', 'ggs-2']),
+        (ask2?.context as any)?.candidateCardIds)
+    check('观骨：观看张数记入 viewedCount=2', zy.guanguViewedCount === 2, zy.guanguViewedCount)
+    handleRespond(s, zy.playerId, { cardId: 'ggs-1' } as any)
+    handleRespond(s, zy.playerId, { targetIndex: 2 } as any)
+    if (s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE)) {
+        handleRespond(s, s.generals[2].playerId, { action: 'decline' } as any)
+    }
+    check('观骨：用掉其中一张后其余牌按原顺序留在牌堆顶',
+        s.deck[0]?.id === 'ggs-2' && s.deck[1]?.id === 'ggs-3'
+        && s.discard.some((c: any) => c.id === 'ggs-1'),
+        s.deck.map((c: any) => c.id))
+}
+
+{
+    // ── 观骨·阴：可观看自己的手牌；自己的【杀】不计普通出杀次数，可一回合多杀 ──
+    const s = build(['zhongyan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3211)
+    s.pendingResponseQueue = []
+    s.turnSerial = 10
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.attackUsedThisTurn = 1
+    const zy = s.generals[3]
+    zy.guanguYang = false
+    zy.guanguUsedTurn = undefined
+    zy.hand = [
+        card('ggh-1', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('ggh-2', BasicCardName.ATTACK, CardSuit.HEART, 9),
+    ]
+    for (const i of [0, 1, 2]) s.generals[i].hand = []
+    s.generals[2].hp = 4
+    s.deck = [
+        card('ggh-d1', BasicCardName.DODGE, CardSuit.CLUB, 2),
+        card('ggh-d2', BasicCardName.DODGE, CardSuit.CLUB, 3),
+    ]
+    handleUseSkill(s, zy.playerId, { skillId: GUANGU, cardIds: [], targetIndices: [], useCard: false } as any)
+    const handAsk = findPending(s, `${GUANGU}_hand`)
+    const handCands = ((handAsk?.context as any)?.candidateIndices ?? [])
+    check('观骨：阴面可以观看自己的手牌（自己进入候选）',
+        handCands.includes(3), handCands)
+    handleRespond(s, zy.playerId, { targetIndex: 3 } as any)
+    const countAsk = findPending(s, 'zhongyan_zu_guangu_count')
+    const countOpts = ((countAsk?.context as any)?.options ?? []).map((o: any) => o.amount)
+    check('观骨：阴面观看张数不超过其手牌数',
+        JSON.stringify(countOpts) === JSON.stringify([1, 2]), countOpts)
+    zy.guanguViewedCount = 1
+    // 模拟手牌 2 张、本回合普通出杀次数已用完：选看 1 张仍应能选【杀】
+    handleRespond(s, zy.playerId, { action: 'guangu_view_1' } as any)
+    const pickAsk = findPending(s, GUANGU)
+    check('观骨：普通出杀次数已用完，观看自己手牌的【杀】仍在候选',
+        ((pickAsk?.context as any)?.candidateCardIds ?? []).includes('ggh-1'),
+        (pickAsk?.context as any)?.candidateCardIds)
+    handleRespond(s, zy.playerId, { cardId: 'ggh-1' } as any)
+    check('观骨：选自己的【杀】后询问目标', !!findPending(s, `${GUANGU}_use`))
+    const hpBefore = s.generals[2].hp
+    handleRespond(s, zy.playerId, { targetIndex: 2 } as any)
+    if (s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE)) {
+        handleRespond(s, s.generals[2].playerId, { action: 'decline' } as any)
+    }
+    check('观骨：自己的手牌出杀不占普通出杀次数并真正造成伤害',
+        !zy.hand.some((c: any) => c.id === 'ggh-1') && s.generals[2].hp === hpBefore - 1,
+        `${zy.hand.map((c: any) => c.id)}/${hpBefore}->${s.generals[2].hp}`)
 }
 
 {
@@ -183,6 +278,8 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     ]
     s.attackUsedThisTurn = 0
     handleUseSkill(s, AI_PLAYER_ID, { skillId: GUANGU, cardIds: [], targetIndices: [], useCard: false } as any)
+    // 先回应“看几张”，AI 没有手牌时选满（2 张）
+    aiRespond(s, AI_PLAYER_ID)
     aiRespond(s, AI_PLAYER_ID)
     check('观骨·AI：牌堆顶的候选能选中（通用选牌池只认自己手牌会放弃）',
         zy.hand.some(c => c.id === 'ai-2'), zy.hand.map(c => c.id))
@@ -205,7 +302,30 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     check('啸咏：牌名字数不为 X 时不刷新', zy.guanguUsedTurn === s.turnSerial, zy.guanguUsedTurn)
     runCardUsedHooks(s, zy, card('xy-4', TrickCardName.DISMANTLE, CardSuit.SPADE, 3))
     check('啸咏：牌名字数为 X 时观骨视为未发动过', zy.guanguUsedTurn === undefined, zy.guanguUsedTurn)
-    check('啸咏：每回合只刷新一次', zy.xiaoyongTurn === s.turnSerial, zy.xiaoyongTurn)
+    check('啸咏：本回合已占用字数为 1、4', (zy.xiaoyongLengths ?? []).includes(1) && (zy.xiaoyongLengths ?? []).includes(4), zy.xiaoyongLengths)
+    // 每个字数的首次使用本回合只触发一次：再次使用 4 字牌（即使观骨已再次发动过）也不刷新
+    zy.guanguUsedTurn = s.turnSerial
+    runCardUsedHooks(s, zy, card('xy-5', TrickCardName.DISMANTLE, CardSuit.HEART, 4))
+    check('啸咏：同一字数本回合只触发一次', zy.guanguUsedTurn === s.turnSerial, zy.guanguUsedTurn)
+    // 不同字数的首次使用仍可刷新：换成 2 字牌
+    zy.guanguViewedCount = 2
+    runCardUsedHooks(s, zy, card('xy-6', TrickCardName.DUEL, CardSuit.SPADE, 6))
+    check('啸咏：不同字数的首次使用可再次刷新', zy.guanguUsedTurn === undefined, zy.guanguUsedTurn)
+    // 判定阶段无懈等用牌也占用该字数的首次机会
+    const s2 = build(['zhongyan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3214)
+    s2.pendingResponseQueue = []
+    s2.turnSerial = 11
+    s2.turnPhase = TurnPhase.ACTION
+    s2.activeGeneralIndex = 3
+    const zy2 = s2.generals[3]
+    zy2.hand = []
+    zy2.guanguViewedCount = 4
+    zy2.guanguUsedTurn = s2.turnSerial
+    runCardUsedHooks(s2, zy2, card('xy-wx1', TrickCardName.DUEL, CardSuit.SPADE, 2))
+    zy2.guanguViewedCount = 2
+    runCardUsedHooks(s2, zy2, card('xy-wx2', TrickCardName.DUEL, CardSuit.CLUB, 3))
+    check('啸咏：先前用过的字数（如无懈）占用首次，之后同字数不再刷新',
+        zy2.guanguUsedTurn === s2.turnSerial, zy2.guanguUsedTurn)
 }
 
 {

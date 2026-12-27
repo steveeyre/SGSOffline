@@ -90,11 +90,11 @@ console.log('[出牌阶段限次·佐练（caimao_zuolian）]')
     check('佐练：出牌阶段限一次——本阶段满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
     check('佐练：出牌阶段限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
 }
-console.log('[出牌阶段限次·潜龙（caomao_sp_qianlong）]')
+console.log('[出牌阶段限次·决讨（caomao_sp_juetao）]')
 {
-    const p = probe('caomao_sp_qianlong', 1)
-    check('潜龙：出牌阶段限一次——本阶段满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
-    check('潜龙：出牌阶段限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
+    const p = probe('caomao_sp_juetao', 1)
+    check('决讨：出牌阶段限一次——本阶段满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
+    check('决讨：出牌阶段限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
 }
 console.log('[出牌阶段限次·据守（caoren_mou_jushou）]')
 {

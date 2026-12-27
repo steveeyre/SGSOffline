@@ -520,7 +520,7 @@ console.log('[谋戏志才：薪传 / 金烬]')
     handleRespond(s, HUMAN_PLAYER_ID, { action: TrickCardName.DRAW_TWO } as any)
     const jjPick = findPending(s, 'xizhicai_mou_jinjin_pick')
     check('金烬：选择本回合弃牌堆中不同花色的牌',
-        !!jjPick && pendingCtx(jjPick).maxPicks === 2, queue(s))
+        !!jjPick && pendingCtx(jjPick).maxPicks === 2 && Number(pendingCtx(jjPick).count) === 2, queue(s))
     if (jjPick) {
         handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jj-1', 'jj-2'] } as any)
         check('金烬：移出牌并失去技能',
@@ -1616,11 +1616,11 @@ console.log('[技能实现：连营 / 品第 / 断发 / 移荣 / 审时 / 拒战
         s.pendingResponseQueue = [jzAsk]
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         check('拒战阳面把限制记在来源身上',
-            s.generals[2].forbiddenTargetIndex === 3 && s.generals[2].forbiddenTargetTurn === 2,
-            `${s.generals[2].forbiddenTargetIndex}/${s.generals[2].forbiddenTargetTurn}`)
+            s.generals[2].forbiddenTargetIndices?.includes(3) === true && s.generals[2].forbiddenTargetTurn === 2,
+            `${s.generals[2].forbiddenTargetIndices}/${s.generals[2].forbiddenTargetTurn}`)
         check('拒战阳面不再把限制记在严颜自己身上',
-            yy.forbiddenTargetIndex === undefined && yy.forbiddenTargetTurn === undefined,
-            `${yy.forbiddenTargetIndex}/${yy.forbiddenTargetTurn}`)
+            yy.forbiddenTargetIndices === undefined && yy.forbiddenTargetTurn === undefined,
+            `${yy.forbiddenTargetIndices}/${yy.forbiddenTargetTurn}`)
         const jzBlocked = handleUseCard(s, AI_PLAYER_ID, { cardId: 'jz2', targetIndices: [3] } as any)
         check('拒战阳面后来源不能再对严颜使用牌', !!jzBlocked && 'error' in jzBlocked, jzBlocked)
     }

@@ -541,6 +541,7 @@ export function respondSkillChooseTarget(
                 skillId: 'kanze_xiashu_show', skillName: '下书',
                 description: '展示任意张手牌（未选择的视为未展示）',
                 count: xsTarget.hand.length,
+                minCount: 0,
                 mode: 'show',
                 candidateCardIds: xsTarget.hand.map(c => c.id),
                 kanze_xiashu_ownerIndex: state.generals.indexOf(targetGeneral),
@@ -585,6 +586,8 @@ export function respondSkillChooseTarget(
                 options: qzSuits.map(s => ({ action: s, label: `${SUIT_SYMBOL[s] ?? s} 全部弃置` })),
                 caocao_jie_qingzheng_targetIndex: singleIdx,
                 caocao_jie_qingzheng_suit: ctx.caocao_jie_qingzheng_suit,
+                watchHandCards: qzTarget.hand.map(c => ({ ...c })),
+                watchHandOwnerIndex: singleIdx,
             },
         })
         return
@@ -1311,8 +1314,8 @@ export function respondSkillChooseTarget(
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_GIVE_CARDS,
             targetGeneralIndex: state.generals.indexOf(targetGeneral),
-            // 谦雅是“任意张牌”，手牌与装备区都可以交出去
-            context: { skillId, skillName: '谦雅', toIndex: singleIdx, count: 0, allowEquip: true },
+            // 基础谦雅是「若干张牌」，手牌与装备区都可以交出去；界谦雅是「若干张手牌」，只能交手牌
+            context: { skillId, skillName: '谦雅', toIndex: singleIdx, count: 0, allowEquip: ctx.allowEquip !== false },
         })
         return
     }
@@ -1510,6 +1513,32 @@ export function respondSkillPickCard(
         }
         targetGeneral.xuehenCardIds = xhShown.map(c => c.id)
         addLog(state, `【${getGeneralName(targetGeneral)}】【雪恨】展示${xhShown.map(c => cardFullName(c)).join('、')}，这些牌只能当不计入次数限制的【杀】使用或打出`)
+        return
+    }
+
+    // 享乐（界刘禅）：使用者选择弃置一张基本牌，或令此【杀】对其无效
+    if (ctx.skillId === 'liushan_jie_xiangle_discard') {
+        const xlTarget = state.generals[(ctx.liushan_jie_targetIndex as number) ?? -1]
+        if (!xlTarget) { state.pendingResponseQueue.shift(); return }
+        if (action !== 'decline') {
+            const xlPick = targetGeneral.hand.find(c => ids.includes(c.id) && c.category === CardCategory.BASIC)
+            if (!xlPick) return { error: '请选择一张基本牌' }
+            state.pendingResponseQueue.shift()
+            const xlRemoved = removeCardFromHandOrEquip(state, targetGeneral, xlPick.id)
+            if (xlRemoved && 'error' in xlRemoved) return xlRemoved
+            addLog(state, `【${getGeneralName(xlTarget)}】【享乐】：【${getGeneralName(targetGeneral)}】弃置${cardFullName(xlPick)}`)
+            return
+        }
+        state.pendingResponseQueue.shift()
+        const xlCard = (ctx.attackCard as Card | undefined)
+            ?? state.discard.find(c => c.id === String(ctx.attackCardId ?? ''))
+        // 令此【杀】对刘禅无效：撤掉该目标的出【闪】询问并结束其结算
+        const xlDodgeIdx = state.pendingResponseQueue.findIndex(p => p.type === ResponseType.DODGE
+            && p.targetGeneralIndex === (ctx.liushan_jie_targetIndex as number)
+            && ((pendingCtx(p).attackCard as Card | undefined)?.id ?? pendingCtx(p).attackCardId) === xlCard?.id)
+        if (xlDodgeIdx >= 0) state.pendingResponseQueue.splice(xlDodgeIdx, 1)
+        addLog(state, `【${getGeneralName(xlTarget)}】【享乐】：【${getGeneralName(targetGeneral)}】令此【杀】对其无效`)
+        if (xlCard) noteSlashTargetResolved(state, xlCard)
         return
     }
 
@@ -1807,8 +1836,9 @@ export function respondSkillPickCard(
         return
     }
 
-    // 箜声（界周妃）：将「当前回合角色」（zhoufei_kongsheng_holderIndex）的任意张牌扣置于其武将牌上
+    // 箜声（界周妃）：将「当前回合角色」（zhoufei_kongsheng_holderIndex）的若干张牌扣置于其武将牌上
     if (ctx.skillId === 'zhoufei_kongsheng') {
+        if (action !== 'decline' && ids.length === 0) return { error: '【箜声】请至少选择一张牌扣置' }
         state.pendingResponseQueue.shift()
         const pickerIdx = indexOfGeneral(state, targetGeneral)
         const holderIdx = (ctx.zhoufei_kongsheng_holderIndex as number | undefined) ?? pickerIdx
@@ -1839,6 +1869,7 @@ export function respondSkillPickCard(
 
     // 纵玄（界虞翻）：把因弃置进入弃牌堆的牌置于牌堆顶
     if (ctx.skillId === 'yufan_zongxuan' || ctx.skillId === 'yufan_jie_zongxuan') {
+        if (action !== 'decline' && ids.length === 0) return { error: '【纵玄】请至少选择一张牌置于牌堆顶' }
         state.pendingResponseQueue.shift()
         const toTop: Card[] = []
         const centralIds = new Set(getCentralCards(state).map((c) => c.id))
@@ -2381,7 +2412,7 @@ export function respondSkillPickCard(
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【献图】，将${xtCards.length}张牌交给【${getGeneralName(xtTo)}】`)
         return
     }
-    // 资援（糜竺）：交给一名其他角色任意张点数之和为13的牌
+    // 资援（糜竺）：交给一名其他角色若干张点数之和为13的牌
     if (ctx.skillId === 'mizhu_ziyuan') {
         const zyTo = state.generals[ctx.mizhu_ziyuan_targetIndex as number]
         if (!zyTo?.alive) {

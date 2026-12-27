@@ -51,9 +51,10 @@ import { expansionCardUseBlocked } from '../../src/engine/game-actions/base'
     s.generals[0].hand = []
     s.turnSerial = 53
     s.pendingResponseQueue = []
-    runCardUsedHooks(s, wm, card('dq-a', BasicCardName.ATTACK, CardSuit.SPADE, 5))
+    // 弹雀在「用的牌结算结束后」触发：这里用非【杀】牌验证点数差（【杀】由 slash-settled 钩子延后处理）
+    runCardUsedHooks(s, wm, card('dq-a', BasicCardName.PEACH, CardSuit.HEART, 5))
     const before = s.pendingResponseQueue.length
-    runCardUsedHooks(s, wm, card('dq-b', BasicCardName.ATTACK, CardSuit.SPADE, 7))
+    runCardUsedHooks(s, wm, card('dq-b', BasicCardName.PEACH, CardSuit.HEART, 7))
     const ask = findPending(s, 'wangmingshan_zu_dianque_target')
     check('弹雀：记录点数差后可对体力值命中的角色造成伤害',
         before === 0 && !!ask && (ask.context as any).candidateIndices?.includes(0),
@@ -2005,6 +2006,13 @@ if (spdAsk) handleRespond(spd, spd.generals[3].playerId, { action: 'give' } as a
 const spdTargetAsk = findPending(spd, 'pangdegong_heqia_target')
 if (spdTargetAsk) handleRespond(spd, spd.generals[3].playerId, { targetIndex: 4 } as any)
 const spdPickAsk = findPending(spd, 'pangdegong_heqia_pick')
+check('和洽：选牌要求至少 1 张且不可放弃（若干张）',
+    (spdPickAsk?.context as any)?.minCount === 1 && (spdPickAsk?.context as any)?.mandatory === true,
+    JSON.stringify(spdPickAsk?.context ?? null))
+const hqZero = handleRespond(spd, spd.generals[3].playerId, { cardIds: [] } as any)
+check('和洽：若干张≥1，选 0 张被拒绝且保留询问',
+    !!hqZero && 'error' in hqZero && !!findPending(spd, 'pangdegong_heqia_pick'),
+    JSON.stringify({ res: hqZero, q: spd.pendingResponseQueue.map((p: any) => p.context?.skillId) }))
 if (spdPickAsk) handleRespond(spd, spd.generals[3].playerId, { cardIds: ['hq-a'] } as any)
 const spdUseAsk = findPending(spd, 'pangdegong_heqia_use')
 const spdOpts = ((spdUseAsk?.context as any)?.options as Array<{ action: string }> | undefined) ?? []
@@ -2059,10 +2067,36 @@ check('仁德：界刘备新版定义存在', (() => {
     }
     const sXj = setupC('yanliang_xing', 5601)
     const xjActor = sXj.generals[3]
-    xjActor.hand = [card('xj-a', BasicCardName.DODGE, CardSuit.CLUB, 2)] as never
+    xjActor.hand = [
+        card('xj-a', BasicCardName.DODGE, CardSuit.CLUB, 2),
+        card('xj-b', BasicCardName.DODGE, CardSuit.HEART, 3),
+    ] as never
     const xjRes = handleUseSkill(sXj, HUMAN_PLAYER_ID, { skillId: 'yanliang_xing_xiaojue', targetIndices: [0] } as any)
-    check('骁决：发动后视为决斗并进入重铸询问', !(xjRes && 'error' in xjRes)
-        && !!findPending(sXj, 'yanliang_xing_xiaojue_recast'), { res: xjRes, q: sXj.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+    const xjPick = findPending(sXj, 'yanliang_xing_xiaojue_recast')
+    check('骁决：发动后视为决斗并进入重铸询问', !(xjRes && 'error' in xjRes) && !!xjPick,
+        { res: xjRes, q: sXj.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+    check('骁决：可重铸若干张（count=手牌数，不再只限 1 张）',
+        (xjPick?.context as any)?.count === 2, { count: (xjPick?.context as any)?.count })
+    const xjZero = handleRespond(sXj, xjActor.playerId, { cardIds: [] } as any)
+    check('骁决：重铸 0 张被拒绝且询问保留',
+        !!xjZero && 'error' in xjZero && !!findPending(sXj, 'yanliang_xing_xiaojue_recast'),
+        { res: xjZero, q: sXj.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+
+    const sWs = setupC('simazhao', 5607)
+    const wsActor = sWs.generals[3]
+    const wsTarget = sWs.generals[0]
+    wsActor.hand = [card('ws-a', BasicCardName.PEACH, CardSuit.HEART, 5)] as never
+    wsTarget.hand = [
+        card('ws-t1', BasicCardName.DODGE, CardSuit.HEART, 6),
+        card('ws-t2', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+    ] as never
+    const wsRes = handleUseSkill(sWs, wsActor.playerId, { skillId: 'simazhao_weisi', targetIndices: [0] } as any)
+    const wsPick = sWs.pendingResponseQueue.find((p: any) => p.context?.skillId === 'simazhao_weisi_pick')
+    check('威肆：移出任意张手牌≥0，上限为全部手牌（count=手牌数）',
+        !(wsRes && 'error' in wsRes) && !!wsPick
+        && (wsPick.context as any)?.count === wsTarget.hand.length
+        && (wsPick.context as any)?.minCount === 0,
+        { res: wsRes, count: (wsPick?.context as any)?.count, min: (wsPick?.context as any)?.minCount, hand: wsTarget.hand.length })
 
     const sTj = setupC('liuyan', 5602, 'zhangfei', 'zhangjiao')
     const tjActor = sTj.generals[3]

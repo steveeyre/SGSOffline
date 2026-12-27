@@ -11,7 +11,8 @@ export function RespondSkillPickCardZhangsongQiangshiBlock({ ctx: page }: { ctx:
     const ctx = pendingCtx(dock.pendingResponse)
     const victim = dock.generals[ctx.zhangsong_qiangshi_victimIndex as number]
     const ids: string[] = ctx.candidateCardIds ?? []
-    const shownCards = (victim?.hand ?? []).filter((c: Card) => ids.includes(c.id))
+    const shownCards = ((ctx.watchHandCards as Card[] | undefined) ?? victim?.hand ?? [])
+        .filter((c: Card) => ids.length === 0 || ids.includes(c.id))
     const victimName = victim ? (GENERAL_NAMES[victim.generalId] ?? victim.generalId) : '?'
     return (
         <CardPickPanel title={`强识：观看【${victimName}】的手牌，选择其中一张展示`}>

@@ -14,7 +14,7 @@ import {
     TrickCardName,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
+import { addFx, addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { cardFullName, isSlashCard } from '../card-utils'
 import { drawCards } from '../deck'
 import { getGeneralById, getGeneralName } from '../generals'
@@ -40,7 +40,8 @@ export function triggerXiaoji(state: GameState, general: GeneralInstance): void 
         addLog(state, `【${getGeneralName(general)}】发动【枭姬】摸 ${bonus.length} 张牌`)
         return
     }
-    state.pendingResponseQueue.push({
+    // 失去装备后的枭姬询问立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(general),
         context: {
@@ -216,6 +217,8 @@ export function recoverHp(state: GameState, target: GeneralInstance | null | und
     recordHeal(state, target, healed)
     if (healed !== 0) notifyHpChanged(state, target, before)
     if (healed > 0) {
+        const seat = state.generals.indexOf(target)
+        if (seat >= 0) addFx(state, { kind: 'heal', actor: seat, amount: healed })
         // 回复体力后的技能（先辅等）挂在钩子上，base 不反向 import 技能模块
         for (const hook of healHooks) hook(state, target, healed)
     }
@@ -582,6 +585,16 @@ export function drinkVirtualWine(state: GameState, general: GeneralInstance): bo
 }
 
 /**
+ * 联诛（吴匡）：本回合「最中间的牌」使用无距离与次数限制。
+ * 统一放在这里，供 slashIgnoresQuota、距离校验、锦囊结算与 AI 候选共用。
+ */
+export function wukuangMiddleNoLimit(state: GameState, general: GeneralInstance, card: Card): boolean {
+    return general.wukuangTurn !== undefined
+        && general.wukuangTurn === (state.turnSerial ?? 0)
+        && general.wukuangMiddleId === card.id
+}
+
+/**
  * 这张【杀】是否「不计入次数限制」：使用后不占用本回合的出杀次数。
  *
  * 成略 / 弓骑 / 行图 / 掠城 / 雄乱 / 立牧 / 文灿 / 陇骁 / 承帆 / 枪舞 / 清政，以及牌面
@@ -596,6 +609,8 @@ export function slashIgnoresQuota(
 ): boolean {
     if (card.noAttackLimit === true) return true
     if (card.linglieFreeUse === true) return true
+    // 联诛（吴匡）：本回合最中间的牌使用无距离与次数限制
+    if (wukuangMiddleNoLimit(state, general, card)) return true
     // 清政（桓阶）：X=3 的本回合使用手牌不限次数（手牌里的【杀】不占次数）
     if (!card.virtual && qingzhengHandFreeThisTurn(state, general)) return true
     // 承帆（志孙权）/ 镇舷：点数不在区间的牌
@@ -977,6 +992,8 @@ export function tryResetChain(state: GameState, general: GeneralInstance, reason
     general.chained = false
     general.jieyingBonus = false
     addLog(state, `【${getGeneralName(general)}】重置（${reason}）`)
+    const seat = state.generals.indexOf(general)
+    if (seat >= 0) addFx(state, { kind: 'status', actor: seat, statusChange: 'unchain' })
     return true
 }
 
@@ -1170,12 +1187,24 @@ export function pushReplacedEquip(state: GameState, card: Card): void {
 // 回合完全结束时统一归入弃牌堆。物理上仍存放在 state.discard，用 centralTurn 区分。
 // ─────────────────────────────────────────────────────────────
 
+/** 废除判定区的技能名（雄乱 / 烈誓），用于拒绝提示与界面说明 */
+export function judgeZoneAbolishedSkillLabel(general: GeneralInstance): string {
+    if (general.abolishedJudgeZoneSource) return general.abolishedJudgeZoneSource
+    if (hasSkill(general, 'xuncai_zu_lieshi')) return '烈誓'
+    return '雄乱'
+}
+
 export function markCentralCard(state: GameState, card: Card): void {
     if (card.virtual) return
     card.centralTurn = state.turnSerial ?? 0
 }
 
 /** 当前回合的中央区牌（不含已归入弃牌堆的往回合牌） */
+/** 岸然牌：本回合使用的下一张牌不能为「岸然」牌（作者确认口径，覆盖使用与响应入口） */
+export function anranCardBlocked(state: GameState, card: Card | undefined): boolean {
+    return !!card && card.anranBlockTurn !== undefined && card.anranBlockTurn === state.turnSerial
+}
+
 export function getCentralCards(state: GameState): Card[] {
     const turn = state.turnSerial ?? 0
     return state.discard.filter(c => c.centralTurn === turn)

@@ -333,7 +333,7 @@ export function confirmCaseCaoangKangkai({
         "caoang_kangkai",
         "慷忾",
         `选择一张牌交给【${getGeneralName(kkTarget)}】并展示`,
-        { count: 1, mode: "kangkai", candidateCardIds: kkPromptIds, extra: { caoang_kangkai_targetIndex: ctx.caoang_kangkai_targetIndex } }
+        { count: 1, mode: "kangkai", immediate: true, candidateCardIds: kkPromptIds, extra: { caoang_kangkai_targetIndex: ctx.caoang_kangkai_targetIndex } }
     );
     return;
 }
@@ -686,7 +686,7 @@ export function confirmCaseZhoufangYoudi({
         // 「令一名其他角色弃置你的一张手牌」：手牌对它是暗牌，随机取一张，并走完整的弃牌钩子
         const ydCard = discardRandomHandCardOf(state, ydTarget, targetGeneral);
         if (ydCard) {
-            if (ydCard.name !== BasicCardName.ATTACK) {
+            if (!isSlashCard(ydCard)) {
                 gainRandomCardFrom(state, targetGeneral, ydTarget);
                 addLog(state, `【${name}】【诱敌】获得【${getGeneralName(ydTarget)}】一张牌`);
             }
@@ -826,7 +826,7 @@ export function confirmCaseLusuHaoshi({
 export function confirmCaseZhoufeiKongsheng({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    // 箜声（界周妃）：将「当前回合角色」的任意张牌（手牌 + 装备区）扣置于其武将牌上
+    // 箜声（界周妃）：将「当前回合角色」的若干张牌（手牌 + 装备区）扣置于其武将牌上
     const holderIdx = (ctx.zhoufei_kongsheng_holderIndex as number | undefined) ?? indexOfGeneral(state, targetGeneral)
     const holder = state.generals[holderIdx]
     const resume = (ctx.zhoufei_kongsheng_resume as string | undefined) ?? 'prep'
@@ -837,9 +837,9 @@ export function confirmCaseZhoufeiKongsheng({
         return
     }
     askPickCard(state, targetGeneral, 'zhoufei_kongsheng', '箜声',
-        `将【${getGeneralName(holder)}】的任意张牌扣置于其武将牌上，本回合结束阶段你可以使用其中一张，然后其获得其余的牌`,
+        `将【${getGeneralName(holder)}】的若干张牌扣置于其武将牌上（至少一张），本回合结束阶段你可以使用其中一张，然后其获得其余的牌`,
         { count: candIds.length, mode: 'kongsheng', candidateCardIds: candIds,
-            extra: { zhoufei_kongsheng_prep: resume === 'prep', zhoufei_kongsheng_resume: resume, zhoufei_kongsheng_holderIndex: holderIdx, allowEquip: true } })
+            extra: { minCount: 1, zhoufei_kongsheng_prep: resume === 'prep', zhoufei_kongsheng_resume: resume, zhoufei_kongsheng_holderIndex: holderIdx, allowEquip: true } })
     return;
 }
 
@@ -1436,14 +1436,16 @@ export function confirmCaseLuxunJieQianxun({
 export function confirmCaseSunqianQianya({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
+    const jie = targetGeneral.generalId === 'sunqian_jie'
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: state.generals.indexOf(targetGeneral),
         context: {
             skillId: "sunqian_qianya",
             skillName: "谦雅",
-            description: "选择一名其他角色，将任意张牌交给其",
-            candidateIndices: ctx.candidateIndices ?? []
+            description: jie ? "选择一名其他角色，将若干张手牌交给其" : "选择一名其他角色，将若干张牌交给其",
+            candidateIndices: ctx.candidateIndices ?? [],
+            allowEquip: ctx.allowEquip !== false && !jie,
         }
     });
     return;
@@ -1538,6 +1540,19 @@ export function confirmCaseLitongTuifeng({
     return;
 }
 
+/**
+ * 拒战（严颜 / 界严颜）：把「本回合不能再对其使用牌」记到 general 身上。
+ *
+ * 同一回合内可以多次发动（界严颜一回合可对多名【杀】目标各发动一次），
+ * 禁限必须累加而不是后一次覆盖前一次；跨回合的旧标记按 forbiddenTargetTurn 作废。
+ */
+function addJuzhanForbiddenTarget(general: GeneralInstance, targetIdx: number | undefined, turnIdx: number): void {
+    if (targetIdx === undefined || targetIdx < 0) return
+    const prev = general.forbiddenTargetTurn === turnIdx ? (general.forbiddenTargetIndices ?? []) : []
+    general.forbiddenTargetIndices = prev.includes(targetIdx) ? prev : [...prev, targetIdx]
+    general.forbiddenTargetTurn = turnIdx
+}
+
 export function confirmCaseYanyanJuzhan({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
@@ -1546,8 +1561,7 @@ export function confirmCaseYanyanJuzhan({
     const slashSourceIdx = ctx.slashSourceIndex;
     if (jzPhase === "yin") {
         targetGeneral.juzhanYang = true;
-        targetGeneral.forbiddenTargetIndex = slashTargetIdx;
-        targetGeneral.forbiddenTargetTurn = slashSourceIdx;
+        addJuzhanForbiddenTarget(targetGeneral, slashTargetIdx, slashSourceIdx ?? -1);
         const victim = state.generals[slashTargetIdx ?? -1];
         if (victim?.alive && (victim.hand.length > 0 || Object.values(victim.equip).some(Boolean))) {
             state.pendingResponseQueue.unshift({
@@ -1566,8 +1580,7 @@ export function confirmCaseYanyanJuzhan({
         const jzSrc = state.generals[slashSourceIdx ?? -1];
         if (jzSrc?.alive) {
             // 限制记在来源身上：“其本回合不能再对你使用牌”
-            jzSrc.forbiddenTargetIndex = state.generals.indexOf(targetGeneral);
-            jzSrc.forbiddenTargetTurn = slashSourceIdx;
+            addJuzhanForbiddenTarget(jzSrc, state.generals.indexOf(targetGeneral), slashSourceIdx ?? -1);
         }
         const d1 = drawCards(state, 1);
         targetGeneral.hand.push(...d1);
@@ -1583,7 +1596,7 @@ export function confirmCaseYanyanJuzhan({
 export function confirmCaseYanyanJieJuzhan({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    state.pendingResponseQueue.shift()
+    // 当前询问已由 handleSkillActivateConfirm 统一弹出（此处若再 shift 会吞掉队列里的【闪】响应）
     if (action === 'decline') return
     const jjTargetIdx = (ctx.slashTargetIndex as number) ?? -1
     const jjSourceIdx = (ctx.slashSourceIndex as number) ?? -1
@@ -1595,14 +1608,12 @@ export function confirmCaseYanyanJieJuzhan({
         if (jjSrc?.alive) {
             const jjOther = drawForGeneral(state, jjSrc, 1)
             jjSrc.hand.push(...jjOther)
-            jjSrc.forbiddenTargetIndex = state.generals.indexOf(targetGeneral)
-            jjSrc.forbiddenTargetTurn = jjSourceIdx
+            addJuzhanForbiddenTarget(jjSrc, state.generals.indexOf(targetGeneral), jjSourceIdx)
         }
         addLog(state, `【${name}】发动【拒战】，与【${jjSrc ? getGeneralName(jjSrc) : '对方'}】各摸一张牌，其本回合不能再对你使用牌`)
     } else {
         // 使用【杀】指定目标：获得其一张牌，然后本回合不能再对其使用牌
-        targetGeneral.forbiddenTargetIndex = jjTargetIdx
-        targetGeneral.forbiddenTargetTurn = state.generals.indexOf(targetGeneral)
+        addJuzhanForbiddenTarget(targetGeneral, jjTargetIdx >= 0 ? jjTargetIdx : undefined, state.generals.indexOf(targetGeneral))
         const jjVictim = state.generals[jjTargetIdx]
         addLog(state, `【${name}】发动【拒战】，本回合不能再对【${jjVictim ? getGeneralName(jjVictim) : '对方'}】使用牌`)
         if (jjVictim?.alive && hasCardInArea(jjVictim)) {
@@ -1959,9 +1970,10 @@ export function confirmCaseZumaoYinbing({
             skillName: "引兵",
             mode: "pile",
             count: maxCards,
+            minCount: 1,
             endPhase: true,
             candidateCardIds: ctx.candidateCardIds ?? [],
-            description: `选择至多 ${maxCards} 张非基本牌置于武将牌上`
+            description: `选择若干张非基本牌置于武将牌上（至少一张，至多 ${maxCards} 张）`
         }
     });
     return;
@@ -2424,9 +2436,8 @@ export function confirmCaseXuezongJiexun({
         targetGeneral.jiexunUses = uses + 1
         addLog(state, `【${name}】发动【诫训】，令【${getGeneralName(jxTarget)}】摸 ${drawn.length} 张牌并弃置 ${discarded.length} 张牌`)
         if (discarded.length > 0 && jxTarget.hand.length === 0) {
-            targetGeneral.lostSkills = [...(targetGeneral.lostSkills ?? []), 'xuezong_jiexun']
             targetGeneral.funanUpgraded = true
-            addLog(state, `【${name}】的【诫训】弃光了【${getGeneralName(jxTarget)}】的牌，失去【诫训】并强化【复难】`)
+            addLog(state, `【${name}】的【诫训】弃光了【${getGeneralName(jxTarget)}】的牌，将【复难】改为强化版`)
         }
     }
     advanceTurnGuarded(state)

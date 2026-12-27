@@ -26,6 +26,7 @@ import { finishTurn, finishTurnTail, initTurnFinish } from './turn-finish'
 export { finishTurn } from './turn-finish'
 export { advanceAfterTurn, resumeAdvanceAfterTurn, resumeStalledTurn } from './turn-advance'
 export { runTurnStart } from './turn-start-phase'
+import { noteQianlongGain } from './game-actions/caomao-sp-skills'
 export { finishJudgePhaseAndContinue, notifyDrawPhaseSkipped } from './turn-phase-flow'
 export { beginActionPhase, beginExtraActionPhase } from './turn-action-phase'
 import { initTurnDiscardPhase, maybeSkipDiscardPhase, enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, proceedAfterShuomeng, enterDiscardPhase, handleDiscard, finishDiscardPhaseTail, maybeQiaobian, resolveNishouSwaps, swapQingzhongHands, isEquipMaxOverall, equipCountOf } from './turn-discard-phase'
@@ -338,6 +339,7 @@ export function finishDrawPhaseAfterXunxun(
     const drawn = drawForTurn(state, general, drawCount)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】摸了 ${drawn.length} 张牌`)
+    noteQianlongGain(state, general, drawn)
     if (!skipAction) {
         beginActionPhase(state, general)
         return

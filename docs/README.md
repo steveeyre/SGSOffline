@@ -114,6 +114,7 @@ modified: 2026-1226-1157-55
 | [2026-12-25-general-handbook-pilot.md](log/2026-12-25-general-handbook-pilot.md) | 武将操作手册试点：生成脚本、20 将模板验证与全量审校队列 |
 | [2026-12-26-design-docs-trim.md](log/2026-12-26-design-docs-trim.md) | 设计文档整理：待响应上下文三合一、选将附加规则二合一、留牌倾向并回、迁出的改名清单与抓将审计首轮读数 |
 | [2026-12-26-handbook-maintenance.md](log/2026-12-26-handbook-maintenance.md) | 武将操作手册：重生成（577 将）、manifest 去掉重复 catalog、删旧逐技能死代码、`handbook:check` 接入 `npm run check`；基础口径内化、只保留进阶操作待作者确认 |
+| [2026-12-27-handbook-runtime-integration.md](log/2026-12-27-handbook-runtime-integration.md) | 攻略操作技巧运行期内化第一批：族荀氏 9 组的时机、目标、选项与留牌结论接入 AI |
 | `2026-12-05-ai-chain/`（目录） | （已归档）AI 链路四篇逐行走读，1,028 个行号按当时的单文件布局写，现整体失效 |
 
 命名约定：`log/` 新增文档用 `YYYY-MM-DD-<主题>.md`，日期在前、按文件名即按时间排序；同一天的批次记录合成一份，不再出现 `doc-engine-review` 这种“看不出是设计稿还是日志”的名字。人工体检报告统一叫 `*-review.md`；`audit` 一词只留给 `reports/audit/` 的脚本盘点，避免“四份 audit 各指一物”。

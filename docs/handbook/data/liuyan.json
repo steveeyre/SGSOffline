@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f4bee6c1c42c1c627e5de74734bee4d492d8281d6ddbc51e2fc35f19f79c7524",
+  "sourceHash": "6ba66ee03523e47333adb3dd82ae8ff1d2177ab3d90da212df4a6a7d8678e6c6",
   "group": {
     "id": "liuyan",
     "name": "刘焉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "40c6d5117bc35c3085e33e2c63692d8e7974d6b13eed345d9eca369336b61a71",
+      "sourceHash": "232d13cb20313a5b72ad05aeb0d449f9ac628898227db13f0e4c1bfa9adcb72d",
       "general": {
         "id": "liuyan",
         "name": "刘焉",
@@ -36,7 +36,7 @@
       ],
       "skills": [
         {
-          "id": "liuyan_tushe",
+          "id": "liuyan_tuyi",
           "name": "图射",
           "description": "当你使用非装备牌指定目标后，若你没有基本牌，你可以摸X张牌（X为此牌目标数）。",
           "type": "passive",
@@ -97,7 +97,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 4,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": true,
             "implFiles": [
               {
@@ -131,6 +131,10 @@
               {
                 "file": "checks/engine/_legal-check.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -149,7 +153,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -175,6 +179,10 @@
               {
                 "file": "checks/engine/_checks-ai-b.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -183,7 +191,7 @@
       "generalRefs": {
         "implRefs": 18,
         "aiRefs": 0,
-        "checkRefs": 15,
+        "checkRefs": 16,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -235,6 +243,10 @@
           {
             "file": "checks/engine/_legal-check.ts",
             "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -249,7 +261,7 @@
           "internalized": true
         },
         {
-          "id": "liuyan_tushe-trigger",
+          "id": "liuyan_tuyi-trigger",
           "category": "时机",
           "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
           "skill": "图射",
@@ -343,11 +355,11 @@
   ],
   "skills": [
     {
-      "baseId": "liuyan_tushe",
+      "baseId": "liuyan_tuyi",
       "name": "图射",
       "variants": [
         {
-          "id": "liuyan_tushe",
+          "id": "liuyan_tuyi",
           "name": "图射",
           "type": "passive",
           "trigger": "on_use_card",
@@ -426,7 +438,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 4,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": true,
             "implFiles": [
               {
@@ -460,6 +472,10 @@
               {
                 "file": "checks/engine/_legal-check.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -490,7 +506,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -516,6 +532,10 @@
               {
                 "file": "checks/engine/_checks-ai-b.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -537,7 +557,7 @@
       ]
     },
     {
-      "id": "liuyan_tushe-trigger",
+      "id": "liuyan_tuyi-trigger",
       "category": "时机",
       "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
       "skill": "图射",
@@ -633,45 +653,77 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "补牌分配",
-      "skill": "图射",
-      "text": "「图射」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "【刘焉武将攻略】“焉”瘾犯了怎么办？（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-1357935-1-1.html",
+      "rules": [
+        "图射：使用非装备牌指定目标后，若你没有基本牌，可以摸X张牌（X为此牌目标数）；闪、无懈不指定目标，使用装备牌都不触发图射。",
+        "补牌分配·图射：手牌里不留基本牌（杀、桃、酒、闪）才能稳定摸牌；摸到的牌先留防御再开AOE；回合外出桃等符合条件也能触发。",
+        "立牧：出牌阶段将一张方块牌当【乐不思蜀】对自己使用并回复1点体力；判定区有牌时，你对攻击范围内的其他角色使用牌无距离和次数限制。",
+        "发动时机·立牧：出牌阶段先立牧贴自己乐，再开AOE、出杀；方块牌优先留作立牧素材；判定区有牌后出杀无次数限制，但顺手牵羊、兵粮寸断仍受距离限制。",
+        "通绝：主公技，出牌阶段限一次，将若干张手牌交给等量的其他群势力角色各一张；于此回合内不能选择这些角色为你使用牌的目标。",
+        "给牌目标·通绝：只交给群势力队友，一名角色至多收一张；被给出的队友本回合不能成为你自己牌的目标，别把要输出的队友给出去。",
+        "发动时机·通绝：出牌阶段先通绝分配牌，再安排自己的输出牌；分配后留足自己回合外手牌。"
+      ],
+      "covers": [
+        "补牌分配·图射",
+        "发动时机·立牧",
+        "给牌目标·通绝",
+        "发动时机·通绝"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "发动时机",
-      "skill": "立牧",
-      "text": "「立牧」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "刘焉攻略：别止息我带你玩（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/pc/guide-info-154.html",
+      "rules": [
+        "图射摸牌量等于牌的目标数：五谷丰登、万箭齐发、南蛮入侵等多目标锦囊摸牌最多；单体基本牌、单体锦囊只摸一张。",
+        "立牧的方块牌可以是手牌也可以是装备；贴乐后判定区有牌是无距离、无次数限制的前提，乐被顺手拆掉后增益随之消失。"
+      ],
+      "covers": [
+        "补牌分配·图射",
+        "发动时机·立牧"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "给牌目标",
-      "skill": "通绝",
-      "text": "「通绝」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "发动时机",
-      "skill": "通绝",
-      "text": "「通绝」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "三国杀：刘焉 图射、立牧、通绝规则集描述（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%88%98%E7%84%89",
+      "rules": [
+        "通绝为群势力主公技，交牌数量与获得牌的群角色数量相等；给牌后这些角色本回合被自己的牌锁定为不可选目标，输出前先核对名单。"
+      ],
+      "covers": [
+        "给牌目标·通绝"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「图射」补牌后的资源分配：优先给谁、自己留多少防御？",
-    "「立牧」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「通绝」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-    "「通绝」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  "guideRules": [
+    "图射：使用非装备牌指定目标后，若你没有基本牌，可以摸X张牌（X为此牌目标数）；闪、无懈不指定目标，使用装备牌都不触发图射。",
+    "补牌分配·图射：手牌里不留基本牌（杀、桃、酒、闪）才能稳定摸牌；摸到的牌先留防御再开AOE；回合外出桃等符合条件也能触发。",
+    "立牧：出牌阶段将一张方块牌当【乐不思蜀】对自己使用并回复1点体力；判定区有牌时，你对攻击范围内的其他角色使用牌无距离和次数限制。",
+    "发动时机·立牧：出牌阶段先立牧贴自己乐，再开AOE、出杀；方块牌优先留作立牧素材；判定区有牌后出杀无次数限制，但顺手牵羊、兵粮寸断仍受距离限制。",
+    "通绝：主公技，出牌阶段限一次，将若干张手牌交给等量的其他群势力角色各一张；于此回合内不能选择这些角色为你使用牌的目标。",
+    "给牌目标·通绝：只交给群势力队友，一名角色至多收一张；被给出的队友本回合不能成为你自己牌的目标，别把要输出的队友给出去。",
+    "发动时机·通绝：出牌阶段先通绝分配牌，再安排自己的输出牌；分配后留足自己回合外手牌。",
+    "图射摸牌量等于牌的目标数：五谷丰登、万箭齐发、南蛮入侵等多目标锦囊摸牌最多；单体基本牌、单体锦囊只摸一张。",
+    "立牧的方块牌可以是手牌也可以是装备；贴乐后判定区有牌是无距离、无次数限制的前提，乐被顺手拆掉后增益随之消失。",
+    "通绝为群势力主公技，交牌数量与获得牌的群角色数量相等；给牌后这些角色本回合被自己的牌锁定为不可选目标，输出前先核对名单。"
   ],
+  "guideSources": [
+    {
+      "title": "【刘焉武将攻略】“焉”瘾犯了怎么办？（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-1357935-1-1.html"
+    },
+    {
+      "title": "刘焉攻略：别止息我带你玩（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/pc/guide-info-154.html"
+    },
+    {
+      "title": "三国杀：刘焉 图射、立牧、通绝规则集描述（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%88%98%E7%84%89"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
     "card-draw",
@@ -707,7 +759,49 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "【刘焉武将攻略】“焉”瘾犯了怎么办？（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/thread-1357935-1-1.html",
+        "rules": [
+          "图射：使用非装备牌指定目标后，若你没有基本牌，可以摸X张牌（X为此牌目标数）；闪、无懈不指定目标，使用装备牌都不触发图射。",
+          "补牌分配·图射：手牌里不留基本牌（杀、桃、酒、闪）才能稳定摸牌；摸到的牌先留防御再开AOE；回合外出桃等符合条件也能触发。",
+          "立牧：出牌阶段将一张方块牌当【乐不思蜀】对自己使用并回复1点体力；判定区有牌时，你对攻击范围内的其他角色使用牌无距离和次数限制。",
+          "发动时机·立牧：出牌阶段先立牧贴自己乐，再开AOE、出杀；方块牌优先留作立牧素材；判定区有牌后出杀无次数限制，但顺手牵羊、兵粮寸断仍受距离限制。",
+          "通绝：主公技，出牌阶段限一次，将若干张手牌交给等量的其他群势力角色各一张；于此回合内不能选择这些角色为你使用牌的目标。",
+          "给牌目标·通绝：只交给群势力队友，一名角色至多收一张；被给出的队友本回合不能成为你自己牌的目标，别把要输出的队友给出去。",
+          "发动时机·通绝：出牌阶段先通绝分配牌，再安排自己的输出牌；分配后留足自己回合外手牌。"
+        ],
+        "covers": [
+          "补牌分配·图射",
+          "发动时机·立牧",
+          "给牌目标·通绝",
+          "发动时机·通绝"
+        ]
+      },
+      {
+        "title": "刘焉攻略：别止息我带你玩（站点：三国杀移动版官网）",
+        "source": "https://www.sanguosha.cn/pc/guide-info-154.html",
+        "rules": [
+          "图射摸牌量等于牌的目标数：五谷丰登、万箭齐发、南蛮入侵等多目标锦囊摸牌最多；单体基本牌、单体锦囊只摸一张。",
+          "立牧的方块牌可以是手牌也可以是装备；贴乐后判定区有牌是无距离、无次数限制的前提，乐被顺手拆掉后增益随之消失。"
+        ],
+        "covers": [
+          "补牌分配·图射",
+          "发动时机·立牧"
+        ]
+      },
+      {
+        "title": "三国杀：刘焉 图射、立牧、通绝规则集描述（站点：萌娘百科）",
+        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%88%98%E7%84%89",
+        "rules": [
+          "通绝为群势力主公技，交牌数量与获得牌的群角色数量相等；给牌后这些角色本回合被自己的牌锁定为不可选目标，输出前先核对名单。"
+        ],
+        "covers": [
+          "给牌目标·通绝"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

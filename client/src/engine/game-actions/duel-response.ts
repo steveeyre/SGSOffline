@@ -10,11 +10,12 @@ import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
 import { pendingCtx, type PendingContext } from '../pending-context'
-import { currentRound, hasSkill, hasWushuangSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
+import { anranCardBlocked, currentRound, hasSkill, hasWushuangSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
 import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
 import { chainGeneral, checkMingzhe, dealDamage } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { maybeAskGuanpingSpLongyinOnPlay } from './guanping-sp-skills'
+import { takeShengmoCardForResponse } from './shengmo-utils'
 
 /** 决斗响应用到的 index.ts 私有函数 */
 export interface DuelResponseDeps {
@@ -56,6 +57,10 @@ export function handleDuelResponse(
         : ctx.initiatorGeneralIndex
 
     let playedSlash: Card | undefined
+    if (data.cardId) {
+        const duelCard = targetGeneral.hand.find(c => c.id === data.cardId)
+        if (duelCard && anranCardBlocked(state, duelCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+    }
     // 士则（族陈群 / 族陈泰）：任何一方出【杀】响应决斗后都是“使用牌被响应”
     const noteDuelResponded = () => {
         if (initiator?.alive) deps.maybeShize(state, initiator)
@@ -72,7 +77,37 @@ export function handleDuelResponse(
         if (!started) return { error: '没有能打出【杀】的其他蜀势力角色' }
         state.pendingResponseQueue.shift()
         return
-    }    // ── 镇胆①（闪赵云）：非基本手牌当【杀】打出
+    }    // ── 剩墨（族王明山）：需要使用基本牌时，从本回合弃牌堆取牌，视为使用【杀】
+    if (data.action === 'shengmo') {
+        const sm = takeShengmoCardForResponse(state, targetGeneral, data.cardId, BasicCardName.ATTACK)
+        if ('error' in sm) return sm
+        if (!sm.usable) return
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        noteDuelResponded()
+        addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】视为使用【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
+                },
+            })
+        }
+        return
+    }
+    // ── 镇胆①（闪赵云）：非基本手牌当【杀】打出
     if (data.action === 'zhendan') {
         const zdCard = data.cardId ? targetGeneral.hand.find((c) => c.id === data.cardId) : undefined
         const outcome = deps.applyZhendanRespond(state, targetGeneral, data.cardId, BasicCardName.ATTACK)
@@ -317,7 +352,7 @@ export function handleDuelResponse(
         state.discard.push(card)
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
         noteDuelResponded()
-        if (card.name !== BasicCardName.ATTACK && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
+        if (card.name === BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         } else {
             addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中出了${cardFullName(card)}（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)

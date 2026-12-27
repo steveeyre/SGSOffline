@@ -1,5 +1,70 @@
-import { BattleSideStats, BattleStats, Card, Faction, GameState, GeneralInstance, LogMeta } from 'sgsoffline-shared'
-import { noteGeneralDamage, noteGeneralHeal, noteGeneralKill } from './general-metrics'
+import { BattleSideStats, BattleSeatStats, BattleStats, Card, Faction, GameState, GeneralInstance, LogMeta } from 'sgsoffline-shared'
+import { finishGeneralMetrics, noteGeneralDamage, noteGeneralHeal, noteGeneralKill } from './general-metrics'
+
+/**
+ * 逐座位权威累计：与阵营统计在同一个记录点累加，不靠牌区快照差分，
+ * 避免武将一回合内多次摸牌/用牌时座位指标漏记。
+ * 只记录与阵营统计同口径的字段；未触碰的字段在生成快照时用 general-metrics 兜底。
+ */
+type SeatLedger = Partial<Omit<BattleSeatStats, 'seat'>>
+
+/** 座位账本存放在 state.battleStats.seatLedger，随 Worker 克隆/存档一起序列化 */
+function seatLedgerOf(state: GameState, general: GeneralInstance | null | undefined): SeatLedger | null {
+    if (!general) return null
+    const seat = state.generals.indexOf(general)
+    if (seat < 0) return null
+    const stats = ensureBattleStats(state)
+    if (!stats.seatLedger) stats.seatLedger = {}
+    let ledger = stats.seatLedger[seat]
+    if (!ledger) {
+        ledger = {}
+        stats.seatLedger[seat] = ledger
+    }
+    return ledger
+}
+
+function addSeat(ledger: SeatLedger | null, key: keyof Omit<BattleSeatStats, 'seat'>, amount: number): void {
+    if (!ledger || amount <= 0) return
+    ledger[key] = (ledger[key] ?? 0) + amount
+}
+
+/** 结算页高光/评分使用的逐座位快照：权威累加 + general-metrics 兜底 */
+export function seatStatsSnapshot(state: GameState): Record<number, BattleSeatStats> {
+    const out: Record<number, BattleSeatStats> = {}
+    for (const m of finishGeneralMetrics(state)) {
+        out[m.seat] = {
+            seat: m.seat,
+            kills: m.kills,
+            damageToEnemy: m.damageToEnemyIn + m.damageToEnemyOut,
+            healing: m.healingSelfIn + m.healingSelfOut + m.healingAllyIn + m.healingAllyOut,
+            assists: m.assistIn + m.assistOut,
+            selfDraws: m.selfDrawIn + m.selfDrawOut,
+            skillUses: m.skillUses,
+        }
+    }
+    for (const [seatKey, ledger] of Object.entries(ensureBattleStats(state).seatLedger ?? {})) {
+        const seat = Number(seatKey)
+        const base = out[seat] ?? {
+            seat,
+            kills: 0,
+            damageToEnemy: 0,
+            healing: 0,
+            assists: 0,
+            selfDraws: 0,
+            skillUses: 0,
+        }
+        out[seat] = {
+            ...base,
+            ...(ledger.kills !== undefined ? { kills: ledger.kills } : {}),
+            ...(ledger.damageToEnemy !== undefined ? { damageToEnemy: ledger.damageToEnemy } : {}),
+            ...(ledger.healing !== undefined ? { healing: ledger.healing } : {}),
+            ...(ledger.assists !== undefined ? { assists: ledger.assists } : {}),
+            ...(ledger.selfDraws !== undefined ? { selfDraws: ledger.selfDraws } : {}),
+            ...(ledger.skillUses !== undefined ? { skillUses: ledger.skillUses } : {}),
+        }
+    }
+    return out
+}
 
 /** 本局战绩累计：赛后结算页读取，结算过程中只累加、不回溯 */
 function blankSide(): BattleSideStats {
@@ -58,13 +123,19 @@ export function recordDamage(
     if (!attacker) return
     const atkStats = sideOf(stats, attacker.faction)
     atkStats.damageDealt += amount
-    if (attacker.faction !== target.faction) atkStats.damageToEnemy += amount
+    if (attacker.faction !== target.faction) {
+        atkStats.damageToEnemy += amount
+        addSeat(seatLedgerOf(state, attacker), 'damageToEnemy', amount)
+    }
 }
 
 /** 实际回复体力后调用 */
 export function recordHeal(state: GameState, target: GeneralInstance | null | undefined, amount: number): void {
     if (!target || amount <= 0) return
     sideOf(ensureBattleStats(state), target.faction).healing += amount
+    const active = state.generals[state.activeGeneralIndex]
+    const healer = active && active !== target && active.faction === target.faction ? active : target
+    addSeat(seatLedgerOf(state, healer), 'healing', amount)
     noteGeneralHeal(state, target, amount)
 }
 
@@ -76,6 +147,7 @@ export function recordKill(
 ): void {
     if (!attacker || attacker === target || attacker.faction === target.faction) return
     sideOf(ensureBattleStats(state), attacker.faction).kills += 1
+    addSeat(seatLedgerOf(state, attacker), 'kills', 1)
     noteGeneralKill(state, attacker, target)
 }
 
@@ -162,6 +234,7 @@ export function noteSkillUsed(
     const prev = { activated: evidence.activated, details: evidence.details, hookPending: evidence.hookPending, hookedTurn: evidence.hookedTurn }
     side.skillUses += 1
     side.skillUsesByName[skillName] = (side.skillUsesByName[skillName] ?? 0) + 1
+    addSeat(seatLedgerOf(state, actor), 'skillUses', 1)
     evidence.activated = true
     evidence.details = 0
     evidence.hookPending = true
@@ -173,6 +246,8 @@ export function noteSkillUsed(
         const left = (side.skillUsesByName[skillName] ?? 1) - 1
         if (left > 0) side.skillUsesByName[skillName] = left
         else delete side.skillUsesByName[skillName]
+        const seatLedger = seatLedgerOf(state, actor)
+        if (seatLedger && seatLedger.skillUses) seatLedger.skillUses = Math.max(0, seatLedger.skillUses - 1)
         evidence.activated = prev.activated
         evidence.details = prev.details
         evidence.hookPending = prev.hookPending
@@ -197,6 +272,7 @@ export function recordSkillMeta(state: GameState, meta: LogMeta): void {
         evidence.details += 1
         side.skillUses += 1
         side.skillUsesByName[meta.skillName] = (side.skillUsesByName[meta.skillName] ?? 0) + 1
+        addSeat(seatLedgerOf(state, owner), 'skillUses', 1)
         return
     }
 
@@ -224,6 +300,7 @@ export function recordSkillMeta(state: GameState, meta: LogMeta): void {
     }
     side.skillUses += 1
     side.skillUsesByName[meta.skillName] = (side.skillUsesByName[meta.skillName] ?? 0) + 1
+    addSeat(seatLedgerOf(state, owner), 'skillUses', 1)
 }
 
 /**
@@ -316,6 +393,14 @@ export function recordDraws(
 ): void {
     if (selfDraws <= 0 && assists <= 0) return
     const side = sideOf(ensureBattleStats(state), owner.faction)
-    if (selfDraws > 0) side.selfDraws += selfDraws
-    if (assists > 0) side.assists += assists
+    if (selfDraws > 0) {
+        side.selfDraws += selfDraws
+        addSeat(seatLedgerOf(state, owner), 'selfDraws', selfDraws)
+    }
+    if (assists > 0) {
+        side.assists += assists
+        const active = state.generals[state.activeGeneralIndex]
+        const helper = active && active !== owner && active.faction === owner.faction ? active : owner
+        addSeat(seatLedgerOf(state, helper), 'assists', assists)
+    }
 }

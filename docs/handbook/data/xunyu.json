@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "65be1214a2cef8fec02fdd3a8a3dcdb7a50b783c6ea2518797bf17481f5ff486",
+  "sourceHash": "914de9bd2f22e0c569d063941cd5193b62260db45fbef0947ec4b0c23758eeb1",
   "group": {
     "id": "xunyu",
     "name": "界荀彧",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "756ce356a901eb731efb8b926d52ae7bfce42d0e32c5c71a33ef976265aa18b0",
+      "sourceHash": "09efc6031a7a9bc3e1f2722054bd292cc381722da70b2b71927c12071662ef2b",
       "general": {
         "id": "xunyu",
         "name": "界荀彧",
@@ -103,11 +103,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
+            "implRefs": 12,
             "aiRefs": 7,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -125,10 +125,6 @@
               {
                 "file": "src/engine/general-meta.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-confirm-cases.ts",
@@ -171,6 +167,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
               },
@@ -185,7 +185,7 @@
       "generalRefs": {
         "implRefs": 32,
         "aiRefs": 2,
-        "checkRefs": 18,
+        "checkRefs": 27,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -252,8 +252,12 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-ai-legality.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 5
+            "count": 12
           },
           {
             "file": "checks/engine/_checks-otherwise.ts",
@@ -270,6 +274,10 @@
           {
             "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
             "count": 2
+          },
+          {
+            "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+            "count": 1
           },
           {
             "file": "checks/modes/_checks-oddity.ts",
@@ -442,11 +450,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
+            "implRefs": 12,
             "aiRefs": 7,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -464,10 +472,6 @@
               {
                 "file": "src/engine/general-meta.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-confirm-cases.ts",
@@ -509,6 +513,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2

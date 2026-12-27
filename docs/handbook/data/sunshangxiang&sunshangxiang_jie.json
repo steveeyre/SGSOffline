@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7837f2045487182945822c14a70bd28b7dbf1e47c163ceb928c67dc41d788ee7",
+  "sourceHash": "9b11cc961f868ccac58e77ae783a6a11b31feec704d68e7d056192ed16e5f348",
   "group": {
     "id": "sunshangxiang",
     "name": "孙尚香 / 界孙尚香",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fac5c766121ff038f7fb3d6176f78a0ac4521c05aba32b9fb19e2ace59b81f04",
+      "sourceHash": "5bea32e3ba27c7b9fdfecf6333c31669405492ff21479bef05d5bc7c9aa63fe7",
       "general": {
         "id": "sunshangxiang",
         "name": "孙尚香",
@@ -178,7 +178,7 @@
       "generalRefs": {
         "implRefs": 13,
         "aiRefs": 1,
-        "checkRefs": 13,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -207,6 +207,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-brawl-card.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -301,7 +305,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "78ed0d8d359d0a130ca6edff37e55aa1dfb5843589570d878ffef187c833bef3",
+      "sourceHash": "6593f9e6970a24f828cbbfa1cc73d43132079f910e6865a49f36187b9abc8d07",
       "general": {
         "id": "sunshangxiang_jie",
         "name": "界孙尚香",
@@ -335,7 +339,7 @@
             "baseOnlyImplRefs": 5,
             "implRefs": 12,
             "aiRefs": 12,
-            "checkRefs": 16,
+            "checkRefs": 17,
             "registered": false,
             "implFiles": [
               {
@@ -380,6 +384,10 @@
               },
               {
                 "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]
@@ -638,7 +646,7 @@
             "baseOnlyImplRefs": 5,
             "implRefs": 12,
             "aiRefs": 12,
-            "checkRefs": 16,
+            "checkRefs": 17,
             "registered": false,
             "implFiles": [
               {
@@ -683,6 +691,10 @@
               },
               {
                 "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]

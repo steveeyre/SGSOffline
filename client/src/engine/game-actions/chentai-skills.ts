@@ -143,7 +143,8 @@ registerDamageAftershock('afterDamageSettled', 250, ({ state, attacker, target, 
         .filter(({ g, idx }) => g.alive && idx !== duelTargetIdx && getAttackRange(duelTarget, g, state.generals).inRange)
         .map(({ idx }) => idx)
     if (candidates.length === 0) return
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, attacker),
         context: {

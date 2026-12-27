@@ -15,7 +15,8 @@ import {
 import { maybeXiahouyuanJieZhengzi } from '../../src/engine/game-actions/xiahouyuan-jie-skills'
 import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { enterDyingState } from '../../src/engine/game-actions/dying'
-import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { aiRespond } from '../../src/engine/local-ai'
+import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 
 console.log('[谋郭嘉：天妒 / 遗计；界夏侯渊：整辎]')
@@ -113,6 +114,25 @@ console.log('[谋郭嘉：天妒 / 遗计；界夏侯渊：整辎]')
         !!findPending(s7, 'guojia_mou_yiji_dying'),
         s7.pendingResponseQueue.map(q => String((q.context as any)?.skillId)))
     s7.pendingResponseQueue = []
+
+    // ── 遗计②：AI 在致命伤害的濒死流程里同时发动②与①，总计摸4张 ──
+    const s8 = build(['caocao', 'huatuo', 'sunquan'], ['guojia_mou', 'guojia', 'zhenji'], 2508)
+    s8.pendingResponseQueue = []
+    s8.roundSerial = 11
+    s8.turnPhase = TurnPhase.ACTION
+    s8.activeGeneralIndex = 0
+    s8.deck = Array.from({ length: 12 }, (_, k) =>
+        card(`gm-ai${k}`, BasicCardName.DODGE, CardSuit.HEART, (k % 9) + 1))
+    const gm8 = s8.generals[0]
+    gm8.hp = 1
+    gm8.hand = [card('gm-ai-peach', BasicCardName.PEACH, CardSuit.HEART, 8)]
+    dealDamage(s8, s8.generals[3], gm8, 1)
+    for (let i = 0; i < 12 && s8.pendingResponseQueue.length > 0; i++) aiRespond(s8, AI_PLAYER_ID)
+    const log8 = s8.log.map((l: any) => String(l.text ?? l)).join('\n')
+    check('谋郭嘉：AI 濒死时遗计②与①都发动（共摸4张）',
+        s8.deck.length === 8 && log8.includes('【遗计】濒死摸2张牌'),
+        [s8.deck.length, log8])
+    check('谋郭嘉：AI 被救活后存活且体力回复至1', gm8.alive && gm8.hp === 1, [gm8.alive, gm8.hp])
 
     // ── 整辎 ──
     const s5 = build(['xiahouyuan_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2505)

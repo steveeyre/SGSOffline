@@ -14,7 +14,7 @@ import { CardSuit, type Card, type GeneralClientView } from 'sgsoffline-shared'
 import { cardNameOf, suitSymbol, valueName } from '../../engine/card-utils'
 import { PlayingCard } from './display-parts'
 import { cardTooltipContent, useTooltip } from '../../components/Tooltip'
-import type { HandCardMetrics } from './selectors'
+import { HAND_SORT_MODE_LABEL, nextHandSortMode, type HandCardMetrics, type HandSortMode } from './selectors'
 
 type TooltipHandlers = Pick<ReturnType<typeof useTooltip>, 'onEnter' | 'onMove' | 'onLeave'>
 
@@ -32,7 +32,11 @@ export type HandAreaProps = {
     forceCardRow: boolean
     onToggleForceCardRow: () => void
     onArrange: () => void
-    sortMode: 'default' | 'type' | 'suit' | 'rank'
+    /** 当前排序方式：类别 / 花色 / 点数（按钮上显示） */
+    sortMode: HandSortMode
+    /** 整理手牌不可用时的原因（联诛 / 非己方手牌） */
+    arrangeDisabled?: boolean
+    arrangeDisabledText?: string
     /** 当前手牌上限与弃牌阶段信息：贴在工具行右端（手牌正上方） */
     handLimit: number
     discardNeed: number
@@ -62,7 +66,7 @@ export type HandAreaProps = {
 export function HandArea(props: HandAreaProps) {
     const {
         general, visible, cards, metrics, listMode, forceCardRow, onToggleForceCardRow,
-        onArrange, sortMode, handRef, selectable, activeSkillId, isMingceCard,
+        onArrange, sortMode, arrangeDisabled, arrangeDisabledText, handRef, selectable, activeSkillId, isMingceCard,
         selectedIds, dimmed, onClickCard, draggingCardId, onDragStart, tooltip, dock,
         handLimit, discardNeed, discardStage, cardVisual,
     } = props
@@ -72,17 +76,17 @@ export function HandArea(props: HandAreaProps) {
     const limitPct = handLimit > 0 ? Math.min(100, Math.round((handCount / handLimit) * 100)) : 100
     const discardPct = discardNeed > 0 ? Math.min(100, Math.round((selectedIds.length / discardNeed) * 100)) : 100
     const handCardsClass = `hand-cards ${metrics.edge ? 'show-edge' : ''} ${metrics.band ? 'show-band' : ''} ${listMode ? 'list-mode' : ''}${overLimit ? ' over-limit' : ''}${discardStage ? ' discard-stage' : ''}`
+    const sortLabel = HAND_SORT_MODE_LABEL[sortMode]
+    const nextSortLabel = HAND_SORT_MODE_LABEL[nextHandSortMode(sortMode)]
+    const sortRuleText = sortMode === 'category'
+        ? '类别：基本牌（【闪】【桃】【酒】【杀】优先）→ 锦囊牌 → 装备牌'
+        : sortMode === 'suit'
+            ? '花色：♠ → ♥ → ♣ → ♦，同花色内点数从小到大'
+            : '点数：A → K 从小到大'
 
     return (
         <div className="hand-main">
             <div className="hand-tools">
-                <button className="btn btn-tool"
-                    onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '点一次整理一次：按类别 → 按花色 → 按点数 → 恢复原序（之后保持这个顺序，不会自动重排）；数字键 1–0 可直接点选对应手牌，Esc 取消当前选牌' }] })}
-                    onMouseMove={tooltip.onMove}
-                    onMouseLeave={tooltip.onLeave}
-                    onClick={onArrange}>
-                    整理手牌{sortMode === 'type' ? '·类别' : sortMode === 'suit' ? '·花色' : sortMode === 'rank' ? '·点数' : ''}
-                </button>
                 {visible && general && (
                     <>
                         <span className={`hand-limit-pill${overLimit ? ' over' : ''}`}
@@ -108,64 +112,87 @@ export function HandArea(props: HandAreaProps) {
                         {forceCardRow ? '清单视图' : '牌面视图'}
                     </button>
                 )}
-                {/* 询问 / 操作坞：和「整理手牌」同一条横带，右端对齐 */}
+                {/* 询问 / 操作坞：和手牌条同一条横带，右端对齐 */}
                 {dock && <div className="hand-tools-dock">{dock}</div>}
             </div>
-            <div className={handCardsClass}
-                ref={handRef} style={metrics.style}>
-                {general && visible ? (
-                    <>
-                        {listMode ? (
-                            /* 手牌多到窄条信息列也放不下：紧凑清单兜底（不常驻，仅此时出现） */
-                            <div className="hand-chip-grid">
-                                {cards.map((card) => {
-                                    const chipRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-                                    const visual = cardVisual?.(card)
-                                    const chipDisabled = !selectable
-                                        || ((activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce') && !isMingceCard(card))
-                                    const chipSelected = selectedIds.includes(card.id)
-                                    return (
-                                        <button key={card.id} type="button"
-                                            className={`hand-chip ${chipRed ? 'red' : 'black'} ${chipSelected ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}${visual ? ` card-visual-${visual}` : ''}${discardStage ? ' discard-candidate' : ''}${discardStage && chipSelected ? ' discard-mark' : ''}`}
-                                            disabled={chipDisabled}
-                                            onClick={() => onClickCard(card.id)}
-                                            onMouseEnter={(e) => {
-                                                const c = cardTooltipContent(card.name)
-                                                const extra = revealedIds.has(card.id) ? '已明置：对所有角色可见' : ''
-                                                if (c) tooltip.onEnter(e, { title: c.title, items: extra ? [...c.items, { name: '', desc: extra }] : c.items })
-                                                else if (extra) tooltip.onEnter(e, { title: '', items: [{ name: '', desc: extra }] })
-                                            }}
-                                            onMouseMove={tooltip.onMove}
-                                            onMouseLeave={tooltip.onLeave}>
-                                            <b>{valueName(card.value)}{suitSymbol(card.suit)}</b>
-                                            <span>{cardNameOf(card.name)}</span>
-                                            {visual === 'convertible' && <em className="chip-conv" title="可经主动技能转化">转</em>}
-                                            {discardStage && chipSelected && <em className="chip-discard">弃</em>}
-                                        </button>
-                                    )
-                                })}
-                            </div>
-                        ) : (
-                            cards.map((card) => (
-                                <PlayingCard
-                                    key={card.id} card={card}
-                                    selected={selectedIds.includes(card.id)}
-                                    dragging={draggingCardId === card.id}
-                                    onClick={() => onClickCard(card.id)}
-                                    onPointerDown={(e) => onDragStart(e, card)}
-                                    dimmed={dimmed(card)}
-                                    visual={cardVisual?.(card)}
-                                    revealed={revealedIds.has(card.id)}
-                                    discardCandidate={discardStage}
-                                    discardMark={discardStage && selectedIds.includes(card.id)}
-                                    onTooltipEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltip.onEnter(e, c) }}
-                                    onTooltipMove={tooltip.onMove}
-                                    onTooltipLeave={tooltip.onLeave}
-                                />
-                            ))
-                        )}
-                    </>
-                ) : null}
+            <div className="hand-cards-row">
+                <div className={handCardsClass}
+                    ref={handRef} style={metrics.style}>
+                    {general && visible ? (
+                        <>
+                            {listMode ? (
+                                /* 手牌多到窄条信息列也放不下：紧凑清单兜底（不常驻，仅此时出现） */
+                                <div className="hand-chip-grid">
+                                    {cards.map((card) => {
+                                        const chipRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+                                        const visual = cardVisual?.(card)
+                                        const chipDisabled = !selectable
+                                            || ((activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce') && !isMingceCard(card))
+                                        const chipSelected = selectedIds.includes(card.id)
+                                        return (
+                                            <button key={card.id} type="button"
+                                                className={`hand-chip ${chipRed ? 'red' : 'black'} ${chipSelected ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}${visual ? ` card-visual-${visual}` : ''}${discardStage ? ' discard-candidate' : ''}${discardStage && chipSelected ? ' discard-mark' : ''}`}
+                                                disabled={chipDisabled}
+                                                onClick={() => onClickCard(card.id)}
+                                                onMouseEnter={(e) => {
+                                                    const c = cardTooltipContent(card.name)
+                                                    const extra = revealedIds.has(card.id) ? '已明置：对所有角色可见' : ''
+                                                    if (c) tooltip.onEnter(e, { title: c.title, items: extra ? [...c.items, { name: '', desc: extra }] : c.items })
+                                                    else if (extra) tooltip.onEnter(e, { title: '', items: [{ name: '', desc: extra }] })
+                                                }}
+                                                onMouseMove={tooltip.onMove}
+                                                onMouseLeave={tooltip.onLeave}>
+                                                <b>{valueName(card.value)}{suitSymbol(card.suit)}</b>
+                                                <span>{cardNameOf(card.name)}</span>
+                                                {visual === 'convertible' && <em className="chip-conv" title="可经主动技能转化">转</em>}
+                                                {discardStage && chipSelected && <em className="chip-discard">弃</em>}
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            ) : (
+                                cards.map((card) => (
+                                    <PlayingCard
+                                        key={card.id} card={card}
+                                        selected={selectedIds.includes(card.id)}
+                                        dragging={draggingCardId === card.id}
+                                        onClick={() => onClickCard(card.id)}
+                                        onPointerDown={(e) => onDragStart(e, card)}
+                                        dimmed={dimmed(card)}
+                                        visual={cardVisual?.(card)}
+                                        revealed={revealedIds.has(card.id)}
+                                        discardCandidate={discardStage}
+                                        discardMark={discardStage && selectedIds.includes(card.id)}
+                                        onTooltipEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltip.onEnter(e, c) }}
+                                        onTooltipMove={tooltip.onMove}
+                                        onTooltipLeave={tooltip.onLeave}
+                                    />
+                                ))
+                            )}
+                        </>
+                    ) : null}
+                </div>
+                {/* 三国杀 OL 式入口：贴在牌列最右端的小按钮「整理」，手牌≥4 时出现，点一次即自动排好 */}
+                {visible && general && handCount >= 4 && (
+                    <div className="hand-side-actions">
+                        <button type="button"
+                            className="hand-arrange-btn"
+                            aria-label={`整理手牌（当前：${sortLabel}）`}
+                            disabled={arrangeDisabled}
+                            title={arrangeDisabled ? (arrangeDisabledText ?? '当前无法整理手牌') : undefined}
+                            onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{
+                                name: '',
+                                desc: arrangeDisabled
+                                    ? (arrangeDisabledText ?? '当前无法整理手牌')
+                                    : `整理手牌：当前按${sortLabel}整理（${sortRuleText}）；再点一次切换为${nextSortLabel}。也可直接拖动牌面调整手牌顺序（两者都会同步到本回合「最中间的牌」）；数字键 1–0 可直接点选对应手牌，Esc 取消当前选牌`,
+                            }] })}
+                            onMouseMove={tooltip.onMove}
+                            onMouseLeave={tooltip.onLeave}
+                            onClick={onArrange}>
+                            整理·{sortLabel}
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
     )

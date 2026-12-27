@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "800f596fa7bb6aa96a3987ef8be86a543a722fc2009853ecef57d8a046ecc333",
+  "sourceHash": "7ef83b6638c208170343c756d331fcea884b32b6f985ce1d7e45da4f4ce1d92b",
   "group": {
     "id": "wangyi",
     "name": "王异 / 界王异",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f499449b71b33cda06c5dcfee40b7c0cb6f49d8b3936c8a7685903e72ad48e10",
+      "sourceHash": "57381b0c83a35dd2ef2e352622dc711d080f6bf6176fcc5a62eba9a3c5c1f53d",
       "general": {
         "id": "wangyi",
         "name": "王异",
@@ -119,16 +119,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 13,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 13,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -144,6 +148,14 @@
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -163,6 +175,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
                 "count": 1
               },
@@ -177,7 +193,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 1,
-        "checkRefs": 14,
+        "checkRefs": 16,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -210,6 +226,10 @@
           {
             "file": "checks/engine/_checks-core.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-preselect-four.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-spec-optional-2.ts",
@@ -300,7 +320,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c0709501192aeeaefe6e681bde64a09e70e398fe5ea750782cf0e2311b187428",
+      "sourceHash": "19c826732d99b99f75c9c6053c94f4a4a26267183aa3218cf4d9d919ec24ce40",
       "general": {
         "id": "wangyi_jie",
         "name": "界王异",
@@ -407,15 +427,19 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 0,
-            "baseOnlyImplRefs": 9,
-            "implRefs": 9,
+            "baseOnlyImplRefs": 13,
+            "implRefs": 13,
             "aiRefs": 3,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -431,6 +455,14 @@
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -454,6 +486,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
                 "count": 1
               }
@@ -462,12 +498,16 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 6,
+        "implRefs": 7,
         "aiRefs": 2,
         "checkRefs": 2,
         "implFiles": [
           {
             "file": "src/engine/game-actions/respond-simple.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-tail.ts",
             "count": 1
           },
           {
@@ -763,15 +803,19 @@
           ],
           "refs": {
             "literalImplRefs": 0,
-            "baseOnlyImplRefs": 9,
-            "implRefs": 9,
+            "baseOnlyImplRefs": 13,
+            "implRefs": 13,
             "aiRefs": 3,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -787,6 +831,14 @@
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/respond-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -808,6 +860,10 @@
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
@@ -832,16 +888,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 13,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 13,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -860,6 +920,14 @@
                 "count": 1
               },
               {
+                "file": "src/engine/game-actions/respond-tail.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/hand-tendency.ts",
                 "count": 1
               }
@@ -875,6 +943,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
                 "count": 1
@@ -968,45 +1040,56 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "形态差异",
-      "skill": null,
-      "text": "同组形态在「贞烈、秘计」上的文本/数值不同（涉及 界王异、王异）：哪些操作可共用、哪些必须按形态分开？",
-      "status": "pending"
+      "title": "新武将系列——界王异（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?filter=author&mod=viewthread&orderby=dateline&tid=1742640",
+      "rules": [
+        "形态差异：标王异贞烈为失1点体力令此牌对你无效，然后弃置其一张牌；界王异贞烈为失1点体力无效后，二选一：获得其一张牌，或本回合结束阶段发动一次秘计（可叠加多次）。",
+        "卖血安全线·贞烈：贞烈以体力流失为代价，3血将；血量低、手里无桃时不要硬贞烈，防不住延时锦囊（乐不思蜀、兵粮寸断）。",
+        "代价取舍·贞烈：第一滴血一般选获得使用者一张牌；使用者无牌时再选结束阶段秘计；手里没防御牌选拿牌，有防御牌可选秘计叠加。",
+        "秘计：结束阶段摸X张牌（X为已损失体力值），然后可将等量/至多等量手牌交给其他角色；体力越低摸牌越多，牌优先补残血或缺牌队友。",
+        "给牌目标·秘计：交给队友的牌挑关键牌（桃、闪、无懈、关键装备），自己保留防御；秘计可配合贞烈的界版多次触发，一轮内叠多次秘计摸牌可观。"
+      ],
+      "covers": [
+        "形态差异",
+        "卖血安全线·贞烈",
+        "代价取舍·贞烈",
+        "给牌目标·秘计"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "卖血安全线",
-      "skill": "贞烈",
-      "text": "「贞烈」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "代价取舍",
-      "skill": "贞烈",
-      "text": "「贞烈」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "给牌目标",
-      "skill": "秘计",
-      "text": "「秘计」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-      "status": "pending"
+      "title": "三国杀界·王异技能介绍（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/pc/hero-detail-136.html",
+      "rules": [
+        "贞烈可主动放弃防御化解高伤害杀和关键锦囊，同时打击敌人；适当保持较低体力，才能触发秘计调整手牌并把牌分给队友。"
+      ],
+      "covers": [
+        "卖血安全线·贞烈",
+        "给牌目标·秘计"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "同组形态在「贞烈、秘计」上的文本/数值不同（涉及 界王异、王异）：哪些操作可共用、哪些必须按形态分开？",
-    "「贞烈」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「贞烈」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-    "「秘计」的给牌/分配目标：给谁、给什么、自己至少留几张？"
+  "guideRules": [
+    "形态差异：标王异贞烈为失1点体力令此牌对你无效，然后弃置其一张牌；界王异贞烈为失1点体力无效后，二选一：获得其一张牌，或本回合结束阶段发动一次秘计（可叠加多次）。",
+    "卖血安全线·贞烈：贞烈以体力流失为代价，3血将；血量低、手里无桃时不要硬贞烈，防不住延时锦囊（乐不思蜀、兵粮寸断）。",
+    "代价取舍·贞烈：第一滴血一般选获得使用者一张牌；使用者无牌时再选结束阶段秘计；手里没防御牌选拿牌，有防御牌可选秘计叠加。",
+    "秘计：结束阶段摸X张牌（X为已损失体力值），然后可将等量/至多等量手牌交给其他角色；体力越低摸牌越多，牌优先补残血或缺牌队友。",
+    "给牌目标·秘计：交给队友的牌挑关键牌（桃、闪、无懈、关键装备），自己保留防御；秘计可配合贞烈的界版多次触发，一轮内叠多次秘计摸牌可观。",
+    "贞烈可主动放弃防御化解高伤害杀和关键锦囊，同时打击敌人；适当保持较低体力，才能触发秘计调整手牌并把牌分给队友。"
   ],
+  "guideSources": [
+    {
+      "title": "新武将系列——界王异（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?filter=author&mod=viewthread&orderby=dateline&tid=1742640"
+    },
+    {
+      "title": "三国杀界·王异技能介绍（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/pc/hero-detail-136.html"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
     "card-draw",
@@ -1042,7 +1125,36 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "新武将系列——界王异（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?filter=author&mod=viewthread&orderby=dateline&tid=1742640",
+        "rules": [
+          "形态差异：标王异贞烈为失1点体力令此牌对你无效，然后弃置其一张牌；界王异贞烈为失1点体力无效后，二选一：获得其一张牌，或本回合结束阶段发动一次秘计（可叠加多次）。",
+          "卖血安全线·贞烈：贞烈以体力流失为代价，3血将；血量低、手里无桃时不要硬贞烈，防不住延时锦囊（乐不思蜀、兵粮寸断）。",
+          "代价取舍·贞烈：第一滴血一般选获得使用者一张牌；使用者无牌时再选结束阶段秘计；手里没防御牌选拿牌，有防御牌可选秘计叠加。",
+          "秘计：结束阶段摸X张牌（X为已损失体力值），然后可将等量/至多等量手牌交给其他角色；体力越低摸牌越多，牌优先补残血或缺牌队友。",
+          "给牌目标·秘计：交给队友的牌挑关键牌（桃、闪、无懈、关键装备），自己保留防御；秘计可配合贞烈的界版多次触发，一轮内叠多次秘计摸牌可观。"
+        ],
+        "covers": [
+          "形态差异",
+          "卖血安全线·贞烈",
+          "代价取舍·贞烈",
+          "给牌目标·秘计"
+        ]
+      },
+      {
+        "title": "三国杀界·王异技能介绍（站点：三国杀移动版官网）",
+        "source": "https://www.sanguosha.cn/pc/hero-detail-136.html",
+        "rules": [
+          "贞烈可主动放弃防御化解高伤害杀和关键锦囊，同时打击敌人；适当保持较低体力，才能触发秘计调整手牌并把牌分给队友。"
+        ],
+        "covers": [
+          "卖血安全线·贞烈",
+          "给牌目标·秘计"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

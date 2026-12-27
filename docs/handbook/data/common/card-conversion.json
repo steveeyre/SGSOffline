@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0408976472bdb57e875bc7a644ec4c3ef0345f65ce7e5f923232c5e45473971a",
+  "sourceHash": "77cc55f6239fe43f3aa1023a6570621ca7088422454155ea4d12e2b73d04e46e",
   "id": "card-conversion",
   "title": "转化与虚拟牌",
   "summary": "转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。",
@@ -508,9 +508,14 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_shen",
@@ -1057,7 +1062,8 @@
     "menghuo_mou",
     "mifang",
     "panghong",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_shen",
     "qinlang",
     "qinmi",

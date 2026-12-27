@@ -391,6 +391,12 @@ export interface Card {
     mashuMouBingcaiExtra?: boolean
     mashuMouBingcaiOwnerIndex?: number
     mashuMouBingcaiResolved?: boolean
+    /** 寅谋（谋庞统）：被标记为阳牌 / 阴牌 */
+    pangtongMouMark?: 'yang' | 'yin'
+    /** 宏策（谋庞统）：这些牌不计入手牌上限 */
+    pangtongMouNoHandLimit?: boolean
+    /** 虚拟牌消耗的实体牌 id（族荀攸【奇策】全部手牌转化后供【蹈节】回收） */
+    linkedCardIds?: string[]
 }
 
 // ─────────────────────────────────────────────────────────────

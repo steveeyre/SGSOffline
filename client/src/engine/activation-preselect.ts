@@ -32,6 +32,9 @@ export const PRESELECT_TARGET_SKILL_IDS: ReadonlySet<string> = new Set([
     'kuailiang_jiandjiang',
     'liubei_sp_chengbian',
     'liufeng_xiansi',
+    // 问计（刘琦）/ 秘计（王异、界王异）：确认后先选目标（秘计再选手牌），可提前一并提交
+    'liuqi_wenji',
+    'wangyi_miji',
     'luji_yili',
     'lukai_xuanzhu_name',
     'lusu_jing_tamo',
@@ -121,6 +124,9 @@ export const PRESELECT_CARD_SKILL_IDS: ReadonlySet<string> = new Set([
     // 猝袭：确认发动后还要弃一张牌（手牌或装备区），确认时一并提交就不再弹第二次选牌
     'zhangliao_shen_cuxi',
     'zhangyi_murui',
+    // 秘计：确认前可先选好要交出的手牌（确认后摸牌再交）；烈刃：确认前先选好自己的拼点牌
+    'wangyi_miji',
+    'zhurong_lierend',
     'zhaoyan_sp_funing',
     'zhaoyun_shan_longlin',
     'zhonghui_quanji',
@@ -166,4 +172,6 @@ export const PRESELECT_USE_TARGET_SKILL_IDS: ReadonlySet<string> = new Set([
     // 颂词：点技能后直接选目标（手牌，目标手牌多于体力且目标是自己时并选要弃的两张），
     // 与驳龙同属「没有是否发动这一问」——结算层读目标/手牌由 applySkillUseInputs 一并作答
     'chenlin_songci',
+    // SP刘琦问计：点技能后直接提示选目标，目标与交牌手牌由 applySkillUseInputs 一并作答
+    'liuqi_sp_wenji',
 ])

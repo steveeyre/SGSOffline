@@ -14,6 +14,7 @@ import { cardImageOf } from '../../data/cardImages'
 import { CARD_TOOLTIP } from '../../data/tooltipData'
 import { GENERALS } from '../../engine/generals'
 import { cardNameOf, suitSymbol, valueName } from '../../engine/card-utils'
+import { conversionStatesOf } from '../../engine/conversion-skill'
 import './card-face.css'
 /** 武将显示名统一取 generals.ts，避免同一武将在选将页与对战页显示不同名字 */
 export const GENERAL_NAMES: Record<string, string> = Object.fromEntries(GENERALS.map((def) => [def.id, def.name]))
@@ -21,18 +22,77 @@ export const GENERAL_NAME_SET = new Set(Object.values(GENERAL_NAMES))
 
 /** 三国杀OL互通版装备类型图标：替代“武器 / 防具 / +1 / -1 / 宝物”文字 */
 export const EQUIP_TYPE_ICONS: Record<EquipSlot, string> = {
-    [EquipSlot.WEAPON]: '/ui/sgsol/table/game__seat/new_equip_type_3_new.png',
-    [EquipSlot.ARMOR]: '/ui/sgsol/table/game__seat/new_equip_type_4_new.png',
-    [EquipSlot.PLUS_HORSE]: '/ui/sgsol/table/game__seat/new_equip_type_5_new.png',
-    [EquipSlot.MINUS_HORSE]: '/ui/sgsol/table/game__seat/new_equip_type_6_new.png',
-    [EquipSlot.TREASURE]: '/ui/sgsol/table/game__seat/new_equip_type_7_new.png',
+    [EquipSlot.WEAPON]: '/image/ui/sgsol/table/game__seat/new_equip_type_3_new.png',
+    [EquipSlot.ARMOR]: '/image/ui/sgsol/table/game__seat/new_equip_type_4_new.png',
+    [EquipSlot.PLUS_HORSE]: '/image/ui/sgsol/table/game__seat/new_equip_type_5_new.png',
+    [EquipSlot.MINUS_HORSE]: '/image/ui/sgsol/table/game__seat/new_equip_type_6_new.png',
+    [EquipSlot.TREASURE]: '/image/ui/sgsol/table/game__seat/new_equip_type_7_new.png',
 }
 
 /** 延时锦囊判定图标：乐 / 雷 / 兵 */
 export const JUDGE_ICONS: Record<'le' | 'lei' | 'bing', string> = {
-    le: '/ui/sgsol/table/game__seat/DecideLeBuSiShu_new.png',
-    lei: '/ui/sgsol/table/game__seat/DecideShanDian_new.png',
-    bing: '/ui/sgsol/table/game__seat/DecideBingLiangCunDuan_new.png',
+    le: '/image/ui/sgsol/table/game__seat/DecideLeBuSiShu_new.png',
+    lei: '/image/ui/sgsol/table/game__seat/DecideShanDian_new.png',
+    bing: '/image/ui/sgsol/table/game__seat/DecideBingLiangCunDuan_new.png',
+}
+
+/** 转换技当前的阴 / 阳徽章：坐在武将卡左下角（主视角卡贴在立绘左下） */
+export function ConversionStateBadges({ general, tip, inFace = false }: {
+    general: GeneralClientView
+    tip?: (text: string) => React.HTMLAttributes<HTMLSpanElement>
+    inFace?: boolean
+}) {
+    const states = conversionStatesOf(general)
+    if (states.length === 0) return null
+    return (
+        <>
+            {states.map(({ skillId, name, yang }) => {
+                const label = `${name}（转换技）当前：${yang ? '阳' : '阴'}`
+                const attrs = tip ? tip(label) : { title: label }
+                return (
+                    <span key={skillId}
+                        className={`conversion-state-badge${inFace ? ' in-face' : ''} ${yang ? 'yang' : 'yin'}`}
+                        role="img"
+                        aria-label={label}
+                        {...attrs}
+                    >
+                        <img
+                            src={yang
+                                ? '/image/ui/sgsol/table/game__seat/SeatSate_Yang.png'
+                                : '/image/ui/sgsol/table/game__seat/SeatSate_Yin.png'}
+                            alt=""
+                            draggable={false}
+                        />
+                    </span>
+                )
+            })}
+        </>
+    )
+}
+
+/**
+ * 【酒】的待消耗状态：使用【酒】后、下一张【杀】把加成消耗掉之前挂在武将卡上。
+ * 长醉（严夫人）整回合不清 wineDrunk，所以徽章也会持续显示到回合结束。
+ * 数据直接用引擎投影过来的 wineDrunk，不在界面层再推导一份消耗时机。
+ */
+export function WineStateBadge({ general, tip, inFace = false }: {
+    general: GeneralClientView
+    tip?: (text: string) => React.HTMLAttributes<HTMLSpanElement>
+    inFace?: boolean
+}) {
+    if (!general.wineDrunk || !general.alive) return null
+    const label = '酒：已使用【酒】，下一张【杀】伤害+1（尚未消耗）'
+    const attrs = tip ? tip(label) : { title: label }
+    return (
+        <span
+            className={`chain-badge mark-wine wine-state-badge${inFace ? ' in-face' : ''}`}
+            role="img"
+            aria-label={label}
+            {...attrs}
+        >
+            <i className="mark-glyph" aria-hidden="true">酒</i>
+        </span>
+    )
 }
 
 /** 图形化标记令牌：圆珠字形 + 可选进度点 + 数量徽标，替代纯文字「珠3」 */
@@ -191,6 +251,200 @@ export function HandPeek({ cards, revealedIds, count, absolute = true }: {
     )
 }
 
+/** 武将卡左下角的“自己的”标记与武将牌上的牌（含转换技阴阳、酒）。主视角卡与场上卡共用。 */
+export function GeneralMarkTokens({ general, tip, showStates = true }: {
+    general: GeneralClientView
+    tip?: (text: string) => React.HTMLAttributes<HTMLSpanElement>
+    /** 主视角卡已单独渲染贴脸阴阳/酒徽章；此处跳过，避免重复 */
+    showStates?: boolean
+}) {
+    const tipOf = (text: string): Record<string, unknown> =>
+        tip ? (tip(text) as unknown as Record<string, unknown>) : { title: text }
+    return (
+        <>
+            {showStates && <ConversionStateBadges general={general} tip={tip} />}
+            {showStates && <WineStateBadge general={general} tip={tip} />}
+            {general.flipped && (
+                <span className="chain-badge mark-flip mark-status"
+                    {...tipOf('翻面：下次回合开始时翻回正面并跳过该回合')}>
+                    <i className="mark-glyph" aria-hidden="true">↻</i>翻面
+                </span>
+            )}
+            {general.generalId === 'lisu' && (general.pearlMarks ?? 0) > 0 && (
+                <MarkToken className="mark-pearl" glyph="珠" count={general.pearlMarks!}
+                    attrs={tipOf(`利熏：持有 ${general.pearlMarks} 个“珠”（出牌阶段开始时判定，点数小于“珠”数则弃置至多“珠”数张手牌并失去差额体力；馈珠获得多于一张牌时可移去1个）`)} />
+            )}
+            {(general.orangeMarks ?? 0) > 0 && (
+                <MarkToken className="mark-orange" glyph="橘" count={general.orangeMarks!}
+                    attrs={tipOf(`怀橘：持有 ${general.orangeMarks} 个“橘”，受伤时防止伤害并移去1个`)} />
+            )}
+            {/* SP曹髦的“决”与袭爵的“爵”共用 jueMarks 这一个计数位，标记名必须按武将分开 */}
+            {(general.jueMarks ?? 0) > 0 && (general.generalId === 'caomao_sp' ? (
+                <MarkToken className="mark-jue" glyph="决" count={general.jueMarks!}
+                    attrs={tipOf(`潜龙：持有 ${general.jueMarks} 个“决”（获得牌后 +1 / 受到伤害后 +2 / 造成伤害后 +3，一次获得多张牌或受到多点伤害均只计一次，至多 20 个；达 1/5/10/15 个时获得（或失去）清正 / 酒诗 / 放逐 / 决进）`)} />
+            ) : (
+                <MarkToken className="mark-jue" glyph="爵" count={general.jueMarks!}
+                    attrs={tipOf(`袭爵：持有 ${general.jueMarks} 个“爵”，可移去1个发动【突袭】或【骁果】`)} />
+            ))}
+            {/* 忍戒（神司马懿）：受伤与弃牌阶段攒“忍”，极略每发动一次移去一枚，拜印觉醒要四枚 */}
+            {(general.renjieMarks ?? 0) > 0 && (
+                <MarkToken className="mark-renjie" glyph="忍" count={general.renjieMarks!} pips={4}
+                    attrs={tipOf(`忍戒：持有 ${general.renjieMarks} 枚“忍”（【极略】每发动 1 次移去 1 枚；【拜印】觉醒需不少于 4 枚）`)} />
+            )}
+            {/* 毒（加强版牌堆）：每个回合结束时弃置全部“毒”并失去等量体力 */}
+            {(general.poisonMarks ?? 0) > 0 && (
+                <MarkToken className="mark-poison" glyph="毒" count={general.poisonMarks!}
+                    attrs={tipOf(`毒：持有 ${general.poisonMarks} 枚“毒”（每个回合结束时弃置全部“毒”并失去等量的体力）`)} />
+            )}
+            {(general.zhiMarks ?? 0) > 0 && (
+                <MarkToken className="mark-zhi" glyph="志" count={general.zhiMarks!}
+                    attrs={tipOf(`承帆 / 镇舷：持有 ${general.zhiMarks} 个“志”（至多 8 个；摸牌阶段改为从牌堆或弃牌堆获得 X 张点数在 6 到 5+X 之间的牌，X 为“志”的数量）`)} />
+            )}
+            {(general.wankangMarks ?? 0) > 0 && (
+                <MarkToken className="mark-kang" glyph="抗" count={general.wankangMarks!}
+                    attrs={tipOf(`顽抗：持有 ${general.wankangMarks} 个“抗”（本回合结束时每使用一张【杀】移去一个，停止使用后仍有“抗”则阵亡）`)} />
+            )}
+            {(general.ranshangMarks ?? 0) > 0 && (
+                <MarkToken className="mark-ran" glyph="燃" count={general.ranshangMarks!}
+                    attrs={tipOf(`燃殇：持有 ${general.ranshangMarks} 个“燃”（结束阶段失去等量体力；若大于 2 再减 2 点体力上限并摸两张牌）`)} />
+            )}
+            {(general.fanxinBaoNu ?? 0) > 0 && (
+                <MarkToken className="mark-baonu" glyph="怒" count={general.fanxinBaoNu!}
+                    attrs={tipOf(`暴怒：持有 ${general.fanxinBaoNu} 个“暴怒”标记（无前移去 2 个、神愤移去 6 个）`)} />
+            )}
+            {(general.xiahoujieLieMarks ?? 0) > 0 && (
+                <MarkToken className="mark-lie-x" glyph="裂" count={general.xiahoujieLieMarks!}
+                    attrs={tipOf(`裂胆：持有 ${general.xiahoujieLieMarks} 个“裂”（准备阶段若不少于 5 个则死亡）`)} />
+            )}
+            {(general.laiyingerSha ?? 0) > 0 && (
+                <MarkToken className="mark-sha" glyph="沙" count={general.laiyingerSha!}
+                    attrs={tipOf(`沙：持有 ${general.laiyingerSha} 个“沙”标记（沙舞可移去 1 个，对杀的目标造成 1 点伤害并摸两张牌）`)} />
+            )}
+            {(general.mimengCount ?? 0) > 0 && (
+                <MarkToken className="mark-mimeng" glyph="朦" count={general.mimengCount!}
+                    attrs={tipOf(`迷朦：可发动 ${general.mimengCount} 次（大于 2 次时所有非锁定技失效）`)} />
+            )}
+            {general.yingMark && (
+                <MarkToken className="mark-ying" glyph="营" count={1}
+                    attrs={tipOf('劫营：持有“营”标记（摸牌阶段多摸一张牌、使用【杀】次数上限+1、手牌上限+1）')} />
+            )}
+            {general.tongxieMarked && (
+                <MarkToken className="mark-xie" glyph="协" count={1}
+                    attrs={tipOf('同协：持有“协”标记（可跟进【杀】或替其他同协角色防止伤害）')} />
+            )}
+            {general.yanzhuMarked && (
+                <MarkToken className="mark-zhu" glyph="诛" count={1}
+                    attrs={tipOf('宴诛：持有“诛”标记（受到伤害时移去“诛”，此伤害+1）')} />
+            )}
+            {(general.huaiyuanSuiMarks ?? 0) > 0 && (
+                <MarkToken className="mark-sui" glyph="绥" count={general.huaiyuanSuiMarks!}
+                    attrs={tipOf(`怀远：手牌中仍有 ${general.huaiyuanSuiMarks} 张初始牌“绥”（失去时令一名角色执行一项加成）`)} />
+            )}
+            {(general.yingmenVisitors ?? 0) > 0 && (
+                <MarkToken className="mark-visitor" glyph="访" count={general.yingmenVisitors!}
+                    attrs={tipOf(`盈门：武将牌上有 ${general.yingmenVisitors} 张“访客”武将牌（可发动其中一张访客的一个技能）`)} />
+            )}
+            {general.choujinMarked && (
+                <MarkToken className="mark-choujin" glyph="筹" count={1}
+                    attrs={tipOf('筹进：己方角色对你造成伤害后摸一张牌（每回合限两次）')} />
+            )}
+            {(general.juelieMarks ?? 0) > 0 && (
+                <MarkToken className="mark-juelie" glyph="决" count={general.juelieMarks!}
+                    attrs={tipOf(`决裂：持有 ${general.juelieMarks} 个“决裂”标记（受到丁夫人或“抚悼”角色造成的伤害+1；黑色牌指定丁夫人后本回合不能再使用牌）`)} />
+            )}
+            {(general.duhaiMarks ?? 0) > 0 && (
+                <MarkToken className="mark-duhai" glyph="蠹" count={general.duhaiMarks!}
+                    attrs={tipOf(`蠹害：持有 ${general.duhaiMarks} 种花色的“蠹”标记（回合结束时按同花色失去体力）`)} />
+            )}
+            {(general.fubingCount ?? 0) > 0 && (
+                <MarkToken className="mark-fubing" glyph="伏" count={general.fubingCount!}
+                    attrs={tipOf(`设伏：武将牌上有 ${general.fubingCount} 张“伏兵”（可移去令颜色和类别均相同的牌无效）`)} />
+            )}
+            {(general.shifengCards ?? 0) > 0 && (
+                <MarkToken className="mark-shifeng" glyph="锋" count={general.shifengCards!}
+                    attrs={tipOf(`伺锋：武将牌上扣置了 ${general.shifengCards} 张“伺锋”牌`)} />
+            )}
+            {(general.jiqiaoCards ?? 0) > 0 && (
+                <MarkToken className="mark-jiqiao" glyph="峭" count={general.jiqiaoCards!}
+                    attrs={tipOf(`激峭：武将牌上有 ${general.jiqiaoCards} 张“激峭”牌（使用牌后可获得其中一张）`)} />
+            )}
+            {(general.yiCards ?? 0) > 0 && (
+                <MarkToken className="mark-yi" glyph="翼" count={general.yiCards!}
+                    attrs={tipOf(`灵犀：武将牌上有 ${general.yiCards} 张“翼”牌`)} />
+            )}
+            {(general.fozongCards ?? 0) > 0 && (
+                <MarkToken className="mark-fozong" glyph="佛" count={general.fozongCards!}
+                    attrs={tipOf(`佛宗：武将牌上有 ${general.fozongCards} 张“佛”牌`)} />
+            )}
+            {general.jiaozhaoAs && (
+                <span className="chain-badge mark-jiaozhao"
+                    {...tipOf(`矫诏：本回合可将展示的牌当【${cardNameOf(general.jiaozhaoAs)}】使用`)}>
+                    诏
+                </span>
+            )}
+            {general.zhichiImmune && (
+                <span className="chain-badge mark-zhichi mark-status" {...tipOf('智迟：本回合【杀】和普通锦囊牌对此武将无效')}>
+                    <i className="mark-glyph" aria-hidden="true">盾</i>智迟
+                </span>
+            )}
+            {(general.generalPile?.length ?? 0) > 0 && (() => {
+                const pileCards = general.generalPile!
+                const pileNames = pileCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
+                const kongsheng = !!general.kongshengActive
+                const pileLabel = kongsheng ? '箜'
+                    : general.generalId === 'liufeng_jie' ? '逆'
+                        : (general.generalId === 'chengpu' || general.generalId === 'chengpu_jie') ? '醇'
+                            : general.generalId === 'guanqiujian' ? '荣'
+                                : general.generalId === 'dengai' ? '田'
+                                    : general.generalId === 'zhonghui_jie' ? '权'
+                                        : general.generalId === 'lukai' ? '玄'
+                                            : general.generalId === 'zhanghe_sp' ? '旋'
+                                                : general.generalId === 'zumao' ? '引'
+                                                    : '牌'
+                const pileTip = kongsheng
+                    ? `箜声：武将牌上有 ${pileCards.length} 张牌——${pileNames}（本回合结束阶段使用其中的装备牌，并获得其余的牌）`
+                    : pileLabel === '逆'
+                        ? `陷嗣：武将牌上有 ${pileCards.length} 张“逆”——${pileNames}（其他角色可移去两张视为对你使用【杀】）`
+                        : pileLabel === '醇'
+                            ? `醇醪：武将牌上有 ${pileCards.length} 张“醇”——${pileNames}（濒死时当【酒】使用）`
+                            : pileLabel === '荣'
+                                ? `征荣：武将牌上有 ${pileCards.length} 张“荣”——${pileNames}（鸿举觉醒用）`
+                                : pileLabel === '田'
+                                    ? `屯田：武将牌上有 ${pileCards.length} 张“田”——${pileNames}（可当【顺手牵羊】使用）`
+                                    : pileLabel === '权'
+                                        ? `权计：武将牌上有 ${pileCards.length} 个“权”——${pileNames}（手牌上限+${pileCards.length}）`
+                                        : pileLabel === '玄'
+                                            ? `玄注：武将牌上有 ${pileCards.length} 张“玄注”——${pileNames}（再置入装备牌时移去它们并摸等量的牌）`
+                                            : pileLabel === '旋'
+                                                ? `周旋：武将牌上有 ${pileCards.length} 张“旋”——${pileNames}（使用牌后可摸等量的牌并移去一张“旋”，弃牌阶段开始时收回）`
+                                                : pileLabel === '引'
+                                                    ? `引兵：武将牌上有 ${pileCards.length} 张“引兵”——${pileNames}（受到【杀】或【决斗】伤害后可移去一张摸一张牌）`
+                                                    : `武将牌上有 ${pileCards.length} 张牌——${pileNames}`
+                return (
+                    <MarkToken key={pileLabel} className="mark-pile" glyph={pileLabel} count={pileCards.length}
+                        attrs={tipOf(pileTip)} />
+                )
+            })()}
+            {(general.liangCards ?? 0) > 0 && (
+                <MarkToken className="mark-liang" glyph="粮" count={general.liangCards!}
+                    attrs={tipOf(`屯储：武将牌上有 ${general.liangCards} 张“粮”（可用于发动【输粮】）`)} />
+            )}
+            {(general.zhishiMarks ?? 0) > 0 && (
+                <MarkToken className="mark-zhishi" glyph="指" count={general.zhishiMarks!}
+                    attrs={tipOf(`指誓：持有 ${general.zhishiMarks} 个“指”（出牌阶段使用【杀】的次数上限 +${general.zhishiMarks}）`)} />
+            )}
+            {(general.zhangliangFang?.length ?? 0) > 0 && (() => {
+                const fangCards = general.zhangliangFang!
+                const fangNames = fangCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
+                return (
+                    <MarkToken key={fangCards.length} className="mark-fang" glyph="方" count={fangCards.length}
+                        attrs={tipOf(`集军：武将牌上有 ${fangCards.length} 张“方”——${fangNames}（方统可移去造成雷电伤害）`)} />
+                )
+            })()}
+        </>
+    )
+}
+
 export function GeneralPanel({
     general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', identityLabel, showEquip = true,
     isCandidate = false, isUnreachable = false, targetOrder, ping = false, onRightClick, thinking = false,
@@ -269,106 +523,7 @@ export function GeneralPanel({
                 count={general.handCount ?? peekCards.length} />
             <div className="general-card-img">
                 <div className="general-marks">
-                {general.flipped && (
-                    <span className="chain-badge mark-flip mark-status"
-                        {...tip('翻面：下次回合开始时翻回正面并跳过该回合')}>
-                        <i className="mark-glyph" aria-hidden="true">↻</i>翻面
-                    </span>
-                )}
-                {general.generalId === 'yanyan' && (
-                    <span className="chain-badge mark-juzhan"
-                        {...tip(`拒战当前状态：${general.juzhanYang === false ? '阴（使用杀可获得目标一张牌）' : '阳（成为杀的目标可各摸一张）'}`)}>
-                        {general.juzhanYang === false ? '阴' : '阳'}
-                    </span>
-                )}
-                {general.generalId === 'lisu' && (general.pearlMarks ?? 0) > 0 && (
-                    <MarkToken className="mark-pearl" glyph="珠" count={general.pearlMarks!}
-                        attrs={tip(`利熏：持有 ${general.pearlMarks} 个“珠”（出牌阶段开始时判定，点数小于“珠”数则弃置至多“珠”数张手牌并失去差额体力；馈珠获得多于一张牌时可移去1个）`)} />
-                )}
-                {(general.orangeMarks ?? 0) > 0 && (
-                    <MarkToken className="mark-orange" glyph="橘" count={general.orangeMarks!}
-                        attrs={tip(`怀橘：持有 ${general.orangeMarks} 个“橘”，受伤时防止伤害并移去1个`)} />
-                )}
-                {/* SP曹髦的“决”与袭爵的“爵”共用 jueMarks 这一个计数位，标记名必须按武将分开 */}
-                {(general.jueMarks ?? 0) > 0 && (general.generalId === 'caomao_sp' ? (
-                    <MarkToken className="mark-jue" glyph="决" count={general.jueMarks!}
-                        attrs={tip(`潜龙：持有 ${general.jueMarks} 个“决”（获得一张牌 +1 / 受到 1 点伤害 +2 / 造成 1 点伤害 +3，至多 20 个；达 2/5/10/15 个时获得（或失去）清正 / 酒诗 / 放逐 / 决进）`)} />
-                ) : (
-                    <MarkToken className="mark-jue" glyph="爵" count={general.jueMarks!}
-                        attrs={tip(`袭爵：持有 ${general.jueMarks} 个“爵”，可移去1个发动【突袭】或【骁果】`)} />
-                ))}
-                {/* 忍戒（神司马懿）：受伤与弃牌阶段攒“忍”，极略每发动一次移去一枚，拜印觉醒要四枚 */}
-                {(general.renjieMarks ?? 0) > 0 && (
-                    <MarkToken className="mark-renjie" glyph="忍" count={general.renjieMarks!} pips={4}
-                        attrs={tip(`忍戒：持有 ${general.renjieMarks} 枚“忍”（【极略】每发动 1 次移去 1 枚；【拜印】觉醒需不少于 4 枚）`)} />
-                )}
-                {/* 毒（加强版牌堆）：每个回合结束时弃置全部“毒”并失去等量体力 */}
-                {(general.poisonMarks ?? 0) > 0 && (
-                    <MarkToken className="mark-poison" glyph="毒" count={general.poisonMarks!}
-                        attrs={tip(`毒：持有 ${general.poisonMarks} 枚“毒”（每个回合结束时弃置全部“毒”并失去等量的体力）`)} />
-                )}
-                {general.jiaozhaoAs && (
-                    <span className="chain-badge mark-jiaozhao"
-                        {...tip(`矫诏：本回合可将展示的牌当【${cardNameOf(general.jiaozhaoAs)}】使用`)}>
-                        诏
-                    </span>
-                )}
-                {general.zhichiImmune && (
-                    <span className="chain-badge mark-zhichi mark-status" {...tip('智迟：本回合【杀】和普通锦囊牌对此武将无效')}>
-                        <i className="mark-glyph" aria-hidden="true">盾</i>智迟
-                    </span>
-                )}
-                {(general.generalPile?.length ?? 0) > 0 && (() => {
-                    const pileCards = general.generalPile!
-                    const pileNames = pileCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
-                    const kongsheng = !!general.kongshengActive
-                    const pileLabel = kongsheng ? '箜'
-                        : general.generalId === 'liufeng_jie' ? '逆'
-                            : (general.generalId === 'chengpu' || general.generalId === 'chengpu_jie') ? '醇'
-                                : general.generalId === 'guanqiujian' ? '荣'
-                                        : general.generalId === 'dengai' ? '田'
-                                            : general.generalId === 'zhonghui_jie' ? '权'
-                                                : general.generalId === 'lukai' ? '玄'
-                                                    : general.generalId === 'zhanghe_sp' ? '旋'
-                                                        : '牌'
-                    const pileTip = kongsheng
-                        ? `箜声：武将牌上有 ${pileCards.length} 张牌——${pileNames}（本回合结束阶段使用其中的装备牌，并获得其余的牌）`
-                        : pileLabel === '逆'
-                            ? `陷嗣：武将牌上有 ${pileCards.length} 张“逆”——${pileNames}（其他角色可移去两张视为对你使用【杀】）`
-                            : pileLabel === '醇'
-                                ? `醇醪：武将牌上有 ${pileCards.length} 张“醇”——${pileNames}（濒死时当【酒】使用）`
-                                : pileLabel === '荣'
-                                        ? `征荣：武将牌上有 ${pileCards.length} 张“荣”——${pileNames}（鸿举觉醒用）`
-                                        : pileLabel === '田'
-                                            ? `屯田：武将牌上有 ${pileCards.length} 张“田”——${pileNames}（可当【顺手牵羊】使用）`
-                                            : pileLabel === '权'
-                                                ? `权计：武将牌上有 ${pileCards.length} 个“权”——${pileNames}（手牌上限+${pileCards.length}）`
-                                                : pileLabel === '玄'
-                                                    ? `玄注：武将牌上有 ${pileCards.length} 张“玄注”——${pileNames}（再置入装备牌时移去它们并摸等量的牌）`
-                                                    : pileLabel === '旋'
-                                                        ? `周旋：武将牌上有 ${pileCards.length} 张“旋”——${pileNames}（使用牌后可摸等量的牌并移去一张“旋”，弃牌阶段开始时收回）`
-                                                        : `武将牌上有 ${pileCards.length} 张牌——${pileNames}`
-                    return (
-                        <MarkToken key={pileLabel} className="mark-pile" glyph={pileLabel} count={pileCards.length}
-                            attrs={tip(pileTip)} />
-                    )
-                })()}
-                {(general.liangCards ?? 0) > 0 && (
-                    <MarkToken className="mark-liang" glyph="粮" count={general.liangCards!}
-                        attrs={tip(`屯储：武将牌上有 ${general.liangCards} 张“粮”（可用于发动【输粮】）`)} />
-                )}
-                {(general.zhishiMarks ?? 0) > 0 && (
-                    <MarkToken className="mark-zhishi" glyph="指" count={general.zhishiMarks!}
-                        attrs={tip(`指誓：持有 ${general.zhishiMarks} 个“指”（出牌阶段使用【杀】的次数上限 +${general.zhishiMarks}）`)} />
-                )}
-                {(general.zhangliangFang?.length ?? 0) > 0 && (() => {
-                    const fangCards = general.zhangliangFang!
-                    const fangNames = fangCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
-                    return (
-                        <MarkToken key={fangCards.length} className="mark-fang" glyph="方" count={fangCards.length}
-                            attrs={tip(`集军：武将牌上有 ${fangCards.length} 张“方”——${fangNames}（方统可移去造成雷电伤害）`)} />
-                    )
-                })()}
+                    <GeneralMarkTokens general={general} tip={tip} />
                 </div>
                 {/* 别人挂上来的标记（武烈的“烈”、关羽“忠义”交出的牌）：胶囊形、贴在右下，
                     与左下角自己攒的方角标记分开——"这是我的" 与 "这是别人给我的" 必须一眼分得开 */}
@@ -446,7 +601,7 @@ export function GeneralPanel({
                 {general.alive && ((general.judgeZone?.length ?? 0) > 0 || general.abolishedJudgeZone) && (
                     <div className={`general-judge-zone${(general.judgeZone?.length ?? 0) >= 3 ? ' judge-many' : ''}`}>
                         {general.abolishedJudgeZone && (general.judgeZone?.length ?? 0) === 0 && (
-                            <div className="judge-void" {...tip('判定区已废除（雄乱等）：延时锦囊不能再置入')} />
+                            <div className="judge-void" {...tip(`判定区已废除（${general.abolishedJudgeZoneSource ?? '雄乱等'}）：延时锦囊不能再置入`)} />
                         )}
                         {general.judgeZone?.map((card) => {
                             const meta = card.name === 'overindulgence'
@@ -483,9 +638,10 @@ export function GeneralPanel({
                     {([
                         { card: general.equip.weapon, label: '武器', cls: 'equip-weapon', badge: '', slot: EquipSlot.WEAPON },
                         { card: general.equip.armor, label: '防具', cls: 'equip-armor', badge: '', slot: EquipSlot.ARMOR },
-                        // 马只报距离修正，不报马名：名字长（爪黄飞电）且对距离无信息量，悬停气泡里有全名
-                        { card: general.equip.minus_horse, label: '-1', cls: 'equip-horse', badge: '-1', slot: EquipSlot.MINUS_HORSE },
+                        // 马只报距离修正，不报马名：名字长（爪黄飞电）且对距离无信息量，悬停气泡里有全名。
+                        // 约定俗成的顺序：+1 马在左（防守距离），-1 马在右（进攻距离）
                         { card: general.equip.plus_horse, label: '+1', cls: 'equip-horse', badge: '+1', slot: EquipSlot.PLUS_HORSE },
+                        { card: general.equip.minus_horse, label: '-1', cls: 'equip-horse', badge: '-1', slot: EquipSlot.MINUS_HORSE },
                         { card: general.equip.treasure, label: '宝物', cls: 'equip-treasure', badge: '', slot: EquipSlot.TREASURE },
                     ]).map(({ card, label, cls, badge, slot }) => {
                         // 废除的栏与"暂时空着"是两件事：一个是被挖掉的口子（独锋 / 夺锐 / 维律 / 雄乱），
@@ -517,7 +673,7 @@ export function GeneralPanel({
             </div>
             {!general.alive && (
                 <div className="general-dead-overlay">
-                    <img className="dead-stamp" src="/ui/sgsol/table/game__seatDead/Seat_Dead_0.png" alt="阵亡" draggable={false} />
+                    <img className="dead-stamp" src="/image/ui/sgsol/table/game__seatDead/Seat_Dead_0.png" alt="阵亡" draggable={false} />
                     {identityLabel && <span className="dead-role">{identityLabel}</span>}
                 </div>
             )}

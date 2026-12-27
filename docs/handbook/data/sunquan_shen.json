@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "145caa46ee8953ce3f536f680a148fdd8d15ce140fbc8c90dc3efca885764833",
+  "sourceHash": "b654eefcf73d4d89a0bc7974d9149f9aa5b0cd3fe8f04623d97d16feeb53f896",
   "group": {
     "id": "sunquan_shen",
     "name": "神孙权",
@@ -395,21 +395,46 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "代价取舍",
-      "skill": "驭衡",
-      "text": "「驭衡」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
+      "title": "【神孙权全攻略2.0】看了包学废（驭衡技能库篇）（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1269721&extra=page%3D22&ordertype=1",
+      "rules": [
+        "驭衡代价取舍：回合开始弃置任意张花色不同的牌，从技能池随机抽取等量个技能，回合结束失去这些技能并摸失去技能数张牌；弃牌越多抽技能越多，回合末回收的牌也对应，优先弃冗余不同花色牌，别把关键装备或防御牌打散。",
+        "觉醒后帝力：技能数大于体力上限时减1点体力上限，失去任意个其他技能并获得圣质、权道、持纲中的前等量个；优先失去无关紧要的非锁定技，保留能持续输出或防御的技能。"
+      ],
+      "covers": [
+        "代价取舍·驭衡"
+      ]
+    },
+    {
+      "title": "【山河图神孙权攻略】圣质茂东至尊（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-1738761-1-1.html",
+      "rules": [
+        "驭衡最好多弃置以增加获得关键技能的概率；每张弃牌须花色不同，先把手牌按花色归类，避免凑不出不同花色而少抽技能；觉醒时只失去三个无关紧要的技能即可。"
+      ],
+      "covers": [
+        "代价取舍·驭衡"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「驭衡」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  "guideRules": [
+    "驭衡代价取舍：回合开始弃置任意张花色不同的牌，从技能池随机抽取等量个技能，回合结束失去这些技能并摸失去技能数张牌；弃牌越多抽技能越多，回合末回收的牌也对应，优先弃冗余不同花色牌，别把关键装备或防御牌打散。",
+    "觉醒后帝力：技能数大于体力上限时减1点体力上限，失去任意个其他技能并获得圣质、权道、持纲中的前等量个；优先失去无关紧要的非锁定技，保留能持续输出或防御的技能。",
+    "驭衡最好多弃置以增加获得关键技能的概率；每张弃牌须花色不同，先把手牌按花色归类，避免凑不出不同花色而少抽技能；觉醒时只失去三个无关紧要的技能即可。"
   ],
+  "guideSources": [
+    {
+      "title": "【神孙权全攻略2.0】看了包学废（驭衡技能库篇）（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1269721&extra=page%3D22&ordertype=1"
+    },
+    {
+      "title": "【山河图神孙权攻略】圣质茂东至尊（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-1738761-1-1.html"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "control-disrupt",
@@ -452,7 +477,29 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "【神孙权全攻略2.0】看了包学废（驭衡技能库篇）（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1269721&extra=page%3D22&ordertype=1",
+        "rules": [
+          "驭衡代价取舍：回合开始弃置任意张花色不同的牌，从技能池随机抽取等量个技能，回合结束失去这些技能并摸失去技能数张牌；弃牌越多抽技能越多，回合末回收的牌也对应，优先弃冗余不同花色牌，别把关键装备或防御牌打散。",
+          "觉醒后帝力：技能数大于体力上限时减1点体力上限，失去任意个其他技能并获得圣质、权道、持纲中的前等量个；优先失去无关紧要的非锁定技，保留能持续输出或防御的技能。"
+        ],
+        "covers": [
+          "代价取舍·驭衡"
+        ]
+      },
+      {
+        "title": "【山河图神孙权攻略】圣质茂东至尊（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/thread-1738761-1-1.html",
+        "rules": [
+          "驭衡最好多弃置以增加获得关键技能的概率；每张弃牌须花色不同，先把手牌按花色归类，避免凑不出不同花色而少抽技能；觉醒时只失去三个无关紧要的技能即可。"
+        ],
+        "covers": [
+          "代价取舍·驭衡"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -46,6 +46,9 @@ check('技能 id 与素材拼音不一致时走手工别名',
     && skillVoiceCandidates('xizheng', 'xizheng_wenkan').includes('skill/ny_tenth_wencan1.ogg'),
     [skillVoiceCandidates('sunluban_jie', 'sunluban_jie_zengling').slice(0, 4),
         skillVoiceCandidates('xizheng', 'xizheng_wenkan').slice(0, 4)])
+check('图射（射读 yì）技能 id 走语音素材别名',
+    skillVoiceCandidates('liuyan', 'liuyan_tuyi').includes('skill/tushe1.ogg'),
+    skillVoiceCandidates('liuyan', 'liuyan_tuyi').slice(0, 8))
 check('官方补全技能语音可按完整 skillId 精确命中',
     skillVoiceCandidates('lukang_zu', 'lukang_zu_xiubei').includes('skill/lukang_zu_xiubei1.mp3'),
     skillVoiceCandidates('lukang_zu', 'lukang_zu_xiubei').slice(-8))

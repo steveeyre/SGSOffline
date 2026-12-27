@@ -5,7 +5,7 @@
  * 界面要显示就得有一处集中映射，否则每加一个转换技都要去 GamePage 里补一支 if。
  * 缺省值按各技能实现里的口径：`!== false` 视为阳；审时的字段是「阴」标记，`!== true` 才是阳。
  */
-import { skillBaseId } from './generals'
+import { getGeneralById, getSkillDefById, skillBaseId } from './generals'
 
 /** 只涉及形态字段的视图，实际传进来的可能是 GeneralInstance 或客户端的 GeneralClientView */
 export interface ConversionStateHolder {
@@ -36,6 +36,7 @@ export interface ConversionStateHolder {
     douzhenYang?: boolean
     panghongPingzhiYang?: boolean
     guojiaSpXianmouYang?: boolean
+    pangtongMouYinmouYang?: boolean
 }
 
 type YangReader = (g: ConversionStateHolder) => boolean
@@ -65,6 +66,7 @@ const CONVERSION_READERS: Record<string, YangReader> = {
     luxun_mou_junmou: (g) => g.luxunMouJunmouYang !== false,
     yangfeng_xuetu: (g) => g.yangfengXuetuYang !== false,
     guojia_sp_xianmou: (g) => g.guojiaSpXianmouYang !== false,
+    pangtong_mou_yinmou: (g) => g.pangtongMouYinmouYang !== false,
 }
 
 /** 这个技能当前是不是阳形态；非转换技或没有形态字段时返回 undefined */
@@ -79,4 +81,42 @@ export function conversionTag(general: ConversionStateHolder | null | undefined,
     const yang = conversionYangOf(general, skillId)
     if (yang === undefined) return ''
     return yang ? '（阳）' : '（阴）'
+}
+
+export interface ConversionStateHolderLike extends ConversionStateHolder {
+    generalId?: string
+    acquiredSkills?: string[]
+    tempSkills?: string[]
+    lostSkills?: string[]
+}
+
+export interface ConversionStateEntry {
+    skillId: string
+    name: string
+    /** 当前是否阳面 */
+    yang: boolean
+}
+
+/** 武将当前拥有的全部转换技及其形态（武将卡 / 主视角卡显示阴、阳徽章用） */
+export function conversionStatesOf(
+    general: ConversionStateHolderLike | null | undefined,
+): ConversionStateEntry[] {
+    if (!general) return []
+    const def = general.generalId ? getGeneralById(general.generalId) : undefined
+    const lost = new Set(general.lostSkills ?? [])
+    const ids = new Set<string>()
+    for (const skill of def?.skills ?? []) ids.add(skill.id)
+    for (const id of [...(general.acquiredSkills ?? []), ...(general.tempSkills ?? [])]) ids.add(id)
+    const out: ConversionStateEntry[] = []
+    for (const skillId of ids) {
+        if (lost.has(skillId)) continue
+        const yang = conversionYangOf(general, skillId)
+        if (yang === undefined) continue
+        out.push({
+            skillId,
+            name: getSkillDefById(skillId)?.name ?? def?.skills.find((s) => s.id === skillId)?.name ?? skillId,
+            yang,
+        })
+    }
+    return out
 }

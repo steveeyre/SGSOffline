@@ -16,7 +16,8 @@ import { createPortal } from 'react-dom'
 import { CardCategory, CardSuit, ResponseType, SkillType, type GameStateClientView, type GeneralClientView, type PendingResponse } from 'sgsoffline-shared'
 import { getGeneralById } from '../../engine/generals'
 import { suitSymbol, valueName } from '../../engine/card-utils'
-import { currentPhaseKey } from '../../engine/game-actions/base'
+import { currentPhaseKey, wineUsableThisTurn } from '../../engine/game-actions/base'
+import { huojunSkillBudget, huoyiUniqueNeeded } from '../../engine/game-actions/zaozhi-skills'
 import { generalHasSkill, skillBlockedReason } from '../../engine/skill-state'
 import { getLocalState } from '../../engine/local-dispatch'
 import { conversionTag, conversionYangOf } from '../../engine/conversion-skill'
@@ -25,6 +26,7 @@ import { skillTraitsOf, traitKindsOf, type SkillTraitKind, type SkillTraits } fr
 import { BUTTON_PRIORITY, foldOrderOf, tagPriorityOf } from './skill-fold'
 import { skillMaxUses } from '../../engine/skill-max-uses'
 import { announceOverlayOpen } from '../../components/overlay'
+import { skillAnnotationOf } from './skill-annotations'
 
 export type SkillStateKind = 'ready' | 'used' | 'limited-used' | 'blocked'
 
@@ -95,14 +97,45 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
     const noYinbingCards = skill.id === 'zumao_yinbing'
         && !(general.hand ?? []).some((c) => c.category !== CardCategory.BASIC)
         && !Object.values(general.equip).some((c) => !!c && c.category !== CardCategory.BASIC)
+    // 继锋的锁定转化只在最近两次牌名里恰好有一张「当前需要使用的牌」时有对象可选
+    const huoyiBlocked = (() => {
+        if (skill.id !== 'huoyi_jifeng') return false
+        const st = getLocalState()
+        const eng = st?.generals[generalIndex]
+        if (!st || !eng || !generalHasSkill(eng, skill.id)) return false
+        return huoyiUniqueNeeded(st, eng) === undefined
+    })()
+    const jiushiBlocked = (() => {
+        if (skill.id !== 'caozhi_jie_jiushi') return false
+        const st = getLocalState()
+        const eng = st?.generals[generalIndex]
+        if (!st || !eng || !generalHasSkill(eng, skill.id)) return false
+        return eng.flipped === true || !wineUsableThisTurn(st, eng)
+    })()
+    const jiushiBlockedReason = (() => {
+        if (!jiushiBlocked) return ''
+        const eng = getLocalState()?.generals[generalIndex]
+        return eng?.flipped === true ? '武将牌背面朝上' : '本阶段已饮过酒'
+    })()
+    // 竭御：每轮 0.5 次基础值 + 伺攻加成，预算不足 1 次时置灰
+    const huojunBlocked = (() => {
+        if (skill.id !== 'huojun_jieyu') return false
+        const st = getLocalState()
+        const eng = st?.generals[generalIndex]
+        if (!st || !eng || !generalHasSkill(eng, skill.id)) return false
+        return huojunSkillBudget(st, eng) + 1e-9 < 1
+    })()
 
-    const disabled = !!(usedThisTurn || usedLimited || levelLocked || usedThisRound || blockedReason || noYinbingCards)
+    const disabled = !!(usedThisTurn || usedLimited || levelLocked || usedThisRound || blockedReason || noYinbingCards || huoyiBlocked || huojunBlocked || jiushiBlocked)
     const disabledNote = disabled
         ? `（${usedLimited ? '限定技已使用'
             : blockedReason ?? (levelLocked ? `需“矫诏”修改至第${skill.jzLevel}层`
                 : usedThisRound ? (rogueMode ? '本回合已使用' : '本大回合已使用')
                     : usedThisTurn ? '本回合已使用'
                         : noYinbingCards ? '没有可置于武将牌上的非基本牌'
+                            : huoyiBlocked ? '当前没有唯一需要使用的牌名'
+                                : jiushiBlocked ? jiushiBlockedReason
+                                : huojunBlocked ? '本轮【竭御】次数不足'
                             : '本回合已使用')}）`
         : ''
     // 无限发动的技能没有次数上限：用过后不显示 `·N/99` 这类伪计数
@@ -125,7 +158,7 @@ function SkillTraitIcon({ kind, convYang }: { kind: SkillTraitKind; convYang?: b
         return (
             <img
                 className="skill-trait-icon skill-trait-img trait-locked"
-                src="/ui/sgsol/table/game__gamewindow/skill2025_option_lock.png"
+                src="/image/ui/sgsol/table/game__gamewindow/skill2025_option_lock.png"
                 alt=""
                 aria-hidden="true"
                 draggable={false}
@@ -138,8 +171,8 @@ function SkillTraitIcon({ kind, convYang }: { kind: SkillTraitKind; convYang?: b
             <img
                 className={`skill-trait-icon skill-trait-img trait-conversion ${yang ? 'yang' : 'yin'}`}
                 src={yang
-                    ? '/ui/sgsol/table/game__seat/SeatSate_Yang.png'
-                    : '/ui/sgsol/table/game__seat/SeatSate_Yin.png'}
+                    ? '/image/ui/sgsol/table/game__seat/SeatSate_Yang.png'
+                    : '/image/ui/sgsol/table/game__seat/SeatSate_Yin.png'}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
@@ -210,6 +243,9 @@ interface RowItem {
     title?: string
     suffix?: string
     badge?: string
+    /** 技能标注：标签/按钮上的短标注与悬停完整说明（如点盏已用花色） */
+    note?: string
+    noteFull?: string
     label?: string
     /** 技能标签上的状态点：限定技未用 / 已用、觉醒技未满足 / 已发动 */
     tagState?: 'limited-unused' | 'limited-used' | 'awaken' | 'awaken-used'
@@ -254,6 +290,12 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
             const reason = traits.kingdomMismatch
                 ? `当前势力不符${traits.kingdom ? `（仅${traits.kingdom === 'wei' ? '魏' : traits.kingdom === 'shu' ? '蜀' : traits.kingdom === 'wu' ? '吴' : '群'}势力可用）` : ''}`
                 : st.disabledNote.replace(/^（|）$/g, '')
+            const annotation = skillAnnotationOf(skill.id, general, gameState)
+            const baseTitle = traits.kingdomMismatch
+                ? `${skill.desc}\n不可用：${reason}`
+                : interactive
+                    ? (st.disabled ? `${skill.desc}\n不可用：${reason}` : `${skill.desc}${conversionTag(general, skill.id)}`)
+                    : `${skill.desc}\n（现在不是你出牌阶段，或正在结算中）`
             out.push({
                 key: `b:${skill.id}`,
                 priority: BUTTON_PRIORITY,
@@ -261,13 +303,9 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 skill,
                 disabled,
                 state: st.stateKind,
-                title: traits.kingdomMismatch
-                    ? `${skill.desc}\n不可用：${reason}`
-                    : interactive
-                        ? (st.disabled ? `${skill.desc}\n不可用：${reason}` : `${skill.desc}${conversionTag(general, skill.id)}`)
-                        : `${skill.desc}\n（现在不是你出牌阶段，或正在结算中）`,
+                title: annotation ? `${baseTitle}\n${annotation.full}` : baseTitle,
                 suffix: interactive ? st.suffix : '',
-                badge: st.badge,
+                badge: st.badge ?? annotation?.short,
                 label: skill.name,
                 category: skill.type === SkillType.LIMITED ? 'limited'
                     : skill.type === SkillType.AWAKENED ? 'awaken' : 'general',
@@ -312,7 +350,11 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 : tag.type === SkillType.AWAKENED
                     ? (general.awakened ? 'awaken-used' : 'awaken')
                     : undefined
-            out.push({ key: `t:${tag.id}`, priority: tagPriorityOf(tag, general), kind: 'tag', tag, tagState })
+            const annotation = skillAnnotationOf(tag.id, general, gameState)
+            out.push({
+                key: `t:${tag.id}`, priority: tagPriorityOf(tag, general), kind: 'tag', tag, tagState,
+                note: annotation?.short, noteFull: annotation?.full,
+            })
         }
         return out
     }, [visibleSkills, visibleTags, general, generalIndex, gameState, rogueMode, interactive])
@@ -451,7 +493,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
             <span
                 key={item.key}
                 className={`view-skill-tag skill-kind-passive tag-cat-${tagCat} ${spent ? 'is-spent' : ''} ${kingdomBlocked ? 'skill-kingdom-locked' : ''}`}
-                title={`${tag.desc}${conversionTag(general, tag.id)}${stateNote}${kingdomNote}`}
+                title={`${tag.desc}${conversionTag(general, tag.id)}${stateNote}${kingdomNote}${item.noteFull ? `\n${item.noteFull}` : ''}`}
             >
                 {item.tagState && (
                     <span
@@ -461,6 +503,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 )}
                 <SkillTraitIcons traits={traits} convYang={convYang} />
                 {tag.name}
+                {item.note ? <span className="skill-note">{item.note}</span> : null}
             </span>
         )
     }

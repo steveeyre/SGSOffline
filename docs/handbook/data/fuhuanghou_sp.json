@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f0f98e6d672c5ed695c859746f9e9861c8d91dcbf5c2e8a07dee37084e60706d",
+  "sourceHash": "0a8e76baac71060ca58492c4f2d4bc526b077d2a0f05ac29758b19f54c56f4e9",
   "group": {
     "id": "fuhuanghou_sp",
     "name": "SP伏皇后",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2bca9a9db560ae46fddd945f5daaae7bd375c12a5c5db997ee47ca5ca103cc3f",
+      "sourceHash": "2b03d06ecbbfd52a110f26a14720675a9ce10b7e49c660e4ed812b81241554bb",
       "general": {
         "id": "fuhuanghou_sp",
         "name": "SP伏皇后",
@@ -105,7 +105,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -134,7 +134,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-8.ts",
-                "count": 4
+                "count": 5
               }
             ]
           }
@@ -143,7 +143,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 1,
-        "checkRefs": 8,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -171,7 +171,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-8.ts",
-            "count": 7
+            "count": 9
           }
         ]
       },
@@ -344,7 +344,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -373,7 +373,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-8.ts",
-                "count": 4
+                "count": 5
               }
             ]
           }

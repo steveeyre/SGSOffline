@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e1ca30dd17719c4e78431762ffd0e5bcd054e4a0135d79a6649fecc3351cd6a4",
+  "sourceHash": "33aab6b5141e2187d9c5790005a33b2d88425db40618a9ad6f8857e7d0f45659",
   "group": {
     "id": "kuailiangkuaiyue",
     "name": "蒯良蒯越",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "97dc31fdc1384a9d4a982e5d124c0c33631874859efe9566d64b07f9c45ff6a8",
+      "sourceHash": "1633f1c43b025ace3eea214a96b1a6a9f7ee78748dd0b62c33430f19645f54db",
       "general": {
         "id": "kuailiangkuaiyue",
         "name": "蒯良蒯越",
@@ -100,7 +100,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 11,
-            "checkRefs": 9,
+            "checkRefs": 11,
             "registered": true,
             "implFiles": [
               {
@@ -125,7 +125,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "checks/engine/_checks-skills-4.ts",
@@ -343,7 +343,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 11,
-            "checkRefs": 9,
+            "checkRefs": 11,
             "registered": true,
             "implFiles": [
               {
@@ -368,7 +368,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "checks/engine/_checks-skills-4.ts",

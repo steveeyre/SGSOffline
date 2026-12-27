@@ -16,6 +16,7 @@ import {
     ResponseType,
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
+import { isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillOption, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
@@ -89,7 +90,7 @@ export function initXuhuangSpSkills(injected: XuhuangSpDeps): void {
 
 /** 能「对邻居使用」的牌：普通锦囊，以及【杀】；【闪】【桃】【酒】只能给自己用，不列入候选 */
 const canBarrow = (card: Card): boolean =>
-    card.category === CardCategory.TRICK || card.name === BasicCardName.ATTACK
+    card.category === CardCategory.TRICK || isSlashCard(card)
 
 registerCardUsedHook((state, user, card) => {
     if (!hasSkill(user, CHANGQU)) return
@@ -121,7 +122,11 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CHANGQU, ((state, genera
         return
     }
     deps.askPickCard(state, general, CHANGQU_PICK, '长驱', '选择其中一张牌使用',
-        { candidateCardIds: usable.map(c => c.id), extra: { xuhuang_sp_changqu_ownerIndex: targetIdx } })
+        { candidateCardIds: usable.map(c => c.id), extra: {
+            xuhuang_sp_changqu_ownerIndex: targetIdx,
+            watchHandCards: target.hand.map(c => ({ ...c })),
+            watchHandOwnerIndex: targetIdx,
+        } })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, CHANGQU_PICK, ((state, general, pending, data) => {
@@ -232,7 +237,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIONGSUAN, ((state, gene
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【凶算】摸三张牌`)
     // 「可以使用一张【杀】」：手里有【杀】且存在合法目标才继续问
-    const idx = general.hand.findIndex(c => c.name === BasicCardName.ATTACK)
+    const idx = general.hand.findIndex(isSlashCard)
     const slashCands = idx >= 0 ? deps.slashTargetsInRange(state, general) : []
     if (idx >= 0 && slashCands.length > 0) {
         deps.askChooseTarget(state, general, XIONGSUAN_SLASH, '凶算',
@@ -338,7 +343,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIANGCHI}_second`, ((
         deps.continueFromPrepPhase(state, general)
         return
     }
-    const hasSlash = general.hand.some(c => c.name === BasicCardName.ATTACK)
+    const hasSlash = general.hand.some(isSlashCard)
         && deps.slashTargetsInRange(state, general).length > 0
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -360,7 +365,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIANGCHI}_second`, ((
 registerSkillOption(JIANGCHI_MODE, (state, general, pending, action) => {
     state.pendingResponseQueue.shift()
     if (action === 'slash') {
-        const idx = general.hand.findIndex(c => c.name === BasicCardName.ATTACK)
+        const idx = general.hand.findIndex(isSlashCard)
         const cands = deps.slashTargetsInRange(state, general)
         if (idx >= 0 && cands.length > 0) {
             // 目标交给玩家挑，不替人决定打谁

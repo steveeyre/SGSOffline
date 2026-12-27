@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f3f19de2b083dc30b45f04cd47919f08b9992f2addbd3b497d26b182c080ae8f",
+  "sourceHash": "69f6bd90f2a7b6467070a394882d688a85bacfffa8ab85cbc2718b80ee0c80c7",
   "id": "trick-usage",
   "title": "锦囊使用",
   "summary": "锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。",
@@ -393,6 +393,11 @@
       "file": "panghong"
     },
     {
+      "id": "pangtong_mou",
+      "name": "谋庞统",
+      "file": "pangtong_mou"
+    },
+    {
       "id": "quyi",
       "name": "麹义",
       "file": "quyi"
@@ -718,6 +723,11 @@
       "file": "zhangrang"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxiu",
       "name": "张绣",
       "file": "zhangxiu"
@@ -904,6 +914,7 @@
     "menghuo_sp",
     "mifang",
     "panghong",
+    "pangtong_mou",
     "quyi",
     "renwan",
     "ruanji",
@@ -969,6 +980,7 @@
     "zhangchunhua_jie",
     "zhanghu",
     "zhangrang",
+    "zhangte",
     "zhangxiu",
     "zhaoyun",
     "zhaoyun_shan",

@@ -3,7 +3,7 @@ schema: 3
 id: direct-damage
 title: 直伤
 status: auto-draft
-sourceHash: aaa36c95a1ea396a818850e4152396ed6d2b1ac53d97a4e5b33d082ee21d22f8
+sourceHash: 2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23
 ---
 
 # 通用操作逻辑：直伤
@@ -182,7 +182,7 @@ sourceHash: aaa36c95a1ea396a818850e4152396ed6d2b1ac53d97a4e5b33d082ee21d22f8
 - [糜芳（mifang）](../generals/mifang.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [潘濬（panjun）](../generals/panjun.md)
 - [彭羕（pengyang）](../generals/pengyang.md)
@@ -309,6 +309,7 @@ sourceHash: aaa36c95a1ea396a818850e4152396ed6d2b1ac53d97a4e5b33d082ee21d22f8
 - [张让（zhangrang）](../generals/zhangrang.md)
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)
 - [张翼（zhangyi）](../generals/zhangyi.md)

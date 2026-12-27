@@ -82,7 +82,8 @@ export function triggerKaigong(
             disabledReason: '对方没有手牌，无法支付',
         })
     if (options.every(o => o.disabled)) return
-    state.pendingResponseQueue.push({
+    // 造成 / 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(owner),
         context: {

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
-import { BattleSideStats, Faction, GameMode, SeatRole, isSpireVariant } from 'sgsoffline-shared'
+import { BattleSideStats, BattleSeatStats, Faction, GameMode, SeatRole, isSpireVariant } from 'sgsoffline-shared'
 import { exitLocalMatch, getLocalSeed, getLocalState, isLocalMatchActive, rematchLocalMatch } from '../engine/local-dispatch'
 import { getLastResult } from '../engine/match-result'
 import { getGeneralById } from '../engine/generals'
 import { GENERAL_IMAGE } from '../data/generalImages'
-import { ensureBattleStats } from '../engine/combat-stats'
-import { finishGeneralMetrics } from '../engine/general-metrics'
+import { ensureBattleStats, seatStatsSnapshot } from '../engine/combat-stats'
 import { getTdSession, isTdBattleActive } from '../modes/TowerDefense/td-session'
 import { playResultSfx } from '../audio/sfx'
 import { playWinVoice } from '../audio/voice'
+import { comprehensiveScoresOf, highlightChipsOf, highlightFactionOf } from './gameover-score'
 import './GameOverPage.css'
 
 /** 统计表格里按数值展示的行（skillUsesByName 这类明细字段不参与） */
@@ -147,63 +147,54 @@ export default function GameOverPage() {
     const mySkills = myStats ? sideSkills(myStats) : []
     const foeSkills = foeStats ? sideSkills(foeStats) : []
 
-    // 本局高光武将：按座位个人数据评分取最高者（斗地主两名农民各有独立战绩，不能按存活顺序取第一个）
+    // 本局高光武将：按座位个人数据计算相对综合评分（满分 100）取最高者
+    // （斗地主两名农民各有独立战绩，不能按存活顺序取第一个）
     const bySeat = stats?.bySeat
-    const scoreSeat = (s: { kills: number; damageToEnemy: number; healing: number; assists: number; selfDraws: number; skillUses: number }) =>
-        5 + s.kills * 1.5 + s.damageToEnemy * 0.25 + s.healing * 0.2 + (s.assists + s.selfDraws) * 0.1 + s.skillUses * 0.05
+    const personalBySeat: Record<number, BattleSeatStats> = (() => {
+        const out: Record<number, BattleSeatStats> = {}
+        if (statsState && (!bySeat || statsState.generals.some((_, seat) => !bySeat[seat]))) {
+            Object.assign(out, seatStatsSnapshot(statsState))
+        }
+        if (bySeat) Object.assign(out, bySeat)
+        return out
+    })()
+    const scoresBySeat = comprehensiveScoresOf(Object.values(personalBySeat))
+    // 玩家战败时高光武将归胜方：候选阵营随胜负切换，不再固定只从自己一方里选
+    const mvpFaction = myFaction ? highlightFactionOf(myFaction, winnerFaction) : null
+    const mvpIsMine = mvpFaction != null && mvpFaction === myFaction
     const mvpGeneral = (() => {
-        if (!statsState || !myFaction || hotseat) return null
+        if (!statsState || !myFaction || !mvpFaction || hotseat) return null
         const lordRole = statsState.mode === GameMode.FOUR_VS_FOUR
             ? SeatRole.FOUR_LORD
             : statsState.mode === GameMode.BLOODY_BATTLE
                 ? undefined
                 : SeatRole.COMMANDER
-        const mine = statsState.generals
+        const candidates = statsState.generals
             .map((g, seat) => ({ g, seat }))
-            .filter(({ g }) => g.faction === myFaction)
-        if (mine.length === 0) return null
-        if (bySeat) {
-            return [...mine].sort((a, b) => {
-                const sa = bySeat[a.seat] ? scoreSeat(bySeat[a.seat]) : 0
-                const sb = bySeat[b.seat] ? scoreSeat(bySeat[b.seat]) : 0
+            .filter(({ g }) => g.faction === mvpFaction)
+        if (candidates.length === 0) return null
+        if (Object.keys(personalBySeat).length > 0) {
+            return [...candidates].sort((a, b) => {
+                const sa = scoresBySeat[a.seat] ?? 0
+                const sb = scoresBySeat[b.seat] ?? 0
                 if (sb !== sa) return sb - sa
                 const lord = (x: typeof a) => x.g.seatRole === lordRole ? 1 : 0
                 if (lord(b) !== lord(a)) return lord(b) - lord(a)
                 return Number(b.g.alive) - Number(a.g.alive) || a.seat - b.seat
             })[0].g
         }
-        return mine.find(({ g }) => g.seatRole === lordRole && g.alive)?.g
-            ?? mine.find(({ g }) => g.alive)?.g
-            ?? mine[0]?.g
+        return candidates.find(({ g }) => g.seatRole === lordRole && g.alive)?.g
+            ?? candidates.find(({ g }) => g.alive)?.g
+            ?? candidates[0]?.g
             ?? null
     })()
     const mvpDef = mvpGeneral ? getGeneralById(mvpGeneral.generalId) : undefined
     const mvpSeat = statsState && mvpGeneral ? statsState.generals.indexOf(mvpGeneral) : -1
-    const mvpPersonal = statsState && mvpSeat >= 0 && bySeat
-        ? bySeat[mvpSeat]
-        : (mvpSeat >= 0 && statsState ? (() => {
-            const m = finishGeneralMetrics(statsState).find((x) => x.seat === mvpSeat)
-            return m ? {
-                seat: m.seat,
-                kills: m.kills,
-                damageToEnemy: m.damageToEnemyIn + m.damageToEnemyOut,
-                healing: m.healingSelfIn + m.healingSelfOut + m.healingAllyIn + m.healingAllyOut,
-                assists: m.assistIn + m.assistOut,
-                selfDraws: m.selfDrawIn + m.selfDrawOut,
-                skillUses: m.skillUses,
-            } : undefined
-        })() : undefined)
-    const mvpStats = mvpPersonal ?? myStats
-    const mvpScore = mvpStats ? scoreSeat(mvpStats) : 0
-    const mvpChips = mvpStats
-        ? [
-            { label: '击杀', value: mvpStats.kills },
-            { label: '对敌伤害', value: mvpStats.damageToEnemy },
-            { label: '回复', value: mvpStats.healing },
-            { label: '补牌', value: mvpStats.assists },
-            { label: '技能发动机', value: mvpStats.skillUses },
-        ]
-        : []
+    const mvpPersonal = mvpSeat >= 0 ? personalBySeat[mvpSeat] : undefined
+    // 关键表现只取这名武将本人的座位统计，不按阵营汇总
+    const mvpStats = mvpPersonal
+    const mvpSideText = mvpIsMine ? mySideLabel() : foeSideLabel()
+    const mvpChips = mvpStats ? highlightChipsOf(mvpStats) : []
 
     async function copySeed(): Promise<void> {
         if (seed === null) return
@@ -277,19 +268,16 @@ export default function GameOverPage() {
                                         onError={(e) => { e.currentTarget.style.display = 'none' }}
                                     />
                                     : <span className="mvp-portrait-fallback">{mvpDef.name[0]}</span>}
-                                <span className="mvp-portrait-tag">{myWon ? '本局高光' : '本方核心'}</span>
+                                <span className="mvp-portrait-tag">本局高光</span>
                             </div>
                             <MvpSprite frames={MVP_RANK_FRAMES} fps={24} className="mvp-rank-badge" />
                         </div>
                         <div className="mvp-info">
-                            <div className="mvp-eyebrow">{mySideLabel()} · 本局高光武将</div>
+                            <div className="mvp-eyebrow">{mvpSideText} · 本局高光武将</div>
                             <div className="mvp-name-row">
                                 <span className="mvp-name">{mvpDef.name}</span>
-                                <span className="mvp-score" title="综合评分 = 5 + 击杀×1.5 + 对敌伤害×0.25 + 回复×0.2 + 补牌/过牌×0.1 + 技能发动×0.05">
-                                    综合评分 <b>{mvpScore.toFixed(1)}</b>
-                                </span>
                             </div>
-                            <div className="mvp-chips">
+                            <div className="mvp-chips" aria-label="关键表现">
                                 {mvpChips.map((chip) => (
                                     <span key={chip.label} className="mvp-chip">
                                         <i>{chip.label}</i>

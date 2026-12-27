@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "78ca0857373dccb7a75af54dba2175af4c3a52e0621572ecfdddf44143f4acf7",
+  "sourceHash": "583318127d17d32b82ff6e7c3c0865abb0f18ebded85b637d2722ea2f527ba3d",
   "group": {
     "id": "xunshu_zu",
     "name": "族荀淑",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "06dc898fef5aa58ca6256b3839da4686d903f4df44af8a7ae23f629dfdc0b3c1",
+      "sourceHash": "5a956bd3c02d2542346c27b4bd308902d360aad6622e14148ee70b5bc4fbd1d9",
       "general": {
         "id": "xunshu_zu",
         "name": "族荀淑",
@@ -48,7 +48,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 5,
+            "aiRefs": 1,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -62,10 +62,6 @@
               }
             ],
             "aiFiles": [
-              {
-                "file": "src/engine/local-ai-play.ts",
-                "count": 4
-              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -96,7 +92,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 3,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -108,10 +104,6 @@
             "aiFiles": [
               {
                 "file": "src/engine/ai-skill-option.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/local-ai-play.ts",
                 "count": 1
               },
               {
@@ -316,7 +308,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 5,
+            "aiRefs": 1,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -330,10 +322,6 @@
               }
             ],
             "aiFiles": [
-              {
-                "file": "src/engine/local-ai-play.ts",
-                "count": 4
-              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -376,7 +364,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 3,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -388,10 +376,6 @@
             "aiFiles": [
               {
                 "file": "src/engine/ai-skill-option.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/local-ai-play.ts",
                 "count": 1
               },
               {
@@ -548,37 +532,56 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "发动时机",
-      "skill": "神君",
-      "text": "「神君」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "族荀淑武将攻略：神君转化与八龙过牌（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-1738200-1-2.html",
+      "rules": [
+        "神君：当一名角色使用杀或普通锦囊牌时，你展示所有同名手牌记为“神君”；本阶段结束时，你可将X张牌当任意神君牌使用（X为神君牌数）。",
+        "发动时机·神君：全场出牌都会触发记录，回合内外的杀、闪、锦囊都算；想转化的牌不一定是本回合触发的牌名，多个阶段可多次攒神君记录。",
+        "神君牌失去才移除记录，不因阶段结束清除；多张同名牌在手时可先留住关键牌，阶段结束再把亮出的神君牌全部飞出。",
+        "八龙：每回合体力值首次变化后，若手牌中锦囊牌为唯一最多的类别，展示手牌并摸至场上角色数张；维持锦囊牌占比才能触发过牌，别把锦囊打空。",
+        "使用时机·八龙：体力变化后才判定锦囊是否最多；先用非锦囊牌调整手牌结构，再让体力变化触发八龙补牌。",
+        "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令一名同族角色获得此牌；3血将，残血时优先选失去锁定技，别硬掉血。"
+      ],
+      "covers": [
+        "发动时机·神君",
+        "使用时机·八龙",
+        "卖血安全线·蹈节"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "使用时机",
-      "skill": "八龙",
-      "text": "「八龙」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "卖血安全线",
-      "skill": "蹈节",
-      "text": "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
+      "title": "三国杀之族荀淑的使用和结算（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/opus/939718155559763968",
+      "rules": [
+        "神君记录可跨阶段保留：1号位回合记录杀，3号位回合记录过河拆桥，可在3号位出牌阶段结束后把这些牌当杀使用；想转化的牌不限于当前触发牌名。"
+      ],
+      "covers": [
+        "发动时机·神君"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「神君」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「八龙」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-    "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  "guideRules": [
+    "神君：当一名角色使用杀或普通锦囊牌时，你展示所有同名手牌记为“神君”；本阶段结束时，你可将X张牌当任意神君牌使用（X为神君牌数）。",
+    "发动时机·神君：全场出牌都会触发记录，回合内外的杀、闪、锦囊都算；想转化的牌不一定是本回合触发的牌名，多个阶段可多次攒神君记录。",
+    "神君牌失去才移除记录，不因阶段结束清除；多张同名牌在手时可先留住关键牌，阶段结束再把亮出的神君牌全部飞出。",
+    "八龙：每回合体力值首次变化后，若手牌中锦囊牌为唯一最多的类别，展示手牌并摸至场上角色数张；维持锦囊牌占比才能触发过牌，别把锦囊打空。",
+    "使用时机·八龙：体力变化后才判定锦囊是否最多；先用非锦囊牌调整手牌结构，再让体力变化触发八龙补牌。",
+    "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令一名同族角色获得此牌；3血将，残血时优先选失去锁定技，别硬掉血。",
+    "神君记录可跨阶段保留：1号位回合记录杀，3号位回合记录过河拆桥，可在3号位出牌阶段结束后把这些牌当杀使用；想转化的牌不限于当前触发牌名。"
   ],
+  "guideSources": [
+    {
+      "title": "族荀淑武将攻略：神君转化与八龙过牌（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-1738200-1-2.html"
+    },
+    {
+      "title": "三国杀之族荀淑的使用和结算（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/opus/939718155559763968"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -609,7 +612,35 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "族荀淑武将攻略：神君转化与八龙过牌（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/thread-1738200-1-2.html",
+        "rules": [
+          "神君：当一名角色使用杀或普通锦囊牌时，你展示所有同名手牌记为“神君”；本阶段结束时，你可将X张牌当任意神君牌使用（X为神君牌数）。",
+          "发动时机·神君：全场出牌都会触发记录，回合内外的杀、闪、锦囊都算；想转化的牌不一定是本回合触发的牌名，多个阶段可多次攒神君记录。",
+          "神君牌失去才移除记录，不因阶段结束清除；多张同名牌在手时可先留住关键牌，阶段结束再把亮出的神君牌全部飞出。",
+          "八龙：每回合体力值首次变化后，若手牌中锦囊牌为唯一最多的类别，展示手牌并摸至场上角色数张；维持锦囊牌占比才能触发过牌，别把锦囊打空。",
+          "使用时机·八龙：体力变化后才判定锦囊是否最多；先用非锦囊牌调整手牌结构，再让体力变化触发八龙补牌。",
+          "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令一名同族角色获得此牌；3血将，残血时优先选失去锁定技，别硬掉血。"
+        ],
+        "covers": [
+          "发动时机·神君",
+          "使用时机·八龙",
+          "卖血安全线·蹈节"
+        ]
+      },
+      {
+        "title": "三国杀之族荀淑的使用和结算（站点：哔哩哔哩）",
+        "source": "https://www.bilibili.com/opus/939718155559763968",
+        "rules": [
+          "神君记录可跨阶段保留：1号位回合记录杀，3号位回合记录过河拆桥，可在3号位出牌阶段结束后把这些牌当杀使用；想转化的牌不限于当前触发牌名。"
+        ],
+        "covers": [
+          "发动时机·神君"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

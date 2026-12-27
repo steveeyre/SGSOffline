@@ -6,7 +6,7 @@ import { extraJudgeSuit, noteJudgeFinishedHooks } from '../../src/engine/game-ac
 import { maybeWeiguanZhongyun } from '../../src/engine/game-actions/zu-zhuge-misc-skills'
 import { chizhangBlocksCard } from '../../src/engine/game-actions/legal-gates'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
-import { maybeLutanKuquStart, maybeXunshuangBanjiPrep, maybeXunshuangQingliAll } from '../../src/engine/game-actions/zu-xun-lu-skills'
+import { maybeLutanKuquStart, maybeXunshuangBanjiPrep, maybeXunshuangQingliAll, maybeXunshuangBanjiPhaseEnd } from '../../src/engine/game-actions/zu-xun-lu-skills'
 import { maybeYangciQieyiStart, maybeYangciJiandzhiEnd, maybeYangbiaoJiannanStart } from '../../src/engine/game-actions/wang-yang-zu-skills'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../../src/engine/turn-judge-phase'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
@@ -44,6 +44,29 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     check('耽道：首次判定后体力上限 +1', xs.maxHp === before + 1, { before, after: xs.maxHp })
     noteJudgeFinishedHooks(s, xs)
     check('耽道：同一角色再次判定不再加', xs.maxHp === before + 1, xs.maxHp)
+}
+
+// 耽道增加体力上限视为已损体力值变化：阶段结束时可触发佯疾
+{
+    const s = build(['xunshuang_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 420)
+    const xs = s.generals[3]
+    xs.dandaoSeen = []
+    xs.banjiLossChangedPhase = undefined
+    xs.banjiPhaseKey = undefined
+    xs.hand = [card('bj-card', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    s.activeGeneralIndex = 3
+    s.turnSerial = 70
+    s.turnPhase = TurnPhase.JUDGE
+    const maxBefore = xs.maxHp
+    noteJudgeFinishedHooks(s, xs)
+    check('耽道：体力上限+1后记录佯疾的已损体力变化阶段',
+        xs.maxHp === maxBefore + 1 && xs.banjiLossChangedPhase === `${s.turnSerial}:judge`,
+        { maxHp: xs.maxHp, phase: xs.banjiLossChangedPhase })
+    s.pendingResponseQueue = []
+    maybeXunshuangBanjiPhaseEnd(s, xs)
+    check('佯疾：因耽道增加体力上限导致的已损体力变化，阶段结束时触发',
+        !!findPending(s, 'xunshuang_zu_banji'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
 }
 
 // 忠允（卫瓘）：体力与手牌数相等且体力变化后触发回复
@@ -94,9 +117,39 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     s.deck = Array.from({ length: 6 }, (_, i) => card(`ss-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
     s.pendingResponseQueue = []
     dealDamage(s, s.generals[0], victim, 1, undefined, { nature: 'fire' })
-    check('伤神：首次属性伤害后判定并令其摸至四张',
+    const ssOwner = s.generals.find(g => g.generalId === 'xuncan_zu')!
+    const ssAsk = findPending(s, 'xuncan_zu_shangshen')
+    check('伤神：首次属性伤害后先询问是否发动', !!ssAsk, s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, ssOwner.playerId, { action: 'confirm' } as any)
+    check('伤神：确认后判定并令其摸至四张',
         victim.hand.length === 4 && s.log.some(l => l.text.includes('伤神')),
         { hand: victim.hand.length, tail: s.log.slice(-4).map(l => l.text) })
+}
+
+{
+    // 伤神走统一判定：分钗把判定牌视为♥（不会命中♠2~9），且会触发耽道「首次判定」
+    const s = build(['xuncan_zu', 'xunshuang_zu', 'huatuo'], ['diaochan', 'machao', 'lvmeng_jie'], 59)
+    const xu = s.generals.find(g => g.generalId === 'xuncan_zu')!
+    const xs = s.generals.find(g => g.generalId === 'xunshuang_zu')!
+    const diao = s.generals.find(g => g.generalId === 'diaochan')!
+    const victim = s.generals.find(g => g.generalId === 'machao')!
+    s.turnSerial = 59
+    s.pendingResponseQueue = []
+    xu.fenchaiSeen = true
+    xu.fenchaiFirst = s.generals.indexOf(diao)
+    const xuHp = xu.hp
+    const xsMax = xs.maxHp
+    victim.hand = []
+    s.deck = [
+        card('ss-fen', BasicCardName.DODGE, CardSuit.SPADE, 7),
+        ...Array.from({ length: 8 }, (_, i) => card(`ss-h${i}`, BasicCardName.PEACH, CardSuit.HEART, 3)),
+    ]
+    dealDamage(s, s.generals[0], victim, 1, undefined, { nature: 'fire' })
+    handleRespond(s, xu.playerId, { action: 'confirm' } as any)
+    check('伤神：分钗生效时♠7判定按♥结算，不反噬荀粲',
+        xu.hp === xuHp && s.log.some(l => (l as any).text.includes('按♥结算')),
+        `hp=${xuHp}->${xu.hp} log=${s.log.slice(-4).map(l => (l as any).text)}`)
+    check('伤神：该判定计入耽道，荀爽体力上限+1', xs.maxHp === xsMax + 1, `${xsMax}->${xs.maxHp}`)
 }
 }
 

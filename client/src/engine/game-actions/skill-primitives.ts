@@ -75,9 +75,18 @@ export const LIESHI_OPTIONS: Array<{ action: string; label: string }> = [
  * 否则玩家会以为【烈誓】只剩一条路，也看不出自己缺哪类牌。
  */
 export function lieshiOptionUsable(general: GeneralInstance, action: string): boolean {
+    // 判定区已废除的角色不能再选「废除判定区并受火伤」；付不出时不隐藏、只置灰。
+    if (action === 'lieshi_judge') return !general.abolishedJudgeZone
     if (action === 'lieshi_dodge') return general.hand.some((c) => c.name === BasicCardName.DODGE)
     if (action === 'lieshi_slash') return general.hand.some((c) => isSlashLikeCard(c))
     return true
+}
+
+export function lieshiDisabledReason(general: GeneralInstance, action: string): string {
+    if (action === 'lieshi_judge') return general.abolishedJudgeZone ? '判定区已废除，无法再次废除' : '无法执行'
+    if (action === 'lieshi_dodge') return '你没有【闪】，无法支付'
+    if (action === 'lieshi_slash') return '你没有【杀】，无法支付'
+    return '无法执行'
 }
 
 /** 包装：先确认角色仍拥有该技能（失去技能 / 义绝失效时统一拒绝） */

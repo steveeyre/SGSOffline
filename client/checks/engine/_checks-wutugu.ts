@@ -5,7 +5,7 @@
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-wutugu.ts
  */
 import { BasicCardName, CardSuit, EquipSlot, TurnPhase } from 'sgsoffline-shared'
-import { card, check, buildMatch as build, findPending, finishChecks } from '../harness'
+import { card, check, buildMatch as build, findPending, finishChecks, queue } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dealDamage, handleRespond } from '../../src/engine/game-actions'
 import { getSkillOption } from '../../src/engine/skill-registry'
@@ -181,6 +181,36 @@ console.log('[兀突骨 / 谋黄权 / 族荀莳]')
     check('清绝②：候选只含花色数量不为一的两张♥',
         JSON.stringify(((ask?.context as any)?.candidateCardIds ?? []).sort()) === JSON.stringify(['qj-a1', 'qj-a2']),
         (ask?.context as any)?.candidateCardIds)
+    check('清绝②：若干张≥1（询问 minCount=1 且强制选牌）',
+        (ask?.context as any)?.minCount === 1 && (ask?.context as any)?.mandatory === true,
+        { minCount: (ask?.context as any)?.minCount, mandatory: (ask?.context as any)?.mandatory })
+    const qjZero = handleRespond(s, xs.playerId, { cardIds: [] } as any)
+    check('清绝②：0 张被拒绝且询问保留', !!qjZero && 'error' in qjZero && !!findPending(s, QINGJUE),
+        { res: qjZero, q: queue(s) })
+}
+
+{
+    // 清绝②单牌二选一：只弃 1 张时可在「交给其他角色」与「获得缺花色牌」之间选择
+    const s = build(['xunshi_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3107)
+    s.pendingResponseQueue = []
+    const xs = s.generals[3]
+    xs.hand = [
+        card('qj1-h1', BasicCardName.ATTACK, CardSuit.HEART, 6),
+        card('qj1-h2', BasicCardName.DODGE, CardSuit.HEART, 4),
+        card('qj1-s1', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+        card('qj1-c1', BasicCardName.PEACH, CardSuit.CLUB, 3),
+    ]
+    s.deck = [card('qj1-d', BasicCardName.PEACH, CardSuit.DIAMOND, 5)]
+    triggerQingjueDiscard(s, xs)
+    handleRespond(s, xs.playerId, { cardIds: ['qj1-h1'] } as any)
+    const fxAsk = findPending(s, 'xunshi_zu_qingjue_one_effect')
+    const fxOpts = ((fxAsk?.context as any)?.options ?? []).map((o: any) => o.action)
+    check('清绝②：只弃1张时弹出二选一（交牌/补缺花色）',
+        !!fxAsk && fxOpts.includes('give') && fxOpts.includes('gain'), `${queue(s)} ${fxOpts}`)
+    handleRespond(s, xs.playerId, { action: 'gain' } as any)
+    check('清绝②：选补缺花色后弃置所选牌并获得缺花色牌',
+        !xs.hand.some(c => c.id === 'qj1-h1') && xs.hand.some(c => c.id === 'qj1-d'),
+        xs.hand.map(c => c.id))
 }
 
 {

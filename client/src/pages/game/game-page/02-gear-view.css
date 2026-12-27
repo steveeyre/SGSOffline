@@ -250,16 +250,21 @@
     background: linear-gradient(90deg, rgba(232, 192, 90, 0.42) 0%, rgba(232, 192, 90, 0.12) 100%);
 }
 
+/* 已选中：与手牌选中同一套金色高亮——亮金边、内圈反光、柔和外晕；
+   不再在名字后追加 ✓，也不再用红色底把装备名压暗 */
 .equip-slot.selected {
-    border-color: var(--color-warm);
-    border-left-color: var(--color-warm);
-    background: linear-gradient(90deg, rgba(176, 58, 46, 0.5) 0%, rgba(176, 58, 46, 0.12) 100%);
-    box-shadow: 0 0 0 2px rgba(176, 58, 46, 0.42), inset 0 0 8px rgba(255, 200, 160, 0.18);
+    border-color: var(--gold-200);
+    border-left-color: var(--gold-100);
+    background: linear-gradient(90deg, rgba(240, 198, 96, 0.44) 0%, rgba(232, 192, 90, 0.14) 100%);
+    box-shadow:
+        0 0 0 1px rgba(255, 236, 178, 0.88),
+        0 0 12px rgba(232, 192, 90, 0.44),
+        inset 0 0 10px rgba(255, 226, 150, 0.24);
 }
 
-.equip-slot.selected .equip-slot-name::after {
-    content: ' ✓';
-    color: var(--gold-200);
+.equip-slot.selected .equip-slot-name,
+.equip-slot.selected .equip-slot-meta {
+    color: var(--gold-100);
 }
 
 .mine-unit {
@@ -466,6 +471,7 @@
 .chain-badge.mark-liang    { color: var(--mark-liang);    border-color: var(--mark-liang-edge); }
 .chain-badge.mark-lie      { color: var(--mark-lie);      border-color: var(--mark-lie-edge); }
 .chain-badge.mark-zhongyi  { color: var(--mark-zhongyi);  border-color: var(--mark-zhongyi-edge); }
+.chain-badge.mark-wine     { color: var(--mark-wine);     border-color: var(--mark-wine-edge); }
 
 /* ── 武将标记 / 武将牌上的牌（背 · 烈 · 珠 · 橘 · 爵 · 诏 · 免 · 废判 · 忠义 · 田 · 粮…）──
    以前每一枚都是 absolute，靠 left/right/top 各自手摆，枚数一多就互相盖住（"珠"和"橘"原本同坐标）。
@@ -531,6 +537,24 @@
     pointer-events: auto;
 }
 
+/* 转换技阴 / 阳徽章：与其它自标记一起排在武将卡左下角，使用 OL 阴阳状态徽章素材 */
+.general-marks .conversion-state-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 20px;
+    pointer-events: auto;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+.general-marks .conversion-state-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
 /* ================================================================
    主视角（底边带右下角）
    ----------------------------------------------------------------
@@ -558,6 +582,47 @@
     font-family: var(--font-body);
     font-size: var(--text-20);
     color: var(--gold-400);
+}
+
+/* 主视角卡也有转换技：阴 / 阳徽章贴在立绘左下，与场上武将卡同一素材 */
+.view-face .conversion-state-badge {
+    position: absolute;
+    left: 2px;
+    bottom: 2px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 21px;
+    pointer-events: auto;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+.view-face .conversion-state-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* 主视角卡上的【酒】待消耗标记：避开左上势力印与左下转换技徽章，贴在立绘右上 */
+.view-face .wine-state-badge.in-face {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    left: auto;
+    bottom: auto;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 19px;
+    padding: 1px 3px 1px 2px;
+    border-radius: 999px;
+    pointer-events: auto;
+    color: var(--mark-wine);
+    border-color: var(--mark-wine-edge);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
 }
 
 .view-info {
@@ -853,6 +918,15 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* 技能标注：点盏已用花色、三恇已用类别等，贴着技能名用金色小字显示 */
+.view-skill-tag .skill-note {
+    margin-left: 2px;
+    flex: none;
+    color: var(--gold-300);
+    font-size: var(--text-num);
+    letter-spacing: 0;
 }
 
 /* 类型角标紧贴名字，别被省略号吃掉 */

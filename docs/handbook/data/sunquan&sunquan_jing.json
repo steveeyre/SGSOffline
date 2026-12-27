@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a785a2ecb89bd85e1945b31c0829acda68326e2f98b6047f4a4dc7dcb6d45bcf",
+  "sourceHash": "dc2dccb2a032916ad9347e02ab74a61cecc5c836dcc945b8f641ef97332a6bf5",
   "group": {
     "id": "sunquan",
     "name": "孙权 / 孙权-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "bd5ca982d18ea077a43303f8f50039c3135527bd07b5ef88bfa7eeb8f8c768f7",
+      "sourceHash": "9ac16ef6c2d012334092f45f3cf14ed671b45d2f42255481831dc1d292086d9d",
       "general": {
         "id": "sunquan",
         "name": "孙权",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 4,
-            "checkRefs": 24,
+            "checkRefs": 25,
             "registered": false,
             "implFiles": [
               {
@@ -126,6 +126,10 @@
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -182,7 +186,7 @@
       "generalRefs": {
         "implRefs": 40,
         "aiRefs": 3,
-        "checkRefs": 2435,
+        "checkRefs": 2514,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -246,15 +250,15 @@
         "checkFiles": [
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 103
+            "count": 104
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 27
+            "count": 31
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 170
+            "count": 171
           },
           {
             "file": "checks/engine/_checks-attack-range.ts",
@@ -282,11 +286,11 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 29
+            "count": 32
           },
           {
             "file": "checks/engine/_checks-brawl-damage.ts",
-            "count": 24
+            "count": 25
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
@@ -372,7 +376,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ae4d04907d59535f1068d859f4da6f5a0d54fb575ab3d9a12b5b0d2c72e15b1f",
+      "sourceHash": "dc9fcf1c1bf14cbd66bcd365b69501729ca67b82405426671a903998458eb50c",
       "general": {
         "id": "sunquan_jing",
         "name": "孙权-竞",
@@ -397,7 +401,7 @@
         {
           "id": "sunquan_jing_zhiheng",
           "name": "制衡",
-          "description": "出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。若己方有角色阵亡且你以此法弃置了全部的手牌，你额外摸X张牌（X为己方阵营阵亡武将数）。",
+          "description": "出牌阶段限一次，你可以弃置若干张牌，然后摸等量的牌。若己方有角色阵亡且你以此法弃置了全部的手牌，你额外摸X张牌（X为己方阵营阵亡武将数）。",
           "type": "active",
           "trigger": "active",
           "commanderOnly": false,
@@ -408,7 +412,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 14,
             "aiRefs": 6,
-            "checkRefs": 33,
+            "checkRefs": 35,
             "registered": false,
             "implFiles": [
               {
@@ -473,6 +477,10 @@
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               },
               {
@@ -671,7 +679,7 @@
           "trigger": "active",
           "commanderOnly": false,
           "descriptions": [
-            "出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。若己方有角色阵亡且你以此法弃置了全部的手牌，你额外摸X张牌（X为己方阵营阵亡武将数）。"
+            "出牌阶段限一次，你可以弃置若干张牌，然后摸等量的牌。若己方有角色阵亡且你以此法弃置了全部的手牌，你额外摸X张牌（X为己方阵营阵亡武将数）。"
           ],
           "owners": [
             {
@@ -684,7 +692,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 14,
             "aiRefs": 6,
-            "checkRefs": 33,
+            "checkRefs": 35,
             "registered": false,
             "implFiles": [
               {
@@ -752,6 +760,10 @@
                 "count": 2
               },
               {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-invariants.ts",
                 "count": 1
               },
@@ -782,7 +794,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 4,
-            "checkRefs": 24,
+            "checkRefs": 25,
             "registered": false,
             "implFiles": [
               {
@@ -855,6 +867,10 @@
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]

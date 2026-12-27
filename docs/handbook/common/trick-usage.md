@@ -3,7 +3,7 @@ schema: 3
 id: trick-usage
 title: 锦囊使用
 status: auto-draft
-sourceHash: f3f19de2b083dc30b45f04cd47919f08b9992f2addbd3b497d26b182c080ae8f
+sourceHash: 69f6bd90f2a7b6467070a394882d688a85bacfffa8ab85cbc2718b80ee0c80c7
 ---
 
 # 通用操作逻辑：锦囊使用
@@ -104,6 +104,7 @@ sourceHash: f3f19de2b083dc30b45f04cd47919f08b9992f2addbd3b497d26b182c080ae8f
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [糜芳（mifang）](../generals/mifang.md)
 - [庞宏（panghong）](../generals/panghong.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [麹义（quyi）](../generals/quyi.md)
 - [任婉（renwan）](../generals/renwan.md)
 - [阮籍（ruanji）](../generals/ruanji.md)
@@ -169,6 +170,7 @@ sourceHash: f3f19de2b083dc30b45f04cd47919f08b9992f2addbd3b497d26b182c080ae8f
 - [界张春华（zhangchunhua_jie）](../generals/zhangchunhua_jie.md)
 - [张虎（zhanghu）](../generals/zhanghu.md)
 - [张让（zhangrang）](../generals/zhangrang.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [赵云（zhaoyun）](../generals/zhaoyun.md)
 - [闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)

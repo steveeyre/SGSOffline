@@ -858,7 +858,7 @@
 | 突袭（zhangliao_jie_tuxi） | zhangliao_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 突袭（zhanghuyuechen_tuxi） | zhanghuyuechen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 突袭（zhangliao_mou_tuxi） | zhangliao_mou | · | 1 | 1 | · | · | 1 | 1 | · | · | · | 4 |
-| 图射（liuyan_tushe） | liuyan | · | · | · | · | · | · | · | · | · | · | 0 |
+| 图射（liuyan_tuyi） | liuyan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 推诚（huangquan_mou_tuicheng） | huangquan_mou | · | · | · | · | · | · | · | · | · | · | 0 |
 | 推锋（litong_tuifeng） | litong | · | · | · | · | · | · | · | · | · | · | 0 |
 | 推锋（litong_jie_tuifeng） | litong_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |

@@ -81,6 +81,8 @@ export interface TdShopTarget {
     /** 购买时回传的键 */
     key: string
     label: string
+    /** 效果说明（术法 / 装备 / 额外手牌等），展示在目标按钮下方 */
+    text?: string
     /** 公有牌堆加牌按牌价区分普通 / 升级牌 */
     price?: number
 }
@@ -99,6 +101,8 @@ export interface TdShopOption {
 export interface TdPoolAddCandidate {
     key: string
     label: string
+    /** 卡牌效果说明（随候选一起展示） */
+    text?: string
     make: () => TdCard | null
 }
 
@@ -223,16 +227,21 @@ export function poolAddCandidates(run: TdRun): TdPoolAddCandidate[] {
         ...TD_BASE_SPELLS.map(spell => ({
             key: `spell:${spell.family}`,
             label: `术法 ${spell.name}`,
+            text: spell.text,
             make: () => copyCardInstance(spell),
         })),
         ...TD_EQUIPMENT_POOL.map(entry => ({
             key: `equip:${entry.name}`,
             label: `装备 ${equipmentLabel(entry.name)}`,
+            text: entry.slot === EquipSlot.WEAPON
+                ? '武器牌：购得后进入军团卡池，部署阶段 1 费挂到一名我方武将装备区'
+                : '防具牌：购得后进入军团卡池，部署阶段 1 费挂到一名我方武将装备区',
             make: () => makeEquipmentCard(entry),
         })),
         ...TD_EXTRA_HAND_POOL.map(name => ({
             key: `extra:${name}`,
             label: `额外手牌 ${extraHandLabel(name)}`,
+            text: '购得后进入军团卡池，部署阶段 1 费交给一名我方武将作为临时手牌',
             make: () => makeExtraHandCard(name),
         })),
     ]
@@ -288,7 +297,7 @@ function poolOptions(run: TdRun): TdShopOption[] {
         price: SHOP_PRICES.addGeneralCard,
         enabled: candidates.length > 0,
         reason: candidates.length > 0 ? undefined : '没有可加的卡',
-        targets: candidates.map(c => ({ key: c.key, label: c.label })),
+        targets: candidates.map(c => ({ key: c.key, label: c.label, text: c.text })),
     }
     return [remove, upgrade, add]
 }

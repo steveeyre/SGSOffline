@@ -5,7 +5,7 @@
  * 镇舷：出牌阶段限 X 次重铸（X = 出牌阶段开始时的“志”数）；重铸点数与本阶段已重铸过的
  * 点数相同 → +1 志；与本阶段上次重铸点数相邻 → 可失去 1 志并使用此牌（无距离和次数限制）。
  */
-import { BasicCardName, CardCategory, CardSuit, SkillType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, ResponseType, SkillType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
 import { beginActionPhase, handleEndTurn } from '../../src/engine/turn-manager'
 import {
@@ -41,13 +41,15 @@ function setup(marks = 2) {
     const chengfan = def.skills.find(sk => sk.id === 'sunquan_zhi_chengfan')!
     const zhenxian = def.skills.find(sk => sk.id === 'sunquan_zhi_zhenxian')!
     check('承帆是锁定技', chengfan.type === SkillType.LOCKED, chengfan.type)
-    check('承帆文本：至多 8 个“志”、不再有准备阶段移除',
-        chengfan.description.includes('至多拥有8个') && !chengfan.description.includes('准备阶段'),
+    check('承帆文本：最多 8 个“志”、不再有准备阶段移除',
+        chengfan.description.includes('最多拥有8个') && !chengfan.description.includes('准备阶段'),
         chengfan.description)
     check('镇舷文本：同点数获得 / 相差1 使用 / 无距离和次数限制',
         zhenxian.description.includes('点数相同')
         && zhenxian.description.includes('点数相差1')
         && zhenxian.description.includes('无距离和次数限制')
+        && zhenxian.description.includes('当你重铸一张牌时')
+        && !zhenxian.description.includes('以此法重铸')
         && !zhenxian.description.includes('出牌阶段结束时'),
         zhenxian.description)
 }
@@ -118,7 +120,20 @@ function setup(marks = 2) {
     check('使用由玩家确认前不先扣志', g.zhiMarks === 3, g.zhiMarks)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('确认失去1个“志”（3→2）', g.zhiMarks === 2, g.zhiMarks)
-    check('重铸的牌被使用（进入弃牌堆）', s.discard.some((c: any) => c.id === 'h7'), s.discard.map((c: any) => c.id))
+    const tgtAsk = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_CHOOSE_TARGET
+        && p.context?.skillId === 'sunquan_zhi_zhenxian_target')
+    const zxCands: number[] = tgtAsk?.context?.candidateIndices ?? []
+    check('镇舷使用【杀】时由玩家选择目标（不再自动挑第一个目标）',
+        !!tgtAsk && zxCands.includes(0) && zxCands.includes(1) && zxCands.includes(2) && zxCands.includes(4),
+        `${JSON.stringify(tgtAsk?.context ?? null)} ${queue(s)}`)
+    check('玩家选目标前牌尚未使用', !s.discard.some((c: any) => c.id === 'h7'),
+        s.discard.map((c: any) => c.id))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 2 } as any)
+    check('玩家选定目标后才使用重铸的牌（进入弃牌堆）', s.discard.some((c: any) => c.id === 'h7'),
+        s.discard.map((c: any) => c.id))
+    check('镇舷选定的目标收到结算询问或伤害',
+        s.log.some((l: any) => l.text.includes('志孙权') && l.text.includes('使用♠7【杀】')),
+        s.log.map((l: any) => l.text).join(' | '))
     // 同点数重复重铸 → 获得1个“志”
     const { s: s2, g: g2 } = setup(2)
     resetZhenxianPhase(s2, g2)
@@ -201,6 +216,32 @@ function setup(marks = 2) {
         `${g.chengfanStartZhi}/${s.turnPhase}`)
     handleEndTurn(s, HUMAN_PLAYER_ID)
     check('一次都没重铸就结束出牌阶段 → 不失去“志”', g.zhiMarks === 2, g.zhiMarks)
+}
+
+// ── ⑬ 镇舷：只能响应的牌（【无懈可击】/【闪】）重铸相邻时不询问是否使用
+{
+    const { s, g } = setup(3)
+    resetZhenxianPhase(s, g)
+    g.hand = [slash('zx-10', 10),
+        card('zx-negate', TrickCardName.NEGATE, CardSuit.SPADE, 11, CardCategory.TRICK)]
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhi_zhenxian', cardIds: ['zx-10'] } as any)
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhi_zhenxian', cardIds: ['zx-negate'] } as any)
+    check('镇舷重铸【无懈可击】相邻：不询问是否失去“志”使用',
+        !s.pendingResponseQueue.some((p: any) => p.context?.skillId === 'sunquan_zhi_zhenxian_use'),
+        queue(s))
+    check('镇舷重铸【无懈可击】日志仍记录点数相邻',
+        s.log.some((l: any) => l.text.includes('重铸♠J【无懈可击】') && l.text.includes('相邻')),
+        s.log.map((l: any) => l.text).join(' | '))
+
+    const { s: s2, g: g2 } = setup(3)
+    resetZhenxianPhase(s2, g2)
+    g2.hand = [slash('zx-10b', 10),
+        card('zx-dodge', BasicCardName.DODGE, CardSuit.HEART, 9)]
+    handleUseSkill(s2, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhi_zhenxian', cardIds: ['zx-10b'] } as any)
+    handleUseSkill(s2, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhi_zhenxian', cardIds: ['zx-dodge'] } as any)
+    check('镇舷重铸【闪】相邻：不询问是否失去“志”使用',
+        !s2.pendingResponseQueue.some((p: any) => p.context?.skillId === 'sunquan_zhi_zhenxian_use'),
+        queue(s2))
 }
 
 void CardCategory

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "83032c83fb7585307fc1c49a3018ecc4c3dc152ffe2e8dabc86adb454f22afa8",
+  "sourceHash": "112a2ac2acde728d5d9028af41732fa35ff8b70ef4bcfc0aa6fd9a5977749258",
   "group": {
     "id": "zhenji",
     "name": "甄姬 / 界甄姬",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fc3362f1f6db0a1cccbc95c547faeabbc215be2e36b8e9d443371019768b2389",
+      "sourceHash": "446fff51aa61a9d8a1e892ca334083ebcbe223662fd291f3aa150c04e598b132",
       "general": {
         "id": "zhenji",
         "name": "甄姬",
@@ -163,7 +163,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 2,
-        "checkRefs": 2005,
+        "checkRefs": 2097,
         "implFiles": [
           {
             "file": "src/engine/game-actions/respond-tail.ts",
@@ -207,15 +207,15 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 78
+            "count": 87
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 26
+            "count": 31
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 151
+            "count": 161
           },
           {
             "file": "checks/engine/_checks-attack-range.ts",
@@ -952,21 +952,69 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "形态差异",
-      "skill": null,
-      "text": "同组形态在「洛神」上的文本/数值不同（涉及 界甄姬、甄姬）：哪些操作可共用、哪些必须按形态分开？",
-      "status": "pending"
+      "title": "三国杀甄姬 技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/21",
+      "rules": [
+        "洛神：准备阶段你可以进行判定，若结果为黑色，你获得此牌并可重复此流程。",
+        "倾国：你可以将一张黑色手牌当【闪】使用或打出。",
+        "定位：防御、过牌型武将，能转化大量闪；技能依赖判定结果，容易被贯石斧等强制造成伤害的牌针对。"
+      ],
+      "covers": [
+        "形态差异"
+      ]
+    },
+    {
+      "title": "三国杀甄姬 技能介绍（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/hero-detail-21.html",
+      "rules": [
+        "洛神：准备阶段判定，黑色判定牌生效后获得之，若结果为黑色可重复流程。",
+        "倾国：黑色手牌当闪使用或打出；留黑色牌保证倾国防御的同时积攒伤害牌，可依靠一波爆发或装备连弩用杀击败敌人。"
+      ],
+      "covers": [
+        "形态差异"
+      ]
+    },
+    {
+      "title": "攻略 | 突破后的甄姬，你还会玩么？（站点：搜狐）",
+      "source": "https://www.sohu.com/a/259637246_535159",
+      "rules": [
+        "界洛神：准备阶段判定并获得生效后的判定牌，若本次获得的牌颜色均相同，可重复此流程；以此法获得的牌本回合不计入手牌上限。",
+        "倾国把黑色手牌当闪：黑牌即为闪，用闪时优先出差牌（不值钱的杀、多余黑装备），Key牌如AOE、无懈可击若非血线告急，留以左右局势，不要惜一时之命当闪。",
+        "洛神方差大，一直判红时发挥很废；拿到爆发牌后若无连弩，往往要弃置一大把基本牌。"
+      ],
+      "covers": [
+        "形态差异"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "同组形态在「洛神」上的文本/数值不同（涉及 界甄姬、甄姬）：哪些操作可共用、哪些必须按形态分开？"
+  "guideRules": [
+    "洛神：准备阶段你可以进行判定，若结果为黑色，你获得此牌并可重复此流程。",
+    "倾国：你可以将一张黑色手牌当【闪】使用或打出。",
+    "定位：防御、过牌型武将，能转化大量闪；技能依赖判定结果，容易被贯石斧等强制造成伤害的牌针对。",
+    "洛神：准备阶段判定，黑色判定牌生效后获得之，若结果为黑色可重复流程。",
+    "倾国：黑色手牌当闪使用或打出；留黑色牌保证倾国防御的同时积攒伤害牌，可依靠一波爆发或装备连弩用杀击败敌人。",
+    "界洛神：准备阶段判定并获得生效后的判定牌，若本次获得的牌颜色均相同，可重复此流程；以此法获得的牌本回合不计入手牌上限。",
+    "倾国把黑色手牌当闪：黑牌即为闪，用闪时优先出差牌（不值钱的杀、多余黑装备），Key牌如AOE、无懈可击若非血线告急，留以左右局势，不要惜一时之命当闪。",
+    "洛神方差大，一直判红时发挥很废；拿到爆发牌后若无连弩，往往要弃置一大把基本牌。"
   ],
+  "guideSources": [
+    {
+      "title": "三国杀甄姬 技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/21"
+    },
+    {
+      "title": "三国杀甄姬 技能介绍（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/hero-detail-21.html"
+    },
+    {
+      "title": "攻略 | 突破后的甄姬，你还会玩么？（站点：搜狐）",
+      "source": "https://www.sohu.com/a/259637246_535159"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "retain-defense",
@@ -1003,7 +1051,43 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "三国杀甄姬 技能介绍（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/hero/21",
+        "rules": [
+          "洛神：准备阶段你可以进行判定，若结果为黑色，你获得此牌并可重复此流程。",
+          "倾国：你可以将一张黑色手牌当【闪】使用或打出。",
+          "定位：防御、过牌型武将，能转化大量闪；技能依赖判定结果，容易被贯石斧等强制造成伤害的牌针对。"
+        ],
+        "covers": [
+          "形态差异"
+        ]
+      },
+      {
+        "title": "三国杀甄姬 技能介绍（站点：三国杀移动版官网）",
+        "source": "https://www.sanguosha.cn/hero-detail-21.html",
+        "rules": [
+          "洛神：准备阶段判定，黑色判定牌生效后获得之，若结果为黑色可重复流程。",
+          "倾国：黑色手牌当闪使用或打出；留黑色牌保证倾国防御的同时积攒伤害牌，可依靠一波爆发或装备连弩用杀击败敌人。"
+        ],
+        "covers": [
+          "形态差异"
+        ]
+      },
+      {
+        "title": "攻略 | 突破后的甄姬，你还会玩么？（站点：搜狐）",
+        "source": "https://www.sohu.com/a/259637246_535159",
+        "rules": [
+          "界洛神：准备阶段判定并获得生效后的判定牌，若本次获得的牌颜色均相同，可重复此流程；以此法获得的牌本回合不计入手牌上限。",
+          "倾国把黑色手牌当闪：黑牌即为闪，用闪时优先出差牌（不值钱的杀、多余黑装备），Key牌如AOE、无懈可击若非血线告急，留以左右局势，不要惜一时之命当闪。",
+          "洛神方差大，一直判红时发挥很废；拿到爆发牌后若无连弩，往往要弃置一大把基本牌。"
+        ],
+        "covers": [
+          "形态差异"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -15,8 +15,9 @@ import { generalHasSkillMaybe } from './skill-state'
 import { activeAbility, focusMargin } from './ai-taunt'
 import { getAttackRange } from './game-state'
 import { isSlashName } from './card-utils'
+import { getGeneralById } from './generals'
 import { isLordRole } from './lord-role'
-import { kingdomOf } from './game-actions/base'
+import { getCentralCards, kingdomOf } from './game-actions/base'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -106,6 +107,10 @@ export function slashDamageBonus(
         if (wine) add('酒')
     }
     if (attacker.luoyiActive) add('裸衣')
+    if ((attacker.wangyueSlashDamageBonus ?? 0) > 0 && generalHasSkillMaybe(attacker, 'wangyue_jiandao')) {
+        amount += attacker.wangyueSlashDamageBonus!
+        reasons.push('剑道')
+    }
     if (attacker.longhunBonus) add('龙魂')
     if (target) {
         if (attacker.equip.weapon?.name === EquipmentCardName.GUDING_BLADE && target.hand.length === 0) {
@@ -652,14 +657,14 @@ export function selfTargetOnly(state: GameState, general: GeneralView): boolean 
 /**
  * 拒战（严颜）：本回合不能对指定角色使用牌。
  *
- * 引擎在 handleUseCardImpl 里比对 general.forbiddenTargetIndex 与
- * forbiddenTargetTurn（记录的是"当前行动者"），命中且目标含该角色就整张拒绝。
+ * 引擎在 handleUseCardImpl 里比对 general.forbiddenTargetIndices 与
+ * forbiddenTargetTurn（记录的是"当前行动者"），命中其中任一角色就整张拒绝。
  * 只拦显式指定目标的牌：群体锦囊的 targetIndices 为空，引擎不会触发这条。
  */
-export function juzhanForbiddenIndex(state: GameState, general: GeneralView): number | undefined {
-    if (general.forbiddenTargetIndex === undefined) return undefined
-    if (general.forbiddenTargetTurn !== state.activeGeneralIndex) return undefined
-    return general.forbiddenTargetIndex
+export function juzhanForbiddenIndices(state: GameState, general: GeneralView): number[] {
+    if (!general.forbiddenTargetIndices?.length) return []
+    if (general.forbiddenTargetTurn !== state.activeGeneralIndex) return []
+    return general.forbiddenTargetIndices
 }
 
 /**
@@ -923,4 +928,532 @@ export function sunceSlashColorBonus(
     const friendly = attacker.faction === target.faction
     const red = cardIsRed(card)
     return friendly ? (red ? 8 : -8) : (red ? -8 : 8)
+}
+
+// ── 族荀氏第一批：运行期操作技巧（攻略内化） ─────────────────────────
+
+export type LieshiAction = 'lieshi_judge' | 'lieshi_dodge' | 'lieshi_slash'
+
+export interface LieshiPlan {
+    action: LieshiAction
+    targetIndex: number
+    score: number
+}
+
+type HandLike = { hand: Card[]; hp: number; maxHp: number; judgeZone: Card[]; abolishedJudgeZone?: boolean }
+
+export function lieshiCardCounts(g: { hand: Card[] }): { dodge: number; slash: number } {
+    return {
+        dodge: g.hand.filter((c) => c.name === BasicCardName.DODGE).length,
+        slash: g.hand.filter((c) => isSlashName(c.name)).length,
+    }
+}
+
+/** 目标面对烈誓剩余选项时会选损失最小的一项；返回其期望损失。 */
+export function lieshiTargetLoss(target: GeneralView, remaining: readonly string[]): number {
+    const { dodge, slash } = lieshiCardCounts(target)
+    const losses: number[] = []
+    if (remaining.includes('lieshi_judge') && !target.abolishedJudgeZone) {
+        // 评测按 1 点火焰伤害计：1 血致命、2 血危险、3 血以上普通
+        losses.push(target.hp <= 1 ? 4 : target.hp === 2 ? 1.7 : 1.0)
+    }
+    if (remaining.includes('lieshi_dodge') && dodge > 0) {
+        losses.push(dodge * (target.hp <= 2 ? 0.48 : 0.34) + (dodge >= 2 ? 0.12 : 0))
+    }
+    if (remaining.includes('lieshi_slash') && slash > 0) {
+        losses.push(slash * (target.hp <= 1 ? 0.42 : 0.28) + (slash >= 2 ? 0.1 : 0))
+    }
+    return losses.length > 0 ? Math.min(...losses) : 0
+}
+
+function lieshiOwnCost(self: HandLike, action: LieshiAction): number {
+    const { dodge, slash } = lieshiCardCounts(self)
+    if (action === 'lieshi_judge') {
+        if (self.hp <= 2) return Infinity
+        // 判定区有牌时废除判定区是额外收益
+        return self.judgeZone.length > 0 ? 0.25 : 1.05
+    }
+    if (action === 'lieshi_dodge') return dodge === 0 ? 0 : dodge * (self.hp <= 2 ? 0.55 : 0.38)
+    return slash === 0 ? 0 : slash * 0.32
+}
+
+function lieshiRemaining(action: LieshiAction): LieshiAction[] {
+    return (['lieshi_judge', 'lieshi_dodge', 'lieshi_slash'] as LieshiAction[]).filter((a) => a !== action)
+}
+
+/**
+ * 烈誓（族荀采）：三选一后让敌人从剩余两项里选，因此先枚举自己三种动作，
+ * 对每个敌人算「他被迫选最小损失」的收益，再扣掉自己的成本。
+ * 规则要点：自身 3 血才允许卖 1 血废判定区；已废除或残血时绝不重复自废；
+ * 优先挑「缺对应杀/闪」的敌人，让其只能吃 1 点火焰伤害。
+ */
+export function planLieshi(state: GameState, selfIndex: number, foeIndices: number[]): LieshiPlan | null {
+    const self = state.generals[selfIndex]
+    if (!self?.alive) return null
+    const foes = foeIndices
+        .filter((i) => i !== selfIndex)
+        .map((i) => ({ i, g: state.generals[i] }))
+        .filter(({ g }) => !!g?.alive)
+    if (foes.length === 0) return null
+    const ownCounts = lieshiCardCounts(self)
+    let best: LieshiPlan | null = null
+    for (const action of ['lieshi_judge', 'lieshi_dodge', 'lieshi_slash'] as LieshiAction[]) {
+        // 引擎会把手里没有对应牌的弃牌项置灰：AI 不能报价自己点不动的选项。
+        if (action === 'lieshi_judge' && (self.abolishedJudgeZone || self.hp <= 2)) continue
+        if (action === 'lieshi_dodge' && ownCounts.dodge === 0) continue
+        if (action === 'lieshi_slash' && ownCounts.slash === 0) continue
+        const ownCost = lieshiOwnCost(self, action)
+        if (!Number.isFinite(ownCost)) continue
+        const remaining = lieshiRemaining(action)
+        let targetIndex = -1
+        let targetLoss = -Infinity
+        for (const { i, g } of foes) {
+            const loss = lieshiTargetLoss(g, remaining)
+            if (loss > targetLoss) {
+                targetLoss = loss
+                targetIndex = i
+            }
+        }
+        if (targetIndex < 0) continue
+        const score = targetLoss - ownCost
+        if (!best || score > best.score) best = { action, targetIndex, score }
+    }
+    return best && best.score > 0.15 ? best : null
+}
+
+/** 族荀采自己是烈誓目标时二选一：比较掉血与弃光某类牌的成本。 */
+export function pickLieshiChoice(
+    self: GeneralView,
+    options: readonly { action: string; disabled?: boolean }[],
+): string | null {
+    const { dodge, slash } = lieshiCardCounts(self)
+    let bestAction: string | null = null
+    let bestCost = Infinity
+    for (const o of options) {
+        if (o.disabled) continue
+        let cost = Infinity
+        if (o.action === 'lieshi_judge') {
+            cost = self.hp <= 1 ? 99 : self.hp === 2 ? 2.0 : 1.0
+            if (self.judgeZone.length > 0) cost -= 0.35
+        } else if (o.action === 'lieshi_dodge' && dodge > 0) {
+            cost = dodge * (self.hp <= 2 ? 0.55 : 0.38)
+        } else if (o.action === 'lieshi_slash' && slash > 0) {
+            cost = slash * (self.hp <= 1 ? 0.45 : 0.3)
+        }
+        if (cost < bestCost) {
+            bestCost = cost
+            bestAction = o.action
+        }
+    }
+    return bestAction
+}
+
+/** 烈誓选目标：按剩余选项下目标的期望损失排序，优先能斩杀或被迫吃火的敌人。 */
+export function pickLieshiTarget(
+    state: GameState,
+    candidates: readonly number[],
+    remaining: readonly string[],
+): number | null {
+    const pool = candidates
+        .map((i) => ({ i, g: state.generals[i] }))
+        .filter(({ g }) => !!g?.alive)
+        .sort((a, b) => lieshiTargetLoss(b.g, remaining) - lieshiTargetLoss(a.g, remaining)
+            || a.g.hp - b.g.hp
+            || a.i - b.i)
+    return pool[0]?.i ?? null
+}
+
+/** 三恇（族荀谌）：选条件满足多、手牌刚好够交且容易被打空的敌人；首次还优先可触发卑势者。 */
+export function sankuangTargetScore(target: GeneralView, ownerFaction: string, firstBeishi: boolean): number {
+    // 三恇的「场上有牌」在引擎里按装备/判定区算，这里与 sankuangConditionCount 口径对齐
+    const equipOrJudge = Object.values(target.equip ?? {}).filter(Boolean).length + target.judgeZone.length
+    const x = (equipOrJudge > 0 ? 1 : 0)
+        + (target.hp < target.maxHp ? 1 : 0)
+        + (target.hp < target.hand.length ? 1 : 0)
+    const enemyBonus = target.faction !== ownerFaction ? 14 : -18
+    const canPay = x > 0 && target.hand.length >= x
+    const emptyAfter = Math.max(0, target.hand.length - x)
+    const firstBeishiBonus = firstBeishi && canPay && target.hand.length > 0 && emptyAfter === 0 ? 14 : 0
+    return enemyBonus + x * 12 + (canPay ? 5 : -4) - emptyAfter * 1.4 + firstBeishiBonus
+}
+
+export function pickSankuangTarget(
+    state: GameState,
+    ownerIndex: number,
+    candidates: readonly number[],
+): number | null {
+    const owner = state.generals[ownerIndex]
+    if (!owner) return null
+    const pool = candidates
+        .map((i) => ({ i, g: state.generals[i] }))
+        .filter(({ g }) => !!g?.alive && g !== owner)
+        .sort((a, b) => sankuangTargetScore(b.g, owner.faction, !owner.beishiDesignated)
+            - sankuangTargetScore(a.g, owner.faction, !owner.beishiDesignated)
+            || a.i - b.i)
+    return pool[0]?.i ?? null
+}
+
+/** 定安（族荀彧）：给非目标角色摸牌优先队友里手牌最少的。 */
+export function pickDinganPartner(
+    state: GameState,
+    selfIndex: number,
+    candidates: readonly number[],
+): number | null {
+    const self = state.generals[selfIndex]
+    if (!self) return null
+    const pool = candidates
+        .map((i) => ({ i, g: state.generals[i] }))
+        .filter(({ i, g }) => !!g?.alive && i !== selfIndex)
+        .sort((a, b) => {
+            const ae = a.g.faction === self.faction ? 0 : 1
+            const be = b.g.faction === self.faction ? 0 : 1
+            if (ae !== be) return ae - be
+            return a.g.hand.length - b.g.hand.length || a.i - b.i
+        })
+    return pool[0]?.i ?? null
+}
+
+/** 定安后续二选一：同名牌多就令其弃牌，否则打 1 点伤害（残血优先斩杀）。 */
+export function pickDinganFollowUpChoice(
+    victim: GeneralView | undefined,
+    options: readonly { action: string; disabled?: boolean }[],
+): string | null {
+    const usable = options.filter((o) => !o.disabled).map((o) => o.action)
+    if (usable.length === 0) return null
+    if (!victim || !victim.alive) return usable.includes('damage') ? 'damage' : usable[0]
+    if (!usable.includes('discard')) return usable[0]
+    if (!usable.includes('damage')) return 'discard'
+    if (victim.hp <= 1) return 'damage'
+    const counts = new Map<string, number>()
+    for (const c of victim.hand) counts.set(String(c.name), (counts.get(String(c.name)) ?? 0) + 1)
+    const maxSame = Math.max(0, ...counts.values())
+    // 能弃掉 2 张以上同名牌，或残血时，弃牌比 1 点伤害更值
+    if (maxSame >= 3 || (maxSame >= 2 && victim.hp <= 2)) return 'discard'
+    if (maxSame >= 2 && victim.hand.length >= 4) return 'discard'
+    return 'damage'
+}
+
+export interface FuningPlan {
+    targetIndex: number
+    cardIds: string[]
+    willHeal: boolean
+    willRefill: boolean
+}
+
+function funingUniformColorPick(hand: readonly Card[], min: number): Card[] | null {
+    for (const red of [true, false]) {
+        const pool = hand
+            .filter((c) => cardIsRed(c) === red)
+            .sort((a, b) => a.value - b.value)
+        if (pool.length >= min) return pool.slice(0, min)
+    }
+    return null
+}
+
+/**
+ * 抚宁（族荀彧）：每轮体力首次变化后至少交 X 张。
+ * 交给自己同样合法：选同色牌交给自己可回 1 血；交牌数 > 本回合受伤角色数时还能把手牌补到上限。
+ * 触发不了回血/补牌时，才把最少张数交给手牌最少的队友。
+ */
+export function pickFuningPlan(state: GameState, selfIndex: number): FuningPlan | null {
+    const self = state.generals[selfIndex]
+    if (!self?.alive) return null
+    const min = self.maxHp - self.hp
+    if (min <= 0 || self.hand.length < min) return null
+    const damagedCount = state.generals.filter((g) => g.alive && (g.damageTakenThisTurn ?? 0) > 0).length
+    const needRefill = Math.max(min, damagedCount + 1)
+    const canRefill = self.hand.length >= needRefill && self.hand.length < self.maxHp
+    // 同色牌既是回血条件，也是补到上限的张数门槛：有一名角色受伤时会给到 2 张同色牌，
+    // 同时满足「同色回血」与「交牌数 > 受伤角色数」。
+    const uniformFull = canRefill ? funingUniformColorPick(self.hand, needRefill) : null
+    if (uniformFull) {
+        return {
+            targetIndex: selfIndex,
+            cardIds: uniformFull.map((c) => c.id),
+            willHeal: self.hp < self.maxHp,
+            willRefill: true,
+        }
+    }
+    const uniformMin = funingUniformColorPick(self.hand, min)
+    if (uniformMin) {
+        return {
+            targetIndex: selfIndex,
+            cardIds: uniformMin.map((c) => c.id),
+            willHeal: self.hp < self.maxHp,
+            willRefill: min > damagedCount && self.hand.length - min < self.maxHp,
+        }
+    }
+    if (canRefill) {
+        // 不同色也能交给自己：交 needRefill 张，手牌补到上限后相当于无成本重抽
+        const cards = [...self.hand].sort((a, b) => a.value - b.value).slice(0, needRefill)
+        return {
+            targetIndex: selfIndex,
+            cardIds: cards.map((c) => c.id),
+            willHeal: false,
+            willRefill: true,
+        }
+    }
+    const ally = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== selfIndex && g.faction === self.faction)
+        .sort((a, b) => a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
+    if (!ally) return null
+    const cards = [...self.hand].sort((a, b) => a.value - b.value).slice(0, min)
+    return { targetIndex: ally.i, cardIds: cards.map((c) => c.id), willHeal: false, willRefill: false }
+}
+
+/** 抚宁选牌分支：按目标（自己/队友）挑同色回血或凑够补牌阈值的最低价牌。 */
+export function pickFuningCards(
+    state: GameState,
+    selfIndex: number,
+    recipientIndex: number,
+    min: number,
+): string[] {
+    const self = state.generals[selfIndex]
+    if (!self) return []
+    const damagedCount = state.generals.filter((g) => g.alive && (g.damageTakenThisTurn ?? 0) > 0).length
+    const needRefill = Math.max(min, damagedCount + 1)
+    const refillUseful = recipientIndex === selfIndex
+        && self.hand.length >= needRefill && self.hand.length < self.maxHp
+    const sameColor = funingUniformColorPick(self.hand, refillUseful ? needRefill : min)
+    if (sameColor) return sameColor.map((c) => c.id)
+    const want = recipientIndex === selfIndex
+        ? Math.min(self.hand.length, needRefill)
+        : Math.min(self.hand.length, min)
+    return [...self.hand].sort((a, b) => a.value - b.value).slice(0, want).map((c) => c.id)
+}
+
+/** 清绝（族荀莳）：重复花色牌是燃料，尽量弃全部可弃牌以触发「获得缺花色」，并优先给缺牌队友。 */
+export function pickQingjueCardIds(hand: readonly Card[]): string[] {
+    const counts = new Map<CardSuit, number>()
+    for (const c of hand) counts.set(c.suit, (counts.get(c.suit) ?? 0) + 1)
+    return hand.filter((c) => (counts.get(c.suit) ?? 0) !== 1).map((c) => c.id)
+}
+
+export function pickQingjueReceiver(
+    state: GameState,
+    selfIndex: number,
+    candidates: readonly number[],
+): number | null {
+    const self = state.generals[selfIndex]
+    if (!self) return null
+    const pool = candidates
+        .map((i) => ({ i, g: state.generals[i] }))
+        .filter(({ i, g }) => !!g?.alive && i !== selfIndex)
+        .sort((a, b) => {
+            const ae = a.g.faction === self.faction ? 0 : 1
+            const be = b.g.faction === self.faction ? 0 : 1
+            if (ae !== be) return ae - be
+            return a.g.hand.length - b.g.hand.length || a.i - b.i
+        })
+    return pool[0]?.i ?? null
+}
+
+/** 熨身（族荀粲）：优先给受伤队友回血；其次自己手少时借队友冰杀自己触伤神；最后才冰杀敌人。 */
+export function pickFushenTarget(
+    state: GameState,
+    selfIndex: number,
+    candidates: readonly number[],
+): number | null {
+    const self = state.generals[selfIndex]
+    if (!self?.alive || self.hp <= 1) return null
+    const selfDef = getGeneralById(self.generalId)
+    const wantFenchaiTarget = generalHasSkillMaybe(self, 'xuncan_zu_fenchai') && !self.fenchaiSeen
+    const scored = candidates
+        .map((i) => ({ i, g: state.generals[i] }))
+        .filter(({ i, g }) => !!g?.alive && i !== selfIndex)
+        .map(({ i, g }) => {
+            const ally = g.faction === self.faction
+            const oppositeSex = !!selfDef && getGeneralById(g.generalId)?.gender !== selfDef.gender
+            let score: number
+            if (ally && g.hp < g.maxHp) score = 100 + (g.maxHp - g.hp) * 12 - g.hand.length
+            else if (ally && (self.hand.length < 4 || (wantFenchaiTarget && oppositeSex))) score = 52
+            else if (!ally) score = (g.hp <= 2 ? 44 : 30) - g.hand.length * 1.5
+            else score = 10
+            // 分钗首次目标：优先挂到存活异性队友身上，保证后续判定牌视为红桃
+            if (wantFenchaiTarget && oppositeSex) score += ally ? 55 : 8
+            return { i, score }
+        })
+        .sort((a, b) => b.score - a.score || a.i - b.i)
+    return scored[0]?.i ?? null
+}
+
+export function pickFushenMode(
+    state: GameState,
+    selfIndex: number,
+    targetIndex: number,
+): 'self' | 'other' | null {
+    const self = state.generals[selfIndex]
+    const target = state.generals[targetIndex]
+    if (!self?.alive || !target?.alive) return null
+    if (self.hp <= 1) return null
+    return target.faction === self.faction ? 'self' : 'other'
+}
+
+/** 遁迹（族荀灌）：按结束阶段云影的触发条件挑目标——本回合扣过血、失去过手牌者优先（不限敌我）。 */
+export function pickDunjiTarget(
+    state: GameState,
+    selfIndex: number,
+    candidates: readonly number[],
+    enemyOnly = false,
+): number | null {
+    const self = state.generals[selfIndex]
+    if (!self) return null
+    const pool = candidates
+        .map((i) => ({ i, g: state.generals[i] }))
+        .filter(({ i, g }) => !!g?.alive && i !== selfIndex
+            && (!enemyOnly || g.faction !== self.faction))
+        .sort((a, b) => {
+            const score = (g: GeneralView): number => {
+                let s = g.faction !== self.faction ? 30 : -20
+                // 本回合扣减过体力（受伤/失去体力）：云影①可把黑色手牌当无距离【杀】
+                if (typeof state.turnSerial === 'number' && g.yunyingHpTurn === state.turnSerial) s += 20
+                else if ((g.damageTakenThisTurn ?? 0) > 0) s += 14
+                // 本回合失去过手牌：云影②可摸至本回合弃牌堆黑色牌数
+                if (typeof state.turnSerial === 'number' && g.yunyingHandLossTurn === state.turnSerial) s += 12
+                if (g.hp < g.maxHp) s += 6
+                // 无手牌时不会发生交换，但指定即挂上遁迹标记；只有本回合已满足云影条件时才有即时价值
+                if (g.hand.length === 0) s -= 25
+                s -= g.hand.length * 1.2
+                return s
+            }
+            return score(b.g) - score(a.g) || a.i - b.i
+        })
+    return pool[0]?.i ?? null
+}
+
+// ── 族王氏攻略内化 ──
+
+/** 岸然（族王沈）：自己摸 X 张（本回合不能使用，但可打出）或令至多 X 名角色各摸一张（可含自己）。 */
+export function pickAnranMode(state: GameState, selfIndex: number): 'anran_team' | 'anran_self' {
+    const self = state.generals[selfIndex]
+    if (!self?.alive) return 'anran_self'
+    const x = Math.min(4, (self.anranCount ?? 0) + 1)
+    const sameSide = state.generals.filter(g => g.alive && g.faction === self.faction).length
+    if (sameSide >= 2 && x <= 2) return 'anran_team'
+    return 'anran_self'
+}
+
+/** 岸然 team 目标：优先己方手牌最少者，至多 maxPicks 名，不选敌人 */
+export function pickAnranTargets(
+    state: GameState,
+    selfIndex: number,
+    candidates: readonly number[],
+    maxPicks: number,
+): number[] {
+    const self = state.generals[selfIndex]
+    if (!self) return candidates.slice(0, Math.max(1, maxPicks))
+    const allies = candidates
+        .map(i => ({ i, g: state.generals[i] }))
+        .filter(({ g }) => !!g?.alive && g.faction === self.faction)
+        .sort((a, b) => a.g.hand.length - b.g.hand.length || a.i - b.i)
+    const pool = allies.length > 0 ? allies : candidates
+            .map(i => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+    return pool.slice(0, Math.max(1, maxPicks)).map(c => c.i)
+}
+
+/** 告变：受害者选择使用弃牌堆的【杀】还是失去 1 点体力（按受害者自己阵营判断）。 */
+export function pickGaobianChoice(
+    state: GameState,
+    victimIndex: number,
+    slashId: string | undefined,
+): 'gaobian_slash' | 'gaobian_lose_hp' {
+    const victim = state.generals[victimIndex]
+    if (!victim?.alive) return 'gaobian_lose_hp'
+    const slash = slashId ? getCentralCards(state).find(c => c.id === slashId) : undefined
+    if (!slash) return 'gaobian_lose_hp'
+    if (victim.hp <= 1) return 'gaobian_slash'
+    const canHitEnemy = state.generals.some(g => g.alive && g !== victim
+        && g.faction !== victim.faction && getAttackRange(victim, g, state.generals).inRange)
+    if (canHitEnemy) return 'gaobian_slash'
+    if (victim.hp >= 2) return 'gaobian_lose_hp'
+    return 'gaobian_slash'
+}
+
+/** 告变选目标：优先能打到的敌人（残血优先），否则候选里第一个 */
+export function pickGaobianTarget(
+    state: GameState,
+    victimIndex: number,
+    candidates: readonly number[],
+): number | null {
+    const victim = state.generals[victimIndex]
+    if (!victim) return candidates[0] ?? null
+    const pool = candidates
+        .map(i => ({ i, g: state.generals[i] }))
+        .filter(({ g }) => !!g?.alive)
+    const foe = pool.filter(({ g }) => g.faction !== victim.faction)
+        .sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0]
+    return (foe ?? pool[0])?.i ?? null
+}
+
+/** 驳龙（族王凌）目标：优先低手牌/低血的敌人；对手掏不出 X 张牌时只能吃雷杀 */
+export function pickBolongTarget(
+    state: GameState,
+    selfIndex: number,
+    candidates: readonly number[],
+): number | null {
+    const self = state.generals[selfIndex]
+    if (!self) return candidates[0] ?? null
+    const pool = candidates
+        .map(i => ({ i, g: state.generals[i] }))
+        .filter(({ g }) => !!g?.alive)
+    const foes = pool.filter(({ g }) => g.faction !== self.faction)
+    const ranked = (foes.length > 0 ? foes : pool)
+        .sort((a, b) => (a.g.hand.length + Object.values(a.g.equip).filter(Boolean).length)
+            - (b.g.hand.length + Object.values(b.g.equip).filter(Boolean).length)
+            || a.g.hp - b.g.hp || a.i - b.i)
+    return ranked[0]?.i ?? null
+}
+
+/** 驳龙（族王凌）被要求二选一的角色：给牌挨雷杀，还是交 X 张牌喂酒 */
+export function pickBolongChoice(
+    state: GameState,
+    targetIndex: number,
+    ownerIndex: number,
+): 'give' | 'pay' {
+    const target = state.generals[targetIndex]
+    const owner = state.generals[ownerIndex]
+    if (!target || !owner) return 'give'
+    const x = owner.hand.length
+    const cards = target.hand.length + Object.values(target.equip).filter(Boolean).length
+    if (x <= 0 || cards < x) return 'give'
+    if (target.hp <= 2) return 'pay'
+    if (target.hand.length >= x + 2 && target.hp >= 3) return 'give'
+    return 'pay'
+}
+
+export type FuxunPlan = { mode: 'gain' | 'give'; targetIndex: number; convert: boolean }
+
+/** 抚循（族王浑）：找能让双方手牌数相等且本阶段仅因此法变化过的目标，否则常规偷/给 */
+export function pickFuxunPlan(state: GameState, selfIndex: number): FuxunPlan | null {
+    const self = state.generals[selfIndex]
+    if (!self?.alive) return null
+    const others = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== selfIndex)
+    const o = self.hand.length
+    const giveConvert = others
+        .filter(({ g }) => o >= 1 && o - g.hand.length === 2
+            && g.hand.length > 0 && (g.phaseStartHandCount ?? g.hand.length) === g.hand.length)
+        .sort((a, b) => (a.g.faction === self.faction ? 0 : 1) - (b.g.faction === self.faction ? 0 : 1)
+            || a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
+    const gainConvert = others
+        .filter(({ g }) => g.hand.length >= 1 && g.hand.length - o === 2
+            && (g.phaseStartHandCount ?? g.hand.length) === g.hand.length)
+        .sort((a, b) => (a.g.faction === self.faction ? 1 : 0) - (b.g.faction === self.faction ? 1 : 0)
+            || b.g.hand.length - a.g.hand.length || a.i - b.i)[0]
+    if (giveConvert) return { mode: 'give', targetIndex: giveConvert.i, convert: true }
+    if (gainConvert) return { mode: 'gain', targetIndex: gainConvert.i, convert: true }
+    const steal = others
+        .filter(({ g }) => g.faction !== self.faction && g.hand.length > 0)
+        .sort((a, b) => b.g.hand.length - a.g.hand.length || a.i - b.i)[0]
+    if (steal) return { mode: 'gain', targetIndex: steal.i, convert: false }
+    if (o >= 1) {
+        const ally = others
+            .filter(({ g }) => g.faction === self.faction)
+            .sort((a, b) => a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
+        if (ally) return { mode: 'give', targetIndex: ally.i, convert: false }
+    }
+    return null
 }

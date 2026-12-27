@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "44e877a378ce533ef1e09695869f5594cbac6587dfff50306e8000c745e0738f",
+  "sourceHash": "0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c",
   "id": "team-targeting",
   "title": "目标选择与队友协作",
   "summary": "目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。",
@@ -1093,9 +1093,14 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_shen",
@@ -1318,6 +1323,11 @@
       "file": "wangbi"
     },
     {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
+    },
+    {
       "id": "wangchang_zu",
       "name": "族王昶",
       "file": "wangchang_zu"
@@ -1511,11 +1521,6 @@
       "id": "xiahouyuan",
       "name": "夏侯渊 / 界夏侯渊",
       "file": "xiahouyuan&xiahouyuan_jie"
-    },
-    {
-      "id": "xiahouyuan_sp",
-      "name": "SP夏侯渊",
-      "file": "xiahouyuan_sp"
     },
     {
       "id": "xiangchong",
@@ -1936,6 +1941,11 @@
       "id": "zhangsong_jie",
       "name": "界张松",
       "file": "zhangsong_jie"
+    },
+    {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
     },
     {
       "id": "zhangxiu",
@@ -2429,7 +2439,8 @@
     "pangde",
     "pangdegong",
     "panghong",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_shen",
     "pangtong_sp",
     "panjun",
@@ -2474,6 +2485,7 @@
     "tianfeng",
     "tianfeng_shi",
     "wangbi",
+    "wangcan",
     "wangchang_zu",
     "wangchen_zu",
     "wangguan",
@@ -2513,7 +2525,6 @@
     "xiahourong",
     "xiahoushi",
     "xiahouyuan",
-    "xiahouyuan_sp",
     "xiangchong",
     "xiaoqiao",
     "xingganning",
@@ -2598,6 +2609,7 @@
     "zhangrang_xing",
     "zhangren",
     "zhangsong_jie",
+    "zhangte",
     "zhangxiu",
     "zhangxiu_mou",
     "zhangxuan",

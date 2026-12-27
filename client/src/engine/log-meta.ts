@@ -1,4 +1,4 @@
-import type { GameState, GeneralInstance, LogMeta } from 'sgsoffline-shared'
+import type { FxPhase, GameState, GeneralInstance, LogMeta } from 'sgsoffline-shared'
 import { getGeneralById, getSkillDefById } from './generals'
 
 /**
@@ -25,6 +25,85 @@ function seatsIn(state: GameState, text: string | undefined): number[] {
         if (seat !== undefined && !seats.includes(seat)) seats.push(seat)
     }
     return seats
+}
+
+/** 判定翻牌日志 → 「最近行动」的判定事件（只认纯翻牌行，避免同一次判定被结果行重复记录） */
+export function parseJudgeLogFx(state: GameState, text: string): {
+    actorSeat?: number
+    judgeName?: string
+    judgeCardName?: string
+} | null {
+    const face = '([♠♥♣♦])\\s*(10|[AKQJ]|[2-9])(?:【([^】]+)】)?'
+    // 「【A】的♠6【乐不思蜀】判定：♠7【杀】」/「【A】的【铁骑】判定：♠7【杀】」
+    const byCard = new RegExp(
+        `^【([^】]+)】的(?:[♠♥♣♦]\\s*(?:10|[AKQJ]|[2-9]))?【([^】]+)】判定[：:]\\s*${face}(?:（[红黑]色）)?$`,
+    ).exec(text)
+    if (byCard) {
+        // 延时锦囊的翻牌与生效/解除由 resolveJudge 合并成一条「判定结果」事件，
+        // 这里不再另发一条纯翻牌事件。
+        if (['乐不思蜀', '兵粮寸断', '闪电'].includes(byCard[2])) return null
+        const seat = seatByName(state, byCard[1])
+        const [, , , suit, value, cardName] = byCard
+        return {
+            actorSeat: seat,
+            judgeName: byCard[2],
+            judgeCardName: `${suit}${value}${cardName ? `【${cardName}】` : ''}`,
+        }
+    }
+    // 「【A】【洛神】判定：♠7【杀】」等技能自己的纯翻牌日志
+    const bySkill = new RegExp(
+        `^【([^】]+)】【([^】]+)】判定[：:]\\s*${face}(?:（[红黑]色）)?$`,
+    ).exec(text)
+    if (bySkill) {
+        const seat = seatByName(state, bySkill[1])
+        const [, , , suit, value, cardName] = bySkill
+        return {
+            actorSeat: seat,
+            judgeName: bySkill[2],
+            judgeCardName: `${suit}${value}${cardName ? `【${cardName}】` : ''}`,
+        }
+    }
+    return null
+}
+
+const PHASE_LABELS: Record<string, FxPhase> = {
+    判定: 'judge',
+    摸牌: 'draw',
+    出牌: 'action',
+    弃牌: 'discard',
+}
+
+/** 实际跳过阶段的日志 → 阶段事件；询问文案（可发动 / 选择跳过 / 将来时）不记录 */
+export function parsePhaseSkipLog(state: GameState, text: string): {
+    actorSeat?: number
+    phases: FxPhase[]
+    reason?: string
+} | null {
+    if (text.includes('可发动') || text.includes('选择跳过') || text.includes('？') || text.includes('?')) return null
+    if (text.includes('跳过本回合下')) return null
+    // 乐不思蜀 / 兵粮寸断的生效已由判定事件完整记录，避免重复一行「跳过阶段」
+    if (/乐不思蜀生效|兵粮寸断生效/.test(text)) return null
+    if (/跳过(?:本|整个|此|该|其)?回合/.test(text)) {
+        const seat = seatByName(state, /^【([^】]+)】/.exec(text)?.[1])
+        return seat === undefined ? null : { actorSeat: seat, phases: ['turn'] }
+    }
+    const skipClause = /跳过([^。；]*阶段)/.exec(text)?.[1]
+    if (!skipClause) return null
+    const matched = [...skipClause.matchAll(/(判定|摸牌|出牌|弃牌)(?=阶段|和|、|及|与)/g)].map(m => PHASE_LABELS[m[1]])
+    if (matched.length === 0) return null
+    const seatName = /^【([^】]+)】/.exec(text)?.[1]
+    const actorSeat = seatByName(state, seatName)
+    if (actorSeat === undefined) return null
+    const phases = [...new Set(matched)]
+    // 原因：角色名之后出现的技能/来源名（「【神速】」「因【祸首】」「的【星卜】」）
+    const skipAt = text.indexOf('跳过')
+    const headText = skipAt >= 0 ? text.slice(0, skipAt) : text
+    // 原因：只认角色名之后带「发动/因/的」的技能来源，或紧贴角色名的「】【技能】」；
+    // 避免把「令【B】跳过出牌阶段」的被令者误认成原因。
+    const reasonFromMark = [...headText.matchAll(/(?:发动|因|的)【([^】]+)】/g)].map(m => m[1]).at(-1)
+    const directBracket = /^【[^】]+】【([^】]+)】/.exec(headText)?.[1]
+    const reason = reasonFromMark ?? directBracket
+    return { actorSeat, phases, ...(reason ? { reason } : {}) }
 }
 
 /** 卡面文本：去掉书名号，只取第一段（花色点数 + 牌名） */

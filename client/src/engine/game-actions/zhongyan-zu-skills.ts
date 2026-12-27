@@ -327,7 +327,17 @@ function guanguDispatch(
         .map(i => state.generals[i])
         .filter((g): g is GeneralInstance => !!g?.alive)
     addLog(state, `【${getGeneralName(general)}】【观骨】使用${cardFullName(card)}`)
+    // 观骨·阴观看自己的手牌并用其中的【杀】：不计入本回合普通出杀次数（可一回合多杀）
+    const ownHandSlash = restore.zhongyan_zu_guangu_restoreKind === 'hand'
+        && restore.zhongyan_zu_guangu_restoreSource === indexOfGeneral(state, general)
+        && (card.name === BasicCardName.ATTACK || deps.isUsableAsAttack(general, card))
+    const prevNoAttackLimit = card.noAttackLimit
+    if (ownHandSlash) card.noAttackLimit = true
     const outcome = deps.dispatchCardUse(state, general, card, handIdx, targets)
+    if (ownHandSlash) {
+        if (prevNoAttackLimit === undefined) delete card.noAttackLimit
+        else card.noAttackLimit = prevNoAttackLimit
+    }
     if (outcome && 'error' in outcome) {
         guanguPutBack(state, general, card, restore)
         addLog(state, `【${getGeneralName(general)}】【观骨】不能使用${cardFullName(card)}（${outcome.error}），放回原处`)
@@ -430,25 +440,66 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, GUANGU, ((state, general, pe
     return
 }) as ResponseHandler)
 
-/** 观骨：选一名角色观看其手牌（阴面） */
+/** 观骨：选一名角色观看其手牌（阴面；可以观看自己的手牌） */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_hand`, ((state, general, pending, data) => {
     // 玩家端发 targetIndices、AI 端发 targetIndex，两边都认
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0]
         ?? (data.targetIndex as number | undefined)
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
-    if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
+    if (!target?.alive) return { error: '请选择一名存活角色' }
+    if (target.hand.length === 0) return { error: '该角色没有手牌' }
     state.pendingResponseQueue.shift()
-    const viewCount = Math.min(4, target.hand.length)
-    if (viewCount === 0) {
-        addLog(state, `【${getGeneralName(general)}】【观骨】【${getGeneralName(target)}】没有手牌`)
-        return
-    }
-    general.guanguViewedCount = viewCount
+    const maxCount = Math.min(4, target.hand.length)
+    const options = Array.from({ length: maxCount }, (_, i) => {
+        const n = i + 1
+        return { action: `guangu_view_${n}`, amount: n, label: `${n}张` }
+    })
     general.zhongyan_zu_guangu_sourceIndex = targetIdx
-    const viewed = target.hand.slice(0, viewCount)
-    pushGuanguPick(state, general, viewed, 'hand', targetIdx, viewCount)
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'zhongyan_zu_guangu_count', skillName: '观骨',
+            mandatory: true,
+            description: `选择观看【${getGeneralName(target)}】至多${maxCount}张手牌中的几张`,
+            options,
+            zhongyan_zu_guangu_kind: 'hand',
+            zhongyan_zu_guangu_sourceIndex: targetIdx,
+            zhongyan_zu_guangu_maxCount: maxCount,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】【观骨】阴：选择观看【${getGeneralName(target)}】的手牌张数`)
     return
 }) as ResponseHandler)
+
+/** 观骨：选择观看张数后，取出对应牌并悬挂“可用哪一张” */
+export function resolveGuanguViewCount(
+    state: GameState,
+    general: GeneralInstance,
+    kind: string,
+    sourceIdx: number,
+    viewCount: number,
+): void {
+    const maxCount = kind === 'deck'
+        ? Math.min(4, state.deck.length)
+        : Math.min(4, state.generals[sourceIdx]?.hand.length ?? 0)
+    const n = Math.max(1, Math.min(maxCount, Math.min(4, viewCount)))
+    if (n <= 0) return
+    if (kind === 'deck') {
+        const viewed = state.deck.slice(0, n)
+        general.guanguViewedCount = n
+        pushGuanguPick(state, general, viewed, 'deck', -1, n)
+        addLog(state, `【${getGeneralName(general)}】【观骨】阳：观看牌堆顶${n}张牌`)
+        return
+    }
+    const target = state.generals[sourceIdx]
+    if (!target?.alive || target.hand.length === 0) return
+    general.guanguViewedCount = n
+    general.zhongyan_zu_guangu_sourceIndex = sourceIdx
+    const viewed = target.hand.slice(0, n)
+    pushGuanguPick(state, general, viewed, 'hand', sourceIdx, n)
+    addLog(state, `【${getGeneralName(general)}】【观骨】阴：观看【${getGeneralName(target)}】的${n}张手牌`)
+}
 
 /** 观骨：悬挂“可用哪一张”的选牌询问；一张都用不出去就只记日志 */
 function pushGuanguPick(
@@ -459,7 +510,14 @@ function pushGuanguPick(
     sourceIdx: number,
     viewCount: number,
 ): void {
-    const usable = viewed.filter(c => deps.cardUsableNow(state, general, c))
+    const ownHand = kind === 'hand' && sourceIdx === indexOfGeneral(state, general)
+    const usable = viewed.filter(c => {
+        // 观看自己手牌时，【杀】不计普通出杀次数：即使本回合杀次数已用完也仍可作为观骨候选
+        if (ownHand && (c.name === BasicCardName.ATTACK || deps.isUsableAsAttack(general, c))) {
+            return deps.slashTargetIndices(state, general).length > 0
+        }
+        return deps.cardUsableNow(state, general, c)
+    })
     if (usable.length === 0) {
         addLog(state, `【${getGeneralName(general)}】【观骨】观看${viewCount}张牌，没有可以使用的一张`)
         return
@@ -561,12 +619,12 @@ registerSkillHandler(GUANGU, (state, general) => {
     if (general.guanguUsedTurn === state.turnSerial) return { error: '出牌阶段限一次' }
     const yang = general.guanguYang ?? true
     if (!yang) {
-        // 阴：观看一名角色的至多四张手牌
+        // 阴：观看一名角色的至多四张手牌（可以观看自己的手牌）
         const cands = state.generals
             .map((g, i) => ({ g, i }))
-            .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, general) && g.hand.length > 0)
+            .filter(({ g }) => g.alive && g.hand.length > 0)
             .map(({ i }) => i)
-        if (cands.length === 0) return { error: '没有可以观看手牌的其他角色' }
+        if (cands.length === 0) return { error: '没有可以观看手牌的角色' }
         general.guanguUsedTurn = state.turnSerial
         general.guanguYang = true
         state.pendingResponseQueue.unshift({
@@ -574,34 +632,56 @@ registerSkillHandler(GUANGU, (state, general) => {
             targetGeneralIndex: indexOfGeneral(state, general),
             context: {
                 skillId: `${GUANGU}_hand`, skillName: '观骨',
-                description: '选择一名角色观看其至多四张手牌',
+                description: '选择一名角色观看其至多四张手牌（可选择自己）',
                 candidateIndices: cands,
             },
         })
         addLog(state, `【${getGeneralName(general)}】【观骨】阴：选择一名角色观看手牌`)
         return
     }
-    // 阳：观看牌堆顶至多四张
+    // 阳：先选择观看牌堆顶几张（1..min(4, 牌堆数)），再从中使用一张
     if (state.deck.length === 0) return { error: '牌堆为空' }
-    const viewCount = Math.min(4, state.deck.length)
-    const viewed = state.deck.slice(0, viewCount)
+    const maxCount = Math.min(4, state.deck.length)
+    const options = Array.from({ length: maxCount }, (_, i) => {
+        const n = i + 1
+        return { action: `guangu_view_${n}`, amount: n, label: `${n}张` }
+    })
     general.guanguUsedTurn = state.turnSerial
     general.guanguYang = false
-    general.guanguViewedCount = viewCount
-    pushGuanguPick(state, general, viewed, 'deck', -1, viewCount)
-    addLog(state, `【${getGeneralName(general)}】【观骨】阳：观看牌堆顶${viewCount}张牌`)
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'zhongyan_zu_guangu_count', skillName: '观骨',
+            mandatory: true,
+            description: `选择观看牌堆顶几张牌（至多${maxCount}张）`,
+            options,
+            zhongyan_zu_guangu_kind: 'deck',
+            zhongyan_zu_guangu_sourceIndex: -1,
+            zhongyan_zu_guangu_maxCount: maxCount,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】【观骨】阳：选择观看牌堆顶的牌数`)
     return
 })
 
-/** 啸咏：本回合首次使用牌名字数为 X 的牌，观骨视为未发动过 */
+/** 啸咏：本回合每个字数的“首次使用”只触发一次；首次使用已用掉的字数不能再刷新观骨 */
 registerCardUsedHook((state, user, card) => {
     if (!user.alive || !hasSkill(user, XIAOYONG)) return
     if (state.activeGeneralIndex !== indexOfGeneral(state, user)) return
-    if (user.xiaoyongTurn === state.turnSerial) return
-    const x = user.guanguViewedCount ?? 0
-    if (x <= 0 || cardNameLength(card) !== x) return
+    const len = cardNameLength(card)
+    if (len <= 0) return
+    if (user.xiaoyongTurn !== state.turnSerial) {
+        user.xiaoyongTurn = state.turnSerial
+        user.xiaoyongLengths = []
+    }
+    const usedLengths = user.xiaoyongLengths ?? []
+    // 该字数的首次使用本回合已经占用过（无论当时 X 是否等于该字数，例如判定阶段的无懈可击）
+    if (usedLengths.includes(len)) return
+    user.xiaoyongLengths = [...usedLengths, len]
     if (user.guanguUsedTurn !== state.turnSerial) return
-    user.xiaoyongTurn = state.turnSerial
+    const x = user.guanguViewedCount ?? 0
+    if (x <= 0 || len !== x) return
     user.guanguUsedTurn = undefined
     noteSkillUsesReset(state, user, 'zhongyan_zu_guangu')
     addLog(state, `【${getGeneralName(user)}】【啸咏】使用牌名字数为${x}的${cardFullName(card)}，“观骨”视为未发动过`)

@@ -3,7 +3,7 @@ schema: 3
 id: control-disrupt
 title: 控制与拆牌
 status: auto-draft
-sourceHash: f37ea292e1e68840244926009ab651e831325074694ac826e9ebf1d191f6d347
+sourceHash: 9409d3ea60b9fc326b7733e2a4634e31a0e15b511ad6673fccfa519f1726a045
 ---
 
 # 通用操作逻辑：控制与拆牌
@@ -187,7 +187,8 @@ sourceHash: f37ea292e1e68840244926009ab651e831325074694ac826e9ebf1d191f6d347
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [潘濬（panjun）](../generals/panjun.md)
 - [裴秀（peixiu）](../generals/peixiu.md)
@@ -229,6 +230,7 @@ sourceHash: f37ea292e1e68840244926009ab651e831325074694ac826e9ebf1d191f6d347
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王必（wangbi）](../generals/wangbi.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王昶（wangchang_zu）](../generals/wangchang_zu.md)
 - [王基 / 界王基（wangji）](../generals/wangji&wangji_jie.md)
 - [闪王濬（wangjun_shan）](../generals/wangjun_shan.md)
@@ -317,6 +319,7 @@ sourceHash: f37ea292e1e68840244926009ab651e831325074694ac826e9ebf1d191f6d347
 - [神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 - [张曼成（zhangmancheng）](../generals/zhangmancheng.md)
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)

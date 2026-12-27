@@ -103,6 +103,7 @@
 | `registerCardStateSyncHook` | — | — | `game-actions/brawl-card-skills.ts` |
 | `registerCardStateSyncHook` | — | — | `game-actions/brawl-passive-new-skills.ts` ×2 |
 | `registerCardStateSyncHook` | — | — | `game-actions/jiping-skills.ts` |
+| `registerCardStateSyncHook` | — | — | `game-actions/pangtong-mou-skills.ts` |
 | `registerCardStateSyncHook` | — | — | `game-actions/poison-skills.ts` |
 | `registerCardTargetedHook` | — | — | `game-actions/brawl-card-skills.ts` |
 | `registerCardTargetedHook` | — | — | `game-actions/caojie-jie-skills.ts` |
@@ -131,6 +132,7 @@
 | `registerCardUsedHook` | — | — | `game-actions/xunshu-zu-skills.ts` ×2 |
 | `registerCardUsedHook` | — | — | `game-actions/yuanshao-sp-skills.ts` ×3 |
 | `registerCardUsedHook` | — | — | `game-actions/zaozhi-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/zhangte-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/zhangyi-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/zhongyan-zu-skills.ts` ×2 |
 | `registerCardUsedHook` | — | — | `game-actions/zhongyao-sp-skills.ts` |
@@ -288,6 +290,7 @@
 | `registerDamageInterceptHook` | — | — | `game-actions/liuzhang-mou-skills.ts` |
 | `registerDamageInterceptHook` | — | — | `game-actions/yangfeng-mou-skills.ts` |
 | `registerDamageInterceptHook` | — | — | `game-actions/zhangjiao-shan-skills.ts` |
+| `registerDamageInterceptHook` | — | — | `game-actions/zhangte-skills.ts` |
 | `registerDamageModifyHook` | `amount` | 10 | `game-actions/cenhun-skills.ts` |
 | `registerDamageModifyHook` | `amount` | 20 | `game-actions/quyi-skills.ts` |
 | `registerDamageModifyHook` | `amount` | 30 | `game-actions/quyi-skills.ts` |

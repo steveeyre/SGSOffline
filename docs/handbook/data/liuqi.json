@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "14d48fda612a48bf467f31d10082330bef03740bfa9517515be7eb05c5934e7d",
+  "sourceHash": "dd5a428972ff68ce619d6512b1d94be675a89002b790314c08fe548323064acb",
   "group": {
     "id": "liuqi",
     "name": "刘琦",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1f90ff52a586c8783fac9d8d7e8eb9694b87a684c2980ff879723333a69b8081",
+      "sourceHash": "cf4dfb694fb9553c25e57258553648718b7f5debea8a32289ed8ed59161d77b9",
       "general": {
         "id": "liuqi",
         "name": "刘琦",
@@ -45,16 +45,24 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/liuqi-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -67,6 +75,10 @@
               {
                 "file": "checks/engine/_checks-liuqi.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 1
               }
             ]
           }
@@ -111,7 +123,7 @@
       "generalRefs": {
         "implRefs": 22,
         "aiRefs": 0,
-        "checkRefs": 31,
+        "checkRefs": 34,
         "implFiles": [
           {
             "file": "src/engine/game-actions/liuqi-skills.ts",
@@ -167,6 +179,10 @@
           {
             "file": "checks/engine/_checks-liuqi.ts",
             "count": 22
+          },
+          {
+            "file": "checks/engine/_checks-preselect-four.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-zhangfei-sp.ts",
@@ -241,16 +257,24 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/liuqi-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -263,6 +287,10 @@
               {
                 "file": "checks/engine/_checks-liuqi.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 1
               }
             ]
           }
@@ -356,29 +384,66 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "给牌目标",
-      "skill": "问计",
-      "text": "「问计」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-      "status": "pending"
+      "title": "攻略 | 刘琦怎么玩？身份局大神手把手教你（站点：搜狐）",
+      "source": "https://www.sohu.com/a/249434253_535159",
+      "rules": [
+        "问计在出牌阶段开始时发动：令一名其他角色交给你一张牌；对队友发动时让其配合给需要的装备或关键锦囊，对敌人发动相当于无距离顺一张；拿到牌后先记录该牌类别，本回合使用同类别牌不能被其他角色响应。",
+        "问计可配合孙尚香、凌统等让队友交装备触发其技能，也可配合姜维、邓艾、鲁肃等触发觉醒或好施；双赢局面才动队友，否则优先偷敌人关键牌。",
+        "屯江补牌分配：结束阶段若本回合未造成过伤害，摸全场势力数张牌；慢局以屯江过牌蓄爆为主，回合外留好闪桃。",
+        "若决定出牌打伤害就放弃屯江过牌，先算清本轮输出与蹲坑哪个收益更大；不要为了屯江无脑蹲坑错过斩杀机会。"
+      ],
+      "covers": [
+        "给牌目标·问计",
+        "补牌分配·屯江"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "屯江",
-      "text": "「屯江」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "【刘琦攻略】姓唐的！你要船还是要我？好！你不走我走！（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&action=printable&tid=389465",
+      "rules": [
+        "屯江是换了时机的自守型过牌：回合内只发动问计、没对其他角色使用牌时仍满足触发条件；没有可用牌时靠屯江获得大闭月效果，再用问计创造回合内牌差。"
+      ],
+      "covers": [
+        "补牌分配·屯江"
+      ]
+    },
+    {
+      "title": "三国杀刘琦-技能介绍（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/pc/hero-detail-256.html",
+      "rules": [
+        "问计得到的牌其他角色不能响应：可让队友给自己发挥关键作用的牌，也可仅用来抢夺敌人的牌；适当保持低调触发屯江，保证回合外防御并积蓄下回合爆发用牌。"
+      ],
+      "covers": [
+        "给牌目标·问计"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「问计」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-    "「屯江」补牌后的资源分配：优先给谁、自己留多少防御？"
+  "guideRules": [
+    "问计在出牌阶段开始时发动：令一名其他角色交给你一张牌；对队友发动时让其配合给需要的装备或关键锦囊，对敌人发动相当于无距离顺一张；拿到牌后先记录该牌类别，本回合使用同类别牌不能被其他角色响应。",
+    "问计可配合孙尚香、凌统等让队友交装备触发其技能，也可配合姜维、邓艾、鲁肃等触发觉醒或好施；双赢局面才动队友，否则优先偷敌人关键牌。",
+    "屯江补牌分配：结束阶段若本回合未造成过伤害，摸全场势力数张牌；慢局以屯江过牌蓄爆为主，回合外留好闪桃。",
+    "若决定出牌打伤害就放弃屯江过牌，先算清本轮输出与蹲坑哪个收益更大；不要为了屯江无脑蹲坑错过斩杀机会。",
+    "屯江是换了时机的自守型过牌：回合内只发动问计、没对其他角色使用牌时仍满足触发条件；没有可用牌时靠屯江获得大闭月效果，再用问计创造回合内牌差。",
+    "问计得到的牌其他角色不能响应：可让队友给自己发挥关键作用的牌，也可仅用来抢夺敌人的牌；适当保持低调触发屯江，保证回合外防御并积蓄下回合爆发用牌。"
   ],
+  "guideSources": [
+    {
+      "title": "攻略 | 刘琦怎么玩？身份局大神手把手教你（站点：搜狐）",
+      "source": "https://www.sohu.com/a/249434253_535159"
+    },
+    {
+      "title": "【刘琦攻略】姓唐的！你要船还是要我？好！你不走我走！（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&action=printable&tid=389465"
+    },
+    {
+      "title": "三国杀刘琦-技能介绍（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/pc/hero-detail-256.html"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
     "card-draw",
@@ -412,7 +477,42 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "攻略 | 刘琦怎么玩？身份局大神手把手教你（站点：搜狐）",
+        "source": "https://www.sohu.com/a/249434253_535159",
+        "rules": [
+          "问计在出牌阶段开始时发动：令一名其他角色交给你一张牌；对队友发动时让其配合给需要的装备或关键锦囊，对敌人发动相当于无距离顺一张；拿到牌后先记录该牌类别，本回合使用同类别牌不能被其他角色响应。",
+          "问计可配合孙尚香、凌统等让队友交装备触发其技能，也可配合姜维、邓艾、鲁肃等触发觉醒或好施；双赢局面才动队友，否则优先偷敌人关键牌。",
+          "屯江补牌分配：结束阶段若本回合未造成过伤害，摸全场势力数张牌；慢局以屯江过牌蓄爆为主，回合外留好闪桃。",
+          "若决定出牌打伤害就放弃屯江过牌，先算清本轮输出与蹲坑哪个收益更大；不要为了屯江无脑蹲坑错过斩杀机会。"
+        ],
+        "covers": [
+          "给牌目标·问计",
+          "补牌分配·屯江"
+        ]
+      },
+      {
+        "title": "【刘琦攻略】姓唐的！你要船还是要我？好！你不走我走！（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&action=printable&tid=389465",
+        "rules": [
+          "屯江是换了时机的自守型过牌：回合内只发动问计、没对其他角色使用牌时仍满足触发条件；没有可用牌时靠屯江获得大闭月效果，再用问计创造回合内牌差。"
+        ],
+        "covers": [
+          "补牌分配·屯江"
+        ]
+      },
+      {
+        "title": "三国杀刘琦-技能介绍（站点：三国杀移动版官网）",
+        "source": "https://www.sanguosha.cn/pc/hero-detail-256.html",
+        "rules": [
+          "问计得到的牌其他角色不能响应：可让队友给自己发挥关键作用的牌，也可仅用来抢夺敌人的牌；适当保持低调触发屯江，保证回合外防御并积蓄下回合爆发用牌。"
+        ],
+        "covers": [
+          "给牌目标·问计"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -285,6 +285,14 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     masu_mou: ['control', 'support'],
     // 谋黄月英：理贤将牌当锦囊使用，并才重铸并让第一张基本牌再结算一次
     huangyueying_mou: ['core', 'support'],
+    // 张特：诳城受伤时以手牌与伤害来源博弈，量资补牌，缮垣按手牌最多类别切换进攻方式
+    zhangte: ['tank', 'control'],
+    // 谋庞统：寅谋回合结束分配阳/阴标记牌，宏策首轮全局增益并转为出牌阶段限一次
+    pangtong_mou: ['control', 'support'],
+    // 王越：试锋将伤害牌转为反击决斗或改目标，剑道伤害锦囊化决斗并叠杀伤、随机补伤害牌
+    wangyue: ['damage', 'control'],
+    // 王粲：散文同名牌换摸牌，七哀濒死收牌，登楼空手牌结束阶段观顶用牌
+    wangcan: ['support', 'core'],
 }
 
 /**

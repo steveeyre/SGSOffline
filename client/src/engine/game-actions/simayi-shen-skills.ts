@@ -17,6 +17,7 @@ import {
 } from './fangzhu'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathRecordedHook } from './dying-hooks'
+import { flipGeneral } from './respond-tail'
 
 registerDamageAftershock('afterDamage', 20, ({ state, target, amount }) => {
     if (amount <= 0 || !hasSkill(target, 'simayi_shen_renjie')) return
@@ -52,7 +53,7 @@ registerDamageAftershock('afterDamageAliveCard', 50, ({ state, target }) => {
     // 放逐只在「受到伤害后」结算，此时已损失体力至少为 1；max(1) 明示本次结算不会摸 0 张
     const lost = Math.max(1, target.maxHp - target.hp)
     askChooseTarget(state, target, 'simayi_shen_fangzhu', '极略·放逐',
-        `移去1枚“忍”，令一名其他角色摸${lost}张牌并翻面`, candidates, { simayi_shen_fangzhu_drawCount: lost })
+        `移去1枚“忍”，令一名其他角色摸${lost}张牌并翻面`, candidates, { simayi_shen_fangzhu_drawCount: lost }, true)
 })
 
 /**
@@ -86,7 +87,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_fangzhu'
         applyFangzhuDiscardIds(state, general, [])
         return
     }
-    applyFangzhuDrawFlip(state, general, lost, (_s, g) => { g.flipped = !g.flipped },
+    applyFangzhuDrawFlip(state, general, lost, flipGeneral,
         owner ? getGeneralName(owner) : undefined)
 }) as ResponseHandler)
 

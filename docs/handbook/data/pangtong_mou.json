@@ -1,0 +1,631 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "797a293d1a6fed2dbce64f5d6d2b0eb5bba00bd9a592bc83d589237753ecac81",
+  "group": {
+    "id": "pangtong_mou",
+    "name": "谋庞统",
+    "family": "庞统",
+    "primaryId": "pangtong_mou",
+    "memberIds": [
+      "pangtong_mou"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "c495ecb6c909c1e158100e5e8b523d7223c3e6c5647ebbd45fc26a0e1a1f4ee3",
+      "general": {
+        "id": "pangtong_mou",
+        "name": "谋庞统",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "谋",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "影响手牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "pangtong_mou_yinmou",
+          "name": "寅谋",
+          "description": "转换技，①游戏开始时，你可以选择此技能的阴阳状态；②一名角色的回合结束时，若有角色本回合失去的手牌数不小于其当前手牌数，你可以观看牌堆顶的三张牌，将其中一张牌交给其中一名角色，然后：阳：将此牌标记为阳牌；阴：将此牌标记为阴牌。当一名角色失去一张阳/阴牌时，其摸体力值数张牌（至多摸五张）/弃置体力值数张手牌（不足则全弃）。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/conversion-skill.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/pangtong-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 6
+              }
+            ]
+          }
+        },
+        {
+          "id": "pangtong_mou_hongce",
+          "name": "宏策",
+          "description": "首轮开始时，你令一名角色选择一项：1.将一半手牌（向上取整）置入弃牌堆并随机获得等量张伤害牌，然后视为使用一张无次数限制的【杀】；2.重铸一张手牌，视为使用一张仅指定一个目标的普通锦囊牌；3.摸三张牌且这些牌不计入手牌上限。若如此做，将此技能改为“出牌阶段限一次”且仅保留选择的选项。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/pangtong-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 9
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 8,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+            "count": 7
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "pangtong_mou_yinmou-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "寅谋",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "pangtong_mou_yinmou-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "寅谋",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "pangtong_mou_hongce-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "宏策",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "pangtong_mou_hongce-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "宏策",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "pangtong_mou_hongce-convert",
+          "category": "结算",
+          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+          "skill": "宏策",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "pangtong_mou_hongce-hand-limit",
+          "category": "留牌",
+          "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+          "skill": "宏策",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 13,
+      "reviewReasons": [
+        "变体（谋）",
+        "长文本技能：寅谋",
+        "长文本技能：宏策"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 影响手牌」归类是否符合你的操作口径？",
+        "变体：未找到同名基武将；确认把「庞统」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "pangtong_mou_yinmou",
+      "name": "寅谋",
+      "variants": [
+        {
+          "id": "pangtong_mou_yinmou",
+          "name": "寅谋",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "转换技，①游戏开始时，你可以选择此技能的阴阳状态；②一名角色的回合结束时，若有角色本回合失去的手牌数不小于其当前手牌数，你可以观看牌堆顶的三张牌，将其中一张牌交给其中一名角色，然后：阳：将此牌标记为阳牌；阴：将此牌标记为阴牌。当一名角色失去一张阳/阴牌时，其摸体力值数张牌（至多摸五张）/弃置体力值数张手牌（不足则全弃）。"
+          ],
+          "owners": [
+            {
+              "id": "pangtong_mou",
+              "name": "谋庞统"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 6,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/conversion-skill.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/pangtong-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 6
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "pangtong_mou_hongce",
+      "name": "宏策",
+      "variants": [
+        {
+          "id": "pangtong_mou_hongce",
+          "name": "宏策",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "首轮开始时，你令一名角色选择一项：1.将一半手牌（向上取整）置入弃牌堆并随机获得等量张伤害牌，然后视为使用一张无次数限制的【杀】；2.重铸一张手牌，视为使用一张仅指定一个目标的普通锦囊牌；3.摸三张牌且这些牌不计入手牌上限。若如此做，将此技能改为“出牌阶段限一次”且仅保留选择的选项。"
+          ],
+          "owners": [
+            {
+              "id": "pangtong_mou",
+              "name": "谋庞统"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 9,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/pangtong-mou-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 9
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋庞统"
+      ]
+    },
+    {
+      "id": "pangtong_mou_yinmou-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "寅谋",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋庞统"
+      ]
+    },
+    {
+      "id": "pangtong_mou_yinmou-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "寅谋",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋庞统"
+      ]
+    },
+    {
+      "id": "pangtong_mou_hongce-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "宏策",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋庞统"
+      ]
+    },
+    {
+      "id": "pangtong_mou_hongce-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "宏策",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋庞统"
+      ]
+    },
+    {
+      "id": "pangtong_mou_hongce-convert",
+      "category": "结算",
+      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
+      "skill": "宏策",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋庞统"
+      ]
+    },
+    {
+      "id": "pangtong_mou_hongce-hand-limit",
+      "category": "留牌",
+      "text": "手牌上限变化会影响弃牌阶段：先算本回合结束要留几张，再决定是否发动。",
+      "skill": "宏策",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "谋庞统"
+      ]
+    }
+  ],
+  "advancedItems": [],
+  "guides": [
+    {
+      "title": "谋庞统寅谋宏策技能制图速递（站点：哔哩哔哩专栏）",
+      "source": "https://www.bilibili.com/opus/1175901203195756563",
+      "rules": [
+        "寅谋：转换技，游戏开始时可选阴阳状态；一名角色回合结束时，若有角色本回合失去的手牌数不小于其当前手牌数，可观看牌堆顶三张牌，将其中一张交给其中一名角色，阳态标记为阳牌、阴态标记为阴牌。",
+        "寅谋收益：当一名角色失去一张阳牌，其摸体力值数张牌（至多摸五张）；失去一张阴牌，其弃置体力值数张手牌（不足则全弃）。",
+        "给牌目标：阳态把延时补牌交给残血或缺牌队友，借其离开手牌时的摸牌收益补血补牌；阴态把阴牌塞给敌方核心，借其离开手牌时的弃牌效果压低其牌差。",
+        "代价取舍：转换技阴阳交替，记住当前状态；阳态给牌是补牌收益、阴态给牌是弃牌骚扰，不要在阴态把关键牌交给队友。",
+        "宏策：首轮开始时令一名角色选择一项：1.将一半手牌（向上取整）置入弃牌堆并随机获得等量伤害牌，然后视为使用一张无次数限制的【杀】；2.重铸一张手牌，视为使用一张仅指定一个目标的普通锦囊牌；3.摸三张牌且这些牌不计入手牌上限。",
+        "发动时机：宏策只在首轮开始时三选一，选定后技能改为出牌阶段限一次且仅保留该选项，首轮就要想清楚本局走爆发、控场还是补牌路线。",
+        "转化优先级：选项1转化出的杀无次数限制，选项2转化出的是单目标普通锦囊，均不耗实体牌；手里有实体杀、锦囊时优先保留实体牌，把宏策留给缺牌或残局回合。"
+      ],
+      "covers": [
+        "给牌目标·寅谋",
+        "代价取舍·寅谋",
+        "转化优先级·宏策",
+        "发动时机·宏策"
+      ]
+    },
+    {
+      "title": "谋庞统测试服寅谋与宏策机制拆解（站点：哔哩哔哩专栏）",
+      "source": "https://www.bilibili.com/opus/1159050852493688835",
+      "rules": [
+        "寅谋定位是延时补牌或延时弃牌：阳态给队友挂阳牌延时回血过牌，阴态给对手挂阴牌延时弃牌；交牌对象在队友与敌人之间按当前阴阳状态选择。",
+        "宏策三选一对应嫖杀、嫖锦囊、补牌：缺爆发选伤害牌杀，需要拆顺控场选重铸锦囊，手牌见底选摸三张且不计入手牌上限。",
+        "宏策选定一项后本局不再切换；首轮结束前观察队友与敌方手牌结构，再决定锁定哪个选项。"
+      ],
+      "covers": [
+        "给牌目标·寅谋",
+        "代价取舍·寅谋",
+        "发动时机·宏策"
+      ]
+    },
+    {
+      "title": "新将谋庞统上线公告（站点：三国杀一将成名官网）",
+      "source": "https://x.sanguosha.com/news/20260302_9276_4614.html",
+      "rules": [
+        "宏策转化的杀无次数限制、锦囊为单目标；转化牌不占用本回合实体牌杀和锦囊额度，可与手牌实体牌叠出多段输出。"
+      ],
+      "covers": [
+        "转化优先级·宏策"
+      ]
+    },
+    {
+      "title": "闪闪节谋庞统首发技能介绍（站点：小米游戏中心）",
+      "source": "https://game.xiaomi.com/viewpoint/173427280_1772449628791_16",
+      "rules": [
+        "寅谋触发条件是某角色本回合失去手牌数不小于剩余手牌数；满手牌、刚被拆光的角色才满足，别在回合结束前硬等。",
+        "宏策修改后按所选选项出牌阶段限一次；选项1要弃半数手牌换伤害牌，手牌少时别强选杀。"
+      ],
+      "covers": [
+        "代价取舍·寅谋",
+        "发动时机·宏策"
+      ]
+    }
+  ],
+  "guideRules": [
+    "寅谋：转换技，游戏开始时可选阴阳状态；一名角色回合结束时，若有角色本回合失去的手牌数不小于其当前手牌数，可观看牌堆顶三张牌，将其中一张交给其中一名角色，阳态标记为阳牌、阴态标记为阴牌。",
+    "寅谋收益：当一名角色失去一张阳牌，其摸体力值数张牌（至多摸五张）；失去一张阴牌，其弃置体力值数张手牌（不足则全弃）。",
+    "给牌目标：阳态把延时补牌交给残血或缺牌队友，借其离开手牌时的摸牌收益补血补牌；阴态把阴牌塞给敌方核心，借其离开手牌时的弃牌效果压低其牌差。",
+    "代价取舍：转换技阴阳交替，记住当前状态；阳态给牌是补牌收益、阴态给牌是弃牌骚扰，不要在阴态把关键牌交给队友。",
+    "宏策：首轮开始时令一名角色选择一项：1.将一半手牌（向上取整）置入弃牌堆并随机获得等量伤害牌，然后视为使用一张无次数限制的【杀】；2.重铸一张手牌，视为使用一张仅指定一个目标的普通锦囊牌；3.摸三张牌且这些牌不计入手牌上限。",
+    "发动时机：宏策只在首轮开始时三选一，选定后技能改为出牌阶段限一次且仅保留该选项，首轮就要想清楚本局走爆发、控场还是补牌路线。",
+    "转化优先级：选项1转化出的杀无次数限制，选项2转化出的是单目标普通锦囊，均不耗实体牌；手里有实体杀、锦囊时优先保留实体牌，把宏策留给缺牌或残局回合。",
+    "寅谋定位是延时补牌或延时弃牌：阳态给队友挂阳牌延时回血过牌，阴态给对手挂阴牌延时弃牌；交牌对象在队友与敌人之间按当前阴阳状态选择。",
+    "宏策三选一对应嫖杀、嫖锦囊、补牌：缺爆发选伤害牌杀，需要拆顺控场选重铸锦囊，手牌见底选摸三张且不计入手牌上限。",
+    "宏策选定一项后本局不再切换；首轮结束前观察队友与敌方手牌结构，再决定锁定哪个选项。",
+    "宏策转化的杀无次数限制、锦囊为单目标；转化牌不占用本回合实体牌杀和锦囊额度，可与手牌实体牌叠出多段输出。",
+    "寅谋触发条件是某角色本回合失去手牌数不小于剩余手牌数；满手牌、刚被拆光的角色才满足，别在回合结束前硬等。",
+    "宏策修改后按所选选项出牌阶段限一次；选项1要弃半数手牌换伤害牌，手牌少时别强选杀。"
+  ],
+  "guideSources": [
+    {
+      "title": "谋庞统寅谋宏策技能制图速递（站点：哔哩哔哩专栏）",
+      "source": "https://www.bilibili.com/opus/1175901203195756563"
+    },
+    {
+      "title": "谋庞统测试服寅谋与宏策机制拆解（站点：哔哩哔哩专栏）",
+      "source": "https://www.bilibili.com/opus/1159050852493688835"
+    },
+    {
+      "title": "新将谋庞统上线公告（站点：三国杀一将成名官网）",
+      "source": "https://x.sanguosha.com/news/20260302_9276_4614.html"
+    },
+    {
+      "title": "闪闪节谋庞统首发技能介绍（站点：小米游戏中心）",
+      "source": "https://game.xiaomi.com/viewpoint/173427280_1772449628791_16"
+    }
+  ],
+  "reviewQuestions": [],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "slash-hit",
+    "trick-usage",
+    "hand-management",
+    "card-conversion",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "pangtong_sp",
+      "name": "SP庞统",
+      "memberIds": [
+        "pangtong_sp"
+      ]
+    },
+    {
+      "id": "pangtong_shen",
+      "name": "神庞统",
+      "memberIds": [
+        "pangtong_shen"
+      ]
+    },
+    {
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "memberIds": [
+        "pangtong_jie"
+      ]
+    },
+    {
+      "id": "pangtong_mou",
+      "name": "谋庞统",
+      "memberIds": [
+        "pangtong_mou"
+      ]
+    }
+  ],
+  "reviewScore": 13,
+  "reviewReasons": [
+    "变体（谋）",
+    "长文本技能：寅谋",
+    "长文本技能：宏策"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": "",
+    "guides": [
+      {
+        "title": "谋庞统寅谋宏策技能制图速递（站点：哔哩哔哩专栏）",
+        "source": "https://www.bilibili.com/opus/1175901203195756563",
+        "rules": [
+          "寅谋：转换技，游戏开始时可选阴阳状态；一名角色回合结束时，若有角色本回合失去的手牌数不小于其当前手牌数，可观看牌堆顶三张牌，将其中一张交给其中一名角色，阳态标记为阳牌、阴态标记为阴牌。",
+          "寅谋收益：当一名角色失去一张阳牌，其摸体力值数张牌（至多摸五张）；失去一张阴牌，其弃置体力值数张手牌（不足则全弃）。",
+          "给牌目标：阳态把延时补牌交给残血或缺牌队友，借其离开手牌时的摸牌收益补血补牌；阴态把阴牌塞给敌方核心，借其离开手牌时的弃牌效果压低其牌差。",
+          "代价取舍：转换技阴阳交替，记住当前状态；阳态给牌是补牌收益、阴态给牌是弃牌骚扰，不要在阴态把关键牌交给队友。",
+          "宏策：首轮开始时令一名角色选择一项：1.将一半手牌（向上取整）置入弃牌堆并随机获得等量伤害牌，然后视为使用一张无次数限制的【杀】；2.重铸一张手牌，视为使用一张仅指定一个目标的普通锦囊牌；3.摸三张牌且这些牌不计入手牌上限。",
+          "发动时机：宏策只在首轮开始时三选一，选定后技能改为出牌阶段限一次且仅保留该选项，首轮就要想清楚本局走爆发、控场还是补牌路线。",
+          "转化优先级：选项1转化出的杀无次数限制，选项2转化出的是单目标普通锦囊，均不耗实体牌；手里有实体杀、锦囊时优先保留实体牌，把宏策留给缺牌或残局回合。"
+        ],
+        "covers": [
+          "给牌目标·寅谋",
+          "代价取舍·寅谋",
+          "转化优先级·宏策",
+          "发动时机·宏策"
+        ]
+      },
+      {
+        "title": "谋庞统测试服寅谋与宏策机制拆解（站点：哔哩哔哩专栏）",
+        "source": "https://www.bilibili.com/opus/1159050852493688835",
+        "rules": [
+          "寅谋定位是延时补牌或延时弃牌：阳态给队友挂阳牌延时回血过牌，阴态给对手挂阴牌延时弃牌；交牌对象在队友与敌人之间按当前阴阳状态选择。",
+          "宏策三选一对应嫖杀、嫖锦囊、补牌：缺爆发选伤害牌杀，需要拆顺控场选重铸锦囊，手牌见底选摸三张且不计入手牌上限。",
+          "宏策选定一项后本局不再切换；首轮结束前观察队友与敌方手牌结构，再决定锁定哪个选项。"
+        ],
+        "covers": [
+          "给牌目标·寅谋",
+          "代价取舍·寅谋",
+          "发动时机·宏策"
+        ]
+      },
+      {
+        "title": "新将谋庞统上线公告（站点：三国杀一将成名官网）",
+        "source": "https://x.sanguosha.com/news/20260302_9276_4614.html",
+        "rules": [
+          "宏策转化的杀无次数限制、锦囊为单目标；转化牌不占用本回合实体牌杀和锦囊额度，可与手牌实体牌叠出多段输出。"
+        ],
+        "covers": [
+          "转化优先级·宏策"
+        ]
+      },
+      {
+        "title": "闪闪节谋庞统首发技能介绍（站点：小米游戏中心）",
+        "source": "https://game.xiaomi.com/viewpoint/173427280_1772449628791_16",
+        "rules": [
+          "寅谋触发条件是某角色本回合失去手牌数不小于剩余手牌数；满手牌、刚被拆光的角色才满足，别在回合结束前硬等。",
+          "宏策修改后按所选选项出牌阶段限一次；选项1要弃半数手牌换伤害牌，手牌少时别强选杀。"
+        ],
+        "covers": [
+          "代价取舍·寅谋",
+          "发动时机·宏策"
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

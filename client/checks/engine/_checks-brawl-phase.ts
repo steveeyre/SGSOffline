@@ -88,6 +88,9 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     yc.qieyiTriggersTurn = 1
     yc.qieyiSuitsTurn = [CardSuit.HEART]
     maybeYangciJiandzhiEnd(s, yc)
+    if (findPending(s, 'yangci_zu_jiandzhi_give')) {
+        handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 3 } as any)
+    }
     check('谏直：结束阶段按切议次数判定并分配同花色牌',
         yc.hand.some(c => c.id === 'jz-1') && s.log.some(l => l.text.includes('谏直')),
         { hand: yc.hand.map(c => c.id), tail: s.log.slice(-4).map(l => l.text) })
@@ -680,7 +683,7 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
         const keptOnClan = (g.skillsUsedThisTurn ?? []).includes('some_skill')
         noteExpansionCardUsed(s, g, card('zl-2', BasicCardName.ATTACK, CardSuit.SPADE, 8), [], undefined, false, false)
         return keptOnClan && (g.skillsUsedThisTurn ?? []).length === 0 && g.dianqueTurn === undefined
-            && g.shengmoRound === undefined && g.kaijiTargetsRound === undefined
+            && g.shengmoRound === undefined && g.kaijiTargetsRound?.['0'] === 1
             && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【中流】'))
     }
     const wc = runZhongliu('wangchang_zu', 611)
@@ -774,6 +777,9 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     if (ask) {
         s.pendingResponseQueue = [ask]
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'jn2' } as any)
+        if (findPending(s, 'yangbiao_zu_jiannan_target')) {
+            handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 3 } as any)
+        }
         check('间难：选「摸两张牌」→ 当前回合角色摸两张、该项记入本回合已选',
             yb.hand.length === 2 && (yb.jiannanOptionsTurn ?? []).includes(2),
             { hand: yb.hand.length, opts: yb.jiannanOptionsTurn })

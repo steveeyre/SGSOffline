@@ -5,7 +5,7 @@
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-yuanshao-sp.ts
  */
 import { BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
-import { card, check, buildMatch as build, finishChecks } from '../harness'
+import { card, check, buildMatch as build, findPending, finishChecks, queue } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dealDamage, dispatchCardUse, handleRespond } from '../../src/engine/game-actions'
 import { drawForGeneral } from '../../src/engine/game-actions/damage'
@@ -103,7 +103,10 @@ console.log('[SP袁绍 / 公孙瓒 / 袁术]')
     const user = s.generals[1]
     const slash = card('hm2-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8)
     user.hand = [slash, card('hm2-u2', BasicCardName.DODGE, CardSuit.CLUB, 2)]
-    ys.hand = [card('hm2-s1', BasicCardName.DODGE, CardSuit.SPADE, 5)]
+    ys.hand = [
+        card('hm2-s1', BasicCardName.DODGE, CardSuit.SPADE, 5),
+        card('hm2-s2', BasicCardName.PEACH, CardSuit.SPADE, 3),
+    ]
     dispatchCardUse(s, user, slash, 0, [ys])
     handleRespond(s, ys.playerId, { action: 'activate' } as any)
     const selfPick = s.pendingResponseQueue[0]
@@ -111,8 +114,15 @@ console.log('[SP袁绍 / 公孙瓒 / 袁术]')
         (selfPick?.context as any)?.skillId === HUIMENG
         && ((selfPick?.context as any)?.candidateCardIds ?? []).includes('hm2-s1'),
         (selfPick?.context as any)?.candidateCardIds)
-    handleRespond(s, ys.playerId, { cardId: 'hm2-s1' } as any)
-    check('会盟：SP袁绍的牌进入明置', (ys.revealedCardIds ?? []).includes('hm2-s1'), ys.revealedCardIds)
+    check('会盟：若干张可多选（count=手牌数、minCount=1）',
+        (selfPick?.context as any)?.count === ys.hand.length && (selfPick?.context as any)?.minCount === 1,
+        { count: (selfPick?.context as any)?.count, min: (selfPick?.context as any)?.minCount, hand: ys.hand.length })
+    const hmZero = handleRespond(s, ys.playerId, { cardIds: [] } as any)
+    check('会盟：明置 0 张被拒绝且询问保留',
+        !!hmZero && 'error' in hmZero && !!findPending(s, HUIMENG), { res: hmZero, q: queue(s) })
+    handleRespond(s, ys.playerId, { cardIds: ['hm2-s1', 'hm2-s2'] } as any)
+    check('会盟：SP袁绍明置多张手牌',
+        ['hm2-s1', 'hm2-s2'].every(id => (ys.revealedCardIds ?? []).includes(id)), ys.revealedCardIds)
     const userPick = s.pendingResponseQueue[0]
     check('会盟：电脑使用者也必须自己选明置牌（不是引擎代选）',
         (userPick?.context as any)?.skillId === `${HUIMENG}_user`

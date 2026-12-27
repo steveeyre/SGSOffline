@@ -15,9 +15,10 @@
  *     展示手牌并摸至存活角色数。
  *
  * 遁迹（族荀灌）
- *   - 每回合首次使用黑色实体牌后，令一名有手牌的角色用一张手牌与此牌交换：
- *     此牌从弃牌堆（装备牌则从装备区）取出交给目标，目标选的那张手牌交给荀灌；
- *     该目标记为「上次遁迹目标」，供云影读取。
+ *   - 每回合首次使用黑色牌后，令一名角色用一张手牌与此牌交换；只要指定目标就记下
+ *     「上次遁迹目标」（供云影读取），无论目标是否真的失去/获得了牌。
+ *   - 目标无手牌时不执行交换；所用牌未进入弃牌堆（装备牌、延时锦囊、被蹈节回收等）时，
+ *     目标只弃一张手牌、拿不到此牌（荀灌也拿不到该手牌）。
  *
  * 云影（族荀灌）
  *   - 每个结束阶段检查上次遁迹目标本回合的两项状态：
@@ -28,16 +29,18 @@
  */
 import {
     BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance,
-    ResponseType, TrickCardName, TrickType, TurnPhase,
+    ResponseType, TrickCardName, TrickType,
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName, isBlackCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { registerCardLostHook } from './card-loss-hooks'
+import { registerCardStateSyncHook } from './card-state-sync-hooks'
 import { registerCardUsedHook } from './card-used-hooks'
-import { registerHpChangeHook, findCardAnywhere, getCentralCards, hasSkill, indexOfGeneral, markCentralCard } from './base'
+import { registerResponseCardUseHook } from './response-card-use-hooks'
+import { registerPhaseEndHook } from './phase-end-hooks'
+import { registerHpChangeHook, currentPhaseKey, discardCardsOf, getCentralCards, hasSkill, indexOfGeneral, markCentralCard } from './base'
 import { detachCardFromHandOrEquip } from './base'
 import { askChooseTarget, askSkill, drawForGeneral } from './damage'
 
@@ -112,8 +115,7 @@ const labelOfName = (name: string) => CARD_NAME_LABEL[name] ?? name
 // 族荀淑 · 神君
 // ═════════════════════════════════════════════════════════════
 
-registerCardUsedHook((state: GameState, user: GeneralInstance, card: Card): void => {
-    if (card.virtual) return
+function noteShenjunCardUsed(state: GameState, user: GeneralInstance, card: Card): void {
     const isSlash = SLASH_NAMES.has(String(card.name))
     const isInstantTrick = card.category === CardCategory.TRICK && card.trickType === TrickType.INSTANT
     if (!isSlash && !isInstantTrick) return
@@ -128,6 +130,16 @@ registerCardUsedHook((state: GameState, user: GeneralInstance, card: Card): void
                 xunshu_zu_shenjun_name: String(card.name),
             })
     }
+}
+
+registerCardUsedHook((state: GameState, user: GeneralInstance, card: Card): void => {
+    noteShenjunCardUsed(state, user, card)
+})
+// 响应牌（出闪 / 桃 / 无懈等）不走 dispatchCardUse：无懈可击等普通锦囊同样触发神君。
+// 响应杀会走 handleSlashUse → notifySlashSettled → runCardUsedHooks，这里跳过避免重复。
+registerResponseCardUseHook((state: GameState, user: GeneralInstance, card: Card): void => {
+    if (SLASH_NAMES.has(String(card.name))) return
+    noteShenjunCardUsed(state, user, card)
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SHENJUN, ((state, general, pending, data) => {
@@ -144,28 +156,27 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SHENJUN, ((state, gen
     addLog(state, `【${getGeneralName(general)}】【神君】展示${kept.map(id => cardFullName(general.hand.find(c => c.id === id)!)).join('、')}，记为“神君”`)
 }) as ResponseHandler)
 
-/** 神君：出牌阶段把仍在手里的“神君”牌当任一已记录牌名使用 */
-const runShenjun: SkillHandler = (state, general, data) => {
-    if (!hasSkill(general, SHENJUN)) return { error: '你没有此技能' }
-    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
-        return { error: '只能在你的出牌阶段发动' }
+/** 神君：任意阶段结束时，把仍在手里的“神君”牌当任一已记录牌名使用（每阶段一次） */
+registerPhaseEndHook((state: GameState): void => {
+    const phaseKey = currentPhaseKey(state)
+    for (const general of state.generals) {
+        if (!general.alive || !hasSkill(general, SHENJUN)) continue
+        if (general.shenjunPhaseKey === phaseKey) continue
+        const marks = (general.shenjunCards ?? []).filter(id => general.hand.some(c => c.id === id))
+        if (marks.length === 0) continue
+        const names = [...new Set(general.shenjunNames ?? [])]
+        if (names.length === 0) continue
+        general.shenjunPhaseKey = phaseKey
+        const options = names.map((n, i) => ({
+            action: `shenjun_${i}`,
+            label: `将${marks.length}张“神君”牌当【${labelOfName(n)}】使用`,
+        }))
+        options.push({ action: 'decline', label: '不发动' })
+        askSkill(state, general, `${SHENJUN}_use`, '神君',
+            `阶段结束时可将${marks.length}张“神君”牌当已记录的牌使用`,
+            { xunshu_zu_shenjun_names: names, options })
     }
-    const marks = (general.shenjunCards ?? []).filter(id => general.hand.some(c => c.id === id))
-    if (marks.length === 0) return { error: '你手里没有“神君”牌' }
-    const names = [...new Set(general.shenjunNames ?? [])]
-    if (names.length === 0) return { error: '还没有记录过“神君”牌名' }
-    const options = names.map((n, i) => ({
-        action: `shenjun_${i}`,
-        label: `将${marks.length}张“神君”牌当【${labelOfName(n)}】使用`,
-    }))
-    options.push({ action: 'decline', label: '不发动' })
-    askSkill(state, general, `${SHENJUN}_use`, '神君',
-        `选择要转化的牌名（本次将消耗${marks.length}张“神君”牌）`,
-        { xunshu_zu_shenjun_names: names, options })
-    return
-}
-
-registerSkillHandler(SHENJUN, runShenjun)
+})
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${SHENJUN}_use`, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, SHENJUN)
@@ -271,21 +282,33 @@ registerHpChangeHook((state: GameState, general: GeneralInstance, before: number
 // 族荀灌 · 遁迹
 // ═════════════════════════════════════════════════════════════
 
-registerCardUsedHook((state: GameState, user: GeneralInstance, card: Card): void => {
-    if (card.virtual) return
+function noteDunjiCardUsed(state: GameState, user: GeneralInstance, card: Card): void {
     if (!user.alive || !hasSkill(user, DUNJI)) return
     if (!isBlackCard(card)) return
     if (user.dunjiTurn === state.turnSerial) return
     user.dunjiTurn = state.turnSerial
+    // 「令一名角色」：无手牌的角色也可以指定；指定即获得遁迹标记，只是不执行交换。
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive && g.hand.length > 0)
+        .filter(({ g }) => g.alive)
         .map(({ i }) => i)
     if (candidates.length === 0) return
-    addLog(state, `【${getGeneralName(user)}】【遁迹】可令一名角色用一张手牌与${cardFullName(card)}交换`)
+    // 转化牌（如奇策）可能由多张实体牌组成：记录全部实体牌，结算交换时整体处理。
+    const cardIds = card.linkedCardIds?.length ? [...card.linkedCardIds] : [card.id]
+    addLog(state, `【${getGeneralName(user)}】【遁迹】令一名角色用一张手牌与${cardFullName(card)}交换`)
     askChooseTarget(state, user, DUNJI, '遁迹', `令一名角色用一张手牌与${cardFullName(card)}交换`, candidates, {
-        xunguan_zu_dunji_cardId: card.id,
+        xunguan_zu_dunji_cardId: cardIds[0],
+        xunguan_zu_dunji_cardIds: cardIds,
     })
+}
+
+registerCardUsedHook((state: GameState, user: GeneralInstance, card: Card): void => {
+    noteDunjiCardUsed(state, user, card)
+})
+// 回合外响应黑牌同样算「每回合首次使用黑色牌」；响应杀由 handleSlashUse 结算后统一触发，已覆盖。
+registerResponseCardUseHook((state: GameState, user: GeneralInstance, card: Card): void => {
+    if (SLASH_NAMES.has(String(card.name))) return
+    noteDunjiCardUsed(state, user, card)
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, DUNJI, ((state, general, pending, data) => {
@@ -294,30 +317,35 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, DUNJI, ((state, general,
     const idx = data.targetIndex as number | undefined
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    // 候选是「这次用牌之后」的快照，而这条询问排在队尾：轮到这里之前，排在它前面的
-    // 濒死救援 / 响应可能已经把手牌用掉（seed 2690 的 4 次拒绝就是这种过期）。
-    // 所以按当前手牌重新筛一次：先认选择，其次按座次取第一个仍有手牌的角色；
-    // 全都空手就跳过这次遁迹，不再返回错误（错误会让同一条询问被反复重试）。
-    const live = cands.filter(i => state.generals[i]?.alive && state.generals[i].hand.length > 0)
-    const pick = (typeof idx === 'number' && live.includes(idx)) ? idx : live[0]
-    if (pick === undefined) {
-        addLog(state, `【${getGeneralName(general)}】【遁迹】没有仍有手牌的角色可交换，本次取消`)
+    if (idx === undefined || !cands.includes(idx) || !state.generals[idx]?.alive) {
+        addLog(state, `【${getGeneralName(general)}】【遁迹】目标已失效，本次不交换`)
         return
     }
-    const target = state.generals[pick]
+    const target = state.generals[idx]
+    const ownerIdx = indexOfGeneral(state, general)
+    // 只要指定目标就记下「上次遁迹目标」，即使目标无手牌或所用牌已无法交换。
+    general.dunjiTargetIdx = idx
+    target.dunjiOwnerIdx = ownerIdx
     const cardId = ctx.xunguan_zu_dunji_cardId ?? ''
+    const rawCardIds = ctx.xunguan_zu_dunji_cardIds
+    const cardIds = Array.isArray(rawCardIds) && rawCardIds.length > 0 ? rawCardIds : [cardId]
+    if (target.hand.length === 0) {
+        addLog(state, `【${getGeneralName(general)}】【遁迹】指定【${getGeneralName(target)}】，其无手牌，不执行交换`)
+        return
+    }
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
-        targetGeneralIndex: pick,
+        targetGeneralIndex: idx,
         context: {
             skillId: DUNJI,
             skillName: '遁迹',
-            description: '选择一张手牌与遁迹所用的牌交换',
+            description: '选择一张手牌与遁迹所用的牌交换（此牌未进入弃牌堆时只弃置该手牌）',
             count: 1,
             minCount: 1,
             candidateCardIds: target.hand.map(c => c.id),
             xunguan_zu_dunji_cardId: cardId,
-            xunguan_zu_dunji_ownerIdx: indexOfGeneral(state, general),
+            xunguan_zu_dunji_cardIds: cardIds,
+            xunguan_zu_dunji_ownerIdx: ownerIdx,
         },
     })
 }) as ResponseHandler)
@@ -331,45 +359,38 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, DUNJI, ((state, general, pen
     const ownerIdx = ctx.xunguan_zu_dunji_ownerIdx ?? -1
     const owner = state.generals[ownerIdx]
     const cardId = ctx.xunguan_zu_dunji_cardId ?? ''
+    const rawCardIds = ctx.xunguan_zu_dunji_cardIds
+    const wantedIds = Array.isArray(rawCardIds) && rawCardIds.length > 0 ? rawCardIds : [cardId]
     if (!owner?.alive) {
         state.pendingResponseQueue.shift()
         return
     }
-    let used = findCardAnywhere(state, cardId)
-    if (!used) {
-        state.pendingResponseQueue.shift()
-        addLog(state, `【${getGeneralName(owner)}】【遁迹】所用的牌已不在场上，交换取消`)
-        return
-    }
-    // 从弃牌堆 / 原持有者的手牌或装备区取出这张牌
-    const di = state.discard.findIndex(c => c.id === cardId)
-    if (di >= 0) {
-        used = state.discard.splice(di, 1)[0]
-    } else {
-        const removed = detachCardFromHandOrEquip(state, owner, cardId)
-        if ('error' in removed) {
-            for (const g of state.generals) {
-                const found = detachCardFromHandOrEquip(state, g, cardId)
-                if (!('error' in found)) { used = found; break }
-            }
-        } else {
-            used = removed
-        }
-    }
-    if (!used) {
-        state.pendingResponseQueue.shift()
-        addLog(state, `【${getGeneralName(owner)}】【遁迹】所用的牌已不在场上，交换取消`)
-        return
-    }
     state.pendingResponseQueue.shift()
     const pickedIdx = general.hand.findIndex(c => c.id === picked.id)
-    if (pickedIdx >= 0) general.hand.splice(pickedIdx, 1)
+    if (pickedIdx < 0) {
+        addLog(state, `【${getGeneralName(owner)}】【遁迹】目标手牌已变化，本次不交换`)
+        return
+    }
+    general.hand.splice(pickedIdx, 1)
+    // 只从弃牌堆找所用牌：装备区、判定区或已被蹈节收回的牌都不算「进入弃牌堆」。
+    // 转化的多张黑牌以 linkedCardIds 记录，整体交换。
+    const moved: Card[] = []
+    for (const id of [...new Set(wantedIds)]) {
+        if (!id) continue
+        const discardIdx = state.discard.findIndex(c => c.id === id)
+        if (discardIdx < 0) continue
+        moved.push(state.discard.splice(discardIdx, 1)[0])
+    }
+    if (moved.length === 0) {
+        discardCardsOf(state, general, [picked])
+        general.yunyingHandLossTurn = state.turnSerial
+        addLog(state, `【${getGeneralName(owner)}】【遁迹】所用的牌未进入弃牌堆，【${getGeneralName(general)}】只弃置${cardFullName(picked)}，拿不到此牌`)
+        return
+    }
     owner.hand.push(picked)
-    general.hand.push(used)
-    owner.dunjiTargetIdx = indexOfGeneral(state, general)
-    general.dunjiOwnerIdx = ownerIdx
+    general.hand.push(...moved)
     general.yunyingHandLossTurn = state.turnSerial
-    addLog(state, `【${getGeneralName(owner)}】【遁迹】令【${getGeneralName(general)}】用${cardFullName(picked)}交换${cardFullName(used)}`)
+    addLog(state, `【${getGeneralName(owner)}】【遁迹】令【${getGeneralName(general)}】用${cardFullName(picked)}交换${moved.map(cardFullName).join('、')}`)
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
@@ -377,16 +398,64 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, DUNJI, ((state, general, pen
 // ═════════════════════════════════════════════════════════════
 
 registerHpChangeHook((state: GameState, general: GeneralInstance, before: number, after: number): void => {
-    if (general.dunjiOwnerIdx === undefined) return
     if (after < before) general.yunyingHpTurn = state.turnSerial
 })
 
-registerCardLostHook((state: GameState, general: GeneralInstance, cards: Card[]): void => {
-    if (general.dunjiOwnerIdx === undefined) return
-    if (cards.length > 0) general.yunyingHandLossTurn = state.turnSerial
+/** 云影：失去过手牌的全入口跟踪（任意来源导致手牌 id 从手牌区消失都记录） */
+const yunyingHandBaselines = new WeakMap<GameState, Map<number, Set<string>>>()
+
+registerCardStateSyncHook((state: GameState): void => {
+    const current = new Map<number, Set<string>>()
+    state.generals.forEach((g, idx) => current.set(idx, new Set(g.hand.map(c => c.id))))
+    const previous = yunyingHandBaselines.get(state)
+    yunyingHandBaselines.set(state, current)
+    if (!previous) return
+    state.generals.forEach((g, idx) => {
+        if (!g.alive) return
+        const prev = previous.get(idx)
+        if (!prev) return
+        const cur = current.get(idx) ?? new Set<string>()
+        let lost = false
+        for (const id of prev) {
+            if (!cur.has(id)) {
+                lost = true
+                break
+            }
+        }
+        if (lost) g.yunyingHandLossTurn = state.turnSerial
+    })
 })
 
-/** 每个结束阶段：上次遁迹目标的两项状态各结算一项（锁定） */
+function applyYunyingDraw(state: GameState, owner: GeneralInstance): void {
+    const x = Math.min(5, getCentralCards(state).filter(c => isBlackCard(c)).length)
+    if (owner.hand.length < x) {
+        const drawn = drawForGeneral(state, owner, x - owner.hand.length)
+        owner.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(owner)}】【云影】本回合弃牌堆黑色牌${x}张，将手牌摸至${x}张（摸${drawn.length}张）`)
+    } else {
+        addLog(state, `【${getGeneralName(owner)}】【云影】本回合弃牌堆黑色牌${x}张，手牌已不少于${x}张`)
+    }
+}
+
+function startYunyingSlash(state: GameState, owner: GeneralInstance, thenDraw: boolean): void {
+    const ownerIdx = indexOfGeneral(state, owner)
+    const blacks = owner.hand.filter(isBlackCard)
+    const candidates = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== ownerIdx)
+        .map(({ i }) => i)
+    if (blacks.length === 0 || candidates.length === 0) {
+        addLog(state, `【${getGeneralName(owner)}】【云影】没有黑色手牌或没有合法【杀】目标，无法将黑色手牌当【杀】使用`)
+        if (thenDraw) applyYunyingDraw(state, owner)
+        return
+    }
+    askChooseTarget(state, owner, YUNYING, '云影',
+        `将${blacks.length}张黑色手牌当无距离限制的【杀】使用，选择目标`, candidates, {
+            xunguan_zu_yunying_thenDraw: thenDraw,
+        })
+}
+
+/** 每个结束阶段：上次遁迹目标的两项状态各结算一项（锁定；两项均满足时可自选先后顺序） */
 export function maybeYunyingEnd(state: GameState): void {
     for (const owner of state.generals) {
         if (!owner.alive || !hasSkill(owner, YUNYING)) continue
@@ -397,29 +466,45 @@ export function maybeYunyingEnd(state: GameState): void {
         const hpLost = target.yunyingHpTurn === state.turnSerial
         const handLost = target.yunyingHandLossTurn === state.turnSerial
         if (!hpLost && !handLost) continue
-        if (hpLost) {
-            const blacks = owner.hand.filter(isBlackCard)
-            const candidates = state.generals
-                .map((g, i) => ({ g, i }))
-                .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, owner))
-                .map(({ i }) => i)
-            if (blacks.length > 0 && candidates.length > 0) {
-                askChooseTarget(state, owner, YUNYING, '云影',
-                    `将${blacks.length}张黑色手牌当无距离限制的【杀】使用，选择目标`, candidates)
-            }
+        const ownerIdx = indexOfGeneral(state, owner)
+        const canSlash = owner.hand.some(isBlackCard)
+            && state.generals.some((g, i) => g.alive && i !== ownerIdx)
+        if (hpLost && handLost && canSlash) {
+            askSkill(state, owner, YUNYING, '云影',
+                '两项均满足：选择先结算哪一项（两项都会执行）', {
+                    options: [
+                        { action: 'slash_first', label: '先将黑色手牌当【杀】使用，再摸牌' },
+                        { action: 'draw_first', label: '先摸牌，再将黑色手牌当【杀】使用' },
+                    ],
+                    xunguan_zu_yunying_hpLost: true,
+                    xunguan_zu_yunying_handLost: true,
+                    xunguan_zu_yunying_ownerIdx: ownerIdx,
+                    xunguan_zu_yunying_targetIdx: targetIdx,
+                }, true)
+            addLog(state, `【${getGeneralName(owner)}】【云影】两项均满足，选择结算顺序`)
+            continue
         }
-        if (handLost) {
-            const x = Math.min(5, getCentralCards(state).filter(c => isBlackCard(c)).length)
-            if (owner.hand.length < x) {
-                const drawn = drawForGeneral(state, owner, x - owner.hand.length)
-                owner.hand.push(...drawn)
-                addLog(state, `【${getGeneralName(owner)}】【云影】本回合弃牌堆黑色牌${x}张，将手牌摸至${x}张（摸${drawn.length}张）`)
-            } else {
-                addLog(state, `【${getGeneralName(owner)}】【云影】本回合弃牌堆黑色牌${x}张，手牌已不少于${x}张`)
-            }
-        }
+        if (hpLost) startYunyingSlash(state, owner, false)
+        if (handLost) applyYunyingDraw(state, owner)
     }
 }
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, YUNYING, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, YUNYING)
+    const action = String(data.action ?? '')
+    if (action !== 'slash_first' && action !== 'draw_first') return { error: '请选择结算顺序' }
+    state.pendingResponseQueue.shift()
+    const ownerIdx = ctx.xunguan_zu_yunying_ownerIdx ?? indexOfGeneral(state, general)
+    const owner = state.generals[ownerIdx] ?? general
+    if (!owner.alive) return
+    const handLost = ctx.xunguan_zu_yunying_handLost === true
+    if (action === 'draw_first') {
+        if (handLost) applyYunyingDraw(state, owner)
+        startYunyingSlash(state, owner, false)
+        return
+    }
+    startYunyingSlash(state, owner, handLost)
+}) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, YUNYING, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, YUNYING)
@@ -435,4 +520,6 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, YUNYING, ((state, genera
     addLog(state, `【${getGeneralName(general)}】【云影】将${blacks.length}张黑色手牌当无距离限制的【杀】使用`)
     const result = deps.useVirtualSlash(state, general, idx, { noRange: true, label: '（云影）' })
     if (result && 'error' in result) addLog(state, `【${getGeneralName(general)}】【云影】${result.error}`)
+    // 先杀后摸：杀结算完后执行另一项「摸牌」
+    if (ctx.xunguan_zu_yunying_thenDraw === true && general.alive) applyYunyingDraw(state, general)
 }) as ResponseHandler)

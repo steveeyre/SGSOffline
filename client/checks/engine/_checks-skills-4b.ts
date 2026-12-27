@@ -1633,6 +1633,22 @@ console.log('[技能实现：知略 / 威风 / 甚贤 / 枪舞 / 追击 / 誓仇
 }
 
 {
+    // 飞军：弃置范围是「任意张牌」，含装备区（前端 EQUIP_SKILL_FILTER 放行后引擎必须收下）
+    const s = build(['wangping', 'sunquan', 'zhenji'], ['caocao', 'huatuo', 'guojia'], 1508)
+    const wp = s.generals[3]
+    s.turnSerial = 1508
+    s.turnPhase = TurnPhase.ACTION
+    s.deck = Array.from({ length: 8 }, (_, i) => card('fj2-d' + i, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
+    wp.hand = [card('fj2-h', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    wp.equip[EquipSlot.WEAPON] = card('fj2-w', 'qinggang_sword', CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    const fj2 = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'wangping_feijun', cardIds: ['fj2-h', 'fj2-w'], targetIndices: [0] } as any)
+    check('飞军：可弃置装备区的牌（任意张牌）',
+        !(fj2 && 'error' in fj2) && !wp.equip[EquipSlot.WEAPON] && wp.hand.length === 2,
+        `${fj2}/${wp.hand.length}/${!!wp.equip[EquipSlot.WEAPON]}`)
+}
+
+{
     // 兵略（王平）：一次性弃置恰好体力值张同名牌后可选目标造成1点伤害
     const s = build(['wangping', 'sunquan', 'zhenji'], ['caocao', 'huatuo', 'guojia'], 1507)
     const wp = s.generals[3]
@@ -2408,7 +2424,7 @@ console.log('[技能实现：关银屏体力 / 界马谡散谣]')
         masuDef.name === '界马谡' && getGeneralById('masu') === undefined)
     check('界马谡：加入乱斗池，散谣文本按新口径',
         BRAWL_POOL_IDS.includes('masu_jie') && !BRAWL_POOL_IDS.includes('masu')
-        && getSkillDefById('masu_sanyao')!.description.includes('弃置任意张牌')
+        && getSkillDefById('masu_sanyao')!.description.includes('弃置若干张牌')
         && getSkillDefById('masu_sanyao')!.description.includes('体力值最大'),
         getSkillDefById('masu_sanyao')!.description)
 }

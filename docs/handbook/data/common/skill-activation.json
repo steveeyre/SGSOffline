@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "24fd7698f99f56dff91502c051e225e6c6ba535e6fff37578d051c79a7c3da7c",
+  "sourceHash": "1866cbbd0268becc3a7c65f6f2be63e3e19786f1b3c7da1326dcbe61f78ff828",
   "id": "skill-activation",
   "title": "技能发动与代价",
   "summary": "技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。",
@@ -1083,9 +1083,14 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_shen",
@@ -1336,6 +1341,11 @@
       "id": "wangbi",
       "name": "王必",
       "file": "wangbi"
+    },
+    {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
     },
     {
       "id": "wangchang_zu",
@@ -1943,6 +1953,11 @@
       "file": "zhangsong_jie"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxingcai",
       "name": "张星彩",
       "file": "zhangxingcai"
@@ -2432,7 +2447,8 @@
     "pangde",
     "pangdegong",
     "panghong",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_shen",
     "pangtong_sp",
     "panjun",
@@ -2483,6 +2499,7 @@
     "tianfeng_shi",
     "wangai",
     "wangbi",
+    "wangcan",
     "wangchang_zu",
     "wangchen_zu",
     "wangguang_zu",
@@ -2604,6 +2621,7 @@
     "zhangrang_xing",
     "zhangren",
     "zhangsong_jie",
+    "zhangte",
     "zhangxingcai",
     "zhangxiu",
     "zhangxiu_mou",

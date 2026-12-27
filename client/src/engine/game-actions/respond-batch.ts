@@ -19,7 +19,7 @@ import { randomInt } from '../rng'
 import { applyCardNullifiedHooks, applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
-import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
+import { anranCardBlocked, clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './weizi-skills'
 import { applyMengmoSwap } from './mengmo-swap'
@@ -28,6 +28,7 @@ import { maybeZhangliaoMouTuxi } from './zhangliao-mou-skills'
 import { runCardGainHooks, runHandIncreaseHooks } from './card-gain-hooks'
 import { handleDodgeResponse, handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate, startAocaiPanel } from './dodge-response'
 import { noteExpansionCardUsed } from './expansion-cards'
+import { runResponseCardUseHooks } from './response-card-use-hooks'
 
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, IntentUseSkill, isSpireVariant } from 'sgsoffline-shared'
 
@@ -226,6 +227,8 @@ function noteNegateCardUse(state: GameState, general: GeneralInstance, card?: Ca
             virtual: true,
         }
     noteExpansionCardUsed(state, general, played, [], undefined, false)
+    // 无懈可击属于使用牌：百出等「使用牌后」技能同样触发
+    runResponseCardUseHooks(state, general, played)
 }
 
 function noteNegateFx(state: GameState, generalIndex: number, counter: boolean): void {
@@ -375,11 +378,10 @@ export function handleNegateRespondImpl(
         addLog(state, nw.isCurrentlyNegated
             ? `【无懈可击】抵消了【${trickName}】对【${nw.trickTargetName}】的效果`
             : `【无懈可击】被反制，【${trickName}】继续生效`)
-        // 承启②：此牌的牌名字数等于 X 时，令一名角色摸一张牌（与主动发动一致，简化为自己摸）
+        // 承启②：此牌的牌名字数等于 X 时，由发动者选择一名角色摸一张牌（与主动发动一致）
+        // 无懈窗口未关闭时不能直接排选目标询问（会被“等待无懈可击结算”拒掉），记在窗口上待结算完再问
         if (need === x) {
-            const drawn = drawForGeneral(state, general, 1)
-            general.hand.push(...drawn)
-            addLog(state, `【${getGeneralName(general)}】【承启】此牌牌名字数等于 X，${getGeneralName(general)}摸一张牌`)
+            nw.zhongyao_zu_chengqi_negate_drawOwner = data.generalIndex
         }
         noteNegateCardUse(state, general, picked.cards[0])
         applyNegateResolvedHooks(state, general)
@@ -449,6 +451,7 @@ export function handleNegateRespondImpl(
         const cardIdx = general.hand.findIndex(c => c.id === data.cardId)
         if (cardIdx === -1) return { error: '手牌中没有此牌' }
         const card = general.hand[cardIdx]
+        if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
         if (!nw.isCurrentlyNegated && chizhangBlocksCard(state, nw.trickCardId, general, card)) {
             return { error: '【鸱张】：不能使用或打出该颜色的牌响应此牌' }
         }
@@ -492,6 +495,7 @@ export function handleNegateRespondImpl(
         const cardIdx = general.hand.findIndex(c => c.id === data.cardId)
         if (cardIdx === -1) return { error: '手牌中没有此牌' }
         const card = general.hand[cardIdx]
+        if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
         // 伏骑（麹义）：与你距离为1的角色不能打出【无懈可击】
         if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) {
             return { error: '【伏骑】：你不能响应此牌' }
@@ -1351,9 +1355,8 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
     } = a
     const isJieRende = hasSkill(general, 'liubei_jie_rende')
     if (!hasSkill(general, 'liubei_rende') && !isJieRende) return { error: '你没有此技能' }
-    // 口径：描述写「任意张手牌」= 至少 0 张，写「若干张手牌」= 至少 1 张。
-    // 基础刘备是「任意张手牌」允许给 0 张；界刘备是「若干张手牌」必须至少给 1 张。
-    if (isJieRende && cardIds.length === 0) return { error: '请选择要给出的手牌' }
+    // 口径：描述写「若干张手牌」= 至少 1 张（基础刘备与界刘备均已规范为「若干张手牌」）。
+    if (cardIds.length === 0) return { error: '请选择要给出的手牌' }
     if (targets.length !== 1) return { error: '请选择1名其他角色' }
     const target = targets[0]
     if (target === general) return { error: '不能给自己' }

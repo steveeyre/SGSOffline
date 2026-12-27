@@ -867,7 +867,7 @@ export function maybeShanduanPhase(
             skillId,
             skillName: '善断',
             description: prompt,
-            options: choices.map((v, i) => ({ action: `v${i}`, label: `数值 ${v}` })),
+            options: choices.map((v, i) => ({ action: `v${i}`, amount: v, label: `数值 ${v}` })),
             zhouchu_shanduan_choices: choices,
             skipAction,
             mandatory: true,
@@ -938,7 +938,6 @@ export function triggerJueTu(state: GameState, general: GeneralInstance): boolea
     if (!general.alive || !hasSkill(general, 'yangzhong_zu_juetu')) return false
     if (general.jueTuTurn === state.turnSerial) return false
     general.jueTuTurn = state.turnSerial
-    if (general.hand.length === 0) return false
     const jueTuSuits = new Set(general.hand.map(c => String(c.suit)))
     // 每种花色本来就只有一张：没有可弃的余牌，直接进入「令一名角色弃置一张手牌」
     if (jueTuSuits.size === general.hand.length) {
@@ -1068,7 +1067,7 @@ function jieliMaxNameLengthOf(general: GeneralInstance): number {
 export function triggerJieliEnd(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'zhongyao_zu_jieli')) return
     const y = jieliMaxNameLengthOf(general)
-    if (y <= 0 || state.deck.length === 0) return
+    if (y <= 0) return
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g }) => g.alive && g.hand.length > 0)

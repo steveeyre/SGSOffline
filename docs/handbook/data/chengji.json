@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ef72d2169a39005a059f76a1c4555a665b2c901e28892673293b0a86238af605",
+  "sourceHash": "8521330cfe9c21e34bd42a0e07ffd136730284ae20bda18c9065172c57ccfc6d",
   "group": {
     "id": "chengji",
     "name": "成济",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "126fa0a75fdcdfb6e201d125f68a544660244f3d443636e983b49f32094dd762",
+      "sourceHash": "c5ecc14d344e49bf8f09d145354514a7517d0feb5a3e4542e9d0d75967299bd0",
       "general": {
         "id": "chengji",
         "name": "成济",
@@ -38,7 +38,7 @@
         {
           "id": "chengji_tousui",
           "name": "透髓",
-          "description": "你可以将任意张牌置于牌堆底，视为使用一张需要等量张【闪】才能抵消的【杀】。",
+          "description": "你可以将若干张牌置于牌堆底，视为使用一张需要等量张【闪】才能抵消的【杀】。",
           "type": "active",
           "trigger": "active",
           "commanderOnly": false,
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 4,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": true,
             "implFiles": [
               {
@@ -75,6 +75,10 @@
               {
                 "file": "checks/engine/_checks-skills-4.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-buttons-check.ts",
@@ -235,7 +239,7 @@
           "trigger": "active",
           "commanderOnly": false,
           "descriptions": [
-            "你可以将任意张牌置于牌堆底，视为使用一张需要等量张【闪】才能抵消的【杀】。"
+            "你可以将若干张牌置于牌堆底，视为使用一张需要等量张【闪】才能抵消的【杀】。"
           ],
           "owners": [
             {
@@ -248,7 +252,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 4,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": true,
             "implFiles": [
               {
@@ -274,6 +278,10 @@
               {
                 "file": "checks/engine/_checks-skills-4.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-buttons-check.ts",

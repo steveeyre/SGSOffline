@@ -239,19 +239,6 @@
     text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
 }
 
-.mvp-score {
-    font-family: var(--font-ui);
-    font-size: var(--text-12);
-    color: rgba(240, 224, 188, 0.72);
-    white-space: nowrap;
-}
-
-.mvp-score b {
-    font-size: var(--text-20);
-    color: var(--gold-300);
-    margin-left: 2px;
-}
-
 .mvp-chips {
     display: flex;
     flex-wrap: wrap;

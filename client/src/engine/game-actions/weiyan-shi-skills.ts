@@ -169,9 +169,9 @@ export function handleZhuangshiAsk(
 
 function askZhuangshiHp(state: GameState, general: GeneralInstance): void {
     if (general.hp <= 0) return
-    const options = [] as Array<{ action: string; label: string }>
-    for (let n = 1; n <= general.hp; n++) options.push({ action: `lose${n}`, label: `失去${n}点体力` })
-    options.push({ action: 'lose0', label: '放弃' })
+    const options = [] as Array<{ action: string; label: string; amount?: number }>
+    for (let n = 1; n <= general.hp; n++) options.push({ action: `lose${n}`, amount: n, label: `失去${n}点体力` })
+    options.push({ action: 'lose0', amount: 0, label: '放弃' })
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),

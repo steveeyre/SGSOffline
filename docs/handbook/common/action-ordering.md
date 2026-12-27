@@ -3,7 +3,7 @@ schema: 3
 id: action-ordering
 title: 牌序与动作顺序
 status: auto-draft
-sourceHash: b8350374607722f0b1eae01230b7204539216f4f7ef3535f410878adbf0421eb
+sourceHash: 0a018d8fabec4aaf2e2d9aa97e90f5af5a9b8da41a549d7639a117022f6b432a
 ---
 
 # 通用操作逻辑：牌序与动作顺序
@@ -258,7 +258,8 @@ sourceHash: b8350374607722f0b1eae01230b7204539216f4f7ef3535f410878adbf0421eb
 - [糜竺（mizhu）](../generals/mizhu.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
 - [裴秀（peixiu）](../generals/peixiu.md)
@@ -311,6 +312,7 @@ sourceHash: b8350374607722f0b1eae01230b7204539216f4f7ef3535f410878adbf0421eb
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王皑（wangai）](../generals/wangai.md)
 - [王必（wangbi）](../generals/wangbi.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王昶（wangchang_zu）](../generals/wangchang_zu.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
@@ -443,6 +445,7 @@ sourceHash: b8350374607722f0b1eae01230b7204539216f4f7ef3535f410878adbf0421eb
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
 - [张任（zhangren）](../generals/zhangren.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)

@@ -3,14 +3,14 @@
  *
  * 口径与差异（与 generals.ts 的文本一一对应）：
  *
- * 联诛（吴匡）：出牌阶段内 1 / 3 / 5 三个数值各限一次。发动时先弹一个三选一的确认，
- *   选完之后把「手牌数调整至该值」（多则弃、少则摸），然后记下本回合的
- *   `wukuangTurn` 与「最中间的牌」id；本回合再发动会直接被拒——文本里的
- *   「本回合无法调整手牌」落成这一条。多出来的牌由 askPickCard 交给玩家挑，
- *   AI 走同一套询问。
+ * 联诛（吴匡）：出牌阶段内 1 / 3 / 5 三个数值各限一次（按当前出牌阶段记账，
+ *   换出牌阶段即可重新各用一次）。发动时先弹一个三选一的确认，选完之后把「手牌数
+ *   调整至该值」（多则弃、少则摸），然后记下本回合的 `wukuangTurn`（供客户端在本回合
+ *   禁用「整理手牌」）与「最中间的牌」id；同一档位本阶段再次选择会被拒，其它档位仍可继续。
+ *   多出来的牌由 askPickCard 交给玩家挑，AI 走同一套询问。
  *   「最中间的牌」= 调整完手牌后第 ⌊(n-1)/2⌋ 张（1 张就是它本身）。
- *   这张牌当【杀】使用时，card-play 里跳过攻击范围校验、也不占用本回合【杀】次数
- *   （两处补丁见 card-play.ts 的 `wukuangMiddleId` 判断）。
+ *   本回合内这张牌使用时不占本回合【杀】次数，也不受距离与【杀】次数上限限制
+ *   （统一由 base.ts 的 `wukuangMiddleNoLimit` 判定，结算 / 合法目标 / AI 候选 / 锦囊距离校验共用）。
  *
  * 空城（势诸葛亮）：用牌拦截钩子接管「伤害类牌指定他为目标」——先问势诸葛亮是否
  *   让伤害+1，答完再问使用者二选一：①此牌无效 ②不无效。选①把目标摘掉后重新
@@ -49,7 +49,7 @@ import { addLog, getActiveGeneral, isSlashLikeCard } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { clearCentralMark, getCentralCards, hasSkill, indexOfGeneral, recoverHp } from './base'
+import { clearCentralMark, currentPhaseKey, getCentralCards, hasSkill, indexOfGeneral, recoverHp } from './base'
 import { drawForGeneral, loseHp } from './damage';
 import { registerDamageHook } from './damage-hook-registry';
 import { registerCardUseInterceptHook } from './card-use-intercept'
@@ -121,19 +121,17 @@ registerSkillHandler(LIANZHU, (state, general) => {
     if (state.turnPhase !== TurnPhase.ACTION || getActiveGeneral(state) !== general) {
         return { error: '只能在你的出牌阶段发动' }
     }
-    if (general.wukuangTurn !== undefined && general.wukuangTurn === (state.turnSerial ?? 0)) {
-        return { error: '本回合已无法调整手牌' }
-    }
-    const used = general.wukuangUsed ?? []
+    const phaseKey = currentPhaseKey(state)
+    const used = general.wukuangUsedPhaseKey === phaseKey ? (general.wukuangUsed ?? []) : []
     const options = LIANZHU_SIZES.filter(n => !used.includes(n))
-        .map(n => ({ action: String(n), label: `调整至${n}张` }))
+        .map(n => ({ action: String(n), amount: n, label: `调整至${n}张` }))
     if (options.length === 0) return { error: '三个数值本阶段都调整过了' }
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: LIANZHU, skillName: '联诛',
-            description: '将手牌数调整至几？调整后本回合不能再调整手牌',
+            description: '将手牌数调整至几？调整后本回合无法整理手牌',
             options,
         },
     })
@@ -149,8 +147,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIANZHU, ((state, gen
     }
     const size = Number(action)
     if (!LIANZHU_SIZES.includes(size as 1 | 3 | 5)) return
-    const used = general.wukuangUsed ?? []
+    const phaseKey = currentPhaseKey(state)
+    const used = general.wukuangUsedPhaseKey === phaseKey ? (general.wukuangUsed ?? []) : []
     if (used.includes(size)) return
+    general.wukuangUsedPhaseKey = phaseKey
     general.wukuangUsed = [...used, size]
     general.wukuangTurn = state.turnSerial ?? 0
     const excess = general.hand.length - size

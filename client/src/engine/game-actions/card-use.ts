@@ -33,6 +33,8 @@ import {
 import { liubaOwnerIndex } from '../liuzhuan-predicates'
 import { wumouPay } from '../fanxin-predicates'
 import { maybeDouzhenIntercept, useDouzhenCard } from './liyixiejing-skills'
+import { isDamageCard } from './generals-shared'
+import { notifyRecast } from './recast-hooks'
 import { xiahuiBlocksCard } from './dongbai-skills'
 import { zhendiBlocks } from './caozhen-skills'
 import { juntunBlocks } from './dengai-sp-skills'
@@ -86,7 +88,16 @@ export function handleUseCardImpl(
         return { error: '手牌中没有此牌' }
     }
 
-    const card = general.hand[cardIdx]
+    let card = general.hand[cardIdx]
+    // 剑道①（王越）：伤害类锦囊牌均视为【决斗】
+    if (hasSkill(general, 'wangyue_jiandao') && card.category === CardCategory.TRICK
+        && card.trickType !== TrickType.DELAYED && isDamageCard(card)
+        && card.name !== TrickCardName.DUEL) {
+        const originalName = card.name
+        card = { ...card, name: TrickCardName.DUEL, trickType: TrickType.INSTANT }
+        addLog(state, `【${getGeneralName(general)}】【剑道】将${cardFullName(general.hand[cardIdx])}视为【决斗】使用`)
+        void originalName
+    }
     // 佐军（谋沮授）：被标记的牌直到其下个回合结束前不能使用
     if (card.zuojunTagged) return { error: '【佐军】：这些牌暂时不能使用' }
     // 革制（族陈群）：本回合只能使用指定类别的牌
@@ -398,7 +409,7 @@ export function handleUseCardImpl(
     }
 
     // 穆穆（孙鲁育）：本阶段不能使用【杀】
-    if (general.mumuNoSlashPhase && card.name === BasicCardName.ATTACK) {
+    if (general.mumuNoSlashPhase && isSlashLikeCard(card)) {
         return { error: '【穆穆】：本阶段不能使用或打出【杀】' }
     }
 
@@ -447,10 +458,9 @@ export function handleUseCardImpl(
         }
     }
 
-    // 拒战（严颜）：本回合不能对指定角色使用牌
-    if (general.forbiddenTargetIndex !== undefined
-        && general.forbiddenTargetTurn === state.activeGeneralIndex
-        && targets.some((t) => state.generals.indexOf(t) === general.forbiddenTargetIndex)) {
+    // 拒战（严颜）：本回合不能对指定角色使用牌（可同时有多个：同一回合多次发动累加）
+    if (general.forbiddenTargetTurn === state.activeGeneralIndex
+        && general.forbiddenTargetIndices?.some((idx) => targets.some((t) => state.generals.indexOf(t) === idx))) {
         return { error: '【拒战】：本回合不能对该角色使用牌' }
     }
 
@@ -597,6 +607,7 @@ export function handleUseCardImpl(
         noteDeckDraws(state, drawn, { cause: 'card' })
         general.hand.push(...drawn)
         addLog(state, `【${getGeneralName(general)}】重铸${cardFullName(card)}，摸了 1 张牌`)
+        notifyRecast(state, general, card)
         return
     }
 

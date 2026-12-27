@@ -77,8 +77,9 @@ const confirmTuxi: ResponseHandler = (state, general, pending, data) => {
         context: {
             skillId: `${TUXI}_pick`,
             skillName: '突袭',
-            description: '将本次获得的任意张牌置入弃牌堆（X 即置入弃牌堆的牌数）',
+            description: '将本次获得的若干张牌置入弃牌堆（至少一张；X 即置入弃牌堆的牌数）',
             count: ids.length,
+            minCount: 1,
             mode: 'discard',
             candidateCardIds: ids,
             zhangliao_mou_tuxi_gainIds: ids,
@@ -89,11 +90,15 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUXI, confirmTuxi)
 
 const pickTuxi: ResponseHandler = (state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, TUXI)
-    state.pendingResponseQueue.shift()
-    if (data.action === 'decline') return
+    if (data.action === 'decline') {
+        state.pendingResponseQueue.shift()
+        return
+    }
     const allowed = new Set(ctx.zhangliao_mou_tuxi_gainIds ?? [])
     const ids = [...new Set(data.cardIds ?? (data.cardId ? [data.cardId] : []))]
         .filter(id => allowed.has(id))
+    if (ids.length === 0) return { error: '请至少选择一张本次获得的牌置入弃牌堆' }
+    state.pendingResponseQueue.shift()
     const discarded: Card[] = []
     for (const id of ids) {
         const i = general.hand.findIndex(c => c.id === id)

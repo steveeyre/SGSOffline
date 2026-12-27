@@ -17,7 +17,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { check, finishChecks } from '../harness'
 import { readGamePageCss } from './_page-css'
+import { BasicCardName, CardCategory, CardSuit } from 'sgsoffline-shared'
 import { ACTIVE_SKILL_IDS, ACTIVE_SKILLS_FOR, panelSkillDefsOf } from '../../src/pages/game/skill-buttons'
+import { skillAnnotationOf } from '../../src/pages/game/skill-annotations'
 import { getGeneralById, skillBaseId } from '../../src/engine/generals'
 
 const root = process.cwd()
@@ -79,6 +81,40 @@ const MUST_HAVE_BUTTON: Array<[string, string]> = [
     ['gaoding', 'gaoding_pantan'],                  // 叛探（高定）
     ['caoxing', 'caoxing_liushi'],                  // 流矢（曹性）
     ['ruanyu', 'ruanyu_miaoxian'],                  // 妙弦②（阮瑀）
+    ['huoyi', 'huoyi_jifeng'],                      // 继锋（霍弋，锁定转化技也需可点按钮）
+    // 第四批：全量核对乱斗池出牌阶段主动技，补齐长期漏登记的按钮
+    ['wangchang_zu', 'wangchang_zu_kaiji'],
+    ['zhongyao_sp', 'zhongyao_sp_huomo'],
+    ['liuyong', 'liuyong_zhuning'],
+    ['heqi_shi', 'heqi_shi_shanxi'],
+    ['xunxu', 'xunxu_boqia'],
+    ['xuelingyun_sp', 'xuelingyun_sp_qiaozhi'],
+    ['zhugeguo_zu', 'zhugeguo_zu_fuyao'],
+    ['zhangrang', 'zhangrang_taoluan'],
+    ['liuyan', 'liuyan_tongjue'],
+    ['linglie', 'linglie_shouhu'],
+    ['zhangfei_sp', 'zhangfei_sp_xushi'],
+    ['wangmingshan_zu', 'wangmingshan_zu_shengmo'],
+    ['yanliang_xing', 'yanliang_xing_xiaojue'],
+    ['zhuzhi_sp', 'zhuzhi_sp_anguo'],
+    ['zhangrang_xing', 'zhangrang_xing_lingse'],
+    ['duyu_sp', 'duyu_sp_jianguo'],
+    ['sunshangxiang_xing', 'sunshangxiang_xing_guiji'],
+    ['simazhao', 'simazhao_qiantun'],
+    ['simazhao', 'simazhao_weisi'],
+    ['zhugejin_mou', 'zhugejin_mou_taozhou'],
+    ['renwan', 'renwan_juanji'],
+    ['panghong', 'panghong_pingzhi'],
+    ['caofang', 'caofang_zhaotu'],
+    ['caofang', 'caofang_jingju'],
+    ['gongsundu', 'gongsundu_anliao'],
+    ['xuncan_zu', 'xuncan_zu_fushen'],
+    ['caojie_jie', 'caojie_jie_huimin'],
+    ['chentai', 'chentai_jiuxian'],
+    ['zhangchangpu', 'zhangchangpu_yanjiao'],
+    ['liulanzhi', 'liulanzhi_xiangfu'],
+    ['huojun', 'huojun_jieyu'],                     // 竭御（霍峻，锁定转化技）
+    ['wolong_jie', 'wolong_jie_huoji'],             // 火计（界卧龙诸葛）
 ]
 
 const activeBlock = buttonsText.slice(
@@ -160,5 +196,89 @@ check(
     sameNameButtonAndTag.length === 0,
     sameNameButtonAndTag.join('；')
 )
+
+// 技能标注：把「已经用过哪些花色 / 类别」贴在技能上，供玩家参考
+{
+    const g = (extra: Record<string, unknown>) => extra as any
+    const dianzhan = skillAnnotationOf('xuncai_zu_dianzhan', g({ dianzhanSuits: [CardSuit.CLUB, CardSuit.HEART] }))
+    check('技能标注：点盏显示本轮已用花色（按 ♠♥♣♦ 排序）',
+        dianzhan?.short === '♥♣' && !!dianzhan.full.includes('本轮已使用过的花色'), `short=${dianzhan?.short}`)
+    check('技能标注：点盏尚未用过花色时不显示占位标注',
+        skillAnnotationOf('xuncai_zu_dianzhan', g({ dianzhanSuits: [] })) === undefined,
+        '空数组仍有标注')
+    const sankuang = skillAnnotationOf('xunchen_zu_sankuang',
+        g({ sankuangCategories: [CardCategory.EQUIPMENT, CardCategory.BASIC] }))
+    check('技能标注：三恇显示本轮已用类别',
+        sankuang?.short === '基·装' && !!sankuang.full.includes('基本牌') && !!sankuang.full.includes('装备牌'),
+        `short=${sankuang?.short}`)
+    const fenjian = skillAnnotationOf('chentai_zu_fenjian', g({ fenjianUsed: ['gt', 'lt'] }))
+    check('技能标注：奋剑显示本阶段已用比较项',
+        fenjian?.short === '＜·＞' && !!fenjian.full.includes('小于你') && !!fenjian.full.includes('大于你'),
+        `short=${fenjian?.short}`)
+    const xianzhu = skillAnnotationOf('zhanghe_shan_xianzhu', g({ xianzhuCategories: [CardCategory.TRICK] }))
+    check('技能标注：先著显示本阶段已用牌型',
+        xianzhu?.short === '锦' && !!xianzhu.full.includes('锦囊牌'), `short=${xianzhu?.short}`)
+    const zhendan = skillAnnotationOf('zhaoyun_shan_zhendan',
+        g({ basicUsedThisRound: [BasicCardName.PEACH, BasicCardName.ATTACK] }))
+    check('技能标注：镇胆显示本轮已用基本牌',
+        zhendan?.short === '桃·杀' && !!zhendan.full.includes('桃'), `short=${zhendan?.short}`)
+    const gezhi = skillAnnotationOf('chenqun_zu_gezhi',
+        g({ gezhiLockCategories: [CardCategory.BASIC, CardCategory.TRICK] }))
+    check('技能标注：革制显示本回合只能使用的类别',
+        gezhi?.short === '限基·锦' && !!gezhi.full.includes('只能使用'), `short=${gezhi?.short}`)
+
+    // 扩展：限次 / 已用花色 / 已用类别类技能
+    const shicai = skillAnnotationOf('xuyou_shicai',
+        g({ usedCardCategories: [CardCategory.TRICK, CardCategory.BASIC] }))
+    check('技能标注：恃才显示本回合已用牌的类别',
+        shicai?.short === '基·锦' && !!shicai.full.includes('恃才'), `short=${shicai?.short}`)
+    const dingpan = skillAnnotationOf('buzhi_dingpan', g({ usedCardCategories: [CardCategory.BASIC, CardCategory.EQUIPMENT] }))
+    check('技能标注：定叛显示本回合可发动次数',
+        dingpan?.short === '2次' && !!dingpan.full.includes('可发动 2 次'), `short=${dingpan?.short}`)
+    const taoluan = skillAnnotationOf('zhangrang_taoluan',
+        g({ taoluanNames: ['attack'], taoluanSuitsThisTurn: [CardSuit.HEART] }))
+    check('技能标注：滔乱显示本回合已用花色（悬停列出已声明牌名）',
+        taoluan?.short === '♥' && !!taoluan.full.includes('杀'), `short=${taoluan?.short}`)
+    const shixi = skillAnnotationOf('luyusheng_zu_shixi',
+        g({ shixiRecords: [{ suit: CardSuit.HEART, name: 'draw_two' }] }))
+    check('技能标注：拾昔显示已记录花色与牌名',
+        shixi?.short === '♥' && !!shixi.full.includes('无中生有'), `short=${shixi?.short}`)
+    const mingdian = skillAnnotationOf('chenqun_zu_mingdian',
+        g({ mingdianNamesThisRound: ['attack', 'dodge'] }))
+    check('技能标注：明典显示本轮已重铸牌名',
+        mingdian?.short === '杀·闪' && !!mingdian.full.includes('每轮每个牌名限一次'), `short=${mingdian?.short}`)
+    const zunjian = skillAnnotationOf('zhugejin_xing_zunjian', g({ zunjianSuitsThisPhase: [CardSuit.CLUB] }))
+    check('技能标注：尊谏显示本阶段已用花色',
+        zunjian?.short === '♣' && !!zunjian.full.includes('每种花色限一次'), `short=${zunjian?.short}`)
+    const jianzhuan = skillAnnotationOf('caoshuang_mou_jianzhuan',
+        g({ jianzhuanUsedOptions: [3, 1], jianzhuanRemovedOptions: [4] }))
+    check('技能标注：渐专显示本阶段已用与剩余选项',
+        jianzhuan?.short === '已1·3' && !!jianzhuan.full.includes('剩余可选项：2'), `short=${jianzhuan?.short}`)
+    const danshou = skillAnnotationOf('zhuran_danshou', g({ danshouItems: [4, 2] }))
+    check('技能标注：胆守显示本阶段已执行选项',
+        danshou?.short === '已2·4' && !!danshou.full.includes('各摸两张牌'), `short=${danshou?.short}`)
+    const zhongyun = skillAnnotationOf('weiguan_zhongyun', g({ zhongyunHpUsed: true, zhongyunHandUsed: true }))
+    check('技能标注：忠允显示本回合已触发项',
+        zhongyun?.short === '已体·手' && !!zhongyun.full.includes('每回合每项限一次'), `short=${zhongyun?.short}`)
+    const jixiang = skillAnnotationOf('zhenji_shan_jixiang', g({ jixiangNamesThisTurn: ['peach'] }))
+    check('技能标注：济乡显示本回合已用牌名',
+        jixiang?.short === '桃' && !!jixiang.full.includes('回合内每种牌名限一次'), `short=${jixiang?.short}`)
+    const yuanlv = skillAnnotationOf('zhugeliang_shi_yuanlv', g({ yuanlvNamesThisRound: ['draw_two'] }))
+    check('技能标注：远虑显示本轮已获得牌名',
+        yuanlv?.short === '无中生有' && !!yuanlv.full.includes('每轮每种牌名限一次'), `short=${yuanlv?.short}`)
+    const shiji = skillAnnotationOf('zhoubuyi_shiji', g({ shijiNamesThisRound: ['duel'] }))
+    check('技能标注：十计显示本轮已声明牌名',
+        shiji?.short === '决斗' && !!shiji.full.includes('每轮每种牌名限一次'), `short=${shiji?.short}`)
+    const xiangfu = skillAnnotationOf('liulanzhi_xiangfu', g({ xiangfuUsedThisTurn: [4, 2] }))
+    check('技能标注：相赴显示本回合已发动项',
+        xiangfu?.short === '已酒·桃' && !!xiangfu.full.includes('每回合每项限一次'), `short=${xiangfu?.short}`)
+    const jianlou = skillAnnotationOf('wangjun_shan_jianlou',
+        g({ jianlouSubtypesThisTurn: ['plus_horse', 'weapon'] }))
+    check('技能标注：舰楼显示本回合已获得装备副类别',
+        jianlou?.short === '获武·+1' && !!jianlou.full.includes('每回合每个副类别限一次'), `short=${jianlou?.short}`)
+    const bixin = skillAnnotationOf('zhangzhi_bixin', g({ bixinDeclaredThisRound: [CardCategory.TRICK] }))
+    check('技能标注：笔心显示本轮已声明类别',
+        bixin?.short === '锦' && !!bixin.full.includes('每种类别限声明1次'), `short=${bixin?.short}`)
+}
 
 finishChecks('技能按钮表检查')

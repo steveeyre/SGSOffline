@@ -10,10 +10,11 @@ import { damageSeverity } from '../ai-damage'
 import { keepValue } from '../ai-keep-context'
 import { aoeSourceCard, canWeijing, fendiDodgeLimit, holdsLastHandForAoe, intentionalDamageDecline, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
+import { pickShengmoResponseCard, shengmoCanPrintBasic } from '../game-actions/shengmo-utils'
 import { armorIgnoredByHook } from '../game-actions/damage-hooks'
 import type { PendingContext } from '../pending-context'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
-import { CardCategory, CardSuit, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
 import type { Card, GameState, PendingResponse } from 'sgsoffline-shared'
 
 /** 闪响应（DODGE / AOE_DODGE）：留闪判断、八卦、转化闪与各技能的替代响应 */
@@ -216,6 +217,21 @@ export function respondDodgeOrAoe(
         traceCandidates.push({ key: declineKey, score: 45 })
         payload.action = 'xiaofan'
         return
+    }
+    // 瑰杰（田丰）：弃两张同色手牌 + 摸一张，视为打出【闪】—— 摸牌补回半张成本，优先于义烈
+    // 剩墨（族王明山）：需要使用基本牌时从本回合弃牌堆取牌，视为使用【闪】
+    {
+        const smSelf = state.generals[targetIndex]
+        if (smSelf && shengmoCanPrintBasic(state, smSelf, BasicCardName.DODGE)) {
+            const smCard = pickShengmoResponseCard(state, smSelf)
+            if (smCard) {
+                traceCandidates.push({ key: `${pending.type}:shengmo`, score: 74 })
+                traceCandidates.push({ key: declineKey, score: 45 })
+                payload.action = 'shengmo'
+                payload.cardId = smCard
+                return
+            }
+        }
     }
     // 瑰杰（田丰）：弃两张同色手牌 + 摸一张，视为打出【闪】—— 摸牌补回半张成本，优先于义烈
     const gjDodgeSelf = state.generals[targetIndex]

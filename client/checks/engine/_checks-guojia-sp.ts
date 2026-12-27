@@ -33,9 +33,10 @@ console.log('[SP郭嘉：先谋 / 论世 / ☆遗计；董和 / 志孙权文本]
         && chengfan.description.includes('从牌堆或弃牌堆获得X张'),
         chengfan?.description)
     const zhenxian = getSkillDefById('sunquan_zhi_zhenxian')
-    check('志孙权·镇舷：本阶段以此法重铸过的牌 / 上一张牌点数相差1',
-        !!zhenxian && zhenxian.description.includes('你本阶段以此法重铸过的牌点数相同')
-        && zhenxian.description.includes('你本阶段以此法重铸的上一张牌点数相差1'),
+    check('志孙权·镇舷：本阶段重铸过的牌 / 上一张牌点数相差1',
+        !!zhenxian && zhenxian.description.includes('你本阶段重铸过的牌点数相同')
+        && zhenxian.description.includes('你本阶段重铸的上一张牌点数相差1')
+        && zhenxian.description.includes('当你重铸一张牌时'),
         zhenxian?.description)
 }
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "75196713aaaf6df72b714584301696c799057706317531fb06ca858c200b52fd",
+  "sourceHash": "e8580f172cf4af71ad579a4e06bfe3fff91f1347ccc880180fd8499ff469cec7",
   "group": {
     "id": "simayi",
     "name": "司马懿 / 司马懿-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c480dcb1f7e6efc73b2b566ea10ad1beec9cafb96df5acc984fcebb780cb6be8",
+      "sourceHash": "76f75408094e4d1946426c6ae0e968b2b612b6cf346cc2b4fab7a9f4b815835c",
       "general": {
         "id": "simayi",
         "name": "司马懿",
@@ -168,7 +168,7 @@
       "generalRefs": {
         "implRefs": 30,
         "aiRefs": 2,
-        "checkRefs": 54,
+        "checkRefs": 55,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
@@ -237,6 +237,10 @@
           {
             "file": "checks/engine/_checks-engine-rules.ts",
             "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-preselect-four.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-simayi-shan.ts",
@@ -333,7 +337,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a9273b81aa3d1fc4e1fa27179ccfa08ae32348c8b4021e7d8d28461f34208671",
+      "sourceHash": "688b9b59aa1bb47392c13eb55a1133a05fbb7d34bc077263ba7752a932556942",
       "general": {
         "id": "simayi_jing",
         "name": "司马懿-竞",
@@ -433,7 +437,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 3,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -462,6 +466,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]
@@ -895,7 +903,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 3,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -924,6 +932,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]

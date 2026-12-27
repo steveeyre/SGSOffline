@@ -5,7 +5,7 @@
 
 
 import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, IntentUseSkill, IntentRespond, CardCategory, EquipmentCardName, SkillType, SkillTrigger, isSpireVariant } from 'sgsoffline-shared'
-import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard, noteArmorNullify } from '../game-state'
+import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard, noteArmorNullify, zhangteHasMostCategory } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, isSlashCard, suitSymbol, valueName } from '../card-utils'
 import '../card-name-length'
@@ -28,7 +28,7 @@ import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect, type TrickEffectExtra } from '../negate'
 import { applyCardNullifiedHooks, applyCardTargetedHooks, applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, taoqianYixiangBlocksCard, markWineUsed } from './base'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, taoqianYixiangBlocksCard, markWineUsed } from './base'
 import { fenshiExtraAllowed } from './fenshi-predicates'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { slashUseConversionFor } from './legal-gates'
@@ -54,6 +54,8 @@ import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './xujing-sp-
 import { armorDisabledByWuqian } from './lvbu-shen-skills'
 import { maybeHanyong, maybeQiaoduiIncoming, maybeQiaoduiOnUse } from './wutugu-skills'
 import { runCardDeclaredHooks, runCardUsedHooks, runSlashTargetsHooks } from './card-used-hooks'
+import { registerResponseCardUseHook } from './response-card-use-hooks'
+import { setDeferredDianzhanHandler, setDeferredSankuangHandler, stashDeferredDianzhan, stashDeferredSankuang } from './deferred-dianzhan'
 import { noteCardUseTracked } from './card-use-tracker'
 import { maybeMiaoxianRedDraw } from './ruanyu-skills'
 import './skill-packs-load'
@@ -251,21 +253,21 @@ function triggerZhengrong(
 }
 
 
-/** 图射（刘焉）：使用非装备牌指定目标后，若你没有基本牌，可摸X张牌（X为此牌目标数） */
-function triggerTushe(
+/** 图射（刘焉，射读 yì）：使用非装备牌指定目标后，若你没有基本牌，可摸X张牌（X为此牌目标数） */
+function triggerTuyi(
     state: GameState,
     user: GeneralInstance,
     card: Card,
     targets: GeneralInstance[],
 ): void {
-    if (!user.alive || !hasSkill(user, 'liuyan_tushe')) return
+    if (!user.alive || !hasSkill(user, 'liuyan_tuyi')) return
     if (card.category === CardCategory.EQUIPMENT) return
     if (targets.length === 0) return
     if (user.hand.some(c => c.category === CardCategory.BASIC)) return
     const count = targets.filter(t => t.alive).length
     if (count <= 0) return
-    askSkill(state, user, 'liuyan_tushe', '图射',
-        `你没有基本牌：摸${count}张牌`, { liuyan_tushe_count: count })
+    askSkill(state, user, 'liuyan_tuyi', '图射',
+        `你没有基本牌：摸${count}张牌`, { liuyan_tuyi_count: count })
     addLog(state, `【${getGeneralName(user)}】可发动【图射】`)
 }
 
@@ -323,7 +325,8 @@ export function maybeQianxun(state: GameState, target: GeneralInstance): void {
 export function maybeQianya(state: GameState, target: GeneralInstance, fromSlash = false): void {
     if (fromSlash && target.generalId === 'sunqian_jie') return
     if (!hasSkill(target, 'sunqian_qianya')) return
-    if (target.hand.length === 0 && !Object.values(target.equip).some(Boolean)) return
+    const isJie = target.generalId === 'sunqian_jie'
+    if (target.hand.length === 0 && (isJie || !Object.values(target.equip).some(Boolean))) return
     const candidates = state.generals
         .map((g, idx) => ({ g, idx }))
         .filter(({ g }) => g.alive && g !== target)
@@ -336,8 +339,9 @@ export function maybeQianya(state: GameState, target: GeneralInstance, fromSlash
         context: {
             skillId: 'sunqian_qianya',
             skillName: '谦雅',
-            description: '将任意张牌交给一名其他角色',
+            description: isJie ? '将若干张手牌交给一名其他角色' : '将若干张牌交给一名其他角色',
             candidateIndices: candidates,
+            allowEquip: !isJie,
         },
     })
     addLog(state, `【${getGeneralName(target)}】可发动【谦雅】`)
@@ -506,7 +510,7 @@ function maybeZhouxuanDraw(state: GameState, general: GeneralInstance): void {
 
 /** 百出可记录的普通锦囊牌名池 */
 const BAICHU_TRICK_NAMES: string[] = [
-    TrickCardName.DRAW_TWO, TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
+    TrickCardName.NEGATE, TrickCardName.DRAW_TWO, TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
     TrickCardName.BARBARIANS, TrickCardName.ARROWS, TrickCardName.PEACH_GARDEN, TrickCardName.HARVEST,
     TrickCardName.BORROW_SWORD, TrickCardName.OVERINDULGENCE, TrickCardName.SUPPLY_SHORTAGE,
     TrickCardName.FIRE_ATTACK, TrickCardName.IRON_CHAIN,
@@ -525,6 +529,7 @@ const DAOJIE_DAMAGE_TRICKS: string[] = [
  */
 function maybeBaichu(state: GameState, general: GeneralInstance, card: Card): void {
     if (!hasSkill(general, 'xunyou_zu_baichu')) return
+    if (card.suit === CardSuit.NONE) return
     // 本轮结束：清掉百出授予的【奇策】
     if (general.baichuQiceRound !== undefined && general.baichuQiceRound !== currentRound(state)) {
         general.acquiredSkills = (general.acquiredSkills ?? []).filter(s => s !== 'xunyou_zu_qice')
@@ -540,7 +545,7 @@ function maybeBaichu(state: GameState, general: GeneralInstance, card: Card): vo
             // 记录顺序按“现用现记”：先记手里已有的锦囊，其次无中生有/顺手等核心牌
             const inHand = pool.filter(n => general.hand.some(c => String(c.name) === n))
             const priority: string[] = [
-                TrickCardName.DRAW_TWO, TrickCardName.STEAL, TrickCardName.DISMANTLE,
+                TrickCardName.NEGATE, TrickCardName.DRAW_TWO, TrickCardName.STEAL, TrickCardName.DISMANTLE,
                 TrickCardName.IRON_CHAIN, TrickCardName.PEACH_GARDEN, TrickCardName.HARVEST,
                 TrickCardName.BORROW_SWORD, TrickCardName.SUPPLY_SHORTAGE,
                 TrickCardName.OVERINDULGENCE, TrickCardName.DUEL,
@@ -577,31 +582,141 @@ function maybeBaichu(state: GameState, general: GeneralInstance, card: Card): vo
  * 蹈节（族荀攸 / 族荀采 / 族荀谌）：锁定技，每回合第一次使用非伤害普通锦囊牌结算结束后，
  * 选择失去1点体力或失去一个锁定技，然后令一名同族角色获得此牌。
  */
-function maybeDaojie(state: GameState, general: GeneralInstance, card: Card): void {
+function maybeDaojie(state: GameState, general: GeneralInstance, card: Card): boolean {
     const daoJieSkill = (getGeneralById(general.generalId)?.skills ?? [])
         .find(s => s.id.endsWith('_daojie') && hasSkill(general, s.id))
-    if (!daoJieSkill) return
-    if (card.category !== CardCategory.TRICK || card.trickType !== TrickType.INSTANT) return
-    if (DAOJIE_DAMAGE_TRICKS.includes(String(card.name))) return
-    if (general.daojieTurn === state.turnSerial) return
+    if (!daoJieSkill) return false
+    if (card.category !== CardCategory.TRICK || card.trickType !== TrickType.INSTANT) return false
+    if (DAOJIE_DAMAGE_TRICKS.includes(String(card.name))) return false
+    if (general.daojieTurn === state.turnSerial) return false
     general.daojieTurn = state.turnSerial
     const lockedSkills = (getGeneralById(general.generalId)?.skills ?? [])
         .filter(s => s.type === SkillType.LOCKED
             && !(general.lostSkills ?? []).some(id => skillMatches(general.generalId, id, s.id)))
-    // 蹈节是宗族技：优先放弃【蹈节】自身，而不是【百出】这类核心锁定技
+    // 蹈节是宗族技：默认选项优先放弃【蹈节】自身，而不是【百出】这类核心锁定技；
+    // 若还有其他锁定技（如【分钗】），也允许选择失去它们（如无女武将时丢掉【分钗】）。
     const daoJieSelf = lockedSkills.find(s => s.id === daoJieSkill.id)
     const otherLocked = lockedSkills.filter(s => s.id !== daoJieSkill.id)
-    const loseSkillTarget = daoJieSelf ?? otherLocked[0]
+    const defaultLoseSkill = daoJieSelf ?? otherLocked[0]
     const options = [{ action: 'loseHp', label: '失去1点体力' }]
-    if (loseSkillTarget) {
-        options.push({ action: 'loseSkill', label: `失去锁定技【${loseSkillTarget.name}】` })
+    if (defaultLoseSkill) {
+        options.push({ action: 'loseSkill', label: `失去锁定技【${defaultLoseSkill.name}】` })
     }
+    for (const s of lockedSkills) {
+        if (s === defaultLoseSkill) continue
+        options.push({ action: `loseSkill:${s.id}`, label: `失去锁定技【${s.name}】` })
+    }
+    const linkedIds = card.linkedCardIds?.length ? card.linkedCardIds : [card.id]
     askSkill(state, general, daoJieSkill.id, daoJieSkill.name,
         '选择一项（通常放弃【蹈节】或失去1点体力），然后令一名同族角色获得此牌',
-        { options, mandatory: true, daojieCardId: card.id, daojieLockedSkillId: loseSkillTarget?.id },
+        {
+            options, mandatory: true,
+            daojieCardId: linkedIds[0],
+            daojieCardIds: linkedIds,
+            daojieLockedSkillId: defaultLoseSkill?.id,
+        },
         false)
+    return true
 }
 
+/**
+ * 响应牌（出闪 / 濒死出桃酒 / 借刀挑衅乱武出杀 / 无懈可击）同样算使用牌。
+ * 这些路径不经过 dispatchCardUse，因此百出 / 点盏 / 三恇 / 蹈节都在这里补触发。
+ */
+registerResponseCardUseHook((state, general, card) => {
+    if (!general.alive) return
+    // 定安（族荀彧）：回合外的闪 / 桃 / 无懈同样属于「一个牌名的牌被使用」
+    maybeDinganNameUsed(state, card, [])
+    maybeBaichu(state, general, card)
+    const daoJieQueued = maybeDaojie(state, general, card)
+    if (daoJieQueued) {
+        stashDeferredDianzhan(state, general, card, [])
+        stashDeferredSankuang(state, general, card)
+    } else {
+        maybeDianzhan(state, general, card, [])
+        maybeSankuang(state, general, card)
+    }
+})
+
+
+/**
+ * 游戏规则中「目标为使用者自己」、但出牌时不需要玩家点选目标的牌：
+ * 装备牌、【桃】（出牌阶段）、【酒】（出牌阶段）、【毒】、【无中生有】、
+ * 【闪电】、【洞烛先机】、【树上开花】。
+ * 【闪】的目标是【杀】、【无懈可击】的目标是上一张锦囊牌，目标都不是角色，
+ * 不在此列，也不能把使用者当作唯一目标。
+ */
+function isImplicitSelfTargetCard(card: Card): boolean {
+    if (card.category === CardCategory.EQUIPMENT) return true
+    if (card.category === CardCategory.BASIC) {
+        return card.name === BasicCardName.PEACH
+            || card.name === BasicCardName.WINE
+            || card.name === BasicCardName.POISON
+    }
+    if (card.category === CardCategory.TRICK) {
+        return card.name === TrickCardName.DRAW_TWO
+            || card.name === TrickCardName.LIGHTNING
+            || card.name === TrickCardName.CANDLE
+            || card.name === TrickCardName.SHUSHANG
+    }
+    return false
+}
+
+/**
+ * 解析【点盏】「此牌的唯一目标」所需的实际角色目标：
+ * - 显式目标原样返回；
+ * - 自目标牌（装备 / 桃 / 酒 / 毒 / 无中生有 / 闪电等）为使用者自己；
+ * - 群体锦囊按规则展开名义目标，只剩一名合法目标时视为唯一目标
+ *   （如斗地主残局只剩一名其他角色时的【南蛮入侵】）。
+ * 【闪】/【无懈可击】目标为牌，保持空目标，不能误横置使用者。
+ */
+function resolvedDianzhanTargetIndices(
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+    targetIndices: number[],
+    aoeExclude: readonly number[] = [],
+): number[] {
+    if (targetIndices.length > 0) return targetIndices
+    const selfIdx = state.generals.indexOf(general)
+    if (isImplicitSelfTargetCard(card)) return selfIdx >= 0 ? [selfIdx] : []
+    if (card.category !== CardCategory.TRICK) return targetIndices
+    const isBlack = card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
+    const name = card.name
+    const result: number[] = []
+    if (name === TrickCardName.BARBARIANS || name === TrickCardName.ARROWS) {
+        for (let i = 0; i < state.generals.length; i++) {
+            const g = state.generals[i]
+            if (!g.alive || g === general || aoeExclude.includes(i)) continue
+            if (g.wenjiShadow || g.diaohuShadow) continue
+            if (g.jianEImmuneThisTurn === true) continue
+            if (isBlack && hasWeimu(g)) continue
+            result.push(i)
+        }
+        return result
+    }
+    if (name === TrickCardName.PEACH_GARDEN || name === TrickCardName.HARVEST) {
+        for (let i = 0; i < state.generals.length; i++) {
+            const g = state.generals[i]
+            if (!g.alive || aoeExclude.includes(i)) continue
+            if (g !== general && (g.wenjiShadow || g.diaohuShadow || g.jianEImmuneThisTurn === true)) continue
+            result.push(i)
+        }
+        return result
+    }
+    if (name === TrickCardName.YIYI_DAILAO) {
+        for (let i = 0; i < state.generals.length; i++) {
+            const g = state.generals[i]
+            if (!g.alive || g.faction !== general.faction || aoeExclude.includes(i)) continue
+            if (g.wenjiShadow || g.diaohuShadow) continue
+            if (g !== general && g.jianEImmuneThisTurn === true) continue
+            if (g !== general && isBlack && hasWeimu(g)) continue
+            result.push(i)
+        }
+        return result
+    }
+    return targetIndices
+}
 
 /** 点盏（族荀采）：每轮首次使用一种花色的牌后，横置其唯一目标并重铸该花色手牌 */
 function maybeDianzhan(state: GameState, general: GeneralInstance, card: Card, targetIndices: number[]): void {
@@ -616,11 +731,11 @@ function maybeDianzhan(state: GameState, general: GeneralInstance, card: Card, t
     if (suits.includes(card.suit)) return
     general.dianzhanSuits = [...suits, card.suit]
     const name = getGeneralName(general)
-    // ①横置此牌的唯一目标（没有唯一目标时该项无法执行，后续也不额外摸牌）
+    // ①横置此牌的唯一目标（没有唯一目标或目标已横置时该项无法执行，后续也不额外摸牌）
     let chainedTarget = false
     if (targetIndices.length === 1) {
         const only = state.generals[targetIndices[0]]
-        if (only?.alive) {
+        if (only?.alive && !only.chained) {
             chainedTarget = true
             chainGeneral(state, only, '点盏')
         }
@@ -633,15 +748,20 @@ function maybeDianzhan(state: GameState, general: GeneralInstance, card: Card, t
         const drawn = drawForGeneral(state, general, recast.length)
         general.hand.push(...drawn)
     }
+    const recastNames = recast.map(cardFullName).join('、')
     addLog(state, `【${name}】【点盏】本轮首次使用${suitSymbol(card.suit)}花色牌，` +
-        `${chainedTarget ? '横置其唯一目标' : '无唯一目标'}，重铸${recast.length}张手牌`)
-    // ③两项均执行后摸一张
-    if (chainedTarget) {
+        `${chainedTarget ? '横置其唯一目标' : '未横置新目标'}，` +
+        `重铸${recast.length}张手牌${recastNames ? `：${recastNames}` : ''}`)
+    // ③两项均执行后摸一张：目标原本已横置、或没有同花色手牌可重铸，都不算执行
+    if (chainedTarget && recast.length > 0) {
         const bonus = drawForGeneral(state, general, 1)
         general.hand.push(...bonus)
         addLog(state, `【${name}】【点盏】执行完所有项，摸${bonus.length}张牌`)
     }
 }
+
+setDeferredDianzhanHandler(maybeDianzhan)
+setDeferredSankuangHandler(maybeSankuang)
 
 
 /** 三恇（族荀谌）：每轮首次使用一种类别的牌后，令一名其他角色交牌并获得此牌 */
@@ -857,13 +977,16 @@ export function dispatchCardUse(
     // 结算前队列长度：卡片自身产生的询问都排在它之后，
     // “指定目标后”的技能（佐定）要插回这里，先于牌的结算询问
     const queueBase = state.pendingResponseQueue.length
+    // 群体锦囊结算会清空 general.aoeExclude；先留快照，供点盏判定群体锦囊的真实目标
+    const aoeExcludeBeforeResolve = [...(general.aoeExclude ?? [])]
     // 蒺藜（沙摩柯）按“使用这张牌时”的攻击范围判断第 X 张：装备牌结算后武器已经换掉，
     // 若那时再取范围，装备麒麟弓（范围5）这类牌会把自己这次触发算到新范围上
     const attackRangeBeforeUse = generalAttackRange(state, general)
     // 中流（族王凌）：「此牌不为同族角色的手牌」指的是这次用牌没有消耗同族角色的手牌，
     // 驳龙等视为使用的虚拟牌不满足，因此在这里按实体牌是否还在同族手牌里判定
-    const usedFromClanHand = state.generals.some((g) => g.alive && sameClan(g, general)
-        && g.hand.some((c) => c.id === card.id))
+    const usedFromClanHand = !extra?.__usedFromNonHand
+        && state.generals.some((g) => g.alive && sameClan(g, general)
+            && g.hand.some((c) => c.id === card.id))
     // 藏拙（界卧龙诸葛）：其他角色使用记录的牌名时，令此牌无效
     if (maybeCangzhuoNullify(state, general, card)) return
     // 摧破 / 分敌：使用牌时（伤害结算前）
@@ -872,7 +995,7 @@ export function dispatchCardUse(
     maybeLiujinQixinUse(state, general, card)
     maybeZhongyuZhidui(state, general, card)
     // 铭戒（族王允）：使用牌可以额外选择被标记的角色为目标
-    maybeMingjieExtraTarget(state, general, targets)
+    maybeMingjieExtraTarget(state, general, targets, card)
     // 芳踪（花鬘）：伤害类牌不能指定攻击范围内（含己）的角色，结算层与候选层同一判据
     const fangzongBlock = findFangzongBlock(state, general, card, targets)
     if (fangzongBlock) return { error: fangzongBlock }
@@ -1060,7 +1183,7 @@ export function dispatchCardUse(
     // 征荣（毌丘俭）：使用伤害牌指定目标后，可将一名目标的一张牌置于武将牌上
     triggerZhengrong(state, general, card, targets)
     // 图射（刘焉）：使用非装备牌指定目标后，若没有基本牌，可摸X张牌
-    triggerTushe(state, general, card, targets)
+    triggerTuyi(state, general, card, targets)
     // 渐专（谋曹爽）：出牌阶段使用牌时，选择一项执行
     maybeJianzhuan(state, general)
     // 覆斗（谋曹爽）：指定唯一目标后，按颜色与其是否伤害过你结算
@@ -1115,7 +1238,7 @@ export function dispatchCardUse(
     // 祈禳（诸葛果）：多选目标的效果只作用于这一张牌
     if (card.zhugeguoQirangExtraTarget) card.zhugeguoQirangExtraTarget = false
     // 使用牌结算结束后的技能触发
-    triggerUseCardResolvedHooks(state, general, card, targets.map(t => state.generals.indexOf(t)))
+    triggerUseCardResolvedHooks(state, general, card, targets.map(t => state.generals.indexOf(t)), aoeExcludeBeforeResolve)
     // 飏驹（闪马超）：本回合每对其他角色使用一张牌，与其他角色的距离 -1
     noteYangjuCardUse(state, general, targets)
     // 筑围（闪陆抗）：其他角色使用牌指定多个目标后，可移动场上一张装备牌
@@ -1238,6 +1361,7 @@ export function triggerUseCardResolvedHooks(
     general: GeneralInstance,
     card: Card,
     targetIndices: number[] = [],
+    aoeExclude: readonly number[] = [],
 ): void {
     const selfIdx = state.generals.indexOf(general)
     const isActive = state.activeGeneralIndex === selfIdx
@@ -1292,10 +1416,19 @@ export function triggerUseCardResolvedHooks(
     maybeZhouxuanDraw(state, general)
     // 百出 / 蹈节（族荀攸 / 族荀采 / 族荀谌）：使用牌结算结束后
     maybeBaichu(state, general, card)
-    maybeDaojie(state, general, card)
+    const daoJieQueued = maybeDaojie(state, general, card)
+    // 目标为使用者自己 / 群体展开后只剩一名目标的牌，按实际目标传给点盏；
+    // 群体锦囊例如斗地主残局只剩一名其他角色时的【南蛮入侵】应视为唯一目标。
+    const dianzhanTargetIndices = resolvedDianzhanTargetIndices(state, general, card, targetIndices, aoeExclude)
     // 点盏（族荀采）/ 三恇（族荀谌）：每轮首次使用一种花色 / 类别的牌后
-    maybeDianzhan(state, general, card, targetIndices)
-    maybeSankuang(state, general, card)
+    // 蹈节先把牌收回手牌再点盏：若本轮首次锦囊触发蹈节，点盏延后到蹈节发牌后补算
+    if (daoJieQueued) {
+        stashDeferredDianzhan(state, general, card, dianzhanTargetIndices)
+        stashDeferredSankuang(state, general, card)
+    } else {
+        maybeDianzhan(state, general, card, dianzhanTargetIndices)
+        maybeSankuang(state, general, card)
+    }
     // 极略·集智（神司马懿）：使用非转化锦囊牌后可移去1枚“忍”摸一张牌
     maybeJilueJizhi(state, general, card)
     // 权道（神孙权）：使用【杀】或普通锦囊牌时，将手牌中两者数量弃至相同并摸一张牌
@@ -1446,6 +1579,10 @@ export function slashMaxTargets(state: GameState, general: GeneralInstance, card
     if (card.fuzhenTargets) maxTargets = Math.max(maxTargets, card.fuzhenTargets.length)
     // 帼武③（吕玲绮）：本阶段使用【杀】可多指定至多两个目标
     if ((general.lvlingqiGuowuExtraTargets ?? 0) > 0) maxTargets += general.lvlingqiGuowuExtraTargets!
+    // 缮垣（张特）：手牌中装备牌最多时，使用基本/普通锦囊牌可指定攻击范围内所有角色为目标
+    if (card.category !== CardCategory.EQUIPMENT && zhangteHasMostCategory(general, CardCategory.EQUIPMENT)) {
+        maxTargets = Math.max(maxTargets, state.generals.filter(g => g.alive && g !== general).length)
+    }
     return maxTargets
 }
 
@@ -1481,6 +1618,7 @@ export function handleSlashUse(
     const maxAttacks = slashQuotaThisTurn(state, general)
 
     if (general.cannotSlashTurn) return { error: '【天义】：本回合不能使用【杀】' }
+    if (general.mumuNoSlashPhase) return { error: '【穆穆】：本阶段不能使用或打出【杀】' }
     // 成略（许攸）：与弃置牌同花色的牌不计入次数限制
     const chenglueFree = hasSkill(general, 'xuyou_chenglue')
         && (general.chenglueSuits ?? []).includes(card.suit)
@@ -1594,8 +1732,8 @@ export function handleSlashUse(
         const sunlubanExtra = card.sunlubanJieExtraTarget && targets.length > 1
             ? targets[targets.length - 1] : undefined
         for (const t of targets) {
-            // 联诛（吴匡）：「最中间的牌」无距离限制
-            if (general.wukuangMiddleId === card.id) continue
+            // 联诛（吴匡）：「最中间的牌」本回合无距离限制
+            if (wukuangMiddleNoLimit(state, general, card)) continue
             // 连环（界庞统）：额外增加的目标不受距离限制
             if ((card.lianhuanExtraTargets ?? []).includes(state.generals.indexOf(t))) continue
             // 谮毁（界孙鲁班）：选项2追加的目标不受攻击范围限制
@@ -1659,7 +1797,8 @@ export function handleSlashUse(
     // 「不计入次数限制」的【杀】同样不占次数：先出这种杀不会再吃掉常规的那一次
     state.slashUsedThisTurn = (state.slashUsedThisTurn ?? 0) + 1
     const slashCountedForLimit = !opts.skipAttackLimit && slashQuotaApplies(state, general)
-        && !ignoresQuota && !zsNoLimit && general.wukuangMiddleId !== card.id
+        && !ignoresQuota && !zsNoLimit
+        && !wukuangMiddleNoLimit(state, general, card)
     if (slashCountedForLimit) state.attackUsedThisTurn++
     card.attackCountedThisTurn = slashCountedForLimit
     markBasicUsed(general, String(card.name))
@@ -1843,12 +1982,28 @@ export function handleSlashUse(
 
         // 忠勇（周仓）在【杀】结算结束后触发（见 maybeZhongyong）
 
-        // 享乐（刘禅）：成为【杀】的目标后，使用者弃一张基本牌，否则此【杀】对其无效
+        // 享乐（刘禅）：成为【杀】的目标后，使用者选择一项：1.弃置一张基本牌；2.令此【杀】对其无效
         if (hasSkill(target, 'liushan_jie_xiangle')) {
-            const xlBasic = general.hand.find(c => c.category === CardCategory.BASIC)
-            if (xlBasic) {
-                removeCardFromHandOrEquip(state, general, xlBasic.id)
-                addLog(state, `【${getGeneralName(target)}】【享乐】：【${getGeneralName(general)}】弃置${cardFullName(xlBasic)}`)
+            const xlBasics = general.hand.filter(c => c.category === CardCategory.BASIC)
+            if (xlBasics.length > 0) {
+                // 需要使用者自己决定弃哪张基本牌（或放弃弃牌令此【杀】无效），不能替他自动挑第一张
+                state.pendingResponseQueue.push({
+                    type: ResponseType.SKILL_PICK_CARD,
+                    targetGeneralIndex: attackerIdx,
+                    context: {
+                        skillId: 'liushan_jie_xiangle_discard',
+                        skillName: '享乐',
+                        description: '弃置一张基本牌，否则此【杀】对你无效',
+                        count: 1,
+                        mode: 'discard',
+                        candidateCardIds: xlBasics.map(c => c.id),
+                        mandatory: false,
+                        liushan_jie_targetIndex: targetIdx,
+                        attackCard: card,
+                        attackCardId: card.id,
+                    },
+                })
+                addLog(state, `【${getGeneralName(target)}】【享乐】：【${getGeneralName(general)}】选择弃置一张基本牌或令此【杀】无效`)
             } else {
                 addLog(state, `【${getGeneralName(target)}】【享乐】：【${getGeneralName(general)}】没有基本牌可弃，此【杀】对其无效`)
                 noteSlashTargetResolved(state, card)
@@ -2005,7 +2160,10 @@ export function handleSlashUse(
 
         // 拒战（严颜）：阴 → 获得目标一张牌；阳 → 与其各摸一张牌（均由玩家选择发动）
         // 必须在【闪】之前询问：阳的效果是“成为杀的目标后”立刻各摸一张
-        if (hasSkill(general, 'yanyan_juzhan') && general.juzhanYang === false) {
+        // 界严颜的 yanyan_jie_juzhan 会被 skillMatches 归一到 yanyan_juzhan，旧严颜分支必须排除它，
+        // 否则界严颜会额外收到一条“（阳）/（阴）”转换技询问（实为两段常驻）。
+        if (hasSkill(general, 'yanyan_juzhan') && !hasSkill(general, 'yanyan_jie_juzhan')
+            && general.juzhanYang === false) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
@@ -2019,7 +2177,8 @@ export function handleSlashUse(
                 },
             })
             addLog(state, `【${getGeneralName(general)}】可发动【拒战】（阴）`)
-        } else if (hasSkill(target, 'yanyan_juzhan') && target.juzhanYang !== false) {
+        } else if (hasSkill(target, 'yanyan_juzhan') && !hasSkill(target, 'yanyan_jie_juzhan')
+            && target.juzhanYang !== false) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(target),
@@ -2203,6 +2362,14 @@ export function handleSlashUse(
         // 雌雄双股剑：标准版杀异性目标、加强版非黑色杀时可触发
         maybeDoubleSwords(state, attackerIdx, targetIdx, card)
 
+        // 享乐（界刘禅）的“弃基本牌 / 令杀无效”由使用者先决定，须排在该目标出【闪】询问之前
+        const xlPos = state.pendingResponseQueue.findIndex(p =>
+            pendingCtx(p).skillId === 'liushan_jie_xiangle_discard'
+            && pendingCtx(p).liushan_jie_targetIndex === targetIdx)
+        if (xlPos > 0) {
+            const [xl] = state.pendingResponseQueue.splice(xlPos, 1)
+            state.pendingResponseQueue.unshift(xl)
+        }
     }
 
     // 倾袭（界曹休）：使用【杀】时，由所有目标依次选择弃牌或伤害+1
@@ -2341,6 +2508,7 @@ export function handleWushengAttack(
     cardIdx: number,
     targets: GeneralInstance[]
 ): { error: string } | void {
+    if (general.mumuNoSlashPhase) return { error: '【穆穆】：本阶段不能使用或打出【杀】' }
     // 杀次数限制：与 handleSlashUse / AI 报价共用 base.slashQuota 这一份口径。
     // 之前这里自算一份，漏了 cannotSlashTurn / huaibingCount / yingMark，武圣杀的次数和
     // 其他路径的报价对不上。
@@ -2367,6 +2535,8 @@ export function handleWushengAttack(
         }
     }
     for (const t of targets) {
+        // 联诛（吴匡）：本回合最中间的牌使用无距离限制
+        if (wukuangMiddleNoLimit(state, general, card)) break
         // 武圣②（界关羽）：使用【杀】无距离限制
         if (hasSkill(general, 'guanyu_jie_wusheng')) break
         // 举策 / 倨傲：强制追加的施放者不受攻击范围限制

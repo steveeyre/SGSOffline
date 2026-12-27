@@ -2,7 +2,7 @@
 import type { ResponseHandler } from '../../skill-registry'
 import { registerSkillResponse } from '../../skill-registry'
 import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
-import { cardDisplayName, cardFullName } from '../../card-utils'
+import { cardDisplayName, cardFullName, isSlashCard } from '../../card-utils'
 import { addLog } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
@@ -23,6 +23,7 @@ import { handleUseCardImpl } from '../card-use'
 import { markBasicUsed, resolveJueweiRepeat, useVirtualSlash, virtualSlashTargetIndices } from '../card-play-tail'
 import { noteExpansionCardUsed } from '../expansion-cards'
 import { askPickCard, drawCardsForGeneral } from '../responses/shared'
+import { notifyRecast } from '../recast-hooks'
 import { BasicCardName, IntentUseCard, EquipSlot, TrickCardName, TrickType } from 'sgsoffline-shared'
 export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|caiwenji_sp_chenqing_discard': (state, general, pending, data) => {
@@ -355,8 +356,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const zrCard = state.discard.splice(zrDiscardIdx, 1)[0]
         general.hand.push(zrCard)
         const zrHandIdx = general.hand.length - 1
-        const zrIsSlash = zrCard.name === BasicCardName.ATTACK
-            || zrCard.name === BasicCardName.FIRE_SLASH || zrCard.name === BasicCardName.THUNDER_SLASH
+        const zrIsSlash = isSlashCard(zrCard)
         const zrSlashUsed = state.attackUsedThisTurn
         const zrLimitBefore = general.slashLimitDelta ?? 0
         if (zrIsSlash) general.slashLimitDelta = zrLimitBefore + 1
@@ -437,6 +437,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action === 'recast') {
             let recast = 0
+            const recastCards: Card[] = []
             for (const slot of Object.values(EquipSlot)) {
                 if (!general.equip[slot]) continue
                 const lost = clearEquipSlot(state, general, slot)
@@ -444,6 +445,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 state.discard.push(lost)
                 triggerXiaoji(state, general)
                 triggerNishou(state, general, lost)
+                recastCards.push(lost)
                 recast++
             }
             if (recast > 0) {
@@ -451,6 +453,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 general.hand.push(...drawn)
             }
             addLog(state, `【${getGeneralName(general)}】【追击】重铸${recast}张装备牌`)
+            for (const card of recastCards) notifyRecast(state, general, card)
             return
         }
         // 弃一张牌作为【追击】的代价：弃哪张由自己挑（原来按价值代挑）
@@ -719,25 +722,59 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const owner = state.generals[(ctx.wangling_zu_bolong_ownerIndex as number) ?? -1]
         if (!owner?.alive) return
         if (action === 'pay') {
+            // 选项二：目标交给王凌 X 张牌（X 为手牌数），然后目标视为对王凌使用【酒】（王凌获得酒加成）。
+            // 支付牌可以是手牌或装备区牌；X=0 或牌量不足时该选项不可用。
             const need = owner.hand.length
-            const cards = [...general.hand]
-                .sort((a, b) => cardKeepValue(a) - cardKeepValue(b))
-                .slice(0, need)
-            for (const c of cards) {
-                // 交给他人不是弃置：用 detach 版本，否则同一张牌会同时存在于弃牌堆和对方手牌
-                const removed = detachCardFromHandOrEquip(state, general, c.id)
-                if (!('error' in removed)) owner.hand.push(removed)
-            }
-            markWineUsed(state, general)
-            addLog(state, `【${getGeneralName(general)}】【驳龙】交给【${getGeneralName(owner)}】${cards.length}张牌，视为使用一张【酒】`)
+            const poolIds = [...general.hand, ...equipCardsOf(general)].map(c => c.id)
+            if (need <= 0 || poolIds.length < need) return
+            askPickCard(state, general, 'wangling_zu_bolong_pay', '驳龙',
+                `交给【${getGeneralName(owner)}】${need}张牌，然后视为对其使用【酒】`, {
+                count: need,
+                mode: 'give',
+                candidateCardIds: poolIds,
+                extra: {
+                    allowEquip: true, exactCount: true, mandatory: true,
+                    wangling_zu_bolong_ownerIndex: ctx.wangling_zu_bolong_ownerIndex,
+                },
+            })
             return
         }
+        if (action !== 'give') return
+        const poolIds = [...owner.hand, ...equipCardsOf(owner)].map(c => c.id)
+        if (poolIds.length === 0) return
         askPickCard(state, owner, 'wangling_zu_bolong_give', '驳龙', '交给其一张牌', {
             count: 1,
             mode: 'give',
-            candidateCardIds: owner.hand.map(c => c.id),
-            extra: { wangling_zu_bolong_targetIndex: state.generals.indexOf(general) },
+            candidateCardIds: poolIds,
+            extra: {
+                allowEquip: true, exactCount: true, mandatory: true,
+                wangling_zu_bolong_targetIndex: state.generals.indexOf(general),
+            },
         })
+        return
+    },
+
+    'SKILL_PICK_CARD|wangling_zu_bolong_pay': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        state.pendingResponseQueue.shift()
+        const action = data.action as string | undefined
+        if (action === 'decline') return
+        const ids = [...new Set((data.cardIds as string[] | undefined)
+            ?? (data.cardId ? [data.cardId as string] : []))]
+        const owner = state.generals[(ctx.wangling_zu_bolong_ownerIndex as number) ?? -1]
+        if (!owner?.alive) return
+        const need = owner.hand.length
+        if (need <= 0 || ids.length !== need) return { error: `需要交给对方${need}张牌` }
+        const moved: Card[] = []
+        for (const id of ids) {
+            const removed = detachCardFromHandOrEquip(state, general, id)
+            if ('error' in removed) return removed
+            moved.push(removed)
+        }
+        for (const c of moved) owner.hand.push(c)
+        // 酒的效果落在王凌身上（目标视为对王凌使用【酒】）；该虚拟酒不计使用次数，因此不写 wineUsedPhaseKey
+        owner.wineDrunk = true
+        addLog(state, `【${getGeneralName(general)}】【驳龙】交给【${getGeneralName(owner)}】${moved.length}张牌，视为对其使用一张【酒】`)
         return
     },
 
@@ -748,17 +785,32 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const target = state.generals[targetIdx]
         if (!target?.alive) return
         general.bolongPhaseKey = currentPhaseKey(state)
+        const ownerCards = [...general.hand, ...equipCardsOf(general)].length
+        const need = general.hand.length
+        const targetPool = [...target.hand, ...equipCardsOf(target)].length
+        const options: Array<{ action: string; label: string }> = []
+        if (ownerCards > 0) {
+            options.push({
+                action: 'give',
+                label: `交给【${getGeneralName(general)}】一张牌，然后其视为对你使用雷【杀】`,
+            })
+        }
+        if (need > 0 && targetPool >= need) {
+            options.push({
+                action: 'pay',
+                label: `交给【${getGeneralName(general)}】${need}张牌，然后你视为对其使用【酒】`,
+            })
+        }
+        if (options.length === 0) return
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: targetIdx,
             context: {
                 skillId: 'wangling_zu_bolong_choice',
                 skillName: '驳龙',
+                mandatory: true,
                 description: `【${getGeneralName(general)}】发动【驳龙】：选择一项`,
-                options: [
-                    { action: 'give', label: '令其交给你一张牌，然后其视为对你使用雷【杀】' },
-                    { action: 'pay', label: `交给他${general.hand.length}张牌，然后你视为对他使用【酒】` },
-                ],
+                options,
                 wangling_zu_bolong_ownerIndex: state.generals.indexOf(general),
             },
         })

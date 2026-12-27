@@ -90,6 +90,7 @@ function withNumberVariants(id: string): string[] {
 const SKILL_VOICE_ALIASES: Record<string, Array<{ base: string; prefixes?: string[] }>> = {
     zengling: [{ base: 'zenhui' }],
     wenkan: [{ base: 'wencan', prefixes: ['ny_tenth_'] }],
+    tuyi: [{ base: 'tushe' }], // 图射（刘焉，射读 yì）：QS 素材名按常见读音写作 tushe
 }
 
 export function skillVoiceCandidates(generalId: string, skillRef: string): string[] {

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b3363f636844c847d77ba0eaedec59143fe0e440b591bf89727a851278cf4037",
+  "sourceHash": "aeabbcbe840b50c753025b17ca03a691587d79ddcf9e27bb7921880a4eba9be4",
   "group": {
     "id": "sunquan_sp",
     "name": "SP孙权",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "07b0e80b7b8cbe4e9317b4f87fc28c717dd4a0faa342e70d03bc7980a1c98e45",
+      "sourceHash": "c4edde7bc62c169f9f164377f6e0bae2a28918e9dd1d6252f3561aad9eb56744",
       "general": {
         "id": "sunquan_sp",
         "name": "SP孙权",
@@ -131,7 +131,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 1,
-        "checkRefs": 11,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -159,6 +159,10 @@
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-3.ts",
             "count": 1
           },
           {

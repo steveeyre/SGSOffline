@@ -9,7 +9,7 @@
  * 各技能的后续结算通过 registerDelayedPindian 注册，避免这里反向引用技能模块。
  */
 import { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
-import { addLog } from '../game-state'
+import { addFx, addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 
 export type { DelayedPindianEntry, DelayedPindianHandler } from './delayed-pindian-hooks'
@@ -46,6 +46,13 @@ export function revealDelayedPindian(
     const oName = getGeneralName(state.generals[entry.opponentIndex])
     addLog(state, `【${entry.skillName}】公开拼点：${iName}（${iVal}）对【${oName}】（${oVal}），`
         + `${won ? `${iName}赢` : `${iName}没赢`}`)
+    addFx(state, {
+        kind: 'pindian',
+        actor: entry.initiatorIndex,
+        targets: [entry.opponentIndex],
+        pindianValues: [iVal, oVal],
+        pindianWon: won,
+    })
     getDelayedPindianHandler(skillId)?.(state, entry, won)
     return won
 }

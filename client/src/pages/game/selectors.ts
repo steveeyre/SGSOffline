@@ -10,7 +10,8 @@
  */
 import type { CSSProperties } from 'react'
 import { ResponseType, type Card, type EquipZone, type GeneralInstance, type PendingResponse } from 'sgsoffline-shared'
-import { CardCategory, CardSuit } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot } from 'sgsoffline-shared'
+import { isSlashName } from '../../engine/card-utils'
 import { getGeneralById } from '../../engine/generals'
 import { getHandLimit } from '../../engine/game-state'
 import { pendingCtx } from '../../engine/pending-context'
@@ -30,6 +31,87 @@ export function sortHandCards(hand: Card[], order: string[]): Card[] {
         if (rb === undefined) return -1
         return ra - rb
     })
+}
+
+/**
+ * 火攻弃牌阶段：只有与展示牌同花色的手牌可用。
+ * 返回应当匹配的花色；不是火攻弃牌阶段（或不是自己的待响应）返回 undefined。
+ */
+export function fireAttackDiscardSuitOf(
+    pending: PendingResponse | null | undefined,
+    pendingIsMine: boolean,
+): CardSuit | undefined {
+    if (!pendingIsMine || !pending || pending.type !== ResponseType.FIRE_ATTACK_SHOW) return undefined
+    const ctx = pendingCtx(pending)
+    if (ctx.stage !== 'discard') return undefined
+    return (ctx.shownCard as Card | undefined)?.suit
+}
+
+/** 手牌整理方式：类别 / 花色 / 点数；按钮上显示当前这一档 */
+export type HandSortMode = 'category' | 'suit' | 'rank'
+export const HAND_SORT_MODES: readonly HandSortMode[] = ['category', 'suit', 'rank']
+export const HAND_SORT_MODE_LABEL: Record<HandSortMode, string> = {
+    category: '类别',
+    suit: '花色',
+    rank: '点数',
+}
+export function nextHandSortMode(mode: HandSortMode): HandSortMode {
+    const at = HAND_SORT_MODES.indexOf(mode)
+    return HAND_SORT_MODES[(at + 1) % HAND_SORT_MODES.length]
+}
+
+const HAND_SUIT_ORDER: Record<string, number> = {
+    [CardSuit.SPADE]: 0,
+    [CardSuit.HEART]: 1,
+    [CardSuit.CLUB]: 2,
+    [CardSuit.DIAMOND]: 3,
+}
+function handSuitRank(card: Card): number {
+    return HAND_SUIT_ORDER[card.suit as string] ?? 9
+}
+function handValueRank(card: Card): number {
+    return Number(card.value ?? 0)
+}
+
+/**
+ * 手牌整理：三种方式循环使用，结果都写回引擎作为真实手牌顺序。
+ * - 类别：基本牌 → 锦囊牌 → 装备牌；基本牌内【闪】【桃】【酒】【杀】优先，同档保持原顺序。
+ * - 花色：♠ → ♥ → ♣ → ♦，同花色内点数从小到大。
+ * - 点数：A(1) → K(13) 从小到大，同点数按花色顺序稳定排列。
+ */
+export function arrangeHandCards(hand: Card[], mode: HandSortMode = 'category'): Card[] {
+    if (mode === 'rank') {
+        return hand
+            .map((card, index) => ({ card, index }))
+            .sort((a, b) => (handValueRank(a.card) - handValueRank(b.card))
+                || (handSuitRank(a.card) - handSuitRank(b.card))
+                || (a.index - b.index))
+            .map(entry => entry.card)
+    }
+    if (mode === 'suit') {
+        return hand
+            .map((card, index) => ({ card, index }))
+            .sort((a, b) => (handSuitRank(a.card) - handSuitRank(b.card))
+                || (handValueRank(a.card) - handValueRank(b.card))
+                || (a.index - b.index))
+            .map(entry => entry.card)
+    }
+    const rankOf = (card: Card): number => {
+        if (card.category === CardCategory.BASIC) {
+            if (card.name === BasicCardName.DODGE) return 0
+            if (card.name === BasicCardName.PEACH) return 1
+            if (card.name === BasicCardName.WINE) return 2
+            if (isSlashName(card.name)) return 3
+            return 4
+        }
+        if (card.category === CardCategory.TRICK) return 10
+        if (card.category === CardCategory.EQUIPMENT) return 20
+        return 30
+    }
+    return hand
+        .map((card, index) => ({ card, index, rank: rankOf(card) }))
+        .sort((a, b) => (a.rank - b.rank) || (a.index - b.index))
+        .map(entry => entry.card)
 }
 
 export interface HandCardMetrics {
@@ -120,13 +202,20 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     zhugeke_duwu: MANY,
     zumao_yinbing: MANY,
     chengji_tousui: MANY,
-    // 蛮王：置任意张手牌当“蛮”，张数决定结算前几项，必须能多选
+    // 蛮王（SP孟获）：弃任意张牌，张数决定结算前几项，必须能多选
+    menghuo_sp_manwang: MANY,
     menghuo_manwang: MANY,
     // 忠义（关羽）：先选若干己方角色，再交等量张牌，手牌与目标两侧都放开
     guanyu_zhongyi: MANY,
     zhongyao_zu_chengqi: MANY,
     tianfeng_shi_ganggeng: MANY,
     xuhuang_xing_zhiyan: MANY,
+    // 散谣（马谡）：弃若干张牌，对等量名体力最高角色造成伤害
+    masu_sanyao: MANY,
+    // 斩钉（族吴班）：将若干张牌当【杀】使用
+    wuban_zu_zhanding: MANY,
+    // 刃掣（谋祝融）：弃 X 张牌（X 为本回合弃牌堆【杀】数，至少 1）
+    zhurong_mou_renche: MANY,
     // 巧策要选若干张祭掉，不提供牌就是放弃
     xunyou_qice: NONE,
     xunyou_zu_qice: NONE,
@@ -136,7 +225,12 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     equip_zhangba_spear: TWO,
     guyong_shenxing: TWO,
     guyong_jie_shenxing: TWO,
+    huatuo_sp_miehai: TWO,
+    zhaoyun_shen_longhun: TWO,
+    huanjie_jianli: TWO,
     zhouchu_yilie: TWO,
+    // 驰阵（诸葛尚）：可以一次选三张牌转化（最后一张手牌时也可单选）
+    zhugeshan_chizhen: 3,
     // 颂词：目标手牌多于体力且目标是自己的时候要一次弃两张手牌，得能多选
     chenlin_songci: TWO,
     // 野破（刘繇）：「至少一张牌」当【桃】或【杀】，不限张数
@@ -148,6 +242,22 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     diaochan_shen_shenmei_his_pick: MANY,
     // 谗逆（SP严夫人）：交给一名其他角色任意张手牌
     yanfuren_sp_channi: MANY,
+    // 长标（界祝融）：将若干张手牌当一张无距离限制的【杀】使用
+    zhurong_changbiao: MANY,
+    // 断发（周舫）：弃置若干张黑色牌，然后摸等量张
+    zhoufang_duanfa: MANY,
+    // 飞军（王平）：弃置任意张牌（手牌或装备区）
+    wangping_feijun: MANY,
+    // 集军（族张梁）：弃置至少两张牌（手牌或装备区）并摸等量张
+    shu_zhangliang_jijun: MANY,
+    // 剑合（张华）：重铸至少两张同名牌或装备牌
+    zhanghua_jianhe: MANY,
+    // 明典（族陈群）：重铸若干张基本牌（每轮每个牌名限一次）
+    chenqun_zu_mingdian: MANY,
+    // 卸尾（管亥）：将两张手牌置于武将牌上
+    guanhai_xiewan: TWO,
+    // 据守（谋曹仁）：弃置至多两张牌（手牌或装备区）
+    caoren_mou_jushou: TWO,
 }
 
 /**
@@ -196,17 +306,34 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     return 1
 }
 
-/** 装备区四个槽位，顺序即界面展示顺序 */
-export const EQUIP_SLOTS = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const
+const RED = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
+const BLACK = (c: Card) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB
+const DIAMOND = (c: Card) => c.suit === CardSuit.DIAMOND
 
-/** 哪些主动技能可以拿**装备区**的牌当手牌用：返回该技能的筛选条件，不登记即只能用红色牌/黑色牌这类具体规则 */
+/** 装备区五个槽位（含宝物），顺序即界面展示顺序 */
+export const EQUIP_SLOTS = ['weapon', 'armor', 'plus_horse', 'minus_horse', 'treasure'] as const
+
+/**
+ * 哪些主动技能可以拿**装备区**的牌当手牌用：返回该技能的筛选条件，不登记即只能用红色牌/黑色牌这类具体规则。
+ *
+ * 这张表是引擎 `handleUseSkillImpl` 各 case 里「cardIds 从手牌还是手牌+装备区取」的界面镜像：
+ * 引擎用 `findCardInHandOrEquip` / `removeCardFromHandOrEquip` / `detachCardFromHandOrEquip`
+ * 收牌的主动技（除技能文本明确写「手牌」的），都必须在这里登记，否则按钮能点、装备栏却点不动。
+ */
 const EQUIP_SKILL_FILTER: Record<string, (card: Card) => boolean> = {
-    ganning_qixi: (c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB,
+    // 黑色牌转化 / 弃置：奇袭、断粮、励行
+    ganning_qixi: BLACK,
+    xuhuang_duanliang: BLACK,
+    xuhuang_jie_duanliang: BLACK,
+    yujin_sp_lixing: BLACK,
+    // ♦牌转化 / 弃置：国色（两种转化入口）、立牧
+    daqiao_guose: DIAMOND,
+    daqiao_jie_guose: DIAMOND,
+    daqiao_jie_guose_discard: DIAMOND,
+    liuyan_limu: DIAMOND,
+    // 任意牌 / 弃一张牌 / 交给一张牌
     diaochan_lijian: () => true,
-    xuhuang_duanliang: (c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB,
-    xuhuang_jie_duanliang: (c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB,
-    yujin_sp_lixing: (c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB,
-    daqiao_guose: (c) => c.suit === CardSuit.DIAMOND,
+    diaochan_jie_lihun: () => true,
     sunquan_zhiheng: () => true,
     sunquan_jing_zhiheng: () => true,
     simayi_shen_zhiheng: () => true,
@@ -214,14 +341,94 @@ const EQUIP_SKILL_FILTER: Record<string, (card: Card) => boolean> = {
     huanggai_jie_kurou: () => true,
     jushou_jie_jianying: () => true,
     equip_zhangba_spear: () => true,
+    guyong_shenxing: () => true,
+    guyong_jie_shenxing: () => true,
+    sunshangxiang_jie_jieyin: () => true,
+    chenqun_pindi: () => true,
+    chendeng_zhouxuan: () => true,
+    chengji_tousui: () => true,
+    guanyu_jie_yijue: () => true,
+    handang_gongqi: () => true,
+    huanjie_jianli: () => true,
+    huatuo_sp_miehai: () => true,
+    jiangqin_shangyi: () => true,
+    liufeng_qinling: () => true,
+    liuzhang_mou_renshan: () => true,
+    lukai_xuanzhu: () => true,
+    masu_sanyao: () => true,
+    menghuo_sp_manwang: () => true,
+    simayi_jing_jiaozhao: () => true,
+    simayi_jing_jiaozhao_mod1: () => true,
+    wuban_zu_zhanding: () => true,
+    zhanghe_shan_xianzhu: () => true,
+    zhaoyun_shen_longhun: () => true,
+    zhaoyun_shi_zhenyi: () => true,
+    zhugeshan_chizhen: () => true,
+    zhurong_mou_renche: () => true,
     // 引兵（祖茂）：「任意张非基本牌」不含装备区限制，装备区的非基本牌同样可以置于武将牌上
     zumao_yinbing: (c) => c.category !== CardCategory.BASIC,
     // 野破（刘繇）：「至少一张牌」含装备区的牌
     liuyao_yepo: () => true,
+    // 飞军（王平）：弃置任意张牌，含装备区
+    wangping_feijun: () => true,
+    // 集军（族张梁）：弃置至少两张牌，含装备区
+    shu_zhangliang_jijun: () => true,
+    // 据守（谋曹仁）：弃置至多两张牌，含装备区
+    caoren_mou_jushou: () => true,
+    // 强袭（界典韦）：「弃置一张武器牌」只收装备区里的武器
+    dianwei_jie_qiangxi: (c) => c.equipSlot === EquipSlot.WEAPON,
 }
 
-const RED = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
-const BLACK = (c: Card) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB
+/**
+ * 手牌右下角「转化」角标的唯一依据：真正把这张牌**当另一张牌用**的主动技能。
+ *
+ * 每项是该技能能转化的牌面条件（技能文本里的「将（一张/若干张）某类牌当【某牌】使用」）。
+ * 只“视为使用一张牌”、或把牌当弃置/拼点/交给他人这类费用的主动技（管辂【稽疑】、丁奉【奋迅】、
+ * 陈宫【明策】等）不登记——否则满血【桃】这种直接不可用的牌会被误标成「转化」。
+ * 新增转化类主动技时在这里补一行；条件写宽的会让用不上的牌亮起「转化」。
+ */
+export const HAND_CONVERSION_FILTER: Record<string, (card: Card) => boolean> = {
+    // 红色牌当【杀】
+    guanyu_wusheng: RED,
+    guanping_sp_yiji: RED,
+    // 任意牌 / 手牌当牌
+    guanyu_sp_wusheng: () => true,
+    wuban_zu_zhanding: () => true,
+    jushou_jie_jianying: () => true,
+    simayi_jing_jiaozhao: () => true,
+    simayi_jing_jiaozhao_mod1: () => true,
+    liuchen_zhanjue: () => true,
+    liuyao_yepo: () => true,
+    dongzhuo_jiuse: () => true,
+    pangtong_jie_lianhuan: () => true,
+    yanliang_shuangxiong: () => true,
+    zhaoyun_shen_longhun: () => true,
+    wangyun_zu_jiexuan: () => true,
+    ganning_sp_qixi: () => true,
+    huban_huiyun: () => true,
+    zhangte_shanyuan: () => true,
+    // 黑色牌当【过河拆桥】/【火攻】/【兵粮寸断】（断粮限非锦囊、励行限基本或装备）
+    ganning_qixi: BLACK,
+    wangguan_miaoyan: BLACK,
+    xuhuang_duanliang: (c) => BLACK(c) && c.category !== CardCategory.TRICK,
+    xuhuang_jie_duanliang: (c) => BLACK(c) && c.category !== CardCategory.TRICK,
+    yujin_sp_lixing: (c) => BLACK(c) && (c.category === CardCategory.BASIC || c.category === CardCategory.EQUIPMENT),
+    // ♦牌当【乐不思蜀】/【顺手牵羊】
+    daqiao_guose: DIAMOND,
+    daqiao_jie_guose: DIAMOND,
+    liuyan_limu: DIAMOND,
+    // 装备牌当【酒】
+    yanfuren_changzui: (c) => c.category === CardCategory.EQUIPMENT,
+}
+
+/** 由当前可用主动技 id 取「这张手牌能否经技能转化」的筛选条件；没有转化技时为 null */
+export function handConvertibleFilterOf(skillIds: ReadonlyArray<string>): ((card: Card) => boolean) | null {
+    const filters = skillIds
+        .map((id) => HAND_CONVERSION_FILTER[id])
+        .filter((f): f is (card: Card) => boolean => !!f)
+    if (filters.length === 0) return null
+    return (card) => filters.some((f) => f(card))
+}
 
 export interface EquipSelectInput {
     activeSkillId: string | null
@@ -274,11 +481,20 @@ export function equipSelectFilterOf(input: EquipSelectInput): ((card: Card) => b
         case ResponseType.SKILL_GIVE_CARDS:
             // 谦雅（孙乾）：任意张牌，装备区也可交出去
             return ctx.allowEquip ? () => true : null
-        case ResponseType.SKILL_PICK_CARD:
+        case ResponseType.SKILL_PICK_CARD: {
+            // 候选清单里带了装备区的牌才放行装备栏（与 SKILL_ACTIVATE_CONFIRM 同一口径）：
+            // 峻攻弃牌、绝围弃/重铸装备、诱阙（秀备）拼点、倨傲/玄注/捷思等候选含装备区的询问，
+            // 引擎按 candidateCardIds 收牌，前端只看 allowEquip 会把整栏装备点灰。
+            const ids = Array.isArray(ctx.candidateCardIds) ? (ctx.candidateCardIds as string[]) : undefined
+            if (ids && responder?.equip) {
+                const equipIds = new Set(Object.values(responder.equip).filter((c): c is Card => !!c).map((c) => c.id))
+                if (ids.some((id) => equipIds.has(id))) return (card) => ids.includes(card.id)
+            }
             // 笔伐（陈琳）：「一张牌」含装备区；引兵（祖茂）：出牌阶段结束时引擎二次询问置牌，
             // 候选本身就含装备区的非基本牌
             if (ctx.allowEquip) return () => true
             return ctx.skillId === 'zumao_yinbing' ? (card) => card.category !== CardCategory.BASIC : null
+        }
         case ResponseType.DODGE:
             // 动虚（族陈泰·阳）：从自己装备区选一张牌移到其他角色装备区
             return responder?.generalId === 'chentai_zu' && responder.dongxuYang !== false ? () => true : null

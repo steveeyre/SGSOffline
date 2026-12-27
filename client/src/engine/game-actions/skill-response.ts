@@ -139,6 +139,8 @@ export function respondLisuKuizhuTarget(
             minCount: 1,
             candidateCardIds: target.hand.map(c => c.id),
             lisu_kuizhu_kuizhuOwnerIndex: state.generals.indexOf(targetGeneral),
+            watchHandCards: targetGeneral.hand.map(c => ({ ...c })),
+            watchHandOwnerIndex: state.generals.indexOf(targetGeneral),
         },
     })
     addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】令【${getGeneralName(target)}】弃置若干张手牌并获得其等量张手牌`)

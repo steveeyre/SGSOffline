@@ -11,10 +11,14 @@ import { getGeneralName } from '../generals'
 import { hasSkill, indexOfGeneral } from './base'
 import { registerDyingEntryHook } from './dying-hooks'
 import { registerSkillHandler } from '../skill-registry'
-import { LIESHI_OPTIONS, lieshiOptionUsable } from './skill-primitives'
+import { LIESHI_OPTIONS, lieshiDisabledReason, lieshiOptionUsable } from './skill-primitives'
 
-function startLieshi(state: GameState, general: GeneralInstance): { error: string } | void {
+function startLieshi(state: GameState, general: GeneralInstance, data: { targetIndices?: number[] }): { error: string } | void {
     if (!hasSkill(general, 'xuncai_zu_lieshi')) return { error: '你没有此技能' }
+    // 界面上烈誓是「先点一名其他角色 → 确定发动」：把发动时已选好的目标带进询问，
+    // 等族荀采选完自己的选项后直接令该角色选择，不再追问一次目标。
+    const preselected = data?.targetIndices?.length === 1 ? state.generals[data.targetIndices[0]] : undefined
+    const targetIndex = preselected && preselected !== general && preselected.alive ? data.targetIndices![0] : undefined
     // 本阶段不限次。仍记一笔「已发动」，只给 AI 的每回合一次启发式用：AI 的发动条件是
     // 「手里缺闪或缺杀」，几乎长期成立，放开后在同一个出牌阶段里会反复发动
     // （自对弈 seed 8005 曾因此跑到 6 万步仍未结束）。
@@ -30,15 +34,16 @@ function startLieshi(state: GameState, general: GeneralInstance): { error: strin
             options: LIESHI_OPTIONS.map(o => (lieshiOptionUsable(general, o.action) ? o : {
                 ...o,
                 disabled: true,
-                disabledReason: o.action === 'lieshi_dodge' ? '你没有【闪】，无法支付' : '你没有【杀】，无法支付',
+                disabledReason: lieshiDisabledReason(general, o.action),
             })),
             xuncai_zu_lieshi_ownerIndex: indexOfGeneral(state, general),
+            ...(targetIndex !== undefined ? { xuncai_zu_lieshi_targetIndex: targetIndex } : {}),
         },
     })
     addLog(state, `【${getGeneralName(general)}】发动【烈誓】`)
 }
 
-registerSkillHandler('xuncai_zu_lieshi', (state, general) => startLieshi(state, general))
+registerSkillHandler('xuncai_zu_lieshi', (state, general, data) => startLieshi(state, general, data))
 
 
 registerDyingEntryHook(20, ({ state, dying, drawForGeneral }) => {

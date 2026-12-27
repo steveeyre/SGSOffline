@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7e4a4bf9532bea3b9aac75f603129779d69e18c47afd802c40680832091c477d",
+  "sourceHash": "e33320da13d5078c8c54c4013b4560f1420b0eb93d9c90bd0078756a0ba6314d",
   "group": {
     "id": "huanggai",
     "name": "黄盖 / 界黄盖",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "aa3dfcd287f3a2100e38a3d55d8ab467efcb83ba86b28c3b33bffcd10a984c55",
+      "sourceHash": "47071cb04d5adb8c301722ac16974cca211cdbcab248b7b0116add0a00eba19b",
       "general": {
         "id": "huanggai",
         "name": "黄盖",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 8,
-            "checkRefs": 15,
+            "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
@@ -110,6 +110,10 @@
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -118,7 +122,7 @@
       "generalRefs": {
         "implRefs": 11,
         "aiRefs": 3,
-        "checkRefs": 33,
+        "checkRefs": 34,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -166,7 +170,7 @@
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 17
+            "count": 18
           },
           {
             "file": "checks/engine/_checks-skills-1.ts",
@@ -230,7 +234,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "acc1f8fb6eba3b147c6b84e2e5ea20d9003dd126aaa2893e4199cb836e3f6e5f",
+      "sourceHash": "5fc9adf08d27ee2c55a84f5f6250db1e94da92ec654ace67ad0e055d8cb869dc",
       "general": {
         "id": "huanggai_jie",
         "name": "界黄盖",
@@ -264,7 +268,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 12,
             "aiRefs": 10,
-            "checkRefs": 20,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
               {
@@ -321,6 +325,10 @@
               },
               {
                 "file": "checks/repo/_max-uses-sync-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               },
               {
@@ -394,7 +402,7 @@
       "generalRefs": {
         "implRefs": 11,
         "aiRefs": 1,
-        "checkRefs": 12,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -442,6 +450,10 @@
           },
           {
             "file": "checks/engine/_checks-skills-3b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
             "count": 1
           },
           {
@@ -586,7 +598,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 12,
             "aiRefs": 10,
-            "checkRefs": 20,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
               {
@@ -646,6 +658,10 @@
                 "count": 2
               },
               {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
@@ -672,7 +688,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 8,
-            "checkRefs": 15,
+            "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
@@ -729,6 +745,10 @@
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]

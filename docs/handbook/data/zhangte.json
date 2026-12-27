@@ -1,0 +1,654 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "fbce67905f8017ec05d8d0f06529640808be8eb7db0cb46aa11b603c041618d5",
+  "group": {
+    "id": "zhangte",
+    "name": "张特",
+    "family": "张特",
+    "primaryId": "zhangte",
+    "memberIds": [
+      "zhangte"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "14b9fede4826558be8870fabd10038917fcbb08caeba3c46a8f85b989444a1a8",
+      "general": {
+        "id": "zhangte",
+        "name": "张特",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "zhangte_kuangcheng",
+          "name": "诳城",
+          "description": "当你受到其他角色对你造成的伤害时，你可以令其观看你若干张手牌并令其选择一项：1.获得这些牌中的一张，防止此伤害，然后本阶段你不能再对其发动此技能；2.交给你一张与这些牌类别均不同的牌。",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangte-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "zhangte_liangzi",
+          "name": "量资",
+          "description": "出牌阶段限一次，你可以弃置一张手牌，随机获得此牌类别外的牌各一张。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangte-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/ai-wiring-baseline.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "zhangte_shanyuan",
+          "name": "缮垣",
+          "description": "若你手中：锦囊牌最多，你使用非伤害牌指定唯一目标后，可对其造成1点伤害；装备牌最多，你使用基本或普通锦囊牌可以指定攻击范围内所有角色为目标；基本牌最多，你可以将两张手牌当【顺手牵羊】使用（不能使用本回合此前发动本技能时已用过的花色）。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangte-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 4
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 32,
+        "aiRefs": 0,
+        "checkRefs": 14,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/card-play-tricks.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/card-play.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/zhangte-skills.ts",
+            "count": 21
+          },
+          {
+            "file": "src/engine/game-state.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/legal-actions.ts",
+            "count": 2
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+            "count": 13
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangte_kuangcheng-damage",
+          "category": "时机",
+          "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+          "skill": "诳城",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangte_kuangcheng-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "诳城",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangte_liangzi-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "量资",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangte_liangzi-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "量资",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangte_liangzi-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "量资",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangte_shanyuan-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "缮垣",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangte_shanyuan-distance",
+          "category": "目标",
+          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+          "skill": "缮垣",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhangte_shanyuan-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "缮垣",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 12,
+      "reviewReasons": [
+        "长文本技能：缮垣"
+      ],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "zhangte_kuangcheng",
+      "name": "诳城",
+      "variants": [
+        {
+          "id": "zhangte_kuangcheng",
+          "name": "诳城",
+          "type": "passive",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "当你受到其他角色对你造成的伤害时，你可以令其观看你若干张手牌并令其选择一项：1.获得这些牌中的一张，防止此伤害，然后本阶段你不能再对其发动此技能；2.交给你一张与这些牌类别均不同的牌。"
+          ],
+          "owners": [
+            {
+              "id": "zhangte",
+              "name": "张特"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangte-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "zhangte_liangzi",
+      "name": "量资",
+      "variants": [
+        {
+          "id": "zhangte_liangzi",
+          "name": "量资",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以弃置一张手牌，随机获得此牌类别外的牌各一张。"
+          ],
+          "owners": [
+            {
+              "id": "zhangte",
+              "name": "张特"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangte-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/ai-wiring-baseline.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "zhangte_shanyuan",
+      "name": "缮垣",
+      "variants": [
+        {
+          "id": "zhangte_shanyuan",
+          "name": "缮垣",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "若你手中：锦囊牌最多，你使用非伤害牌指定唯一目标后，可对其造成1点伤害；装备牌最多，你使用基本或普通锦囊牌可以指定攻击范围内所有角色为目标；基本牌最多，你可以将两张手牌当【顺手牵羊】使用（不能使用本回合此前发动本技能时已用过的花色）。"
+          ],
+          "owners": [
+            {
+              "id": "zhangte",
+              "name": "张特"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/zhangte-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+                "count": 4
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    },
+    {
+      "id": "zhangte_kuangcheng-damage",
+      "category": "时机",
+      "text": "受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。",
+      "skill": "诳城",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    },
+    {
+      "id": "zhangte_kuangcheng-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "诳城",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    },
+    {
+      "id": "zhangte_liangzi-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "量资",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    },
+    {
+      "id": "zhangte_liangzi-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "量资",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    },
+    {
+      "id": "zhangte_liangzi-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "量资",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    },
+    {
+      "id": "zhangte_shanyuan-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "缮垣",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    },
+    {
+      "id": "zhangte_shanyuan-distance",
+      "category": "目标",
+      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
+      "skill": "缮垣",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    },
+    {
+      "id": "zhangte_shanyuan-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "缮垣",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "张特"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "给牌目标",
+      "skill": "诳城",
+      "text": "「诳城」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "量资",
+      "text": "「量资」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "量资",
+      "text": "「量资」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "发动时机",
+      "skill": "缮垣",
+      "text": "「缮垣」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    }
+  ],
+  "guides": [],
+  "guideRules": [],
+  "guideSources": [],
+  "reviewQuestions": [
+    "「诳城」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「量资」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「量资」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「缮垣」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "focus-fire",
+    "retain-defense",
+    "control-disrupt",
+    "card-economy",
+    "trick-usage",
+    "equipment-range",
+    "hand-management",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "zhangte",
+      "name": "张特",
+      "memberIds": [
+        "zhangte"
+      ]
+    }
+  ],
+  "reviewScore": 12,
+  "reviewReasons": [
+    "长文本技能：缮垣"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": "",
+    "guides": []
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

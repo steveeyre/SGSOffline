@@ -21,7 +21,7 @@ import {
     TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, isSlashLikeCard } from '../game-state'
-import { cardFullName } from '../card-utils'
+import { cardFullName, cardNameOf } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { clearCentralMark, currentRound, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, markCentralCard, slashQuota, virtualCardRegistry, wineUsableThisTurn } from './base'
@@ -540,6 +540,57 @@ export function huoyiUniqueNeeded(state: GameState, general: GeneralInstance): s
     return needed.length === 1 ? needed[0] : undefined
 }
 
+/**
+ * 继锋主动按钮入口：把选中的牌按同一套拦截规则转化后使用。
+ * 与锁定拦截钩子共用 huoyiUniqueNeeded / targetsForName，保证「点按钮」与「直接出牌」结果一致。
+ */
+export function resolveHuoyiJifeng(
+    state: GameState,
+    general: GeneralInstance,
+    cardId: string,
+    targetIndices?: number[],
+): { error: string } | void {
+    if (!hasSkill(general, HUOYI_JIFENG)) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
+        return { error: '【继锋】只能在你的出牌阶段发动' }
+    }
+    const unique = huoyiUniqueNeeded(state, general)
+    if (!unique) return { error: '【继锋】：当前没有唯一需要使用的牌名' }
+    const paid = general.hand.find(c => c.id === cardId)
+    if (!paid) return { error: '【继锋】：找不到所选的牌' }
+    const cardName = String(paid.name)
+    let toName: string | undefined
+    if (cardName === unique && unique !== TrickCardName.DRAW_TWO) {
+        // 唯一需要使用的牌 → 当【无中生有】使用
+        toName = TrickCardName.DRAW_TWO
+    } else if (isSlashLikeCard(paid) && unique !== BasicCardName.DODGE) {
+        // 【杀】→ 当唯一需要使用的牌使用
+        toName = unique
+    }
+    if (!toName) return { error: `【继锋】：请选择【杀】或【${cardNameOf(unique)}】` }
+    const vc = makeVirtualCard(state, general, paid, toName, toName === TrickCardName.DRAW_TWO ? 'huoyi_wuzhong' : 'huoyi_as')
+    if (!vc) return { error: '【继锋】：此牌不能转化' }
+    const chosen = (targetIndices ?? [])
+        .map(i => state.generals[i])
+        .filter((g): g is GeneralInstance => !!g?.alive)
+    const effTargets = targetsForName(state, general, toName, chosen, false)
+    const removed = takeHandCard(state, general, cardId)
+    if (!removed) return { error: '【继锋】：找不到所选的牌' }
+    addLog(state, `【${getGeneralName(general)}】【继锋】将${cardFullName(paid)}当【${cardNameOf(toName)}】使用`)
+    const outcome = deps.dispatchCardUse(state, general, vc, -1, effTargets, { __batch37Resume: true })
+    if (outcome && 'error' in outcome) {
+        restoreCardToHand(state, general, removed)
+        return outcome as { error: string }
+    }
+}
+
+const runHuoyiJifeng: SkillHandler = (state, general, data) => {
+    const ids = [...new Set((data.cardIds ?? []).filter((id): id is string => typeof id === 'string'))]
+    if (ids.length !== 1) return { error: '【继锋】：请选择一张手牌' }
+    return resolveHuoyiJifeng(state, general, ids[0], data.targetIndices)
+}
+registerSkillHandler(HUOYI_JIFENG, runHuoyiJifeng)
+
 registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => {
     if (isResume(extra)) return false
     if (!general.alive || !hasSkill(general, HUOYI_JIFENG)) return false
@@ -556,7 +607,7 @@ registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => 
     // 【杀】当之
     if (isSlashLikeCard(card) && unique !== BasicCardName.DODGE) {
         const r = tryTransformUse(state, general, card, cardIdx, targets, unique, 'huoyi_as', extra, false)
-        if (r === 'ok') addLog(state, `【${getGeneralName(general)}】【继锋】将${cardFullName(card)}当【${unique}】使用`)
+        if (r === 'ok') addLog(state, `【${getGeneralName(general)}】【继锋】将${cardFullName(card)}当【${cardNameOf(unique)}】使用`)
         return r !== 'skip'
     }
     return false
@@ -592,6 +643,51 @@ export function doubleHuojunSkill(general: GeneralInstance, which: 'jieyu' | 'si
         general.huojunSigongValue = round3((general.huojunSigongValue ?? 0.1) * 2)
     }
 }
+
+// 竭御主动按钮入口：与锁定拦截钩子共用同一套预算与转化规则。
+// 选中其他角色作为目标时当【杀】；只选自己或不选目标时当【无中生有】。
+export function resolveHuojunJieyu(
+    state: GameState,
+    general: GeneralInstance,
+    cardId: string,
+    targetIndices?: number[],
+): { error: string } | void {
+    if (!hasSkill(general, HUOJUN_JIEYU)) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
+        return { error: '【竭御】只能在你的出牌阶段发动' }
+    }
+    if (huojunSkillBudget(state, general) + 1e-9 < 1) {
+        return { error: '本轮【竭御】次数已用完' }
+    }
+    const paid = general.hand.find(c => c.id === cardId)
+    if (!paid) return { error: '【竭御】：找不到所选的牌' }
+    const chosen = (targetIndices ?? [])
+        .map(i => state.generals[i])
+        .filter((g): g is GeneralInstance => !!g?.alive)
+    const others = chosen.filter(g => g !== general)
+    const toName = others.length > 0 ? BasicCardName.ATTACK : TrickCardName.DRAW_TWO
+    const preferred = others.length > 0 ? others : [general]
+    const effTargets = targetsForName(state, general, toName, preferred, false)
+    const vc = makeVirtualCard(state, general, paid, toName, 'huojun_jieyu')
+    if (!vc) return { error: '【竭御】：此牌不能转化' }
+    const removed = takeHandCard(state, general, cardId)
+    if (!removed) return { error: '【竭御】：找不到所选的牌' }
+    addLog(state, `【${getGeneralName(general)}】【竭御】将${cardFullName(paid)}当【${cardNameOf(toName)}】使用`)
+    const outcome = deps.dispatchCardUse(state, general, vc, -1, effTargets, { __batch37Resume: true })
+    if (outcome && 'error' in outcome) {
+        restoreCardToHand(state, general, removed)
+        return outcome as { error: string }
+    }
+    spendHuojunSkillUse(state, general)
+    addLog(state, `【${getGeneralName(general)}】【竭御】本轮剩余次数 ${huojunSkillBudget(state, general)}`)
+}
+
+const runHuojunJieyu: SkillHandler = (state, general, data) => {
+    const ids = [...new Set((data.cardIds ?? []).filter((id): id is string => typeof id === 'string'))]
+    if (ids.length !== 1) return { error: '【竭御】：请选择一张手牌' }
+    return resolveHuojunJieyu(state, general, ids[0], data.targetIndices)
+}
+registerSkillHandler(HUOJUN_JIEYU, runHuojunJieyu)
 
 // 竭御：锁定技，每轮限 0.5 次（基础值），将手牌当无中生有/杀使用
 registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => {
@@ -648,7 +744,8 @@ registerDamageAftershock('afterDamageSettled', 880, ({ state, attacker, amount }
     if (!attacker?.alive || amount <= 0) return
     if (!hasSkill(attacker, HUOJUN_SIGONG)) return
     if (state.pendingResponseQueue.some(p => p.context?.skillId === ASK_HUOJUN_DOUBLE)) return
-    state.pendingResponseQueue.push({
+    // 造成伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, attacker),
         context: {

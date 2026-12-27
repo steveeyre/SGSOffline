@@ -106,8 +106,9 @@ export function maybeJishanHeal(state: GameState, source: GeneralInstance): void
     const low = Math.min(...saved.map((g) => g.hp))
     const cands = saved.filter((g) => g.hp === low).map((g) => indexOfGeneral(state, g))
     source.jishanHealTurn = state.turnSerial
+    // 造成伤害后的询问要立即结算，不能排在群伤余下目标之后
     askChooseTarget(state, source, `${JISHAN}_heal`, '积善',
-        '选择一名因【积善】防止过伤害的角色，令其回复 1 点体力', cands)
+        '选择一名因【积善】防止过伤害的角色，令其回复 1 点体力', cands, {}, true)
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JISHAN}_heal`, ((state, general, pending, data) => {

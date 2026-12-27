@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9688571702b24573d3aac9daac5f85991898b86c9cd718dd8de5b80d50dff2c7",
+  "sourceHash": "413d7cb35c5100c5e7a67414d85d9640ac22875785263f34e281acfaeed69f5f",
   "group": {
     "id": "caojie_jie",
     "name": "界曹节",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "09d8c03750590ab5e19bbc5c4ea854e958a6b7f5d92e473471849435ab11ca70",
+      "sourceHash": "e8be33b39847e89a5101eeccbf7ac8b0fd782e0c2538f8ed89ecad579c9553c0",
       "general": {
         "id": "caojie_jie",
         "name": "界曹节",
@@ -38,7 +38,7 @@
         {
           "id": "caojie_jie_shouxi",
           "name": "守玺",
-          "description": "每回合限一次，当你成为伤害牌的目标后，你可弃置包含伤害牌的任意张手牌，对使用者造成1点伤害。然后若此牌未对你造成伤害，你摸牌至手牌上限。",
+          "description": "每回合限一次，当你成为伤害牌的目标后，你可弃置包含伤害牌的若干张手牌，对使用者造成1点伤害。然后若此牌未对你造成伤害，你摸牌至手牌上限。",
           "type": "passive",
           "trigger": "on_used_as_target",
           "commanderOnly": false,
@@ -89,7 +89,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -119,6 +119,10 @@
               {
                 "file": "checks/engine/_variant-check.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -127,7 +131,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -151,6 +155,10 @@
           {
             "file": "checks/engine/_checks-new-four-20261225.ts",
             "count": 5
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -260,7 +268,7 @@
           "trigger": "on_used_as_target",
           "commanderOnly": false,
           "descriptions": [
-            "每回合限一次，当你成为伤害牌的目标后，你可弃置包含伤害牌的任意张手牌，对使用者造成1点伤害。然后若此牌未对你造成伤害，你摸牌至手牌上限。"
+            "每回合限一次，当你成为伤害牌的目标后，你可弃置包含伤害牌的若干张手牌，对使用者造成1点伤害。然后若此牌未对你造成伤害，你摸牌至手牌上限。"
           ],
           "owners": [
             {
@@ -325,7 +333,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -354,6 +362,10 @@
               },
               {
                 "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]

@@ -130,9 +130,9 @@ export function maybeXujingSpCaixia(state: GameState, general: GeneralInstance):
     if (state.deck.length === 0) return
     const x = Math.min(5, state.generals.length, state.deck.length)
     if (x <= 0) return
-    const options = [] as { action: string; label: string }[]
+    const options = [] as { action: string; label: string; amount?: number }[]
     for (let n = 1; n <= x; n++) {
-        options.push({ action: String(n), label: `摸${n}张牌（之后累计使用${n}张牌前【才瑕】失效）` })
+        options.push({ action: String(n), amount: n, label: `摸${n}张牌（之后累计使用${n}张牌前【才瑕】失效）` })
     }
     options.push({ action: 'decline', label: '不发动' })
     askSkill(state, general, 'xujing_sp_caixia', '才瑕',

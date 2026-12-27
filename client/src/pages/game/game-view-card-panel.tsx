@@ -81,7 +81,8 @@ export function GameViewCardPanel({
                         onSkillClick={(skill) => {
                             clearSelection()
                             // 经典黄盖【苦肉】不选牌不选目标，点了直接结算，不进「激活中」确认模式
-                            if (skill.id === 'huanggai_kurou') {
+                            // 酒诗同样是点了直接结算（翻面并视为使用【酒】）
+                            if (skill.id === 'huanggai_kurou' || skill.id === 'caozhi_jie_jiushi') {
                                 emit.useSkill({ skillId: skill.id })
                                 return
                             }

@@ -37,6 +37,8 @@ export interface DamageOpts {
     skipBiejun?: boolean
     /** 对辩（SP蒋干）已询问过，避免重复询问 */
     skipDuibian?: boolean
+    /** 诳城（张特）已询问过，避免重复询问 */
+    skipKuangcheng?: boolean
     /** 望族（SP陈登）已询问/已减伤，避免恢复结算时重复询问 */
     skipWangzu?: boolean
     /** 恪守（陆抗）已结算过的方向 */

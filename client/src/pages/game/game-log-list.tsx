@@ -22,7 +22,7 @@ type GameLogListProps = {
     onToggleShowAll: () => void
     recentLimit: number
     onLogRowClick: (entry: LogEntry) => void
-    playFeed: ComponentProps<typeof PlayFeedList>['items']
+    log: LogEntry[]
     generals: ComponentProps<typeof PlayFeedList>['generals']
     myFaction: ComponentProps<typeof PlayFeedList>['myFaction']
     onLocateSeatFromFeed: ComponentProps<typeof PlayFeedList>['onLocateSeat']
@@ -43,7 +43,7 @@ export function GameLogList({
     onToggleShowAll,
     recentLimit,
     onLogRowClick,
-    playFeed,
+    log,
     generals,
     myFaction,
     onLocateSeatFromFeed,
@@ -86,7 +86,7 @@ export function GameLogList({
                 </div>
             )}
             {sideTab === 'feed' && (
-                <PlayFeedList items={playFeed} generals={generals} myFaction={myFaction} onLocateSeat={onLocateSeatFromFeed} />
+                <PlayFeedList log={log} generals={generals} myFaction={myFaction} onLocateSeat={onLocateSeatFromFeed} />
             )}
             {reviewNotice && <div className="review-notice">{reviewNotice}</div>}
             {rogueBrief}

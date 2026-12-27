@@ -5,7 +5,7 @@ import { BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, TrickCa
 import type { GameState } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit } from './game-state'
 import { isDodgeCard, isPeachCard, isSlashCard } from './card-utils'
-import { currentPhaseKey } from './game-actions/base'
+import { currentPhaseKey, currentRound, getCentralCards } from './game-actions/base'
 import { BASE_SCORE, type PlanKind } from './ai-policy'
 import { evaluateAoe, predictDuel } from './ai-forecast'
 import { keepValue } from './ai-keep-context'
@@ -14,7 +14,7 @@ import { borrowSwordPairOk, zhichiImmuneNow } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { blockedByKongcheng, blockedByWeimu, cardRiches, enemyTargetScore } from './ai-respond-helpers'
 import type { GeneralView } from './ai-respond-helpers'
-import { pickJiefanTarget } from './general-playbook'
+import { pickFushenTarget, pickFuxunPlan, pickJiefanTarget, planLieshi } from './general-playbook'
 import { isEnemy, isDelayedTrickInJudgeZone, equippedCards, junkCardIds, skillAction } from './local-ai'
 
 type ExtendedSkillContext = {
@@ -72,16 +72,27 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
             || c.name === TrickCardName.NEGATE)
         const qiceDisposable = !qiceHoldsKey
             && (hand.length <= 2 || junkCardIds(hand, hand.length, active).length === hand.length)
+        // 族荀攸【奇策】+【蹈节】：本回合蹈节未发动时，奇策全部手牌后蹈节可把实体牌全部收回，
+        // 只付 1 体力/一个锁定技的代价；因此非伤害普通锦囊在“手牌不是废牌”时也可发动。
+        const qiceDaojieReady = qiceSkillId === 'xunyou_zu_qice'
+            && knowsSkill(active, 'xunyou_zu_daojie')
+            && active.daojieTurn !== state.turnSerial
+        const qiceCanReturnByDaojie = (trick: TrickCardName) => qiceDaojieReady
+            && !([TrickCardName.DUEL, TrickCardName.BARBARIANS, TrickCardName.ARROWS, TrickCardName.FIRE_ATTACK] as string[])
+                .includes(String(trick))
         const qiceExtra = (trick: string) => ({ qiceTrick: trick })
         const qiceOffer = (trick: TrickCardName, score: number, plans: PlanKind[], targets: number[] = []) => {
-            offer(`skill:qice:${trick}`, score, plans,
+            const viaDaojie = !qiceDisposable && qiceCanReturnByDaojie(trick)
+            if (!qiceDisposable && !viaDaojie) return
+            const adjusted = viaDaojie ? score - 10 + (qiceHoldsKey ? 12 : 0) : score
+            offer(`skill:qice:${trick}`, adjusted, plans,
                 () => useSkill(qiceSkillId, targets, [], qiceExtra(trick)),
                 skillAction(qiceSkillId, targets, [], qiceExtra(trick)))
         }
         const qiceTargets = enemies.filter(({ g }) => qiceFoeOk(g))
         const qiceTargetValue = (index: number, g: GeneralView) =>
             Math.min(12, Math.floor((cardRiches(g) + knownRich(index)) / 18))
-        if (qiceDisposable) {
+        if (qiceDisposable || qiceDaojieReady) {
             // ── 顺手牵羊：距离 1 内、有牌可拿的敌人，优先牌多/集火对象；最直观的牌差 ──
             const qiceSteal = qiceTargets
                 .filter(({ g }) => (knowsSkill(active, 'huangyueying_qicai')
@@ -116,6 +127,14 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
                 if (qiceAllyTrouble?.g) {
                     qiceOffer(TrickCardName.DISMANTLE, BASE_SCORE.dismantle - 2, ['control'], [qiceAllyTrouble.index])
                 }
+            }
+            // ── 铁索连环：横置未横置的敌人，配合属性伤害/火攻/电杀；奇策+蹈节时也是低代价过牌 ──
+            const qiceChain = qiceTargets
+                .filter(({ g }) => !g.chained)
+                .sort((a, b) => qiceTargetValue(b.index, b.g) - qiceTargetValue(a.index, a.g) || a.index - b.index)[0]
+            if (qiceChain) {
+                qiceOffer(TrickCardName.IRON_CHAIN, 46 + qiceTargetValue(qiceChain.index, qiceChain.g),
+                    ['control'], [qiceChain.index])
             }
             // ── 决斗：奇策把全部手牌弃掉后自己手里没有【杀】，只有目标也出不了【杀】才打得中；
             //    因此按目标手牌里【杀】的分布估算命中率，而不是数自己转化前的杀 ──
@@ -192,55 +211,87 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
                 () => useSkill('zhongyao_zu_chengqi', [], cqCost))
         }
     }
-    // 抚循（族王浑）：拿走手牌最多的敌人的一张牌
+    // 抚循（族王浑）：先凑「双方手牌相同且仅因此法变化」的转化路线；否则拿敌人牌/给队友牌
     if (knowsSkill(active, 'wanghun_zu_fuxun') && !onceUsed('wanghun_zu_fuxun')) {
-        const fuxunTarget = enemies
-            .filter(({ g }) => g.alive && g.hand.length > 0)
-            .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
-        if (fuxunTarget) {
-            offer('skill:fuxun', 44, ['control'],
-                () => useSkill('wanghun_zu_fuxun', [fuxunTarget.index]), skillAction('wanghun_zu_fuxun', [fuxunTarget.index]))
+        const fuxunPlan = pickFuxunPlan(state, self)
+        if (fuxunPlan) {
+            offer('skill:fuxun', fuxunPlan.convert ? 74 : 42, fuxunPlan.convert ? ['burst', 'value'] : ['control'],
+                () => useSkill('wanghun_zu_fuxun', [fuxunPlan.targetIndex]), skillAction('wanghun_zu_fuxun', [fuxunPlan.targetIndex]))
         }
     }
-    // 求心（族王沦）：有敌人就声明，后续视为锦囊/杀
+    // 求心（族王沦）：手里【杀】与普通锦囊都有且能杀到目标才声明——敌方目标会专挑你缺的牌类让你空过
     if (knowsSkill(active, 'wanglun_zu_qiuxin') && !onceUsed('wanglun_zu_qiuxin') && enemies.length > 0) {
         const qiuxinTarget = enemies
             .filter(({ g }) => g.alive)
             .sort((a, b) => enemyTargetScore(state, b.g) - enemyTargetScore(state, a.g))[0]
-        if (qiuxinTarget) {
-            // 求心本身不造成伤害，价值在于后续同目标的第一张【杀】/普通锦囊结算后
-            // 再免费视为一张【杀】/普通锦囊。手里有【杀】且够得到目标时，
-            // 这等于白送一张牌，必须排在普通【杀】之前（标尺 brawl-1049-325：
-            // 求心 43 分压不过【杀】70 分，基准差 45.4）。
-            const canSlashTarget = hand.some(isSlashCard)
-                && getAttackRange(active, qiuxinTarget.g, state.generals).inRange
-            offer('skill:qiuxin', canSlashTarget ? 96 : 43, ['control'],
+        const hasInstantTrick = hand.some(c => c.category === CardCategory.TRICK
+            && (c as any).trickType === TrickType.INSTANT && c.name !== TrickCardName.NEGATE)
+        if (qiuxinTarget && hasInstantTrick && hand.some(isSlashCard)
+            && getAttackRange(active, qiuxinTarget.g, state.generals).inRange) {
+            offer('skill:qiuxin', 96, ['control'],
                 () => useSkill('wanglun_zu_qiuxin', [qiuxinTarget.index]), skillAction('wanglun_zu_qiuxin', [qiuxinTarget.index]))
         }
     }
-    // 离论（族王广）：手里有本回合未重铸过的同名牌才发动
-    if (knowsSkill(active, 'wangguang_zu_lilun') && active.lilunPhaseKey !== currentPhaseKey(state) && hand.length >= 2) {
+    // 离论（族王广）：手牌或装备区有本回合未重铸过的同名两张即可发动
+    if (knowsSkill(active, 'wangguang_zu_lilun') && active.lilunPhaseKey !== currentPhaseKey(state)
+        && hand.length + equippedCards(active).length >= 2) {
         const lilunUsed = active.lilunTurn === state.turnSerial
             ? new Set(active.lilunNames ?? [])
             : new Set<string>()
         const nameCounts = new Map<string, number>()
-        for (const card of hand) {
+        for (const card of [...hand, ...equippedCards(active)]) {
             const key = String(card.name)
             nameCounts.set(key, (nameCounts.get(key) ?? 0) + 1)
         }
         const hasPair = [...nameCounts.entries()].some(([name, count]) => count >= 2 && !lilunUsed.has(name))
         if (hasPair) offer('skill:lilun', 40, ['value'], () => useSkill('wangguang_zu_lilun', []), skillAction('wangguang_zu_lilun', []))
     }
-    // 烈誓（族荀采）：有零代价选项就发动；否则在体力充足且判定区未废除时先废除判定区。
-    // 技能本身不限次，但「缺闪或缺杀」几乎长期成立，不自己限一次就会在同一回合反复发动
-    // （自对弈 seed 8005 曾因此跑到 6 万步仍未结束）。
+    // 开济（族王昶）：手里有当前能用的牌（含装备/桃/酒/杀/锦囊）再发动，重铸自己或队友稳定挑可用牌
+    if (knowsSkill(active, 'wangchang_zu_kaiji') && !onceUsed('wangchang_zu_kaiji')) {
+        const kjRound = currentRound(state)
+        const kjUsed = active.kaijiTargetsRound ?? {}
+        const hasTarget = state.generals.some((g, i) => g.alive && kjUsed[String(i)] !== kjRound)
+        const hasUsable = hand.some(c => {
+            if (c.category === CardCategory.EQUIPMENT) return true
+            if (c.name === BasicCardName.PEACH) return active.hp < active.maxHp
+            if (c.name === BasicCardName.WINE) return hand.some(isSlashCard)
+            if (isSlashCard(c)) return enemies.some(({ g }) => g.alive && getAttackRange(active, g, state.generals).inRange)
+            if (c.category === CardCategory.TRICK) return c.trickType === TrickType.INSTANT && c.name !== TrickCardName.NEGATE
+            return false
+        })
+        if (hasTarget && hasUsable) {
+            offer('skill:kaiji', 55, ['value'], () => useSkill('wangchang_zu_kaiji', []), skillAction('wangchang_zu_kaiji', []))
+        }
+    }
+    // 剩墨（族王明山）：每轮一次，出牌阶段空闲时从本回合弃牌堆取牌并尝试印未用过的基本牌
+    if (knowsSkill(active, 'wangmingshan_zu_shengmo')
+        && active.shengmoRound !== currentRound(state)
+        && getCentralCards(state).some(c => !(active.shengmoUsedPoints ?? []).includes(c.value))) {
+        offer('skill:shengmo', 36, ['value'], () => useSkill('wangmingshan_zu_shengmo', []), skillAction('wangmingshan_zu_shengmo', []))
+    }
+    // 烈誓（族荀采）：按攻略内化——自己缺闪/缺杀时零成本发动；3 血且有判定牌时
+    // 才卖 1 血废判定区；按目标缺对应杀/闪或血线选目标，每回合限一次防止引擎因不限次空转。
     if (knowsSkill(active, 'xuncai_zu_lieshi') && !onceUsed('xuncai_zu_lieshi')) {
-        const ownDodge = hand.filter(c => c.name === BasicCardName.DODGE).length
-        const ownSlash = hand.filter(isSlashCard).length
-        if (ownDodge === 0 || ownSlash === 0) {
-            offer('skill:lieshi', 44, ['control'], () => useSkill('xuncai_zu_lieshi', []), skillAction('xuncai_zu_lieshi', []))
-        } else if (active.hp >= 3 && !active.abolishedJudgeZone) {
-            offer('skill:lieshi', 32, ['control'], () => useSkill('xuncai_zu_lieshi', []), skillAction('xuncai_zu_lieshi', []))
+        const lieshiPlan = planLieshi(state, self, enemies.map((e: any) => e.index))
+        if (lieshiPlan) {
+            const lieshiScore = Math.max(30, Math.min(62, 38 + Math.round(lieshiPlan.score * 12)))
+            offer('skill:lieshi', lieshiScore, ['control'], () => useSkill('xuncai_zu_lieshi', []), skillAction('xuncai_zu_lieshi', []))
+        }
+    }
+    // 熨身（族荀粲）：优先给受伤队友回血；其次自己手少时借队友冰杀自己触伤神；最后冰杀敌人。
+    if (knowsSkill(active, 'xuncan_zu_fushen') && !onceUsed('xuncan_zu_fushen') && active.hp > 1) {
+        const fushenCandidates = state.generals
+            .map((g, i) => (g.alive && g !== active ? i : -1))
+            .filter((i) => i >= 0)
+        const fushenTarget = pickFushenTarget(state, self, fushenCandidates)
+        if (fushenTarget !== null) {
+            const fg = state.generals[fushenTarget]
+            const fushenAlly = fg.faction === active.faction
+            const fushenScore = fushenAlly && fg.hp < fg.maxHp ? 58
+                : fushenAlly ? 40
+                    : fg.hp <= 2 ? 38 : 28
+            offer('skill:fushen', fushenScore, ['value'],
+                () => useSkill('xuncan_zu_fushen', []), skillAction('xuncan_zu_fushen', []))
         }
     }
     // 奇策（族荀攸·百出授予）已并入上方统一的奇策候选评估（xunyou_qice / xunyou_zu_qice）

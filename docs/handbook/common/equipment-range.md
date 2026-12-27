@@ -3,7 +3,7 @@ schema: 3
 id: equipment-range
 title: 装备与距离
 status: auto-draft
-sourceHash: 70ae63a0566c0613e9d35e016ad32bd0e8dc41268cd25563a7f650163486cd22
+sourceHash: 0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd
 ---
 
 # 通用操作逻辑：装备与距离
@@ -197,6 +197,7 @@ sourceHash: 70ae63a0566c0613e9d35e016ad32bd0e8dc41268cd25563a7f650163486cd22
 - [闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)
 - [神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 - [张任（zhangren）](../generals/zhangren.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [界张昭张纮（zhangzhaozhanghong_jie）](../generals/zhangzhaozhanghong_jie.md)

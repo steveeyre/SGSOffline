@@ -14,12 +14,13 @@ import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 
 export type DrawAmountHook = (state: GameState, general: GeneralInstance, count: number) => number
 export type DrawDoneHook = (state: GameState, general: GeneralInstance, count: number) => void
+export type DrawGainedHook = (state: GameState, general: GeneralInstance, count: number, drawn: Card[]) => void
 export type DrawSourceHook = (state: GameState, general: GeneralInstance) => boolean
 export type DrawExtraHook = (state: GameState, general: GeneralInstance, drawn: Card[]) => void
 
 const amountHooks: DrawAmountHook[] = []
 const doneHooks: DrawDoneHook[] = []
-const gainedHooks: DrawDoneHook[] = []
+const gainedHooks: DrawGainedHook[] = []
 const sourceHooks: DrawSourceHook[] = []
 const extraHooks: DrawExtraHook[] = []
 
@@ -55,7 +56,7 @@ export function runDrawDoneHooks(state: GameState, general: GeneralInstance, cou
  * 「获得牌后」钩子（清俭等）：与 `runDrawDoneHooks` 分开一条表，因为 `drawForGeneral` 里
  * 两者之间有「本回合获得牌数累加」，落点顺序不同；用一条表会在累加之前跑。
  */
-export function registerDrawGainedHook(hook: DrawDoneHook): () => void {
+export function registerDrawGainedHook(hook: DrawGainedHook): () => void {
     gainedHooks.push(hook)
     return () => {
         const i = gainedHooks.indexOf(hook)
@@ -63,8 +64,8 @@ export function registerDrawGainedHook(hook: DrawDoneHook): () => void {
     }
 }
 
-export function runDrawGainedHooks(state: GameState, general: GeneralInstance, count: number): void {
-    for (const hook of [...gainedHooks]) hook(state, general, count)
+export function runDrawGainedHooks(state: GameState, general: GeneralInstance, count: number, drawn: Card[]): void {
+    for (const hook of [...gainedHooks]) hook(state, general, count, drawn)
 }
 
 /**

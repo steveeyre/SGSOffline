@@ -23,7 +23,7 @@ const MODE_CARDS: { mode: GameMode; name: string; meta: string }[] = [
     { mode: GameMode.HUANLE_SHUANG, name: '欢乐成双', meta: '2v2' },
     { mode: GameMode.CLASSIC, name: '统率三军', meta: '3v3' },
     { mode: GameMode.FOUR_VS_FOUR, name: '王者之战', meta: '4v4' },
-    { mode: GameMode.BLOODY_BATTLE, name: '血战到底', meta: '8人双阵营' },
+    { mode: GameMode.BLOODY_BATTLE, name: '血战到底', meta: '4v4' },
 ]
 
 function getModePreference(): GameMode {

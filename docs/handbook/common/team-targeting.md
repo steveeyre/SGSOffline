@@ -3,7 +3,7 @@ schema: 3
 id: team-targeting
 title: 目标选择与队友协作
 status: auto-draft
-sourceHash: 44e877a378ce533ef1e09695869f5594cbac6587dfff50306e8000c745e0738f
+sourceHash: 0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c
 ---
 
 # 通用操作逻辑：目标选择与队友协作
@@ -244,7 +244,8 @@ sourceHash: 44e877a378ce533ef1e09695869f5594cbac6587dfff50306e8000c745e0738f
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
@@ -289,6 +290,7 @@ sourceHash: 44e877a378ce533ef1e09695869f5594cbac6587dfff50306e8000c745e0738f
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王必（wangbi）](../generals/wangbi.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王昶（wangchang_zu）](../generals/wangchang_zu.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
@@ -328,7 +330,6 @@ sourceHash: 44e877a378ce533ef1e09695869f5594cbac6587dfff50306e8000c745e0738f
 - [夏侯荣（xiahourong）](../generals/xiahourong.md)
 - [界夏侯氏（xiahoushi）](../generals/xiahoushi.md)
 - [夏侯渊 / 界夏侯渊（xiahouyuan）](../generals/xiahouyuan&xiahouyuan_jie.md)
-- [SP夏侯渊（xiahouyuan_sp）](../generals/xiahouyuan_sp.md)
 - [向宠（xiangchong）](../generals/xiangchong.md)
 - [小乔 / 界小乔（xiaoqiao）](../generals/xiaoqiao&xiaoqiao_jie.md)
 - [星甘宁（xingganning）](../generals/xingganning.md)
@@ -413,6 +414,7 @@ sourceHash: 44e877a378ce533ef1e09695869f5594cbac6587dfff50306e8000c745e0738f
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
 - [张任（zhangren）](../generals/zhangren.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)
 - [张璇（zhangxuan）](../generals/zhangxuan.md)

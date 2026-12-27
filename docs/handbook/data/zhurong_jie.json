@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4ff75726c09d0ca65b3f615b0e671c41936df010aaf0744a48f651db6c8533d3",
+  "sourceHash": "bf31905414f6c9b6cf61057cdebd13346dfcd61b1b97693218bcd70738e1f9aa",
   "group": {
     "id": "zhurong_jie",
     "name": "界祝融",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d3dcb718a26557b97072a0e9f4c655fd1f4ce6077f726bd2c7e7a363a48f30bb",
+      "sourceHash": "43dc3a8c3dfd1141e8f597c9562c298d28493d3a104730457307dcacaad855b5",
       "general": {
         "id": "zhurong_jie",
         "name": "界祝融",
@@ -93,11 +93,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 12,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -109,6 +109,14 @@
                 "count": 2
               },
               {
+                "file": "src/engine/game-actions/respond-tail.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/pindian.ts",
                 "count": 1
               },
@@ -118,6 +126,10 @@
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -143,6 +155,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-30.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 1
               }
             ]
           }
@@ -161,7 +177,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 13,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -211,6 +227,10 @@
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -219,7 +239,7 @@
       "generalRefs": {
         "implRefs": 16,
         "aiRefs": 1,
-        "checkRefs": 14,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -256,6 +276,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-preselect-four.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-skills-2.ts",
@@ -445,11 +469,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 12,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -461,6 +485,14 @@
                 "count": 2
               },
               {
+                "file": "src/engine/game-actions/respond-tail.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/pindian.ts",
                 "count": 1
               },
@@ -470,6 +502,10 @@
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -495,6 +531,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-30.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 1
               }
             ]
           }
@@ -525,7 +565,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 13,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -574,6 +614,10 @@
               },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]
@@ -668,21 +712,67 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "发动时机",
-      "skill": "长标",
-      "text": "「长标」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "三国杀界祝融 武将技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/479",
+      "rules": [
+        "长标：出牌阶段限一次，你可以将若干张手牌当一张无距离限制的【杀】使用；若此【杀】对目标角色造成过伤害，你于本阶段结束时摸等量的牌。",
+        "发动时机：长标在出牌阶段内的空闲时间点发动；青龙偃月刀追刀的时机不能发动长标；摸牌结算在出牌阶段结束时，以本阶段长标杀是否造成过伤害为条件。"
+      ],
+      "covers": [
+        "发动时机·长标"
+      ]
+    },
+    {
+      "title": "三国杀武将技能评析(祝融)（站点：哔哩哔哩）",
+      "source": "https://m.bilibili.com/opus/555500998376046620",
+      "rules": [
+        "长标属于转化使用牌：时机为需要使用【杀】时，条件为处于自己出牌阶段内的空闲时间点；可将任意张手牌当做一张【杀】使用。",
+        "后续效果时机为出牌阶段结束时，条件为此阶段发动长标使用的【杀】对目标角色造成过伤害，命中后摸等量牌；未命中则不补牌。"
+      ],
+      "covers": [
+        "发动时机·长标"
+      ]
+    },
+    {
+      "title": "刺美人界祝融武将攻略（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/index.php/guide-info-137.html",
+      "rules": [
+        "巨象锁定技：【南蛮入侵】对你无效，其他角色使用的【南蛮入侵】结算结束后你获得之。",
+        "烈刃：当你使用【杀】指定目标后，你可以与其拼点，若你赢获得其一张牌；若没赢，你与其交换拼点的牌。",
+        "长标提供无距离转化杀与命中后的过牌，出牌阶段优先找能命中的目标把废牌打出去，命中后阶段结束时再按等量补牌。"
+      ],
+      "covers": [
+        "发动时机·长标"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「长标」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  "guideRules": [
+    "长标：出牌阶段限一次，你可以将若干张手牌当一张无距离限制的【杀】使用；若此【杀】对目标角色造成过伤害，你于本阶段结束时摸等量的牌。",
+    "发动时机：长标在出牌阶段内的空闲时间点发动；青龙偃月刀追刀的时机不能发动长标；摸牌结算在出牌阶段结束时，以本阶段长标杀是否造成过伤害为条件。",
+    "长标属于转化使用牌：时机为需要使用【杀】时，条件为处于自己出牌阶段内的空闲时间点；可将任意张手牌当做一张【杀】使用。",
+    "后续效果时机为出牌阶段结束时，条件为此阶段发动长标使用的【杀】对目标角色造成过伤害，命中后摸等量牌；未命中则不补牌。",
+    "巨象锁定技：【南蛮入侵】对你无效，其他角色使用的【南蛮入侵】结算结束后你获得之。",
+    "烈刃：当你使用【杀】指定目标后，你可以与其拼点，若你赢获得其一张牌；若没赢，你与其交换拼点的牌。",
+    "长标提供无距离转化杀与命中后的过牌，出牌阶段优先找能命中的目标把废牌打出去，命中后阶段结束时再按等量补牌。"
   ],
+  "guideSources": [
+    {
+      "title": "三国杀界祝融 武将技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/479"
+    },
+    {
+      "title": "三国杀武将技能评析(祝融)（站点：哔哩哔哩）",
+      "source": "https://m.bilibili.com/opus/555500998376046620"
+    },
+    {
+      "title": "刺美人界祝融武将攻略（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/index.php/guide-info-137.html"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -729,7 +819,42 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "三国杀界祝融 武将技能介绍（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/hero/479",
+        "rules": [
+          "长标：出牌阶段限一次，你可以将若干张手牌当一张无距离限制的【杀】使用；若此【杀】对目标角色造成过伤害，你于本阶段结束时摸等量的牌。",
+          "发动时机：长标在出牌阶段内的空闲时间点发动；青龙偃月刀追刀的时机不能发动长标；摸牌结算在出牌阶段结束时，以本阶段长标杀是否造成过伤害为条件。"
+        ],
+        "covers": [
+          "发动时机·长标"
+        ]
+      },
+      {
+        "title": "三国杀武将技能评析(祝融)（站点：哔哩哔哩）",
+        "source": "https://m.bilibili.com/opus/555500998376046620",
+        "rules": [
+          "长标属于转化使用牌：时机为需要使用【杀】时，条件为处于自己出牌阶段内的空闲时间点；可将任意张手牌当做一张【杀】使用。",
+          "后续效果时机为出牌阶段结束时，条件为此阶段发动长标使用的【杀】对目标角色造成过伤害，命中后摸等量牌；未命中则不补牌。"
+        ],
+        "covers": [
+          "发动时机·长标"
+        ]
+      },
+      {
+        "title": "刺美人界祝融武将攻略（站点：三国杀移动版官网）",
+        "source": "https://www.sanguosha.cn/index.php/guide-info-137.html",
+        "rules": [
+          "巨象锁定技：【南蛮入侵】对你无效，其他角色使用的【南蛮入侵】结算结束后你获得之。",
+          "烈刃：当你使用【杀】指定目标后，你可以与其拼点，若你赢获得其一张牌；若没赢，你与其交换拼点的牌。",
+          "长标提供无距离转化杀与命中后的过牌，出牌阶段优先找能命中的目标把废牌打出去，命中后阶段结束时再按等量补牌。"
+        ],
+        "covers": [
+          "发动时机·长标"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

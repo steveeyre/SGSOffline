@@ -29,7 +29,7 @@ import { isLordRole } from './lord-role'
 import { canPlayAsNegate, canUseChengqiAsNegate, isBlackCard, isDodgeCard, isPeachCard, isRedCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { targetedThisTurn } from './game-actions/target-registry'
-import { canResetChainTarget, getCentralCards, getDiscardPileCards, slashIgnoresQuota, wineUsableThisTurn } from './game-actions/base'
+import { canResetChainTarget, getCentralCards, getDiscardPileCards, slashIgnoresQuota, wineUsableThisTurn, wukuangMiddleNoLimit } from './game-actions/base'
 import { fenjianDuelCard } from './game-actions/xiahourong-skills'
 import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } from './turn-manager'
 import { checkAndOpenNegateWindow, findNearestTargets, processAutoExecutePending } from './game-actions/skill-core'
@@ -132,7 +132,7 @@ import {
     respondSkillPickCard,
     respondSlashOrAoe,
 } from './ai-respond-branches'
-import { bestStealSlot, dismantleTargetScore, duanliangTargetLegal, duanliangTargetPriority, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, juzhanForbiddenIndex, kongchengGiftBlocked, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickJieyinPayment, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, shenxingComboPay, stealableEquipSlots } from './general-playbook'
+import { bestStealSlot, dismantleTargetScore, duanliangTargetLegal, duanliangTargetPriority, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, juzhanForbiddenIndices, kongchengGiftBlocked, pickBanghuaiChoice, pickBolongTarget, pickDanshouChoice, pickJiefanTarget, pickJieyinPayment, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, shenxingComboPay, stealableEquipSlots } from './general-playbook'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
 import { mingfaAvailable } from './game-actions/caozhen-skills'
 import { equipCardValue, DAMAGE_TRICK_NAMES, KILL_OFFER_KEYS, KILL_WINDOW_BOOST, isDamageCardLike, isEnemy, myGenerals, slotAlreadyMatches, isDelayedTrickInJudgeZone, equippedCards, surplusCardIds, junkCardIds, medianOf, skillAction, aiAct, enterPlayKeepContext, deepEatPeach } from './local-ai'
@@ -174,8 +174,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 引擎那侧的 targets 也是空的，some() 恒为假 —— 桃园/五谷/南蛮/万箭/铁索在惴恐下
     // 全部合法，把它们一并拦掉会让整个出牌阶段空过。
     const selfOnly = selfTargetOnly(state, active)
-    // 拒战（严颜）：引擎按“显式指定的目标”比对，命中就整张拒绝
-    const juzhanBlocked = juzhanForbiddenIndex(state, active)
+    // 拒战（严颜）：引擎按“显式指定的目标”比对，命中就整张拒绝（可同时有多个目标）
+    const juzhanBlocked = juzhanForbiddenIndices(state, active)
     const targetsOthers = (indices: number[]): boolean =>
         indices.some((i) => i !== self)
 
@@ -184,7 +184,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         // 包括技能生成的虚拟牌；候选层同口径整类拦掉
         if (active.cannotUseHandTurn === state.activeGeneralIndex) return false
         if (selfOnly && targetsOthers(targetIndices)) return false
-        if (juzhanBlocked !== undefined && targetIndices.includes(juzhanBlocked)) return false
+        if (juzhanBlocked.length > 0 && targetIndices.some((i) => juzhanBlocked.includes(i))) return false
         // 手牌先过一遍统一口径（legal-actions.ts）：引擎要拒的牌不必真的打到引擎里，
         // 一次拒绝就会让整张作废。闪/无懈在技能转化后仍可用，所以只看非 responseOnly 的原因。
         // 重铸不是「使用」，允许空目标
@@ -309,7 +309,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     const wineReady = !!wineCard && wineUsableThisTurn(state, active, wineCard)
     const inRangeFoes = enemies.filter(
         ({ g, index }) => !blockedByKongcheng(g) && !zhichiImmuneNow(state, index)
-            && index !== juzhanBlocked
+            && !juzhanBlocked.includes(index)
             && getAttackRange(active, g, state.generals).inRange
     )
     // 用配额判定而不是「首张杀」：诸葛连弩第 5 张、天义落败后的杀都会被引擎拒绝，
@@ -317,7 +317,9 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 「不计入次数限制」的【杀】不占额度，但豁免多半看目标（逐北/雄乱/立牧…），
     // 必须逐目标问一遍：拿全体敌人一起问会在「只有一个目标受豁免」时误判为可出杀。
     const canAttack = state.attackUsedThisTurn < slashQuota(state, active)
-        || hand.some(c => isSlashCard(c) && inRangeFoes.some(f => slashIgnoresQuota(state, active, c, [f.g])))
+        || hand.some(c => isSlashCard(c)
+            && ((wukuangMiddleNoLimit(state, active, c) && enemies.length > 0)
+                || inRangeFoes.some(f => slashIgnoresQuota(state, active, c, [f.g]))))
     // 陷阵（界高顺）拼点没赢：本回合不能对该角色使用【杀】（跨回合不生效）。
     // 引擎在 handleBasicCard 的杀分支里整张拒绝，而求援会在结算时追加目标，
     // 只要原目标里有这个人这张杀就永远出不去 —— seed 6246 因此把同一张杀
@@ -589,14 +591,14 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             const chainFoes = selfOnly || foeLimit === 0
                 ? []
                 : unchainedFoes
-                    .filter(({ index, g }) => index !== juzhanBlocked
+                    .filter(({ index, g }) => !juzhanBlocked.includes(index)
                         && !(index === avoidKillIndex && g.hp <= selfFireDamage)
                         && chainLegal(index))
                     .sort((a, b) => fireSeverity(b.g) - fireSeverity(a.g)
                         || chainScore(b.g) - chainScore(a.g) || a.index - b.index)
                     .slice(0, foeLimit)
             const chainTargets = [
-                ...(needSelfChain && chainLegal(self) && self !== juzhanBlocked ? [self] : []),
+                ...(needSelfChain && chainLegal(self) && !juzhanBlocked.includes(self) ? [self] : []),
                 ...chainFoes.map(({ index }) => index),
             ]
             const selfChainedAfter = active.chained || chainTargets.includes(self)
@@ -936,22 +938,24 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 () => useSkill('zhanghu_cuijian'), skillAction('zhanghu_cuijian'))
         }
     }
-    // 捷悟（族杨修）：让敌方手牌可见，之后展示摸牌
+    // 捷悟（族杨修）：开局选一名有手牌的敌人作为可见目标，之后对其用牌展示手牌
     if (knowsSkill(active, 'yangxiu_zu_jiewu') && !onceUsed('yangxiu_zu_jiewu')
         && active.jiewuTurn !== state.turnSerial) {
-        const jwTarget = enemies[0]?.g
+        const jwTarget = enemies.find(e => e.g.alive && e.g.hand.length > 0)?.g
         if (jwTarget) {
             offer('skill:yangxiu_zu_jiewu', 30, ['value'],
                 () => useSkill('yangxiu_zu_jiewu', [state.generals.indexOf(jwTarget)]), skillAction('yangxiu_zu_jiewu', [state.generals.indexOf(jwTarget)]))
         }
     }
-    // 驳龙（族王凌）：交给其一张牌后视为雷【杀】
-    if (knowsSkill(active, 'wangling_zu_bolong') && !onceUsed('wangling_zu_bolong') && hand.length >= 1
+    // 驳龙（族王凌）：可交出手牌或装备区一张牌（选项一），或让目标交 X 张牌并吃虚拟【酒】（选项二）
+    if (knowsSkill(active, 'wangling_zu_bolong') && !onceUsed('wangling_zu_bolong')
+        && hand.length + equippedCards(active).length >= 1
         && active.bolongPhaseKey !== currentPhaseKey(state)) {
-        const blTarget = enemies[0]?.g
-        if (blTarget) {
-            offer('skill:wangling_zu_bolong', 34, ['value'],
-                () => useSkill('wangling_zu_bolong', [state.generals.indexOf(blTarget)]), skillAction('wangling_zu_bolong', [state.generals.indexOf(blTarget)]))
+        const blFoes = enemies.filter(({ g }) => g.alive).map(({ g }) => state.generals.indexOf(g))
+        const blIdx = pickBolongTarget(state, self, blFoes)
+        if (blIdx !== null) {
+            offer('skill:wangling_zu_bolong', 42, ['burst'],
+                () => useSkill('wangling_zu_bolong', [blIdx]), skillAction('wangling_zu_bolong', [blIdx]))
         }
     }
     // 评鉴（界许劭）：不限次数，但只有访客里确实存在锁定/被动技时才报价（否则会被引擎拒绝）
@@ -1506,12 +1510,12 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 undefined, skillAction('chengong_mingce', targetIndices, [gift.id]), false)
         }
     }
-    // 潜龙③（SP曹髦）：四个门槛（2 / 5 / 10 / 15）都过了以后，多出来的“决”除了换牌没有别的用处；
+    // 决讨（SP曹髦）：四个门槛（1 / 5 / 10 / 15）都过了以后，多出来的“决”除了换牌没有别的用处；
     // 技能是随“决”数收回的，门槛没走完之前换牌等于把 ② 的技能换掉，所以只在 15 个以上时动
-    if (knowsSkill(active, 'caomao_sp_qianlong') && (active.jueMarks ?? 0) > 15
-        && active.qianlongJuePhase !== currentPhaseKey(state)) {
-        offer('skill:qianlong', 34, ['value'], () => useSkill('caomao_sp_qianlong'),
-            skillAction('caomao_sp_qianlong'))
+    if (knowsSkill(active, 'caomao_sp_juetao') && (active.jueMarks ?? 0) > 15
+        && active.caomaoSpJuetaoPhase !== currentPhaseKey(state)) {
+        offer('skill:juetao', 34, ['value'], () => useSkill('caomao_sp_juetao'),
+            skillAction('caomao_sp_juetao'))
     }
     // 去疾（司马朗）：弃两张换「至多体力值名角色各回 1 点」。自己或队友有掉血才值得动；
     // 弃到黑牌还要失去 1 点体力，所以 2 血以下不动。
@@ -1557,7 +1561,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 count = Math.max(count, g.hand.filter(isRedCard).length)
             }
             if (knowsSkill(g, 'zhaoyun_longdan')) {
-                count = Math.max(count, g.hand.filter(isDodgeCard).length)
+                count = g.hand.filter(c => isSlashCard(c) || isDodgeCard(c)).length
             }
             if (count === 0) return 0
             const multi = knowsSkill(g, 'zhangfei_paoxiao')
@@ -2066,11 +2070,11 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 () => useSkill('huaxiong_shizhan', [shizhanTarget.index]), skillAction('huaxiong_shizhan', [shizhanTarget.index]))
         }
     }
-    // 椎锋（文鸯）：失去1点体力视为使用【决斗】，每阶段至多两次
+    // 椎锋（文鸯）：失去1点体力视为使用【决斗】，出牌阶段限一次
     if (!skillBlockedReason(active, 'wenyang_zhuifeng', {
         turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     })
-        && active.skillsUsedThisTurn.filter(id => id === 'wenyang_zhuifeng').length < 2
+        && active.skillsUsedThisTurn.filter(id => id === 'wenyang_zhuifeng').length < 1
         && active.hp >= 2 && enemies.length > 0) {
         const zhuifengTarget = enemies
             .filter(({ g }) => g.hand.filter(isSlashCard).length <= 1)
@@ -2372,10 +2376,21 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 () => useSkill('zhenghun_qiangzhi', [qiangzhiTarget.index]), skillAction('zhenghun_qiangzhi', [qiangzhiTarget.index]))
         }
     }
-    // 移荣（族吴苋）：手牌偏离上限时调整
+    // 移荣（族吴苋）：手牌少于上限→摸至上限再上限-1；多于上限→弃至上限再上限+1。
+    // 每个出牌阶段各限两次（贵相转出的额外出牌阶段会重新计数），按当前手牌与上限的余量决定是否发动；
+    // 手牌仅比上限多 1 张且最该弃的也是高价值牌时不强行弃牌换上限。
+    const yrLimit = getHandLimit(active, state.generals)
     if (knowsSkill(active, 'wuxian_zu_yirong') && (active.yirongUsesPhase ?? 0) < 2
-        && hand.length !== getHandLimit(active, state.generals)) {
-        offer('skill:yirong', 40, ['value'], () => useSkill('wuxian_zu_yirong', []), skillAction('wuxian_zu_yirong', []))
+        && hand.length !== yrLimit) {
+        const yrExcess = hand.length - yrLimit
+        const yrWorth = yrExcess <= 0
+            ? yrLimit - hand.length >= 1
+            : yrExcess >= 2
+                || [...hand].sort((a, b) => keepValue(a) - keepValue(b))
+                    .slice(0, yrExcess).some((c) => keepValue(c) <= 70)
+        if (yrWorth) {
+            offer('skill:yirong', 40, ['value'], () => useSkill('wuxian_zu_yirong', []), skillAction('wuxian_zu_yirong', []))
+        }
     }
     // 蛮王（孟获）：无次数限制，但每次置 X 张只换回前 X 项（第 2/4 项才摸牌，净手牌只会减少）。
     // 缺【叛侵】时置 1 张就够；已有【叛侵】时只有能走到第 4 项（两张牌 + 回血）才值得发动。
@@ -2857,27 +2872,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         }
     }
 
-    // 神君（族荀淑）：把手里还留着的“神君”牌一次性折成一张已记录的牌。
-    // 报价上限按手牌结构放宽：带的牌全是基本/装备时，折掉它们正好把锦囊抬成手牌里的最大一类，
-    // 为【八龙】（体力变化时「锦囊最多」就摸到手牌数=存活人数）铺路，此时折 3 张也值；
-    // 若带的是锦囊，折多了反而是拆自己的八龙牌型，仍只折 1~2 张。
-    // 再多就超出「废牌折价」，选项分支会算成负收益而放弃，
-    // 而「发动 → 放弃」在引擎里算一次成功动作，会把出牌阶段卡进死循环。
-    if (knowsSkill(active, 'xunshu_zu_shenjun')) {
-        const sjMarked = hand.filter((c) => (active.shenjunCards ?? []).includes(c.id))
-        const sjNames = active.shenjunNames ?? []
-        const sjStrong = sjNames.some((n) => n === TrickCardName.DRAW_TWO
-            || n === TrickCardName.PEACH_GARDEN || n === TrickCardName.STEAL
-            || n === TrickCardName.DISMANTLE || n === TrickCardName.BARBARIANS
-            || n === TrickCardName.ARROWS
-            || ((n === BasicCardName.ATTACK || n === BasicCardName.WINE) && enemies.length > 0))
-        const sjNonTrick = sjMarked.every((c) => c.category !== CardCategory.TRICK)
-        const sjMaxFold = (knowsSkill(active, 'xunshu_zu_balong') && sjNonTrick) ? 3 : 2
-        if (sjMarked.length > 0 && sjMarked.length <= sjMaxFold && sjStrong) {
-            offer('skill:xunshu_zu_shenjun', 52 - (sjMarked.length - 1) * 12, ['value'],
-                () => useSkill('xunshu_zu_shenjun'), skillAction('xunshu_zu_shenjun'))
-        }
-    }
+    // 神君（族荀淑）：已改为任意阶段结束时询问，不再作为出牌阶段主动技报价。
     // 反侧（昌豨）：本阶段限一次。只报算下来确定为正收益的两种用法——
     // 体力满且队友带伤时换【桃园结义】；手牌堆到上限时换【出其不意】打 1 点伤害。
     // 报价与 ai-skill-option 的评分必须同一口径，否则「报价 → 选项放弃」会把回合卡死。

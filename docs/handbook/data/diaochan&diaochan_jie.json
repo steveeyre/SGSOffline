@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a1f7a39989bc8d43ffc581b0de539e20ea61758728a0b242641bc76a70a15ee2",
+  "sourceHash": "06ec0e4294b1c7d16d1f7ec5d25c0dd95d252484fe20bdb56fc15cad71406aaa",
   "group": {
     "id": "diaochan",
     "name": "貂蝉 / 界貂蝉",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "606a0432ae18abc3656b259843c45467281b2b72b38c4f29699d99e9262704b4",
+      "sourceHash": "12cb081171324d49d53d4bdd9bdfa1a90e353a5cc910a9738904842d3068a79e",
       "general": {
         "id": "diaochan",
         "name": "貂蝉",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 6,
-            "checkRefs": 8,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -94,6 +94,10 @@
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -170,7 +174,7 @@
       "generalRefs": {
         "implRefs": 19,
         "aiRefs": 2,
-        "checkRefs": 47,
+        "checkRefs": 51,
         "implFiles": [
           {
             "file": "src/engine/game-actions/index.ts",
@@ -222,7 +226,11 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 1
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-damage.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-brawl-phase.ts",
@@ -615,7 +623,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 6,
-            "checkRefs": 8,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -657,6 +665,10 @@
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

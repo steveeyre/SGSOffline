@@ -13,7 +13,7 @@ import { cardNameOf } from '../../engine/card-utils'
 import { getGeneralById, getSkillDefById, getSkillDefByName } from '../../engine/generals'
 import { GENERAL_IMAGE } from '../../data/generalImages'
 import { lineToneOf, hitTextureOf } from './card-tones'
-import { parseJudge } from './judge-parse'
+import { parseJudge, parseJudgeCardFace } from './judge-parse'
 import { isDelayedJudge, judgeVerdict } from './judge-verdict'
 import type { SfxKind } from '../../audio/sfx'
 
@@ -133,7 +133,9 @@ export function usePlayFx({
         const fresh = list.filter((e) => e.seq > lastFxSeq.current)
         if (fresh.length === 0) return
         lastFxSeq.current = list[list.length - 1].seq
-        fxHandled.current = true
+        // 只有真正由结构化事件播放了动效才置 true；新增的 judge/heal/status 等只写动作流，
+        // 若也置 true 会把同一条日志原有的判定/濒死演出吞掉。
+        let handledFx = false
         const fxRoot = fxRef.current?.root()
         const panelPoint = fxRoot ? makePointCache(fxRoot) : () => null
         // 装备区位置：装备落桌的卡槽高亮要贴在自己的装备条上，而不是牌桌正中
@@ -161,6 +163,38 @@ export function usePlayFx({
         for (const e of fresh) {
             const targets = (e.targets ?? []).filter((t) => t >= 0)
             const target = targets[0] ?? -1
+            // 判定翻牌：引擎的结构化 judge 事件带上判定牌，界面直接按牌面翻牌，
+            // 不再只靠日志文本解析（延时锦囊的结果与翻牌合并为同一条事件）。
+            if (e.kind === 'judge' && e.judgeCardName) {
+                const face = parseJudgeCardFace(e.judgeCardName)
+                const seat = e.actor !== undefined && e.actor >= 0 ? e.actor : -1
+                if (face && seat >= 0) {
+                    const at = panelPoint(seat)
+                    if (at) {
+                        const judgeName = e.judgeName ? cardNameOf(e.judgeName) : undefined
+                        fxRef.current?.judgeReveal({ x: at.x, y: at.y - 52 }, { ...face, judgeName })
+                        const isBaguaJudge = judgeName === '八卦阵' || judgeName === '八阵'
+                        if (isBaguaJudge) fxRef.current?.inkClip({ key: 'baguaArray', at })
+                        const verdict = judgeVerdict(judgeName, face.suit, face.value)
+                        if (verdict) {
+                            fxRef.current?.clipAt(
+                                { x: at.x + 82, y: at.y - 40 }, verdict === 'good' ? JUDGE_GOOD : JUDGE_BAD, 600)
+                            if (isBaguaJudge && verdict === 'good') {
+                                fxRef.current?.inkClip({ key: 'fiveElementWheel', at, delay: 620 })
+                            }
+                            const center = fxRoot ? centerIn(fxRoot, fxRoot) : null
+                            if (center && isDelayedJudge(judgeName)) {
+                                fxRef.current?.clipAt(
+                                    { x: center.x, y: center.y - 64 },
+                                    verdict === 'good' ? JUDGE_WIN : JUDGE_LOSE, 900)
+                            }
+                        }
+                        sfx('judge')
+                        handledFx = true
+                    }
+                }
+                continue
+            }
             if (e.kind === 'damage' && (e.amount ?? 0) >= 3) {
                 const at = target >= 0 ? panelPoint(target) : null
                 if (!at || dyingTargets.has(target)) continue
@@ -172,6 +206,7 @@ export function usePlayFx({
                 })
                 setFx({ kind: 'hit', target, from: e.actor, key: Date.now() })
                 sfx('damage')
+                handledFx = true
                 continue
             }
             if (e.kind === 'death') {
@@ -213,6 +248,7 @@ export function usePlayFx({
                 })
                 setFx({ kind: 'hit', target, from: e.actor, key: now })
                 sfx('damage')
+                handledFx = true
                 continue
             }
             if (e.kind === 'damage') {
@@ -238,6 +274,7 @@ export function usePlayFx({
                 lastCardName.current = undefined
                 lastWeapon.current = undefined
                 batchSource = null
+                handledFx = true
                 continue
             }
             // 防具把整张牌挡掉（藤甲挡普通杀/万箭、仁王盾挡黑杀）：牌不结算、也没有伤害事件，
@@ -252,6 +289,7 @@ export function usePlayFx({
                     if (armor) fxRef.current?.skillTag({ x: at.x + 76, y: at.y - 44 }, armor)
                 }
                 sfx('skill')
+                handledFx = true
                 continue
             }
             if (e.actor === undefined) continue
@@ -263,6 +301,7 @@ export function usePlayFx({
                 const clip = clipOfCard(e.cardName)
                 if (at && clip) fxRef.current?.clipAt(at, clip, 0)
                 sfx('play')
+                handledFx = true
                 continue
             }
             if (e.kind === 'use' && e.cardName) {
@@ -290,6 +329,7 @@ export function usePlayFx({
                         variant: 'ticker',
                     })
                     sfx('skill')
+                    handledFx = true
                     continue
                 }
                 castVisual(e.actor, target, name, lineToneOf(e.cardName), panelPoint, (() => {
@@ -337,6 +377,7 @@ export function usePlayFx({
                     actor: e.actor,
                     variant: clip ? 'ticker' : 'center',
                 })
+                handledFx = true
             } else if (e.kind === 'awaken') {
                 batchSource = 'skill'
                 const at = e.actor !== undefined ? panelPoint(e.actor) : (fxRoot ? centerIn(fxRoot, fxRoot) : null)
@@ -347,6 +388,7 @@ export function usePlayFx({
                     art: e.actor !== undefined ? artOf(generals[e.actor]) : undefined,
                 })
                 sfx('skill')
+                handledFx = true
             } else if (e.kind === 'skill' && e.skillName) {
                 batchSource = 'skill'
                 const def = skillDefOf(e.skillName)
@@ -375,8 +417,10 @@ export function usePlayFx({
                     if (at) fxRef.current?.inkClip({ key: 'starChart', at })
                 }
                 sfx('skill')
+                handledFx = true
             }
         }
+        fxHandled.current = handledFx
     }, [gameState.fx])
 
     useEffect(() => {

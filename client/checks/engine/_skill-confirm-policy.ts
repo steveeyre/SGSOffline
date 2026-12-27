@@ -35,6 +35,12 @@ const PURE_GAIN = [
     'caoying_xingshang',
     'liujinliupei_qixin',
     'lukang_zhuwei',
+    // 无 options 的纯收益时机技：AI 曾在默认 decline 处静默放弃（谋郭嘉遗计②等）
+    'guojia_mou_yiji_dying',
+    'xiahouyuan_zhengzi',
+    'guanyu_sp_wusheng',
+    'weizi_liejie',
+    'menghuo_jie_zaiqi',
 ]
 for (const id of PURE_GAIN) {
     const got = ask(id)

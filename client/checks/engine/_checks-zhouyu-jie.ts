@@ -226,6 +226,11 @@ console.log('[谋马超 铁骑]')
         gain?.type === 'skill_pick_card' && (gain.context as any).skillId === 'machao_mou_tieqi_gain'
         && gain.targetGeneralIndex === ME,
         gain && `${gain.type}/${(gain.context as any).skillId}`)
+    check('铁骑：挑牌询问随带目标的完整手牌供界面展示',
+        Array.isArray((gain?.context as any)?.watchHandCards)
+        && ((gain?.context as any)?.watchHandCards as any[]).length === 2
+        && (gain?.context as any)?.watchHandOwnerIndex === 0,
+        JSON.stringify({ watch: ((gain?.context as any)?.watchHandCards ?? []).length, owner: (gain?.context as any)?.watchHandOwnerIndex }))
     const before = me.hand.length
     handleRespond(state, me.playerId!, { cardIds: ['v-other'] } as any)
     check('铁骑：马超获得自己挑中的一张牌', me.hand.length === before + 1

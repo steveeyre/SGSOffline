@@ -45,7 +45,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     huatuo: ['huatuo_qingnang'],
     dongyun: ['dongyun_bingzheng'],
     caoren_sp: ['caoren_weikui'],
-    caomao_sp: ['caomao_sp_qianlong', 'caomao_sp_juejin'],
+    caomao_sp: ['caomao_sp_juetao', 'caozhi_jie_jiushi', 'caomao_sp_juejin'],
     buzhi: ['buzhi_dingpan'],
     xusheng: ['xusheng_pojun'],
     caozhen: ['caozhen_mingfa'],
@@ -127,6 +127,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     jiangwan_jing: ['jiangwan_jing_jincui'],
     liushan_jie: [],
     zhangzhaozhanghong_jie: ['zhangzhao_zhijian'],
+    caozhi_jie: ['caozhi_jie_jiushi'],
     dongzhuo: ['dongzhuo_jiuse'],
     pangtong_jie: ['pangtong_jie_lianhuan', 'pangtong_jie_niepan'],
     pangtong_sp: ['pangtong_sp_guolun'],
@@ -146,7 +147,6 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     liufeng_jie: ['liufeng_qinling'],
     xuhuang_jie: ['xuhuang_jie_duanliang'],
     sunshangxiang_jie: ['sunshangxiang_jie_jieyin'],
-    xuezong: ['xuezong_jiexun'],
     jiangqin: ['jiangqin_shangyi'],
     daqiao_jie: ['daqiao_jie_guose', 'daqiao_jie_guose_discard'],
     caifuren_jie: ['caifuren_xianzhou'],
@@ -163,7 +163,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     caorui: ['caorui_mingjian'],
     guanqiujian: ['guanqiujian_qingce'],
     chenlin: ['chenlin_songci'],
-    liuyan: ['liuyan_limu'],
+    liuyan: ['liuyan_limu', 'liuyan_tongjue'],
     lusu_shen: ['lusu_jing_tamo', 'lusu_jing_dingzhou'],
     sunchen: ['sunchen_zigu'],
     peixiu: ['peixiu_juezhi'],
@@ -281,6 +281,39 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     zhugeshan: ['zhugeshan_chizhen', 'zhugeshan_junsheng'],
     xufuren: ['xufuren_zhiro'],
     majun: ['majun_qiaosi'],
+    huoyi: ['huoyi_jifeng'],
+    zhangte: ['zhangte_liangzi', 'zhangte_shanyuan'],
+    pangtong_mou: ['pangtong_mou_hongce'],
+    // ── 第四批：全量核对乱斗池「出牌阶段主动技」漏登记（玩家只能看到只读标签） ──
+    wangchang_zu: ['wangchang_zu_kaiji'],
+    zhongyao_sp: ['zhongyao_sp_huomo'],
+    liuyong: ['liuyong_zhuning'],
+    heqi_shi: ['heqi_shi_shanxi'],
+    xunxu: ['xunxu_boqia'],
+    xuelingyun_sp: ['xuelingyun_sp_qiaozhi'],
+    zhugeguo_zu: ['zhugeguo_zu_fuyao'],
+    zhangrang: ['zhangrang_taoluan'],
+    linglie: ['linglie_shouhu'],
+    zhangfei_sp: ['zhangfei_sp_xushi'],
+    wangmingshan_zu: ['wangmingshan_zu_shengmo'],
+    yanliang_xing: ['yanliang_xing_xiaojue'],
+    zhuzhi_sp: ['zhuzhi_sp_anguo'],
+    zhangrang_xing: ['zhangrang_xing_lingse'],
+    duyu_sp: ['duyu_sp_jianguo'],
+    sunshangxiang_xing: ['sunshangxiang_xing_guiji'],
+    simazhao: ['simazhao_qiantun', 'simazhao_weisi'],
+    zhugejin_mou: ['zhugejin_mou_taozhou'],
+    renwan: ['renwan_juanji'],
+    panghong: ['panghong_pingzhi'],
+    caofang: ['caofang_zhaotu', 'caofang_jingju'],
+    gongsundu: ['gongsundu_anliao'],
+    xuncan_zu: ['xuncan_zu_fushen'],
+    caojie_jie: ['caojie_jie_huimin'],
+    chentai: ['chentai_jiuxian'],
+    zhangchangpu: ['zhangchangpu_yanjiao'],
+    liulanzhi: ['liulanzhi_xiangfu'],
+    huojun: ['huojun_jieyu'],
+    wolong_jie: ['wolong_jie_huoji'],
 }
 
 // ── 未在 generals.ts 中定义、由技能授予或作为附加动作的按钮 ──
@@ -315,8 +348,8 @@ export const EXTRA_SKILL_ACTIONS: Record<string, SkillDef[]> = {
 // ── 需要先获得该技能才显示按钮（觉醒 / 授予）──
 export const BUTTON_REQUIRES_ACQUIRED: Record<string, string[]> = {
     diaochan_jie: ['diaochan_lijian'],
-    // 决进（SP曹髦）：攒到 15 个“决”才由潜龙授予
-    caomao_sp: ['caomao_sp_juejin'],
+    // 酒诗 / 决进（SP曹髦）：攒到 5 / 15 个“决”才由潜龙授予
+    caomao_sp: ['caozhi_jie_jiushi', 'caomao_sp_juejin'],
 }
 
 /**

@@ -57,7 +57,8 @@ function maybeCaoshuangShanzhuan(state: GameState, attacker: GeneralInstance, ta
     ]
     if (pool.length === 0) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'caoshuang_shanzhuan')) return
-    state.pendingResponseQueue.push({
+    // 造成伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(attacker),
         context: {

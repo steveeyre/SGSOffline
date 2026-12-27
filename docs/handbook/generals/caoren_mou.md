@@ -3,14 +3,12 @@ schema: 3
 id: caoren_mou
 name: 谋曹仁
 status: auto-draft
-sourceHash: fb97881c53b3957a163c69d34203f8ac3c6fd68366ceeda7e2470ee65f501a73
+sourceHash: 286c96f16945a735f4fa1e8251c249161c3e0a1b346c3f5cf44c83125732b437
 ---
 
 # 谋曹仁（caoren_mou）
 
-> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
-
-## 快速卡片
+## 形态详情
 
 - 技能组：谋曹仁（caoren_mou）
 - 定位：防御 / 团队保护
@@ -18,18 +16,26 @@ sourceHash: fb97881c53b3957a163c69d34203f8ac3c6fd68366ceeda7e2470ee65f501a73
 - 审校优先级：11（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`fb97881c53b3`
+- 本文件源哈希：`286c96f16945`
 - 同族其他技能组（技能组不同，不合并）：[曹仁（caoren）](../generals/caoren.md)、[SP曹仁（caoren_sp）](../generals/caoren_sp.md)
 
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caoren_mou.json`。
-
-## 成员一览
+### 成员一览
 
 | 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
 | --- | --- | --- | --- | --- | --- |
 | 谋曹仁（caoren_mou） | 4 / male / wei | `brawl` | 防御 / 团队保护 | 据守、解围 | auto-draft |
+
+### 谋曹仁（caoren_mou）
+
+- 定位：防御 / 团队保护
+- 体力/性别/势力：4 / male / wei
+- 将池：`brawl`
+- 变体关系：谋（基武将：曹仁（caoren））
+- 技能：据守（`caoren_mou_jushou`）、解围（`caoren_mou_jiewei`）
+
+## 需作者确认：进阶操作 / 定位疑点
+
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caoren_mou.json`。
 
 ## 技能组与差异
 
@@ -37,7 +43,7 @@ sourceHash: fb97881c53b3957a163c69d34203f8ac3c6fd68366ceeda7e2470ee65f501a73
 
 - 谋曹仁（caoren_mou） · `caoren_mou_jushou`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：①出牌阶段限一次，若你的武将牌正面朝上，你可以翻面，然后你弃置至多两张牌并获得等量的“护甲”，若弃置的牌为装备牌，你可以改为使用之；②你可以将装备区里的一张牌当【无懈可击】使用。
-  - 引用：实现 11 处（`src/engine/game-actions/skill-resolve.ts`×5、`src/engine/game-actions/respond-batch.ts`×2、`src/engine/game-actions/skill-asks.ts`×2 等 5 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：是
+  - 引用：实现 11 处（`src/engine/game-actions/skill-resolve.ts`×5、`src/engine/game-actions/respond-batch.ts`×2、`src/engine/game-actions/skill-asks.ts`×2 等 5 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/repo/_selectors-check.ts`×2）；登记：是
 - 文本一致性：一致
 
 ### 解围（caoren_mou_jiewei）
@@ -47,18 +53,35 @@ sourceHash: fb97881c53b3957a163c69d34203f8ac3c6fd68366ceeda7e2470ee65f501a73
   - 引用：实现 9 处（`src/engine/game-actions/caoren-skills.ts`×5、`src/engine/game-actions/respond-tail.ts`×1、`src/engine/general-meta.ts`×1 等 5 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-core.ts`×3、`checks/engine/_checks-spec-optional-7.ts`×2）；登记：是
 - 文本一致性：一致
 
-## 专属操作逻辑（攻略内化）
+## 攻略整理（多来源整合）
 
-> 由公开武将攻略提炼为可执行操作逻辑；与技能文本冲突时以 `generals.ts` 为准。
+> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
 
-- 据守①出牌阶段限一次，正面朝上时可翻面，弃至多两张牌并获得等量护甲；弃置的牌为装备牌时可以改为直接使用之，优先弃废牌、冗余装备，留闪桃做防御。
-- 据守②：装备区里的一张牌可当【无懈可击】使用，关键时刻留一张装备防住关键锦囊。
-- 解围①：背面朝上受到伤害后二选一——翻面回正面，或叠1点护甲；需要翻回过牌、血线吃紧时选翻面，护甲充足时继续叠甲。
-- 解围②：从背面翻至正面时摸等同于护甲值的牌，并可弃一张牌然后移动场上一张牌；翻回摸到的牌尽量及时转化，避免被【乐不思蜀】清空。
-- 卖血安全线：护甲可抵消常规伤害，背面朝上时不惧普通输出，但怕稳定拆牌、【乐不思蜀】和多刀强压；不要主动把自己打到残血再翻面，被压血线后屯甲和过牌都会变弱。
-- 据守靠翻面弃牌换护甲，相当于用废牌换生存；解围在背面状态受伤后选择翻回或继续叠甲，翻回时按护甲值摸牌，护甲越厚翻回过牌越多。
+**攻略来源**
 
-来源：[三国杀：这个武将翻面也有收益！谋曹仁（站点：旅法师营地）](https://www.iyingdi.com/tz/post/5454681)、[三国杀谋曹仁技能介绍（站点：九游）](https://www.9game.cn/sgs/11046518.html)
+- [1] [三国杀：这个武将翻面也有收益！谋曹仁（站点：旅法师营地）](https://www.iyingdi.com/tz/post/5454681)
+- [2] [三国杀谋曹仁技能介绍（站点：九游）](https://www.9game.cn/sgs/11046518.html)
+
+### 据守
+
+- 据守①出牌阶段限一次，正面朝上时可翻面，弃至多两张牌并获得等量护甲；弃置的牌为装备牌时可以改为直接使用之，优先弃废牌、冗余装备，留闪桃做防御。（来源：[1]）
+- 据守靠翻面弃牌换护甲，相当于用废牌换生存；解围在背面状态受伤后选择翻回或继续叠甲，翻回时按护甲值摸牌，护甲越厚翻回过牌越多。（来源：[2]）
+
+### 据守②
+
+- 装备区里的一张牌可当【无懈可击】使用，关键时刻留一张装备防住关键锦囊。（来源：[1]）
+
+### 解围①
+
+- 背面朝上受到伤害后二选一——翻面回正面，或叠1点护甲；需要翻回过牌、血线吃紧时选翻面，护甲充足时继续叠甲。（来源：[1]）
+
+### 解围②
+
+- 从背面翻至正面时摸等同于护甲值的牌，并可弃一张牌然后移动场上一张牌；翻回摸到的牌尽量及时转化，避免被【乐不思蜀】清空。（来源：[1]）
+
+### 卖血安全线
+
+- 护甲可抵消常规伤害，背面朝上时不惧普通输出，但怕稳定拆牌、【乐不思蜀】和多刀强压；不要主动把自己打到残血再翻面，被压血线后屯甲和过牌都会变弱。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 
@@ -72,30 +95,6 @@ sourceHash: fb97881c53b3957a163c69d34203f8ac3c6fd68366ceeda7e2470ee65f501a73
 - **时机 · 解围**（谋曹仁）：受伤触发：卖血前确认不会直接进斩杀线；能救则先救，不能救再吃收益。
 - **代价 · 解围**（谋曹仁）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
 - **代价 · 解围**（谋曹仁）：翻面会跳过下个回合行动：只有收益足够大或落后搏命时考虑。
-
-## 通用逻辑
-
-- [直伤](../common/direct-damage.md)：技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。
-- [留牌与防御](../common/retain-defense.md)：回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。
-- [控制与拆牌](../common/control-disrupt.md)：拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。
-- [过牌与牌差](../common/card-economy.md)：过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。
-- [装备与距离](../common/equipment-range.md)：装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。
-- [卖血与受伤收益](../common/hurt-gain.md)：卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。
-- [响应与无懈](../common/response-negate.md)：响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。
-- [牌序与动作顺序](../common/action-ordering.md)：牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。
-- [残局与斩杀](../common/endgame-lethal.md)：残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。
-- [蓄爆与节奏](../common/burst-tempo.md)：蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。
-- [技能发动与代价](../common/skill-activation.md)：技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。
-
-## 形态详情
-
-### 谋曹仁（caoren_mou）
-
-- 定位：防御 / 团队保护
-- 体力/性别/势力：4 / male / wei
-- 将池：`brawl`
-- 变体关系：谋（基武将：曹仁（caoren））
-- 技能：据守（`caoren_mou_jushou`）、解围（`caoren_mou_jiewei`）
 
 ## 重新生成
 

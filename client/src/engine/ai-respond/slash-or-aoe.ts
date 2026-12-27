@@ -9,8 +9,9 @@ import { teamView } from '../ai-forecast'
 import { keepValue } from '../ai-keep-context'
 import { aoeSourceCard, canWeijing, holdsLastHandForAoe, intentionalDamageDecline, pickSlash, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import type { PendingContext } from '../pending-context'
+import { pickShengmoResponseCard, shengmoCanPrintBasic } from '../game-actions/shengmo-utils'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
-import { ResponseType, SeatRole } from 'sgsoffline-shared'
+import { BasicCardName, ResponseType, SeatRole } from 'sgsoffline-shared'
 import type { GameState, PendingResponse } from 'sgsoffline-shared'
 import { isLordRole } from '../lord-role'
 
@@ -109,6 +110,13 @@ export function respondSlashOrAoe(
         traceCandidates.push({ key: `${pending.type}:xiaofan`, score: 72 })
         traceCandidates.push({ key: declineKey, score: 30 })
         payload.action = 'xiaofan'
+    } else if (state.generals[targetIndex]
+        && shengmoCanPrintBasic(state, state.generals[targetIndex], BasicCardName.ATTACK)
+        && pickShengmoResponseCard(state, state.generals[targetIndex])) {
+        traceCandidates.push({ key: `${pending.type}:shengmo`, score: 68 })
+        traceCandidates.push({ key: declineKey, score: 30 })
+        payload.action = 'shengmo'
+        payload.cardId = pickShengmoResponseCard(state, state.generals[targetIndex])
     } else if (ylSlashPair && ylSlashOk) {
         traceCandidates.push({ key: `${pending.type}:yilie`, score: 60 })
         traceCandidates.push({ key: declineKey, score: 30 })

@@ -3,14 +3,12 @@ schema: 3
 id: zhugeshan
 name: 诸葛尚
 status: auto-draft
-sourceHash: 476618f04b00a18adf6bb146719dc56fdc7f14528a1390969d28aec4c6f2674f
+sourceHash: 106bfc301021425486bdd19d7346259cd59393806b743fdddcc579db097daab5
 ---
 
 # 诸葛尚（zhugeshan）
 
-> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
-
-## 快速卡片
+## 形态详情
 
 - 技能组：诸葛尚（zhugeshan）
 - 定位：菜刀 / 多刀
@@ -18,7 +16,21 @@ sourceHash: 476618f04b00a18adf6bb146719dc56fdc7f14528a1390969d28aec4c6f2674f
 - 审校优先级：12
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`476618f04b00`
+- 本文件源哈希：`106bfc301021`
+
+### 成员一览
+
+| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
+| --- | --- | --- | --- | --- | --- |
+| 诸葛尚（zhugeshan） | 3 / male / shu | `brawl` | 菜刀 / 多刀 | 驰阵、死地、捐生 | auto-draft |
+
+### 诸葛尚（zhugeshan）
+
+- 定位：菜刀 / 多刀
+- 体力/性别/势力：3 / male / shu
+- 将池：`brawl`
+- 变体关系：无
+- 技能：驰阵（`zhugeshan_chizhen`）、死地（`zhugeshan_sidi`）、捐生（`zhugeshan_junsheng`）
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -27,19 +39,13 @@ sourceHash: 476618f04b00a18adf6bb146719dc56fdc7f14528a1390969d28aec4c6f2674f
 - [ ] **使用时机 · 捐生**：「捐生」的限次/限定使用时机：什么局面值得交、什么局面应保留？
 - [ ] **发动时机 · 捐生**：「捐生」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
 
-## 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 诸葛尚（zhugeshan） | 3 / male / shu | `brawl` | 菜刀 / 多刀 | 驰阵、死地、捐生 | auto-draft |
-
 ## 技能组与差异
 
 ### 驰阵（zhugeshan_chizhen）
 
 - 诸葛尚（zhugeshan） · `zhugeshan_chizhen`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以将三张牌或最后一张手牌当作无次数限制的【杀】或【决斗】使用，然后你选择一项：1.下次仅能以另一种方式转化；2.下次仅能转化为另一种牌名。背水：此牌伤害+1。
-  - 引用：实现 1 处（`src/engine/game-actions/lvdai-zhugeshan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/lvdai-zhugeshan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/repo/_selectors-check.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 死地（zhugeshan_sidi）
@@ -69,31 +75,6 @@ sourceHash: 476618f04b00a18adf6bb146719dc56fdc7f14528a1390969d28aec4c6f2674f
 - **时机 · 捐生**（诸葛尚）：出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。
 - **次数 · 捐生**（诸葛尚）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
 - **次数 · 捐生**（诸葛尚）：限定技用后永久失效：留给能直接改变胜负或斩杀的回合。
-
-## 通用逻辑
-
-- [直伤](../common/direct-damage.md)：技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。
-- [集火](../common/focus-fire.md)：多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。
-- [留牌与防御](../common/retain-defense.md)：回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。
-- [杀与命中](../common/slash-hit.md)：杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。
-- [多刀与连杀](../common/multi-slash.md)：多刀、连杀与额外出杀：先排行动顺序与目标，避免第一刀打空导致后续全废。
-- [锦囊使用](../common/trick-usage.md)：锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。
-- [回复与生存](../common/healing-survival.md)：回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。
-- [转化与虚拟牌](../common/card-conversion.md)：转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。
-- [牌序与动作顺序](../common/action-ordering.md)：牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。
-- [残局与斩杀](../common/endgame-lethal.md)：残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。
-- [蓄爆与节奏](../common/burst-tempo.md)：蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。
-- [技能发动与代价](../common/skill-activation.md)：技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。
-
-## 形态详情
-
-### 诸葛尚（zhugeshan）
-
-- 定位：菜刀 / 多刀
-- 体力/性别/势力：3 / male / shu
-- 将池：`brawl`
-- 变体关系：无
-- 技能：驰阵（`zhugeshan_chizhen`）、死地（`zhugeshan_sidi`）、捐生（`zhugeshan_junsheng`）
 
 ## 重新生成
 

@@ -6,7 +6,7 @@
  * 本回合伤害量直接用 `damageDealtThisTurn`（每个回合开始时在 turn-start-phase 归零）。
  */
 import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
-import { addLog } from '../game-state'
+import { addFx, addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { continueEndPhase } from '../turn-manager'
@@ -34,9 +34,13 @@ export function maybeXiahouyuanJieZhengzi(state: GameState, general: GeneralInst
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xiahouyuan_zhengzi', ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action !== 'decline' && general.alive) {
+        const wasFlipped = general.flipped
+        const wasChained = general.chained
         const healed = recoverHp(state, general, 1)
         general.flipped = false
         general.chained = false
+        if (wasFlipped) addFx(state, { kind: 'status', actor: state.generals.indexOf(general), statusChange: 'unflip' })
+        if (wasChained) addFx(state, { kind: 'status', actor: state.generals.indexOf(general), statusChange: 'unchain' })
         addLog(state, `【${getGeneralName(general)}】【整辎】回复${healed}点体力并复原武将牌`)
     }
     continueEndPhase(state)

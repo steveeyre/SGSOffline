@@ -11,7 +11,7 @@ import { cardFullName } from '../card-utils'
 import { addLog } from '../game-state'
 import { getGeneralName, getSkillDefById } from '../generals'
 import { PendingContext, pendingCtx } from '../pending-context'
-import { hasSkill, indexOfGeneral, kingdomOf } from './base'
+import { anranCardBlocked, hasSkill, indexOfGeneral, kingdomOf } from './base'
 import { dispatchCardUse, handleTrickCard } from './card-play'
 import { removeCardFromHandOrEquip } from './damage'
 import { shefuNegateOnUse } from './shefu'
@@ -213,6 +213,7 @@ export function applyLingshuResponse(
     if (!id) return { error: '请选择一张非基本手牌' }
     const card = general.hand.find(c => c.id === id)
     if (!card) return { error: '只能使用手牌' }
+    if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
     if (card.category === CardCategory.BASIC) return { error: '须选择非基本牌' }
     const removed = removeCardFromHandOrEquip(state, general, id)
     if ('error' in removed) return removed

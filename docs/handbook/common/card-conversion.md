@@ -3,7 +3,7 @@ schema: 3
 id: card-conversion
 title: 转化与虚拟牌
 status: auto-draft
-sourceHash: 0408976472bdb57e875bc7a644ec4c3ef0345f65ce7e5f923232c5e45473971a
+sourceHash: 77cc55f6239fe43f3aa1023a6570621ca7088422454155ea4d12e2b73d04e46e
 ---
 
 # 通用操作逻辑：转化与虚拟牌
@@ -127,7 +127,8 @@ sourceHash: 0408976472bdb57e875bc7a644ec4c3ef0345f65ce7e5f923232c5e45473971a
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
 - [糜芳（mifang）](../generals/mifang.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [秦朗（qinlang）](../generals/qinlang.md)
 - [秦宓（qinmi）](../generals/qinmi.md)

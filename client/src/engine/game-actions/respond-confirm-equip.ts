@@ -175,7 +175,7 @@ export function confirmCaseEquipKylinBowAuto({
         clearEquipSlot(state, kaTarget, slot as keyof typeof kaTarget.equip)
         state.discard.push(horseCard)
         triggerXiaoji(state, kaTarget)
-        addLog(state, `【${name}】发动【麒麟弓】弃了【${getGeneralName(kaTarget)}】的坐骑`)
+        addLog(state, `【${name}】发动【麒麟弓】弃了【${getGeneralName(kaTarget)}】的坐骑${cardFullName(horseCard)}`)
     }
     // 询问里的 killDamage 只是预览：伤害在弃马后按当前局面重算，保证只消耗一次加成
     const killDamage = calcKillDamage(state, targetGeneral, kaTarget, kaCtx.attackCard)

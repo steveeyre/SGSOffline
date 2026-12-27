@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "45df3d68238415f4309becfcbcb6854b956385e0d59dd7ec8f618d1c5422e9a6",
+  "sourceHash": "b71d6341ec132e311932af59c3dc502a1f8e8f0d1b2d69b19e22a2b22ac5f50c",
   "group": {
     "id": "zhangliao_shen",
     "name": "神张辽",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b16f41171091715c74abbe223b2a5002e19b3d9016427fc24389a60c54fe1216",
+      "sourceHash": "b6a20b7696b3a7b0e57c2bb3151ec1edb146ed5eb14bf2e96f3714009b04becd",
       "general": {
         "id": "zhangliao_shen",
         "name": "神张辽",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -58,6 +58,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -81,6 +85,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-ai-b.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-zhangliao-shen.ts",
                 "count": 1
               },
@@ -101,16 +109,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/huanjie-skills.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
@@ -135,6 +147,10 @@
               {
                 "file": "checks/engine/_checks-zhangliao-shen.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai-b.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-text-lock-check.ts",
@@ -182,7 +198,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 18,
+        "checkRefs": 19,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -205,7 +221,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 1
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-preselect-three.ts",
@@ -324,11 +340,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -337,6 +353,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -358,6 +378,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-44.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-b.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-zhangliao-shen.ts",
@@ -392,16 +416,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/huanjie-skills.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
@@ -426,6 +454,10 @@
               {
                 "file": "checks/engine/_checks-zhangliao-shen.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai-b.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-text-lock-check.ts",
@@ -558,45 +590,65 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "卖血安全线",
-      "skill": "猝袭",
-      "text": "「猝袭」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
+      "title": "神张辽猝袭夺锐止啼条目（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%BC%A0%E8%BE%BD",
+      "rules": [
+        "猝袭：其他角色的回合开始时，可以弃置一张牌，令其选择一项：1.跳过本回合的下个摸牌阶段并令你摸两张牌；2.受到 1 点伤害。",
+        "代价取舍·猝袭：手牌紧张、缺过牌时选选项 1，既压制对手发育又自摸两张补牌差；对手血厚且无其他过牌手段时，选项 2 直接压血线。",
+        "卖血安全线·猝袭：猝袭要主动弃一张牌发动，回合外留闪桃无懈；残血回合不要为了压对手硬交掉防御牌。",
+        "夺锐：锁定技，当你对其他角色造成伤害时，废除其一个装备栏直到你的下个出牌阶段开始。",
+        "止啼：锁定技，①摸牌阶段多摸 X 张牌（X 为场上被废除的装备栏数，至多为 5）；②其他角色的弃牌阶段结束时，若其有被废除的装备栏，你弃置其区域内的等量张牌。",
+        "代价取舍·止啼：止啼摸牌数随废除装备栏增长；先打伤害废掉敌方武器/防具/坐骑栏，再用弃牌阶段结束的等量拆牌拆掉其区域内关键牌。",
+        "补牌分配·止啼：止啼拆牌优先指向敌方手牌、装备区的关键牌；被废除栏数越多，回合结束能拆的牌越多，配合夺锐持续滚起牌差。"
+      ],
+      "covers": [
+        "卖血安全线·猝袭",
+        "代价取舍·猝袭",
+        "代价取舍·止啼",
+        "补牌分配·止啼"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "代价取舍",
-      "skill": "猝袭",
-      "text": "「猝袭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "代价取舍",
-      "skill": "止啼",
-      "text": "「止啼」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "补牌分配",
-      "skill": "止啼",
-      "text": "「止啼」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "神张辽夺锐猝袭威成止啼武将攻略（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2336637",
+      "rules": [
+        "猝袭在任意其他角色回合开始时发动：跳过摸牌阶段可同步自己摸两张，稳定赚牌差，对缺乏过牌手段的武将限制很大；受伤选项直接压低血线。",
+        "止啼摸牌阶段多摸牌随被废除装备栏数增长；夺锐造成伤害即废栏，优先集火带关键防具、武器的敌方核心。",
+        "止啼②在其他角色弃牌阶段结束时结算等量拆牌；手牌与装备区牌优先拆敌方下一轮输出牌。"
+      ],
+      "covers": [
+        "卖血安全线·猝袭",
+        "代价取舍·猝袭",
+        "补牌分配·止啼"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「猝袭」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「猝袭」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-    "「止啼」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-    "「止啼」补牌后的资源分配：优先给谁、自己留多少防御？"
+  "guideRules": [
+    "猝袭：其他角色的回合开始时，可以弃置一张牌，令其选择一项：1.跳过本回合的下个摸牌阶段并令你摸两张牌；2.受到 1 点伤害。",
+    "代价取舍·猝袭：手牌紧张、缺过牌时选选项 1，既压制对手发育又自摸两张补牌差；对手血厚且无其他过牌手段时，选项 2 直接压血线。",
+    "卖血安全线·猝袭：猝袭要主动弃一张牌发动，回合外留闪桃无懈；残血回合不要为了压对手硬交掉防御牌。",
+    "夺锐：锁定技，当你对其他角色造成伤害时，废除其一个装备栏直到你的下个出牌阶段开始。",
+    "止啼：锁定技，①摸牌阶段多摸 X 张牌（X 为场上被废除的装备栏数，至多为 5）；②其他角色的弃牌阶段结束时，若其有被废除的装备栏，你弃置其区域内的等量张牌。",
+    "代价取舍·止啼：止啼摸牌数随废除装备栏增长；先打伤害废掉敌方武器/防具/坐骑栏，再用弃牌阶段结束的等量拆牌拆掉其区域内关键牌。",
+    "补牌分配·止啼：止啼拆牌优先指向敌方手牌、装备区的关键牌；被废除栏数越多，回合结束能拆的牌越多，配合夺锐持续滚起牌差。",
+    "猝袭在任意其他角色回合开始时发动：跳过摸牌阶段可同步自己摸两张，稳定赚牌差，对缺乏过牌手段的武将限制很大；受伤选项直接压低血线。",
+    "止啼摸牌阶段多摸牌随被废除装备栏数增长；夺锐造成伤害即废栏，优先集火带关键防具、武器的敌方核心。",
+    "止啼②在其他角色弃牌阶段结束时结算等量拆牌；手牌与装备区牌优先拆敌方下一轮输出牌。"
   ],
+  "guideSources": [
+    {
+      "title": "神张辽猝袭夺锐止啼条目（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%BC%A0%E8%BE%BD"
+    },
+    {
+      "title": "神张辽夺锐猝袭威成止啼武将攻略（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/young/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2336637"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -650,7 +702,41 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "神张辽猝袭夺锐止啼条目（站点：萌娘百科）",
+        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%BC%A0%E8%BE%BD",
+        "rules": [
+          "猝袭：其他角色的回合开始时，可以弃置一张牌，令其选择一项：1.跳过本回合的下个摸牌阶段并令你摸两张牌；2.受到 1 点伤害。",
+          "代价取舍·猝袭：手牌紧张、缺过牌时选选项 1，既压制对手发育又自摸两张补牌差；对手血厚且无其他过牌手段时，选项 2 直接压血线。",
+          "卖血安全线·猝袭：猝袭要主动弃一张牌发动，回合外留闪桃无懈；残血回合不要为了压对手硬交掉防御牌。",
+          "夺锐：锁定技，当你对其他角色造成伤害时，废除其一个装备栏直到你的下个出牌阶段开始。",
+          "止啼：锁定技，①摸牌阶段多摸 X 张牌（X 为场上被废除的装备栏数，至多为 5）；②其他角色的弃牌阶段结束时，若其有被废除的装备栏，你弃置其区域内的等量张牌。",
+          "代价取舍·止啼：止啼摸牌数随废除装备栏增长；先打伤害废掉敌方武器/防具/坐骑栏，再用弃牌阶段结束的等量拆牌拆掉其区域内关键牌。",
+          "补牌分配·止啼：止啼拆牌优先指向敌方手牌、装备区的关键牌；被废除栏数越多，回合结束能拆的牌越多，配合夺锐持续滚起牌差。"
+        ],
+        "covers": [
+          "卖血安全线·猝袭",
+          "代价取舍·猝袭",
+          "代价取舍·止啼",
+          "补牌分配·止啼"
+        ]
+      },
+      {
+        "title": "神张辽夺锐猝袭威成止啼武将攻略（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/young/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2336637",
+        "rules": [
+          "猝袭在任意其他角色回合开始时发动：跳过摸牌阶段可同步自己摸两张，稳定赚牌差，对缺乏过牌手段的武将限制很大；受伤选项直接压低血线。",
+          "止啼摸牌阶段多摸牌随被废除装备栏数增长；夺锐造成伤害即废栏，优先集火带关键防具、武器的敌方核心。",
+          "止啼②在其他角色弃牌阶段结束时结算等量拆牌；手牌与装备区牌优先拆敌方下一轮输出牌。"
+        ],
+        "covers": [
+          "卖血安全线·猝袭",
+          "代价取舍·猝袭",
+          "补牌分配·止啼"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

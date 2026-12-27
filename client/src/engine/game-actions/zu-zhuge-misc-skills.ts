@@ -293,7 +293,8 @@ registerDamageAftershock('afterDamageAliveAsk', 48, ({ state, attacker, target, 
     if (owner.hand.length === 0 && equipCardsOf(owner).length === 0) return
     const candidates = state.generals.map((g, i) => (g.alive ? i : -1)).filter(i => i >= 0)
     if (candidates.length === 0) return
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
         context: {
@@ -318,7 +319,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugedan_zu_fuyu', (
     general.fuyuTurn = state.turnSerial
     const candidates = pendingCtx(pending).zhugedan_zu_fuyu_candidates ?? []
     if (candidates.length === 0 || !general.alive) return
-    askChooseTarget(state, general, 'zhugedan_zu_fuyu_target', '抚驭', '选择交给其一张牌的角色', candidates)
+    // 伤害后触发的抚驭整条询问链都要排在队首，不能被群伤余下目标插队
+    askChooseTarget(state, general, 'zhugedan_zu_fuyu_target', '抚驭', '选择交给其一张牌的角色', candidates, {}, true)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhugedan_zu_fuyu_target', ((state, general, pending, data) => {
@@ -335,6 +337,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhugedan_zu_fuyu_target
         `选择交给【${getGeneralName(target)}】的一张牌`, {
             count: 1,
             mode: 'give',
+            immediate: true,
             candidateCardIds: own.map(c => c.id),
             extra: {
                 allowEquip: true,
@@ -370,6 +373,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhugedan_zu_fuyu_give', ((s
             `选择获得【${getGeneralName(target)}】的${need}张牌`, {
                 count: need,
                 mode: 'gain',
+                immediate: true,
                 candidateCardIds: pool.map(c => c.id),
                 extra: {
                     allowEquip: true,

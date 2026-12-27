@@ -32,8 +32,8 @@ const EXPECTED: Record<string, number> = {
     牌差: 127,
     菜刀: 104,
     直伤: 57,
-    控制: 115,
-    防御: 52,
+    控制: 116,
+    防御: 53,
     回复: 14,
 }
 
@@ -47,7 +47,7 @@ const EXPECTED_TAGS = { generals: 97, tags: 143 }
  * 主分类 / 顺序变动后按新表重算此常量：增删武将、改主分类或改武将 id 都会让它变，
  * 具体是哪一次变的不写在源码里，看 git log。
  */
-const PRIMARY_FINGERPRINT = '47649d18'
+const PRIMARY_FINGERPRINT = '6a3adf6b'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -205,7 +205,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 577', GENERAL_ARCHETYPE_LIST.length === 577, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 579', GENERAL_ARCHETYPE_LIST.length === 579, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))

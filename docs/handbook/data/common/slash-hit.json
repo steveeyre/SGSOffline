@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e142fa614e819af7671fe8f8834b78a71a60a5f941a99de03d94d957195956ea",
+  "sourceHash": "110fc06f1e9a4a57f97d36c4574b1e3b5f159a947dd5b9732acdd42525bed1ff",
   "id": "slash-hit",
   "title": "杀与命中",
   "summary": "杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。",
@@ -661,6 +661,11 @@
       "id": "pangde",
       "name": "庞德 / 界庞德",
       "file": "pangde&pangde_jie"
+    },
+    {
+      "id": "pangtong_mou",
+      "name": "谋庞统",
+      "file": "pangtong_mou"
     },
     {
       "id": "peixiu",
@@ -1328,6 +1333,7 @@
     "mengda",
     "menghuo_mou",
     "pangde",
+    "pangtong_mou",
     "peixiu",
     "qianzhao",
     "qiaozhou",

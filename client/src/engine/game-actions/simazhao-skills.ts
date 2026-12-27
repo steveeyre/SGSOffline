@@ -244,7 +244,7 @@ registerSkillHandler(SIMAZHAO_WEISI, (state, general, data) => {
     if (target.hand.length > 0) {
         askPickCard(state, target, WS_PICK, '威肆',
             `【${getGeneralName(general)}】发动【威肆】：选择任意张手牌移出游戏直到回合结束（可不选）`, {
-                count: 1, mode: 'select', candidateCardIds: target.hand.map(c => c.id),
+                count: target.hand.length, mode: 'select', candidateCardIds: target.hand.map(c => c.id),
                 extra: { minCount: 0, maxCount: target.hand.length, optional: true },
             })
     } else {
@@ -265,7 +265,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, SIMAZHAO_WEISI, ((state,
     if (target.hand.length > 0) {
         askPickCard(state, target, WS_PICK, '威肆',
             `【${getGeneralName(general)}】发动【威肆】：选择任意张手牌移出游戏直到回合结束（可不选）`, {
-                count: 1, mode: 'select', candidateCardIds: target.hand.map(c => c.id),
+                count: target.hand.length, mode: 'select', candidateCardIds: target.hand.map(c => c.id),
                 extra: { minCount: 0, maxCount: target.hand.length, optional: true },
             })
     } else {

@@ -9,7 +9,9 @@
 import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { hasSkill, indexOfGeneral } from './base'
+import { hasSkill, indexOfGeneral, wineUsableThisTurn } from './base'
+import { getAttackRange } from '../game-state'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { registerSkillHandler } from '../skill-registry'
 
 function startFuxun(state: GameState, general: GeneralInstance): { error: string } | void {
@@ -20,7 +22,6 @@ function startFuxun(state: GameState, general: GeneralInstance): { error: string
     const canGain = others.some(g => g.hand.length > 0)
     const canGive = general.hand.length > 0
     if (!canGain && !canGive) return { error: '没有可交出的手牌' }
-    general.skillsUsedThisTurn.push('wanghun_zu_fuxun')
     const options: Array<{ action: string; label: string; disabled?: boolean; disabledReason?: string }> = []
     // 两项都列出来：付不出的置灰并写明原因
     options.push(canGain
@@ -47,24 +48,28 @@ function startFuxun(state: GameState, general: GeneralInstance): { error: string
     addLog(state, `【${getGeneralName(general)}】发动【抚循】`)
 }
 
-/** 抚循：手牌数与目标相同，且双方手牌本阶段只因此法变化过（用阶段开始快照近似） */
+/** 抚循：手牌数与目标相同，且目标手牌本阶段仅因此法变化过（用阶段开始快照近似）。
+ * 注意：不要求发动者自己的手牌相对阶段开始恰好变化 1 张——发动者可以先挂装备/用牌调整手牌数再发动，
+ * 原文只限制「其（目标）手牌数与你相同且本阶段仅以此法变化过」。 */
 function fuxunOnlyChangedByThis(owner: GeneralInstance, target: GeneralInstance, mode: 'gain' | 'give'): boolean {
     if (target.hand.length !== owner.hand.length) return false
-    const ownerDelta = owner.hand.length - (owner.phaseStartHandCount ?? owner.hand.length)
     const targetDelta = target.hand.length - (target.phaseStartHandCount ?? target.hand.length)
     const expected = mode === 'gain' ? 1 : -1
-    return ownerDelta === expected && targetDelta === -expected
+    return targetDelta === -expected
 }
 
 /** 抚循：满足条件后询问是否将一张牌当基本牌使用 */
 export function offerFuxunConvert(state: GameState, owner: GeneralInstance, target: GeneralInstance, mode: 'gain' | 'give'): void {
     if (owner.hand.length === 0) return
     if (!fuxunOnlyChangedByThis(owner, target, mode)) return
-    const options: Array<{ action: string; label: string }> = [
-        { action: 'slash', label: '将一张牌当【杀】使用' },
-    ]
+    const hasSlashTarget = state.generals.some(g => g.alive && g !== owner
+        && getAttackRange(owner, g, state.generals).inRange && !kongchengBlocksTarget(g))
+    const options: Array<{ action: string; label: string }> = []
+    if (hasSlashTarget) options.push({ action: 'slash', label: '将一张牌当【杀】使用' })
     if (owner.hp < owner.maxHp) options.push({ action: 'peach', label: '将一张牌当【桃】使用' })
-    options.push({ action: 'wine', label: '将一张牌当【酒】使用' })
+    if (wineUsableThisTurn(state, owner)) options.push({ action: 'wine', label: '将一张牌当【酒】使用' })
+    if (options.length === 0) return
+    options.push({ action: 'decline', label: '不转化' })
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
@@ -73,6 +78,7 @@ export function offerFuxunConvert(state: GameState, owner: GeneralInstance, targ
             skillName: '抚循',
             description: '双方手牌数相同，可将一张牌当基本牌使用',
             options,
+            wanghun_zu_fuxun_convert_mode: mode,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】【抚循】满足条件，可将一张牌当基本牌使用`)

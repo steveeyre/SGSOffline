@@ -13,7 +13,8 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { PendingContext, SkillJudgeType, pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
-import { checkTuntian, clearEquipSlot, findCardInHandOrEquip, hasSkill, indexOfGeneral, spendRenjie, triggerLianying, triggerXiaoji , hasWushuangSkill } from './base'
+import { anranCardBlocked, checkTuntian, clearEquipSlot, findCardInHandOrEquip, hasSkill, indexOfGeneral, spendRenjie, triggerLianying, triggerXiaoji , hasWushuangSkill } from './base'
+import { makeShengmoVirtualBasic, takeShengmoCardForResponse } from './shengmo-utils'
 import { dealDamage, loseHp, maybeZongxuan, removeCardFromHandOrEquip } from './damage'
 import { markDaili } from './expansion-cards'
 import { noteMiaoyanShown, resolveMiaoyanNoDamage } from './wangyun-zu-skills'
@@ -566,7 +567,9 @@ export function respondFireAttackShow(
         const fireUser = state.generals[ctx.userIndex]
         // 谬焰（王瓘）：记下这张火攻展示过的手牌，阳项结算时一次性收回
         if (fireUser) noteMiaoyanShown(fireUser, shownCard.id)
-        if (fireUser?.alive && fireUser.hand.some(c => c.suit === shownCard.suit)) {
+        // 同三国杀 OL：无论是否有同花色手牌，都交由使用者确认是否弃牌/放弃；
+// 没有可弃的牌时客户端把所有手牌置灰、保留「放弃」按钮，不能由引擎静默取消。
+        if (fireUser?.alive) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.FIRE_ATTACK_SHOW,
                 targetGeneralIndex: ctx.userIndex,
@@ -699,7 +702,11 @@ export function respondSkillTuxiChoose(
             }
         }
     } else {
-        // 手动结束
+        // 手动结束：张虎乐綝「少摸若干张牌」= 至少少摸 1 张，未选任何目标不能直接结束；
+        // 基础张辽是「放弃摸牌」可改为 0 名角色
+        if (!zhangliao_tuxi_skipAll && (ctx.zhangliao_tuxi_pickedIndices?.length ?? 0) === 0) {
+            return { error: '【突袭】少摸若干张牌（至少一张），请至少选择一名其他角色' }
+        }
         if (!ctx.skipAction) {
             const tuxiCount2 = zhangliao_tuxi_skipAll ? 0 : Math.max(0, zhangliao_tuxi_cap - ctx.zhangliao_tuxi_pickedIndices.length)
             const tuxiDraw2 = drawCards(state, tuxiCount2)
@@ -1054,6 +1061,46 @@ export function respondSkillLuanwuResponse(
 
     // ── 嚣翻（彭羕）：观看牌堆底，取一张【杀】响应
     if (data.action === 'xiaofan') return startXiaofanResponse(state, targetGeneral, pending, 'slash')
+    if (data.cardId) {
+        const lwCard = targetGeneral.hand.find(c => c.id === data.cardId)
+        if (lwCard && anranCardBlocked(state, lwCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+    }
+    // ── 剩墨（族王明山）：需要使用基本牌时，从本回合弃牌堆取牌，视为使用【杀】
+    if (data.action === 'shengmo') {
+        const sm = takeShengmoCardForResponse(state, targetGeneral, data.cardId, BasicCardName.ATTACK)
+        if ('error' in sm) return sm
+        if (!sm.usable) return
+        state.pendingResponseQueue.shift()
+        const userIndex = state.generals.indexOf(targetGeneral)
+        const jiaxu_luanwu_userIndex = ctx.jiaxu_luanwu_userIndex ?? userIndex
+        const jiaxu_luanwu_remainingIndices = ctx.jiaxu_luanwu_remainingIndices ?? []
+        const nearest = ctx.jiaxu_luanwu_nearestIndices ?? []
+        state.pendingLuanwu = { jiaxu_luanwu_userIndex, jiaxu_luanwu_remainingIndices }
+        const vc = makeShengmoVirtualBasic(state, targetGeneral, BasicCardName.ATTACK)
+        if (nearest.length === 1) {
+            const nearestIdx = nearest[0]
+            addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】在乱武中视为对【${getGeneralName(state.generals[nearestIdx])}】使用【杀】`)
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.DODGE,
+                targetGeneralIndex: nearestIdx,
+                context: {
+                    attackerGeneralIndex: userIndex,
+                    attackCard: vc,
+                    requiredDodges: hasWushuangSkill(targetGeneral) ? 2 : 1,
+                    dodgesReceived: 0,
+                },
+            })
+        } else if (nearest.length > 1) {
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_LUANWU_PICK_TARGET,
+                targetGeneralIndex: userIndex,
+                context: { attackCard: vc, candidateIndices: nearest },
+            })
+            const names = nearest.map(i => getGeneralName(state.generals[i])).join('、')
+            addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】在乱武中视为使用【杀】，距离最近有多人（${names}），请选择目标`)
+        }
+        return
+    }
 
     if (data.cardId) {
         // 出杀

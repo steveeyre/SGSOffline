@@ -574,6 +574,20 @@ console.log('[第四类：界限突破效果]')
     check('基础孙策没有激昂②', !findPending(s2, 'sunce_jiang_jie'))
 }
 
+// 激昂②（界孙策）：红色属性【杀】同样触发，不只看普通【杀】
+{
+    const s = build(['sunce_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
+    const sc = s.generals[3]
+    sc.hp = 4
+    sc.hand = []
+    const redThunder = card('jj-thunder', BasicCardName.THUNDER_SLASH, CardSuit.HEART, 9)
+    s.discard = [redThunder]
+    markCentralCard(s, redThunder)
+    triggerJiangJieDiscard(s, [redThunder])
+    check('界孙策激昂②：红色雷【杀】因弃置进入弃牌堆也触发',
+        !!findPending(s, 'sunce_jiang_jie'), queue(s))
+}
+
 console.log('[界孙策 · 技能区省略顺序]')
 {
     // 技能区不滚动：放不下时按「已触发的觉醒/已用完的限定 → 锁定技 → 被动 → 主动按钮」收进「…」。
@@ -1025,6 +1039,33 @@ console.log('[述志]')
     cc.usedLimitedSkills = ['caocao_jie_qingzheng']
     triggerQingzheng(s, cc)
     check('限定清正用过后不再询问', !findPending(s, 'caocao_jie_qingzheng'), queue(s))
+}
+
+{
+    // 清正观看目标手牌：目标在客户端视图里是脱敏的，询问必须随带 watchHandCards 才能显示牌面
+    const s = build(['caocao_jie', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 621)
+    const cc = s.generals[3]
+    const target = s.generals[0]
+    cc.hand = [card('qzw1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    target.hand = [card('qzw2', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('qzw3', BasicCardName.ATTACK, CardSuit.CLUB, 8)]
+    s.pendingResponseQueue = []
+    triggerQingzheng(s, cc)
+    const first = findPending(s, 'caocao_jie_qingzheng')
+    check('清正：出牌阶段开始时挂出询问', !!first, queue(s))
+    s.pendingResponseQueue = [first!]
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'spade' } as any)
+    const targetAsk = s.pendingResponseQueue[0]
+    check('清正：选完花色后选择观看目标', targetAsk?.context?.skillId === 'caocao_jie_qingzheng'
+        && Array.isArray(targetAsk?.context?.candidateIndices), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+    const pick = findPending(s, 'caocao_jie_qingzheng_pick')
+    const watch = (pick?.context?.watchHandCards ?? []) as any[]
+    check('清正：选目标后的弃花色询问随带被观看的完整手牌',
+        pick?.context?.watchHandOwnerIndex === 0
+        && watch.length === 2
+        && watch.map((c: any) => c.id).join(',') === 'qzw2,qzw3',
+        JSON.stringify({ watch: watch.map((c: any) => c.id), owner: pick?.context?.watchHandOwnerIndex }))
 }
 
 {

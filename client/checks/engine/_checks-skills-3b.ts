@@ -457,8 +457,11 @@ console.log('[修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇醪]')
     const cp = empty.generals[3]
     cp.hand = [card('cl-s1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     handleEndTurn(empty, HUMAN_PLAYER_ID)
+    const clAsk = findPending(empty, 'chengpu_chunlao')
     check('基础程普武将牌上没有“醇”时可发动醇醪',
-        !!findPending(empty, 'chengpu_chunlao'), queue(empty))
+        !!clAsk, queue(empty))
+    check('醇醪：若干张【杀】≥1（选牌下限为 1 张）', pendingCtx(clAsk).minCount === 1,
+        JSON.stringify(pendingCtx(clAsk).minCount ?? null))
 
     const filled = build(['chengpu', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'machao'], 185)
     const cp2 = filled.generals[3]
@@ -627,6 +630,18 @@ console.log('[P1：奇才② / 评鉴 / 谦雅 / 洛神提示 / 咆哮② / 苦�
     check('决斗指定界孙乾时触发谦雅', !!findPending(s, 'sunqian_qianya'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
+    const qyGive = findPending(s, 'sunqian_qianya')
+    check('界孙乾谦雅：只允许交手牌（allowEquip=false）',
+        !!qyGive && pendingCtx(qyGive).allowEquip === false, pendingCtx(qyGive))
+    sq.equip.weapon = {
+        ...card('qy-eq', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6),
+        category: 'equipment', equipSlot: 'weapon', attackRange: 2,
+    }
+    const qyEquip = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['qy-eq'] } as any)
+    check('界孙乾谦雅：装备牌不能交出',
+        !!qyEquip && 'error' in qyEquip && sq.equip.weapon?.id === 'qy-eq' && sq.hand.length === 1,
+        `${JSON.stringify(qyEquip)}/${sq.hand.length}/${sq.equip.weapon?.id}`)
+    sq.equip.weapon = undefined
     const qyZero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
     check('界孙乾谦雅：若干张≥1，给 0 张被拒绝',
         !!qyZero && 'error' in qyZero && sq.hand.length === 1, `${JSON.stringify(qyZero)}/${sq.hand.length}`)

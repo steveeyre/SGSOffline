@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7b9642432d92e744c87d19b39edf1a5840048ee162c0c714b99161121d4d74f3",
+  "sourceHash": "6a224e1ecc8678efab1ea708795a21e676537573ab148e3c69876cb46399c719",
   "group": {
     "id": "guojia",
     "name": "郭嘉 / 界郭嘉",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1ecfff0f15c55eb2c23fc71542b88f0da6cde50ab13547592bf5eb09aaec54e8",
+      "sourceHash": "d672234a058a83f9e1a9d8581f5162924bf31e06631aa28065009fd093877cab",
       "general": {
         "id": "guojia",
         "name": "郭嘉",
@@ -210,9 +210,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 45,
+        "implRefs": 47,
         "aiRefs": 3,
-        "checkRefs": 1857,
+        "checkRefs": 1921,
         "implFiles": [
           {
             "file": "src/engine/conversion-skill.ts",
@@ -259,8 +259,8 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-archetypes.ts",
-            "count": 1
+            "file": "src/engine/game-state.ts",
+            "count": 2
           }
         ],
         "aiFiles": [
@@ -276,11 +276,11 @@
         "checkFiles": [
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 89
+            "count": 91
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 24
+            "count": 29
           },
           {
             "file": "checks/engine/_checks-ai.ts",

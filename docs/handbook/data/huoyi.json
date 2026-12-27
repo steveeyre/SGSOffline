@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "07dbed1abfaf879b02ef878e01178150fb9a03415714290b9e0934df615841a8",
+  "sourceHash": "0b47df7b6864446b3fc220108a5e9cfc2661d1bd4683c89cfb08ad8f2f896129",
   "group": {
     "id": "huoyi",
     "name": "霍弋",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "292fe86cc7448bb8f664515694461df0bbe120f54ce63054426f889dfb7dc95e",
+      "sourceHash": "4279a917303a54de64a0ab3cb1be61f15e052731cd208a92fc7603833058a492",
       "general": {
         "id": "huoyi",
         "name": "霍弋",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -65,7 +65,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -73,13 +81,13 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 11,
+        "implRefs": 12,
         "aiRefs": 0,
-        "checkRefs": 24,
+        "checkRefs": 27,
         "implFiles": [
           {
             "file": "src/engine/game-actions/zaozhi-skills.ts",
-            "count": 9
+            "count": 10
           },
           {
             "file": "src/engine/general-archetypes.ts",
@@ -98,7 +106,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 3
+            "count": 5
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
@@ -111,6 +119,10 @@
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 13
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -176,7 +188,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -192,7 +204,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]

@@ -3,34 +3,39 @@ schema: 3
 id: zhaoyun_shen
 name: 神赵云
 status: auto-draft
-sourceHash: 19476398f1c2d7aaf95c719dc5554a52c626dff0cd69d893f6667c7ddf8be5ca
+sourceHash: e1c2ee42860a8561cd58f8e8334a8f50ea6c490ceab3778447eb20dff705ebe3
 ---
 
 # 神赵云（zhaoyun_shen）
 
-> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
-
-## 快速卡片
+## 形态详情
 
 - 技能组：神赵云（zhaoyun_shen）
 - 定位：回复
 - 合并形态数：1
 - 审校优先级：16（变体（神）；无检查引用：绝境；长文本技能：龙魂）
-- 需作者确认：2 项进阶操作 / 定位疑点（见下）
-- 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`19476398f1c2`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：9 条操作逻辑
+- 本文件源哈希：`e1c2ee42860a`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)
 
-## 需作者确认：进阶操作 / 定位疑点
-
-- [ ] **补牌分配 · 绝境**：「绝境」补牌后的资源分配：优先给谁、自己留多少防御？
-- [ ] **代价取舍 · 龙魂**：「龙魂」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-
-## 成员一览
+### 成员一览
 
 | 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
 | --- | --- | --- | --- | --- | --- |
 | 神赵云（zhaoyun_shen） | 2 / male / shu | `brawl` | 回复 | 绝境、龙魂 | auto-draft |
+
+### 神赵云（zhaoyun_shen）
+
+- 定位：回复
+- 体力/性别/势力：2 / male / shu
+- 将池：`brawl`
+- 变体关系：神（基武将：赵云（zhaoyun））
+- 技能：绝境（`zhaoyun_shen_juejing`）、龙魂（`zhaoyun_shen_longhun`）
+
+## 需作者确认：进阶操作 / 定位疑点
+
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhaoyun_shen.json`。
 
 ## 技能组与差异
 
@@ -45,8 +50,44 @@ sourceHash: 19476398f1c2d7aaf95c719dc5554a52c626dff0cd69d893f6667c7ddf8be5ca
 
 - 神赵云（zhaoyun_shen） · `zhaoyun_shen_longhun`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你可以将一至两张花色相同的牌当对应牌使用或打出：♥当【桃】；♦当火【杀】；♣当【闪】；♠当【无懈可击】。若你以此法转化了两张：红色牌，此牌使用时回复值或伤害值+1；黑色牌，你弃置当前回合角色的一张牌。
-  - 引用：实现 11 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/game-actions/dodge-response.ts`×2、`src/engine/card-utils.ts`×1 等 9 个文件）；AI 12 处（`src/engine/ai-forecast.ts`×4、`src/engine/ai-respond-helpers.ts`×3、`src/engine/ai-damage.ts`×1 等 7 个文件）；检查 1 处（`checks/engine/_checks-zhugeliang-sp.ts`×1）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/game-actions/dodge-response.ts`×2、`src/engine/card-utils.ts`×1 等 9 个文件）；AI 12 处（`src/engine/ai-forecast.ts`×4、`src/engine/ai-respond-helpers.ts`×3、`src/engine/ai-damage.ts`×1 等 7 个文件）；检查 3 处（`checks/repo/_selectors-check.ts`×2、`checks/engine/_checks-zhugeliang-sp.ts`×1）；登记：否
 - 文本一致性：一致
+
+## 攻略整理（多来源整合）
+
+> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+
+**攻略来源**
+
+- [1] [在死亡边缘试探 《三国杀》神赵云分析（站点：搜狐）](https://www.sohu.com/a/275345729_119742)
+- [2] [三国杀神赵云 技能介绍（站点：三国杀移动版官网）](https://www.sanguosha.cn/pc/hero-detail-145.html)
+- [3] [三国杀神赵云怎么用（站点：游侠网）](https://3g.ali213.net/gl/html/1262139.html)
+
+### 绝境（锁定技）
+
+- 你的手牌上限+2；当你进入或脱离濒死状态时，你摸一张牌。（来源：[1]）
+
+### 补牌分配
+
+- 绝境在进入濒死和被救回脱离濒死时各摸一张牌，与受到伤害或体力流失的方式无关，只看结果；一般2体力可存4牌、1体力存3牌，做主公3体力可存5牌。（来源：[1]）
+
+### 代价取舍
+
+- 以此法转化两张红色牌，此牌回复值或伤害值+1；转化两张黑色牌，你弃置当前回合角色一张牌；单张转化不触发额外加成。（来源：[1]）
+
+### 绝境
+
+- 绝境是锁定技，被屏蔽非锁定技时仍会执行摸牌；若直接阵亡不经过濒死求桃过程，则不执行绝境摸牌。（来源：[1]）
+- 绝境保证手牌上限，可适当主动进入濒死状态触发摸牌；龙魂打出需要的牌时，额外用牌转化可增加自己的伤害与回复能力，或对当前回合行动的敌人反击。（来源：[2]）
+
+### 龙魂
+
+- 龙魂按花色转化基本牌与无懈，红桃桃、方块火杀、梅花闪、黑桃无懈可击；两张同色转化的额外加成按红/黑分别结算。（来源：[2]）
+
+### 其他要点
+
+- 红桃牌最好不要主动吃桃，用红桃牌捞人或救自己；方块牌类似武圣，使出的是最有效率的红色火杀，仁王盾和藤甲皆不可挡。（来源：[3]）
+- 黑桃牌半个看破，用法同卧龙，不要随便使用，否则会极大增加嘲讽；无懈留到关键锦囊上用。（来源：[3]）
 
 ## 已内化通用口径（无需逐条确认）
 
@@ -59,31 +100,6 @@ sourceHash: 19476398f1c2d7aaf95c719dc5554a52c626dff0cd69d893f6667c7ddf8be5ca
 - **代价 · 龙魂**（神赵云）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
 - **留牌 · 龙魂**（神赵云）：注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。
 - **回复 · 龙魂**（神赵云）：回复前确认是否被压到体力上限以下；别让桃/回复溢出。
-
-## 通用逻辑
-
-- [补牌](../common/card-draw.md)：摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。
-- [集火](../common/focus-fire.md)：多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。
-- [留牌与防御](../common/retain-defense.md)：回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。
-- [控制与拆牌](../common/control-disrupt.md)：拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。
-- [杀与命中](../common/slash-hit.md)：杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。
-- [回复与生存](../common/healing-survival.md)：回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。
-- [手牌管理与弃牌](../common/hand-management.md)：手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。
-- [转化与虚拟牌](../common/card-conversion.md)：转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。
-- [响应与无懈](../common/response-negate.md)：响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。
-- [残局与斩杀](../common/endgame-lethal.md)：残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。
-- [蓄爆与节奏](../common/burst-tempo.md)：蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。
-- [技能发动与代价](../common/skill-activation.md)：技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。
-
-## 形态详情
-
-### 神赵云（zhaoyun_shen）
-
-- 定位：回复
-- 体力/性别/势力：2 / male / shu
-- 将池：`brawl`
-- 变体关系：神（基武将：赵云（zhaoyun））
-- 技能：绝境（`zhaoyun_shen_juejing`）、龙魂（`zhaoyun_shen_longhun`）
 
 ## 重新生成
 

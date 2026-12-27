@@ -108,6 +108,15 @@ console.log('[位移：移营 / 退驻 / 撤防]')
     state.fee = 10
     const wrongSide = cast(state, 'chefang', 'base', { unitUid: enemy.uid })
     check('撤防：不能指定敌方', !wrongSide.result.ok && enemy.floor === 'upper', wrongSide.result.error ?? '')
+
+    const allFloor = field(214)
+    const topA = unit(1, false, 'upper')
+    const topB = unit(1, false, 'upper')
+    allFloor.units.push(topA, topB)
+    allFloor.fee = 10
+    const allMove = cast(allFloor, 'chefang', 'plus', { floor: 'upper' })
+    check('撤防+：按整层选择，本层所有我方武将一起到下层',
+        allMove.result.ok && topA.floor === 'lower' && topB.floor === 'lower', `${topA.floor}/${topB.floor}`)
 }
 
 console.log('[鸣金 / 筑垒 / 犒功 / 疑兵 / 缓兵 / 增灶]')

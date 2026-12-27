@@ -83,6 +83,7 @@ const isSlashName = (name: string) => name === BasicCardName.ATTACK
     || name === BasicCardName.FIRE_SLASH
     || name === BasicCardName.THUNDER_SLASH
     || name === BasicCardName.ICE_SLASH
+    || name === BasicCardName.ASSASSINATE
 
 // ═════════════════════════════════════════════════════════════
 // 昌豨 · 反侧

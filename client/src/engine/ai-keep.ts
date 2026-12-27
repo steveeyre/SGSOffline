@@ -219,9 +219,12 @@ export function skillKeepDelta(card: Card, g: GeneralView | undefined): number {
     }
     // 武圣：闪不仅能闪，还能当杀打出去 —— 比普通武将更该留。
     if (has('guanyu_wusheng') && isDodgeCard(card)) delta += 5
-    // 龙胆（赵云/SP赵云/赵云-竞）：普通【杀】与【闪】等价（杀当闪、闪当杀），
-    // 把普通杀抬到与闪同价（80 → 90）。属性杀不能当闪，不在此列。
-    if (has('zhaoyun_longdan') && card.name === BasicCardName.ATTACK) delta += 10
+    // 龙胆（赵云/SP赵云/赵云-竞）：任意【杀】与【闪】等价（杀当闪、闪当杀），
+    // 把【杀】抬到与闪同档；属性杀基础分更高，只补差额。
+    if (has('zhaoyun_longdan') && isSlashCard(card)) {
+        delta += Math.max(0, KEEP_BASE.dodge
+            - (KEEP_BASE.slash + (isAttributeSlash(card) ? ATTRIBUTE_SLASH_BONUS : 0)))
+    }
     // 龙魂：四花色分别可当桃/闪/杀/无懈，非基本牌也变成了响应资源。
     if (has('zhaoyun_shen_longhun') && card.category !== CardCategory.BASIC) delta += 4
     // 火计/看破：红牌可当火攻，黑牌可当无懈；摸到的散牌不是废牌。
@@ -305,7 +308,7 @@ export function situationalKeepDelta(card: Card, sit: KeepSituation): number {
 }
 
 /**
- * 龙胆：普通【杀】与【闪】在赵云手里效果一样（互转）。
+ * 龙胆：任意【杀】与【闪】在赵云手里效果一样（互转）。
  * 若不想让手里的某一张被敌人拿走利用，可相应留另一种——
  * 敌人整体更想要【杀】（theftBias > 0，如菜刀/武圣）就压低杀、抬闪；
  * 敌人更想要【闪】（theftBias < 0，如倾国/防御）就压低闪、抬杀。
@@ -318,9 +321,9 @@ export function longdanTheftDelta(
     if (!g || !generalHasSkillMaybe(g, 'zhaoyun_longdan')) return 0
     const bias = sit.theftBias ?? 0
     if (bias === 0) return 0
-    const wanted = bias > 0 ? BasicCardName.ATTACK : BasicCardName.DODGE
-    const other = bias > 0 ? BasicCardName.DODGE : BasicCardName.ATTACK
-    if (card.name === wanted) return -8
-    if (card.name === other) return 8
-    return 0
+    const isSlash = isSlashCard(card)
+    const isDodge = card.name === BasicCardName.DODGE
+    if (!isSlash && !isDodge) return 0
+    if (bias > 0) return isSlash ? -8 : 8
+    return isSlash ? 8 : -8
 }

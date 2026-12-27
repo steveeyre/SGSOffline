@@ -3,6 +3,7 @@ import { Card, ResponseType } from 'sgsoffline-shared'
 import { GENERAL_NAMES } from '../../display-parts'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
+import { WatchHandGroup } from './watch-hand-panel'
 const EQUIP_SLOT_LABEL: Record<'weapon' | 'armor' | 'plus_horse' | 'minus_horse', string> = {
     weapon: '武器', armor: '防具', plus_horse: '+1马', minus_horse: '-1马',
 }
@@ -12,7 +13,8 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
     if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.SKILL_PICK_CARD && pendingCtx(dock.pendingResponse).skillId !== 'pindian' && pendingCtx(dock.pendingResponse).skillId !== 'fazheng_xuanhuo_gain' && pendingCtx(dock.pendingResponse).skillId !== 'xizhicai_mou_jinjin_pick' && pendingCtx(dock.pendingResponse).skillId !== 'zhangsong_qiangshi' && pendingCtx(dock.pendingResponse).skillId !== 'zhangliao_mou_dengfeng_pick' && pendingCtx(dock.pendingResponse).skillId !== 'machao_mou_tieqi_gain' && pendingCtx(dock.pendingResponse).skillId !== 'zhujun_shan_fendi_pick' && !['yufan_zongxuan', 'yufan_jie_zongxuan'].includes(pendingCtx(dock.pendingResponse).skillId ?? ''))) return null
     const pctx = pendingCtx(dock.pendingResponse)
     const need = Math.max(1, pctx?.count ?? 1)
-    const minNeed = Math.max(1, Math.min(need, Number(pctx?.minCount ?? 1)))
+    // 「任意张手牌」询问会显式下发 minCount: 0（未下发时默认至少 1 张）
+    const minNeed = pctx?.exactCount ? need : Math.min(need, Math.max(0, Number(pctx?.minCount ?? 1)))
     const candidates: string[] = pctx?.candidateCardIds ?? []
     const picker = dock.gameState.generals[dock.pendingResponse.targetGeneralIndex]
     const equipSlots = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const
@@ -46,9 +48,15 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
         }
     })
     const watchOwnerIdx = pctx?.watchHandOwnerIndex
-    for (const c of pctx?.watchHandCards ?? []) {
+    const watchedCards: Card[] = pctx?.watchHandCards ?? []
+    for (const c of watchedCards) {
         if (!ownerOf.has(c.id)) ownerOf.set(c.id, { card: c, ownerIdx: watchOwnerIdx ?? responderIdx, area: 'hand' })
     }
+    const watchedOnly = watchedCards.filter((c) => !candidates.includes(c.id) && !ownIds.has(c.id))
+    const watchedOwner = watchOwnerIdx !== undefined ? dock.gameState.generals[watchOwnerIdx] : undefined
+    const watchedOwnerName = watchedOwner
+        ? (GENERAL_NAMES[watchedOwner.generalId] ?? watchedOwner.generalId)
+        : '对方'
     const foreignGroups = new Map<number, { card: Card; area: 'hand' | 'equip' | 'judge' }[]>()
     for (const id of candidates) {
         if (ownIds.has(id)) continue
@@ -58,6 +66,7 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
         list.push({ card: hit.card, area: hit.area })
         foreignGroups.set(hit.ownerIdx, list)
     }
+    const hasPickPanel = foreignGroups.size > 0 || equipChoices.length > 0 || watchedOnly.length > 0
     const toggleForeign = (id: string) => {
         const current = dock.selectedCardIds
         if (current.includes(id)) {
@@ -85,15 +94,21 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
             {pctx?.skillName}：{pctx?.description ?? '选择一张牌'}
             {(pctx?.exactCount || minNeed > 1)
                 ? `（${pctx?.exactCount ? `需选 ${need} 张` : `至少 ${minNeed} 张，至多 ${need} 张`}，已选 ${picked.length}）`
-                : (need > 1
-                    ? `（至多 ${need} 张，已选 ${picked.length}）`
-                    : (candidates.length > 0 && !pctx?.allowEquip ? '（点击手牌后确认）' : '（点击手牌或装备后确认）'))}
+                : (minNeed === 0
+                    ? `（可不选，至多 ${need} 张，已选 ${picked.length}）`
+                    : need > 1
+                        ? `（至多 ${need} 张，已选 ${picked.length}）`
+                        : (candidates.length > 0 && !pctx?.allowEquip ? '（点击手牌后确认）' : '（点击手牌或装备后确认）'))}
         </span>
-        {(foreignGroups.size > 0 || equipChoices.length > 0) && (
+        {hasPickPanel && (
         <CardPickPanel
-            title={`${pctx?.skillName ?? '选牌'}：选择${need > 1 ? ` ${need} 张` : '一张'}牌`}
+            title={foreignGroups.size === 0 && equipChoices.length === 0
+                ? `${pctx?.skillName ?? '技能'}：观看【${watchedOwnerName}】的手牌`
+                : `${pctx?.skillName ?? '选牌'}：选择${need > 1 ? ` ${need} 张` : '一张'}牌`}
             hint={`已选 ${picked.length}${need > 1 ? ` / ${need}` : ''}`}
         >
+        <WatchHandGroup cards={watchedOnly}
+            label={`${pctx?.skillName ?? '技能'}：观看【${watchedOwnerName}】的手牌`} />
         {[...foreignGroups.entries()].map(([ownerIdx, ownerCards]) => {
             const owner = dock.gameState.generals[ownerIdx]
             const sourceLabel = pctx?.guojia_sp_xianmou_source_label

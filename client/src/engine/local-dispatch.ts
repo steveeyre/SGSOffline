@@ -2,6 +2,7 @@ import {
     IntentChooseActionUnit,
     IntentDiscard,
     IntentNegateRespond,
+    IntentReorderHand,
     IntentRespond,
     IntentUseCard,
     IntentUseSkill,
@@ -25,8 +26,7 @@ import {
     syncCardState,
 } from './game-actions'
 import { checkGameOver, toClientView } from './game-state'
-import { ensureBattleStats } from './combat-stats'
-import { finishGeneralMetrics } from './general-metrics'
+import { ensureBattleStats, seatStatsSnapshot } from './combat-stats'
 import { advanceOnce, resetAdvanceState } from './advance'
 import { exportSessionContext, importSessionContext } from './session-context'
 import { engineWorkerReady, runStepInWorker } from './worker-client'
@@ -38,6 +38,7 @@ import { describeOption, listPlayOptions, optionKeyOfCard, type AiPlayOptionView
 import { buildAiDecisionRecords } from './decision-records'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, createLocalMatch, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
 import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } from './turn-manager'
+import { reorderGeneralHand } from './hand-order'
 import { getRandomCursor, getRandomSeed, setRandomCursor, setRandomSeed } from './rng'
 import {
     beginMatchLog, captureSnapshot, exportCurrentMatchLog, finishMatchLog, recordDecision, recordMatchAction,
@@ -803,6 +804,19 @@ export function dispatchLocalDiscard(data: IntentDiscard): void {
     runHuman((state) => handleDiscard(state, actorId(state), data.cardIds), { kind: 'discard', payload: data })
 }
 
+/** 整理手牌：只同步手牌顺序，不推进回合、不触发 AI / 操作记录 */
+export function dispatchLocalReorderHand(data: IntentReorderHand): void {
+    const state = activeGame
+    if (!state) return
+    const result = reorderGeneralHand(state, data.generalIndex, data.cardIds)
+    if (result && 'error' in result) {
+        useGameStore.getState().setError(result.error)
+        return
+    }
+    useGameStore.getState().setError(null)
+    pushViewToStore(state)
+}
+
 /** 单机认输：直接判本方失败，交给路由跳转结算页 */
 export function dispatchLocalSurrender(): void {
     const state = activeGame
@@ -1397,18 +1411,7 @@ export function recordLocalResult(state: GameState, winnerFaction: Faction | nul
     // 结算页要展示「本局高光武将」的个人数据（尤其斗地主两名农民各有独立战绩）；
     // 在生成终局存档前把按座位的指标快照写进 battleStats，刷新结算页也不会丢。
     const stats = ensureBattleStats(state)
-    stats.bySeat = {}
-    for (const m of finishGeneralMetrics(state)) {
-        stats.bySeat[m.seat] = {
-            seat: m.seat,
-            kills: m.kills,
-            damageToEnemy: m.damageToEnemyIn + m.damageToEnemyOut,
-            healing: m.healingSelfIn + m.healingSelfOut + m.healingAllyIn + m.healingAllyOut,
-            assists: m.assistIn + m.assistOut,
-            selfDraws: m.selfDrawIn + m.selfDrawOut,
-            skillUses: m.skillUses,
-        }
-    }
+    stats.bySeat = seatStatsSnapshot(state)
     recordLastResult(state, winnerFaction, {
         seed: getRandomSeed(),
         mode: state.mode ?? GameMode.CLASSIC,

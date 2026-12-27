@@ -7,7 +7,7 @@
  * 观象空手牌也能拼点（牌堆顶接手）；受到 1 点伤害后的询问。
  */
 import {
-    BasicCardName, CardCategory, CardSuit, TrickCardName, TrickType, TurnPhase,
+    BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { composeTargets, resolveJiyiJudge } from '../../src/engine/game-actions/guanlu-skills'
@@ -160,6 +160,45 @@ const setup = (seed: number) => {
     check('稽疑：受到 1 点伤害后问是否拼点', !!ask, queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('稽疑：确认后进入选拼点对象', !!findPending(s, 'guanlu_jiyi_target'), queue(s))
+}
+
+// ── ⑦：群伤中受伤 → 稽疑整条询问链排在下一个目标响应之前 ─────
+// 复现：界祝融【南蛮入侵】→ 管辂未出【杀】受伤 → 全队还剩族吴苋待响应。
+// 改前稽疑的确认（push 入队）排在族吴苋的 AOE_ATTACK 之后，后续选目标/拼点也同样被压后，
+// 表现为族吴苋先响应南蛮；改后整条稽疑链都在队首结算完。
+{
+    const { s, gl } = setup(9907)
+    gl.hand = [slash('dm2', CardSuit.HEART, 9)]
+    // 先压一条「下一个目标待响应」的占位，模拟群伤半途的队列
+    s.pendingResponseQueue.push({
+        type: ResponseType.AOE_ATTACK,
+        targetGeneralIndex: 0,
+        context: {
+            sourceGeneralIndex: 1, sourceCardId: 'naman', needsNegate: true,
+            trickCardName: TrickCardName.BARBARIANS, trickTargetName: '族吴苋',
+        },
+    } as any)
+    const sentinel = s.pendingResponseQueue[0]
+    dealDamage(s, s.generals[1], gl, 1)
+    check('稽疑：群伤中受伤后，询问插在下一个目标响应之前',
+        (s.pendingResponseQueue[0]?.context as any)?.skillId === 'guanlu_jiyi_damage'
+            && s.pendingResponseQueue[s.pendingResponseQueue.length - 1] === sentinel,
+        queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('稽疑：确认后选拼点目标仍排在队首（不落到下一个目标之后）',
+        (s.pendingResponseQueue[0]?.context as any)?.skillId === 'guanlu_jiyi_target'
+            && s.pendingResponseQueue[s.pendingResponseQueue.length - 1] === sentinel,
+        queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    check('稽疑：拼点前的观象询问也排在队首',
+        (s.pendingResponseQueue[0]?.context as any)?.skillId === 'guanlu_guanxiang'
+            && s.pendingResponseQueue[s.pendingResponseQueue.length - 1] === sentinel,
+        queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('稽疑：选拼点牌排在下一个目标响应之前',
+        s.pendingResponseQueue[0]?.targetGeneralIndex === 3
+            && s.pendingResponseQueue[s.pendingResponseQueue.length - 1] === sentinel,
+        queue(s))
 }
 
 finishChecks('管辂')

@@ -2,7 +2,7 @@
  * 客户端视图与协议：GeneralClientView / GameStateClientView、响应类型、待响应上下文、
  * 特效与日志条目、客户端意图（`Intent*`：本地对局里玩家这一步要做什么，由 dispatch 消费）。
  */
-import { ActionUnitType, CardCategory, EquipSlot, Faction, GameMode, GamePhase, SeatRole, TurnPhase, type Card, type EquipZone } from './cards'
+import { ActionUnitType, CardCategory, CardSuit, EquipSlot, Faction, GameMode, GamePhase, SeatRole, TurnPhase, type Card, type EquipZone } from './cards'
 import type { BloodyBattleClientView, BloodyDraftClientView, DeployState, FourDraftState, GameVariant, GeneralPoolVersion, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
 
 export interface GeneralClientView {
@@ -56,6 +56,25 @@ export interface GeneralClientView {
     douzhenYang?: boolean
     /** 评骘（庞宏）：true/undefined=阳，false=阴（UI 标记用） */
     panghongPingzhiYang?: boolean
+    /** 其余转换技当前形态（true/undefined=阳，false=阴；审时用 shenshiYin 的阴标记）——武将卡与技能按钮显示阴阳用 */
+    tianduYang?: boolean
+    longnuYang?: boolean
+    chigangYang?: boolean
+    jiexuanYang?: boolean
+    miaoyanYang?: boolean
+    zhangliao_xing_weifeng_yang?: boolean
+    luxun_sp_congfeng_yang?: boolean
+    shenshiYin?: boolean
+    chengwangYang?: boolean
+    fuyaoYang?: boolean
+    pangtongShenFengliaoYang?: boolean
+    guanguYang?: boolean
+    feibaiYang?: boolean
+    chenzhiQuanShiYang?: boolean
+    luxunMouJunmouYang?: boolean
+    yangfengXuetuYang?: boolean
+    guojiaSpXianmouYang?: boolean
+    pangtongMouYinmouYang?: boolean
     /** 觉醒/转化获得的技能 id（UI 技能列表用） */
     acquiredSkills?: string[]
     /** 已失去的技能 id（UI 技能列表用） */
@@ -94,12 +113,56 @@ export interface GeneralClientView {
     pearlMarks?: number
     /** “毒”标记数（UI 展示用）：每个回合结束时弃置全部并失去等量体力 */
     poisonMarks?: number
+    /** 志孙权：“志”标记数（UI 展示用） */
+    zhiMarks?: number
+    /** 谋淳于琼：“抗”标记数（UI 展示用） */
+    wankangMarks?: number
+    /** 兀突骨：“燃”标记数（UI 展示用） */
+    ranshangMarks?: number
+    /** 神吕布 / SP诸葛亮授予：“暴怒”标记数（UI 展示用） */
+    fanxinBaoNu?: number
+    /** 夏侯杰：“裂”标记数（UI 展示用） */
+    xiahoujieLieMarks?: number
+    /** 来莺儿：“沙”标记数（UI 展示用） */
+    laiyingerSha?: number
+    /** 神貂蝉：“迷朦”可发动次数（UI 展示用） */
+    mimengCount?: number
+    /** 劫营（神甘宁）：是否持有“营”标记（UI 展示用） */
+    yingMark?: boolean
+    /** 同协（赵俨）：是否持有“协”标记（UI 展示用） */
+    tongxieMarked?: boolean
+    /** 宴诛（界孙休）：是否持有“诛”标记（UI 展示用） */
+    yanzhuMarked?: boolean
+    /** 怀远（羊祜）：仍在手牌中的“绥”数（UI 展示用） */
+    huaiyuanSuiMarks?: number
+    /** 盈门（界许劭）：“访客”武将牌数（UI 展示用） */
+    yingmenVisitors?: number
+    /** 点虎（黄权）：“筹进”标记（UI 展示用） */
+    choujinMarked?: boolean
+    /** 抚悼（丁夫人）：“决裂”标记数（UI 展示用） */
+    juelieMarks?: number
+    /** 蠹害（星张让）：“蠹”花色标记数（UI 展示用） */
+    duhaiMarks?: number
+    /** 设伏：“伏兵”牌数（UI 展示用） */
+    fubingCount?: number
+    /** 伺锋（势曹真）：武将牌上的“伺锋”牌数（UI 展示用） */
+    shifengCards?: number
+    /** 激峭（孙翊）：武将牌上的“激峭”牌数（UI 展示用） */
+    jiqiaoCards?: number
+    /** 灵犀（曹宪）：武将牌上的“翼”牌数（UI 展示用） */
+    yiCards?: number
+    /** 佛宗（笮融）：武将牌上的“佛”牌数（UI 展示用） */
+    fozongCards?: number
     /** 忍戒（神司马懿）：“忍”标记数（UI 展示用；极略每发动 1 次移去 1 枚，拜印需 ≥4 枚） */
     renjieMarks?: number
-    /** 雄乱（张绣）：判定区已废除（UI 展示用） */
+    /** 判定区已废除（雄乱 / 烈誓，UI 展示用） */
     abolishedJudgeZone?: boolean
+    /** 废除判定区的技能名（UI 提示用，如「雄乱」「烈誓」） */
+    abolishedJudgeZoneSource?: string
     /** 嚣翻（彭羕）：失效的大回合号（UI 按钮禁用用） */
     xiaofanDisabledTurn?: number
+    /** 联诛（吴匡）：本回合因联诛无法整理手牌（UI 禁用整理按钮用） */
+    wukuangNoArrange?: boolean
     /** 排异（界钟会）：本阶段已发动次数（UI 按钮禁用用） */
     paiyiUsesPhase?: number
     /** 排异（界钟会）：本阶段发动次数上限（UI 按钮禁用用） */
@@ -150,6 +213,41 @@ export interface GeneralClientView {
     xianzhuCategories?: string[]
     /** 镇御（谋朱然）：本轮已发动后是否仍处于失效状态（UI 按钮禁用用） */
     zhenyuDisabled?: boolean
+    /** 点盏（族荀采）：本轮已经使用过的花色（UI 技能标注用） */
+    dianzhanSuits?: CardSuit[]
+    /** 三恇（族荀谌）：本轮已经使用过的牌的类别（UI 技能标注用） */
+    sankuangCategories?: CardCategory[]
+    /** 恃才（许攸）/ 定叛（步骘）：本回合已经使用过的牌的类别（UI 技能标注用） */
+    usedCardCategories?: CardCategory[]
+    /** 滔乱（张让）：本局已声明过的牌名、本回合已用过的花色（UI 技能标注用） */
+    taoluanNames?: string[]
+    taoluanSuitsThisTurn?: CardSuit[]
+    /** 拾昔（鲁毓生·族）：本局已记录的花色与牌名（UI 技能标注用） */
+    shixiRecords?: { suit: string; name: string }[]
+    /** 明典（族陈群）：本轮已重铸过的牌名（UI 技能标注用） */
+    mingdianNamesThisRound?: string[]
+    /** 尊谏（星诸葛瑾）：本阶段已使用过的花色（UI 技能标注用） */
+    zunjianSuitsThisPhase?: CardSuit[]
+    /** 渐专（谋曹爽）：本阶段已使用 / 已删除的选项（UI 技能标注用） */
+    jianzhuanUsedOptions?: number[]
+    jianzhuanRemovedOptions?: number[]
+    /** 胆守（界朱然）：本阶段已执行过的选项（UI 技能标注用） */
+    danshouItems?: number[]
+    /** 忠允（卫瓘）：本回合是否已触发过体力 / 手牌项（UI 技能标注用） */
+    zhongyunHpUsed?: boolean
+    zhongyunHandUsed?: boolean
+    /** 济乡（闪甄姬）：本回合已使用过的牌名（UI 技能标注用） */
+    jixiangNamesThisTurn?: string[]
+    /** 远虑（势诸葛亮）：本轮已获得过的牌名（UI 技能标注用） */
+    yuanlvNamesThisRound?: string[]
+    /** 十计（周不易）：本轮已声明过的牌名（UI 技能标注用） */
+    shijiNamesThisRound?: string[]
+    /** 相赴（柳兰芝）：本回合已发动过的项 1~4（UI 技能标注用） */
+    xiangfuUsedThisTurn?: number[]
+    /** 舰楼（山王浚）：本回合已获得过的装备副类别（UI 技能标注用） */
+    jianlouSubtypesThisTurn?: string[]
+    /** 笔心（族张芝）：本轮已声明过的牌的类别（UI 技能标注用） */
+    bixinDeclaredThisRound?: CardCategory[]
 }
 
 export interface GameStateClientView {
@@ -306,8 +404,18 @@ export interface PendingResponse {
  * 这类牌不走 use_card，日志也不写成「使用」，靠日志反查会整片漏掉。
  * `nullify` 专指「防具把一张牌整个挡掉」（藤甲挡普通【杀】/【万箭齐发】、仁王盾挡黑色【杀】）——
  * 这类牌没有结算、也不产生伤害事件，界面只能在结算前挂一版「无效」演出。
+ * `judge` / `heal` / `lose_hp` / `phase_skip` / `status` / `pindian` / `dying` 用于「最近行动」
+ * 记录判定、回复/失去体力、跳过阶段、翻面横置、拼点与濒死；它们不承担原日志动效。
  */
-export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond' | 'nullify' | 'awaken' | 'turn_end'
+export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond' | 'nullify' | 'awaken'
+    | 'turn_end' | 'judge' | 'heal' | 'lose_hp' | 'phase_skip' | 'status' | 'pindian' | 'dying'
+
+/** 被跳过的阶段（「最近行动」阶段事件） */
+export type FxPhase = 'judge' | 'draw' | 'action' | 'discard' | 'turn'
+/** 翻面 / 横置状态变化 */
+export type FxStatusChange = 'flip' | 'unflip' | 'chain' | 'unchain'
+/** 判定结果：延时锦囊生效/解除、闪电命中/转移、被无懈可击抵消 */
+export type FxJudgeOutcome = 'effect' | 'dismiss' | 'hit' | 'miss' | 'transfer' | 'negated'
 
 export interface FxEvent {
     /** 单调递增序号，界面按它消费 */
@@ -332,6 +440,21 @@ export interface FxEvent {
     transformCardName?: string
     /** 无懈可击所抵消的锦囊牌名（界面目标位显示锦囊而非角色） */
     targetCardName?: string
+    /** 判定来源：延时锦囊牌名（overindulgence / supply_shortage / lightning）或技能名（八卦阵、铁骑…） */
+    judgeName?: string
+    /** 翻出的判定牌（含花色点数，如 ♠7【杀】） */
+    judgeCardName?: string
+    /** 判定结果；技能判定只翻牌时缺省 */
+    judgeOutcome?: FxJudgeOutcome
+    /** 被跳过的阶段（kind === 'phase_skip'） */
+    phases?: FxPhase[]
+    /** 阶段跳过 / 状态变化的原因技能名或来源 */
+    reason?: string
+    /** 翻面、横置状态变化（kind === 'status'） */
+    statusChange?: FxStatusChange
+    /** 拼点：双方点数（0 表示无牌），以及发起方是否赢（kind === 'pindian'） */
+    pindianValues?: [number, number]
+    pindianWon?: boolean
 }
 
 export interface LogEntry {
@@ -440,6 +563,11 @@ export interface IntentRespond {
 }
 
 export interface IntentDiscard { cardIds: string[] }
+/** 整理手牌：把指定武将的手牌按新顺序同步回引擎（拖动或「整理手牌」按钮） */
+export interface IntentReorderHand {
+    generalIndex: number
+    cardIds: string[]
+}
 export interface IntentYieldChoice {
     yield: boolean
     /** pick = 暖色方选将阶段的先选/让先；缺省为冷色方的先手/让先 */

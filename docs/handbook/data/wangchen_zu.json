@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cb7a76a2794d38f359af31e7daccb04eb5199dd86f97946124a79629b2dd0d4f",
+  "sourceHash": "76d25845b6c4b2fb8c125c5ebc85f53fb52c3deb286bf769e6c0675413215200",
   "group": {
     "id": "wangchen_zu",
     "name": "族王沈",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "16ee273eaa419af3bd196c9dc3d83a3a1b9f2de111196cc925296ca8785027bc",
+      "sourceHash": "fcd8a9e3da7da546671c0f8affa10029301f120fc6b85efacc010ec7d39cc8d3",
       "general": {
         "id": "wangchen_zu",
         "name": "族王沈",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -77,6 +77,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-17.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-wang-zu.ts",
+                "count": 2
               }
             ]
           }
@@ -94,8 +98,8 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -105,11 +109,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-wang-zu.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-wangchen-zu.ts",
                 "count": 1
@@ -152,7 +164,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 2,
-        "checkRefs": 9,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -189,6 +201,10 @@
           {
             "file": "checks/engine/_checks-spec-optional-17.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-wang-zu.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-wangchen-zu.ts",
@@ -291,7 +307,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -316,6 +332,10 @@
               },
               {
                 "file": "checks/engine/_checks-spec-optional-17.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-wang-zu.ts",
                 "count": 2
               }
             ]
@@ -346,8 +366,8 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -357,11 +377,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-wang-zu.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-wangchen-zu.ts",
                 "count": 1
@@ -477,45 +505,85 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "卖血安全线",
-      "skill": "岸然",
-      "text": "「岸然」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
+      "title": "【族王沈武将攻略】弑君的告密者（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1612347&extra=page%3D6%26filter%3Ddigest%26orderby%3Dheats",
+      "rules": [
+        "岸然：出牌阶段开始时，或当你受到伤害时，你可以选择一项：1.摸X张牌；2.令至多X名角色各摸一张牌（X为发动此技能的次数且至多为4）。获得了“岸然”牌的角色于本回合使用的下一张牌不能为“岸然”牌。",
+        "发动时机·岸然：出牌阶段开始时可主动发动1次，每次受到伤害后也能发动；发动次数X以标记记录在武将牌上，最多叠加到4。",
+        "卖血安全线·岸然：想自己摸X张牌需发动后直接确定，想让X名角色各摸1张需先选定目标；岸然标记牌无法使用但可以打出（如响应决斗打出标记杀），本回合使用一张其他牌或回合结束后标记消失。",
+        "卖血安全线·岸然：三血脆皮，卖血摸牌有上限；岸然牌不能当普通牌使用，留牌时把会被标记的牌与可打的牌分开，不要为叠标记把防御牌全压成岸然牌。",
+        "告变：锁定技，其他角色回合结束时，若本回合仅有一名角色受到过伤害，你令受伤角色选择一项：1.使用本回合进入弃牌堆的一张【杀】；2.失去一点体力。",
+        "卖血安全线·告变：自己的回合不触发告变；本回合多人受伤则不触发，只有单人受伤时才逼其交杀或掉血，配合队友单点集火可放大告变压制。",
+        "中流：锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上的技能视为未发动过。",
+        "转化优先级·中流：使用手牌区的牌才触发中流刷新；虚拟牌、弃牌堆牌不刷新，开济类出牌优先走手牌区可打牌路径。"
+      ],
+      "covers": [
+        "卖血安全线·岸然",
+        "发动时机·岸然",
+        "卖血安全线·告变",
+        "转化优先级·中流"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "发动时机",
-      "skill": "岸然",
-      "text": "「岸然」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "【武将攻略】弑君的告密者——族王沈（站点：TapTap论坛）",
+      "source": "https://www.taptap.cn/moment/643503996031469283",
+      "rules": [
+        "岸然没有发动次数限制，每次受伤都可以发动；出牌阶段开始主动发动一次，卖血后追加发动，标记次数最多4。",
+        "岸然摸到的牌带标记，不能使用但可打出；先选目标再确定是群体摸牌，直接确定是自己摸牌，点选顺序别反。",
+        "告变在其他角色回合结束时结算，锁定技不可被屏蔽；本回合仅一名角色受伤时才发动，受伤角色须交杀或失体力。"
+      ],
+      "covers": [
+        "卖血安全线·岸然",
+        "发动时机·岸然",
+        "卖血安全线·告变"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "卖血安全线",
-      "skill": "告变",
-      "text": "「告变」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "转化优先级",
-      "skill": "中流",
-      "text": "「中流」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "【武将攻略】弑君的告密者 族王沈（站点：4399手游论坛）",
+      "source": "https://bbs.4399.cn/m/thread-tid-48206373",
+      "rules": [
+        "岸然标记最多叠加到岸然[4]；摸到的岸然牌可打出不能使用，使用一张其他牌或本回合结束后标记消失。",
+        "配合观微、鸿济类技能可在出牌阶段开始多发动一次；主动发动前先算好X是自己摸牌还是分队友，避免把关键牌标成岸然牌。"
+      ],
+      "covers": [
+        "卖血安全线·岸然",
+        "发动时机·岸然"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「岸然」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「岸然」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「告变」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「中流」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  "guideRules": [
+    "岸然：出牌阶段开始时，或当你受到伤害时，你可以选择一项：1.摸X张牌；2.令至多X名角色各摸一张牌（X为发动此技能的次数且至多为4）。获得了“岸然”牌的角色于本回合使用的下一张牌不能为“岸然”牌。",
+    "发动时机·岸然：出牌阶段开始时可主动发动1次，每次受到伤害后也能发动；发动次数X以标记记录在武将牌上，最多叠加到4。",
+    "卖血安全线·岸然：想自己摸X张牌需发动后直接确定，想让X名角色各摸1张需先选定目标；岸然标记牌无法使用但可以打出（如响应决斗打出标记杀），本回合使用一张其他牌或回合结束后标记消失。",
+    "卖血安全线·岸然：三血脆皮，卖血摸牌有上限；岸然牌不能当普通牌使用，留牌时把会被标记的牌与可打的牌分开，不要为叠标记把防御牌全压成岸然牌。",
+    "告变：锁定技，其他角色回合结束时，若本回合仅有一名角色受到过伤害，你令受伤角色选择一项：1.使用本回合进入弃牌堆的一张【杀】；2.失去一点体力。",
+    "卖血安全线·告变：自己的回合不触发告变；本回合多人受伤则不触发，只有单人受伤时才逼其交杀或掉血，配合队友单点集火可放大告变压制。",
+    "中流：锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上的技能视为未发动过。",
+    "转化优先级·中流：使用手牌区的牌才触发中流刷新；虚拟牌、弃牌堆牌不刷新，开济类出牌优先走手牌区可打牌路径。",
+    "岸然没有发动次数限制，每次受伤都可以发动；出牌阶段开始主动发动一次，卖血后追加发动，标记次数最多4。",
+    "岸然摸到的牌带标记，不能使用但可打出；先选目标再确定是群体摸牌，直接确定是自己摸牌，点选顺序别反。",
+    "告变在其他角色回合结束时结算，锁定技不可被屏蔽；本回合仅一名角色受伤时才发动，受伤角色须交杀或失体力。",
+    "岸然标记最多叠加到岸然[4]；摸到的岸然牌可打出不能使用，使用一张其他牌或本回合结束后标记消失。",
+    "配合观微、鸿济类技能可在出牌阶段开始多发动一次；主动发动前先算好X是自己摸牌还是分队友，避免把关键牌标成岸然牌。"
   ],
+  "guideSources": [
+    {
+      "title": "【族王沈武将攻略】弑君的告密者（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1612347&extra=page%3D6%26filter%3Ddigest%26orderby%3Dheats"
+    },
+    {
+      "title": "【武将攻略】弑君的告密者——族王沈（站点：TapTap论坛）",
+      "source": "https://www.taptap.cn/moment/643503996031469283"
+    },
+    {
+      "title": "【武将攻略】弑君的告密者 族王沈（站点：4399手游论坛）",
+      "source": "https://bbs.4399.cn/m/thread-tid-48206373"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -550,7 +618,54 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "【族王沈武将攻略】弑君的告密者（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1612347&extra=page%3D6%26filter%3Ddigest%26orderby%3Dheats",
+        "rules": [
+          "岸然：出牌阶段开始时，或当你受到伤害时，你可以选择一项：1.摸X张牌；2.令至多X名角色各摸一张牌（X为发动此技能的次数且至多为4）。获得了“岸然”牌的角色于本回合使用的下一张牌不能为“岸然”牌。",
+          "发动时机·岸然：出牌阶段开始时可主动发动1次，每次受到伤害后也能发动；发动次数X以标记记录在武将牌上，最多叠加到4。",
+          "卖血安全线·岸然：想自己摸X张牌需发动后直接确定，想让X名角色各摸1张需先选定目标；岸然标记牌无法使用但可以打出（如响应决斗打出标记杀），本回合使用一张其他牌或回合结束后标记消失。",
+          "卖血安全线·岸然：三血脆皮，卖血摸牌有上限；岸然牌不能当普通牌使用，留牌时把会被标记的牌与可打的牌分开，不要为叠标记把防御牌全压成岸然牌。",
+          "告变：锁定技，其他角色回合结束时，若本回合仅有一名角色受到过伤害，你令受伤角色选择一项：1.使用本回合进入弃牌堆的一张【杀】；2.失去一点体力。",
+          "卖血安全线·告变：自己的回合不触发告变；本回合多人受伤则不触发，只有单人受伤时才逼其交杀或掉血，配合队友单点集火可放大告变压制。",
+          "中流：锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上的技能视为未发动过。",
+          "转化优先级·中流：使用手牌区的牌才触发中流刷新；虚拟牌、弃牌堆牌不刷新，开济类出牌优先走手牌区可打牌路径。"
+        ],
+        "covers": [
+          "卖血安全线·岸然",
+          "发动时机·岸然",
+          "卖血安全线·告变",
+          "转化优先级·中流"
+        ]
+      },
+      {
+        "title": "【武将攻略】弑君的告密者——族王沈（站点：TapTap论坛）",
+        "source": "https://www.taptap.cn/moment/643503996031469283",
+        "rules": [
+          "岸然没有发动次数限制，每次受伤都可以发动；出牌阶段开始主动发动一次，卖血后追加发动，标记次数最多4。",
+          "岸然摸到的牌带标记，不能使用但可打出；先选目标再确定是群体摸牌，直接确定是自己摸牌，点选顺序别反。",
+          "告变在其他角色回合结束时结算，锁定技不可被屏蔽；本回合仅一名角色受伤时才发动，受伤角色须交杀或失体力。"
+        ],
+        "covers": [
+          "卖血安全线·岸然",
+          "发动时机·岸然",
+          "卖血安全线·告变"
+        ]
+      },
+      {
+        "title": "【武将攻略】弑君的告密者 族王沈（站点：4399手游论坛）",
+        "source": "https://bbs.4399.cn/m/thread-tid-48206373",
+        "rules": [
+          "岸然标记最多叠加到岸然[4]；摸到的岸然牌可打出不能使用，使用一张其他牌或本回合结束后标记消失。",
+          "配合观微、鸿济类技能可在出牌阶段开始多发动一次；主动发动前先算好X是自己摸牌还是分队友，避免把关键牌标成岸然牌。"
+        ],
+        "covers": [
+          "卖血安全线·岸然",
+          "发动时机·岸然"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -252,7 +252,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
             markCardStateBaseline(state, general)
         }
     }
-    // 引兵（祖茂）：出牌阶段结束时，可将任意张非基本牌置于武将牌上
+    // 引兵（祖茂）：出牌阶段结束时，可将若干张非基本牌置于武将牌上
     if (hasSkillById(general, 'zumao_yinbing')
         && !general.skillsUsedThisTurn.includes('zumao_yinbing_asked')
         && !general.skillsUsedThisTurn.includes('zumao_yinbing')) {
@@ -269,7 +269,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
                 context: {
                     skillId: 'zumao_yinbing',
                     skillName: '引兵',
-                    description: `将任意张非基本牌置于武将牌上（现有${nonBasic.length}张可选）`,
+                    description: `将若干张非基本牌置于武将牌上（至少一张，现有${nonBasic.length}张可选）`,
                     zumao_yinbing_max: nonBasic.length,
                     candidateCardIds: nonBasic.map(c => c.id),
                 },

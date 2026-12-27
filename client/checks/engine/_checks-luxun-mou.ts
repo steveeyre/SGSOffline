@@ -11,7 +11,7 @@ import { dealDamage, handleRespond, handleUseSkill, processAutoExecutePending } 
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
 import { getHandLimit } from '../../src/engine/game-state'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
-import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 function activeWith(seed: number): { s: any; me: any } {
     const s: any = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], seed)
@@ -180,6 +180,12 @@ console.log('[谋陆逊：隽谋 / 绽炎]')
         const pick = findPending(s, 'luxun_mou_zhanyan_pick')
         check('绽炎：展示手牌后询问弃同花色牌', !!pick && ((pick.context as any).candidateCardIds ?? []).includes('lm-zy-heart'),
             JSON.stringify((pick?.context as any)?.candidateCardIds))
+        check('绽炎：若干张≥1（询问 minCards=1）', (pick?.context as any)?.minCards === 1,
+            (pick?.context as any)?.minCards)
+        const zyZero = handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: [] } as any)
+        check('绽炎：弃 0 张被拒绝且询问保留',
+            !!zyZero && 'error' in zyZero && !!findPending(s, 'luxun_mou_zhanyan_pick'),
+            { res: zyZero, q: queue(s) })
         const foeHpBefore = s.generals[0].hp
         const handBefore = me.hand.length
         if (pick) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['lm-zy-heart'] } as any)

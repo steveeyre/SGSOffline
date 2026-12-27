@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1a29359df66459c6e8d262c62c69bf597e7b23935819badfc5ccc7f0596c2cb8",
+  "sourceHash": "11123367a7804b5e5d8f17fbc3df74dcab71a578bdbd6eb9d3177c21d3e4f5c5",
   "group": {
     "id": "xuhuang",
     "name": "徐晃 / 界徐晃",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "04e618f338150b72b2a22b18340eac8b0911c5b32f2e82742b984c8c4e5d9ea3",
+      "sourceHash": "f97c40d5616169bb4117c3cd2c0caa063b506196183372db4db58dc574b6aecf",
       "general": {
         "id": "xuhuang",
         "name": "徐晃",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 3,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -79,6 +79,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 1
@@ -215,7 +219,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "af7e14a1a99948df0c68c6336ad96e1d32c2b7ac228c15dd4923c96274ef8e85",
+      "sourceHash": "6bdc35421282ffc0e2eaa4a638dd0df8e1c8aa1824de148dc20fc7bac27fdd70",
       "general": {
         "id": "xuhuang_jie",
         "name": "界徐晃",
@@ -249,7 +253,7 @@
             "baseOnlyImplRefs": 4,
             "implRefs": 8,
             "aiRefs": 7,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -278,6 +282,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-1.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 3
               },
               {
@@ -464,7 +472,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 3,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -491,6 +499,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 1
@@ -526,7 +538,7 @@
             "baseOnlyImplRefs": 4,
             "implRefs": 8,
             "aiRefs": 7,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -555,6 +567,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-1.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 3
               },
               {

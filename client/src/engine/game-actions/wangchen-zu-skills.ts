@@ -11,7 +11,8 @@
  * 中流：宗族技，锁定技。使用手牌后，若这张牌不是同族角色给你的（按「自己手牌」简化判定），
  *   你武将牌上的技能视为未发动过——清空本回合的技能发动记录与岸然的阶段键。
  */
-import { BasicCardName, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { cardFullName, isSlashCard } from '../card-utils'
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
@@ -21,12 +22,14 @@ import { getCentralCards, hasSkill, indexOfGeneral, sameClan } from './base'
 import { noteSkillUsesReset } from '../rule-reconciler'
 
 export interface WangchenZuSkillDeps {
-    /** 告变：受伤角色使用那张【杀】（由 index.ts 注入 useVirtualSlash） */
-    useVirtualSlash: (
+    /** 告变：受伤角色使用那张弃牌堆里的【杀】（由 index.ts 注入 dispatchCardUse） */
+    dispatchCardUse: (
         state: GameState,
         source: GeneralInstance,
-        targetIndex: number,
-        opts?: Record<string, unknown>,
+        card: import('sgsoffline-shared').Card,
+        cardIdx: number,
+        targets: GeneralInstance[],
+        extra?: Record<string, unknown>,
     ) => { error: string } | void
     /** 岸然：询问结束后把出牌阶段开始链续上 */
     resumeActionPhase: (state: GameState, general: GeneralInstance) => void
@@ -83,14 +86,14 @@ export function maybeWangchenAnranStart(state: GameState, general: GeneralInstan
     return true
 }
 
-/** 岸然：受到伤害后（由 damage-triggers 调用；同一阶段不重复问） */
+/** 岸然：受到伤害后（由 damage-triggers 调用；每次受到伤害都可发动一次） */
 export function maybeWangchenAnranDamage(state: GameState, target: GeneralInstance): void {
     if (!target.alive || !hasSkill(target, 'wangchen_zu_anran')) return
-    const key = anranKey(state, 'damage')
-    if (target.anranPhaseKey === key) return
-    target.anranPhaseKey = key
+    // 不能沿用「每回合/每阶段一次」的键：同一回合、甚至同一张群伤牌结算中连续受到两次伤害时，
+    // 每次受伤后都应各询问一次（攻略：每次受伤都可以发动）。
     const x = anranX(target)
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {
@@ -139,7 +142,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_anran', 
                     maxPicks: Math.min(x, candidates.length),
                     mandatory: true,
                     wangchen_zu_anran_kind: kind,
-                })
+                }, true)
             return
         }
     }
@@ -177,7 +180,7 @@ export function maybeWangchenGaobian(state: GameState, endingGeneral: GeneralIns
     if (damaged.length !== 1) return false
     const victim = damaged[0]
     if (!victim.alive) return false
-    const slash = getCentralCards(state).find(c => c.name === BasicCardName.ATTACK)
+    const slash = getCentralCards(state).find(isSlashCard)
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, victim),
@@ -250,24 +253,33 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_gaobian_tar
         return
     }
     state.pendingResponseQueue.shift()
-    const outcome = deps.useVirtualSlash(state, general, idx, { label: '告变', cardName: BasicCardName.ATTACK })
+    // 使用弃牌堆里的那张实际【杀】，保留属性（雷/火）、点数、武器效果与出杀次数/距离规则；
+    // 不是把牌名复制成无色普通虚拟【杀】。
+    const di = state.discard.findIndex(c => c.id === slash.id)
+    if (di >= 0) state.discard.splice(di, 1)
+    const outcome = deps.dispatchCardUse(state, general, slash, -1, [state.generals[idx]], { __usedFromNonHand: true })
     if (outcome && 'error' in outcome) {
-        addLog(state, `【告变】使用【杀】未成立：${outcome.error}`)
+        state.discard.push(slash)
+        addLog(state, `【告变】使用${cardFullName(slash)}未成立：${outcome.error}`)
     } else {
-        addLog(state, `【告变】${getGeneralName(general)}使用本回合进入弃牌堆的【杀】`)
+        addLog(state, `【告变】${getGeneralName(general)}使用本回合进入弃牌堆的${cardFullName(slash)}`)
     }
 }) as ResponseHandler)
 
-/** 中流：使用一张手牌后，武将牌上的技能视为未发动过 */
+/** 中流：使用一张牌后，若此牌不为同族角色的手牌，武将牌上的技能视为未发动过 */
 export function maybeWangchenZhongliu(state: GameState, general: GeneralInstance, card: { id: string }): void {
     if (!general.alive || !hasSkill(general, 'wangchen_zu_zhongliu')) return
-    // 「不为同族角色的手牌」：引擎里没有可靠的牌来源记录，按「自己手牌」简化——
-    // 自己手里的牌必然不是同族角色给的（同族给牌会被移到手牌并留下来源标记）。
-    const fromClan = state.generals.some(g => g !== general && g.alive
+    // 同族角色包括自己：牌在任意同族角色的手牌里（含自己）都不触发；装备区/弃牌堆/虚拟牌触发。
+    const fromClan = state.generals.some(g => g.alive
         && sameClan(g, general) && g.hand.some(c => c.id === card.id))
     if (fromClan) return
     general.skillsUsedThisTurn = []
     noteSkillUsesReset(state, general, '*')
+    general.dianqueTurn = undefined
+    general.shengmoRound = undefined
+    general.lilunPhaseKey = undefined
+    general.bolongPhaseKey = undefined
     general.anranPhaseKey = undefined
+    general.usedLimitedSkills = (general.usedLimitedSkills ?? []).filter(id => !hasSkill(general, id))
     addLog(state, `【${getGeneralName(general)}】【中流】武将牌上的技能视为未发动过`)
 }

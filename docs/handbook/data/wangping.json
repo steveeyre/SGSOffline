@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ab4dba53e6600ec3ec5e0102820845ba9fd83505c36b8f0f32b336b555fb517d",
+  "sourceHash": "772e69ce41451ca314137ac82e3147c2e53667e397f4d08b450e7873c8a69e3d",
   "group": {
     "id": "wangping",
     "name": "王平",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "089bcf5f2e22ddec455ed75bc5fde79e70697417f50cdc66edef94b5d185989e",
+      "sourceHash": "d808df68edd4069fc42a20a6fb92207435d59f6aba458c8e8fcef1df0663169e",
       "general": {
         "id": "wangping",
         "name": "王平",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 5,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": true,
             "implFiles": [
               {
@@ -78,11 +78,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
               },
               {
-                "file": "checks/engine/_checks-skills-4b.ts",
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               }
             ]
@@ -136,7 +140,7 @@
       "generalRefs": {
         "implRefs": 11,
         "aiRefs": 2,
-        "checkRefs": 10,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -180,7 +184,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-4b.ts",
-            "count": 2
+            "count": 3
           }
         ]
       },
@@ -282,7 +286,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 5,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": true,
             "implFiles": [
               {
@@ -310,11 +314,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
               },
               {
-                "file": "checks/engine/_checks-skills-4b.ts",
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               }
             ]
@@ -453,37 +461,57 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "发动时机",
-      "skill": "飞军",
-      "text": "「飞军」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "改版王平强度解析：飞军三条件独立与兵略同名牌（站点：网易订阅）",
+      "source": "https://www.163.com/dy/article/LCHFCEDJ0546I6UX.html",
+      "rules": [
+        "飞军：出牌阶段限一次，弃任意张牌并选择一名其他角色，三个条件各自独立计算——其手牌数大于你，你获得其一张牌；装备区牌数大于你，你弃置其装备区一张牌；不是上次飞军目标，你摸两张牌。",
+        "发动时机：出牌阶段使用，被乐不思蜀跳过回合则不能发动；发动前先想清楚本回合飞军谁、拿哪一项收益。",
+        "代价取舍·飞军：自己手牌或装备数要小于目标才能触发对应效果；弃牌可弃手牌或装备区牌，优先弃冗余小牌，保留闪桃。",
+        "兵略：一次性恰好弃置与你体力值张数相同的牌名相同的牌后，可对一名其他角色造成1点伤害；凑同名牌时先盘点手里同名牌，不足数不要硬凑。",
+        "飞军优先挑从未成为飞军目标的新目标，保证摸两张兵略收益；前期新目标多，后期再飞老目标牌差会缩水。"
+      ],
+      "covers": [
+        "发动时机·飞军",
+        "代价取舍·飞军",
+        "代价取舍·兵略"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "代价取舍",
-      "skill": "飞军",
-      "text": "「飞军」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "代价取舍",
-      "skill": "兵略",
-      "text": "「兵略」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
+      "title": "三国杀王平技能介绍与玩法（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/hero-detail-250.html",
+      "rules": [
+        "飞军可拆敌方装备、拿敌方手牌，也可配合己方玩装备的队友；目标选择由条件决定，出牌阶段预先留牌让敌人只能触发你想要的一项。",
+        "兵略扩大飞军收益：需要补牌时优先选新目标，装备区牌少的敌人更容易被下掉装备。"
+      ],
+      "covers": [
+        "发动时机·飞军",
+        "代价取舍·飞军"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「飞军」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「飞军」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-    "「兵略」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  "guideRules": [
+    "飞军：出牌阶段限一次，弃任意张牌并选择一名其他角色，三个条件各自独立计算——其手牌数大于你，你获得其一张牌；装备区牌数大于你，你弃置其装备区一张牌；不是上次飞军目标，你摸两张牌。",
+    "发动时机：出牌阶段使用，被乐不思蜀跳过回合则不能发动；发动前先想清楚本回合飞军谁、拿哪一项收益。",
+    "代价取舍·飞军：自己手牌或装备数要小于目标才能触发对应效果；弃牌可弃手牌或装备区牌，优先弃冗余小牌，保留闪桃。",
+    "兵略：一次性恰好弃置与你体力值张数相同的牌名相同的牌后，可对一名其他角色造成1点伤害；凑同名牌时先盘点手里同名牌，不足数不要硬凑。",
+    "飞军优先挑从未成为飞军目标的新目标，保证摸两张兵略收益；前期新目标多，后期再飞老目标牌差会缩水。",
+    "飞军可拆敌方装备、拿敌方手牌，也可配合己方玩装备的队友；目标选择由条件决定，出牌阶段预先留牌让敌人只能触发你想要的一项。",
+    "兵略扩大飞军收益：需要补牌时优先选新目标，装备区牌少的敌人更容易被下掉装备。"
   ],
+  "guideSources": [
+    {
+      "title": "改版王平强度解析：飞军三条件独立与兵略同名牌（站点：网易订阅）",
+      "source": "https://www.163.com/dy/article/LCHFCEDJ0546I6UX.html"
+    },
+    {
+      "title": "三国杀王平技能介绍与玩法（站点：三国杀移动版官网）",
+      "source": "https://www.sanguosha.cn/hero-detail-250.html"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -513,7 +541,36 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "改版王平强度解析：飞军三条件独立与兵略同名牌（站点：网易订阅）",
+        "source": "https://www.163.com/dy/article/LCHFCEDJ0546I6UX.html",
+        "rules": [
+          "飞军：出牌阶段限一次，弃任意张牌并选择一名其他角色，三个条件各自独立计算——其手牌数大于你，你获得其一张牌；装备区牌数大于你，你弃置其装备区一张牌；不是上次飞军目标，你摸两张牌。",
+          "发动时机：出牌阶段使用，被乐不思蜀跳过回合则不能发动；发动前先想清楚本回合飞军谁、拿哪一项收益。",
+          "代价取舍·飞军：自己手牌或装备数要小于目标才能触发对应效果；弃牌可弃手牌或装备区牌，优先弃冗余小牌，保留闪桃。",
+          "兵略：一次性恰好弃置与你体力值张数相同的牌名相同的牌后，可对一名其他角色造成1点伤害；凑同名牌时先盘点手里同名牌，不足数不要硬凑。",
+          "飞军优先挑从未成为飞军目标的新目标，保证摸两张兵略收益；前期新目标多，后期再飞老目标牌差会缩水。"
+        ],
+        "covers": [
+          "发动时机·飞军",
+          "代价取舍·飞军",
+          "代价取舍·兵略"
+        ]
+      },
+      {
+        "title": "三国杀王平技能介绍与玩法（站点：三国杀移动版官网）",
+        "source": "https://www.sanguosha.cn/hero-detail-250.html",
+        "rules": [
+          "飞军可拆敌方装备、拿敌方手牌，也可配合己方玩装备的队友；目标选择由条件决定，出牌阶段预先留牌让敌人只能触发你想要的一项。",
+          "兵略扩大飞军收益：需要补牌时优先选新目标，装备区牌少的敌人更容易被下掉装备。"
+        ],
+        "covers": [
+          "发动时机·飞军",
+          "代价取舍·飞军"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -601,6 +601,10 @@ export const GENERAL_IMAGE: Record<string, string> = {
     zhugeshan: '/generals/zhugeshan.webp',
     zhugezhan_zu: '/generals/zhugezhan_zu.webp',
     zhuzhi_sp: '/generals/zhuzhi_sp.webp',
+    zhangte: '/generals/zhangte.webp',
+    pangtong_mou: '/generals/pangtong_jie.webp',
+    wangyue: '/generals/wangyue.webp',
+    wangcan: '/generals/wangcan.webp',
 }
 
 

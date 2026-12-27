@@ -33,26 +33,30 @@ export function CardPickPanel({ title, hint, children }: {
 }
 
 /** 面板里的一张明置牌：点牌面即选中，下方小字标明部位（手牌 / 武器 / 判定区……）；disabled 时压暗且不响应点击 */
-export function CardPickFace({ card, tag, selected = false, disabled = false, onClick, onTooltipEnter, onTooltipMove, onTooltipLeave }: {
+export function CardPickFace({ card, tag, selected = false, disabled = false, readOnly = false, onClick, onTooltipEnter, onTooltipMove, onTooltipLeave }: {
     card: Card
     tag?: string
     selected?: boolean
     /** 不可选（同花色已被占 / 已达选取上限）：压暗、不响应点击与回车 */
     disabled?: boolean
-    onClick: () => void
+    /** 只读展示（观看手牌）：可看牌面与悬停提示，但不可点选 */
+    readOnly?: boolean
+    onClick?: () => void
     onTooltipEnter?: (e: React.MouseEvent) => void
     onTooltipMove?: (e: React.MouseEvent) => void
     onTooltipLeave?: () => void
 }) {
-    const activate = () => { if (!disabled) onClick() }
+    const interactive = !disabled && !readOnly
+    const activate = () => { if (interactive) onClick?.() }
     return (
-        <div className={`cardpick-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}`} role="button"
-            tabIndex={disabled ? -1 : 0}
-            aria-pressed={selected}
-            aria-disabled={disabled || undefined}
-            onClick={activate}
+        <div className={`cardpick-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''} ${readOnly ? 'read-only' : ''}`}
+            role={readOnly ? undefined : 'button'}
+            tabIndex={interactive ? 0 : -1}
+            aria-pressed={readOnly ? undefined : selected}
+            aria-disabled={disabled || readOnly || undefined}
+            onClick={readOnly ? undefined : activate}
             onKeyDown={(e) => {
-                if (disabled) return
+                if (!interactive) return
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
                     activate()

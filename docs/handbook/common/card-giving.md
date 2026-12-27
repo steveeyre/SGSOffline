@@ -3,7 +3,7 @@ schema: 3
 id: card-giving
 title: 给牌
 status: auto-draft
-sourceHash: c5aa563761b2564871432ea796a6835f0a85327959804fd2d8e174b6c2303499
+sourceHash: ba6daed52062a1b98cd411f1174040ffb6f9b56e4def3d890e17f6e397f89558
 ---
 
 # 通用操作逻辑：给牌
@@ -86,6 +86,7 @@ sourceHash: c5aa563761b2564871432ea796a6835f0a85327959804fd2d8e174b6c2303499
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
 - [糜竺（mizhu）](../generals/mizhu.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [牵招（qianzhao）](../generals/qianzhao.md)
 - [孙策 / 界孙策（sunce）](../generals/sunce&sunce_jie.md)
 - [势孙綝（sunchen_shi）](../generals/sunchen_shi.md)
@@ -96,6 +97,7 @@ sourceHash: c5aa563761b2564871432ea796a6835f0a85327959804fd2d8e174b6c2303499
 - [SP孙权（sunquan_sp）](../generals/sunquan_sp.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王浑（wanghun_zu）](../generals/wanghun_zu.md)
 - [族王凌（wangling_zu）](../generals/wangling_zu.md)
 - [王异 / 界王异（wangyi）](../generals/wangyi&wangyi_jie.md)
@@ -123,6 +125,7 @@ sourceHash: c5aa563761b2564871432ea796a6835f0a85327959804fd2d8e174b6c2303499
 - [张让（zhangrang）](../generals/zhangrang.md)
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)
 - [界张昭张纮（zhangzhaozhanghong_jie）](../generals/zhangzhaozhanghong_jie.md)

@@ -25,7 +25,8 @@ function maybeLingshuDamageGain(state: GameState, general: GeneralInstance): voi
     general.lingshuTurn = state.turnSerial
     const pool = getCentralCards(state)
     if (pool.length === 0) return
-    state.pendingResponseQueue.push({
+    // 造成 / 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(general),
         context: {

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0440e3b9d60065380a719e62166267bd56df7b724bf647711d9b74532370a883",
+  "sourceHash": "ed6f016d1b9b429deb1594f5069b4c9bc41535e31ff1a1eacf3dafa1b4de2857",
   "group": {
     "id": "caiwenji_jie",
     "name": "界蔡文姬",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fbb6864a579ceea8b7bdb0289e6e54978cf2186db2bfe80375d38678b987b8fd",
+      "sourceHash": "47a3495e2ddad49735417ce6323f6bfaa70bc2933053eb3da916a86dc768bdfb",
       "general": {
         "id": "caiwenji_jie",
         "name": "界蔡文姬",
@@ -159,7 +159,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -195,6 +195,10 @@
           {
             "file": "checks/engine/_checks-skills-1b.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-3.ts",
+            "count": 1
           }
         ]
       },

@@ -298,7 +298,8 @@ registerDamageAftershock('afterDamageAliveAsk', 45, ({ state, attacker, target }
 function queueDingcuo(state: GameState, general: GeneralInstance): void {
     if (general.dingcuoTurn === state.turnSerial) return
     general.dingcuoTurn = state.turnSerial
-    state.pendingResponseQueue.push({
+    // 造成 / 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
@@ -326,6 +327,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DINGCUO, ((state, gen
         '两张牌颜色不同，弃置一张手牌', {
             count: 1,
             mode: 'discard',
+            immediate: true,
             candidateCardIds: general.hand.map((c) => c.id),
         })
 }) as ResponseHandler)

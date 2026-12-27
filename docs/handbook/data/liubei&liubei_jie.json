@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "90e5b91c6b2ee1e45f3c120a27e667d0f906ab609efa85dcb886de569ae6b0a4",
+  "sourceHash": "cc6c20bd48fc6429560ca1ccbf6446a4ba6234c564b536cae1c7ac3d0a2cf883",
   "group": {
     "id": "liubei",
     "name": "刘备 / 界刘备",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "04f16fed5839358f2ab9545195e0e249fc1f85a91ec38d12b5ee1492a6503349",
+      "sourceHash": "e961988e839070771b9ca81da8b711cb61153b1b95a057158e4bce16d20f6df0",
       "general": {
         "id": "liubei",
         "name": "刘备",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 5,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -94,11 +94,11 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 1
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 2
               },
               {
-                "file": "checks/engine/_checks-skills-2.ts",
+                "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 1
               },
               {
@@ -175,7 +175,7 @@
       "generalRefs": {
         "implRefs": 42,
         "aiRefs": 3,
-        "checkRefs": 360,
+        "checkRefs": 366,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -243,7 +243,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 16
+            "count": 18
           },
           {
             "file": "checks/engine/_checks-ai.ts",
@@ -283,7 +283,7 @@
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 8
+            "count": 9
           }
         ]
       },
@@ -358,7 +358,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ebf25a2dbd51ca3932bffa3897f98a6b7b5fa8bcfb4bb2b1b31d21a794527ba9",
+      "sourceHash": "7b823f2b8451d888494bb5aad3c0b26401da4cd973573f6a3db4cf316904a5da",
       "general": {
         "id": "liubei_jie",
         "name": "界刘备",
@@ -394,7 +394,7 @@
             "baseOnlyImplRefs": 7,
             "implRefs": 13,
             "aiRefs": 8,
-            "checkRefs": 14,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -447,7 +447,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2.ts",
-                "count": 6
+                "count": 7
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -706,7 +706,7 @@
             "baseOnlyImplRefs": 7,
             "implRefs": 13,
             "aiRefs": 8,
-            "checkRefs": 14,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -759,7 +759,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2.ts",
-                "count": 6
+                "count": 7
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -812,7 +812,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 5,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -856,11 +856,11 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 1
+                "file": "checks/engine/_checks-skills-2.ts",
+                "count": 2
               },
               {
-                "file": "checks/engine/_checks-skills-2.ts",
+                "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 1
               },
               {

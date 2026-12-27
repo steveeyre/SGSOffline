@@ -30,20 +30,61 @@ export function continuePlayPhaseEnd(state: GameState, general: GeneralInstance)
 
 /** 移除某张【杀】对某目标的响应询问（用于“此杀无效”类效果） */
 
-export function applyJieli(state: GameState, owner: GeneralInstance, targetIdx: number, y: number): void {
+export function applyJieli(state: GameState, owner: GeneralInstance, targetIdx: number, y: number): boolean {
     const target = state.generals[targetIdx]
-    if (!target?.alive || target.hand.length === 0) return
+    if (!target?.alive || target.hand.length === 0) return false
     const maxLen = Math.max(...target.hand.map(c => cardNameLength(c)))
-    if (maxLen <= 0) return
+    if (maxLen <= 0) return false
     const viewed = target.hand.filter(c => cardNameLength(c) === maxLen)
     addLog(state, `【${getGeneralName(owner)}】【诫厉】观看【${getGeneralName(target)}】的${viewed.length}张牌名字数最大的手牌（${maxLen}字）`)
     const n = Math.min(viewed.length, Math.max(0, y), state.deck.length)
     if (n <= 0) {
         addLog(state, '【诫厉】没有可交换的牌')
+        return false
+    }
+    // 交换哪几张由发动者从观看过的牌里自己选（可以放弃，不换）
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: indexOfGeneral(state, owner),
+        context: {
+            skillId: 'zhongyao_zu_jieli_pick',
+            skillName: '诫厉',
+            description: `选择至多${n}张牌名字数最大的手牌，用其中任意张交换牌堆顶的等量牌`,
+            count: n,
+            minCount: 0,
+            maxCount: n,
+            mode: 'jieli',
+            candidateCardIds: viewed.map(c => c.id),
+            zhongyao_zu_jieli_targetIndex: targetIdx,
+            zhongyao_zu_jieli_maxSwap: n,
+        },
+    })
+    return true
+}
+
+/** 诫厉：按玩家选定的牌完成交换（选 0 张即放弃交换） */
+export function applyJieliPick(
+    state: GameState,
+    owner: GeneralInstance,
+    targetIdx: number,
+    ids: string[],
+    maxSwap: number,
+): void {
+    const target = state.generals[targetIdx]
+    if (!target?.alive) return
+    const maxLen = Math.max(0, ...target.hand.map(c => cardNameLength(c)))
+    const picked: Card[] = []
+    for (const id of ids) {
+        if (picked.length >= maxSwap) break
+        const card = target.hand.find(c => c.id === id && cardNameLength(c) === maxLen)
+        if (card && !picked.includes(card)) picked.push(card)
+    }
+    const n = Math.min(picked.length, state.deck.length)
+    if (n <= 0) {
+        addLog(state, '【诫厉】放弃交换')
         return
     }
-    // 简化：交换的张数取上限（至多 Y 张、牌堆顶数量与实际最多者），由引擎自动挑牌
-    const give = [...viewed].sort((a, b) => cardKeepValue(a) - cardKeepValue(b)).slice(0, n)
+    const give = picked.slice(0, n)
     const taken = state.deck.splice(0, n)
     for (const card of give) {
         const idx = target.hand.indexOf(card)

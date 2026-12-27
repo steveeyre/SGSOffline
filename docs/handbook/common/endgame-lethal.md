@@ -3,7 +3,7 @@ schema: 3
 id: endgame-lethal
 title: 残局与斩杀
 status: auto-draft
-sourceHash: ec41b8512f4fc3eab58cd0a7a779acb6b1f08ac4e0d034c3cafe6eb2a21191d8
+sourceHash: bee44ab491a691ff0e5999468dc5be11918eef1fbeaed2a97b7af5aa5b5d7599
 ---
 
 # 通用操作逻辑：残局与斩杀
@@ -238,7 +238,8 @@ sourceHash: ec41b8512f4fc3eab58cd0a7a779acb6b1f08ac4e0d034c3cafe6eb2a21191d8
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
@@ -282,6 +283,7 @@ sourceHash: ec41b8512f4fc3eab58cd0a7a779acb6b1f08ac4e0d034c3cafe6eb2a21191d8
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王皑（wangai）](../generals/wangai.md)
 - [王必（wangbi）](../generals/wangbi.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
 - [族王广（wangguang_zu）](../generals/wangguang_zu.md)
@@ -394,6 +396,7 @@ sourceHash: ec41b8512f4fc3eab58cd0a7a779acb6b1f08ac4e0d034c3cafe6eb2a21191d8
 - [星张让（zhangrang_xing）](../generals/zhangrang_xing.md)
 - [张任（zhangren）](../generals/zhangren.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)

@@ -245,6 +245,23 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_KEJI}_us
         finishAfterKeji(state)
         return
     }
+    // 选项上已经点好要弃的牌：直接弃置并改摸牌阶段，不再弹第二次选牌
+    const prePicked = [...new Set((data.cardIds as string[] | undefined) ?? [])]
+        .filter(id => pool.includes(id))
+    if (prePicked.length === count) {
+        let dumped = 0
+        for (const id of prePicked) {
+            const removed = removeCardFromHandOrEquip(state, general, id)
+            if ('error' in removed) continue
+            removed.discardTurn = state.turnSerial
+            markCentralCard(state, removed)
+            dumped++
+        }
+        addLog(state, `【${getGeneralName(general)}】发动【克己】，弃置${dumped}张牌，将弃牌阶段改为摸牌阶段`)
+        general.hand.push(...drawForGeneral(state, general, 2))
+        finishAfterKeji(state)
+        return
+    }
     askPickCard(state, general, `${LVMENG_SP_KEJI}_pick`, '克己',
         `选择${count}张牌弃置，将弃牌阶段改为摸牌阶段`, {
             count,

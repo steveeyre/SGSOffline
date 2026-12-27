@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "832c5389f84b8b6ec7b923d13a682bb78e4d343b1811b44800554a7e2ddc30d4",
+  "sourceHash": "738f4c952842f1bd193cd5129e122474b4f9736c7a307e8d26548130adf96f08",
   "group": {
     "id": "caifuren",
     "name": "蔡夫人 / 界蔡夫人",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4395b7ed27fda65d6ea884da29d518d0bfe911176f06b3a2a557d049a30b8fdd",
+      "sourceHash": "f7ee82ece1d79e39ba921c1d4c24d1e73e7dc05624a0e24ce1896afba02b2dd2",
       "general": {
         "id": "caifuren",
         "name": "蔡夫人",
@@ -127,7 +127,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 13,
             "aiRefs": 7,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -183,6 +183,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-50.ts",
                 "count": 1
               }
@@ -193,7 +197,7 @@
       "generalRefs": {
         "implRefs": 16,
         "aiRefs": 2,
-        "checkRefs": 10,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -227,6 +231,10 @@
           }
         ],
         "checkFiles": [
+          {
+            "file": "checks/engine/_checks-ai-legality.ts",
+            "count": 1
+          },
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 7
@@ -339,7 +347,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "93abdf3102c426b8a0df14807a90d57114667213b25be96a86d29794e6e7e120",
+      "sourceHash": "d1bef61dd615ed4bbeb2fd1e0dce24fa77e57e900231ca9dae0143bd8ee3826e",
       "general": {
         "id": "caifuren_jie",
         "name": "界蔡夫人",
@@ -454,7 +462,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 13,
             "aiRefs": 7,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -509,6 +517,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-50.ts",
                 "count": 1
@@ -850,7 +862,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 13,
             "aiRefs": 7,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -905,6 +917,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-legality.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-50.ts",
                 "count": 1

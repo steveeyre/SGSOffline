@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5c2cc9246dfc09dc2a9925d8b8302980802dcd1dadd7d4c271d7b97e0f658626",
+  "sourceHash": "c5435435398b4296c489824c567d18ef6fd14f1d97d78f762143462c3e520daa",
   "group": {
     "id": "guojia_mou",
     "name": "谋郭嘉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c51479ee8d2f0ee84a9b0c016f630e07ec16c71ac0ec1eed1b57cf4c9a534538",
+      "sourceHash": "5ae48de6c9ae0b725acb2f7b66a24724bce4de17eda48cea73b73b52ae6fe59c",
       "general": {
         "id": "guojia_mou",
         "name": "谋郭嘉",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 9,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -84,7 +84,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-guojia-mou.ts",
@@ -325,7 +325,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 9,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -358,7 +358,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-guojia-mou.ts",

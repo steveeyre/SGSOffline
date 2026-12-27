@@ -99,7 +99,7 @@ export function GameLogSidebarHeader({
                 </button>
                 {!isSpectator && (
                     <button className="log-sidebar-btn" {...hintTip('返回模式选择')} onClick={onNewGame}>
-                        <img className="log-sidebar-btn-icon" src="/ui/sgsol/table/game__gamewindow/skill_window_close.png" alt="" aria-hidden="true" draggable={false} />
+                        <img className="log-sidebar-btn-icon" src="/image/ui/sgsol/table/game__gamewindow/skill_window_close.png" alt="" aria-hidden="true" draggable={false} />
                         新开一局
                     </button>
                 )}

@@ -569,6 +569,8 @@ export function useCaseGanningShenPoxi(a: SkillUseCaseArgs): { error: string } |
             count: 4, mode: 'discard',
             candidateCardIds: [...pxTarget.hand, ...general.hand].map(c => c.id),
             ganning_shen_poxi_targetIndex: state.generals.indexOf(pxTarget),
+            watchHandCards: pxTarget.hand.map(c => ({ ...c })),
+            watchHandOwnerIndex: state.generals.indexOf(pxTarget),
         },
     })
     return
@@ -667,6 +669,8 @@ export function useCaseLvmengJieGongxin(a: SkillUseCaseArgs): { error: string } 
             ],
             lvmeng_jie_gongxin_cardId: gxHeart.id,
             lvmeng_jie_gongxin_targetIndex: state.generals.indexOf(gxTarget),
+            watchHandCards: gxTarget.hand.map(c => ({ ...c })),
+            watchHandOwnerIndex: state.generals.indexOf(gxTarget),
         },
     })
     return
@@ -1171,7 +1175,7 @@ export function useCaseWolongHuoji(a: SkillUseCaseArgs): { error: string } | voi
         state, general, data, name, targets, cardIds,
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
-    if (!hasSkill(general, 'wolong_huoji')) return { error: '你没有此技能' }
+    if (!hasSkill(general, 'wolong_huoji') && !hasSkill(general, 'wolong_jie_huoji')) return { error: '你没有此技能' }
     const hjCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
         : undefined
@@ -1543,7 +1547,7 @@ export function fenweiOptions(
 /** 潜流（SP伏皇后）：一名角色成为【杀】的目标后询问距离1以内的伏皇后 */
 export function triggerQianliu(state: GameState, attacker: GeneralInstance, target: GeneralInstance): void {
     for (const ql of state.generals) {
-        if (!ql.alive || ql === attacker) continue
+        if (!ql.alive) continue
         if (!hasSkill(ql, 'fuhuanghou_sp_qianliu')) continue
         if (!isWithinDistanceOne(state, ql, target)) continue
         if (state.deck.length === 0 && !ensureDeck(state)) continue
@@ -2094,14 +2098,13 @@ export function triggerLonglin(state: GameState, user: GeneralInstance, card: Ca
 }
 
 
-/** 慷忾（曹昂）：一名其他角色成为【杀】的目标后，距离1以内可摸一并交给其一张牌 */
+/** 慷忾（曹昂）：一名角色成为【杀】的目标后，若曹昂与其距离1以内可摸一并交给其一张牌（含曹昂自己） */
 export function triggerKangkai(state: GameState, attacker: GeneralInstance, target: GeneralInstance): void {
     const targetIdx = state.generals.indexOf(target)
     for (const kk of state.generals) {
         if (!kk.alive) continue
         if (!hasSkill(kk, 'caoang_kangkai')) continue
-        // 「一名角色」指曹昂以外的角色；自己成为【杀】目标时不发动（否则会出现“交给曹昂”的询问）
-        if (kk === target) continue
+        // 描述是「一名角色」，自己成为【杀】目标也满足距离 0 ≤ 1，正常询问
         if (!isWithinDistanceOne(state, kk, target)) continue
         askSkill(state, kk, 'caoang_kangkai', '慷忾',
             `摸一张牌，然后交给【${getGeneralName(target)}】一张牌并展示（若为装备牌其可使用）`,
@@ -2313,13 +2316,25 @@ export function maybeQiuxinResolve(
     if (!matched) return
     general.qiuxinDeclared = undefined
     general.qiuxinTargetIndex = undefined
+    const QIUXIN_TRICK_OPTIONS = [
+        { kind: 'dismantle', label: '过河拆桥' },
+        { kind: 'duel', label: '决斗' },
+        { kind: 'steal', label: '顺手牵羊' },
+        { kind: 'fire_attack', label: '火攻' },
+        { kind: 'iron_chain', label: '铁索连环' },
+        { kind: 'barbarians', label: '南蛮入侵' },
+        { kind: 'arrows', label: '万箭齐发' },
+        { kind: 'peach_garden', label: '桃园结义' },
+        { kind: 'harvest', label: '五谷丰登' },
+        { kind: 'draw_two', label: '无中生有' },
+    ]
     const options = declaredSlash
-        ? [
-            { action: 'reward_trick:dismantle', label: '视为使用【过河拆桥】' },
-            { action: 'reward_trick:duel', label: '视为使用【决斗】' },
-            { action: 'reward_trick:steal', label: '视为使用【顺手牵羊】' },
-        ]
+        ? QIUXIN_TRICK_OPTIONS.map(opt => ({
+            action: `reward_trick:${opt.kind}`,
+            label: `视为使用【${opt.label}】`,
+        }))
         : [{ action: 'reward_slash', label: '视为使用【杀】' }]
+    options.push({ action: 'decline', label: '不发动' })
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),

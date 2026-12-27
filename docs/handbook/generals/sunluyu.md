@@ -3,35 +3,39 @@ schema: 3
 id: sunluyu
 name: 孙鲁育
 status: auto-draft
-sourceHash: a40ecda9e1c139414bd9b688e3c0baadb14bf290636f62192cf7e413b5ac3852
+sourceHash: 4d0f01b676c9b3bc30083735b90d3abba77d1782435871f887f979f5690f8edc
 ---
 
 # 孙鲁育（sunluyu）
 
-> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
-
-## 快速卡片
+## 形态详情
 
 - 技能组：孙鲁育（sunluyu）
 - 定位：控制 / 限制出牌
 - 合并形态数：1
 - 审校优先级：11（无检查引用：☆止息）
-- 需作者确认：3 项进阶操作 / 定位疑点（见下）
-- 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a40ecda9e1c1`
+- 需作者确认：无必须确认项（基础口径已内化）
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`4d0f01b676c9`
 - 同族其他技能组（技能组不同，不合并）：[SP孙鲁育（sunluyu_sp）](../generals/sunluyu_sp.md)
 
-## 需作者确认：进阶操作 / 定位疑点
-
-- [ ] **转化优先级 · 魅步**：「魅步」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
-- [ ] **代价取舍 · 魅步**：「魅步」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-- [ ] **代价取舍 · 穆穆**：「穆穆」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
-
-## 成员一览
+### 成员一览
 
 | 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
 | --- | --- | --- | --- | --- | --- |
 | 孙鲁育（sunluyu） | 3 / female / wu | `brawl` | 控制 / 限制出牌 | 魅步、穆穆、☆止息 | auto-draft |
+
+### 孙鲁育（sunluyu）
+
+- 定位：控制 / 限制出牌
+- 体力/性别/势力：3 / female / wu
+- 将池：`brawl`
+- 变体关系：无
+- 技能：魅步（`sunluyu_meibu`）、穆穆（`sunluyu_mumu`）、☆止息（`sunluyu_zhixi`）
+
+## 需作者确认：进阶操作 / 定位疑点
+
+- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/sunluyu.json`。
 
 ## 技能组与差异
 
@@ -46,7 +50,7 @@ sourceHash: a40ecda9e1c139414bd9b688e3c0baadb14bf290636f62192cf7e413b5ac3852
 
 - 孙鲁育（sunluyu） · `sunluyu_mumu`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以选择一项：1.弃置场上的一张装备牌；2.获得场上的一张防具牌且你本阶段不能使用或打出【杀】。
-  - 引用：实现 11 处（`src/engine/game-actions/responses/control.ts`×4、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/game-actions/sunluyu-skills.ts`×2 等 6 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-zero-assert.ts`×6、`checks/engine/_checks-spec-optional-16.ts`×2）；登记：否
+  - 引用：实现 10 处（`src/engine/game-actions/responses/control.ts`×4、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/game-actions/sunluyu-skills.ts`×2 等 5 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-zero-assert.ts`×6、`checks/engine/_checks-spec-optional-16.ts`×2、`checks/engine/_checks-ai-legality.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### ☆止息（sunluyu_zhixi）
@@ -55,6 +59,37 @@ sourceHash: a40ecda9e1c139414bd9b688e3c0baadb14bf290636f62192cf7e413b5ac3852
   - 权威描述：锁定技，当你的出牌阶段内使用第X张牌后，或使用锦囊牌结算结束后，你本阶段不能再使用牌（X为你的体力值）。
   - 引用：实现 2 处（`src/engine/game-actions/expansion-cards.ts`×1、`src/engine/game-actions/skill-side-effects.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
+
+## 攻略整理（多来源整合）
+
+> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+
+**攻略来源**
+
+- [1] [止战止息——新版孙鲁育攻略（站点：三国杀移动版官网）](https://www.sanguosha.cn/guide-info-78.html)
+- [2] [三国杀:孙鲁育 武将词条（站点：萌娘百科）](https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%AD%99%E9%B2%81%E8%82%B2)
+- [3] [三国杀:游戏里控制欲最强的女人！小虎现状究竟如何？（站点：网易订阅）](https://www.163.com/dy/article/KRC9F8T20546I6UX.html)
+
+### 魅步转化优先级
+
+- 其他角色出牌阶段开始时，若你在其攻击范围内，可弃一张牌令其本阶段视为拥有止息；弃非杀、非黑色锦囊牌时，其本阶段与你距离视为1。优先用冗余牌触发，想保住距离联动就别弃杀和黑色锦囊。（来源：[1]）
+
+### 魅步代价取舍
+
+- 回合外防御靠弃牌止息，注意手里留一张可弃的冗余牌；别把闪、桃等防御关键牌弃掉，止息只限制其本阶段用牌次数，不消耗自己手上的牌。（来源：[1]）
+
+### 穆穆代价取舍
+
+- 出牌阶段开始二选一：弃置场上一张装备牌，或获得场上一张防具牌（本阶段不能使用或打出杀）；拆敌方关键装备（+1马、武器）优先；拿防具则本阶段放弃输出，需要补刀的回合不要选获防具。（来源：[1]）
+
+### 魅步
+
+- 魅步是回合外防御技，让过牌一般的对手头疼；对+1马的获取要谨慎，因为魅步发动前提是你在其攻击范围内，装备位置与距离关系要先算清。（来源：[2]）
+- 魅步在对方能打得到你时才发动；弃牌不为杀或黑锦囊时双方距离视为1，可借此拉近与下家队友的配合距离，出牌前先确认自己的攻击位置。（来源：[3]）
+
+### 穆穆
+
+- 穆穆是博弈技能，按场上局面和手牌决定拆装备还是拿防具；拆敌方进攻装备保护队友，抢防具自保，但拿防具的回合不再出杀，别把防守和输出混在同一回合。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 
@@ -69,32 +104,6 @@ sourceHash: a40ecda9e1c139414bd9b688e3c0baadb14bf290636f62192cf7e413b5ac3852
 - **时机 · 穆穆**（孙鲁育）：触发时机 on_action_start：确认触发条件与是否值得发动，别错过响应窗口。
 - **代价 · 穆穆**（孙鲁育）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
 - **机制 · ☆止息**（孙鲁育）：锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。
-
-## 通用逻辑
-
-- [集火](../common/focus-fire.md)：多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。
-- [留牌与防御](../common/retain-defense.md)：回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。
-- [控制与拆牌](../common/control-disrupt.md)：拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。
-- [杀与命中](../common/slash-hit.md)：杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。
-- [锦囊使用](../common/trick-usage.md)：锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。
-- [装备与距离](../common/equipment-range.md)：装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。
-- [转化与虚拟牌](../common/card-conversion.md)：转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。
-- [响应与无懈](../common/response-negate.md)：响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。
-- [目标选择与队友协作](../common/team-targeting.md)：目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。
-- [牌序与动作顺序](../common/action-ordering.md)：牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。
-- [残局与斩杀](../common/endgame-lethal.md)：残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。
-- [蓄爆与节奏](../common/burst-tempo.md)：蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。
-- [技能发动与代价](../common/skill-activation.md)：技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。
-
-## 形态详情
-
-### 孙鲁育（sunluyu）
-
-- 定位：控制 / 限制出牌
-- 体力/性别/势力：3 / female / wu
-- 将池：`brawl`
-- 变体关系：无
-- 技能：魅步（`sunluyu_meibu`）、穆穆（`sunluyu_mumu`）、☆止息（`sunluyu_zhixi`）
 
 ## 重新生成
 

@@ -1068,7 +1068,7 @@
 | 龙怒 | liubei_shen_longnu | missing-id |
 | 虚尊 | liubian_xuzun | missing-id |
 | 屯江 | liuqi_sp_tunjiang | missing-id |
-| 图射 | liuyan_tushe | missing-id |
+| 图射 | liuyan_tuyi | missing-id |
 | 奋音 | liuzan_fenyin | missing-id |
 | 怀橘 | luji_huaiyu | missing-id |
 | 謇谔 | lukai_jiane | missing-id |

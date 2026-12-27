@@ -15,6 +15,8 @@ import { triggerHuangchengyanZecaiRoundEnd } from './game-actions/jiangwei-sp-sk
 import { clearZhugeguoPackRound } from './game-actions/zhugeguo-skills'
 import { maybeMuruiRoundStart } from './game-actions/zhangyi-skills'
 import { cleanupMashuMouRoundEnd, maybeMashuMouChengceRoundStart } from './game-actions/mashu-mou-round'
+import { maybePangtongMouHongceRoundStart } from './game-actions/pangtong-mou-skills'
+import { maybeShensuRoundStart } from './game-actions/xiahouyuan-sp-skills'
 
 /** 每轮结束时：在轮次计数递增之前调用 */
 export function triggerRoundEndHooks(state: GameState): void {
@@ -44,4 +46,8 @@ export function triggerRoundStartHooks(state: GameState): void {
     triggerHulieChuanyuRoundStart(state)
     // 呈策（谋马谡）：每轮开始
     maybeMashuMouChengceRoundStart(state)
+    // 宏策（谋庞统）：首轮开始时令一名角色选择一项
+    maybePangtongMouHongceRoundStart(state)
+    // 神速（SP夏侯渊）：每轮开始时可进行一个使用牌无距离限制的额外回合
+    maybeShensuRoundStart(state)
 }

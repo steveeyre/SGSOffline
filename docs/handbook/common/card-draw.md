@@ -3,7 +3,7 @@ schema: 3
 id: card-draw
 title: 补牌
 status: auto-draft
-sourceHash: 921a2b4c91be55b5e8eac866881164e5e7685dd27210193ea3e16488e8b78cef
+sourceHash: 16d1c3bd63d4ce2dedf2c2e9b8b9813b835c71c250ab9c369db0a2d5e60426d2
 ---
 
 # 通用操作逻辑：补牌
@@ -235,7 +235,8 @@ sourceHash: 921a2b4c91be55b5e8eac866881164e5e7685dd27210193ea3e16488e8b78cef
 - [糜竺（mizhu）](../generals/mizhu.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
@@ -280,6 +281,7 @@ sourceHash: 921a2b4c91be55b5e8eac866881164e5e7685dd27210193ea3e16488e8b78cef
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王皑（wangai）](../generals/wangai.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王昶（wangchang_zu）](../generals/wangchang_zu.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
@@ -398,6 +400,7 @@ sourceHash: 921a2b4c91be55b5e8eac866881164e5e7685dd27210193ea3e16488e8b78cef
 - [神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 - [张嶷（zhangni）](../generals/zhangni.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [张绣（zhangxiu）](../generals/zhangxiu.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)

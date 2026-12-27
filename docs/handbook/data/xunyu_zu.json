@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "403bec27593d978c857f290c495621f60c8e338d6e784bf0ac5ad07b7a45ada6",
+  "sourceHash": "01c0ede73d5d0a9f8e1e5d4224f07850439231b04da9554cd37dc32f480a4879",
   "group": {
     "id": "xunyu_zu",
     "name": "族荀彧",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "916d2a2ce8ea7a086223997c8f4bffd820f71ca13e35b7cc182f6adf7aa41e6d",
+      "sourceHash": "58581bada7535b571b8affaa9fe58ab3d1406be8365e6f6f6b58db994bc5013c",
       "general": {
         "id": "xunyu_zu",
         "name": "族荀彧",
@@ -48,7 +48,7 @@
             "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 7,
             "registered": false,
             "implFiles": [
@@ -62,6 +62,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -88,8 +92,8 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 2,
-            "checkRefs": 2,
+            "aiRefs": 3,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -111,6 +115,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -119,6 +127,10 @@
               {
                 "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
               }
             ]
           }
@@ -163,7 +175,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 2,
-        "checkRefs": 13,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -199,11 +211,11 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 1
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
-            "count": 10
+            "count": 11
           }
         ]
       },
@@ -344,7 +356,7 @@
             "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 7,
             "registered": false,
             "implFiles": [
@@ -358,6 +370,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -396,8 +412,8 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 2,
-            "checkRefs": 2,
+            "aiRefs": 3,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -419,6 +435,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -427,6 +447,10 @@
               {
                 "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai.ts",
+                "count": 1
               }
             ]
           }
@@ -604,53 +628,63 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "代价取舍",
-      "skill": "定安",
-      "text": "「定安」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-      "status": "pending"
+      "title": "消除武将信息差之族荀彧：定安/抚宁（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?authorid=22628&mobile=no&mod=viewthread&tid=2313705",
+      "rules": [
+        "定安：一个牌名的牌每回合第二次被使用后，若本回合未有角色进入过濒死状态，你与一名非目标角色各摸一张牌（每回合每人限一次），然后对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。",
+        "代价取舍·定安：伤害与弃牌二选一；敌人手牌关键且数量多时打1点伤害，同类牌囤积时逼其弃同名牌；本回合有人进过濒死则定安不触发。",
+        "补牌分配·定安：摸牌的非目标角色优先选缺牌队友；定安是锁定技，记录的牌名第二次被使用就结算，留意场上重复使用的锦囊。",
+        "抚宁：每轮你的体力值首次变化后，可将至少X张牌交给一名角色（X为已损失体力值）；给牌颜色均相同则回1点体力，给牌数量大于本回合受伤角色数则手牌调整至体力上限。",
+        "给牌目标·抚宁：牌一般交给队友；少数情况下可把闪电、借刀等废牌塞给对手，方便定安砸其手牌。",
+        "卖血安全线·抚宁：抚宁每轮只在体力首次变化后发动一次，该用不用本轮不能再发；3血将，给牌数量要满足回血/节命门槛，残血时别为凑条件把防御牌交光。",
+        "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；残血优先选失锁定技。"
+      ],
+      "covers": [
+        "代价取舍·定安",
+        "补牌分配·定安",
+        "给牌目标·抚宁",
+        "卖血安全线·抚宁",
+        "卖血安全线·蹈节"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "定安",
-      "text": "「定安」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "给牌目标",
-      "skill": "抚宁",
-      "text": "「抚宁」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "卖血安全线",
-      "skill": "抚宁",
-      "text": "「抚宁」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-5",
-      "kind": "卖血安全线",
-      "skill": "蹈节",
-      "text": "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
+      "title": "族荀彧攻略：世人皆识时务，文若独为愚者（站点：小米游戏中心）",
+      "source": "https://game.xiaomi.com/viewpoint/1624366642_1773121446239_13",
+      "rules": [
+        "三技能限制不同：定安看本回合有无濒死，抚宁看每轮体力首次变化，蹈节看每回合首次非伤害锦囊；按各自身份条件发动，不要混淆回合与轮次。",
+        "抚宁同色回血、牌数大于受伤人数节命；满血无人受伤时给一张即可触发，有一人受伤就要给两张同色牌。"
+      ],
+      "covers": [
+        "代价取舍·定安",
+        "给牌目标·抚宁"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「定安」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
-    "「定安」补牌后的资源分配：优先给谁、自己留多少防御？",
-    "「抚宁」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-    "「抚宁」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「蹈节」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  "guideRules": [
+    "定安：一个牌名的牌每回合第二次被使用后，若本回合未有角色进入过濒死状态，你与一名非目标角色各摸一张牌（每回合每人限一次），然后对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。",
+    "代价取舍·定安：伤害与弃牌二选一；敌人手牌关键且数量多时打1点伤害，同类牌囤积时逼其弃同名牌；本回合有人进过濒死则定安不触发。",
+    "补牌分配·定安：摸牌的非目标角色优先选缺牌队友；定安是锁定技，记录的牌名第二次被使用就结算，留意场上重复使用的锦囊。",
+    "抚宁：每轮你的体力值首次变化后，可将至少X张牌交给一名角色（X为已损失体力值）；给牌颜色均相同则回1点体力，给牌数量大于本回合受伤角色数则手牌调整至体力上限。",
+    "给牌目标·抚宁：牌一般交给队友；少数情况下可把闪电、借刀等废牌塞给对手，方便定安砸其手牌。",
+    "卖血安全线·抚宁：抚宁每轮只在体力首次变化后发动一次，该用不用本轮不能再发；3血将，给牌数量要满足回血/节命门槛，残血时别为凑条件把防御牌交光。",
+    "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；残血优先选失锁定技。",
+    "三技能限制不同：定安看本回合有无濒死，抚宁看每轮体力首次变化，蹈节看每回合首次非伤害锦囊；按各自身份条件发动，不要混淆回合与轮次。",
+    "抚宁同色回血、牌数大于受伤人数节命；满血无人受伤时给一张即可触发，有一人受伤就要给两张同色牌。"
   ],
+  "guideSources": [
+    {
+      "title": "消除武将信息差之族荀彧：定安/抚宁（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?authorid=22628&mobile=no&mod=viewthread&tid=2313705"
+    },
+    {
+      "title": "族荀彧攻略：世人皆识时务，文若独为愚者（站点：小米游戏中心）",
+      "source": "https://game.xiaomi.com/viewpoint/1624366642_1773121446239_13"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
     "card-draw",
@@ -700,7 +734,40 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "消除武将信息差之族荀彧：定安/抚宁（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?authorid=22628&mobile=no&mod=viewthread&tid=2313705",
+        "rules": [
+          "定安：一个牌名的牌每回合第二次被使用后，若本回合未有角色进入过濒死状态，你与一名非目标角色各摸一张牌（每回合每人限一次），然后对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。",
+          "代价取舍·定安：伤害与弃牌二选一；敌人手牌关键且数量多时打1点伤害，同类牌囤积时逼其弃同名牌；本回合有人进过濒死则定安不触发。",
+          "补牌分配·定安：摸牌的非目标角色优先选缺牌队友；定安是锁定技，记录的牌名第二次被使用就结算，留意场上重复使用的锦囊。",
+          "抚宁：每轮你的体力值首次变化后，可将至少X张牌交给一名角色（X为已损失体力值）；给牌颜色均相同则回1点体力，给牌数量大于本回合受伤角色数则手牌调整至体力上限。",
+          "给牌目标·抚宁：牌一般交给队友；少数情况下可把闪电、借刀等废牌塞给对手，方便定安砸其手牌。",
+          "卖血安全线·抚宁：抚宁每轮只在体力首次变化后发动一次，该用不用本轮不能再发；3血将，给牌数量要满足回血/节命门槛，残血时别为凑条件把防御牌交光。",
+          "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；残血优先选失锁定技。"
+        ],
+        "covers": [
+          "代价取舍·定安",
+          "补牌分配·定安",
+          "给牌目标·抚宁",
+          "卖血安全线·抚宁",
+          "卖血安全线·蹈节"
+        ]
+      },
+      {
+        "title": "族荀彧攻略：世人皆识时务，文若独为愚者（站点：小米游戏中心）",
+        "source": "https://game.xiaomi.com/viewpoint/1624366642_1773121446239_13",
+        "rules": [
+          "三技能限制不同：定安看本回合有无濒死，抚宁看每轮体力首次变化，蹈节看每回合首次非伤害锦囊；按各自身份条件发动，不要混淆回合与轮次。",
+          "抚宁同色回血、牌数大于受伤人数节命；满血无人受伤时给一张即可触发，有一人受伤就要给两张同色牌。"
+        ],
+        "covers": [
+          "代价取舍·定安",
+          "给牌目标·抚宁"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

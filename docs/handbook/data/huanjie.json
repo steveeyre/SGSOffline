@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7235299f05551b7b91f3fe61f83986ab2906c26771d09408c2d321c892f5da84",
+  "sourceHash": "62b2e94e2c2a2559e2fbf1f35cce22f1ca6a16dcd3b7e77bc4b334ab946386f4",
   "group": {
     "id": "huanjie",
     "name": "桓阶",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9b61fce84d186579281b163f81a5b17eeaa808eddff193e7053d37b0459a0a6e",
+      "sourceHash": "264fc8e4ad2a33cd60573aa3507fef47c388da0ae19a9833f3b71e2e8b760e1f",
       "general": {
         "id": "huanjie",
         "name": "桓阶",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 6,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": true,
             "implFiles": [
               {
@@ -68,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 1
@@ -319,7 +323,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 6,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": true,
             "implFiles": [
               {
@@ -338,6 +342,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 1

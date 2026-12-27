@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b70ccb957c13691faddb9e861528ad6ff46c72733421fe9fab8254834c4a2509",
+  "sourceHash": "58b8a6efd0d7debffc7d5d7eb822bef96d74ca121eaaea54d18eede58491f12d",
   "group": {
     "id": "shu_zhangliang",
     "name": "数张梁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1a5cab98a4145a2d32fc41ff485353d4e42e22db73cd059d1d09ad88f846da62",
+      "sourceHash": "8b25ef13e0ff738ac5e024775a13396b9d4fb8227828dd5bfe03e4289936e364",
       "general": {
         "id": "shu_zhangliang",
         "name": "数张梁",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -67,6 +67,10 @@
               {
                 "file": "checks/engine/_checks-brawl-1221.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
               }
             ]
           }
@@ -189,7 +193,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -207,6 +211,10 @@
               {
                 "file": "checks/engine/_checks-brawl-1221.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
               }
             ]
           }

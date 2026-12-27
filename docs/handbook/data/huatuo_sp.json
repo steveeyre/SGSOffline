@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9df9bcd8f3578ca3234140588707ef56b8c2d8a4f9e5c0f960caf64700461d68",
+  "sourceHash": "bc60b9b9d448d58e969869a8df1443c751753209ff051ae6eb39d863eb90277f",
   "group": {
     "id": "huatuo_sp",
     "name": "SP华佗",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f871e090f1ead64e9424390aeed49d2b66ed7abf9cae43c477f5dd314349dd68",
+      "sourceHash": "28400a7695c5690f1046c303fe7bb3967577b791956657f0fa944c876d2ec670",
       "general": {
         "id": "huatuo_sp",
         "name": "SP华佗",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 5,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": true,
             "implFiles": [
               {
@@ -75,6 +75,10 @@
               {
                 "file": "checks/engine/_checks-huatuo-sp.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
               }
             ]
           }
@@ -206,7 +210,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 5,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": true,
             "implFiles": [
               {
@@ -232,6 +236,10 @@
               {
                 "file": "checks/engine/_checks-huatuo-sp.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
               }
             ]
           }

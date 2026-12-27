@@ -2,7 +2,7 @@
 
 来源：`三国杀OL互通版 4.0.4` APK（豌豆荚渠道包）内的 LayaAir 离线缓存 `assets/cache/https.__web.sanguosha.com_220_sgsolApp/`。
 
-- 解包整理：63 个核心 UI 图集，共 **2626** 张透明 PNG 切片，约 **27.5 MB**，落在 `client/public/ui/sgsol/`。
+- 解包整理：63 个核心 UI 图集，共 **2626** 张透明 PNG 切片，约 **27.5 MB**，落在 `client/public/image/ui/sgsol/`。
 - 预览图：`docs/ui-assets/previews/`（按图集生成的缩略图拼版，文件名可对应下表）。
 - 原理：缓存文件名 = `CRC32("/res/" + 资源相对路径)` 的 8 位十六进制；KTX 为 ASTC 4×4/8×8/12×12，可用 `texture2ddecoder` 解码；`.atlas` 实为 TexturePacker JSON，按 `frame/rotated/trimmed/spriteSourceSize` 切图。
 - 授权提示：素材版权归游卡桌游/三国杀OL 所有，本目录仅作风格研究与个人非商用参考，不要二次分发或商用。
@@ -25,7 +25,7 @@
 
 ## 完整图集清单
 
-> 本地目录均相对 `client/public/ui/sgsol/`；预览图相对 `docs/ui-assets/`。
+> 本地目录均相对 `client/public/image/ui/sgsol/`；预览图相对 `docs/ui-assets/`。
 
 | 分区 | 原图集 | 切片数 | 本地目录 | 代表切片 / 预览 |
 |---|---|---:|---|---|
@@ -98,4 +98,4 @@
 - `.batch/extract_png_cache.py`：从 APK 缓存按魔数分拣 PNG/KTX/JSON。
 - `.batch/decode_ktx_thumbs.py`：ASTC KTX 解码与缩略图。
 - `.batch/resolve_resources.py`：按 CRC32 解析 `resources_map.json`（路径 ↔ 缓存文件 ↔ 贴图）。
-- `.batch/extract_tp.py` + `.batch/build_ui_pack.py`：TexturePacker JSON 切片并复制到 `client/public/ui/sgsol/`。
+- `.batch/extract_tp.py` + `.batch/build_ui_pack.py`：TexturePacker JSON 切片并复制到 `client/public/image/ui/sgsol/`。

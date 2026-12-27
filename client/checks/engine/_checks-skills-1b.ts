@@ -12,6 +12,7 @@ import { finishTurn, handleDiscard, handleEndTurn, runTurnStart, enterDiscardPha
 import { processNextJudge } from '../../src/engine/turn-judge-phase'
 import { currentPhaseKey } from '../../src/engine/game-actions/base'
 import { generalHasSkill, skillBlockedReason } from '../../src/engine/skill-state'
+import { runCardGainHooks } from '../../src/engine/game-actions/card-gain-hooks'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 import { aiAct, aiRespond, keepValueInContext } from '../../src/engine/local-ai'
 import { atLeastOneChance, expectedSlashes, KEY_CARD_COUNTS } from '../../src/engine/deck-meta'
@@ -729,6 +730,10 @@ console.log('[纵玄]')
     check('弃牌后询问纵玄', !!ask, queue(s))
     if (ask) {
         s.pendingResponseQueue = [ask]
+        const zxZero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+        check('纵玄：若干张≥1，置 0 张被拒绝且询问保留',
+            !!zxZero && 'error' in zxZero && s.pendingResponseQueue.length === 1,
+            { res: zxZero, q: queue(s) })
         const res = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['zx1'] } as any)
         check('纵玄结算成功', !(res && 'error' in res), res)
         check('所选牌置于牌堆顶', s.deck[0]?.id === 'zx1', s.deck.map((c) => c.id))
@@ -864,8 +869,8 @@ console.log('[纵玄：其他弃置来源]')
 }
 
 {
-    // 慷忾（曹昂）：曹昂自己成为【杀】的目标时不询问（「一名角色」指曹昂以外的角色，
-    // 否则会出现“交给【曹昂】”的怪询问）；别人成为目标、且在其距离1以内才询问。
+    // 慷忾（曹昂）：自己成为【杀】目标也询问（「一名角色」含曹昂自身，距离 0≤1）；
+    // 别人成为目标、且在其距离1以内也询问。
     const s = build(['caoang', 'liubei', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 80)
     const za = s.generals[2]
     const caoang = s.generals[3]
@@ -873,11 +878,11 @@ console.log('[纵玄：其他弃置来源]')
     s.activeGeneralIndex = 2
     za.hand = [card('za_slash', BasicCardName.ATTACK, CardSuit.SPADE, 9)]
     caoang.hand = [card('ca1x', BasicCardName.DODGE, CardSuit.HEART, 2)]
-    caoang.kangkaiSlashTurn = undefined
     const res: any = handleUseCard(s, AI_PLAYER_ID, { cardId: 'za_slash', targetIndices: [3] } as any)
     check('慷忾：甄姬对曹昂出杀被接受', !res?.error, res?.error)
-    check('慷忾：曹昂自己成为【杀】目标时不询问',
-        !findPending(s, 'caoang_kangkai'), queue(s))
+    const kkSelfAsk = findPending(s, 'caoang_kangkai')
+    check('慷忾：曹昂自己成为【杀】目标时也询问',
+        !!kkSelfAsk && kkSelfAsk.targetGeneralIndex === 3, queue(s))
 }
 
 console.log('[良助]')
@@ -953,9 +958,10 @@ console.log('[良助：只有选项二才算“令其摸牌”]')
         s.activeGeneralIndex = 3
         runTurnStart(s)
         check('记录的角色已受伤 → 返乡觉醒', sp.awakened === true, queue(s))
-        check('返乡后失去良助并获得枭姬',
-            !generalHasSkill(sp, 'sp_sunshangxiang_liangzhu') && generalHasSkill(sp, 'sunshangxiang_xiaoji'),
+        check('返乡后保留良助并获得枭姬',
+            generalHasSkill(sp, 'sp_sunshangxiang_liangzhu') && generalHasSkill(sp, 'sunshangxiang_xiaoji'),
             { lost: sp.lostSkills, got: sp.acquiredSkills })
+        check('返乡后势力变更为吴', sp.kingdomOverride === 'wu', sp.kingdomOverride)
     }
 }
 
@@ -1756,6 +1762,30 @@ console.log('[诫训：目标由薛综指定，摸♦数张再弃此前次数张
     check('诫训：发动次数递增', jx.jiexunUses === 2, jx.jiexunUses)
 }
 
+console.log('[诫训：弃光目标手牌时不再失去诫训，而把复难改为强化版]')
+{
+    const s = build(['xuezong', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 353)
+    const jx = s.generals[3]
+    const target = s.generals[4]
+    for (const g of s.generals) {
+        g.hand = []
+        for (const slot of Object.values(EquipSlot)) g.equip[slot] = undefined as any
+    }
+    jx.hand = [card('jxu-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    target.hand = []
+    s.deck = Array.from({ length: 12 }, (_, i) => card('jxud' + i, BasicCardName.PEACH, CardSuit.CLUB, 6))
+    jx.jiexunUses = 1
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: 3,
+        context: { skillId: 'xuezong_jiexun', skillName: '诫训', endPhaseSkill: true, aiConfirm: true, targetSelectOnActivate: true, maxTargets: 1 },
+    }]
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndex: 4 } as any)
+    check('诫训弃光目标手牌：仍保留诫训', generalHasSkill(jx, 'xuezong_jiexun') && !(jx.lostSkills ?? []).includes('xuezong_jiexun'),
+        { lost: jx.lostSkills, skills: jx.acquiredSkills })
+    check('诫训弃光目标手牌：标记复难升级', jx.funanUpgraded === true, jx.funanUpgraded)
+}
+
 console.log('[荐降：并列手牌最少时由蒯良蒯越选人]')
 {
     const s = build(['kuailiangkuaiyue', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 352)
@@ -1977,8 +2007,138 @@ console.log('[麒麟弓：询问只做伤害预览，结算时才消耗一次性
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         check('发动麒麟弓：弃掉坐骑', !first.equip.plus_horse && s.discard.some(c => c.id === 'kb-plus'),
             `horse=${first.equip.plus_horse?.id ?? 'none'}`)
+        check('发动麒麟弓（自动弃坐骑）：日志写明坐骑的花色点数牌名',
+            s.log.some(l => l.text.includes('弃了【甄姬】的坐骑♥5【+1马】')),
+            s.log.map(l => l.text).join(' | '))
         check('发动麒麟弓：伤害照常结算（2 点）', first.hp === first.maxHp - 2,
             `hp=${first.hp}/${first.maxHp}`)
+    }
+    {
+        // 两匹马时手动选择：+1马 / -1马 日志同样写出具体牌
+        const { s, first } = setupKylin()
+        first.equip.minus_horse = card('kb-minus', EquipmentCardName.MINUS_HORSE, CardSuit.DIAMOND, 4,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.MINUS_HORSE })
+        handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'kb-slash', targetIndices: [1] } as any)
+        handleRespond(s, AI_PLAYER_ID, { cardIds: [] } as any)
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const choice = s.pendingResponseQueue.find(p => p.type === ResponseType.EQUIP_KYLIN_BOW_CHOICE)
+        check('麒麟弓两匹马：确认后由使用者选择弃哪匹', !!choice, queue(s))
+        if (choice) handleRespond(s, HUMAN_PLAYER_ID, { action: 'plus' } as any)
+        check('麒麟弓手动选+1马：日志写明花色点数牌名',
+            !first.equip.plus_horse && s.log.some(l => l.text.includes('弃了【甄姬】的+1马♥5【+1马】')),
+            s.log.map(l => l.text).join(' | '))
+    }
+}
+
+console.log('[王粲：散文]')
+{
+    const s = build(['wangcan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 354)
+    const wc = s.generals[3]
+    s.turnSerial = 301
+    s.pendingResponseQueue = []
+    wc.hand = [card('wc-sw-old', BasicCardName.PEACH, CardSuit.CLUB, 5)]
+    const gained = card('wc-sw-new', BasicCardName.PEACH, CardSuit.HEART, 3)
+    wc.hand.push(gained)
+    s.deck = [
+        card('wc-sw-d1', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+        card('wc-sw-d2', BasicCardName.DODGE, CardSuit.HEART, 4),
+        ...Array.from({ length: 6 }, (_, i) => card('wc-sw-dx' + i, BasicCardName.ATTACK, CardSuit.CLUB, 6)),
+    ]
+    runCardGainHooks(s, wc, [gained.id], new Map(), new Map())
+    const ask = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(p).skillId === 'wangcan_sanwen')
+    check('散文：获得已有同名牌时询问', !!ask, queue(s))
+    if (ask) {
+        s.pendingResponseQueue = [ask]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        check('散文：弃置新获得的同名牌', !wc.hand.some(c => c.id === 'wc-sw-new'), wc.hand.map(c => c.id))
+        check('散文：保留原有同名牌', wc.hand.some(c => c.id === 'wc-sw-old'), wc.hand.map(c => c.id))
+        check('散文：摸弃牌数两倍的牌', wc.hand.length === 3, wc.hand.map(c => c.id))
+        check('散文：记录本回合已发动', wc.wangcanSanwenTurn === s.turnSerial, wc.wangcanSanwenTurn)
+    }
+}
+
+console.log('[王粲：七哀]')
+{
+    const s = build(['wangcan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 355)
+    const wc = s.generals[3]
+    wc.hp = 1
+    wc.hand = []
+    for (const g of s.generals) g.hand = []
+    s.generals[0].hand = [card('wc-qa-1', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
+    s.generals[1].hand = [card('wc-qa-2', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.deck = Array.from({ length: 10 }, (_, i) => card('wc-qa-d' + i, BasicCardName.PEACH, CardSuit.CLUB, 7))
+    s.pendingResponseQueue = []
+    dealDamage(s, s.generals[0], wc, 1)
+    const ask = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(p).skillId === 'wangcan_qiai')
+    check('七哀：进入濒死时询问发动', !!ask, queue(s))
+    if (ask) {
+        s.pendingResponseQueue = [ask]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        let guard = 0
+        while (guard++ < 5) {
+            const pick = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_PICK_CARD
+                && pendingCtx(p).skillId === 'wangcan_qiai')
+            if (!pick) break
+            const giver = s.generals[pick.targetGeneralIndex]
+            const cid = giver.hand[0]?.id ?? Object.values(giver.equip).filter((c): c is any => !!c)[0]?.id
+            handleRespond(s, giver.playerId, { cardIds: [cid] } as any)
+        }
+        check('七哀：所有其他角色各交给一张牌',
+            ['wc-qa-1', 'wc-qa-2'].every(id => wc.hand.some(c => c.id === id)), wc.hand.map(c => c.id))
+        check('七哀：标记限定技已用', wc.usedLimitedSkills.includes('wangcan_qiai'), wc.usedLimitedSkills)
+    }
+}
+
+console.log('[王粲：登楼]')
+{
+    const s = build(['wangcan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 356)
+    const wc = s.generals[3]
+    s.activeGeneralIndex = 3
+    s.turnSerial = 302
+    s.pendingResponseQueue = []
+    s.discard = []
+    wc.hand = []
+    wc.usedLimitedSkills = []
+    s.deck = [
+        card('wc-dl-basic', BasicCardName.PEACH, CardSuit.HEART, 4),
+        card('wc-dl-e1', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON }),
+        card('wc-dl-neg', TrickCardName.NEGATE, CardSuit.SPADE, 11, CardCategory.TRICK, { trickType: TrickType.INSTANT }),
+        card('wc-dl-e2', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR }),
+        ...Array.from({ length: 6 }, (_, i) => card('wc-dl-d' + i, BasicCardName.ATTACK, CardSuit.CLUB, 6)),
+    ]
+    handleEndTurn(s, HUMAN_PLAYER_ID)
+    const ask = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(p).skillId === 'wangcan_denglou')
+    check('登楼：结束阶段无手牌时询问发动', !!ask, queue(s))
+    if (ask) {
+        s.pendingResponseQueue = [ask]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        check('登楼：观看的四张中基本牌直接获得', wc.hand.some(c => c.id === 'wc-dl-basic'), wc.hand.map(c => c.id))
+        check('登楼：标记限定技已用', wc.usedLimitedSkills.includes('wangcan_denglou'), wc.usedLimitedSkills)
+        const choose1 = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+            && pendingCtx(p).skillId === 'wangcan_denglou' && pendingCtx(p).wangcan_denglou_stage === 'choose')
+        check('登楼：只列出能使用的非基本牌',
+            !!choose1
+            && (pendingCtx(choose1).options ?? []).some(o => o.action === 'use:wc-dl-e1')
+            && (pendingCtx(choose1).options ?? []).some(o => o.action === 'use:wc-dl-e2')
+            && !(pendingCtx(choose1).options ?? []).some(o => o.action === 'use:wc-dl-neg'),
+            choose1 ? pendingCtx(choose1).options : queue(s))
+        if (choose1) {
+            handleRespond(s, HUMAN_PLAYER_ID, { action: 'use:wc-dl-e1' } as any)
+            const choose2 = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+                && pendingCtx(p).skillId === 'wangcan_denglou' && pendingCtx(p).wangcan_denglou_stage === 'choose')
+            check('登楼：使用一张后继续询问剩余牌', !!choose2, queue(s))
+            if (choose2) {
+                handleRespond(s, HUMAN_PLAYER_ID, { action: 'use:wc-dl-e2' } as any)
+            }
+        }
+        check('登楼：按顺序使用了其中的非基本牌装备',
+            wc.equip.weapon?.id === 'wc-dl-e1' && wc.equip.armor?.id === 'wc-dl-e2',
+            { weapon: wc.equip.weapon?.id, armor: wc.equip.armor?.id })
+        check('登楼：不能使用的非基本牌置入弃牌堆',
+            s.discard.some(c => c.id === 'wc-dl-neg'), s.discard.map(c => c.id))
     }
 }
 

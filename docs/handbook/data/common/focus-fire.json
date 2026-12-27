@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9ae3d8181cdc632fc13208124b02f589828f77ab695d4dc2a5e05786bc583fd9",
+  "sourceHash": "dac47458f2e3c3e7273814a8f13c5531324ab05b43d88609184b3b29b38a4c85",
   "id": "focus-fire",
   "title": "集火",
   "summary": "多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。",
@@ -863,9 +863,14 @@
       "file": "pangdegong"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_shen",
@@ -1488,6 +1493,11 @@
       "file": "zhangren"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxingcai",
       "name": "张星彩",
       "file": "zhangxingcai"
@@ -1878,7 +1888,8 @@
     "mifang",
     "pangde",
     "pangdegong",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_shen",
     "panjun",
     "peixiu",
@@ -2003,6 +2014,7 @@
     "zhangmancheng",
     "zhangrang_xing",
     "zhangren",
+    "zhangte",
     "zhangxingcai",
     "zhangxiu",
     "zhangxiu_mou",

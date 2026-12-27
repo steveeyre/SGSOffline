@@ -29,7 +29,7 @@ import { finishJudgePhaseAndContinue } from './turn-phase-flow'
 import { runTurnStart } from './turn-start-phase'
 import { resolveNishouSwaps } from './turn-discard-phase'
 import { maybeLvbosheQingjunTurnEnd } from './game-actions/lvboshe-skills'
-import { maybeShensuTurnEnd } from './game-actions/xiahouyuan-sp-skills'
+import { beginQueuedShensuExtraTurn, maybeShensuTurnEnd } from './game-actions/xiahouyuan-sp-skills'
 import { consumeFangquanDraw, maybeDongzhaoYingjia } from './game-actions/dongzhao-skills'
 import { bumpLandlordRound, nextLandlordSeat } from '../modes/FightTheLandlord/landlord-turn'
 import { bumpPairRound, nextPairSeat } from '../modes/HappyPair/pair-turn'
@@ -272,9 +272,13 @@ export function advanceAfterTurn(state: GameState): void {
         addLog(state, `【${getGeneralName(lp)}】【连破】本回合杀死过角色，可执行一个额外的回合`)
         return
     }
-    // 神速（SP夏侯渊）：一名角色的回合结束后，可进行一个使用牌无距离限制的额外回合；
+    // 神速（SP夏侯渊）：每轮开始时答应的额外回合，放在本轮首个正常回合结束后执行；
     // 该额外回合结束时翻面，同样在这里收尾
-    if (maybeShensuTurnEnd(state)) return
+    if (beginQueuedShensuExtraTurn(state)) {
+        runTurnStart(state)
+        return
+    }
+    maybeShensuTurnEnd(state)
     // 请君（吕伯奢）：额外回合结束时移去所有“伏兵”，未于该回合受到伤害的“设伏”角色
     // 各视为对其使用一张【杀】；有【杀】要结算时先停在这里，队列清空后会再进本函数
     if (maybeLvbosheQingjunTurnEnd(state)) return
@@ -311,6 +315,11 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
             runTurnStart(state)
             return
         }
+    }
+    // 神速（SP夏侯渊）：每轮开始时答应的额外回合，放在本轮首个正常回合结束后执行
+    if (beginQueuedShensuExtraTurn(state)) {
+        runTurnStart(state)
+        return
     }
     // 放权（刘禅）：本回合结束后，令一名其他角色执行一个额外回合
     if (state.fangquanFor !== undefined) {
@@ -476,6 +485,12 @@ export function advanceLandlordTurn(state: GameState): void {
     state.activeGeneralIndex = seat.index
     state.activePlayerFaction = next.faction
     state.currentActionUnit = undefined
+    // 轮初钩子可能压入询问：先挂起，队列清空后由 resumeStalledTurn 补跑准备阶段
+    if (state.pendingResponseQueue.length > 0) {
+        state.turnPhase = TurnPhase.TURN_START
+        state.turnStartResume = true
+        return
+    }
     runTurnStart(state)
 }
 
@@ -488,6 +503,12 @@ export function advancePairTurn(state: GameState): void {
     state.activeGeneralIndex = seat.index
     state.activePlayerFaction = next.faction
     state.currentActionUnit = undefined
+    // 轮初钩子可能压入询问：先挂起，队列清空后由 resumeStalledTurn 补跑准备阶段
+    if (state.pendingResponseQueue.length > 0) {
+        state.turnPhase = TurnPhase.TURN_START
+        state.turnStartResume = true
+        return
+    }
     runTurnStart(state)
 }
 

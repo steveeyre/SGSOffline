@@ -573,7 +573,8 @@ registerDamageAftershock('afterDamageSettled', 62, ({ state, attacker, target, a
     if (!target.alive || !hasSkill(target, YANGWAN_MOU_XIANCHOU)) return
     const candidates = aliveIndices(state).filter((i) => i !== indexOfGeneral(state, target) && state.generals[i] !== attacker)
     if (candidates.length === 0) return
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {
@@ -652,7 +653,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, YANGWAN_MOU_XIANCHOU,
             options.push({ action: 'discard', label: '弃置一张牌，然后视为对伤害来源使用一张【杀】' })
         }
         options.push({ action: 'no_discard', label: '不弃置牌，然后视为对伤害来源使用一张【杀】' })
-        state.pendingResponseQueue.push({
+        // 陷仇的后续阶段紧接在伤害后询问之后结算，不能被群伤余下目标插队
+        state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: helperIdx,
             context: {

@@ -237,6 +237,30 @@ console.log('[击虚：群体伤害牌（南蛮入侵）按全体结算，不因
         aoeAsks === s.generals.filter((g) => g.alive && g !== mh).length, `${aoeAsks} / ${queue(s)}`)
 }
 
+console.log('[击虚：伤害牌造成伤害后转决斗，可选多张牌（count=手牌数）]')
+{
+    const s = build(['menghuo_mou', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 1719)
+    const mh = s.generals[3]
+    s.turnSerial = 19
+    s.turnPhase = TurnPhase.ACTION
+    mh.hand = [
+        card('jx-d1', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('jx-d2', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    mh.jixuDamageDone = true
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: 3,
+        context: { skillId: `${JIXU}_duel`, skillName: '击虚' },
+    } as never]
+    handleRespond(s, mh.playerId, { action: 'jixu_duel' } as any)
+    const duelPick = findPending(s, `${JIXU}_duel_pick`)
+    check('击虚：若干张≥1，且可选上限为全部手牌（count=2）',
+        !!duelPick && (duelPick.context as any)?.count === 2
+        && (duelPick.context as any)?.minCount === 1 && (duelPick.context as any)?.mandatory === true,
+        { count: (duelPick?.context as any)?.count, min: (duelPick?.context as any)?.minCount })
+}
+
 console.log('[再砺：弃牌堆【杀】数等于已损体力时转移并重置击虚]')
 {
     const s = build(['menghuo_mou', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 1707)

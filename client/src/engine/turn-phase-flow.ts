@@ -41,6 +41,7 @@ import { yuxiDrawBonus } from './game-actions/treasures'
 import { maybeTansheng } from './game-actions/yujin-sp-skills'
 import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 import { maybeWangrongDrawPhase } from './game-actions/wangrong-skills'
+import { noteQianlongGain } from './game-actions/caomao-sp-skills'
 
 export interface TurnPhaseFlowDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -304,7 +305,7 @@ export function runDrawPhase(
                         skillName: '突袭',
                         description: general.generalId === 'zhangliao'
                             ? `放弃摸牌，获得至多${Math.min(2, tuxiOthers.length)}名角色的各一张手牌`
-                            : `少摸任意张牌（至多${Math.min(zhangliao_tuxi_cap, tuxiOthers.length)}张），然后获得等量名其他角色的各一张手牌`,
+                            : `少摸若干张牌（至少一张，至多${Math.min(zhangliao_tuxi_cap, tuxiOthers.length)}张），然后获得等量名其他角色的各一张手牌`,
                         skipAction,
                         zhangliao_tuxi_cap,
                         targetSelectOnActivate: true,
@@ -316,6 +317,7 @@ export function runDrawPhase(
                 const drawn = drawForTurn(state, general, 2)
                 general.hand.push(...drawn)
                 addLog(state, `【${name}】摸了 ${drawn.length} 张牌`)
+                noteQianlongGain(state, general, drawn)
             }
         } else if (hasSkillById(general, 'lidian_xunxun') && state.deck.length > 0) {
             state.pendingResponseQueue.push({
@@ -351,6 +353,7 @@ export function runDrawPhase(
             const drawn = drawForTurn(state, general, drawCount)
             general.hand.push(...drawn)
             addLog(state, `【${name}】摸了 ${drawn.length} 张牌${drawCount > 2 ? '（英姿+1）' : ''}`)
+            noteQianlongGain(state, general, drawn)
             maybeHongyuan(state, general, drawn.length)
         }
     }

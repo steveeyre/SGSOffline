@@ -547,7 +547,7 @@
 /* ---- 实机套皮：只作用于 .game-page 且仅在 data-review-skin 存在时生效，去掉属性即恢复原版 ---- */
 
 .game-page[data-review-skin="btn"] .btn:not(.btn-skill) {
-    background-image: url("/ui/sgsol/table/Common__baseUI1/secbtn_nrm.png") !important;
+    background-image: url("/image/ui/sgsol/table/Common__baseUI1/secbtn_nrm.png") !important;
     background-size: 100% 200% !important;
     background-position: 0 0 !important;
     background-repeat: no-repeat !important;
@@ -564,7 +564,7 @@
 }
 
 .game-page[data-review-skin="skill"] .btn-skill {
-    background-image: url("/ui/sgsol/table/game__gamewindow/skill2025_option_normal.png") !important;
+    background-image: url("/image/ui/sgsol/table/game__gamewindow/skill2025_option_normal.png") !important;
     background-size: 100% 100% !important;
     background-repeat: no-repeat !important;
     background-color: transparent !important;
@@ -582,14 +582,14 @@
 
 .game-page[data-review-skin="viewcard"] .view-card {
     background-color: var(--ink-900) !important;
-    background-image: url("/ui/sgsol/table/game__gamewindow/skill2025_bg_card.png") !important;
+    background-image: url("/image/ui/sgsol/table/game__gamewindow/skill2025_bg_card.png") !important;
     background-size: 100% 100% !important;
     background-repeat: no-repeat !important;
     border-radius: 10px !important;
 }
 
 .game-page[data-review-skin="cardback"] .hand-cards .playing-card {
-    background: var(--gold-700) url("/ui/sgsol/cards/cards__emptyCards/cardBack_0.png") center / 100% 100% no-repeat !important;
+    background: var(--gold-700) url("/image/ui/sgsol/cards/cards__emptyCards/cardBack_0.png") center / 100% 100% no-repeat !important;
     border-color: transparent !important;
     box-shadow: 0 2px 7px rgba(0, 0, 0, 0.45) !important;
 }
@@ -599,7 +599,7 @@
 }
 
 .game-page[data-review-skin="statusbar"] .table-statusbar {
-    background: var(--ink-900) url("/ui/sgsol/table/game__seat/SeatRoundState_0.png") center / 100% 100% no-repeat !important;
+    background: var(--ink-900) url("/image/ui/sgsol/table/game__seat/SeatRoundState_0.png") center / 100% 100% no-repeat !important;
     border-radius: 14px !important;
     border-color: transparent !important;
     padding-top: 2px !important;
@@ -621,7 +621,7 @@
 }
 
 .game-page[data-review-skin="equip"] .equip-slot {
-    background: rgba(0, 0, 0, 0.32) url("/ui/sgsol/table/game__seat/sdc_game_equip_empty.png") center / 100% 100% no-repeat !important;
+    background: rgba(0, 0, 0, 0.32) url("/image/ui/sgsol/table/game__seat/sdc_game_equip_empty.png") center / 100% 100% no-repeat !important;
     border-color: transparent !important;
     border-radius: 8px !important;
     color: var(--paper-100) !important;
@@ -629,7 +629,7 @@
 }
 
 .game-page[data-review-skin="equip"] .equip-slot.empty {
-    background: rgba(0, 0, 0, 0.22) url("/ui/sgsol/table/game__seat/sdc_game_equip_empty.png") center / 100% 100% no-repeat !important;
+    background: rgba(0, 0, 0, 0.22) url("/image/ui/sgsol/table/game__seat/sdc_game_equip_empty.png") center / 100% 100% no-repeat !important;
     border: 1px solid rgba(201, 162, 83, 0.18) !important;
     opacity: 0.72 !important;
 }

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "484774006a4513185b65ba4a76254765ca29e9c72390c4e37410fc6b495e9f8d",
+  "sourceHash": "a5079ab83762c83ec7eb1cb8041d1250a6c00fef78915b7391f9afe7c8fddc12",
   "group": {
     "id": "caozhen",
     "name": "曹真",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4aa980ecf7e52cfd38294e18fd0069056db5ac83d323e60866a84edbefbbe97c",
+      "sourceHash": "320f3d4e723bb061b146413f028215f5268db41be82b854fa8ec2b9a0f497b76",
       "general": {
         "id": "caozhen",
         "name": "曹真",
@@ -117,7 +117,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 20,
+        "implRefs": 22,
         "aiRefs": 1,
         "checkRefs": 21,
         "implFiles": [
@@ -140,6 +140,10 @@
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
             "count": 1
+          },
+          {
+            "file": "src/engine/game-state.ts",
+            "count": 2
           },
           {
             "file": "src/engine/general-archetypes.ts",

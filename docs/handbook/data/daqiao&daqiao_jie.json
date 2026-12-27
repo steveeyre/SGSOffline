@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8b0f1aaeb0d359083f81e763575f753cfb4b577daa7d037bb62e30c8d1dce8fd",
+  "sourceHash": "975666920fc7781bf700006bd74824d82887d6df5fc90136b1767a8d22a6f625",
   "group": {
     "id": "daqiao",
     "name": "大乔 / 界大乔",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fa256fa4a966ad7ce03acc2d29137db2e6adbf0e7b56c761507116c1df402ad1",
+      "sourceHash": "6e94a4c11f7b864eb7adac9ab9072d095eb34fbe69657bd6db5be87c8b102d81",
       "general": {
         "id": "daqiao",
         "name": "大乔",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -81,6 +81,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 1
@@ -266,7 +270,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8c9f7e2b46dca4842572888b2eb0f88a5bb1845eca0a876a51fe0e3163ca4384",
+      "sourceHash": "00c1ebee3086b959fab88d7961c5466c4654ed3659f212e95a5a912bc5e0c6d2",
       "general": {
         "id": "daqiao_jie",
         "name": "界大乔",
@@ -302,7 +306,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 12,
             "aiRefs": 11,
-            "checkRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -333,6 +337,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
@@ -590,7 +598,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -621,6 +629,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 1
@@ -648,7 +660,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 12,
             "aiRefs": 11,
-            "checkRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -679,6 +691,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2

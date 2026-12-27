@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4adbadf93c91dd1196150be0a790f28c12d817e3ec714060ec80ce8a11cb4205",
+  "sourceHash": "f5356f32d1079b46f0fd1a18284badb783e6ae2d963564ebe9443cb3debc06e8",
   "group": {
     "id": "zhaoyun_jing",
     "name": "赵云-竞 / SP赵云",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "54189c0e44910bfb4d92747ef2b8aaf3b10bf3b8e5790d3b850c5bb3e99ac719",
+      "sourceHash": "f4fefb8189775489eefa5649fec98149660f90e7e7325d59604da8da52106d24",
       "general": {
         "id": "zhaoyun_jing",
         "name": "赵云-竞",
@@ -53,9 +53,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
+            "implRefs": 14,
             "aiRefs": 17,
             "checkRefs": 5,
             "registered": false,
@@ -98,6 +98,10 @@
               },
               {
                 "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/legal-actions.ts",
                 "count": 1
               }
             ],
@@ -215,7 +219,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 2,
-        "checkRefs": 23,
+        "checkRefs": 24,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -251,7 +255,7 @@
         "checkFiles": [
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 10
+            "count": 11
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
@@ -362,7 +366,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "545979be837d3b9ce3852c8a926fc87aac8ae7c7f7b4004d9bfac2541abe3f45",
+      "sourceHash": "2828e407d232b41de9163c5647eff06a995d61403c03be04e1cd2a965190836e",
       "general": {
         "id": "zhaoyun_sp",
         "name": "SP赵云",
@@ -397,9 +401,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
+            "implRefs": 14,
             "aiRefs": 17,
             "checkRefs": 5,
             "registered": false,
@@ -442,6 +446,10 @@
               },
               {
                 "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/legal-actions.ts",
                 "count": 1
               }
             ],
@@ -517,7 +525,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -555,6 +563,10 @@
               {
                 "file": "checks/engine/_checks-zhaoyun-jie.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
               }
             ]
           }
@@ -563,7 +575,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 9,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -582,7 +594,7 @@
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 2
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-skills-1.ts",
@@ -686,9 +698,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
+            "implRefs": 14,
             "aiRefs": 17,
             "checkRefs": 5,
             "registered": false,
@@ -731,6 +743,10 @@
               },
               {
                 "file": "src/engine/general-meta.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/legal-actions.ts",
                 "count": 1
               }
             ],
@@ -882,7 +898,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -920,6 +936,10 @@
               {
                 "file": "checks/engine/_checks-zhaoyun-jie.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
               }
             ]
           }
@@ -1038,29 +1058,103 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "卖血安全线",
-      "skill": "救主",
-      "text": "「救主」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
+      "title": "赵云[桌游三国杀武将牌]（站点：抖音百科）",
+      "source": "https://m.baike.com/wiki/%E8%B5%B5%E4%BA%91/21803951",
+      "rules": [
+        "龙胆：你可将【杀】当【闪】使用或打出，也可将【闪】当【杀】使用或打出。",
+        "救主：己方一名其他角色处于濒死状态时，你可以失去1点体力并弃置一张牌，然后该角色回复1点体力。",
+        "卖血安全线：救主需要你体力大于1才能发动，掉血加弃牌是透支桃子式救援；自己血量偏低时不要连续救队友，避免双双濒死。"
+      ],
+      "covers": [
+        "卖血安全线·救主"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "冲阵",
-      "text": "「冲阵」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "三国杀3v3武将技能修改之后 谁最强？（站点：52pk三国杀专区）",
+      "source": "https://sgs.52pk.com/xw/201311/5810068.shtml",
+      "rules": [
+        "救主：有角色濒死时，可自减1点体力并弃置一张牌，使该角色恢复1点体力；相当于透支桃子，摸到桃子后自己可以再恢复。",
+        "赵云四血、防御能力不错，救主的掉血成本有血量兜底；救人前先判断自己是否还有后续回血/防御资源。"
+      ],
+      "covers": [
+        "卖血安全线·救主"
+      ]
+    },
+    {
+      "title": "三国杀赵云不同模式技能介绍（站点：搜狐）",
+      "source": "https://www.sohu.com/a/342574448_120099903",
+      "rules": [
+        "3V3赵云：龙胆为杀闪互转；救主在己方其他角色濒死时，失去1点体力并弃一张牌令其回复1点体力。",
+        "救主属于牺牲自己血量换队友存活的辅助效果，搭配能回血或能给牌的队友可降低卖血压力。"
+      ],
+      "covers": [
+        "卖血安全线·救主"
+      ]
+    },
+    {
+      "title": "三国杀SP赵云怎么用_三国杀SP赵云使用攻略（站点：3DM手游）",
+      "source": "https://shouyou.3dmgame.com/gl/52758.html",
+      "rules": [
+        "冲阵：当你发动龙胆使用或打出一张手牌时，你可以获得对方的一张手牌或对对方造成1点伤害；若其因此失去了最后一张手牌或进入了濒死状态，你摸两张牌。",
+        "时机：发动龙胆使用或打出手牌后的第一时间、牌的效果结算之前；由闪转化而来的杀指定目标后立即执行，响应事件打出转化后的杀、闪后也立即执行。",
+        "补牌分配：优先冲阵抽关键牌；打掉对方最后一张手牌或将其打入濒死可再摸两张牌，手牌少的敌人配合古锭刀、诸葛连弩持续压制；杀与闪是赵云最需要的手牌。"
+      ],
+      "covers": [
+        "补牌分配·冲阵"
+      ]
+    },
+    {
+      "title": "SP武将赵云攻略文（站点：游讯网）",
+      "source": "https://sanguosha.youxi.com/211282862/211290420/211384723.html",
+      "rules": [
+        "龙胆杀闪互转与冲阵联动，每次发动龙胆都有额外收益；对方无手牌时收益下降，出牌阶段装诸葛连弩可不间断打击与削弱对手。",
+        "冲阵在发动龙胆的同时触发，获得对方手牌或造成1点伤害；对手失最后一张手牌或进入濒死时自己再摸两张牌，注意留转化牌维持回合外的攻防节奏。"
+      ],
+      "covers": [
+        "补牌分配·冲阵"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「救主」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「冲阵」补牌后的资源分配：优先给谁、自己留多少防御？"
+  "guideRules": [
+    "龙胆：你可将【杀】当【闪】使用或打出，也可将【闪】当【杀】使用或打出。",
+    "救主：己方一名其他角色处于濒死状态时，你可以失去1点体力并弃置一张牌，然后该角色回复1点体力。",
+    "卖血安全线：救主需要你体力大于1才能发动，掉血加弃牌是透支桃子式救援；自己血量偏低时不要连续救队友，避免双双濒死。",
+    "救主：有角色濒死时，可自减1点体力并弃置一张牌，使该角色恢复1点体力；相当于透支桃子，摸到桃子后自己可以再恢复。",
+    "赵云四血、防御能力不错，救主的掉血成本有血量兜底；救人前先判断自己是否还有后续回血/防御资源。",
+    "3V3赵云：龙胆为杀闪互转；救主在己方其他角色濒死时，失去1点体力并弃一张牌令其回复1点体力。",
+    "救主属于牺牲自己血量换队友存活的辅助效果，搭配能回血或能给牌的队友可降低卖血压力。",
+    "冲阵：当你发动龙胆使用或打出一张手牌时，你可以获得对方的一张手牌或对对方造成1点伤害；若其因此失去了最后一张手牌或进入了濒死状态，你摸两张牌。",
+    "时机：发动龙胆使用或打出手牌后的第一时间、牌的效果结算之前；由闪转化而来的杀指定目标后立即执行，响应事件打出转化后的杀、闪后也立即执行。",
+    "补牌分配：优先冲阵抽关键牌；打掉对方最后一张手牌或将其打入濒死可再摸两张牌，手牌少的敌人配合古锭刀、诸葛连弩持续压制；杀与闪是赵云最需要的手牌。",
+    "龙胆杀闪互转与冲阵联动，每次发动龙胆都有额外收益；对方无手牌时收益下降，出牌阶段装诸葛连弩可不间断打击与削弱对手。",
+    "冲阵在发动龙胆的同时触发，获得对方手牌或造成1点伤害；对手失最后一张手牌或进入濒死时自己再摸两张牌，注意留转化牌维持回合外的攻防节奏。"
   ],
+  "guideSources": [
+    {
+      "title": "赵云[桌游三国杀武将牌]（站点：抖音百科）",
+      "source": "https://m.baike.com/wiki/%E8%B5%B5%E4%BA%91/21803951"
+    },
+    {
+      "title": "三国杀3v3武将技能修改之后 谁最强？（站点：52pk三国杀专区）",
+      "source": "https://sgs.52pk.com/xw/201311/5810068.shtml"
+    },
+    {
+      "title": "三国杀赵云不同模式技能介绍（站点：搜狐）",
+      "source": "https://www.sohu.com/a/342574448_120099903"
+    },
+    {
+      "title": "三国杀SP赵云怎么用_三国杀SP赵云使用攻略（站点：3DM手游）",
+      "source": "https://shouyou.3dmgame.com/gl/52758.html"
+    },
+    {
+      "title": "SP武将赵云攻略文（站点：游讯网）",
+      "source": "https://sanguosha.youxi.com/211282862/211290420/211384723.html"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -1136,7 +1230,65 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "赵云[桌游三国杀武将牌]（站点：抖音百科）",
+        "source": "https://m.baike.com/wiki/%E8%B5%B5%E4%BA%91/21803951",
+        "rules": [
+          "龙胆：你可将【杀】当【闪】使用或打出，也可将【闪】当【杀】使用或打出。",
+          "救主：己方一名其他角色处于濒死状态时，你可以失去1点体力并弃置一张牌，然后该角色回复1点体力。",
+          "卖血安全线：救主需要你体力大于1才能发动，掉血加弃牌是透支桃子式救援；自己血量偏低时不要连续救队友，避免双双濒死。"
+        ],
+        "covers": [
+          "卖血安全线·救主"
+        ]
+      },
+      {
+        "title": "三国杀3v3武将技能修改之后 谁最强？（站点：52pk三国杀专区）",
+        "source": "https://sgs.52pk.com/xw/201311/5810068.shtml",
+        "rules": [
+          "救主：有角色濒死时，可自减1点体力并弃置一张牌，使该角色恢复1点体力；相当于透支桃子，摸到桃子后自己可以再恢复。",
+          "赵云四血、防御能力不错，救主的掉血成本有血量兜底；救人前先判断自己是否还有后续回血/防御资源。"
+        ],
+        "covers": [
+          "卖血安全线·救主"
+        ]
+      },
+      {
+        "title": "三国杀赵云不同模式技能介绍（站点：搜狐）",
+        "source": "https://www.sohu.com/a/342574448_120099903",
+        "rules": [
+          "3V3赵云：龙胆为杀闪互转；救主在己方其他角色濒死时，失去1点体力并弃一张牌令其回复1点体力。",
+          "救主属于牺牲自己血量换队友存活的辅助效果，搭配能回血或能给牌的队友可降低卖血压力。"
+        ],
+        "covers": [
+          "卖血安全线·救主"
+        ]
+      },
+      {
+        "title": "三国杀SP赵云怎么用_三国杀SP赵云使用攻略（站点：3DM手游）",
+        "source": "https://shouyou.3dmgame.com/gl/52758.html",
+        "rules": [
+          "冲阵：当你发动龙胆使用或打出一张手牌时，你可以获得对方的一张手牌或对对方造成1点伤害；若其因此失去了最后一张手牌或进入了濒死状态，你摸两张牌。",
+          "时机：发动龙胆使用或打出手牌后的第一时间、牌的效果结算之前；由闪转化而来的杀指定目标后立即执行，响应事件打出转化后的杀、闪后也立即执行。",
+          "补牌分配：优先冲阵抽关键牌；打掉对方最后一张手牌或将其打入濒死可再摸两张牌，手牌少的敌人配合古锭刀、诸葛连弩持续压制；杀与闪是赵云最需要的手牌。"
+        ],
+        "covers": [
+          "补牌分配·冲阵"
+        ]
+      },
+      {
+        "title": "SP武将赵云攻略文（站点：游讯网）",
+        "source": "https://sanguosha.youxi.com/211282862/211290420/211384723.html",
+        "rules": [
+          "龙胆杀闪互转与冲阵联动，每次发动龙胆都有额外收益；对方无手牌时收益下降，出牌阶段装诸葛连弩可不间断打击与削弱对手。",
+          "冲阵在发动龙胆的同时触发，获得对方手牌或造成1点伤害；对手失最后一张手牌或进入濒死时自己再摸两张牌，注意留转化牌维持回合外的攻防节奏。"
+        ],
+        "covers": [
+          "补牌分配·冲阵"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

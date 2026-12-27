@@ -15,7 +15,7 @@ import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { pendingCtx } from '../pending-context'
 import {
-    applyFieldMove, currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf,
+    applyFieldMove, currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip,
     fieldMoveLegal, hasCardInArea, hasSkill, indexOfGeneral, qiangwuFreeOfLimit,
 } from './base'
 import { kongchengBlocksTarget } from '../target-predicates'
@@ -410,7 +410,7 @@ const runFeijun: SkillHandler = (state, general, data) => {
     if (!hasSkill(general, 'wangping_feijun')) return { error: '你没有此技能' }
     const key = currentPhaseKey(state)
     if (general.feijunPhaseKey === key) return { error: '本阶段已发动过【飞军】' }
-    const cost = (data.cardIds ?? []).filter(id => general.hand.some(c => c.id === id))
+    const cost = (data.cardIds ?? []).filter(id => !!findCardInHandOrEquip(general, id))
     if (cost.length === 0) return { error: '请弃置至少一张牌' }
     const targetIdx = (data.targetIndices ?? [])[0]
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]

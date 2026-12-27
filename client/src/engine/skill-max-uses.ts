@@ -27,7 +27,7 @@ export const MAX_USES_OVERRIDE: Record<string, number | null> = {
     daqiao_guose: 1,
     // 文本「出牌阶段限两次（每名角色每阶段限一次）」：总两次，按目标再各限一次
     dianwei_jie_qiangxi: 2,
-    wenyang_zhuifeng: 2,
+    wenyang_zhuifeng: 1,
     zhuran_danshou: 4,
     zhonghui_paiyi: 2,
     // 弃牌换收益，只要牌够就一直能发，文本不给次数：理论上无限

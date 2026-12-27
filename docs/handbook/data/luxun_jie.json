@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cf91b07fe53f51805591d3a33394c2e40381695f76970280db0666e64e7bb249",
+  "sourceHash": "4aceed788ba5dc2087ab17039cb7646bb5650fcdb1371852c8f5c6ac6d9e9d75",
   "group": {
     "id": "luxun_jie",
     "name": "界陆逊",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "67dfcbde9a477cfcd7b6644aad4887de7a0aeb50c6d89ee75f605df988944614",
+      "sourceHash": "aa544ae07273e6ef07d30a1b904a13943c803795bd0ececa58dec1a249f62c92",
       "general": {
         "id": "luxun_jie",
         "name": "界陆逊",
@@ -172,7 +172,7 @@
       "generalRefs": {
         "implRefs": 17,
         "aiRefs": 1,
-        "checkRefs": 13,
+        "checkRefs": 19,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -208,7 +208,7 @@
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 3
+            "count": 9
           },
           {
             "file": "checks/engine/_checks-skills-4.ts",

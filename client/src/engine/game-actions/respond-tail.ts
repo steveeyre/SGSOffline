@@ -26,7 +26,7 @@ import '../damage-opts'
 import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, AOE_VIRTUAL_TRICKS, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
+import { anranCardBlocked, GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, AOE_VIRTUAL_TRICKS, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -36,7 +36,7 @@ import { handleDuelResponse } from './duel-response'
 import { performSkillJudge, maybeTriggerLeiji } from './judge'
 import { handleDodgeResponse, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
 import { AUTO_EXECUTE_HANDLERS, registerAutoExecute } from './auto-execute'
-import { runCardPlayedHooks } from './card-used-hooks'
+import { runCardPlayedHooks, runCardUsedHooks } from './card-used-hooks'
 import './card-use'
 import './skill-packs-load'
 import '../turn-phase-flow'
@@ -64,7 +64,8 @@ import { handleConfirmDecline, respondTrickTargetCardPick, respondPeachSaveAsk }
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 import { handleNegateRespondImpl, tryAoeVirtualDodge, confirmCaseZhangliaoTuxi, confirmCaseDaqiaoLiuli, applyZhenshanResponse } from './respond-batch'
 import { advanceTurnGuarded, applyKaigongSwap, cannotUseHandCards, continueXingxue, maybeShize, negateWindowTimeoutImpl, pushFenchengStep, resumeLuanwuIfIdle, syncCardState, triggerChongzhen, triggerFenji, triggerJianying, triggerLiangyin } from './skill-core'
-import { countTuishiFailures, dispatchCardUse, gainRandomCardFrom, handleBasicCard, handleEquipCard, handleSlashUse, handleTrickCard, isCardUsableAsAttack, markBasicUsed, maybeDoubleSwords, maybeZhongyong, noteSlashTargetResolved, pushToGeneralPile, resumeSheyanUse, slashConvertSkill, slashDamageOpts, useVirtualSlash } from './card-play'
+import { countTuishiFailures, dispatchCardUse, gainRandomCardFrom, handleBasicCard, handleEquipCard, handleSlashUse, handleTrickCard, isCardUsableAsAttack, markBasicUsed, maybeDoubleSwords, maybeZhongyong, noteSlashTargetResolved, pushToGeneralPile, resumeSheyanUse, slashConvertSkill, slashDamageOpts, triggerUseCardResolvedHooks, useVirtualSlash } from './card-play'
+import { runResponseCardUseHooks } from './response-card-use-hooks'
 import { respondSkillChooseTarget, respondSkillPickCard } from './respond-target-pick'
 import { noteRejectedAction, maybeLiyanDuliangFailure, handleRespondImpl } from './respond'
 import { maybeYingshiFlip } from './simayi-shan-skills'
@@ -114,6 +115,7 @@ export function applyZhendanRespond(
     if (!cardId) return { error: '请选择一张非基本手牌' }
     const card = general.hand.find(c => c.id === cardId)
     if (!card) return { error: '只能使用手牌' }
+    if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
     if (card.category === CardCategory.BASIC) return { error: '须使用一张非基本牌' }
     general.hand.splice(general.hand.indexOf(card), 1)
     state.discard.push(card)
@@ -271,6 +273,12 @@ export function calcKillDamage(state: GameState, attacker: GeneralInstance | nul
             dmg += 1
             bonusLog(`【裸衣】加成！杀伤害+1`)
         }
+        // 剑道④（王越）：本局游戏偶数次造成伤害后，【杀】造成的伤害永久+1
+        if (hasSkill(attacker, 'wangyue_jiandao') && (attacker.wangyueSlashDamageBonus ?? 0) > 0) {
+            const bonus = attacker.wangyueSlashDamageBonus!
+            dmg += bonus
+            bonusLog(`【剑道】加成！杀伤害+${bonus}`)
+        }
         // 义绝（界关羽）：对义绝目标使用♥【杀】伤害+1
         if (target && attackCard && attackCard.suit === CardSuit.HEART
             && attacker.yijueHeartBonusTurn !== undefined
@@ -336,6 +344,8 @@ export function resolveQiangshiView(state: GameState, general: GeneralInstance, 
             description: `观看【${getGeneralName(victim)}】的手牌，选择其中一张展示`,
             zhangsong_qiangshi_victimIndex: victimIdx,
             candidateCardIds: victim.hand.map(c => c.id),
+            watchHandCards: victim.hand.map(c => ({ ...c })),
+            watchHandOwnerIndex: victimIdx,
         },
     })
     addLog(state, `【${getGeneralName(general)}】发动【强识】，观看【${getGeneralName(victim)}】的手牌`)
@@ -364,6 +374,10 @@ export function flipGeneral(state: GameState, general: GeneralInstance, reason: 
     general.flipped = !general.flipped
     const nm = getGeneralName(general)
     addLog(state, `【${nm}】${general.flipped ? '翻面（背面朝上）' : '翻回正面'}${reason ? `（${reason}）` : ''}`)
+    const flipSeat = state.generals.indexOf(general)
+    if (flipSeat >= 0) {
+        addFx(state, { kind: 'status', actor: flipSeat, statusChange: general.flipped ? 'flip' : 'unflip' })
+    }
     // 酒诗③（界曹植·成章后）：翻面后（任意方向）随机获得一张锦囊牌
     maybeJiushiDrawOnFlip(state, general)
     // 法恩（SP陈群）：任意角色翻面或横置后（正反方向都算），可令其摸一张
@@ -554,7 +568,11 @@ export function useVirtualDuel(
     addLog(state, `【${getGeneralName(source)}】${label ? `【${label}】` : ''}视为对【${getGeneralName(target)}】使用一张【决斗】`)
     if (zhuifeng) source.zhuifengDuelCardId = duelCard.id
     if (longlin) source.longlinDuelCardId = duelCard.id
-    return handleTrickCard(state, source, duelCard, -1, [target])
+    const result = handleTrickCard(state, source, duelCard, -1, [target])
+    if (!(result && typeof result === 'object' && 'error' in result)) {
+        runCardUsedHooks(state, source, duelCard, [target])
+    }
+    return result
 }
 
 /** 巧变：阶段名称 */
@@ -691,12 +709,56 @@ function consumePreselectedInputs(
         if (!responder || responder.playerId !== playerId) return
         const nextCtx = pendingCtx(next)
         const nextSkillId = nextCtx?.skillId as string | undefined
+        // 秘计：确认后先摸牌，再进入 SKILL_MIJI_GIVE（target → cards）。
+        // 这个询问不按 skillId 走通用同族判定：target 阶段没有 skillId，cards 阶段才补 wangyi_miji。
+        if (ownerSkillId === 'wangyi_miji' && next.type === ResponseType.SKILL_MIJI_GIVE) {
+            if (nextCtx?.phase === 'target') {
+                if (targets.length === 0) return
+                const candidates = (nextCtx.candidateIndices as number[] | undefined) ?? []
+                const picks = targets.filter(i => candidates.includes(i))
+                if (picks.length === 0) return
+                targets = []
+                const r = handleRespondImpl(state, playerId, {
+                    action: 'confirm', targetIndex: picks[0], targetIndices: [picks[0]],
+                })
+                if (r && 'error' in r) return
+                continue
+            }
+            if (nextCtx?.phase === 'cards') {
+                if (cards.length === 0) return
+                const count = Math.max(0, Number(nextCtx.count) || 0)
+                const picks = cards.filter(id => responder.hand.some(c => c.id === id))
+                const isJie = responder.generalId === 'wangyi_jie'
+                // 基础王异须交足等量；界王异可交至多等量。张数不合就保留原询问，不替玩家作答
+                if (picks.length === 0 || picks.length > count || (!isJie && picks.length !== count)) return
+                cards = []
+                const r = handleRespondImpl(state, playerId, { action: 'confirm', cardIds: picks })
+                if (r && 'error' in r) return
+                continue
+            }
+            return
+        }
         if (!nextSkillId) return
         // 同族判定：`<技能>` / `<技能>_pick` / `<技能>_target`，变体技能再按基 id 归一一次
         const sameFamily = nextSkillId === ownerSkillId
             || nextSkillId.startsWith(ownerSkillId + '_')
             || skillBaseId(nextSkillId) === skillBaseId(ownerSkillId)
-        if (!sameFamily) return
+        if (!sameFamily) {
+            // 烈刃：确认后进入的是通用拼点选牌（pindian_pick），不是 zhurong_lierend 族；
+            // 把确认前点好的牌直接交给拼点发起方的选牌询问。
+            if (ownerSkillId === 'zhurong_lierend' && next.type === ResponseType.SKILL_PICK_CARD
+                && nextSkillId === 'pindian_pick' && state.pindian?.skillId === 'zhurong_lierend'
+                && cards.length > 0) {
+                const allowed = (nextCtx.candidateCardIds as string[] | undefined) ?? []
+                const picks = cards.filter(id => allowed.length === 0 || allowed.includes(id)).slice(0, 1)
+                if (picks.length === 0) return
+                cards = []
+                const r = handleRespondImpl(state, playerId, { action: 'confirm', cardIds: picks })
+                if (r && 'error' in r) return
+                continue
+            }
+            return
+        }
         if (next.type === ResponseType.SKILL_CHOOSE_TARGET && targets.length > 0) {
             const candidates = (nextCtx.candidateIndices as number[] | undefined) ?? []
             const picks = targets.filter(i => candidates.includes(i))
@@ -773,30 +835,49 @@ function maybeTriggerFunan(
     if (!xuezong?.funanLastCard || xuezong.funanLastCardTurn !== state.turnSerial) return
     const originalIndex = state.discard.findIndex((c) => c.id === xuezong.funanLastCard!.id)
     const responseIndex = state.discard.findIndex((c) => c.id === responseCardId)
-    if (originalIndex < 0 || responseIndex < 0) return
-    const original = state.discard[originalIndex]
+    if (responseIndex < 0) return
+    if (!xuezong.funanUpgraded && originalIndex < 0) return
+    const original = originalIndex >= 0 ? state.discard[originalIndex] : xuezong.funanLastCard
     const response = state.discard[responseIndex]
-    askSkill(state, xuezong, 'xuezong_funan', '复难',
-        `令【${getGeneralName(responder)}】获得你使用的${cardFullName(original)}（本回合不能使用或打出），你获得其响应的${cardFullName(response)}`,
-        { xuezong_funan_responderIndex: responderIndex, xuezong_funan_responseCardId: responseCardId })
+    if (xuezong.funanUpgraded) {
+        askSkill(state, xuezong, 'xuezong_funan', '复难',
+            `你获得其响应的${cardFullName(response)}，并可令【${getGeneralName(responder)}】获得你使用的${cardFullName(original)}（本回合不能使用或打出）`,
+            {
+                xuezong_funan_responderIndex: responderIndex,
+                xuezong_funan_responseCardId: responseCardId,
+                xuezong_funan_upgraded: true,
+            })
+    } else {
+        askSkill(state, xuezong, 'xuezong_funan', '复难',
+            `令【${getGeneralName(responder)}】获得你使用的${cardFullName(original)}（本回合不能使用或打出），你获得其响应的${cardFullName(response)}`,
+            { xuezong_funan_responderIndex: responderIndex, xuezong_funan_responseCardId: responseCardId })
+    }
     addLog(state, `【${getGeneralName(xuezong)}】可发动【复难】`)
 }
 
-/** 复难确认后的结算：按 id 重新取牌，询问期间牌已被移走则整段作废 */
+/** 复难确认后的结算：按 id 重新取牌，询问期间牌已被移走则整段作废；升级后可只拿响应牌不回赠 */
 export function resolveFunan(
     state: GameState,
     xuezong: GeneralInstance,
     responderIndex: number,
     responseCardId: string,
+    giveOriginal = true,
 ): void {
     const responder = state.generals[responderIndex]
     const lastCard = xuezong.funanLastCard
     xuezong.funanLastCard = undefined
     xuezong.funanLastCardTurn = undefined
     if (!responder?.alive || !lastCard) return
-    const originalIndex = state.discard.findIndex((c) => c.id === lastCard.id)
     const responseIndex = state.discard.findIndex((c) => c.id === responseCardId)
-    if (originalIndex < 0 || responseIndex < 0) return
+    if (responseIndex < 0) return
+    const originalIndex = state.discard.findIndex((c) => c.id === lastCard.id)
+    const responseRaw = state.discard[responseIndex]
+    if (!giveOriginal || originalIndex < 0) {
+        const response = state.discard.splice(responseIndex, 1)[0]
+        xuezong.hand.push(response)
+        addLog(state, `【${getGeneralName(xuezong)}】发动【复难】，获得其响应的${cardFullName(responseRaw)}`)
+        return
+    }
     const original = state.discard.splice(originalIndex, 1)[0]
     const response = state.discard.splice(responseIndex > originalIndex ? responseIndex - 1 : responseIndex, 1)[0]
     responder.hand.push(original)
@@ -850,6 +931,31 @@ function noteRespondCardFx(state: GameState, pending: PendingResponse | undefine
     })
 }
 
+const RESPONSE_CARD_USE_TYPES = new Set<ResponseType>([
+    ResponseType.DODGE,
+    ResponseType.PEACH_SAVE,
+    ResponseType.PEACH_SAVE_ASK,
+    ResponseType.BORROW_SWORD_RESPONSE,
+    ResponseType.SKILL_TIAOXIN_RESPONSE,
+    ResponseType.SKILL_LUANWU_RESPONSE,
+])
+
+/** 百出等「使用牌后」技能：响应牌是否算使用按响应类型区分（决斗拼杀、南蛮万箭响应的杀闪不算） */
+function noteResponseCardUsed(
+    state: GameState,
+    pending: PendingResponse | undefined,
+    data: IntentRespond,
+): void {
+    if (!pending || !data.cardId) return
+    if (!RESPONSE_CARD_USE_TYPES.has(pending.type)) return
+    const actor = pending.targetGeneralIndex
+    const general = actor !== undefined ? state.generals[actor] : undefined
+    if (!general?.alive) return
+    const played = state.discard.find((c) => c.id === data.cardId)
+    if (!played) return
+    runResponseCardUseHooks(state, general, played)
+}
+
 export function handleRespond(
     state: GameState,
     playerId: string,
@@ -866,6 +972,7 @@ export function handleRespond(
     if (!result) {
         syncJinfanLing(state)
         noteRespondCardFx(state, head, data)
+        noteResponseCardUsed(state, head, data)
     }
     if (result && 'error' in result) noteRejectedAction('respond', result.error)
     if (!result && confirmSkillId) applyActivationInputs(state, playerId, data, confirmSkillId)
@@ -1005,6 +1112,8 @@ export function applyXuanzhuResponse(
         return { error: '本回合已发动过【玄注】' }
     }
     if (!cardId) return { error: '请选择一张牌置于武将牌上' }
+    const xzCard = findCardInHandOrEquip(general, cardId)
+    if (xzCard && anranCardBlocked(state, xzCard)) return { error: '【岸然】：这张牌本回合不能使用' }
     const detached = detachCardFromHandOrEquip(state, general, cardId)
     if ('error' in detached) return detached
     const pile = general.generalPile ?? (general.generalPile = [])
@@ -1364,6 +1473,7 @@ export function executeVirtualTrick(
     value: number,
     targetIndices: number[],
     noSelf: boolean,
+    linkedCardIds?: string[],
 ): void {
     let targets = targetIndices
         .map(i => state.generals[i])
@@ -1372,6 +1482,7 @@ export function executeVirtualTrick(
         targets = []
         user.aoeExclude = noSelf ? [indexOfGeneral(state, user)] : []
     }
+    const aoeExcludeBeforeResolve = [...(user.aoeExclude ?? [])]
     const card: Card = {
         id: `virtual_trick_${name}_${state.log.length}_${indexOfGeneral(state, user)}`,
         suit,
@@ -1380,11 +1491,17 @@ export function executeVirtualTrick(
         name,
         trickType: TrickType.INSTANT,
         virtual: true,
+        ...(linkedCardIds?.length ? { linkedCardIds } : {}),
     }
     if (virtualCardRegistry.size > 600) virtualCardRegistry.clear()
     virtualCardRegistry.set(card.id, card)
     const err = handleTrickCard(state, user, card, -1, targets)
-    if (err) addLog(state, `【${getGeneralName(user)}】的${cardDisplayName(card)}无法使用：${err.error}`)
+    if (err) {
+        addLog(state, `【${getGeneralName(user)}】的${cardDisplayName(card)}无法使用：${err.error}`)
+        return
+    }
+    // 视为使用普通锦囊同样属于「使用牌」：补跑使用牌结算结束后的技能钩子（百出 / 蹈节 / 点盏等）
+    triggerUseCardResolvedHooks(state, user, card, targets.map(t => indexOfGeneral(state, t)), aoeExcludeBeforeResolve)
 }
 
 /** 嚣翻：本回合使用过牌的类别数 X */

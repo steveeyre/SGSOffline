@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "965e1877bcc8ac034f3c5d1506f58e63e1d33ceb3c511a7062c458780f61104e",
+  "sourceHash": "73db15d75dfd3038d01abb329dfe24a98b659b1e1fb08c3e38e80210d3e0cf1b",
   "group": {
     "id": "huangquan",
     "name": "黄权",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1a90b650885a90eb0c43224cc0862fd479ea50653dc7ddad2df3215a09586bfe",
+      "sourceHash": "cad4ba08c4f042c46c3182bb925c64e7d866567c1087b4e2e57c046cae44b128",
       "general": {
         "id": "huangquan",
         "name": "黄权",
@@ -47,15 +47,19 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/huangquan-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -292,15 +296,19 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/huangquan-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {

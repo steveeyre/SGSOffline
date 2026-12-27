@@ -34,7 +34,7 @@ import { zhuweiBlockedReason } from './game-actions/lukang-shan-skills'
 import { virtualTrickUsable } from './game-actions/skill-candidates'
 import './card-name-length'
 import './game-actions/target-registry'
-import { getCentralCards, wineUsableThisTurn } from './game-actions/base'
+import { getCentralCards, wineUsableThisTurn, wukuangMiddleNoLimit } from './game-actions/base'
 import './game-actions/skill-packs-load'
 import './turn-manager'
 import './game-actions/skill-core'
@@ -290,7 +290,10 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     } = deps
     // 层 3：不消耗杀次数的输出先打，杀留到最后
     const mySlashes = slashesInHand.length
-    const duels = hand.filter((c) => c.name === TrickCardName.DUEL)
+    // 剑道①（王越）：伤害类锦囊牌均视为【决斗】，候选里按【决斗】报价，不能再当群体/火攻锦囊使用
+    const wangyueDuelTrick = (c: Card) => knowsSkill(active, 'wangyue_jiandao')
+        && c.category === CardCategory.TRICK && c.name !== TrickCardName.DUEL && isDamageCardShared(c)
+    const duels = hand.filter((c) => c.name === TrickCardName.DUEL || wangyueDuelTrick(c))
     if (duels.length > 0 && !deferForLuanwu?.has('duel')) {
         // 对手手里已知的杀直接算数：明牌没杀时这一决斗几乎白拿。
         // 门槛只留 predictDuel 的胜面：斩杀线的决斗路径用的是同一个判据，
@@ -298,7 +301,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // （自对弈 seed 3 step 160：对方只剩一张【无懈】，我方无杀，决斗必胜却不报价）。
         // 先【决斗】再【南蛮】：决斗胜出会耗光目标的【杀】，让手里的【南蛮】从被响应变成必中；
         // 这部分后续收益要计入决斗的目标排序与得分，否则会先打直接伤害或决斗无杀目标。
-        const barbariansCard = hand.find((c) => c.name === TrickCardName.BARBARIANS)
+        const barbariansCard = hand.find((c) => c.name === TrickCardName.BARBARIANS && !wangyueDuelTrick(c))
         const duelAoeSynergy = (index: number, winChance: number) => {
             if (!barbariansCard) return 0
             const target = state.generals[index]
@@ -433,7 +436,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         })
     }
     const barbarians = deferForLuanwu?.has('barbarians') ? undefined
-        : hand.find((c) => c.name === TrickCardName.BARBARIANS)
+        : hand.find((c) => c.name === TrickCardName.BARBARIANS && !wangyueDuelTrick(c))
     if (barbarians) {
         const value = aoeEstimate('barbarians', barbarians)
         if (value) {
@@ -443,7 +446,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 { kind: 'card', cardId: barbarians.id, targetIndices: [], extra: { direction } })
         }
     }
-    const arrows = hand.find((c) => c.name === TrickCardName.ARROWS)
+    const arrows = hand.find((c) => c.name === TrickCardName.ARROWS && !wangyueDuelTrick(c))
     if (arrows) {
         const value = aoeEstimate('arrows', arrows)
         if (value) {
@@ -453,7 +456,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 { kind: 'card', cardId: arrows.id, targetIndices: [], extra: { direction } })
         }
     }
-    const fireAttack = hand.find((c) => c.name === TrickCardName.FIRE_ATTACK)
+    const fireAttack = hand.find((c) => c.name === TrickCardName.FIRE_ATTACK && !wangyueDuelTrick(c))
     if (fireAttack) {
         // 火攻要先看对方展示的牌，再弃一张同花色手牌：
         // 已知明牌的花色是确定命中，未知部分按手牌数与花色覆盖估
@@ -1055,8 +1058,9 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // 青釭剑 / 陷阵拼点赢后 / 无前等 armorIgnore 钩子：目标防具对该次使用无效
         const ignoresArmorFor = (g: GeneralView) => armorIgnoredAgainst(state, active, g)
         const foesForSlashCard = (c: Card) => {
-            const base = c && active.weifuTurn === state.turnSerial
+            const base = c && (active.weifuTurn === state.turnSerial
                 && active.weifuCategory === c.category
+                || wukuangMiddleNoLimit(state, active, c))
                 ? enemies.filter(({ g, index }) => g.alive && !blockedByKongcheng(g) && index !== xianzhenBlocked)
                 : slashFoes
             return base.filter(({ g, index }) => g.alive && canCardTarget(state, active, c, index))
@@ -1851,9 +1855,11 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
     }
     // 联诛（吴匡）：手牌不到 5 张时把张数调到 5 等于纯白摸（内层只挑比自己当前手牌大的档）。
-    if (knowsSkill(active, 'wukuang_lianzhu') && (active.wukuangTurn ?? -1) !== (state.turnSerial ?? 0)) {
+    if (knowsSkill(active, 'wukuang_lianzhu')) {
+        const ljPhase = currentPhaseKey(state)
+        const ljUsed = active.wukuangUsedPhaseKey === ljPhase ? (active.wukuangUsed ?? []) : []
         const ljSizes = [1, 3, 5]
-            .filter((n) => !(active.wukuangUsed ?? []).includes(n))
+            .filter((n) => !ljUsed.includes(n))
             .filter((n) => n > active.hand.length)
         if (ljSizes.length > 0) {
             const ljBest = Math.max(...ljSizes)
@@ -1924,17 +1930,38 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             offer('buzhi_dingpan', 40, ['control'], () => useSkill('buzhi_dingpan', [dpFoe.index]))
         }
     }
-    // 斩钉（族吴班）：任意张牌当一张【杀】。只有在「手里没有真【杀】、又砍得到人」时才值，
-    // 否则等于拿一张牌换掉本来就有的那一刀；手牌上限 −1 是代价，材料只用 70 分以下的牌。
-    if (knowsSkill(active, 'wuban_zu_zhanding') && hand.length > 0 && !hand.some(isSlashCard)) {
+    // 斩钉（族吴班）：任意张牌当一张【杀】。攻略口径：
+    // - 手牌富余时把多余废牌压出去打伤害，避免回合结束弃牌；手里有真【杀】且手牌不溢出时不必拿牌换刀；
+    // - 本回合【杀】次数已用尽就不能再出（命中后仍占一次次数，只有未造成伤害才不计）；
+    // - 低血线、手牌少时不把牌全砍空；目标优先满血或能集火的敌人。
+    const zdLimit = getHandLimit(active, state.generals)
+    const zdSurplus = hand.length - zdLimit
+    if (knowsSkill(active, 'wuban_zu_zhanding')
+        && hand.length > 0
+        && (state.attackUsedThisTurn ?? 0) < slashQuota(state, active)
+        && (!hand.some(isSlashCard) || zdSurplus > 0)
+        && (active.hp >= 2 || zdSurplus > 0)) {
         const zdTarget = enemies
             .filter(({ g }) => g.alive && getAttackRange(active, g, state.generals).inRange)
-            .sort((a, b) => (tauntScore(tauntVector(state, b.g)) - tauntScore(tauntVector(state, a.g))) || a.index - b.index)[0]
-        const zdJunk = [...hand].filter((c) => keepValue(c) <= 70).sort((a, b) => keepValue(a) - keepValue(b))[0]
-        if (zdTarget && zdJunk) {
+            .sort((a, b) => {
+                const scoreA = (a.g.hp >= a.g.maxHp ? 8 : 0)
+                    + (a.g.hand.length === 0 ? 4 : 0)
+                    + tauntScore(tauntVector(state, a.g))
+                const scoreB = (b.g.hp >= b.g.maxHp ? 8 : 0)
+                    + (b.g.hand.length === 0 ? 4 : 0)
+                    + tauntScore(tauntVector(state, b.g))
+                return (scoreB - scoreA) || a.index - b.index
+            })[0]
+        const zdJunk = [...hand]
+            .filter((c) => keepValue(c) <= 70)
+            .sort((a, b) => keepValue(a) - keepValue(b))
+        if (zdTarget && zdJunk.length > 0) {
+            const zdPayCount = Math.max(1, Math.min(zdJunk.length, zdSurplus > 0 ? zdSurplus : 1))
+            const zdPicks = zdJunk.slice(0, zdPayCount)
+            const zdIds = zdPicks.map((c) => c.id)
             offer('wuban_zu_zhanding', 36, ['burst'], () =>
-                useSkill('wuban_zu_zhanding', [zdTarget.index], [zdJunk.id]),
-                skillAction('wuban_zu_zhanding', [zdTarget.index], [zdJunk.id]))
+                useSkill('wuban_zu_zhanding', [zdTarget.index], zdIds),
+                skillAction('wuban_zu_zhanding', [zdTarget.index], zdIds))
         }
     }
     // 长标（祝融）：任意张手牌当一张无距离限制的【杀】。只在「没有真【杀】」或「敌人在射程外」时才值，

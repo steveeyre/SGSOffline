@@ -102,7 +102,10 @@ function opponentCandidates(state: GameState, general: GeneralInstance): number[
 }
 
 function askTarget(state: GameState, general: GeneralInstance, candidates: number[], desc: string): void {
-    state.pendingResponseQueue.push({
+    // 稽疑是一条连续询问链（确认 → 选目标 → 拼点 → 组合 → 判定）；收到伤害后发动时
+    // 队列里可能还排着群伤的下一个目标（如【南蛮入侵】→ 族吴苋），必须整条链插到队首，
+    // 否则后面的目标会抢在稽疑结算之前响应。
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
@@ -117,7 +120,7 @@ function askSkillOptions(
     state: GameState, general: GeneralInstance, skillId: string, description: string,
     options: Array<{ action: string; label: string }>, extra: Record<string, unknown> = {},
 ): void {
-    state.pendingResponseQueue.push({
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: { skillId, skillName: '稽疑', description, options, ...extra },
@@ -439,7 +442,9 @@ registerDamageAftershock('afterDamageAlive', 950, ({ state, target, amount }) =>
     if (!target?.alive || amount <= 0) return
     if (!hasSkill(target, JIYI)) return
     if (opponentCandidates(state, target).length === 0) return
-    state.pendingResponseQueue.push({
+    // 插到队首：群伤（南蛮入侵等）结算到一半时，受伤后的稽疑要先于下一个目标响应
+    // 完整结算（与刚烈 / 反馈 / 遗计等受伤后询问同一做法）
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {

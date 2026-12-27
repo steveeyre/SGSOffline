@@ -17,12 +17,12 @@
 import {
     Card, CardSuit, EquipSlot, GameState, GeneralInstance, ResponseType, TurnPhase,
 } from 'sgsoffline-shared'
-import { addLog, getHandLimit } from '../game-state'
+import { addLog, getAttackRange, getHandLimit } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral } from './base'
+import { currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, slashQuota } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage';
 import { registerDamageHook, registerDamageInterceptHook } from './damage-hook-registry';
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -295,7 +295,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'buzhi_dingpan_discard', ((s
 // 族吴班
 // ─────────────────────────────────────────────────────────────
 
-/** 斩钉：任意张牌当【杀】；本回合手牌上限-1；命中后计数并整理手牌 */
+/** 斩钉：若干张牌当【杀】；本回合手牌上限-1；命中后计数并整理手牌 */
 const runZhanding: SkillHandler = (state, general, data) => {
     if (!hasSkill(general, 'wuban_zu_zhanding')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
@@ -305,28 +305,50 @@ const runZhanding: SkillHandler = (state, general, data) => {
     if (ids.length === 0) return { error: '至少选择一张牌' }
     const targetIdx = (data.targetIndices ?? [])[0]
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
-    if (!target?.alive) return { error: '请选择一名其他角色' }
-    const paid: Card[] = []
+    if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
+    // 斩钉的【杀】命中后仍要占用本回合的【杀】次数，所以出杀前先按常规次数校验；
+    // 只有未造成伤害时才会退还额度（不再 +1）。此前不校验，次数用完后仍可无限出刀。
+    if ((state.attackUsedThisTurn ?? 0) >= slashQuota(state, general)) {
+        return { error: '本回合【杀】使用次数已用尽' }
+    }
+    if (!getAttackRange(general, target, state.generals).inRange) {
+        return { error: `【${getGeneralName(target)}】不在攻击范围内` }
+    }
+    const availableIds = new Set([...general.hand.map(c => c.id), ...Object.values(general.equip).filter(Boolean).map(c => c!.id)])
+    if (!ids.every(id => availableIds.has(id))) return { error: '选择的牌不在手牌或装备区' }
+    const paid: { card: Card; equipSlot?: EquipSlot }[] = []
     for (const id of ids) {
+        let equipSlot: EquipSlot | undefined
+        if (!general.hand.some(c => c.id === id)) {
+            for (const slot of Object.values(EquipSlot)) {
+                if (general.equip[slot]?.id === id) { equipSlot = slot; break }
+            }
+        }
         const removed = removeCardFromHandOrEquip(state, general, id)
         if ('error' in removed) return removed
-        paid.push(removed)
+        paid.push({ card: removed, equipSlot })
     }
     general.handLimitDelta = (general.handLimitDelta ?? 0) - 1
-    addLog(state, `【${getGeneralName(general)}】【斩钉】将${paid.map(c => cardFullName(c)).join('、')}当【杀】使用，本回合手牌上限-1`)
+    addLog(state, `【${getGeneralName(general)}】【斩钉】将${paid.map(p => cardFullName(p.card)).join('、')}当【杀】使用，本回合手牌上限-1`)
+    let createdId: string | undefined
     const result = deps.useVirtualSlash(state, general, targetIdx!, {
         label: '（斩钉）',
         noLimit: true,
         onCreated: (vc: Card) => {
             vc.zhanding = true
+            createdId = vc.id
             general.zhandingCardIds = [...(general.zhandingCardIds ?? []), vc.id]
         },
     })
     if (result && 'error' in result) {
-        for (const card of paid) {
+        for (const { card, equipSlot } of paid) {
             const idx = state.discard.findIndex(c => c.id === card.id)
             if (idx >= 0) state.discard.splice(idx, 1)
-            general.hand.push(card)
+            if (equipSlot) general.equip[equipSlot] = card
+            else general.hand.push(card)
+        }
+        if (createdId) {
+            general.zhandingCardIds = (general.zhandingCardIds ?? []).filter(id => id !== createdId)
         }
         general.handLimitDelta = (general.handLimitDelta ?? 0) + 1
         return result

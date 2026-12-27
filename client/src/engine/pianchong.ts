@@ -19,12 +19,11 @@ import { currentPhaseKey } from './game-actions/base'
 
 export const PIANCHONG = 'guozhao_shan_pianchong'
 
-/** 角色区域内的所有牌 id（手牌 / 装备 / 判定） */
+/** 角色拥有的牌 id（手牌 / 装备区）；判定区的牌不属于角色，离开判定区不算失去牌 */
 function areaCardIds(general: GeneralInstance): string[] {
     return [
         ...general.hand.map((c) => c.id),
         ...Object.values(general.equip).filter((c) => !!c).map((c) => c!.id),
-        ...general.judgeZone.map((c) => c.id),
     ]
 }
 

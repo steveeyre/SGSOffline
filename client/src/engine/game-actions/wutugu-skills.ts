@@ -55,7 +55,7 @@ import {
 import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { skillPendingCtx, type SkillPendingContext } from '../pending-context'
+import { pendingCtx, skillPendingCtx, type SkillPendingContext } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     changeMaxHp,
@@ -71,6 +71,7 @@ import { drawForGeneral, loseHp } from './damage';
 import { registerDamageHook } from './damage-hook-registry';
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerCardUsedHook } from './card-used-hooks'
+import { registerResponseCardUseHook } from './response-card-use-hooks'
 import { registerCardLostHook } from './card-loss-hooks'
 import { registerCardGainHook } from './card-gain-hooks'
 import { registerGiveCardsHook, runGiveCardsHooks } from './give-hooks'
@@ -508,21 +509,32 @@ export function triggerQingjueDiscard(state: GameState, general: GeneralInstance
     const counts = suitCountsOf(general)
     const eligible = general.hand.filter(c => (counts.get(c.suit) ?? 0) !== 1)
     if (eligible.length === 0) return
-    addLog(state, `【${getGeneralName(general)}】【清绝】${reason}，可弃置至多${eligible.length}张花色数量不为一的手牌`)
+    addLog(state, `【${getGeneralName(general)}】【清绝】${reason}，弃置至多${eligible.length}张花色数量不为一的手牌`)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: QINGJUE,
             skillName: '清绝',
-            description: '选择任意张花色数量不为一的手牌（第一项：交给一名其他角色；两项及以上：再获得缺少花色的牌）',
+            description: '选择若干张花色数量不为一的手牌（至少一张；第一项：交给一名其他角色；两项及以上：再获得缺少花色的牌）',
             mode: 'pick',
             count: eligible.length,
-            minCount: 0,
+            minCount: 1,
+            mandatory: true,
             exactCount: false,
             candidateCardIds: eligible.map(c => c.id),
         },
     })
+}
+
+const QINGJUE_FX = `${QINGJUE}_one_effect`
+
+/** 清绝②：当前手牌（排除刚选中的牌后）还能从牌堆获得的缺花色列表 */
+function qingjueMissingSuits(state: GameState, general: GeneralInstance, excludeIds: readonly string[]): CardSuit[] {
+    const keep = general.hand.filter(c => !excludeIds.includes(c.id))
+    const have = new Set(keep.map(c => c.suit))
+    return [CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND]
+        .filter(s => !have.has(s) && state.deck.some(c => c.suit === s))
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, QINGJUE, ((state, general, _pending, data) => {
@@ -530,12 +542,43 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, QINGJUE, ((state, general, _
     const cards = ids
         .map(id => general.hand.find(c => c.id === id))
         .filter((c): c is Card => !!c)
+    if (cards.length === 0) return { error: '【清绝】请至少弃置一张花色数量不为一的手牌' }
     state.pendingResponseQueue.shift()
-    if (cards.length === 0) return
     const others = state.generals
         .map((g, idx) => ({ g, idx }))
         .filter(({ g }) => g.alive && g !== general)
         .map(({ idx }) => idx)
+    // 「执行等量项」：只弃 1 张时，可在「交给一名其他角色」与「获得缺花色牌」二选一；
+    // 弃 2 张及以上时两项都执行。旧实现只弃 1 张也强制走第一项，吞掉了单牌的第二种选择。
+    if (cards.length === 1) {
+        const missing = qingjueMissingSuits(state, general, ids)
+        const canGive = others.length > 0
+        const canGain = missing.length > 0
+        if (canGive && canGain) {
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: indexOfGeneral(state, general),
+                context: {
+                    skillId: QINGJUE_FX, skillName: '清绝',
+                    description: '只弃置了一张牌，选择执行一项：交给一名其他角色，或获得手牌中缺少花色的牌各一张',
+                    options: [
+                        { action: 'give', label: '交给一名其他角色' },
+                        { action: 'gain', label: '获得缺少花色的牌各一张' },
+                    ],
+                    xunshi_zu_qingjue_cardIds: ids,
+                },
+            })
+            return
+        }
+        if (!canGive) {
+            const removed = general.hand.filter(c => ids.includes(c.id))
+            general.hand = general.hand.filter(c => !ids.includes(c.id))
+            discardCardsOf(state, general, removed)
+            addLog(state, `【${getGeneralName(general)}】【清绝】弃置${removed.length}张牌`)
+            if (canGain) gainMissingSuits(state, general)
+            return
+        }
+    }
     if (others.length === 0) {
         // 没有可交付的对象：第一项执行不了，第二项（两张以上）照常
         const removed: Card[] = []
@@ -548,6 +591,39 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, QINGJUE, ((state, general, _
         if (removed.length >= 2) gainMissingSuits(state, general)
         return
     }
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: QINGJUE,
+            skillName: '清绝',
+            description: `选择一名其他角色，把这${cards.length}张牌交给他`,
+            candidateIndices: others,
+            xunshi_zu_qingjue_cardIds: cards.map(c => c.id),
+        },
+    })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QINGJUE_FX, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const action = String(data.action ?? '')
+    const ids = ctx.xunshi_zu_qingjue_cardIds ?? []
+    state.pendingResponseQueue.shift()
+    const cards = ids.map(id => general.hand.find(c => c.id === id)).filter((c): c is Card => !!c)
+    if (cards.length === 0) return
+    if (action === 'gain') {
+        general.hand = general.hand.filter(c => !ids.includes(c.id))
+        discardCardsOf(state, general, cards)
+        addLog(state, `【${getGeneralName(general)}】【清绝】弃置${cards.length}张牌`)
+        gainMissingSuits(state, general)
+        return
+    }
+    // 交给一名其他角色
+    const others = state.generals
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g }) => g.alive && g !== general)
+        .map(({ idx }) => idx)
+    if (others.length === 0) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, general),
@@ -652,7 +728,7 @@ registerCardGainHook((state, receiver, addedIds, prevOwn, curOwn) => {
 })
 
 /** 萦香：「萦香」被使用后，你与其各摸一张 */
-registerCardUsedHook((state, user, card) => {
+function noteYingxiangUsed(state: GameState, user: GeneralInstance, card: Card): void {
     if (card.yingxiangOwnerIndex === undefined) return
     const owner = state.generals[card.yingxiangOwnerIndex]
     card.yingxiangOwnerIndex = undefined
@@ -662,6 +738,14 @@ registerCardUsedHook((state, user, card) => {
     if (a.length > 0) owner.hand.push(...a)
     if (b.length > 0) user.hand.push(...b)
     addLog(state, `【萦香】${cardFullName(card)}被使用：【${getGeneralName(owner)}】摸${a.length}张，【${getGeneralName(user)}】摸${b.length}张`)
+}
+registerCardUsedHook((state, user, card) => {
+    noteYingxiangUsed(state, user, card)
+})
+// 萦香牌作为响应牌（闪 / 桃 / 无懈等）被使用也要触发摸牌；响应杀由 handleSlashUse 结算后统一通知，跳过避免重复。
+registerResponseCardUseHook((state, user, card) => {
+    if (isSlashLikeCard(card)) return
+    noteYingxiangUsed(state, user, card)
 })
 
 /** 萦香：「萦香」不因使用而失去，你发动一次【清绝】（每轮限一次）

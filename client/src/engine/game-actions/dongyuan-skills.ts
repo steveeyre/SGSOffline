@@ -170,7 +170,8 @@ registerDamageAftershock('afterDamageSettled', 260, ({ state, target, amount, da
         .filter(({ g }) => g.alive)
         .map(({ idx }) => idx)
     if (candidates.length === 0) return
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {

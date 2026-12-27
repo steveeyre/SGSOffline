@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c0bca9db30637ea3c99cbb79ea7c57c9ffa8e9fff2bcb7d1604854ac14852eef",
+  "sourceHash": "32029807f9983fbfd2d6f3c07efa618f444a3a595218aa1a3fe3f2f5c1c42692",
   "group": {
     "id": "zhuzhi_sp",
     "name": "SP朱治",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "262be32296335e824d3e7194024e09f5a7310e08295c25f4d341c2d893d494b7",
+      "sourceHash": "dce9c38765d136edfb266776b0bf67764a4633a7142677e8f5d0aadcaf0340a1",
       "general": {
         "id": "zhuzhi_sp",
         "name": "SP朱治",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 6,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -91,6 +91,10 @@
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -98,7 +102,7 @@
         {
           "id": "zhuzhi_sp_fengzhi",
           "name": "奉贽",
-          "description": "回合内每名角色限一次，当一名其他角色手牌数增加时，你选择一项：1.令其交给你一张牌；2.令其弃置两张牌",
+          "description": "你的回合内每名角色限一次，当一名其他角色手牌数增加时，你选择一项：1.令其交给你一张牌；2.令其弃置两张牌",
           "type": "passive",
           "trigger": "on_draw_cards",
           "commanderOnly": false,
@@ -109,7 +113,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -146,7 +150,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-hand.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
@@ -159,7 +163,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -186,7 +190,11 @@
           },
           {
             "file": "checks/engine/_checks-brawl-hand.ts",
-            "count": 3
+            "count": 4
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -300,7 +308,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 6,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -342,6 +350,10 @@
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -359,7 +371,7 @@
           "trigger": "on_draw_cards",
           "commanderOnly": false,
           "descriptions": [
-            "回合内每名角色限一次，当一名其他角色手牌数增加时，你选择一项：1.令其交给你一张牌；2.令其弃置两张牌"
+            "你的回合内每名角色限一次，当一名其他角色手牌数增加时，你选择一项：1.令其交给你一张牌；2.令其弃置两张牌"
           ],
           "owners": [
             {
@@ -372,7 +384,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -409,7 +421,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-hand.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
@@ -509,20 +521,6 @@
   ],
   "advancedItems": [
     {
-      "id": "adv-1",
-      "kind": "发动时机",
-      "skill": "安国",
-      "text": "「安国」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "安国",
-      "text": "「安国」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
-    },
-    {
       "id": "adv-3",
       "kind": "给牌目标",
       "skill": "奉贽",
@@ -537,12 +535,51 @@
       "status": "pending"
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
+  "guides": [
+    {
+      "title": "10月24日界司马 孙资刘放 朱治 司马朗特惠（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/news/20171020_9612_5318",
+      "rules": [
+        "安国：出牌阶段限一次，你可以选择一名角色，令其获得其装备区的所有牌，然后若其攻击范围内的角色数小于获取之前的，你摸一张牌。",
+        "发动时机：安国为出牌阶段主动技，两种用法：一是对敌人使用，令其防具、+1马回手，削弱回合外防御，帮助队友集火；二是对队友使用，武器牌和-1马回手不影响其回合外防御，相当于自己额外摸一张牌。",
+        "补牌分配：仅当回手装备后攻击范围内角色数减少才摸一张牌；针对攻击范围相关武将（如大乔）回手武器和-1马可阻止其对应技能并争取过牌，与孙尚香、凌统等装备流队友有良好配合。"
+      ],
+      "covers": [
+        "发动时机·安国",
+        "补牌分配·安国"
+      ]
+    },
+    {
+      "title": "《三国杀移动版》武将解析之朱治（站点：九游）",
+      "source": "https://www.9game.cn/sgs/10330718.html",
+      "rules": [
+        "安国让一名其他角色将装备收回手牌，若攻击范围因此变化则自己摸一张牌；既不消耗自己手牌，也不需要距离，可对任何角色生效。",
+        "破防优先针对嘲讽较高核心的防具与+1马；摸牌用法一般在兵器、-1马被收回后触发；对队友使用时注意站位，防止队友溢出牌后被乐不思蜀压顺。"
+      ],
+      "covers": [
+        "发动时机·安国",
+        "补牌分配·安国"
+      ]
+    }
+  ],
+  "guideRules": [
+    "安国：出牌阶段限一次，你可以选择一名角色，令其获得其装备区的所有牌，然后若其攻击范围内的角色数小于获取之前的，你摸一张牌。",
+    "发动时机：安国为出牌阶段主动技，两种用法：一是对敌人使用，令其防具、+1马回手，削弱回合外防御，帮助队友集火；二是对队友使用，武器牌和-1马回手不影响其回合外防御，相当于自己额外摸一张牌。",
+    "补牌分配：仅当回手装备后攻击范围内角色数减少才摸一张牌；针对攻击范围相关武将（如大乔）回手武器和-1马可阻止其对应技能并争取过牌，与孙尚香、凌统等装备流队友有良好配合。",
+    "安国让一名其他角色将装备收回手牌，若攻击范围因此变化则自己摸一张牌；既不消耗自己手牌，也不需要距离，可对任何角色生效。",
+    "破防优先针对嘲讽较高核心的防具与+1马；摸牌用法一般在兵器、-1马被收回后触发；对队友使用时注意站位，防止队友溢出牌后被乐不思蜀压顺。"
+  ],
+  "guideSources": [
+    {
+      "title": "10月24日界司马 孙资刘放 朱治 司马朗特惠（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/news/20171020_9612_5318"
+    },
+    {
+      "title": "《三国杀移动版》武将解析之朱治（站点：九游）",
+      "source": "https://www.9game.cn/sgs/10330718.html"
+    }
+  ],
   "reviewQuestions": [
-    "「安国」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「安国」补牌后的资源分配：优先给谁、自己留多少防御？",
     "「奉贽」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「奉贽」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
   ],
@@ -582,7 +619,33 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "10月24日界司马 孙资刘放 朱治 司马朗特惠（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/news/20171020_9612_5318",
+        "rules": [
+          "安国：出牌阶段限一次，你可以选择一名角色，令其获得其装备区的所有牌，然后若其攻击范围内的角色数小于获取之前的，你摸一张牌。",
+          "发动时机：安国为出牌阶段主动技，两种用法：一是对敌人使用，令其防具、+1马回手，削弱回合外防御，帮助队友集火；二是对队友使用，武器牌和-1马回手不影响其回合外防御，相当于自己额外摸一张牌。",
+          "补牌分配：仅当回手装备后攻击范围内角色数减少才摸一张牌；针对攻击范围相关武将（如大乔）回手武器和-1马可阻止其对应技能并争取过牌，与孙尚香、凌统等装备流队友有良好配合。"
+        ],
+        "covers": [
+          "发动时机·安国",
+          "补牌分配·安国"
+        ]
+      },
+      {
+        "title": "《三国杀移动版》武将解析之朱治（站点：九游）",
+        "source": "https://www.9game.cn/sgs/10330718.html",
+        "rules": [
+          "安国让一名其他角色将装备收回手牌，若攻击范围因此变化则自己摸一张牌；既不消耗自己手牌，也不需要距离，可对任何角色生效。",
+          "破防优先针对嘲讽较高核心的防具与+1马；摸牌用法一般在兵器、-1马被收回后触发；对队友使用时注意站位，防止队友溢出牌后被乐不思蜀压顺。"
+        ],
+        "covers": [
+          "发动时机·安国",
+          "补牌分配·安国"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

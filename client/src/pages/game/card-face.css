@@ -291,13 +291,14 @@ span.cf-edge-pip { width: auto; height: auto; font-size: 0.88em; line-height: 1;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
-/* ── 窄条信息列：手牌叠压到只露左侧一条时，花色/点数/牌名首字仍可扫读 ──
-   默认不显示，只有 .hand-cards.show-edge 打开时才出现；悬停/选中的牌已展开，不再画窄条 */
+/* ── 窄条信息列：手牌/中央叠牌压到只露左侧一条时，花色/点数/牌名首字仍可扫读 ──
+   默认不显示，只有 .hand-cards.show-edge 打开的牌与中央牌面堆叠里被压住的牌才出现 */
 .cf-edge {
     display: none;
 }
 
-.hand-cards.show-edge .cf-edge {
+.hand-cards.show-edge .cf-edge,
+.center-card-stack .center-stack-card.covered .cf-edge {
     position: absolute;
     left: 0;
     top: 0;

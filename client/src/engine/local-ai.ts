@@ -142,7 +142,7 @@ import {
 } from './ai-respond-branches'
 export type { GeneralView } from './ai-respond-helpers'
 
-import { bestStealSlot, duanliangTargetLegal, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, juzhanForbiddenIndex, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, stealableEquipSlots } from './general-playbook'
+import { bestStealSlot, duanliangTargetLegal, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, stealableEquipSlots } from './general-playbook'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
 
 export const DAMAGE_TRICK_NAMES: string[] = [
@@ -509,7 +509,7 @@ export const SKILL_SCORE: Record<string, number> = {
     jiangqin_jianyi: 10,
     // 乱斗版扩展（十）
     qiaozhou_zhiming: 14, qiaozhou_xingbu: 16,
-    liuyan_tushe: 18, liuyan_limu: 16,
+    liuyan_tuyi: 18, liuyan_limu: 16,
     lvbu_jie_liyu: 18,
     // 竞版调整（界伏完 / 界刘封 / 界貂蝉 / 张郃-竞）
     fuwan_jie_moukui: 14, liufeng_qinling: 14, zhanghe_jing_qiaobian: 16,
@@ -560,7 +560,7 @@ export const SKILL_SCORE: Record<string, number> = {
     zhangyi_sp_dianjun: 16, zhangyi_sp_kangrui: 12,
     // 贵相：把手牌上限对应的阶段改写为出牌阶段（真多刀）；义容每阶段两次的小额收益（§13.1）
     wuxian_zu_guixiang: 14, wuxian_zu_yirong: 10,
-    // 公清：攻击范围 < 3 的来源把伤害调为 1，> 3 反而 +1，是双刃；观微是阶段改写的辅助（§3.2-21）
+    // 公清：攻击范围 < 3 的来源把伤害调为 1，> 3 的来源防止此伤害；观微是阶段改写的辅助（§3.2-21）
     panjun_guanwei: 12, panjun_gongqing: 8,
     // 节命：受伤后让一名角色摸至体力上限（≤5）；驱虎是拼点强拆（§3.2-3）
     xunyu_jieming: 18, xunyu_quhu: 12,
@@ -758,6 +758,7 @@ export const SKILL_SCORE: Record<string, number> = {
     luxun_mou_zhanyan: 22, luxun_mou_junmou: 16,
     // 18：顶档（无双、潜龙多技能解锁）
     caomao_sp_qianlong: 18, lvbu_mou_wushuang: 18,
+    caomao_sp_juetao: 12,
     // 被动技补齐：被动技不报价，但触发次数决定强度；按「触发频率 × 单次收益」分档。
     // 6：几乎不影响战力（开局改写一次限定技、同族手牌上限+1）
     caocao_jie_shuzhi: 6, wuban_zu_muyin: 6,
@@ -1046,6 +1047,10 @@ export const SKILL_SCORE: Record<string, number> = {
     zhangchangpu_yanjiao: 16, zhangchangpu_shenshen: 14,
     masu_mou_chengce: 16, masu_mou_xinzhan: 14,
     huangyueying_mou_lixian: 14, huangyueying_mou_bingcai: 12,
+    zhangte_kuangcheng: 14, zhangte_liangzi: 12, zhangte_shanyuan: 14,
+    pangtong_mou_yinmou: 14, pangtong_mou_hongce: 16,
+    wangyue_shifeng: 14, wangyue_jiandao: 14,
+    wangcan_sanwen: 14, wangcan_qiai: 12, wangcan_denglou: 14,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */

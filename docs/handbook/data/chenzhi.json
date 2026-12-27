@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3d056ac38358a98d1b4e394512df28a6e0339851d4e93d027f75cd6271efc6eb",
+  "sourceHash": "375b21723df05535934b045fd6213942ad379bbdcb1c4410cb84edb6bac36c79",
   "group": {
     "id": "chenzhi",
     "name": "陈祗",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8b06a1f90ff9566143c34d4052a2fb46c44dc00d2c0492ce4adb93914f081338",
+      "sourceHash": "370a7c4cf680885bcbe10795d38c5bfc98fb4c8c598af63d83b6ebe42df859c7",
       "general": {
         "id": "chenzhi",
         "name": "陈祗",
@@ -121,7 +121,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 24,
+        "implRefs": 26,
         "aiRefs": 0,
         "checkRefs": 8,
         "implFiles": [
@@ -132,6 +132,10 @@
           {
             "file": "src/engine/game-actions/five-new-generals-skills.ts",
             "count": 19
+          },
+          {
+            "file": "src/engine/game-state.ts",
+            "count": 2
           },
           {
             "file": "src/engine/general-archetypes.ts",

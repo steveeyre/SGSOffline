@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f37ea292e1e68840244926009ab651e831325074694ac826e9ebf1d191f6d347",
+  "sourceHash": "9409d3ea60b9fc326b7733e2a4634e31a0e15b511ad6673fccfa519f1726a045",
   "id": "control-disrupt",
   "title": "控制与拆牌",
   "summary": "拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。",
@@ -808,9 +808,14 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_shen",
@@ -1016,6 +1021,11 @@
       "id": "wangbi",
       "name": "王必",
       "file": "wangbi"
+    },
+    {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
     },
     {
       "id": "wangchang_zu",
@@ -1458,6 +1468,11 @@
       "file": "zhangrang_xing"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxingcai",
       "name": "张星彩",
       "file": "zhangxingcai"
@@ -1812,7 +1827,8 @@
     "menghuo_sp",
     "pangde",
     "panghong",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_shen",
     "panjun",
     "peixiu",
@@ -1854,6 +1870,7 @@
     "tianfeng",
     "tianfeng_shi",
     "wangbi",
+    "wangcan",
     "wangchang_zu",
     "wangji",
     "wangjun_shan",
@@ -1942,6 +1959,7 @@
     "zhangliao_shen",
     "zhangmancheng",
     "zhangrang_xing",
+    "zhangte",
     "zhangxingcai",
     "zhangxiu",
     "zhangxiu_mou",

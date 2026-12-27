@@ -38,6 +38,7 @@ import { maybeShenpeiBeizhan } from './game-actions/shenpei-skills'
 import { maybeChenqunShiDingpinTurnEnd } from './game-actions/sunquan-zhi-skills'
 import { maybeGuojiaSpXianmouTurnEnd } from './game-actions/guojia-sp-skills'
 import { maybeChentaiChenyongEnd } from './game-actions/chentai-skills'
+import { maybePangtongMouYinmouTurnEnd } from './game-actions/pangtong-mou-skills'
 import { maybeDongyuanChengenTurnEnd } from './game-actions/dongyuan-skills'
 import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhiEnd } from './game-actions/jiaxu-sp-skills'
 import { maybeLvbosheQingjunEnd } from './game-actions/lvboshe-skills'
@@ -210,6 +211,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeGuoyiEnd(state, general)
     // 先谋（SP郭嘉）：一名角色的回合结束时，若其本回合失去过牌，按转换技形态发动
     maybeGuojiaSpXianmouTurnEnd(state)
+    // 寅谋（谋庞统）：一名角色的回合结束时，若失去的手牌数不小于其当前手牌数
+    maybePangtongMouYinmouTurnEnd(state)
     // 沉勇（陈泰）：结束阶段按本回合使用牌的类别数摸牌
     maybeChentaiChenyongEnd(state, general)
     // 承恩（董予安）：每回合结束时，若当前回合角色手牌数不大于董予安，可与一名角色拼点
@@ -605,7 +608,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         }
     }
 
-    // 醇醪（程普）：结束阶段将任意张【杀】置于武将牌上
+    // 醇醪（程普）：结束阶段将若干张【杀】置于武将牌上
     // 界程普的醇醪改为“弃置时收集”，此处不再询问
     if (hasSkillById(general, 'chengpu_chunlao')
         && !hasSkillById(general, 'chengpu_jie_chunlao')
@@ -618,8 +621,9 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 context: {
                     skillId: 'chengpu_chunlao',
                     skillName: '醇醪',
-                    description: '将任意张【杀】置于武将牌上，称为“醇”',
+                    description: '将若干张【杀】置于武将牌上，称为“醇”（至少一张）',
                     count: chunlaoSlashes.length,
+                    minCount: 1,
                     mode: 'pile',
                     candidateCardIds: chunlaoSlashes.map(c => c.id),
                     endPhase: true,

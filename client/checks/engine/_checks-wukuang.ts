@@ -6,7 +6,7 @@
  *
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-wukuang.ts
  */
-import { BasicCardName, CardCategory, CardSuit, EquipSlot, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, finishChecks } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dispatchCardUse, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
@@ -15,10 +15,14 @@ import {
     maybeTongshangRoundStart, maybeYuanlvTurnEnd,
 } from '../../src/engine/game-actions/wukuang-skills'
 import { ZUODING_SP } from '../../src/engine/game-actions/zhongyao-sp-skills'
+import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { toClientView } from '../../src/engine/game-state'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
-import { markCentralCard } from '../../src/engine/game-actions/base'
+import { currentPhaseKey, markCentralCard } from '../../src/engine/game-actions/base'
+import { reorderGeneralHand } from '../../src/engine/hand-order'
 import { listPlayOptions } from '../../src/engine/local-ai'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
+import { cardUseInfo } from '../../src/engine/legal-actions'
 
 console.log('[吴匡 / 势诸葛亮 / 向宠]')
 
@@ -41,7 +45,7 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
 }
 
 {
-    // ── 联诛：调整至 5 张，中间那张记为「最中间的牌」；本回合不能再调整 ──
+    // ── 联诛：1/3/5 各限一次（同回合可继续用其它档），并记下本回合无法整理手牌 ──
     const s = build(['wukuang', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3501)
     s.pendingResponseQueue = []
     const wk = s.generals[3]
@@ -65,9 +69,141 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
     handleRespond(s, wk.playerId, { cardIds: ['lz-6', 'lz-7'] } as any)
     check('联诛：手牌调整到 5 张', wk.hand.length === 5, wk.hand.map(c => c.id))
     check('联诛：最中间的牌 = 第 3 张', wk.wukuangMiddleId === wk.hand[2]?.id, wk.wukuangMiddleId)
-    check('联诛：本回合记录生效', typeof wk.wukuangTurn === 'number', wk.wukuangTurn)
-    const again = handleUseSkill(s, wk.playerId, { skillId: LIANZHU } as any) as any
-    check('联诛：本回合不能再调整手牌', !!again?.error, again?.error)
+    check('联诛：本回合记录生效', typeof wk.wukuangTurn === 'number' && wk.wukuangTurn === (s.turnSerial ?? 0), wk.wukuangTurn)
+    check('联诛：客户端视图标记本回合无法整理手牌',
+        toClientView(s, HUMAN_PLAYER_ID).generals[3]?.wukuangNoArrange === true,
+        toClientView(s, HUMAN_PLAYER_ID).generals[3]?.wukuangNoArrange)
+    const blockedOrder = wk.hand.map(c => c.id).slice().reverse()
+    const blockedReorder = reorderGeneralHand(s, 3, blockedOrder)
+    check('联诛：本回合引擎拒绝整理手牌',
+        !!blockedReorder && 'error' in blockedReorder
+        && wk.hand.map(c => c.id).join(',') !== blockedOrder.join(','),
+        blockedReorder)
+    // 已用过 5 后仍可继续发动，但选项里不再出现 5
+    handleUseSkill(s, wk.playerId, { skillId: LIANZHU } as any)
+    const nextOptions = ((s.pendingResponseQueue[0]?.context as any)?.options ?? []).map((o: any) => o.action)
+    check('联诛：同回合继续发动只列出未用档位', nextOptions.join(',') === '1,3', nextOptions)
+    // 同档位重复选择被忽略，手牌和已用档位都不变
+    handleRespond(s, wk.playerId, { action: '5' } as any)
+    check('联诛：同档位重复选择被忽略',
+        wk.hand.length === 5 && (wk.wukuangUsed ?? []).filter(n => n === 5).length === 1,
+        { hand: wk.hand.length, used: wk.wukuangUsed })
+    // 继续用 3
+    handleUseSkill(s, wk.playerId, { skillId: LIANZHU } as any)
+    handleRespond(s, wk.playerId, { action: '3' } as any)
+    handleRespond(s, wk.playerId, { cardIds: ['lz-4', 'lz-5'] } as any)
+    check('联诛：同回合可继续调整到 3 张', wk.hand.length === 3
+        && wk.wukuangMiddleId === wk.hand[1]?.id, { hand: wk.hand.length, middle: wk.wukuangMiddleId })
+    // 最后用 1
+    handleUseSkill(s, wk.playerId, { skillId: LIANZHU } as any)
+    handleRespond(s, wk.playerId, { action: '1' } as any)
+    handleRespond(s, wk.playerId, { cardIds: wk.hand.slice(1).map(c => c.id) } as any)
+    check('联诛：同回合可继续调整到 1 张', wk.hand.length === 1
+        && wk.wukuangMiddleId === wk.hand[0]?.id, { hand: wk.hand.length, middle: wk.wukuangMiddleId })
+    const allUsed = handleUseSkill(s, wk.playerId, { skillId: LIANZHU } as any) as any
+    check('联诛：同一出牌阶段三个档位用尽后不能再发动', !!allUsed?.error, allUsed?.error)
+    // 换回合（新出牌阶段）：三个档位重置，且「无法整理手牌」解除
+    wk.hand.push(
+        card('lz-8', BasicCardName.ATTACK, CardSuit.HEART, 8),
+        card('lz-9', BasicCardName.ATTACK, CardSuit.CLUB, 9),
+    )
+    s.turnSerial = (s.turnSerial ?? 0) + 1
+    s.pendingResponseQueue = []
+    check('联诛：换回合后客户端不再禁止整理手牌',
+        toClientView(s, HUMAN_PLAYER_ID).generals[3]?.wukuangNoArrange === false,
+        toClientView(s, HUMAN_PLAYER_ID).generals[3]?.wukuangNoArrange)
+    const badOrder = reorderGeneralHand(s, 3, [wk.hand[0].id])
+    check('整理手牌：不完整的牌 id 列表被拒', !!badOrder && 'error' in badOrder, badOrder)
+    const beforeOrder = wk.hand.map(c => c.id)
+    const reverseOrder = beforeOrder.slice().reverse()
+    const okOrder = reorderGeneralHand(s, 3, reverseOrder)
+    check('整理手牌：新顺序写回引擎',
+        !okOrder && wk.hand.map(c => c.id).join(',') === reverseOrder.join(','),
+        { before: beforeOrder, after: wk.hand.map(c => c.id) })
+    const resetUse = handleUseSkill(s, wk.playerId, { skillId: LIANZHU } as any)
+    check('联诛：换回合后重新可发动（限次重置）',
+        !resetUse && ((s.pendingResponseQueue[0]?.context as any)?.options ?? []).length === 3,
+        s.pendingResponseQueue[0]?.context)
+    handleRespond(s, wk.playerId, { action: '3' } as any)
+    check('联诛：整理手牌后「最中间的牌」按引擎新顺序取',
+        wk.wukuangMiddleId === reverseOrder[1], { middle: wk.wukuangMiddleId, order: reverseOrder })
+}
+
+{
+    // ── 联诛：「最中间的牌」无距离与次数限制只在本回合有效 ──
+    const s = build(['wukuang', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3513)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 30
+    const wk = s.generals[3]
+    const far = s.generals[0]
+    const slash = card('wkmid-1', BasicCardName.ATTACK, CardSuit.SPADE, 9)
+    wk.hand = [slash]
+    wk.wukuangTurn = 30
+    wk.wukuangMiddleId = slash.id
+    const ok = dispatchCardUse(s, wk, slash, 0, [far]) as any
+    check('联诛：本回合最中间的牌无距离限制', !ok?.error, ok?.error)
+    s.pendingResponseQueue = []
+    const oldSlash = card('wkmid-2', BasicCardName.ATTACK, CardSuit.SPADE, 10)
+    wk.hand = [oldSlash]
+    s.turnSerial = 31
+    wk.wukuangTurn = 30
+    wk.wukuangMiddleId = oldSlash.id
+    const expired = dispatchCardUse(s, wk, oldSlash, 0, [far]) as any
+    check('联诛：最中间的牌无距离限制只在本回合', !!expired?.error, expired?.error)
+}
+
+{
+    // ── 联诛：最中间的【杀】不受次数与距离限制（已出过一张【杀】后仍可用） ──
+    const s = build(['wukuang', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3514)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 32
+    const wk = s.generals[3]
+    const far = s.generals[0]
+    const mid = card('wkq-mid', BasicCardName.ATTACK, CardSuit.SPADE, 9)
+    const other = card('wkq-other', BasicCardName.ATTACK, CardSuit.CLUB, 10)
+    wk.hand = [other, mid]
+    wk.wukuangTurn = 32
+    wk.wukuangMiddleId = mid.id
+    s.attackUsedThisTurn = 1
+    const info = cardUseInfo(s, HUMAN_PLAYER_ID, mid.id)
+    check('联诛：已出过【杀】后，最中间的【杀】仍可用并包含范围外目标',
+        info.usable && info.targets.includes(s.generals.indexOf(far)), JSON.stringify(info))
+    const ok = dispatchCardUse(s, wk, mid, 1, [far]) as any
+    check('联诛：最中间的【杀】不受每回合次数限制', !ok?.error, ok?.error)
+    check('联诛：最中间的【杀】不占本回合次数', s.attackUsedThisTurn === 1, s.attackUsedThisTurn)
+
+    s.pendingResponseQueue = []
+    const bad = dispatchCardUse(s, wk, other, 0, [far]) as any
+    check('联诛：非最中间的【杀】仍受每回合次数限制',
+        !!bad?.error && bad.error.includes('每回合最多使用'), bad?.error)
+
+    // 最中间的牌为顺手牵羊 / 兵粮寸断时同样无距离限制
+    const trickCases = [
+        ['wkq-steal', TrickCardName.STEAL, '顺手牵羊', false],
+        ['wkq-supply', TrickCardName.SUPPLY_SHORTAGE, '兵粮寸断', true],
+    ] as const
+    for (const [ci, [id, name, label, delayed]] of trickCases.entries()) {
+        const s2 = build(['wukuang', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3515 + ci)
+        s2.pendingResponseQueue = []
+        s2.turnPhase = TurnPhase.ACTION
+        s2.turnSerial = 33
+        const wk2 = s2.generals[3]
+        const far2 = s2.generals[0]
+        const trick = card(id, name, CardSuit.SPADE, 3, CardCategory.TRICK,
+            delayed ? { trickType: 'delayed' } : {})
+        wk2.hand = [trick]
+        far2.hand = [card(`${id}-far`, BasicCardName.ATTACK, CardSuit.HEART, 5)]
+        wk2.wukuangTurn = 33
+        wk2.wukuangMiddleId = trick.id
+        const trickInfo = cardUseInfo(s2, HUMAN_PLAYER_ID, trick.id)
+        check(`联诛：最中间的【${label}】忽略距离限制`,
+            trickInfo.usable && trickInfo.targets.includes(s2.generals.indexOf(far2)), JSON.stringify(trickInfo))
+        const trickOk = dispatchCardUse(s2, wk2, trick, 0, [far2]) as any
+        check(`联诛：最中间的【${label}】可对距离外目标结算`,
+            !trickOk?.error, trickOk?.error)
+    }
 }
 
 {
@@ -238,6 +374,12 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
             { action: '3', label: '调整至3张' },
             { action: '5', label: '调整至5张' },
         ], {}) === '3')
+    // 同一出牌阶段已用过 5：手牌 2 张时仍可报价，由引擎只给未用档（3）
+    ai.wukuangUsedPhaseKey = currentPhaseKey(s)
+    ai.wukuangUsed = [5]
+    const ljMore = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+    check('联诛（AI）同阶段已用 5 后手牌 2 张仍可再报价',
+        ljMore.some((k) => k.includes('wukuang_lianzhu')), ljMore)
     // 手牌已 5 张：所有档都不比自己大 ⇒ 只该放弃，否则是白丢牌
     ai.hand = Array.from({ length: 5 }, (_, i) => card(`ljx${i}`, 'slash', CardSuit.CLUB, 3 + i))
     const ljNo = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)

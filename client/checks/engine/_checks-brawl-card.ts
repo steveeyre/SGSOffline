@@ -52,6 +52,42 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     s.generals[0].alive = true
     check('分钗：尚未成为过技能目标 ⇒ 判定牌视为黑桃',
         extraJudgeSuit(s, xu, black as never) === CardSuit.SPADE)
+
+    // 同性目标不记为「首次成为你技能目标的异性角色」
+    const s2 = build(['xuncan_zu', 'sunshangxiang', 'huatuo'], ['caocao', 'machao', 'lvmeng_jie'], 42)
+    const xu2 = s2.generals[3]
+    s2.activeGeneralIndex = 3
+    s2.turnPhase = TurnPhase.ACTION
+    s2.turnSerial = 42
+    s2.pendingResponseQueue = []
+    const maleTarget = s2.generals.find(g => g.generalId === 'caocao')!
+    const maleIdx = s2.generals.indexOf(maleTarget)
+    s2.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: 3,
+        context: { skillId: 'xuncan_zu_fushen_target', candidateIndices: [maleIdx] },
+    } as any)
+    handleRespond(s2, xu2.playerId, { targetIndex: maleIdx } as any)
+    check('分钗：熨身选择同性目标不记录首个异性目标',
+        xu2.fenchaiSeen !== true, `seen=${xu2.fenchaiSeen} first=${xu2.fenchaiFirst}`)
+
+    const s3 = build(['xuncan_zu', 'sunshangxiang', 'huatuo'], ['diaochan', 'machao', 'lvmeng_jie'], 43)
+    const xu3 = s3.generals[3]
+    s3.activeGeneralIndex = 3
+    s3.turnPhase = TurnPhase.ACTION
+    s3.turnSerial = 43
+    s3.pendingResponseQueue = []
+    const femaleTarget = s3.generals.find(g => g.generalId === 'diaochan')!
+    const femaleIdx = s3.generals.indexOf(femaleTarget)
+    s3.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: 3,
+        context: { skillId: 'xuncan_zu_fushen_target', candidateIndices: [femaleIdx] },
+    } as any)
+    handleRespond(s3, xu3.playerId, { targetIndex: femaleIdx } as any)
+    check('分钗：熨身选择异性目标记录首个异性目标',
+        xu3.fenchaiSeen === true && xu3.fenchaiFirst === femaleIdx,
+        `seen=${xu3.fenchaiSeen} first=${xu3.fenchaiFirst} target=${femaleIdx}`)
 }
 
 // 自矜（谋诸葛瑾）：使用非伤害牌后，弃哪张牌由本人选，不是引擎按价值代弃
@@ -987,6 +1023,123 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     hq.judgeZone = [card('qz-ju-1', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6, CardCategory.TRICK, { trickType: 'delayed' })] as never
     syncCardState(s)
     check('绮胄：牌进入判定区后也询问发动', !!findPending(s, 'heqi_shi_qizhou'), queue(s))
+}
+
+// 继锋（霍弋）：主动按钮入口与锁定拦截一致——【杀】当唯一牌名，或唯一牌名当【无中生有】
+{
+    const mk = (names: string[], handCard: Card) => {
+        const s = build(['huoyi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 761)
+        s.activeGeneralIndex = 3
+        s.turnPhase = TurnPhase.ACTION
+        s.turnSerial = 61
+        s.pendingResponseQueue = []
+        s.log = []
+        s.deck = [
+            card('hy-d1', BasicCardName.DODGE, CardSuit.HEART, 3, CardCategory.BASIC),
+            card('hy-d2', BasicCardName.DODGE, CardSuit.HEART, 4, CardCategory.BASIC),
+        ] as never
+        const hy = s.generals[3]
+        hy.huoyiLastNames = names
+        hy.hand = [handCard] as never
+        syncCardState(s)
+        return { s, hy }
+    }
+    // 【杀】当唯一需要使用的牌（两次记录为闪/无中生有，出牌阶段唯一需要的是无中生有）
+    {
+        const { s, hy } = mk([BasicCardName.DODGE, TrickCardName.DRAW_TWO],
+            card('hy-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7, CardCategory.BASIC))
+        const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huoyi_jifeng', cardIds: ['hy-slash'], targetIndices: [] } as any)
+        check('继锋：点技能按钮可用【杀】当唯一牌名【无中生有】并进入结算',
+            !(res && 'error' in (res as any))
+                && !hy.hand.some((c: any) => c.id === 'hy-slash')
+                && s.log.some((l: any) => String(l.text ?? l).includes('继锋') && String(l.text ?? l).includes('无中生有')),
+            { res: res ?? null, hand: hy.hand.map((c: any) => c.id), log: s.log.slice(-3) })
+    }
+    // 唯一牌名当【无中生有】
+    {
+        const { s, hy } = mk([BasicCardName.DODGE, TrickCardName.DISMANTLE],
+            card('hy-dismantle', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: TrickType.INSTANT }))
+        const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huoyi_jifeng', cardIds: ['hy-dismantle'], targetIndices: [] } as any)
+        check('继锋：点技能按钮可将唯一牌名【过河拆桥】当【无中生有】使用',
+            !(res && 'error' in (res as any))
+                && !hy.hand.some((c: any) => c.id === 'hy-dismantle')
+                && s.log.some((l: any) => String(l.text ?? l).includes('继锋') && String(l.text ?? l).includes('无中生有')),
+            { res: res ?? null, hand: hy.hand.map((c: any) => c.id), log: s.log.slice(-3) })
+    }
+    // 不满足唯一牌名时明确报错、不消耗手牌
+    {
+        const { s, hy } = mk([BasicCardName.DODGE, BasicCardName.DODGE],
+            card('hy-slash2', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC))
+        const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huoyi_jifeng', cardIds: ['hy-slash2'], targetIndices: [] } as any)
+        check('继锋：没有唯一需要使用的牌名时拒绝发动且不消耗牌',
+            !!res && 'error' in (res as any) && hy.hand.length === 1 && hy.hand[0].id === 'hy-slash2',
+            { res: res ?? null, hand: hy.hand.map((c: any) => c.id) })
+    }
+}
+
+// 竭御（霍峻）：主动按钮入口与锁定转化一致——无目标当【无中生有】，选其他角色当【杀】
+{
+    const mkHj = (targetIndices: number[], budget = 1) => {
+        const s = build(['huojun', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 762)
+        s.activeGeneralIndex = 3
+        s.turnPhase = TurnPhase.ACTION
+        s.turnSerial = 62
+        s.pendingResponseQueue = []
+        s.log = []
+        s.deck = [
+            card('hj-d1', BasicCardName.DODGE, CardSuit.HEART, 3, CardCategory.BASIC),
+            card('hj-d2', BasicCardName.DODGE, CardSuit.HEART, 4, CardCategory.BASIC),
+        ] as never
+        const hj = s.generals[3]
+        hj.huojunJieyuValue = budget
+        hj.hand = [card('hj-src', BasicCardName.DODGE, CardSuit.HEART, 7, CardCategory.BASIC)] as never
+        s.generals[4].hand = [card('hj-tgt', BasicCardName.DODGE, CardSuit.SPADE, 2, CardCategory.BASIC)] as never
+        syncCardState(s)
+        return { s, hj, targetIndices }
+    }
+    {
+        const { s, hj, targetIndices } = mkHj([])
+        const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huojun_jieyu', cardIds: ['hj-src'], targetIndices } as any)
+        check('竭御：点技能按钮不选目标时可将手牌当【无中生有】使用',
+            !(res && 'error' in (res as any))
+                && !hj.hand.some((c: any) => c.id === 'hj-src')
+                && s.log.some((l: any) => String(l.text ?? l).includes('竭御') && String(l.text ?? l).includes('无中生有')),
+            { res: res ?? null, hand: hj.hand.map((c: any) => c.id), log: s.log.slice(-3) })
+    }
+    {
+        const { s, hj, targetIndices } = mkHj([4])
+        const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huojun_jieyu', cardIds: ['hj-src'], targetIndices } as any)
+        check('竭御：点技能按钮选择其他角色时可将手牌当【杀】使用',
+            !(res && 'error' in (res as any))
+                && !hj.hand.some((c: any) => c.id === 'hj-src')
+                && s.log.some((l: any) => String(l.text ?? l).includes('竭御') && String(l.text ?? l).includes('杀')),
+            { res: res ?? null, hand: hj.hand.map((c: any) => c.id), log: s.log.slice(-3) })
+    }
+    {
+        const { s, hj, targetIndices } = mkHj([4], 0.5)
+        const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huojun_jieyu', cardIds: ['hj-src'], targetIndices } as any)
+        check('竭御：本轮次数不足时拒绝发动且不消耗手牌',
+            !!res && 'error' in (res as any) && hj.hand.length === 1 && hj.hand[0].id === 'hj-src',
+            { res: res ?? null, hand: hj.hand.map((c: any) => c.id) })
+    }
+}
+
+// 火计（界卧龙诸葛）：主动按钮入口不应落到「未知技能」
+{
+    const s = build(['wolong_jie', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 763)
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 63
+    s.pendingResponseQueue = []
+    s.log = []
+    const wl = s.generals[3]
+    wl.hand = [card('wl-red', BasicCardName.PEACH, CardSuit.HEART, 7, CardCategory.BASIC)] as never
+    s.generals[4].hand = [card('wl-tgt', BasicCardName.DODGE, CardSuit.SPADE, 2, CardCategory.BASIC)] as never
+    syncCardState(s)
+    const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'wolong_jie_huoji', cardIds: ['wl-red'], targetIndices: [4] } as any)
+    check('火计：界卧龙诸葛点技能按钮可用红色手牌当【火攻】使用',
+        !(res && 'error' in (res as any)) && !wl.hand.some((c: any) => c.id === 'wl-red'),
+        { res: res ?? null, hand: wl.hand.map((c: any) => c.id) })
 }
 
 finishChecks('乱斗池机制断言：用牌目标响应与牌堆装备')

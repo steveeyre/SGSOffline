@@ -77,7 +77,7 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
         [ResponseType.SKILL_TIANXIANG_OPTION]: `${whoName}：天香 — 选择后续效果`,
         [ResponseType.SKILL_KUANGGU_CHOICE]: `${whoName}：狂骨 — 回复体力或摸牌`,
         [ResponseType.SKILL_QIMOU_HP]: `${whoName}：奇谋 — 选择失去的体力数`,
-        [ResponseType.SKILL_QIANLONG_JUE]: `${whoName}：潜龙 — 选择失去的“决”数`,
+        [ResponseType.SKILL_QIANLONG_JUE]: `${whoName}：决讨 — 选择失去的“决”数`,
         [ResponseType.SKILL_LIULI_REDIRECT]: `${whoName}：流离 — 选择杀的转移目标`,
         [ResponseType.SKILL_YINGHUN_DISCARD]: `${whoName}：英魂 — 弃${ctx.discardCount ?? 1}张牌（手牌/装备）`,
         [ResponseType.SKILL_LEIJI_TARGET]: `${whoName}：雷击 — 选择令哪名角色判定（可放弃）`,

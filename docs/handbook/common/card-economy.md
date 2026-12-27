@@ -3,7 +3,7 @@ schema: 3
 id: card-economy
 title: 过牌与牌差
 status: auto-draft
-sourceHash: 553c62d35ef5b814531b02d4b6cfda5ad02833cf217ec66da7b0f63da564e3d3
+sourceHash: 34584577334c15dc639147c80285b823aab10212af3380abd90bfdb6ecacbead
 ---
 
 # 通用操作逻辑：过牌与牌差
@@ -114,7 +114,8 @@ sourceHash: 553c62d35ef5b814531b02d4b6cfda5ad02833cf217ec66da7b0f63da564e3d3
 - [孟达（mengda）](../generals/mengda.md)
 - [孟获（menghuo）](../generals/menghuo.md)
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
 - [彭羕（pengyang）](../generals/pengyang.md)
@@ -139,6 +140,7 @@ sourceHash: 553c62d35ef5b814531b02d4b6cfda5ad02833cf217ec66da7b0f63da564e3d3
 - [孙翊（sunyi）](../generals/sunyi.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [王必（wangbi）](../generals/wangbi.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [族王广（wangguang_zu）](../generals/wangguang_zu.md)
 - [族王浑（wanghun_zu）](../generals/wanghun_zu.md)
@@ -188,6 +190,7 @@ sourceHash: 553c62d35ef5b814531b02d4b6cfda5ad02833cf217ec66da7b0f63da564e3d3
 - [闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)
 - [张嶷（zhangni）](../generals/zhangni.md)
 - [张让（zhangrang）](../generals/zhangrang.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [界张昭张纮（zhangzhaozhanghong_jie）](../generals/zhangzhaozhanghong_jie.md)
 - [张芝（zhangzhi）](../generals/zhangzhi.md)

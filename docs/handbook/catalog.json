@@ -139,23 +139,6 @@
     "generated": true
   },
   {
-    "id": "xuncai_zu",
-    "name": "族荀采",
-    "groupId": "xuncai_zu",
-    "archetype": "直伤 / 技能直伤",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 4,
-    "reviewScore": 23,
-    "reviewReasons": [
-      "变体（族）",
-      "无检查引用：点盏",
-      "无检查引用：还阴"
-    ],
-    "generated": true
-  },
-  {
     "id": "yuanshu_mou",
     "name": "谋袁术",
     "groupId": "yuanshu_mou",
@@ -272,6 +255,22 @@
     "generated": true
   },
   {
+    "id": "xuncai_zu",
+    "name": "族荀采",
+    "groupId": "xuncai_zu",
+    "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 4,
+    "reviewScore": 20,
+    "reviewReasons": [
+      "变体（族）",
+      "无检查引用：还阴"
+    ],
+    "generated": true
+  },
+  {
     "id": "zhangyu",
     "name": "张裕",
     "groupId": "zhangyu",
@@ -302,6 +301,23 @@
     "reviewScore": 19,
     "reviewReasons": [
       "变体（界）",
+      "主公技模式差异"
+    ],
+    "generated": true
+  },
+  {
+    "id": "caomao_sp",
+    "name": "SP曹髦",
+    "groupId": "caomao_sp",
+    "archetype": "辅助 / 进攻辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 19,
+    "reviewReasons": [
+      "变体（SP）",
+      "长文本技能：潜龙",
       "主公技模式差异"
     ],
     "generated": true
@@ -494,23 +510,6 @@
     "generated": true
   },
   {
-    "id": "caomao_sp",
-    "name": "SP曹髦",
-    "groupId": "caomao_sp",
-    "archetype": "辅助 / 进攻辅助",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 2,
-    "reviewScore": 17,
-    "reviewReasons": [
-      "变体（SP）",
-      "长文本技能：潜龙",
-      "主公技模式差异"
-    ],
-    "generated": true
-  },
-  {
     "id": "chentai_zu",
     "name": "族陈泰",
     "groupId": "chentai_zu",
@@ -590,23 +589,6 @@
     "reviewReasons": [
       "变体（界）",
       "主公技模式差异"
-    ],
-    "generated": true
-  },
-  {
-    "id": "xunchen_zu",
-    "name": "族荀谌",
-    "groupId": "xunchen_zu",
-    "archetype": "控制 / 减少手牌",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 3,
-    "reviewScore": 17,
-    "reviewReasons": [
-      "变体（族）",
-      "无检查引用：三恇",
-      "无检查引用：卑势"
     ],
     "generated": true
   },
@@ -1405,6 +1387,22 @@
     "generated": true
   },
   {
+    "id": "xunchen_zu",
+    "name": "族荀谌",
+    "groupId": "xunchen_zu",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（族）",
+      "无检查引用：卑势"
+    ],
+    "generated": true
+  },
+  {
     "id": "zhuran_mou",
     "name": "谋朱然",
     "groupId": "zhuran_mou",
@@ -1654,6 +1652,23 @@
     "reviewReasons": [
       "变体（谋）",
       "长文本技能：呈策"
+    ],
+    "generated": true
+  },
+  {
+    "id": "pangtong_mou",
+    "name": "谋庞统",
+    "groupId": "pangtong_mou",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 13,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：寅谋",
+      "长文本技能：宏策"
     ],
     "generated": true
   },
@@ -2078,6 +2093,19 @@
     "generated": true
   },
   {
+    "id": "wangcan",
+    "name": "王粲",
+    "groupId": "wangcan",
+    "archetype": "辅助 / 条件补牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
     "id": "wangrong",
     "name": "王荣",
     "groupId": "wangrong",
@@ -2136,6 +2164,21 @@
     "reviewReasons": [
       "变体（神）",
       "无检查引用：止啼"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhangte",
+    "name": "张特",
+    "groupId": "zhangte",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 12,
+    "reviewReasons": [
+      "长文本技能：缮垣"
     ],
     "generated": true
   },
@@ -2807,9 +2850,9 @@
     "generated": true
   },
   {
-    "id": "pangtong",
-    "name": "谋庞统",
-    "groupId": "pangtong",
+    "id": "pangtong_jie",
+    "name": "界庞统",
+    "groupId": "pangtong_jie",
     "archetype": "直伤 / 属性传导",
     "pools": [
       "brawl"
@@ -2817,7 +2860,7 @@
     "skillCount": 2,
     "reviewScore": 11,
     "reviewReasons": [
-      "变体（谋）"
+      "变体（界）"
     ],
     "generated": true
   },
@@ -3634,6 +3677,21 @@
       "无检查引用：乘流"
     ],
     "generated": true
+  },
+  {
+    "id": "wangyue",
+    "name": "王越",
+    "groupId": "wangyue",
+    "archetype": "直伤 / 决斗",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 10,
+    "reviewReasons": [
+      "长文本技能：剑道"
+    ],
+    "generated": false
   },
   {
     "id": "weiguan",

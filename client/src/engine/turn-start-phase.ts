@@ -13,7 +13,7 @@ import {
     SeatRole,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { addLog, getActiveGeneral, getAttackRange } from './game-state'
+import { addFx, addLog, getActiveGeneral, getAttackRange } from './game-state'
 import { cardFullName } from './card-utils'
 import { drawCards, ensureDeck } from './deck'
 import { getGeneralName, getSkillDefById } from './generals'
@@ -22,11 +22,8 @@ import { markCentralCard } from './game-actions/base'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { resetSkillUses } from './skill-limit'
 import { findJudgeIntervenor, judgeInterveneSkillName, maybeGuixiang, maybeQinxue, startJudgePhase } from './turn-judge-phase'
-import {
-    maybeChendengFengjiStart, maybeHuanjieQingzheng,
-    resolveDeferredBahu, shouldDeferBahuForGongmou,
-    triggerHuanjieShiGongmou, triggerZhangliaoShenCuxi,
-} from './game-actions/huanjie-skills'
+import { maybeChendengFengjiStart, maybeHuanjieQingzheng, resolveDeferredBahu, shouldDeferBahuForGongmou, triggerHuanjieShiGongmou, triggerZhangliaoShenCuxi } from './game-actions/huanjie-skills'
+import { noteQianlongGain } from './game-actions/caomao-sp-skills'
 import { expireLingrenSkills } from './game-actions/caoying-skills'
 import { clearHongyiMarksOf } from './game-actions/yanghuiyu-hongyi-skills'
 import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian } from './game-actions/wangyuanji-skills'
@@ -295,6 +292,7 @@ export function runTurnStart(state: GameState): void {
         }
         state.turnPhase = TurnPhase.TURN_END
         addLog(state, `【${name}】从背面翻回正面，跳过本回合`)
+        addFx(state, { kind: 'status', actor: state.generals.indexOf(general), statusChange: 'unflip' })
         notifyLordJucaiOnSkip(state, general, 'turn')
         triggerFrontFlipSkills(state, general)
         if (state.pendingResponseQueue.length === 0) advanceAfterTurn(state)
@@ -304,6 +302,8 @@ export function runTurnStart(state: GameState): void {
     addLog(state, `【${name}】回合开始`)
     state.turnPhase = TurnPhase.TURN_START
     state.turnSerial = (state.turnSerial ?? 0) + 1
+    // 神速（SP夏侯渊）：额外回合内使用牌无距离限制（需在 turnSerial 自增之后挂上回合标记）
+    maybeShensuExtraTurnStart(state, general)
     // ── 技能实现：回合开始快照 ──
     // 力激：本回合开始时存活角色数小于 5 时除数改为 4
     state.aliveCountAtTurnStart = state.generals.filter((g) => g.alive).length
@@ -405,7 +405,7 @@ export function runTurnStart(state: GameState): void {
     general.qizhiCount = 0
     general.dufengBonus = 0
     general.cardsUsedThisTurn = 0
-    general.forbiddenTargetIndex = undefined
+    general.forbiddenTargetIndices = undefined
     general.forbiddenTargetTurn = undefined
     general.cannotUseHandTurn = undefined
     general.damageTakenBonusTurn = undefined
@@ -695,6 +695,7 @@ export function runTurnStart(state: GameState): void {
         const bahuDrawn = drawCards(state, 1)
         general.hand.push(...bahuDrawn)
         addLog(state, `【${name}】发动【跋扈】，摸${bahuDrawn.length}张牌`)
+        noteQianlongGain(state, general, bahuDrawn)
     }
 
     // 忿肆（曹髦）：锁定技，准备阶段对一名体力值不小于你的角色造成1点伤害；
@@ -1030,16 +1031,16 @@ export function runTurnStart(state: GameState): void {
         }
     }
 
-    // 返乡（SP孙尚香觉醒技）：场上有“已受伤且被你【良助】令其摸牌”的角色 → 加1体力上限并回复1体力
+    // 返乡（SP孙尚香觉醒技）：场上有“已受伤且被你【良助】令其摸牌”的角色 → 加1体力上限、回复1体力、改吴势力并获得枭姬
     if (hasSkillById(general, 'sp_sunshangxiang_fanxiang') && !general.awakened
         && state.generals.some((g) => g.alive && g.hp < g.maxHp
             && (general.liangzhuHelped ?? []).includes(g.generalId))) {
         general.awakened = true
         general.maxHp += 1
         if (!general.noRecoverUntilKill) general.hp = Math.min(general.hp + 1, general.maxHp)
-        general.lostSkills = [...(general.lostSkills ?? []), 'sp_sunshangxiang_liangzhu']
+        general.kingdomOverride = 'wu'
         general.acquiredSkills.push('sunshangxiang_xiaoji')
-        addLog(state, `【${name}】发动【返乡】觉醒！体力上限+1并回复1点体力，失去【良助】获得【枭姬】`)
+        addLog(state, `【${name}】发动【返乡】觉醒！体力上限+1并回复1点体力，势力变更为“吴”，获得【枭姬】`)
     }
 
     // 绝地（祖茂）：准备阶段，若有“引兵”牌，可（非锁定）选择一项：
@@ -1322,8 +1323,6 @@ export function runTurnStart(state: GameState): void {
     maybeBeizhuSwap(state, general)
     // 宗室（刘表）：回合开始时，可防止本回合造成的伤害、把判定/弃牌阶段改为重铸一张牌
     if (maybeZongshiTurnStart(state, general)) return
-    // 神速（SP夏侯渊）：额外回合内使用牌无距离限制
-    maybeShensuExtraTurnStart(state, general)
     // 理贤（谋黄月英）：已添加三种牌名时，准备阶段可发动
     maybeHuangyueyingMouLixianPrep(state, general)
     if (state.pendingResponseQueue.length > 0) {

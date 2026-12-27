@@ -5,6 +5,7 @@ import { getGeneralById } from '../../../../engine/generals'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { HANDLED_RESPONSE_TYPES } from './handled-types'
 import { generalIdHasSkill } from '../../../../engine/skill-state'
+import { isSlashCard } from '../../../../engine/card-utils'
 import { hintProps } from '../hint-props'
 import { KeyHint } from '../../key-hint'
 /** 从 GamePage 的 action-dock 搬出。 通用响应：出牌/放弃（排除所有专属类型） */
@@ -53,7 +54,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
         const hasLongdan =generalIdHasSkill(rGeneral?.generalId ?? '', 'zhaoyun_longdan')
             || (rGeneral?.acquiredSkills ?? []).includes('zhaoyun_longdan')
         const longdanSlashIds = (hasLongdan ? (rGeneral?.hand ?? []) : [])
-            .filter(c => c.name === BasicCardName.ATTACK)
+            .filter(isSlashCard)
             .map(c => c.id)
         const longdanPick = dock.selectedCardIds.find(id => longdanSlashIds.includes(id))
             ?? longdanSlashIds[0]

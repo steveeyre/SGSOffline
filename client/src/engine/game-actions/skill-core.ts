@@ -9,7 +9,7 @@ import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { addLog, getActiveGeneral, checkGameOver, getAttackRange, maybeChunlaoPickup } from '../game-state'
 import '../deck'
-import { cardDisplayName, cardFullName } from '../card-utils'
+import { cardDisplayName, cardFullName, isSlashCard } from '../card-utils'
 import '../card-name-length'
 import { getGeneralName } from '../generals'
 import type { PendingSkillOption } from '../pending-context'
@@ -338,9 +338,30 @@ export function resolveNegateWindow(state: GameState): void {
 
     state.negateWindow = undefined
     resolveQiongtu(state, nw)
+    const queueChengqiNegateDraw = () => {
+        const ownerIdx = nw.zhongyao_zu_chengqi_negate_drawOwner
+        if (ownerIdx === undefined) return
+        const owner = state.generals[ownerIdx]
+        if (!owner?.alive) return
+        const cands = state.generals
+            .map((g, i) => (g.alive ? i : -1))
+            .filter(i => i >= 0)
+        if (cands.length === 0) return
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: ownerIdx,
+            context: {
+                skillId: 'zhongyao_zu_chengqi_draw', skillName: '承启',
+                description: '此牌牌名字数等于 X：令一名角色摸一张牌',
+                candidateIndices: cands,
+                zhongyao_zu_chengqi_drawAmount: 1,
+            },
+        })
+    }
 
     // ── 延时锦囊判定前的无懈 ──
     if (nw.delayedTrickJudgeContext) {
+        queueChengqiNegateDraw()
         continueDelayedTrickJudge(state, nw.delayedTrickJudgeContext, nw.isCurrentlyNegated)
         return
     }
@@ -386,11 +407,15 @@ export function resolveNegateWindow(state: GameState): void {
     const chained = nw.chainedWindows
     if (chained && chained.length > 0 && !state.negateWindow) {
         const [next, ...rest] = chained
+        if (nw.zhongyao_zu_chengqi_negate_drawOwner !== undefined && next.zhongyao_zu_chengqi_negate_drawOwner === undefined) {
+            next.zhongyao_zu_chengqi_negate_drawOwner = nw.zhongyao_zu_chengqi_negate_drawOwner
+        }
         if (rest.length > 0) next.chainedWindows = [...(next.chainedWindows ?? []), ...rest]
         state.negateWindow = next
         addLog(state, `询问无懈可击...（${cardDisplayName({ name: next.trickCardName })} → ${next.trickTargetName}）`)
         return
     }
+    queueChengqiNegateDraw()
 
     // 递归检查下一个 pending 是否也需要无懈
     checkAndOpenNegateWindow(state)
@@ -474,9 +499,7 @@ export function resolveXiantuCost(state: GameState, user: GeneralInstance): void
 export function checkZhuwei(state: GameState, general: GeneralInstance, judgeCard: Card): void {
     if (!general.alive || !hasSkill(general, 'lukang_zhuwei')) return
     if (!state.discard.includes(judgeCard)) return
-    const isSlash = judgeCard.name === BasicCardName.ATTACK
-        || judgeCard.name === BasicCardName.FIRE_SLASH
-        || judgeCard.name === BasicCardName.THUNDER_SLASH
+    const isSlash = isSlashCard(judgeCard)
     const isDamageTrick = judgeCard.name === TrickCardName.DUEL
         || judgeCard.name === TrickCardName.FIRE_ATTACK
         || judgeCard.name === TrickCardName.BARBARIANS
@@ -542,8 +565,8 @@ export function triggerChongzhen(
     if (!hasSkill(owner, 'zhaoyun_longdan')) return
     const opponent = state.generals[opponentIndex]
     if (!opponent?.alive || opponent === owner) return
-    // 只有龙胆的两种转化（【杀】当【闪】、【闪】当【杀】）才算发动
-    if (card.name !== BasicCardName.DODGE && card.name !== BasicCardName.ATTACK) return
+    // 只有龙胆的两种转化（任意【杀】当【闪】、【闪】当【杀】）才算发动
+    if (card.name !== BasicCardName.DODGE && !isSlashCard(card)) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhaoyun_sp_chongzhen')) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,

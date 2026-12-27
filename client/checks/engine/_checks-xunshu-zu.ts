@@ -12,10 +12,12 @@ import { card, check, buildMatch as build, findPending, finishChecks } from '../
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
+import { runPhaseEndHooks } from '../../src/engine/game-actions/phase-end-hooks'
+import { runCardStateSyncHooks } from '../../src/engine/game-actions/card-state-sync-hooks'
 import { maybeBuzhiHongde } from '../../src/engine/game-actions/buzhi-skills'
 import { pendingCtx } from '../../src/engine/pending-context'
 import {
-    DUNJI, SHENJUN, maybeYunyingEnd,
+    DUNJI, SHENJUN, YUNYING, maybeYunyingEnd,
 } from '../../src/engine/game-actions/xunshu-zu-skills'
 import {
     XIANGFU, YIXIN, FANCE,
@@ -64,7 +66,7 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
 }
 
 {
-    // ── 神君：他人使用【杀】→ 荀淑展示同名牌记为“神君”；出牌阶段用“神君”牌转化 ──
+    // ── 神君：他人使用【杀】→ 荀淑展示同名牌记为“神君”；任意阶段结束时用“神君”牌转化 ──
     const s = build(['xunshu_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3301)
     s.pendingResponseQueue = []
     s.turnSerial = 2
@@ -82,9 +84,20 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
         (xs.shenjunNames ?? []).includes(String(BasicCardName.ATTACK))
         && (xs.shenjunCards ?? []).includes('sj-1'),
         `names=${xs.shenjunNames} cards=${xs.shenjunCards}`)
-    const sjUse = handleUseSkill(s, xs.playerId, { skillId: SHENJUN, cardIds: [], targetIndices: [], useCard: false } as any)
-    check('神君：出牌阶段可发动转化', !(sjUse && 'error' in sjUse), sjUse)
+    s.pendingResponseQueue = []
+    runCardUsedHooks(s, foe, card('sj-virtual', BasicCardName.ATTACK, CardSuit.HEART, 8, CardCategory.BASIC, { virtual: true }))
+    check('神君：虚拟牌使用同样可记录为“神君”', !!findPending(s, SHENJUN),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, xs.playerId, { action: 'confirm' } as any)
+    // 改为任意阶段结束时可用：不在荀淑自己的出牌阶段也能发动
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.TURN_END
+    s.activeGeneralIndex = FOE
+    runPhaseEndHooks(s)
     const sjAsk = findPending(s, `${SHENJUN}_use`)
+    check('神君：任意阶段结束时询问转化（不必在自己的出牌阶段）',
+        !!sjAsk && xs.shenjunPhaseKey === `${s.turnSerial}:${TurnPhase.TURN_END}`,
+        `pending=${s.pendingResponseQueue.map(q => (q.context as any)?.skillId)} key=${xs.shenjunPhaseKey}`)
     check('神君：转化询问的可选项按已记录牌名生成',
         ((sjAsk?.context as any)?.options ?? []).some((o: any) => o.action === 'shenjun_0'), (sjAsk?.context as any)?.options)
     handleRespond(s, xs.playerId, { action: 'shenjun_0' } as any)
@@ -93,6 +106,10 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
         && s.discard.filter(c => c.id === 'sj-1').length === 1,
         `hand=${xs.hand.map(c => c.id)} discard=${s.discard.map(c => c.id)}`)
     check('神君：当【杀】使用后进入选目标', !!findPending(s, `${SHENJUN}_target`),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    s.pendingResponseQueue = []
+    runPhaseEndHooks(s)
+    check('神君：同一阶段结束只询问一次', !findPending(s, `${SHENJUN}_use`),
         s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
 }
 
@@ -141,7 +158,7 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     check('遁迹：记录上次目标（荀灌记目标、目标记荀灌）',
         xg.dunjiTargetIdx === FOE && target.dunjiOwnerIdx === ME,
         `target=${xg.dunjiTargetIdx} owner=${target.dunjiOwnerIdx}`)
-    // 所用牌还在荀灌手牌/装备区时被换走，属于「移动」不是「弃置」：不得同时残留弃牌堆
+    // 所用牌未进入弃牌堆（仍在手牌/装备区）：目标只弃一张手牌，拿不到此牌，荀灌也拿不到那张手牌
     const s2 = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3304)
     s2.pendingResponseQueue = []
     s2.turnSerial = 5
@@ -156,9 +173,15 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     runCardUsedHooks(s2, xg2, used2)
     handleRespond(s2, xg2.playerId, { targetIndex: FOE } as any)
     handleRespond(s2, target2.playerId, { cardIds: ['dj2-pick'] } as any)
-    check('遁迹：从手牌换走的所用牌不同时留在弃牌堆',
-        target2.hand.some(c => c.id === 'dj2-used') && !s2.discard.some(c => c.id === 'dj2-used'),
-        `target=${target2.hand.map(c => c.id)} discard=${s2.discard.map(c => c.id)}`)
+    check('遁迹：所用牌未进弃牌堆时目标只弃手牌、拿不到此牌',
+        target2.hand.length === 0 && !target2.hand.some(c => c.id === 'dj2-used')
+        && xg2.hand.some(c => c.id === 'dj2-used') && !xg2.hand.some(c => c.id === 'dj2-pick')
+        && s2.discard.some(c => c.id === 'dj2-pick'),
+        `target=${target2.hand.map(c => c.id)} xg=${xg2.hand.map(c => c.id)} discard=${s2.discard.map(c => c.id)}`)
+    check('遁迹：未交换也记录上次目标与目标失去手牌',
+        xg2.dunjiTargetIdx === FOE && target2.dunjiOwnerIdx === ME
+        && target2.yunyingHandLossTurn === s2.turnSerial,
+        `target=${xg2.dunjiTargetIdx} owner=${target2.dunjiOwnerIdx} loss=${target2.yunyingHandLossTurn}`)
 }
 
 {
@@ -184,11 +207,11 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
         s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
     t0.hand = [] // 排队期间前面的濒死救援把这张【桃】用掉了
     const res = handleRespond(s, xg.playerId, { targetIndex: FOE } as any) as any
-    check('遁迹：候选目标手牌被用光时自动换人，不返回错误', !(res && 'error' in res), res)
-    const pick = findPending(s, DUNJI)
-    check('遁迹：换到仍有手牌的角色', pick?.targetGeneralIndex === 1
-        && ((pick?.context as any)?.candidateCardIds ?? []).includes('dj2-b'),
-        `target=${pick?.targetGeneralIndex}`)
+    check('遁迹：目标手牌已用光也不报错，且仍记录指定目标', !(res && 'error' in res)
+        && xg.dunjiTargetIdx === FOE && t0.dunjiOwnerIdx === ME
+        && !findPending(s, DUNJI)
+        && s.log.some(l => (l as any).text.includes('其无手牌，不执行交换')),
+        `res=${JSON.stringify(res)} pending=${s.pendingResponseQueue.map(q => (q.context as any)?.skillId)} log=${s.log.slice(-2).map(l => (l as any).text)}`)
 }
 
 {
@@ -208,11 +231,12 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     runCardUsedHooks(s, xg, used)
     t0.hand = []
     const res = handleRespond(s, xg.playerId, { targetIndex: FOE } as any) as any
-    check('遁迹：没有可交换角色时跳过且不返回错误', !(res && 'error' in res), res)
-    check('遁迹：跳过后询问被消费', !findPending(s, DUNJI),
-        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
-    check('遁迹：日志说明本次取消',
-        s.log.some(l => (l as any).text.includes('没有仍有手牌的角色')),
+    check('遁迹：所有目标都空手时仍可指定且不报错', !(res && 'error' in res), res)
+    check('遁迹：指定无手牌目标后询问被消费并记录目标', !findPending(s, DUNJI)
+        && xg.dunjiTargetIdx === FOE && t0.dunjiOwnerIdx === ME,
+        `pending=${s.pendingResponseQueue.map(q => (q.context as any)?.skillId)} target=${xg.dunjiTargetIdx}`)
+    check('遁迹：日志说明目标无手牌不交换',
+        s.log.some(l => (l as any).text.includes('其无手牌，不执行交换')),
         s.log.slice(-2).map(l => (l as any).text))
 }
 
@@ -236,6 +260,100 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     s.deck = Array.from({ length: 4 }, (_, i) => card('yy-d' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
     maybeYunyingEnd(s)
     check('云影：按弃牌堆黑色牌数（3）摸至 3 张', xg.hand.length === 3, xg.hand.length)
+}
+
+{
+    // ── 云影：两项均满足时可自选顺序（先摸后杀） ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3309)
+    s.pendingResponseQueue = []
+    s.turnSerial = 6
+    s.turnPhase = TurnPhase.TURN_END
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    xg.dunjiTargetIdx = FOE
+    target.dunjiOwnerIdx = ME
+    target.yunyingHpTurn = 6
+    target.yunyingHandLossTurn = 6
+    s.discard = [
+        card('yyo-1', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+        card('yyo-2', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('yyo-3', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+    ]
+    for (const c of s.discard) { c.discardTurn = 6; markCentralCard(s, c) }
+    xg.hand = [
+        card('yy-b', BasicCardName.DODGE, CardSuit.SPADE, 2),
+        card('yy-r', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    s.deck = Array.from({ length: 4 }, (_, i) => card('yy-od' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
+    maybeYunyingEnd(s)
+    const orderAsk = findPending(s, YUNYING)
+    check('云影：两项均满足时询问结算顺序（slash_first / draw_first）',
+        ((orderAsk?.context as any)?.options ?? []).some((o: any) => o.action === 'slash_first')
+        && ((orderAsk?.context as any)?.options ?? []).some((o: any) => o.action === 'draw_first'),
+        (orderAsk?.context as any)?.options)
+    handleRespond(s, xg.playerId, { action: 'draw_first' } as any)
+    check('云影：选先摸后杀时先摸牌', xg.hand.length === 3, xg.hand.map(c => c.id))
+    check('云影：先摸后杀随后进入杀目标选择', !!findPending(s, YUNYING),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, xg.playerId, { targetIndex: FOE } as any)
+    check('云影：先摸后杀最终仍将黑色手牌当杀使用', !xg.hand.some(c => c.suit === CardSuit.SPADE) && xg.hand.length === 2,
+        xg.hand.map(c => c.id))
+    const logTexts = s.log.map((l: any) => String(l.text ?? ''))
+    const drawIdx = logTexts.findIndex(t => t.includes('【云影】本回合弃牌堆黑色牌'))
+    const slashIdx = logTexts.findIndex(t => t.includes('【云影】将') && t.includes('当无距离限制的【杀】使用'))
+    check('云影：先摸后杀的日志顺序为先摸牌再杀', drawIdx >= 0 && slashIdx > drawIdx, { drawIdx, slashIdx })
+}
+
+{
+    // ── 云影：两项均满足时自选先杀后摸 ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3310)
+    s.pendingResponseQueue = []
+    s.turnSerial = 7
+    s.turnPhase = TurnPhase.TURN_END
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    xg.dunjiTargetIdx = FOE
+    target.dunjiOwnerIdx = ME
+    target.yunyingHpTurn = 7
+    target.yunyingHandLossTurn = 7
+    s.discard = [
+        card('yys-1', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+        card('yys-2', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('yys-3', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+    ]
+    for (const c of s.discard) { c.discardTurn = 7; markCentralCard(s, c) }
+    xg.hand = [
+        card('yy-sb', BasicCardName.DODGE, CardSuit.SPADE, 2),
+        card('yy-sr', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    s.deck = Array.from({ length: 5 }, (_, i) => card('yy-sd' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
+    maybeYunyingEnd(s)
+    handleRespond(s, xg.playerId, { action: 'slash_first' } as any)
+    check('云影：选先杀后摸时先进入杀目标选择且尚未摸牌',
+        !!findPending(s, YUNYING) && xg.hand.length === 2,
+        `hand=${xg.hand.length} pending=${s.pendingResponseQueue.map(q => (q.context as any)?.skillId)}`)
+    handleRespond(s, xg.playerId, { targetIndex: FOE } as any)
+    check('云影：先杀后摸在杀结算后补摸牌', xg.hand.length === 4, xg.hand.map(c => c.id))
+}
+
+{
+    // ── 云影：失去手牌全入口（任意来源导致手牌 id 离开手牌区） ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3311)
+    s.pendingResponseQueue = []
+    s.turnSerial = 8
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    xg.dunjiTargetIdx = FOE
+    target.dunjiOwnerIdx = ME
+    target.hand = [
+        card('hl-a', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('hl-b', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+    ]
+    runCardStateSyncHooks(s) // 建立基线快照
+    target.hand.splice(0, 1) // 非弃置钩子入口失去手牌（例如使用/交给他人）
+    runCardStateSyncHooks(s)
+    check('云影：任意入口失去手牌也记录本回合失去过手牌',
+        target.yunyingHandLossTurn === 8, target.yunyingHandLossTurn)
 }
 
 {

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "921a2b4c91be55b5e8eac866881164e5e7685dd27210193ea3e16488e8b78cef",
+  "sourceHash": "16d1c3bd63d4ce2dedf2c2e9b8b9813b835c71c250ab9c369db0a2d5e60426d2",
   "id": "card-draw",
   "title": "补牌",
   "summary": "摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。",
@@ -1048,9 +1048,14 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong",
+      "id": "pangtong_jie",
+      "name": "界庞统",
+      "file": "pangtong_jie"
+    },
+    {
+      "id": "pangtong_mou",
       "name": "谋庞统",
-      "file": "pangtong"
+      "file": "pangtong_mou"
     },
     {
       "id": "pangtong_shen",
@@ -1271,6 +1276,11 @@
       "id": "wangai",
       "name": "王皑",
       "file": "wangai"
+    },
+    {
+      "id": "wangcan",
+      "name": "王粲",
+      "file": "wangcan"
     },
     {
       "id": "wangchang_zu",
@@ -1863,6 +1873,11 @@
       "file": "zhangsong_jie"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxingcai",
       "name": "张星彩",
       "file": "zhangxingcai"
@@ -2360,7 +2375,8 @@
     "mizhu",
     "pangdegong",
     "panghong",
-    "pangtong",
+    "pangtong_jie",
+    "pangtong_mou",
     "pangtong_shen",
     "pangtong_sp",
     "panjun",
@@ -2405,6 +2421,7 @@
     "tianfeng",
     "tianfeng_shi",
     "wangai",
+    "wangcan",
     "wangchang_zu",
     "wangchen_zu",
     "wangguan",
@@ -2523,6 +2540,7 @@
     "zhangliao_shen",
     "zhangni",
     "zhangsong_jie",
+    "zhangte",
     "zhangxingcai",
     "zhangxiu",
     "zhangxiu_mou",

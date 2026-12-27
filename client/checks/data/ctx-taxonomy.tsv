@@ -625,7 +625,7 @@ sujianRemaining	数量	跨文件	src/engine/game-actions/respond-batch.ts,src/en
 tianxiangDamageAmount	数量	跨文件	src/engine/game-actions/respond-confirm-cases.ts,src/engine/game-actions/skill-asks.ts
 tongxieAmount	数量	跨文件	src/engine/ai-respond-branches.ts,src/engine/game-actions/damage-triggers.ts,src/engine/game-actions/skill-asks-branches.ts
 tuoguVictimIndex	数量	跨文件	src/engine/game-actions/caoshuang-skills.ts,src/engine/game-actions/dying.ts
-tusheCount	数量	跨文件	src/engine/game-actions/card-play.ts,src/engine/game-actions/skill-asks.ts
+tuyiCount	数量	跨文件	src/engine/game-actions/card-play.ts,src/engine/game-actions/skill-asks.ts
 tuxiCap	数量	跨文件	src/engine/game-actions/respond-batch.ts,src/engine/game-actions/respond-simple.ts,src/engine/turn-phase-flow.ts
 victimIndex	数量	跨文件	src/engine/ai-respond-branches.ts,src/engine/ai-skill-option.ts,src/engine/game-actions/respond-simple.ts,src/engine/legal-actions.ts
 xiantuGiveCount	数量	跨文件	src/engine/game-actions/options.ts,src/engine/game-actions/respond-target-pick.ts

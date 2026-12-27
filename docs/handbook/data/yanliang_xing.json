@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1ca13fe381ccaeeb3ed24fa560a9ac4d2c206b8167872aabaca5f90688980a68",
+  "sourceHash": "8fa364fcec6a9b412d6a8ea76230ed85798efb146567561a1d179883713c0452",
   "group": {
     "id": "yanliang_xing",
     "name": "星颜良",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "aefb681605ae73ac283c468aa40bd8f66390cf66a4b3344a412c853dc1b2a823",
+      "sourceHash": "cce6c5e7a29c7931db369dd671a8ed504f39289ae0ed30d83b8e22378e214ef0",
       "general": {
         "id": "yanliang_xing",
         "name": "星颜良",
@@ -38,7 +38,7 @@
         {
           "id": "yanliang_xing_xiaojue",
           "name": "骁决",
-          "description": "出牌阶段限两次，你可视为使用一张【决斗】。你使用【决斗】指定唯一目标后，你可重铸任意张牌，然后你重铸此牌目标等量张牌，且令你与其本回合只能使用或打出因此重铸获得的牌。",
+          "description": "出牌阶段限两次，你可视为使用一张【决斗】。你使用【决斗】指定唯一目标后，你可重铸若干张牌，然后你重铸此牌目标等量张牌，且令你与其本回合只能使用或打出因此重铸获得的牌。",
           "type": "active",
           "trigger": "active",
           "commanderOnly": false,
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 5,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -71,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -115,7 +119,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/game-actions/zhugeguo-skills.ts",
@@ -139,6 +143,10 @@
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 5
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -218,7 +226,7 @@
           "trigger": "active",
           "commanderOnly": false,
           "descriptions": [
-            "出牌阶段限两次，你可视为使用一张【决斗】。你使用【决斗】指定唯一目标后，你可重铸任意张牌，然后你重铸此牌目标等量张牌，且令你与其本回合只能使用或打出因此重铸获得的牌。"
+            "出牌阶段限两次，你可视为使用一张【决斗】。你使用【决斗】指定唯一目标后，你可重铸若干张牌，然后你重铸此牌目标等量张牌，且令你与其本回合只能使用或打出因此重铸获得的牌。"
           ],
           "owners": [
             {
@@ -231,7 +239,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 5,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -253,6 +261,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }

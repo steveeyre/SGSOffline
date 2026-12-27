@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "70ae63a0566c0613e9d35e016ad32bd0e8dc41268cd25563a7f650163486cd22",
+  "sourceHash": "0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd",
   "id": "equipment-range",
   "title": "装备与距离",
   "summary": "装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。",
@@ -858,6 +858,11 @@
       "file": "zhangren"
     },
     {
+      "id": "zhangte",
+      "name": "张特",
+      "file": "zhangte"
+    },
+    {
       "id": "zhangxingcai",
       "name": "张星彩",
       "file": "zhangxingcai"
@@ -1122,6 +1127,7 @@
     "zhangliao_shan",
     "zhangliao_shen",
     "zhangren",
+    "zhangte",
     "zhangxingcai",
     "zhangxiu",
     "zhangzhaozhanghong_jie",

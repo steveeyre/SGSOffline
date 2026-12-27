@@ -16,7 +16,6 @@ import {
     type UiCandidate,
 } from './asset-review-data'
 
-const SESSION_FLAG = 'sgs-asset-review'
 const TAG_OPTIONS = ['风格合适', '太花', '太暗/太亮', '清晰度不够', '布局拥挤', '想采用', '可直接用']
 const ANCHORS: MotionAnchor[] = ['center', 'general', 'target', 'skill', 'hand']
 
@@ -283,10 +282,10 @@ function UiTab({
 export function AssetReviewOverlay({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
     const initialOpen = useMemo(() => {
         if (defaultOpen) return true
+        // 默认隐藏：只认地址栏的 ?review=1 / ?assetReview=1，不再从 sessionStorage 自动展开
         try {
             const q = new URLSearchParams(window.location.search)
             return q.get('review') === '1' || q.get('assetReview') === '1'
-                || window.sessionStorage.getItem(SESSION_FLAG) === '1'
         } catch {
             return false
         }
@@ -369,9 +368,6 @@ export function AssetReviewOverlay({ defaultOpen = false }: { defaultOpen?: bool
     }, [motionGroup, motionQuery, clips.length])
 
     useEffect(() => {
-        try {
-            if (open) window.sessionStorage.setItem(SESSION_FLAG, '1')
-        } catch { /* ignore */ }
         if (open) setEverOpened(true)
     }, [open])
 

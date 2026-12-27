@@ -84,6 +84,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIXU}_target`, ((stat
             menghuo_mou_jixu_swapStage: 'self',
             menghuo_mou_jixu_targetIndex: idx,
             menghuo_mou_jixu_damageName: cardName,
+            watchHandCards: target.hand.map((c) => ({ ...c })),
+            watchHandOwnerIndex: idx,
         },
     })
 }) as ResponseHandler)
@@ -116,6 +118,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_swap`, ((state, gen
                     menghuo_mou_jixu_swapStage: 'foe',
                     menghuo_mou_jixu_targetIndex: targetIdx,
                     menghuo_mou_jixu_damageName: cardName,
+                    watchHandCards: (target?.hand ?? []).map((c) => ({ ...c })),
+                    watchHandOwnerIndex: targetIdx,
                 },
             })
         return
@@ -164,8 +168,8 @@ function finishJixuUse(state: GameState, general: GeneralInstance, targetIdx: nu
         return
     }
     askSkill(state, general, `${JIXU}_duel`, '击虚',
-        '若此牌造成了伤害，可将任意张牌当【决斗】对等量角色使用',
-        { options: [{ action: 'jixu_duel', label: '将任意张牌当【决斗】使用' }] },
+        '若此牌造成了伤害，可将若干张牌当【决斗】对等量角色使用',
+        { options: [{ action: 'jixu_duel', label: '将若干张牌当【决斗】使用' }] },
         false)
 }
 
@@ -192,11 +196,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${JIXU}_duel`, ((sta
     }
     general.jixuDamageCardId = undefined
     if (general.hand.length === 0) return
-    askPickCard(state, general, `${JIXU}_duel_pick`, '击虚', '选择任意张牌当【决斗】使用（每张对一个角色）', {
-        count: 0,
+    askPickCard(state, general, `${JIXU}_duel_pick`, '击虚', '选择若干张牌当【决斗】使用（至少一张，每张对一个角色）', {
+        count: general.hand.length,
         mode: 'duel',
         candidateCardIds: general.hand.map((c) => c.id),
-        extra: { minCount: 1 },
+        extra: { minCount: 1, mandatory: true },
     })
 }) as ResponseHandler)
 

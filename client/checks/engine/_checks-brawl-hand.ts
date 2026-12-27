@@ -442,7 +442,7 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
 
 // ── ⑫：SP朱治·奉贽：其他角色手牌数增加触发二选一，弃两张牌 ──
 {
-    const s = baseSetup(['zhuzhi_sp', 'huatuo', 'sunquan'], 9413, 4)
+    const s = baseSetup(['zhuzhi_sp', 'huatuo', 'sunquan'], 9413, 3)
     const sp = s.generals[3]
     const target = s.generals[4]
     sp.hand = [] as never
@@ -476,7 +476,7 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
 
 // ── ⑬：SP朱治·奉贽：不足两张只提供第一项；下一回合可再触发 ──
 {
-    const s = baseSetup(['zhuzhi_sp', 'huatuo', 'sunquan'], 9414, 4)
+    const s = baseSetup(['zhuzhi_sp', 'huatuo', 'sunquan'], 9414, 3)
     const sp = s.generals[3]
     const target = s.generals[4]
     sp.hand = [] as never
@@ -524,6 +524,28 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     check('奉贽：手牌数不变（仅换牌）不触发',
         !s.pendingResponseQueue.some((p: any) => String((p.context as any)?.skillId ?? '').startsWith('zhuzhi_sp_fengzhi')),
         queue(s))
+}
+
+// ── ⑭b：SP朱治·奉贽：「你的回合内」限一次——其他角色回合不触发，回到自己回合可触发 ──
+{
+    const s = baseSetup(['zhuzhi_sp', 'huatuo', 'sunquan'], 9416, 4)
+    const sp = s.generals[3]
+    const target = s.generals[4]
+    sp.hand = [] as never
+    target.hand = [] as never
+    syncCardState(s)
+    target.hand.push(basic('other-turn')) as never
+    syncCardState(s)
+    check('奉贽：非SP朱治的回合内其他角色手牌数增加不触发',
+        !s.pendingResponseQueue.some((p: any) => String((p.context as any)?.skillId ?? '').startsWith('zhuzhi_sp_fengzhi')),
+        queue(s))
+    s.activeGeneralIndex = 3
+    s.turnSerial = 34
+    syncCardState(s)
+    target.hand.push(basic('own-turn')) as never
+    syncCardState(s)
+    check('奉贽：轮到SP朱治自己的回合，其他角色手牌数增加可触发',
+        !!findPending(s, 'zhuzhi_sp_fengzhi'), queue(s))
 }
 
 // ── ⑮：仓慈·抑挫：于摸牌阶段外获得牌后因此超过仓慈，选第二项获得其一张牌 ──

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f5df63b439107aaec42d406591652fcb109fee9ae555572b2e819167cab5977f",
+  "sourceHash": "44f7fab77e3f0550f406726949463df3a0394cb4681f316f115eaaa6b28ef966",
   "group": {
     "id": "liulanzhi",
     "name": "刘兰芝",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ec2eb8944ebcb511f455564eb36809a1488b2bf439326fd3d17c6c54fd0627e4",
+      "sourceHash": "c3beab379a227482895693584c91c46ebbfdc942919f3df3034899be2313d11f",
       "general": {
         "id": "liulanzhi",
         "name": "刘兰芝",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 13,
+            "checkRefs": 14,
             "registered": false,
             "implFiles": [
               {
@@ -86,6 +86,10 @@
               },
               {
                 "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -131,7 +135,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 1,
-        "checkRefs": 10,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -164,6 +168,10 @@
           {
             "file": "checks/engine/_checks-xunshu-zu.ts",
             "count": 7
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -276,7 +284,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 13,
+            "checkRefs": 14,
             "registered": false,
             "implFiles": [
               {
@@ -313,6 +321,10 @@
               },
               {
                 "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]

@@ -4,11 +4,11 @@ import { registerSkillResponse } from '../../skill-registry'
 import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
 import { categoryNameOf } from './shared'
 import { cardFullName } from '../../card-utils'
-import { addLog, getAttackRange } from '../../game-state'
+import { addLog, getAttackRange, getHandLimit } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { continueFromPrepPhase } from '../../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, clearCentralMark, detachCardFromHandOrEquip, aliveGeneralIndices, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan } from '../base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, clearCentralMark, detachCardFromHandOrEquip, aliveGeneralIndices, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan, findCardInHandOrEquip } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
 import { duanchangSkillOptions } from '../damage'
 import { Card, GameState, GeneralInstance, ResponseType, TrickCardName } from 'sgsoffline-shared'
@@ -17,8 +17,9 @@ import { type PendingContext } from '../../pending-context'
 import { continueEndPhase } from '../../turn-manager'
 import { finishTurn } from '../../turn-manager'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, triggerDamagePassiveSkills, triggerJuejing } from '../damage'
-import { CHENGQI_SELF_NAMES, continuePlayPhaseEnd, applyJieli, chengqiTargetsOf } from '../response-impls'
-import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, continueGaoshi, performChengqiUse, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, useLilunCard, useShixiRecord } from '../skill-resolve'
+import { CHENGQI_SELF_NAMES, continuePlayPhaseEnd, applyJieli, applyJieliPick, chengqiTargetsOf } from '../response-impls'
+import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, continueGaoshi, finishHuanghan, performChengqiUse, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, useLilunCard, useShixiRecord } from '../skill-resolve'
+import { resolveGuanguViewCount } from '../zhongyan-zu-skills'
 import { GOUDE_KINGDOM, GOUDE_SLASH, advanceTurnGuarded } from '../skill-core'
 import { KINGDOM_NAMES, currentPhaseKey } from '../base'
 import { discardRandomHandCardOf } from '../respond'
@@ -51,10 +52,17 @@ const handleZelieConfirm: ResponseHandler = (state, general, pending, data) => {
 export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|wuxian_zu_muyin_target': (state, general, pending, data) => {
         const targetIdx = data.targetIndex as number | undefined
+        const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (targetIdx !== undefined) {
+            const allowed = ctx.candidateIndices
+            const inCandidates = !Array.isArray(allowed) || allowed.includes(targetIdx)
             const picked = state.generals[targetIdx]
-            if (picked?.alive && sameClan(general, picked)) {
+            const maxLimit = Math.max(...state.generals.filter(g => g.alive).map(g => getHandLimit(g, state.generals)))
+            // 只能选当前手牌上限不为全场最大、且属于本次询问候选的同族角色；
+            // 客户端硬塞一个已被顶成全场最大的同族也不能白吃 +1。
+            if (inCandidates && picked?.alive && sameClan(general, picked)
+                && getHandLimit(picked, state.generals) < maxLimit) {
                 picked.muyinBonus = (picked.muyinBonus ?? 0) + 1
                 addLog(state, `【${getGeneralName(general)}】【穆荫】令【${getGeneralName(picked)}】手牌上限+1`)
             }
@@ -375,18 +383,24 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         const limit = Math.max(0, (ctx.wuxian_zu_yirong_limit as number) ?? 0)
+        const handCount = general.hand.length
         if (action === 'draw') {
-            if (general.hand.length < limit) {
-                const drawn = drawForGeneral(state, general, limit - general.hand.length)
+            // 手牌已经多于上限时只能「弃至上限」（也就不能选摸至）；
+            // 手牌等于上限时两个分支都成立：不摸/不弃，只改上限。
+            if (handCount > limit) return
+            if (handCount < limit) {
+                const drawn = drawForGeneral(state, general, limit - handCount)
                 general.hand.push(...drawn)
             }
             general.handLimitDelta = (general.handLimitDelta ?? 0) - 1
             addLog(state, `【${getGeneralName(general)}】【移荣】摸至${limit}张，手牌上限-1`)
             return
         }
+        if (action !== 'discard') return
+        if (handCount < limit) return
         // 弃至 limit 张：弃哪几张由本人挑（原来按 value 代弃）
-        const yrDrop = general.hand.length - limit
-        if (pushPickOwnCardAsk(state, general, {
+        const yrDrop = handCount - limit
+        if (yrDrop > 0 && pushPickOwnCardAsk(state, general, {
             skillId: 'wuxian_zu_yirong_discard',
             skillName: '移荣',
             description: `【移荣】选择${yrDrop}张手牌弃置（手牌数弃至${limit}张）`,
@@ -397,6 +411,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             addLog(state, `【${getGeneralName(general)}】【移荣】选择${yrDrop}张手牌弃置至${limit}张，手牌上限+1`)
             return
         }
+        if (yrDrop > 0) return
         general.handLimitDelta = (general.handLimitDelta ?? 0) + 1
         addLog(state, `【${getGeneralName(general)}】【移荣】弃至${limit}张，手牌上限+1`)
         return
@@ -778,8 +793,96 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         state.pendingResponseQueue.shift()
-        applyJieli(state, general, targetIdx, (ctx.zhongyao_zu_jieli_maxNameLength as number) ?? 0)
+        const jieliPending = applyJieli(state, general, targetIdx, (ctx.zhongyao_zu_jieli_maxNameLength as number) ?? 0)
+        if (!jieliPending) advanceTurnGuarded(state)
+        return
+    },
+
+    'SKILL_PICK_CARD|zhongyao_zu_jieli_pick': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const ids = [...new Set((data.cardIds as string[] | undefined)
+            ?? (data.cardId ? [data.cardId as string] : []))]
+        state.pendingResponseQueue.shift()
+        applyJieliPick(
+            state, general,
+            (ctx.zhongyao_zu_jieli_targetIndex as number) ?? -1,
+            data.action === 'decline' ? [] : ids,
+            (ctx.zhongyao_zu_jieli_maxSwap as number) ?? 0,
+        )
         advanceTurnGuarded(state)
+        return
+    },
+
+    'SKILL_ACTIVATE_CONFIRM|zhongyan_zu_guangu_count': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        state.pendingResponseQueue.shift()
+        const options = (ctx.options as { action?: string; amount?: number }[] | undefined) ?? []
+        if (options.length === 0) return
+        const chosen = options.find(o => o.action === data.action)
+            ?? (data.amount !== undefined ? options.find(o => o.amount === Number(data.amount)) : undefined)
+            ?? (data.action === 'decline' ? options[0] : options[options.length - 1])
+        const viewCount = chosen?.amount ?? options.length
+        resolveGuanguViewCount(
+            state, general,
+            (ctx.zhongyan_zu_guangu_kind as string) ?? 'deck',
+            (ctx.zhongyan_zu_guangu_sourceIndex as number) ?? -1,
+            viewCount,
+        )
+        return
+    },
+
+    'SKILL_CHOOSE_TARGET|zhongyao_zu_chengqi_draw': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0]
+            ?? (data.targetIndex as number | undefined)
+        if (targetIdx === undefined) {
+            state.pendingResponseQueue.shift()
+            return
+        }
+        const target = state.generals[targetIdx]
+        if (!target?.alive) return { error: '目标已阵亡' }
+        state.pendingResponseQueue.shift()
+        const amount = 1
+        const drawn = drawForGeneral(state, target, amount)
+        target.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【承启】令【${getGeneralName(target)}】摸${drawn.length}张牌`)
+        const resumeName = ctx.zhongyao_zu_chengqi_resumeName as string | undefined
+        if (resumeName !== undefined) {
+            performChengqiUse(
+                state, general, resumeName,
+                (ctx.zhongyao_zu_chengqi_resumeTargetIdx as number) ?? -1,
+                ctx.zhongyao_zu_chengqi_resumeVictimIdx as number | undefined,
+                true,
+            )
+        }
+        return
+    },
+
+    'SKILL_PICK_CARD|zhongyu_zu_huanghan_pick': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const ids = [...new Set((data.cardIds as string[] | undefined)
+            ?? (data.cardId ? [data.cardId as string] : []))]
+        const need = Math.max(0, (ctx.minCount as number) ?? (ctx.count as number) ?? 0)
+        const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
+        const available = cands.filter(id => !!findCardInHandOrEquip(general, id)).length
+        const actualNeed = Math.min(need, available)
+        const picked = ids.filter(id => !!findCardInHandOrEquip(general, id) && cands.includes(id))
+        if (picked.length < actualNeed) return { error: `请选择${actualNeed}张牌` }
+        const removedCards: string[] = []
+        for (const id of picked.slice(0, actualNeed)) {
+            const removed = detachCardFromHandOrEquip(state, general, id)
+            if ('error' in removed) return removed
+            state.discard.push(removed)
+            removedCards.push(cardFullName(removed))
+        }
+        state.pendingResponseQueue.shift()
+        if (removedCards.length > 0) addLog(state, `【${getGeneralName(general)}】弃置${removedCards.join('、')}`)
+        finishHuanghan(
+            state, general,
+            (ctx.zhongyu_zu_huanghan_drawn as number) ?? 0,
+            removedCards.length,
+            ctx.zhongyu_zu_huanghan_baozuId as string | undefined,
+        )
         return
     },
 

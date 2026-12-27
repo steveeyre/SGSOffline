@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "92a6828f59b44301f5b77e7f2d28be6116ee5de3a7c3e4ad09e56f4e2c8d061f",
+  "sourceHash": "11c192e372d15c6d02efdf1131e95361eca002ca92705f1d170043f0e6c6deba",
   "group": {
     "id": "yuanshao_sp",
     "name": "SP袁绍",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "331b6bf435824e193a29d64251ddf0732ff03633626131e01d81b275bbf23f4d",
+      "sourceHash": "d5a43d3e52624c2b897bfe65cf86dd827d6305ed66ddd069cb485169b71282fa",
       "general": {
         "id": "yuanshao_sp",
         "name": "SP袁绍",
@@ -38,7 +38,7 @@
         {
           "id": "yuanshao_sp_huimeng",
           "name": "会盟",
-          "description": "当你成为牌的目标时，你可以与使用者同时明置任意张牌，若两者有相同花色，你重铸你所有明置牌或转移此牌的唯一目标。",
+          "description": "当你成为牌的目标时，你可以与使用者同时明置若干张牌，若两者有相同花色，你重铸你所有明置牌或转移此牌的唯一目标。",
           "type": "passive",
           "trigger": "on_used_as_target",
           "commanderOnly": false,
@@ -219,7 +219,7 @@
           "trigger": "on_used_as_target",
           "commanderOnly": false,
           "descriptions": [
-            "当你成为牌的目标时，你可以与使用者同时明置任意张牌，若两者有相同花色，你重铸你所有明置牌或转移此牌的唯一目标。"
+            "当你成为牌的目标时，你可以与使用者同时明置若干张牌，若两者有相同花色，你重铸你所有明置牌或转移此牌的唯一目标。"
           ],
           "owners": [
             {

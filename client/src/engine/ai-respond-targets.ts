@@ -44,7 +44,7 @@ import { isBlackCard, isSlashCard } from './card-utils'
 import { damageBackfire, lossBenefit } from './ai-synergy'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { rememberDeckTop } from './ai-memory'
-import { kongchengGiftBlocked, pickYijiReceiver } from './general-playbook'
+import { kongchengGiftBlocked, pickAnranTargets, pickBolongTarget, pickDinganPartner, pickDunjiTarget, pickFuningPlan, pickFushenTarget, pickFuxunPlan, pickGaobianTarget, pickLieshiTarget, pickQingjueReceiver, pickSankuangTarget, pickYijiReceiver } from './general-playbook'
 import { stealableEquipSlots } from './general-playbook'
 import { EquipSlot } from 'sgsoffline-shared'
 import type { PendingContext } from './pending-context'
@@ -1134,6 +1134,38 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         else payload.action = 'decline'
         return
     }
+    // 承启②（族钟繇）：牌名字数等于 X 时令一名角色摸一张牌——优先补自己/手牌最少的队友
+    if (skillId === 'zhongyao_zu_chengqi_draw') {
+        const pool = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+        const pick = pool.find(({ i }) => i === targetIndex)
+            ?? pool.filter(({ g }) => !isEnemy(state, g, playerId))
+                .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
+            ?? pool[0]
+        if (pick) payload.targetIndex = pick.i
+        else payload.action = 'decline'
+        return
+    }
+    // 观骨·阴（族钟琰）：可观看自己的手牌；自己手牌有值得用的牌就选自己，否则看敌人的手牌
+    if (skillId === 'zhongyan_zu_guangu_hand') {
+        const self = state.generals[targetIndex]
+        const pool = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+        const selfGood = !!self && candidates.includes(targetIndex) && self.hand.some(c =>
+            isSlash(c) || c.category === CardCategory.TRICK || isPeach(c) || c.name === BasicCardName.WINE)
+        if (selfGood) {
+            payload.targetIndex = targetIndex
+            return
+        }
+        const foe = pool.filter(({ g }) => isEnemy(state, g, playerId))
+            .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
+        const pick = foe ?? pool[0]
+        if (pick) payload.targetIndex = pick.i
+        else payload.action = 'decline'
+        return
+    }
     // 极略·放逐（神司马懿）：把摸牌+翻面给自己人只会翻面，手牌极少的队友才值得
     if (skillId === 'simayi_shen_fangzhu') {
         const pool = candidates
@@ -1334,9 +1366,14 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         else payload.action = 'decline'
         return
     }
-    // 抚循（族王浑）：获得手牌最多的敌人；交牌给手牌最少的队友
+    // 抚循（族王浑）：优先按能凑「手牌相同且仅因此法变化」的转化路线选目标
     if (skillId === 'wanghun_zu_fuxun_target') {
         const mode = ctx.wanghun_zu_fuxun_mode as string
+        const plan = pickFuxunPlan(state, targetIndex)
+        if (plan && plan.mode === mode && candidates.includes(plan.targetIndex)) {
+            payload.targetIndex = plan.targetIndex
+            return
+        }
         const pool = candidates
             .map((i) => ({ i, g: state.generals[i] }))
             .filter(({ g }) => g?.alive)
@@ -1349,33 +1386,181 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         else payload.action = 'decline'
         return
     }
-    // 穆荫（族吴苋）：优先自己，否则选需要补上限的队友
-    if (skillId === 'wuxian_zu_muyin_target') {
-        const pool = candidates
-            .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive)
-        const pick = pool.find(({ i }) => i === targetIndex)
-            ?? pool.filter(({ g }) => !isEnemy(state, g, playerId)).sort((a, b) => a.g.hp - b.g.hp)[0]
+    // 岸然（族王沈）：多选己方手牌最少者（可含自己），不把牌送给敌人
+    if (skillId === 'wangchen_zu_anran_target') {
+        const maxPicks = Math.max(1, Number(ctx.maxPicks ?? 1))
+        const picks = pickAnranTargets(state, targetIndex, candidates, maxPicks)
+        if (picks.length > 0) payload.targetIndices = picks
+        else payload.action = 'decline'
+        return
+    }
+    // 告变（族王沈）：受害者选能打到的残血敌人
+    if (skillId === 'wangchen_zu_gaobian_target') {
+        const pickIdx = pickGaobianTarget(state, targetIndex, candidates)
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 驳龙（族王凌）：优先低手牌低血的敌人
+    if (skillId === 'wangling_zu_bolong_target') {
+        const pickIdx = pickBolongTarget(state, targetIndex, candidates)
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 弹雀（族王明山）：优先打残血敌人，没有敌人再退回候选
+    if (skillId === 'wangmingshan_zu_dianque_target') {
+        const pool = candidates.map(i => ({ i, g: state.generals[i] })).filter(({ g }) => g?.alive)
+        const pick = pool.filter(({ g }) => isEnemy(state, g, playerId))
+            .sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0]
+            ?? pool.filter(({ i }) => i !== targetIndex).sort((a, b) => b.g.hp - a.g.hp || a.i - b.i)[0]
             ?? pool[0]
         if (pick) payload.targetIndex = pick.i
         else payload.action = 'decline'
         return
     }
-    // 烈誓（族荀采）：挑手里【闪】/【杀】多的敌人，逼其多弃牌
-    if (skillId === 'xuncai_zu_lieshi_target') {
-        const cost = (g: GeneralView) => g.hand.filter(c => c.name === BasicCardName.DODGE || isSlash(c)).length
-        const pool = candidates
-            .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive)
-        const enemyPick = pool
-            .filter(({ g }) => isEnemy(state, g, playerId))
-            .sort((a, b) => cost(b.g) - cost(a.g))[0]
-        const pick = enemyPick ?? pool[0]
+    // 剩墨（族王明山）：视为【杀】打残血敌人
+    if (skillId === 'wangmingshan_zu_shengmo_target') {
+        const pool = candidates.map(i => ({ i, g: state.generals[i] })).filter(({ g }) => g?.alive)
+        const pick = pool.filter(({ g }) => isEnemy(state, g, playerId))
+            .sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0] ?? pool[0]
         if (pick) payload.targetIndex = pick.i
         else payload.action = 'decline'
         return
     }
-    // 驱虎（荀彧）：让拼点对象去打人，优先挑残血的敌人收掉
+    // 铭戒②（族王允）：为复用的牌选目标，优先残血敌人
+    if (skillId === 'wangyun_zu_mingjie_reuse_target') {
+        const pool = candidates.map(i => ({ i, g: state.generals[i] })).filter(({ g }) => g?.alive)
+        const pick = pool.filter(({ g }) => isEnemy(state, g, playerId))
+            .sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0] ?? pool[0]
+        if (pick) payload.targetIndex = pick.i
+        else payload.action = 'decline'
+        return
+    }
+    // 开济（族王昶）：优先选自己让 AI 稳定挑出可用牌；其次队友；最后敌人才是随机弃
+    if (skillId === 'wangchang_zu_kaiji_target') {
+        const pool = candidates.map(i => ({ i, g: state.generals[i] })).filter(({ g }) => g?.alive)
+        const own = pool.find(({ i }) => i === targetIndex)
+        const ally = pool.filter(({ g }) => !isEnemy(state, g, playerId))
+            .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
+        const pick = own ?? ally ?? pool[0]
+        if (pick) payload.targetIndex = pick.i
+        else payload.action = 'decline'
+        return
+    }
+    // 开济第二目标：按实际牌型挑合法目标（杀受距离；顺受距离；拆/决斗/火攻找有牌敌人）
+    if (skillId === 'wangchang_zu_kaiji_target2') {
+        const cardId = String(ctx.wangchang_zu_kaiji_cardId ?? '')
+        const card = state.discard.find(c => c.id === cardId)
+        const selfInst = state.generals[targetIndex]
+        const pool = candidates.map(i => ({ i, g: state.generals[i] })).filter(({ g }) => g?.alive)
+        const name = String(card?.name ?? '')
+        const foes = pool.filter(({ g }) => isEnemy(state, g, playerId))
+        const candidates2 = (foes.length > 0 ? foes : pool).filter(({ i, g }) => {
+            if (!selfInst) return true
+            if (!card) return true
+            if (isSlashCard(card)) return getAttackRange(selfInst, g, state.generals).inRange && !(g.hand.length === 0 && knowsSkill(g, 'kongcheng'))
+            if (name === TrickCardName.STEAL) return getAttackRange(selfInst, g, state.generals).distance <= 1
+            if (name === TrickCardName.DISMANTLE) return g.hand.length + Object.values(g.equip).filter(Boolean).length + g.judgeZone.length > 0
+            if (name === TrickCardName.FIRE_ATTACK) return g.hand.length > 0
+            if (name === TrickCardName.DUEL) return !(g.hand.length === 0 && knowsSkill(g, 'kongcheng'))
+            return true
+        })
+        const pick = (candidates2.length > 0 ? candidates2 : pool).sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0]
+        if (pick) payload.targetIndex = pick.i
+        else payload.action = 'decline'
+        return
+    }
+    // 穆荫（族吴班 / 族吴苋共用）：先照顾自己（吴苋按当前上限规划贵相阶段序号；
+    // 吴班先补上限再斩钉倾泻），其次给同族队友中手牌多、握着关键牌需要空间的人；
+    // 有选择时优先不把目标顶成全场最多，给后续穆荫留成长空间。
+    if (skillId === 'wuxian_zu_muyin_target') {
+        const pool = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => g?.alive)
+        const maxLimit = Math.max(...state.generals.filter(g => g.alive)
+            .map(g => getHandLimit(g, state.generals)))
+        const self = pool.find(({ i }) => i === targetIndex)
+        const allies = pool.filter(({ g }) => !isEnemy(state, g, playerId))
+        const pick = self ?? [...allies].sort((a, b) => {
+            const la = getHandLimit(a.g, state.generals)
+            const lb = getHandLimit(b.g, state.generals)
+            const topA = la + 1 >= maxLimit ? 1 : 0
+            const topB = lb + 1 >= maxLimit ? 1 : 0
+            return topA - topB || b.g.hand.length - a.g.hand.length || la - lb || a.i - b.i
+        })[0] ?? pool[0]
+        if (pick) payload.targetIndex = pick.i
+        else payload.action = 'decline'
+        return
+    }
+    // 烈誓（族荀采）：按剩余选项算目标损失——缺对应杀/闪的敌人会被迫吃 1 点火焰伤害，
+    // 手里对应牌多的则会被迫弃光；优先能斩杀或损失最大的敌人，而不是简单数杀闪总数。
+    if (skillId === 'xuncai_zu_lieshi_target') {
+        const remaining = (ctx.xuncai_zu_lieshi_remaining as string[]) ?? []
+        const pool = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => g?.alive)
+        const enemyPool = pool.filter(({ g }) => isEnemy(state, g, playerId)).map(({ i }) => i)
+        const pickIdx = pickLieshiTarget(state, enemyPool.length > 0 ? enemyPool : pool.map(({ i }) => i), remaining)
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 三恇（族荀谌）：选条件多、手牌刚好够交且容易打空的敌人；首次优先能触发卑势者。
+    if (skillId === 'xunchen_zu_sankuang_target') {
+        const enemyIdx = candidates.filter((i) => {
+            const g = state.generals[i]
+            return g?.alive && isEnemy(state, g, playerId)
+        })
+        const pool = enemyIdx.length > 0 ? enemyIdx : candidates.filter((i) => state.generals[i]?.alive)
+        const pickIdx = pickSankuangTarget(state, targetIndex, pool)
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 定安（族荀彧）：摸牌搭档优先缺牌的队友。
+    if (skillId === 'xunyu_zu_dingan') {
+        const pickIdx = pickDinganPartner(state, targetIndex, candidates)
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 抚宁（族荀彧）：优先交给自己吃同色回血/补牌；否则交给手牌最少的队友。
+    if (skillId === 'xunyu_zu_funing_target') {
+        const plan = pickFuningPlan(state, targetIndex)
+        const planned = plan && candidates.includes(plan.targetIndex) ? plan.targetIndex : null
+        const fallback = pickDinganPartner(state, targetIndex, candidates)
+        const pickIdx = planned ?? fallback
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 清绝（族荀莳）：把重复花色牌交给缺牌队友（产生萦香牌并让其尽快使用）。
+    if (skillId === 'xunshi_zu_qingjue') {
+        const pickIdx = pickQingjueReceiver(state, targetIndex, candidates)
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 熨身（族荀粲）：优先残血队友；其次自己手少时让队友冰杀自己；否则冰杀敌人。
+    if (skillId === 'xuncan_zu_fushen_target') {
+        const pickIdx = pickFushenTarget(state, targetIndex, candidates)
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 遁迹（族荀灌）：优先本回合已掉血的敌人，使其满足云影「扣减体力 + 失去手牌」两项。
+    if (skillId === 'xunguan_zu_dunji') {
+        // 不限敌我：按本回合谁扣过血、谁失去过手牌挑，让云影在结束阶段能触发；
+        // 敌方仍因阵营分数优先，但满足条件的残血/失牌队友会压过无条件的敌人。
+        const pickIdx = pickDunjiTarget(state, targetIndex, candidates)
+        if (pickIdx !== null) payload.targetIndex = pickIdx
+        else payload.action = 'decline'
+        return
+    }
+    // 驱虎（荀彧）：让拼点对象去打人，优先挑残血的敌人收掉。
+    // 候选里没有敌人时不能按候选顺序乱选——候选往往按座位排列，会先选到队友；
+    // 优先让伤害落到自己身上（界荀彧还带【节命】卖血收益），自己会被打进濒死时再挑能扛住的队友。
     if (skillId === 'xunyu_quhu_damage') {
         const pool = candidates
             .map((i) => ({ i, g: state.generals[i] }))
@@ -1383,20 +1568,12 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         const foe = pool
             .filter(({ g }) => isEnemy(state, g, playerId))
             .sort((a, b) => a.g.hp - b.g.hp)[0]
-        const pick = foe ?? pool[0]
-        if (pick) payload.targetIndex = pick.i
-        else payload.action = 'decline'
-        return
-    }
-    // 三恇（族荀谌）：让手牌最多的敌人交牌
-    if (skillId === 'xunchen_zu_sankuang_target') {
-        const pool = candidates
-            .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive)
-        const enemyPick = pool
-            .filter(({ g }) => isEnemy(state, g, playerId))
-            .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
-        const pick = enemyPick ?? pool[0]
+        const selfPick = pool.find(({ i }) => i === targetIndex)
+        const safeAlly = pool
+            .filter(({ i, g }) => i !== targetIndex && g.hp > 1)
+            .sort((a, b) => b.g.hp - a.g.hp)[0]
+        const pick = foe
+            ?? (selfPick && selfPick.g.hp > 1 ? selfPick : safeAlly ?? selfPick ?? pool[0])
         if (pick) payload.targetIndex = pick.i
         else payload.action = 'decline'
         return
@@ -2718,6 +2895,58 @@ if (skillId === 'huangchengyan_zecai_target' || skillId === 'pangdegong_heqia_ta
         if (nwPick) {
             payload.targetIndex = nwPick.i
             payload.targetIndices = [nwPick.i]
+        } else payload.action = 'decline'
+        return
+    }
+    if (skillId === 'yangzhong_zu_juetu_target') {
+        // 绝途：优先逼敌方手牌多/核心角色弃牌
+        const cands = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const foes = cands.filter(({ g }) => isEnemy(state, g, playerId))
+        const pick = [...(foes.length > 0 ? foes : cands)]
+            .sort((a, b) => b.g.hand.length - a.g.hand.length || a.g.hp - b.g.hp || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else payload.action = 'decline'
+        return
+    }
+    if (skillId === 'yangci_zu_jiandzhi_give') {
+        // 谏直：把判定牌交给手牌最少的队友（含自己），缺少牌时优先补队友
+        const cands = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const mine = cands.filter(({ g }) => !isEnemy(state, g, playerId))
+        const pool2 = mine.length > 0 ? mine : cands
+        const pick = [...pool2].sort((a, b) => a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else payload.action = 'decline'
+        return
+    }
+    if (skillId === 'yangbiao_zu_jiannan_target') {
+        // 间难：摸牌选项给己方缺牌者，弃牌/重铸/失去体力压给敌方
+        const opt = Number(ctx.yangbiao_zu_jiannan_option ?? 0)
+        const cands = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        let pool2
+        if (opt === 2) {
+            const mine = cands.filter(({ g }) => !isEnemy(state, g, playerId))
+            pool2 = (mine.length > 0 ? mine : cands)
+                .sort((a, b) => a.g.hand.length - b.g.hand.length || a.i - b.i)
+        } else {
+            const foes = cands.filter(({ g }) => isEnemy(state, g, playerId))
+            pool2 = (foes.length > 0 ? foes : cands).sort((a, b) => {
+                const aEquip = Object.values(a.g.equip ?? {}).filter(Boolean).length
+                    + a.g.hand.filter((c: any) => c.category === 'equipment').length
+                const bEquip = Object.values(b.g.equip ?? {}).filter(Boolean).length
+                    + b.g.hand.filter((c: any) => c.category === 'equipment').length
+                if (opt === 3) return bEquip - aEquip || b.g.hand.length - a.g.hand.length || a.i - b.i
+                if (opt === 4) return a.g.hp - b.g.hp || b.g.hand.length - a.g.hand.length || a.i - b.i
+                return b.g.hand.length - a.g.hand.length || a.i - b.i
+            })
+        }
+        const pick = pool2[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
         } else payload.action = 'decline'
         return
     }

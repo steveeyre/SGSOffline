@@ -574,6 +574,8 @@ registerSkillHandler(ZUIFENG, (state, general, data) => {
             candidateCardIds: target.hand.map(c => c.id),
             zhouyu_mou_zuifeng_suit: suit,
             zhouyu_mou_zuifeng_targetIndex: idx,
+            watchHandCards: target.hand.map(c => ({ ...c })),
+            watchHandOwnerIndex: idx,
         },
     })
 })
@@ -756,7 +758,8 @@ function maybeXinshengForGained(state: GameState, general: GeneralInstance, suit
         label: `${p.generalName}·${p.skillName}`,
         desc: getSkillDefById(p.skillId)?.description ?? '',
     }))
-    state.pendingResponseQueue.push({
+    // 获得役魂花色的牌后（含受伤后获得的役魂牌），新生询问立即结算
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {

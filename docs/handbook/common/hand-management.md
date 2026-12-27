@@ -3,7 +3,7 @@ schema: 3
 id: hand-management
 title: 手牌管理与弃牌
 status: auto-draft
-sourceHash: 82ff2ffed7ce0a7e4baceb56520f8bbc899194efd72555a33f32c474d1a33c25
+sourceHash: ed5a15f55efc4cfcedd07cb659e3246467d9f601894c16697d26a544e079bdf5
 ---
 
 # 通用操作逻辑：手牌管理与弃牌
@@ -129,6 +129,7 @@ sourceHash: 82ff2ffed7ce0a7e4baceb56520f8bbc899194efd72555a33f32c474d1a33c25
 - [糜芳（mifang）](../generals/mifang.md)
 - [糜竺（mizhu）](../generals/mizhu.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [彭羕（pengyang）](../generals/pengyang.md)
 - [谯周（qiaozhou）](../generals/qiaozhou.md)
@@ -219,6 +220,7 @@ sourceHash: 82ff2ffed7ce0a7e4baceb56520f8bbc899194efd72555a33f32c474d1a33c25
 - [张辽 / 界张辽（zhangliao）](../generals/zhangliao&zhangliao_jie.md)
 - [闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)
 - [神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
+- [张特（zhangte）](../generals/zhangte.md)
 - [张星彩（zhangxingcai）](../generals/zhangxingcai.md)
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)

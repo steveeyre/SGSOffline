@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bc450c9aa923cb6a8f87d3a786c34212f7e48243388d1aa44fa6511d4d8770b8",
+  "sourceHash": "d4a9ac1214007e95b79b1d65e326340431a98b4acc755cd05bc4746cc3890ac4",
   "group": {
     "id": "wangmingshan_zu",
     "name": "族王明山",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ec24d67220de45dd6973d557c9b9da7990aa8371d071473a9af04f8054f0b6fe",
+      "sourceHash": "1fac5d6dcd23aae320ff371cd6e055c78de742b30e194d4185159b63e30dfc43",
       "general": {
         "id": "wangmingshan_zu",
         "name": "族王明山",
@@ -84,8 +84,8 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 4,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -103,6 +103,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-play-skill-offers.ts",
+                "count": 3
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -114,6 +118,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -154,7 +162,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 5,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -185,6 +193,10 @@
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
             "count": 1
           }
         ]
@@ -376,8 +388,8 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 4,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -395,6 +407,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-play-skill-offers.ts",
+                "count": 3
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -406,6 +422,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -579,53 +599,75 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "运行逻辑",
-      "skill": "中流",
-      "text": "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
-      "status": "pending"
+      "title": "【清议】苦研点数的弹鸟仙人——族王明山武将解析（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=2124863",
+      "rules": [
+        "运行逻辑·中流：宗族技锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上技能视为未发动过；剩墨印出的牌属于非手牌渠道使用，可触发中流把弹雀视为未发动过，配合单回合多次弹雀。",
+        "使用时机·弹雀：①使用一张牌后记录其点数；②每回合限一次，使用一张牌后，若一名角色手牌数或体力值恰好等于该牌点数与已记录点数的差值，可对其造成1点伤害。判定在牌结算完成后，用牌改变对手手牌或血量时要按结算后的状态算差值。",
+        "发动时机·剩墨：每轮限一次，出牌阶段任意空闲时点，或需要使用基本牌时，获得本回合弃牌堆中一张牌（不能是以此法选过的点数）；若此牌点数在弃牌堆所有牌中不为最大或最小，视为使用一张未以此法用过的基本牌。",
+        "转化优先级·剩墨：捡牌后若无法印卡（断剩墨），整轮剩墨失效；基本牌每种只能印一次，回合内约有印杀、桃、酒三次机会；剩墨印卡会掐断弹雀点数记录，想弹雀先打伤害牌，再用剩墨刷新。",
+        "转化优先级·中流：靠剩墨印卡、八卦判闪、木马里的牌等非手牌渠道使用，触发中流重置弹雀；回合外出闪、桃、无懈也能记录点数触发弹雀，留意出回合最后一张牌的点数配合回合外手牌。"
+      ],
+      "covers": [
+        "运行逻辑·中流",
+        "使用时机·弹雀",
+        "转化优先级·剩墨",
+        "发动时机·剩墨",
+        "转化优先级·中流"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "使用时机",
-      "skill": "弹雀",
-      "text": "「弹雀」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
+      "title": "4800字手把手的族王明山全面讲解和栓点指南（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2274785",
+      "rules": [
+        "弹雀按体力值或手牌数等于点数差值判定；出杀触发弹雀时，对手出闪或不出闪会改变手牌数与血量，先算结算后的状态再选点数合适的杀。",
+        "剩墨只能捡本回合进入弃牌堆的牌，点数不能是弃牌堆最大或最小；用过的点数不能重复选，想保回合外防御不要先手断剩墨。"
+      ],
+      "covers": [
+        "使用时机·弹雀",
+        "发动时机·剩墨"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "转化优先级",
-      "skill": "剩墨",
-      "text": "「剩墨」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "发动时机",
-      "skill": "剩墨",
-      "text": "「剩墨」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-5",
-      "kind": "转化优先级",
-      "skill": "中流",
-      "text": "「中流」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "0407OL正式服爆料新武将王明山制图速递（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/read/cv33638577/?opus_fallback=1",
+      "rules": [
+        "剩墨一局可白嫖多种基本牌，用完后约等于三血白板；中流主要配合剩墨重置弹雀次数，靠剩墨印卡渠道刷新，其余时间技能收益有限。"
+      ],
+      "covers": [
+        "转化优先级·剩墨",
+        "转化优先级·中流"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
-    "「弹雀」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-    "「剩墨」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-    "「剩墨」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「中流」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  "guideRules": [
+    "运行逻辑·中流：宗族技锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上技能视为未发动过；剩墨印出的牌属于非手牌渠道使用，可触发中流把弹雀视为未发动过，配合单回合多次弹雀。",
+    "使用时机·弹雀：①使用一张牌后记录其点数；②每回合限一次，使用一张牌后，若一名角色手牌数或体力值恰好等于该牌点数与已记录点数的差值，可对其造成1点伤害。判定在牌结算完成后，用牌改变对手手牌或血量时要按结算后的状态算差值。",
+    "发动时机·剩墨：每轮限一次，出牌阶段任意空闲时点，或需要使用基本牌时，获得本回合弃牌堆中一张牌（不能是以此法选过的点数）；若此牌点数在弃牌堆所有牌中不为最大或最小，视为使用一张未以此法用过的基本牌。",
+    "转化优先级·剩墨：捡牌后若无法印卡（断剩墨），整轮剩墨失效；基本牌每种只能印一次，回合内约有印杀、桃、酒三次机会；剩墨印卡会掐断弹雀点数记录，想弹雀先打伤害牌，再用剩墨刷新。",
+    "转化优先级·中流：靠剩墨印卡、八卦判闪、木马里的牌等非手牌渠道使用，触发中流重置弹雀；回合外出闪、桃、无懈也能记录点数触发弹雀，留意出回合最后一张牌的点数配合回合外手牌。",
+    "弹雀按体力值或手牌数等于点数差值判定；出杀触发弹雀时，对手出闪或不出闪会改变手牌数与血量，先算结算后的状态再选点数合适的杀。",
+    "剩墨只能捡本回合进入弃牌堆的牌，点数不能是弃牌堆最大或最小；用过的点数不能重复选，想保回合外防御不要先手断剩墨。",
+    "剩墨一局可白嫖多种基本牌，用完后约等于三血白板；中流主要配合剩墨重置弹雀次数，靠剩墨印卡渠道刷新，其余时间技能收益有限。"
   ],
+  "guideSources": [
+    {
+      "title": "【清议】苦研点数的弹鸟仙人——族王明山武将解析（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=2124863"
+    },
+    {
+      "title": "4800字手把手的族王明山全面讲解和栓点指南（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2274785"
+    },
+    {
+      "title": "0407OL正式服爆料新武将王明山制图速递（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/read/cv33638577/?opus_fallback=1"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -657,7 +699,49 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "【清议】苦研点数的弹鸟仙人——族王明山武将解析（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=2124863",
+        "rules": [
+          "运行逻辑·中流：宗族技锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上技能视为未发动过；剩墨印出的牌属于非手牌渠道使用，可触发中流把弹雀视为未发动过，配合单回合多次弹雀。",
+          "使用时机·弹雀：①使用一张牌后记录其点数；②每回合限一次，使用一张牌后，若一名角色手牌数或体力值恰好等于该牌点数与已记录点数的差值，可对其造成1点伤害。判定在牌结算完成后，用牌改变对手手牌或血量时要按结算后的状态算差值。",
+          "发动时机·剩墨：每轮限一次，出牌阶段任意空闲时点，或需要使用基本牌时，获得本回合弃牌堆中一张牌（不能是以此法选过的点数）；若此牌点数在弃牌堆所有牌中不为最大或最小，视为使用一张未以此法用过的基本牌。",
+          "转化优先级·剩墨：捡牌后若无法印卡（断剩墨），整轮剩墨失效；基本牌每种只能印一次，回合内约有印杀、桃、酒三次机会；剩墨印卡会掐断弹雀点数记录，想弹雀先打伤害牌，再用剩墨刷新。",
+          "转化优先级·中流：靠剩墨印卡、八卦判闪、木马里的牌等非手牌渠道使用，触发中流重置弹雀；回合外出闪、桃、无懈也能记录点数触发弹雀，留意出回合最后一张牌的点数配合回合外手牌。"
+        ],
+        "covers": [
+          "运行逻辑·中流",
+          "使用时机·弹雀",
+          "转化优先级·剩墨",
+          "发动时机·剩墨",
+          "转化优先级·中流"
+        ]
+      },
+      {
+        "title": "4800字手把手的族王明山全面讲解和栓点指南（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2274785",
+        "rules": [
+          "弹雀按体力值或手牌数等于点数差值判定；出杀触发弹雀时，对手出闪或不出闪会改变手牌数与血量，先算结算后的状态再选点数合适的杀。",
+          "剩墨只能捡本回合进入弃牌堆的牌，点数不能是弃牌堆最大或最小；用过的点数不能重复选，想保回合外防御不要先手断剩墨。"
+        ],
+        "covers": [
+          "使用时机·弹雀",
+          "发动时机·剩墨"
+        ]
+      },
+      {
+        "title": "0407OL正式服爆料新武将王明山制图速递（站点：哔哩哔哩）",
+        "source": "https://www.bilibili.com/read/cv33638577/?opus_fallback=1",
+        "rules": [
+          "剩墨一局可白嫖多种基本牌，用完后约等于三血白板；中流主要配合剩墨重置弹雀次数，靠剩墨印卡渠道刷新，其余时间技能收益有限。"
+        ],
+        "covers": [
+          "转化优先级·剩墨",
+          "转化优先级·中流"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

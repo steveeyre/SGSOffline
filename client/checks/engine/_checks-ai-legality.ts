@@ -559,6 +559,95 @@ console.log('[杨仪：狷狭 / 定措的 AI 报价]')
             return payload.targetIndex === 2
         })())
     }
+
+    // ── 选项型技能询问：AI 必须回答 options 之一，不能一律报 confirm ──
+    // 这几项会被 aiAutoConfirm 的提前返回罩住：日志落成「收到无效选项『confirm』，按放弃处理」。
+    {
+        const ask = (s: any, skillId: string, ctx: Record<string, unknown>): any => {
+            const payload: any = {}
+            respondSkillActivateConfirm(s, AI_PLAYER_ID, { skillId, ...ctx } as any, 0, payload)
+            return payload
+        }
+
+        // 节命（界荀彧）：受伤后应在 mode1 / mode2 中选，并给手牌少的队友补牌
+        const jmState = (): any => {
+            const s: any = build(['caocao', 'guojia', 'zhenji'], ['xunyu', 'ganning_shen', 'huatuo'], 520)
+            s.pendingResponseQueue = []
+            s.generals[1].hand = [
+                card('jm1', BasicCardName.DODGE, CardSuit.HEART, 2),
+                card('jm2', BasicCardName.DODGE, CardSuit.HEART, 5),
+            ]
+            s.generals[2].hand = [
+                card('jm3', BasicCardName.DODGE, CardSuit.HEART, 8),
+                card('jm4', BasicCardName.DODGE, CardSuit.HEART, 9),
+                card('jm5', BasicCardName.DODGE, CardSuit.HEART, 10),
+            ]
+            const z = s.generals[0]
+            z.hand = [card('zx1', BasicCardName.DODGE, CardSuit.HEART, 3), card('zx2', BasicCardName.DODGE, CardSuit.HEART, 4),
+                card('zx3', BasicCardName.DODGE, CardSuit.HEART, 6), card('zx4', BasicCardName.DODGE, CardSuit.HEART, 7)]
+            return s
+        }
+        const jmOpts = [
+            { action: 'mode1', label: '选项1：摸X张，然后弃至X张' },
+            { action: 'mode2', label: '选项2：摸两张，然后可能摸一张' },
+        ]
+        const jmPayload = ask(jmState(), 'xunyu_jieming', {
+            xunyu_jieming_candidates: [0, 1, 2, 3, 4, 5], options: jmOpts,
+        })
+        check('节命：AI 报出合法选项 mode1（不是无效的 confirm）',
+            jmPayload.action === 'mode1', JSON.stringify(jmPayload))
+        const jmTgtState = jmState()
+        const jmTgtPayload: any = {}
+        respondChooseTarget(jmTgtState, AI_PLAYER_ID,
+            { skillId: 'xunyu_jieming', candidateIndices: [0, 1, 2, 3, 4, 5] } as any, 0, jmTgtPayload)
+        check('节命：补牌目标选到手牌更少的队友神甘宁',
+            jmTgtPayload.targetIndex === 1, JSON.stringify(jmTgtPayload))
+
+        // 极略·集智（神司马懿）：只有 jizhi 一个合法动作
+        const jizhiPayload = ask(build(['caocao', 'guojia', 'zhenji'], ['simayi_shen', 'huatuo', 'sunquan'], 521),
+            'simayi_shen_jizhi', { options: [{ action: 'jizhi', label: '移去1枚“忍”并摸一张牌' }] })
+        check('极略·集智：AI 报出 jizhi（不是无效的 confirm）',
+            jizhiPayload.action === 'jizhi', JSON.stringify(jizhiPayload))
+
+        // 穆穆（孙鲁育）：无敌人装备且自己缺【杀】时选择获得防具
+        const mumuState: any = build(['caocao', 'guojia', 'zhenji'], ['sunluyu', 'huatuo', 'sunquan'], 522)
+        mumuState.pendingResponseQueue = []
+        mumuState.generals[0].hand = [card('mm1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+        const mumuPayload = ask(mumuState, 'sunluyu_mumu', {
+            options: [{ action: 'discard', label: '弃置场上的一张装备牌' },
+                { action: 'gainArmor', label: '获得场上的一张防具牌' }],
+        })
+        check('穆穆：AI 报出合法选项 gainArmor（不是无效的 confirm）',
+            mumuPayload.action === 'gainArmor', JSON.stringify(mumuPayload))
+
+        // 固政（界张昭张纮）：从弃牌中留好牌，把点数最低的一张交还
+        const gzState: any = build(['caocao', 'guojia', 'zhenji'], ['zhangzhaozhanghong_jie', 'huatuo', 'sunquan'], 523)
+        gzState.pendingResponseQueue = []
+        const gzPayload = ask(gzState, 'zhangzhao_guzheng', {
+            zhangzhao_guzheng_orderedIds: ['gz_low', 'gz_high'],
+            options: [{ action: 'return:gz_low', label: '交还低点牌' },
+                { action: 'return:gz_high', label: '交还高点牌' }],
+        })
+        check('固政：AI 报出合法选项 return:gz_low（不是无效的 confirm）',
+            gzPayload.action === 'return:gz_low', JSON.stringify(gzPayload))
+
+        // 献州（蔡夫人）：二选项 heal / damage，不能回无效的 confirm
+        const xzState: any = build(['caocao', 'guojia', 'zhenji'], ['sunquan', 'caifuren', 'huatuo'], 524)
+        xzState.pendingResponseQueue = []
+        xzState.generals[0].hand = [card('xz-foe', BasicCardName.DODGE, CardSuit.HEART, 2)]
+        // 0 号是 chooser，6 人桌 5 号是距离 1 的敌方，因此选择 damage 合法
+        const xzPayload = ask(xzState, 'caifuren_xianzhou', {
+            caifuren_xianzhou_userIndex: 1,
+            caifuren_xianzhou_count: 2,
+            caifuren_xianzhou_chooserIndex: 0,
+            options: [
+                { action: 'heal', label: '令蔡夫人回复2点体力' },
+                { action: 'damage', label: '对其攻击范围内的至多2名角色各造成1点伤害' },
+            ],
+        })
+        check('献州：AI 报出合法选项 damage（不是无效的 confirm）',
+            xzPayload.action === 'damage', JSON.stringify(xzPayload))
+    }
 }
 
 finishChecks('AI 出招合法性')

@@ -143,6 +143,43 @@ export function resolveSkillJudge(
     noteJudgeFinishedHooks(state, judgingGeneral)
 
     switch (judgeType) {
+        case 'yangci_jiandzhi': {
+            // 谏直：走通用判定流程（可被鬼道/缓释/鬼才/神品改判）。
+            // 使用过花色的判定牌由发动者分配给任意角色；未使用花色受 1 点无来源雷伤。
+            const remaining = Math.max(0, Number(extraContext.yangci_zu_jiandzhi_remaining ?? 0))
+            const usedSuits = (extraContext.yangci_zu_jiandzhi_usedSuits as string[] | undefined) ?? []
+            if (usedSuits.includes(judgeSuit)) {
+                const cands = state.generals
+                    .map((g, i) => ({ g, i }))
+                    .filter(({ g }) => g.alive)
+                    .map(({ i }) => i)
+                if (cands.length > 0) {
+                    state.pendingResponseQueue.unshift({
+                        type: ResponseType.SKILL_CHOOSE_TARGET,
+                        targetGeneralIndex: state.generals.indexOf(judgingGeneral),
+                        context: {
+                            skillId: 'yangci_zu_jiandzhi_give',
+                            skillName: '谏直',
+                            description: `将判定牌${cardFullName(judgeCard)}分配给一名角色`,
+                            candidateIndices: cands,
+                            yangci_zu_jiandzhi_cardId: judgeCard.id,
+                            yangci_zu_jiandzhi_remaining: remaining - 1,
+                            yangci_zu_jiandzhi_usedSuits: usedSuits,
+                        },
+                    })
+                }
+            } else {
+                addLog(state, `【${getGeneralName(judgingGeneral)}】【谏直】判定牌${cardFullName(judgeCard)}为未使用过的花色，受到1点无来源雷电伤害`)
+                dealDamage(state, null, judgingGeneral, 1, undefined, { nature: 'thunder' })
+                if (judgingGeneral.alive && remaining > 1) {
+                    performSkillJudge(state, judgingGeneral, 'yangci_jiandzhi', '谏直', {
+                        yangci_zu_jiandzhi_remaining: remaining - 1,
+                        yangci_zu_jiandzhi_usedSuits: usedSuits,
+                    })
+                }
+            }
+            break
+        }
         case 'baonue': {
             const baonueLord = state.generals[Number(extraContext.dongzhuo_baonue_lord_index ?? -1)]
             if (baonueLord?.alive) {
@@ -425,6 +462,31 @@ export function resolveSkillJudge(
                 dealDamage(state, null, judgingGeneral, 3, undefined, { nature: 'thunder' })
             } else {
                 addLog(state, `【${name}】【闪电】判定${cardFullName(judgeCard)}，未命中`)
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'shangshen': {
+            // 伤神（族荀粲）：执行一次【闪电】判定，然后令本次受属性伤害的角色将手牌摸至四张。
+            // judgeSuit 已包含【分钗】的 ♥/♠ 改写；这里按改写后的花色判读。
+            const ssTargetIdx = extraContext.xuncan_zu_shangshen_targetIndex as number | undefined
+            const ssTarget = ssTargetIdx === undefined ? undefined : state.generals[ssTargetIdx]
+            const ssHit = judgeSuit === CardSuit.SPADE && judgeCard.value >= 2 && judgeCard.value <= 9
+            const ssActual = suitSymbol(judgeCard.suit)
+            const ssShown = suitSymbol(judgeSuit)
+            if (ssHit) {
+                addLog(state, `【${name}】【伤神】判定${cardFullName(judgeCard)}（按${ssShown}结算，牌面${ssActual}）命中，受到3点无来源雷电伤害`)
+                dealDamage(state, null, judgingGeneral, 3, undefined, { nature: 'thunder' })
+            } else {
+                addLog(state, `【${name}】【伤神】判定${cardFullName(judgeCard)}（按${ssShown}结算，牌面${ssActual}）未命中`)
+            }
+            if (ssTarget?.alive) {
+                const ssNeed = 4 - ssTarget.hand.length
+                if (ssNeed > 0) {
+                    const ssDrawn = drawForGeneral(state, ssTarget, ssNeed)
+                    ssTarget.hand.push(...ssDrawn)
+                    addLog(state, `【${name}】【伤神】令【${getGeneralName(ssTarget)}】摸${ssDrawn.length}张牌至四张`)
+                }
             }
             checkTiandu(state, judgingGeneral, judgeCard)
             break

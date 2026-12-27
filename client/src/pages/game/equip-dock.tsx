@@ -25,12 +25,12 @@ export interface EquipDockProps {
     onTooltipLeave?: () => void
 }
 
-/** 展示顺序与座位卡一致：武器 / 防具 / -1 马 / +1 马 / 宝物 */
+/** 展示顺序与座位卡一致：武器 / 防具 / +1 马 / -1 马 / 宝物（+1 马在左，-1 马在右） */
 const SLOTS: { slot: EquipSlot; label: string }[] = [
     { slot: EquipSlot.WEAPON, label: '武器' },
     { slot: EquipSlot.ARMOR, label: '防具' },
-    { slot: EquipSlot.MINUS_HORSE, label: '-1' },
     { slot: EquipSlot.PLUS_HORSE, label: '+1' },
+    { slot: EquipSlot.MINUS_HORSE, label: '-1' },
     { slot: EquipSlot.TREASURE, label: '宝物' },
 ]
 

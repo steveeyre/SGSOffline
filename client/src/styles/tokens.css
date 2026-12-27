@@ -148,6 +148,7 @@
   --mark-liang:       #D8F0B0;  --mark-liang-edge:     #6F9A3C;  /* 屯储 粮 */
   --mark-lie:         #FF9C6B;  --mark-lie-edge:       #B85C2C;  /* 武烈 烈 */
   --mark-zhongyi:     #FFD0D0;  --mark-zhongyi-edge:   #A85050;  /* 忠义 */
+  --mark-wine:        #FFC15E;  --mark-wine-edge:      #C97B1E;  /* 酒（已使用未消耗） */
 
   --color-text:        var(--ink-700);
   --color-text-muted:  var(--ink-400);

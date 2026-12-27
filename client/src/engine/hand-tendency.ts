@@ -473,7 +473,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
         // 百出（族荀攸）：花色×类别的组合第一次出现才有收益，否则视为拥有【奇策】 ——
         // 手牌越"杂"越吃香，结构牌的价值高于单一牌型
         skills: ['xunyou_zu_baichu'],
-        weight: { other: 1.1 },
+        weight: { other: 1.1, negate: 1.05 },
     },
     {
         // 契心（刘衿刘佩）：每次使用基本牌都能再摸两张 —— 基本牌本身就是过牌引擎
@@ -784,7 +784,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
     {
         // 图射（刘焉）：手里**没有基本牌**时使用非装备牌才摸牌 —— 留基本牌等于关掉自己的引擎；
         // 立牧再靠判定区的牌解除距离与次数限制
-        skills: ['liuyan_tushe', 'liuyan_limu'],
+        skills: ['liuyan_tuyi', 'liuyan_limu'],
         weight: { slash: 0.9, dodge: 0.9, peach: 0.95 },
     },
     {
@@ -984,6 +984,12 @@ export const TENDENCY_RULES: TendencyRule[] = [
         // 定安（族荀彧）：一个牌名每回合第二次被使用后有收益 —— 同名成组才有第二张
         skills: ['xunyu_zu_dingan'],
         weight: { namePair: 1.1 },
+    },
+    {
+        // 清绝（族荀莳）：重复花色的牌才是可弃燃料，四色各一张反而无法发动清绝；
+        // 交给队友后成为萦香牌，队友使用双方各摸一张
+        skills: ['xunshi_zu_qingjue', 'xunshi_zu_yingxiang'],
+        weight: { suitPair: 1.12, other: 1.04 },
     },
     {
         // 死谏（势田丰）：失去最后一张手牌就能摸两张 —— 把手牌打空反而是收益

@@ -1,12 +1,21 @@
 import { useEffect } from 'react'
 import { announceOverlayOpen } from './overlay'
 
+export interface ConfirmChoice {
+    label: string
+    title?: string
+    onClick: () => void
+    primary?: boolean
+}
+
 /** 页面内的确认请求：替代 window.confirm，风格与纸签弹窗一致 */
 export interface ConfirmRequest {
     title: string
     message: string
     confirmLabel?: string
-    onConfirm: () => void
+    onConfirm?: () => void
+    /** 多于一个可选操作时使用：取消按钮之后依次渲染这些选项（如“同种子 / 换边 / 返回”） */
+    choices?: ConfirmChoice[]
 }
 
 /**
@@ -38,11 +47,23 @@ export function ConfirmDialog({ request, onCancel }: { request: ConfirmRequest |
                 <div className="confirm-message">{request.message}</div>
                 <div className="confirm-actions">
                     <button type="button" className="btn btn-secondary" onClick={onCancel}>取消</button>
-                    <button type="button" className="btn btn-primary" onClick={() => {
-                        const run = request.onConfirm
-                        onCancel()
-                        run()
-                    }}>{request.confirmLabel ?? '确定'}</button>
+                    {request.choices && request.choices.length > 0 ? request.choices.map((choice) => (
+                        <button key={choice.label} type="button"
+                            className={`btn ${choice.primary ? 'btn-primary' : 'btn-secondary'}`}
+                            title={choice.title}
+                            onClick={() => {
+                                const run = choice.onClick
+                                onCancel()
+                                run()
+                            }}>{choice.label}</button>
+                    )) : (
+                        <button type="button" className="btn btn-primary" onClick={() => {
+                            const run = request.onConfirm
+                            if (!run) return
+                            onCancel()
+                            run()
+                        }}>{request.confirmLabel ?? '确定'}</button>
+                    )}
                 </div>
             </div>
         </div>

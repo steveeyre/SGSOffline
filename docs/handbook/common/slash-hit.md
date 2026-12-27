@@ -3,7 +3,7 @@ schema: 3
 id: slash-hit
 title: 杀与命中
 status: auto-draft
-sourceHash: e142fa614e819af7671fe8f8834b78a71a60a5f941a99de03d94d957195956ea
+sourceHash: 110fc06f1e9a4a57f97d36c4574b1e3b5f159a947dd5b9732acdd42525bed1ff
 ---
 
 # 通用操作逻辑：杀与命中
@@ -158,6 +158,7 @@ sourceHash: e142fa614e819af7671fe8f8834b78a71a60a5f941a99de03d94d957195956ea
 - [孟达（mengda）](../generals/mengda.md)
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
+- [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [裴秀（peixiu）](../generals/peixiu.md)
 - [牵招（qianzhao）](../generals/qianzhao.md)
 - [谯周（qiaozhou）](../generals/qiaozhou.md)

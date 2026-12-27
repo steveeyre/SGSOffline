@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c0f5de29749289c3352291c32f83d61b75efa4a7ad040d3a539fa6edbd293aa2",
+  "sourceHash": "c50aa59d85ae48e177cced60401c9946be29b7665a4f93a52951382e374aff5b",
   "group": {
     "id": "zhangchangpu",
     "name": "张昌蒲",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0bc2a7ea454d07082bda44e48a799e9cdfd24b4f6173ebaf1207da61635a5783",
+      "sourceHash": "3dbf0c1b2027c153e10d3f02ba1f60236a97411af1aa7cfda730780bcff866ed",
       "general": {
         "id": "zhangchangpu",
         "name": "张昌蒲",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -71,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-zhangchangpu-20261225.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -115,7 +119,7 @@
       "generalRefs": {
         "implRefs": 17,
         "aiRefs": 1,
-        "checkRefs": 26,
+        "checkRefs": 27,
         "implFiles": [
           {
             "file": "src/engine/game-actions/respond-simple.ts",
@@ -160,6 +164,10 @@
           {
             "file": "checks/engine/_checks-zhangchangpu-20261225.ts",
             "count": 25
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -263,7 +271,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -285,6 +293,10 @@
               {
                 "file": "checks/engine/_checks-zhangchangpu-20261225.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -414,45 +426,84 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "给牌目标",
-      "skill": "严教",
-      "text": "「严教」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-      "status": "pending"
+      "title": "你真的会玩张昌蒲吗？差值法算数全方位解读（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/video/BV1Hs4y117YC/",
+      "rules": [
+        "发动时机·严教：出牌阶段限一次，选一名其他角色亮出牌堆顶四张牌，令其分成点数之和相等的两组并分配给你与其；未分组牌置入弃牌堆，未分组牌数大于1时本回合手牌上限-1。",
+        "给牌目标·严教：选会算牌的队友配合；分组求半和，奇数和先去掉一张不想要的奇数点牌；尽量避免剩牌超1张扣手牌上限。",
+        "卖血安全线·省身：受到伤害后摸一张牌（手牌数全场最少改为摸两张），下一次严教亮出牌数+1（体力值全场最少改为+2）；体力流失不触发省身，濒死受伤先救回才能发动；3血身板，可控卖血别压到1血。",
+        "补牌分配·省身：卖血越多下次严教翻牌越多，一轮给队友大量补牌；省身补牌与严教分牌配合，先稳住血线再开大严教。"
+      ],
+      "covers": [
+        "给牌目标·严教",
+        "发动时机·严教",
+        "卖血安全线·省身",
+        "补牌分配·省身"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "发动时机",
-      "skill": "严教",
-      "text": "「严教」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "教师节我们遇见的那些老师——张昌蒲（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?authorid=2114897&mod=viewthread&tid=2354477",
+      "rules": [
+        "严教剩余牌超1张会扣本回合手牌上限，单排慎选；省身卖血控制在2血左右收益高、容错还在，不要压到1血。"
+      ],
+      "covers": [
+        "发动时机·严教",
+        "卖血安全线·省身"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "卖血安全线",
-      "skill": "省身",
-      "text": "「省身」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
+      "title": "数学很差不配做张昌蒲队友？快速分组诀窍（站点：小米游戏中心）",
+      "source": "https://game.xiaomi.com/viewpoint/1127866428_1600005683223_16",
+      "rules": [
+        "分组技巧：先把所有牌点数相加除以二分配；点数为奇数时先去掉一张不想要的奇数点牌；也可用差值配对（如7和8差1，配7+K、8+Q），挑自己想要的单卡。"
+      ],
+      "covers": [
+        "给牌目标·严教"
+      ]
     },
     {
-      "id": "adv-4",
-      "kind": "补牌分配",
-      "skill": "省身",
-      "text": "「省身」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "《三国杀》张菖蒲技能解析与收益（站点：搜狐）",
+      "source": "https://www.sohu.com/a/347874282_119742",
+      "rules": [
+        "严教在有明确队友的情况下每回合必定发动；出牌阶段先稳血线，再按四张牌的点数分组选牌，避免剩牌过多扣上限。"
+      ],
+      "covers": [
+        "发动时机·严教"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「严教」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-    "「严教」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「省身」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「省身」补牌后的资源分配：优先给谁、自己留多少防御？"
+  "guideRules": [
+    "发动时机·严教：出牌阶段限一次，选一名其他角色亮出牌堆顶四张牌，令其分成点数之和相等的两组并分配给你与其；未分组牌置入弃牌堆，未分组牌数大于1时本回合手牌上限-1。",
+    "给牌目标·严教：选会算牌的队友配合；分组求半和，奇数和先去掉一张不想要的奇数点牌；尽量避免剩牌超1张扣手牌上限。",
+    "卖血安全线·省身：受到伤害后摸一张牌（手牌数全场最少改为摸两张），下一次严教亮出牌数+1（体力值全场最少改为+2）；体力流失不触发省身，濒死受伤先救回才能发动；3血身板，可控卖血别压到1血。",
+    "补牌分配·省身：卖血越多下次严教翻牌越多，一轮给队友大量补牌；省身补牌与严教分牌配合，先稳住血线再开大严教。",
+    "严教剩余牌超1张会扣本回合手牌上限，单排慎选；省身卖血控制在2血左右收益高、容错还在，不要压到1血。",
+    "分组技巧：先把所有牌点数相加除以二分配；点数为奇数时先去掉一张不想要的奇数点牌；也可用差值配对（如7和8差1，配7+K、8+Q），挑自己想要的单卡。",
+    "严教在有明确队友的情况下每回合必定发动；出牌阶段先稳血线，再按四张牌的点数分组选牌，避免剩牌过多扣上限。"
   ],
+  "guideSources": [
+    {
+      "title": "你真的会玩张昌蒲吗？差值法算数全方位解读（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/video/BV1Hs4y117YC/"
+    },
+    {
+      "title": "教师节我们遇见的那些老师——张昌蒲（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?authorid=2114897&mod=viewthread&tid=2354477"
+    },
+    {
+      "title": "数学很差不配做张昌蒲队友？快速分组诀窍（站点：小米游戏中心）",
+      "source": "https://game.xiaomi.com/viewpoint/1127866428_1600005683223_16"
+    },
+    {
+      "title": "《三国杀》张菖蒲技能解析与收益（站点：搜狐）",
+      "source": "https://www.sohu.com/a/347874282_119742"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
     "card-draw",
@@ -483,7 +534,55 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "你真的会玩张昌蒲吗？差值法算数全方位解读（站点：哔哩哔哩）",
+        "source": "https://www.bilibili.com/video/BV1Hs4y117YC/",
+        "rules": [
+          "发动时机·严教：出牌阶段限一次，选一名其他角色亮出牌堆顶四张牌，令其分成点数之和相等的两组并分配给你与其；未分组牌置入弃牌堆，未分组牌数大于1时本回合手牌上限-1。",
+          "给牌目标·严教：选会算牌的队友配合；分组求半和，奇数和先去掉一张不想要的奇数点牌；尽量避免剩牌超1张扣手牌上限。",
+          "卖血安全线·省身：受到伤害后摸一张牌（手牌数全场最少改为摸两张），下一次严教亮出牌数+1（体力值全场最少改为+2）；体力流失不触发省身，濒死受伤先救回才能发动；3血身板，可控卖血别压到1血。",
+          "补牌分配·省身：卖血越多下次严教翻牌越多，一轮给队友大量补牌；省身补牌与严教分牌配合，先稳住血线再开大严教。"
+        ],
+        "covers": [
+          "给牌目标·严教",
+          "发动时机·严教",
+          "卖血安全线·省身",
+          "补牌分配·省身"
+        ]
+      },
+      {
+        "title": "教师节我们遇见的那些老师——张昌蒲（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?authorid=2114897&mod=viewthread&tid=2354477",
+        "rules": [
+          "严教剩余牌超1张会扣本回合手牌上限，单排慎选；省身卖血控制在2血左右收益高、容错还在，不要压到1血。"
+        ],
+        "covers": [
+          "发动时机·严教",
+          "卖血安全线·省身"
+        ]
+      },
+      {
+        "title": "数学很差不配做张昌蒲队友？快速分组诀窍（站点：小米游戏中心）",
+        "source": "https://game.xiaomi.com/viewpoint/1127866428_1600005683223_16",
+        "rules": [
+          "分组技巧：先把所有牌点数相加除以二分配；点数为奇数时先去掉一张不想要的奇数点牌；也可用差值配对（如7和8差1，配7+K、8+Q），挑自己想要的单卡。"
+        ],
+        "covers": [
+          "给牌目标·严教"
+        ]
+      },
+      {
+        "title": "《三国杀》张菖蒲技能解析与收益（站点：搜狐）",
+        "source": "https://www.sohu.com/a/347874282_119742",
+        "rules": [
+          "严教在有明确队友的情况下每回合必定发动；出牌阶段先稳血线，再按四张牌的点数分组选牌，避免剩牌过多扣上限。"
+        ],
+        "covers": [
+          "发动时机·严教"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

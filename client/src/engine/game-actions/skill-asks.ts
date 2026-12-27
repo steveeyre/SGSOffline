@@ -6,7 +6,7 @@
 import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentRespond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
-import { cardDisplayName, cardFullName, suitSymbol } from '../card-utils'
+import { cardDisplayName, cardFullName, isSlashName, suitSymbol } from '../card-utils'
 import '../card-name-length'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import '../position-score'
@@ -1073,8 +1073,8 @@ export function confirmQiaozhouXingbu(
 }
 
 
-/** liuyan_tushe 的发动确认结算（自 handleSkillActivateConfirm 前置链提取） */
-export function confirmLiuyanTushe(
+/** liuyan_tuyi 的发动确认结算（自 handleSkillActivateConfirm 前置链提取） */
+export function confirmLiuyanTuyi(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
@@ -1084,8 +1084,8 @@ export function confirmLiuyanTushe(
     const action = data.action
     state.pendingResponseQueue.shift()
     if (action === 'decline') return
-    const tusheN = drawCardsForGeneral(state, targetGeneral, (ctx.liuyan_tushe_count as number) ?? 0)
-    addLog(state, `【${getGeneralName(targetGeneral)}】发动【图射】，摸${tusheN}张牌`)
+    const tuyiN = drawCardsForGeneral(state, targetGeneral, (ctx.liuyan_tuyi_count as number) ?? 0)
+    addLog(state, `【${getGeneralName(targetGeneral)}】发动【图射】，摸${tuyiN}张牌`)
     return
 }
 
@@ -1237,6 +1237,8 @@ export function pickLisuKuizhuDiscard(
             count: Math.min(discarded.length, owner.hand.length),
             candidateCardIds: owner.hand.map(c => c.id),
             lisu_kuizhu_kuizhuOwnerIndex: state.generals.indexOf(owner),
+            watchHandCards: owner.hand.map(c => ({ ...c })),
+            watchHandOwnerIndex: state.generals.indexOf(owner),
         },
     })
     return
@@ -1562,7 +1564,7 @@ export function juetaoStep(
     const slashLimitBefore = caster.slashLimitDelta ?? 0
     const wineBefore = caster.wineDrunk
     const wineKeyBefore = caster.wineUsedPhaseKey
-    if (card.name === BasicCardName.ATTACK) caster.slashLimitDelta = slashLimitBefore + 1
+    if (isSlashLikeCard(card)) caster.slashLimitDelta = slashLimitBefore + 1
     if (card.name === BasicCardName.WINE) {
         caster.wineDrunk = false
         caster.wineUsedPhaseKey = undefined
@@ -1574,7 +1576,7 @@ export function juetaoStep(
             break
         }
     }
-    if (card.name === BasicCardName.ATTACK) {
+    if (isSlashLikeCard(card)) {
         caster.slashLimitDelta = slashLimitBefore
         if (applied) state.attackUsedThisTurn = Math.min(state.attackUsedThisTurn, slashUsedBefore)
     }
@@ -1830,8 +1832,7 @@ export const chooseXuanzhuName: ResponseHandler = (state, general, pending, data
     if (yang) {
         const name = action as BasicCardName
         if (!XUANZHU_YANG_BASICS.includes(name)) return { error: '不能视为使用此牌' }
-        if (name === BasicCardName.ATTACK || name === BasicCardName.FIRE_SLASH
-            || name === BasicCardName.THUNDER_SLASH) {
+        if (isSlashName(String(name))) {
             const candidates = xuanzhuSlashTargets(state, general)
             if (candidates.length === 0) {
                 addLog(state, `【${getGeneralName(general)}】【玄注】没有可以指定为目标的角色`)
@@ -2708,14 +2709,15 @@ export function maybeSunquanShenDianli(state: GameState, general: GeneralInstanc
         && !SUNQUAN_SHEN_DIANLI_SKILLS.includes(id))
     const maxLose = Math.min(3, candidates.length)
     const nameOf = (id: string): string => getSkillDefById(id)?.name ?? id
-    const options: { action: string; label: string }[] = []
+    const options: { action: string; label: string; amount?: number }[] = []
     for (let k = 1; k <= maxLose; k++) {
         options.push({
             action: `dianli_${k}`,
+            amount: k,
             label: `失去${k}个其他技能，获得${SUNQUAN_SHEN_DIANLI_SKILLS.slice(0, k).map(id => `【${nameOf(id)}】`).join('')}`,
         })
     }
-    options.push({ action: 'dianli_0', label: '不失去技能' })
+    options.push({ action: 'dianli_0', amount: 0, label: '不失去技能' })
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(general),
@@ -2965,7 +2967,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guojia_jie_tiandu', 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xizhicai_tiandu', confirmGuojiaTiandu)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lvbu_jie_liyu', confirmLvbuJieLiyu)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qiaozhou_xingbu', confirmQiaozhouXingbu)
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liuyan_tushe', confirmLiuyanTushe)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liuyan_tuyi', confirmLiuyanTuyi)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lisu_kuizhu', confirmLisuKuizhu)
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'lisu_kuizhu_discard', pickLisuKuizhuDiscard)
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'lisu_kuizhu_gain', pickLisuKuizhuGain)

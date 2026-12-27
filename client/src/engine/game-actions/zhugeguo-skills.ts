@@ -381,8 +381,8 @@ registerSkillUseCase(YANLIANG_XING_XIAOJUE, ((a: any) => {
     const handIds = (general.hand as Card[]).map((c: Card) => c.id)
     if (handIds.length > 0) {
         askPickCard(state, general, 'yanliang_xing_xiaojue_recast', '骁决',
-            '可重铸任意张牌（随后重铸目标等量张牌）', {
-                count: 0, mode: 'recast', candidateCardIds: handIds,
+            '可重铸若干张牌（至少一张；随后重铸目标等量张牌）', {
+                count: handIds.length, mode: 'recast', candidateCardIds: handIds,
                 extra: { yanliang_xing_xiaojue_target: indexOfGeneral(state, target) },
             })
     }
@@ -391,10 +391,12 @@ registerSkillUseCase(YANLIANG_XING_XIAOJUE, ((a: any) => {
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'yanliang_xing_xiaojue_recast', ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, 'yanliang_xing')
     const target = state.generals[ctx.yanliang_xing_xiaojue_target ?? -1]
+    const selfPick = pickedIdsOf(data).filter(id => general.hand.some(c => c.id === id))
+    const declined = String(data.action ?? '') === 'decline'
+    if (!declined && selfPick.length === 0) return { error: '请至少选择一张手牌重铸' }
     state.pendingResponseQueue.shift()
     if (!general.alive) return
-    const selfPick = pickedIdsOf(data).filter(id => general.hand.some(c => c.id === id))
-    const recastSelf = recastCards(state, general, selfPick)
+    const recastSelf = declined ? [] : recastCards(state, general, selfPick)
     const n = recastSelf.length
     if (target?.alive && n > 0 && target.hand.length > 0) {
         const pool = [...target.hand]
@@ -620,9 +622,7 @@ registerDamageAftershock('afterDamage', 80, ({ state, attacker, target, damageCa
     const cardLabel = String((card as unknown as { label?: string }).label ?? '')
     const isCansiCard = card.name === TrickCardName.DUEL
         || card.name === TrickCardName.FIRE_ATTACK
-        || card.name === BasicCardName.ATTACK
-        || card.name === 'fire_slash'
-        || card.name === 'thunder_slash'
+        || isSlashCard(card)
         || cardLabel.includes('残肆')
     if (!isCansiCard) return
     const drawn = drawToHand(state, owner, 2)

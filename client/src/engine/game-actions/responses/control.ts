@@ -1,7 +1,7 @@
 /** 控制类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
 import { sankuangConditionCount, settleSankuang, askPickCard } from './shared'
-import { cardFullName } from '../../card-utils'
+import { cardFullName, isSlashCard } from '../../card-utils'
 import { addLog } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
@@ -20,9 +20,10 @@ import { drawForGeneral, loseHp } from '../damage'
 import { applyFieldMove } from '../base'
 import { applyKaigongSwap } from '../skill-core'
 import { dispatchCardUse, gainRandomCardFrom } from '../card-play'
-import { flipGeneral, putDelayedTrickAs } from '../respond-tail'
+import { flipGeneral, putDelayedTrickAs, executeVirtualTrick } from '../respond-tail'
 import { runQiuxinTrick } from '../skill-resolve'
 import { useVirtualSlash } from '../card-play-tail'
+import { notifyRecast } from '../recast-hooks'
 import { equipCountOf } from '../responses/shared'
 import { Card, EquipSlot, ResponseType, TrickCardName } from 'sgsoffline-shared'
 
@@ -103,7 +104,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         if (!target?.alive) return
         target.meibuZhixi = true
         addLog(state, `【${getGeneralName(general)}】发动【魅步】，弃置${cardFullName(res)}，令【${getGeneralName(target)}】本阶段视为拥有“止息”`)
-        const isSlash = res.name === BasicCardName.ATTACK
+        const isSlash = isSlashCard(res)
         const isBlackTrick = res.category === CardCategory.TRICK
             && (res.suit === CardSuit.SPADE || res.suit === CardSuit.CLUB)
         if (!isSlash && !isBlackTrick) {
@@ -418,8 +419,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const kgCard = general.hand.find(c => c.id === kgAction.slice(4))
         if (!kgCard) return
         const kgHandIdx = general.hand.findIndex(c => c.id === kgCard.id)
-        const kgIsSlash = kgCard.name === BasicCardName.ATTACK
-            || kgCard.name === BasicCardName.FIRE_SLASH || kgCard.name === BasicCardName.THUNDER_SLASH
+        const kgIsSlash = isSlashCard(kgCard)
         const kgSlashUsed = state.attackUsedThisTurn
         const kgLimitBefore = general.slashLimitDelta ?? 0
         if (kgIsSlash) general.slashLimitDelta = kgLimitBefore + 1
@@ -636,11 +636,11 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         askPickCard(state, targetUser,
             skillId === 'wanghun_zu_chenya' ? 'wanghun_zu_chenya_pick' : 'wanglun_zu_jianyuan_pick',
             skillId === 'wanghun_zu_chenya' ? '沉雅' : '简远',
-            `重铸任意张牌名字数为${x}的牌（可选${candidates.length}张）`, {
+            `重铸若干张牌名字数为${x}的牌（至少 1 张，可选${candidates.length}张）`, {
             count: candidates.length,
             mode: 'recast',
             candidateCardIds: candidates.map(c => c.id),
-            extra: { wanghun_zu_chenya_nameLength: x },
+            extra: { minCount: 1, wanghun_zu_chenya_nameLength: x },
         })
         return
     },
@@ -675,7 +675,31 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             const kind = action.slice('reward_trick:'.length)
             if (kind === 'dismantle' || kind === 'duel' || kind === 'steal') {
                 runQiuxinTrick(state, general, tIdx, kind)
+                return
             }
+            // 其余普通锦囊走通用虚拟锦囊结算（无懈、距离、帷幕、空城等限制由 handleTrickCard 统一校验）
+            const trickMap: Record<string, TrickCardName> = {
+                fire_attack: TrickCardName.FIRE_ATTACK,
+                iron_chain: TrickCardName.IRON_CHAIN,
+                barbarians: TrickCardName.BARBARIANS,
+                arrows: TrickCardName.ARROWS,
+                peach_garden: TrickCardName.PEACH_GARDEN,
+                harvest: TrickCardName.HARVEST,
+                draw_two: TrickCardName.DRAW_TWO,
+            }
+            const trickName = trickMap[kind]
+            if (!trickName) return
+            const globalTrick = kind === 'barbarians' || kind === 'arrows'
+                || kind === 'peach_garden' || kind === 'harvest'
+            const targets = kind === 'draw_two'
+                ? [indexOfGeneral(state, general)]
+                : globalTrick ? [] : [tIdx]
+            const trickLabel = ({
+                fire_attack: '火攻', iron_chain: '铁索连环', barbarians: '南蛮入侵',
+                arrows: '万箭齐发', peach_garden: '桃园结义', harvest: '五谷丰登', draw_two: '无中生有',
+            } as Record<string, string>)[kind] ?? '普通锦囊'
+            addLog(state, `【${getGeneralName(general)}】【求心】视为使用【${trickLabel}】`)
+            executeVirtualTrick(state, general, trickName, CardSuit.NONE, 1, targets, false)
         }
         return
     },
@@ -710,8 +734,11 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         const ids = [...new Set((data.cardIds as string[] | undefined)
             ?? (data.cardId ? [data.cardId as string] : []))]
-        state.pendingResponseQueue.shift()
-        if (action === 'decline') return
+        if (action === 'decline') {
+            state.pendingResponseQueue.shift()
+            return
+        }
+        if (ids.length === 0) return { error: '请选择至少一张要重铸的牌' }
         const x = (ctx.wanghun_zu_chenya_nameLength as number) ?? 0
         const picked: Card[] = []
         for (const id of ids) {
@@ -720,7 +747,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             if (cardNameLength(card) !== x) return { error: `只能重铸牌名字数为${x}的牌` }
             picked.push(card)
         }
-        if (picked.length === 0) return { error: '请选择要重铸的牌' }
+        state.pendingResponseQueue.shift()
         for (const card of picked) {
             const idx = general.hand.indexOf(card)
             if (idx >= 0) general.hand.splice(idx, 1)
@@ -730,6 +757,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         general.hand.push(...drawn)
         const skillName = skillId === 'wanghun_zu_chenya_pick' ? '沉雅' : '简远'
         addLog(state, `【${getGeneralName(general)}】【${skillName}】重铸${picked.length}张牌，摸${drawn.length}张牌`)
+        for (const card of picked) notifyRecast(state, general, card)
         return
     },
 

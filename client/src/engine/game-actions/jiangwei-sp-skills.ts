@@ -11,7 +11,7 @@
  * - 黄承彦：解阵（主动：令一名其他角色技能替换为八阵，下回合开始或其八卦阵判定后恢复并拿其一张牌）、
  *   择才（限定技：每轮结束时令一名其他角色获得集智直到下一轮结束）、
  *   隐世（锁定：防止属性/锦囊伤害；他人八卦阵判定时获得判定牌）。
- * - SP严夫人：谗逆（主动：交给一名其他角色任意张手牌，其可将至多等量张牌当决斗使用；
+ * - SP严夫人：谗逆（主动：交给一名其他角色若干张手牌，其可将至多等量张牌当决斗使用；
  *   此决斗造成伤害其摸X、受到伤害你弃置所有手牌）、匿伏（锁定：一名角色结束阶段手牌调整至三张）。
  * - 庞德公：和洽（出牌阶段开始：给牌或要牌，获得牌者可将一张手牌当任意基本牌使用）、
  *   隐逸（锁定：每回合限一次，普通伤害来源手牌数和体力值均不等时防止之）。
@@ -314,8 +314,8 @@ export function maybeJiangweiSpActionStart(state: GameState, general: GeneralIns
         pushAsk(state, general, ASK_HEQIA_ASK, '和洽', '选择一项：交牌或收牌',
             { pangdegong_heqia_owner: indexOfGeneral(state, general) },
             [
-                { action: 'give', label: '交给一名其他角色任意张牌' },
-                { action: 'take', label: '令一名有手牌的其他角色交给你任意张牌' },
+                { action: 'give', label: '交给一名其他角色若干张牌' },
+                { action: 'take', label: '令一名有手牌的其他角色交给你若干张牌' },
                 { action: 'decline', label: '不发动' },
             ])
         addLog(state, `【${getGeneralName(general)}】可发动【和洽】`)
@@ -1004,11 +1004,13 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_HEQIA_TARGET, ((stat
     if (mode === 'take' && target.hand.length === 0) return { error: '目标没有手牌' }
     state.pendingResponseQueue.shift()
     const giver = mode === 'give' ? general : target
-    askPickCard(state, giver, ASK_HEQIA_PICK, '和洽', '选择要交出的任意张手牌', {
+    askPickCard(state, giver, ASK_HEQIA_PICK, '和洽', '选择要交出的若干张手牌（至少一张）', {
         count: giver.hand.length,
         mode: 'pangdegong_heqia_pick',
         candidateCardIds: giver.hand.map((c) => c.id),
         extra: {
+            minCount: 1,
+            mandatory: true,
             pangdegong_heqia_owner: indexOfGeneral(state, general),
             pangdegong_heqia_target: ti,
             pangdegong_heqia_mode: mode,

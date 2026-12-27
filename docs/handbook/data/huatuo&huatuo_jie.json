@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1400654244feaa8e2b8851d22b554a878f63b7b154af53a06433568e21b60c87",
+  "sourceHash": "3fb123af6820c0aed946201d89af46424d4da02c7aa307c9d2df15572205b9b1",
   "group": {
     "id": "huatuo",
     "name": "华佗 / 界华佗",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c2a6f6fcdad11b2fffd1a99ae0a660bd82d4e44e5ff472123a128501bd11b954",
+      "sourceHash": "3f81643e95c0c9714e201c498ef41941e11606243f6c95f03be54e2b76db23e8",
       "general": {
         "id": "huatuo",
         "name": "华佗",
@@ -166,7 +166,7 @@
       "generalRefs": {
         "implRefs": 33,
         "aiRefs": 3,
-        "checkRefs": 2164,
+        "checkRefs": 2247,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -234,11 +234,11 @@
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 24
+            "count": 29
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 169
+            "count": 170
           },
           {
             "file": "checks/engine/_checks-b22.ts",
@@ -258,11 +258,11 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 29
+            "count": 34
           },
           {
             "file": "checks/engine/_checks-brawl-damage.ts",
-            "count": 24
+            "count": 26
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
@@ -270,7 +270,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-hand.ts",
-            "count": 25
+            "count": 26
           },
           {
             "file": "checks/engine/_checks-brawl-phase.ts",

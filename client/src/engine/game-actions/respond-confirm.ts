@@ -15,7 +15,7 @@ import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
 import { applyIronChainHooks } from '../rule-hooks'
 import { isSkillSuppressedByWansha } from '../skill-state'
-import { checkTuntian, clearCentralMark, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason , hasWushuangSkill } from './base'
+import { anranCardBlocked, checkTuntian, clearCentralMark, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { shushangCandidates } from './rogue-skills'
 import { runDyingDeathInterceptHooks } from './dying-hooks'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou } from './damage'
@@ -804,6 +804,14 @@ function respondPeachSaveAskInner(
     }
 
     const action = data.action
+
+    // 岸然牌：本回合使用的下一张牌不能为「岸然」牌（含濒死求桃/酒等响应入口）
+    if (data.cardId) {
+        const saveCard = targetGeneral.hand.find(c => c.id === data.cardId)
+        if (saveCard && anranCardBlocked(state, saveCard)) {
+            return { error: '【岸然】：这张牌本回合不能使用' }
+        }
+    }
 
     // 完杀②（界贾诩）：濒死结算期间，除濒死者和其以外的角色非锁定技失效
     if (action && action !== 'peach' && action !== 'skip_all' && action !== 'decline'

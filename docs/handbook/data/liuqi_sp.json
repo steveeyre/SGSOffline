@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "91a49eb680c5f826205806a7560fb249a3f10e1b2e8962e0d375ebb841a318d3",
+  "sourceHash": "b58df2e61c4ad3056f001e246a3721ce9ab3008a2c96145a0cce876c9826615d",
   "group": {
     "id": "liuqi_sp",
     "name": "SP刘琦",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "929c38b7cd94b9d51fbadb659482db44eca334dc6341412726ce89c864c86250",
+      "sourceHash": "59fa0208aede1f7b398ccdfdd09b337e0585410dd08e75e293c17112906a6e4e",
       "general": {
         "id": "liuqi_sp",
         "name": "SP刘琦",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 5,
-            "checkRefs": 10,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/liuqi-sp-skills.ts",
                 "count": 1
@@ -71,6 +75,10 @@
               {
                 "file": "checks/engine/_checks-liuqi-sp.ts",
                 "count": 9
+              },
+              {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
@@ -123,7 +131,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 0,
-        "checkRefs": 5,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/game-actions/liuqi-sp-skills.ts",
@@ -151,6 +159,10 @@
           {
             "file": "checks/engine/_checks-liuqi-sp.ts",
             "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-preselect-four.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-zhangfei-sp.ts",
@@ -273,13 +285,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 5,
-            "checkRefs": 10,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/liuqi-sp-skills.ts",
                 "count": 1
@@ -299,6 +315,10 @@
               {
                 "file": "checks/engine/_checks-liuqi-sp.ts",
                 "count": 9
+              },
+              {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",

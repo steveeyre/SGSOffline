@@ -236,6 +236,7 @@ import './brawl-hand-skills'
 import './brawl-state-skills'
 import './brawl-active-new-skills'
 import './five-new-generals-skills'
+import './wangcan-skills'
 import './zhaoyun-mou-skills'
 import './coop-new-skills'
 import './brawl-passive-new-skills'
@@ -279,3 +280,9 @@ import './zhangchangpu-skills'
 // 谋马谡 / 谋黄月英
 import './mashu-mou-skills'
 import './huangyueying-mou-skills'
+// 张特 / 谋庞统
+import './zhangte-skills'
+import './pangtong-mou-skills'
+
+// 王越
+import './wangyue-skills'

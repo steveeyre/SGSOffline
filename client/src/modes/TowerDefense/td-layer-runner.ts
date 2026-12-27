@@ -155,9 +155,14 @@ export function beginTdLayerBattle(input: TdLayerInput): TdLayerHandoff {
     const extra = mods.eliteBossExtraTactic && kind !== 'normal' ? extraEnemyTactic(input.seed) : ''
 
     // 敌人构筑：精英 / 首领单位自带的战法与开局装备落到引擎参数
+    // 引擎的敌方战法是全场共享修正（不分座次），这里只取本层最高星级敌人的战法，最多 2 条，
+    // 避免多只精英各自带战法时叠成远超单体设计的全局强度。
+    const maxEnemyStar = enemyOrder.reduce((m, u) => Math.max(m, u.star), 0)
     const enemyTacticLabels: string[] = []
     for (const u of enemyOrder) {
+        if (u.star < maxEnemyStar) continue
         for (const key of u.tacticKeys) {
+            if (enemyTacticLabels.length >= 2) break
             const label = TACTICS.find(t => t.key === key)?.label
             if (label && ENEMY_TACTICS[label] && !enemyTacticLabels.includes(label)) enemyTacticLabels.push(label)
         }

@@ -9,7 +9,7 @@ import {
     ResponseType, TrickCardName,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from '../game-state'
-import { cardFullName, cardNameOf } from '../card-utils'
+import { cardFullName, cardNameOf, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { shuffleInPlace } from '../rng'
@@ -164,8 +164,7 @@ const runHuanjieJianli: SkillHandler = (state, general, data) => {
     general.jianliTargetIndex = targetIdx
     general.jianliTurn = state.turnSerial
     addLog(state, `【${getGeneralName(general)}】【谏立】将${moved.length}张牌交给【${getGeneralName(target)}】`)
-    const slashIds = target.hand.filter(c => c.name === BasicCardName.ATTACK
-        || c.name === BasicCardName.FIRE_SLASH || c.name === BasicCardName.THUNDER_SLASH).map(c => c.id)
+    const slashIds = target.hand.filter(isSlashCard).map(c => c.id)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: targetIdx,
@@ -655,7 +654,8 @@ export function maybeZhangliaoShenDuorui(
     const ownerIdx = indexOfGeneral(state, attacker)
     if (state.pendingResponseQueue.some(p => p.targetGeneralIndex === ownerIdx
         && pendingCtx(p).skillId === 'zhangliao_shen_duorui')) return
-    state.pendingResponseQueue.push({
+    // 造成伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: ownerIdx,
         context: {
@@ -738,7 +738,7 @@ export function maybeWenpinShouyu(
     if (user === target) return
     const blackTrick = card.category === CardCategory.TRICK
         && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)
-    if (card.name !== BasicCardName.ATTACK && !blackTrick) return
+    if (!isSlashCard(card) && !blackTrick) return
     const owner = state.generals.find(g => g.alive && g !== user && g !== target
         && hasSkill(g, 'wenpin_yushou') && g.hp > target.hp
         && g.shouyuTurn !== state.turnSerial && hasCardInArea(g))

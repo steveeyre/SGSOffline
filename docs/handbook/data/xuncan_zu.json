@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "88d58e5363ad06277cf262c4cf81a5075267f5a78003aa382f35000d7586a03f",
+  "sourceHash": "0d76097cee23e270b6f62804ce34a9f1a33d52105ea61bf7f5721abafb946fc2",
   "group": {
     "id": "xuncan_zu",
     "name": "族荀粲",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0138d130a0e308b3a3e9a8e1c7b05b66498567c737c870dbf375164d34d50995",
+      "sourceHash": "5676ec812413bfbfb29fcfd538e9a8913e424fdb5a09b3bf3f6a6414afd86b2d",
       "general": {
         "id": "xuncan_zu",
         "name": "族荀粲",
@@ -48,8 +48,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -58,6 +58,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-play-skill-offers.ts",
+                "count": 4
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -70,6 +74,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -85,13 +93,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
                 "count": 1
@@ -104,6 +116,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-damage.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -199,7 +215,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -217,16 +233,20 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 2
+          },
+          {
             "file": "checks/engine/_checks-brawl-active.ts",
             "count": 1
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 1
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-brawl-damage.ts",
-            "count": 1
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
@@ -234,6 +254,10 @@
           },
           {
             "file": "checks/engine/_checks-brawl-phase.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
             "count": 1
           }
         ]
@@ -410,8 +434,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 5,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -420,6 +444,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-play-skill-offers.ts",
+                "count": 4
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -432,6 +460,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -459,13 +491,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
                 "count": 1
@@ -478,6 +514,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-damage.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -766,61 +806,63 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "转化优先级",
-      "skill": "熨身",
-      "text": "「熨身」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "三国杀族荀粲武将技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/525",
+      "rules": [
+        "发动时机·熨身：出牌阶段限一次，令一名其他角色回复1点体力，然后二选一：其视为对你使用一张冰【杀】，或视为对其使用一张冰【杀】。",
+        "转化优先级·熨身：让残血核心队友回血、自己吃雷/冰杀触发伤神补牌是常用打法；也可直接对敌人出冰杀压血线。",
+        "卖血安全线·伤神：每回合第一次有角色受到属性伤害后，可进行一次【闪电】判定并令其手牌摸至四张；3血辅助，别为补牌主动卖血；配合卖血女武将收益最大化。",
+        "补牌分配·伤神：补到4牌类似节命，优先给团队核心；判定结果受分钗影响，先保异性队友存活。",
+        "使用时机·分钗：首次成为你技能目标的异性角色存活，你的判定牌视为红桃；已死亡则视为黑桃；优先挂女性队友保住红桃判定，八卦判闪、不怕乐；场上无女武将时可通过蹈节丢弃分钗。",
+        "转化优先级·分钗：红桃判定让伤神闪电判定与八卦更稳；分钗失效后判定回归随机，注意留桃兜底。"
+      ],
+      "covers": [
+        "转化优先级·熨身",
+        "发动时机·熨身",
+        "卖血安全线·伤神",
+        "补牌分配·伤神",
+        "使用时机·分钗",
+        "转化优先级·分钗"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "发动时机",
-      "skill": "熨身",
-      "text": "「熨身」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "卖血安全线",
-      "skill": "伤神",
-      "text": "「伤神」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "补牌分配",
-      "skill": "伤神",
-      "text": "「伤神」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-5",
-      "kind": "使用时机",
-      "skill": "分钗",
-      "text": "「分钗」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-6",
-      "kind": "转化优先级",
-      "skill": "分钗",
-      "text": "「分钗」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "族荀粲武将攻略：熨身回血与伤神补牌心得（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-1738668-1-1.html",
+      "rules": [
+        "常用打法是自己手牌不多时让残血核心队友回1点体力，自己吃一刀雷杀再摸牌，辅助队友并自己卖血补牌。",
+        "伤神在张华、火攻等属性伤害较多的局面补牌能力明显；分钗尽量挂到女性队友身上，否则所有判定都变黑桃，荀粲收益大幅下降。"
+      ],
+      "covers": [
+        "转化优先级·熨身",
+        "补牌分配·伤神",
+        "转化优先级·分钗"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「熨身」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-    "「熨身」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「伤神」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「伤神」补牌后的资源分配：优先给谁、自己留多少防御？",
-    "「分钗」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
-    "「分钗」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  "guideRules": [
+    "发动时机·熨身：出牌阶段限一次，令一名其他角色回复1点体力，然后二选一：其视为对你使用一张冰【杀】，或视为对其使用一张冰【杀】。",
+    "转化优先级·熨身：让残血核心队友回血、自己吃雷/冰杀触发伤神补牌是常用打法；也可直接对敌人出冰杀压血线。",
+    "卖血安全线·伤神：每回合第一次有角色受到属性伤害后，可进行一次【闪电】判定并令其手牌摸至四张；3血辅助，别为补牌主动卖血；配合卖血女武将收益最大化。",
+    "补牌分配·伤神：补到4牌类似节命，优先给团队核心；判定结果受分钗影响，先保异性队友存活。",
+    "使用时机·分钗：首次成为你技能目标的异性角色存活，你的判定牌视为红桃；已死亡则视为黑桃；优先挂女性队友保住红桃判定，八卦判闪、不怕乐；场上无女武将时可通过蹈节丢弃分钗。",
+    "转化优先级·分钗：红桃判定让伤神闪电判定与八卦更稳；分钗失效后判定回归随机，注意留桃兜底。",
+    "常用打法是自己手牌不多时让残血核心队友回1点体力，自己吃一刀雷杀再摸牌，辅助队友并自己卖血补牌。",
+    "伤神在张华、火攻等属性伤害较多的局面补牌能力明显；分钗尽量挂到女性队友身上，否则所有判定都变黑桃，荀粲收益大幅下降。"
   ],
+  "guideSources": [
+    {
+      "title": "三国杀族荀粲武将技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/525"
+    },
+    {
+      "title": "族荀粲武将攻略：熨身回血与伤神补牌心得（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/thread-1738668-1-1.html"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -856,7 +898,41 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "三国杀族荀粲武将技能介绍（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/hero/525",
+        "rules": [
+          "发动时机·熨身：出牌阶段限一次，令一名其他角色回复1点体力，然后二选一：其视为对你使用一张冰【杀】，或视为对其使用一张冰【杀】。",
+          "转化优先级·熨身：让残血核心队友回血、自己吃雷/冰杀触发伤神补牌是常用打法；也可直接对敌人出冰杀压血线。",
+          "卖血安全线·伤神：每回合第一次有角色受到属性伤害后，可进行一次【闪电】判定并令其手牌摸至四张；3血辅助，别为补牌主动卖血；配合卖血女武将收益最大化。",
+          "补牌分配·伤神：补到4牌类似节命，优先给团队核心；判定结果受分钗影响，先保异性队友存活。",
+          "使用时机·分钗：首次成为你技能目标的异性角色存活，你的判定牌视为红桃；已死亡则视为黑桃；优先挂女性队友保住红桃判定，八卦判闪、不怕乐；场上无女武将时可通过蹈节丢弃分钗。",
+          "转化优先级·分钗：红桃判定让伤神闪电判定与八卦更稳；分钗失效后判定回归随机，注意留桃兜底。"
+        ],
+        "covers": [
+          "转化优先级·熨身",
+          "发动时机·熨身",
+          "卖血安全线·伤神",
+          "补牌分配·伤神",
+          "使用时机·分钗",
+          "转化优先级·分钗"
+        ]
+      },
+      {
+        "title": "族荀粲武将攻略：熨身回血与伤神补牌心得（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/thread-1738668-1-1.html",
+        "rules": [
+          "常用打法是自己手牌不多时让残血核心队友回1点体力，自己吃一刀雷杀再摸牌，辅助队友并自己卖血补牌。",
+          "伤神在张华、火攻等属性伤害较多的局面补牌能力明显；分钗尽量挂到女性队友身上，否则所有判定都变黑桃，荀粲收益大幅下降。"
+        ],
+        "covers": [
+          "转化优先级·熨身",
+          "补牌分配·伤神",
+          "转化优先级·分钗"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

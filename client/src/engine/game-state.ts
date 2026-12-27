@@ -27,7 +27,7 @@ import { generalHasSkill, type SkillHolder, generalIdHasSkill } from './skill-st
 import { pendingCtx, type PendingContext } from './pending-context'
 import { cardFullName, isSlashName } from './card-utils'
 import { recordSkillMeta } from './combat-stats'
-import { inferLogMeta } from './log-meta'
+import { inferLogMeta, parseJudgeLogFx, parsePhaseSkipLog } from './log-meta'
 import { PRESELECT_CARD_SKILL_IDS, PRESELECT_TARGET_SKILL_IDS } from './activation-preselect'
 
 /**
@@ -135,6 +135,8 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
     // （献图按选项定交牌张数；秉纪/制衡/矫诏按选项定结算方式，目标与牌在点选项前就选好）
     const optionsWithInputs = new Set([
         'zhangsong_xiantu', 'zhaoyan_sp_bingji_choose', 'sunquan_sp_zhiheng_use', 'jiaozhao_declare',
+        // 克己（SP吕蒙）：把「弃置N张牌，改为摸牌阶段」这个选项当确认键，先选好牌再点选项
+        'lvmeng_sp_keji_use',
     ])
     if ((ctx.options as unknown[] | undefined)?.length && !optionsWithInputs.has(ctx.skillId)
         && !PRESELECT_TARGET_SKILL_IDS.has(ctx.skillId) && !PRESELECT_CARD_SKILL_IDS.has(ctx.skillId)) return null
@@ -155,6 +157,53 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             return {
                 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: pinOpponents,
                 cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id),
+            }
+        }
+        case 'liuqi_wenji': {
+            // 问计（刘琦）：确认后要先选一名有牌的其他角色交牌，候选与结算层同口径
+            const candidates = others.filter(({ g }) => hasCardsInArea(g)).map(({ i }) => i)
+            if (candidates.length === 0) return null
+            return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
+        }
+        case 'wangyi_miji': {
+            // 秘计：确认前可先选好交牌对象与要交出的手牌；确认后先摸牌，再直接按预选交牌。
+            // 摸到的牌在确认前还看不到，所以手牌只列出当前已有的；张数按已损失体力（X）封顶。
+            const x = Math.max(0, Number(ctx.wangyi_miji_drawCount ?? self.maxHp - self.hp))
+            if (x <= 0 || otherIndices.length === 0) return null
+            const spec: ActivationInputsSpec = {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,
+            }
+            if (self.hand.length > 0) {
+                spec.cardSelectOnActivate = true
+                spec.minCards = 0
+                spec.maxCards = Math.min(x, self.hand.length)
+                spec.candidateCardIds = self.hand.map(c => c.id)
+            }
+            return spec
+        }
+        case 'zhurong_lierend': {
+            // 烈刃：确认前先点好自己的拼点牌（修备生效且自己有装备时只能选装备区的牌）
+            const opp = state.generals[Number(ctx.zhurong_lierend_targetIndex)]
+            if (!opp?.alive) return null
+            const xiubei = generalIdHasSkill(self.generalId, 'lukang_zu_xiubei')
+                || generalIdHasSkill(opp.generalId, 'lukang_zu_xiubei')
+            const equips = Object.values(self.equip).filter((c): c is Card => !!c)
+            const ids = xiubei && equips.length > 0 ? equips.map(c => c.id) : self.hand.map(c => c.id)
+            if (ids.length === 0) return null
+            return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: ids }
+        }
+        case 'lvmeng_sp_keji_use': {
+            // 克己：把选项当确认键，先点好要弃置的牌（手牌或装备），点选项即弃牌摸牌并结束回合
+            const n = 1 + (self.jiejiangBoost ?? 0)
+            const ids = [
+                ...self.hand.map(c => c.id),
+                ...Object.values(self.equip).filter((c): c is Card => !!c).map(c => c.id),
+            ]
+            const count = Math.min(n, ids.length)
+            if (count <= 0) return null
+            return {
+                cardSelectOnActivate: true, minCards: count, maxCards: count, candidateCardIds: ids,
+                optionCardCounts: { keji_yes: count },
             }
         }
         case 'zhangliao_tuxi': {
@@ -462,8 +511,36 @@ export function toClientView(
     const myPlayer = state.players[myPlayerId]
     const myFaction = myPlayer?.faction ?? Faction.WARM
 
-    const generals: GeneralClientView[] = state.generals.map((g) => {
+    const generals: GeneralClientView[] = state.generals.map((g, gi) => {
         const isMine = g.playerId === myPlayerId
+        const extraMarks = g as unknown as {
+            zhangrangXingDuhaiSuitsByOwner?: Record<string, string[]>
+            caozhenShiSifeng?: Card[]
+            sunyiJiqiaoCards?: Card[]
+            caoxianYiCards?: Card[]
+            zerongFozongCards?: Card[]
+        }
+        // “筹进” / “蠹” 的标记数据挂在施加者身上，投影到被标记的角色卡面
+        const choujinMarked = state.generals.some(o =>
+            o.dianhuTargetIndex === gi && generalHasSkill(o, 'huangquan_dianhu'))
+        const duhaiSuits = new Set<string>()
+        for (const o of state.generals) {
+            const ownerSuitMap = (o as unknown as {
+                zhangrangXingDuhaiSuitsByOwner?: Record<string, string[]>
+            }).zhangrangXingDuhaiSuitsByOwner
+            for (const suit of ownerSuitMap?.[String(gi)] ?? []) duhaiSuits.add(suit)
+        }
+        const huaiyuanSuiMarks = (g.huaiyuanSui ?? [])
+            .filter(id => g.hand.some(c => c.id === id)).length
+        const annoTurn = state.turnSerial ?? 0
+        const annoRound = state.roundSerial ?? 0
+        const annoPhaseKey = state.turnPhase === TurnPhase.ACTION
+            ? `${annoTurn}:${state.turnPhase}:${state.actionPhaseSerial ?? 0}`
+            : `${annoTurn}:${state.turnPhase}`
+        const taoluanTurnPrefix = `${annoTurn}:`
+        const taoluanSuitsThisTurn = (g.zhangrangTaoluanSuitTurnKeys ?? [])
+            .filter(k => k.startsWith(taoluanTurnPrefix))
+            .map(k => k.slice(taoluanTurnPrefix.length) as CardSuit)
         return {
             generalId: g.generalId,
             kingdom: g.kingdomOverride ?? getGeneralById(g.generalId)?.kingdom ?? 'qun',
@@ -509,6 +586,25 @@ export function toClientView(
             fenyueYang: g.fenyueYang,
             douzhenYang: g.douzhenYang,
             panghongPingzhiYang: g.panghongPingzhiYang,
+            // 其余转换技当前形态：技能按钮与武将卡都要显示阴阳，不能只看引擎实例
+            tianduYang: g.tianduYang,
+            longnuYang: g.longnuYang,
+            chigangYang: g.chigangYang,
+            jiexuanYang: g.jiexuanYang,
+            miaoyanYang: g.miaoyanYang,
+            zhangliao_xing_weifeng_yang: g.zhangliao_xing_weifeng_yang,
+            luxun_sp_congfeng_yang: g.luxun_sp_congfeng_yang,
+            shenshiYin: g.shenshiYin,
+            chengwangYang: g.chengwangYang,
+            fuyaoYang: g.fuyaoYang,
+            pangtongShenFengliaoYang: g.pangtongShenFengliaoYang,
+            guanguYang: g.guanguYang,
+            feibaiYang: g.feibaiYang,
+            chenzhiQuanShiYang: g.chenzhiQuanShiYang,
+            luxunMouJunmouYang: g.luxunMouJunmouYang,
+            yangfengXuetuYang: g.yangfengXuetuYang,
+            guojiaSpXianmouYang: g.guojiaSpXianmouYang,
+            pangtongMouYinmouYang: g.pangtongMouYinmouYang,
             acquiredSkills: g.acquiredSkills,
             tempSkills: g.tempSkills,
             lostSkills: g.lostSkills,
@@ -529,12 +625,37 @@ export function toClientView(
             pearlMarks: g.pearlMarks,
             // 毒（加强版牌堆）：标记数
             poisonMarks: g.poisonMarks,
+            // 各武将的可见“标记”数量：一并投影，武将卡按数量展示
+            zhiMarks: g.zhiMarks,
+            wankangMarks: g.wankangMarks,
+            ranshangMarks: g.ranshangMarks,
+            fanxinBaoNu: g.fanxinBaoNu,
+            xiahoujieLieMarks: g.xiahoujieLieMarks,
+            laiyingerSha: g.laiyingerSha,
+            mimengCount: g.mimengCount,
+            yingMark: g.yingMark === true,
+            tongxieMarked: g.tongxieBy !== undefined && !!state.generals[g.tongxieBy]?.alive,
+            yanzhuMarked: g.yanzhuMarked === true,
+            huaiyuanSuiMarks,
+            yingmenVisitors: g.yingmenVisitors?.length ?? 0,
+            choujinMarked,
+            juelieMarks: g.fudaoBrokenOwners?.length ?? 0,
+            duhaiMarks: duhaiSuits.size,
+            fubingCount: g.fubing?.length ?? 0,
+            shifengCards: extraMarks.caozhenShiSifeng?.length ?? 0,
+            jiqiaoCards: extraMarks.sunyiJiqiaoCards?.length ?? 0,
+            yiCards: extraMarks.caoxianYiCards?.length ?? 0,
+            fozongCards: extraMarks.zerongFozongCards?.length ?? 0,
             // 忍（神司马懿）：标记数（极略消耗 / 拜印觉醒都用它）
             renjieMarks: g.renjieMarks,
-            // 雄乱（张绣）：判定区已废除
+            // 判定区已废除（雄乱 / 烈誓）：来源技能名供 UI 提示
             abolishedJudgeZone: g.abolishedJudgeZone,
+            abolishedJudgeZoneSource: g.abolishedJudgeZoneSource,
             // 嚣翻（彭羕）：本回合是否失效
             xiaofanDisabledTurn: g.xiaofanDisabledTurn,
+            // 联诛（吴匡）：本回合无法整理手牌（只认当前回合号，换回合自动解除）
+            wukuangNoArrange: g.wukuangTurn !== undefined
+                && g.wukuangTurn === (state.turnSerial ?? 0),
             // 排异（界钟会）/ 称象（界曹冲）：阶段状态与加成
             paiyiUsesPhase: g.paiyiUsesPhase,
             paiyiLimitPhase: g.paiyiLimitPhase,
@@ -568,6 +689,30 @@ export function toClientView(
             // 镇御（谋朱然）「本轮」失效：写入侧用 currentRound = roundSerial，读取必须同口径
             zhenyuDisabled: g.zhenyuUsedName !== undefined
                 && g.zhenyuUsedRound === (state.roundSerial ?? 0),
+            // 点盏（族荀采）/ 三恇（族荀谌）：本轮已使用过的花色 / 类别（技能标注用，跨轮自动清空）
+            dianzhanSuits: g.dianzhanRound === (state.roundSerial ?? 0) ? (g.dianzhanSuits ?? []) : [],
+            sankuangCategories: g.sankuangRound === (state.roundSerial ?? 0)
+                ? (g.sankuangCategories ?? []) : [],
+            // 扩展技能标注：限次 / 已用类别 / 已用花色等追踪状态
+            usedCardCategories: (g.usedCardCategories ?? []) as CardCategory[],
+            taoluanNames: g.zhangrangTaoluanNames ?? [],
+            taoluanSuitsThisTurn,
+            shixiRecords: g.shixiRecords ?? [],
+            mingdianNamesThisRound: g.mingdianRound === annoRound ? (g.mingdianNames ?? []) : [],
+            zunjianSuitsThisPhase: (g.zunjianSuitsPhase ?? []) as CardSuit[],
+            jianzhuanUsedOptions: g.jianzhuanPhaseKey === annoPhaseKey
+                ? (g.jianzhuanUsedOptions ?? []) : [],
+            jianzhuanRemovedOptions: g.jianzhuanRemovedOptions ?? [],
+            danshouItems: g.danshouItems ?? [],
+            zhongyunHpUsed: g.zhongyunHpTurn === state.turnSerial,
+            zhongyunHandUsed: g.zhongyunHandTurn === state.turnSerial,
+            jixiangNamesThisTurn: g.jixiangTurn === state.turnSerial ? (g.jixiangNames ?? []) : [],
+            yuanlvNamesThisRound: g.yuanlvRound === annoRound ? (g.yuanlvNames ?? []) : [],
+            shijiNamesThisRound: g.shijiRound === annoRound ? (g.shijiNames ?? []) : [],
+            xiangfuUsedThisTurn: g.xiangfuTurn === state.turnSerial ? (g.xiangfuUsed ?? []) : [],
+            jianlouSubtypesThisTurn: g.jianlouTurn === state.turnSerial ? (g.jianlouSubtypes ?? []) : [],
+            bixinDeclaredThisRound: g.bixinRound === annoRound
+                ? ((g.bixinDeclared ?? []) as CardCategory[]) : [],
         }
     })
 
@@ -658,6 +803,37 @@ export function addLog(state: GameState, text: string, structured?: LogMeta, pri
             targets: meta.targetSeats ?? [],
             skillName: meta.skillName,
             ...(meta.transformCardName ? { transformCardName: meta.transformCardName } : {}),
+        })
+    }
+    // 觉醒：此前只打了 awakening 标记、没有对应的动作流事件（skill 分支又显式排除了 awaken）。
+    // 只认「觉醒！」/「觉醒：」这类完成结算的日志，避免把「满足觉醒条件」提前记成已觉醒。
+    if (meta?.flags?.includes('awaken') && meta.actorSeat !== undefined
+        && /觉醒[！!：:]/.test(text)) {
+        addFx(state, {
+            kind: 'awaken',
+            actor: meta.actorSeat,
+            targets: meta.targetSeats ?? [],
+            ...(meta.skillName ? { skillName: meta.skillName } : {}),
+        })
+    }
+    // 判定翻牌与阶段跳过是「最近行动」此前完全没收录的两类动作：
+    // 日志写入边界统一解析纯翻牌行 / 实际生效的跳过行，避免各武将分支各自漏记。
+    const judgeFx = parseJudgeLogFx(state, text)
+    if (judgeFx) {
+        addFx(state, {
+            kind: 'judge',
+            ...(judgeFx.actorSeat !== undefined ? { actor: judgeFx.actorSeat } : {}),
+            ...(judgeFx.judgeName ? { judgeName: judgeFx.judgeName } : {}),
+            ...(judgeFx.judgeCardName ? { judgeCardName: judgeFx.judgeCardName } : {}),
+        })
+    }
+    const phaseFx = parsePhaseSkipLog(state, text)
+    if (phaseFx) {
+        addFx(state, {
+            kind: 'phase_skip',
+            actor: phaseFx.actorSeat,
+            phases: phaseFx.phases,
+            ...(phaseFx.reason ? { reason: phaseFx.reason } : {}),
         })
     }
 }
@@ -1169,7 +1345,23 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
         const freeIds = general.chenlinMouYaozuoFreeHandIds!
         limit += general.hand.filter(c => freeIds.includes(c.id)).length
     }
+    // 宏策（谋庞统）：以此法摸到的牌不计入手牌上限
+    limit += general.hand.filter(c => c.pangtongMouNoHandLimit).length
     return Math.max(0, limit + delta)
+}
+
+/**
+ * 缮垣（张特）：手牌中指定类别的牌是否为「最多」（数量 > 0 且不少于另外两类）。
+ * 类别按基本牌 / 锦囊牌 / 装备牌三类统计；并列最多时三类都算满足。
+ */
+export function zhangteHasMostCategory(general: GeneralInstance, category: CardCategory): boolean {
+    if (!hasSkillOnGeneral(general, 'zhangte_shanyuan')) return false
+    const countOf = (cat: CardCategory) => general.hand.filter(c => c.category === cat).length
+    const n = countOf(category)
+    if (n <= 0) return false
+    return [CardCategory.BASIC, CardCategory.TRICK, CardCategory.EQUIPMENT]
+        .filter(cat => cat !== category)
+        .every(cat => n >= countOf(cat))
 }
 
 /** 牌名是否为【杀】（含火杀/雷杀/冰杀/刺杀）；名单唯一来源在 card-utils */

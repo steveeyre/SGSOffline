@@ -1,6 +1,6 @@
 /** 直伤类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
-import { LIESHI_OPTIONS, applyLieshiOption, lieshiOptionUsable } from './shared'
+import { LIESHI_OPTIONS, applyLieshiOption, lieshiDisabledReason, lieshiOptionUsable } from './shared'
 import { cardFullName } from '../../card-utils'
 import { addLog, getAttackRange } from '../../game-state'
 import { getGeneralName } from '../../generals'
@@ -18,6 +18,7 @@ import { askPickCard } from '../responses/shared'
 import { BasicCardName, Card } from 'sgsoffline-shared'
 import { maybeZongxuan } from '../damage-triggers'
 import { performSkillJudge } from '../judge'
+import { notifyRecast } from '../recast-hooks'
 export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
     // ── 刚烈（谋夏侯惇）：选项1 弃牌 / 选项2 伤害，黑色与手牌数相同会互相续接 ──
     'SKILL_ACTIVATE_CONFIRM|xiahoudun_mou_ganglie': (state, general, pending, data) => {
@@ -126,10 +127,11 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_ACTIVATE_CONFIRM|xuncai_zu_lieshi': (state, general, pending, data) => {
         const action = data.action as string | undefined
+        const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (!action || !action.startsWith('lieshi_')) return
         applyLieshiOption(state, general, action.slice('lieshi_'.length))
-        continueLieshi(state, general, action)
+        continueLieshi(state, general, action, ctx.xuncai_zu_lieshi_targetIndex as number | undefined)
         return
     },
 
@@ -150,31 +152,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const picked = state.generals[targetIdx]
         if (!picked?.alive || picked === general) return
         const remaining = (ctx.xuncai_zu_lieshi_remaining as string[]) ?? []
-        // 弃置所有【闪】/【杀】：目标手里没有这种牌时该项**仍然列出来**，只置灰并写明原因
-        // （藏起来会让目标以为自己只剩一条路，也看不出差什么牌）
-        const options: { action: string; label: string; disabled?: boolean; disabledReason?: string }[] = LIESHI_OPTIONS
-            .filter(o => remaining.includes(o.action))
-            .map(o => (lieshiOptionUsable(picked, o.action) ? o : {
-                ...o,
-                disabled: true,
-                disabledReason: o.action === 'lieshi_dodge' ? '你没有【闪】，无法支付' : '你没有【杀】，无法支付',
-            }))
-        if (!options.some(o => !o.disabled)) {
-            addLog(state, `【${getGeneralName(general)}】【烈誓】令【${getGeneralName(picked)}】选择一项，但没有可执行的选项`)
-            return
-        }
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: targetIdx,
-            context: {
-                skillId: 'xuncai_zu_lieshi_choice',
-                skillName: '烈誓',
-                description: '选择一项并执行（烈誓）',
-                options,
-                xuncai_zu_lieshi_ownerIndex: ctx.xuncai_zu_lieshi_ownerIndex,
-            },
-        })
-        addLog(state, `【${getGeneralName(general)}】【烈誓】令【${getGeneralName(picked)}】选择一项执行`)
+        askLieshiChoice(state, general, picked, remaining, ctx.xuncai_zu_lieshi_ownerIndex as number | undefined)
         return
     },
 
@@ -238,21 +216,30 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_PICK_CARD|sunchen_shi_nigu': (state, general, pending, data) => {
         const action = data.action as string | undefined
+        if (action === 'decline') {
+            state.pendingResponseQueue.shift()
+            return
+        }
         const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+        if (cardIds.length === 0) return { error: '【逆固】请至少弃置一张花色不同的牌' }
         const selfIdx = indexOfGeneral(state, general)
-        state.pendingResponseQueue.shift()
-        if (action === 'decline') return
         const used: CardSuit[] = []
-        let cnt = 0
+        const picked: Card[] = []
         for (const id of cardIds) {
             const handCard = general.hand.find(c => c.id === id)
             const equipCard = Object.values(general.equip).find(c => c?.id === id)
             const card = handCard ?? equipCard
             if (!card) continue
             if (used.includes(card.suit)) continue
-            const res = removeCardFromHandOrEquip(state, general, id)
-            if ('error' in res) continue
             used.push(card.suit)
+            picked.push(card)
+        }
+        if (picked.length === 0) return { error: '【逆固】请至少弃置一张花色不同的牌' }
+        state.pendingResponseQueue.shift()
+        let cnt = 0
+        for (const card of picked) {
+            const res = removeCardFromHandOrEquip(state, general, card.id)
+            if ('error' in res) continue
             cnt++
         }
         if (cnt === 0) {
@@ -387,6 +374,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const count = (ctx.zhanghua_jianhe_count as number) ?? 0
         const category = ctx.zhanghua_jianhe_category as string
         let recast = 0
+        const recastCards: Card[] = []
         while (recast < count) {
             const c = general.hand
                 .filter(x => x.category === category)
@@ -394,6 +382,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
             if (!c) break
             const removed = removeCardFromHandOrEquip(state, general, c.id)
             if ('error' in removed) break
+            recastCards.push(c)
             recast++
         }
         if (recast > 0) {
@@ -401,6 +390,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
             general.hand.push(...drawn)
         }
         addLog(state, `【${getGeneralName(general)}】【剑合】重铸${recast}张牌`)
+        for (const card of recastCards) notifyRecast(state, general, card)
         if (recast === 0 && owner?.alive) {
             dealDamage(state, owner, general, 1, undefined, { nature: 'thunder' })
             addLog(state, `【${getGeneralName(general)}】无法重铸，受到1点雷电伤害`)
@@ -506,14 +496,58 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
 
 }
 
-/** 烈誓：使用者执行完后，选择一名其他角色选择其余两项 */
-export function continueLieshi(state: GameState, owner: GeneralInstance, chosenAction: string): void {
+/** 烈誓：令已选定的目标从剩余选项里选一项执行（目标手里没有【闪】/【杀】时该项置灰保留） */
+function askLieshiChoice(
+    state: GameState,
+    owner: GeneralInstance,
+    picked: GeneralInstance,
+    remaining: string[],
+    ownerIndex?: number,
+): void {
+    const options: { action: string; label: string; disabled?: boolean; disabledReason?: string }[] = LIESHI_OPTIONS
+        .filter(o => remaining.includes(o.action))
+        .map(o => (lieshiOptionUsable(picked, o.action) ? o : {
+            ...o,
+            disabled: true,
+            disabledReason: lieshiDisabledReason(picked, o.action),
+        }))
+    if (!options.some(o => !o.disabled)) {
+        addLog(state, `【${getGeneralName(owner)}】【烈誓】令【${getGeneralName(picked)}】选择一项，但没有可执行的选项`)
+        return
+    }
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, picked),
+        context: {
+            skillId: 'xuncai_zu_lieshi_choice',
+            skillName: '烈誓',
+            description: '选择一项并执行（烈誓）',
+            options,
+            xuncai_zu_lieshi_ownerIndex: ownerIndex ?? indexOfGeneral(state, owner),
+        },
+    })
+    addLog(state, `【${getGeneralName(owner)}】【烈誓】令【${getGeneralName(picked)}】选择一项执行`)
+}
+
+/** 烈誓：使用者执行完后，选择一名其他角色选择其余两项；若发动时已选好目标则直接结算 */
+export function continueLieshi(
+    state: GameState,
+    owner: GeneralInstance,
+    chosenAction: string,
+    preselectedTargetIndex?: number,
+): void {
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g }) => g.alive && g !== owner)
         .map(({ i }) => i)
     if (candidates.length === 0) return
     const remaining = LIESHI_OPTIONS.filter(o => o.action !== chosenAction).map(o => o.action)
+    // 界面已先点好目标：用自己的选项结算完后直接让该角色选剩余两项，不再追问目标
+    if (preselectedTargetIndex !== undefined && candidates.includes(preselectedTargetIndex)) {
+        const picked = state.generals[preselectedTargetIndex]
+        askLieshiChoice(state, owner, picked, remaining, indexOfGeneral(state, owner))
+        return
+    }
     askChooseTarget(state, owner, 'xuncai_zu_lieshi_target', '烈誓',
         '选择一名其他角色，由其选择其余两项中的一项并执行之',
         candidates, { xuncai_zu_lieshi_remaining: remaining, xuncai_zu_lieshi_ownerIndex: indexOfGeneral(state, owner) })

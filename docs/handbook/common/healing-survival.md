@@ -3,7 +3,7 @@ schema: 3
 id: healing-survival
 title: 回复与生存
 status: auto-draft
-sourceHash: 2ee37f004c64fc5647e5942bbc4d4ce19b0fa9da6855b66383fbbade2e90a6f8
+sourceHash: 9a904a0b85189d71ae8bbc90c82c9b142208bf69cbb77102637af1162396e8e6
 ---
 
 # 通用操作逻辑：回复与生存
@@ -114,7 +114,7 @@ sourceHash: 2ee37f004c64fc5647e5942bbc4d4ce19b0fa9da6855b66383fbbade2e90a6f8
 - [界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [糜竺（mizhu）](../generals/mizhu.md)
-- [谋庞统（pangtong）](../generals/pangtong.md)
+- [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
@@ -136,6 +136,7 @@ sourceHash: 2ee37f004c64fc5647e5942bbc4d4ce19b0fa9da6855b66383fbbade2e90a6f8
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
+- [王粲（wangcan）](../generals/wangcan.md)
 - [王荣（wangrong）](../generals/wangrong.md)
 - [王元姬（wangyuanji）](../generals/wangyuanji.md)
 - [卫瓘（weiguan）](../generals/weiguan.md)

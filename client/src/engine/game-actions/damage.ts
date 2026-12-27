@@ -57,6 +57,7 @@ import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { BAOZU_SKILL_IDS, CLAN_PREFIXES, clanOf, sameColorPairAvailable } from './base'
 import { GOUDE_DISCARD_HAND, GOUDE_DRAW, baozuSkillOf, cardCategoryLabel, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, initMaxHpZeroHook, lowValueCard, markCentralCard, markGoude, noteFenjiActiveLoss, notifyHpChanged, renjieMarksOf, sameClan, seatOrderFrom, spendRenjie, tryResetChain, virtualCardRegistry, zhanshenEffect } from './base'
+import { noteSkillUsesReset } from '../rule-reconciler'
 import { runDamageAftershocks, type DamageAftershockCtx } from './damage-aftershock'
 import { runDamagePreventHooks, type DamagePreventCtx } from './damage-prevent-hooks'
 import { notifyDamagePrevented } from './damage-prevented-hooks'
@@ -282,7 +283,7 @@ function drawForGeneral(state: GameState, general: GeneralInstance, count: numbe
             general.gainedCardsThisTurn = (general.gainedCardsThisTurn ?? 0) + drawn.length
         }
         // 清俭（界夏侯惇）等「获得牌后」钩子：各技能包登记在 draw-event-hooks，落点与原内联一致
-        runDrawGainedHooks(state, general, drawn.length)
+        runDrawGainedHooks(state, general, drawn.length, drawn)
         markGoude(state, general, GOUDE_DRAW)
     }
     // 展骥（SP庞统）：出牌阶段内不因此技能摸牌时，摸一张 → `pangtong-sp-skills.ts`
@@ -317,6 +318,8 @@ export function loseHp(state: GameState, target: GeneralInstance, amount: number
     target.hpLostTurn = state.turnSerial
     if (target.tongxieBy !== undefined) target.tongxieLostHpTurn = state.turnSerial
     addLog(state, `【${getGeneralName(target)}】失去${amount}点体力，剩余 ${Math.max(0, target.hp)}/${target.maxHp}`)
+    const lostSeat = state.generals.indexOf(target)
+    if (lostSeat >= 0) addFx(state, { kind: 'lose_hp', actor: lostSeat, amount })
     notifyHpChanged(state, target, hpBeforeLose)
     // 失去体力后的技能钩子（诈降等）：各技能包登记在 hp-lost-hooks，核心不再认武将
     runHpLostHooks({ state, target, amount })
@@ -489,11 +492,25 @@ export function dealDamage(
             return
         }
     }
-    // ── 椎锋（文鸯）：因发行【决斗】即将受到伤害时，防止此伤害且本阶段技能失效
+    // ── 椎锋（文鸯）：因发动【椎锋】使用的【决斗】即将受到伤害时，防止此伤害且此技能视为未发动过
     if (target.zhuifengDuelCardId && damageCardId === target.zhuifengDuelCardId) {
         target.zhuifengDuelCardId = undefined
-        target.zhuifengDisabledTurn = state.turnSerial
-        addLog(state, `【${getGeneralName(target)}】【椎锋】防止了此伤害，本阶段【椎锋】失效`)
+        target.zhuifengDisabledTurn = undefined
+        const used = target.skillsUsedThisTurn
+        const lastIdx = used.lastIndexOf('wenyang_zhuifeng')
+        if (lastIdx >= 0) used.splice(lastIdx, 1)
+        // “视为未发动过”要回到本阶段发动前的状态：文本档计数（出牌阶段限一次）、
+        // 通用每回合计数与对账器计数一并撤销，否则下次出牌仍会被“次数已用完”拦下。
+        const zfPhaseMap = target.skillUsesByPhase
+        const zfPhaseKey = `${currentPhaseKey(state)}|wenyang_zhuifeng`
+        if (zfPhaseMap && (zfPhaseMap[zfPhaseKey] ?? 0) > 0) {
+            zfPhaseMap[zfPhaseKey] = (zfPhaseMap[zfPhaseKey] ?? 0) - 1
+        }
+        if (target.skillUseCountsThisTurn?.wenyang_zhuifeng) {
+            target.skillUseCountsThisTurn.wenyang_zhuifeng -= 1
+        }
+        noteSkillUsesReset(state, target, 'wenyang_zhuifeng')
+        addLog(state, `【${getGeneralName(target)}】【椎锋】防止了此伤害，此技能视为未发动过`)
         notifyDamagePrevented(state, attacker, target, damageCardId)
         return
     }
@@ -641,10 +658,14 @@ export function dealDamage(
         attacker.shichouDamage = (attacker.shichouDamage ?? 0) + amount
     }
 
-    // ── 公清（潘濬）：见 `panjun-skills.ts`。锁定技，据来源攻击范围把伤害调整为 1 或 +1
+    // ── 公清（潘濬）：见 `panjun-skills.ts`。锁定技，据来源攻击范围把伤害调整为 1 或防止此伤害
     amount = runDamageModifyHooks('gongqing', {
         state, attacker, target, damageCardId, nature, opts, staticDone,
     }, amount)
+    if (amount > 0 && runDamagePreventHooks('gongqing', preventCtx())) {
+        if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
+        return
+    }
 
     // ── 逆固（孙綝）：本回合下X次造成的伤害+1
     if (amount > 0 && attacker && attacker !== target && attacker.alive
@@ -943,12 +964,16 @@ function askChooseTarget(
     description: string,
     candidateIndices: number[],
     extra: Record<string, unknown> = {},
+    immediate = false,
 ): void {
-    state.pendingResponseQueue.push({
+    const pending = {
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: { skillId, skillName, description, candidateIndices, ...extra },
-    })
+    }
+    // immediate：受到伤害后等时点触发的询问必须排在已在队里的后续响应（如群伤的下一个目标）之前
+    if (immediate) state.pendingResponseQueue.unshift(pending)
+    else state.pendingResponseQueue.push(pending)
 }
 
 
@@ -1202,9 +1227,13 @@ function runDamageTail(state: GameState, tail: PendingDamageTail): void {
         } else {
             // 受到属性伤害后即便阵亡，连环状态仍会在伤害结算后向其他横置角色传导
             target.chained = false
+            addFx(state, { kind: 'status', actor: state.generals.indexOf(target), statusChange: 'unchain' })
         }
         const transmitters = state.generals.filter(g => g.alive && g.chained)
-        for (const chainedTarget of transmitters) chainedTarget.chained = false
+        for (const chainedTarget of transmitters) {
+            chainedTarget.chained = false
+            addFx(state, { kind: 'status', actor: state.generals.indexOf(chainedTarget), statusChange: 'unchain' })
+        }
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(target),

@@ -401,6 +401,8 @@ export interface GameState {
     }
     /** 放权：本回合结束后由该下标角色执行额外回合 */
     fangquanFor?: number
+    /** 神速（SP夏侯渊）：额外回合结束后恢复的原行动者下标 */
+    shensuReturnIndex?: number
     /** 蜕骨（闪司马懿）：本回合结束后由该下标角色执行额外回合 */
     tuiguExtraTurnIdx?: number
     /** 匡谏（闪陆抗）：当前回合角色下一张牌可额外指定的目标 */
@@ -597,6 +599,11 @@ export interface BattleSeatStats {
 export interface BattleStats {
     warm: BattleSideStats
     cool: BattleSideStats
+    /**
+     * 按座位持续累计的权威账本（与阵营统计同点累加）。
+     * 必须随 GameState 序列化：AI 一步步在 Worker 克隆局面上结算，若只放在模块级 WeakMap 会丢失。
+     */
+    seatLedger?: Record<number, Partial<Omit<BattleSeatStats, 'seat'>>>
     /** 按座位拆分的个人数据（终局时写入存档，刷新结算页也能取到） */
     bySeat?: Record<number, BattleSeatStats>
 }
@@ -629,6 +636,8 @@ export interface NegateWindow {
     negateCount?: number
     /** 辟奇（闪邓艾）：本次结算中可用【闪】当【无懈可击】的角色座位（目标及其相邻角色） */
     pibiSeats?: number[]
+    /** 承启（族钟繇）：无懈窗口结束后要由该下标角色选择一名角色摸一张牌（承启②） */
+    zhongyao_zu_chengqi_negate_drawOwner?: number
     /** 论世（SP郭嘉）：本次窗口是普通锦囊即将对除使用者以外的目标生效（可用手牌当不可响应无懈） */
     lunshiEligible?: boolean
     /** 延时锦囊判定上下文：无懈结算后继续/跳过判定 */

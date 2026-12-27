@@ -283,6 +283,39 @@
     white-space: nowrap;
 }
 
+/* 只读展示的观看手牌：可见悬停牌面提示，但不浮起、不可点选 */
+.cardpick-item.read-only {
+    cursor: default;
+}
+
+.cardpick-item.read-only:hover .playing-card,
+.cardpick-item.read-only:focus-visible .playing-card {
+    transform: none;
+    box-shadow: none;
+}
+
+/* 嵌入已有多牌面板的“观看手牌”分组：占满一行，不参与下方候选牌网格 */
+.cardpick-watch-group {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.cardpick-watch-label {
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    color: var(--buff-light);
+    line-height: 1.35;
+}
+
+.cardpick-watch-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 /* 不可选的牌（金烬同花色已占 / 已达上限）：压暗、不浮起 */
 .cardpick-item.disabled {
     opacity: 0.4;
@@ -321,6 +354,29 @@
 /* 技能激活确认的选项按钮：包一层只为挂自绘悬停说明（置灰按钮收不到鼠标事件） */
 .skill-option-tip {
     display: inline-flex;
+}
+
+/* 数值型选项（失去/摸/调整 N 张·个·点）：- 当前值 + 确定 */
+.amount-stepper {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+}
+.amount-stepper-btn {
+    min-width: 32px;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-weight: 700;
+}
+.amount-stepper-value {
+    color: var(--buff-light);
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    line-height: 1.45;
+    white-space: normal;
+    max-width: 460px;
 }
 
 .skill-confirm-label {
@@ -463,7 +519,8 @@
 .game-center.ask-overlay {
     position: absolute;
     left: 50%;
-    top: 36%;
+    /* 落在上下两排武将卡之间的空场正中（37.5%：随底边带 25cqh 与两行武将高度变化时仍居中） */
+    top: 37.5%;
     transform: translate(-50%, -50%);
     width: min(620px, 82cqw);
     max-height: 70cqh;

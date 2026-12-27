@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e0800dcf8a03e2765e97abe03aa2ed82dde237e2adf570200a1abc3f5da8badc",
+  "sourceHash": "47de421d002ca8e2d8fcc3dea6e3d499cc74cfe09deed4aeb9898abb37586d44",
   "group": {
     "id": "jushou",
     "name": "沮授 / 界沮授",
@@ -280,7 +280,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e6efd1f834fdac3cee8595042ced1bb6954131ae78521a891a39dfc8903dda1a",
+      "sourceHash": "35c1afea61356a7ed16961988a3ccaf6804251334a6e1dde389ce272a339cfcc",
       "general": {
         "id": "jushou_jie",
         "name": "界沮授",
@@ -314,7 +314,7 @@
             "baseOnlyImplRefs": 5,
             "implRefs": 9,
             "aiRefs": 4,
-            "checkRefs": 16,
+            "checkRefs": 18,
             "registered": false,
             "implFiles": [
               {
@@ -367,6 +367,10 @@
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               }
             ]
@@ -654,7 +658,7 @@
             "baseOnlyImplRefs": 5,
             "implRefs": 9,
             "aiRefs": 4,
-            "checkRefs": 16,
+            "checkRefs": 18,
             "registered": false,
             "implFiles": [
               {
@@ -707,6 +711,10 @@
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               }
             ]

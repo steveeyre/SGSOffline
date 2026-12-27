@@ -369,6 +369,28 @@ console.log('[复难：交换牌，并把原牌封到本回合结束]')
         !!(blocked as any)?.error && String((blocked as any).error).includes('复难'), blocked)
 }
 
+console.log('[复难·强化版：可以只获得响应牌而不回赠原牌]')
+{
+    const s = build(['xuezong', 'caocao', 'huatuo'], [], 8119)
+    const xz = s.generals[0]
+    const other = s.generals[1]
+    s.turnSerial = 908
+    s.pendingResponseQueue = []
+    const orig = card('fn2-orig', BasicCardName.ATTACK, CardSuit.SPADE, 8)
+    const resp = card('fn2-resp', BasicCardName.DODGE, CardSuit.HEART, 3)
+    s.discard = [orig, resp]
+    other.hand = []
+    xz.hand = []
+    xz.funanLastCard = orig
+    xz.funanLastCardTurn = 908
+    xz.funanUpgraded = true
+    resolveFunan(s, xz, 1, 'fn2-resp', false)
+    check('复难强化版：薛综获得响应牌', xz.hand.some(c => c.id === 'fn2-resp'), xz.hand.map(c => c.id))
+    check('复难强化版：不令对方获得原牌',
+        !other.hand.some(c => c.id === 'fn2-orig') && s.discard.some(c => c.id === 'fn2-orig'),
+        { hand: other.hand.map(c => c.id), discard: s.discard.map(c => c.id) })
+}
+
 console.log('[复难：只保留薛综最近使用的一张牌]')
 {
     const s = build(['xuezong', 'caocao', 'huatuo'], [], 8117)
@@ -1323,6 +1345,22 @@ console.log('[穆穆：出牌阶段开始时弃装备 / 获得防具]')
         isCardUsableAsAttack(hm, card('mm-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)) === false)
 }
 
+// 穆穆：属性【杀】（火杀 / 雷杀 / 冰杀 / 刺杀）同样被本阶段封杀
+{
+    const s = build(['sunluyu', 'liubei', 'zhangfei'], [], 8173)
+    const hm = s.generals[0]
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 0
+    hm.mumuNoSlashPhase = true
+    const fireSlash = card('mm-fire-slash', BasicCardName.FIRE_SLASH, CardSuit.HEART, 7)
+    hm.hand = [fireSlash]
+    const res = handleBasicCard(s, hm, fireSlash, 0, [s.generals[1]])
+    check('穆穆：属性【杀】同样被本阶段封杀拦截',
+        !!res && 'error' in res && /穆穆/.test(res.error) && hm.hand.some(c => c.id === fireSlash.id),
+        JSON.stringify(res))
+}
+
 {
     const su = build(['liubei', 'guanyu', 'zhangfei'], [], 8172)
     const gen = su.generals[0]
@@ -2263,6 +2301,8 @@ console.log('[谬焰：黑牌当【火攻】；阳造成伤害收回展示牌，
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'wangguan_miaoyan', targetIndices: [1], cardIds: ['my2-black'] } as any)
     if (s.negateWindow) resolveNegateWindow(s)
     handleRespond(s, lb.playerId, { cardId: 'my2-show' } as any)
+    // 没有同花色手牌时仍需使用者确认放弃（同三国杀 OL），不能再静默自动取消
+    handleRespond(s, wg.playerId, {} as any)
     check('谬焰：阴态且没造成伤害 → 本轮此技能失效', wg.miaoyanDisabledRound === 13, wg.miaoyanDisabledRound)
     check('谬焰：失效后转换态回到阳', (wg as any).miaoyanYang === true, (wg as any).miaoyanYang)
 }
@@ -2746,7 +2786,7 @@ console.log('[铭戒：选人后二选一，①额外目标到其下个回合结
     handleUseSkill(s, wy.playerId, { skillId: 'wangyun_zu_mingjie', targetIndices: [1] } as any)
     handleRespond(s, wy.playerId, { action: 'reuse' } as any)
     check('铭戒②：记下被标记角色', (wy as any).mingjieTargetIndex === 1, String((wy as any).mingjieTargetIndex))
-    s.discard = [card('mj-d1', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK, { discardTurn: 8388 })]
+    s.discard = [card('mj-d1', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK, { discardTurn: 8388, trickType: TrickType.INSTANT })]
     s.discard.forEach((c) => markCentralCard(s, c))
     maybeMingjieEndUse(s, lb)
     check('铭戒②：其下个回合结束时询问复用弃牌', !!findPending(s, 'wangyun_zu_mingjie_reuse'), queue(s))
@@ -2899,9 +2939,19 @@ console.log('[享乐：成为【杀】的目标后，使用者弃一张基本牌
     ls.maxHp = 4
     ls.hand = []
     lb.hand = [card('xl-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
-        card('xl-peach', BasicCardName.PEACH, CardSuit.HEART, 8)]
+        card('xl-peach', BasicCardName.PEACH, CardSuit.HEART, 8),
+        card('xl-dodge', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
     handleUseCard(s, lb.playerId, { cardId: 'xl-slash', targetIndices: [0] } as any)
-    check('享乐：使用者有基本牌则弃一张', !lb.hand.some((c) => c.id === 'xl-peach'), lb.hand.map((c) => c.id).join(','))
+    const xlAsk = s.pendingResponseQueue[0]
+    check('享乐：由使用者选择弃置哪张基本牌（不自动挑牌）',
+        xlAsk?.type === ResponseType.SKILL_PICK_CARD
+        && pendingCtx(xlAsk).skillId === 'liushan_jie_xiangle_discard'
+        && JSON.stringify(pendingCtx(xlAsk).candidateCardIds) === JSON.stringify(['xl-peach', 'xl-dodge'])
+        && lb.hand.length === 2,
+        `${JSON.stringify(queue(s))} hand=${lb.hand.map((c) => c.id).join(',')}`)
+    handleRespond(s, lb.playerId, { cardIds: ['xl-dodge'] } as any)
+    check('享乐：使用者弃置自己选择的基本牌', !lb.hand.some((c) => c.id === 'xl-dodge')
+        && lb.hand.some((c) => c.id === 'xl-peach'), lb.hand.map((c) => c.id).join(','))
     if (s.pendingResponseQueue.length > 0) {
         // 弃了基本牌后【杀】正常结算：刘禅需要出【闪】
         check('享乐：弃牌后【杀】继续结算', JSON.stringify(s.pendingResponseQueue[0]).includes('dodge'),
@@ -2922,7 +2972,35 @@ console.log('[享乐：成为【杀】的目标后，使用者弃一张基本牌
     lb.hand = [card('xl2-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
         card('xl2-trick', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK)]
     handleUseCard(s, lb.playerId, { cardId: 'xl2-slash', targetIndices: [0] } as any)
-    check('享乐：使用者没有基本牌则此【杀】对刘禅无效', ls.hp === 4, ls.hp)
+    check('享乐：使用者没有基本牌则此【杀】对刘禅无效',
+        ls.hp === 4 && !s.pendingResponseQueue.some(p => p.type === ResponseType.DODGE), ls.hp)
+    s.pendingResponseQueue = []
+}
+{
+    // 享乐选项 2：使用者有基本牌但选择令此【杀】无效，不应再询问出【闪】、不应受到伤害
+    const s = build(['liushan_jie', 'liubei', 'zhangfei'], [], 8396)
+    const ls = s.generals[0]
+    const lb = s.generals[1]
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 1
+    ls.hp = 4
+    ls.maxHp = 4
+    ls.hand = []
+    lb.hand = [card('xl3-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('xl3-peach', BasicCardName.PEACH, CardSuit.HEART, 8)]
+    handleUseCard(s, lb.playerId, { cardId: 'xl3-slash', targetIndices: [0] } as any)
+    const xlDeclineAsk = s.pendingResponseQueue[0]
+    check('享乐：有基本牌时询问使用者弃牌或令杀无效',
+        xlDeclineAsk?.type === ResponseType.SKILL_PICK_CARD
+        && pendingCtx(xlDeclineAsk).skillId === 'liushan_jie_xiangle_discard'
+        && pendingCtx(xlDeclineAsk).mandatory === false,
+        JSON.stringify(queue(s)))
+    handleRespond(s, lb.playerId, { action: 'decline' } as any)
+    check('享乐：使用者选择令此【杀】无效 → 不再询问出【闪】且不受伤',
+        ls.hp === 4 && !s.pendingResponseQueue.some(p => p.type === ResponseType.DODGE)
+        && lb.hand.some(c => c.id === 'xl3-peach'),
+        `hp=${ls.hp} hand=${lb.hand.map(c => c.id).join(',')} queue=${JSON.stringify(queue(s))}`)
     s.pendingResponseQueue = []
 }
 
@@ -3401,9 +3479,15 @@ console.log('[箜声①：准备阶段将当前回合角色的手牌与装备牌
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const ask = findPending(s, 'zhoufei_kongsheng')
     const cands = ((ask?.context as any)?.candidateCardIds ?? []) as string[]
-    check('箜声①：候选含手牌与装备区的牌（任意张，共 3 张）',
+    check('箜声①：候选含手牌与装备区的牌（若干张，共 3 张）',
         !!ask && cands.length === 3 && cands.includes('ks-w1') && cands.includes('ks-h1') && cands.includes('ks-h2'),
         JSON.stringify(cands))
+    check('箜声①：选牌下限为 1 张（若干张）', (ask?.context as any)?.minCount === 1,
+        JSON.stringify((ask?.context as any)?.minCount ?? null))
+    const ksZero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('箜声①：若干张≥1，确认后选 0 张被拒绝且保留询问',
+        !!ksZero && 'error' in ksZero && !!findPending(s, 'zhoufei_kongsheng'),
+        JSON.stringify({ res: ksZero, q: queue(s) }))
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['ks-w1', 'ks-h1'] } as any)
     check('箜声①：选中的装备牌与手牌扣置于其武将牌上',
         (zf.generalPile ?? []).some(c => c.id === 'ks-w1') && (zf.generalPile ?? []).some(c => c.id === 'ks-h1')

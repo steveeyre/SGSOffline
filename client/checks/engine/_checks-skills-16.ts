@@ -11,8 +11,10 @@
 import { BasicCardName, CardSuit, ResponseType } from 'sgsoffline-shared'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import {
-    applyZhenshanResponse, handleRespond, maybeGezhi, maybeShensuTurnEnd, triggerKaigong,
+    applyZhenshanResponse, beginQueuedShensuExtraTurn, handleRespond, maybeGezhi,
+    maybeShensuTurnEnd, triggerKaigong,
 } from '../../src/engine/game-actions'
+import { triggerRoundStartHooks } from '../../src/engine/round-hooks'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[革制：每回合限一次]')
@@ -67,27 +69,50 @@ console.log('[慨公：每回合限一次]')
     check('慨公：本回合已发动过时不再询问', !findPending(s, 'lidian_ji_kaigong'), queue(s))
 }
 
-console.log('[神速：每轮限一次]')
+console.log('[神速：每轮开始时]')
 {
     const s = build(['xiahouyuan_sp', 'quancong', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
     const ss = s.generals[3]
-    s.roundSerial = 4
+    s.roundState = { ...s.roundState!, roundNumber: 4 }
     s.activeGeneralIndex = 0
 
     ss.shensuUsedRound = -1
-    ss.shensuAskedTurn = -1
-    maybeShensuTurnEnd(s)
-    check('神速：本轮未发动过时询问', !!findPending(s, 'xiahouyuan_sp_shensu_ask'), queue(s))
+    triggerRoundStartHooks(s)
+    check('神速：每轮开始时询问', !!findPending(s, 'xiahouyuan_sp_shensu_ask'), queue(s))
 
-    // 真实点一次「发动」，让引擎自己写 shensuUsedRound；以前这里是手设 4，实现不记次也照样绿
+    // 真实点一次「发动」，让引擎自己写 shensuUsedRound 并挂起待执行的额外回合
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'accept' } as any)
     check('神速：真实发动后记下本轮', ss.shensuUsedRound === 4, ss.shensuUsedRound)
+    check('神速：真实发动后挂起额外回合', ss.shensuPending === true, ss.shensuPending)
 
     s.pendingResponseQueue = []
-    // 清掉「本回合已问过」的防重入位，否则第二次是被它挡住而不是被「每轮限一次」挡住
-    ss.shensuAskedTurn = -1
+    triggerRoundStartHooks(s)
+    check('神速：同一轮不再重复询问', !findPending(s, 'xiahouyuan_sp_shensu_ask'), queue(s))
+
+    s.roundState = { ...s.roundState!, roundNumber: 5 }
+    triggerRoundStartHooks(s)
+    check('神速：下一轮开始时再次询问', !!findPending(s, 'xiahouyuan_sp_shensu_ask'), queue(s))
+}
+
+console.log('[神速：额外回合排队与收尾]')
+{
+    const s = build(['xiahouyuan_sp', 'quancong', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
+    const ss = s.generals[3]
+    s.activeGeneralIndex = 0
+    ss.shensuPending = true
+    const started = beginQueuedShensuExtraTurn(s)
+    check('神速：额外回合开始时切到 SP夏侯渊并记下原行动者',
+        started && s.activeGeneralIndex === 3 && s.shensuReturnIndex === 0,
+        `${started}/${s.activeGeneralIndex}/${s.shensuReturnIndex}`)
+    check('神速：额外回合启动后清掉待执行标记', !ss.shensuPending, String(ss.shensuPending))
+
+    s.turnSerial = 9
+    ss.shensuTurn = 9
+    ss.shensuNoRange = true
     maybeShensuTurnEnd(s)
-    check('神速：本轮已发动过时不再询问', !findPending(s, 'xiahouyuan_sp_shensu_ask'), queue(s))
+    check('神速：额外回合结束恢复原行动者并清掉无距离标记',
+        s.activeGeneralIndex === 0 && s.shensuReturnIndex === undefined && !ss.shensuNoRange,
+        `${s.activeGeneralIndex}/${s.shensuReturnIndex}/${ss.shensuNoRange}`)
 }
 
 console.log('[赈赡：每回合限一次]')

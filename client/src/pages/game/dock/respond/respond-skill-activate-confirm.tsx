@@ -2,11 +2,23 @@ import { useState } from 'react'
 import type { DockCtx } from '../context'
 import { GENERAL_NAMES } from '../../display-parts'
 import { ResponseType } from 'sgsoffline-shared'
+import type { Card } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
 import { getAttackRange } from '../../../../engine/game-state'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { getSkillDefById } from '../../../../engine/generals'
 import { BoardTargetBar, boardTargetPromptOf } from '../board-target'
+import { AmountStepper } from './amount-stepper'
+import { WatchHandPanel } from './watch-hand-panel'
+
+type ActivateOption = {
+    action: string
+    label: string
+    desc?: string
+    disabled?: boolean
+    disabledReason?: string
+    amount?: number
+}
 
 /**
  * 「获得技能」类选项的悬停原文。
@@ -45,6 +57,26 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
     {(pendingCtx(dock.pendingResponse!).options as { action: string; label: string }[] | undefined)?.length ? (
         (() => {
             const optCtx = pendingCtx(dock.pendingResponse!)
+            const allOptions = (optCtx.options as ActivateOption[] | undefined) ?? []
+            // 数值型选项（1..N 张/个/点）用“- 数值 +”调节，其余选项（发动/放弃/不发动）仍按按钮呈现
+            const watchCards = (optCtx.watchHandCards as Card[] | undefined) ?? []
+            const watchOwnerIdx = Number(optCtx.watchHandOwnerIndex ?? -1)
+            const watchOwner = watchOwnerIdx >= 0 ? dock.generals[watchOwnerIdx] : undefined
+            const watchOwnerName = watchOwner ? (GENERAL_NAMES[watchOwner.generalId] ?? watchOwner.generalId) : '对方'
+            const numericOptions = allOptions.filter((o): o is ActivateOption & { amount: number } =>
+                typeof o.amount === 'number')
+            const plainOptions = allOptions.filter(o => typeof o.amount !== 'number')
+            const submitOption = (opt: ActivateOption, needCards?: number, allowedTargets?: number[], pickedTarget?: number) =>
+                dock.handleRespond(undefined, {
+                    action: opt.action,
+                    generalIndex: dock.pendingResponse!.targetGeneralIndex,
+                    ...(needCards !== undefined && needCards > 0 && dock.selectedCardIds.length === needCards
+                        ? { cardIds: dock.selectedCardIds }
+                        : dock.selectedCardIds.length > 0
+                            ? { cardIds: dock.selectedCardIds }
+                            : {}),
+                    ...(allowedTargets && pickedTarget !== undefined ? { targetIndices: [pickedTarget] } : {}),
+                })
             // 选项级输入：某些技能把「选项」当确认键用——目标/牌在点选项之前就选好，
             // 点下去一次性提交（秉纪按桃/杀分目标，制衡按选项定弃牌张数，矫诏按牌名分目标）
             const perOptionTargets = (optCtx.optionTargetCandidates ?? {}) as Record<string, number[]>
@@ -54,6 +86,15 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                 ? Object.values(perOptionCardCounts)[0] : undefined
             return (
         <>
+            <WatchHandPanel cards={watchCards}
+                title={`${optCtx.skillName ?? '技能'}：观看【${watchOwnerName}】的手牌`}
+                hint={`共 ${watchCards.length} 张`} tag={`${watchOwnerName}·手牌`} />
+            {numericOptions.length > 0 && (
+                <AmountStepper
+                    key={`${optCtx.skillId}:${numericOptions.map(o => `${o.action}:${o.amount}`).join(',')}`}
+                    options={numericOptions}
+                    onConfirm={(opt) => submitOption(opt)} />
+            )}
             {needTargetAny && (
                 <span className="skill-confirm-label">
                     先点选目标（已选 {dock.selectedTargets.length} 名），再点要使用的牌
@@ -66,7 +107,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                         : `先点选要交出的手牌（数量与所选项相同，已选 ${dock.selectedCardIds.length} 张）`}
                 </span>
             )}
-            {(optCtx.options as { action: string; label: string; desc?: string; disabled?: boolean; disabledReason?: string }[])
+            {plainOptions
                 .map((opt) => {
                     // 义烈：当【杀】需要在发动时已经点选攻击范围内的目标
                     const needShaTarget = pendingCtx(dock.pendingResponse!).skillId === 'zhouchu_yilie_pick'
@@ -104,16 +145,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                     const optBtn = (
                         <button className="btn btn-skill"
                             disabled={optDisabled}
-                            onClick={() => dock.handleRespond(undefined, {
-                                action: opt.action,
-                                generalIndex: dock.pendingResponse!.targetGeneralIndex,
-                                ...(needCards !== undefined && needCards > 0 && dock.selectedCardIds.length === needCards
-                                    ? { cardIds: dock.selectedCardIds }
-                                    : dock.selectedCardIds.length > 0
-                                        ? { cardIds: dock.selectedCardIds }
-                                        : {}),
-                                ...(allowedTargets && pickedTarget !== undefined ? { targetIndices: [pickedTarget] } : {}),
-                            })}>
+                            onClick={() => submitOption(opt, needCards, allowedTargets, pickedTarget)}>
                             {opt.label}
                         </button>
                     )

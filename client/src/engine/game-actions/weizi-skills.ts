@@ -114,7 +114,8 @@ export function maybeWeiziLieJie(
     if (!target.alive || !hasSkill(target, 'weizi_liejie')) return
     if (target.hand.length === 0 && !Object.values(target.equip).some((c) => !!c)) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'weizi_liejie')) return
-    state.pendingResponseQueue.push({
+    // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {

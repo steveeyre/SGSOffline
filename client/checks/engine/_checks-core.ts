@@ -2247,6 +2247,23 @@ console.log('[扣血前中段：修好 / 公清 / 无双②]')
     dealDamage(gq, gqAtk, gqTgt, 2)
     check('公清：来源攻击范围 <3 时伤害调整为 1', gqTgt.hp === gqHp - 1, `hp=${gqTgt.hp}`)
 
+    // 公清：来源攻击范围 = 3 → 不修正
+    gqTgt.hp = gqHp
+    gqAtk.equip.weapon = card('gq-w3', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 3 })
+    dealDamage(gq, gqAtk, gqTgt, 2)
+    check('公清：来源攻击范围 =3 时不修正', gqTgt.hp === gqHp - 2, `hp=${gqTgt.hp}`)
+
+    // 公清：来源攻击范围 > 3 → 防止此伤害
+    gqTgt.hp = gqHp
+    gqAtk.equip.weapon = card('gq-w4', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 4 })
+    const gqLogBefore = gq.log.length
+    dealDamage(gq, gqAtk, gqTgt, 2)
+    check('公清：来源攻击范围 >3 时防止此伤害',
+        gqTgt.hp === gqHp && gq.log.slice(gqLogBefore).some((l) => l.text.includes('【公清】') && l.text.includes('防止此伤害')),
+        `hp=${gqTgt.hp} log=${gq.log.slice(gqLogBefore).map((l) => l.text)}`)
+
     // 无双②（谋吕布）：使用【杀】造成伤害，本回合第一次 +1
     const ws = build(['lvbu_mou', 'huatuo', 'caocao'], ['sunquan', 'guojia', 'zhenji'], 3741)
     const wsAtk = ws.generals.find((g) => g.generalId === 'lvbu_mou')!

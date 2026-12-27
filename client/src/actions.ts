@@ -5,6 +5,7 @@ import {
     IntentDiscard,
     IntentNegateRespond,
     IntentPickGeneral,
+    IntentReorderHand,
     IntentRespond,
     IntentUseCard,
     IntentUseSkill,
@@ -30,6 +31,7 @@ import {
     dispatchLocalPairPick,
     dispatchLocalPairPointPick,
     dispatchLocalPickGeneral,
+    dispatchLocalReorderHand,
     dispatchLocalRespond,
     dispatchLocalSurrender,
     dispatchLocalUseCard,
@@ -87,6 +89,8 @@ export const emit = {
     endTurn: () => dispatchLocalEndTurn(),
 
     discard: (data: IntentDiscard) => dispatchLocalDiscard(data),
+
+    reorderHand: (data: IntentReorderHand) => dispatchLocalReorderHand(data),
 
     yieldChoice: (data: IntentYieldChoice) => dispatchLocalYieldChoice(data),
 

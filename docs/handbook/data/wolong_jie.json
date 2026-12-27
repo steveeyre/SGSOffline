@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4b20021d7e47dc86e691eb9cc31f2f81706b1fefe9d85ef329f0823f7183d50c",
+  "sourceHash": "115fa90abb977f75834985f120adde7457c2581bad2dded455510d34bfa3a947",
   "group": {
     "id": "wolong_jie",
     "name": "界卧龙诸葛",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3898329ca412ec7b194a516875735691bc7e0b6386201d3c0882ab4e1339a7c5",
+      "sourceHash": "69f1d3b631c5fe477e648c0ed472ce9ea60195c77f148eb317e1e1ad32cbbac0",
       "general": {
         "id": "wolong_jie",
         "name": "界卧龙诸葛",
@@ -97,20 +97,20 @@
           "baseSkillId": "wolong_huoji",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 3,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 6,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/card-play-tail.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/skill-use.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/general-meta.ts",
@@ -137,11 +137,19 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_mistakes.ts",
                 "count": 1
               },
               {
                 "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -255,7 +263,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 1,
-        "checkRefs": 12,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -290,11 +298,19 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-brawl-card.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-skills-4b.ts",
             "count": 4
           },
           {
             "file": "checks/engine/_checks-spec-optional-49.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
             "count": 1
           }
         ]
@@ -487,20 +503,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 3,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 6,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/card-play-tail.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/skill-use.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/general-meta.ts",
@@ -527,11 +543,19 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_mistakes.ts",
                 "count": 1
               },
               {
                 "file": "checks/engine/_variant-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -778,29 +802,70 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "转化优先级",
-      "skill": "八阵",
-      "text": "「八阵」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "诸葛亮系卧龙八阵火计看破与藏拙条目（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%AF%B8%E8%91%9B%E4%BA%AE",
+      "rules": [
+        "藏拙：游戏开始时可选择并记录至多 X 个牌名（X 为己方阵营人数，可同时记录多个同一种牌名）；每当有其他角色于本轮使用所记录牌名的牌时，你可以移去一个对应牌名的记录，摸一张牌并令此牌无效。",
+        "补牌分配：开局记录牌名优先选场上最常见的杀、桃、无懈可击、顺手牵羊等；每个记录只能反制一次，被打空后不再有反制，不要把记录记到冷门牌上。",
+        "被藏拙无效的牌按牌流走，摸牌收益落在自己；反制敌方关键锦囊（顺手、过河、无懈）优先于反制一张普通杀。"
+      ],
+      "covers": [
+        "转化优先级·八阵",
+        "补牌分配·藏拙"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "藏拙",
-      "text": "「藏拙」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
+      "title": "界卧龙诸葛八阵火计看破技能介绍（站点：三国杀官网）",
+      "source": "https://www.sanguosha.com/hero/454",
+      "rules": [
+        "八阵：无防具时视为装备八卦阵；一旦装备防具，八卦阵失效。",
+        "火计：可将任意红色手牌当【火攻】使用；看破：可将任意黑色手牌当【无懈可击】使用。",
+        "转化优先级：红牌优先火攻压手牌、黑牌优先看破防锦囊；手牌颜色冲突时，保命轮先留黑牌兜底无懈，再考虑红牌火攻。"
+      ],
+      "covers": [
+        "转化优先级·八阵"
+      ]
+    },
+    {
+      "title": "卧龙诸葛八卦阵防杀与红黑牌转化玩法（站点：4399论坛）",
+      "source": "https://my.4399.com/mforums/thread-62082631-host-1",
+      "rules": [
+        "空手牌防具位时八卦阵能持续判闪；被强命武将压制时不必依赖八卦，优先留红黑转化牌自保。",
+        "火攻需要看对方手牌，残局信息不足时把红牌留给手牌优势目标；看破留给敌方关键锦囊。"
+      ],
+      "covers": [
+        "转化优先级·八阵"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「八阵」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-    "「藏拙」补牌后的资源分配：优先给谁、自己留多少防御？"
+  "guideRules": [
+    "藏拙：游戏开始时可选择并记录至多 X 个牌名（X 为己方阵营人数，可同时记录多个同一种牌名）；每当有其他角色于本轮使用所记录牌名的牌时，你可以移去一个对应牌名的记录，摸一张牌并令此牌无效。",
+    "补牌分配：开局记录牌名优先选场上最常见的杀、桃、无懈可击、顺手牵羊等；每个记录只能反制一次，被打空后不再有反制，不要把记录记到冷门牌上。",
+    "被藏拙无效的牌按牌流走，摸牌收益落在自己；反制敌方关键锦囊（顺手、过河、无懈）优先于反制一张普通杀。",
+    "八阵：无防具时视为装备八卦阵；一旦装备防具，八卦阵失效。",
+    "火计：可将任意红色手牌当【火攻】使用；看破：可将任意黑色手牌当【无懈可击】使用。",
+    "转化优先级：红牌优先火攻压手牌、黑牌优先看破防锦囊；手牌颜色冲突时，保命轮先留黑牌兜底无懈，再考虑红牌火攻。",
+    "空手牌防具位时八卦阵能持续判闪；被强命武将压制时不必依赖八卦，优先留红黑转化牌自保。",
+    "火攻需要看对方手牌，残局信息不足时把红牌留给手牌优势目标；看破留给敌方关键锦囊。"
   ],
+  "guideSources": [
+    {
+      "title": "诸葛亮系卧龙八阵火计看破与藏拙条目（站点：萌娘百科）",
+      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%AF%B8%E8%91%9B%E4%BA%AE"
+    },
+    {
+      "title": "界卧龙诸葛八阵火计看破技能介绍（站点：三国杀官网）",
+      "source": "https://www.sanguosha.com/hero/454"
+    },
+    {
+      "title": "卧龙诸葛八卦阵防杀与红黑牌转化玩法（站点：4399论坛）",
+      "source": "https://my.4399.com/mforums/thread-62082631-host-1"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "retain-defense",
@@ -830,7 +895,44 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "诸葛亮系卧龙八阵火计看破与藏拙条目（站点：萌娘百科）",
+        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%AF%B8%E8%91%9B%E4%BA%AE",
+        "rules": [
+          "藏拙：游戏开始时可选择并记录至多 X 个牌名（X 为己方阵营人数，可同时记录多个同一种牌名）；每当有其他角色于本轮使用所记录牌名的牌时，你可以移去一个对应牌名的记录，摸一张牌并令此牌无效。",
+          "补牌分配：开局记录牌名优先选场上最常见的杀、桃、无懈可击、顺手牵羊等；每个记录只能反制一次，被打空后不再有反制，不要把记录记到冷门牌上。",
+          "被藏拙无效的牌按牌流走，摸牌收益落在自己；反制敌方关键锦囊（顺手、过河、无懈）优先于反制一张普通杀。"
+        ],
+        "covers": [
+          "转化优先级·八阵",
+          "补牌分配·藏拙"
+        ]
+      },
+      {
+        "title": "界卧龙诸葛八阵火计看破技能介绍（站点：三国杀官网）",
+        "source": "https://www.sanguosha.com/hero/454",
+        "rules": [
+          "八阵：无防具时视为装备八卦阵；一旦装备防具，八卦阵失效。",
+          "火计：可将任意红色手牌当【火攻】使用；看破：可将任意黑色手牌当【无懈可击】使用。",
+          "转化优先级：红牌优先火攻压手牌、黑牌优先看破防锦囊；手牌颜色冲突时，保命轮先留黑牌兜底无懈，再考虑红牌火攻。"
+        ],
+        "covers": [
+          "转化优先级·八阵"
+        ]
+      },
+      {
+        "title": "卧龙诸葛八卦阵防杀与红黑牌转化玩法（站点：4399论坛）",
+        "source": "https://my.4399.com/mforums/thread-62082631-host-1",
+        "rules": [
+          "空手牌防具位时八卦阵能持续判闪；被强命武将压制时不必依赖八卦，优先留红黑转化牌自保。",
+          "火攻需要看对方手牌，残局信息不足时把红牌留给手牌优势目标；看破留给敌方关键锦囊。"
+        ],
+        "covers": [
+          "转化优先级·八阵"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

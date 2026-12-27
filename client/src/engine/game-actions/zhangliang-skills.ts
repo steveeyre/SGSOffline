@@ -104,7 +104,7 @@ export function maybeZhangliangFangtongEnd(state: GameState, general: GeneralIns
         context: {
             skillId: ZHANGLIANG_FANGTONG,
             skillName: '方统',
-            description: '结束阶段：将一张手牌置入“方”中，然后可以移去任意张“方”，对一名其他角色造成雷电伤害？',
+            description: '结束阶段：将一张手牌置入“方”中，然后可以移去若干张“方”，对一名其他角色造成雷电伤害？',
             options: [
                 { action: 'yes', label: '发动方统' },
                 { action: 'decline', label: '不发动' },
@@ -160,7 +160,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, FANGTONG_PUT, ((state, gener
         context: {
             skillId: FANGTONG_TARGET,
             skillName: '方统',
-            description: '选择一名其他角色（然后移去任意张“方”对其造成雷电伤害）',
+            description: '选择一名其他角色（然后移去若干张“方”对其造成雷电伤害）',
             candidateIndices: candidates,
         },
     })

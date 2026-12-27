@@ -159,21 +159,20 @@ registerCardUsedHook((state, _user, card) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_YEPO_RECAST, ((state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
     const ctx = pendingCtx(pending)
     const ownerIdx = ctx.liuyao_yepo_ownerIndex
     const owner = ownerIdx === undefined ? general : state.generals[ownerIdx]
     if (!owner?.alive) return
-    if (String(data.action ?? '') === 'decline') return
+    if (String(data.action ?? '') === 'decline') {
+        state.pendingResponseQueue.shift()
+        return
+    }
     const otherName = ctx.liuyao_yepo_otherName ?? ''
-    const need = Math.max(1, Math.min(Number(ctx.count ?? 1), owner.hand.length))
     const picked = [...new Set(((data.cardIds as string[] | undefined) ?? [])
         .filter((id): id is string => typeof id === 'string'))]
         .filter(id => owner.hand.some(c => c.id === id && matchesOtherName(c, otherName)))
-    if (picked.length < need) {
-        // 不满张数的半截响应：按已选数量尽量结算，但一张都没有就当放弃
-        if (picked.length === 0) return
-    }
+    if (picked.length === 0) return { error: '请至少选择一张要重铸的牌' }
+    state.pendingResponseQueue.shift()
     let n = 0
     for (const id of picked) {
         const removed = removeCardFromHandOrEquip(state, owner, id)

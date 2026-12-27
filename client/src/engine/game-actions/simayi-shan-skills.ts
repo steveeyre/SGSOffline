@@ -17,7 +17,7 @@
 import {
     GameState, GeneralInstance, ResponseType, TurnPhase,
 } from 'sgsoffline-shared'
-import { addLog } from '../game-state'
+import { addFx, addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
@@ -70,6 +70,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUIGU, ((state, gener
     // 翻面（蜕骨的翻面是自己选择，直接置位即可，无需走 flipGeneral 的通用口径）
     general.flipped = !general.flipped
     addLog(state, `【${getGeneralName(general)}】【蜕骨】翻面`)
+    addFx(state, { kind: 'status', actor: state.generals.indexOf(general), statusChange: general.flipped ? 'flip' : 'unflip' })
     // 翻面即触发鹰视
     if (general.flipped) maybeYingshiFlip(state, general)
     const x = kingdomCount(state)

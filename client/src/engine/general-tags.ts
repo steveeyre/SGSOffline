@@ -45,7 +45,7 @@ export const TAG_SLOT_LABELS: Readonly<Record<TagSlot, string>> = {
     farmerSecond: '斗地主农民后动',
 }
 
-/** 四池并集（乱斗池 + 统率三军三池）574 名武将的十维向量，键为武将 id */
+/** 四池并集（乱斗池 + 统率三军三池）576 名武将的十维向量，键为武将 id */
 export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     xushao_jie: [7, 7, 7, 7, 7, 0, 8, 5, 8, 10], // 界许劭
     zhangyu: [6, 6, 6, 6, 6, 0, 7, 6, 8, 10], // 张裕
@@ -621,6 +621,10 @@ export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     zhangchangpu: [4, 4, 2, 6, 4, 0, 7, 8, 8, 4], // 张昌蒲
     masu_mou: [5, 5, 3, 6, 5, 0, 8, 8, 8, 5], // 谋马谡
     huangyueying_mou: [6, 6, 3, 5, 5, 0, 7, 8, 8, 5], // 谋黄月英
+    zhangte: [5, 5, 3, 6, 5, 0, 8, 7, 8, 4], // 张特
+    pangtong_mou: [6, 6, 3, 7, 6, 0, 8, 8, 8, 5], // 谋庞统
+    wangyue: [7, 8, 3, 6, 7, 0, 7, 8, 8, 5], // 王越：试锋借伤害牌反击/改决斗，剑道伤害锦囊化决斗并叠杀伤
+    wangcan: [5, 6, 3, 5, 6, 0, 7, 6, 7, 4], // 王粲：散文靠获得同名牌换摸牌，七哀濒死收牌，登楼空手牌结算观顶用牌
 }
 
 /** 13 个位置的十维权重；位置分 = 10 × Σ(w·d) / Σ|w| */
@@ -641,8 +645,8 @@ export const TAG_SLOT_WEIGHTS: Readonly<Record<TagSlot, TagVector>> = {
 }
 
 export const TAG_SOURCE = {
-    rows: 574,
+    rows: 576,
     slots: 13,
-    xlsxSha256: '7eaae45746e87af59c5feb1396b13692df934745b3fe6abab06d2396e1c79722',
+    xlsxSha256: 'b95f9f44939324e6afd0d7258452c359cf4f3914fc110d5786de845417b7d17c',
 } as const
 

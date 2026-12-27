@@ -7,7 +7,7 @@
  * 于是给这条选项询问补 `targetSelectOnActivate` / `cardSelectOnActivate`，
  * 界面在玩家先点目标/选牌之前把所有选项按钮置灰——看起来就是「发动了但点不动」。
  *
- * 口径：只有 OPTIONS_WITH_INPUTS 里这四条是「选项当确认键」的设计（献图、秉纪、SP孙权制衡、矫诏），
+ * 口径：只有 OPTIONS_WITH_INPUTS 里这几个是「选项当确认键」的设计（献图、秉纪、SP孙权制衡、矫诏、克己），
  * 允许带前置；其它技能一旦首条询问是 options，就不能出现在 T/C 清单里。
  */
 import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
@@ -24,6 +24,8 @@ import {
 
 const OPTIONS_WITH_INPUTS = new Set([
     'zhangsong_xiantu', 'zhaoyan_sp_bingji_choose', 'sunquan_sp_zhiheng_use', 'jiaozhao_declare',
+    // 克己（SP吕蒙）：弃牌阶段的选项即确认键，先点好要弃的牌再点选项
+    'lvmeng_sp_keji_use',
 ])
 
 // 1) 本轮修掉的五条必须真的离开清单（修复前这几条会红）

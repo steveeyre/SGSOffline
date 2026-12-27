@@ -177,6 +177,12 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                     ? '（点选要交出的手牌与一名其他角色；不点角色则补牌至体力上限）'
                 : dock.activeSkillId === 'xushu_jianyan'
                     ? '（确认后选择类别或颜色，再选一名男性角色）'
+                : dock.activeSkillId === 'huoyi_jifeng'
+                    ? '（选1张手牌：将【杀】当唯一需要使用的牌，或将该牌当【无中生有】）'
+                : dock.activeSkillId === 'huojun_jieyu'
+                    ? '（选1张手牌，目标选其他角色则当【杀】，不选目标或选自己则当【无中生有】）'
+                : dock.activeSkillId === 'wolong_jie_huoji'
+                    ? '（选1张红色手牌，再点选一名【火攻】目标）'
                 : ''
         // 新武将的确认条件：牌数与目标数由技能自己校验
         const skillNeeds = (() => {
@@ -211,6 +217,17 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                 case 'zhuran_mou_jielu':
                     return dock.selectedTargets.length === 1
                         ? '' : '截路需点选一名已横置且有牌的角色'
+                case 'huoyi_jifeng':
+                    return sel.length === 1
+                        ? '' : '继锋需先选1张手牌'
+                case 'huojun_jieyu':
+                    return sel.length === 1
+                        ? '' : '竭御需先选1张手牌'
+                case 'wolong_jie_huoji': {
+                    const okRed = sel.length === 1 && isRed(sel[0])
+                    return okRed && dock.selectedTargets.length === 1
+                        ? '' : '火计需选1张红色手牌并点选1名目标'
+                }
                 default:
                     return ''
             }

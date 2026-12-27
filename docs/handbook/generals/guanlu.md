@@ -3,14 +3,12 @@ schema: 3
 id: guanlu
 name: 管辂
 status: auto-draft
-sourceHash: 7d58b4e1f588b8d9f76996987c147c322df1cacf4532c9854faf5d641b42b5a2
+sourceHash: 9149b846866e1dfd97c55170ddd6d0f46108cdfe58298a31b251791ed4c8718d
 ---
 
 # 管辂（guanlu）
 
-> 自动草稿：同一技能组的武将/变体合并在一张卡内；技能文本以 `generals.ts` 为准。基础口径已内化进通用逻辑，不再逐条要求确认；只列出需要作者确认的进阶操作与定位疑点。
-
-## 快速卡片
+## 形态详情
 
 - 技能组：管辂（guanlu）
 - 定位：控制 / 减少手牌
@@ -18,18 +16,26 @@ sourceHash: 7d58b4e1f588b8d9f76996987c147c322df1cacf4532c9854faf5d641b42b5a2
 - 审校优先级：8（长文本技能：稽疑）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`7d58b4e1f588`
+- 本文件源哈希：`9149b846866e`
+
+### 成员一览
+
+| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
+| --- | --- | --- | --- | --- | --- |
+| 管辂（guanlu） | 3 / male / wei | `brawl` | 控制 / 减少手牌 | 稽疑、观象 | auto-draft |
+
+### 管辂（guanlu）
+
+- 定位：控制 / 减少手牌
+- 体力/性别/势力：3 / male / wei
+- 将池：`brawl`
+- 变体关系：无
+- 技能：稽疑（`guanlu_jiyi`）、观象（`guanlu_guanxiang`）
 
 ## 需作者确认：进阶操作 / 定位疑点
 
 - [ ] **卖血安全线 · 稽疑**：「稽疑」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？
 - [ ] **转化优先级 · 稽疑**：「稽疑」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
-
-## 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 管辂（guanlu） | 3 / male / wei | `brawl` | 控制 / 减少手牌 | 稽疑、观象 | auto-draft |
 
 ## 技能组与差异
 
@@ -37,14 +43,14 @@ sourceHash: 7d58b4e1f588b8d9f76996987c147c322df1cacf4532c9854faf5d641b42b5a2
 
 - 管辂（guanlu） · `guanlu_jiyi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段或当你受到1点伤害后，你可以与一名其他角色拼点，重复直至你没赢，视为你使用一张目标和效果从所有拼点牌中组合的基本牌或普通锦囊牌。然后你判定【闪电】，结果由最后一轮拼点的赢家从所有拼点牌的花色和点数中组合。
-  - 引用：实现 2 处（`src/engine/game-actions/guanlu-skills.ts`×1、`src/engine/game-actions/pindian.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-guanlu.ts`×3）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/guanlu-skills.ts`×1、`src/engine/game-actions/pindian.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-guanlu.ts`×3、`checks/repo/_selectors-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 观象（guanlu_guanxiang）
 
 - 管辂（guanlu） · `guanlu_guanxiang`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你拼点时可选择用牌堆顶的牌拼点。
-  - 引用：实现 5 处（`src/engine/game-actions/pindian.ts`×4、`src/engine/game-actions/guanlu-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-guanlu.ts`×3）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/pindian.ts`×4、`src/engine/game-actions/guanlu-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-guanlu.ts`×4、`checks/repo/_selectors-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）
@@ -58,32 +64,6 @@ sourceHash: 7d58b4e1f588b8d9f76996987c147c322df1cacf4532c9854faf5d641b42b5a2
 - **留牌 · 稽疑**（管辂）：注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。
 - **留牌 · 稽疑**（管辂）：注意点数条件：留牌时保留可用点数组合，避免拆散。
 - **时机 · 观象**（管辂）：触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。
-
-## 通用逻辑
-
-- [直伤](../common/direct-damage.md)：技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。
-- [集火](../common/focus-fire.md)：多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。
-- [留牌与防御](../common/retain-defense.md)：回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。
-- [控制与拆牌](../common/control-disrupt.md)：拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。
-- [锦囊使用](../common/trick-usage.md)：锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。
-- [延时锦囊与判定](../common/delayed-judge.md)：延时锦囊与判定：先看判定牌/改判与下家行动收益，再决定贴谁、改不改。
-- [卖血与受伤收益](../common/hurt-gain.md)：卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。
-- [转化与虚拟牌](../common/card-conversion.md)：转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。
-- [目标选择与队友协作](../common/team-targeting.md)：目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。
-- [牌序与动作顺序](../common/action-ordering.md)：牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。
-- [残局与斩杀](../common/endgame-lethal.md)：残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。
-- [蓄爆与节奏](../common/burst-tempo.md)：蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。
-- [技能发动与代价](../common/skill-activation.md)：技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。
-
-## 形态详情
-
-### 管辂（guanlu）
-
-- 定位：控制 / 减少手牌
-- 体力/性别/势力：3 / male / wei
-- 将池：`brawl`
-- 变体关系：无
-- 技能：稽疑（`guanlu_jiyi`）、观象（`guanlu_guanxiang`）
 
 ## 重新生成
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "95555f14042e91f5e98f2b3aaf6e207dfe571039f4f2bd604a3cee9b8fb864aa",
+  "sourceHash": "52dfa2a8d496bd8b79858f65794a5eddd073f345e4b21f672ec5a497250a2a1d",
   "group": {
     "id": "wanghun_zu",
     "name": "族王浑",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a45a716f44f65c205e73ecb8816eb35e1635dfa1baafcb9c7994fa8311d8bac0",
+      "sourceHash": "77d2c367290d3eeb9c4b4db54ced7465d4af3152fd05917561b905b9582e9ca6",
       "general": {
         "id": "wanghun_zu",
         "name": "族王浑",
@@ -47,23 +47,23 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
-            "aiRefs": 5,
-            "checkRefs": 9,
+            "implRefs": 8,
+            "aiRefs": 6,
+            "checkRefs": 12,
             "registered": true,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/wanghun-zu-skills.ts",
-                "count": 5
-              },
-              {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/responses/support.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
                 "count": 1
               }
             ],
@@ -73,6 +73,10 @@
                 "count": 4
               },
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -80,6 +84,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-wang-zu.ts",
                 "count": 3
               },
               {
@@ -200,7 +208,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 1,
-        "checkRefs": 10,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -249,6 +257,10 @@
           {
             "file": "checks/engine/_checks-spec-optional-50.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-wang-zu.ts",
+            "count": 3
           }
         ]
       },
@@ -372,23 +384,23 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
-            "aiRefs": 5,
-            "checkRefs": 9,
+            "implRefs": 8,
+            "aiRefs": 6,
+            "checkRefs": 12,
             "registered": true,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/wanghun-zu-skills.ts",
-                "count": 5
-              },
-              {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/responses/support.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
                 "count": 1
               }
             ],
@@ -398,6 +410,10 @@
                 "count": 4
               },
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -405,6 +421,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-wang-zu.ts",
                 "count": 3
               },
               {
@@ -633,53 +653,72 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "运行逻辑",
-      "skill": "中流",
-      "text": "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
-      "status": "pending"
+      "title": "【门阀士族】太原王氏族王浑武将攻略（站点：4399手游论坛）",
+      "source": "https://bbs.4399.cn/thread-view-tid-48133511",
+      "rules": [
+        "运行逻辑·中流：锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上的技能视为未发动过；靠装备牌、木马里的牌、技能虚拟牌等非手牌渠道使用，才能刷新抚循。",
+        "给牌目标·抚循：出牌阶段限一次，二选一：获得一名其他角色一张手牌，或交给一名其他角色一张手牌；队友可给牌、敌人可讨牌；若其手牌数与你相同且本阶段仅以此法变化过，可将一张牌当任意基本牌使用。",
+        "发动时机·抚循：印基本牌的条件是双方牌数相同且本阶段只被此法变化过；你牌多就给目标一牌、牌少就拿目标一牌，双方差两牌即可触发；先挂装备调整手牌数再发动抚循，本阶段不要再用牌改变其手牌。",
+        "发动时机·沉雅：当一名角色发动“出牌阶段限一次”的技能后，可令其重铸若干张牌名字数为X的牌（X为其手牌数）；沉雅触发面广，但多数情况下凑不出可重铸的字数，多为添头配合。",
+        "转化优先级·中流：用身上装备当杀触发抚循可同时触发中流刷新抚循；武器牌当杀的范围按武器牌自身范围算，-1马同理；多张装备不要一次性挂完，留装备配合多次抚循印卡。"
+      ],
+      "covers": [
+        "运行逻辑·中流",
+        "给牌目标·抚循",
+        "发动时机·抚循",
+        "发动时机·沉雅",
+        "转化优先级·中流"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "给牌目标",
-      "skill": "抚循",
-      "text": "「抚循」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-      "status": "pending"
+      "title": "族王浑讲解：抚循印基本牌与排序要点（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?filter=heat&mobile=no&mod=viewthread&orderby=heats&tid=1741682",
+      "rules": [
+        "严格排序：优先挂装备调整自己的手牌数，再发动抚循讨牌或给队友牌；本回合该角色手牌数已发生过变化（用过牌或获得牌）就无法再触发印卡。"
+      ],
+      "covers": [
+        "发动时机·抚循"
+      ]
     },
     {
-      "id": "adv-3",
-      "kind": "发动时机",
-      "skill": "抚循",
-      "text": "「抚循」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
-      "kind": "发动时机",
-      "skill": "沉雅",
-      "text": "「沉雅」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-5",
-      "kind": "转化优先级",
-      "skill": "中流",
-      "text": "「中流」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-      "status": "pending"
+      "title": "三国杀族王浑武将技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/574",
+      "rules": [
+        "抚循可调控场上手牌数，与出牌阶段限一次的武将有配合；沉雅在对方限次技能发动后的空闲时点插入重铸，字数X取发动者当前手牌数。"
+      ],
+      "covers": [
+        "给牌目标·抚循",
+        "发动时机·沉雅"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "静态扫描未找到「中流」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
-    "「抚循」的给牌/分配目标：给谁、给什么、自己至少留几张？",
-    "「抚循」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「沉雅」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-    "「中流」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
+  "guideRules": [
+    "运行逻辑·中流：锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上的技能视为未发动过；靠装备牌、木马里的牌、技能虚拟牌等非手牌渠道使用，才能刷新抚循。",
+    "给牌目标·抚循：出牌阶段限一次，二选一：获得一名其他角色一张手牌，或交给一名其他角色一张手牌；队友可给牌、敌人可讨牌；若其手牌数与你相同且本阶段仅以此法变化过，可将一张牌当任意基本牌使用。",
+    "发动时机·抚循：印基本牌的条件是双方牌数相同且本阶段只被此法变化过；你牌多就给目标一牌、牌少就拿目标一牌，双方差两牌即可触发；先挂装备调整手牌数再发动抚循，本阶段不要再用牌改变其手牌。",
+    "发动时机·沉雅：当一名角色发动“出牌阶段限一次”的技能后，可令其重铸若干张牌名字数为X的牌（X为其手牌数）；沉雅触发面广，但多数情况下凑不出可重铸的字数，多为添头配合。",
+    "转化优先级·中流：用身上装备当杀触发抚循可同时触发中流刷新抚循；武器牌当杀的范围按武器牌自身范围算，-1马同理；多张装备不要一次性挂完，留装备配合多次抚循印卡。",
+    "严格排序：优先挂装备调整自己的手牌数，再发动抚循讨牌或给队友牌；本回合该角色手牌数已发生过变化（用过牌或获得牌）就无法再触发印卡。",
+    "抚循可调控场上手牌数，与出牌阶段限一次的武将有配合；沉雅在对方限次技能发动后的空闲时点插入重铸，字数X取发动者当前手牌数。"
   ],
+  "guideSources": [
+    {
+      "title": "【门阀士族】太原王氏族王浑武将攻略（站点：4399手游论坛）",
+      "source": "https://bbs.4399.cn/thread-view-tid-48133511"
+    },
+    {
+      "title": "族王浑讲解：抚循印基本牌与排序要点（站点：三国杀官方社区）",
+      "source": "https://club.sanguosha.com/forum.php?filter=heat&mobile=no&mod=viewthread&orderby=heats&tid=1741682"
+    },
+    {
+      "title": "三国杀族王浑武将技能介绍（站点：三国杀OL官网）",
+      "source": "https://www.sanguosha.com/hero/574"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
     "card-draw",
@@ -710,7 +749,47 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "【门阀士族】太原王氏族王浑武将攻略（站点：4399手游论坛）",
+        "source": "https://bbs.4399.cn/thread-view-tid-48133511",
+        "rules": [
+          "运行逻辑·中流：锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上的技能视为未发动过；靠装备牌、木马里的牌、技能虚拟牌等非手牌渠道使用，才能刷新抚循。",
+          "给牌目标·抚循：出牌阶段限一次，二选一：获得一名其他角色一张手牌，或交给一名其他角色一张手牌；队友可给牌、敌人可讨牌；若其手牌数与你相同且本阶段仅以此法变化过，可将一张牌当任意基本牌使用。",
+          "发动时机·抚循：印基本牌的条件是双方牌数相同且本阶段只被此法变化过；你牌多就给目标一牌、牌少就拿目标一牌，双方差两牌即可触发；先挂装备调整手牌数再发动抚循，本阶段不要再用牌改变其手牌。",
+          "发动时机·沉雅：当一名角色发动“出牌阶段限一次”的技能后，可令其重铸若干张牌名字数为X的牌（X为其手牌数）；沉雅触发面广，但多数情况下凑不出可重铸的字数，多为添头配合。",
+          "转化优先级·中流：用身上装备当杀触发抚循可同时触发中流刷新抚循；武器牌当杀的范围按武器牌自身范围算，-1马同理；多张装备不要一次性挂完，留装备配合多次抚循印卡。"
+        ],
+        "covers": [
+          "运行逻辑·中流",
+          "给牌目标·抚循",
+          "发动时机·抚循",
+          "发动时机·沉雅",
+          "转化优先级·中流"
+        ]
+      },
+      {
+        "title": "族王浑讲解：抚循印基本牌与排序要点（站点：三国杀官方社区）",
+        "source": "https://club.sanguosha.com/forum.php?filter=heat&mobile=no&mod=viewthread&orderby=heats&tid=1741682",
+        "rules": [
+          "严格排序：优先挂装备调整自己的手牌数，再发动抚循讨牌或给队友牌；本回合该角色手牌数已发生过变化（用过牌或获得牌）就无法再触发印卡。"
+        ],
+        "covers": [
+          "发动时机·抚循"
+        ]
+      },
+      {
+        "title": "三国杀族王浑武将技能介绍（站点：三国杀OL官网）",
+        "source": "https://www.sanguosha.com/hero/574",
+        "rules": [
+          "抚循可调控场上手牌数，与出牌阶段限一次的武将有配合；沉雅在对方限次技能发动后的空闲时点插入重铸，字数X取发动者当前手牌数。"
+        ],
+        "covers": [
+          "给牌目标·抚循",
+          "发动时机·沉雅"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

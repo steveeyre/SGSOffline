@@ -12,9 +12,7 @@
  *   是否明置一张牌，答完再问使用者；两边都有相同花色时，SP袁绍可选“重铸所有明置牌”
  *   或“转移此牌的唯一目标”。转移用同一张牌带 `__huimengResume` 重新进入 dispatchCardUse，
  *   换成新目标——不做“视为令此牌对你无效”。
- *   【简化】“任意张牌”落地为双方各明置 1 张（多选明置会在“转移唯一目标”时把
- *   交互拉成两段长询问，收益与 1 张几乎相同）；使用者为电脑时由引擎代选：
- *   优先明置一张与SP袁绍明置牌花色都不同的牌，做不到就不明置。
+ *   双方均可明置若干张（至少一张）手牌；SP袁绍是否发动先确认，再选择明置牌。
  *
  * 雄望（SP袁绍）：锁定技。用 card-used 钩子记“使用基本牌的次数”，用摸牌完成钩子记
  *   “摸两张牌的次数”，两者相等时：① slashQuota 里放开【杀】次数（base.ts 已接）；
@@ -231,8 +229,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUIMENG, ((state, gen
         context: {
             ...ctx,
             skillId: HUIMENG, skillName: '会盟',
-            description: '明置一张手牌（对所有角色可见）',
-            count: 1, mode: 'huimeng', candidateCardIds: general.hand.map(c => c.id),
+            description: '明置若干张手牌（至少一张，对所有角色可见）',
+            count: general.hand.length, minCount: 1, mode: 'huimeng', candidateCardIds: general.hand.map(c => c.id),
         },
     })
 }) as ResponseHandler)
@@ -242,30 +240,33 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUIMENG, ((state, general, p
     const ctx = skillPendingCtx(pending, HUIMENG)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
 
-    if (data.action === 'decline' || ids.length === 0) {
+    if (data.action === 'decline') {
         state.pendingResponseQueue.shift()
         addLog(state, `【${getGeneralName(general)}】【会盟】没有明置牌`)
         resumeHuimengUse(state, general, ctx)
         return
     }
-    const picked = general.hand.find(c => ids.includes(c.id))
-    if (!picked) return { error: '请选择一张手牌' }
+    if (ids.length === 0) return { error: '【会盟】请至少明置一张手牌' }
+    const picked = ids
+        .map(id => general.hand.find(c => c.id === id))
+        .filter((c): c is Card => !!c)
+    if (picked.length === 0) return { error: '【会盟】请选择手牌明置' }
     state.pendingResponseQueue.shift()
-    general.huimengSelfReveal = [picked.id]
+    general.huimengSelfReveal = picked.map(c => c.id)
     general.huimengTurn = state.turnSerial
-    revealCards(general, [picked])
-    addLog(state, `【${getGeneralName(general)}】【会盟】明置${cardFullName(picked)}`)
+    revealCards(general, picked)
+    addLog(state, `【${getGeneralName(general)}】【会盟】明置${picked.map(cardFullName).join('、')}`)
     const user = state.generals[ctx.yuanshao_sp_huimeng_userIndex ?? -1]
     if (!user) return
-    // 无论玩家还是电脑，都走同一套选牌询问，由使用者自己决定明置哪张（或不明置）
+    // 无论玩家还是电脑，都走同一套选牌询问，由使用者自己决定明置哪些牌（或不明置）
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: indexOfGeneral(state, user),
         context: {
             ...ctx,
             skillId: `${HUIMENG}_user`, skillName: '会盟',
-            description: '与【会盟】同时明置一张手牌（可不明置）',
-            count: 1, mode: 'huimeng', candidateCardIds: user.hand.map(c => c.id),
+            description: '与【会盟】同时明置若干张手牌（可不明置）',
+            count: user.hand.length, minCount: 0, mode: 'huimeng', candidateCardIds: user.hand.map(c => c.id),
         },
     })
     return
@@ -278,11 +279,13 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUIMENG}_user`, ((state, 
     state.pendingResponseQueue.shift()
     const owner = state.generals[ctx.yuanshao_sp_huimeng_targetIndex ?? -1]
     if (!owner) return
-    const picked = ids.length > 0 ? general.hand.find(c => ids.includes(c.id)) : undefined
-    if (picked) {
-        owner.huimengUserReveal = [picked.id]
-        revealCards(general, [picked])
-        addLog(state, `【${getGeneralName(general)}】同时明置${cardFullName(picked)}`)
+    const picked = ids
+        .map(id => general.hand.find(c => c.id === id))
+        .filter((c): c is Card => !!c)
+    if (picked.length > 0) {
+        owner.huimengUserReveal = picked.map(c => c.id)
+        revealCards(general, picked)
+        addLog(state, `【${getGeneralName(general)}】同时明置${picked.map(cardFullName).join('、')}`)
     } else {
         owner.huimengUserReveal = []
     }

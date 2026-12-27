@@ -12,7 +12,7 @@ export function CoachModal({ tips, onClose }: { tips: CoachSuggestion[]; onClose
                 <div className="discard-modal-header">
                     <span>教练建议（与规则 AI 共用评分表）</span>
                     <button className="discard-modal-close" aria-label="关闭" title="关闭" onClick={onClose}>
-                        <img src="/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
+                        <img src="/image/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
                     </button>
                 </div>
                 <div className="discard-modal-list">
@@ -46,7 +46,7 @@ export function PoolStatsModal({ stats, onClose, hintTip }: {
                 <div className="discard-modal-header">
                     <span>记牌器 · 未露面 {stats.unseen} 张</span>
                     <button className="discard-modal-close" aria-label="关闭" title="关闭" onClick={onClose}>
-                        <img src="/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
+                        <img src="/image/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
                     </button>
                 </div>
                 <div className="discard-modal-list">
@@ -84,7 +84,7 @@ export function DiscardPileModal({ discardPile, onClose, hintTip }: {
                 <div className="discard-modal-header">
                     <span>弃牌堆（{discardPile.length} 张）</span>
                     <button className="discard-modal-close" aria-label="关闭" title="关闭" onClick={onClose}>
-                        <img src="/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
+                        <img src="/image/ui/sgsol/table/game__gamewindow/skill_win_close.png" alt="" draggable={false} />
                     </button>
                 </div>
                 <div className="discard-modal-list">

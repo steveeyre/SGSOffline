@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "de0e06d66fa8af3175b6c2b3e51657927a3a10fda4a1bada00d7188805241c4d",
+  "sourceHash": "95761eae4dd491e5b58485ced799b6260da33db9d1ab984c3d3cd58d8212e1f1",
   "group": {
     "id": "xunxu",
     "name": "荀勖",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "88e4652340bc3fdf2e56273c684c312e36017c98813cb7ff82ab38ec41b2663a",
+      "sourceHash": "b444e6b74781e589c2caa72c3c5b3b800de0fb2ef1175ccfc3755e29d3acbb71",
       "general": {
         "id": "xunxu",
         "name": "荀勖",
@@ -85,7 +85,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -107,6 +107,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
               }
             ]
           }
@@ -115,7 +119,7 @@
       "generalRefs": {
         "implRefs": 23,
         "aiRefs": 3,
-        "checkRefs": 6,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-active-new-skills.ts",
@@ -156,6 +160,10 @@
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 4
+          },
+          {
+            "file": "checks/repo/_skill-buttons-check.ts",
+            "count": 1
           }
         ]
       },
@@ -296,7 +304,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -317,6 +325,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -387,37 +399,57 @@
       ]
     }
   ],
-  "advancedItems": [
+  "advancedItems": [],
+  "guides": [
     {
-      "id": "adv-1",
-      "kind": "卖血安全线",
-      "skill": "笛音",
-      "text": "「笛音」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-      "status": "pending"
+      "title": "一将成名新品武将荀勖技能公告（站点：三国杀一将成名官网）",
+      "source": "https://x.sanguosha.com/news/20260604_7553_1011.html",
+      "rules": [
+        "笛音：每累计失去七次牌后，获得下一次进入弃牌堆的牌；受到伤害后，所有体力值与你相同的角色各摸一张牌。",
+        "卖血安全线·笛音：受伤后同体力角色集体过牌，3血将；自己血线越低，能触发摸牌的同体力队友范围越小，不要为叠层数硬卖血。",
+        "补牌分配·笛音：失去七次牌回收的是下一张进弃牌堆的牌，留意弃牌堆动向；受伤摸牌优先给缺牌队友，同体力人数多时收益更大。",
+        "博洽：每回合每种牌名限一次，将三张牌当一张基本牌或非伤害普通锦囊牌使用；若三张牌花色或类别均不同，结算后令一名角色将手牌调整至体力上限，否则本回合不能再发动此技能。",
+        "发动时机·博洽：出牌阶段发动；凑齐三花色或三类别再转化，结算后可再发动；凑不齐就别硬凑，否则本回合博洽锁死。"
+      ],
+      "covers": [
+        "卖血安全线·笛音",
+        "补牌分配·笛音",
+        "发动时机·博洽"
+      ]
     },
     {
-      "id": "adv-2",
-      "kind": "补牌分配",
-      "skill": "笛音",
-      "text": "「笛音」补牌后的资源分配：优先给谁、自己留多少防御？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-3",
-      "kind": "发动时机",
-      "skill": "博洽",
-      "text": "「博洽」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
+      "title": "荀勖纯单挑对局思路：博洽无中盘活手牌（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/opus/1248582413560315904",
+      "rules": [
+        "博洽优先转化无中生有：重置手牌结构、清理同花色卡死的低质量牌、加速叠满笛音层数；先手对阵三血将或手握五张低质量牌时优先开无中。",
+        "博洽三牌花色类别均不同才能节命调整手牌，转化前先盘点手里三张牌的花色和类别，凑不齐就改用其他锦囊。"
+      ],
+      "covers": [
+        "发动时机·博洽",
+        "补牌分配·笛音"
+      ]
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
-  "reviewQuestions": [
-    "「笛音」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
-    "「笛音」补牌后的资源分配：优先给谁、自己留多少防御？",
-    "「博洽」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  "guideRules": [
+    "笛音：每累计失去七次牌后，获得下一次进入弃牌堆的牌；受到伤害后，所有体力值与你相同的角色各摸一张牌。",
+    "卖血安全线·笛音：受伤后同体力角色集体过牌，3血将；自己血线越低，能触发摸牌的同体力队友范围越小，不要为叠层数硬卖血。",
+    "补牌分配·笛音：失去七次牌回收的是下一张进弃牌堆的牌，留意弃牌堆动向；受伤摸牌优先给缺牌队友，同体力人数多时收益更大。",
+    "博洽：每回合每种牌名限一次，将三张牌当一张基本牌或非伤害普通锦囊牌使用；若三张牌花色或类别均不同，结算后令一名角色将手牌调整至体力上限，否则本回合不能再发动此技能。",
+    "发动时机·博洽：出牌阶段发动；凑齐三花色或三类别再转化，结算后可再发动；凑不齐就别硬凑，否则本回合博洽锁死。",
+    "博洽优先转化无中生有：重置手牌结构、清理同花色卡死的低质量牌、加速叠满笛音层数；先手对阵三血将或手握五张低质量牌时优先开无中。",
+    "博洽三牌花色类别均不同才能节命调整手牌，转化前先盘点手里三张牌的花色和类别，凑不齐就改用其他锦囊。"
   ],
+  "guideSources": [
+    {
+      "title": "一将成名新品武将荀勖技能公告（站点：三国杀一将成名官网）",
+      "source": "https://x.sanguosha.com/news/20260604_7553_1011.html"
+    },
+    {
+      "title": "荀勖纯单挑对局思路：博洽无中盘活手牌（站点：哔哩哔哩）",
+      "source": "https://www.bilibili.com/opus/1248582413560315904"
+    }
+  ],
+  "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
@@ -447,7 +479,36 @@
     "status": "auto-draft",
     "confirmedRules": [],
     "notes": "",
-    "guides": []
+    "guides": [
+      {
+        "title": "一将成名新品武将荀勖技能公告（站点：三国杀一将成名官网）",
+        "source": "https://x.sanguosha.com/news/20260604_7553_1011.html",
+        "rules": [
+          "笛音：每累计失去七次牌后，获得下一次进入弃牌堆的牌；受到伤害后，所有体力值与你相同的角色各摸一张牌。",
+          "卖血安全线·笛音：受伤后同体力角色集体过牌，3血将；自己血线越低，能触发摸牌的同体力队友范围越小，不要为叠层数硬卖血。",
+          "补牌分配·笛音：失去七次牌回收的是下一张进弃牌堆的牌，留意弃牌堆动向；受伤摸牌优先给缺牌队友，同体力人数多时收益更大。",
+          "博洽：每回合每种牌名限一次，将三张牌当一张基本牌或非伤害普通锦囊牌使用；若三张牌花色或类别均不同，结算后令一名角色将手牌调整至体力上限，否则本回合不能再发动此技能。",
+          "发动时机·博洽：出牌阶段发动；凑齐三花色或三类别再转化，结算后可再发动；凑不齐就别硬凑，否则本回合博洽锁死。"
+        ],
+        "covers": [
+          "卖血安全线·笛音",
+          "补牌分配·笛音",
+          "发动时机·博洽"
+        ]
+      },
+      {
+        "title": "荀勖纯单挑对局思路：博洽无中盘活手牌（站点：哔哩哔哩）",
+        "source": "https://www.bilibili.com/opus/1248582413560315904",
+        "rules": [
+          "博洽优先转化无中生有：重置手牌结构、清理同花色卡死的低质量牌、加速叠满笛音层数；先手对阵三血将或手握五张低质量牌时优先开无中。",
+          "博洽三牌花色类别均不同才能节命调整手牌，转化前先盘点手里三张牌的花色和类别，凑不齐就改用其他锦囊。"
+        ],
+        "covers": [
+          "发动时机·博洽",
+          "补牌分配·笛音"
+        ]
+      }
+    ]
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

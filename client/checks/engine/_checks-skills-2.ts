@@ -572,7 +572,7 @@ console.log('[界徐庶：荐言]')
         { before: gd2KingdomBefore, after: kingdomOf(gd2Meng) })
 }
 
-console.log('[刘备仁德：任意张手牌≥0]')
+console.log('[刘备仁德：若干张手牌≥1]')
     {
         const s = build(['liubei', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 430)
         s.activeGeneralIndex = 3
@@ -586,10 +586,17 @@ console.log('[刘备仁德：任意张手牌≥0]')
             targetIndices: [4],
             cardIds: [],
         } as any)
-        check('仁德：任意张≥0，给 0 张手牌也可发动',
-            !(r0 && 'error' in r0) && liu.hand.length === 1 && ally.hand.length === 0,
+        check('仁德：若干张手牌≥1，给 0 张被拒绝',
+            !!r0 && 'error' in r0 && liu.hand.length === 1 && ally.hand.length === 0,
             { res: JSON.stringify(r0 ?? null), hand: liu.hand.length, ally: ally.hand.length })
-        check('仁德：给 0 张不触发回复体力', liu.hp === liu.maxHp, `${liu.hp}/${liu.maxHp}`)
+        const r1 = handleUseSkill(s, HUMAN_PLAYER_ID, {
+            skillId: 'liubei_rende',
+            targetIndices: [4],
+            cardIds: ['rd0'],
+        } as any)
+        check('仁德：给 1 张仍可正常发动',
+            !(r1 && 'error' in r1) && liu.hand.length === 0 && ally.hand.length === 1,
+            { res: JSON.stringify(r1 ?? null), hand: liu.hand.length, ally: ally.hand.length })
     }
 
     console.log('[界刘备仁德 / 司马懿-竞]')
@@ -776,6 +783,8 @@ console.log('[祖茂 / 蒋琬-竞]')
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         const ybPick = findPending(s, 'zumao_yinbing')
         check('引兵进入非基本牌选择', !!ybPick && ybPick.type === ResponseType.SKILL_PICK_CARD, queue(s))
+        check('引兵：若干张≥1（选牌下限为 1 张）', pendingCtx(ybPick).minCount === 1,
+            JSON.stringify(pendingCtx(ybPick).minCount ?? null))
         const ybIds = pendingCtx(ybPick).candidateCardIds ?? []
         check('引兵候选只含非基本牌', ybIds.length === 2
             && !ybIds.includes('yb1') && ybIds.includes('yb2') && ybIds.includes('yb3'), ybIds)
@@ -1349,7 +1358,7 @@ console.log('[谯周 / 刘焉 / 界吕布]')
     s.pendingResponseQueue = []
     const res = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'ts_peach', targetIndices: [3] } as any)
     check('图射：使用非装备牌后询问',
-        !(res && 'error' in res) && queue(s).some((q: string) => q.startsWith('skill_activate_confirm/liuyan_tushe')),
+        !(res && 'error' in res) && queue(s).some((q: string) => q.startsWith('skill_activate_confirm/liuyan_tuyi')),
         `${JSON.stringify(res)} ${queue(s)}`)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('图射：摸目标数张牌', ly.hand.length === 1, ly.hand.map(c => c.id))
@@ -1722,9 +1731,10 @@ console.log('[文鸯]')
     handleRespond(s, AI_PLAYER_ID, { cardId: 'zf1' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, {} as any)
     check('椎锋：防止决斗反伤', wy.hp === 3, wy.hp)
-    check('椎锋：本阶段失效', wy.zhuifengDisabledTurn === 1, wy.zhuifengDisabledTurn)
+    check('椎锋：此技能视为未发动过', (wy.zhuifengDisabledTurn ?? 0) !== 1, wy.zhuifengDisabledTurn)
     const again = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'wenyang_zhuifeng', targetIndices: [2] } as any)
-    check('椎锋：失效后再用被拒', !!again && 'error' in again, again)
+    check('椎锋：视为未发动过后可再次发动', !again || !('error' in again), again)
+    check('椎锋：再次发动仍失去1点体力', wy.hp === 2, wy.hp)
 }
 
 {

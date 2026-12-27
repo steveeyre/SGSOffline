@@ -1,14 +1,15 @@
 /**
- * SP曹髦（潜龙 / 决进）与界曹丕（行殇 / 放逐）。
+ * SP曹髦（潜龙 / 决讨 / 决进）与界曹丕（行殇 / 放逐）。
  *
- * 潜龙用“决”标记做成长轴：获得牌 +1 / 受伤 +2 / 造成伤害 +3，达到 2 / 5 / 10 / 15
- * 分别获得【清正】【酒诗】【放逐】【决进】——授予随“决”数双向同步，跌破阈值即失去；
- * 另有主动用法（出牌阶段限一次）：失去任意个“决”，摸失去数量一半（向下取整）的牌。
+ * 潜龙用“决”标记做成长轴：获得牌 +1 / 受伤 +2 / 造成伤害 +3（每次“获得牌”或
+ * “受到/造成伤害”事件只计一次，多点伤害不按点数倍增），达到 1 / 5 / 10 / 15
+ * 分别获得【清正】【酒诗】【放逐】【决进】——授予随“决”数双向同步，跌破阈值即失去。
+ * 决讨：出牌阶段限一次，失去任意个“决”，摸失去数量一半（向下取整）的牌。
  * 清正与酒诗直接授予已有的技能 id（界曹操的 caocao_jie_qingzheng、界曹植的
  * caozhi_jie_jiushi），实现只有一份；放逐是界曹丕的原生技能，曹髦升到 10 决时授予同一个 id。
  *
- * 注意 caomao_qianlong 是普通曹髦的同名技能（受伤后看牌堆顶），与本武将无关；
- * 本武将的技能 id 一律带 _sp 段。
+ * 注意 caomao_qianlong 是普通曹髦的同名技能（受伤后看牌堆顶），caomao_juetao 是
+ * 普通曹髦的【决讨】（限定技），与本武将无关；本武将的技能 id 一律带 _sp 段。
  *
  * 依赖方向：只 import base / damage / game-state，不 import index.ts；
  * 翻面要走 index 的 flipGeneral（法恩 / 酒诗③的连带效果都在那边），因此用注入。
@@ -23,6 +24,7 @@ import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, getDiscardPileCards, hasSkill, indexOfGeneral, lowValueCard, recoverHp } from './base'
 import { drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { registerDrawGainedHook } from './draw-event-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathBeforeDiscardHook } from './dying-hooks'
 import {
@@ -50,7 +52,7 @@ export const JUE_CAP = 20
 
 /** 潜龙阈值：达到后永久获得对应技能 */
 export const QIANLONG_TIERS: ReadonlyArray<{ at: number; id: string; name: string }> = [
-    { at: 2, id: 'caocao_jie_qingzheng', name: '清正' },
+    { at: 1, id: 'caocao_jie_qingzheng', name: '清正' },
     { at: 5, id: 'caozhi_jie_jiushi', name: '酒诗' },
     { at: 10, id: 'caopi_jie_fangzhu', name: '放逐' },
     { at: 15, id: 'caomao_sp_juejin', name: '决进' },
@@ -96,11 +98,10 @@ export function addJue(
     syncQianlongSkills(state, general)
 }
 
-/** 区域内的牌 id（手牌 / 装备区 / 判定区），用于统计“获得牌” */
+/** 角色拥有的牌 id（手牌 / 装备区），用于统计“获得牌”；判定区的牌不属于角色，不计入 */
 function areaCardIds(general: GeneralInstance): Set<string> {
     const ids = new Set<string>(general.hand.map(c => c.id))
     for (const card of Object.values(general.equip)) if (card) ids.add(card.id)
-    for (const card of general.judgeZone) ids.add(card.id)
     return ids
 }
 
@@ -135,6 +136,25 @@ export function syncQianlongCardGains(state: GameState): void {
     }
 }
 
+/**
+ * 一次独立的「摸牌/获得牌」事件完成后立刻记一次潜龙（多张只 +1），
+ * 并把这次拿到的牌 id 写进基线，避免动作末的 syncQianlongCardGains 重复计数。
+ * 同一次动作里出现多次独立获得（如跋扈摸1张 + 摸牌阶段摸2张）时各自 +1。
+ */
+export function noteQianlongGain(state: GameState, general: GeneralInstance, cards: Card[]): void {
+    if (!general?.alive || cards.length === 0) return
+    const idx = state.generals.indexOf(general)
+    if (idx >= 0) {
+        const baseline = gainBaseline.get(state)
+        if (baseline) {
+            const ids = baseline.get(idx) ?? new Set<string>()
+            for (const c of cards) ids.add(c.id)
+            baseline.set(idx, ids)
+        }
+    }
+    addJue(state, general, 1, `获得${cards.length}张牌`)
+}
+
 /** 给“获得牌”统计打基线（开局手牌不算获得） */
 export function initQianlongState(state: GameState, onlyIndex?: number): void {
     const baseline = gainBaseline.get(state) ?? new Map<number, Set<string>>()
@@ -160,7 +180,7 @@ export function importQianlongBaseline(state: GameState, entries: Array<[number,
 }
 
 /**
- * ①2/1：受到 1 点伤害 +2、造成 1 点伤害 +3（按伤害点数计）
+ * ①2/3：受到伤害后 +2、造成伤害后 +3（一次多点伤害也只算一次伤害事件，不按点数倍增）
  */
 export function maybeQianlongDamage(
     state: GameState,
@@ -169,45 +189,45 @@ export function maybeQianlongDamage(
     amount: number,
 ): void {
     if (amount <= 0) return
-    if (target?.alive) addJue(state, target, amount * 2, `受到${amount}点伤害`)
+    if (target?.alive) addJue(state, target, 2, `受到${amount}点伤害`)
     if (attacker && attacker !== target && attacker.alive) {
-        addJue(state, attacker, amount * 3, `造成${amount}点伤害`)
+        addJue(state, attacker, 3, `造成${amount}点伤害`)
     }
 }
 
 // ─────────────────────────────────────────────────────────────
-// 潜龙③：失去任意个“决”，摸失去数量一半（向下取整）的牌
+// 决讨：失去任意个“决”，摸失去数量一半（向下取整）的牌
 // ─────────────────────────────────────────────────────────────
 
-/** 主动用法：先询问要失去多少个“决”（出牌阶段限一次） */
-const runQianlongJue: SkillHandler = (state, general) => {
-    if (!hasSkill(general, 'caomao_sp_qianlong')) return { error: '你没有此技能' }
+/** 决讨：先询问要失去多少个“决”（出牌阶段限一次） */
+const runJuetao: SkillHandler = (state, general) => {
+    if (!hasSkill(general, 'caomao_sp_juetao')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
         return { error: '只能在你的出牌阶段发动' }
     }
     const phaseKey = currentPhaseKey(state)
-    if (general.qianlongJuePhase === phaseKey) return { error: '【潜龙】本出牌阶段已发动过' }
+    if (general.caomaoSpJuetaoPhase === phaseKey) return { error: '【决讨】本出牌阶段已发动过' }
     const max = general.jueMarks ?? 0
     if (max <= 0) return { error: '没有“决”，不能发动' }
-    general.qianlongJuePhase = phaseKey
+    general.caomaoSpJuetaoPhase = phaseKey
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_QIANLONG_JUE,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
-            skillId: 'caomao_sp_qianlong', skillName: '潜龙',
+            skillId: 'caomao_sp_juetao', skillName: '决讨',
             description: `失去任意个“决”（至多${max}个），摸失去数量一半（向下取整）的牌`,
-            caomao_qianlong_jueMax: max,
+            caomao_sp_juetao_jueMax: max,
         },
     })
-    addLog(state, `【${getGeneralName(general)}】【潜龙】选择失去的“决”数（至多${max}个）`)
+    addLog(state, `【${getGeneralName(general)}】【决讨】选择失去的“决”数（至多${max}个）`)
     return
 }
 
-registerSkillHandler('caomao_sp_qianlong', runQianlongJue)
+registerSkillHandler('caomao_sp_juetao', runJuetao)
 
-registerSkillResponse(ResponseType.SKILL_QIANLONG_JUE, 'caomao_sp_qianlong', ((state, general, pending, data) => {
+registerSkillResponse(ResponseType.SKILL_QIANLONG_JUE, 'caomao_sp_juetao', ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const max = Math.max(0, (ctx.caomao_qianlong_jueMax as number) ?? 0)
+    const max = Math.max(0, (ctx.caomao_sp_juetao_jueMax as number) ?? 0)
     const amount = Number(data.amount)
     if (!Number.isFinite(amount) || amount < 1 || amount > max) {
         return { error: `请选择 1 到 ${max} 个“决”` }
@@ -218,7 +238,7 @@ registerSkillResponse(ResponseType.SKILL_QIANLONG_JUE, 'caomao_sp_qianlong', ((s
     syncQianlongSkills(state, general)
     const drawn = drawForGeneral(state, general, Math.floor(amount / 2))
     general.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(general)}】【潜龙】失去${amount}个“决”（剩余${general.jueMarks}个），摸${drawn.length}张牌`)
+    addLog(state, `【${getGeneralName(general)}】【决讨】失去${amount}个“决”（剩余${general.jueMarks}个），摸${drawn.length}张牌`)
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
@@ -472,6 +492,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_xingshang'
     addLog(state, `【${getGeneralName(general)}】【行殇】获得【${getGeneralName(dying)}】的${kept.length}张牌`
         + (kept.length > 0 ? `（${kept.map(c => cardFullName(c)).join('、')}）` : ''))
 }) as ResponseHandler)
+
+// 摸牌事件（drawForGeneral，覆盖绝大多数技能摸牌）：每次摸牌事件单独算一次「获得牌」
+registerDrawGainedHook((state, general, _count, drawn) => {
+    noteQianlongGain(state, general, drawn)
+})
 
 // 「扣血后」锚点：潜龙 10 → 放逐 20，与 damage.ts 原调用点顺序一致
 registerDamageAftershock('afterHp', 10, ({ state, attacker, target, amount }) => {

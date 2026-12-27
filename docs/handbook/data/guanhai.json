@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2b96f30540aa7ba8b74dfdf3fa18a2a63e69c5d0706cfc2b6f8a1e46ef99c600",
+  "sourceHash": "923ad90b83552f18b104167310723e73c3f6f7b1f4d82c893e8ef0112958e0f4",
   "group": {
     "id": "guanhai",
     "name": "管亥",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3078449723b4b516842fe2d65072cafd7ac6e16f9bb2c0ff56c8f4cc2b548c0e",
+      "sourceHash": "a33b7bd2091e629cc7db5c8f7d7732598ab513df6a8b9b435523d9f050c78f61",
       "general": {
         "id": "guanhai",
         "name": "管亥",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 4,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": true,
             "implFiles": [
               {
@@ -85,6 +85,10 @@
               {
                 "file": "checks/engine/_checks-skills-4b.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -314,7 +318,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 4,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": true,
             "implFiles": [
               {
@@ -348,6 +352,10 @@
               {
                 "file": "checks/engine/_checks-skills-4b.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

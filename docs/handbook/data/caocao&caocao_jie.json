@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1552269a72e97b52a8718a07b7e851e78913de9e0814c75548accb07dc584022",
+  "sourceHash": "47a162549b32c919e963d1ce30a8527cfa058eb3ab0d6a059559c316dc708e10",
   "group": {
     "id": "caocao",
     "name": "曹操 / 界曹操",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "eb13667125197b7376914e2f63593c405aec4d9841da3d3cbd0dbd0225698ed3",
+      "sourceHash": "2b4455d317ca4cf132b1e5a8665e82daeca5fbbe2b67a03eece3d2eca98e8c45",
       "general": {
         "id": "caocao",
         "name": "曹操",
@@ -196,7 +196,7 @@
       "generalRefs": {
         "implRefs": 22,
         "aiRefs": 2,
-        "checkRefs": 2034,
+        "checkRefs": 2116,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -232,15 +232,15 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 103
+            "count": 105
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 23
+            "count": 28
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 191
+            "count": 201
           },
           {
             "file": "checks/engine/_checks-b22.ts",
@@ -264,7 +264,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 1
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-brawl-damage.ts",

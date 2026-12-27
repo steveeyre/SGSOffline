@@ -7,7 +7,7 @@ import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, getAttackRange, toClientView } from '../../src/engine/game-state'
 import { getGeneralById, BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { yangjuDrawBonus } from '../../src/engine/game-actions/machao-shan-skills'
-import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, checkAndOpenNegateWindow, loseHp, triggerQiaojiChoose, tryResetChain, triggerBifa } from '../../src/engine/game-actions'
+import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, checkAndOpenNegateWindow, loseHp, triggerQiaojiChoose, tryResetChain, triggerBifa, handleNegateRespond } from '../../src/engine/game-actions'
 import { enterDyingState } from '../../src/engine/game-actions/dying'
 import { isSkillSuppressedByWansha } from '../../src/engine/skill-state'
 import { createLocalMatch, localDeployGenerals, HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
@@ -861,12 +861,19 @@ console.log('[乱斗扩充：界严颜 / 转马超]')
     s.deck = Array.from({ length: 8 }, (_, i) => card('jjd' + i, BasicCardName.PEACH, CardSuit.HEART, 3))
     handleUseCard(s, AI_PLAYER_ID, { cardId: 'jj_slash', targetIndices: [3] } as any)
     check('界严颜拒战在出闪之前询问', queue(s)[0] === 'skill_activate_confirm/yanyan_jie_juzhan', queue(s))
+    check('界严颜不再额外挂出旧严颜转换技（yanyan_juzhan）的询问',
+        !queue(s).some((q: string) => q === 'skill_activate_confirm/yanyan_juzhan'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('拒战令双方各摸一张牌', jj.hand.length === 1 && jjSource.hand.length === 2,
         `${jj.hand.length}/${jjSource.hand.length}`)
     check('拒战令来源本回合不能再对你使用牌',
-        jjSource.forbiddenTargetIndex === 3 && jjSource.forbiddenTargetTurn === 2,
-        `${jjSource.forbiddenTargetIndex}/${jjSource.forbiddenTargetTurn}`)
+        jjSource.forbiddenTargetIndices?.includes(3) === true && jjSource.forbiddenTargetTurn === 2,
+        `${jjSource.forbiddenTargetIndices}/${jjSource.forbiddenTargetTurn}`)
+    check('拒战结算后原【杀】仍要求目标出【闪】', queue(s)[0]?.startsWith('dodge'), queue(s))
+    const jjHpBefore = jj.hp
+    handleRespond(s, HUMAN_PLAYER_ID, {} as any)
+    check('拒战结算后原【杀】继续结算并可造成伤害', jj.hp === jjHpBefore - 1,
+        `${jjHpBefore} -> ${jj.hp}`)
     const jjBlocked = handleUseCard(s, AI_PLAYER_ID, { cardId: 'jj_dismantle', targetIndices: [3] } as any)
     check('拒战后来源对你的用牌被拒绝', !!jjBlocked && 'error' in jjBlocked, jjBlocked)
 }
@@ -884,16 +891,79 @@ console.log('[乱斗扩充：界严颜 / 转马超]')
     s.deck = Array.from({ length: 8 }, (_, i) => card('jyd' + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
     handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jy_slash', targetIndices: [2] } as any)
     check('拒战在用【杀】指定目标后询问', queue(s)[0] === 'skill_activate_confirm/yanyan_jie_juzhan', queue(s))
+    check('界严颜使用【杀】时不会同时挂出旧严颜转换技询问',
+        !queue(s).some((q: string) => q === 'skill_activate_confirm/yanyan_juzhan'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('拒战令自己本回合不能再对该目标使用牌',
-        jj.forbiddenTargetIndex === 2 && jj.forbiddenTargetTurn === 3,
-        `${jj.forbiddenTargetIndex}/${jj.forbiddenTargetTurn}`)
+        jj.forbiddenTargetIndices?.includes(2) === true && jj.forbiddenTargetTurn === 3,
+        `${jj.forbiddenTargetIndices}/${jj.forbiddenTargetTurn}`)
     check('拒战可获取目标一张牌', queue(s)[0] === 'trick_target_card_pick/', queue(s))
+    check('拒战询问获得牌时原【杀】的【闪】响应仍留在队列中',
+        queue(s).some((q: string) => q.startsWith('dodge')), queue(s))
     const jjHandBefore = jj.hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'hand' } as any)
     check('拒战获得目标一张手牌',
         jj.hand.length === jjHandBefore + 1 && victim.hand.length === 0,
         `${jjHandBefore} -> ${jj.hand.length} / ${victim.hand.length}`)
+    check('拒战获得牌后原【杀】继续询问目标出【闪】',
+        queue(s)[0]?.startsWith('dodge'), queue(s))
+    const victimHpBefore = victim.hp
+    handleRespond(s, AI_PLAYER_ID, {} as any)
+    check('拒战获得牌后原【杀】继续结算并可造成伤害', victim.hp === victimHpBefore - 1,
+        `${victimHpBefore} -> ${victim.hp}`)
+}
+
+{
+    // 拒战②（界严颜·回归）：同一回合对两名不同目标发动，禁限累加而不是后一次覆盖前一次
+    // 现场 bug（种子 2627376889）：先对许攸发动拒战，再对界顾雍发动后，仍能对许攸用【过河拆桥】【杀】
+    const s = build(['yanyan_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 8121)
+    const jj = s.generals[3]
+    const foeA = s.generals[2]
+    const foeB = s.generals[1]
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    s.attackUsedThisTurn = 0
+    jj.equip.weapon = card('jj2_bow', EquipmentCardName.KYLIN_BOW, CardSuit.SPADE, 5,
+        CardCategory.EQUIPMENT, { attackRange: 5 })
+    jj.hand = [
+        card('jj2_slash_a', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('jj2_slash_b', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+        card('jj2_dismantle_a', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' }),
+        card('jj2_dismantle_b', TrickCardName.DISMANTLE, CardSuit.SPADE, 4, CardCategory.TRICK, { trickType: 'instant' }),
+    ]
+    foeA.hand = [
+        card('jj2_va1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('jj2_va2', BasicCardName.PEACH, CardSuit.HEART, 5),
+    ]
+    foeB.hand = [
+        card('jj2_vb1', BasicCardName.DODGE, CardSuit.HEART, 6),
+        card('jj2_vb2', BasicCardName.PEACH, CardSuit.HEART, 7),
+    ]
+    s.deck = Array.from({ length: 8 }, (_, i) => card('jj2d' + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
+
+    // 第一次：对 foeA（座位 2）使用【杀】并发动拒战②
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jj2_slash_a', targetIndices: [2] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'hand' } as any)
+    handleRespond(s, AI_PLAYER_ID, {} as any)
+    check('拒战②第一次发动只禁 foeA',
+        jj.forbiddenTargetIndices?.length === 1 && jj.forbiddenTargetIndices[0] === 2,
+        jj.forbiddenTargetIndices)
+
+    // 第二次：同一回合对 foeB（座位 1）使用【杀】并再次发动拒战②
+    s.attackUsedThisTurn = 0
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jj2_slash_b', targetIndices: [1] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'hand' } as any)
+    handleRespond(s, AI_PLAYER_ID, {} as any)
+    check('拒战②同回合第二次发动：对两名角色的禁限都保留（不互相覆盖）',
+        jj.forbiddenTargetIndices?.includes(2) === true && jj.forbiddenTargetIndices?.includes(1) === true
+        && jj.forbiddenTargetTurn === 3,
+        `${jj.forbiddenTargetIndices}/${jj.forbiddenTargetTurn}`)
+    const backA = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jj2_dismantle_a', targetIndices: [2] } as any)
+    check('拒战②第二次发动后仍不能对第一名角色使用牌', !!backA && 'error' in backA, backA)
+    const backB = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jj2_dismantle_b', targetIndices: [1] } as any)
+    check('拒战②后不能对第二名角色使用牌', !!backB && 'error' in backB, backB)
 }
 
 {
@@ -1019,6 +1089,7 @@ console.log('[乱斗扩充：SP张郃 / 族荀攸]')
     negateWindowTimeout(s)
     check('百出记录“花色+类别”组合', (xy.baichuCombos ?? []).includes('spade:trick'), xy.baichuCombos)
     check('百出记录一张普通锦囊牌名', (xy.baichuNames ?? []).length === 1, xy.baichuNames)
+    check('百出：优先记录牌堆常见且关键的【无懈可击】', xy.baichuNames?.[0] === String(TrickCardName.NEGATE), xy.baichuNames)
     check('百出首次组合不授予奇策', !(xy.acquiredSkills ?? []).includes('xunyou_zu_qice'), xy.acquiredSkills)
 }
 
@@ -1102,6 +1173,157 @@ console.log('[乱斗扩充：SP张郃 / 族荀攸]')
             (xy.lostSkills ?? []).includes('xunyou_zu_daojie')
             && !(xy.lostSkills ?? []).includes('xunyou_zu_baichu'),
             xy.lostSkills)
+    }
+}
+
+{
+    // 百出：响应牌中，回合外【闪】算使用牌
+    const s = build(['xunyou_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 830)
+    const xy = s.generals[3]
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    s.turnSerial = 13
+    s.turnPhase = TurnPhase.ACTION
+    xy.baichuCombos = []
+    xy.baichuNames = []
+    xy.daojieTurn = 13
+    xy.hand = [card('bc-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.pendingResponseQueue = [{
+        type: ResponseType.DODGE,
+        targetGeneralIndex: 3,
+        context: {
+            attackerGeneralIndex: 0,
+            attackCard: card('bc-atk', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            requiredDodges: 1, dodgesReceived: 0,
+        },
+    }]
+    const dodgeRes = handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'bc-dodge' } as any)
+    check('百出：回合外使用【闪】响应也记录花色+类别',
+        !(dodgeRes && 'error' in dodgeRes) && (xy.baichuCombos ?? []).includes('heart:basic'),
+        { res: dodgeRes, combos: xy.baichuCombos })
+}
+
+{
+    // 百出：响应【万箭齐发】的【闪】不算使用牌（规则集排除项）
+    const s = build(['xunyou_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 831)
+    const xy = s.generals[3]
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    s.turnSerial = 14
+    s.turnPhase = TurnPhase.ACTION
+    xy.baichuCombos = []
+    xy.baichuNames = []
+    xy.daojieTurn = 14
+    xy.hand = [card('bc-aoe-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.deck = [card('bc-aoe-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 3)]
+    s.pendingResponseQueue = [{
+        type: ResponseType.AOE_DODGE,
+        targetGeneralIndex: 3,
+        context: {
+            sourceGeneralIndex: 0,
+            trickCardName: '万箭齐发',
+            sourceCardId: 'aoe-card',
+            trickTargetIndex: 3,
+        },
+    }]
+    const aoeRes = handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'bc-aoe-dodge' } as any)
+    check('百出：响应【万箭齐发】的【闪】不算使用牌',
+        !(aoeRes && 'error' in aoeRes) && !(xy.baichuCombos ?? []).includes('heart:basic'),
+        { res: aoeRes, combos: xy.baichuCombos })
+}
+
+{
+    // 百出：响应使用【无懈可击】也算使用牌
+    const s = build(['xunyou_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 832)
+    const xy = s.generals[3]
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    s.turnSerial = 15
+    s.turnPhase = TurnPhase.ACTION
+    xy.baichuCombos = []
+    xy.baichuNames = []
+    xy.daojieTurn = 15
+    xy.hand = [card('bc-wx', TrickCardName.NEGATE, CardSuit.SPADE, 11, CardCategory.TRICK, { trickType: TrickType.INSTANT })]
+    s.discard = []
+    s.negateWindow = {
+        trickCardName: '无中生有', trickUserIndex: 0, trickTargetIndex: 3, trickTargetName: '族荀攸',
+        trickCardId: 'trick-x', isCurrentlyNegated: false, hasFollowUpResponse: false,
+        passedPlayerIds: [], startedAt: Date.now(), anyoneHasNegate: true,
+    }
+    const negRes = handleNegateRespond(s, HUMAN_PLAYER_ID, { cardId: 'bc-wx', generalIndex: 3 })
+    check('百出：使用【无懈可击】响应也记录花色+类别',
+        !(negRes && 'error' in negRes) && (xy.baichuCombos ?? []).includes('spade:trick'),
+        { res: negRes, combos: xy.baichuCombos })
+}
+
+{
+    // 族荀攸：奇策把全部手牌当非伤害锦囊后，蹈节能把全部实体牌收回
+    const s = build(['xunyou_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 833)
+    const xy = s.generals[3]
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    s.turnSerial = 16
+    s.turnPhase = TurnPhase.ACTION
+    xy.acquiredSkills = ['xunyou_zu_qice']
+    xy.baichuCombos = ['spade:trick']
+    xy.baichuNames = []
+    xy.daojieTurn = undefined
+    xy.skillsUsedThisTurn = []
+    xy.hand = [
+        card('zq-r1', BasicCardName.ATTACK, CardSuit.CLUB, 4),
+        card('zq-r2', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+    ]
+    s.deck = Array.from({ length: 10 }, (_, i) => card('zq-rd' + i, BasicCardName.PEACH, CardSuit.HEART, 3))
+    const zqUse = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xunyou_zu_qice', targetIndices: [] } as any)
+    check('奇策（族荀攸）：可以发动', !(zqUse && 'error' in zqUse), zqUse)
+    const qiceRes = handleRespond(s, HUMAN_PLAYER_ID, { action: 'draw_two' } as any)
+    check('奇策：选无中生有结算', !(qiceRes && 'error' in qiceRes), qiceRes)
+    negateWindowTimeout(s)
+    const djAsk = findPending(s, 'xunyou_zu_daojie')
+    check('奇策视为使用非伤害锦囊后触发【蹈节】', !!djAsk, queue(s))
+    if (djAsk) {
+        s.pendingResponseQueue = [djAsk]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'loseHp' } as any)
+        check('奇策+蹈节：全部奇策手牌均被蹈节收回',
+            (xy.hand ?? []).some((c: any) => c.id === 'zq-r1')
+            && (xy.hand ?? []).some((c: any) => c.id === 'zq-r2')
+            && !s.discard.some((c: any) => c.id === 'zq-r1' || c.id === 'zq-r2'),
+            `hand=${xy.hand.map((c: any) => c.id)} discard=${s.discard.map((c: any) => c.id)} ctx=${JSON.stringify(pendingCtx(djAsk))} log=${s.log.slice(-4).map((l: any) => l.text)}`)
+    }
+}
+
+{
+    // 族荀采：同一张牌同时触发【蹈节】与【点盏】时，先蹈节收回锦囊再结算点盏重铸
+    const s = build(['xuncai_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 834)
+    const xc = s.generals[3]
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    s.turnSerial = 17
+    s.turnPhase = TurnPhase.ACTION
+    s.roundSerial = 5
+    xc.daojieTurn = undefined
+    xc.dianzhanRound = 5
+    xc.dianzhanSuits = []
+    xc.hand = [
+        card('dz-trick', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK, { trickType: TrickType.INSTANT }),
+        card('dz-same', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('dz-other', BasicCardName.DODGE, CardSuit.CLUB, 4),
+    ]
+    s.deck = Array.from({ length: 12 }, (_, i) => card('dz-d' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
+    const useRes = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'dz-trick', targetIndices: [] } as any)
+    check('点盏+蹈节：使用锦囊成功', !(useRes && 'error' in useRes), useRes)
+    negateWindowTimeout(s)
+    const djAsk = findPending(s, 'xuncai_zu_daojie')
+    check('点盏+蹈节：先进入蹈节询问', !!djAsk, queue(s))
+    check('点盏+蹈节：蹈节未结算前点盏延后（不提前记录花色）',
+        !(xc.dianzhanSuits ?? []).includes(CardSuit.HEART), xc.dianzhanSuits)
+    if (djAsk) {
+        s.pendingResponseQueue = [djAsk]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'loseHp' } as any)
+        check('点盏+蹈节：蹈节收回锦囊后再点盏，重铸包含被收回的锦囊（2张同花色）',
+            (xc.dianzhanSuits ?? []).includes(CardSuit.HEART)
+            && s.log.some((l: any) => String(l.text ?? '').includes('【点盏】') && String(l.text ?? '').includes('重铸2张手牌')),
+            `suits=${xc.dianzhanSuits} logs=${s.log.slice(-4).map((l: any) => l.text)}`)
     }
 }
 

@@ -31,6 +31,7 @@ import {
     raidPhase,
     resolveArrivals,
 } from '../../../src/modes/TowerDefense/td-battle'
+import { bumpTdRound } from '../../../src/modes/TowerDefense/td-turn'
 import {
     closeRingBattle,
     migrateSessionPayload,
@@ -276,6 +277,14 @@ console.log('[事件资源奖励 / 敌方构筑 / 公有牌堆宝物回收]')
     const result = handoff.session.finish()
     const out = handoff.settle(result)
     check('敌方临时装备不污染公有牌堆', out.deck.length === deckBefore, `${deckBefore} → ${out.deck.length}`)
+    const roundState = handoff.session.state
+    const roundBefore = roundState.roundState.roundNumber
+    const serialBefore = roundState.roundSerial ?? 0
+    bumpTdRound(roundState)
+    check('塔防轮次推进同步 roundNumber 与 roundSerial',
+        roundState.roundState.roundNumber === roundBefore + 1
+        && (roundState.roundSerial ?? 0) === serialBefore + 1,
+        `${roundBefore}→${roundState.roundState.roundNumber}/${serialBefore}→${roundState.roundSerial}`)
 
     const under = { id: 'under1', name: '杀' } as unknown as Card
     const treasure = { id: 'treasure1', name: '木牛流马', underCards: [under] } as unknown as Card

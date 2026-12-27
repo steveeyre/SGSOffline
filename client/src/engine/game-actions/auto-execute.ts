@@ -329,7 +329,10 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
         const etCard = state.discard.find(c => c.id === ctx.extraCardId)
             ?? etSource?.hand.find(c => c.id === ctx.extraCardId)
         if (etSource?.alive && etTarget?.alive && etCard) {
-            deps.handleTrickCard(state, etSource, etCard, -1, [etTarget], { __sheyanSecond: true })
+            deps.handleTrickCard(state, etSource, etCard, -1, [etTarget], {
+                __sheyanSecond: true,
+                ...(ctx.zhangte_shanyuan_ignore_range ? { __sheyanAdded: true } : {}),
+            })
         }
     },
     'zhoubuyi_shiji_finish': (state: GameState) => {

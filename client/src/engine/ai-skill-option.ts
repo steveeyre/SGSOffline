@@ -28,7 +28,7 @@ import { keepValue, staticKeepValue } from './ai-keep-context'
 import { guessHand } from './ai-memory'
 import { kingdomOf } from './game-actions/base'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
-import { pickBanghuaiChoice, pickDanshouChoice } from './general-playbook'
+import { pickAnranMode, pickBanghuaiChoice, pickBolongChoice, pickDanshouChoice, pickDinganFollowUpChoice, pickFuningPlan, pickFushenMode, pickFuxunPlan, pickGaobianChoice, pickLieshiChoice } from './general-playbook'
 import { fanceScores } from './ai-quote-rules'
 import { damageBackfire } from './ai-synergy'
 import { beginDecision, endDecision } from './ai-audit'
@@ -238,6 +238,13 @@ function pickSkillOptionRaw(
         : c.name === BasicCardName.DODGE ? 80
         : c.category === CardCategory.BASIC ? 70
         : c.category === CardCategory.TRICK ? 60 : 50)
+    // 间难（族杨彪）：摸两张 > 令敌方弃两张 > 令敌方失去体力 > 重铸敌方装备
+    if (skillId === 'yangbiao_zu_jiannan_trigger') {
+        for (const a of ['jn2', 'jn1', 'jn4', 'jn3']) {
+            if (has(a)) return a
+        }
+        return safeSkillFallback(options)
+    }
     // 猝袭（神张辽）：被猝袭的一方二选一。残血先保命跳过摸牌；否则宁可吃 1 点伤害，
     // 也不给神张辽白送两张牌。
     if (skillId === 'zhangliao_shen_cuxi_choice') {
@@ -504,10 +511,191 @@ function pickSkillOptionRaw(
     if (skillId === 'guanyu_sp_yijue_give') {
         return (self?.hand.length ?? 0) >= 3 ? 'activate' : 'decline'
     }
-    // 岸然（族王沈）：手牌吃紧时自己摸（X 张），否则让队友各摸一张
+    // 岸然（族王沈）：按 X 与己方存活人数决定自摸 X 张还是拆给队友各一张
     if (skillId === 'wangchen_zu_anran') {
-        if (has('anran_team') && (self?.hand.length ?? 0) >= 2) return 'anran_team'
-        return has('anran_self') ? 'anran_self' : safeSkillFallback(options)
+        const selfIdx = self ? state.generals.indexOf(self as never) : -1
+        const mode = pickAnranMode(state, selfIdx >= 0 ? selfIdx : state.generals.findIndex(g => g.playerId === self?.playerId))
+        if (has(mode)) return mode
+        return has('anran_self') ? 'anran_self' : (has('anran_team') ? 'anran_team' : safeSkillFallback(options))
+    }
+    // 告变（族王沈）：受害者按自己阵营判断吃杀还是掉血
+    if (skillId === 'wangchen_zu_gaobian') {
+        const victimIdx = self ? state.generals.indexOf(self as never) : -1
+        const want = pickGaobianChoice(state, victimIdx >= 0 ? victimIdx : state.generals.findIndex(g => g.playerId === self?.playerId), ctx.wangchen_zu_gaobian_slashId as string | undefined)
+        if (has(want)) return want
+        return has('gaobian_slash') ? 'gaobian_slash' : (has('gaobian_lose_hp') ? 'gaobian_lose_hp' : safeSkillFallback(options))
+    }
+    // 抚循（族王浑）：能凑成「双方手牌相同且只因此法变化」就按那条路线选获得/交给
+    if (skillId === 'wanghun_zu_fuxun') {
+        const selfIdx = self ? state.generals.indexOf(self as never) : -1
+        const plan = pickFuxunPlan(state, selfIdx >= 0 ? selfIdx : state.generals.findIndex(g => g.playerId === self?.playerId))
+        if (plan) {
+            const want = plan.mode === 'gain' ? 'fuxun_gain' : 'fuxun_give'
+            if (has(want)) return want
+            const other = plan.mode === 'gain' ? 'fuxun_give' : 'fuxun_gain'
+            if (has(other)) return other
+        }
+        if (has('fuxun_gain')) return 'fuxun_gain'
+        return has('fuxun_give') ? 'fuxun_give' : safeSkillFallback(options)
+    }
+    // 抚循·转基本牌：残血先桃，其次能杀到敌人的杀，再次配杀的酒
+    if (skillId === 'wanghun_zu_fuxun_convert') {
+        const selfInst = self ? state.generals.find(g => g.playerId === self.playerId && g.generalId === self.generalId) : undefined
+        const pid = self?.playerId ?? playerId
+        const hasSlashInHand = !!selfInst && selfInst.hand.some(c => isSlash(c))
+        const hasFoeInRange = !!selfInst && state.generals.some(g => g.alive && g !== selfInst
+            && isEnemy(state, g, pid) && getAttackRange(selfInst, g, state.generals).inRange)
+        if (has('peach') && (self?.hp ?? 9) <= 2) return 'peach'
+        if (has('slash') && hasFoeInRange) return 'slash'
+        if (has('peach') && (self?.hp ?? 9) < (self as any)?.maxHp) return 'peach'
+        if (has('wine') && hasSlashInHand && hasFoeInRange) return 'wine'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 驳龙·目标二选一：按自己场面决定交牌喂酒还是吃雷杀
+    if (skillId === 'wangling_zu_bolong_choice') {
+        const targetIdx = self ? state.generals.indexOf(self as never) : -1
+        const ownerIdx = (ctx.wangling_zu_bolong_ownerIndex as number | undefined) ?? -1
+        const want = pickBolongChoice(state, targetIdx, ownerIdx)
+        if (has(want)) return want
+        const other = want === 'pay' ? 'give' : 'pay'
+        return has(other) ? other : safeSkillFallback(options)
+    }
+    // 铭戒（族王允）：给敌人挂①（追加目标），给队友挂②（回合结束复用弃牌）
+    if (skillId === 'wangyun_zu_mingjie_choice') {
+        const tIdx = (ctx.wangyun_zu_mingjie_targetIndex as number | undefined) ?? -1
+        const target = state.generals[tIdx]
+        if (target && self && isEnemy(state, target, self.playerId)) return has('extra') ? 'extra' : 'reuse'
+        return has('reuse') ? 'reuse' : 'extra'
+    }
+    // 开济：重铸后的牌已经校验过可用，直接使用（使用后摸 1 张）
+    if (skillId === 'wangchang_zu_kaiji_use') {
+        return has('use') ? 'use' : (has('decline') ? 'decline' : safeSkillFallback(options))
+    }
+    // 见机（族王广）：能杀到敌人时优先接一刀，摸牌看与回合角色的关系
+    if (skillId === 'wangguang_zu_jianji') {
+        const selfInst = self ? state.generals.find(g => g.playerId === self.playerId && g.generalId === self.generalId) : undefined
+        const pid = self?.playerId ?? playerId
+        const turnIdx = (ctx.wangguang_zu_jianji_turnIndex as number | undefined) ?? -1
+        const turnG = state.generals[turnIdx]
+        const canSlashFoe = !!selfInst && state.generals.some(g => g.alive && g !== selfInst
+            && isEnemy(state, g, pid) && getAttackRange(selfInst, g, state.generals).inRange)
+        const drawGood = !!turnG && (turnG === selfInst || turnG.faction === selfInst?.faction
+            || (selfInst?.hand.length ?? 0) < turnG.hand.length)
+        if (canSlashFoe && drawGood) return has('both') ? 'both' : has('slash') ? 'slash' : 'draw'
+        if (canSlashFoe) return has('slash') ? 'slash' : (has('both') ? 'both' : 'decline')
+        if (drawGood) return has('draw') ? 'draw' : safeSkillFallback(options)
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 离论：从重铸出的两张里挑一张当前真能用的，否则不使用
+    if (skillId === 'wangguang_zu_lilun_use') {
+        const selfInst = self ? state.generals.find(g => g.playerId === self.playerId && g.generalId === self.generalId) : undefined
+        const pid = self?.playerId ?? playerId
+        const scoreCard = (c: Card): number => {
+            if (!selfInst) return 0
+            if (isDodge(c)) return -10
+            if (isSlash(c)) {
+                const hit = state.generals.some(g => g.alive && g !== selfInst && isEnemy(state, g, pid)
+                    && getAttackRange(selfInst, g, state.generals).inRange)
+                return hit ? 80 : -10
+            }
+            if (isPeach(c)) return selfInst.hp < selfInst.maxHp ? 85 : -10
+            if (c.name === BasicCardName.WINE) return selfInst.hand.some(x => isSlash(x)) ? 55 : -5
+            if (c.category === CardCategory.EQUIPMENT) {
+                const slot = (c as Card & { equipSlot?: EquipSlot }).equipSlot
+                return slot && !selfInst.equip[slot] ? 78 : 50
+            }
+            if (c.category === CardCategory.TRICK) {
+                if (c.name === TrickCardName.NEGATE) return -5
+                return 62
+            }
+            return 20
+        }
+        let bestAction = has('decline') ? 'decline' : safeSkillFallback(options)
+        let bestScore = 0
+        for (const o of options) {
+            if (!o.action.startsWith('use:') || (o as { disabled?: boolean }).disabled) continue
+            const id = o.action.slice(4)
+            const card = state.discard.find(c => c.id === id)
+            if (!card) continue
+            const s = scoreCard(card)
+            if (s > bestScore) { bestScore = s; bestAction = o.action }
+        }
+        return bestAction
+    }
+    // 简远 / 沉雅：只重铸低价值牌，全是好牌就放弃
+    if (skillId === 'wanglun_zu_jianyuan_confirm' || skillId === 'wanghun_zu_chenya_confirm') {
+        return has('confirm') ? 'confirm' : (has('decline') ? 'decline' : safeSkillFallback(options))
+    }
+    // 求心·目标选类型：敌方王沦专挑他手里没有的牌类让他空过；己方选他能打的
+    if (skillId === 'wanglun_zu_qiuxin_choice') {
+        const owner = state.generals[(ctx.wanglun_zu_qiuxin_ownerIndex as number) ?? -1]
+        const ownerHasSlash = !!owner && owner.hand.some(c => isSlash(c))
+        const ownerHasTrick = !!owner && owner.hand.some(c => c.category === CardCategory.TRICK
+            && c.name !== TrickCardName.NEGATE && (c as any).trickType === 'instant')
+        const hostile = !!(owner && self && isEnemy(state, owner, self.playerId))
+        if (hostile) {
+            if (!ownerHasSlash) return has('qiuxin_slash') ? 'qiuxin_slash' : 'qiuxin_trick'
+            if (!ownerHasTrick) return has('qiuxin_trick') ? 'qiuxin_trick' : 'qiuxin_slash'
+            const selfHasDodge = !!self && self.hand.some(c => isDodge(c))
+            if (selfHasDodge && has('qiuxin_slash')) return 'qiuxin_slash'
+            return has('qiuxin_trick') ? 'qiuxin_trick' : 'qiuxin_slash'
+        }
+        if (ownerHasSlash && !ownerHasTrick && has('qiuxin_slash')) return 'qiuxin_slash'
+        if (ownerHasTrick && !ownerHasSlash && has('qiuxin_trick')) return 'qiuxin_trick'
+        if (ownerHasSlash && has('qiuxin_slash')) return 'qiuxin_slash'
+        return has('qiuxin_trick') ? 'qiuxin_trick' : safeSkillFallback(options)
+    }
+    // 求心·奖励：能补刀先补刀，其次无中/桃园/拆顺，AOE 看双方血量
+    if (skillId === 'wanglun_zu_qiuxin_reward') {
+        const tIdx = (ctx.wanglun_zu_qiuxin_reward_targetIndex as number | undefined) ?? -1
+        const target = state.generals[tIdx]
+        const selfInst = self ? state.generals.find(g => g.playerId === self.playerId && g.generalId === self.generalId) : undefined
+        if (!target?.alive) return has('decline') ? 'decline' : safeSkillFallback(options)
+        const foe = !!self && isEnemy(state, target, self.playerId)
+        const scoreAction = (action: string): number => {
+            if (action === 'reward_slash') {
+                if (!foe) return 5
+                return target.hand.some(c => isDodge(c)) ? 45 : 82 - (target.hp <= 1 ? 15 : 0)
+            }
+            if (!action.startsWith('reward_trick:')) return -1
+            const kind = action.slice('reward_trick:'.length)
+            if (kind === 'draw_two') return 78
+            if (!foe) {
+                if (kind === 'peach_garden') return state.generals.some(g => g.alive && g !== selfInst && g.faction === selfInst?.faction && g.hp < g.maxHp) ? 72 : 20
+                return kind === 'iron_chain' ? 25 : 10
+            }
+            if (kind === 'dismantle') return target.hand.length + Object.values(target.equip).filter(Boolean).length + target.judgeZone.length > 0 ? 58 : 5
+            if (kind === 'steal') return selfInst && getAttackRange(selfInst, target, state.generals).distance <= 1 && target.hand.length > 0 ? 64 : 8
+            if (kind === 'duel') return target.hand.length === 0 ? 86 : 48
+            if (kind === 'fire_attack') return target.hand.length > 0 ? 52 : 5
+            if (kind === 'barbarians' || kind === 'arrows') {
+                const allyHurt = state.generals.some(g => g.alive && g !== selfInst && g.faction === selfInst?.faction && g.hp <= 2)
+                return allyHurt ? 25 : 44 + (target.hp <= 1 ? 18 : 0)
+            }
+            if (kind === 'peach_garden') return state.generals.some(g => g.alive && g !== selfInst && g.faction === selfInst?.faction && g.hp < g.maxHp) ? 60 : 12
+            if (kind === 'harvest') return 30
+            if (kind === 'iron_chain') return 18
+            return 20
+        }
+        let bestAction = has('decline') ? 'decline' : safeSkillFallback(options)
+        let bestScore = 0
+        for (const o of options) {
+            if (o.action === 'decline' || (o as { disabled?: boolean }).disabled) continue
+            const s = scoreAction(o.action)
+            if (s > bestScore) { bestScore = s; bestAction = o.action }
+        }
+        return bestAction
+    }
+    // 剩墨·显牌：残血先桃，其次打杀，再次配杀酒
+    if (skillId === 'wangmingshan_zu_shengmo_use') {
+        const selfInst = self ? state.generals.find(g => g.playerId === self.playerId && g.generalId === self.generalId) : undefined
+        const pid = self?.playerId ?? playerId
+        if (has('use:peach') && (self?.hp ?? 9) <= 2) return 'use:peach'
+        if (has('use:attack') && !!selfInst && state.generals.some(g => g.alive && g !== selfInst && isEnemy(state, g, pid))) return 'use:attack'
+        if (has('use:peach')) return 'use:peach'
+        if (has('use:wine') && !!selfInst && selfInst.hand.some(c => isSlash(c))) return 'use:wine'
+        if (has('use:attack')) return 'use:attack'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
     }
     // 竭战（界赵云）：摸一张换对方一刀，血量够就当白嫖一刀的压力测试；1 血时不发
     if (skillId === 'zhaoyun_jie_jiezhan') {
@@ -924,20 +1112,72 @@ function pickSkillOptionRaw(
     if (skillId === 'xunyou_zu_daojie' || skillId === 'xuncai_zu_daojie' || skillId === 'xunchen_zu_daojie'
         || skillId === 'xunshi_zu_daojie' || skillId === 'xunshu_zu_daojie' || skillId === 'xunguan_zu_daojie'
         || skillId === 'xunshuang_zu_daojie' || skillId === 'xuncan_zu_daojie') {
+        // 族荀粲：场上已无异性能挂【分钗】时，分钗会让所有判定变黑桃，优先借蹈节丢掉分钗
+        if (self && skillId === 'xuncan_zu_daojie' && has('loseSkill:xuncan_zu_fenchai')) {
+            const selfDef = getGeneralById(self.generalId)
+            const hasOppositeAlive = state.generals.some((g) => g.alive && g !== self
+                && !!selfDef && getGeneralById(g.generalId)?.gender !== selfDef.gender)
+            if (!hasOppositeAlive) return 'loseSkill:xuncan_zu_fenchai'
+        }
         if (self && self.hp <= 2 && has('loseSkill')) return 'loseSkill'
         if (has('loseHp')) return 'loseHp'
         return safeSkillFallback(options)
     }
-    // 烈誓（族荀采）：优先执行没有损失的项；都不免费时在体力充足时废除判定区
+    // 烈誓（族荀采）：优先执行没有损失的项；都不免费时按掉血/弃牌成本选最小损失
     if (skillId === 'xuncai_zu_lieshi' || skillId === 'xuncai_zu_lieshi_choice') {
-        const dodgeCount = (self?.hand ?? []).filter(c => c.name === BasicCardName.DODGE).length
-        const slashCount = (self?.hand ?? []).filter(isSlash).length
-        if (has('lieshi_dodge') && dodgeCount === 0) return 'lieshi_dodge'
-        if (has('lieshi_slash') && slashCount === 0) return 'lieshi_slash'
-        if (has('lieshi_dodge') && has('lieshi_slash')) {
-            return dodgeCount <= slashCount ? 'lieshi_dodge' : 'lieshi_slash'
+        if (self) {
+            const lieshiChoice = pickLieshiChoice(self, options as { action: string; disabled?: boolean }[])
+            if (lieshiChoice) return lieshiChoice
         }
-        if (has('lieshi_judge') && self && self.hp > 1) return 'lieshi_judge'
+        return safeSkillFallback(options)
+    }
+    // 佯疾（族荀爽）：手里有能安全打出的牌就发动；引擎对无目标牌会选第一个其他角色，
+    // 如果他是队友，则避开【杀】与单体锦囊，避免为多出一张牌误伤队友。
+    if (skillId === 'xunshuang_zu_banji') {
+        if (!has('confirm')) return safeSkillFallback(options)
+        const curSelf = self
+        if (!curSelf) return 'decline'
+        const firstOther = state.generals.find((g) => g.alive && g !== curSelf)
+        const canTarget = !!firstOther && isEnemy(state, firstOther, playerId)
+        const safeToUse = curSelf.hand.some((c) => c.category === CardCategory.EQUIPMENT
+            || c.name === BasicCardName.PEACH
+            || c.name === BasicCardName.WINE
+            || c.name === TrickCardName.DRAW_TWO
+            || c.name === TrickCardName.BARBARIANS
+            || c.name === TrickCardName.ARROWS
+            || c.name === TrickCardName.PEACH_GARDEN
+            || (canTarget && (isSlash(c) || c.category === CardCategory.TRICK)))
+        return safeToUse ? 'confirm' : 'decline'
+    }
+    // 佯疾贴乐：只有当前回合角色是敌方时才贴；否则会把乐贴到自己头上。
+    if (skillId === 'xunshuang_zu_banji_le') {
+        if (!has('confirm')) return safeSkillFallback(options)
+        const cur = state.generals[state.activeGeneralIndex ?? -1]
+        return cur?.alive && isEnemy(state, cur, playerId) ? 'confirm' : 'decline'
+    }
+    // 定安（族荀彧）后续：残血斩杀打伤害；对方同名牌多时令其弃同名牌。
+    if (skillId === 'xunyu_zu_dingan_2') {
+        const victim = state.generals[(ctx.xunyu_zu_dingan_targetIndex as number) ?? -1]
+        // 受害者是队友时：能弃同名牌就不打伤害；只有打伤害时才不得已执行
+        if (self && victim && victim.faction === self.faction && has('discard')) return 'discard'
+        const pick = pickDinganFollowUpChoice(victim, options as { action: string; disabled?: boolean }[])
+        return pick ?? safeSkillFallback(options)
+    }
+    // 抚宁（族荀彧）：能同色回血、凑够补牌阈值或转给队友时都发动；每轮只触发一次，放弃就没了。
+    if (skillId === 'xunyu_zu_funing') {
+        if (!has('confirm')) return safeSkillFallback(options)
+        const selfIdx = self ? state.generals.indexOf(self) : -1
+        const plan = selfIdx >= 0 ? pickFuningPlan(state, selfIdx) : null
+        return plan ? 'confirm' : 'decline'
+    }
+    // 熨身（族荀粲）：队友回血后让队友冰杀自己触伤神；对敌人则冰杀敌人。
+    if (skillId === 'xuncan_zu_fushen_mode') {
+        const selfIdx = self ? state.generals.indexOf(self) : -1
+        const targetIdx = self?.fushenTarget ?? -1
+        if (selfIdx >= 0 && targetIdx >= 0) {
+            const mode = pickFushenMode(state, selfIdx, targetIdx)
+            if (mode && has(mode)) return mode
+        }
         return safeSkillFallback(options)
     }
     // 刚烈（谋夏侯惇）：有牌可拆就先拆（黑色还能追加1点伤害），没牌可拆就直接打1点
@@ -1752,6 +1992,12 @@ function pickSkillOptionRaw(
             if (has('bianmei_draw2')) return 'bianmei_draw2'
             return safeSkillFallback(options)
         }
+        case 'xunguan_zu_yunying': {
+            // 云影：两项均满足时自选顺序；先杀可先消耗黑色手牌再按弃牌堆补牌，通常更优
+            if (has('slash_first')) return 'slash_first'
+            if (has('draw_first')) return 'draw_first'
+            return safeSkillFallback(options)
+        }
         case 'xunshu_zu_shenjun_use': {
             // 神君：一次性把手里所有“神君”牌折成一张已记录牌。牌名按可结算的强度排序；
             // 需要目标的牌在没有敌人时不选——那种情况牌会先被丢进弃牌堆再报“没有目标”。
@@ -1765,6 +2011,8 @@ function pickSkillOptionRaw(
                 if (name === TrickCardName.BARBARIANS || name === TrickCardName.ARROWS) return sjHasFoe ? 66 : 0
                 if (name === TrickCardName.STEAL || name === TrickCardName.DISMANTLE) return sjHasFoe ? 62 : 0
                 if (name === TrickCardName.DUEL || name === TrickCardName.FIRE_ATTACK) return sjHasFoe ? 58 : 0
+                if (name === TrickCardName.IRON_CHAIN) return sjHasFoe ? 56 : 18
+                if (name === TrickCardName.HARVEST) return 64
                 if (name === TrickCardName.BORROW_SWORD) return sjHasFoe ? 40 : 0
                 if (name === BasicCardName.ATTACK) return sjHasFoe ? 54 : 0
                 if (name === BasicCardName.WINE) return sjHasFoe ? 40 : 0
@@ -2132,6 +2380,20 @@ function pickSkillOptionRaw(
                 String(c.name) === BasicCardName.ATTACK || String(c.name).includes('slash'))
             if (fxHasSlash) return 'confirm'
             return has('decline') ? 'decline' : 'confirm'
+        }
+        case 'wangcan_sanwen': {
+            return has('confirm') ? 'confirm' : safeSkillFallback(options)
+        }
+        case 'wangcan_qiai': {
+            return has('confirm') ? 'confirm' : safeSkillFallback(options)
+        }
+        case 'wangcan_denglou': {
+            const stage = String(ctx.wangcan_denglou_stage ?? 'initial')
+            if (stage === 'choose' || stage === 'borrow') {
+                const opt = options.find(o => !(o as { disabled?: boolean }).disabled && o.action !== 'decline' && o.action !== 'cancel')
+                return opt ? opt.action : safeSkillFallback(options)
+            }
+            return has('confirm') ? 'confirm' : safeSkillFallback(options)
         }
         default: {
             // 未登记选项：按语义打分。能判出正收益就发动，判不出才放弃；
