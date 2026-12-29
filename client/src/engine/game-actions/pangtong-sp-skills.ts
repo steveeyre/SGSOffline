@@ -1,16 +1,17 @@
 /**
- * SP庞统 · 送丧（限定技：其他角色死亡时，可回复 1 点体力并获得【展骥】）。
+ * SP庞统 · 送丧（觉醒技：其他角色死亡时，加 1 点体力上限并回复 1 点体力，
+ * 然后获得技能【展骥】）。
  *
- * 原在 `dying.ts` 的 `handleDeath` 里内联，用 `push` 与其他死亡结算询问同口径。
- * 挂 `deathAsk` order 10（位置在断肠 / 追忆之后、托孤之前）。
+ * 挂 `deathAsk` order 10（位置在断肠 / 追忆之后、托孤之前），无需询问，
+ * 满足条件即自动觉醒并标记 `awakened`，避免重复触发。
  *
  * 展骥（摸牌后追加）的实现在文件末尾，挂 `draw-event-hooks` 的 `drawExtra` 表。
  */
-import { TurnPhase, type GameState, type GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { TurnPhase, type GameState, type GeneralInstance } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { drawCards } from '../deck'
-import { hasSkill } from './base'
+import { hasSkill, recoverHp } from './base'
 import { registerDrawExtraHook } from './draw-event-hooks'
 import { registerDeathAskHook } from './dying-hooks'
 
@@ -18,18 +19,14 @@ registerDeathAskHook(10, (state, dead) => {
     for (const ss of state.generals) {
         if (!ss.alive || ss === dead) continue
         if (!hasSkill(ss, 'pangtong_sp_songsang')) continue
-        if (ss.usedLimitedSkills.includes('pangtong_sp_songsang')) continue
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(ss),
-            context: {
-                skillId: 'pangtong_sp_songsang', skillName: '送丧',
-                description: ss.hp < ss.maxHp
-                    ? '回复1点体力并获得【展骥】'
-                    : '加1点体力上限并获得【展骥】',
-            },
-        })
-        addLog(state, `【${getGeneralName(ss)}】可发动【送丧】`)
+        if (ss.awakened) continue
+        ss.awakened = true
+        ss.maxHp += 1
+        recoverHp(state, ss, 1)
+        if (!(ss.acquiredSkills ?? []).includes('pangtong_sp_zhanji')) {
+            ss.acquiredSkills = [...(ss.acquiredSkills ?? []), 'pangtong_sp_zhanji']
+        }
+        addLog(state, `【${getGeneralName(ss)}】发动【送丧】觉醒！体力上限+1，回复1点体力，获得【展骥】`)
     }
 })
 

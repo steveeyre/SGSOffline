@@ -3,7 +3,7 @@ schema: 3
 id: retain-defense
 title: 留牌与防御
 status: auto-draft
-sourceHash: 6ed78ba72df89ed7dd5f505476af3ad68c5e407e97d3946a8526460b1c19841a
+sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 ---
 
 # 通用操作逻辑：留牌与防御
@@ -103,7 +103,7 @@ sourceHash: 6ed78ba72df89ed7dd5f505476af3ad68c5e407e97d3946a8526460b1c19841a
 - [何进（hejin）](../generals/hejin.md)
 - [势贺齐（heqi_shi）](../generals/heqi_shi.md)
 - [花鬘（huaman）](../generals/huaman.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)

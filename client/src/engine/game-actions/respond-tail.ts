@@ -26,7 +26,7 @@ import '../damage-opts'
 import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
-import { anranCardBlocked, GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, AOE_VIRTUAL_TRICKS, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
+import { anranCardBlocked, GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, gezhiBlocksCategory, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, AOE_VIRTUAL_TRICKS, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -116,6 +116,8 @@ export function applyZhendanRespond(
     const card = general.hand.find(c => c.id === cardId)
     if (!card) return { error: '只能使用手牌' }
     if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
+    // 斩丹转化为基本牌结算，按使用后的基本牌类别校验革制封牌
+    if (gezhiBlocksCategory(state, general, CardCategory.BASIC)) return { error: '【革制】：本回合只能使用指定类别的牌' }
     if (card.category === CardCategory.BASIC) return { error: '须使用一张非基本牌' }
     general.hand.splice(general.hand.indexOf(card), 1)
     state.discard.push(card)
@@ -136,10 +138,19 @@ export function handleDodgeSucceededAfterRemoval(
     const attacker = ctx.attackerGeneralIndex === undefined ? undefined : state.generals[ctx.attackerGeneralIndex]
 
     // 动虚（族陈泰）：此【杀】被抵消后，可发动【动虚】令其依然造成伤害
-    if (attacker?.alive && hasSkill(attacker, 'chentai_zu_dongxu')) {
+    // 阳形态需要装备区有牌且场上有其他角色；没有装备时不能发动（攻略口径）
+    const attackerDongxuYang = attacker ? attacker.dongxuYang !== false : false
+    if (attacker?.alive && hasSkill(attacker, 'chentai_zu_dongxu')
+        && (!attackerDongxuYang
+            || (equipCardsOf(attacker).length > 0 && state.generals.some(g => g.alive && g !== attacker)))) {
         askSkill(state, attacker, 'chentai_zu_dongxu_damage', '动虚',
             '发动【动虚】（执行当前形态的效果），令此【杀】依然造成伤害',
-            { chentai_zu_dongxu_pierceTarget: state.generals.indexOf(targetGeneral), attackCard: ctx.attackCard })
+            {
+                chentai_zu_dongxu_pierceTarget: state.generals.indexOf(targetGeneral),
+                attackCard: ctx.attackCard,
+                chentai_zu_dongxu_yang: attackerDongxuYang,
+                chentai_zu_dongxu_fenjian: !!ctx.attackCard && attacker.fenjianCardId === ctx.attackCard.id,
+            })
     }
 
     // 模式层：【杀】被【闪】成功抵消后的追加结算（爬塔战法：以杀止杀）
@@ -258,10 +269,13 @@ export function calcKillDamage(state: GameState, attacker: GeneralInstance | nul
             dmg += 1
             bonusLog(`【酒】加成！杀伤害+1`)
         }
-        // 龙魂（神赵云）：两张红色牌转化的【杀】伤害+1
-        if (attacker.longhunBonus) {
+        // 龙魂（神赵云）：两张红色牌转化的【杀】伤害+1；加成绑定该牌 id，
+        // 多目标【杀】每个目标都享受，被闪避/无懈后也不会泄漏到下一张【杀】。
+        const lhApplies = attacker.longhunBonus
+            && (!attacker.longhunSlashCardId || attackCard?.id === attacker.longhunSlashCardId)
+        if (lhApplies) {
             dmg += 1
-            if (!preview) attacker.longhunBonus = false
+            if (!preview && !attacker.longhunSlashCardId) attacker.longhunBonus = false
             bonusLog('【龙魂】加成！杀伤害+1')
         }
         if (target && attacker.equip.weapon?.name === EquipmentCardName.GUDING_BLADE && target.hand.length === 0
@@ -294,12 +308,14 @@ export function calcKillDamage(state: GameState, attacker: GeneralInstance | nul
             if (!preview) attacker.paoxiaoBonus = false
             bonusLog(`【咆哮】加成！杀伤害+1`)
         }
-        // 烈弓②（界黄忠）：此【杀】对指定目标造成的伤害+1（结算一次）
-        if (target && attacker.liegongBonusTarget !== undefined
-            && state.generals.indexOf(target) === attacker.liegongBonusTarget) {
-            dmg += 1
-            if (!preview) attacker.liegongBonusTarget = undefined
-            bonusLog(`【烈弓】加成！杀伤害+1`)
+        // 烈弓②（界黄忠）：此【杀】对指定目标造成的伤害+1（按目标记录，多目标逐个消耗）
+        if (target) {
+            const lgTargetIndex = state.generals.indexOf(target)
+            if ((attacker.liegongBonusTargets ?? []).includes(lgTargetIndex)) {
+                dmg += 1
+                if (!preview) attacker.liegongBonusTargets = (attacker.liegongBonusTargets ?? []).filter((i) => i !== lgTargetIndex)
+                bonusLog(`【烈弓】加成！杀伤害+1`)
+            }
         }
         // 振锋（SP太史慈）：指定目标时其手牌数≤你，此【杀】对其伤害+1
         if (target && attackCard?.taishiciSpZhenfengBonusTargets?.includes(state.generals.indexOf(target))) {
@@ -448,7 +464,8 @@ export function pushJieQingxiChoice(
     const target = state.generals[targetIdx]
     if (!attacker || !target) return
     const range = Math.max(1, attacker.equip[EquipSlot.WEAPON]?.attackRange ?? 1)
-    const count = Math.min(range, target.hand.length)
+    const totalCards = target.hand.length + Object.values(target.equip ?? {}).filter(Boolean).length
+    const count = Math.min(range, totalCards)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: targetIdx,
@@ -456,12 +473,12 @@ export function pushJieQingxiChoice(
             skillId: 'caoxiu_jie_qingxi',
             skillName: '倾袭',
             description: dropWeapon
-                ? `倾袭：弃置${count}张手牌，然后此【杀】对你伤害+1`
-                : `倾袭：弃置${count}张手牌，或令此【杀】对你伤害+1`,
+                ? `倾袭：弃置${count}张牌，然后此【杀】对你伤害+1`
+                : `倾袭：弃置${count}张牌，或令此【杀】对你伤害+1`,
             options: dropWeapon
-                ? [{ action: 'both', label: `弃置${count}张手牌并令伤害+1` }]
+                ? [{ action: 'both', label: `弃置${count}张牌并令伤害+1` }]
                 : [
-                    { action: 'discard', label: `弃置${count}张手牌` },
+                    { action: 'discard', label: `弃置${count}张牌` },
                     { action: 'damage', label: '令此【杀】伤害+1' },
                 ],
             caoxiu_jie_qingxi_jieAttackerIndex: attackerIdx,
@@ -1114,6 +1131,8 @@ export function applyXuanzhuResponse(
     if (!cardId) return { error: '请选择一张牌置于武将牌上' }
     const xzCard = findCardInHandOrEquip(general, cardId)
     if (xzCard && anranCardBlocked(state, xzCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+    // 玄注视为使用基本牌，按使用后的基本牌类别校验革制封牌
+    if (gezhiBlocksCategory(state, general, CardCategory.BASIC)) return { error: '【革制】：本回合只能使用指定类别的牌' }
     const detached = detachCardFromHandOrEquip(state, general, cardId)
     if ('error' in detached) return detached
     const pile = general.generalPile ?? (general.generalPile = [])

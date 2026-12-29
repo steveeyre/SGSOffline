@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bee44ab491a691ff0e5999468dc5be11918eef1fbeaed2a97b7af5aa5b5d7599",
+  "sourceHash": "dec1c8ce5682819707c0ced2d603e802079b841a9e158758dd575d5a4feb6ca6",
   "id": "endgame-lethal",
   "title": "残局与斩杀",
   "summary": "残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。",
@@ -548,9 +548,9 @@
       "file": "huangfusong"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan",
@@ -1233,11 +1233,6 @@
       "file": "sunshangxiang_sp"
     },
     {
-      "id": "sunshao",
-      "name": "孙邵",
-      "file": "sunshao"
-    },
-    {
       "id": "sunxiu_jie",
       "name": "界孙休",
       "file": "sunxiu_jie"
@@ -1246,6 +1241,11 @@
       "id": "sunyi",
       "name": "孙翊",
       "file": "sunyi"
+    },
+    {
+      "id": "tadun",
+      "name": "蹋顿",
+      "file": "tadun"
     },
     {
       "id": "taishici_jie",
@@ -1608,6 +1608,11 @@
       "file": "xuyou_sp"
     },
     {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
+    },
+    {
       "id": "yanfuren",
       "name": "严夫人",
       "file": "yanfuren"
@@ -1651,6 +1656,11 @@
       "id": "yangwan_mou",
       "name": "谋杨婉",
       "file": "yangwan_mou"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
     },
     {
       "id": "yangyan",
@@ -2245,7 +2255,7 @@
     "huaman",
     "huangchengyan",
     "huangfusong",
-    "huanggai",
+    "huanggai_jie",
     "huangquan",
     "huangyueying_mou",
     "huangzhong_jie",
@@ -2382,9 +2392,9 @@
     "sunqian",
     "sunquan_shen",
     "sunshangxiang_sp",
-    "sunshao",
     "sunxiu_jie",
     "sunyi",
+    "tadun",
     "taishici_jie",
     "taishici_sp",
     "taoqian",
@@ -2457,6 +2467,7 @@
     "xushu",
     "xuxin",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren",
     "yanfuren_sp",
     "yangbiao_zu",
@@ -2466,6 +2477,7 @@
     "yanghuiyu",
     "yangwan",
     "yangwan_mou",
+    "yangxiu",
     "yangyan",
     "yangyi",
     "yangzhong_zu",

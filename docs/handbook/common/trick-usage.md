@@ -3,7 +3,7 @@ schema: 3
 id: trick-usage
 title: 锦囊使用
 status: auto-draft
-sourceHash: 69f6bd90f2a7b6467070a394882d688a85bacfffa8ab85cbc2718b80ee0c80c7
+sourceHash: 81957776599d29e339e7947de81651a755b3683c7b9f2bfb81c14e1362c7d1a8
 ---
 
 # 通用操作逻辑：锦囊使用
@@ -118,6 +118,7 @@ sourceHash: 69f6bd90f2a7b6467070a394882d688a85bacfffa8ab85cbc2718b80ee0c80c7
 - [SP孙鲁育（sunluyu_sp）](../generals/sunluyu_sp.md)
 - [孙乾 / 界孙乾（sunqian）](../generals/sunqian&sunqian_jie.md)
 - [孙邵（sunshao）](../generals/sunshao.md)
+- [蹋顿（tadun）](../generals/tadun.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [王必（wangbi）](../generals/wangbi.md)
@@ -155,9 +156,11 @@ sourceHash: 69f6bd90f2a7b6467070a394882d688a85bacfffa8ab85cbc2718b80ee0c80c7
 - [界徐庶（xushu）](../generals/xushu.md)
 - [徐妏（xuwen）](../generals/xuwen.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [谋杨奉（yangfeng_mou）](../generals/yangfeng_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [杨仪（yangyi）](../generals/yangyi.md)
 - [星颜良（yanliang_xing）](../generals/yanliang_xing.md)
 - [界颜良文丑（yanliangwenchou_jie）](../generals/yanliangwenchou_jie.md)

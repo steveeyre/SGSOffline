@@ -1454,6 +1454,9 @@ console.log('[安恤：获得两人各一张牌，展示一张交给手牌较少
         card('ax-b2', BasicCardName.PEACH, CardSuit.DIAMOND, 5)]
     const ret = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'bulianshi_anxu', targetIndices: [1, 2] } as any)
     check('安恤：发动成功', !(ret as any)?.error, ret)
+    // 安恤：逐人人工选牌（先选 1 号、再选 2 号）
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['ax-a'] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['ax-b2'] } as any)
     check('安恤：获得两名角色各一张牌', ax.hand.length === 2, ax.hand.map(c => c.id))
     const give = (s.pendingResponseQueue as any[]).find(p => p.context?.skillId === 'bulianshi_anxu_give')
     check('安恤：进入「展示一张交给手牌较少者」', !!give, queue(s))
@@ -1479,6 +1482,8 @@ console.log('[安恤：获得两人各一张牌，展示一张交给手牌较少
     s.generals[1].hand = [card('ax2-a', BasicCardName.PEACH, CardSuit.HEART, 3)]
     s.generals[2].hand = [card('ax2-b', BasicCardName.PEACH, CardSuit.HEART, 4)]
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'bulianshi_anxu', targetIndices: [1, 2] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['ax2-a'] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['ax2-b'] } as any)
     const spadeGain = ax.hand[0]
     check('安恤：「不为♠才摸」这条要有牌可测：先构造一张♠',
         (() => { spadeGain.suit = CardSuit.SPADE; return spadeGain.suit === CardSuit.SPADE })(), spadeGain.suit)

@@ -293,6 +293,50 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     wangyue: ['damage', 'control'],
     // 王粲：散文同名牌换摸牌，七哀濒死收牌，登楼空手牌结束阶段观顶用牌
     wangcan: ['support', 'core'],
+    // 蹋顿：乱战叠标记提升杀与黑色普通锦囊目标数，目标不足时折半移除标记
+    tadun: ['damage', 'control'],
+    // 杨修：啖酪多目标时摸牌并令牌无效，鸡肋受伤后封锁伤害来源一类手牌
+    yangxiu: ['control', 'support'],
+    // 严白虎：雉盗首次造伤夺各区域牌，寄篱成为邻近角色的红牌额外目标
+    yanbaihu: ['damage', 'control'],
+    // 傅肜：益烈全手牌当多目标无距离杀并减上限摸牌，断拒全手牌当闪并摸牌后可反制
+    furong: ['damage', 'tank'],
+    // 诸葛诞：功獒其他角色首次濒死加存活上限，举义觉醒后崩坏减上限并由威重摸牌
+    zhugedan: ['tank', 'control'],
+    // 谋黄盖：烈计令手牌伤害牌增伤，趋舟翻牌直到杀或翻满存活角色数
+    huanggai_mou: ['damage', 'core'],
+    // 刘宏：鬻爵废装备栏换牌并授予执笏，图兴废栏叠上限、全废后增伤
+    liuhong: ['support', 'control'],
+    // 张宝：授符贴箓封锁同类牌，咒缚受伤观看并弃置来源一种花色手牌
+    zhangbao: ['control', 'support'],
+    // 夏侯霸：毁驾弃装备化杀，托心收牌并在造伤时令其摸牌
+    xiahouba: ['damage', 'core'],
+    // 祖逖：积谷未出杀跳弃牌并累加出杀次数，铸兵洗回弃牌堆杀的牌并摸到非杀
+    zuti: ['core', 'damage'],
+    // 卢植：克坚共同目标弃牌获得杀，溃蟒对造伤死亡角色摸牌
+    luzhi_lu: ['control', 'damage'],
+    // 夏侯徽：宜室点数13换两倍牌，识度受伤判定弃牌回血，追德死亡令他人摸四张不同基本牌
+    xiahouhui: ['support', 'core'],
+    // SP郭淮：精策结束阶段按用牌数与花色数追加摸牌/出牌阶段
+    guohuai_sp: ['core', 'damage'],
+    // 韩馥：节应令他人下回合强化用牌并造伤禁牌，危迫被指定摸至上限并在手牌减少时交牌
+    hanfu: ['control', 'support'],
+    // 严峻：潮汐准备阶段转换摸弃，观潮令角色获得或转换潮汐
+    yanjun: ['core', 'control'],
+    // 陆逊：连营调整手牌至1视为使用火攻或无懈可击
+    luxun: ['damage', 'core'],
+    // 闪周瑜：劫火强化下次伤害，香饵延时回复并禁高点数牌，灭虢获牌并执行额外回合
+    zhouyu_shan: ['damage', 'control'],
+    // 星董允：弼士交牌令目标额外出牌阶段，正听观看手牌并二选一再造
+    dongyun_xing: ['support', 'core'],
+    // 星黄忠：势敌距离与响应压制，义释减伤获装备，骑射装备当酒并加上限与范围
+    huangzhong_xing: ['damage', 'core'],
+    // 谋张让：赂存视为使用锦囊并置赂，蜕生重置牌名并二选一回复
+    zhangrang_mou: ['damage', 'control'],
+    // 段煨：狼灭按其他角色同类型用牌摸牌并按回合伤害弃牌造伤
+    duanwei: ['control', 'support'],
+    // SP张春华：绝情失去体力翻倍伤害并转为失去体力，伤逝低手牌补牌
+    zhangchunhua_sp: ['damage', 'core'],
 }
 
 /**

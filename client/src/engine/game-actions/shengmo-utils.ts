@@ -11,7 +11,7 @@ import { Card, CardCategory, CardSuit, GameState, GeneralInstance } from 'sgsoff
 import { addLog } from '../game-state'
 import { cardFullName, cardNameOf } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { clearCentralMark, currentRound, getCentralCards, hasSkill, indexOfGeneral, virtualCardRegistry } from './base'
+import { clearCentralMark, currentRound, getCentralCards, gezhiBlocksCategory, hasSkill, indexOfGeneral, virtualCardRegistry } from './base'
 
 export const SHENGMO_SKILL_ID = 'wangmingshan_zu_shengmo'
 
@@ -29,6 +29,10 @@ export function takeShengmoCardForResponse(
     basicName: string,
 ): { error: string } | { usable: false } | { usable: true; card: Card } {
     if (!hasSkill(general, SHENGMO_SKILL_ID)) return { error: '你没有【剩墨】' }
+    // 剩墨视为使用基本牌：受革制封牌约束
+    if (gezhiBlocksCategory(state, general, CardCategory.BASIC)) {
+        return { error: '【革制】：本回合只能使用指定类别的牌' }
+    }
     if (!cardId) return { error: '【剩墨】：请选择本回合弃牌堆中的一张牌' }
     const round = currentRound(state)
     if (general.shengmoRound === round) return { error: '本轮已发动过【剩墨】' }

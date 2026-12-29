@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9a904a0b85189d71ae8bbc90c82c9b142208bf69cbb77102637af1162396e8e6",
+  "sourceHash": "ef4195fceaf7cf42c22d3eb8f939bdcb91747f798e8cb20a5b8a0e058e42eae6",
   "id": "healing-survival",
   "title": "回复与生存",
   "summary": "回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。",
@@ -241,6 +241,11 @@
       "id": "hejin",
       "name": "何进",
       "file": "hejin"
+    },
+    {
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huanjie",
@@ -521,11 +526,6 @@
       "id": "sunshangxiang_sp",
       "name": "SP孙尚香",
       "file": "sunshangxiang_sp"
-    },
-    {
-      "id": "sunshao",
-      "name": "孙邵",
-      "file": "sunshao"
     },
     {
       "id": "sunxiu_jie",
@@ -999,6 +999,7 @@
     "guozhao_shan",
     "haozhao",
     "hejin",
+    "huanggai_jie",
     "huanjie",
     "huatuo",
     "huatuo_sp",
@@ -1055,7 +1056,6 @@
     "sunquan_shen",
     "sunshangxiang",
     "sunshangxiang_sp",
-    "sunshao",
     "sunxiu_jie",
     "sunyi",
     "taishici_sp",

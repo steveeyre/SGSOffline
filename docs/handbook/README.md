@@ -4,10 +4,10 @@
 
 ## 当前产物
 
-- 生成时间：2026-12-27T16:34:04.624Z
-- 武将总数：581
-- 乱斗池武将：527
-- 已生成技能组武将卡：525（覆盖 580 名武将/形态）
+- 生成时间：2026-12-28T17:10:47.345Z
+- 武将总数：584
+- 乱斗池武将：530
+- 已生成技能组武将卡：529（覆盖 583 名武将/形态）
 - 已生成通用逻辑卡：23
 - 证据口径：`generals.ts` 为技能文本权威；流派来自 `general-archetypes.ts`；引用为静态 token 扫描，不等同于“规则一定正确”。
 
@@ -29,7 +29,7 @@ npm run handbook:check               # 校验源哈希 / 文件完整性
 | [刘备 / 界刘备](generals/liubei&liubei_jie.md) | liubei、liubei_jie | 辅助 / 主动补牌 | `liubei_jie_rende` `liubei_rende` `liubei_jie_jijiang` `liubei_jijiang` | 13 | auto-draft |
 | [小乔 / 界小乔](generals/xiaoqiao&xiaoqiao_jie.md) | xiaoqiao、xiaoqiao_jie | 辅助 / 受伤补牌 | `xiaoqiao_jie_tianxiang` `xiaoqiao_tianxiang` `xiaoqiao_hongyan` `xiaoqiao_jie_hongyan` | 11 | auto-draft |
 | [张辽 / 界张辽](generals/zhangliao&zhangliao_jie.md) | zhangliao、zhangliao_jie | 牌差 / 偷牌；控制 / 减少手牌 | `zhangliao_jie_tuxi` `zhangliao_tuxi` | 5 | auto-draft |
-| [黄盖 / 界黄盖](generals/huanggai&huanggai_jie.md) | huanggai、huanggai_jie | 牌差 / 爆发式牌差；菜刀 / 多刀 | `huanggai_jie_kurou` `huanggai_kurou` `huanggai_zhaxiang` | 9 | auto-draft |
+| [黄盖](generals/huanggai.md) | huanggai | 牌差 / 爆发式牌差 | `huanggai_jiangji` | 7 | auto-draft |
 | [司马懿 / 司马懿-竞](generals/simayi&simayi_jing.md) | simayi、simayi_jing | 辅助 / 受伤补牌；控制 / 控制判定 | `simayi_fankui` `simayi_guicai` `simayi_jing_guicai` `simayi_jing_jiaozhao` `simayi_jing_cangqi` | 13 | auto-draft |
 | [华佗 / 界华佗](generals/huatuo&huatuo_jie.md) | huatuo、huatuo_jie | 回复 | `huatuo_jijiu` `huatuo_jie_qingnang` `huatuo_qingnang` `huatuo_jie_puji` | 14 | auto-draft |
 | [界陈群](generals/chenqun.md) | chenqun | 辅助 / 条件补牌 | `chenqun_pindi` `chenqun_faen` | 13 | auto-draft |
@@ -50,29 +50,29 @@ npm run handbook:check               # 校验源哈希 / 文件完整性
 
 | 通用逻辑 | 核心口径 | 关联已生成技能组 | 状态 |
 | --- | --- | --- | --- |
-| [给牌](common/card-giving.md) | 把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。 | 107 | auto-draft |
-| [补牌](common/card-draw.md) | 摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。 | 430 | auto-draft |
-| [直伤](common/direct-damage.md) | 技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。 | 322 | auto-draft |
-| [集火](common/focus-fire.md) | 多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。 | 340 | auto-draft |
+| [给牌](common/card-giving.md) | 把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。 | 109 | auto-draft |
+| [补牌](common/card-draw.md) | 摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。 | 431 | auto-draft |
+| [直伤](common/direct-damage.md) | 技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。 | 325 | auto-draft |
+| [集火](common/focus-fire.md) | 多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。 | 343 | auto-draft |
 | [留牌与防御](common/retain-defense.md) | 回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。 | 260 | auto-draft |
-| [控制与拆牌](common/control-disrupt.md) | 拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。 | 330 | auto-draft |
+| [控制与拆牌](common/control-disrupt.md) | 拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。 | 329 | auto-draft |
 | [过牌与牌差](common/card-economy.md) | 过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。 | 188 | auto-draft |
-| [杀与命中](common/slash-hit.md) | 杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。 | 237 | auto-draft |
-| [多刀与连杀](common/multi-slash.md) | 多刀、连杀与额外出杀：先排行动顺序与目标，避免第一刀打空导致后续全废。 | 68 | auto-draft |
-| [锦囊使用](common/trick-usage.md) | 锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。 | 164 | auto-draft |
-| [装备与距离](common/equipment-range.md) | 装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。 | 188 | auto-draft |
+| [杀与命中](common/slash-hit.md) | 杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。 | 240 | auto-draft |
+| [多刀与连杀](common/multi-slash.md) | 多刀、连杀与额外出杀：先排行动顺序与目标，避免第一刀打空导致后续全废。 | 70 | auto-draft |
+| [锦囊使用](common/trick-usage.md) | 锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。 | 167 | auto-draft |
+| [装备与距离](common/equipment-range.md) | 装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。 | 189 | auto-draft |
 | [延时锦囊与判定](common/delayed-judge.md) | 延时锦囊与判定：先看判定牌/改判与下家行动收益，再决定贴谁、改不改。 | 51 | auto-draft |
 | [回复与生存](common/healing-survival.md) | 回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。 | 187 | auto-draft |
-| [手牌管理与弃牌](common/hand-management.md) | 手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。 | 220 | auto-draft |
-| [卖血与受伤收益](common/hurt-gain.md) | 卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。 | 214 | auto-draft |
+| [手牌管理与弃牌](common/hand-management.md) | 手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。 | 221 | auto-draft |
+| [卖血与受伤收益](common/hurt-gain.md) | 卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。 | 215 | auto-draft |
 | [转化与虚拟牌](common/card-conversion.md) | 转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。 | 189 | auto-draft |
 | [响应与无懈](common/response-negate.md) | 响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。 | 138 | auto-draft |
-| [目标选择与队友协作](common/team-targeting.md) | 目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。 | 441 | auto-draft |
-| [牌序与动作顺序](common/action-ordering.md) | 牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。 | 479 | auto-draft |
-| [残局与斩杀](common/endgame-lethal.md) | 残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。 | 424 | auto-draft |
-| [蓄爆与节奏](common/burst-tempo.md) | 蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。 | 477 | auto-draft |
+| [目标选择与队友协作](common/team-targeting.md) | 目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。 | 445 | auto-draft |
+| [牌序与动作顺序](common/action-ordering.md) | 牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。 | 480 | auto-draft |
+| [残局与斩杀](common/endgame-lethal.md) | 残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。 | 426 | auto-draft |
+| [蓄爆与节奏](common/burst-tempo.md) | 蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。 | 480 | auto-draft |
 | [模式与主公技](common/mode-commander.md) | 模式与主公技：4v4 有主公位、主公技生效；统率三军 / 2v2 / 斗地主无主公位、主公技不生效。 | 30 | auto-draft |
-| [技能发动与代价](common/skill-activation.md) | 技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。 | 443 | auto-draft |
+| [技能发动与代价](common/skill-activation.md) | 技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。 | 444 | auto-draft |
 
 ## 下一步审校队列（未生成条目中优先级最高）
 

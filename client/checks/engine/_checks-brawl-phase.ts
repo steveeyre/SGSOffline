@@ -966,7 +966,7 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
         { hand: zd2.hand.length, fenshiTurn: zd2.fenshiTurn, discard: s2.discard.map((c: any) => c.id), log: fsLogs.slice(-8) })
 }
 
-// 承望（族诸葛瞻）：转换技，首次使用一个花色的牌后对自己造成伤害并执行阳/阴效果
+// 承望（族诸葛瞻）：首次使用一个花色的牌后询问是否自伤，阳/阴效果改为本人选择
 {
     const s = build(['zhugezhan_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 681)
     const zz = s.generals[3]
@@ -976,7 +976,10 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     zz.hp = zz.maxHp - 2
     for (const g of s.generals) if (g !== zz) g.hand = []
     zz.hand = [card('cw-use', BasicCardName.ATTACK, CardSuit.HEART, 7)]
-    s.deck = [card('cw-draw', BasicCardName.PEACH, CardSuit.HEART, 6)]
+    s.deck = [
+        card('cw-draw', BasicCardName.PEACH, CardSuit.HEART, 6),
+        card('cw-draw2', BasicCardName.PEACH, CardSuit.HEART, 7),
+    ]
     s.discard = [
         card('cw-d1', BasicCardName.DODGE, CardSuit.HEART, 2),
         card('cw-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
@@ -984,23 +987,43 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
         card('cw-d4', BasicCardName.ATTACK, CardSuit.SPADE, 5),
     ]
     runCardUsedHooks(s, zz, zz.hand[0])
-    check('承望：阳 · 首次使用一个花色的牌后对自己造成1点伤害并从弃牌堆获得X张花色不同的牌',
+    const cwAsk = findPending(s, 'zhugezhan_zu_chengwang')
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'activate' } as any)
+    const cwPick = findPending(s, 'zhugezhan_zu_chengwang_yang_pick') as any
+    check('承望：阳 · 首次使用花色后询问是否自伤并从弃牌堆选花色不同的牌',
+        !!cwAsk && zz.hp === zz.maxHp - 3 && !!cwPick
+        && (cwPick.context?.candidateCardIds ?? []).length === 4,
+        { hp: zz.hp, queue: queue(s) })
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['cw-d1', 'cw-d2', 'cw-d3', 'cw-d4'] } as any)
+    check('承望：阳选择4张花色不同的弃牌后获得并转为阴',
         zz.chengwangYang === false && zz.hand.length === 5
         && zz.hand.filter(c => String(c.id).startsWith('cw-d')).length === 4
         && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【承望】从弃牌堆获得4张花色不同的牌')),
-        { hp: zz.hp, yang: zz.chengwangYang, hand: zz.hand.map(c => c.id) })
-    check('承望：手牌数变为全场最多/最少时令一名角色回复1点体力',
-        zz.hp === zz.maxHp - 2, { hp: zz.hp, maxHp: zz.maxHp })
+        { yang: zz.chengwangYang, hand: zz.hand.map(c => c.id) })
+    check('承望：手牌数变为全场最多时进入回复体力询问',
+        !!findPending(s, 'zhugezhan_zu_chengwang_heal'), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 3 } as any)
+    check('承望：选择自己回复1点体力', zz.hp === zz.maxHp - 2, { hp: zz.hp })
     // 同花色再次使用不触发
     const hpSame = zz.hp
     runCardUsedHooks(s, zz, card('cw-same', BasicCardName.ATTACK, CardSuit.HEART, 9))
     check('承望：同一花色再次使用不触发', zz.hp === hpSame && zz.chengwangYang === false, { hp: zz.hp, yang: zz.chengwangYang })
-    // 另一花色 → 转换阴：对自己造成伤害并重铸同花色牌，转换回阳
+    // 另一花色 → 阴：询问确认后重铸同花色牌，转换回阳
     runCardUsedHooks(s, zz, card('cw-spade', BasicCardName.ATTACK, CardSuit.SPADE, 10))
-    check('承望：阴 · 另一花色触发后重铸至多X张同花色牌并转换回阳',
-        zz.chengwangYang === true && zz.hand.length === 5
-        && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【承望】重铸1张同花色牌')),
-        { hp: zz.hp, yang: zz.chengwangYang, hand: zz.hand.map(c => c.id), log: (s.log ?? []).slice(-4).map((l: any) => String(l?.text ?? l)) })
+    check('承望：另一花色先询问是否发动', !!findPending(s, 'zhugezhan_zu_chengwang'), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'activate' } as any)
+    const cwYinPick = findPending(s, 'zhugezhan_zu_chengwang_yin_pick') as any
+    check('承望：阴 · 询问重铸同花色手牌', !!cwYinPick
+        && (cwYinPick.context?.candidateCardIds ?? []).length === 1, queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['cw-d4'] } as any)
+    check('承望：阴重铸后转换回阳',
+        zz.chengwangYang === true
+        && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【承望】重铸1张')),
+        { yang: zz.chengwangYang, hand: zz.hand.map(c => c.id) })
+    // 清掉可能触发的回血询问并保留状态
+    while (findPending(s, 'zhugezhan_zu_chengwang_heal')) {
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    }
     // 文本「每轮」：同一轮内换到他人回合（turnSerial 变、roundSerial 不变）同花色不重复触发
     const logLenBefore = (s.log ?? []).length
     s.turnSerial = 700
@@ -1008,16 +1031,17 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     runCardUsedHooks(s, zz, card('cw-spade-same-round', BasicCardName.ATTACK, CardSuit.SPADE, 11))
     check('承望：每轮每种花色一次（同轮换回合不重置）',
         zz.hp === hpSameRound && zz.chengwangYang === true
+        && !findPending(s, 'zhugezhan_zu_chengwang')
         && !(s.log ?? []).slice(logLenBefore).some((l: any) => String(l?.text ?? l).includes('【承望】')),
         { hp: zz.hp, yang: zz.chengwangYang, log: (s.log ?? []).slice(logLenBefore).map((l: any) => String(l?.text ?? l)) })
-    // 进入下一轮（roundSerial 变化）：同花色重新触发
+    // 进入下一轮（roundSerial 变化）：同花色重新询问
     s.roundSerial = 682
     s.turnSerial = 701
     runCardUsedHooks(s, zz, card('cw-spade-next-round', BasicCardName.ATTACK, CardSuit.SPADE, 12))
-    check('承望：进入下一轮后同花色再次触发',
-        zz.chengwangYang === false
-        && (s.log ?? []).slice(logLenBefore).some((l: any) => String(l?.text ?? l).includes('（阳）对自己造成1点伤害')),
-        { hp: zz.hp, yang: zz.chengwangYang, log: (s.log ?? []).slice(logLenBefore).map((l: any) => String(l?.text ?? l)) })
+    const nextRoundAsk = findPending(s, 'zhugezhan_zu_chengwang')
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('承望：进入下一轮后同花色重新询问', !!nextRoundAsk && zz.chengwangYang === true,
+        { yang: zz.chengwangYang, queue: queue(s) })
 }
 
 finishChecks('乱斗池机制断言：回合阶段与轮次触发')

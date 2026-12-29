@@ -32,7 +32,7 @@ import { maybeJijiangEndPhase, notifyLordJucaiOnSkip, SUNQUAN_RENNENG_SKILL } fr
 import { maybeCaocaoHengshuoStart, maybeLiushanRuoyuStart, ZHANGJIAO_HUANGTIAN, resolveBaonueJudge } from '../../src/engine/game-actions/lord-more-skills'
 import { maybeHulieYitouActionStart, triggerHulieChuanyuRoundStart, triggerHulieChuanyuRoundEnd, maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from '../../src/engine/game-actions/brawl-phase-skills'
 import { maybeChenshiQingbeiRoundStart, maybeZhujiSpChengyeTurnEnd, maybeSunyiJiqiaoActionStart, clearSunyiJiqiaoPhaseEnd, maybeCaoyiMiyiStart, maybeCaoyiMiyiEnd, maybeXuxinYuxianRoundStart, maybeCaozhenShiSifengEndPhase, maybeCaozhenShiSifengTargetTurnEnd } from '../../src/engine/game-actions/brawl-passive-new-skills'
-import { maybeLvlingqiGuowuActionStart, maybeLvlingqiZhuangrongTurnEnd, maybeTaoqianYirangActionStart, maybeMouzhangxiuFuxiActionStart, maybeMouzhangxiuHaoyiEnd, maybeCaosongYizhengEnd, maybeCaosongYizhengOwnerTurnStart, maybeCaoxianLingxiStartPhase, maybeCaoxianLingxiEndPhase, maybeGuanningDunshiActionStart } from '../../src/engine/game-actions/brawl-passive-new-skills'
+import { maybeLvlingqiGuowuActionStart, maybeLvlingqiZhuangrongTurnEnd, maybeMouzhangxiuFuxiActionStart, maybeMouzhangxiuHaoyiEnd, maybeCaosongYizhengEnd, maybeCaosongYizhengOwnerTurnStart, maybeCaoxianLingxiStartPhase, maybeCaoxianLingxiEndPhase, maybeGuanningDunshiActionStart } from '../../src/engine/game-actions/brawl-passive-new-skills'
 import { canPanghongPingzhiAgain, maybePanghongGangjianTurnEnd, maybeXiahoujieLiedanOwnPrep, maybeXiahoujieLiedanOtherPrep, maybeXiahoujieZhuangdanTurnEnd } from '../../src/engine/game-actions/panghong-xiahoujie-skills'
 import { taoqianYixiangBlocksCard } from '../../src/engine/game-actions/base'
 import { getHandLimit, getAttackRange } from '../../src/engine/game-state'
@@ -1223,60 +1223,40 @@ function declineResponses(state: any): void {
         owner.maxHp === 1 && owner.hp === 1 && owner.hand.length === 3,
         { maxHp: owner.maxHp, hp: owner.hp, hand: owner.hand.length })
 }
-// 义襄（陶谦）：第一张牌伤害-1；第二张黑色牌无效
+// 义襄（陶谦）：成为体力值大于你的角色使用牌的目标后，可随机获得一张没有的基本牌
 {
     const s = build(['taoqian', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 5204)
     const owner = s.generals[3]
     const attacker = s.generals[0]
     s.turnSerial = 5204
-    s.turnPhase = TurnPhase.ACTION
-    s.activeGeneralIndex = 0
     s.pendingResponseQueue = []
-    owner.hp = 4
-    owner.maxHp = 4
-    attacker.cardsUsedPhaseCount = 0
-    dealDamage(s, attacker, owner, 1)
-    check('义襄①：其他角色出牌阶段第一张牌造成的伤害-1', owner.hp === 4, owner.hp)
-    attacker.cardsUsedPhaseCount = 1
-    const black = card('yx-black', BasicCardName.ATTACK, CardSuit.SPADE, 7)
-    const red = card('yx-red', BasicCardName.ATTACK, CardSuit.HEART, 8)
-    check('义襄②：其他角色出牌阶段第二张黑色牌对陶谦无效',
-        taoqianYixiangBlocksCard(s, attacker, black, owner) === true
-        && taoqianYixiangBlocksCard(s, attacker, red, owner) === false,
-        { black: taoqianYixiangBlocksCard(s, attacker, black, owner), red: taoqianYixiangBlocksCard(s, attacker, red, owner) })
+    owner.hp = 2
+    attacker.hp = 4
+    owner.hand = [card('yx-own', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
+    s.deck = [
+        card('yx-deck-dodge', BasicCardName.DODGE, CardSuit.HEART, 3),
+        card('yx-deck-peach', BasicCardName.PEACH, CardSuit.HEART, 4),
+    ] as any
+    const attackCard = card('yx-atk', BasicCardName.ATTACK, CardSuit.SPADE, 7, CardCategory.BASIC)
+    runCardDeclaredHooks(s, attacker, attackCard, [owner])
+    const ask = findPending(s, 'taoqian_yixiang')
+    check('义襄：成为体力值大于你的角色使用牌的目标后询问', !!ask, s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, owner.playerId, { action: 'confirm' } as any)
+    check('义襄：确认后随机获得牌堆中没有的基本牌',
+        owner.hand.length === 2 && owner.hand.some((c: any) => c.id === 'yx-deck-peach')
+        && s.deck.some((c: any) => c.id === 'yx-deck-dodge'),
+        { hand: owner.hand.map((c: any) => c.id), deck: s.deck.map((c: any) => c.id) })
+    runCardDeclaredHooks(s, attacker, attackCard, [owner])
+    check('义襄：每回合限一次', !findPending(s, 'taoqian_yixiang'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
 }
-// 义襄②（陶谦）：第二张黑牌整张被无效时仍算「已使用」——牌离手进弃牌堆、本阶段用牌数 +1。
-// 以前只给 cardsUsedThisTurn +1 就 return，手牌没离手、cardsUsedPhaseCount 停在 1，
-// 「第二张黑牌」判据永远成立 → 同一张黑牌被无限重打（种子 2797 卡死）。
-{
-    const s = build(['taoqian', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 5206)
-    const owner = s.generals[3]
-    const attacker = s.generals[0]
-    s.turnSerial = 5206
-    s.turnPhase = TurnPhase.ACTION
-    s.activeGeneralIndex = 0
-    s.pendingResponseQueue = []
-    owner.hp = 4
-    owner.maxHp = 4
-    owner.hand = [card('yx2-victim', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
-    attacker.cardsUsedPhaseCount = 1
-    attacker.hand = [card('yx2-black', TrickCardName.DISMANTLE, CardSuit.SPADE, 7, CardCategory.TRICK)] as any
-    const res = handleUseCard(s, attacker.playerId, { cardId: 'yx2-black', targetIndices: [3] })
-    check('义襄②：整张黑牌被无效后仍算已使用（离手、阶段用牌数 +1，不会卡在第二张）',
-        res === undefined
-        && attacker.cardsUsedPhaseCount === 2
-        && !attacker.hand.some(c => c.id === 'yx2-black')
-        && s.discard.some(c => c.id === 'yx2-black')
-        && owner.hp === 4,
-        { res, phaseCount: attacker.cardsUsedPhaseCount, hand: attacker.hand.map(c => c.id),
-          discard: s.discard.map(c => c.id), hp: owner.hp })
-}
-// 揖让（陶谦）：交出全部非基本牌并可能提升上限回血
+// 揖让（陶谦）：出牌阶段限一次，选若干非基本牌交给他人
 {
     const s = build(['taoqian', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 5205)
     const owner = s.generals[3]
     const target = s.generals[0]
     s.turnSerial = 5205
+    s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 3
     s.pendingResponseQueue = []
     owner.maxHp = 3
@@ -1289,14 +1269,19 @@ function declineResponses(state: any): void {
     target.maxHp = 5
     target.hp = 5
     target.hand = [] as any
-    maybeTaoqianYirangActionStart(s, owner)
-    check('揖让：出牌阶段开始询问是否交出非基本牌', !!findPending(s, 'taoqian_yirang'),
-        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
-    handleRespond(s, owner.playerId, { action: 'confirm', targetIndices: [0] } as any)
-    check('揖让：交出全部非基本牌并令上限增至与目标相同且回复X点体力',
+    const r0: any = handleUseSkill(s, owner.playerId, { skillId: 'taoqian_yirang' } as any)
+    check('揖让：主动技能询问目标', !(r0 && 'error' in r0) && !!findPending(s, 'taoqian_yirang'),
+        JSON.stringify(r0) + ' ' + s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, owner.playerId, { targetIndex: 0 } as any)
+    check('揖让：选目标后询问非基本牌', !!findPending(s, 'taoqian_yirang'),
+        s.pendingResponseQueue.map((p: any) => p.type))
+    handleRespond(s, owner.playerId, { cardIds: ['yr-t', 'yr-e'] } as any)
+    check('揖让：交出所选非基本牌并令上限增至与目标相同且回复X点体力',
         owner.hand.length === 1 && owner.hand[0].category === CardCategory.BASIC
         && target.hand.length === 2 && owner.maxHp === 5 && owner.hp === 3,
         { hand: owner.hand.map((c: any) => c.id), targetHand: target.hand.length, maxHp: owner.maxHp, hp: owner.hp })
+    const r2: any = handleUseSkill(s, owner.playerId, { skillId: 'taoqian_yirang' } as any)
+    check('揖让：出牌阶段限一次', !!r2 && 'error' in r2, JSON.stringify(r2))
 }
 // 附袭（谋张绣）：给牌摸两/弃牌视为杀
 {
@@ -1317,6 +1302,9 @@ function declineResponses(state: any): void {
     check('附袭：其他角色出牌阶段开始手牌最多时询问', !!findPending(s, 'mouzhangxiu_fuxi'),
         s.pendingResponseQueue.map((p: any) => p.context?.skillId))
     handleRespond(s, owner.playerId, { action: 'give' } as any)
+    check('附袭：选择交给其一张牌进入人工选牌窗口', !!findPending(s, 'mouzhangxiu_fuxi_give'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, owner.playerId, { cardIds: ['fx-own'] } as any)
     check('附袭：交给其一张牌后摸两张牌', active.hand.length === 3 && owner.hand.length === 2,
         { active: active.hand.length, owner: owner.hand.length })
 }
@@ -1335,6 +1323,9 @@ function declineResponses(state: any): void {
     s.generals[5].hand = []
     maybeMouzhangxiuFuxiActionStart(s, active)
     handleRespond(s, owner.playerId, { action: 'discard' } as any)
+    check('附袭：弃置其一张牌进入人工选牌窗口', !!findPending(s, 'mouzhangxiu_fuxi_discard'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, owner.playerId, { cardIds: ['fx-3'] } as any)
     check('附袭：弃置其一张牌并视为对其使用杀', active.hand.length === 1,
         { active: active.hand.length, pending: s.pendingResponseQueue.map((p: any) => p.context?.skillId) })
 }
@@ -1386,10 +1377,24 @@ function declineResponses(state: any): void {
     ] as any
     const othersBefore = s.generals.filter(g => g !== owner).reduce((n, g) => n + g.hand.length, 0)
     handleRespond(s, owner.playerId, { action: 'confirm' } as any)
+    const llTargetPending = s.pendingResponseQueue[0] as any
+    check('礼赂：摸至体力上限后先人工选择受牌角色',
+        llTargetPending?.context?.skillId === 'caosong_lilu_target'
+        && (llTargetPending?.context?.candidateIndices ?? []).length === 5,
+        llTargetPending?.context)
+    handleRespond(s, owner.playerId, { targetIndex: 0 } as any)
+    const llPickPending = s.pendingResponseQueue[0] as any
+    const llGiftId = owner.hand[0]?.id
+    check('礼赂：受牌角色选好后人工选择至少一张手牌（不自动随机拿牌）',
+        llPickPending?.context?.skillId === 'caosong_lilu_pick' && !!llGiftId
+        && owner.hand.length === 4,
+        { skillId: llPickPending?.context?.skillId, hand: owner.hand.length })
+    handleRespond(s, owner.playerId, { cardIds: llGiftId ? [llGiftId] : [] } as any)
     const othersAfter = s.generals.filter(g => g !== owner).reduce((n, g) => n + g.hand.length, 0)
     check('礼赂：摸至体力上限后交给其他角色至少一张，给出数大于上次则加上限并回复',
-        owner.hand.length === 3 && othersAfter === othersBefore + 1 && owner.maxHp === 5 && owner.hp === 5,
-        { hand: owner.hand.length, othersDelta: othersAfter - othersBefore, maxHp: owner.maxHp, hp: owner.hp })
+        owner.hand.length === 3 && othersAfter === othersBefore + 1 && owner.maxHp === 5 && owner.hp === 5
+        && s.generals[0].hand.some((c: any) => c.id === llGiftId),
+        { hand: owner.hand.length, othersDelta: othersAfter - othersBefore, maxHp: owner.maxHp, hp: owner.hp, gift: llGiftId })
 }
 // 翊正（曹嵩）：结束阶段选目标；目标伤害/回复+1；下回合开始清除
 {
@@ -1450,8 +1455,12 @@ function declineResponses(state: any): void {
         && (owner.caoxianYiCards ?? []).every((c: any) => c.id === 'lx-1' || c.id === 'lx-2'),
         { hand: owner.hand.map((c: any) => c.id), yi: (owner.caoxianYiCards ?? []).map((c: any) => c.id) })
     maybeCaoxianLingxiEndPhase(s, owner)
-    check('灵犀：出牌阶段结束时将至多体力上限张手牌置为翼',
-        owner.hand.length === 0 && (owner.caoxianYiCards ?? []).length === 4,
+    check('灵犀：出牌阶段结束时询问灵犀（保留人工选牌窗口）',
+        !!findPending(s, 'caoxian_lingxi_pick'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, owner.playerId, { cardIds: ['lx-3'] } as any)
+    check('灵犀：结束阶段所选牌置于武将牌上',
+        owner.hand.length === 1 && (owner.caoxianYiCards ?? []).length === 3,
         { hand: owner.hand.length, yi: (owner.caoxianYiCards ?? []).length })
 }
 {
@@ -2154,7 +2163,17 @@ check('仁德：界刘备新版定义存在', (() => {
     yhActor.hand = Array.from({ length: 5 }, (_, k) => card('yh-' + k, BasicCardName.DODGE, CardSuit.CLUB, 2)) as never
     const yhDeckBefore = sYh.deck.length
     maybeZhugeguoYuhuaEnd(sYh, yhActor)
-    check('羽化：结束阶段手牌大于体力上限时观看牌堆顶并保留牌堆数量', sYh.deck.length === yhDeckBefore && yhActor.zhugeguoYuhuaTurn === sYh.turnSerial)
+    const yhPending = findPending(sYh, 'zhugeguo_yuhua')
+    const yhViewed = (yhPending?.context?.guanxingCards ?? []) as Array<{ id: string }>
+    check('羽化：结束阶段手牌大于体力上限时观看牌堆顶并进入置顶/置底排列窗口',
+        !!yhPending && yhPending.context?.mode === 'yuhua' && yhViewed.length > 0
+        && sYh.deck.length === yhDeckBefore - yhViewed.length && yhActor.zhugeguoYuhuaTurn === sYh.turnSerial,
+        { pending: !!yhPending, deck: sYh.deck.length, before: yhDeckBefore, viewed: yhViewed.length })
+    if (yhPending) {
+        handleRespond(sYh, yhActor.playerId, { topCardIds: yhViewed.map(c => c.id), bottomCardIds: [] } as any)
+        check('羽化：人工确认置顶后牌堆数量恢复', sYh.deck.length === yhDeckBefore && !findPending(sYh, 'zhugeguo_yuhua'),
+            { deck: sYh.deck.length, before: yhDeckBefore })
+    }
 }
 
 // ── 2026-12-21 第三批：举才 / 激将改版 / 任能 流程冒烟 ──

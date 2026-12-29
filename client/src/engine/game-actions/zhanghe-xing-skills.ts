@@ -20,6 +20,8 @@ import {
 } from './base'
 import { kongchengBlocksTarget } from '../target-predicates'
 import { askSkill, dealDamage, drawForGeneral, loseHp } from './damage'
+import { gainCardByIdFrom } from './card-play'
+import { askPickCard } from './skill-primitives'
 
 export interface ZhangheXingSkillDeps {
     useVirtualSlash: (...args: any[]) => any
@@ -95,8 +97,8 @@ const runZhilue: SkillHandler = (state, general, data) => {
         return
     }
     if ((general.zhilueUsed ?? []).includes(mode)) return { error: '本阶段已发动过该项' }
-    general.zhilueUsed = [...(general.zhilueUsed ?? []), mode]
     if (mode === 'slash') {
+        general.zhilueUsed = [...(general.zhilueUsed ?? []), mode]
         const drawn = draw(state, general, 1)
         addLog(state, `【${getGeneralName(general)}】【知略】摸${drawn.length}张牌，视为使用一张普通【杀】`)
         noteZhilueActivation(state, general)
@@ -124,6 +126,7 @@ const runZhilue: SkillHandler = (state, general, data) => {
     })
     const ids = Object.keys(owners)
     if (ids.length === 0) return { error: '场上没有可移动的牌' }
+    general.zhilueUsed = [...(general.zhilueUsed ?? []), mode]
     noteZhilueActivation(state, general)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
@@ -270,13 +273,30 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhangliao_xing_weifeng_
     const targetIdx = data.targetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive || !hasCardInArea(target)) return
-    const pool = [...target.hand, ...equipCardsOf(target)]
-    const card = pool[randomInt(pool.length)]
-    if (!card) return
-    const detached = detachCardFromHandOrEquip(state, target, card.id)
-    if ('error' in detached) return
-    general.hand.push(detached)
-    addLog(state, `【${getGeneralName(general)}】【威风】获得【${getGeneralName(target)}】的${cardFullName(detached)}`)
+    const pool = [...target.hand, ...equipCardsOf(target), ...(target.judgeZone ?? [])]
+    if (pool.length === 0) return
+    askPickCard(state, general, 'zhangliao_xing_weifeng_gain_pick', '威风',
+        `选择获得【${getGeneralName(target)}】的一张牌`, {
+            count: 1,
+            minCount: 1,
+            mode: 'gain',
+            candidateCardIds: pool.map(c => c.id),
+            extra: { zhangliao_xing_weifeng_gain_target: targetIdx },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhangliao_xing_weifeng_gain_pick', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const targetIdx = Number(ctx.zhangliao_xing_weifeng_gain_target ?? -1)
+    const target = state.generals[targetIdx]
+    const id = String((data.cardIds as string[] | undefined)?.[0] ?? data.cardId ?? '')
+    if (!target?.alive || !id) return { error: '请选择获得其一张牌' }
+    const pool = new Set([...target.hand, ...equipCardsOf(target), ...(target.judgeZone ?? [])].map(c => c.id))
+    if (!pool.has(id)) return { error: '选择的牌不在其区域内' }
+    state.pendingResponseQueue.shift()
+    const got = gainCardByIdFrom(state, general, target, id)
+    if (!got) return
+    addLog(state, `【${getGeneralName(general)}】【威风】获得【${getGeneralName(target)}】的${cardFullName(got)}`)
 }) as ResponseHandler)
 
 // ─────────────────────────────────────────────────────────────

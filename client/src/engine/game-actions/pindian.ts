@@ -372,13 +372,19 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
     // 修备（族陆康）：拼点没赢时获得同色基本牌与装备牌各一张。
     // 必须排在孤城分支之前——孤城每次「没赢」都会立刻结束并 return，放在后面会导致孤城期间永不结算。
     if (hasSkill(initiator, 'lukang_zu_xiubei') && !won) deps.applyXiubeiGain(state, initiator, initiatorCard)
-    if (hasSkill(opponent, 'lukang_zu_xiubei') && won) deps.applyXiubeiGain(state, opponent, opponentCard)
+    // 平点双方均没赢：对方（陆康）同样获得同色基本牌与装备牌各一张
+    if (hasSkill(opponent, 'lukang_zu_xiubei') && oVal >= iVal) deps.applyXiubeiGain(state, opponent, opponentCard)
     // 孤城（族陆康）：赢了继续拼点，没赢则摸X张并结算后续
     if (pin.skillId === 'lukang_zu_gucheng') {
         const gkCount = (initiator.guchengCount ?? 0) + 1
         initiator.guchengCount = gkCount
+        // 修备在场时，双方有装备区牌也能继续拼点（只判手牌会漏掉装备区；
+    // 修备是陆康的技能，只要任意一方持有就对双方都生效）
+        const gkXiubei = hasSkill(initiator, 'lukang_zu_xiubei') || hasSkill(opponent, 'lukang_zu_xiubei')
+        const canPinNext = (g: GeneralInstance) =>
+            g.hand.length > 0 || (gkXiubei && equipCardsOf(g).length > 0)
         if (won && opponent.alive && initiator.alive
-            && initiator.hand.length > 0 && opponent.hand.length > 0) {
+            && canPinNext(initiator) && canPinNext(opponent)) {
             pindianStart(state, initiator, opponent, 'lukang_zu_gucheng', '孤城', {})
             return
         }
@@ -601,8 +607,10 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
                 initiator.qiaoshuoWin = true
                 addLog(state, `【${getGeneralName(initiator)}】【巧说】拼点赢：本回合下一张基本牌可以增加一个目标`)
             } else {
+                initiator.qiaoshuoWin = false
+                initiator.qiaoshuoWin = false
                 initiator.cannotUseTrickTurn = state.turnSerial ?? 0
-                addLog(state, `【${getGeneralName(initiator)}】【巧说】拼点没赢：本回合不能使用锦囊牌`)
+                addLog(state, `【${getGeneralName(initiator)}】【巧说】拼点没赢：本回合不能使用锦囊牌且此技能失效`)
             }
             break
         }

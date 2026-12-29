@@ -26,6 +26,7 @@ import { registerDamagePreventHook, type DamagePreventCtx } from './damage-preve
 import { dispatchCardUse } from './card-play'
 import { cardLegalTargets, cardUseInfoOutsideAction } from '../legal-actions'
 import { registerRecastHook } from './recast-hooks'
+import { registerCardLostHook } from './card-loss-hooks'
 
 export interface SunquanZhiSkillDeps {
     /** 翻面（含法恩 / 酒诗等连带效果），由 index.ts 注入 */
@@ -441,10 +442,19 @@ const runChenqunSpDingpin: SkillHandler = (state, general, data) => {
         general.dingpinSpCategories = []
         general.dingpinSpBlocked = []
     }
+    if (general.dingpinSpLostTurn !== turn) {
+        general.dingpinSpLostTurn = turn
+        general.dingpinSpLostCategories = []
+    }
     const cardId = (data.cardIds ?? [])[0]
     const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
     if (!card) return { error: '请选择一张手牌' }
-    if ((general.dingpinSpCategories ?? []).includes(card.category)) {
+    const dpBannedCategories = new Set<string>([
+        ...(general.dingpinSpCategories ?? []),
+        ...(general.usedCardCategories ?? []),
+        ...(general.dingpinSpLostCategories ?? []),
+    ])
+    if (dpBannedCategories.has(card.category)) {
         return { error: '本回合已使用或弃置过该类别的牌' }
     }
     const targetIdx = (data.targetIndices ?? [])[0]
@@ -467,6 +477,21 @@ const runChenqunSpDingpin: SkillHandler = (state, general, data) => {
 }
 
 registerSkillHandler('chenqun_sp_dingpin', runChenqunSpDingpin)
+
+// 定品素材限制：本回合因弃置进入弃牌堆的牌类别也算「已弃置过的类型」（装备牌含装备类别）
+registerCardLostHook((state, owner, cards) => {
+    if (!owner?.alive || !hasSkill(owner, 'chenqun_sp_dingpin') || cards.length === 0) return
+    const turn = state.turnSerial ?? 0
+    if (owner.dingpinSpLostTurn !== turn) {
+        owner.dingpinSpLostTurn = turn
+        owner.dingpinSpLostCategories = []
+    }
+    const cats = new Set<string>([
+        ...(owner.dingpinSpLostCategories ?? []),
+        ...cards.map(c => String(c.category)),
+    ])
+    owner.dingpinSpLostCategories = [...cats]
+})
 
 /** 法恩（SP陈群）：任意角色翻面或横置后，可令其摸一张牌 */
 export function triggerChenqunSpFaen(state: GameState, target: GeneralInstance): void {

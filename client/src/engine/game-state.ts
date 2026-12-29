@@ -247,6 +247,18 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             if (candidates.length === 0) return null
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
         }
+        case 'chentai_zu_dongxu_damage': {
+            // 动虚（阳）：令被抵消的杀依然造成伤害前，先选自己装备区一张牌与一名其他角色作为移装目标
+            if (self.dongxuYang === false || otherIndices.length === 0) return null
+            const equipIds = Object.values(self.equip)
+                .filter((c): c is Card => !!c)
+                .map(c => c.id)
+            if (equipIds.length === 0) return null
+            return {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,
+                cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: equipIds,
+            }
+        }
         // ── 确认后立刻选一名角色（目标集合由询问上下文直接给出） ──
         case 'kanze_xiashu':
         case 'caorui_huituo': {
@@ -564,6 +576,7 @@ export function toClientView(
             qiangyiUsedSeats: g.qiangyiUsedSeats,
             shuzhiLimited: g.shuzhiLimited,
             extraSlashTargets: g.extraSlashTargets,
+            futongDuanjuTurn: g.futongDuanjuTurn,
             chained: g.chained,
             wineDrunk: g.wineDrunk,
             wineBonusAttackNo: g.wineBonusAttackNo,
@@ -629,6 +642,7 @@ export function toClientView(
             zhiMarks: g.zhiMarks,
             wankangMarks: g.wankangMarks,
             ranshangMarks: g.ranshangMarks,
+            luanzhanMarks: g.luanzhanMarks,
             fanxinBaoNu: g.fanxinBaoNu,
             xiahoujieLieMarks: g.xiahoujieLieMarks,
             laiyingerSha: g.laiyingerSha,
@@ -1047,9 +1061,12 @@ export function getAttackRange(
     target: RangeSubject,
     allGenerals: RangeSubject[]
 ): { inRange: boolean; distance: number; baseDistance: number; range: number; modifiers: DistanceModifier[] } {
-    // 伏匿（张任）：攻击范围始终为 0
+    // 伏匿（张任）：攻击范围始终为 0；有【影】进入弃牌堆后本回合无距离限制
     if ((attacker as { generalId?: string }).generalId === 'zhangren') {
         const baseDist = getSeatDistance(attacker, target, allGenerals)
+        if ((attacker as { funiRangeActive?: boolean }).funiRangeActive) {
+            return { inRange: true, distance: 0, baseDistance: baseDist, range: 999, modifiers: [] }
+        }
         return { inRange: false, distance: baseDist, baseDistance: baseDist, range: 0, modifiers: [] }
     }
     const bits = rangeSkillBits(attacker)
@@ -1070,6 +1087,13 @@ export function getAttackRange(
     if (target.equip.plus_horse || targetPartner?.equip.plus_horse) apply('目标+1马', 1)
     // 避乱（士燮）：其他角色本回合计算与士燮的距离+1
     if ((target as { shixieBiliActive?: boolean }).shixieBiliActive) apply('避乱', 1)
+    // 势敌（星黄忠）：回合内与其他角色距离-1；回合外其他角色与其距离+1
+    if (hasSkillOnGeneral(attacker as never, 'huangzhong_xing_shidi') && (attacker as never as { huangzhongXingOwnTurn?: boolean }).huangzhongXingOwnTurn) {
+        apply('势敌', -1)
+    }
+    if (hasSkillOnGeneral(target as never, 'huangzhong_xing_shidi') && !(target as never as { huangzhongXingOwnTurn?: boolean }).huangzhongXingOwnTurn) {
+        apply('势敌', 1)
+    }
 
     // 马术技能：马超/庞德/马岱/转马超 → 攻击其他角色距离-1
     if ((bits & RB_MASHU) !== 0) apply('马术', -1)
@@ -1100,13 +1124,7 @@ export function getAttackRange(
         apply('奋迅', 1 - effectiveDist)
     }
 
-    // 伪溃（SP曹仁）：本回合计算与选定角色的距离视为1
-    if (attacker.weikuiTargetSeat !== undefined
-        && allGenerals.indexOf(target) === attacker.weikuiTargetSeat
-        && effectiveDist > 1) {
-        apply('伪溃', 1 - effectiveDist)
-    }
-
+    
     // 魅步（孙鲁育）：弃的牌不为【杀】或黑色锦囊时，目标本阶段计算与她的距离视为1
     if (attacker.meibuSeat !== undefined
         && allGenerals.indexOf(target) === attacker.meibuSeat
@@ -1165,7 +1183,7 @@ export function getAttackRange(
     // 同裳（向宠）：共享武器，攻击范围取双方武器的较大者
     const ownWeaponRange = Math.max(0,
         (attacker.equip.weapon?.attackRange ?? 1) + (attacker.dufengBonus ?? 0)
-        + (attacker.shizeBonus ?? 0) - (attacker.fenjianRangePenalty ?? 0))
+        + (attacker.shizeBonus ?? 0))
     const weaponRange = Math.max(ownWeaponRange, attackerPartner?.equip.weapon?.attackRange ?? 0)
 
     // 善断（周处）：本阶段攻击范围基数改为分配的数值（武器范围更大时取其大者）
@@ -1187,15 +1205,20 @@ export function getAttackRange(
     const jiaodiRange = (bits & RB_JIAODI) !== 0 ? Math.max(1, attacker.hp) : 0
     // 保京（谋公孙瓒）：攻击范围 ±1（施加在被调整的角色身上）
     const baojingRange = attacker.baojingMod ?? 0
+    // 骑射②（星黄忠）：攻击范围+X（X为装备区里的牌数）
+    const qisheRange = hasSkillOnGeneral(attacker as never, 'huangzhong_xing_qishe')
+        ? Object.values(attacker.equip ?? {}).filter(Boolean).length : 0
 
     const qinguoRange = attacker.qinguoRangeBonus ?? 0
     const huojunRange = attacker.huojunBonus ?? 0
     const ningzhunRange = (attacker as any).linglieNingzhunRange ?? 0
     const hengyeRange = hasSkillOnGeneral(attacker, 'lvmeng_mou_hengye') ? (attacker.lvmengMouHengyeRange ?? 0) : 0
-    const baseRange = jiaodiRange > 0
-        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange)
+    let baseRange = jiaodiRange > 0
+        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange + qisheRange)
         : Math.max(1, Math.max(weaponRange, shanduanRange)
-            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange)
+            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange + qisheRange)
+    // 奋剑（族陈泰）：本回合攻击范围-1（至多减至0），允许低于通常的 1 点下限
+    baseRange = Math.max(0, baseRange - (attacker.fenjianRangePenalty ?? 0))
     // 诏缚（界孙休主公技·锁定技）：拥有者距离为1的角色视为在其他吴势力角色的攻击范围内
     const zhaofuOwner = allGenerals.find(g => g.alive && g !== attacker && generalHasSkill(g, 'sunxiu_jie_zhaofu'))
     if (zhaofuOwner && ((attacker as any).kingdomOverride ?? getGeneralById(attacker.generalId)?.kingdom ?? 'qun') === 'wu') {
@@ -1246,6 +1269,10 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     if (hasSkillOnGeneral(general, 'zhangliao_shan_zhengbing')) delta += general.zhengbinHandLimit ?? 0
     // 称象（数曹冲）：你的手牌上限 +2
     if (hasSkillOnGeneral(general, 'caochong_shu_chengxiang')) delta += 2
+    // 骑射②（星黄忠）：你的手牌上限+X（X 为装备区内的牌数）
+    if (hasSkillOnGeneral(general, 'huangzhong_xing_qishe')) {
+        delta += Object.values(general.equip ?? {}).filter(Boolean).length
+    }
     // 佐军（谋沮授）：被标记的牌不计入手牌上限
     delta += general.hand.filter(c => c.zuojunTagged).length
     // 黠慧①（董白）：黑色牌不计入手牌上限
@@ -1347,6 +1374,9 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     }
     // 宏策（谋庞统）：以此法摸到的牌不计入手牌上限
     limit += general.hand.filter(c => c.pangtongMouNoHandLimit).length
+    // 宜室（夏侯徽）：以此法摸到的红牌本回合不计入手牌上限
+    const yishiFreeIds = general.xiahouhuiYishiNoHandLimitIds ?? []
+    if (yishiFreeIds.length > 0) limit += general.hand.filter(c => yishiFreeIds.includes(c.id)).length
     return Math.max(0, limit + delta)
 }
 

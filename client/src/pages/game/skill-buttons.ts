@@ -40,7 +40,8 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     guanping_sp: ['guanping_sp_yiji'],
     sunquan: ['sunquan_zhiheng'],
     sunquan_jing: ['sunquan_jing_zhiheng'],
-    huanggai: ['huanggai_kurou'],
+    // 黄盖：将计开局从 ☆苦肉 / ☆诈降 二选一，两个主动技都需先获得才出按钮
+    huanggai: ['huanggai_kurou', 'huanggai_jiangji_zhaxiang'],
     sunshangxiang: ['sunshangxiang_jieyin'],
     huatuo: ['huatuo_qingnang'],
     dongyun: ['dongyun_bingzheng'],
@@ -137,9 +138,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     kuailiangkuaiyue: ['kuailiang_shenshi'],
     gaoshun_jie: ['gaoshun_xianzhen'],
     zhoufang: ['zhoufang_duanfa'],
-    // 界黄盖：苦肉是独立技能（先弃一张牌再失去体力），必须用界版 id 进「激活选牌」通道；
-    // 填基础 huanggai_kurou 会被当成「点了直接结算」，既不能选牌也选不了装备区，还会与界版技能重复显示两个「苦肉」
-    huanggai_jie: ['huanggai_jie_kurou'],
+    // 界黄盖：苦肉改为出牌阶段开始时的触发技，不再占主动按钮（被动标签展示）
     chengong_jie: ['chengong_jie_mingce'],
     huatuo_jie: ['huatuo_jie_qingnang'],
     jiaxu_jie: ['jiaxu_jie_luanwu'],
@@ -163,6 +162,8 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     caorui: ['caorui_mingjian'],
     guanqiujian: ['guanqiujian_qingce'],
     chenlin: ['chenlin_songci'],
+    sunshao: ['sunshao_bizheng'],
+    caiwenji_sp: ['caiwenji_sp_linglong'],
     liuyan: ['liuyan_limu', 'liuyan_tongjue'],
     lusu_shen: ['lusu_jing_tamo', 'lusu_jing_dingzhou'],
     sunchen: ['sunchen_zigu'],
@@ -314,6 +315,19 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     liulanzhi: ['liulanzhi_xiangfu'],
     huojun: ['huojun_jieyu'],
     wolong_jie: ['wolong_jie_huoji'],
+    furong: ['furong_yilie'],
+    huanggai_mou: ['huanggai_mou_quzhou'],
+    liuhong: ['liuhong_yujue'],
+    zhangbao: ['zhangbao_shoufu'],
+    xiahouba: ['xiahouba_huijia'],
+    zuti: ['zuti_zhubing'],
+    xiahouhui: ['xiahouhui_yishi'],
+    luxun: ['luxun_lianying'],
+    taoqian: ['taoqian_yirang'],
+    zhouyu_shan: ['zhouyu_shan_xianger'],
+    dongyun_xing: ['dongyun_xing_zhengting'],
+    huangzhong_xing: ['huangzhong_xing_qishe'],
+    zhangrang_mou: ['zhangrang_mou_lucun'],
 }
 
 // ── 未在 generals.ts 中定义、由技能授予或作为附加动作的按钮 ──
@@ -347,6 +361,7 @@ export const EXTRA_SKILL_ACTIONS: Record<string, SkillDef[]> = {
 
 // ── 需要先获得该技能才显示按钮（觉醒 / 授予）──
 export const BUTTON_REQUIRES_ACQUIRED: Record<string, string[]> = {
+    huanggai: ['huanggai_kurou', 'huanggai_jiangji_zhaxiang'],
     diaochan_jie: ['diaochan_lijian'],
     // 酒诗 / 决进（SP曹髦）：攒到 5 / 15 个“决”才由潜龙授予
     caomao_sp: ['caozhi_jie_jiushi', 'caomao_sp_juejin'],
@@ -357,7 +372,6 @@ export const BUTTON_REQUIRES_ACQUIRED: Record<string, string[]> = {
  * 不登记的话，界黄盖用完一次【苦肉】按钮仍亮着，再点只会被引擎回「本回合已使用过此技能」。
  */
 const ACTIVE_SKILL_USED_WITH: Record<string, string[]> = {
-    huanggai_jie_kurou: ['huanggai_kurou'],
     jiangwei_jie_tiaoxin: ['jiangwei_tiaoxin'],
     chengong_jie_mingce: ['chengong_mingce'],
     jiaxu_jie_luanwu: ['jiaxu_luanwu'],

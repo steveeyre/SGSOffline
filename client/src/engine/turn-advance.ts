@@ -29,6 +29,7 @@ import { finishJudgePhaseAndContinue } from './turn-phase-flow'
 import { runTurnStart } from './turn-start-phase'
 import { resolveNishouSwaps } from './turn-discard-phase'
 import { maybeLvbosheQingjunTurnEnd } from './game-actions/lvboshe-skills'
+import { takeDongyunXingBishiExtraTurn } from './game-actions/xing-dongyun-huangzhong-zhangrang-skills'
 import { beginQueuedShensuExtraTurn, maybeShensuTurnEnd } from './game-actions/xiahouyuan-sp-skills'
 import { consumeFangquanDraw, maybeDongzhaoYingjia } from './game-actions/dongzhao-skills'
 import { bumpLandlordRound, nextLandlordSeat } from '../modes/FightTheLandlord/landlord-turn'
@@ -304,6 +305,28 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
             return
         }
     }
+    // 弼士（星董允）：手牌数与体力值相等时于此回合结束后执行额外出牌阶段
+    {
+        const bishiIdx = takeDongyunXingBishiExtraTurn(state)
+        if (bishiIdx !== undefined) {
+            state.activeGeneralIndex = bishiIdx
+            runTurnStart(state)
+            return
+        }
+    }
+    // 灭虢（闪周瑜）：额定回合结束后执行额外回合（不能对其指定角色使用牌）
+    for (let mi = 0; mi < state.generals.length; mi++) {
+        const mg = state.generals[mi]
+        if (!mg?.zhouyuShanMieguoPendingExtra) continue
+        mg.zhouyuShanMieguoPendingExtra = false
+        if (!mg.alive) continue
+        mg.zhouyuShanMieguoExtraActive = true
+        mg.zhouyuShanMieguoCardUsed = false
+        addLog(state, `【${getGeneralName(mg)}】因【灭虢】执行一个额外回合`)
+        state.activeGeneralIndex = mi
+        runTurnStart(state)
+        return
+    }
     // 蜕骨（闪司马懿）：本回合因翻面被跳过 → 执行一个额外回合
     if (state.tuiguExtraTurnIdx !== undefined) {
         const tuiguIdx = state.tuiguExtraTurnIdx
@@ -320,6 +343,19 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
     if (beginQueuedShensuExtraTurn(state)) {
         runTurnStart(state)
         return
+    }
+    // 诏图（曹芳）：本回合结束后，目标执行手牌上限-2的额外回合
+    if (state.zhaotuExtraFor !== undefined) {
+        const ztIdx = state.zhaotuExtraFor
+        state.zhaotuExtraFor = undefined
+        const ztExtra = state.generals[ztIdx]
+        if (ztExtra?.alive) {
+            ztExtra.zhaotuPenaltyPending = true
+            addLog(state, `【${getGeneralName(ztExtra)}】因【诏图】执行一个手牌上限-2的额外回合`)
+            state.activeGeneralIndex = ztIdx
+            runTurnStart(state)
+            return
+        }
     }
     // 放权（刘禅）：本回合结束后，令一名其他角色执行一个额外回合
     if (state.fangquanFor !== undefined) {

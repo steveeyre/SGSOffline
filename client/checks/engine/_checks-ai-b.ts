@@ -213,8 +213,8 @@ console.log('[白板技能：探锋 / 奋剑 / 颂词]')
         sc.log.map((l: any) => l.text).join(' || '))
     const scPending: any = findPending(sc, 'chenlin_songci_discard')
     check('颂词：执行后由目标进入弃牌询问', !!scPending && scPending.targetGeneralIndex === 4, queue(sc))
-    check('颂词：引擎记下已发动的座位，报价据此跳过同一座位',
-        (sc.generals[0].songciUsedSeats ?? []).includes(4), sc.generals[0].songciUsedSeats)
+    check('颂词：引擎记下已发动的选项，报价据此跳过该选项',
+        (sc.generals[0].songciUsedOptions ?? []).includes('discard'), sc.generals[0].songciUsedOptions)
 }
 
 console.log('[白板技能技能实现：扫奸 / 伪溃]')
@@ -255,7 +255,7 @@ console.log('[白板技能技能实现：扫奸 / 伪溃]')
         && sao.discard.filter((c: any) => c.id.startsWith('sa')).length === 5,
         `hand=${saoVictim.hand.map((c: any) => c.id)} disc=${sao.discard.filter((c: any) => c.id.startsWith('sa')).length} queue=${queue(sao)}`)
 
-    // 伪溃：失去 1 点体力看手牌；目标无【闪】就弃其最值钱的一张
+    // 伪溃：失去 1 点体力看手牌并获得其中一张，然后视为对其使用一张【杀】
     const wk = prep(['caocao', 'huatuo', 'zhenji'], ['caoren_sp', 'sunquan', 'guojia'], 925)
     const wkVictim = wk.generals[3]
     wkVictim.hand = [
@@ -268,11 +268,12 @@ console.log('[白板技能技能实现：扫奸 / 伪溃]')
         && wk.generals[0].hp === wkHp - 1, `hp=${wk.generals[0].hp}`)
     check('伪溃：执行后落到选牌询问', !!findPending(wk, 'caoren_weikui_pick'), queue(wk))
     aiRespond(wk, AI_PLAYER_ID)
-    check('伪溃：AI 指定最值钱的【桃】弃掉，询问被消化',
+    check('伪溃：AI 指定最值钱的【桃】并获得它，询问被消化',
         wkVictim.hand.map((c: any) => c.id).join(',') === 'wk-a'
-        && wk.discard.some((c: any) => c.id === 'wk-b')
+        && wk.generals[0].hand.some((c: any) => c.id === 'wk-b')
+        && !wk.discard.some((c: any) => c.id === 'wk-b')
         && !findPending(wk, 'caoren_weikui_pick'),
-        `hand=${wkVictim.hand.map((c: any) => c.id)} queue=${queue(wk)}`)
+        `hand=${wkVictim.hand.map((c: any) => c.id)} got=${wk.generals[0].hand.map((c: any) => c.id)} queue=${queue(wk)}`)
     // 体力 1 时自伤会直接进濒死，不该报价
     const wkLow = prep(['caocao', 'huatuo', 'zhenji'], ['caoren_sp', 'sunquan', 'guojia'], 926)
     wkLow.generals[0].hp = 1
@@ -370,9 +371,12 @@ console.log('[白板技能技能实现：清忠 / 秉正]')
     check('秉正：执行后弹出「弃一张 / 摸一张」二选一',
         !!findPending(bz, 'dongyun_bingzheng') && bz.generals[2].hand.length === 4, queue(bz))
     aiRespond(bz, AI_PLAYER_ID)
-    check('秉正：AI 选「弃一张」把队友手牌推回体力值，自己也摸一张',
+    check('秉正：AI 选「弃一张」后弹出目标人工选牌（不自动弃第一张）',
+        !!findPending(bz, 'dongyun_bingzheng_pick') && bz.generals[2].hand.length === 4, queue(bz))
+    aiRespond(bz, AI_PLAYER_ID)
+    check('秉正：目标弃一张后手牌推回体力值，自己也摸一张',
         bz.generals[2].hand.length === 3 && bz.generals[0].hand.length === 3
-        && bz.log.some((l: any) => l.text.includes('弃置一张牌')),
+        && bz.log.some((l: any) => l.text.includes('弃置一张手牌')),
         `target=${bz.generals[2].hand.length} self=${bz.generals[0].hand.length}`)
     check('秉正：触发给牌询问（手牌数等于体力值后自己摸的那张可以给出去）',
         !!findPending(bz, 'dongyun_bingzheng'), queue(bz))
@@ -527,10 +531,10 @@ console.log('[白板技能技能实现：孤城 / 周旋]')
         optsOf(zx).includes('skill:chendeng_zhouxuan'), optsOf(zx))
     check('周旋：报价能真正执行', play(zx, 'skill:chendeng_zhouxuan'),
         zx.log.map((l: any) => l.text).join(' || '))
-    check('周旋：弃的是小点【闪】、把【桃】和【杀】留下，并弹出记录询问',
+    check('周旋：优先弃废牌（【杀】），把【桃】和【闪】留下，并弹出记录询问',
         zx.generals[0].hand.some((c: any) => c.id === 'zxpeach')
-        && zx.generals[0].hand.some((c: any) => c.id === 'zxslash')
-        && zx.discard.some((c: any) => c.id === 'zxdodge')
+        && zx.generals[0].hand.some((c: any) => c.id === 'zxdodge')
+        && zx.discard.some((c: any) => c.id === 'zxslash')
         && !!findPending(zx, 'chendeng_zhouxuan_record'),
         `hand=${zx.generals[0].hand.map((c: any) => c.id)} queue=${queue(zx)}`)
     aiRespond(zx, AI_PLAYER_ID)
@@ -1376,8 +1380,12 @@ console.log('[留牌模型]')
     const peachCard = (id: string) => card(id, BasicCardName.PEACH, CardSuit.HEART, 3)
     const negateCard = () => card('kp-negate', TrickCardName.NEGATE, CardSuit.SPADE, 3, CardCategory.TRICK)
 
-    const skillSetup = (aiId: string, seed: number) => build(
-        ['sunquan', 'huatuo', 'caocao'], [aiId, 'guojia', 'zhenji'], seed).generals[0]
+    const skillSetup = (aiId: string, seed: number) => {
+        const g = build(['sunquan', 'huatuo', 'caocao'], [aiId, 'guojia', 'zhenji'], seed).generals[0]
+        // 标黄盖现在通过【将计】开局获得 ☆苦肉；夹具直接补入 acquiredSkills 以便评估保留牌价值
+        if (aiId === 'huanggai') g.acquiredSkills.push('huanggai_kurou')
+        return g
+    }
 
     check('集智：锦囊保留价值 +5',
         skillKeepDelta(trickCard(), skillSetup('huangyueying', 121)) === 5,
@@ -5946,7 +5954,8 @@ console.log('[谋郭嘉：天妒确认与弃牌]')
 
 // 考题22 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
 //   C 装备【青釭剑】，D 装备【方天画戟】【八卦阵】；A 出牌阶段手牌【借刀杀人、杀、闪】。
-//   应对 C 使用【借刀杀人】并指定 D：C 不出杀则【青釭剑】交给 A；C 出杀则敌方内耗并消耗 C 的杀。
+//   应对 C 使用【借刀杀人】并指定 D：C 不出杀则【青釭剑】交给 A；C 有杀时也放弃出杀交出【青釭剑】，
+//   因为 D 是同队队友，不能为保武器砍队友（即使青釭剑克制 D 的八卦阵）。
 //   D 也有武器，但 A 当前手牌不满足【方天画戟】最后一张手牌为【杀】的特效条件，
 //   按我方拿到武器后的实际用途估价，青釭剑（克制 D 的八卦阵）比方天画戟更有用。
 // ─────────────────────────────────────────────────────────────
@@ -6073,14 +6082,15 @@ console.log('[谋郭嘉：天妒确认与弃牌]')
         const acted = aiAct(s, warm)
         resolve()
         const actionLog = textFrom(at)
-        check('考题22：C 有【杀】时对 D 出【杀】内耗并消耗 C 的杀，青釭剑无视八卦阵令 D 掉血',
+        check('考题22：C 有【杀】时仍放弃出杀不打队友 D，交出青釭剑给 A',
             acted
-            && /【张飞】借刀杀人中对【夏侯渊】出了[^\n]*【杀】/.test(actionLog)
-            && actionLog.includes('【夏侯渊】受到 1 点伤害')
-            && !C.hand.some((c: any) => c.id === cSlash.id)
-            && C.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD
+            && actionLog.includes('【张飞】放弃出杀，将武器')
+            && actionLog.includes('【青釭剑】交给【关羽】')
+            && !actionLog.includes('借刀杀人中对【夏侯渊】出了')
+            && C.hand.some((c: any) => c.id === cSlash.id)
+            && !C.equip.weapon
             && D.equip.weapon?.name === EquipmentCardName.FANGTIAN_HALBERD
-            && D.hp === 2,
+            && D.hp === 3,
             {
                 actionLog, cHand: C.hand.map((c: any) => c.name), dHp: D.hp,
                 cWeapon: C.equip.weapon?.name ?? '无', dWeapon: D.equip.weapon?.name ?? '无',

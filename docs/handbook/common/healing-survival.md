@@ -3,7 +3,7 @@ schema: 3
 id: healing-survival
 title: 回复与生存
 status: auto-draft
-sourceHash: 9a904a0b85189d71ae8bbc90c82c9b142208bf69cbb77102637af1162396e8e6
+sourceHash: ef4195fceaf7cf42c22d3eb8f939bdcb91747f798e8cb20a5b8a0e058e42eae6
 ---
 
 # 通用操作逻辑：回复与生存
@@ -74,6 +74,7 @@ sourceHash: 9a904a0b85189d71ae8bbc90c82c9b142208bf69cbb77102637af1162396e8e6
 - [闪郭照（guozhao_shan）](../generals/guozhao_shan.md)
 - [界郝昭（haozhao）](../generals/haozhao.md)
 - [何进（hejin）](../generals/hejin.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
@@ -130,7 +131,6 @@ sourceHash: 9a904a0b85189d71ae8bbc90c82c9b142208bf69cbb77102637af1162396e8e6
 - [神孙权（sunquan_shen）](../generals/sunquan_shen.md)
 - [孙尚香 / 界孙尚香（sunshangxiang）](../generals/sunshangxiang&sunshangxiang_jie.md)
 - [SP孙尚香（sunshangxiang_sp）](../generals/sunshangxiang_sp.md)
-- [孙邵（sunshao）](../generals/sunshao.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [孙翊（sunyi）](../generals/sunyi.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)

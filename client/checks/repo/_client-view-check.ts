@@ -250,7 +250,8 @@ check('唯一合法目标自动选中走引擎 cardUseInfo',
     gamePage.includes('const soleLegalTargetFor =')
     && gamePage.includes('info.targets.length !== 1')
     && gamePage.includes('autoTargetIndexFor(card) ?? soleLegalTargetFor(card)')
-    && gamePage.includes('card.name === TrickCardName.BORROW_SWORD'),
+    && (gamePage.includes('card.name === TrickCardName.BORROW_SWORD')
+        || gamePage.includes('effectiveName === TrickCardName.BORROW_SWORD')),
     'GamePage.tsx 的 soleLegalTargetFor')
 
 // 手牌「转化」角标按 selectors.ts 的转化技登记表判定，不能再用描述正则扫「视为」
@@ -261,6 +262,18 @@ check('手牌「转化」角标走 handConvertibleFilterOf 登记表，不再用
     && selectors.includes('HAND_CONVERSION_FILTER')
     && !selectors.includes('/当【|视为|可当/'),
     'GamePage.tsx 的 handCardVisual 或 selectors.ts 的 HAND_CONVERSION_FILTER')
+
+// 技能转化牌面标注（龙怒/武圣等）：GamePage 派生 → HandArea 透传 → PlayingCard 渲染角标
+{
+    const handArea = read('pages', 'game', 'hand-area.tsx')
+    check('手牌技能转化标注接通牌面：GamePage 传派生、手牌区透传、PlayingCard 渲染目标牌名与来源技能',
+        gamePage.includes('cardConversion={handCardConversion}')
+            && handArea.includes('conversion={conv}')
+            && displayParts.includes('cf-conversion-tag')
+            && displayParts.includes('conversion.skillName')
+            && displayParts.includes('conversion.name'),
+        '转化标注未从 GamePage 接到 HandArea / PlayingCard')
+}
 
 // “新开一局”弹窗提供同种子 / 换边（非热座、非爬塔）以及返回模式选择；ConfirmDialog 支持多选项
 check('“新开一局”提供同种子与换边选项',

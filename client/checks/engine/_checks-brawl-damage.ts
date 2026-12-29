@@ -628,6 +628,10 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     const bqOpts = ((bqPending.context as any)?.options ?? []).map((o: any) => o.action)
     check('蔽扦：受伤者手牌大于体力值时可选择令其弃置至体力值', bqOpts.includes('target') && bqOpts.includes('decline'), bqOpts)
     handleRespond(s, cp.playerId, { action: 'target' } as any)
+    check('蔽扦：令受伤者弃牌时转为人工选牌，不自动弃置',
+        !!findPending(s, 'chengpu_shi_biqian_pick') && target.hand.length === 5,
+        { hand: target.hand.length, queue: queue(s) })
+    handleRespond(s, target.playerId, { cardIds: ['bq-t4', 'bq-t5'] } as any)
     check('蔽扦：令受伤者弃置手牌至体力值，然后伤害-1（1点伤害减为0）',
         target.hand.length === 3 && target.hp === 3,
         { hand: target.hand.length, hp: target.hp, queue: queue(s) })
@@ -653,6 +657,10 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     const opts = ((ask?.context as any)?.options ?? []).map((o: any) => o.action)
     check('蔽扦：受伤者手牌不大于体力值时不可选其，但可选自己', opts.includes('self') && !opts.includes('target'), opts)
     handleRespond(s, cp.playerId, { action: 'self' } as any)
+    check('蔽扦：令自己弃牌时转为人工选牌，不自动弃置',
+        !!findPending(s, 'chengpu_shi_biqian_pick') && cp.hand.length === 4,
+        { hand: cp.hand.length, queue: queue(s) })
+    handleRespond(s, cp.playerId, { cardIds: ['bq-s3', 'bq-s4'] } as any)
     check('蔽扦：令自己弃置至体力值，然后2点伤害减为1点',
         cp.hand.length === 2 && target.hp === 3,
         { hand: cp.hand.length, hp: target.hp, queue: queue(s) })

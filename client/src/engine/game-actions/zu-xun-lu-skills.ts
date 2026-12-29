@@ -454,6 +454,7 @@ void FENCHAI
 const KUQU = 'lutan_zu_kuqu'
 const ANLIU = 'lutan_zu_anliu'
 const ASK_KUQU = 'lutan_zu_kuqu'
+const ASK_KUQU_DISCARD = 'lutan_zu_kuqu_discard'
 const ASK_ANLIU_TARGET = 'lutan_zu_anliu_target'
 
 export function maybeLutanKuquStart(state: GameState, general: GeneralInstance): void {
@@ -461,71 +462,138 @@ export function maybeLutanKuquStart(state: GameState, general: GeneralInstance):
     if (general.kuquTurn === state.turnSerial) return
     general.kuquTurn = state.turnSerial
     general.kuquItemsTurn = []
+    // 满体力时不能选择回复体力项（包含 3 的组合与单独 3 一并隐藏）
+    const allOptions = [
+        { action: '12', label: '1+2：弃两张牌并受到1点伤害' },
+        { action: '13', label: '1+3：弃两张牌并回复1点体力' },
+        { action: '23', label: '2+3：受到1点伤害并回复1点体力' },
+        { action: '1', label: '1：弃置至多两张牌' },
+        { action: '2', label: '2：受到1点伤害' },
+        { action: '3', label: '3：回复1点体力' },
+        { action: 'decline', label: '不发动' },
+    ]
+    const options = general.hp >= general.maxHp
+        ? allOptions.filter(o => !o.action.includes('3'))
+        : allOptions
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: ASK_KUQU, skillName: '款曲',
             description: '出牌阶段开始时，可执行至多两项：1.弃置至多两张牌；2.受到1点伤害；3.回复1点体力',
-            options: [
-                { action: '12', label: '1+2：弃两张牌并受到1点伤害' },
-                { action: '13', label: '1+3：弃两张牌并回复1点体力' },
-                { action: '23', label: '2+3：受到1点伤害并回复1点体力' },
-                { action: '1', label: '1：弃置至多两张牌' },
-                { action: '2', label: '2：受到1点伤害' },
-                { action: '3', label: '3：回复1点体力' },
-                { action: 'decline', label: '不发动' },
-            ],
+            options,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【款曲】`)
 }
 
-function kuquApplyItem(state: GameState, target: GeneralInstance, item: number): void {
-    if (!target.alive) return
-    const name = getGeneralName(target)
-    if (item === 1) {
-        const drop = [...target.hand].sort((a, b) => a.value - b.value).slice(0, Math.min(2, target.hand.length))
-        for (const c of drop) {
-            const i = target.hand.findIndex(h => h.id === c.id)
-            if (i >= 0) target.hand.splice(i, 1)
-        }
-        discardCardsOf(state, target, drop)
-        addLog(state, `【款曲】令【${name}】弃置${drop.length}张牌`)
-    } else if (item === 2) {
-        addLog(state, `【款曲】令【${name}】受到1点伤害`)
-        dealDamage(state, null, target, 1)
-    } else if (item === 3) {
-        addLog(state, `【款曲】令【${name}】回复1点体力`)
-        if (target.hp < target.maxHp) recoverHp(state, target, 1)
-    }
+interface KuquChain {
+    ownerIndex: number
+    actorIndex: number
+    items: number[]
+    then: 'owner-check' | 'finish'
 }
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_KUQU, ((state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
-    const action = String(data.action ?? '')
-    if (action === 'decline') return
-    const items = action.split('').map(Number).filter(n => n >= 1 && n <= 3)
-    if (items.length === 0) return
-    general.kuquItemsTurn = [...items]
-    for (const it of items) kuquApplyItem(state, general, it)
-    const remain = [1, 2, 3].filter(i => !items.includes(i))
-    if (!general.alive || general.hand.length !== general.hp) return
+function kuquCardsOf(actor: GeneralInstance): Card[] {
+    return [...actor.hand, ...equipCardsOf(actor)]
+}
+
+/** 款曲：依次执行项（1 弃牌需执行者自选，通过选牌询问异步续接；2/3 立即结算） */
+function runKuquChain(state: GameState, chain: KuquChain): void {
+    const items = [...chain.items]
+    const owner = state.generals[chain.ownerIndex]
+    const actor = state.generals[chain.actorIndex]
+    while (items.length > 0) {
+        if (!actor?.alive) break
+        const item = items.shift()!
+        if (item === 1) {
+            const pool = kuquCardsOf(actor)
+            if (pool.length === 0) continue
+            askPickCard(state, actor, ASK_KUQU_DISCARD, '款曲', '选择至多两张牌弃置（可不选）', {
+                count: Math.min(2, pool.length),
+                mode: 'discard',
+                candidateCardIds: pool.map(c => c.id),
+                extra: {
+                    minCount: 0, maxCount: Math.min(2, pool.length),
+                    mandatory: false, allowEquip: true,
+                    lutan_zu_kuqu_chain_owner: chain.ownerIndex,
+                    lutan_zu_kuqu_chain_actor: chain.actorIndex,
+                    lutan_zu_kuqu_chain_rest: items,
+                    lutan_zu_kuqu_chain_then: chain.then,
+                },
+            })
+            return
+        }
+        if (item === 2) {
+            addLog(state, `【款曲】令【${getGeneralName(actor)}】受到1点伤害`)
+            dealDamage(state, null, actor, 1)
+        } else if (item === 3) {
+            addLog(state, `【款曲】令【${getGeneralName(actor)}】回复1点体力`)
+            if (actor.hp < actor.maxHp) recoverHp(state, actor, 1)
+        }
+    }
+    if (chain.then === 'owner-check') kuquAfterOwnerItems(state, owner)
+}
+
+/** 款曲：自己执行完所选项目后，若手牌数等于体力值，则选一名其他角色获得其一张牌并令其执行剩余项 */
+function kuquAfterOwnerItems(state: GameState, owner: GeneralInstance | undefined): void {
+    if (!owner?.alive) return
+    if (owner.hand.length !== owner.hp) return
     const others = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive && g !== general && (g.hand.length > 0 || equipCardsOf(g).length > 0))
+        .filter(({ g }) => g.alive && g !== owner && (g.hand.length > 0 || equipCardsOf(g).length > 0))
         .map(({ i }) => i)
     if (others.length === 0) return
-    // 获得哪名角色的一张牌、拿哪张，都由玩家自己选
+    const remain = [1, 2, 3].filter(i => !(owner.kuquItemsTurn ?? []).includes(i))
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_CHOOSE_TARGET,
-        targetGeneralIndex: indexOfGeneral(state, general),
+        targetGeneralIndex: indexOfGeneral(state, owner),
         context: {
             skillId: `${ASK_KUQU}_target`, skillName: '款曲',
             description: '你手牌数等于体力值：选择一名角色，获得其一张牌，然后其依次执行剩余项',
             candidateIndices: others,
             lutan_zu_kuqu_remainItems: remain,
         },
+    })
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_KUQU, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const action = String(data.action ?? '')
+    if (action === 'decline') return
+    const items = [...new Set(action.split('').map(Number).filter(n => n >= 1 && n <= 3))].sort((a, b) => a - b)
+    if (items.length === 0) return
+    if (items.length > 2) return { error: '至多执行两项' }
+    if (items.includes(3) && general.hp >= general.maxHp) return { error: '满体力时不能选择回复体力' }
+    general.kuquItemsTurn = [...items]
+    runKuquChain(state, {
+        ownerIndex: indexOfGeneral(state, general),
+        actorIndex: indexOfGeneral(state, general),
+        items,
+        then: 'owner-check',
+    })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_KUQU_DISCARD, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const raw = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    const ids = [...new Set(raw)]
+    if (ids.length > 2) return { error: '至多弃置两张牌' }
+    const pool = new Map(kuquCardsOf(general).map(c => [c.id, c]))
+    if (!ids.every(id => pool.has(id))) return { error: '只能弃置自己的牌' }
+    state.pendingResponseQueue.shift()
+    let discarded = 0
+    for (const id of ids) {
+        const res = removeCardFromHandOrEquip(state, general, id)
+        if (res && typeof res === 'object' && 'error' in res) continue
+        discarded += 1
+    }
+    if (discarded > 0) addLog(state, `【${getGeneralName(general)}】弃置${discarded}张牌`)
+    runKuquChain(state, {
+        ownerIndex: Number(ctx.lutan_zu_kuqu_chain_owner ?? indexOfGeneral(state, general)),
+        actorIndex: Number(ctx.lutan_zu_kuqu_chain_actor ?? indexOfGeneral(state, general)),
+        items: [...((ctx.lutan_zu_kuqu_chain_rest as number[] | undefined) ?? [])],
+        then: (ctx.lutan_zu_kuqu_chain_then as 'owner-check' | 'finish' | undefined) ?? 'finish',
     })
 }) as ResponseHandler)
 
@@ -538,9 +606,11 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ASK_KUQU}_target`, ((
     if (!target?.alive) return { error: '目标无效' }
     state.pendingResponseQueue.shift()
     const remain = ctx.lutan_zu_kuqu_remainItems ?? []
-    const pool = [...target.hand, ...equipCardsOf(target)]
+    const pool = kuquCardsOf(target)
     if (pool.length === 0) {
-        for (const it of remain) kuquApplyItem(state, target, it)
+        runKuquChain(state, {
+            ownerIndex: indexOfGeneral(state, general), actorIndex: targetIdx, items: [...remain], then: 'finish',
+        })
         return
     }
     askPickCard(state, general, `${ASK_KUQU}_pick`, '款曲',
@@ -578,15 +648,19 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ASK_KUQU}_pick`, ((state,
         }
     }
     const remain = ctx.lutan_zu_kuqu_remainItems ?? []
-    for (const it of remain) kuquApplyItem(state, target, it)
+    runKuquChain(state, {
+        ownerIndex: indexOfGeneral(state, general),
+        actorIndex: indexOfGeneral(state, target),
+        items: [...remain],
+        then: 'finish',
+    })
 }) as ResponseHandler)
 
-// 暗流：受到伤害后
+// 暗流：受到伤害后（无每回合次数限制）
 registerDamageAftershock('afterDamageAliveAsk', 31, ({ state, target, amount }) => {
     if (amount <= 0) return
     const owner = target
     if (!owner.alive || !hasSkill(owner, ANLIU)) return
-    if (owner.anliuTurn === state.turnSerial) return
     const x = Math.min(5, state.generals.filter(g => g.alive && g.hand.length === owner.hand.length).length)
     if (x <= 0) return
     const cands = state.generals
@@ -594,7 +668,6 @@ registerDamageAftershock('afterDamageAliveAsk', 31, ({ state, target, amount }) 
         .filter(({ g }) => g.alive && (g.hand.length > 0 || equipCardsOf(g).length > 0))
         .map(({ i }) => i)
     if (cands.length === 0) return
-    owner.anliuTurn = state.turnSerial
     // 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -605,6 +678,7 @@ registerDamageAftershock('afterDamageAliveAsk', 31, ({ state, target, amount }) 
             candidateIndices: cands,
             multi: true,
             maxPicks: Math.min(x, cands.length),
+            lutan_zu_anliu_x: x,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【暗流】`)
@@ -612,11 +686,14 @@ registerDamageAftershock('afterDamageAliveAsk', 31, ({ state, target, amount }) 
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ANLIU_TARGET, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') === 'decline') return
     const ctx = pendingCtx(pending)
     const maxPicks = Number(ctx.maxPicks ?? 0)
+    const x = Math.max(0, Number(ctx.lutan_zu_anliu_x ?? maxPicks))
+    if (x <= 0) return
     const picked = ((data.targetIndices ?? []) as number[]).filter((i, k, arr) => arr.indexOf(i) === k).slice(0, maxPicks)
-    if (picked.length === 0) return
-    askAnliuDiscardNext(state, general, picked, 0, maxPicks)
+    // 摸牌数按发动时的原始 X 结算，不因实际弃牌数减少
+    askAnliuDiscardNext(state, general, picked, 0, x)
 }) as ResponseHandler)
 
 /** 暗流：被选中的角色依次自己选一张牌弃置，全部弃完后暗流拥有者摸 X 张 */

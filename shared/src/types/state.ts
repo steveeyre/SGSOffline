@@ -405,6 +405,8 @@ export interface GameState {
     shensuReturnIndex?: number
     /** 蜕骨（闪司马懿）：本回合结束后由该下标角色执行额外回合 */
     tuiguExtraTurnIdx?: number
+    /** 诏图（曹芳）：本回合结束后由该下标角色执行手牌上限-2的额外回合 */
+    zhaotuExtraFor?: number
     /** 匡谏（闪陆抗）：当前回合角色下一张牌可额外指定的目标 */
     kuangjianExtraTargetIdx?: number
     /** 额外回合的技能来源（放权/博图等），仅用于日志 */
@@ -638,6 +640,8 @@ export interface NegateWindow {
     pibiSeats?: number[]
     /** 承启（族钟繇）：无懈窗口结束后要由该下标角色选择一名角色摸一张牌（承启②） */
     zhongyao_zu_chengqi_negate_drawOwner?: number
+    /** 龙魂（神赵云）：窗口内双♠转化后待结算的“弃当前回合角色一张牌”人工选牌 */
+    longhunDiscardPending?: Array<{ userIndex: number; targetIndex: number }>
     /** 论世（SP郭嘉）：本次窗口是普通锦囊即将对除使用者以外的目标生效（可用手牌当不可响应无懈） */
     lunshiEligible?: boolean
     /** 延时锦囊判定上下文：无懈结算后继续/跳过判定 */

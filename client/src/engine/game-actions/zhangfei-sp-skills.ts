@@ -18,6 +18,7 @@ import { askChooseTarget } from './damage'
 import { gainShadowCards, noteBaoheSlashDodged, clearBaoheCard } from './shadow-cards'
 import { registerSlashDodgedHook } from '../rule-hooks'
 import { handleSlashUse } from './card-play'
+import { askPickCard } from './skill-primitives'
 
 export const ZHANGFEI_SP_BAOHE = 'zhangfei_sp_baohe'
 export const ZHANGFEI_SP_XUSHI = 'zhangfei_sp_xushi'
@@ -25,6 +26,7 @@ export const SUNSHANGXIANG_XING_GUIJI = 'sunshangxiang_xing_guiji'
 export const SUNSHANGXIANG_XING_JIAOHAO = 'sunshangxiang_xing_jiaohao'
 
 const BAOHE_CONFIRM = 'zhangfei_sp_baohe_confirm'
+const BAOHE_PICK = 'zhangfei_sp_baohe_pick'
 const GUIJI_TARGET = 'sunshangxiang_xing_guiji_target'
 const GUIJI_BACK = 'sunshangxiang_xing_guiji_back'
 
@@ -84,17 +86,56 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BAOHE_CONFIRM, ((stat
         if (actor) resumeEnd(state, actor)
         return
     }
-    // 弃置两张牌（优先手牌，不足则含装备）
+    // 弃置哪两张牌由 SP张飞本人选择（手牌或装备），不再由引擎按手牌顺序自动弃
+    const pool = [
+        ...general.hand,
+        ...EQUIP_SLOT_ORDER.map(s => general.equip[s]).filter((c): c is Card => !!c),
+    ]
+    if (pool.length < 2) {
+        if (actor) resumeEnd(state, actor)
+        return
+    }
+    askPickCard(state, general, BAOHE_PICK, '暴喝', '选择弃置两张牌以发动【暴喝】', {
+        count: 2,
+        minCount: 2,
+        candidateCardIds: pool.map(c => c.id),
+        extra: {
+            zhangfei_sp_baohe_actor: ctx.zhangfei_sp_baohe_actor,
+            zhangfei_sp_baohe_targets: ctx.zhangfei_sp_baohe_targets,
+            zhangfei_sp_baohe_resumeActor: ctx.zhangfei_sp_baohe_resumeActor,
+        },
+    })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, BAOHE_PICK, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, ZHANGFEI_SP_BAOHE)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? [])]
+    if (ids.length !== 2) return { error: '请选择两张牌' }
+    const allowed = ctx.candidateCardIds ?? []
+    if (ids.some(id => !allowed.includes(id))) return { error: '请选择手牌或装备区里的牌' }
+    state.pendingResponseQueue.shift()
+    const actor = state.generals[ctx.zhangfei_sp_baohe_resumeActor ?? ctx.zhangfei_sp_baohe_actor ?? -1]
+    if (!general.alive) {
+        if (actor) resumeEnd(state, actor)
+        return
+    }
     const discarded: Card[] = []
-    for (let i = 0; i < 2; i++) {
-        const c = general.hand.shift()
-        if (c) { discarded.push(c); continue }
+    for (const id of ids) {
+        const hi = general.hand.findIndex(c => c.id === id)
+        if (hi >= 0) {
+            discarded.push(general.hand.splice(hi, 1)[0])
+            continue
+        }
         for (const slot of EQUIP_SLOT_ORDER) {
-            if (general.equip[slot]) { discarded.push(general.equip[slot]!); general.equip[slot] = undefined; break }
+            if (general.equip[slot]?.id === id) {
+                discarded.push(general.equip[slot]!)
+                general.equip[slot] = undefined
+                break
+            }
         }
     }
     state.discard.push(...discarded)
-    addLog(state, `【${getGeneralName(general)}】【暴喝】弃置${discarded.map(c => `【${c.name}】`).join('')}`)
+    addLog(state, `【${getGeneralName(general)}】【暴喝】弃置${discarded.map(c => `【${c.isShadow ? '影' : c.name}】`).join('')}`)
     const targets = (ctx.zhangfei_sp_baohe_targets ?? [])
         .map(i => state.generals[i])
         .filter((g): g is GeneralInstance => !!g && g.alive)
@@ -110,7 +151,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BAOHE_CONFIRM, ((stat
     handleSlashUse(state, general, virtualSlash, -1, targets, false)
     if (actor) resumeEnd(state, actor)
 }) as ResponseHandler)
-
 // 闪避响应后记录，供伤害结算读取
 registerSlashDodgedHook((state, _attacker, target, card) => {
     if (!card || !card.id.startsWith('baohe_slash_')) return
@@ -135,6 +175,7 @@ registerSkillHandler(ZHANGFEI_SP_XUSHI, (state, general, data) => {
         const target = state.generals[targetIndices[i]]
         if (!card) return { error: '所选牌不在手牌中' }
         if (!target || !target.alive || target === general) return { error: '请选择合法目标' }
+        if (new Set(targetIndices).size !== targetIndices.length) return { error: '每名角色至多获得一张牌' }
         if (new Set(cardIds).size !== cardIds.length) return { error: '不能重复选择同一张牌' }
         pairs.push({ card, target })
     }

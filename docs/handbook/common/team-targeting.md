@@ -3,7 +3,7 @@ schema: 3
 id: team-targeting
 title: 目标选择与队友协作
 status: auto-draft
-sourceHash: 0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c
+sourceHash: 42c8878a3b74346ade560722e29d4ff0126d79cea25acc52a02924b5790b462c
 ---
 
 # 通用操作逻辑：目标选择与队友协作
@@ -138,6 +138,7 @@ sourceHash: 0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c
 - [花鬘（huaman）](../generals/huaman.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄权（huangquan）](../generals/huangquan.md)
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
@@ -283,6 +284,7 @@ sourceHash: 0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c
 - [孙邵（sunshao）](../generals/sunshao.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [孙资刘放（sunziliufang）](../generals/sunziliufang.md)
+- [蹋顿（tadun）](../generals/tadun.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
@@ -362,6 +364,7 @@ sourceHash: 0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c
 - [徐妏（xuwen）](../generals/xuwen.md)
 - [徐馨（xuxin）](../generals/xuxin.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
@@ -373,6 +376,7 @@ sourceHash: 0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c
 - [阳球（yangqiu）](../generals/yangqiu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [杨仪（yangyi）](../generals/yangyi.md)

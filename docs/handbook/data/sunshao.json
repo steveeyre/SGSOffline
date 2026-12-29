@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "36310d7c189b872651705a09419bddbd29cfd7980ac4ab7ebd72a970b67a38a2",
+  "sourceHash": "076a12325865097353ed0782c00e9d24bb04a35bffdcddd1e436df020fb2b4ff",
   "group": {
     "id": "sunshao",
     "name": "孙邵",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fad10414957e2d79539542ff04d8704d23f4d4cbc51c74b1045228be00765ed1",
+      "sourceHash": "a9ec54fe6c40091c9dda40502631fdb3ddda8e52aef3b0b9b5566c7c9a51c1c4",
       "general": {
         "id": "sunshao",
         "name": "孙邵",
@@ -41,26 +41,26 @@
         {
           "id": "sunshao_bizheng",
           "name": "弼政",
-          "description": "摸牌阶段结束时，你可以令一名其他角色摸两张牌，然后你与其之中手牌数大于体力上限的角色弃置两张牌。",
-          "type": "passive",
-          "trigger": "on_draw_cards",
+          "description": "出牌阶段限一次，你可以令一名角色获得弃牌堆中的两张普通锦囊牌或装备牌",
+          "type": "active",
+          "trigger": "active",
           "commanderOnly": false,
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
-            "aiRefs": 2,
-            "checkRefs": 5,
-            "registered": false,
+            "implRefs": 9,
+            "aiRefs": 7,
+            "checkRefs": 4,
+            "registered": true,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/skill-asks.ts",
-                "count": 2
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 4
               },
               {
-                "file": "src/engine/turn-phase-flow.ts",
+                "file": "src/engine/game-actions/skill-asks.ts",
                 "count": 2
               },
               {
@@ -78,6 +78,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 5
+              },
+              {
                 "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
@@ -89,7 +93,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3.ts",
-                "count": 5
+                "count": 4
               }
             ]
           }
@@ -142,7 +146,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 9,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -165,7 +169,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-3.ts",
-            "count": 6
+            "count": 7
           }
         ]
       },
@@ -180,18 +184,18 @@
           "internalized": true
         },
         {
-          "id": "sunshao_bizheng-draw",
+          "id": "sunshao_bizheng-active",
           "category": "时机",
-          "text": "摸牌阶段与技能冲突：比较稳定摸牌与技能收益后再选。",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
           "skill": "弼政",
           "status": "internalized",
           "confidence": "template",
           "internalized": true
         },
         {
-          "id": "sunshao_bizheng-discard-cost",
-          "category": "代价",
-          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "id": "sunshao_bizheng-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
           "skill": "弼政",
           "status": "internalized",
           "confidence": "template",
@@ -207,7 +211,7 @@
           "internalized": true
         }
       ],
-      "reviewScore": 4,
+      "reviewScore": 6,
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
@@ -232,11 +236,11 @@
         {
           "id": "sunshao_bizheng",
           "name": "弼政",
-          "type": "passive",
-          "trigger": "on_draw_cards",
+          "type": "active",
+          "trigger": "active",
           "commanderOnly": false,
           "descriptions": [
-            "摸牌阶段结束时，你可以令一名其他角色摸两张牌，然后你与其之中手牌数大于体力上限的角色弃置两张牌。"
+            "出牌阶段限一次，你可以令一名角色获得弃牌堆中的两张普通锦囊牌或装备牌"
           ],
           "owners": [
             {
@@ -245,19 +249,19 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
-            "aiRefs": 2,
-            "checkRefs": 5,
-            "registered": false,
+            "implRefs": 9,
+            "aiRefs": 7,
+            "checkRefs": 4,
+            "registered": true,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/skill-asks.ts",
-                "count": 2
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 4
               },
               {
-                "file": "src/engine/turn-phase-flow.ts",
+                "file": "src/engine/game-actions/skill-asks.ts",
                 "count": 2
               },
               {
@@ -275,6 +279,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 5
+              },
+              {
                 "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
@@ -286,7 +294,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3.ts",
-                "count": 5
+                "count": 4
               }
             ]
           }
@@ -364,9 +372,9 @@
       ]
     },
     {
-      "id": "sunshao_bizheng-draw",
+      "id": "sunshao_bizheng-active",
       "category": "时机",
-      "text": "摸牌阶段与技能冲突：比较稳定摸牌与技能收益后再选。",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
       "skill": "弼政",
       "status": "internalized",
       "confidence": "template",
@@ -376,9 +384,9 @@
       ]
     },
     {
-      "id": "sunshao_bizheng-discard-cost",
-      "category": "代价",
-      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "id": "sunshao_bizheng-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
       "skill": "弼政",
       "status": "internalized",
       "confidence": "template",
@@ -400,7 +408,15 @@
       ]
     }
   ],
-  "advancedItems": [],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "发动时机",
+      "skill": "弼政",
+      "text": "「弼政」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    }
+  ],
   "guides": [
     {
       "title": "4399三国杀OL 四弼系列武将:孙邵攻略（站点：4399游戏吧）",
@@ -427,17 +443,16 @@
       "source": "https://my.4399.com/yxcqsj/ziliao/36837/"
     }
   ],
-  "reviewQuestions": [],
+  "reviewQuestions": [
+    "「弼政」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  ],
   "commonTopicIds": [
     "card-draw",
     "focus-fire",
-    "control-disrupt",
     "trick-usage",
-    "healing-survival",
-    "hand-management",
+    "equipment-range",
     "team-targeting",
     "action-ordering",
-    "endgame-lethal",
     "burst-tempo",
     "skill-activation"
   ],
@@ -450,7 +465,7 @@
       ]
     }
   ],
-  "reviewScore": 4,
+  "reviewScore": 6,
   "reviewReasons": [],
   "review": {
     "status": "auto-draft",

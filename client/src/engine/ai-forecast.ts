@@ -331,7 +331,12 @@ export function predictDuel(
     const ourRounds = Math.floor(ourSlashes / activeNeed)
     const maxUnknown = targetNeed * (ourRounds + 1) - 1 - known
     const winChance = atMostChance(guess.unknown, unknownRate, maxUnknown)
-    return { winChance, expectedDamage: winChance }
+    // 谋吕布无双②：本回合首次伤害且对方全程未出杀/闪时 +1。
+    // 决斗里目标若连第一张杀都拿不出（无杀概率 1 - atLeastOne('slash')），伤害期望要多 1 点。
+    const wushuangBonusPending = hasSkill(active, 'lvbu_mou_wushuang')
+        && active.wushuangBonusTurn !== state.turnSerial
+    const bonus = wushuangBonusPending ? Math.max(0, 1 - guess.atLeastOne('slash')) : 0
+    return { winChance, expectedDamage: winChance + bonus }
 }
 
 export interface AoePrediction {

@@ -24,9 +24,11 @@ import { hasSkill } from '../../src/engine/game-actions/base'
 
 // ── 四则运算 / 牌型工具 ──
 {
-    const hit = computableTargets([2, 3, 4], [2, 10, 24, 36])
-    check('集军：三张牌恰好各用一次凑出 2/10/24', hit.has(2) && hit.has(10) && hit.has(24) && !hit.has(36),
+    const hit = computableTargets([2, 3, 4], [10, 24, 36, 53])
+    check('集军：三张牌恰好各用一次凑出 10/24', hit.has(10) && hit.has(24) && !hit.has(36) && !hit.has(53),
         [...hit].join(','))
+    const hit53 = computableTargets([6, 7, 8, 9], [10, 24, 36, 53])
+    check('集军：四张牌可凑出 53', hit53.has(53), [...hit53].join(','))
     check('集军：每张牌必须恰好使用一次（5 和 5 不能凑出 5）',
         !hasComputableSubset([5, 5], 5, 2, 2) && hasComputableSubset([6, 2, 4], 2, 2, 3), '5,5 -> 5')
     const sf = [5, 6, 7, 8, 9].map((v, i) => card(`sf${i}`, BasicCardName.ATTACK, CardSuit.HEART, v))
@@ -69,10 +71,59 @@ import { hasSkill } from '../../src/engine/game-actions/base'
         card('jj-c', BasicCardName.ATTACK, CardSuit.DIAMOND, 4),
     ]
     const hpBefore = st.generals[0].hp
+    st.deck = Array.from({ length: 10 }, (_, i) => card(`jj-d${i}`, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
     const out = useCaseShuliangYansuan(st, zl, { cardIds: ['jj-a', 'jj-b', 'jj-c'] } as any)
-    check('集军：弃三张牌后摸等量牌并凑出 2/10 触发伤害', !(out && 'error' in out)
-        && zl.skillsUsedThisTurn.includes(SHU_ZHANGLIANG_JIJUN) && !!findPending(st, 'shu_zhangliang_jijun_damage'),
-        `${JSON.stringify(out)} | ${queue(st)} | hp ${hpBefore} -> ${st.generals[0].hp}`)
+    check('集军：弃三张牌后摸等量牌并凑出 10/24 触发摸牌与伤害', !(out && 'error' in out)
+        && zl.skillsUsedThisTurn.includes(SHU_ZHANGLIANG_JIJUN)
+        && zl.hand.length === 4 && !!findPending(st, 'shu_zhangliang_jijun_damage'),
+        `${JSON.stringify(out)} | hand ${zl.hand.length} | ${queue(st)} | hp ${hpBefore} -> ${st.generals[0].hp}`)
+}
+
+// ── 数张梁：集军（36 额外摸两张、53 伤害与四张上限） ──
+{
+    const st36 = buildMatch(['shu_zhangliang', 'liubei', 'sunquan'], ['caocao', 'zhenji', 'guojia'], 1405)
+    const zl36 = st36.generals[3]
+    st36.activeGeneralIndex = 3
+    st36.turnPhase = TurnPhase.ACTION
+    zl36.hand = [
+        card('jj36-a', BasicCardName.ATTACK, CardSuit.HEART, 1),
+        card('jj36-b', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+        card('jj36-c', BasicCardName.ATTACK, CardSuit.DIAMOND, 9),
+    ]
+    st36.deck = Array.from({ length: 10 }, (_, i) => card(`jj36-d${i}`, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
+    const out36 = useCaseShuliangYansuan(st36, zl36, { cardIds: ['jj36-a', 'jj36-b', 'jj36-c'] } as any)
+    check('集军：凑出 36 额外摸两张牌',
+        !(out36 && 'error' in out36) && zl36.hand.length === 5 && !findPending(st36, 'shu_zhangliang_jijun_damage'),
+        `${JSON.stringify(out36)} | hand ${zl36.hand.length} | ${queue(st36)}`)
+
+    const st53 = buildMatch(['shu_zhangliang', 'liubei', 'sunquan'], ['caocao', 'zhenji', 'guojia'], 1406)
+    const zl53 = st53.generals[3]
+    st53.activeGeneralIndex = 3
+    st53.turnPhase = TurnPhase.ACTION
+    zl53.hand = [
+        card('jj53-a', BasicCardName.ATTACK, CardSuit.HEART, 6),
+        card('jj53-b', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('jj53-c', BasicCardName.ATTACK, CardSuit.DIAMOND, 8),
+        card('jj53-d', BasicCardName.ATTACK, CardSuit.CLUB, 9),
+    ]
+    const out53 = useCaseShuliangYansuan(st53, zl53, { cardIds: ['jj53-a', 'jj53-b', 'jj53-c', 'jj53-d'] } as any)
+    const ask53 = findPending(st53, 'shu_zhangliang_jijun_damage')
+    const ctx53 = ask53 ? (ask53.context as any) : undefined
+    check('集军：弃四张可触发 24（1伤害）与 53（2伤害），目标不含自己',
+        !(out53 && 'error' in out53) && !!ask53
+        && ctx53?.shu_zhangliang_jijun_step === 1
+        && JSON.stringify(ctx53?.shu_zhangliang_jijun_remaining) === '[2]'
+        && !(ctx53?.candidateIndices ?? []).includes(3),
+        `${JSON.stringify(out53)} | ${JSON.stringify(ctx53)}`)
+
+    const st5 = buildMatch(['shu_zhangliang', 'liubei', 'sunquan'], ['caocao', 'zhenji', 'guojia'], 1407)
+    const zl5 = st5.generals[3]
+    st5.activeGeneralIndex = 3
+    st5.turnPhase = TurnPhase.ACTION
+    zl5.hand = [1, 2, 3, 4, 5].map(v => card(`jj5-${v}`, BasicCardName.ATTACK, CardSuit.HEART, v))
+    const out5 = useCaseShuliangYansuan(st5, zl5, { cardIds: zl5.hand.map(c => c.id) } as any)
+    check('集军：弃置五张牌被拒绝',
+        !!out5 && 'error' in out5 && out5.error.includes('至多弃置四张牌'), JSON.stringify(out5))
 }
 
 // ── 数曹冲：称象 ──

@@ -3,7 +3,7 @@ schema: 3
 id: equipment-range
 title: 装备与距离
 status: auto-draft
-sourceHash: 0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd
+sourceHash: 60ddf45f7f45577e3e92dd42a48520eda03dde159f5f9f808b48e4bdada0ef0b
 ---
 
 # 通用操作逻辑：装备与距离
@@ -38,7 +38,6 @@ sourceHash: 0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd
 - [数曹冲（caochong_shu）](../generals/caochong_shu.md)
 - [曹纯（caochun）](../generals/caochun.md)
 - [谋曹仁（caoren_mou）](../generals/caoren_mou.md)
-- [SP曹仁（caoren_sp）](../generals/caoren_sp.md)
 - [曹性（caoxing）](../generals/caoxing.md)
 - [界曹休（caoxiu_jie）](../generals/caoxiu_jie.md)
 - [曹婴（caoying）](../generals/caoying.md)
@@ -73,7 +72,7 @@ sourceHash: 0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd
 - [界韩浩史涣（hanhaoshihuan）](../generals/hanhaoshihuan.md)
 - [势贺齐（heqi_shi）](../generals/heqi_shi.md)
 - [花鬘（huaman）](../generals/huaman.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
@@ -137,6 +136,7 @@ sourceHash: 0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd
 - [志孙权（sunquan_zhi）](../generals/sunquan_zhi.md)
 - [孙尚香 / 界孙尚香（sunshangxiang）](../generals/sunshangxiang&sunshangxiang_jie.md)
 - [星孙尚香（sunshangxiang_xing）](../generals/sunshangxiang_xing.md)
+- [孙邵（sunshao）](../generals/sunshao.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
@@ -171,6 +171,7 @@ sourceHash: 0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd
 - [界荀彧（xunyu）](../generals/xunyu.md)
 - [许攸（xuyou）](../generals/xuyou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [族杨赐（yangci_zu）](../generals/yangci_zu.md)

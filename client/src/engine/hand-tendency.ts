@@ -491,8 +491,8 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { other: 1.15 },
     },
     {
-        // 苦肉：失去体力换牌，桃的价值上升
-        skills: ['huanggai_kurou'],
+        // 苦肉 / ☆诈降：失去体力换牌，桃的价值上升
+        skills: ['huanggai_kurou', 'huanggai_jiangji_zhaxiang'],
         weight: { peach: 1.15 },
     },
     {
@@ -785,7 +785,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
         // 图射（刘焉）：手里**没有基本牌**时使用非装备牌才摸牌 —— 留基本牌等于关掉自己的引擎；
         // 立牧再靠判定区的牌解除距离与次数限制
         skills: ['liuyan_tuyi', 'liuyan_limu'],
-        weight: { slash: 0.9, dodge: 0.9, peach: 0.95 },
+        weight: { slash: 0.9, dodge: 0.9, peach: 0.95, diamond: 1.15, other: 1.08 },
     },
     {
         // 合击（吴景）：别人结算完【决斗】或红【杀】后，他可追加一张无距离与次数限制的【杀】——

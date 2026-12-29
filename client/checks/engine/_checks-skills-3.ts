@@ -2143,55 +2143,71 @@ console.log('[吕范 / 孙邵 / 吾彦]')
 }
 
 {
-    // 弼政（孙邵）：摸牌阶段结束时令一名其他角色摸两张，超上限者弃两张
+    // 弼政（孙邵）：出牌阶段限一次，令一名角色获得弃牌堆中的两张普通锦囊牌或装备牌
     const s = build(['sunshao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1210)
     const ss = s.generals[3]
+    const bzTargetG = s.generals[4]
     s.turnSerial = 410
     s.activeGeneralIndex = 3
     s.activePlayerFaction = Faction.WARM
-    s.turnPhase = TurnPhase.DRAW
+    s.turnPhase = TurnPhase.ACTION
     s.pendingResponseQueue = []
-    ss.hand = Array.from({ length: 4 }, (_, i) => card('bz' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
-    s.generals[4].hand = []
-    s.deck = Array.from({ length: 6 }, (_, i) => card('bz-d' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
-    finishJudgePhaseAndContinue(s, ss, false, false)
-    check('弼政：摸牌阶段结束时询问', !!findPending(s, 'sunshao_bizheng') && ss.hand.length === 6, queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    const bzTarget = findPending(s, 'sunshao_bizheng')
-    const bzCands = (pendingCtx(bzTarget).candidateIndices ?? []) as number[]
-    check('弼政：选择一名其他角色',
-        bzTarget?.type === ResponseType.SKILL_CHOOSE_TARGET && bzCands.length === 5 && !bzCands.includes(3),
+    ss.hand = []
+    bzTargetG.hand = []
+    const bzTrick = card('bzd-trick', TrickCardName.DUEL, CardSuit.SPADE, 7, CardCategory.TRICK, { trickType: 'instant' })
+    const bzEquip = card('bzd-equip', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 1, CardCategory.EQUIPMENT)
+    const bzBasic = card('bzd-basic', BasicCardName.PEACH, CardSuit.HEART, 3)
+    const bzDelay = card('bzd-delay', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6, CardCategory.TRICK, { trickType: 'delayed' })
+    s.discard = [bzTrick, bzEquip, bzBasic, bzDelay]
+    const bzUse = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunshao_bizheng', targetIndices: [4] } as any)
+    check('弼政：出牌阶段可发动，进入弃牌堆选两张牌的询问',
+        !(bzUse as any)?.error && !!findPending(s, 'sunshao_bizheng_pick'), (bzUse as any)?.error ?? queue(s))
+    const bzPick = findPending(s, 'sunshao_bizheng_pick')
+    const bzCands = (pendingCtx(bzPick ?? ({} as any)).candidateCardIds ?? []) as string[]
+    check('弼政：候选只包含弃牌堆中的普通锦囊牌与装备牌',
+        bzCands.includes('bzd-trick') && bzCands.includes('bzd-equip')
+        && !bzCands.includes('bzd-basic') && !bzCands.includes('bzd-delay'),
         bzCands)
-    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
-    check('弼政：目标摸两张', s.generals[4].hand.length === 2, s.generals[4].hand.length)
-    const bzDiscard = findPending(s, 'sunshao_bizheng_discard')
-    check('弼政：手牌超过体力上限者弃两张',
-        bzDiscard?.type === ResponseType.SKILL_PICK_CARD
-        && bzDiscard.targetGeneralIndex === 3
-        && pendingCtx(bzDiscard).count === 2,
-        queue(s))
-    const ssHandBefore = ss.hand.length
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ss.hand.slice(0, 2).map((c: any) => c.id) } as any)
-    check('弼政：弃牌后进入出牌阶段',
-        ss.hand.length === ssHandBefore - 2 && String(s.turnPhase) === TurnPhase.ACTION
-        && !findPending(s, 'sunshao_bizheng_discard'),
-        `${ssHandBefore}->${ss.hand.length}/${s.turnPhase}/${queue(s)}`)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['bzd-trick', 'bzd-equip'] } as any)
+    check('弼政：目标获得选中的两张牌并从弃牌堆移出',
+        bzTargetG.hand.map((c: any) => c.id).sort().join(',') === 'bzd-equip,bzd-trick'
+        && !s.discard.some((c: any) => c.id === 'bzd-trick' || c.id === 'bzd-equip')
+        && !findPending(s, 'sunshao_bizheng_pick'),
+        `hand=${bzTargetG.hand.map((c: any) => c.id)} discard=${s.discard.map((c: any) => c.id)}`)
+    const bzAgain = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunshao_bizheng', targetIndices: [4] } as any)
+    check('弼政：出牌阶段限一次', !!(bzAgain as any)?.error, (bzAgain as any)?.error)
 }
 
 {
-    // 弼政：放弃发动直接进入出牌阶段
+    // 弼政：弃牌堆中的普通锦囊牌或装备牌不足两张时不能发动
     const s = build(['sunshao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1211)
     const ss = s.generals[3]
     s.turnSerial = 411
     s.activeGeneralIndex = 3
     s.activePlayerFaction = Faction.WARM
+    s.turnPhase = TurnPhase.ACTION
+    s.pendingResponseQueue = []
+    s.discard = [card('bn-e', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 1, CardCategory.EQUIPMENT),
+        card('bn-b', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    const bnRes = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunshao_bizheng', targetIndices: [4] } as any)
+    check('弼政：弃牌堆不足两张普通锦囊牌或装备牌时拒绝发动',
+        !!(bnRes as any)?.error && !findPending(s, 'sunshao_bizheng_pick'),
+        (bnRes as any)?.error ?? queue(s))
+}
+
+{
+    // 弼政（孙邵）：摸牌阶段不再触发旧版被动询问
+    const s = build(['sunshao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1212)
+    const ss = s.generals[3]
+    s.turnSerial = 412
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
     s.turnPhase = TurnPhase.DRAW
     s.pendingResponseQueue = []
-    ss.hand = [card('bn1', BasicCardName.PEACH, CardSuit.HEART, 3)]
-    s.deck = [card('bn-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2), card('bn-d2', BasicCardName.DODGE, CardSuit.CLUB, 3)]
+    ss.hand = []
+    s.deck = [card('nm-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2), card('nm-d2', BasicCardName.DODGE, CardSuit.CLUB, 3)]
     finishJudgePhaseAndContinue(s, ss, false, false)
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
-    check('弼政：放弃后进入出牌阶段',
+    check('弼政：摸牌阶段结束时不再询问旧版被动效果',
         !findPending(s, 'sunshao_bizheng') && String(s.turnPhase) === TurnPhase.ACTION,
         `${s.turnPhase}/${queue(s)}`)
 }
@@ -2419,28 +2435,29 @@ console.log('[吕范 / 孙邵 / 吾彦 AI]')
 }
 
 {
-    // AI 弼政：给手牌最少的队友摸两张后进入出牌阶段
+    // AI 弼政：从弃牌堆挑选两张牌交给目标
     const s = build(['huatuo', 'sunquan', 'zhenji'], ['sunshao', 'guojia', 'caocao'], 1231)
-    const ss = s.generals[0]
-    s.turnSerial = 431
-    s.activeGeneralIndex = 0
-    s.activePlayerFaction = Faction.COOL
-    s.turnPhase = TurnPhase.DRAW
-    s.pendingResponseQueue = []
-    ss.hand = [card('aib1', BasicCardName.PEACH, CardSuit.HEART, 3), card('aib2', BasicCardName.PEACH, CardSuit.HEART, 4)]
-    s.generals[1].hand = []
-    s.generals[2].hand = [card('aib3', BasicCardName.DODGE, CardSuit.CLUB, 5), card('aib4', BasicCardName.DODGE, CardSuit.CLUB, 6)]
-    s.deck = Array.from({ length: 4 }, (_, i) => card('aib-d' + i, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
+    const bzRecipient = s.generals[1]
+    s.discard = [
+        card('aib-t1', TrickCardName.DUEL, CardSuit.SPADE, 7, CardCategory.TRICK, { trickType: 'instant' }),
+        card('aib-e1', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 1, CardCategory.EQUIPMENT),
+        card('aib-b1', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    bzRecipient.hand = []
     s.pendingResponseQueue = [{
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0,
-        context: { skillId: 'sunshao_bizheng', skillName: '弼政', skipAction: false },
+        type: ResponseType.SKILL_PICK_CARD, targetGeneralIndex: 0,
+        context: {
+            skillId: 'sunshao_bizheng_pick', skillName: '弼政',
+            count: 2, exactCount: true,
+            candidateCardIds: ['aib-t1', 'aib-e1'],
+            sunshao_bizheng_targetIndex: 1,
+        },
     }]
     aiRespond(s, AI_PLAYER_ID)
-    aiRespond(s, AI_PLAYER_ID)
-    check('AI 弼政：给手牌最少的队友摸两张并进入出牌阶段',
-        s.generals[1].hand.length === 2 && !findPending(s, 'sunshao_bizheng')
-        && String(s.turnPhase) === TurnPhase.ACTION,
-        `${s.generals[1].hand.length}/${s.turnPhase}/${queue(s)}`)
+    check('AI 弼政：自动从弃牌堆选两张牌交给目标',
+        bzRecipient.hand.length === 2 && !findPending(s, 'sunshao_bizheng_pick')
+        && !s.discard.some(c => c.id === 'aib-t1' || c.id === 'aib-e1'),
+        `${bzRecipient.hand.map(c => c.id)}/${s.discard.map(c => c.id)}/${queue(s)}`)
 }
 
 {

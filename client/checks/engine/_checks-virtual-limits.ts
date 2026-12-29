@@ -6,7 +6,7 @@
  * 照常计入次数上限（出牌阶段一张【杀】、每回合一张【酒】）。
  */
 import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
-import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { chooseBingjiCard } from '../../src/engine/game-actions/skill-asks-branches'
 import { performChengqiUse } from '../../src/engine/game-actions/skill-resolve'
@@ -50,22 +50,26 @@ console.log('[虚拟牌次数口径：点名目标 ⇒ 无距离、不计次数�
 }
 
 {
-    // 伪溃（SP曹仁）：原文「你视为对其使用一张不计入次数限制的【杀】，且你本回合计算与其的距离视为1」
-    // 点名了目标 ⇒ 距离视为 1（等同无距离限制）+ 不计次数
+    // 伪溃（SP曹仁）：失去 1 点体力并观看目标手牌，获得其中一张，然后视为对其使用一张不计次数【杀】
     const s = build(['caoren_sp', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1402)
     s.turnPhase = TurnPhase.ACTION
     s.turnSerial = 1
     s.activeGeneralIndex = ME
     s.generals[ME].hand = []
-    s.generals[FOE].hand = [card('wk-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.generals[FOE].hand = [
+        card('wk-dodge', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('wk-atk', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+    ]
     const before = s.attackUsedThisTurn
-    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'caoren_weikui', targetIndices: [FOE] } as any)
-    const log = s.log.map((l: any) => l.text).join('\n')
-    const far = getAttackRange(s.generals[ME], s.generals[FOE], s.generals)
-    check('伪溃：计算与目标的距离视为 1（隔 3 个座位也打得到）',
-        far.distance === 1 && far.inRange && !log.includes('距离太远'), `${far.distance}/${far.inRange}`)
-    check('伪溃：目标收到【闪】的询问（表示【杀】已进入结算）',
-        s.pendingResponseQueue.some((q: any) => q.type === ResponseType.DODGE), log)
+    const wkUse = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'caoren_weikui', targetIndices: [FOE] } as any)
+    check('伪溃：发动后先进入获得目标手牌的询问',
+        !(wkUse && 'error' in wkUse) && !!findPending(s, 'caoren_weikui_pick'), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['wk-atk'] } as any)
+    check('伪溃：获得目标的一张手牌', s.generals[ME].hand.some(c => c.id === 'wk-atk')
+        && !s.generals[FOE].hand.some(c => c.id === 'wk-atk'),
+        s.generals[ME].hand.map(c => c.id))
+    check('伪溃：随后视为使用【杀】，目标收到【闪】的询问',
+        s.pendingResponseQueue.some((q: any) => q.type === ResponseType.DODGE), queue(s))
     check('伪溃：这张【杀】不计入出杀次数', s.attackUsedThisTurn === before,
         `${before} -> ${s.attackUsedThisTurn}`)
 }

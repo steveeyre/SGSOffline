@@ -4,7 +4,8 @@
  *
  * 口径说明（写入条款表）：
  * - 祈禳获得牌堆中的锦囊时由系统从牌堆中检索一张锦囊牌（牌堆顺序不可见时按牌堆顶顺序取第一张）。
- * - 羽化观看牌堆顶 X 张牌后，将其中任意数量置顶其余置底；引擎按「全部置顶」自动结算，保留观看日志。
+ * - 羽化观看牌堆顶 X 张牌后，进入 `SKILL_GUANXING_ARRANGE(mode='yuhua')` 人工排列窗口：
+ *   任意数量置顶、其余置底；不改变观看牌数（X 为手牌类别数）。
  * - 连战额外结算一次通过再次执行同牌效果近似；伤害次数按同一张牌的伤害结算次数累计。
  * - 骁决重铸限制记录在角色上，完整“只能使用/打出重铸牌”约束在后续回合由引擎约束。
  */
@@ -161,8 +162,18 @@ export function maybeZhugeguoYuhuaEnd(state: GameState, general: GeneralInstance
     const viewed = state.deck.splice(0, Math.min(x, state.deck.length))
     if (viewed.length === 0) return
     addLog(state, `【${getGeneralName(general)}】【羽化】观看牌堆顶的${viewed.length}张牌`)
-    // 全部置顶（保持原顺序）；其余为空
-    state.deck.unshift(...viewed)
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_GUANXING_ARRANGE,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: ZHUGEGUO_YUHUA, skillName: '羽化',
+            mode: 'yuhua',
+            description: `羽化：将观看的${viewed.length}张牌任意数量置于牌堆顶，其余置于牌堆底`,
+            guanxingCards: viewed,
+            guanxingTopLabel: '置于牌堆顶',
+            guanxingBottomLabel: '置于牌堆底',
+        },
+    })
 }
 
 // ═════════════════════════════════════════════════════════════
@@ -635,13 +646,7 @@ export function maybeFozongActionStart(state: GameState, general: GeneralInstanc
     if (general.zerongFozongPhaseKey === phaseKey) return false
     general.zerongFozongPhaseKey = phaseKey
     const x = general.hand.length - 7
-    if (x <= 0) {
-        if ((general.zerongFozongCards?.length ?? 0) >= 7) {
-            pushFozongOthers(state, general)
-            return true
-        }
-        return false
-    }
+    if (x <= 0) return false
     const ids = general.hand.map(c => c.id)
     askPickCard(state, general, ASK_FOZONG_PLACE, '佛宗',
         `将${x}张手牌置于武将牌上（手牌数减7）`, {

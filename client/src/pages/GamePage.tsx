@@ -27,7 +27,7 @@ import { ConfirmDialog, type ConfirmRequest } from '../components/ConfirmDialog'
 import { getAttackRange, getHandLimit } from '../engine/game-state'
 import { logReviewId } from '../engine/match-log'
 import { clearReviewQueue, copyText, getReviewQueue, pruneReviewQueue, pushReviewId } from '../engine/review'
-import { cardNameOf, isSlashName, suitSymbol, valueName } from '../engine/card-utils'
+import { cardNameOf, isSlashName, longnuConvertedSlash, suitSymbol, valueName } from '../engine/card-utils'
 import { getGeneralById } from '../engine/generals'
 import { buildLocalBugReportMarkdown, exitLocalMatch, getCoachSuggestions, getLocalPace, getLocalSeed, getLocalState, getPoolStats, getRogueBattleStatus, isLocalMatchActive, rematchLocalMatch, type CoachSuggestion, type PoolStats } from '../engine/local-dispatch'
 import { cardUseInfo, usableCardIds } from '../engine/legal-actions'
@@ -48,7 +48,7 @@ import { noteRender } from '../perf/render-count'
 import { ACTIVE_SKILLS_FOR, acquiredSkillDefs, panelSkillDefsOf, rennengSkillDefsFor, huangtianSkillDefsFor } from './game/skill-buttons'
 import { respondPromptAllowed } from './game/respond-prompt'
 import {
-    arrangeHandCards, discardNeedOf, equipSelectFilterOf, fireAttackDiscardSuitOf, handCardMetricsOf, handConvertibleFilterOf,
+    arrangeHandCards, discardNeedOf, equipSelectFilterOf, fireAttackDiscardSuitOf, handCardConversionOf, handCardMetricsOf, handConvertibleFilterOf,
     handSelectionLimitOf, nextHandSortMode, type HandSortMode,
 } from './game/selectors'
 import { ArrangePanel } from './game/panels/arrange-panel'
@@ -585,6 +585,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 只认 selectors.ts 里登记的真转化技，不再按技能描述里的「视为」二字粗判
     // （管辂【稽疑】是拼点凑牌，并没有转化手牌，曾让满血【桃】误标「转化」）
     const convertibleCardFilter = handConvertibleFilterOf(activeSkillDefs.map((s) => s.id))
+    // 牌面转化标注（参照三国杀OL）：龙怒/禁酒/剑道/完杀等当前生效的转化，以及可经主动技转化出的目标牌名。
+    // 查看队友手牌时不套用「我」的主动技按钮，避免把别人的牌误标成我能转化。
+    const handCardConversion = (card: Card) => handCardConversionOf({
+        card,
+        general: displayGeneral,
+        activeSkillDefs: isViewingMyGeneral ? activeSkillDefs : [],
+        activeSkillId: isViewingMyGeneral ? activeSkillId : null,
+        turnGeneral: activeGeneralIndex !== displayGeneralIdx ? activeGeneral : null,
+    })
     // 火攻弃牌阶段：与展示牌不同花色的手牌按“不可用手牌”置灰
     const fireAttackDiscardSuit = fireAttackDiscardSuitOf(pendingResponse, myPendingResponse)
     const handCardVisual = (card: Card): 'usable' | 'unusable' | 'convertible' | undefined => {
@@ -872,9 +881,16 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 检查当前选中的牌是否为AOE（斗地主/欢乐成双座次固定，不需要选结算方向）
     const selectedCard = displayGeneral?.hand?.find(c => c.id === selectedCardIds[0])
+    // 龙怒（神刘备）锁定转化后的有效牌：红色手牌当火【杀】、锦囊牌当雷【杀】，
+    // 目标、距离、次数与拖拽提示都按转化后的牌计算，不能退回装备/桃/AOE 原用途。
+    const effectiveCardNameFor = (card: Card | undefined): string | undefined => {
+        if (!card) return undefined
+        const converted = activeGeneral ? longnuConvertedSlash(activeGeneral as any, card) : undefined
+        return String(converted?.name ?? card.name)
+    }
     // 技能发动中选中的牌（仁德要给出的牌、制衡要弃的牌等）不是“要使用”，不问 AOE 结算方向
     const isAoeCard = !isDdz && !activeSkillId && !!selectedCard
-        && ['barbarians', 'arrows', 'peach_garden', 'harvest'].includes(selectedCard.name)
+        && ['barbarians', 'arrows', 'peach_garden', 'harvest'].includes(effectiveCardNameFor(selectedCard) ?? '')
 
     // 缮垣（张特）：手牌中装备牌最多时，使用基本/普通锦囊牌可指定攻击范围内所有角色为目标
     const shanyuanEquipMostOn = (g: GeneralClientView | GeneralInstance | null | undefined): boolean => {
@@ -916,13 +932,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 只有一名敌人时优先锁敌人（给自己人上杀几乎没有意义），否则只在只有一个合法目标时选中
     const autoTargetIndexFor = (card: Card | undefined): number | null => {
         if (!card || !activeGeneral) return null
-        const isSlash = isSlashName(String(card.name))
-        const isNearTrick = card.name === TrickCardName.STEAL || card.name === TrickCardName.SUPPLY_SHORTAGE
+        const effectiveName = effectiveCardNameFor(card) ?? String(card.name)
+        const isSlash = isSlashName(effectiveName)
+        const isNearTrick = effectiveName === TrickCardName.STEAL || effectiveName === TrickCardName.SUPPLY_SHORTAGE
         if (!isSlash && !isNearTrick) return null
+        const longnuNoRange = !!activeGeneral && !!(activeGeneral as any).longnuFirePhase
         const candidates = generals
             .map((_, i) => i)
             .filter(i => !!generals[i]?.alive && i !== activeGeneralIndex && canTargetWithSelectedCard(i))
-            .filter(i => !isSlash
+            .filter(i => !isSlash || longnuNoRange
                 || getAttackRange(activeGeneral, generals[i], generals).inRange)
         const foes = candidates.filter(i => generals[i].faction !== myFaction)
         if (foes.length === 1) return foes[0]
@@ -938,9 +956,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (!selectedCard || !activeGeneral) return false
         const target = generals[idx]
         if (!target || !target.alive || idx === activeGeneralIndex) return false
-        const isSlash = isSlashName(String(selectedCard.name))
-        if (isSlash) return !getAttackRange(activeGeneral, target, generals).inRange
-        if (selectedCard.name === TrickCardName.STEAL || selectedCard.name === TrickCardName.SUPPLY_SHORTAGE) {
+        const effectiveName = effectiveCardNameFor(selectedCard) ?? String(selectedCard.name)
+        const isSlash = isSlashName(effectiveName)
+        if (isSlash) {
+            if (!!(activeGeneral as any).longnuFirePhase) return false
+            return !getAttackRange(activeGeneral, target, generals).inRange
+        }
+        if (effectiveName === TrickCardName.STEAL || effectiveName === TrickCardName.SUPPLY_SHORTAGE) {
             return !canTargetWithSelectedCard(idx)
         }
         return false
@@ -949,11 +971,12 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     /** 引擎口径的「唯一合法目标」：只对单目标牌生效，选中牌即锁上目标，但仍需点「出牌」 */
     const soleLegalTargetFor = (card: Card | undefined): number | null => {
         if (!card || !activeGeneral || displayGeneral !== activeGeneral) return null
+        const effectiveName = effectiveCardNameFor(card) ?? String(card.name)
         // 群体锦囊没有目标可选；借刀杀人（两段目标）/铁索（1-2 人）都不算「唯一目标」
-        if (isAoeCardName(card.name)) return null
-        if (card.name === TrickCardName.BORROW_SWORD || card.name === TrickCardName.IRON_CHAIN) return null
+        if (isAoeCardName(effectiveName)) return null
+        if (effectiveName === TrickCardName.BORROW_SWORD || effectiveName === TrickCardName.IRON_CHAIN) return null
         // 只有【杀】可能因武器/技能合法指定多人；其余牌的 targets 由引擎给出，唯一即锁
-        const isSlash = isSlashName(String(card.name))
+        const isSlash = isSlashName(effectiveName)
         if (isSlash && maxTargetsForCard(card) > 1) return null
         if (!isSlash && maxTargetsForCard(card) > 1) return null
         const state = getLocalState()
@@ -972,15 +995,25 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     /** 某张牌最多可指定的目标数：杀受武器/技能加成，其余单目标牌固定 1 */
     function maxTargetsForCard(card: Card | undefined): number {
         if (!card) return Infinity
-        // 调虎离山与铁索连环一样最多指定 2 名角色
-        if (card.name === TrickCardName.DIAOHU_LISHAN) return 2
-        if (card.name === TrickCardName.IRON_CHAIN) return Infinity
-        const isSlash = isSlashName(String(card.name))
+        const effectiveName = effectiveCardNameFor(card) ?? String(card.name)
+        const isSlash = isSlashName(effectiveName)
+        const luanzhanMarks = displayGeneral && generalHasSkillMaybe(displayGeneral, 'tadun_luanzhan')
+            ? Math.max(0, Number(displayGeneral.luanzhanMarks) || 0) : 0
+        const isBlackSuit = card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
+        const isOrdinaryTrick = card.category === CardCategory.TRICK
+            && effectiveName !== TrickCardName.SUPPLY_SHORTAGE
+            && effectiveName !== TrickCardName.OVERINDULGENCE
+        const luanzhanExtra = isBlackSuit && isOrdinaryTrick ? luanzhanMarks : 0
         if (!isSlash) {
+            // 调虎离山与铁索连环一样最多指定 2 名角色；乱战可按标记数追加目标
+            if (card.name === TrickCardName.DIAOHU_LISHAN) return 2 + (isBlackSuit ? luanzhanMarks : 0)
+            if (card.name === TrickCardName.IRON_CHAIN) {
+                return luanzhanExtra > 0 ? 2 + luanzhanExtra : Infinity
+            }
             if (SINGLE_TARGET_CARD_NAMES.includes(card.name as string)) {
                 if (displayGeneral && shanyuanEquipMostOn(displayGeneral)
                     && card.category !== CardCategory.EQUIPMENT) return Infinity
-                return 1
+                return 1 + luanzhanExtra
             }
             return Infinity
         }
@@ -997,12 +1030,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (cardOwnerHasSkill('dingfeng_duanbing')) max = Math.max(max, 2)
         if (cardOwnerHasSkill('chengpu_lihuo')
             && card.nature === 'fire') max = Math.max(max, 2)
-        return max + (displayGeneral.extraSlashTargets ?? 0)
+        return max + (displayGeneral.extraSlashTargets ?? 0) + luanzhanMarks
     }
     // 【杀】在方天画戟/短兵/神击/疠火/天义等加成下可指定多个目标，其余单目标牌始终只有一个
     const selectedCardMaxTargets = maxTargetsForCard(selectedCard)
     // 单目标牌再点一名角色时替换原目标，而不是追加
-    const singleTargetCardSelected = !!selectedCard && SINGLE_TARGET_CARD_NAMES.includes(selectedCard.name as string)
+    const singleTargetCardSelected = !!selectedCard
+        && SINGLE_TARGET_CARD_NAMES.includes(effectiveCardNameFor(selectedCard) ?? String(selectedCard.name))
         && selectedCardMaxTargets <= 1
     // 技能发动询问中先选目标（如突袭）：由引擎在询问上声明 targetSelectOnActivate
     const activationCtx = myPendingResponse && pendingResponse?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
@@ -1042,8 +1076,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             toggleTargetSelection(i)
             return
         }
-        // 群体锦囊目标由引擎内部展开，不通过点选添加
-        if (selectedCard && isAoeCardName(selectedCard.name)) return
+        // 群体锦囊目标由引擎内部展开，不通过点选添加（龙怒转化后的牌按转化牌名判断）
+        if (selectedCard && isAoeCardName(effectiveCardNameFor(selectedCard) ?? String(selectedCard.name))) return
         if (!canTargetWithSelectedCard(i)) {
             if (selectedCard?.name === TrickCardName.DIAOHU_LISHAN) {
                 const tv = generals[i] as any
@@ -1335,7 +1369,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         const rect = source.getBoundingClientRect()
         // 分屏（欢乐成双）里两副牌桌各有一套 .general-panel / .hand-area，查询必须锁在当前这桌
         const scope: HTMLElement = source.closest('.game-page') ?? document.body
-        const aoe = !!info && isAoeCardName(card.name)
+        const aoe = !!info && isAoeCardName(effectiveCardNameFor(card) ?? String(card.name))
         const mode: 'play' | 'aoe' | 'discard' | 'reorder' = discardMode ? 'discard' : info ? (aoe ? 'aoe' : 'play') : 'reorder'
         // 群体锦囊没有逐个点选的目标，但可以让所有存活者一起亮起来
         const aliveIdx = generals.map((g, i) => (g.alive ? i : -1)).filter((i) => i >= 0)
@@ -2193,6 +2227,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     selectedIds={selectedCardIds}
                     dimmed={handCardDimmed}
                     cardVisual={handCardVisual}
+                    cardConversion={handCardConversion}
+                    suitLocked={fireAttackDiscardSuit !== undefined}
                     handLimit={viewHandLimit}
                     discardNeed={isDiscardPhase && isMyTurn ? discardNeed : 0}
                     discardStage={isDiscardPhase && isMyTurn && discardNeed > 0}

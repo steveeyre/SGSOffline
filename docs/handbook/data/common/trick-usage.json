@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "69f6bd90f2a7b6467070a394882d688a85bacfffa8ab85cbc2718b80ee0c80c7",
+  "sourceHash": "81957776599d29e339e7947de81651a755b3683c7b9f2bfb81c14e1362c7d1a8",
   "id": "trick-usage",
   "title": "锦囊使用",
   "summary": "锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。",
@@ -463,6 +463,11 @@
       "file": "sunshao"
     },
     {
+      "id": "tadun",
+      "name": "蹋顿",
+      "file": "tadun"
+    },
+    {
       "id": "tianchou",
       "name": "田畴",
       "file": "tianchou"
@@ -648,6 +653,11 @@
       "file": "xuyou_sp"
     },
     {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
+    },
+    {
       "id": "yanfuren_sp",
       "name": "SP严夫人",
       "file": "yanfuren_sp"
@@ -661,6 +671,11 @@
       "id": "yangfeng_mou",
       "name": "谋杨奉",
       "file": "yangfeng_mou"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
     },
     {
       "id": "yangyi",
@@ -928,6 +943,7 @@
     "sunluyu_sp",
     "sunqian",
     "sunshao",
+    "tadun",
     "tianchou",
     "tianfeng",
     "wangbi",
@@ -965,9 +981,11 @@
     "xushu",
     "xuwen",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren_sp",
     "yangbiao_zu",
     "yangfeng_mou",
+    "yangxiu",
     "yangyi",
     "yanliang_xing",
     "yanliangwenchou_jie",

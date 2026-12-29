@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23",
+  "sourceHash": "1a545d2fce6c884b0f2cae48c064b8df3f36132b58b324123e4351fdf0c59ffe",
   "id": "direct-damage",
   "title": "直伤",
   "summary": "技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。",
@@ -403,9 +403,9 @@
       "file": "huangfusong"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan",
@@ -908,6 +908,11 @@
       "file": "sunyi"
     },
     {
+      "id": "tadun",
+      "name": "蹋顿",
+      "file": "tadun"
+    },
+    {
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
@@ -1203,6 +1208,11 @@
       "file": "xuyou_sp"
     },
     {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
+    },
+    {
       "id": "yanfuren_sp",
       "name": "SP严夫人",
       "file": "yanfuren_sp"
@@ -1236,6 +1246,11 @@
       "id": "yangwan_mou",
       "name": "谋杨婉",
       "file": "yangwan_mou"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
     },
     {
       "id": "yangyan",
@@ -1706,7 +1721,7 @@
     "huaman",
     "huangchengyan",
     "huangfusong",
-    "huanggai",
+    "huanggai_jie",
     "huangquan",
     "huangyueying_mou",
     "huangzhong_jie",
@@ -1807,6 +1822,7 @@
     "sunliang_jie",
     "sunxiu_jie",
     "sunyi",
+    "tadun",
     "taishici_sp",
     "taoqian",
     "tianchou",
@@ -1866,6 +1882,7 @@
     "xushu",
     "xuxin",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren_sp",
     "yangbiao_zu",
     "yangfeng",
@@ -1873,6 +1890,7 @@
     "yanghuiyu",
     "yangwan",
     "yangwan_mou",
+    "yangxiu",
     "yangyan",
     "yangyi",
     "yangzhong_zu",

@@ -13,11 +13,11 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CardCategory, CardSuit, EquipSlot, ResponseType } from 'sgsoffline-shared'
+import { CardCategory, CardSuit, EquipSlot, ResponseType, type GeneralClientView } from 'sgsoffline-shared'
 import { card, check, finishChecks } from '../harness'
 import { readGamePageCss } from './_page-css'
 import {
-    arrangeHandCards, equipSelectFilterOf, fireAttackDiscardSuitOf, handCardMetricsOf, handConvertibleFilterOf,
+    arrangeHandCards, equipSelectFilterOf, fireAttackDiscardSuitOf, handCardConversionOf, handCardMetricsOf, handConvertibleFilterOf,
     handSelectionLimitOf, nextHandSortMode,
 } from '../../src/pages/game/selectors'
 
@@ -105,7 +105,7 @@ check(
 
 const anyEquipActiveSkills = [
     'diaochan_lijian', 'diaochan_jie_lihun', 'sunquan_zhiheng', 'sunquan_jing_zhiheng',
-    'simayi_shen_zhiheng', 'huanggai_kurou', 'huanggai_jie_kurou', 'jushou_jie_jianying',
+    'simayi_shen_zhiheng', 'huanggai_kurou', 'jushou_jie_jianying',
     'equip_zhangba_spear', 'guyong_shenxing', 'guyong_jie_shenxing', 'sunshangxiang_jie_jieyin',
     'chenqun_pindi', 'chendeng_zhouxuan', 'chengji_tousui', 'guanyu_jie_yijue', 'handang_gongqi',
     'huanjie_jianli', 'huatuo_sp_miehai', 'jiangqin_shangyi', 'liufeng_qinling', 'liuzhang_mou_renshan',
@@ -540,6 +540,14 @@ check(
             && /fireAttackDiscardSuit !== undefined && card\.suit !== fireAttackDiscardSuit\) return 'unusable'/.test(gamePageSrc)
             && /if \(card && card\.suit !== fireAttackDiscardSuit\) return/.test(gamePageSrc),
         '火攻弃牌阶段没有把不同花色手牌置灰')
+    const handAreaSrc = read('pages', 'game', 'hand-area.tsx')
+    const polishCss = read('pages', 'game', 'game-page', '08-polish.css')
+    check('火攻弃牌异花色手牌明显置灰：挂 suit-locked 并用强灰度样式，不是普通轻压暗',
+        gamePageSrc.includes('suitLocked={fireAttackDiscardSuit !== undefined}')
+            && handAreaSrc.includes("suitLocked ? ' suit-locked' : ''")
+            && polishCss.includes('.hand-cards.suit-locked .playing-card.card-visual-unusable')
+            && /\.hand-cards\.suit-locked \.playing-card\.card-visual-unusable:not\(\.selected\)[\s\S]*?grayscale\(0\.92\)/.test(polishCss),
+        '火攻异花色手牌没有明显置灰（或仍沿用普通 unusable 的轻微压暗）')
     const fireAttackDockSrc = read('pages', 'game', 'dock', 'respond', 'respond-fire-attack-show.tsx')
     check('火攻弃牌阶段不展示多余提示文案，按钮只有“弃牌造成伤害”“取消”',
         !fireAttackDockSrc.includes('没有与展示牌同花色的手牌')
@@ -585,6 +593,88 @@ check(
         '断粮不把黑色锦囊牌当可转化牌',
         !!duanliang && duanliang(slash) && duanliang(weapon) && !duanliang(blackTrick),
         '断粮应是「黑色非锦囊牌」'
+    )
+}
+
+// ── 手牌转化牌面标注：当前生效的锁定转化 / 激活转化技 / 可转化提示 ────────
+{
+    const g = (id: string, extra: Record<string, unknown> = {}) =>
+        ({ generalId: id, hp: 3, maxHp: 4, alive: true, hand: [], ...extra } as unknown as GeneralClientView)
+    const heartDodge = card('cv-hd', 'dodge', CardSuit.HEART, 7, CardCategory.BASIC)
+    const spadeDodge = card('cv-sd', 'dodge', CardSuit.SPADE, 8, CardCategory.BASIC)
+    const peachHeart = card('cv-ph', 'peach', CardSuit.HEART, 9, CardCategory.BASIC)
+    const wineDiamond = card('cv-wd', 'wine', CardSuit.DIAMOND, 9, CardCategory.BASIC)
+    const spadeTrick = card('cv-st', 'dismantlement', CardSuit.SPADE, 3, CardCategory.TRICK)
+    const diamondTrick2 = card('cv-dt2', 'dismantlement', CardSuit.DIAMOND, 4, CardCategory.TRICK)
+    const negate = card('cv-ng', 'negate', CardSuit.SPADE, 11, CardCategory.TRICK)
+    const barbarians = card('cv-ba', 'barbarians', CardSuit.CLUB, 7, CardCategory.TRICK)
+
+    const liubeiYang = g('liubei_shen', { longnuFirePhase: true, longnuThunderPhase: false })
+    const longnuFire = handCardConversionOf({ card: heartDodge, general: liubeiYang })
+    check(
+        '神刘备【龙怒】阳：红色手牌在牌面标为火杀（来源龙怒，已生效）',
+        longnuFire?.name === '火杀' && longnuFire?.skillName === '龙怒' && longnuFire?.inEffect === true,
+        `龙怒阳红牌标注错：${JSON.stringify(longnuFire)}`
+    )
+    check(
+        '【龙怒】阳不误标桃 / 酒 / 装备牌',
+        handCardConversionOf({ card: peachHeart, general: liubeiYang }) === undefined
+            && handCardConversionOf({ card: wineDiamond, general: liubeiYang }) === undefined
+            && handCardConversionOf({ card: weapon, general: liubeiYang }) === undefined,
+        '龙怒阳把桃/酒/装备也标成了火杀'
+    )
+    const liubeiYin = g('liubei_shen', { longnuFirePhase: false, longnuThunderPhase: true })
+    const longnuThunder = handCardConversionOf({ card: spadeTrick, general: liubeiYin })
+    check(
+        '神刘备【龙怒】阴：锦囊牌标为雷杀，【无懈可击】仍按原牌',
+        longnuThunder?.name === '雷杀' && longnuThunder?.skillName === '龙怒'
+            && handCardConversionOf({ card: negate, general: liubeiYin }) === undefined,
+        `龙怒阴标注错：${JSON.stringify(longnuThunder)}`
+    )
+    const jinjiu = handCardConversionOf({ card: wineDiamond, general: g('gaoshun_jie') })
+    check(
+        '界高顺【禁酒】：【酒】标为杀',
+        jinjiu?.name === '杀' && jinjiu?.skillName === '禁酒' && jinjiu?.inEffect === true,
+        `禁酒标注错：${JSON.stringify(jinjiu)}`
+    )
+    const jiandao = handCardConversionOf({ card: barbarians, general: g('wangyue') })
+    check(
+        '王越【剑道】：伤害类普通锦囊标为决斗，【决斗】本身不再改',
+        jiandao?.name === '决斗' && jiandao?.skillName === '剑道'
+            && handCardConversionOf({ card: card('cv-duel', 'duel', CardSuit.SPADE, 1, CardCategory.TRICK), general: g('wangyue') }) === undefined,
+        `剑道标注错：${JSON.stringify(jiandao)}`
+    )
+    const wansha = handCardConversionOf({ card: heartDodge, general: g('guanyu'), turnGeneral: g('jiaxu_sp') })
+    check(
+        'SP贾诩【完杀】回合：他人的红色基本牌标为杀',
+        wansha?.name === '杀' && wansha?.skillName === '完杀' && wansha?.inEffect === true,
+        `完杀标注错：${JSON.stringify(wansha)}`
+    )
+
+    const wushengDefs = [{ id: 'guanyu_wusheng', name: '武圣' }]
+    const wushengPending = handCardConversionOf({ card: heartDodge, general: g('guanyu'), activeSkillDefs: wushengDefs })
+    const wushengActive = handCardConversionOf({ card: heartDodge, general: g('guanyu'), activeSkillDefs: wushengDefs, activeSkillId: 'guanyu_wusheng' })
+    check(
+        '主动转化技（武圣）：未点开标「可转化」，点开后标「已生效」，目标名均为杀',
+        wushengPending?.name === '杀' && wushengPending?.skillName === '武圣' && wushengPending?.inEffect === false
+            && wushengActive?.name === '杀' && wushengActive?.inEffect === true,
+        `武圣标注错：${JSON.stringify({ wushengPending, wushengActive })}`
+    )
+    const qixi = handCardConversionOf({ card: slash, general: g('ganning'), activeSkillDefs: [{ id: 'ganning_qixi', name: '奇袭' }] })
+    const guose = handCardConversionOf({ card: diamondTrick2, general: g('daqiao'), activeSkillDefs: [{ id: 'daqiao_guose', name: '国色' }] })
+    check(
+        '奇袭目标名过河拆桥（只黑牌） / 国色目标名乐不思蜀（只♦牌）',
+        qixi?.name === '过河拆桥' && qixi?.inEffect === false
+            && guose?.name === '乐不思蜀' && guose?.inEffect === false
+            && handCardConversionOf({ card: heartDodge, general: g('ganning'), activeSkillDefs: [{ id: 'ganning_qixi', name: '奇袭' }] }) === undefined,
+        `奇袭/国色标注错：${JSON.stringify({ qixi, guose })}`
+    )
+    const longhunHeart = handCardConversionOf({ card: heartDodge, general: g('zhaoyun_shen'), activeSkillDefs: [{ id: 'zhaoyun_shen_longhun', name: '龙魂' }] })
+    const longhunSpade = handCardConversionOf({ card: spadeDodge, general: g('zhaoyun_shen'), activeSkillDefs: [{ id: 'zhaoyun_shen_longhun', name: '龙魂' }] })
+    check(
+        '神赵云【龙魂】按花色给出目标名（♥→桃、♠→无懈可击）',
+        longhunHeart?.name === '桃' && longhunSpade?.name === '无懈可击',
+        `龙魂标注错：${JSON.stringify({ longhunHeart, longhunSpade })}`
     )
 }
 
@@ -663,12 +753,11 @@ check(
         ['engine/game-actions/xuhuang-sp-skills.ts', 'watchHandCards: target.hand.map'],
         ['engine/game-actions/zhugeliang-sp-skills.ts', 'watchHandCards: target.hand.map'],
         ['engine/game-actions/skill-asks.ts', 'watchHandCards: owner.hand.map'],
-        ['engine/game-actions/skill-response.ts', 'watchHandCards: targetGeneral.hand.map'],
-        ['engine/game-actions/menghuo-mou-skills.ts', 'watchHandCards: target.hand.map'],
+                ['engine/game-actions/menghuo-mou-skills.ts', 'watchHandCards: target.hand.map'],
         ['engine/game-actions/menghuo-mou-skills.ts', 'watchHandCards: (target?.hand ?? []).map'],
     ]
     const missingWatch = watchEngine.filter(([file, snippet]) => !read(file).includes(snippet))
-    check('清正/强识/诳城/魄袭/攻心/长驱/醉锋/馈珠/击虚都下发观看手牌数据',
+    check('清正/强识/诳城/魄袭/攻心/长驱/醉锋/击虚都下发观看手牌数据',
         missingWatch.length === 0, `缺少下发：${missingWatch.map(([f, s]) => `${f} :: ${s}`).join('；')}`)
 }
 

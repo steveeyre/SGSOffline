@@ -28,5 +28,25 @@ export const GENERAL_ART_FALLBACK: Readonly<Record<string, string>> = {
     shixie: 'zhangjiao',
     /** 谋庞统：暂无专属原画，先借界庞统原画（补图后改回自己的 id 并删掉此行） */
     pangtong_mou: 'pangtong_jie',
+    /** 傅肜：暂无专属原画，先借关羽原画（补图后改回自己的 id 并删掉此行） */
+    furong: 'guanyu',
+    /** 刘宏 / 张宝 / 夏侯霸：暂无专属原画，先借已有原画（补图后改回自己的 id 并删掉对应行） */
+    liuhong: 'liubei',
+    zhangbao: 'zhangjiao',
+    xiahouba: 'xiahouyuan',
+    /** 祖逖 / 卢植：暂无专属原画，先借已有原画（补图后改回自己的 id 并删掉对应行） */
+    zuti: 'zhangfei',
+    luzhi_lu: 'luzhi',
+    xiahouhui: 'zhenji',
+    guohuai_sp: 'guohuai_jie',
+    hanfu: 'liubei',
+    yanjun: 'luxun_sp',
+    luxun: 'luxun_jie',
+    zhouyu_shan: 'zhouyu_shan',
+    dongyun_xing: 'dongyun_xing',
+    huangzhong_xing: 'huangzhong_xing',
+    zhangrang_mou: 'zhangrang_mou',
+    duanwei: 'duanwei',
+    zhangchunhua_sp: 'zhangchunhua_sp',
 }
 

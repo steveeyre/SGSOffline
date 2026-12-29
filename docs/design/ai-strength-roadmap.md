@@ -96,6 +96,22 @@
 - 搜索/评估类改动必须同时报「改写率」与「成对胜率」：改写率涨而胜率不动 = 评估有偏在放大噪声。
 - **开关必须先登记证据**：新增一个默认关闭的 `ExperimentName`，要么在 30 天内出现在 `checks/` 或 `scripts/` 的某次开/关里（= 真在做 A/B），要么进 `src/engine/ai-experiment-graduation.ts` 的 `UNEXERCISED_EXPERIMENTS` 待删清单。两者都不做，`_ai-experiments-check` 会直接红——这条是用来防「开关越堆越多、一半从没被打开过」的。
 
+## 9. 教师-学生（特权信息蒸馏）
+
+思路：让搜索「看得到牌堆与对方手牌」的老师先出策略，再让只拿公开信息的学生逼近老师；两边都跑前瞻搜索（不是模仿规则首选）。
+
+- **教师开关** `teacher_vision`（默认关闭，`ai-variant.ts`）：打开后 `determinizeUnknown` 直接返回，搜索的采样世界就是真实世界（牌堆顺序与敌方暗牌原样），于是 `PlayTrace.search.details` 的 `median` / `score` 就是老师对每个候选的 Q。
+- **动作内隐藏不放宽**：拆/顺等「从背面手牌里挑一张」的候选仍由 `knownHand` 的公开明牌生成，教师也只能盲选；教师学不到、学生也拿不到的信息不进训练。
+- **学生侧只吃公开量**：局面向量 `valueFeatures` 必须对「同一批未知牌在牌堆与敌方手牌之间怎么分」保持不变（`_teacher-checks.ts` 守护）。牌堆密度两维改读 `ai-memory.poolView` 的未知牌池，不再直接数 `state.deck` 的牌面。
+- **采集**：`npm run teacher:trace -- --from=<seed> --count=<n>`（`checks/engine/_teacher-trace.ts`，完整搜索档，单局耗时与 `selfplay:review` 同量级）。每条出牌决策落一行 `TeacherDecision`（`ai-teacher.ts`）：公开 `prior` + 候选 `median/score` + 老师首选与分差。分差 < `TEACHER_MIN_MARGIN` 视为平局，不产标签。
+- **价值蒸馏**：`npm run teacher:fit`（`checks/engine/_teacher-fit.ts`）。每行取老师估值 `qBest`（候选有限 `median` 的最大值，叶分），先在训练局上做 Platt 校准 `p = sigmoid(a + b·qBest/LEAF_SCALE)`，再以 `p` 为软标签训练 `ai-value.ts` 的 34 维线性模型；同一批行同初值再训一个整局胜负对照模型。`--traces=` 可逗号分隔多个批次目录，按种子去重。门禁：train ≥ 400 行、holdout ≥ 200 行，软标签模型 holdout log-loss 相对现值与胜负对照都改善 ≥ 2% 才打印候选权重（不自动改 `VALUE_WEIGHTS`）。`--min-train/--min-holdout` 只用于冒烟，覆盖阈值时结论标为不作数。
+  - **已实测结论（未过门）**：老师 Q 校准后对真实胜负的 log-loss 明显好于常数基线（约 0.51 vs 0.65），但仍弱于直接用整局胜负拟合的公开特征模型与现值（约 0.41 / 0.49）；用它当软标签训出的权重在 holdout 上反而更差。原因：Q 是叶评估量纲（终局 ±10000 尖峰 + 叶分结构偏置），绝对校准差；老师的价值在**同一局面下候选的相对排序**，不在局面绝对估值。价值软标签路线到此为止，不重开这条。
+  - **动作偏好蒸馏为什么没有开工（数据否定）**：34 局 918 行出牌决策里，老师首选（`score` 最大）与规则首选（`prior` 最大）**915 行一致（99.7%）**，仅 3 行分叉；`chosenKey ≠ teacherKey` 只有 7 行。原因是结构性的：`macroScore = prior + clamp(median / 10, ±20)`，而候选 `median` 与 `prior` 的排序 Spearman 均值 **−0.64**（叶评估对出牌/耗牌有偏），`argmax(median) ≠ argmax(prior)` 有 180/901 行，却被 ±20 夹紧与 `MACRO_MARGIN=8` 挡住翻不动最终选择。老师首选 ≈ 规则首选，直接学「老师选哪个动作」的监督信号近乎为零，这条路线不成立。
+  - 采集建议：单局长游戏（>700 步）在完整搜索档可能卡几十分钟，批量采集加 `--max-steps=700`。
+- **前提检验：老师是否真的更强（成对 A/B）**。补丁 `{"experiments":{"teacher_vision":true}}`，`_audit.ts --swing` 完整搜索档，种子 4500–4507、每种子两臂（补丁在暖 / 在冷各一局），共 16 局（`client/.batch/arena-tv/`，分片合并脚本 `.batch/merge-tv-swing.ts`）。`exp:teacher_vision` 命中 5434 次（`determinizeUnknown` 里 `noteExperiment('teacher_vision')` 补记命中，否则开关补丁会被判成「未命中 / inconclusive」）。结果：8 个种子的胜者全是暖方，两臂 8 胜 8 负、成对胜率 50%（暖方全胜时配对设计没有分辨力），**分叉率 0/8 = 0%**；仅 3/8 局步数被改写（4501 193↔163、4503 236↔239、4505 175↔191）。按第 4 节纪律分叉率 <5% 不铺大样本。结论：问题不在「学生拿不到老师的信息」，而是**老师自己也不比学生强**——特权的牌堆 / 暗牌视野改变不了搜索结果，这条路的前提不成立。
+- **策略蒸馏**：`teacherTarget`（分差 ≥ `TEACHER_MIN_MARGIN`）已就绪，但学生信息集对应多个隐藏状态，单次真实隐藏状态下的老师 Q 有偏；标签应为「同一公开局面下多个隐藏状态的平均老师 Q」，信念平均尚未开工。在上面两条负结论前提下（老师不更强、老师首选≈规则首选）不建议继续投入。
+- **验收**：价值权重先过 `teacher:fit` 的 holdout 门，再过竞技场成对 A/B；看胜率，不看「与老师一致率」。
+
 ---
 
 ## 相关文档

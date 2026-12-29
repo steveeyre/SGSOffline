@@ -13,6 +13,7 @@ import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
 import { BasicCardName, CardCategory } from 'sgsoffline-shared'
 import type { GameState, PendingResponse } from 'sgsoffline-shared'
 import { getCentralCards } from '../game-actions/base'
+import { zhaoyunMouLongdanOutput } from '../game-actions/zhaoyun-mou-skills'
 
 /** 求桃（PEACH_SAVE_ASK）：挑付款人、方法与牌，返回应记入 trace 的候选 key */
 export function respondPeachSave(
@@ -46,6 +47,8 @@ export function respondPeachSave(
             || knowsSkill(asker, 'wangmingshan_zu_shengmo')
             || knowsSkill(asker, 'pengyang_xiaofan')
             || zhenyuReady(state, asker)
+            || (knowsSkill(asker, 'zhaoyun_mou_longdan')
+                && zhaoyunMouLongdanOutput(asker).includes(String(BasicCardName.PEACH)))
         )
         if (dying?.alive && dyingIndex !== targetIndex && attacker?.alive
             && attacker.faction === dying.faction && attackerIndex !== dyingIndex

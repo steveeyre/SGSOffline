@@ -3,7 +3,7 @@ schema: 3
 id: card-draw
 title: 补牌
 status: auto-draft
-sourceHash: 16d1c3bd63d4ce2dedf2c2e9b8b9813b835c71c250ab9c369db0a2d5e60426d2
+sourceHash: a2500b2a7f36ffbf8c8eadf7192e65248edc615d483e6de95ccc48f03f9069bf
 ---
 
 # 通用操作逻辑：补牌
@@ -137,7 +137,7 @@ sourceHash: 16d1c3bd63d4ce2dedf2c2e9b8b9813b835c71c250ab9c369db0a2d5e60426d2
 - [何晏（heyan）](../generals/heyan.md)
 - [花鬘（huaman）](../generals/huaman.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄权（huangquan）](../generals/huangquan.md)
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
@@ -366,6 +366,7 @@ sourceHash: 16d1c3bd63d4ce2dedf2c2e9b8b9813b835c71c250ab9c369db0a2d5e60426d2
 - [羊徽瑜（yanghuiyu）](../generals/yanghuiyu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [杨仪（yangyi）](../generals/yangyi.md)

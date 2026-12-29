@@ -26,6 +26,7 @@ import { RespondSkillPickCardMachaoMouTieqiGainBlock } from './respond-skill-pic
 import { RespondSkillPickCardZhangsongQiangshiBlock } from './respond-skill-pick-card-zhangsong-qiangshi'
 import { RespondSkillPickCardZhangliaoMouDengfengPickBlock } from './respond-skill-pick-card-zhangliao-mou-dengfeng-pick'
 import { RespondSkillPickCardZhujunShanFendiPickBlock } from './respond-skill-pick-card-zhujun-shan-fendi-pick'
+import { RespondSkillPickCardLonghunDiscardBlock } from './respond-skill-pick-card-longhun-discard'
 import { RespondSkillPickCardOtherBlock } from './respond-skill-pick-card-other'
 import { RespondSkillPindianBlock } from './respond-skill-pindian'
 import { RespondSkillQianxiPickBlock } from './respond-skill-qianxi-pick'
@@ -80,6 +81,7 @@ export const RESPOND_BLOCKS = [
     RespondSkillPickCardZhangsongQiangshiBlock, // 原 3580 行
     RespondSkillPickCardZhangliaoMouDengfengPickBlock, // 原 3602 行
     RespondSkillPickCardZhujunShanFendiPickBlock, // 原 3640 行
+    RespondSkillPickCardLonghunDiscardBlock,
     RespondSkillPindianBlock,
     RespondSkillPickCardOtherBlock, // 原 3689 行
     RespondSkillQianxiPickBlock, // 原 3746 行

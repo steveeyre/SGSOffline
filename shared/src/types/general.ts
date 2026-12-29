@@ -546,6 +546,8 @@ export interface GeneralBrawlMarks {
     shixiRecords?: { suit: string; name: string }[]
     /** 坚白（族陆郁生）：本回合已发动过的牌的类别 */
     jianbaiUsedCategories?: string[]
+    /** 坚白：已发动类别按哪个回合记账（跨回合自动清空） */
+    jianbaiUsedTurn?: number
     /** 坚白：本回合是否发动过 */
     jianbaiTriggeredTurn?: number
     /** 坚白：本回合每张牌被保留的次数（牌 id → 次数） */
@@ -607,8 +609,8 @@ export interface GeneralBrawlMarks {
     bifaCards?: Card[]
     /** 笔伐（陈琳）：放置者座位下标 */
     bifaSourceIndex?: number
-    /** 颂词（陈琳）：已对其发动过颂词的座位（按阶段重置） */
-    songciUsedSeats?: number[]
+    /** 颂词（陈琳）：本阶段已发动过的选项（draw=摸牌项 / discard=弃牌项，按阶段重置） */
+    songciUsedOptions?: string[]
     /** 颂词（陈琳）：上述记录所属的阶段键 */
     songciPhaseKey?: string
 
@@ -990,8 +992,10 @@ export interface GeneralBrawlMarks {
     /** 烬灭（承许攸）：本阶段已发动过的阶段键 */
     jinmiePhaseKey?: string
 
-    /** 烈弓（界黄忠）：本回合【杀】对其伤害+1的目标下标 */
+    /** 烈弓（界黄忠）：旧单目标字段（保留兼容读取，新逻辑用列表） */
     liegongBonusTarget?: number
+    /** 烈弓（界黄忠）：本回合【杀】对其伤害+1的目标下标列表（多目标【杀】逐目标记录） */
+    liegongBonusTargets?: number[]
 
     /** 利驭（界吕布）：本次【杀】的伤害来源与目标 */
     liyuTurn?: number
@@ -1123,6 +1127,8 @@ export interface GeneralBrawlMarks {
 
     /** 本回合手牌上限的增减（极奢） */
     handLimitDelta?: number
+    /** 诏图（曹芳）：目标下次回合开始时手牌上限-2（仅该额外回合） */
+    zhaotuPenaltyPending?: boolean
     /**
      * 永久手牌上限加值：不随回合开始清零。
      * 只给文本里没写期限的「你的手牌上限+1」（精策②）这类技能用。
@@ -1426,6 +1432,10 @@ export interface GeneralBrawlMarks {
     zhangliangFangtongEndKey?: string
     /** 调虎离山：不计入距离和座次、不能使用牌、不能成为任何牌的目标，直到当前回合结束（下回合开始时清除） */
     diaohuShadow?: boolean
+    /** 诈降（界黄盖）②：本回合使用的牌数（记录所属回合） */
+    huanggaiZhaxiangTurn?: number
+    /** 诈降（界黄盖）②：本回合已使用的牌数（用于判定前 X 张牌） */
+    huanggaiZhaxiangUsed?: number
     /** 壮誓（势魏延）①：本阶段还剩几张牌可以「无距离限制且不可被响应」 */
     zhuangshiNoRange?: number
     /** 壮誓②：本阶段还剩几张牌可以「不计入次数」 */
@@ -1480,9 +1490,8 @@ export interface GeneralBrawlMarks {
     /** 巧变（张郃-竞）：本回合被跳过的阶段 */
     skippedPhasesThisTurn?: string[]
 
-    /** 谏征（秦宓）：本回合已发动过的回合序号 */
+    /** 已废弃（谏征现无每回合限一次）：保留字段仅兼容 .batch 历史快照的类型检查 */
     jianzhengTurn?: number
-
     /** 慷忾（曹昂）：本次【杀】的用牌者与目标 */
     kangkaiSlashTurn?: number
 
@@ -1533,6 +1542,8 @@ export interface GeneralBrawlMarks {
 
     /** 龙魂（神赵云）：两张红色牌转化的伤害/回复 +1（结算一次） */
     longhunBonus?: boolean
+    /** 龙魂：两张红色牌转化出的那张【杀】的牌 id（加伤只属于这张杀，不泄漏给下一张杀、且对其所有目标生效） */
+    longhunSlashCardId?: string
 
     // ── 谋典韦 ──
     /** 狂战：本阶段已发动的阶段键 */
@@ -1645,6 +1656,7 @@ export interface GeneralBrawlMarks {
     mingjieExtraIndex?: number
     /** 平讨（闪孙坚）：本回合下一张【杀】可多指定的目标数 */
     pingtaoExtraTargets?: number
+    pingtaoTurn?: number
     /** 绝烈（闪孙坚）：伤害+1 对应的【杀】id */
     juelieBonusCardId?: string
     /** 绝烈（闪孙坚）：因【杀】杀死角色的回合序号 */
@@ -1706,6 +1718,8 @@ export interface GeneralBrawlMarks {
     liuliMarkTurn?: number
     /** 无双（谋吕布）：本回合已触发伤害+1 的回合序号 */
     wushuangBonusTurn?: number
+    /** 谋吕布·无双②：目标已对哪张【杀】/【决斗】使用或打出过【闪】/【杀】（该牌不再加伤） */
+    wushuangRespondedKey?: string
     /** 利驭（谋吕布）：造成伤害后待结算的【杀】id */
     liyuSlashId?: string
     /** 利驭（谋吕布）：伤害来源下标与可获得的牌数 */
@@ -1734,6 +1748,7 @@ export interface GeneralBrawlMarks {
     /** 周旋（陈登）：记录的目标下标与牌名/类别 */
     zhouxuanTargetIndex?: number
     zhouxuanRecord?: string
+    zhouxuanPendingCards?: Card[]
     /** 丰积（陈登）：上个回合结束时的整数手牌数 */
     fengjiHandCount?: number
     /** 猝袭（神张辽）：本回合已发动过的回合序号 */
@@ -1967,6 +1982,9 @@ export interface GeneralBrawlMarks {
     dingpinSpTurn?: number
     /** 定品（SP陈群）：本回合判定为黑色、不能再对其发动的角色下标 */
     dingpinSpBlocked?: number[]
+    /** 定品（SP陈群）：本回合因弃置进入弃牌堆的牌类别（含装备）与所属回合 */
+    dingpinSpLostCategories?: string[]
+    dingpinSpLostTurn?: number
 
     // ── 势陈群 · 定品 / 法恩 ──
     /** 定品（势陈群）：本轮已发动的轮次序号 */
@@ -2047,6 +2065,8 @@ export interface GeneralBrawlMarks {
     pojunGiveCount?: number
     /** 破军（徐盛）：本阶段已发动的阶段标识（出牌阶段限一次） */
     pojunPhaseKey?: string
+    /** 破军（徐盛）：回合结束的还牌选牌询问已挂起 */
+    pojunReturnPending?: boolean
 
     // ── 星甘宁 · 锦帆 ──
     /**
@@ -2252,6 +2272,8 @@ export interface GeneralBrawlMarks {
     fuyaoYang?: boolean
     /** 扶摇：本阶段已用过的单目标普通锦囊名 */
     fuyaoUsedTurn?: string[]
+    /** 扶摇：上次重置「本阶段已用锦囊」的阶段键（文本为「本阶段」而非本回合） */
+    fuyaoPhaseKey?: string
     /** 扶摇：本回合已发动 */
     fuyaoTurn?: number
     /** 忠允（卫瓘）：体力/手牌变化项本回合已发动 */
@@ -2274,8 +2296,10 @@ export interface GeneralBrawlMarks {
     chizhangTurn?: number
     /** 断鞅（黄祖）：本回合已发动 */
     duanyangTurn?: number
-    /** 断鞅：本阶段待使用的【杀】牌 id 列表 */
+    /** 断鞅：本阶段待使用的【杀】牌 id 列表（旧字段，保留兼容读取） */
     duanyangPendingIds?: string[]
+    /** 断鞅：物理移出并暂存在武将牌上的【杀】实体牌 */
+    duanyangCards?: Card[]
     /** 讨州（谋诸葛瑾）：失效至该轮（roundSerial 基准） */
     taozhouUntilRound?: number
     /** 讨州：下 X 次受到的伤害 +1 */
@@ -3190,6 +3214,149 @@ export interface GeneralCommonMarks {
 
     /** 散文：本回合发动过的回合序号 */
     wangcanSanwenTurn?: number
+
+    // ── 蹋顿（乱战） ──
+    /** 乱战（蹋顿）：持有的“乱战”标记数 */
+    luanzhanMarks?: number
+
+    // ── 杨修（鸡肋）/ 严白虎（雉盗） ──
+    /** 鸡肋（杨修）：此处声明的牌类别手牌暂时不能使用、打出、弃置 */
+    jileiCategory?: CardCategory
+    /** 雉盗（严白虎）：本出牌阶段已触发过的阶段键 */
+    yanbaihuZhidaoPhase?: string
+
+    // ── 诸葛诞（功獒 / 举义 / 威重） ──
+    /** 功獒（诸葛诞）：已经因首次进入濒死触发过功獒的其他角色下标 */
+    zhugedanGongaoSeats?: number[]
+
+    // ── 傅肜（益烈 / 断拒） ──
+    /** 益烈（傅肜）：当前等待结算的虚拟【杀】id */
+    futongYilieSlashId?: string
+    /** 断拒（傅肜）：本回合已发动过的回合序号 */
+    futongDuanjuTurn?: number
+
+    // ── 谋黄盖（烈计 / 趋舟） ──
+    /** 烈计（谋黄盖）：当前手牌伤害牌加成的回合序号 */
+    huanggaiMouLiejiTurn?: number
+    /** 烈计：手牌牌 id -> 本回合造成的伤害加成（可叠加） */
+    huanggaiMouLiejiBonus?: Record<string, number>
+    /** 趋舟（谋黄盖）：本阶段已发动过的阶段键 */
+    huanggaiMouQuzhouPhaseKey?: string
+
+    // ── 李肃（馈珠） ──
+    /** 馈珠（李肃）：本阶段已询问过的阶段键 */
+    lisuKuizhuPhaseKey?: string
+
+    // ── 刘宏（鬻爵 / 执笏 / 图兴） ──
+    /** 鬻爵（刘宏）：本阶段已发动过的阶段键 */
+    liuhongYujuePhaseKey?: string
+    /** 执笏（刘宏授予）：由哪名刘宏授予，用于其下回合开始时到期 */
+    liuhongZhihuGrantedBy?: number
+    /** 执笏：当前回合已摸牌的回合序号与次数（每回合限两次） */
+    liuhongZhihuDrawTurn?: number
+    liuhongZhihuDrawCount?: number
+    /** 图兴（刘宏）：所有装备栏均已废除后的减上限与伤害+1 已结算 */
+    liuhongTuxingAllDone?: boolean
+
+    // ── 张宝（授符 / 咒缚） ──
+    /** 授符（张宝）：本阶段已发动过的阶段键 */
+    zhangbaoShoufuPhaseKey?: string
+    /** 授符：置于该角色武将牌上的“箓” */
+    zhangbaoLuCard?: Card
+
+    // ── 夏侯霸（毁驾 / 托心） ──
+    /** 毁驾（夏侯霸）：本阶段已发动过的阶段键 */
+    xiahoubaHuijiaPhaseKey?: string
+    /** 毁驾：当前等待结算的虚拟【杀】id 与弃置装备是否为自己所有 */
+    xiahoubaHuijiaSlashId?: string
+    xiahoubaHuijiaOwnEquip?: boolean
+    /** 托心（夏侯霸）：生效回合序号与受益角色下标 */
+    xiahoubaTuoxinTurn?: number
+    xiahoubaTuoxinTargetIndex?: number
+
+    // ── 祖逖（积谷 / 铸兵） ──
+    /** 积谷（祖逖）：之后每个出牌阶段的出杀次数累加加成 */
+    zutiJiguSlashBonus?: number
+    /** 积谷：最近一个使用【杀】的回合序号 */
+    zutiJiguSlashTurn?: number
+    /** 铸兵（祖逖）：本阶段已发动过的阶段键 */
+    zutiZhubingPhaseKey?: string
+
+    // ── 卢植（克坚 / 溃蟒） ──
+    /** 克坚（卢植）：本回合已发动过的回合序号 */
+    luzhiLuKejianTurn?: number
+    /** 克坚：上一张使用牌的目标下标 */
+    luzhiLuLastTargets?: number[]
+    /** 溃蟒（卢植）：对其造成过伤害的角色下标 */
+    luzhiLuDamagedIndices?: number[]
+
+    // ── 夏侯徽（宜室 / 识度 / 追德） ──
+    /** 宜室（夏侯徽）：本阶段已发动过的阶段键 */
+    xiahouhuiYishiPhaseKey?: string
+    /** 宜室：本回合以此法摸到的红牌 id（不计入手牌上限，回合结束清理） */
+    xiahouhuiYishiNoHandLimitIds?: string[]
+
+    // ── SP郭淮（精策） ──
+    /** 精策（SP郭淮）：已触发额外阶段的回合序号（防止重入） */
+    guohuaiSpJingceTurn?: number
+    /** 精策：本回合使用过的牌的花色集合 */
+    guohuaiSpUsedSuits?: string[]
+
+    // ── 韩馥（节应 / 危迫） ──
+    /** 节应（韩馥）：目标下回合开始时激活 */
+    hanfuJieyingPending?: boolean
+    /** 节应：生效的回合序号（目标自己的下回合） */
+    hanfuJieyingActiveTurn?: number
+    /** 节应：目标造成伤害后本回合不能再使用牌的回合序号 */
+    hanfuJieyingNoUseTurn?: number
+    /** 节应：本阶段已询问过的结束阶段键 */
+    hanfuJieyingEndPhaseKey?: string
+    /** 危迫（韩馥）：失效直到你的下回合开始 */
+    hanfuWeipoDisabled?: boolean
+    /** 危迫：等待结算的牌记录（指定目标后摸牌时的手牌数基线） */
+    hanfuWeipoRecords?: Array<{ cardId: string; userIndex: number; handCount: number }>
+    // 严峻：潮汐阴阳状态（缺省阳）与准备阶段防重入键
+    yanjunChaoxiYang?: boolean
+    yanjunChaoxiPrepKey?: string
+    // 闪周瑜：劫火 / 香饵 / 灭虢
+    zhouyuShanJiehuoAskedTurn?: number
+    zhouyuShanJiehuoActive?: boolean
+    zhouyuShanJiehuoResolvedAttackerIndex?: number
+    zhouyuShanXiangerPhaseKey?: string
+    zhouyuShanXiangerOwner?: number
+    zhouyuShanXiangerActive?: boolean
+    zhouyuShanMieguoAskedTurn?: number
+    zhouyuShanMieguoDone?: boolean
+    zhouyuShanMieguoPendingExtra?: boolean
+    zhouyuShanMieguoForbidden?: number[]
+    zhouyuShanMieguoExtraActive?: boolean
+    zhouyuShanMieguoCardUsed?: boolean
+
+    // 星董允：弼士 / 正听
+    dongyunXingBishiRound?: number
+    dongyunXingBishiPendingExtra?: boolean
+    dongyunXingBishiExtraOwner?: number
+    dongyunXingBishiExtraActive?: boolean
+    dongyunXingBishiExtraFirst?: boolean
+    dongyunXingZhengtingKey?: string
+    // 星黄忠：势敌（当前是否为自己回合）
+    huangzhongXingOwnTurn?: boolean
+    // 谋张让：赂存 / 蜕生
+    zhangrangMouLucunRound?: number
+    zhangrangMouLucunUsed?: string[]
+    zhangrangMouLucunHistory?: string[]
+    zhangrangMouTuishengUsed?: boolean
+
+    // 段煨：狼灭
+    duanweiUsedPhaseKey?: string
+    duanweiUsedKinds?: Record<string, number>
+    duanweiDamageTurn?: number
+    duanweiDamageAmount?: number
+    duanweiLangmieActionKey?: string
+    duanweiLangmieEndTurn?: number
+    // SP张春华：绝情（普通态 / 锁定态）
+    zhangchunhuaSpJueqingMode?: string
+    zhangchunhuaSpJueqingActive?: boolean
 }
 
 /** 回合的六个阶段（秘会的阶段分摊以此为准） */

@@ -11,8 +11,11 @@ import { getGeneralName } from '../generals'
 import { rememberCards } from '../ai-memory'
 import { clanSkillIdOf, discardCardsOf, aliveGeneralIndices, generalAttackRange, equipCountOf, hasSkill, indexOfGeneral } from './base'
 import { noteWanshaSpCardUsed } from './jiaxu-sp-skills'
+import { noteHuanggaiZhaxiangCardUsed } from './huanggai-skills'
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, drawCardsForGeneral } from './damage'
 import { noteSkillUsesReset } from '../rule-reconciler'
+import { notifyRecast } from './recast-hooks'
+import { registerResponseCardUseHook } from './response-card-use-hooks'
 
 /** 带砺（罗宪）：手牌被展示时，将展示的牌标记为“带砺”牌（对所有人可见） */
 export function markDaili(state: GameState, owner: GeneralInstance | undefined, cards: Card[]): void {
@@ -51,6 +54,8 @@ export function noteExpansionCardUsed(
     // 族钟氏：本回合使用过的牌数（不含打出/响应）与本轮使用过的牌数
     if (!playedByResponse) {
         general.usedCardsTurnNoResponse = (general.usedCardsTurnNoResponse ?? 0) + 1
+        // 诈降（界黄盖）：记录本回合使用的牌数，用于「前 X 张牌」判定
+        noteHuanggaiZhaxiangCardUsed(state, general)
         general.roundCardsUsed = (general.roundCardsUsed ?? 0) + 1
         // 死谏（势田丰）：被标记的角色使用下一张牌后须弃置一张牌
         if (general.sijianMarked) {
@@ -217,21 +222,43 @@ export function noteExpansionCardUsed(
     }
 }
 
-/** 拾昔：记录单目标普通锦囊的花色与牌名 */
+/** 拾昔：记录单目标普通锦囊的花色与牌名
+ *  可按牌名枚举判定的“单目标普通锦囊”：无中生有、过河拆桥、顺手牵羊、决斗、火攻、借刀杀人。
+ *  南蛮/万箭/五谷/铁索属于多目标锦囊（或因可指定多名/重铸不能被定义为单目标），不记录。 */
+const SHIXI_SINGLE_TARGET_TRICKS = new Set<string>([
+    'draw_two', 'dismantle', 'steal', 'duel', 'fire_attack', 'borrow_sword',
+])
 export function maybeShixiRecord(state: GameState, general: GeneralInstance, card: Card, targetIndices: number[]): void {
     if (!hasSkill(general, 'luyusheng_zu_shixi')) return
     if (card.category !== CardCategory.TRICK || card.trickType !== TrickType.INSTANT) return
-    if (targetIndices.length !== 1) return
+    const name = String(card.name)
+    if (!SHIXI_SINGLE_TARGET_TRICKS.has(name)) return
+    // 无中生有只指定自己，引擎里 targetIndices 可能为空；借刀杀人在引擎里按两名目标（持刀者 + 被杀者）结算
+    if (name === 'draw_two') {
+        if (targetIndices.length > 1) return
+    } else if (name === 'borrow_sword') {
+        if (targetIndices.length !== 2) return
+    } else if (targetIndices.length !== 1) {
+        return
+    }
     const suit = String(card.suit)
     const records = general.shixiRecords ?? []
     if (records.some(r => r.suit === suit)) return
-    general.shixiRecords = [...records, { suit, name: String(card.name) }]
+    general.shixiRecords = [...records, { suit, name }]
     addLog(state, `【${getGeneralName(general)}】【拾昔】记录${suitSymbol(card.suit)}牌【${cardDisplayName(card)}】`)
 }
 
 /** 坚白①：每回合每类别限一次，锁定——保留哪种花色由玩家选，其余手牌重铸 */
 export function maybeJianbai(state: GameState, general: GeneralInstance, card: Card, isActive: boolean, playedByResponse: boolean): void {
-    if (!hasSkill(general, 'luyusheng_zu_jianbai') || !isActive || playedByResponse) return
+    void isActive
+    if (!hasSkill(general, 'luyusheng_zu_jianbai') || playedByResponse) return
+    // 每回合每类别限一次：按 turnSerial 重置（任何角色的回合内使用牌都计入该回合）
+    if (general.jianbaiUsedTurn !== state.turnSerial) {
+        general.jianbaiUsedTurn = state.turnSerial
+        general.jianbaiUsedCategories = []
+        general.jianbaiKept = {}
+        general.jianbaiTriggeredTurn = undefined
+    }
     const category = String(card.category)
     if ((general.jianbaiUsedCategories ?? []).includes(category)) return
     if (general.hand.length === 0) return
@@ -267,16 +294,28 @@ export function settleJianbaiKeep(state: GameState, general: GeneralInstance, ke
     if (!general.alive) return
     const kept = general.hand.filter(c => String(c.suit) === keepSuit)
     const recast = general.hand.filter(c => String(c.suit) !== keepSuit)
-    if (recast.length === 0) return
-    general.hand = kept
-    discardCardsOf(state, general, recast)
+    if (kept.length === 0) return
+    let drawn: Card[] = []
+    if (recast.length > 0) {
+        general.hand = kept
+        discardCardsOf(state, general, recast)
+        for (const c of recast) notifyRecast(state, general, c)
+        drawn = drawForGeneral(state, general, recast.length)
+        general.hand.push(...drawn)
+    }
+    // 保留次数按本回合累计（三种类别各触发一次，同一张牌最多被保留三次）；无牌可重铸同样算一次保留
     const keptMap = { ...(general.jianbaiKept ?? {}) }
     for (const c of kept) keptMap[c.id] = (keptMap[c.id] ?? 0) + 1
     general.jianbaiKept = keptMap
-    const drawn = drawForGeneral(state, general, recast.length)
-    general.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(general)}】【坚白】保留${kept.length}张同花色牌，重铸${recast.length}张并摸${drawn.length}张`)
+    addLog(state, `【${getGeneralName(general)}】【坚白】保留${kept.length}张同花色牌${recast.length > 0 ? `，重铸${recast.length}张并摸${drawn.length}张` : ''}`)
 }
+
+// 坚白①：响应中「使用」的牌（【闪】【桃】【无懈可击】等）同样触发；「打出」由
+// playedByResponse 标记排除。已在本回合同类别用过的再次进入会被 usedCategories 挡住。
+registerResponseCardUseHook((state, user, card) => {
+    if (!user.alive) return
+    maybeJianbai(state, user, card, state.activeGeneralIndex === indexOfGeneral(state, user), false)
+})
 
 /** 坚白②：回合结束时交给其他角色一张牌并摸X张（X为该牌本回合被保留的次数）——交给谁与给哪张都由玩家选 */
 export function maybeJianbaiEnd(state: GameState, general: GeneralInstance): void {

@@ -2,10 +2,10 @@
  * 出牌阶段扩展武将主动技能候选：奇策与族系列 / 乱斗扩展技能的统一报价。
  */
 import { BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, TrickCardName, TrickType } from 'sgsoffline-shared'
-import type { GameState } from 'sgsoffline-shared'
+import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit } from './game-state'
 import { isDodgeCard, isPeachCard, isSlashCard } from './card-utils'
-import { currentPhaseKey, currentRound, getCentralCards } from './game-actions/base'
+import { currentPhaseKey, currentRound, getCentralCards, hasCardInArea } from './game-actions/base'
 import { BASE_SCORE, type PlanKind } from './ai-policy'
 import { evaluateAoe, predictDuel } from './ai-forecast'
 import { keepValue } from './ai-keep-context'
@@ -14,7 +14,7 @@ import { borrowSwordPairOk, zhichiImmuneNow } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { blockedByKongcheng, blockedByWeimu, cardRiches, enemyTargetScore } from './ai-respond-helpers'
 import type { GeneralView } from './ai-respond-helpers'
-import { pickFushenTarget, pickFuxunPlan, pickJiefanTarget, planLieshi } from './general-playbook'
+import { pickDanshouChoice, pickFushenTarget, pickFuxunPlan, pickJiefanTarget, planLieshi } from './general-playbook'
 import { isEnemy, isDelayedTrickInJudgeZone, equippedCards, junkCardIds, skillAction } from './local-ai'
 
 type ExtendedSkillContext = {
@@ -389,11 +389,32 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
         const dsItems = active.danshouItems ?? []
         const dsFoe = enemies.find(({ g }) => g.alive)
         const dsLethal = !!dsFoe && dsFoe.g.hp <= 1 && !dsItems.includes(3)
-        if (dsFoe) {
+        const dsCardCount = hand.length + equippedCards(active).length
+        // 敌方只剩④可用（①②已用或目标无牌、③已用）时不要对敌人发动④送其两张牌；
+        // 同时按 pickDanshouChoice 预判是否会真的执行，避免报价后 AI 选项又放弃造成空转死循环。
+        const dsFoeUseful = !!dsFoe && (
+            (!dsItems.includes(1) && hasCardInArea(dsFoe.g))
+            || (!dsItems.includes(2) && hasCardInArea(dsFoe.g))
+            || !dsItems.includes(3)
+        )
+        const dsAlly = otherAllies
+            .map((index) => ({ index, g: state.generals[index] }))
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => a.g.hand.length - b.g.hand.length || a.index - b.index)[0]
+        const dsFoeOpts = dsFoe && dsFoeUseful
+            ? [
+                ...((!dsItems.includes(1) || !dsItems.includes(2)) && hasCardInArea(dsFoe.g) ? [{ action: '1' }, { action: '2' }] : []),
+                ...(!dsItems.includes(3) ? [{ action: '3' }] : []),
+                ...(!dsItems.includes(4) ? [{ action: '4' }] : []),
+            ].filter((o) => (o.action === '1' || o.action === '2' ? hasCardInArea(dsFoe.g) && !dsItems.includes(Number(o.action)) : true))
+            : []
+        const dsFoePick = dsFoe ? pickDanshouChoice(dsFoeOpts, true, dsFoe.g.hp, dsCardCount) : 'decline'
+        if (dsFoe && dsFoeUseful && dsFoePick !== 'decline') {
             offer('skill:danshou', 50 + (dsLethal ? 30 : 0) + focusBias(dsFoe.index), ['burst', 'control'],
                 () => useSkill('zhuran_danshou', [dsFoe.index]), skillAction('zhuran_danshou', [dsFoe.index]))
-        } else {
-            offer('skill:danshou', 34, ['value'], () => useSkill('zhuran_danshou', [self]), skillAction('zhuran_danshou', [self]))
+        } else if (!dsItems.includes(4) && dsAlly) {
+            offer('skill:danshou', 34 + (dsAlly.g.hand.length <= 1 ? 8 : 0), ['value'],
+                () => useSkill('zhuran_danshou', [dsAlly.index]), skillAction('zhuran_danshou', [dsAlly.index]))
         }
     }
     // 资援（糜竺）：把手牌凑成13点交给受伤的队友
@@ -405,27 +426,57 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
                 if (zyReach[v - c.value]) zyReach[v] = true
             }
         }
+        // 攻略：优先残血且能用上牌的队友，兼顾血线与手牌需求（不能只盯着已受伤的人）。
+        const zyScore = (g: typeof active): number => {
+            const wound = Math.max(0, g.maxHp - g.hp)
+            const lowHand = Math.max(0, 3 - g.hand.length)
+            return wound * 20 + (g.hp <= 1 ? 40 : 0) + lowHand * 6
+        }
         const zyAlly = otherAllies
             .map((index) => ({ index, g: state.generals[index] }))
-            .filter(({ g }) => g.alive && g.hp < g.maxHp)
-            .sort((a, b) => (a.g.hp - a.g.maxHp) - (b.g.hp - b.g.maxHp))[0]
+            .filter(({ g }) => g.alive && (g.hp < g.maxHp || g.hand.length <= 2))
+            .sort((a, b) => zyScore(b.g) + focusBias(b.index) - (zyScore(a.g) + focusBias(a.index)) || a.index - b.index)[0]
         if (zyReach[13] && zyAlly) {
-            offer('skill:ziyuan', 50 + (zyAlly.g.hp <= 1 ? 20 : 0), ['value', 'defense'],
+            const zyWounded = zyAlly.g.hp < zyAlly.g.maxHp
+            offer('skill:ziyuan', (zyWounded ? 56 : 36) + (zyAlly.g.hp <= 1 ? 20 : 0)
+                + Math.max(0, 3 - zyAlly.g.hand.length) * 3, ['value', 'defense'],
                 () => useSkill('mizhu_ziyuan', [zyAlly.index]), skillAction('mizhu_ziyuan', [zyAlly.index]))
         }
     }
     // 明鉴（曹叡）：把所有手牌交给队友，为其下回合加成
     if (knowsSkill(active, 'caorui_mingjian') && !onceUsed('caorui_mingjian') && hand.length >= 2) {
         const mjCard = [...hand].sort((a, b) => keepValue(b) - keepValue(a))[0]
+        const mjTargetScore = (g: GeneralInstance) => {
+            const burst = g.hand.filter(c => isSlashCard(c) || c.name === TrickCardName.DUEL
+                || c.name === TrickCardName.FIRE_ATTACK || c.name === TrickCardName.BARBARIANS
+                || c.name === TrickCardName.ARROWS).length
+            const overflowPenalty = g.hand.length > g.hp + 1 ? -6 : 4
+            return burst * 4 + (g.equip?.weapon ? 4 : 0) + overflowPenalty + g.hp
+        }
         const mjAlly = useNeedGift
             ? giftReceiver(mjCard)
             : otherAllies
                 .map((index) => ({ index, g: state.generals[index] }))
                 .filter(({ g }) => g.alive)
-                .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
+                .sort((a, b) => mjTargetScore(b.g) - mjTargetScore(a.g) || a.index - b.index)[0]
         if (mjAlly) {
             offer('skill:mingjian', 40 + hand.length * 3, ['value'],
                 () => useSkill('caorui_mingjian', [mjAlly.index]), skillAction('caorui_mingjian', [mjAlly.index]))
+        }
+    }
+    // 玲珑（SP蔡文姬）：把最不值钱的一张牌交给队友，令其选择回血或摸两张牌
+    if (knowsSkill(active, 'caiwenji_sp_linglong') && !onceUsed('caiwenji_sp_linglong')) {
+        const llPool = [...hand, ...equippedCards(active)]
+        const llCard = [...llPool].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const llAlly = otherAllies
+            .map((index) => ({ index, g: state.generals[index] }))
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => a.g.hand.length - b.g.hand.length || a.index - b.index)[0]
+        if (llCard && llAlly) {
+            const llScore = 38 + (llAlly.g.hp <= 1 ? 20 : 0) + (llAlly.index === strategy.focusIndex ? 8 : 0)
+            offer('skill:linglong', llScore, ['value', 'defense'],
+                () => useSkill('caiwenji_sp_linglong', [llAlly.index], [llCard.id]),
+                skillAction('caiwenji_sp_linglong', [llAlly.index], [llCard.id]))
         }
     }
 }

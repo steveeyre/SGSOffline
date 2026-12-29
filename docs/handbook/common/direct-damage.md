@@ -3,7 +3,7 @@ schema: 3
 id: direct-damage
 title: 直伤
 status: auto-draft
-sourceHash: 2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23
+sourceHash: 1a545d2fce6c884b0f2cae48c064b8df3f36132b58b324123e4351fdf0c59ffe
 ---
 
 # 通用操作逻辑：直伤
@@ -106,7 +106,7 @@ sourceHash: 2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23
 - [花鬘（huaman）](../generals/huaman.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄权（huangquan）](../generals/huangquan.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
@@ -207,6 +207,7 @@ sourceHash: 2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23
 - [界孙亮（sunliang_jie）](../generals/sunliang_jie.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [孙翊（sunyi）](../generals/sunyi.md)
+- [蹋顿（tadun）](../generals/tadun.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [田畴（tianchou）](../generals/tianchou.md)
@@ -266,6 +267,7 @@ sourceHash: 2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23
 - [界徐庶（xushu）](../generals/xushu.md)
 - [徐馨（xuxin）](../generals/xuxin.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [杨奉（yangfeng）](../generals/yangfeng.md)
@@ -273,6 +275,7 @@ sourceHash: 2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23
 - [羊徽瑜（yanghuiyu）](../generals/yanghuiyu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [杨仪（yangyi）](../generals/yangyi.md)
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)

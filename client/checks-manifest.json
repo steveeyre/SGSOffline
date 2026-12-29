@@ -1,1218 +1,1664 @@
 [
-    {
-        "entry": "checks/engine/_checks-core.ts",
-        "note": "原语与状态位"
-    },
-    {
-        "entry": "checks/engine/_checks-upstream-tables.ts",
-        "note": "上游 AI 参考表（不接线，只校验形状）"
-    },
-    {
-        "entry": "checks/engine/_checks-engine-rules.ts",
-        "note": "引擎机制与模式规则（不针对具体武将）"
-    },
-    {
-        "entry": "checks/engine/_checks-ai.ts",
-        "note": "AI 决策：选将、出牌、预测、搜索与记忆"
-    },
-    {
-        "entry": "checks/engine/_checks-ai-b.ts",
-        "note": "AI 决策续片：技能决策、弃牌与推断、配置与自对弈"
-    },
-    {
-        "entry": "checks/engine/_ai-experiments-check.ts",
-        "note": "实验开关账本：死名字与空开关"
-    },
-    {
-        "entry": "checks/engine/_skill-confirm-policy.ts",
-        "note": "技能确认策略：纯收益必发动，有代价保持放弃"
-    },
-    {
-        "entry": "checks/engine/_wiring-gate-check.ts",
-        "note": "接线门禁：主动技零触发基线（新武将不跑探针会红）"
-    },
-    {
-        "entry": "checks/engine/_loop-closure-check.ts",
-        "note": "蒸馏闭环：轨迹采样（12/18 维）、拟合器不劣于初值、竞技场记账行（权重指纹 + keep/drop）"
-    },
-    {
-        "entry": "checks/engine/_batch-parallel-check.ts",
-        "note": "批量并发不变量：--jobs 不改变行序与每局 hash（跑 4 局，约 10 秒）"
-    },
-    {
-        "entry": "checks/engine/_checks-ai-legality.ts",
-        "note": "AI 出招合法性（报价与引擎校验一致）"
-    },
-    {
-        "entry": "checks/engine/_decision-ab-check.ts",
-        "note": "决策 A/B（候选可重放、配对推演确定、斩杀优于过牌）"
-    },
-    {
-        "entry": "checks/engine/_decision-bench-check.ts",
-        "note": "冻结决策基准集（快照 JSON 往返、重放复现当选、评测不改局面、汇总口径）"
-    },
-    {
-        "entry": "checks/engine/_checks-lidian.ts",
-        "note": "李典 / 界李典（忘隙分歧、池归属）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-1.ts",
-        "note": "武将技能 1"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-1b.ts",
-        "note": "武将技能 1（后段）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-2.ts",
-        "note": "武将技能 2"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-2b.ts",
-        "note": "武将技能 2（后段）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-3.ts",
-        "note": "武将技能 3"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-3b.ts",
-        "note": "武将技能 3（后段）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-4.ts",
-        "note": "武将技能 4"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-4b.ts",
-        "note": "武将技能 4（后段）"
-    },
-    {
-        "entry": "checks/engine/_checks-preselect-options.ts",
-        "note": "前置输入与选项询问互斥（选项按钮不被目标/选牌前置锁死）"
-    },
-    {
-        "entry": "checks/engine/_checks-preselect-three.ts",
-        "note": "可直接发起第三批：颂词 / 猝袭 / 天妒（提前选目标与手牌，确认一次即结算）"
-    },
-    {
-        "entry": "checks/engine/_checks-preselect-four.ts",
-        "note": "可直接发起第四批：问计 / 秘计 / 克己 / 烈刃（提前选目标与手牌，确认一次即结算）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhangliao-shen.ts",
-        "note": "神张辽：夺锐由本人选装备栏、猝袭二选一由被猝袭者决定、跳过摸牌阶段日志归因"
-    },
-    {
-        "entry": "checks/engine/_checks-simayi-shen.ts",
-        "note": "神司马懿·完杀：非濒死角色在其回合内使用【桃】时由本人决定是否取消"
-    },
-    {
-        "entry": "checks/engine/_checks-virtual-limits.ts",
-        "note": "虚拟牌的距离与次数口径（【杀】的次数、【酒】的每回合一张）"
-    },
-    {
-        "entry": "checks/engine/_checks-treasures.ts",
-        "note": "宝物牌（木牛流马/玉玺/定澜夜明珠/六龙骖驾/照骨镜）与界曹操【奸雄】"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-5.ts",
-        "note": "武将技能 5"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-6.ts",
-        "note": "武将技能 6（SP贾诩）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-7.ts",
-        "note": "武将技能 7（赵云）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-8.ts",
-        "note": "武将技能 8（SP伏皇后）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-9.ts",
-        "note": "武将技能 9（志张角）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-10.ts",
-        "note": "武将技能 10（SP貂蝉）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-11.ts",
-        "note": "武将技能 11（SP陈宫）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-12.ts",
-        "note": "武将技能 12（谋刘璋 / 谋杨奉）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-13.ts",
-        "note": "武将技能 13（曹纯缮甲的 X）"
-    },
-    {
-        "entry": "checks/engine/_checks-skill-asks.ts",
-        "note": "可选技能是否先询问（矜谨 / 进谏）"
-    },
-    {
-        "entry": "checks/engine/_checks-shefu.ts",
-        "note": "设伏（程昱版 / ☆设伏）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhenlie-aocai.ts",
-        "note": "贞烈响应铁索连环 / 傲才面板 / 觉醒日志标记"
-    },
-    {
-        "entry": "checks/engine/_checks-qingjun.ts",
-        "note": "请君（吕伯奢）"
-    },
-    {
-        "entry": "checks/engine/_checks-wangji-jie.ts",
-        "note": "奇制/进趋（界王基）"
-    },
-    {
-        "entry": "checks/engine/_checks-huatuo-sp.ts",
-        "note": "灭害（SP华佗）"
-    },
-    {
-        "entry": "checks/engine/_checks-caoren.ts",
-        "note": "佯北/阴锋（曹仁）"
-    },
-    {
-        "entry": "checks/engine/_checks-liufeng-sp.ts",
-        "note": "怀兵（SP刘封）"
-    },
-    {
-        "entry": "checks/engine/_checks-yanfuren.ts",
-        "note": "保城/长醉（严夫人）"
-    },
-    {
-        "entry": "checks/engine/_checks-huangzhong-shan.ts",
-        "note": "摧锋/登难/献馘（闪黄忠）"
-    },
-    {
-        "entry": "checks/engine/_checks-liubei-shan.ts",
-        "note": "积善/振鞘（闪刘备）"
-    },
-    {
-        "entry": "checks/engine/_checks-simayi-shan.ts",
-        "note": "鹰视/蜕骨/背誓（闪司马懿）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhangjiao-shan.ts",
-        "note": "相濡/悟道/惊雷（闪张角）"
-    },
-    {
-        "entry": "checks/engine/_checks-lukang-shan.ts",
-        "note": "筑围/匡谏（闪陆抗）"
-    },
-    {
-        "entry": "checks/engine/_checks-luji.ts",
-        "note": "怀橘/遗礼/整论（陆绩改版）"
-    },
-    {
-        "entry": "checks/engine/_checks-guanping-jie.ts",
-        "note": "龙吟/竭勇（界关平改版）"
-    },
-    {
-        "entry": "checks/engine/_checks-huanjie.ts",
-        "note": "谏立/清政（桓阶）"
-    },
-    {
-        "entry": "checks/engine/_checks-mifang.ts",
-        "note": "火厄/贪惰（糜芳）"
-    },
-    {
-        "entry": "checks/engine/_checks-xunyu-zu-luxun.ts",
-        "note": "迴策/异合/赍志、定安/抚宁/蹈节、谄谀/从风（SP荀彧/族荀彧/SP陆逊）"
-    },
-    {
-        "entry": "checks/engine/_checks-jianggan-sp.ts",
-        "note": "延时拼点机制、纵横/对辩（SP蒋干）"
-    },
-    {
-        "entry": "checks/engine/_checks-bianyue.ts",
-        "note": "庇族/无胁（卞玥）"
-    },
-    {
-        "entry": "checks/engine/_checks-liubei-sp.ts",
-        "note": "乘变（SP刘备，延时拼点 + 视为决斗）"
-    },
-    {
-        "entry": "checks/engine/_checks-wenqin.ts",
-        "note": "彗企/偕举（文钦）"
-    },
-    {
-        "entry": "checks/engine/_checks-xusheng.ts",
-        "note": "疑城/破军（徐盛）"
-    },
-    {
-        "entry": "checks/engine/_checks-xingganning.ts",
-        "note": "锦帆/射却（星甘宁）"
-    },
-    {
-        "entry": "checks/engine/_checks-xiahourong.ts",
-        "note": "奋剑（夏侯荣）"
-    },
-    {
-        "entry": "checks/engine/_checks-sunquan-zhi.ts",
-        "note": "承帆/镇舷（志孙权）"
-    },
-    {
-        "entry": "checks/engine/_checks-sunqian.ts",
-        "note": "谦雅/说盟（孙乾）"
-    },
-    {
-        "entry": "checks/engine/_checks-dingfeng-jie.ts",
-        "note": "短兵/奋迅（界丁奉）、陷阵（界高顺）、说盟（界孙乾）"
-    },
-    {
-        "entry": "checks/engine/_checks-litong-jie.ts",
-        "note": "推锋（界李通）：受到/造成伤害摸牌存锋、准备阶段移锋"
-    },
-    {
-        "entry": "checks/engine/_checks-caomao-sp.ts",
-        "note": "潜龙/决进（SP曹髦）、行殇/放逐（界曹丕）"
-    },
-    {
-        "entry": "checks/engine/_pimc-checks.ts"
-    },
-    {
-        "entry": "checks/engine/_value-checks.ts"
-    },
-    {
-        "entry": "checks/modes/FightTheLandlord/_checks-ddz.ts",
-        "note": "斗地主"
-    },
-    {
-        "entry": "checks/modes/HappyPair/_checks-pair.ts",
-        "note": "欢乐成双"
-    },
-    {
-        "entry": "checks/modes/FourVFour/_checks-four.ts",
-        "note": "4v4：阵型、禁选布阵、开局置换、主公奖惩与胜负"
-    },
-    {
-        "entry": "checks/modes/BloodyBattle/_checks-bloody.ts",
-        "note": "血战到底：禁选布阵、8 席开局、行动轮选角、阵亡替补与 6 死判负"
-    },
-    {
-        "entry": "checks/modes/_checks-oddity.ts",
-        "note": "奇偶"
-    },
-    {
-        "entry": "checks/modes/_checks-pointpick.ts",
-        "note": "点将"
-    },
-    {
-        "entry": "checks/modes/Roguelike/_checks-roguelike.ts",
-        "note": "爬塔：地图结构、共用牌堆、难度/战法、旧档迁移"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-data.ts",
-        "note": "塔防：层的顺序、星级/费用/部署、速度与牵制值、三组权重、术法 9+9、初始 8 张"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-waves.ts",
-        "note": "塔防：10 环波次表（总星级曲线、精英环差值、空轮位置、首领轮）"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-battle.ts",
-        "note": "塔防：S/C 上行、帅旗、空层放行、复核驻留、费用结转、抽牌守恒、逐层战斗写回"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-battle-play.ts",
-        "note": "塔防：速度座次、真实建局跑完、层间公有牌堆守恒"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-ring.ts",
-        "note": "塔防：整环跑通（敌袭→部署→逐层战斗→轮进）、跨轮牌堆守恒"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-pool.ts",
-        "note": "塔防：卡池三区流转、技能/战法上限、战役结束复原、升星/删卡/加卡/术法升级"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-spells.ts",
-        "note": "塔防：11 张术法基础版 + 4 张进阶版实际生效"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-map.ts",
-        "note": "塔防：10 环地图结构、节点权重抽样、商店货位价目、金币预算、难度累积"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-run.ts",
-        "note": "塔防：单局推进（站→战斗→环）、帅旗与卡池携带、失败即结束、交互式建局入口"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-shop.ts",
-        "note": "塔防：商店货位落地、五类商品进卡池、限购与金币、军团卡池/公有牌堆改造、公有牌堆跨环"
-    },
-    {
-        "entry": "checks/modes/TowerDefense/_checks-td-draft.ts",
-        "note": "塔防：开局三次三选一、主将费用 0 / 体力上限 +1 / 必定在手牌"
-    },
-    {
-        "entry": "checks/engine/_review-check.ts",
-        "note": "复盘"
-    },
-    {
-        "entry": "checks/engine/_bug-report-check.ts",
-        "note": "报 bug 现场包：抓快照 → 打包 → 恢复步前局面 → 重放该步日志一致"
-    },
-    {
-        "entry": "checks/engine/_position-check.ts",
-        "note": "位置"
-    },
-    {
-        "entry": "checks/engine/_resume-check.ts",
-        "note": "续接"
-    },
-    {
-        "entry": "checks/engine/_legal-check.ts",
-        "note": "合法动作"
-    },
-    {
-        "entry": "checks/engine/_context-keys-check.ts",
-        "note": "context 键"
-    },
-    {
-        "entry": "checks/engine/_archetypes-check.ts",
-        "note": "武将定位"
-    },
-    {
-        "entry": "checks/engine/_checks-skill-text.ts",
-        "note": "技能文本"
-    },
-    {
-        "entry": "checks/engine/_skill-id-check.ts",
-        "note": "技能 id"
-    },
-    {
-        "entry": "checks/engine/_pending-coverage-check.ts",
-        "note": "pending 覆盖"
-    },
-    {
-        "entry": "checks/engine/_import-guard-check.ts",
-        "note": "依赖方向"
-    },
-    {
-        "entry": "checks/engine/_variant-check.ts",
-        "note": "变体 id"
-    },
-    {
-        "entry": "checks/engine/_checks-shenpei.ts",
-        "note": "刚直/备战（审配）"
-    },
-    {
-        "entry": "checks/engine/_checks-buzhi.ts",
-        "note": "弘德/定叛（步骘）、斩钉/穆荫（族吴班）、润微/藏心（陆郁生）"
-    },
-    {
-        "entry": "checks/engine/_checks-weizi.ts",
-        "note": "援资/烈节（卫兹）、祸首/再起（界孟获）、流转/铸币（刘巴）"
-    },
-    {
-        "entry": "checks/engine/_checks-luxun-shan.ts",
-        "note": "诱进/待劳/逐北（闪陆逊）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhangyu.ts",
-        "note": "相谶/命定（张裕）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhaoyun-jie.ts",
-        "note": "竭战/龙烬（界赵云）"
-    },
-    {
-        "entry": "checks/engine/_checks-wangchen-zu.ts",
-        "note": "岸然/告变/中流（族王沈）"
-    },
-    {
-        "entry": "checks/engine/_checks-wang-zu.ts",
-        "note": "族王氏 8 组攻略内化（开济/抚循/驳龙/离论/求心/弹雀/剩墨/解悬/铭戒等）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhong-zu.ts",
-        "note": "族钟氏 4 组攻略内化（挟术/惶汗/捷谏/承启/诫厉/保族/观骨/啸咏）"
-    },
-    {
-        "entry": "checks/engine/_checks-yang-zu.ts",
-        "note": "族杨氏 4 组攻略内化（切议/谏直/捷悟/间难/义叱/绝途/苦渡）"
-    },
-    {
-        "entry": "checks/engine/_checks-wu-zu.ts",
-        "note": "族吴氏 2 组攻略内化（斩钉/移荣/贵相/穆荫）"
-    },
-    {
-        "entry": "checks/engine/_checks-guanhai.ts",
-        "note": "卸尾/诱阙（管亥）"
-    },
-    {
-        "entry": "checks/engine/_checks-guanyu-sp.ts",
-        "note": "武圣/义绝（SP关羽）"
-    },
-    {
-        "entry": "checks/engine/_checks-wenyang-sp.ts",
-        "note": "覆阵（SP文鸯）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhuji.ts",
-        "note": "竭逐/还施/兼虑（朱绩）"
-    },
-    {
-        "entry": "checks/engine/_checks-guojia-mou.ts",
-        "note": "天妒/遗计（谋郭嘉）、整辎（界夏侯渊）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhugeliang-sp.ts",
-        "note": "乱斗池第八批：并驱/燔心、醉锋/顾曲、役魂/新生、奇袭/奋威、荡尘/翦羽、尊谏/弘雅、武翊/振翼"
-    },
-    {
-        "entry": "checks/engine/_checks-lvbu-shen.ts",
-        "note": "乱斗池第九批：狂暴/无谋/无前/神愤/☆无双（神吕布）、整备（郝昭）"
-    },
-    {
-        "entry": "checks/engine/_checks-ruanyu.ts",
-        "note": "乱斗池第十批：兴作/妙弦（阮瑀）"
-    },
-    {
-        "entry": "checks/engine/_checks-wutugu.ts",
-        "note": "乱斗池第十一批：燃殇/悍勇（兀突骨）、巧对/推诚（谋黄权）、清绝/萦香/蹈节（族荀莳）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhongyan-zu.ts",
-        "note": "乱斗池第十二批：蛮王/叛侵（孟获）、观骨/啸咏/保族（族钟琰）、笔心/洗墨/飞白（张芝）"
-    },
-    {
-        "entry": "checks/engine/_checks-xunshu-zu.ts",
-        "note": "乱斗池第十四批：神君/八龙/蹈节（族荀淑）、遁迹/云影/蹈节（族荀灌）、灼然（荀粲）、相赴/一心（刘兰芝）、暮锐/鏖刃（张翼改版）、弘德/定叛（步骘改版）"
-    },
-    {
-        "entry": "checks/engine/_checks-yuanshao-sp.ts",
-        "note": "乱斗池第十三批：会盟/雄望（SP袁绍）、义从（公孙瓒）、倾鼎（袁术）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhongyao-sp.ts",
-        "note": "乱斗池第十四批第二组：活墨/佐定/挥毫（SP钟繇）"
-    },
-    {
-        "entry": "checks/engine/_checks-lusu-sp.ts",
-        "note": "乱斗池第十四批第三组：赈济/盟谟（SP鲁肃）"
-    },
-    {
-        "entry": "checks/engine/_checks-simayi-sp.ts",
-        "note": "乱斗池第十四批第四组：蓄谋/伏枭/蓄逆（SP司马懿）"
-    },
-    {
-        "entry": "checks/engine/_checks-wangbi.ts",
-        "note": "乱斗池第十四批第五组：指逆/炴营（王必）"
-    },
-    {
-        "entry": "checks/engine/_checks-feishi.ts",
-        "note": "乱斗池第十四批第六组：攒和/按祚（费诗）"
-    },
-    {
-        "entry": "checks/engine/_checks-xumu.ts",
-        "note": "乱斗池第十四批第七组：嚣獚/舌耕/严教（徐母）"
-    },
-    {
-        "entry": "checks/engine/_checks-xuhuang-sp.ts",
-        "note": "乱斗池第十六批：长驱（SP徐晃）、凶算（李傕郭汜）、将驰（曹彰改版）"
-    },
-    {
-        "entry": "checks/engine/_checks-generals-shared.ts",
-        "note": "乱斗池第十七批：焰靖/奋钺（皇甫嵩）、连诛/黠慧（董白）、击虚/再砺（谋孟获）、叛探/蛮异（高定）、勤慎/伪谠（孙资刘放）、斗阵（李异谢旌）、奋音/力激（留赞）；第十八批：狷狭/定措（杨仪）"
-    },
-    {
-        "entry": "checks/engine/_checks-sunquan-sp.ts",
-        "note": "乱斗池第十五批：制衡（SP孙权）、克己/博图/揭江（SP吕蒙）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhangni.ts",
-        "note": "乱斗池第十五批：捐往/矢志（张嶷）、辩眉/营盈（马伦）、踏浪/乘流（王濬）"
-    },
-    {
-        "entry": "checks/engine/_checks-zhouyu-jie.ts",
-        "note": "乱斗池第十五批改版：英姿（界周瑜，弃牌阶段调整至三张）、反间文本口径"
-    },
-    {
-        "entry": "checks/engine/_checks-wukuang.ts",
-        "note": "乱斗池第十四批：联诛（吴匡）、空城/远虑（势诸葛亮）、维律/同裳（向宠）"
-    },
-    {
-        "entry": "checks/repo/_deck-check.ts",
-        "note": "牌堆构成（统率 156 / 军争 160）"
-    },
-    {
-        "entry": "checks/repo/_images-check.ts",
-        "note": "原画映射"
-    },
-    {
-        "entry": "checks/repo/_media-check.ts",
-        "note": "语音与命中特效素材"
-    },
-    {
-        "entry": "checks/repo/_judge-verdict-check.ts",
-        "note": "判定胜负表（键名与极性）"
-    },
-    {
-        "entry": "checks/repo/_client-view-check.ts",
-        "note": "客户端视图口径（弃牌张数、转换技阴阳）"
-    },
-    {
-        "entry": "checks/repo/_skill-packages-check.ts",
-        "note": "技能包注册清单与入口引用"
-    },
-    {
-        "entry": "checks/repo/_skill-map-check.ts",
-        "note": "技能挂载点地图（锚点表、重复登记、order 冲突、空包）"
-    },
-    {
-        "entry": "checks/repo/_doc-links-check.ts",
-        "note": "文档相对链接、design/log 命名与 README 索引"
-    },
-    {
-        "entry": "checks/repo/_handbook-check.ts",
-        "note": "武将操作手册（docs/handbook）源哈希 / 文件完整性（调用 handbook:check）"
-    },
-    {
-        "entry": "checks/repo/_dock-registry-check.ts",
-        "note": "操作坞响应块注册表（类型登记、重复认领、漏登记）"
-    },
-    {
-        "entry": "checks/repo/_response-tables-check.ts",
-        "note": "ResponseType 五张表对账（每个成员都有处理者，缺席必须写明理由）"
-    },
-    {
-        "entry": "checks/repo/_skill-access-check.ts",
-        "note": "技能归属口径（卡面层 / 状态层只从 skill-state 问，禁止手写 skills.some）"
-    },
-    {
-        "entry": "checks/repo/_naming-origin-check.ts",
-        "note": "命名口径（不写「由 X 拆出」出处、不留行号引用、-tail 文件名只减不增）"
-    },
-    {
-        "entry": "checks/repo/_skill-buttons-check.ts",
-        "note": "技能按钮表（登记项有定义、时机型主动技可点、按钮同尺寸）"
-    },
-    {
-        "entry": "checks/repo/_hand-band-check.ts",
-        "note": "底边带（询问条在流内、体力走勾玉素材、手牌贴底）"
-    },
-    {
-        "entry": "checks/repo/_selectors-check.ts",
-        "note": "牌桌派生值（引兵两条入口可选装备区、武将名与勾玉同排）"
-    },
-    {
-        "entry": "checks/repo/_design-token-check.ts",
-        "note": "设计 token（裸 hex、字号阶、色阶骨架、未定义引用）"
-    },
-    {
-        "entry": "checks/engine/_checks-shan18.ts",
-        "note": "第十八批闪将：辟奇/乘流/舰楼/坐瞻/摧冰/阑干/偏宠/尊位/称贤"
-    },
-    {
-        "entry": "checks/engine/_checks-colorless.ts",
-        "note": "无色花色档：虚拟牌无色、仁王盾/潜袭按颜色判定"
-    },
-    {
-        "entry": "checks/engine/_advance-check.ts",
-        "note": "推进边界：advanceOnce 独立推进 AI 座位、局面+上下文跨线程往返后终局哈希不变"
-    },
-    {
-        "entry": "checks/engine/_limited-offer-check.ts",
-        "note": "限定技报价入口齐全：出牌阶段限定技必须在 local-ai-play* 有 offer，追忆选人只挑队友"
-    },
-    {
-        "entry": "checks/engine/_variant-coverage-check.ts",
-        "note": "变体技能在结算层必须有识别点：只登记文本不实现（或只改 generals.ts）会红，等价项单独登记"
-    },
-    {
-        "entry": "checks/repo/_gameover-result-check.ts",
-        "note": "结算结果存档：刷新后胜负不丢（结算页从结果存档兜底）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-14.ts",
-        "note": "SP罗宪【果毅】按失去牌类型数依次卜算3/摸2/伤害1；刘辩【辖命】出牌阶段首尾各给一张、【虚尊】用牌摸两张并在超上限两倍时结束出牌阶段"
-    },
-    {
-        "entry": "checks/engine/_checks-b22.ts",
-        "note": "称象/仁心（SP曹冲）、义继/龙吟（SP关平）：转化、次数、取消目标与欠账结算"
-    },
-    {
-        "entry": "checks/repo/_skill-spec-check.ts",
-        "note": "技能条款表：clause 逐字对齐 description、断言标签真实存在、未断言条款只减不增"
-    },
-    {
-        "entry": "checks/repo/_skill-assert-coverage-check.ts",
-        "note": "条款级断言覆盖基线：零断言技能不许新增，四族未覆盖条款数只减不增"
-    },
-    {
-        "entry": "checks/repo/_ledger-recurrence-check.ts",
-        "note": "问题修复台账：新增条目必须归因技能并写现象/验证命令，顺带输出复发榜"
-    },
-    {
-        "entry": "checks/engine/_checks-b23.ts",
-        "note": "自守/宗室（刘表）：牌堆同花色点数整组获得、本回合自限、宗室防伤与两阶段重铸"
-    },
-    {
-        "entry": "checks/repo/_deck-dist-check.ts",
-        "note": "牌表花色点数分布：每花色 13 点数齐全、花色张数差 ≤2、同花色点数份数上限（自守的数据前置）"
-    },
-    {
-        "entry": "checks/engine/_checks-b24.ts",
-        "note": "加强版牌堆·毒（♥5/♣5/♠5/♣K/♠K）：出牌阶段自用得标记、正面失去得标记（被获得不触发）、回合结束全体弃毒失去等量体力"
-    },
-    {
-        "entry": "checks/engine/_checks-ex-tricks.ts",
-        "note": "EX 锦囊【调虎离山】【以逸待劳】：离场效果、不能用牌/不能被指定、摸牌与己方群体摸二弃二"
-    },
-    {
-        "entry": "checks/repo/_max-uses-sync-check.ts",
-        "note": "界面技能次数与文本一致：不低于文本写明的次数、99 不掩盖文本上限、文本没写限次的不凭空限次"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-15.ts",
-        "note": "条款补断：矜谨每回合限两次与至多X张、卫境每轮限一次、款塞目标数不小于体力值且每回合一次、陈情每轮一次且摸四弃四"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-16.ts",
-        "note": "条款补断（第二批）：革制 / 慨公 每回合限一次、神速每轮限一次、赈赡每回合限一次（自有字段闸门两侧）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-17.ts",
-        "note": "条款补断（第三批）：称贤出牌阶段限两次、突袭回合内限两次、谦雅每阶段限一次"
-    },
-    {
-        "entry": "checks/repo/_skill-name-consistency-check.ts",
-        "note": "技能名写法分叉：askSkill 显示名与 generals.ts 的 name 同长差一字即录错（F-417 的复发哨）"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-18.ts",
-        "note": "条款补断（第四批）：法恩的条件与每回合两次、识预每轮一次与「本轮上限+1」"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-19.ts",
-        "note": "条款补断（第五批）：偏宠的每回合一次与每阶段结束、谦雅交出张数与体力值、慨公三种花色、乘变点数加成封顶"
-    },
-    {
-        "entry": "checks/engine/_checks-zero-assert.ts",
-        "note": "零断言技能清零：逐技能走到询问点，再断言结算结果（替身/自立/平寇/奋励/千驹/励战/资援/设变/正朔/伏间）"
-    },
-    {
-        "entry": "checks/engine/_checks-phase-limit-95.ts",
-        "note": "出牌阶段限次·逐技能细化：原 95 条 engine 档条款各自的文本档闸门断言（上限口径一致 / 满额被拒 / 换出牌阶段重新计数）"
-    },
-    {
-        "entry": "checks/engine/_checks-attack-range.ts",
-        "note": "六龙骖驾惰性化后的距离正确性（S5 第二批的守卫）。"
-    },
-    {
-        "entry": "checks/engine/_checks-caozhen.ts",
-        "note": "曹真 · 镇敌 / 明伐（第二十五批，2026-12-14）。"
-    },
-    {
-        "entry": "checks/engine/_checks-chengliu-zunjian.ts",
-        "note": "S3 第二批：闪王濬【乘流】与星诸葛瑾【尊谏】。"
-    },
-    {
-        "entry": "checks/engine/_checks-dongzhao.ts",
-        "note": "董昭 · 妙略 / 迎驾 + 衍生牌【瞒天过海】（第三十批，2026-12-15）。"
-    },
-    {
-        "entry": "checks/engine/_checks-guanlu.ts",
-        "note": "管辂 · 稽疑 / 观象（第三十一批，2026-12-15）。"
-    },
-    {
-        "entry": "checks/engine/_checks-dengai-sp.ts",
-        "note": "SP邓艾 · 军屯（第三十二批，2026-12-16）。"
-    },
-    {
-        "entry": "checks/engine/_checks-liuyao.ts",
-        "note": "刘繇 · 野破 / 狭局（第三十三批，2026-12-16）。"
-    },
-    {
-        "entry": "checks/engine/_checks-ruanji.ts",
-        "note": "阮籍 · 同醉 / 咏怀（第三十四批，2026-12-16）。"
-    },
-    {
-        "entry": "checks/engine/_checks-brawl-defs.ts",
-        "note": "乱斗池机制断言·定义与将池：武将定义、技能 id、乱斗池成员与可达性。"
-    },
-    {
-        "entry": "checks/engine/_checks-brawl-active.ts",
-        "note": "乱斗池机制断言·出牌阶段主动技能：发动条件、次数限制与结算效果。"
-    },
-    {
-        "entry": "checks/engine/_checks-brawl-phase.ts",
-        "note": "乱斗池机制断言·回合阶段与轮次触发：轮/阶段开始结束与额外阶段。"
-    },
-    {
-        "entry": "checks/engine/_checks-brawl-card.ts",
-        "note": "乱斗池机制断言·用牌目标响应与牌堆装备：使用/打出/目标/响应/次数/转化/装备牌堆。"
-    },
-    {
-        "entry": "checks/engine/_checks-brawl-damage.ts",
-        "note": "乱斗池机制断言·伤害体力与濒死回复：伤害修正、失去体力、回复与濒死。"
-    },
-    {
-        "entry": "checks/engine/_checks-brawl-hand.ts",
-        "note": "乱斗池机制断言·手牌摸弃交牌与手牌数变化：摸牌、弃牌、交牌、交换与获得。"
-    },
-    {
-        "entry": "checks/engine/_checks-brawl-state.ts",
-        "note": "乱斗池机制断言·标记计数状态与技能限制：标记、记录、转换技、翻面横置与失效。"
-    },
-    {
-        "entry": "checks/engine/_checks-liuqi.ts",
-        "note": "刘琦（乱斗池）：问计 / 屯江定义、自选交牌、同类别牌不可被响应与结束阶段摸牌断言。"
-    },
-    {
-        "entry": "checks/engine/_checks-liuqi-sp.ts",
-        "note": "SP刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。"
-    },
-    {
-        "entry": "checks/engine/_checks-nigu.ts",
-        "note": "逆固（势孙綝）：「令攻击范围内的所有角色同时选择是否交给你一张牌」——"
-    },
-    {
-        "entry": "checks/engine/_checks-otherwise.ts",
-        "note": "「否则」分支：文本里「若…则 A，否则 B」的技能，真正容易漏的是 B 这条路——"
-    },
-    {
-        "entry": "checks/engine/_checks-peixiu-juezhi.ts",
-        "note": "裴秀【爵制】的报价与交牌口径（S3 覆盖率收口第一条）。"
-    },
-    {
-        "entry": "checks/engine/_checks-pick-duplicate.ts",
-        "note": "选牌询问的「张数必须付得出」守卫（负载被拒的一类）。"
-    },
-    {
-        "entry": "checks/engine/_checks-round-basis.ts",
-        "note": "轮次记账常驻：`state.roundSerial` 必须由引擎自己在「每名存活角色各行动一次」后 +1。"
-    },
-    {
-        "entry": "checks/engine/_checks-selfplay-repro.ts",
-        "note": "自对弈可复现性门禁（S5 的踏脚石）。"
-    },
-    {
-        "entry": "checks/engine/_checks-skill-cache.ts",
-        "note": "技能判定缓存的正确性（S5 性能批的守卫）。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-20.ts",
-        "note": "条款补断（第六批 · 收尾）：独断 / 别君 / 应援 / 明策 / 萦香 的「次数」条款。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-21.ts",
-        "note": "口径隔离：萦香补发的「清绝」与清绝本体的限次是**两套独立字段**。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-22.ts",
-        "note": "条款补断（第七批）：雄进 / 十计 —— 「同一技能里两套周期键」的隔离。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-23.ts",
-        "note": "条款补断（第八批 · N 的第一批）：SP吕蒙【博图】、势陈群【定品】。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-24.ts",
-        "note": "引擎档的总闸门：「出牌阶段限 N 次」按**出牌阶段实例**计数，不按回合计数。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-25.ts",
-        "note": "条款补断（第九批 · N 的第二批）：邓芝【修好】、界全琮【邀名】、夏侯惇-竞【清俭】、闪朱儁【拒降】。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-26.ts",
-        "note": "常驻检查第十批：拒绝路径不能改状态。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-27.ts",
-        "note": "条款补断（第十批 · N 的第三批）：谋关羽【威临】、界刘封【侵凌】。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-28.ts",
-        "note": "条款补断（第十一批 · N 的第四批）：SP钟繇【活墨】、朱绩【竭逐】。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-29.ts",
-        "note": "条款补断（第十二批 · 触发型）：族陆景【绝围】。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-30.ts",
-        "note": "条款补断（第十三批 · 触发型）：刘衿刘佩【纠思】、星诸葛瑾【弘雅】。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-31.ts",
-        "note": "条款补断（第十四批 · 触发/主动型）：谋孟获【再砺】、阮瑀【妙弦】。"
-    },
-    {
-        "entry": "checks/engine/_checks-skills-32.ts",
-        "note": "条款补断（第十五批）：周处【义烈】、势田丰【死谏】。"
-    },
-    {
-        "entry": "checks/engine/_checks-five-new-generals.ts",
-        "note": "乱斗池五名新武将：陈祗【权势/仇隙】、谋陈琳【邀作/撰文】、谋关羽【冠武/威势/倨傲】、谋骆统【举策/抗明】、谋吕蒙【横野/英博】。"
-    },
-    {
-        "entry": "checks/engine/_checks-dianwei-mou.ts",
-        "note": "乱斗池新武将：谋典韦【狂战/亢勇】。"
-    },
-    {
-        "entry": "checks/engine/_checks-luxun-mou.ts",
-        "note": "乱斗池新武将：谋陆逊【隽谋/绽炎】。"
-    },
-    {
-        "entry": "checks/engine/_checks-yangfeng.ts",
-        "note": "乱斗池新武将：杨奉【血途/威命】，并校验谋杨奉体力改为 3。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional.ts",
-        "note": "「可选」维度的运行时断言（F-468）。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-2.ts",
-        "note": "「可选」维度补强第二批（F-506）：困奋 / 秘计 / 整辎 / 遗礼 / 迎驾 / 送丧 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-3.ts",
-        "note": "「可选」维度补强第三批（F-507）：限定技 武烈 / 命定 / ☆辅汉 / 劝封 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-4.ts",
-        "note": "「可选」维度补强第四批（F-508）：闭月 / 进趋 / 洛神 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-5.ts",
-        "note": "「可选」维度补强第五批（F-509）：铁骑 / 雷击 / 补益 / 连营 / 进趋（界） 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-6.ts",
-        "note": "「可选」维度补强第六批（F-512）：放逐（界） / 落英（界） / 樵拾 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-7.ts",
-        "note": "「可选」维度补强第七批（F-513）：鞬出 / 谋铁骑 / 恢拓 / 烈弓 / 解围 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-8.ts",
-        "note": "「可选」维度补强第八批（F-514）：倾袭（界曹休）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-9.ts",
-        "note": "「可选」维度补强第九批（F-515）：精策 / 托孤 / 雅俊 / 笔伐 / 骁果 / 诈夺 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-10.ts",
-        "note": "「可选」维度补强第十批（F-516）：弘德 / 窃听 / 精舟 / 法恩 / 屯田 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-11.ts",
-        "note": "「可选」维度补强第十一批（F-517）：领戍 / 龙吟（界关平）/ 渐营 / 典财（吕范）/ 恃才 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-12.ts",
-        "note": "「可选」维度补强第十二批（F-518）：生息 / 守成 / 博图 / 断津 / 调度 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-13.ts",
-        "note": "「可选」维度补强第十三批（F-519）：眩惑（界法正）/ 焚心 / 润微 / 节钺（谋于禁）/ 射却 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-14.ts",
-        "note": "「可选」维度补强第十四批（F-520）：慨公 / 推锋（界李通）/ 带砺 / 独断（谋鲁肃）/ 苟得 点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-15.ts",
-        "note": "「可选」维度补强第十五批（F-521）：刚烈（谋夏侯惇）/ 清俭 / 狭援（谋于禁）/ 诫厉（族钟繇）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-16.ts",
-        "note": "「可选」维度补强第十六批（F-522）：冲阵（SP赵云）/ 拒战（阳，严颜）/ 援资（卫兹）/ 穆穆（孙鲁育）/ 放逐（神司马懿）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-17.ts",
-        "note": "「可选」维度补强第十七批（F-523）：权计（界钟会）/ 烈节（卫兹）/ 岸然（族王沈）/ 奇制（界王基）/ 烈誓（族荀采）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-18.ts",
-        "note": "「可选」维度补强第十八批（F-524）：率俭（王元姬）/ 备战（审配）/ 诛害（界徐庶）/ 刚烈（界夏侯惇）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-19.ts",
-        "note": "「可选」维度补强第十九批（F-525）：切谏（屈晃）/ 却敌（文鸯）/ 去惑（族杨修）/ 双雄（界颜良文丑）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-20.ts",
-        "note": "「可选」维度补强第二十批（F-526）：从风（SP陆逊）/ 引兵（祖茂）/ 裸衣（界许褚）/ 评荐（许劭）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-21.ts",
-        "note": "「可选」维度补强第二十一批（F-527）：佯北（曹仁）/ 营图（陈珪）/ 荡尘（星丁奉）/ 奋威（神甘宁）/ 顽抗（谋淳于琼）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-22.ts",
-        "note": "「可选」维度补强第二十二批（F-528）：秘会（SP貂蝉，含修复其无拒绝路径）/ 谏计（黄权）/ 馈珠（李肃）/ 乘变（SP刘备）/ 武圣（SP关羽）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-23.ts",
-        "note": "「可选」维度补强第二十三批（F-529）：替身（界张飞）/ 登锋（谋张辽）/ 请君（吕伯奢）/ 竭战（界赵云）/ 良助（SP孙尚香）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-24.ts",
-        "note": "「可选」维度补强第二十四批（F-530）：匡弼（界孙登）/ 周旋（SP张郃）/ 固政（界张昭张纮）/ 制蛮（界马谡）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-25.ts",
-        "note": "「可选」维度补强第二十五批（F-532）：苦渡（族杨众）/ 十计（周不疑）/ 连环（谋庞统）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-26.ts",
-        "note": "「可选」维度补强第二十六批（F-533）：清忠（鲁芝）/ 旋风（凌统）/ 离叛（SP许攸）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-27.ts",
-        "note": "「可选」维度补强第二十七批（F-534）：和衷（费祎）/ 决讨（曹髦）/ 潜龙（曹髦）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-28.ts",
-        "note": "「可选」维度补强第二十八批（F-535）：泽烈（卢毓族）/ 承诏（董承）/ 别君（李婉）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-29.ts",
-        "note": "「可选」维度补强第二十九批（F-536）：天命（刘协）/ 罪论（诸葛瞻）/ 法恩（陈群十）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-30.ts",
-        "note": "「可选」维度补强第三十批（F-537）：擅专（曹爽）/ 烈刃（界祝融）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-31.ts",
-        "note": "「可选」维度补强第三十一批（F-538）：再起（界孟获）/ 谋溃（伏完）/ 谋溃（界伏完）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-32.ts",
-        "note": "「可选」维度补强第三十二批（F-539）：诱进（闪陆逊）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-33.ts",
-        "note": "「可选」维度补强第三十三批（F-540）：款塞（牵招）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-34.ts",
-        "note": "「可选」维度补强第三十四批（F-541）：称象（界曹冲）/ 利驭（界吕布）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-35.ts",
-        "note": "「可选」维度补强第三十五批（F-542）：御策（满宠）补放弃路径并验点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-36.ts",
-        "note": "「可选」维度补强第三十六批（F-543）：陈情（SP蔡文姬）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-37.ts",
-        "note": "「可选」维度补强第三十七批（F-544）：行殇（界曹丕）/ 完杀（神司马懿）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-38.ts",
-        "note": "「可选」维度补强第三十八批（F-545）：恂恂（李典）/ 强识（界张松）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-39.ts",
-        "note": "「可选」维度补强第三十九批（F-546）：诱敌（周鲂）/ 诫训（薛综）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-40.ts",
-        "note": "「可选」维度补强第四十批（F-547）：谦逊（界陆逊）/ 陷嗣（刘封）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-41.ts",
-        "note": "「可选」维度补强第四十一批（F-548）：筑围（陆抗）/ 奇制（王基）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-42.ts",
-        "note": "「可选」维度补强第四十二批（F-549）：默识（SP蔡文姬）/ 窃听（界蔡夫人）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-43.ts",
-        "note": "「可选」维度补强第四十三批（F-550）：星卜（谯周）/ 惴恐（界伏皇后）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-44.ts",
-        "note": "「可选」维度补强第四十四批（F-551）：急攻（界郭图逢纪）/ 猝袭（神张辽）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-45.ts",
-        "note": "「可选」维度补强第四十五批（F-552）：镇骨（郝昭）/ 屯储（李丰）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-46.ts",
-        "note": "「可选」维度补强第四十六批（F-553）：弘援（诸葛瑾）/ 拒战（界严颜）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-47.ts",
-        "note": "「可选」维度补强第四十七批（F-554）：献图（界张松）/ 奋激（周泰）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-48.ts",
-        "note": "「可选」维度补强第四十八批（F-555）：追命（闪马超）/ 整论（陆绩）点不发动后的副作用。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-49.ts",
-        "note": "「可选」维度补强第四十九批（F-556）：燃己 / 利驭 / 潜袭 / 守御 / 锦帆 / 叛侵 / 藏拙 点不发动后的副作用（含修复守御 decline 仍弃牌并令牌无效的真 bug）。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-optional-50.ts",
-        "note": "「可选」维度补强第五十批（F-557）：21 个主动/转化类技能不发动时不被系统代发、不消耗次数/限定技、状态不变、无残留询问。"
-    },
-    {
-        "entry": "checks/engine/_checks-taunt-profile.ts",
-        "note": "嘲讽向量的静态档案（S5 第三批的守卫）。"
-    },
-    {
-        "entry": "checks/engine/_checks-tianfeng.ts",
-        "note": "田丰 · 刚谏 / 瑰杰（第二十四批，2026-12-14）。"
-    },
-    {
-        "entry": "checks/engine/_checks-weiyan-shi.ts",
-        "note": "势魏延 · 壮誓 / 饮战 / 孤厉（第二十八批，2026-12-14）。"
-    },
-    {
-        "entry": "checks/engine/_checks-wuyi.ts",
-        "note": "吴懿 · 识变 / 庇部（第二十九批，2026-12-14）。"
-    },
-    {
-        "entry": "checks/engine/_checks-yujin-sp.ts",
-        "note": "SP 于禁 · 厉行 / 贪生（第二十六批，2026-12-14）。"
-    },
-    {
-        "entry": "checks/repo/_assert-setup-check.ts",
-        "note": "次数类断言「可信度」常驻检查。"
-    },
-    {
-        "entry": "checks/repo/_orphan-ask-check.ts",
-        "note": "断链常驻：每个弹出的询问都必须有结算。"
-    },
-    {
-        "entry": "checks/repo/_round-basis-check.ts",
-        "note": "轮次口径常驻：技能状态里的「每轮」只能用 `state.roundSerial`，不能用 `roundState.rou"
-    },
-    {
-        "entry": "checks/repo/_skill-beishui-check.ts",
-        "note": "背水覆盖常驻检查：文本里写了「背水：」的技能，条款表里必须有对应的「选项」条款。"
-    },
-    {
-        "entry": "checks/repo/_skill-dualkey-check.ts",
-        "note": "「同一技能内同时存在回合键与轮键」的常驻清单。"
-    },
-    {
-        "entry": "checks/repo/_skill-offer-impl-check.ts",
-        "note": "报价 ↔ 接受 对账常驻检查：AI 会点的每一个技能，都必须真的存在、真的能结算。"
-    },
-    {
-        "entry": "checks/repo/_skill-otherwise-check.ts",
-        "note": "「否则分支」覆盖常驻检查：文本里写了「否则」的技能，条款表里必须有对应条款。"
-    },
-    {
-        "entry": "checks/repo/_skill-polarity-check.ts",
-        "note": "极性常驻检查：文本写的「可以 / 锁定」，和实现给的询问选项，必须是同一个极性。"
-    },
-    {
-        "entry": "checks/repo/_skill-optional-check.ts",
-        "note": "「可选」维度缺口常驻检查：文本写「你可以」且有确认询问的技能，要有 kind=可选 条款或登记在基线。"
-    },
-    {
-        "entry": "checks/repo/_skill-yesno-check.ts",
-        "note": "「是否型询问」覆盖常驻检查：文本里写了「选择是否…」的技能，条款表里必须有对应条款。"
-    },
-    {
-        "entry": "checks/engine/_checks-spec-limit-1.ts",
-        "note": "限次条款断言·第一批：成略（出牌阶段限一次，多个出牌阶段独立计数）。"
-    },
-    {
-        "entry": "checks/engine/_checks-decline-snapshot.ts",
-        "note": "通用 decline 零副作用快照 diff 检查器自检 + 守御真实上下文回归。"
-    },
-    {
-        "entry": "checks/repo/_skill-smoke-check.ts",
-        "note": "「技能触发 smoke 表」常驻检查：每个技能需有 skill_id 字面量触发 + 含技能名的 check 断言，未覆盖进只减不增基线。"
-    },
-    {
-        "entry": "checks/engine/_checks-invariants.ts",
-        "note": "运行时 invariant 监控自检：牌区重复/体力越界/询问越界/锁定技缺 mandatory/子询问不误报/开关与错误信息。"
-    },
-    {
-        "entry": "checks/engine/_rule-reconcile-check.ts",
-        "note": "规则对账器自检：限次条款的文本判据（每回合/每轮/每阶段/限定技该认的认、按牌名/目标/多段/动态上限该跳的跳）与日志计数的作用域隔离。"
-    },
-    {
-        "entry": "checks/engine/_checks-invariant-replay.ts",
-        "note": "由 scripts/invariant-to-check.mjs 从 failing.jsonl 生成的最小 invariant 回放（5 条：擅专/遁迹/灭计牌区重复、蹈节/夺锐缺 mandatory）。"
-    },
-    {
-        "entry": "checks/repo/_skill-text-lock-check.ts",
-        "note": "P4 技能文本锁：generals.ts 技能名/描述哈希必须与 skill-text-baseline.json 一致；改文本先同步条款表再 --accept=<ids>。"
-    },
-    {
-        "entry": "checks/repo/_browser-globals-check.ts",
-        "note": "浏览器全局：客户端 src/ 不许顶层裸用 process / Buffer / require / node: 导入（白屏根因）。"
-    },
-    {
-        "entry": "checks/repo/_engine-auto-pick-check.ts",
-        "note": "引擎代选审计：规则要求玩家自选的牌/目标不得用 lowValueCard 等 helper 代选；剩余调用按文件计数建只减不增基线。"
-    },
-    {
-        "entry": "checks/engine/_checks-zhangfei-sp.ts",
-        "note": "乱斗池断言：影牌、SP张飞（暴喝/虚势）、星孙尚香（闺忌/骄豪）、界刘备（仁德）、SP刘琦（问计/屯江）、张任/曹芳/司马昭技能。"
-    },
-    {
-        "entry": "checks/engine/_checks-brawl-1221.ts",
-        "note": "乱斗池断言：吉平（酖毒/指誓）、数张梁（集军）、王荣（吉占/丰姿/赋颂）、王凌（秘备）、辛宪英（才鉴/诫节）、数曹冲（称象）、闪孙坚（绝烈）。"
-    },
-    {
-        "entry": "checks/engine/_checks-sunluban-jie.ts",
-        "note": "乱斗池断言：界孙鲁班（谮毁/骄矜）。"
-    },
-    {
-        "entry": "checks/engine/_checks-coop-new-generals.ts",
-        "note": "乱斗池断言：协力机制、谋张飞（咆哮/协击）、谋赵云（龙胆/积著）、杨婉（诱言/追还）、谋杨婉（暝眩/陷仇）。"
-    },
-    {
-        "entry": "checks/engine/_checks-shixie.ts",
-        "note": "乱斗池断言：士燮（避乱/礼下/修文）、刘协（坠庭）、孙坚/界孙坚（破虏）。"
-    },
-    {
-        "entry": "checks/engine/_checks-guojia-sp.ts",
-        "note": "乱斗池断言：SP郭嘉（先谋/论世/☆遗计），以及董和·抑盈、志孙权文本同步。"
-    },
-    {
-        "entry": "checks/engine/_checks-new-four-20261225.ts",
-        "note": "乱斗池断言：界曹节（守玺/惠民）、SP孙鲁育（魅步/穆穆/☆止息）、陈泰（救陷/沉勇）、董予安（和煦/泽光/承恩）与刘兰芝·相赴调整。"
-    },
-    {
-        "entry": "checks/engine/_checks-zhangchangpu-20261225.ts",
-        "note": "乱斗池断言：张昌蒲（严教/省身）与司马朗·兴化描述调整。"
-    },
-    {
-        "entry": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
-        "note": "乱斗池断言：谋马谡（呈策/心战）与谋黄月英（理贤/并才）。"
-    },
-    {
-        "entry": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
-        "note": "乱斗池断言：张特（诳城/量资/缮垣）与谋庞统（寅谋/宏策）。"
-    },
-    {
-        "entry": "checks/engine/_checks-wangyue-wenyang-sunquan-20261227.ts",
-        "note": "乱斗池断言：王越（试锋/剑道）、文鸯·椎锋改版与志孙权·承帆/镇舷文本及外部重铸联动。"
-    },
-    {
-        "entry": "checks/engine/_checks-xun-zu-audit.ts",
-        "note": "族荀氏攻略第二轮复核：响应牌路径（三恇/点盏/定安/神君/遁迹/萦香）、三恇先蹈节、佯疾失体力、抚宁轮次消耗、蹈节失去其他锁定技、遁迹多牌转化。"
-    }
+  {
+    "entry": "checks/engine/_checks-core.ts",
+    "note": "原语与状态位"
+  },
+  {
+    "entry": "checks/engine/_checks-upstream-tables.ts",
+    "note": "上游 AI 参考表（不接线，只校验形状）"
+  },
+  {
+    "entry": "checks/engine/_checks-engine-rules.ts",
+    "note": "引擎机制与模式规则（不针对具体武将）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai.ts",
+    "note": "AI 决策：选将、出牌、预测、搜索与记忆"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-b.ts",
+    "note": "AI 决策续片：技能决策、弃牌与推断、配置与自对弈"
+  },
+  {
+    "entry": "checks/engine/_ai-experiments-check.ts",
+    "note": "实验开关账本：死名字与空开关"
+  },
+  {
+    "entry": "checks/engine/_skill-confirm-policy.ts",
+    "note": "技能确认策略：纯收益必发动，有代价保持放弃"
+  },
+  {
+    "entry": "checks/engine/_wiring-gate-check.ts",
+    "note": "接线门禁：主动技零触发基线（新武将不跑探针会红）"
+  },
+  {
+    "entry": "checks/engine/_loop-closure-check.ts",
+    "note": "蒸馏闭环：轨迹采样（12/18 维）、拟合器不劣于初值、竞技场记账行（权重指纹 + keep/drop）"
+  },
+  {
+    "entry": "checks/engine/_batch-parallel-check.ts",
+    "note": "批量并发不变量：--jobs 不改变行序与每局 hash（跑 4 局，约 10 秒）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-legality.ts",
+    "note": "AI 出招合法性（报价与引擎校验一致）"
+  },
+  {
+    "entry": "checks/engine/_decision-ab-check.ts",
+    "note": "决策 A/B（候选可重放、配对推演确定、斩杀优于过牌）"
+  },
+  {
+    "entry": "checks/engine/_decision-bench-check.ts",
+    "note": "冻结决策基准集（快照 JSON 往返、重放复现当选、评测不改局面、汇总口径）"
+  },
+  {
+    "entry": "checks/engine/_checks-lidian.ts",
+    "note": "李典 / 界李典（忘隙分歧、池归属）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-1.ts",
+    "note": "武将技能 1"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-1b.ts",
+    "note": "武将技能 1（后段）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-2.ts",
+    "note": "武将技能 2"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-2b.ts",
+    "note": "武将技能 2（后段）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-3.ts",
+    "note": "武将技能 3"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-3b.ts",
+    "note": "武将技能 3（后段）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-4.ts",
+    "note": "武将技能 4"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-4b.ts",
+    "note": "武将技能 4（后段）"
+  },
+  {
+    "entry": "checks/engine/_checks-preselect-options.ts",
+    "note": "前置输入与选项询问互斥（选项按钮不被目标/选牌前置锁死）"
+  },
+  {
+    "entry": "checks/engine/_checks-preselect-three.ts",
+    "note": "可直接发起第三批：颂词 / 猝袭 / 天妒（提前选目标与手牌，确认一次即结算）"
+  },
+  {
+    "entry": "checks/engine/_checks-preselect-four.ts",
+    "note": "可直接发起第四批：问计 / 秘计 / 克己 / 烈刃（提前选目标与手牌，确认一次即结算）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhangliao-shen.ts",
+    "note": "神张辽：夺锐由本人选装备栏、猝袭二选一由被猝袭者决定、跳过摸牌阶段日志归因"
+  },
+  {
+    "entry": "checks/engine/_checks-simayi-shen.ts",
+    "note": "神司马懿·完杀：非濒死角色在其回合内使用【桃】时由本人决定是否取消"
+  },
+  {
+    "entry": "checks/engine/_checks-virtual-limits.ts",
+    "note": "虚拟牌的距离与次数口径（【杀】的次数、【酒】的每回合一张）"
+  },
+  {
+    "entry": "checks/engine/_checks-treasures.ts",
+    "note": "宝物牌（木牛流马/玉玺/定澜夜明珠/六龙骖驾/照骨镜）与界曹操【奸雄】"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-5.ts",
+    "note": "武将技能 5"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-6.ts",
+    "note": "武将技能 6（SP贾诩）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-7.ts",
+    "note": "武将技能 7（赵云）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-8.ts",
+    "note": "武将技能 8（SP伏皇后）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-9.ts",
+    "note": "武将技能 9（志张角）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-10.ts",
+    "note": "武将技能 10（SP貂蝉）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-11.ts",
+    "note": "武将技能 11（SP陈宫）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-12.ts",
+    "note": "武将技能 12（谋刘璋 / 谋杨奉）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-13.ts",
+    "note": "武将技能 13（曹纯缮甲的 X）"
+  },
+  {
+    "entry": "checks/engine/_checks-skill-asks.ts",
+    "note": "可选技能是否先询问（矜谨 / 进谏）"
+  },
+  {
+    "entry": "checks/engine/_checks-shefu.ts",
+    "note": "设伏（程昱版 / ☆设伏）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhenlie-aocai.ts",
+    "note": "贞烈响应铁索连环 / 傲才面板 / 觉醒日志标记"
+  },
+  {
+    "entry": "checks/engine/_checks-qingjun.ts",
+    "note": "请君（吕伯奢）"
+  },
+  {
+    "entry": "checks/engine/_checks-wangji-jie.ts",
+    "note": "奇制/进趋（界王基）"
+  },
+  {
+    "entry": "checks/engine/_checks-huatuo-sp.ts",
+    "note": "灭害（SP华佗）"
+  },
+  {
+    "entry": "checks/engine/_checks-caoren.ts",
+    "note": "佯北/阴锋（曹仁）"
+  },
+  {
+    "entry": "checks/engine/_checks-liufeng-sp.ts",
+    "note": "怀兵（SP刘封）"
+  },
+  {
+    "entry": "checks/engine/_checks-yanfuren.ts",
+    "note": "保城/长醉（严夫人）"
+  },
+  {
+    "entry": "checks/engine/_checks-huangzhong-shan.ts",
+    "note": "摧锋/登难/献馘（闪黄忠）"
+  },
+  {
+    "entry": "checks/engine/_checks-liubei-shan.ts",
+    "note": "积善/振鞘（闪刘备）"
+  },
+  {
+    "entry": "checks/engine/_checks-simayi-shan.ts",
+    "note": "鹰视/蜕骨/背誓（闪司马懿）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhangjiao-shan.ts",
+    "note": "相濡/悟道/惊雷（闪张角）"
+  },
+  {
+    "entry": "checks/engine/_checks-lukang-shan.ts",
+    "note": "筑围/匡谏（闪陆抗）"
+  },
+  {
+    "entry": "checks/engine/_checks-luji.ts",
+    "note": "怀橘/遗礼/整论（陆绩改版）"
+  },
+  {
+    "entry": "checks/engine/_checks-guanping-jie.ts",
+    "note": "龙吟/竭勇（界关平改版）"
+  },
+  {
+    "entry": "checks/engine/_checks-huanjie.ts",
+    "note": "谏立/清政（桓阶）"
+  },
+  {
+    "entry": "checks/engine/_checks-mifang.ts",
+    "note": "火厄/贪惰（糜芳）"
+  },
+  {
+    "entry": "checks/engine/_checks-xunyu-zu-luxun.ts",
+    "note": "迴策/异合/赍志、定安/抚宁/蹈节、谄谀/从风（SP荀彧/族荀彧/SP陆逊）"
+  },
+  {
+    "entry": "checks/engine/_checks-jianggan-sp.ts",
+    "note": "延时拼点机制、纵横/对辩（SP蒋干）"
+  },
+  {
+    "entry": "checks/engine/_checks-bianyue.ts",
+    "note": "庇族/无胁（卞玥）"
+  },
+  {
+    "entry": "checks/engine/_checks-liubei-sp.ts",
+    "note": "乘变（SP刘备，延时拼点 + 视为决斗）"
+  },
+  {
+    "entry": "checks/engine/_checks-wenqin.ts",
+    "note": "彗企/偕举（文钦）"
+  },
+  {
+    "entry": "checks/engine/_checks-xusheng.ts",
+    "note": "疑城/破军（徐盛）"
+  },
+  {
+    "entry": "checks/engine/_checks-xingganning.ts",
+    "note": "锦帆/射却（星甘宁）"
+  },
+  {
+    "entry": "checks/engine/_checks-xiahourong.ts",
+    "note": "奋剑（夏侯荣）"
+  },
+  {
+    "entry": "checks/engine/_checks-sunquan-zhi.ts",
+    "note": "承帆/镇舷（志孙权）"
+  },
+  {
+    "entry": "checks/engine/_checks-sunqian.ts",
+    "note": "谦雅/说盟（孙乾）"
+  },
+  {
+    "entry": "checks/engine/_checks-dingfeng-jie.ts",
+    "note": "短兵/奋迅（界丁奉）、陷阵（界高顺）、说盟（界孙乾）"
+  },
+  {
+    "entry": "checks/engine/_checks-litong-jie.ts",
+    "note": "推锋（界李通）：受到/造成伤害摸牌存锋、准备阶段移锋"
+  },
+  {
+    "entry": "checks/engine/_checks-caomao-sp.ts",
+    "note": "潜龙/决进（SP曹髦）、行殇/放逐（界曹丕）"
+  },
+  {
+    "entry": "checks/engine/_pimc-checks.ts"
+  },
+  {
+    "entry": "checks/engine/_value-checks.ts"
+  },
+  {
+    "entry": "checks/engine/_teacher-checks.ts",
+    "note": "教师视角（特权信息）：确定化开关、拆顺盲选、老师 Q 抽取、学生侧公开特征守卫"
+  },
+  {
+    "entry": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+    "note": "斗地主"
+  },
+  {
+    "entry": "checks/modes/HappyPair/_checks-pair.ts",
+    "note": "欢乐成双"
+  },
+  {
+    "entry": "checks/modes/FourVFour/_checks-four.ts",
+    "note": "4v4：阵型、禁选布阵、开局置换、主公奖惩与胜负"
+  },
+  {
+    "entry": "checks/modes/BloodyBattle/_checks-bloody.ts",
+    "note": "血战到底：禁选布阵、8 席开局、行动轮选角、阵亡替补与 6 死判负"
+  },
+  {
+    "entry": "checks/modes/_checks-oddity.ts",
+    "note": "奇偶"
+  },
+  {
+    "entry": "checks/modes/_checks-pointpick.ts",
+    "note": "点将"
+  },
+  {
+    "entry": "checks/modes/Roguelike/_checks-roguelike.ts",
+    "note": "爬塔：地图结构、共用牌堆、难度/战法、旧档迁移"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-data.ts",
+    "note": "塔防：层的顺序、星级/费用/部署、速度与牵制值、三组权重、术法 9+9、初始 8 张"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-waves.ts",
+    "note": "塔防：10 环波次表（总星级曲线、精英环差值、空轮位置、首领轮）"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-battle.ts",
+    "note": "塔防：S/C 上行、帅旗、空层放行、复核驻留、费用结转、抽牌守恒、逐层战斗写回"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-battle-play.ts",
+    "note": "塔防：速度座次、真实建局跑完、层间公有牌堆守恒"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-ring.ts",
+    "note": "塔防：整环跑通（敌袭→部署→逐层战斗→轮进）、跨轮牌堆守恒"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-pool.ts",
+    "note": "塔防：卡池三区流转、技能/战法上限、战役结束复原、升星/删卡/加卡/术法升级"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-spells.ts",
+    "note": "塔防：11 张术法基础版 + 4 张进阶版实际生效"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-map.ts",
+    "note": "塔防：10 环地图结构、节点权重抽样、商店货位价目、金币预算、难度累积"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-run.ts",
+    "note": "塔防：单局推进（站→战斗→环）、帅旗与卡池携带、失败即结束、交互式建局入口"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-shop.ts",
+    "note": "塔防：商店货位落地、五类商品进卡池、限购与金币、军团卡池/公有牌堆改造、公有牌堆跨环"
+  },
+  {
+    "entry": "checks/modes/TowerDefense/_checks-td-draft.ts",
+    "note": "塔防：开局三次三选一、主将费用 0 / 体力上限 +1 / 必定在手牌"
+  },
+  {
+    "entry": "checks/engine/_review-check.ts",
+    "note": "复盘"
+  },
+  {
+    "entry": "checks/engine/_bug-report-check.ts",
+    "note": "报 bug 现场包：抓快照 → 打包 → 恢复步前局面 → 重放该步日志一致"
+  },
+  {
+    "entry": "checks/engine/_position-check.ts",
+    "note": "位置"
+  },
+  {
+    "entry": "checks/engine/_resume-check.ts",
+    "note": "续接"
+  },
+  {
+    "entry": "checks/engine/_legal-check.ts",
+    "note": "合法动作"
+  },
+  {
+    "entry": "checks/engine/_context-keys-check.ts",
+    "note": "context 键"
+  },
+  {
+    "entry": "checks/engine/_archetypes-check.ts",
+    "note": "武将定位"
+  },
+  {
+    "entry": "checks/engine/_checks-skill-text.ts",
+    "note": "技能文本"
+  },
+  {
+    "entry": "checks/engine/_skill-id-check.ts",
+    "note": "技能 id"
+  },
+  {
+    "entry": "checks/engine/_pending-coverage-check.ts",
+    "note": "pending 覆盖"
+  },
+  {
+    "entry": "checks/engine/_import-guard-check.ts",
+    "note": "依赖方向"
+  },
+  {
+    "entry": "checks/engine/_variant-check.ts",
+    "note": "变体 id"
+  },
+  {
+    "entry": "checks/engine/_checks-shenpei.ts",
+    "note": "刚直/备战（审配）"
+  },
+  {
+    "entry": "checks/engine/_checks-buzhi.ts",
+    "note": "弘德/定叛（步骘）、斩钉/穆荫（族吴班）、润微/藏心（陆郁生）"
+  },
+  {
+    "entry": "checks/engine/_checks-weizi.ts",
+    "note": "援资/烈节（卫兹）、祸首/再起（界孟获）、流转/铸币（刘巴）"
+  },
+  {
+    "entry": "checks/engine/_checks-luxun-shan.ts",
+    "note": "诱进/待劳/逐北（闪陆逊）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhangyu.ts",
+    "note": "相谶/命定（张裕）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhaoyun-jie.ts",
+    "note": "竭战/龙烬（界赵云）"
+  },
+  {
+    "entry": "checks/engine/_checks-wangchen-zu.ts",
+    "note": "岸然/告变/中流（族王沈）"
+  },
+  {
+    "entry": "checks/engine/_checks-wang-zu.ts",
+    "note": "族王氏 8 组攻略内化（开济/抚循/驳龙/离论/求心/弹雀/剩墨/解悬/铭戒等）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhong-zu.ts",
+    "note": "族钟氏 4 组攻略内化（挟术/惶汗/捷谏/承启/诫厉/保族/观骨/啸咏）"
+  },
+  {
+    "entry": "checks/engine/_checks-yang-zu.ts",
+    "note": "族杨氏 4 组攻略内化（切议/谏直/捷悟/间难/义叱/绝途/苦渡）"
+  },
+  {
+    "entry": "checks/engine/_checks-wu-zu.ts",
+    "note": "族吴氏 2 组攻略内化（斩钉/移荣/贵相/穆荫）"
+  },
+  {
+    "entry": "checks/engine/_checks-chen-zu.ts",
+    "note": "族陈氏 2 组攻略内化（革制/明典/士则/奋剑/动虚）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhuge-zu.ts",
+    "note": "族诸葛氏 3 组攻略内化（矫节/抚驭/承望/扶摇/纷势）"
+  },
+  {
+    "entry": "checks/engine/_checks-lu-zu.ts",
+    "note": "族陆氏 4 组攻略内化（探锋/修备/孤城/绝围/泽烈/坚白/拾昔/款曲/暗流）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-reply-1.ts",
+    "note": "乱斗非族系第九批·回复/急救主题攻略内化（司马朗/界吴国太/闪赵云）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-reply-2.ts",
+    "note": "乱斗非族系第十批·回复/急救主题（下）攻略内化（糜竺/蒋琬-竞/神赵云）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-1.ts",
+    "note": "乱斗非族系第十一批·防御/团队防御主题攻略内化（曹昂/陆绩/秦宓）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-longhun.ts",
+    "note": "乱斗非族系第十二批·神赵云【龙魂】双牌机制（双黑弃牌/双♥回复+1/双♦火杀与响应入口/AI）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-2.ts",
+    "note": "乱斗非族系第十三批·防御/肉盾主题（界曹冲/谋淳于琼/花鬘）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-3.ts",
+    "note": "乱斗非族系第十四批·防御/团队保护主题（界蔡文姬/程昱/谋于禁）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-4.ts",
+    "note": "乱斗非族系第十五批·防御/肉盾主题（界邓艾/界董卓/骆统）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-5.ts",
+    "note": "乱斗非族系第十六批·防御/肉盾主题（陆郁生/界孟获/陶谦）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-6.ts",
+    "note": "乱斗非族系第十七批·防御/肉盾主题（王皑/兀突骨/谋夏侯惇）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-7.ts",
+    "note": "乱斗非族系第十八批·防御/肉盾主题（界张春华/界钟会/周不疑）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-8.ts",
+    "note": "乱斗非族系第十九批·防御/肉盾主题（周泰/SP朱绩）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-9.ts",
+    "note": "乱斗非族系第二十批·防御/团队保护主题（谋曹仁/势程普/SP程昱）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-10.ts",
+    "note": "乱斗非族系第二十一批·防御/团队保护主题（董允/闪刘备/谋刘璋）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-11.ts",
+    "note": "乱斗非族系第二十二批·防御/团队保护主题（界卧龙诸葛/羊徽瑜/闪张郃）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defense-12.ts",
+    "note": "乱斗非族系第二十三批·防御/团队保护主题（闪张角/闪甄姬/朱佩兰）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-1.ts",
+    "note": "乱斗非族系第二十四批·菜刀/多刀主题（SP蔡文姬/曹纯/曹性）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-2.ts",
+    "note": "乱斗非族系第二十五批·菜刀/多刀主题（曹髦/曹轶/董承）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-3.ts",
+    "note": "乱斗非族系第二十六批·菜刀/多刀主题（高览/界高顺/管亥）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-4.ts",
+    "note": "乱斗非族系第二十七批·菜刀/多刀主题（SP华佗/胡遵/谋姜维）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-5.ts",
+    "note": "乱斗非族系第二十八批·菜刀/多刀主题（乐綝/凌操/凌烈）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-6.ts",
+    "note": "乱斗非族系第二十九批·菜刀/多刀主题（神刘备/刘焉/吕玲绮）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-7.ts",
+    "note": "乱斗非族系第三十批·菜刀/多刀主题（SP马超/星马岱/谋孟获）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-8.ts",
+    "note": "乱斗非族系第三十一批·菜刀/多刀主题（裴秀/牵招/界太史慈）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-9.ts",
+    "note": "乱斗非族系第三十二批·菜刀/多刀主题（魏延/星文丑/文钦）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-10.ts",
+    "note": "乱斗非族系第三十三批·菜刀/多刀主题（SP文鸯/伍孚/吴景）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-11.ts",
+    "note": "乱斗非族系第三十四批·菜刀/多刀主题（SP许攸/阎柔/谋张飞）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-12.ts",
+    "note": "乱斗非族系第三十五批·人海/多点主题（SP张飞/星张郃/张曼成）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-13.ts",
+    "note": "乱斗非族系第三十六批·伏匿/附袭/暮锐主题（张任/谋张绣/张翼）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-14.ts",
+    "note": "乱斗非族系第三十七批·抚宁/秉纪、诈夺、龙胆/积著主题（SP赵俨/赵云/谋赵云）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-15.ts",
+    "note": "乱斗非族系第三十八批·竭逐/兼虑、倾袭、凌人/伏间主题（朱绩/界曹休/曹婴）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-16.ts",
+    "note": "乱斗非族系第三十九批·剿狄/保京、威势/倨傲、竭缘/焚心主题（谋公孙瓒/谋关羽/灵雎）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-17.ts",
+    "note": "乱斗非族系第四十批·恪守/筑围、壮誓/饮战、裸衣主题（陆抗/势魏延/界许褚）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-18.ts",
+    "note": "乱斗非族系第四十一批·威风、龙吟、透髓主题（星张辽/SP关平/成济）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-19.ts",
+    "note": "乱斗非族系第四十二批·狂战、烈弓、鸱张/断鞅主题（谋典韦/界黄忠/黄祖）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-20.ts",
+    "note": "第四十二批疑点落实·断鞅物理暂存、烈弓多目标、威风阴/诈夺/破军人工选牌"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-21.ts",
+    "note": "乱斗非族系第四十三批·玄注、利驭、潜袭主题（陆凯/谋吕布/界马岱）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-22.ts",
+    "note": "乱斗非族系第四十四批·秘会/死志、天妒/遗计、驱虎/节命主题（SP貂蝉/谋郭嘉/界荀彧）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-23.ts",
+    "note": "乱斗非族系第四十五批·化萍/沙舞、礼赂/翊正、晖云主题（来莺儿/曹嵩/胡班）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-24.ts",
+    "note": "乱斗非族系第四十六批·抚蛮、催进、先辅/筹策主题（马忠/乐就/戏志才）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-25.ts",
+    "note": "乱斗非族系第四十七批·龙吟/竭勇、当先/伏枥、放权/享乐主题（界关平/廖化/界刘禅）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-26.ts",
+    "note": "乱斗非族系第四十八批·遁世、观微主题（管宁/潘濬）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-27.ts",
+    "note": "乱斗非族系第四十九批·诛佞/封乡、甚贤/枪舞、利熏/馈珠主题（刘永/张星彩/李肃）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-28.ts",
+    "note": "乱斗非族系第五十批·奔袭/识变、无谋/无前/神愤、平讨/绝烈主题（吴懿/神吕布/闪孙坚）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-29.ts",
+    "note": "乱斗非族系第五十一批·庇族/无胁、良姻/箜声主题（卞玥/界周妃）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-30.ts",
+    "note": "乱斗非族系第五十二批·仁心、治严、胆守主题（数曹冲/星徐晃/界朱然）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-31.ts",
+    "note": "乱斗非族系第五十三批·惴恐/求援、尚义主题（界伏皇后/蒋钦）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-32.ts",
+    "note": "乱斗非族系第五十四批·定品、荐降/审时主题（势陈群/蒯良蒯越）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-33.ts",
+    "note": "乱斗非族系第五十五批·强识/献图、镇骨/整备主题（界张松/界郝昭）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-34.ts",
+    "note": "乱斗非族系第五十六批·蒺藜出牌顺序、才鉴/诫节主动报价与目标（沙摩柯/辛宪英）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-35.ts",
+    "note": "乱斗非族系第五十七批·无谋多目标转杀/无前防具/神愤损失、平讨目标与绝烈选牌（神吕布/闪孙坚）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-36.ts",
+    "note": "乱斗非族系第五十八批·丰姿取舍/选牌、赋颂传技、屯储存废留防与输粮只补己方（王荣/李丰）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-37.ts",
+    "note": "乱斗非族系第五十九批·无双②加伤期望、利驭决斗目标与拿牌、助势只给己方主公（谋吕布/SP曹髦）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-38.ts",
+    "note": "乱斗非族系第六十批·清政选项/谏立两次、传舆确认选牌目标、倚投只给己方（桓阶/胡烈）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-39.ts",
+    "note": "乱斗非族系第六十一批·共谋换牌对象取舍、分敌确认与展示封响应选牌（势桓阶/闪朱儁）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-40.ts",
+    "note": "乱斗非族系第六十二批·周旋报价与成本、望族减伤/营说目标给牌选项、扶援只助己方（陈登/SP陈登）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-41.ts",
+    "note": "乱斗非族系第六十三批·附袭按阵营选项/豪义回收分配、峻刑弃牌取舍与选项/御策确认与受术者选择（谋张绣/界满宠）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-42.ts",
+    "note": "用户拍板第四项·才鉴简化口径与隐藏牌候选、周旋逐张任意分配 AI、屯储防御牌溢出存粮、平讨下一张杀多目标生效与过期/消耗"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-43.ts",
+    "note": "乱斗非族系第六十五批·陷嗣取牌目标优先级与确认条件、侵凌防御牌不交；巧变行动阶段判定区来源/去向/选牌（界刘封/界张郃）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-44.ts",
+    "note": "乱斗非族系第六十六批·好施按最少手牌者阵营决定是否发动、缔盟只用非防御牌付代价、明鉴给输出核心且不资敌（界鲁肃/曹叡）"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-45.ts",
+    "note": "乱斗非族系第六十七批·SP陈群定品目标优先受伤队友且类别含使用/弃置、界韩浩史涣慎断合法目标与勇略敌我距离决策"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-46.ts",
+    "note": "乱斗非族系第六十八批·SP甘宁奇袭不拆防御/黑装备可用与奋威 AI、界于禁镇军确认目标选项选牌 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-47.ts",
+    "note": "乱斗第六十九批：曹芳诏图额外回合/惊惧选牌转基本牌/蓄谋牌与 AI、界简雍巧说不消耗分叉"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-48.ts",
+    "note": "乱斗第七十批：孙峻备诛 AI 分配摸牌/伤害/弃牌目标、弃牌选低价值牌"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-49.ts",
+    "note": "乱斗第七十一批：界步练师安恤逐人选牌/自己装备区/排除判定区、AI 选牌与追忆目标"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-50.ts",
+    "note": "乱斗第七十二批：黄权点虎敌方候选与集火标记 AI、谏计缺牌/受伤队友 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-51.ts",
+    "note": "乱斗第七十三批：陈祗权势阳/阴面 AI 取舍与仇隙补刀残血敌人"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-52.ts",
+    "note": "乱斗第七十四批：何进诏兵/诛宦可选确认与人工选牌、顾雍慎行/秉壹 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-53.ts",
+    "note": "乱斗第七十五批：界李儒灭计目标/选项与压顶、焚城发动时机与受击取舍、绝策目标"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-54.ts",
+    "note": "乱斗第七十六批：界典韦狞恶人工选牌与 AI 优先判定区、强袭手牌武器与卖血安全线"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-55.ts",
+    "note": "乱斗第七十七批：鲍信募讨自用杀路线与毅谋选项/给牌目标/牌堆属性杀"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-56.ts",
+    "note": "乱斗第七十八批：费祎晏如0牌非法与1/2手牌AI、和衷方向只算普通锦囊并按命中数量取优"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-57.ts",
+    "note": "乱斗第七十九批：界贾诩乱武额外杀AI只打敌人、无敌人放弃不误伤队友"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-58.ts",
+    "note": "乱斗第八十批：蔡夫人/界蔡夫人窃听选项AI、多装备人工选牌、献州目标与补刀/回血选择"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-59.ts",
+    "note": "乱斗第八十一批：大乔/界大乔流离可转卖血或防具队友、不转残血普通队友"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-60.ts",
+    "note": "乱斗第八十二批：曹芳惊惧完整接入闪/万箭/求桃响应链，人工选牌与视为基本牌选项窗口、AI 与自救酒"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-61.ts",
+    "note": "乱斗第八十三批：曹芳危坠结束阶段触发/人工选牌/标准过河拆桥窗口，以及兴衰/勤王/黄天/暴虐/破虏/坠庭/举才运行期 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-62.ts",
+    "note": "乱斗第八十四批：势曹真伺锋结束阶段分配与回合末获得/伤害选项 AI，保留人工选目标与选项窗口"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-63.ts",
+    "note": "乱斗第八十五批：势贺齐闪袭按目标限次与连续换目标 AI、绮胄人工目标/选牌窗口与 AI 选目标/选牌"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-64.ts",
+    "note": "乱斗第八十六批：笮融残肆目标 AI、佛宗手牌≤7不重复触发/置牌 AI/选项 AI，保留人工目标与选牌窗口"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-65.ts",
+    "note": "乱斗第八十七批：界张昭张纮固政非弃牌阶段弃置触发、每阶段限一次、人工选项窗口与队友/敌人选牌 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-66.ts",
+    "note": "乱斗第八十八批：曹宪灵犀结束阶段人工选牌与续接、灵犀选牌 AI、知否目标/选项 AI 与人工窗口保留"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-67.ts",
+    "note": "乱斗第八十九批：界刘谌战绝自伤摸两张与计数、第三次可用、目标筛选与保桃 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-68.ts",
+    "note": "乱斗第九十批：界朱治安国第3项朱治摸牌计入中断数、队友优先目标与 1/2/3 选项、出杀目标 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-69.ts",
+    "note": "乱斗第九十一批：SP荀彧迴策 AI 至少 2 体力才开、目标按残血/手牌少优先"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-70.ts",
+    "note": "乱斗第九十二批：黄承彦解阵保留主公技、解阵目标按可替换技能核心（AI 报价与响应窗口）、择才按锦囊多队友"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-71.ts",
+    "note": "乱斗第九十三批：SP严夫人谗逆优先高爆发队友与多给低价值牌、目标/选牌/决斗目标与敌方送牌拒绝 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-72.ts",
+    "note": "乱斗第九十四批：志张角天启 AI 支持队友/自己补牌目标并保留优先封敌压制评分"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-73.ts",
+    "note": "乱斗第九十五批：闪司马懿蜕骨目标 AI 优先己方装备流重启装备，其次拆敌装备"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-74.ts",
+    "note": "乱斗第九十六批：界郭淮精策响应牌使用类别记账（闪/无懈/桃）、确认 AI 与花色首张永久手牌上限"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-75.ts",
+    "note": "乱斗第九十七批：界颜良文丑双雄去掉多余摸两张、同色手牌不发动、弃少数色留异色牌当决斗 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-manual-pick.ts",
+    "note": "乱斗池人工选牌口径（凝准/仇讨/纵横/素俭）"
+  },
+  {
+    "entry": "checks/engine/_checks-guanhai.ts",
+    "note": "卸尾/诱阙（管亥）"
+  },
+  {
+    "entry": "checks/engine/_checks-guanyu-sp.ts",
+    "note": "武圣/义绝（SP关羽）"
+  },
+  {
+    "entry": "checks/engine/_checks-wenyang-sp.ts",
+    "note": "覆阵（SP文鸯）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhuji.ts",
+    "note": "竭逐/还施/兼虑（朱绩）"
+  },
+  {
+    "entry": "checks/engine/_checks-guojia-mou.ts",
+    "note": "天妒/遗计（谋郭嘉）、整辎（界夏侯渊）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhugeliang-sp.ts",
+    "note": "乱斗池第八批：并驱/燔心、醉锋/顾曲、役魂/新生、奇袭/奋威、荡尘/翦羽、尊谏/弘雅、武翊/振翼"
+  },
+  {
+    "entry": "checks/engine/_checks-lvbu-shen.ts",
+    "note": "乱斗池第九批：狂暴/无谋/无前/神愤/☆无双（神吕布）、整备（郝昭）"
+  },
+  {
+    "entry": "checks/engine/_checks-ruanyu.ts",
+    "note": "乱斗池第十批：兴作/妙弦（阮瑀）"
+  },
+  {
+    "entry": "checks/engine/_checks-wutugu.ts",
+    "note": "乱斗池第十一批：燃殇/悍勇（兀突骨）、巧对/推诚（谋黄权）、清绝/萦香/蹈节（族荀莳）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhongyan-zu.ts",
+    "note": "乱斗池第十二批：蛮王/叛侵（孟获）、观骨/啸咏/保族（族钟琰）、笔心/洗墨/飞白（张芝）"
+  },
+  {
+    "entry": "checks/engine/_checks-xunshu-zu.ts",
+    "note": "乱斗池第十四批：神君/八龙/蹈节（族荀淑）、遁迹/云影/蹈节（族荀灌）、灼然（荀粲）、相赴/一心（刘兰芝）、暮锐/鏖刃（张翼改版）、弘德/定叛（步骘改版）"
+  },
+  {
+    "entry": "checks/engine/_checks-yuanshao-sp.ts",
+    "note": "乱斗池第十三批：会盟/雄望（SP袁绍）、义从（公孙瓒）、倾鼎（袁术）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhongyao-sp.ts",
+    "note": "乱斗池第十四批第二组：活墨/佐定/挥毫（SP钟繇）"
+  },
+  {
+    "entry": "checks/engine/_checks-lusu-sp.ts",
+    "note": "乱斗池第十四批第三组：赈济/盟谟（SP鲁肃）"
+  },
+  {
+    "entry": "checks/engine/_checks-simayi-sp.ts",
+    "note": "乱斗池第十四批第四组：蓄谋/伏枭/蓄逆（SP司马懿）"
+  },
+  {
+    "entry": "checks/engine/_checks-wangbi.ts",
+    "note": "乱斗池第十四批第五组：指逆/炴营（王必）"
+  },
+  {
+    "entry": "checks/engine/_checks-feishi.ts",
+    "note": "乱斗池第十四批第六组：攒和/按祚（费诗）"
+  },
+  {
+    "entry": "checks/engine/_checks-xumu.ts",
+    "note": "乱斗池第十四批第七组：嚣獚/舌耕/严教（徐母）"
+  },
+  {
+    "entry": "checks/engine/_checks-xuhuang-sp.ts",
+    "note": "乱斗池第十六批：长驱（SP徐晃）、凶算（李傕郭汜）、将驰（曹彰改版）"
+  },
+  {
+    "entry": "checks/engine/_checks-generals-shared.ts",
+    "note": "乱斗池第十七批：焰靖/奋钺（皇甫嵩）、连诛/黠慧（董白）、击虚/再砺（谋孟获）、叛探/蛮异（高定）、勤慎/伪谠（孙资刘放）、斗阵（李异谢旌）、奋音/力激（留赞）；第十八批：狷狭/定措（杨仪）"
+  },
+  {
+    "entry": "checks/engine/_checks-sunquan-sp.ts",
+    "note": "乱斗池第十五批：制衡（SP孙权）、克己/博图/揭江（SP吕蒙）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhangni.ts",
+    "note": "乱斗池第十五批：捐往/矢志（张嶷）、辩眉/营盈（马伦）、踏浪/乘流（王濬）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhouyu-jie.ts",
+    "note": "乱斗池第十五批改版：英姿（界周瑜，弃牌阶段调整至三张）、反间文本口径"
+  },
+  {
+    "entry": "checks/engine/_checks-wukuang.ts",
+    "note": "乱斗池第十四批：联诛（吴匡）、空城/远虑（势诸葛亮）、维律/同裳（向宠）"
+  },
+  {
+    "entry": "checks/repo/_deck-check.ts",
+    "note": "牌堆构成（统率 156 / 军争 160）"
+  },
+  {
+    "entry": "checks/repo/_images-check.ts",
+    "note": "原画映射"
+  },
+  {
+    "entry": "checks/repo/_media-check.ts",
+    "note": "语音与命中特效素材"
+  },
+  {
+    "entry": "checks/repo/_judge-verdict-check.ts",
+    "note": "判定胜负表（键名与极性）"
+  },
+  {
+    "entry": "checks/repo/_client-view-check.ts",
+    "note": "客户端视图口径（弃牌张数、转换技阴阳）"
+  },
+  {
+    "entry": "checks/repo/_skill-packages-check.ts",
+    "note": "技能包注册清单与入口引用"
+  },
+  {
+    "entry": "checks/repo/_skill-map-check.ts",
+    "note": "技能挂载点地图（锚点表、重复登记、order 冲突、空包）"
+  },
+  {
+    "entry": "checks/repo/_doc-links-check.ts",
+    "note": "文档相对链接、design/log 命名与 README 索引"
+  },
+  {
+    "entry": "checks/repo/_handbook-check.ts",
+    "note": "武将操作手册（docs/handbook）源哈希 / 文件完整性（调用 handbook:check）"
+  },
+  {
+    "entry": "checks/repo/_dock-registry-check.ts",
+    "note": "操作坞响应块注册表（类型登记、重复认领、漏登记）"
+  },
+  {
+    "entry": "checks/repo/_response-tables-check.ts",
+    "note": "ResponseType 五张表对账（每个成员都有处理者，缺席必须写明理由）"
+  },
+  {
+    "entry": "checks/repo/_skill-access-check.ts",
+    "note": "技能归属口径（卡面层 / 状态层只从 skill-state 问，禁止手写 skills.some）"
+  },
+  {
+    "entry": "checks/repo/_naming-origin-check.ts",
+    "note": "命名口径（不写「由 X 拆出」出处、不留行号引用、-tail 文件名只减不增）"
+  },
+  {
+    "entry": "checks/repo/_skill-buttons-check.ts",
+    "note": "技能按钮表（登记项有定义、时机型主动技可点、按钮同尺寸）"
+  },
+  {
+    "entry": "checks/repo/_hand-band-check.ts",
+    "note": "底边带（询问条在流内、体力走勾玉素材、手牌贴底）"
+  },
+  {
+    "entry": "checks/repo/_selectors-check.ts",
+    "note": "牌桌派生值（引兵两条入口可选装备区、武将名与勾玉同排）"
+  },
+  {
+    "entry": "checks/repo/_design-token-check.ts",
+    "note": "设计 token（裸 hex、字号阶、色阶骨架、未定义引用）"
+  },
+  {
+    "entry": "checks/engine/_checks-shan18.ts",
+    "note": "第十八批闪将：辟奇/乘流/舰楼/坐瞻/摧冰/阑干/偏宠/尊位/称贤"
+  },
+  {
+    "entry": "checks/engine/_checks-colorless.ts",
+    "note": "无色花色档：虚拟牌无色、仁王盾/潜袭按颜色判定"
+  },
+  {
+    "entry": "checks/engine/_advance-check.ts",
+    "note": "推进边界：advanceOnce 独立推进 AI 座位、局面+上下文跨线程往返后终局哈希不变"
+  },
+  {
+    "entry": "checks/engine/_limited-offer-check.ts",
+    "note": "限定技报价入口齐全：出牌阶段限定技必须在 local-ai-play* 有 offer，追忆选人只挑队友"
+  },
+  {
+    "entry": "checks/engine/_variant-coverage-check.ts",
+    "note": "变体技能在结算层必须有识别点：只登记文本不实现（或只改 generals.ts）会红，等价项单独登记"
+  },
+  {
+    "entry": "checks/repo/_gameover-result-check.ts",
+    "note": "结算结果存档：刷新后胜负不丢（结算页从结果存档兜底）"
+  },
+  {
+    "entry": "checks/repo/_lobby-preferences-check.ts",
+    "note": "大厅页偏好记忆：模式/阵营/开关/爬塔与塔防难度重进菜单页读回上次选项"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-14.ts",
+    "note": "SP罗宪【果毅】按失去牌类型数依次卜算3/摸2/伤害1；刘辩【辖命】出牌阶段首尾各给一张、【虚尊】用牌摸两张并在超上限两倍时结束出牌阶段"
+  },
+  {
+    "entry": "checks/engine/_checks-b22.ts",
+    "note": "称象/仁心（SP曹冲）、义继/龙吟（SP关平）：转化、次数、取消目标与欠账结算"
+  },
+  {
+    "entry": "checks/repo/_skill-spec-check.ts",
+    "note": "技能条款表：clause 逐字对齐 description、断言标签真实存在、未断言条款只减不增"
+  },
+  {
+    "entry": "checks/repo/_skill-assert-coverage-check.ts",
+    "note": "条款级断言覆盖基线：零断言技能不许新增，四族未覆盖条款数只减不增"
+  },
+  {
+    "entry": "checks/repo/_ledger-recurrence-check.ts",
+    "note": "问题修复台账：新增条目必须归因技能并写现象/验证命令，顺带输出复发榜"
+  },
+  {
+    "entry": "checks/engine/_checks-b23.ts",
+    "note": "自守/宗室（刘表）：牌堆同花色点数整组获得、本回合自限、宗室防伤与两阶段重铸"
+  },
+  {
+    "entry": "checks/repo/_deck-dist-check.ts",
+    "note": "牌表花色点数分布：每花色 13 点数齐全、花色张数差 ≤2、同花色点数份数上限（自守的数据前置）"
+  },
+  {
+    "entry": "checks/engine/_checks-b24.ts",
+    "note": "加强版牌堆·毒（♥5/♣5/♠5/♣K/♠K）：出牌阶段自用得标记、正面失去得标记（被获得不触发）、回合结束全体弃毒失去等量体力"
+  },
+  {
+    "entry": "checks/engine/_checks-ex-tricks.ts",
+    "note": "EX 锦囊【调虎离山】【以逸待劳】：离场效果、不能用牌/不能被指定、摸牌与己方群体摸二弃二"
+  },
+  {
+    "entry": "checks/repo/_max-uses-sync-check.ts",
+    "note": "界面技能次数与文本一致：不低于文本写明的次数、99 不掩盖文本上限、文本没写限次的不凭空限次"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-15.ts",
+    "note": "条款补断：矜谨每回合限两次与至多X张、卫境每轮限一次、款塞目标数不小于体力值且每回合一次、陈情每轮一次且摸四弃四"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-16.ts",
+    "note": "条款补断（第二批）：革制 / 慨公 每回合限一次、神速每轮限一次、赈赡每回合限一次（自有字段闸门两侧）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-17.ts",
+    "note": "条款补断（第三批）：称贤出牌阶段限两次、突袭回合内限两次、谦雅每阶段限一次"
+  },
+  {
+    "entry": "checks/repo/_skill-name-consistency-check.ts",
+    "note": "技能名写法分叉：askSkill 显示名与 generals.ts 的 name 同长差一字即录错（F-417 的复发哨）"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-18.ts",
+    "note": "条款补断（第四批）：法恩的条件与每回合两次、识预每轮一次与「本轮上限+1」"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-19.ts",
+    "note": "条款补断（第五批）：偏宠的每回合一次与每阶段结束、谦雅交出张数与体力值、慨公三种花色、乘变点数加成封顶"
+  },
+  {
+    "entry": "checks/engine/_checks-zero-assert.ts",
+    "note": "零断言技能清零：逐技能走到询问点，再断言结算结果（替身/自立/平寇/奋励/千驹/励战/资援/设变/正朔/伏间）"
+  },
+  {
+    "entry": "checks/engine/_checks-phase-limit-95.ts",
+    "note": "出牌阶段限次·逐技能细化：原 95 条 engine 档条款各自的文本档闸门断言（上限口径一致 / 满额被拒 / 换出牌阶段重新计数）"
+  },
+  {
+    "entry": "checks/engine/_checks-attack-range.ts",
+    "note": "六龙骖驾惰性化后的距离正确性（S5 第二批的守卫）。"
+  },
+  {
+    "entry": "checks/engine/_checks-caozhen.ts",
+    "note": "曹真 · 镇敌 / 明伐（第二十五批，2026-12-14）。"
+  },
+  {
+    "entry": "checks/engine/_checks-chengliu-zunjian.ts",
+    "note": "S3 第二批：闪王濬【乘流】与星诸葛瑾【尊谏】。"
+  },
+  {
+    "entry": "checks/engine/_checks-dongzhao.ts",
+    "note": "董昭 · 妙略 / 迎驾 + 衍生牌【瞒天过海】（第三十批，2026-12-15）。"
+  },
+  {
+    "entry": "checks/engine/_checks-guanlu.ts",
+    "note": "管辂 · 稽疑 / 观象（第三十一批，2026-12-15）。"
+  },
+  {
+    "entry": "checks/engine/_checks-dengai-sp.ts",
+    "note": "SP邓艾 · 军屯（第三十二批，2026-12-16）。"
+  },
+  {
+    "entry": "checks/engine/_checks-liuyao.ts",
+    "note": "刘繇 · 野破 / 狭局（第三十三批，2026-12-16）。"
+  },
+  {
+    "entry": "checks/engine/_checks-ruanji.ts",
+    "note": "阮籍 · 同醉 / 咏怀（第三十四批，2026-12-16）。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-defs.ts",
+    "note": "乱斗池机制断言·定义与将池：武将定义、技能 id、乱斗池成员与可达性。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-active.ts",
+    "note": "乱斗池机制断言·出牌阶段主动技能：发动条件、次数限制与结算效果。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-phase.ts",
+    "note": "乱斗池机制断言·回合阶段与轮次触发：轮/阶段开始结束与额外阶段。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-card.ts",
+    "note": "乱斗池机制断言·用牌目标响应与牌堆装备：使用/打出/目标/响应/次数/转化/装备牌堆。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-damage.ts",
+    "note": "乱斗池机制断言·伤害体力与濒死回复：伤害修正、失去体力、回复与濒死。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-hand.ts",
+    "note": "乱斗池机制断言·手牌摸弃交牌与手牌数变化：摸牌、弃牌、交牌、交换与获得。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-state.ts",
+    "note": "乱斗池机制断言·标记计数状态与技能限制：标记、记录、转换技、翻面横置与失效。"
+  },
+  {
+    "entry": "checks/engine/_checks-liuqi.ts",
+    "note": "刘琦（乱斗池）：问计 / 屯江定义、自选交牌、同类别牌不可被响应与结束阶段摸牌断言。"
+  },
+  {
+    "entry": "checks/engine/_checks-liuqi-sp.ts",
+    "note": "SP刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。"
+  },
+  {
+    "entry": "checks/engine/_checks-nigu.ts",
+    "note": "逆固（势孙綝）：「令攻击范围内的所有角色同时选择是否交给你一张牌」——"
+  },
+  {
+    "entry": "checks/engine/_checks-otherwise.ts",
+    "note": "「否则」分支：文本里「若…则 A，否则 B」的技能，真正容易漏的是 B 这条路——"
+  },
+  {
+    "entry": "checks/engine/_checks-peixiu-juezhi.ts",
+    "note": "裴秀【爵制】的报价与交牌口径（S3 覆盖率收口第一条）。"
+  },
+  {
+    "entry": "checks/engine/_checks-pick-duplicate.ts",
+    "note": "选牌询问的「张数必须付得出」守卫（负载被拒的一类）。"
+  },
+  {
+    "entry": "checks/engine/_checks-round-basis.ts",
+    "note": "轮次记账常驻：`state.roundSerial` 必须由引擎自己在「每名存活角色各行动一次」后 +1。"
+  },
+  {
+    "entry": "checks/engine/_checks-selfplay-repro.ts",
+    "note": "自对弈可复现性门禁（S5 的踏脚石）。"
+  },
+  {
+    "entry": "checks/engine/_checks-skill-cache.ts",
+    "note": "技能判定缓存的正确性（S5 性能批的守卫）。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-20.ts",
+    "note": "条款补断（第六批 · 收尾）：独断 / 别君 / 应援 / 明策 / 萦香 的「次数」条款。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-21.ts",
+    "note": "口径隔离：萦香补发的「清绝」与清绝本体的限次是**两套独立字段**。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-22.ts",
+    "note": "条款补断（第七批）：雄进 / 十计 —— 「同一技能里两套周期键」的隔离。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-23.ts",
+    "note": "条款补断（第八批 · N 的第一批）：SP吕蒙【博图】、势陈群【定品】。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-24.ts",
+    "note": "引擎档的总闸门：「出牌阶段限 N 次」按**出牌阶段实例**计数，不按回合计数。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-25.ts",
+    "note": "条款补断（第九批 · N 的第二批）：邓芝【修好】、界全琮【邀名】、夏侯惇-竞【清俭】、闪朱儁【拒降】。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-26.ts",
+    "note": "常驻检查第十批：拒绝路径不能改状态。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-27.ts",
+    "note": "条款补断（第十批 · N 的第三批）：谋关羽【威临】、界刘封【侵凌】。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-28.ts",
+    "note": "条款补断（第十一批 · N 的第四批）：SP钟繇【活墨】、朱绩【竭逐】。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-29.ts",
+    "note": "条款补断（第十二批 · 触发型）：族陆景【绝围】。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-30.ts",
+    "note": "条款补断（第十三批 · 触发型）：刘衿刘佩【纠思】、星诸葛瑾【弘雅】。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-31.ts",
+    "note": "条款补断（第十四批 · 触发/主动型）：谋孟获【再砺】、阮瑀【妙弦】。"
+  },
+  {
+    "entry": "checks/engine/_checks-skills-32.ts",
+    "note": "条款补断（第十五批）：周处【义烈】、势田丰【死谏】。"
+  },
+  {
+    "entry": "checks/engine/_checks-five-new-generals.ts",
+    "note": "乱斗池五名新武将：陈祗【权势/仇隙】、谋陈琳【邀作/撰文】、谋关羽【冠武/威势/倨傲】、谋骆统【举策/抗明】、谋吕蒙【横野/英博】。"
+  },
+  {
+    "entry": "checks/engine/_checks-dianwei-mou.ts",
+    "note": "乱斗池新武将：谋典韦【狂战/亢勇】。"
+  },
+  {
+    "entry": "checks/engine/_checks-luxun-mou.ts",
+    "note": "乱斗池新武将：谋陆逊【隽谋/绽炎】。"
+  },
+  {
+    "entry": "checks/engine/_checks-yangfeng.ts",
+    "note": "乱斗池新武将：杨奉【血途/威命】，并校验谋杨奉体力改为 3。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional.ts",
+    "note": "「可选」维度的运行时断言（F-468）。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-2.ts",
+    "note": "「可选」维度补强第二批（F-506）：困奋 / 秘计 / 整辎 / 遗礼 / 迎驾 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-3.ts",
+    "note": "「可选」维度补强第三批（F-507）：限定技 武烈 / 命定 / ☆辅汉 / 劝封 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-4.ts",
+    "note": "「可选」维度补强第四批（F-508）：闭月 / 进趋 / 洛神 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-5.ts",
+    "note": "「可选」维度补强第五批（F-509）：铁骑 / 雷击 / 补益 / 连营 / 进趋（界） 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-6.ts",
+    "note": "「可选」维度补强第六批（F-512）：放逐（界） / 落英（界） / 樵拾 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-7.ts",
+    "note": "「可选」维度补强第七批（F-513）：鞬出 / 谋铁骑 / 恢拓 / 烈弓 / 解围 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-8.ts",
+    "note": "「可选」维度补强第八批（F-514）：倾袭（界曹休）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-9.ts",
+    "note": "「可选」维度补强第九批（F-515）：精策 / 托孤 / 雅俊 / 笔伐 / 骁果 / 诈夺 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-10.ts",
+    "note": "「可选」维度补强第十批（F-516）：弘德 / 窃听 / 精舟 / 法恩 / 屯田 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-11.ts",
+    "note": "「可选」维度补强第十一批（F-517）：领戍 / 龙吟（界关平）/ 渐营 / 典财（吕范）/ 恃才 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-12.ts",
+    "note": "「可选」维度补强第十二批（F-518）：生息 / 守成 / 博图 / 断津 / 调度 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-13.ts",
+    "note": "「可选」维度补强第十三批（F-519）：眩惑（界法正）/ 焚心 / 润微 / 节钺（谋于禁）/ 射却 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-14.ts",
+    "note": "「可选」维度补强第十四批（F-520）：慨公 / 推锋（界李通）/ 带砺 / 独断（谋鲁肃）/ 苟得 点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-15.ts",
+    "note": "「可选」维度补强第十五批（F-521）：刚烈（谋夏侯惇）/ 清俭 / 狭援（谋于禁）/ 诫厉（族钟繇）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-16.ts",
+    "note": "「可选」维度补强第十六批（F-522）：冲阵（SP赵云）/ 拒战（阳，严颜）/ 援资（卫兹）/ 穆穆（孙鲁育）/ 放逐（神司马懿）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-17.ts",
+    "note": "「可选」维度补强第十七批（F-523）：权计（界钟会）/ 烈节（卫兹）/ 岸然（族王沈）/ 奇制（界王基）/ 烈誓（族荀采）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-18.ts",
+    "note": "「可选」维度补强第十八批（F-524）：率俭（王元姬）/ 备战（审配）/ 诛害（界徐庶）/ 刚烈（界夏侯惇）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-19.ts",
+    "note": "「可选」维度补强第十九批（F-525）：切谏（屈晃）/ 却敌（文鸯）/ 去惑（族杨修）/ 双雄（界颜良文丑）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-20.ts",
+    "note": "「可选」维度补强第二十批（F-526）：从风（SP陆逊）/ 引兵（祖茂）/ 裸衣（界许褚）/ 评荐（许劭）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-21.ts",
+    "note": "「可选」维度补强第二十一批（F-527）：佯北（曹仁）/ 营图（陈珪）/ 荡尘（星丁奉）/ 奋威（神甘宁）/ 顽抗（谋淳于琼）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-22.ts",
+    "note": "「可选」维度补强第二十二批（F-528）：秘会（SP貂蝉，含修复其无拒绝路径）/ 谏计（黄权）/ 馈珠（李肃）/ 乘变（SP刘备）/ 武圣（SP关羽）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-23.ts",
+    "note": "「可选」维度补强第二十三批（F-529）：替身（界张飞）/ 登锋（谋张辽）/ 请君（吕伯奢）/ 竭战（界赵云）/ 良助（SP孙尚香）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-24.ts",
+    "note": "「可选」维度补强第二十四批（F-530）：匡弼（界孙登）/ 周旋（SP张郃）/ 固政（界张昭张纮）/ 制蛮（界马谡）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-25.ts",
+    "note": "「可选」维度补强第二十五批（F-532）：苦渡（族杨众）/ 十计（周不疑）/ 连环（谋庞统）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-26.ts",
+    "note": "「可选」维度补强第二十六批（F-533）：清忠（鲁芝）/ 旋风（凌统）/ 离叛（SP许攸）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-27.ts",
+    "note": "「可选」维度补强第二十七批（F-534）：和衷（费祎）/ 决讨（曹髦）/ 潜龙（曹髦）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-28.ts",
+    "note": "「可选」维度补强第二十八批（F-535）：泽烈（卢毓族）/ 承诏（董承）/ 别君（李婉）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-29.ts",
+    "note": "「可选」维度补强第二十九批（F-536）：天命（刘协）/ 罪论（诸葛瞻）/ 法恩（陈群十）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-30.ts",
+    "note": "「可选」维度补强第三十批（F-537）：擅专（曹爽）/ 烈刃（界祝融）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-31.ts",
+    "note": "「可选」维度补强第三十一批（F-538）：再起（界孟获）/ 谋溃（伏完）/ 谋溃（界伏完）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-32.ts",
+    "note": "「可选」维度补强第三十二批（F-539）：诱进（闪陆逊）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-33.ts",
+    "note": "「可选」维度补强第三十三批（F-540）：款塞（牵招）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-34.ts",
+    "note": "「可选」维度补强第三十四批（F-541）：称象（界曹冲）/ 利驭（界吕布）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-35.ts",
+    "note": "「可选」维度补强第三十五批（F-542）：御策（满宠）补放弃路径并验点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-36.ts",
+    "note": "「可选」维度补强第三十六批（F-543）：陈情（SP蔡文姬）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-37.ts",
+    "note": "「可选」维度补强第三十七批（F-544）：行殇（界曹丕）/ 完杀（神司马懿）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-38.ts",
+    "note": "「可选」维度补强第三十八批（F-545）：恂恂（李典）/ 强识（界张松）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-39.ts",
+    "note": "「可选」维度补强第三十九批（F-546）：诱敌（周鲂）/ 诫训（薛综）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-40.ts",
+    "note": "「可选」维度补强第四十批（F-547）：谦逊（界陆逊）/ 陷嗣（刘封）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-41.ts",
+    "note": "「可选」维度补强第四十一批（F-548）：筑围（陆抗）/ 奇制（王基）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-42.ts",
+    "note": "「可选」维度补强第四十二批（F-549）：默识（SP蔡文姬）/ 窃听（界蔡夫人）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-43.ts",
+    "note": "「可选」维度补强第四十三批（F-550）：星卜（谯周）/ 惴恐（界伏皇后）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-44.ts",
+    "note": "「可选」维度补强第四十四批（F-551）：急攻（界郭图逢纪）/ 猝袭（神张辽）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-45.ts",
+    "note": "「可选」维度补强第四十五批（F-552）：镇骨（郝昭）/ 屯储（李丰）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-46.ts",
+    "note": "「可选」维度补强第四十六批（F-553）：弘援（诸葛瑾）/ 拒战（界严颜）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-47.ts",
+    "note": "「可选」维度补强第四十七批（F-554）：献图（界张松）/ 奋激（周泰）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-48.ts",
+    "note": "「可选」维度补强第四十八批（F-555）：追命（闪马超）/ 整论（陆绩）点不发动后的副作用。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-49.ts",
+    "note": "「可选」维度补强第四十九批（F-556）：燃己 / 利驭 / 潜袭 / 守御 / 锦帆 / 叛侵 / 藏拙 点不发动后的副作用（含修复守御 decline 仍弃牌并令牌无效的真 bug）。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-optional-50.ts",
+    "note": "「可选」维度补强第五十批（F-557）：21 个主动/转化类技能不发动时不被系统代发、不消耗次数/限定技、状态不变、无残留询问。"
+  },
+  {
+    "entry": "checks/engine/_checks-taunt-profile.ts",
+    "note": "嘲讽向量的静态档案（S5 第三批的守卫）。"
+  },
+  {
+    "entry": "checks/engine/_checks-tianfeng.ts",
+    "note": "田丰 · 刚谏 / 瑰杰（第二十四批，2026-12-14）。"
+  },
+  {
+    "entry": "checks/engine/_checks-weiyan-shi.ts",
+    "note": "势魏延 · 壮誓 / 饮战 / 孤厉（第二十八批，2026-12-14）。"
+  },
+  {
+    "entry": "checks/engine/_checks-wuyi.ts",
+    "note": "吴懿 · 识变 / 庇部（第二十九批，2026-12-14）。"
+  },
+  {
+    "entry": "checks/engine/_checks-yujin-sp.ts",
+    "note": "SP 于禁 · 厉行 / 贪生（第二十六批，2026-12-14）。"
+  },
+  {
+    "entry": "checks/repo/_assert-setup-check.ts",
+    "note": "次数类断言「可信度」常驻检查。"
+  },
+  {
+    "entry": "checks/repo/_orphan-ask-check.ts",
+    "note": "断链常驻：每个弹出的询问都必须有结算。"
+  },
+  {
+    "entry": "checks/repo/_round-basis-check.ts",
+    "note": "轮次口径常驻：技能状态里的「每轮」只能用 `state.roundSerial`，不能用 `roundState.rou"
+  },
+  {
+    "entry": "checks/repo/_skill-beishui-check.ts",
+    "note": "背水覆盖常驻检查：文本里写了「背水：」的技能，条款表里必须有对应的「选项」条款。"
+  },
+  {
+    "entry": "checks/repo/_skill-dualkey-check.ts",
+    "note": "「同一技能内同时存在回合键与轮键」的常驻清单。"
+  },
+  {
+    "entry": "checks/repo/_skill-offer-impl-check.ts",
+    "note": "报价 ↔ 接受 对账常驻检查：AI 会点的每一个技能，都必须真的存在、真的能结算。"
+  },
+  {
+    "entry": "checks/repo/_skill-otherwise-check.ts",
+    "note": "「否则分支」覆盖常驻检查：文本里写了「否则」的技能，条款表里必须有对应条款。"
+  },
+  {
+    "entry": "checks/repo/_skill-polarity-check.ts",
+    "note": "极性常驻检查：文本写的「可以 / 锁定」，和实现给的询问选项，必须是同一个极性。"
+  },
+  {
+    "entry": "checks/repo/_skill-optional-check.ts",
+    "note": "「可选」维度缺口常驻检查：文本写「你可以」且有确认询问的技能，要有 kind=可选 条款或登记在基线。"
+  },
+  {
+    "entry": "checks/repo/_skill-yesno-check.ts",
+    "note": "「是否型询问」覆盖常驻检查：文本里写了「选择是否…」的技能，条款表里必须有对应条款。"
+  },
+  {
+    "entry": "checks/engine/_checks-spec-limit-1.ts",
+    "note": "限次条款断言·第一批：成略（出牌阶段限一次，多个出牌阶段独立计数）。"
+  },
+  {
+    "entry": "checks/engine/_checks-decline-snapshot.ts",
+    "note": "通用 decline 零副作用快照 diff 检查器自检 + 守御真实上下文回归。"
+  },
+  {
+    "entry": "checks/repo/_skill-smoke-check.ts",
+    "note": "「技能触发 smoke 表」常驻检查：每个技能需有 skill_id 字面量触发 + 含技能名的 check 断言，未覆盖进只减不增基线。"
+  },
+  {
+    "entry": "checks/engine/_checks-invariants.ts",
+    "note": "运行时 invariant 监控自检：牌区重复/体力越界/询问越界/锁定技缺 mandatory/子询问不误报/开关与错误信息。"
+  },
+  {
+    "entry": "checks/engine/_rule-reconcile-check.ts",
+    "note": "规则对账器自检：限次条款的文本判据（每回合/每轮/每阶段/限定技该认的认、按牌名/目标/多段/动态上限该跳的跳）与日志计数的作用域隔离。"
+  },
+  {
+    "entry": "checks/engine/_checks-invariant-replay.ts",
+    "note": "由 scripts/invariant-to-check.mjs 从 failing.jsonl 生成的最小 invariant 回放（5 条：擅专/遁迹/灭计牌区重复、蹈节/夺锐缺 mandatory）。"
+  },
+  {
+    "entry": "checks/repo/_skill-text-lock-check.ts",
+    "note": "P4 技能文本锁：generals.ts 技能名/描述哈希必须与 skill-text-baseline.json 一致；改文本先同步条款表再 --accept=<ids>。"
+  },
+  {
+    "entry": "checks/repo/_browser-globals-check.ts",
+    "note": "浏览器全局：客户端 src/ 不许顶层裸用 process / Buffer / require / node: 导入（白屏根因）。"
+  },
+  {
+    "entry": "checks/repo/_engine-auto-pick-check.ts",
+    "note": "引擎代选审计：规则要求玩家自选的牌/目标不得用 lowValueCard 等 helper 代选；剩余调用按文件计数建只减不增基线。"
+  },
+  {
+    "entry": "checks/engine/_checks-zhangfei-sp.ts",
+    "note": "乱斗池断言：影牌、SP张飞（暴喝/虚势）、星孙尚香（闺忌/骄豪）、界刘备（仁德）、SP刘琦（问计/屯江）、张任/曹芳/司马昭技能。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-1221.ts",
+    "note": "乱斗池断言：吉平（酖毒/指誓）、数张梁（集军）、王荣（吉占/丰姿/赋颂）、王凌（秘备）、辛宪英（才鉴/诫节）、数曹冲（称象）、闪孙坚（绝烈）。"
+  },
+  {
+    "entry": "checks/engine/_checks-sunluban-jie.ts",
+    "note": "乱斗池断言：界孙鲁班（谮毁/骄矜）。"
+  },
+  {
+    "entry": "checks/engine/_checks-coop-new-generals.ts",
+    "note": "乱斗池断言：协力机制、谋张飞（咆哮/协击）、谋赵云（龙胆/积著）、杨婉（诱言/追还）、谋杨婉（暝眩/陷仇）。"
+  },
+  {
+    "entry": "checks/engine/_checks-shixie.ts",
+    "note": "乱斗池断言：士燮（避乱/礼下/修文）、刘协（坠庭）、孙坚/界孙坚（破虏）。"
+  },
+  {
+    "entry": "checks/engine/_checks-guojia-sp.ts",
+    "note": "乱斗池断言：SP郭嘉（先谋/论世/☆遗计），以及董和·抑盈、志孙权文本同步。"
+  },
+  {
+    "entry": "checks/engine/_checks-new-four-20261225.ts",
+    "note": "乱斗池断言：界曹节（守玺/惠民）、SP孙鲁育（魅步/穆穆/☆止息）、陈泰（救陷/沉勇）、董予安（和煦/泽光/承恩）与刘兰芝·相赴调整。"
+  },
+  {
+    "entry": "checks/engine/_checks-zhangchangpu-20261225.ts",
+    "note": "乱斗池断言：张昌蒲（严教/省身）与司马朗·兴化描述调整。"
+  },
+  {
+    "entry": "checks/engine/_checks-mou-mashu-huangyueying-20261226.ts",
+    "note": "乱斗池断言：谋马谡（呈策/心战）与谋黄月英（理贤/并才）。"
+  },
+  {
+    "entry": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
+    "note": "乱斗池断言：张特（诳城/量资/缮垣）与谋庞统（寅谋/宏策）。"
+  },
+  {
+    "entry": "checks/engine/_checks-wangyue-wenyang-sunquan-20261227.ts",
+    "note": "乱斗池断言：王越（试锋/剑道）、文鸯·椎锋改版与志孙权·承帆/镇舷文本及外部重铸联动。"
+  },
+  {
+    "entry": "checks/engine/_checks-xun-zu-audit.ts",
+    "note": "族荀氏攻略第二轮复核：响应牌路径（三恇/点盏/定安/神君/遁迹/萦香）、三恇先蹈节、佯疾失体力、抚宁轮次消耗、蹈节失去其他锁定技、遁迹多牌转化。"
+  },
+  {
+    "entry": "checks/engine/_checks-new-batch-1229.ts",
+    "note": "乱斗池新武将：傅肜（益烈/断拒）、诸葛诞（功獒/举义/崩坏/威重）、谋黄盖（烈计/趋舟）与李肃·馈珠改版。"
+  },
+  {
+    "entry": "checks/engine/_checks-liuhong-zhangbao-xiahouba.ts",
+    "note": "乱斗池新武将：刘宏（鬻爵/执笏/图兴）、张宝（授符/咒缚）、夏侯霸（毁驾/托心）。"
+  },
+  {
+    "entry": "checks/engine/_checks-zuti-luzhi.ts",
+    "note": "乱斗池新武将：祖逖（积谷/铸兵）、卢植（克坚/溃蟒）。"
+  },
+  {
+    "entry": "checks/engine/_checks-xiahouhui-guohuai-hanfu.ts",
+    "note": "乱斗池新武将：夏侯徽（宜室/识度/追德）、SP郭淮（精策）、韩馥（节应/危迫）。"
+  },
+  {
+    "entry": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
+    "note": "乱斗池新武将：严峻（潮汐/观潮）、陆逊（连营）、闪周瑜（劫火/香饵/灭虢）。"
+  },
+  {
+    "entry": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
+    "note": "乱斗池新武将：星董允（弼士/正听）、星黄忠（势敌/义释/骑射）、谋张让（赂存/蜕生）。"
+  },
+  {
+    "entry": "checks/engine/_checks-duanwei-zhangchunhua-sp.ts",
+    "note": "乱斗池新武将：段煨（狼灭）、SP张春华（绝情/伤逝）。"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-76.ts",
+    "note": "乱斗第九十八批：SP刘封怀兵目标 AI 优先两名敌人，需队友补位时挑高体力队友避免低值限制落队友，红牌多给残血队友补牌"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-77.ts",
+    "note": "乱斗第九十九批：界曹节守玺任意见伤害牌（异名可发动）、选牌优弃低价值伤害牌、确认保留唯一伤害牌、惠民报价与选满目标"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-78.ts",
+    "note": "乱斗第一百批：陈式擎北/董予安泽光承恩/谋黄月英理贤并才/罗宪带砺 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-79.ts",
+    "note": "乱斗第一百零一批：马良应援/谋马谡呈策心战/孟达苟得/谋庞统寅谋宏策 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-80.ts",
+    "note": "乱斗第一百零二批：屈晃切谏泥首/士燮礼下/司马昭谦吞挟征昭凶威肆/神庞统锁定核对 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-81.ts",
+    "note": "乱斗第一百零三批：神貂蝉神魅迷朦/界孙鲁班谮毁骄矜/卫瓘忠允/徐馨育贤愍善 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-82.ts",
+    "note": "乱斗第一百零四批：陈泰救陷沉勇/杨婉诱言追还/谋杨婉暝眩陷仇/谋袁术矜名枭噬 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-83.ts",
+    "note": "乱斗第一百零五批：闪诸葛诞坐瞻阑干/诸葛果祈禳/谋诸葛瑾厚德讨州 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-84.ts",
+    "note": "拍板四项规则修复回归：陈式擎北任意花色多选/卫瓘忠允手牌二选一与区域选牌/闪诸葛诞摧冰人工弃场上牌与敌我判定/诸葛果羽化置顶置底人工窗口与AI"
+  }
 ]
-
-

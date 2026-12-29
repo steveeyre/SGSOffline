@@ -49,7 +49,6 @@ export const PRESELECT_TARGET_SKILL_IDS: ReadonlySet<string> = new Set([
     'simayi_sp_xuying',
     'sundeng_jie_kuangbi',
     'sunqian_qianya',
-    'sunshao_bizheng',
     'wangyuanji_shuaijian',
     'wenqin_kuangao_join',
     'wenyang_sp_fuzhen',
@@ -174,4 +173,6 @@ export const PRESELECT_USE_TARGET_SKILL_IDS: ReadonlySet<string> = new Set([
     'chenlin_songci',
     // SP刘琦问计：点技能后直接提示选目标，目标与交牌手牌由 applySkillUseInputs 一并作答
     'liuqi_sp_wenji',
+    // 弼政（孙邵）：点技能后直接提示选目标（所选目标由弃牌堆选两张牌的询问随后处理）
+    'sunshao_bizheng',
 ])

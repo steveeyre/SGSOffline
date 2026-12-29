@@ -66,6 +66,7 @@ import { cardAreaIds, tuntianBaseline } from './responses/shared'
 import './shefu'
 import { lvbosheQingjunAdvance } from './lvboshe-skills'
 import { syncWangjiJieDiscardOwners } from './wangji-jie-skills'
+import { flushLonghunDiscardPrompts } from './longhun-utils'
 import './responses/slash'
 import './responses/support'
 import './respond-simple'
@@ -363,6 +364,7 @@ export function resolveNegateWindow(state: GameState): void {
     if (nw.delayedTrickJudgeContext) {
         queueChengqiNegateDraw()
         continueDelayedTrickJudge(state, nw.delayedTrickJudgeContext, nw.isCurrentlyNegated)
+        flushLonghunDiscardPrompts(state, nw.longhunDiscardPending)
         return
     }
 
@@ -410,12 +412,16 @@ export function resolveNegateWindow(state: GameState): void {
         if (nw.zhongyao_zu_chengqi_negate_drawOwner !== undefined && next.zhongyao_zu_chengqi_negate_drawOwner === undefined) {
             next.zhongyao_zu_chengqi_negate_drawOwner = nw.zhongyao_zu_chengqi_negate_drawOwner
         }
+        if (nw.longhunDiscardPending && nw.longhunDiscardPending.length > 0) {
+            next.longhunDiscardPending = [...(next.longhunDiscardPending ?? []), ...nw.longhunDiscardPending]
+        }
         if (rest.length > 0) next.chainedWindows = [...(next.chainedWindows ?? []), ...rest]
         state.negateWindow = next
         addLog(state, `询问无懈可击...（${cardDisplayName({ name: next.trickCardName })} → ${next.trickTargetName}）`)
         return
     }
     queueChengqiNegateDraw()
+    flushLonghunDiscardPrompts(state, nw.longhunDiscardPending)
 
     // 递归检查下一个 pending 是否也需要无懈
     checkAndOpenNegateWindow(state)
@@ -1555,8 +1561,9 @@ function maybeZelie(state: GameState): void {
         const field = equipCardsOf(g).length + g.judgeZone.length
         const prev = g.fieldCardCount ?? field
         if (prev > 0 && field === 0) {
-            const owner = state.generals.find(o => o.alive && o !== g && !!clanSkillIdOf(o, '_zelie')
-                && sameClan(o, g) && o.zelieTurn !== state.turnSerial)
+            // 文本没有“每回合限一次”：同族角色（含自己）失去场上最后一张牌后都可以发动
+            const owner = state.generals.find(o => o.alive && !!clanSkillIdOf(o, '_zelie')
+                && sameClan(o, g))
             if (owner) {
                 const zelieId = clanSkillIdOf(owner, '_zelie') ?? 'lu_zu_zelie'
                 owner.zelieTurn = state.turnSerial

@@ -410,6 +410,10 @@ export function applySkillOptionChoice(
         if (ctx.skillId === "diaochan_jie_qiaoji") {
             return resolveSkillOption(state, targetGeneral, pending, "lijian");
         }
+        // 将计是锁定技（不可放弃）：收到放弃时按默认的【苦肉】结算
+        if (ctx.skillId === "huanggai_jiangji") {
+            return resolveSkillOption(state, targetGeneral, pending, "kurou");
+        }
         // 坚白是锁定技：放弃时按第一个花色（引擎按手牌花色生成，必定合法）照常结算
         if (ctx.skillId === "luyusheng_zu_jianbai") {
             const jbFallback = ctxOptions[0]?.action;

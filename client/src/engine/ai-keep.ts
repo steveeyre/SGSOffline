@@ -213,7 +213,7 @@ export function skillKeepDelta(card: Card, g: GeneralView | undefined): number {
         delta += 5
     }
     // 苦肉：酒既能配合卖血后的斩杀，也能在濒死时当桃；桃是卖血将的命。
-    if (has('huanggai_kurou') || has('huanggai_jie_kurou')) {
+    if (has('huanggai_kurou') || has('huanggai_jiangji_zhaxiang') || has('huanggai_jie_kurou')) {
         if (card.name === BasicCardName.WINE) delta += 7
         if (card.name === BasicCardName.PEACH) delta += 3
     }

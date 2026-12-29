@@ -17,7 +17,7 @@ import {
     currentPhaseKey, hasCardInArea, hasSkill, isLimitedSkillSpent,
     indexOfGeneral, recoverHp, tryResetChain,
 } from './base'
-import { askSkill, chainGeneral, drawForGeneral, loseHp } from './damage'
+import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, loseHp } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathBeforeDiscardHook } from './dying-hooks'
 
@@ -174,26 +174,58 @@ export function maybeCaoyingLingrenUse(
     if (living.length === 0) return
     if (state.pendingResponseQueue.some(p => String(pendingCtx(p).skillId ?? '').startsWith('caoying_lingren'))) return
     general.lingrenPhaseKey = key
-    const targetIdx = indexOfGeneral(state, living[0])
+    if (living.length > 1) {
+        // 文本要求「其中一名目标角色」：多目标时必须由发动者选择猜谁，不能由引擎默认拿第一个
+        askChooseTarget(state, general, 'caoying_lingren_target', '凌人',
+            `选择一名目标角色猜测其手牌（${living.length}名目标）`,
+            living.map(t => indexOfGeneral(state, t)),
+            { caoying_lingren_cardId: card.id }, true)
+        addLog(state, `【${getGeneralName(general)}】可发动【凌人】，选择目标猜测手牌`)
+        return
+    }
+    beginLingrenGuesses(state, general, indexOfGeneral(state, living[0]), card.id)
+    addLog(state, `【${getGeneralName(general)}】可发动【凌人】猜测【${getGeneralName(living[0])}】的手牌`)
+}
+
+/** 选定猜测目标后，从第一项（基本牌）开始依次询问三项猜测 */
+function beginLingrenGuesses(
+    state: GameState,
+    general: GeneralInstance,
+    targetIdx: number,
+    cardId: string,
+): void {
+    const target = state.generals[targetIdx]
+    if (!general.alive || !target?.alive) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: 'caoying_lingren_1',
             skillName: '凌人',
-            description: `猜测【${getGeneralName(living[0])}】的手牌区中是否有基本牌`,
+            description: `猜测【${getGeneralName(target)}】的手牌区中是否有基本牌`,
             options: [
                 { action: 'yes', label: '有基本牌' },
                 { action: 'no', label: '没有基本牌' },
             ],
             caoying_lingren_targetIndex: targetIdx,
-            caoying_lingren_cardId: card.id,
+            caoying_lingren_cardId: cardId,
             caoying_lingren_step: 0,
             caoying_lingren_guesses: [] as boolean[],
         },
     })
-    addLog(state, `【${getGeneralName(general)}】可发动【凌人】猜测【${getGeneralName(living[0])}】的手牌`)
 }
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caoying_lingren_target', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const raw = (data.targetIndices as number[] | undefined)
+        ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])
+    const targetIdx = raw.find(i => candidates.includes(i) && state.generals[i]?.alive)
+    if (targetIdx === undefined) return { error: '请选择一名目标角色' }
+    state.pendingResponseQueue.shift()
+    if (!general.alive) return
+    beginLingrenGuesses(state, general, targetIdx, String(ctx.caoying_lingren_cardId ?? ''))
+}) as ResponseHandler)
 
 /** 凌人的三项猜测：同一套处理按 caoying_lingren_step 推进到下一种类别 */
 const lingrenGuess: ResponseHandler = (state, general, pending, data) => {

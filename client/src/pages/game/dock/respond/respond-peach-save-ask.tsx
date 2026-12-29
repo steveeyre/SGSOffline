@@ -3,6 +3,7 @@ import { Card, CardSuit, ResponseType } from 'sgsoffline-shared'
 import { getGeneralById } from '../../../../engine/generals'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { generalIdHasSkill } from '../../../../engine/skill-state'
+import { zhaoyunMouLongdanCan } from '../../../../engine/game-actions/zhaoyun-mou-skills'
 import { GENERAL_NAMES } from '../../display-parts'
 import { hintProps } from '../hint-props'
 /** 从 GamePage 的 action-dock 搬出。  */
@@ -21,6 +22,10 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
     && responder.faction === dying?.faction
     const canJijiu = !!responder
     && generalIdHasSkill(responder.generalId, 'huatuo_jijiu')
+    const canJingju = !!responder
+        && generalIdHasSkill(responder.generalId, 'caofang_jingju')
+        && dock.gameState.generals.some((g, i) => i !== dock.pendingResponse!.targetGeneralIndex && g.alive
+            && ((g.judgeZone?.length ?? 0) > 0 || (((g as { xumouCards?: Card[] }).xumouCards?.length ?? 0) > 0)))
     const canXuanzhu = !!responder
     && generalIdHasSkill(responder.generalId, 'lukai_xuanzhu')
     && responder.xuanzhuYang !== false && !responder.xuanzhuUsed
@@ -37,6 +42,12 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
     // 求桃的底栏文案：谁濒死、是自己自救还是别人救（原先只有「使用桃/酒」一颗按钮，看不出在救谁）
     const selfDying = !!responder && responder === dying
     const dyingName = dying ? (GENERAL_NAMES[dying.generalId] ?? dying.generalId) : '濒死角色'
+    const mdCard = responder && dock.selectedCardIds.length > 0
+        ? (responder.hand ?? []).find((c) => c.id === dock.selectedCardIds[0])
+        : undefined
+    const canLongdanPeach = !!responder && !!mdCard
+        && generalIdHasSkill(responder.generalId, 'zhaoyun_mou_longdan')
+        && zhaoyunMouLongdanCan(responder as any, mdCard as any, 'peach')
     return (
     <>
         <span className="skill-confirm-label">
@@ -46,6 +57,22 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
             onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'peach' })}>
             {selfDying ? '使用【桃】/【酒】' : '使用【桃】'}
         </button>
+        {canLongdanPeach && (
+            <button className="btn btn-skill" disabled={dock.selectedCardIds.length === 0}
+                {...hintProps(dock, '发动【龙胆】，将所选【杀】/【闪】当【桃】使用并摸一张牌')}
+                onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'peach' })}>
+                龙胆（当桃）
+            </button>
+        )}
+        {canJingju && (
+            <button className="btn btn-skill"
+                {...hintProps(dock, selfDying
+                    ? '移走其他角色判定区（含蓄谋区）的一张牌，视为使用【桃】或【酒】自救'
+                    : '移走其他角色判定区（含蓄谋区）的一张牌，视为使用【桃】')}
+                onClick={() => dock.handleRespond(undefined, { action: 'caofang_jingju' })}>
+                惊惧（移判定区牌当{selfDying ? '桃/酒' : '桃'}）
+            </button>
+        )}
         {canJiuzhu && (
             <button className="btn btn-skill"
                 onClick={() => dock.handleRespond(dock.selectedCardIds[0] || undefined, { action: 'jiuzhu' })}>救主</button>
@@ -110,6 +137,22 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
                         {...hintProps(dock, '先选2张颜色相同的手牌')}
                         onClick={() => dock.handleRespond(undefined, { action: 'yilie', cardIds: dock.selectedCardIds })}>
                         义烈（2张同色牌当桃）
+                    </button>
+                )
+            })()}
+        {!!responder && generalIdHasSkill(responder.generalId, 'zhaoyun_shen_longhun') && (() => {
+                const hand = responder.hand ?? []
+                const sel = dock.selectedCardIds
+                    .map(id => hand.find(c => c.id === id))
+                    .filter((c): c is Card => !!c && c.suit === CardSuit.HEART)
+                const heartCount = hand.filter(c => c.suit === CardSuit.HEART).length
+                if (heartCount < 2) return null
+                const ready = sel.length === 2
+                return (
+                    <button className="btn btn-skill" disabled={!ready}
+                        {...hintProps(dock, '先选2张♥手牌：当【桃】使用，回复值+1')}
+                        onClick={() => dock.handleRespond(undefined, { action: 'peach', cardIds: sel.map(c => c.id) })}>
+                        龙魂（2张♥当桃，回复+1）
                     </button>
                 )
             })()}

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7f293d483a8c302e1683ec66103e750452a2903472025728e1f89b78c49724b5",
+  "sourceHash": "387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608",
   "id": "multi-slash",
   "title": "多刀与连杀",
   "summary": "多刀、连杀与额外出杀：先排行动顺序与目标，避免第一刀打空导致后续全废。",
@@ -98,9 +98,9 @@
       "file": "guanyu_sp"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huatuo_sp",
@@ -213,6 +213,11 @@
       "file": "sunquan_zhi"
     },
     {
+      "id": "tadun",
+      "name": "蹋顿",
+      "file": "tadun"
+    },
+    {
       "id": "taishici_jie",
       "name": "界太史慈",
       "file": "taishici_jie"
@@ -271,6 +276,11 @@
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
+    },
+    {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
     },
     {
       "id": "yanfuren",
@@ -375,7 +385,7 @@
     "guanhai",
     "guanping_sp",
     "guanyu_sp",
-    "huanggai",
+    "huanggai_jie",
     "huatuo_sp",
     "huojun",
     "huzun",
@@ -398,6 +408,7 @@
     "qianzhao",
     "qinlang",
     "sunquan_zhi",
+    "tadun",
     "taishici_jie",
     "weiyan",
     "wenchou_xing",
@@ -410,6 +421,7 @@
     "xiahouyuan_sp",
     "xunguan_zu",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren",
     "yanrou",
     "zhangfei",

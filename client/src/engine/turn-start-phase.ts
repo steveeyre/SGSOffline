@@ -25,6 +25,10 @@ import { findJudgeIntervenor, judgeInterveneSkillName, maybeGuixiang, maybeQinxu
 import { maybeChendengFengjiStart, maybeHuanjieQingzheng, resolveDeferredBahu, shouldDeferBahuForGongmou, triggerHuanjieShiGongmou, triggerZhangliaoShenCuxi } from './game-actions/huanjie-skills'
 import { noteQianlongGain } from './game-actions/caomao-sp-skills'
 import { expireLingrenSkills } from './game-actions/caoying-skills'
+import { expireLiuhongZhihuSkills } from './game-actions/liuhong-zhangbao-xiahouba-skills'
+import { handleNewGeneralsTurnStart } from './game-actions/xiahouhui-guohuai-hanfu-skills'
+import { maybeYanjunChaoxiPrepare, maybeZhouyuShanJiehuoTurnStart } from './game-actions/yanjun-luxun-zhouyu-skills'
+import { maybeZhangrangMouTuishengPrepare } from './game-actions/xing-dongyun-huangzhong-zhangrang-skills'
 import { clearHongyiMarksOf } from './game-actions/yanghuiyu-hongyi-skills'
 import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian } from './game-actions/wangyuanji-skills'
 import { maybeZongshiTurnStart } from './game-actions/liubiao-skills'
@@ -56,7 +60,7 @@ import { maybeTianfengGangjian } from './game-actions/tianfeng-skills'
 import { maybeLiaohuaDangxian, maybeLiaohuaFuxiPrep } from './game-actions/liaohua-skills'
 import { maybeClearWenjiShadow, clearDiaohuShadows } from './game-actions/liuqi-sp-skills'
 import { maybeJiaohaoPrepare } from './game-actions/zhangfei-sp-skills'
-import { maybeZhangrenFuniRoundStart } from './game-actions/zhangren-caofang-skills'
+import { maybeZhangrenFuniRoundStart, clearZhangrenFuniTurn } from './game-actions/zhangren-caofang-skills'
 import { maybeSimazhaoZhaoxiongPrepare } from './game-actions/simazhao-skills'
 import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
 import { clearShixieBili } from './game-actions/shixie-skills'
@@ -265,6 +269,10 @@ export function runTurnStart(state: GameState): void {
     expireXuehenCards(state)
 
     const name = getGeneralName(general)
+    // 势敌（星黄忠）：记录当前是否为该角色的回合
+    for (const g of state.generals) {
+        if (g) g.huangzhongXingOwnTurn = g === general
+    }
     // 诛（界孙休）：效果持续到持有者的下个回合开始
     if (general.yanzhuMarked) {
         general.yanzhuMarked = false
@@ -408,6 +416,9 @@ export function runTurnStart(state: GameState): void {
     general.forbiddenTargetIndices = undefined
     general.forbiddenTargetTurn = undefined
     general.cannotUseHandTurn = undefined
+    handleNewGeneralsTurnStart(state, general)
+    // 鸡肋（杨修）：直到该角色自己的下个回合开始，封锁声明的牌类别手牌
+    general.jileiCategory = undefined
     general.damageTakenBonusTurn = undefined
     general.yijueHeartBonusTurn = undefined
     general.yijueHeartTarget = undefined
@@ -444,6 +455,7 @@ export function runTurnStart(state: GameState): void {
     general.huanghanCount = 0
     general.huanghanTurn = undefined
     general.fenjianUsed = []
+    general.fenjianLastTarget = undefined
     general.fenjianPhaseKey = undefined
     general.fenjianRangePenalty = 0
     general.gezhiLockTurn = undefined
@@ -454,6 +466,11 @@ export function runTurnStart(state: GameState): void {
     general.gongqiSuit = undefined
     general.yanyuRecast = 0
     general.handLimitDelta = 0
+    // 诏图（曹芳）：目标执行的额外回合手牌上限-2，仅该回合生效
+    if (general.zhaotuPenaltyPending) {
+        general.zhaotuPenaltyPending = false
+        general.handLimitDelta = (general.handLimitDelta ?? 0) - 2
+    }
     general.caojieJieHuiminBonus = 0
     general.runweiDelta = 0
     general.handLimitOverride = undefined
@@ -509,6 +526,7 @@ export function runTurnStart(state: GameState): void {
     general.lingrenBonusCardId = undefined
     general.lingrenBonusTargetIndex = undefined
     expireLingrenSkills(state, general)
+    expireLiuhongZhihuSkills(state, general)
     general.duanfaCount = 0
     general.yirongUsesPhase = 0
     general.damagedCardIds = []
@@ -519,7 +537,7 @@ export function runTurnStart(state: GameState): void {
     general.jinceCategories = []
     general.jinceSuits = []
     general.fenliSkips = 0
-    general.liegongBonusTarget = undefined
+    general.liegongBonusTargets = undefined
     general.discardedCardThisTurn = false
     general.yuxuPenalty = false
     general.xiongluanTarget = undefined
@@ -582,7 +600,7 @@ export function runTurnStart(state: GameState): void {
         // 精策（界郭淮）：使用过的牌的类别/花色只统计本回合
         g.jinceCategories = []
         g.jinceSuits = []
-        g.liegongBonusTarget = undefined
+        g.liegongBonusTargets = undefined
         // 亢锐（SP张翼）：“本回合首次受伤”“下次伤害+1”“手牌上限为0”均只在本回合有效
         g.kangruiTurn = undefined
         g.kangruiBonus = false
@@ -829,6 +847,12 @@ export function runTurnStart(state: GameState): void {
     }
 
     // ── 准备阶段被动
+    // 劫火（闪周瑜）：回合开始时询问是否令场上下次伤害改为3点火焰伤害
+    if (maybeZhouyuShanJiehuoTurnStart(state, general)) return
+    // 潮汐（严峻）：转换技，准备阶段阳摸两张 / 阴弃两张
+    if (maybeYanjunChaoxiPrepare(state, general)) return
+    // 蜕生（谋张让）：限定技，准备阶段或进入濒死时发动
+    if (maybeZhangrangMouTuishengPrepare(state, general)) return
     // 佯疾（族荀爽）：准备阶段可使用一张牌
     maybeXunshuangBanjiPrep(state, general)
 
@@ -870,9 +894,11 @@ export function runTurnStart(state: GameState): void {
         if (!g.alive || g.dianhuPrompted || g.dianhuTargetIndex !== undefined) continue
         if (!hasSkillById(g, 'huangquan_dianhu')) continue
         g.dianhuPrompted = true
+        const dianhuOwnerIdx = state.generals.indexOf(g)
         const candidateIndices = state.generals
             .map((x, i) => ({ x, i }))
-            .filter(({ x, i }) => x.alive && i !== state.generals.indexOf(g))
+            // 权威文本：令一名敌方角色获得“筹进”；候选不得包含自己人
+            .filter(({ x, i }) => x.alive && i !== dianhuOwnerIdx && x.faction !== g.faction)
             .map(({ i }) => i)
         if (candidateIndices.length === 0) continue
         state.pendingResponseQueue.push({
@@ -1154,6 +1180,18 @@ export function runTurnStart(state: GameState): void {
         }
     }
 
+    // 举义（诸葛诞·觉醒技）：已受伤且体力上限大于存活角色数，摸至体力上限并获得【崩坏】【威重】
+    if (hasSkillById(general, 'zhugedan_juyi') && !general.awakened
+        && general.hp < general.maxHp
+        && general.maxHp > state.generals.filter(g => g.alive).length) {
+        general.awakened = true
+        const jyNeed = Math.max(0, general.maxHp - general.hand.length)
+        const jyDrawn = jyNeed > 0 ? drawCards(state, jyNeed) : []
+        general.hand.push(...jyDrawn)
+        general.acquiredSkills.push('zhugedan_benghuai', 'zhugedan_weizhong')
+        addLog(state, `【${name}】发动【举义】觉醒！摸${jyDrawn.length}张牌，获得【崩坏】和【威重】`)
+    }
+
     // 勤学（界吕蒙·觉醒技）：准备阶段同样可以觉醒
     maybeQinxue(state, general)
 
@@ -1167,6 +1205,7 @@ export function runTurnStart(state: GameState): void {
     clearDiaohuShadows(state)
     // 避乱（士燮）只持续到本回合结束：新回合开始时统一清除
     clearShixieBili(state)
+    clearZhangrenFuniTurn(state)
     maybeClearLixingAsked(state)
     // 识变（吴懿）：每轮开始时选一名其他角色（按轮去重）
     maybeWuyiShibian(state, general)

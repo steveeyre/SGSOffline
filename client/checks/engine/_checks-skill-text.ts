@@ -13,9 +13,9 @@ import { getHandLimit } from '../../src/engine/game-state'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { pendingCtx } from '../../src/engine/pending-context'
 import {
-    handleUseCard, handleUseSkill, handleRespond, negateWindowTimeout, syncCardState, useShixiRecord,
+    handleUseCard, handleUseSkill, handleRespond, negateWindowTimeout, syncCardState, useShixiRecord, dealDamage,
 } from '../../src/engine/game-actions'
-import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import {
     handleEndTurn, beginActionPhase, continueEndPhase, startJudgePhase, finishJudgePhaseAndContinue, runTurnStart,
 } from '../../src/engine/turn-manager'
@@ -248,7 +248,7 @@ console.log('[骁果：张虎乐綝要求基本牌]')
     check('骁果：候选只剩基本牌', cands.length === 1 && cands[0] === 'xg1', cands)
 }
 
-console.log('[拾昔：火攻 / 铁索连环 可再次视为使用]')
+console.log('[拾昔：火攻可再次视为使用，铁索连环不属单目标不能记录/使用]')
 {
     const s = build(['luyusheng_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3106)
     const lys = s.generals[3]
@@ -257,8 +257,11 @@ console.log('[拾昔：火攻 / 铁索连环 可再次视为使用]')
     lys.hand = [card('sx1', BasicCardName.PEACH, CardSuit.HEART, 3)]
     s.generals[0].hand = [card('sx2', BasicCardName.DODGE, CardSuit.SPADE, 4)]
     lys.shixiRecords = [{ suit: 'heart', name: 'fire_attack' }]
-    const fireRes = useShixiRecord(s, lys, 'heart', 0)
+    const fireRes = useShixiRecord(s, lys, 'heart', [0])
     check('拾昔：火攻可以视为使用', !(fireRes && 'error' in fireRes), fireRes)
+    // 走完整「视为使用」流程：先进入无懈可击窗口，无人无懈后再结算火攻
+    check('拾昔：火攻进入无懈可击窗口', !!s.negateWindow, queue(s))
+    if (s.negateWindow) negateWindowTimeout(s)
     check('拾昔：火攻进入展示手牌询问',
         s.pendingResponseQueue.some((p: any) => p.type === ResponseType.FIRE_ATTACK_SHOW), queue(s))
 
@@ -267,9 +270,10 @@ console.log('[拾昔：火攻 / 铁索连环 可再次视为使用]')
     s2.pendingResponseQueue = []
     lys2.hand = [card('sx3', BasicCardName.PEACH, CardSuit.HEART, 3)]
     lys2.shixiRecords = [{ suit: 'heart', name: 'iron_chain' }]
-    const chainRes = useShixiRecord(s2, lys2, 'heart', 1)
-    check('拾昔：铁索连环可以视为使用', !(chainRes && 'error' in chainRes), chainRes)
-    check('拾昔：铁索连环令目标横置', s2.generals[1].chained === true,
+    const chainRes = useShixiRecord(s2, lys2, 'heart', [1])
+    check('拾昔：铁索连环可指定 1~2 名目标，不是单目标普通锦囊，不能视为使用',
+        !!(chainRes && 'error' in chainRes), chainRes)
+    check('拾昔：铁索连环不会令目标横置', s2.generals[1].chained !== true,
         s2.generals.map((g: any) => g.chained))
 }
 
@@ -324,20 +328,24 @@ console.log('[承启：借刀杀人 / 铁索连环 可选]')
     }
 }
 
-console.log('[送丧：展骥由送丧授予]')
+console.log('[送丧：觉醒后授予展骥]')
 {
     const s = build(['pangtong_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3109)
     const pt = s.generals[3]
     check('送丧：发动前没有展骥', !generalHasSkill(pt, 'pangtong_sp_zhanji'), pt.acquiredSkills)
-    s.pendingResponseQueue = [{
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: 3,
-        context: { skillId: 'pangtong_sp_songsang', skillName: '送丧' },
-    }] as any
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    check('送丧：确认后写入展骥',
-        (pt.acquiredSkills ?? []).filter(id => id === 'pangtong_sp_zhanji').length === 1, pt.acquiredSkills)
-    check('送丧：确认后拥有展骥', generalHasSkill(pt, 'pangtong_sp_zhanji'),
+    const maxBefore = pt.maxHp
+    const victim = s.generals[0]
+    victim.hp = 1
+    dealDamage(s, s.generals[1], victim, 1)
+    for (let i = 0; i < 12 && s.pendingResponseQueue.length > 0; i++) {
+        const head = s.pendingResponseQueue[0]
+        handleRespond(s, head.targetGeneralIndex >= 3 ? HUMAN_PLAYER_ID : AI_PLAYER_ID,
+            { action: 'decline' } as any)
+    }
+    check('送丧：其他角色死亡自动觉醒并写入展骥',
+        pt.awakened === true && pt.maxHp === maxBefore + 1
+        && (pt.acquiredSkills ?? []).filter(id => id === 'pangtong_sp_zhanji').length === 1, pt.acquiredSkills)
+    check('送丧：觉醒后拥有展骥', generalHasSkill(pt, 'pangtong_sp_zhanji'),
         pt.acquiredSkills)
 }
 
@@ -373,9 +381,16 @@ console.log('[素俭：弃牌对象由邓芝选]')
         s.pendingResponseQueue = [pickAsk]
         const before = s.generals[1].hand.length
         handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 1 } as any)
-        check('素俭：被选中角色弃等量张牌', s.generals[1].hand.length === before - 1,
-            `${before}→${s.generals[1].hand.length}`)
-    }
+        const discardAsk = findPending(s, 'dengzhi_sujian_discard')
+        check('素俭：弃置哪张牌弹出由邓芝本人选择的窗口（不再按价值自动弃）',
+            !!discardAsk && ((pendingCtx(discardAsk).candidateCardIds as string[]) ?? []).includes(s.generals[1].hand[0]?.id),
+            queue(s))
+        if (discardAsk) {
+            const chosenId = discardAsk && ((pendingCtx(discardAsk).candidateCardIds as string[]) ?? [])[0]
+            if (chosenId) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [chosenId] } as any)
+        }
+        check('素俭：被选中角色按邓芝所选弃掉等量张牌', s.generals[1].hand.length === before - 1,
+            `${before}→${s.generals[1].hand.length}`)    }
 }
 
 finishChecks('文本与实现一致性检查')

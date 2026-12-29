@@ -3,7 +3,7 @@ schema: 3
 id: chenlin
 name: 陈琳
 status: auto-draft
-sourceHash: c161a614b81ca986a86fb97594969a6dcae8e8f677bab7c69888b6f53693fd2b
+sourceHash: 60e491d42c7759949096955659fcd9f300361444455df4ad9acbb1cccf4d600d
 ---
 
 # 陈琳（chenlin）
@@ -16,7 +16,7 @@ sourceHash: c161a614b81ca986a86fb97594969a6dcae8e8f677bab7c69888b6f53693fd2b
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`c161a614b81c`
+- 本文件源哈希：`60e491d42c77`
 - 同族其他技能组（技能组不同，不合并）：[谋陈琳（chenlin_mou）](../generals/chenlin_mou.md)
 
 ### 成员一览
@@ -50,8 +50,8 @@ sourceHash: c161a614b81ca986a86fb97594969a6dcae8e8f677bab7c69888b6f53693fd2b
 ### 颂词（chenlin_songci）
 
 - 陈琳（chenlin） · `chenlin_songci`（主动技（active）；出牌阶段（主动）（active））
-  - 权威描述：每阶段每名角色限一次，出牌阶段，你可以选择一名手牌数不等于体力值的角色，若该角色的手牌数小于体力值，其摸两张牌；大于体力值，其弃置两张牌。
-  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/skill-max-uses.ts`×1）；AI 8 处（`src/engine/local-ai-play.ts`×7、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-skills-2b.ts`×5、`checks/engine/_checks-preselect-three.ts`×3、`checks/engine/_checks-ai-b.ts`×2 等 4 个文件）；登记：是
+  - 权威描述：出牌阶段每项限一次，你可以选择一名角色，①若该角色的手牌数不大于体力值，令其摸两张牌；②大于体力值，令其弃置两张手牌
+  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/skill-max-uses.ts`×1）；AI 8 处（`src/engine/local-ai-play.ts`×7、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-2b.ts`×7、`checks/engine/_checks-preselect-three.ts`×3、`checks/engine/_checks-ai-b.ts`×2 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

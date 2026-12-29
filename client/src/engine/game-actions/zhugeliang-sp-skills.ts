@@ -25,7 +25,7 @@
  *   本回合首次发动回复 1 点体力。授予到的技能「仅能发动一次」：由 skill-use 在首次
  *   成功发动后失去（与【评鉴】授予的技能同一口径；锁定/被动触发不在「发动」路径上）。
  *
- * 奇袭（SP甘宁）：每回合基础 1 次，把一张手牌当【过河拆桥】使用；首次发动后，
+ * 奇袭（SP甘宁）：每回合基础 1 次，把一张牌（手牌或装备区）当【过河拆桥】使用；首次发动后，
  *   本次结算期间每有一张黑色牌置入弃牌堆，本回合可发动次数 +1。
  *
  * 奋威（SP甘宁）：结束阶段，可使用 X 张本回合置入弃牌堆的【杀】（X 为奇袭可发动次数）。
@@ -843,8 +843,8 @@ registerSkillHandler(QIXI, (state, general, data) => {
     const used = general.qixiUsedThisTurn ?? 0
     if (used >= qixiQuota(state, general)) return { error: '本回合【奇袭】已用尽' }
     const cardId = (data.cardIds ?? [])[0]
-    const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
-    if (!card) return { error: '请选择一张手牌' }
+    const card = cardId ? findCardInHandOrEquip(general, cardId) : undefined
+    if (!card) return { error: '请选择一张牌' }
     const idx = data.targetIndices?.[0]
     const target = idx === undefined ? undefined : state.generals[idx]
     if (!target?.alive) return { error: '请选择一名角色' }
@@ -855,10 +855,11 @@ registerSkillHandler(QIXI, (state, general, data) => {
         general.qixiBaseline = state.discard.length
     }
     general.qixiUsedThisTurn = used + 1
-    general.hand.splice(general.hand.indexOf(card), 1)
-    discardCardsOf(state, general, [card])
-    addLog(state, `【${getGeneralName(general)}】【奇袭】将${cardFullName(card)}当【过河拆桥】使用`)
-    deps.executeVirtualTrick(state, general, TrickCardName.DISMANTLE, card.suit, card.value, [idx as number], true)
+    const detached = detachCardFromHandOrEquip(state, general, card.id)
+    if ('error' in detached) return detached
+    discardCardsOf(state, general, [detached])
+    addLog(state, `【${getGeneralName(general)}】【奇袭】将${cardFullName(detached)}当【过河拆桥】使用`)
+    deps.executeVirtualTrick(state, general, TrickCardName.DISMANTLE, detached.suit, detached.value, [idx as number], true)
 })
 
 /** 奋威：结束阶段，可使用 X 张本回合置入弃牌堆的【杀】（X=奇袭可发动次数） */

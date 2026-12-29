@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9409d3ea60b9fc326b7733e2a4634e31a0e15b511ad6673fccfa519f1726a045",
+  "sourceHash": "30b9e36ff9812d04f7649c6f646c3fa5e706a5388ac45df8141a7bf842956e1c",
   "id": "control-disrupt",
   "title": "控制与拆牌",
   "summary": "拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。",
@@ -481,11 +481,6 @@
       "id": "huangchengyan",
       "name": "黄承彦",
       "file": "huangchengyan"
-    },
-    {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
     },
     {
       "id": "huangyueying",
@@ -993,11 +988,6 @@
       "file": "sunshangxiang_xing"
     },
     {
-      "id": "sunshao",
-      "name": "孙邵",
-      "file": "sunshao"
-    },
-    {
       "id": "sunxiu_jie",
       "name": "界孙休",
       "file": "sunxiu_jie"
@@ -1311,6 +1301,11 @@
       "id": "yangwan_mou",
       "name": "谋杨婉",
       "file": "yangwan_mou"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
     },
     {
       "id": "yangxiu_zu",
@@ -1762,7 +1757,6 @@
     "heyan",
     "huaman",
     "huangchengyan",
-    "huanggai",
     "huangyueying",
     "huangyueying_mou",
     "huangzu",
@@ -1864,7 +1858,6 @@
     "sunquan_shen",
     "sunshangxiang",
     "sunshangxiang_xing",
-    "sunshao",
     "sunxiu_jie",
     "taishici_sp",
     "tianfeng",
@@ -1928,6 +1921,7 @@
     "yangqiu",
     "yangwan",
     "yangwan_mou",
+    "yangxiu",
     "yangxiu_zu",
     "yangyi",
     "yangzhong_zu",

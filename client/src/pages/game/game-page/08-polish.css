@@ -806,6 +806,14 @@
     filter: grayscale(0.15) brightness(0.98);
     opacity: 0.92;
 }
+/* 火攻弃牌：只有与展示牌同花色可弃，异花色必须明显置灰（与普通“暂不可用”的轻压暗区分） */
+.hand-cards.suit-locked .playing-card.card-visual-unusable:not(.selected) {
+    filter: grayscale(0.92) brightness(0.68);
+    opacity: 0.5;
+}
+.hand-cards.suit-locked .playing-card.card-visual-unusable:not(.selected) .cf-gloss {
+    opacity: 0.15;
+}
 .playing-card.card-visual-usable:not(.selected) {
     border-color: rgba(236, 214, 150, 0.9);
     box-shadow: 0 0 0 1px rgba(255, 230, 160, 0.35), 0 3px 10px rgba(0, 0, 0, 0.35);
@@ -841,6 +849,10 @@
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 .hand-chip.card-visual-unusable { opacity: 0.92; filter: grayscale(0.1); }
+.hand-cards.suit-locked .hand-chip.card-visual-unusable:not(.selected) {
+    opacity: 0.48;
+    filter: grayscale(0.92) brightness(0.7);
+}
 .hand-chip.card-visual-usable { border-color: rgba(236, 214, 150, 0.7); }
 .hand-chip.card-visual-convertible { border-color: rgba(132, 172, 240, 0.75); }
 .chip-conv {
@@ -854,6 +866,16 @@
     font-size: 10px;
     font-weight: 700;
     line-height: 14px;
+    max-width: 7em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* 已生效的转化（龙怒→火杀 等）用朱红印，与可转化但未点开的冷色区分 */
+.chip-conv.active {
+    background: linear-gradient(180deg, #a52a1c, #6f150d);
+    color: #fff6dc;
+    box-shadow: inset 0 0 0 1px rgba(255, 222, 148, 0.75);
 }
 
 /* ── 手牌上限 / 弃牌阶段提示：贴在手牌工具行右端 ── */

@@ -3,7 +3,7 @@ schema: 3
 id: hand-management
 title: 手牌管理与弃牌
 status: auto-draft
-sourceHash: ed5a15f55efc4cfcedd07cb659e3246467d9f601894c16697d26a544e079bdf5
+sourceHash: 2549cb116f73db73746413d746e7174a1c793db6f8302a675e72219644ae7a6a
 ---
 
 # 通用操作逻辑：手牌管理与弃牌
@@ -30,6 +30,7 @@ sourceHash: ed5a15f55efc4cfcedd07cb659e3246467d9f601894c16697d26a544e079bdf5
 ## 关联的已生成武将卡
 
 - [卞玥（bianyue）](../generals/bianyue.md)
+- [SP蔡文姬（caiwenji_sp）](../generals/caiwenji_sp.md)
 - [仓慈（cangci）](../generals/cangci.md)
 - [曹操 / 界曹操（caocao）](../generals/caocao&caocao_jie.md)
 - [数曹冲（caochong_shu）](../generals/caochong_shu.md)
@@ -148,7 +149,6 @@ sourceHash: ed5a15f55efc4cfcedd07cb659e3246467d9f601894c16697d26a544e079bdf5
 - [SP孙权（sunquan_sp）](../generals/sunquan_sp.md)
 - [孙尚香 / 界孙尚香（sunshangxiang）](../generals/sunshangxiang&sunshangxiang_jie.md)
 - [星孙尚香（sunshangxiang_xing）](../generals/sunshangxiang_xing.md)
-- [孙邵（sunshao）](../generals/sunshao.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [孙资刘放（sunziliufang）](../generals/sunziliufang.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
@@ -200,6 +200,7 @@ sourceHash: ed5a15f55efc4cfcedd07cb659e3246467d9f601894c16697d26a544e079bdf5
 - [羊祜（yanghu）](../generals/yanghu.md)
 - [阳球（yangqiu）](../generals/yangqiu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨仪（yangyi）](../generals/yangyi.md)
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)

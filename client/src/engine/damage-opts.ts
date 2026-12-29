@@ -19,6 +19,12 @@ export interface DamageOpts {
     chainTransmit?: boolean
     /** 制蛮（马谡）已放弃，避免重复询问 */
     skipZhiman?: boolean
+    /** 义释（星黄忠）已询问过或已减伤，避免重复询问 */
+    skipHuangzhongXingYishi?: boolean
+    /** 绝情（SP张春华）已询问过 */
+    skipZhangchunhuaSpJueqing?: boolean
+    /** 绝情（SP张春华）锁定态转化已处理 */
+    skipZhangchunhuaSpJueqingLocked?: boolean
     /** 倾袭（曹休）已结算，避免重复询问 */
     skipQingxi?: boolean
     /** 怀橘（陆绩）已放弃，避免重复询问 */

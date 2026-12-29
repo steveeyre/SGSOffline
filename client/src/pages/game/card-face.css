@@ -406,3 +406,78 @@ span.cf-edge-pip { width: auto; height: auto; font-size: 0.88em; line-height: 1;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     pointer-events: none;
 }
+
+/* ── 技能转化标注（龙怒 / 武圣等）：仿三国杀 OL 在牌角盖目标牌名 + 来源技能 ── */
+.cf-conversion-tag {
+    position: absolute;
+    top: 0.5em;
+    right: 0.42em;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.06em;
+    padding: 0.14em 0.36em 0.18em;
+    min-width: 1.9em;
+    max-width: 3.3em;
+    border-radius: 0.3em;
+    border: 1px solid rgba(255, 226, 153, 0.95);
+    background: linear-gradient(180deg, #a52a1c 0%, #6f150d 100%);
+    box-shadow:
+        0 0 0 1px rgba(58, 18, 8, 0.65),
+        0 0.14em 0.36em rgba(0, 0, 0, 0.48),
+        inset 0 0 0.5em rgba(255, 204, 112, 0.28);
+    color: #fff6dc;
+    font-family: var(--font-ui);
+    line-height: 1.05;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 0 1px 1px rgba(40, 8, 0, 0.65);
+}
+.cf-conversion-tag b {
+    font-size: 1.02em;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.08;
+    text-align: center;
+    white-space: normal;
+    word-break: break-all;
+}
+.cf-conversion-tag small {
+    font-size: 0.56em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #ffe8b5;
+    opacity: 0.95;
+}
+/* 可经主动技转化、但技能尚未点开：冷色印记，与已生效的朱红印记区分 */
+.cf-conversion-tag:not(.active) {
+    border-color: rgba(174, 208, 255, 0.9);
+    background: linear-gradient(180deg, rgba(45, 68, 108, 0.94) 0%, rgba(26, 41, 70, 0.94) 100%);
+    box-shadow:
+        0 0 0 1px rgba(12, 24, 46, 0.7),
+        0 0.14em 0.34em rgba(0, 0, 0, 0.42),
+        inset 0 0 0.45em rgba(142, 190, 255, 0.22);
+    color: #eef5ff;
+}
+.cf-conversion-tag:not(.active) small { color: #c8dcff; }
+.cf-conversion-tag.active {
+    animation: conversion-seal 1.8s ease-in-out infinite;
+}
+@keyframes conversion-seal {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(58, 18, 8, 0.65), 0 0.14em 0.36em rgba(0, 0, 0, 0.48), inset 0 0 0.5em rgba(255, 204, 112, 0.28); }
+    50% { box-shadow: 0 0 0 1px rgba(58, 18, 8, 0.65), 0 0.14em 0.4em rgba(0, 0, 0, 0.5), 0 0 0.7em rgba(255, 170, 64, 0.45), inset 0 0 0.6em rgba(255, 214, 130, 0.4); }
+}
+/* 同时明置+转化时，把“明置”角标往下让一格 */
+.playing-card.has-conversion .cf-revealed-tag { top: 3.05em; }
+.cf-edge-conv {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: rgba(52, 78, 120, 0.9);
+    color: #eef5ff;
+    font-size: 0.7em;
+    font-weight: 800;
+    line-height: 1.15;
+    writing-mode: vertical-rl;
+}
+.cf-edge-conv.active { background: #8f1f17; color: #fff6dc; }

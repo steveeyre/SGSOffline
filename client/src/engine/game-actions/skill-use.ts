@@ -29,7 +29,7 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import { enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, drinkVirtualWine, findCardInHandOrEquip, getDiscardPileCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, judgeZoneAbolishedSkillLabel, markCentralCard, recoverHp, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
+import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, drinkVirtualWine, findCardInHandOrEquip, getDiscardPileCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, judgeZoneAbolishedSkillLabel, markCentralCard, recoverHp, runAbolishSlotHooks, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
 import { huanshiWineBlocked } from './zhuji-skills'
 import { askSkill, checkMingzhe, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import './damage'
@@ -128,26 +128,13 @@ export function slashLimitReached(state: GameState, general: GeneralInstance): b
 }
 
 
-/** huanggai_kurou / huanggai_jie_kurou 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
+/** 苦肉（标黄盖 ☆苦肉）的主动技结算 */
 function useCaseHuanggaiKurou(a: SkillUseCaseArgs): { error: string } | void {
     const {
         state, general, data, name, targets, cardIds,
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'huanggai_kurou')) return { error: '你没有此技能' }
-    // 界黄盖（乱斗版）：出牌阶段限一次，弃置一张牌后失去1体力，摸牌由【诈降】提供。
-    // 用带 _jie_ 的 id 判定形态：失去【诈降】后仍按界版结算，也不会误判获得【诈降】的标黄盖。
-    if (hasSkill(general, 'huanggai_jie_kurou')) {
-        const kurouErr = checkOncePerTurn('huanggai_kurou')
-        if (kurouErr) return kurouErr
-        if (cardIds.length !== 1) return { error: '请选择一张要弃置的牌' }
-        const paid = removeCardFromHandOrEquip(state, general, cardIds[0])
-        if ('error' in paid) return paid
-        markUsed('huanggai_kurou')
-        addLog(state, `【${name}】发动【苦肉】，弃置${cardFullName(paid)}`)
-        loseHp(state, general, 1)
-        return
-    }
     addLog(state, `【${name}】发动【苦肉】`)
     loseHp(state, general, 1)
     // 如果产生了濒死（pendingResponseQueue 有 PEACH_SAVE_ASK），
@@ -256,34 +243,24 @@ function useCaseCaorenWeikui(a: SkillUseCaseArgs): { error: string } | void {
     if (wkTarget.hand.length === 0) return { error: '目标没有手牌' }
     markUsed('caoren_weikui')
     loseHp(state, general, 1)
+    if (!general.alive) return
     rememberCards(state, state.generals.indexOf(wkTarget), wkTarget.hand, '伪溃')
     addLog(state, `【${name}】发动【伪溃】，失去1点体力并观看【${getGeneralName(wkTarget)}】的手牌`)
-    general.weikuiTargetSeat = state.generals.indexOf(wkTarget)
-    general.weikuiTurn = state.turnSerial
-    const wkHasDodge = wkTarget.hand.some((c) => c.name === BasicCardName.DODGE)
-    if (wkHasDodge) {
-        addLog(state, `【${getGeneralName(wkTarget)}】手牌中有【闪】，视为对其使用【杀】`)
-        // 原文「你视为对其使用一张不计入次数限制的【杀】」，点名目标 ⇒ 另加无距离
-        useVirtualSlash(state, general, state.generals.indexOf(wkTarget), {
-            label: '【伪溃】', noRange: true, noLimit: true,
-        })
-    } else {
-        // 描述是「你弃置其一张手牌」：由曹仁从该角色手牌中选择
-        const wkPool = wkTarget.hand.map((c) => c.id)
-        if (wkPool.length === 0) return
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_PICK_CARD,
-            targetGeneralIndex: state.generals.indexOf(general),
-            context: {
-                skillId: 'caoren_weikui_pick', skillName: '伪溃',
-                description: `弃置【${getGeneralName(wkTarget)}】的一张手牌`,
-                count: 1,
-                candidateCardIds: wkPool,
-                caoren_weikui_targetIndex: state.generals.indexOf(wkTarget),
-            },
-        })
-        addLog(state, `【${getGeneralName(wkTarget)}】没有【闪】，【${name}】弃置其一张手牌`)
-    }
+    // 观看其手牌并获得其中一张（由曹仁从目标手牌中选择）
+    const wkPool = wkTarget.hand.map((c) => c.id)
+    if (wkPool.length === 0) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: {
+            skillId: 'caoren_weikui_pick', skillName: '伪溃',
+            description: `观看【${getGeneralName(wkTarget)}】的手牌，并获得其中一张`,
+            count: 1,
+            exactCount: true,
+            candidateCardIds: wkPool,
+            caoren_weikui_targetIndex: state.generals.indexOf(wkTarget),
+        },
+    })
     return
 }
 
@@ -1876,7 +1853,9 @@ function useCaseZhangxiuXiongluan(a: SkillUseCaseArgs): { error: string } | void
     }
     general.abolishedJudgeZone = true
     general.abolishedJudgeZoneSource = '雄乱'
+    const newlyAbolished = Object.values(EquipSlot).filter(s => !(general.abolishedSlots ?? []).includes(s))
     general.abolishedSlots = [...new Set([...(general.abolishedSlots ?? []), ...Object.values(EquipSlot)])]
+    runAbolishSlotHooks(state, general, newlyAbolished)
     general.xiongluanTarget = state.generals.indexOf(xlTarget)
     general.xiongluanTurn = state.turnSerial
     xlTarget.handForbiddenTurn = state.turnSerial
@@ -2301,9 +2280,8 @@ export function handleUseSkillImpl(
         case 'yanliang_shuangxiong':
             return useCaseYanliangShuangxiong(caseArgs)
 
-        // ── 苦肉（黄盖）：出牌阶段，失去1体力，摸2张牌
+        // ── 苦肉（标黄盖 ☆苦肉）：出牌阶段，失去1体力，摸2张牌
         case 'huanggai_kurou':
-        case 'huanggai_jie_kurou':
             return useCaseHuanggaiKurou(caseArgs)
 
         // ── 制衡（孙权/孙权-竞）：出牌阶段限一次，弃任意张牌摸等量

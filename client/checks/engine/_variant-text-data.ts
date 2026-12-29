@@ -35,7 +35,7 @@ export const VARIANT_TEXT_DIFFS: readonly VariantTextDiff[] = [
     { id: 'guojia_jie_yiji', base: 'guojia_yiji', verdict: 'rewrite', baseHash: 'a41c55b33281', textHash: 'c9fcbe6c99e1' },
     { id: 'guyong_jie_bingyi', base: 'guyong_bingyi', verdict: 'rewrite', baseHash: '75d03621107d', textHash: 'ce142310920e' },
     { id: 'guyong_jie_shenxing', base: 'guyong_shenxing', verdict: 'wording', baseHash: 'e00c77055329', textHash: '8d6ee35222f9' },
-    { id: 'huanggai_jie_kurou', base: 'huanggai_kurou', verdict: 'rewrite', baseHash: '70281a68c844', textHash: '92cc4308435b' },
+    { id: 'huanggai_jie_kurou', base: 'huanggai_kurou', verdict: 'rewrite', baseHash: '1d724c2057fb', textHash: '97034ab704e2' },
     { id: 'huangyueying_jie_jizhi', base: 'huangyueying_jizhi', verdict: 'rewrite', baseHash: '864860561c13', textHash: '84f947c812b7' },
     { id: 'huangyueying_jie_qicai', base: 'huangyueying_qicai', verdict: 'rewrite', baseHash: '1fcb92774677', textHash: 'cec37c46a52f' },
     { id: 'huatuo_jie_qingnang', base: 'huatuo_qingnang', verdict: 'rewrite', baseHash: 'f570630df488', textHash: 'e197923f33df' },

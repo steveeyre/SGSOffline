@@ -14,7 +14,7 @@ import { kongchengBlocksTarget } from '../../target-predicates'
 import { offerFuxunConvert } from '../wanghun-zu-skills'
 import { randomInt } from '../../rng'
 import { continueEndPhase } from '../../turn-manager'
-import { askChooseTarget, drawForGeneral, mingdianCandidates } from '../damage'
+import { askChooseTarget, askGezhiForOwner, askSkill, drawForGeneral, hasCardInArea, mingdianCandidates } from '../damage'
 import { pindianStartWithCard } from '../pindian'
 import { canHuiyunUse, startGezhi } from '../response-impls'
 import { applyFieldMove } from '../base'
@@ -455,13 +455,39 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
+    'SKILL_ACTIVATE_CONFIRM|chenqun_zu_damage_order': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const action = data.action as string | undefined
+        state.pendingResponseQueue.shift()
+        if (!action || action === 'none') return
+        const source = state.generals[(ctx.chenqun_zu_damage_order_sourceIndex as number) ?? -1]
+        if (!source?.alive || !general.alive) return
+        const queueMingdian = () => {
+            if (hasSkill(general, 'chenqun_zu_mingdian') && mingdianCandidates(state, general).length > 0) {
+                askSkill(state, general, 'chenqun_zu_mingdian', '明典',
+                    '重铸任意张基本牌（每轮每个牌名限一次）', {}, true)
+            }
+        }
+        const queueGezhi = () => askGezhiForOwner(state, general, source, general)
+        // askSkill 的 immediate 为 unshift：后入队的排在队首，按选择的顺序反着入队
+        if (action === 'gezhi_first') {
+            queueMingdian()
+            queueGezhi()
+        } else if (action === 'mingdian_first') {
+            queueGezhi()
+            queueMingdian()
+        }
+        return
+    },
+
     'SKILL_ACTIVATE_CONFIRM|chenqun_zu_gezhi': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
         const source = state.generals[(ctx.chenqun_zu_gezhi_sourceIndex as number) ?? -1]
-        if (!source?.alive) return
+        if (!source?.alive || !hasCardInArea(source)) return
+        if (!hasCardInArea(general)) return
         startGezhi(state, general, source)
         return
     },
@@ -756,14 +782,17 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|chenqun_zu_gezhi_self': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
-            const ids = [...new Set((data.cardIds as string[] | undefined)
-                ?? (data.cardId ? [data.cardId as string] : []))]
-        state.pendingResponseQueue.shift()
-        if (action === 'decline') return
+        const ids = [...new Set((data.cardIds as string[] | undefined)
+            ?? (data.cardId ? [data.cardId as string] : []))]
+        if (action === 'decline') {
+            state.pendingResponseQueue.shift()
+            return
+        }
         const source = state.generals[(ctx.chenqun_zu_gezhi_sourceIndex as number) ?? -1]
-        if (!source?.alive) return
         const card = ids[0] ? findCardInHandOrEquip(general, ids[0]) : undefined
         if (!card) return { error: '请选择一张牌' }
+        if (!source?.alive) return
+        state.pendingResponseQueue.shift()
         const removed = removeCardFromHandOrEquip(state, general, card.id)
         if ('error' in removed) return removed
         finishGezhiDiscard(state, general, source, removed)

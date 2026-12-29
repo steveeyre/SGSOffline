@@ -4,18 +4,20 @@
  * 依赖方向：本文件不 import index；用到的 index 私有结算函数由 index.ts 在模块末尾
  * 通过 initDuelResponse 注入，保持 index → duel-response 单向（依赖方向守卫会检查）。
  */
-import { BasicCardName, IntentRespond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
+import { BasicCardName, Card, CardSuit, IntentRespond, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
 import { pendingCtx, type PendingContext } from '../pending-context'
-import { anranCardBlocked, currentRound, hasSkill, hasWushuangSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
+import { anranCardBlocked, currentRound, gezhiBlocksCard, hasSkill, hasWushuangSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
 import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
 import { chainGeneral, checkMingzhe, dealDamage } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { maybeAskGuanpingSpLongyinOnPlay } from './guanping-sp-skills'
+import { runCardLostHooks } from './card-loss-hooks'
 import { takeShengmoCardForResponse } from './shengmo-utils'
+import { resolveLonghunPairCards } from './longhun-utils'
 
 /** 决斗响应用到的 index.ts 私有函数 */
 export interface DuelResponseDeps {
@@ -60,6 +62,7 @@ export function handleDuelResponse(
     if (data.cardId) {
         const duelCard = targetGeneral.hand.find(c => c.id === data.cardId)
         if (duelCard && anranCardBlocked(state, duelCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+        if (duelCard && gezhiBlocksCard(state, targetGeneral, duelCard)) return { error: '【革制】：本回合只能使用指定类别的牌' }
     }
     // 士则（族陈群 / 族陈泰）：任何一方出【杀】响应决斗后都是“使用牌被响应”
     const noteDuelResponded = () => {
@@ -83,6 +86,7 @@ export function handleDuelResponse(
         if ('error' in sm) return sm
         if (!sm.usable) return
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】视为使用【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
@@ -113,6 +117,7 @@ export function handleDuelResponse(
         const outcome = deps.applyZhendanRespond(state, targetGeneral, data.cardId, BasicCardName.ATTACK)
         if (outcome) return outcome
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】【镇胆】将${zdCard ? cardFullName(zdCard) : '一张牌'}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
@@ -139,33 +144,9 @@ export function handleDuelResponse(
         if (zdCard) checkMingzhe(state, targetGeneral, zdCard)
         return
     }
-    // ── 玄注（陆凯·阳）：置一张牌，视为使用【杀】
+    // 玄注（陆凯·阳）：只能在“使用”基本牌时发动；决斗要求“打出”【杀】，不能发动玄注
     if (data.action === 'lukai_xuanzhu') {
-        const outcome = deps.applyXuanzhuResponse(state, targetGeneral, data.cardId, '杀')
-        if (outcome) return outcome
-        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
-        noteDuelResponded()
-        if (ctx.attacksReceived >= ctx.requiredAttacks) {
-            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
-            state.pendingResponseQueue.shift()
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.ATTACK_DUEL,
-                targetGeneralIndex: opponentIdx,
-                context: {
-                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
-                    duelTargetIndex: duelTargetIdx,
-                    requiredAttacks: nextRequired,
-                    attacksReceived: 0,
-                    duelCardId: ctx.duelCardId,
-                    zhanjueUserIndex: ctx.zhanjueUserIndex,
-                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
-                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
-                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
-                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
-                },
-            })
-        }
-        return
+        return { error: '【玄注】只能在“使用”基本牌时发动，不能用于打出【杀】' }
     }
     // ── 嚣翻（彭羕）：观看牌堆底，取一张【杀】响应
     if (data.action === 'xiaofan') return deps.startXiaofanResponse(state, targetGeneral, pending, 'slash')
@@ -178,6 +159,7 @@ export function handleDuelResponse(
         }
         targetGeneral.weijingRound = roundNo
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【卫境】，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
@@ -211,6 +193,7 @@ export function handleDuelResponse(
         chainGeneral(state, zyChain, '镇御')
         markZhenyuUsed(state, targetGeneral, BasicCardName.ATTACK)
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【镇御】，横置【${getGeneralName(zyChain)}】，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
@@ -243,6 +226,7 @@ export function handleDuelResponse(
             return { error: '武将牌未能重置，无法发动【娴婉】' }
         }
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【娴婉】，重置武将牌，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
@@ -274,6 +258,7 @@ export function handleDuelResponse(
         if (outcome) return outcome
         // 领戍已在 applyLingshuResponse 里把原牌弃置，下面不能再走「从手牌找 data.cardId」的分支
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】【领戍】将${lsCard ? cardFullName(lsCard) : '一张牌'}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
@@ -312,6 +297,7 @@ export function handleDuelResponse(
         const nextUses = [...uses]
         nextUses[side] = (nextUses[side] ?? 0) + 1
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         addLog(state, `【${getGeneralName(targetGeneral)}】【乘变】将${cardFullName(card)}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
             state.pendingResponseQueue.shift()
@@ -335,6 +321,59 @@ export function handleDuelResponse(
         checkMingzhe(state, targetGeneral, card)
         // 龙吟（SP关平）：决斗中打出【杀】也触发
         maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, card)
+        // 断鞅（黄祖）：不因使用失去手牌（决斗中打出的【杀】）
+        runCardLostHooks(state, targetGeneral, [card])
+        return
+    }
+    // ── 龙魂（神赵云）：两张♦当火【杀】打出（打出不加伤害，也不触发双黑弃牌；双黑弃牌仅黑色牌） ──
+    if (!data.action && !data.cardId && (data.cardIds ?? []).length === 2) {
+        if (!hasSkill(targetGeneral, 'zhaoyun_shen_longhun')) return { error: '你没有此技能' }
+        const pair = resolveLonghunPairCards(targetGeneral, data.cardIds, CardSuit.DIAMOND)
+        if ('error' in pair) return pair
+        for (const card of pair.cards) {
+            if (!deps.isCardUsableAsAttack(targetGeneral, card) && !wanshaSpAllowsSlash(state, targetGeneral, card)) {
+                return { error: '决斗中需要出【杀】' }
+            }
+            if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
+            if (gezhiBlocksCard(state, targetGeneral, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
+            if (deps.blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+        }
+        for (const card of pair.cards) {
+            const idx = targetGeneral.hand.findIndex((c) => c.id === card.id)
+            if (idx >= 0) targetGeneral.hand.splice(idx, 1)
+            state.discard.push(card)
+        }
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
+        noteDuelResponded()
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(pair.cards[0])}、${cardFullName(pair.cards[1])}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, pair.cards[0])
+        runCardLostHooks(state, targetGeneral, pair.cards)
+        for (const card of pair.cards) {
+            checkMingzhe(state, targetGeneral, card)
+            noteExpansionCardUsed(state, targetGeneral, card, [], undefined, true)
+            deps.markPlayedBasic(targetGeneral, card, BasicCardName.ATTACK, state)
+        }
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
+                },
+            })
+        }
         return
     }
     if (data.cardId) {
@@ -351,6 +390,7 @@ export function handleDuelResponse(
         targetGeneral.hand.splice(cardIdx, 1)
         state.discard.push(card)
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         noteDuelResponded()
         if (card.name === BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
@@ -359,6 +399,8 @@ export function handleDuelResponse(
         }
         // 龙吟（SP关平）：决斗中打出【杀】也触发
         maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, card)
+        // 断鞅（黄祖）：不因使用失去手牌（决斗中打出的【杀】）
+        runCardLostHooks(state, targetGeneral, [card])
 
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
             // 完成本轮出杀，切换到对方
@@ -400,18 +442,23 @@ export function handleDuelResponse(
         // 乘变（SP刘备）：决斗结束后公开延时拼点，赢家摸至体力上限
         if (ctx.liubei_sp_chengbian_active) deps.triggerChengbianDuelResolved(state, ctx.initiatorGeneralIndex, duelTargetIdx)
 
-        // 战绝（刘谌）：决斗结算后，使用者与受伤角色各摸一张
+        // 战绝（刘谌）：决斗结算后，使用者与受伤角色各摸一张；
+    // 若使用者自己就是受伤者，按“自己一张 + 受伤角色一张”摸两张，并据实计入本阶段摸牌数
         if (ctx.zhanjueUserIndex !== undefined) {
             const zjUser = state.generals[ctx.zhanjueUserIndex]
             if (zjUser) {
-                const drawers = new Set([zjUser, targetGeneral])
-                for (const g of drawers) {
-                    if (!g.alive) continue
+                const zjDrawers = [zjUser, targetGeneral]
+                let zjOwnDrawn = 0
+                for (const g of zjDrawers) {
+                    if (!g?.alive) continue
                     const drawn = drawCards(state, 1)
                     g.hand.push(...drawn)
+                    if (g === zjUser) zjOwnDrawn += drawn.length
                     addLog(state, `【${getGeneralName(g)}】因【战绝】摸一张牌`)
                 }
-                zjUser.zhanjueDrawnThisPhase = (zjUser.zhanjueDrawnThisPhase ?? 0) + 1
+                if (zjOwnDrawn > 0) {
+                    zjUser.zhanjueDrawnThisPhase = (zjUser.zhanjueDrawnThisPhase ?? 0) + zjOwnDrawn
+                }
             }
         }
     }

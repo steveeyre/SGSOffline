@@ -11,7 +11,6 @@
  */
 import { aliveEnemies, equipCardValue, equippedCards, getRolloutDepth, guanxingDrawValue, isDelayedTrickInJudgeZone, isEnemy, isPeach, isRedCard, isSlash, lowestValueCards, myGenerals, xiaofanResponseCandidates, xiaofanResponseWorth } from './ai-respond/deps'
 import { planGuanxing } from './ai-guanxing'
-import { focusMargin } from './ai-taunt'
 import { analyzeStrategy } from './ai-strategy'
 import { guessHand } from './ai-memory'
 import { keepValue } from './ai-keep-context'
@@ -25,7 +24,7 @@ import { experimentOn, noteExperiment } from './ai-variant'
 import { isBlackCard } from './card-utils'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
 import { findBestYanjiaoSplit } from './game-actions/zhangchangpu-skills'
-import { getAttackRange } from './game-state'
+import { getAttackRange, getHandLimit } from './game-state'
 import { bestStealSlot, kongchengGiftBlocked, pickTianxiangOption, pickTianxiangTarget, pickYijiReceiver, pickYinghunPlan, stealableEquipSlots } from './general-playbook'
 import type { PendingContext } from './pending-context'
 import { randomInt } from './rng'
@@ -88,18 +87,31 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_QIANXI_PICK: {
-            // 潜袭：弃最没用的牌，指定最近的敌方角色
-            const self = state.generals[targetIndex]
-            const candidates = (ctx.candidateIndices as number[]) ?? []
-            const enemyIdx = candidates.find(i => state.generals[i] && isEnemy(state, state.generals[i], playerId))
-            if (!self || !self.hand.length || enemyIdx === undefined) {
+            // 潜袭（界马岱）：展示一张手牌（不是弃牌），优先展示能打伤害的牌让本回合伤害+1：
+            // 群体伤害（万箭/南蛮）>【杀】>【决斗】；同档优先红色（封对方红【闪】/【桃】），其次黑色
+            const qxSelf = state.generals[targetIndex]
+            const qxIds = (ctx.candidateCardIds as string[] | undefined) ?? []
+            const qxPool = (qxSelf?.hand ?? []).filter(c => qxIds.length === 0 || qxIds.includes(c.id))
+            if (!qxSelf || qxPool.length === 0) {
                 payload.cardId = 'decline'
+                payload.action = 'decline'
                 break
             }
-            const cardId = lowestValueCards(self.hand, 1)[0]
-            payload.cardId = cardId
-            payload.cardIds = [cardId]
-            payload.targetIndex = enemyIdx
+            const qxRank = (c: Card) => {
+                let score = 0
+                if (c.category === CardCategory.TRICK && (c.name === TrickCardName.ARROWS || c.name === TrickCardName.BARBARIANS)) score = 130
+                else if (isSlash(c)) score = 110
+                else if (c.name === TrickCardName.DUEL) score = 80
+                else if (isRedCard(c)) score = 40
+                else score = 20
+                if (isRedCard(c)) score += 8
+                return score
+            }
+            const qxPick = [...qxPool].sort((a, b) => qxRank(b) - qxRank(a)
+                || keepValue(b, qxSelf) - keepValue(a, qxSelf)
+                || a.id.localeCompare(b.id))[0]
+            payload.cardId = qxPick.id
+            payload.cardIds = [qxPick.id]
             break
         }
         case ResponseType.SKILL_GANGLIE_TARGET: {
@@ -113,10 +125,25 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_DIANHU_TARGET: {
-            // 点虎：优先指定敌方角色
+            // 点虎：标记敌方核心/容易被己方集火的目标，避开防御强、难命中的人。
+            // 评分：残血 > 手牌少（难防/缺闪） > 己方更多队友攻击范围覆盖；防具/+1 马扣分。
             const candidates = (ctx.candidateIndices as number[]) ?? []
-            const enemy = candidates.find(i => state.generals[i] && isEnemy(state, state.generals[i], playerId))
-            payload.targetIndex = enemy ?? candidates[0]
+            const team = myGenerals(state, playerId).filter(({ index }) => index !== targetIndex)
+            const score = (g: (typeof state.generals)[number]) => {
+                const wounded = (g.maxHp - g.hp) * 10
+                const handShort = Math.max(0, 3 - g.hand.length) * 4
+                const covered = team.filter(({ g: ally }) => ally.alive
+                    && getAttackRange(ally, g, state.generals).inRange).length * 8
+                const defense = (g.equip.armor ? 8 : 0) + (g.equip.plus_horse ? 6 : 0)
+                    + (g.equip.minus_horse ? 2 : 0)
+                return wounded + handShort + covered - defense
+            }
+            const pick = candidates
+                .map(i => ({ i, g: state.generals[i] }))
+                .filter(({ g }) => g && g.alive && isEnemy(state, g, playerId))
+                .sort((a, b) => score(b.g) - score(a.g) || a.i - b.i)[0]
+            if (pick) payload.targetIndex = pick.i
+            else if (candidates.length > 0) payload.targetIndex = candidates[0]
             break
         }
         case ResponseType.SKILL_SHUOMENG_TARGET: {
@@ -272,24 +299,40 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_DUFENG_CHOICE: {
-            // 独锋：体力充裕时失去体力，否则废除最不重要的装备栏
+            // 独锋（凌操）：满血/血线充裕时两项都执行（涨 X 变多刀）；血线低时只废除最不重要的栏位保血
             const self = state.generals[targetIndex]
             const slots = (ctx.candidateSlots as EquipSlot[]) ?? []
+            const actions = ((ctx.options as { action?: string }[] | undefined) ?? []).map(o => o.action)
+            const hasAction = (a: string) => actions.length === 0 ? true : actions.includes(a)
             const keepHp = (self?.hp ?? 0) > 2
-            // 两个动作互斥、代价不同；写进候选表，复盘时才看得出这一手在权衡什么
+            const dufSlotRank = (s: EquipSlot) => {
+                switch (s) {
+                    case EquipSlot.PLUS_HORSE: return 0
+                    case EquipSlot.TREASURE: return 1
+                    case EquipSlot.MINUS_HORSE: return 2
+                    case EquipSlot.ARMOR: return 3
+                    default: return 4
+                }
+            }
+            const worstSlot = [...slots].sort((a, b) => dufSlotRank(a) - dufSlotRank(b))[0]
             traceCandidates.push({
                 key: `${pending.type}:loseHp`, score: keepHp ? 70 : 40, note: '失去 1 点体力',
             })
             traceCandidates.push({
-                key: `${pending.type}:abolish`,
-                score: keepHp || slots.length === 0 ? 45 : 65,
-                note: '废除一个装备栏',
+                key: `${pending.type}:abolish`, score: keepHp ? 45 : 70, note: '废除一个装备栏',
             })
-            if (keepHp || slots.length === 0) {
+            if (hasAction('both') && (self?.hp ?? 0) >= 3 && slots.length > 0) {
+                payload.action = 'both'
+                payload.slot = worstSlot
+            } else if (hasAction('loseHp') && (keepHp || slots.length === 0)) {
+                payload.action = 'loseHp'
+            } else if (hasAction('abolish') && slots.length > 0) {
+                payload.action = 'abolish'
+                payload.slot = worstSlot
+            } else if (hasAction('loseHp')) {
                 payload.action = 'loseHp'
             } else {
-                payload.action = 'abolish'
-                payload.slot = slots[slots.length - 1]
+                payload.action = 'decline'
             }
             traceChosenKey = `${pending.type}:${payload.action}`
             break
@@ -385,6 +428,15 @@ export function respondSkillInteractions(
                 }
                 break
             }
+            if (ctx.mode === 'yuhua') {
+                // 羽化：手牌价值高的置顶留给己方/自己摸到，低价值牌置底控顶；如即将判定可按 keepValue 优先给高价值判定
+                const ranked = [...cards].sort((a, b) => keepValue(b) - keepValue(a))
+                const topN = Math.max(1, Math.ceil(ranked.length / 2))
+                const top = ranked.slice(0, topN)
+                payload.topCardIds = top.map((c) => c.id)
+                payload.bottomCardIds = cards.filter((c) => !top.includes(c)).map((c) => c.id)
+                break
+            }
             if (ctx.mode === 'xunxun') {
                 // 恂恂：必须恰好两张置顶，牌堆不足时才减少
                 const ranked = [...cards].sort((a, b) => keepValue(b) - keepValue(a))
@@ -404,13 +456,23 @@ export function respondSkillInteractions(
                 break
             }
             if (ctx.mode === 'qianlong') {
-                // 潜龙：左栏为获得的牌（至多已损失体力值张），右栏为按顺序置于牌堆底
+                // 潜龙：左栏为获得的牌（至多已损失体力值张），右栏为按顺序置于牌堆底。
+                // 只拿保留价值 ≥55 的有用牌（不用全拿，低价值牌控底）；
+                // 若主人 1 血且决讨未用，把可用输出/锦囊排在牌堆底末尾（pop 先取到）。
                 const qianlongLimit = Math.min(
                     Math.max(0, (ctx.caomao_qianlong_max as number) ?? 0), cards.length)
                 const ranked = [...cards].sort((a, b) => keepValue(b) - keepValue(a))
-                const gained = ranked.slice(0, qianlongLimit).map((c) => c.id)
+                const gained = ranked.filter((c) => keepValue(c) >= 55)
+                    .slice(0, qianlongLimit).map((c) => c.id)
                 payload.topCardIds = gained
-                payload.bottomCardIds = cards.filter((c) => !gained.includes(c.id)).map((c) => c.id)
+                const qlOwner = state.generals[targetIndex]
+                const qlReady = !!qlOwner?.alive && qlOwner.hp === 1
+                    && !(qlOwner.usedLimitedSkills ?? []).includes('caomao_juetao')
+                const qlUsable = (c: Card) => c.category === CardCategory.BASIC
+                    || (c.category === CardCategory.TRICK && String(c.trickType ?? '') === 'instant')
+                const remaining = cards.filter((c) => !gained.includes(c.id))
+                if (qlReady) remaining.sort((a, b) => Number(qlUsable(a)) - Number(qlUsable(b)))
+                payload.bottomCardIds = remaining.map((c) => c.id)
                 break
             }
             if (ctx.mode === 'chengxiang') {
@@ -518,24 +580,56 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_AREA_PICK: {
-            // 横征（界董卓）：从指定角色「区域」拿一张。目标是敌人就拿最贵的（破坏），队友就拿最便宜的
-            const owner = state.generals[(ctx.dongzhuo_hengzheng_targetIndex as number) ?? -1]
+            // 横征（界董卓）/ 忠允（卫瓘）/ 摧冰（闪诸葛诞）：从指定角色「区域」选一张。
+            const areaIdx = Number((ctx.areaPickTargetIndex ?? ctx.dongzhuo_hengzheng_targetIndex) ?? -1)
+            const owner = state.generals[areaIdx]
             if (!owner) break
-            const pool: Card[] = [
+            const poolAll: Card[] = [
                 ...owner.hand,
                 ...Object.values(owner.equip).filter((c): c is Card => !!c),
                 ...owner.judgeZone,
             ]
+            const zdCandidates = ctx.skillId === 'yanbaihu_zhidao' && Array.isArray(ctx.yanbaihu_zhidao_candidateIds)
+                ? new Set(ctx.yanbaihu_zhidao_candidateIds as string[])
+                : undefined
+            const pool = zdCandidates ? poolAll.filter(c => zdCandidates.has(c.id)) : poolAll
             if (pool.length === 0) break
             const vsFoe = isEnemy(state, owner, playerId)
-            const ranked = [...pool].sort((a, b) => vsFoe ? keepValue(b) - keepValue(a) : keepValue(a) - keepValue(b))
+            if (ctx.skillId === 'zhugedan_shan_cuibing_pick' && !vsFoe) {
+                payload.action = 'decline'
+                break
+            }
+            const areaScore = (c: Card): number => {
+                if (ctx.skillId !== 'weiguan_zhongyun_pick' && ctx.skillId !== 'zhugedan_shan_cuibing_pick') return keepValue(c)
+                const judge = owner.judgeZone.some(j => j.id === c.id)
+                const equipHere = Object.values(owner.equip).some(e => e?.id === c.id)
+                if (judge) return 500
+                if (equipHere) return 300 + keepValue(c)
+                return keepValue(c)
+            }
+            const ranked = [...pool].sort((a, b) => vsFoe ? areaScore(b) - areaScore(a) : keepValue(a) - keepValue(b))
             payload.cardId = ranked[0].id
             break
         }
         case ResponseType.SKILL_SHANGYI_PICK: {
             const victim = state.generals[ctx.jiangqin_shangyi_targetIndex as number]
+            // 尚义拿牌：攻略顺序——桃 > 防具/连弩 > 关键锦囊（无懈/无中/顺/拆等）> 拆其闪 > 普通牌。
+            const shangyiPickScore = (c: Card): number => {
+                if (c.name === BasicCardName.PEACH) return 130
+                if (c.name === EquipmentCardName.CROSSBOW) return 118
+                if (c.category === CardCategory.EQUIPMENT && c.equipSlot === EquipSlot.ARMOR) return 112
+                if (c.category === CardCategory.TRICK) {
+                    if (c.name === TrickCardName.NEGATE || c.name === TrickCardName.DRAW_TWO
+                        || c.name === TrickCardName.STEAL || c.name === TrickCardName.DISMANTLE) return 104
+                    if (c.name === TrickCardName.DUEL || c.name === TrickCardName.FIRE_ATTACK
+                        || c.name === TrickCardName.BARBARIANS || c.name === TrickCardName.ARROWS
+                        || c.name === TrickCardName.OVERINDULGENCE) return 96
+                }
+                if (c.name === BasicCardName.DODGE) return 85
+                return keepValue(c)
+            }
             const best = victim && victim.hand.length > 0
-                ? [...victim.hand].sort((a, b) => keepValue(b) - keepValue(a))[0]
+                ? [...victim.hand].sort((a, b) => shangyiPickScore(b) - shangyiPickScore(a))[0]
                 : undefined
             if (best) payload.cardId = best.id
             break
@@ -544,6 +638,20 @@ export function respondSkillInteractions(
             // 妙弦②（阮瑀）：黑牌当锦囊只求稳收益，固定选【无中生有】（不需要点目标）
             if (ctx.skillId === 'ruanyu_miaoxian') {
                 payload.action = 'draw_two'
+                break
+            }
+            // 天妒阳（谋郭嘉）：按攻略优先级选即时收益锦囊：顺手牵羊 > 过河拆桥 > 无中生有 > 决斗
+            if (ctx.skillId === 'guojia_mou_tiandu') {
+                const self = state.generals[targetIndex]
+                const foes = state.generals.filter(g => g.alive && g !== self && isEnemy(state, g, playerId))
+                const hasCards = foes.some(g => g.hand.length > 0
+                    || Object.values(g.equip ?? {}).some(Boolean) || g.judgeZone.length > 0)
+                const hasStealable = foes.some(g => g.hand.length > 0
+                    || Object.values(g.equip ?? {}).some(Boolean))
+                if (hasStealable) payload.action = 'steal'
+                else if (hasCards) payload.action = 'dismantle'
+                else if ((self?.hand.length ?? 0) <= 2) payload.action = 'draw_two'
+                else payload.action = 'duel'
                 break
             }
             // 奇策：AI 发动时可按手牌与场面预选锦囊（见 local-ai-play）；面板/旧路径默认视为【决斗】
@@ -562,8 +670,22 @@ export function respondSkillInteractions(
                 : pickYijiReceiver(state.generals, targetIndex, myFaction, { state })
             if (cards.length > 0 && receiver >= 0) {
                 if (useNeedGift) noteExperiment('gift_need_model')
-                payload.targetIndex = receiver
-                payload.cardIds = cards
+                // 谋郭嘉【遗计】：自己至少留一张防御牌（桃/闪/无懈），其余再分给队友
+                let giveIds = cards
+                const giver = state.generals[targetIndex]
+                if (giver && knowsSkill(giver, 'guojia_mou_yiji') && cards.length > 1) {
+                    const drawnCards = cards
+                        .map(id => giver.hand.find(c => c.id === id))
+                        .filter((c): c is Card => !!c)
+                    const defend = drawnCards
+                        .filter(c => isPeach(c) || c.name === BasicCardName.DODGE || c.name === TrickCardName.NEGATE)
+                        .sort((a, b) => keepValue(b) - keepValue(a))[0]
+                    if (defend) giveIds = cards.filter(id => id !== defend.id)
+                }
+                if (giveIds.length > 0) {
+                    payload.targetIndex = receiver
+                    payload.cardIds = giveIds
+                }
             }
             break
         }
@@ -665,28 +787,39 @@ export function respondSkillInteractions(
             }
             break
         }
+        case ResponseType.SKILL_LUANWU_EXTRA_SLASH: {
+            // 乱武②（界贾诩）：只把额外【杀】导向敌人并优先残血/少牌；候选只剩队友时放弃，不误伤友方
+            const lwCandidates = (ctx.candidateIndices ?? [])
+                .map((index) => ({ index, g: state.generals[index] }))
+                .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId))
+                .sort((a, b) => a.g.hp - b.g.hp || a.g.hand.length - b.g.hand.length || a.index - b.index)
+            if (lwCandidates.length > 0) payload.targetIndex = lwCandidates[0].index
+            else payload.action = 'decline'
+            break
+        }
         case ResponseType.SKILL_LUANWU_PICK_TARGET:
-        case ResponseType.SKILL_LUANWU_EXTRA_SLASH:
         case ResponseType.SKILL_LIULI_REDIRECT: {
-            // 优先把杀/伤害导向敌方；大乔被集火、范围内只剩队友时优先卖血队友。
+            // 优先把杀/伤害导向敌方核心；范围内只剩队友时优先卖血/仁王盾/藤甲队友，不丢给残血普通队友。
             const candidates: number[] = ctx.candidateIndices ?? []
-            const liuliFocused = pending.type === ResponseType.SKILL_LIULI_REDIRECT
-                && focusMargin(state, targetIndex) > 0
+            const allyBackfire = (g: (typeof state.generals)[number]) =>
+                damageBackfire(g) + ((g.equip.armor?.name === 'nioh_shield' || g.equip.armor?.name === 'vine') ? 3 : 0)
             const scored = candidates
                 .map((index) => ({ index, g: state.generals[index] }))
                 .filter(({ g }) => !!g?.alive)
+                .filter(({ g }) => isEnemy(state, g, playerId) || g.hp > 1)
                 .sort((a, b) => {
                     const enemyA = isEnemy(state, a.g, playerId) ? 0 : 1
                     const enemyB = isEnemy(state, b.g, playerId) ? 0 : 1
                     if (enemyA !== enemyB) return enemyA - enemyB
-                    if (liuliFocused && enemyA === 1) {
-                        const backA = damageBackfire(a.g)
-                        const backB = damageBackfire(b.g)
+                    if (enemyA === 1) {
+                        const backA = allyBackfire(a.g)
+                        const backB = allyBackfire(b.g)
                         if (backA !== backB) return backB - backA
                     }
                     return a.g.hp - b.g.hp || a.g.hand.length - b.g.hand.length || a.index - b.index
                 })
             if (scored.length > 0) payload.targetIndex = scored[0].index
+            else payload.action = 'decline'
             break
         }
         case ResponseType.SKILL_TIANXIANG_CHOOSE: {
@@ -737,15 +870,45 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_KUANGGU_CHOICE: {
+            // 狂骨（魏延）：通常摸牌找输出；只有濒死线（1 血）或摸牌会溢出手牌上限时才回血
             const self = state.generals[targetIndex]
-            payload.action = self && self.hp < self.maxHp ? 'heal' : 'draw'
+            if (!self || self.hp >= self.maxHp) {
+                payload.action = 'draw'
+            } else {
+                const overflow = self.hand.length + 1 > getHandLimit(self, state.generals)
+                payload.action = self.hp <= 1 || overflow ? 'heal' : 'draw'
+            }
             break
         }
         case ResponseType.SKILL_QIMOU_HP: {
-            const maxLoss = ctx.weiyan_qimou_maxHpLoss as number
+            // 奇谋（魏延）：按集火目标距离定 X，输出牌多可多失血换过牌与杀次数；
+            // 至少留 1 血（安全线），不会无牌自爆
+            const maxLoss = Number(ctx.weiyan_qimou_maxHpLoss ?? 1)
             const self = state.generals[targetIndex]
-            const want = self && self.hp >= 3 ? Math.min(2, maxLoss) : 1
-            payload.amount = Math.max(1, want)
+            if (!self) {
+                payload.amount = 1
+                break
+            }
+            const safetyCap = Math.max(0, Math.min(maxLoss, self.hp - 1))
+            if (safetyCap < 1) {
+                payload.amount = 1
+                break
+            }
+            const qmEnemies = state.generals.filter(g => g.alive && g !== self && isEnemy(state, g, self.playerId))
+            const qmOutputs = self.hand.filter(c => isSlash(c)
+                || c.name === TrickCardName.DUEL
+                || c.name === TrickCardName.BARBARIANS
+                || c.name === TrickCardName.ARROWS
+                || c.name === TrickCardName.FIRE_ATTACK)
+            let want = 1
+            if (qmEnemies.length > 0) {
+                // 集火目标：优先残血 / 手牌少的敌人
+                const focusEnemy = [...qmEnemies].sort((a, b) => a.hp - b.hp || b.hand.length - a.hand.length)[0]
+                const dist = getAttackRange(self, focusEnemy, state.generals).distance
+                want = Math.max(want, dist - 1)
+                if (qmOutputs.length >= 2) want += 1
+            }
+            payload.amount = Math.max(1, Math.min(safetyCap, want))
             break
         }
         case ResponseType.SKILL_QIANLONG_JUE: {

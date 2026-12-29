@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "16d1c3bd63d4ce2dedf2c2e9b8b9813b835c71c250ab9c369db0a2d5e60426d2",
+  "sourceHash": "a2500b2a7f36ffbf8c8eadf7192e65248edc615d483e6de95ccc48f03f9069bf",
   "id": "card-draw",
   "title": "补牌",
   "summary": "摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。",
@@ -558,9 +558,9 @@
       "file": "huangfusong"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan",
@@ -1703,6 +1703,11 @@
       "file": "yangwan_mou"
     },
     {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
+    },
+    {
       "id": "yangxiu_zu",
       "name": "族杨修",
       "file": "yangxiu_zu"
@@ -2277,7 +2282,7 @@
     "heyan",
     "huaman",
     "huangfusong",
-    "huanggai",
+    "huanggai_jie",
     "huangquan",
     "huangquan_mou",
     "huangyueying",
@@ -2506,6 +2511,7 @@
     "yanghuiyu",
     "yangwan",
     "yangwan_mou",
+    "yangxiu",
     "yangxiu_zu",
     "yangyan",
     "yangyi",

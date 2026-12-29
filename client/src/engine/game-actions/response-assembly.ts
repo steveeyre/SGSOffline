@@ -8,6 +8,7 @@ import { jizhiDrawOnce, removeCardFromHandOrEquip } from './damage'
 import { dispatchCardUse } from './card-play'
 import { getGeneralName } from '../generals'
 import { buildArchetypeResponseTables } from './responses'
+import { maybeCangzhuoNullify } from './wangyun-zu-skills'
 
 /**
  * 响应表装配：把「按流派拆开的响应表」合成一张，并在这里做重复登记检查。
@@ -35,7 +36,27 @@ function resumeJizhiUse(state: GameState, ctx: PendingContext, skipDraw: boolean
 /** 乱斗版分类之外的武将响应：待归入对应流派 */
 function buildUnclassifiedResponses(): Record<string, ResponseHandler> {
     return {
-        'SKILL_ACTIVATE_CONFIRM|huangyueying_jizhi': (state, general, pending, data) => {
+        'SKILL_ACTIVATE_CONFIRM|wolong_jie_cangzhuo_ask': (state, general, pending, data) => {
+                const ctx = pendingCtx(pending)
+                state.pendingResponseQueue.shift()
+                const caster = state.generals[(ctx.wolong_jie_cangzhuo_casterIndex as number) ?? -1]
+                const cardId = ctx.wolong_jie_cangzhuo_cardId as string | undefined
+                const card = cardId ? caster?.hand.find(c => c.id === cardId) : undefined
+                if (!caster?.alive || !card) return
+                if (String(data.action ?? '') === 'confirm') {
+                    maybeCangzhuoNullify(state, caster, card)
+                    return
+                }
+                addLog(state, `【${getGeneralName(general)}】放弃发动【藏拙】`)
+                const cardIdx = caster.hand.findIndex(c => c.id === cardId)
+                if (cardIdx < 0) return
+                const targets = resolveTargets(state, { targetIndices: (ctx.wolong_jie_cangzhuo_targetIndices as number[]) ?? [] })
+                dispatchCardUse(state, caster, card, cardIdx, targets, {
+                    ...((ctx.wolong_jie_cangzhuo_extra as Record<string, unknown>) ?? {}),
+                    __cangzhuoResume: true,
+                })
+            },
+            'SKILL_ACTIVATE_CONFIRM|huangyueying_jizhi': (state, general, pending, data) => {
             const action = data.action as string | undefined
             const ctx = pendingCtx(pending)
             // ①使用普通锦囊 / 打出无懈时的摸牌询问（可选技）

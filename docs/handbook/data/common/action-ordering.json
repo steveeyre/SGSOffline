@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0a018d8fabec4aaf2e2d9aa97e90f5af5a9b8da41a549d7639a117022f6b432a",
+  "sourceHash": "5187373e22bb8d4d33551837e3e8d658d343c3b8ae290adca2786d20ffabbccc",
   "id": "action-ordering",
   "title": "牌序与动作顺序",
   "summary": "牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。",
@@ -598,9 +598,9 @@
       "file": "huangfusong"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan",
@@ -1828,6 +1828,11 @@
       "file": "xuyou_sp"
     },
     {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
+    },
+    {
       "id": "yanfuren",
       "name": "严夫人",
       "file": "yanfuren"
@@ -2530,7 +2535,7 @@
     "huaman",
     "huangchengyan",
     "huangfusong",
-    "huanggai",
+    "huanggai_jie",
     "huangquan",
     "huangyueying_mou",
     "huangzhong_shan",
@@ -2776,6 +2781,7 @@
     "xuxin",
     "xuyou",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren",
     "yanfuren_sp",
     "yangbiao_zu",

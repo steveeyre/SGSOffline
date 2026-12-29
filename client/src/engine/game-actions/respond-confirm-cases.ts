@@ -321,12 +321,18 @@ export function confirmCaseCaoangKangkai({
 }: ConfirmCaseArgs): { error: string } | void {
     const kkDrawn = drawForGeneral(state, targetGeneral, 1);
     targetGeneral.hand.push(...kkDrawn);
+    const kkTarget = state.generals[ctx.caoang_kangkai_targetIndex ?? -1];
+    // 攻略/规则：自己成为【杀】目标时只能拿到摸一张牌的收益；“交给其一张牌”目标是自己无法执行，
+    // 也不能把装备区的牌挪到手牌，直接结束询问。
+    if (kkTarget === targetGeneral) {
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【慷忾】，摸一张牌（目标为自己，无法交牌）`);
+        return;
+    }
     const kkPromptIds = [
         ...targetGeneral.hand.map((c) => c.id),
         ...Object.values(targetGeneral.equip).filter(Boolean).map((c) => c.id)
     ];
-    const kkTarget = state.generals[ctx.caoang_kangkai_targetIndex ?? -1];
-    if (!kkTarget || kkPromptIds.length === 0) return;
+    if (!kkTarget || !kkTarget.alive || kkPromptIds.length === 0) return;
     askPickCard(
         state,
         targetGeneral,
@@ -728,9 +734,8 @@ export function confirmCaseYangzhongKudu({
 
 /** 双雄的后半段：摸两张并进入出牌阶段（选牌询问回来之后也走这一份） */
 function finishShuangxiong(state: GameState, general: GeneralInstance, skipAction: boolean): void {
-    const drawn = drawForGeneral(state, general, 2);
-    general.hand.push(...drawn);
-    addLog(state, `【${getGeneralName(general)}】【双雄】摸了 ${drawn.length} 张牌`);
+    // 权威文本：摸牌阶段结束时弃置一张牌，本回合与弃置牌颜色不同的牌可当【决斗】使用；
+    // 不含额外摸牌（旧实现误多摸两张，已按 generals.ts 修正）
     if (skipAction) {
         state.turnPhase = TurnPhase.DISCARD;
         if (general.hand.length <= general.hp) finishTurn(state);

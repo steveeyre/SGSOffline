@@ -17,6 +17,7 @@ import '../skill-limit'
 import '../combat-stats'
 import '../general-metrics'
 import '../skill-registry'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import '../skill-state'
 import { pendingCtx } from '../pending-context'
 import '../legal-actions'
@@ -286,18 +287,47 @@ export function maybeMingfangEndPindian(state: GameState, general: GeneralInstan
  */
 export function triggerFensi(state: GameState, caster: GeneralInstance): void {
     const casterIdx = state.generals.indexOf(caster)
-    const candidates = state.generals.filter(g => g.alive && g !== caster && g.hp >= caster.hp)
-    const byHpDesc = (a: GeneralInstance, b: GeneralInstance) => b.hp - a.hp
-    // 由玩家任选“体力值不小于你的角色”，AI 优先选敌方
-    const victim = candidates.filter(g => g.faction !== caster.faction).sort(byHpDesc)[0]
-        ?? candidates.sort(byHpDesc)[0]
-    const target = victim ?? caster
+    // 文本「对一名体力值不小于你的角色」包含自己，由当前操作者选择（可主动打自己卖血开决讨）
+    const candidates = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => g.alive && g.hp >= caster.hp)
+    if (candidates.length === 0) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: casterIdx,
+        context: {
+            skillId: 'caomao_fensi',
+            skillName: '忿肆',
+            description: '选择一名体力值不小于你的角色：对其造成1点伤害；若其不为你，其视为对你使用一张【杀】',
+            candidateIndices: candidates.map(({ i }) => i),
+            caomao_fensi_owner: casterIdx,
+        },
+    })
+    addLog(state, `【${getGeneralName(caster)}】发动【忿肆】，请选择目标`)
+}
+
+/** 忿肆（曹髦）：玩家/AI 选定目标后的结算（选自己只受伤，不触发反杀） */
+export function resolveFensiTarget(state: GameState, caster: GeneralInstance, target: GeneralInstance): void {
+    if (!caster.alive || !target.alive) return
+    const casterIdx = state.generals.indexOf(caster)
     addLog(state, `【${getGeneralName(caster)}】发动【忿肆】，对【${getGeneralName(target)}】造成1点伤害`)
     dealDamage(state, caster, target, 1)
-    if (!victim || !victim.alive || !caster.alive) return
+    if (target === caster || !target.alive || !caster.alive) return
     // 原文「其视为对你使用一张【杀】」，点名目标 ⇒ 无距离、不计次数
-    useVirtualSlash(state, victim, casterIdx, { label: '（忿肆）', noRange: true, noLimit: true })
+    useVirtualSlash(state, target, casterIdx, { label: '（忿肆）', noRange: true, noLimit: true })
 }
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caomao_fensi', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    const caster = state.generals[Number(ctx.caomao_fensi_owner ?? state.generals.indexOf(general))] ?? general
+    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const targetIdx = data.targetIndex as number | undefined
+    if (targetIdx === undefined || !candidates.includes(targetIdx)) return { error: '请选择一名体力值不小于你的角色' }
+    const target = state.generals[targetIdx]
+    if (!target?.alive || !caster?.alive) return
+    resolveFensiTarget(state, caster, target)
+}) as ResponseHandler)
 
 
 /**
@@ -705,23 +735,7 @@ export function triggerShanjia(state: GameState, general: GeneralInstance): void
 }
 
 
-/** 默识（SP蔡文姬）：结束阶段 */
-export function triggerMoshi(state: GameState, general: GeneralInstance): void {
-    if (!general.alive || !hasSkill(general, 'caiwenji_sp_moshi')) return
-    const list = general.moshiCards ?? []
-    if (list.length === 0 || general.hand.length === 0) return
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: indexOfGeneral(state, general),
-        context: {
-            skillId: 'caiwenji_sp_moshi', skillName: '默识',
-            description: `将一张手牌当本回合出牌阶段使用的第一张基本牌或普通锦囊（${list[0].name}）使用`,
-            caiwenji_sp_moshi_stage: 0,
-            endPhaseSkill: true,
-        },
-    })
-    addLog(state, `【${getGeneralName(general)}】可发动【默识】`)
-}
+/** 默识（SP蔡文姬）：改由弃牌阶段开始询问，见 turn-discard-phase 的 askCaiwenjiSpMoshi */
 
 
 /** 辟田（郑浑）：结束阶段可摸至手牌上限（至多五张），然后失去因此获得的上限加值 */

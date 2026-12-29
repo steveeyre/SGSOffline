@@ -197,7 +197,8 @@ export function pushJungongTarget(state: GameState, general: GeneralInstance): v
 
 export function canHuiyunUse(card: Card): boolean {
     if (card.category === CardCategory.BASIC) return card.name !== BasicCardName.DODGE
-    return card.category === CardCategory.TRICK || card.category === CardCategory.EQUIPMENT
+    if (card.category === CardCategory.TRICK) return card.name !== TrickCardName.NEGATE
+    return card.category === CardCategory.EQUIPMENT
 }
 
 /**
@@ -206,9 +207,9 @@ export function canHuiyunUse(card: Card): boolean {
  */
 
 export function startGezhi(state: GameState, owner: GeneralInstance, source: GeneralInstance): void {
-    owner.gezhiTurn = state.turnSerial
     const ownCards = handAndEquipOf(owner)
-    if (ownCards.length === 0) return
+    if (ownCards.length === 0 || handAndEquipOf(source).length === 0) return
+    owner.gezhiTurn = state.turnSerial
     if (ownCards.length === 1) {
         const removed = removeCardFromHandOrEquip(state, owner, ownCards[0].id)
         if ('error' in removed) return

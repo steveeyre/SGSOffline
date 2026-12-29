@@ -15,6 +15,7 @@ import { CARD_TOOLTIP } from '../../data/tooltipData'
 import { GENERALS } from '../../engine/generals'
 import { cardNameOf, suitSymbol, valueName } from '../../engine/card-utils'
 import { conversionStatesOf } from '../../engine/conversion-skill'
+import type { HandCardConversion } from './selectors'
 import './card-face.css'
 /** 武将显示名统一取 generals.ts，避免同一武将在选将页与对战页显示不同名字 */
 export const GENERAL_NAMES: Record<string, string> = Object.fromEntries(GENERALS.map((def) => [def.id, def.name]))
@@ -307,6 +308,10 @@ export function GeneralMarkTokens({ general, tip, showStates = true }: {
             {(general.ranshangMarks ?? 0) > 0 && (
                 <MarkToken className="mark-ran" glyph="燃" count={general.ranshangMarks!}
                     attrs={tipOf(`燃殇：持有 ${general.ranshangMarks} 个“燃”（结束阶段失去等量体力；若大于 2 再减 2 点体力上限并摸两张牌）`)} />
+            )}
+            {(general.luanzhanMarks ?? 0) > 0 && (
+                <MarkToken className="mark-luanzhan" glyph="乱" count={general.luanzhanMarks!}
+                    attrs={tipOf(`乱战：持有 ${general.luanzhanMarks} 个“乱战”标记（使用【杀】或黑色普通锦囊牌可额外选择等量角色为目标；目标数小于标记数时移去一半向下取整）`)} />
             )}
             {(general.fanxinBaoNu ?? 0) > 0 && (
                 <MarkToken className="mark-baonu" glyph="怒" count={general.fanxinBaoNu!}
@@ -694,12 +699,14 @@ function cardSkin(card: Card): 'basic' | 'trick' | 'equip' | 'delayed' {
 
 /** 牌名字号由 CSS 按字数收（--cf-name-len）：竖排只占一列，字数多的牌自动缩字号 */
 
-export function PlayingCard({ card, selected, dragging, onClick, dimmed, revealed, visual, discardCandidate, discardMark, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
+export function PlayingCard({ card, selected, dragging, onClick, dimmed, revealed, visual, conversion, discardCandidate, discardMark, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
     card: Card; selected: boolean; dragging?: boolean; onClick?: () => void; dimmed?: boolean;
     /** 该手牌已被技能“明置”（会盟 / 义从）：对所有角色可见 */
     revealed?: boolean;
     /** 出牌阶段牌面状态：可用 / 不可用 / 可经技能转化（光效与置灰分级） */
     visual?: 'usable' | 'unusable' | 'convertible';
+    /** 被技能视为另一张牌时的牌面标注（龙怒→火杀、武圣→杀 等） */
+    conversion?: HandCardConversion;
     /** 弃牌阶段：这张牌可被点选弃置 */
     discardCandidate?: boolean;
     /** 弃牌阶段：这张牌已被选中，将随确认一起弃置 */
@@ -719,7 +726,7 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, reveale
     const value = valueName(card.value)
     return (
         <div data-card-id={card.id}
-            className={`playing-card cf cf-${skin} ${art ? 'cf-has-art' : ''} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''} ${revealed ? 'revealed' : ''} ${visual ? `card-visual-${visual}` : ''} ${discardCandidate ? 'discard-candidate' : ''} ${discardMark ? 'discard-mark' : ''}`}
+            className={`playing-card cf cf-${skin} ${art ? 'cf-has-art' : ''} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''} ${revealed ? 'revealed' : ''} ${conversion ? `has-conversion${conversion.inEffect ? '' : ' conversion-pending'}` : ''} ${visual ? `card-visual-${visual}` : ''} ${discardCandidate ? 'discard-candidate' : ''} ${discardMark ? 'discard-mark' : ''}`}
             style={{ '--cf-name-len': label.length } as React.CSSProperties}
             onClick={onClick}
             onPointerDown={onPointerDown}
@@ -745,13 +752,21 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, reveale
                 <SuitGlyph suit={card.suit} pip={pip} className="cf-edge-pip" />
                 <span className="cf-edge-num">{value}</span>
                 <span className="cf-edge-name">{label.slice(0, 1)}</span>
+                {conversion && <span className={`cf-edge-conv${conversion.inEffect ? ' active' : ''}`}>{conversion.name.slice(0, 1)}</span>}
             </span>
             <div className="cf-corner bottom">
                 <span className="cf-num">{value}</span>
                 <SuitGlyph suit={card.suit} pip={pip} className="cf-pip" />
             </div>
             {revealed && <span className="cf-revealed-tag" title="已明置：对所有角色可见">明置</span>}
-            {visual === 'convertible' && <span className="cf-state-tag convertible" title="自身不能直接使用，但可经主动技能转化">转化</span>}
+            {conversion && (
+                <span className={`cf-conversion-tag${conversion.inEffect ? ' active' : ''}`}
+                    title={`${conversion.skillName}：${conversion.inEffect ? '视为' : '可转化当'}【${conversion.name}】`}>
+                    <b>{conversion.name}</b>
+                    <small>{conversion.skillName}</small>
+                </span>
+            )}
+            {visual === 'convertible' && !conversion && <span className="cf-state-tag convertible" title="自身不能直接使用，但可经主动技能转化">转化</span>}
             {visual === 'usable' && <span className="cf-state-glow" aria-hidden="true" />}
             {discardMark && <span className="cf-discard-tag" title="已选入本次弃牌">弃</span>}
         </div>

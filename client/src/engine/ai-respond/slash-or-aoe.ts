@@ -14,6 +14,7 @@ import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
 import { BasicCardName, ResponseType, SeatRole } from 'sgsoffline-shared'
 import type { GameState, PendingResponse } from 'sgsoffline-shared'
 import { isLordRole } from '../lord-role'
+import { kingdomOf } from '../game-actions/base'
 
 /** 杀响应（决斗 / 南蛮 / 万箭）：出杀、转化杀与各技能的替代响应 */
 export function respondSlashOrAoe(
@@ -117,6 +118,22 @@ export function respondSlashOrAoe(
         traceCandidates.push({ key: declineKey, score: 30 })
         payload.action = 'shengmo'
         payload.cardId = pickShengmoResponseCard(state, state.generals[targetIndex])
+    } else if (!isAoe
+        && knowsSkill(state.generals[targetIndex], 'liuchen_qinwang')
+        && (() => {
+            const qwSelf = state.generals[targetIndex]
+            const qwOppIdx = ctx.initiatorGeneralIndex === undefined
+                ? -1
+                : (targetIndex === ctx.initiatorGeneralIndex
+                    ? (ctx.duelTargetIndex ?? -1) : ctx.initiatorGeneralIndex)
+            const qwOpp = qwOppIdx >= 0 ? state.generals[qwOppIdx] : undefined
+            if (qwOpp?.alive && !isEnemy(state, qwOpp, playerId)) return false
+            return state.generals.some((g) => g.alive && g !== qwSelf
+                && kingdomOf(g) === 'shu' && g.hand.some(isSlash))
+        })()) {
+        traceCandidates.push({ key: `${pending.type}:qinwang`, score: 70 })
+        traceCandidates.push({ key: declineKey, score: 30 })
+        payload.action = 'qinwang'
     } else if (ylSlashPair && ylSlashOk) {
         traceCandidates.push({ key: `${pending.type}:yilie`, score: 60 })
         traceCandidates.push({ key: declineKey, score: 30 })

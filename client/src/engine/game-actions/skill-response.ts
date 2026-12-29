@@ -94,7 +94,7 @@ export const respondPangtongFuhuoConvert: ResponseHandler = (state, general, pen
 }
 
 
-/** 馈珠（李肃）：选定目标后摸牌，并把弃牌/取牌交给目标自己选择 */
+/** 馈珠（李肃）：选定一名其他角色，将手牌摸至与其相同（至多五张），然后二选一 */
 export function respondLisuKuizhuTarget(
     state: GameState,
     targetGeneral: GeneralInstance,
@@ -105,7 +105,7 @@ export function respondLisuKuizhuTarget(
     const targetIdx = data.targetIndex
     const candidates = (ctx.candidateIndices as number[]) ?? []
     if (targetIdx === undefined || !candidates.includes(targetIdx)) {
-        return { error: '请选择一名体力值最大的其他角色' }
+        return { error: '请选择一名其他角色' }
     }
     const target = state.generals[targetIdx]
     state.pendingResponseQueue.shift()
@@ -119,31 +119,50 @@ export function respondLisuKuizhuTarget(
     if (need > 0) {
         const drawn = drawForGeneral(state, targetGeneral, need)
         targetGeneral.hand.push(...drawn)
-        addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】摸${drawn.length}张牌，手牌数补至${targetGeneral.hand.length}张（与【${getGeneralName(target)}】相同）`)
+        addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】摸${drawn.length}张牌，手牌数补至${targetGeneral.hand.length}张（与【${getGeneralName(target)}】相同，至多五张）`)
+    } else {
+        addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】手牌数已不少于【${getGeneralName(target)}】（至多五张），不摸牌`)
     }
-    if (target.hand.length === 0 || targetGeneral.hand.length === 0) {
-        addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】没有可交换的牌`)
+    const ownerIdx = state.generals.indexOf(targetGeneral)
+    const victims = state.generals
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g, idx }) => g.alive && idx !== targetIdx
+            && getAttackRange(target, g, state.generals).inRange)
+        .map(({ idx }) => idx)
+    const options: { action: string; label: string; disabled?: boolean; disabledReason?: string }[] = []
+    options.push((targetGeneral.pearlMarks ?? 0) > 0
+        ? { action: 'pearl', label: '移去1个“珠”' }
+        : {
+            action: 'pearl',
+            label: '移去1个“珠”',
+            disabled: true,
+            disabledReason: '你没有“珠”标记，无法支付',
+        })
+    options.push(victims.length > 0
+        ? { action: 'damage', label: `令【${getGeneralName(target)}】对其攻击范围内的一名角色造成1点伤害` }
+        : {
+            action: 'damage',
+            label: `令【${getGeneralName(target)}】对其攻击范围内的一名角色造成1点伤害`,
+            disabled: true,
+            disabledReason: '其攻击范围内没有其他角色',
+        })
+    if (!options.some(o => !o.disabled)) {
         scheduleLisuKuizhuResume(state, targetGeneral)
         return
     }
-    const maxDiscard = Math.min(target.hand.length, targetGeneral.hand.length)
     state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_PICK_CARD,
-        targetGeneralIndex: targetIdx,
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: ownerIdx,
         context: {
-            skillId: 'lisu_kuizhu_discard',
+            skillId: 'lisu_kuizhu_option',
             skillName: '馈珠',
-            description: `观看【${getGeneralName(targetGeneral)}】的手牌：弃置若干张手牌（至少 1 张；放弃则不弃），然后获得等量张其手牌`,
-            mode: 'discard',
-            count: maxDiscard,
-            minCount: 1,
-            candidateCardIds: target.hand.map(c => c.id),
-            lisu_kuizhu_kuizhuOwnerIndex: state.generals.indexOf(targetGeneral),
-            watchHandCards: targetGeneral.hand.map(c => ({ ...c })),
-            watchHandOwnerIndex: state.generals.indexOf(targetGeneral),
+            description: '选择一项：1.移去1个“珠”；2.令其对其攻击范围内的一名角色造成1点伤害',
+            options,
+            lisu_kuizhu_victimFrom: targetIdx,
+            lisu_kuizhu_option_victims: victims,
+            lisu_kuizhu_kuizhuOwnerIndex: ownerIdx,
         },
     })
-    addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】令【${getGeneralName(target)}】弃置若干张手牌并获得其等量张手牌`)
     return
 }
 
@@ -161,11 +180,13 @@ export function respondLisuKuizhuDamage(
     if (idx === undefined || !candidates.includes(idx)) {
         return { error: '请选择一名攻击范围内的角色' }
     }
+    const fromIdx = (ctx.lisu_kuizhu_victimFrom as number) ?? -1
+    const from = state.generals[fromIdx]
     const victim = state.generals[idx]
     state.pendingResponseQueue.shift()
-    if (victim?.alive) {
-        addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】对【${getGeneralName(victim)}】造成1点伤害`)
-        dealDamage(state, targetGeneral, victim, 1)
+    if (from?.alive && victim?.alive) {
+        addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】令【${getGeneralName(from)}】对【${getGeneralName(victim)}】造成1点伤害`)
+        dealDamage(state, from, victim, 1)
     }
     scheduleLisuKuizhuResume(state, state.generals[(ctx.lisu_kuizhu_kuizhuOwnerIndex as number) ?? -1])
     return

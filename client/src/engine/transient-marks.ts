@@ -115,6 +115,12 @@ declare module 'sgsoffline-shared' {
         cilvObtainTargets?: number[]
         /** 辞虑：已对这些目标询问过 */
         cilvAskedTargets?: number[]
+        /** 啖酪（杨修）：已对此目标询问过 */
+        danlaoAskedTargets?: number[]
+        /** 啖酪（杨修）：此牌对这些目标无效 */
+        danlaoInvalidTargets?: number[]
+        /** 寄篱（严白虎）：因此技能追加的目标下标 */
+        yanbaihuJiliTargets?: number[]
         /** 骄矜（界孙鲁班）：此牌结算后由此下标的角色获得 */
         sunlubanJieJiaojinOwner?: number
         /** 谮毁（界孙鲁班）：本牌额外追加了一个目标，需临时放宽目标数上限 */
@@ -183,6 +189,8 @@ declare module 'sgsoffline-shared' {
         weaponEquipTurn?: number
         /** 闪袭（势贺齐）：已发动过的出牌阶段键（出牌阶段每名角色限一次） */
         heqiShiShanxiPhaseKey?: string
+        /** 闪袭（势贺齐）：本阶段已作为过目标的角色下标（每名角色限一次，可换目标重复发动） */
+        heqiShiShanxiTargets?: number[]
         /** 绮胄（势贺齐）：已标记过“应机”牌后，下次发动是否摸两张并标记（上次标到【杀】） */
         heqiShiQizhouBonus?: boolean
         /** 督佐（势程普）：因本技能交给角色的牌 id（这些牌获得时不触发督佐） */
@@ -263,10 +271,10 @@ declare module 'sgsoffline-shared' {
         // ── 乱斗池（吕玲绮 / 陶谦 / 谋张绣 / 曹嵩 / 曹宪 / 管宁）──
         /** 帼武（吕玲绮）：本阶段可额外指定的目标数（0/2） */
         lvlingqiGuowuExtraTargets?: number
-        /** 义襄（陶谦）：已因第一张牌减免过伤害的回合序号/牌 id */
+        /** 义襄（陶谦）：本回合已发动过的回合序号 */
         taoqianYixiangTurn?: number
-        /** 揖让（陶谦）：已发动过的回合序号 */
-        taoqianYirangTurn?: number
+        /** 揖让（陶谦）：已发动过的阶段键（出牌阶段限一次） */
+        taoqianYirangPhaseKey?: string
         /** 附袭（谋张绣）：每名其他角色回合只能问一次，记录最近询问的回合号 */
         mouzhangxiuFuxiTurn?: number
         /** 礼赂（曹嵩）：上一次以此法给出的牌数 */
@@ -277,6 +285,8 @@ declare module 'sgsoffline-shared' {
         caoxianYiCards?: Card[]
         /** 灵犀：本阶段是否已询问过（阶段 key） */
         caoxianLingxiPhaseKey?: string
+        /** 灵犀：出牌阶段结束时是否已询问过（阶段 key，与开始阶段分开） */
+        caoxianLingxiEndPhaseKey?: string
         /** 知否（曹宪）：本回合发动次数与已选选项 */
         caoxianZhifouTurn?: number
         caoxianZhifouCount?: number

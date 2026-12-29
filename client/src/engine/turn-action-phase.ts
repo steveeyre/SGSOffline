@@ -41,13 +41,15 @@ import { maybeCaozhenZhendi } from './game-actions/caozhen-skills'
 import { maybeGanfurenZhijieActionStart } from './game-actions/ganfuren-skills'
 import { maybeLiuqiWenjiStart } from './game-actions/liuqi-skills'
 import { maybeXushiWenguaGive } from './game-actions/brawl-hand-skills'
-import { maybeSunyiJiqiaoActionStart, maybeLvlingqiGuowuActionStart, maybeTaoqianYirangActionStart, maybeMouzhangxiuFuxiActionStart, maybeCaoxianLingxiStartPhase, maybeGuanningDunshiActionStart } from './game-actions/brawl-passive-new-skills'
+import { maybeSunyiJiqiaoActionStart, maybeLvlingqiGuowuActionStart, maybeMouzhangxiuFuxiActionStart, maybeCaoxianLingxiStartPhase, maybeGuanningDunshiActionStart } from './game-actions/brawl-passive-new-skills'
 import { maybeHulieYitouActionStart } from './game-actions/brawl-phase-skills'
+import { maybeHuanggaiJieKurouStart } from './game-actions/huanggai-skills'
 import { maybeWeiyanZhuangshi } from './game-actions/weiyan-shi-skills'
 import { maybeYangciQieyiStart, maybeYangbiaoJiannanStart } from './game-actions/wang-yang-zu-skills'
 import { maybeLutanKuquStart } from './game-actions/zu-xun-lu-skills'
 import { maybeShenmeiActionStart } from './game-actions/laiyinger-skills'
 import { maybeJiangweiSpActionStart } from './game-actions/jiangwei-sp-skills'
+import { maybeXiahoubaTuoxinStart } from './game-actions/liuhong-zhangbao-xiahouba-skills'
 import { maybeFozongActionStart } from './game-actions/zhugeguo-skills'
 import { maybeSunluyuSpActionStart } from './game-actions/sunluyu-sp-skills'
 
@@ -142,6 +144,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     // 神魅（神貂蝉）：一名角色的出牌阶段开始时
     maybeShenmeiActionStart(state, general)
     maybeJiangweiSpActionStart(state, general)
+    // 托心（夏侯霸）：出牌阶段开始时令一名其他角色交牌
+    maybeXiahoubaTuoxinStart(state, general)
   // 佛宗（笮融）：出牌阶段开始时，手牌大于 7 则置于武将牌上
   maybeFozongActionStart(state, general)
     // 「出牌阶段限一次」的裸布尔标记必须在这里重置，否则额度跟着整局走：
@@ -267,6 +271,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeYangfengWeimingStart(state, general)
     // 玉玺（宝物，锁定）：出牌阶段开始时视为使用一张【知己知彼】（观看一名其他角色的手牌）
     maybeYuxiZhibi(state, general)
+    // 苦肉（界黄盖）：出牌阶段开始时决定是否交给其他角色一张牌并失去体力
+    maybeHuanggaiJieKurouStart(state, general)
 
     // 龙怒（神刘备·转换技，锁定）：出牌阶段开始时切换形态
     // 阳：失去1点体力并摸“已损失体力值”张牌，本阶段红色手牌当火【杀】且无距离限制
@@ -349,9 +355,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeLiuqiWenjiStart(state, general)
     // 激峭（孙翊）：出牌阶段开始时
     maybeSunyiJiqiaoActionStart(state, general)
-    // 帼武（吕玲绮）/ 揖让（陶谦）/ 附袭（谋张绣）/ 灵犀（曹宪）/ 遁世（管宁）
+    // 帼武（吕玲绮）/ 附袭（谋张绣）/ 灵犀（曹宪）/ 遁世（管宁）
     maybeLvlingqiGuowuActionStart(state, general)
-    maybeTaoqianYirangActionStart(state, general)
     maybeMouzhangxiuFuxiActionStart(state, general)
     maybeCaoxianLingxiStartPhase(state, general)
     maybeGuanningDunshiActionStart(state, general)

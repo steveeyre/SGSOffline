@@ -39,6 +39,7 @@ import './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
 import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeZhujunCuipo } from './wangyun-zu-skills'
 import { maybeChendengZhouxuanOnCard, maybeWenpinShouyu } from './huanjie-skills'
+import { bulianshiAnxuCandidates } from './bulianshi-skills'
 import { maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
 import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './caoying-skills'
 import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './zhanghe-xing-skills'
@@ -362,7 +363,13 @@ export function useCaseZhaoyunShenLonghun(a: SkillUseCaseArgs): { error: string 
         nature: 'fire',
         virtual: true,
     }
-    if (lhDouble) general.longhunBonus = true
+    if (lhDouble) {
+        general.longhunBonus = true
+        general.longhunSlashCardId = lhSlash.id
+    } else {
+        general.longhunBonus = false
+        general.longhunSlashCardId = undefined
+    }
     addLog(state, `【${name}】发动【龙魂】，将${lhCards.length}张♦牌当火【杀】使用${lhDouble ? '（伤害+1）' : ''}`)
     return handleBasicCard(state, general, lhSlash, -1, targets)
 }
@@ -805,6 +812,7 @@ export function useCaseFeiyiYanru(a: SkillUseCaseArgs): { error: string } | void
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'feiyi_yanru')) return { error: '你没有此技能' }
+    if (general.hand.length === 0) return { error: '手牌数为0时不能发动【晏如】' }
     const yanruOdd = general.hand.length % 2 === 1
     const yanruKey = yanruOdd ? 'feiyi_yanru_odd' : 'feiyi_yanru_even'
     if (general.skillsUsedThisTurn.includes(yanruKey)) return { error: '本阶段已发动过这一形态的【晏如】' }
@@ -1050,47 +1058,37 @@ export function useCaseJianyongQiaoshuo(a: SkillUseCaseArgs): { error: string } 
 }
 
 
-/** bulianshi_anxu 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
+/** bulianshi_anxu 的主动技结算：选两名角色（自己仅可取装备区），逐一人工选牌，再展示一张交给手牌较少者 */
 export function useCaseBulianshiAnxu(a: SkillUseCaseArgs): { error: string } | void {
     const {
-        state, general, data, name, targets, cardIds,
-        checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
+        state, general, name, targets, checkOncePerTurn, markUsed,
     } = a
     if (!hasSkill(general, 'bulianshi_anxu')) return { error: '你没有此技能' }
     const axErr = checkOncePerTurn('bulianshi_anxu'); if (axErr) return axErr
-    if (targets.length < 2) return { error: '请选择两名其他角色' }
-    const axPool = targets.slice(0, 2).filter((t) => t !== general)
-    if (axPool.length < 2) return { error: '请选择两名其他角色' }
-    if (axPool.some((t) => !hasCardInArea(t))) return { error: '所选角色没有可获得的牌' }
-    markUsed('bulianshi_anxu')
-    const gained: Card[] = []
-    for (const t of axPool) {
-        const gainedCard = gainRandomCardFrom(state, general, t)
-        if (gainedCard) gained.push(gainedCard)
+    const axTargets = targets.slice(0, 2).filter((t, i, arr) => t && arr.indexOf(t) === i)
+    if (axTargets.length !== 2) return { error: '请选择两名角色' }
+    if (axTargets.some((t) => bulianshiAnxuCandidates(general, t).length === 0)) {
+        return { error: '所选角色没有可获得的牌' }
     }
-    addLog(state, `【${name}】发动【安恤】，获得${gained.map((c) => cardFullName(c)).join('、')}`)
-    if (gained.length === 0) return
-    // 交给两名角色中手牌较少者；具体展示哪一张由发动者决定
-    const axTarget = [...axPool].sort((a, b) => a.hand.length - b.hand.length)[0]
+    markUsed('bulianshi_anxu')
+    const idxs = axTargets.map((t) => state.generals.indexOf(t))
+    const firstPool = bulianshiAnxuCandidates(general, axTargets[0])
+    addLog(state, `【${name}】发动【安恤】，选择【${axTargets.map(t => getGeneralName(t)).join('、')}】`)
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: state.generals.indexOf(general),
         context: {
-            skillId: 'bulianshi_anxu_give',
-            skillName: '安恤',
-            description: `展示一张牌交给【${getGeneralName(axTarget)}】`,
-            count: 1,
-            exactCount: true,
-            // 文本没有「可以」：获得牌之后「展示一张并交给手牌较少者」是强制的，
-            // 不给放弃按钮，否则玩家能把两张牌都留下
-            mandatory: true,
-            candidateCardIds: gained.map((c) => c.id),
-            bulianshi_anxu_receiverIndex: state.generals.indexOf(axTarget),
+            skillId: 'bulianshi_anxu_pick', skillName: '安恤',
+            description: `选择获得【${getGeneralName(axTargets[0])}】的一张牌`,
+            count: 1, exactCount: true, mandatory: true,
+            candidateCardIds: firstPool.map(c => c.id),
+            bulianshi_anxu_pick_targets: idxs,
+            bulianshi_anxu_pick_stage: 0,
+            bulianshi_anxu_pick_gained: [],
         },
     })
     return
 }
-
 
 /** zhoufang_duanfa 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
 export function useCaseZhoufangDuanfa(a: SkillUseCaseArgs): { error: string } | void {
@@ -1204,11 +1202,25 @@ export function useCaseHubanHuiyun(a: SkillUseCaseArgs): { error: string } | voi
     const hyTarget = targets[0]
     // 火攻可以打自己；这张牌先离手，打自己时手牌按付完这张之后算
     if (!hyTarget.alive) return { error: '【火攻】的目标须为存活角色' }
-    const hyHandAfter = hyTarget === general ? general.hand.length - 1 : hyTarget.hand.length
+    const hyHandIdx = general.hand.findIndex(c => c.id === cardIds[0])
+    let hyCard: Card | undefined
+    let hyEquipSlot: EquipSlot | undefined
+    if (hyHandIdx >= 0) {
+        hyCard = general.hand[hyHandIdx]
+    } else {
+        for (const slot of Object.values(EquipSlot)) {
+            if (general.equip[slot]?.id === cardIds[0]) {
+                hyCard = general.equip[slot]!
+                hyEquipSlot = slot
+                break
+            }
+        }
+    }
+    if (!hyCard) return { error: '【晖云】须使用一张手牌或装备区的牌' }
+    const hyFromHand = hyHandIdx >= 0
+    const hyHandAfter = hyTarget === general ? general.hand.length - (hyFromHand ? 1 : 0) : hyTarget.hand.length
     if (hyHandAfter <= 0) return { error: '【火攻】的目标须有手牌' }
-    const hyCard = general.hand.find(c => c.id === cardIds[0])
-    if (!hyCard) return { error: '【晖云】须使用一张手牌' }
-    const hyIdx = general.hand.indexOf(hyCard)
+    const hyIdx = hyFromHand ? hyHandIdx : -1
     general.huiyunTurn = state.turnSerial
     general.huban_huiyun_targetIndex = state.generals.indexOf(hyTarget)
     general.huiyunPending = true
@@ -1217,8 +1229,18 @@ export function useCaseHubanHuiyun(a: SkillUseCaseArgs): { error: string } | voi
         ...hyCard, name: TrickCardName.FIRE_ATTACK, category: CardCategory.TRICK,
         trickType: TrickType.INSTANT,
     }
+    if (hyEquipSlot !== undefined) {
+        // 装备区牌当【火攻】：先从装备区卸下（不先进弃牌堆，由火攻结算统一置入）
+        clearEquipSlot(state, general, hyEquipSlot)
+    }
     addLog(state, `【${name}】【晖云】将${cardFullName(hyCard)}当【火攻】使用`)
-    return handleTrickCard(state, general, hyConverted, hyIdx, [hyTarget], undefined)
+    const hyRes = handleTrickCard(state, general, hyConverted, hyIdx, [hyTarget], undefined)
+    if (hyRes && 'error' in hyRes) {
+        if (hyEquipSlot !== undefined) general.equip[hyEquipSlot] = hyCard
+        return hyRes
+    }
+    if (hyEquipSlot !== undefined) triggerXiaoji(state, general)
+    return hyRes
 }
 
 
@@ -2087,6 +2109,10 @@ export function swapSeats(state: GameState, a: GeneralInstance, b: GeneralInstan
 export function triggerLonglin(state: GameState, user: GeneralInstance, card: Card): void {
     const owner = state.generals.find(g => g.alive && g !== user && hasSkill(g, 'zhaoyun_shan_longlin'))
     if (!owner) return
+    // 必须是该角色自己的出牌阶段内使用的【杀】：借刀/南蛮/决斗等响应杀、回合外明策/苟得/
+    // 跳过阶段的神速等时机都不满足「其出牌阶段内」（攻略：龙临时机）。
+    if (state.turnPhase !== TurnPhase.ACTION
+        || state.generals[state.activeGeneralIndex] !== user) return
     if (user.longlinUsedSerial === state.turnSerial) return
     // 代价是「弃置一张牌」，手牌与装备区的牌都可以支付
     if (owner.hand.length === 0 && equipCardsOf(owner).length === 0) return
@@ -2123,9 +2149,8 @@ export function triggerJianzheng(
         if (!hasSkill(qm, 'qinmi_jianzheng')) continue
         if (targets.includes(qm)) continue
         if (qm.hand.length === 0) continue
-        if (qm.jianzhengTurn === state.turnSerial) continue
         if (!getAttackRange(attacker, qm, state.generals).inRange) continue
-        qm.jianzhengTurn = state.turnSerial
+        // 权威文本没有“每回合限一次”：同一回合每次其他角色用【杀】指定目标时都可以发动。
         const blackSlash = card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
         askSkill(state, qm, 'qinmi_jianzheng', '谏征',
             '将一张手牌置于牌堆顶，取消此【杀】的所有目标'
@@ -2195,7 +2220,7 @@ function maybeTanfengMiss(state: GameState, card: Card | undefined): void {
 
 
 /** 绝围：使用伤害牌指定目标后，重铸装备重复使用，或弃装备令此牌无效 */
-export function maybeJuewei(state: GameState, owner: GeneralInstance, card: Card, targets: GeneralInstance[]): void {
+export function maybeJuewei(state: GameState, owner: GeneralInstance, card: Card, targets: GeneralInstance[], incoming = false): void {
     if (!hasSkill(owner, 'lujing_zu_juewei') || owner.jueweiTurn === state.turnSerial) return
     if (!isDamageCard(card)) return
     if (!targets.some(t => t !== owner)) return
@@ -2213,6 +2238,7 @@ export function maybeJuewei(state: GameState, owner: GeneralInstance, card: Card
             ],
             lujing_zu_juewei_cardId: card.id,
             lujing_zu_juewei_targetIndices: targets.filter(t => t !== owner).map(t => indexOfGeneral(state, t)),
+            lujing_zu_juewei_incoming: incoming,
         },
     })
 }
@@ -2223,7 +2249,10 @@ export function maybeJueweiIncoming(state: GameState, user: GeneralInstance, car
     if (!isDamageCard(card)) return
     for (const target of targets) {
         if (target === user) continue
-        maybeJuewei(state, target, card, [user])
+        // 文本「其中一个除你以外的目标」：群体牌先给原牌的其他目标；单目标牌（如【杀】）没有
+        // 其他目标时，沿用既有口径——视为对原牌使用者再次使用此牌
+        const others = targets.filter(t => t !== target)
+        maybeJuewei(state, target, card, others.length > 0 ? others : [user], true)
     }
 }
 

@@ -3,7 +3,7 @@ schema: 3
 id: action-ordering
 title: 牌序与动作顺序
 status: auto-draft
-sourceHash: 0a018d8fabec4aaf2e2d9aa97e90f5af5a9b8da41a549d7639a117022f6b432a
+sourceHash: 5187373e22bb8d4d33551837e3e8d658d343c3b8ae290adca2786d20ffabbccc
 ---
 
 # 通用操作逻辑：牌序与动作顺序
@@ -145,7 +145,7 @@ sourceHash: 0a018d8fabec4aaf2e2d9aa97e90f5af5a9b8da41a549d7639a117022f6b432a
 - [花鬘（huaman）](../generals/huaman.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄权（huangquan）](../generals/huangquan.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
@@ -391,6 +391,7 @@ sourceHash: 0a018d8fabec4aaf2e2d9aa97e90f5af5a9b8da41a549d7639a117022f6b432a
 - [徐馨（xuxin）](../generals/xuxin.md)
 - [许攸（xuyou）](../generals/xuyou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)

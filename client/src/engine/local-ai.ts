@@ -143,7 +143,7 @@ import {
 export type { GeneralView } from './ai-respond-helpers'
 
 import { bestStealSlot, duanliangTargetLegal, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, stealableEquipSlots } from './general-playbook'
-import { xiahuiLocksCard } from './game-actions/legal-gates'
+import { xiahuiLocksCard, jileiLocksCard } from './game-actions/legal-gates'
 
 export const DAMAGE_TRICK_NAMES: string[] = [
     TrickCardName.DUEL, TrickCardName.BARBARIANS, TrickCardName.ARROWS, TrickCardName.FIRE_ATTACK,
@@ -403,6 +403,20 @@ function lowestValueCardsWithEquip(g: GeneralView | undefined, count: number, ex
 }
 
 /** 已装备的牌 */
+/** 先著（闪张郃·魏）：从手牌与装备区挑一张保留价值最低的非伤害牌（每个类型限一次） */
+export function xianzhuCandidateCard(active: GeneralInstance): Card | undefined {
+    const used = active.xianzhuCategories ?? []
+    const pool = [...active.hand, ...equippedCards(active)]
+    return pool
+        .filter((c) => !isDamageCardLike(c) && !used.includes(c.category))
+        .sort((a, b) => keepValue(a, active) - keepValue(b, active))[0]
+}
+
+/** 先著（闪张郃）：本阶段尚未使用的牌类型里是否还有非伤害牌 */
+export function hasXianzhuCandidate(active: GeneralInstance): boolean {
+    return !!xianzhuCandidateCard(active)
+}
+
 export function equippedCards(g: GeneralView | undefined): Card[] {
     if (!g) return []
     return Object.values(g.equip).filter((c): c is Card => !!c)
@@ -815,7 +829,7 @@ export const SKILL_SCORE: Record<string, number> = {
     zhangliao_mou_tuxi: 14, zhangliao_xing_weifeng: 14, zhanghuyuechen_xijue: 14, huanjie_qingzheng: 14,
     xujing_sp_caixia: 14, caoxiu_jie_qingxi: 14, lvbu_mou_liyu: 14, lingju_jieyuan: 14,
     lingju_fenxin: 14, caoying_lingren: 14, machao_sp_shicou: 14, guanyu_sp_wusheng: 14,
-    caochun_shanjia: 14, caiwenji_sp_moshi: 14, caiwenji_jie_beige: 14, sunchen_zuowei: 14,
+    caochun_shanjia: 14, caiwenji_sp_moshi: 14, caiwenji_sp_linglong: 14, caiwenji_jie_beige: 14, sunchen_zuowei: 14,
     zhaoyun_sp_chongzhen: 14, liubei_sp_chengbian: 14, caoshuang_shanzhuan: 14,
     sunquan_sp_zhiheng: 16, lvmeng_sp_keji: 14, lvmeng_sp_botu: 14, lvmeng_sp_jiejiang: 12,
     zhangni_juanwang: 14, zhangni_shizhi: 12, malun_bianmei: 14, malun_yingying: 12,
@@ -1051,6 +1065,28 @@ export const SKILL_SCORE: Record<string, number> = {
     pangtong_mou_yinmou: 14, pangtong_mou_hongce: 16,
     wangyue_shifeng: 14, wangyue_jiandao: 14,
     wangcan_sanwen: 14, wangcan_qiai: 12, wangcan_denglou: 14,
+    tadun_luanzhan: 14,
+    yangxiu_danlao: 14, yangxiu_jilei: 14,
+    yanbaihu_zhidao: 14, yanbaihu_jili: 14,
+    furong_yilie: 16, furong_duanju: 14,
+    zhugedan_gongao: 14, zhugedan_juyi: 16, zhugedan_benghuai: 12, zhugedan_weizhong: 14,
+    huanggai_mou_lieji: 16, huanggai_mou_quzhou: 16,
+    liuhong_yujue: 14, liuhong_zhihu: 14, liuhong_tuxing: 14,
+    zhangbao_shoufu: 14, zhangbao_zhoufu: 14,
+    xiahouba_huijia: 16, xiahouba_tuoxin: 14,
+    zuti_jigu: 14, zuti_zhubing: 16,
+    luzhi_lu_kejian: 16, luzhi_lu_kuimang: 14,
+    xiahouhui_yishi: 16, xiahouhui_shidu: 14, xiahouhui_zhuide: 12,
+    guohuai_sp_jingce: 18,
+    hanfu_jieying: 14, hanfu_weipo: 14,
+    yanjun_chaoxi: 12, yanjun_guanchao: 12,
+    luxun_lianying: 16,
+    zhouyu_shan_jiehuo: 16, zhouyu_shan_xianger: 15, zhouyu_shan_mieguo: 18,
+    dongyun_xing_bishi: 15, dongyun_xing_zhengting: 15,
+    huangzhong_xing_shidi: 14, huangzhong_xing_yishi: 14, huangzhong_xing_qishe: 14,
+    zhangrang_mou_lucun: 16, zhangrang_mou_tuisheng: 18,
+    duanwei_langmie: 14,
+    zhangchunhua_sp_jueqing: 16,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */
@@ -1972,7 +2008,7 @@ function aiDiscard(state: GameState, playerId: string): boolean {
     const dc = beginDecision(state, playerId, 'discard')
     const usePatch = dc ? hasHookRules(dc, 'discard') : false
     const ordered = [...active.hand]
-        .filter((c) => !xiahuiLocksCard(active, c))
+        .filter((c) => !xiahuiLocksCard(active, c) && !jileiLocksCard(active, c))
         .sort((a, b) => scored(a) - scored(b))
     const picked = usePatch && dc
         ? pickDiscardWithPatch(dc, ordered, excess, scored)
@@ -2257,6 +2293,22 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         const negateCard = negateOwner
             ? [...negateOwner.cards].sort((a, b) => keepValue(a) - keepValue(b))[0]
             : undefined
+        // 龙魂（神赵云）：双♠当【无懈可击】时顺手弃当前回合角色一张牌。
+        // 仅在当前回合角色是敌人且还有牌可弃、第二张♠代价可接受时改走双牌。
+        const negateSpades = negateOwner
+            ? negateOwner.cards.filter((c) => c.suit === CardSuit.SPADE)
+                .sort((a, b) => keepValue(a) - keepValue(b))
+            : []
+        const negateActive = state.generals[state.activeGeneralIndex]
+        const negateActiveHasCard = !!negateActive?.alive
+            && (negateActive.hand.length > 0 || Object.values(negateActive.equip).some(Boolean))
+        const useNegatePair = !!(negateOwner && negateCard && negateSpades.length >= 2
+            && negateCard.suit === CardSuit.SPADE && negateCard.name !== TrickCardName.NEGATE
+            && knowsSkill(negateOwner.g, 'zhaoyun_shen_longhun')
+            && negateActive && negateActive !== negateOwner.g && negateActiveHasCard
+            && isEnemy(state, negateActive, playerId)
+            && (keepValue(negateSpades[1]) <= 55 || negateValue >= negateThreshold + 20))
+        const negatePair = useNegatePair ? negateSpades.slice(0, 2) : undefined
         const shouldNegate = negateOwner && negateCard
             ? maybeRolloutNegate(
                 state, playerId,
@@ -2309,7 +2361,9 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
             }
         }
         if (negateOwner && shouldNegate && negateCard) {
-            const negateResult = handleNegateRespond(state, playerId, { cardId: negateCard.id, generalIndex: negateOwner.index })
+            const negateResult = handleNegateRespond(state, playerId, negatePair
+                ? { cardIds: negatePair.map((c) => c.id), generalIndex: negateOwner.index }
+                : { cardId: negateCard.id, generalIndex: negateOwner.index })
             if (!negateResult || !('error' in negateResult)) {
                 endDecision(dc, 'negate', 'negate:play', [], {
                     negateValue, threshold: negateThreshold, trick: name,

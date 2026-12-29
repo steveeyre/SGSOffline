@@ -3,7 +3,7 @@ schema: 3
 id: focus-fire
 title: 集火
 status: auto-draft
-sourceHash: dac47458f2e3c3e7273814a8f13c5531324ab05b43d88609184b3b29b38a4c85
+sourceHash: 62e2eb686a699d941fc097067e3d250125546d0c765ad36ea85ba5039aed98f6
 ---
 
 # 通用操作逻辑：集火
@@ -111,7 +111,7 @@ sourceHash: dac47458f2e3c3e7273814a8f13c5531324ab05b43d88609184b3b29b38a4c85
 - [何太后（hetaihou）](../generals/hetaihou.md)
 - [花鬘（huaman）](../generals/huaman.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
@@ -228,6 +228,7 @@ sourceHash: dac47458f2e3c3e7273814a8f13c5531324ab05b43d88609184b3b29b38a4c85
 - [志孙权（sunquan_zhi）](../generals/sunquan_zhi.md)
 - [孙邵（sunshao）](../generals/sunshao.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
+- [蹋顿（tadun）](../generals/tadun.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [田畴（tianchou）](../generals/tianchou.md)
@@ -286,11 +287,13 @@ sourceHash: dac47458f2e3c3e7273814a8f13c5531324ab05b43d88609184b3b29b38a4c85
 - [徐妏（xuwen）](../generals/xuwen.md)
 - [许攸（xuyou）](../generals/xuyou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [杨奉（yangfeng）](../generals/yangfeng.md)
 - [羊祜（yanghu）](../generals/yanghu.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [杨仪（yangyi）](../generals/yangyi.md)

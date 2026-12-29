@@ -25,6 +25,8 @@ export const PHASE_SUFFIXES = new Set([
     'extra_resolve',
     // 界刘备【仁德】：视为使用【借刀杀人】的两段目标选择
     'jiedao_first', 'jiedao_second',
+    // 凝准（凌烈）移牌三步窗口：来源 / 去向 / 具体牌；纵横（SP蒋干）查看后选获得牌
+    'src', 'dest', 'card', 'gain_card',
 ])
 
 /** 不属于任何武将技能的机制 id */

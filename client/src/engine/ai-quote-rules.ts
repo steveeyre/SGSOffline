@@ -6,8 +6,10 @@
  * 反侧/相赴断言就是从这类卡死里倒推出来的）。因此报价条件必须与选项评分一致，
  * 两边都引用这里的函数，测试也直接断言同一函数。
  */
+import { TrickCardName } from 'sgsoffline-shared'
 import type { Card, GeneralInstance } from 'sgsoffline-shared'
 import { keepValue } from './ai-keep-context'
+import { isDodgeCard, isPeachCard } from './card-utils'
 import { getHandLimit } from './game-state'
 
 /** 反侧（昌豨）两项用法的收益分：桃园结义 / 出其不意 */
@@ -107,9 +109,12 @@ const JUEZHI_SLOT_VALUE = 60
  * 两种口径都不许「为了换牌把两张好牌一起交掉」——这正是旧条件没管、只看废牌数量时漏掉的。
  */
 export function planJuezhi(general: GeneralInstance, deck: Card[], pool?: Card[]): JuezhiPlan | null {
-    const cards = (pool ?? general.hand).filter((c) => (c.value ?? 0) > 0)
+    const raw = (pool ?? general.hand).filter((c) => (c.value ?? 0) > 0)
+    // 攻略口径：爵制弃牌不能丢【闪】【桃】【无懈】这类防御关键牌；安全牌不足两张就不换
+    const safe = raw.filter((c) => !isDodgeCard(c) && !isPeachCard(c) && c.name !== TrickCardName.NEGATE)
+    const cards = safe.length >= 2 ? safe : []
     if (cards.length < 2) return null
-    const overLimit = cards.length > getHandLimit(general)
+    const overLimit = (pool ?? general.hand).length > getHandLimit(general)
     // 只在前 8 张最便宜的牌里搜：更贵的牌当弃牌成本，任何组合都补不回来
     const cheap = [...cards].sort((a, b) => keepValue(a) - keepValue(b)).slice(0, 8)
     let best: JuezhiPlan | null = null

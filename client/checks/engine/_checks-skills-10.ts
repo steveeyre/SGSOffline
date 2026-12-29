@@ -17,6 +17,7 @@ import { pendingCtx } from '../../src/engine/pending-context'
 import { BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { finishTurn } from '../../src/engine/turn-finish'
+import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[SP貂蝉：秘会]')
@@ -242,6 +243,23 @@ check('SP貂蝉在乱斗池', BRAWL_POOL_IDS.includes('diaochan_sp'))
     maybeDiaochanSpSizhiEnd(s, dai)
     check('死志：不在触发回合时不扣体力', dai.hp === hpAfterTurn && dai.sizhiFailCount === 0,
         `${dai.hp}/${dai.sizhiFailCount}`)
+
+    // 受伤触发在别人的回合：该回合结束阶段应由当前回合角色（杨奉）的结束阶段结算 SP貂蝉的没赢次数
+    {
+        const e: any = build(['yangfeng', 'caocao'], ['sunquan', 'diaochan_sp'])
+        const yang = e.generals[0]
+        const dai2 = e.generals[3]
+        e.turnSerial = 11
+        e.activeGeneralIndex = 0
+        e.pendingResponseQueue = []
+        dai2.sizhiFailCount = 1
+        dai2.sizhiTurn = 11
+        const hp0 = dai2.hp
+        runEndPhaseSkills(e, yang)
+        check('死志：别人回合受伤拼点没赢，在该回合结束阶段失去体力',
+            dai2.hp === hp0 - 1 && dai2.sizhiFailCount === 0 && dai2.sizhiTurn === undefined,
+            `hp=${hp0}->${dai2.hp} fail=${dai2.sizhiFailCount} turn=${dai2.sizhiTurn}`)
+    }
 
     // 受伤后的入口同样可以询问
     s.pendingResponseQueue = []

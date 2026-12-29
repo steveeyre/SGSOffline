@@ -1,6 +1,6 @@
 /**
  * 界曹节（乱斗池）：
- *   守玺：每回合限一次，当你成为伤害牌的目标后，可弃置包含伤害牌同名牌的任意张手牌，
+ *   守玺：每回合限一次，当你成为伤害牌的目标后，可弃置包含伤害牌的若干张手牌，
  *         对使用者造成 1 点伤害；然后若此牌未对你造成伤害，你摸牌至手牌上限。
  *   惠民：出牌阶段限一次，令你与任意手牌数不大于体力值的其他角色各摸一张牌，
  *         然后你的手牌上限 +X 至你的下个回合开始（X 为这些角色数，含你）。
@@ -46,7 +46,7 @@ registerCardTargetedHook((state, user, card, targets) => {
         if (!target?.alive || target === user) continue
         if (!hasSkill(target, CAOJIE_JIE_SHOUXI)) continue
         if (target.caojieJieShouxiUsedTurn === state.turnSerial) continue
-        if (!target.hand.some((c) => String(c.name) === String(card.name))) continue
+        if (!target.hand.some((c) => isDamageCard(c))) continue
         const targetIdx = indexOfGeneral(state, target)
         const duplicated = state.pendingResponseQueue.some((p) => {
             const ctx = pendingCtx(p)
@@ -137,10 +137,10 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, SHOUXI_PICK, ((state, genera
         const idx = general.hand.findIndex((c) => c.id === id)
         if (idx >= 0) picked.push(general.hand.splice(idx, 1)[0])
     }
-    if (!picked.some((c) => String(c.name) === cardName)) {
+    if (!picked.some((c) => isDamageCard(c))) {
         // 校验失败：把刚拿起的牌放回手牌
         general.hand.push(...picked)
-        return { error: `【守玺】弃置的牌中须包含至少一张与伤害牌同名的牌` }
+        return { error: `【守玺】弃置的牌中须包含至少一张伤害牌` }
     }
     state.pendingResponseQueue.shift()
     discardCardsOf(state, general, picked)

@@ -26,9 +26,9 @@ import '../transient-marks'
 import '../damage-opts'
 import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
-import { xiahuiLocksCard } from './legal-gates'
+import { xiahuiLocksCard, jileiLocksCard, zhangbaoLocksCard } from './legal-gates'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
-import { anranCardBlocked, GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
+import { anranCardBlocked, GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, getCentralCards, gezhiBlocksCard, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import { runGiveCardsHooks } from './give-hooks'
 import './damage'
@@ -38,6 +38,8 @@ import { markDaili, noteExpansionCardUsed, settleJiewuShow, settleJiewuTop } fro
 import { handleDuelResponse } from './duel-response'
 import { performSkillJudge, maybeTriggerLeiji } from './judge'
 import { handleDodgeResponse, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
+import { askCaofangJingjuResponsePick } from './caofang-jingju-response'
+import { beginLonghunDiscardPick, resolveLonghunPairCards } from './longhun-utils'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
 import './card-use'
 import './skill-packs-load'
@@ -47,6 +49,7 @@ import { finalizeBloodyReplacement, validateBloodyKeepIds } from '../../modes/Bl
 import { runBloodyStartOfGameSeat } from '../../modes/BloodyBattle/bloody-start'
 // 龙吟（SP关平）：打出【杀】时的询问
 import { maybeAskGuanpingSpLongyinOnPlay } from './guanping-sp-skills'
+import { runCardLostHooks } from './card-loss-hooks'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
@@ -306,6 +309,12 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
         const playedXiahui = targetGeneral.hand.find((c) => c.id === data.cardId);
         if (playedXiahui && xiahuiLocksCard(targetGeneral, playedXiahui)) {
             return { error: "【黠慧】：体力值减少前不能使用或打出此牌" };
+        }
+        if (playedXiahui && jileiLocksCard(targetGeneral, playedXiahui)) {
+            return { error: "【鸡肋】：不能使用或打出被声明类别的手牌" };
+        }
+        if (playedXiahui && zhangbaoLocksCard(targetGeneral, playedXiahui)) {
+            return { error: "【授符】：不能使用或打出与“箓”同类型的牌" };
         }
         // 鸱张（黄祖）：其他角色不能使用或打出与弃置牌颜色相同的牌响应此牌
         if (playedXiahui && chizhangBlocks(state, pending, targetGeneral, playedXiahui)) {
@@ -740,6 +749,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             if (data.cardId) {
                 const taCard = targetGeneral.hand.find(c => c.id === data.cardId)
                 if (taCard && anranCardBlocked(state, taCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+                if (taCard && gezhiBlocksCard(state, targetGeneral, taCard)) return { error: '【革制】：本回合只能使用指定类别的牌' }
             }
             if (data.action === 'shengmo') {
                 if (ctx.jiangwei_tiaoxin_canSlash === false) {
@@ -1125,6 +1135,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             if (data.cardId) {
                 const bsCard = targetGeneral.hand.find(c => c.id === data.cardId)
                 if (bsCard && anranCardBlocked(state, bsCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+                if (bsCard && gezhiBlocksCard(state, targetGeneral, bsCard)) return { error: '【革制】：本回合只能使用指定类别的牌' }
             }
             if (data.action === 'shengmo') {
                 const sm = takeShengmoCardForResponse(state, targetGeneral, data.cardId, BasicCardName.ATTACK)
@@ -1195,6 +1206,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             if (data.cardId) {
                 const aoeCard = targetGeneral.hand.find(c => c.id === data.cardId)
                 if (aoeCard && anranCardBlocked(state, aoeCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+                if (aoeCard && gezhiBlocksCard(state, targetGeneral, aoeCard)) return { error: '【革制】：本回合只能使用指定类别的牌' }
             }
 
             // 伏骑（麹义）：距离为1的目标不能打出【闪】响应
@@ -1206,7 +1218,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             }
 
             // 謇谔①（陆凯）：被其牌生效的角色本回合不能再抵消牌
-            if ((data.cardId || action) && jianECannotNegate(targetGeneral, ctx.sourceCardId)) {
+            if ((data.cardId || action || (data.cardIds ?? []).length) && jianECannotNegate(targetGeneral, ctx.sourceCardId)) {
                 return { error: '【謇谔】：本回合不能再抵消牌' }
             }
 
@@ -1243,6 +1255,11 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 return
             }
 
+            // ── 惊惧（曹芳）：移走其他角色判定区的一张牌，随后视为使用【闪】抵挡万箭齐发
+            if (action === 'caofang_jingju') {
+                return askCaofangJingjuResponsePick(state, targetGeneral, 'aoe_dodge')
+            }
+
             // ── 娴婉（杨艳）：未横置时横置武将牌，视为使用一张【闪】
             if (action === 'xianwan_dodge') {
                 if (!hasSkill(targetGeneral, 'yangyan_xianwan')) return { error: '你没有此技能' }
@@ -1267,6 +1284,37 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 markJianENegate(state, targetGeneral)
                 state.pendingResponseQueue.shift()
                 // 士则（族陈群 / 族陈泰）：使用牌被响应
+                maybeShize(state, source)
+                return
+            }
+
+            // ── 龙魂（神赵云）：两张♣当【闪】打出，弃置当前回合角色一张牌
+            if (!action && !data.cardId && (data.cardIds ?? []).length === 2) {
+                if (!hasSkill(targetGeneral, 'zhaoyun_shen_longhun')) return { error: '你没有此技能' }
+                const pair = resolveLonghunPairCards(targetGeneral, data.cardIds, CardSuit.CLUB)
+                if ('error' in pair) return pair
+                for (const card of pair.cards) {
+                    if (!isCardUsableAsDodge(targetGeneral, card)) return { error: '此牌不能当【闪】使用' }
+                    if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
+                    if (gezhiBlocksCard(state, targetGeneral, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
+                    if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+                }
+                for (const card of pair.cards) {
+                    const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
+                    if (idx >= 0) targetGeneral.hand.splice(idx, 1)
+                    state.discard.push(card)
+                }
+                addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(pair.cards[0])}、${cardFullName(pair.cards[1])}当【闪】打出抵挡万箭齐发`)
+                state.pendingResponseQueue.shift()
+                beginLonghunDiscardPick(state, targetGeneral)
+                for (const card of pair.cards) {
+                    checkMingzhe(state, targetGeneral, card, true)
+                    noteExpansionCardUsed(state, targetGeneral, card, [], undefined, true)
+                    markPlayedBasic(targetGeneral, card, BasicCardName.DODGE, state)
+                    if (isSlashCard(card)) triggerChongzhen(state, targetGeneral, card, ctx.sourceGeneralIndex)
+                }
+                markJianENegate(state, targetGeneral)
+                maybeTriggerLeiji(state, targetGeneral)
                 maybeShize(state, source)
                 return
             }
@@ -1299,6 +1347,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 markPlayedBasic(targetGeneral, playedCard, BasicCardName.DODGE, state)
                 // 龙吟（SP关平）：一名角色打出【杀】时（南蛮抵挡等）
                 maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, playedCard)
+                runCardLostHooks(state, targetGeneral, [playedCard])
                 // 冲阵（SP赵云）：以【龙胆】将【杀】当【闪】打出后
                 if (isSlashCard(playedCard)) {
                     triggerChongzhen(state, targetGeneral, playedCard, ctx.sourceGeneralIndex)
@@ -1328,6 +1377,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             if (data.cardId) {
                 const aoeSlashCard = targetGeneral.hand.find(c => c.id === data.cardId)
                 if (aoeSlashCard && anranCardBlocked(state, aoeSlashCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+                if (aoeSlashCard && gezhiBlocksCard(state, targetGeneral, aoeSlashCard)) return { error: '【革制】：本回合只能使用指定类别的牌' }
             }
             // 伏骑（麹义）：距离为1的目标不能打出【杀】响应
             if (ctx.quyi_fuqi_noRespond) {
@@ -1336,14 +1386,9 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 resolveHuoshouDamage(state, source, targetGeneral, ctx.sourceCardId)
                 return
             }
-            // ── 玄注（陆凯·阳）：置一张牌，视为使用【杀】
+            // 玄注（陆凯·阳）：南蛮入侵要求“打出”【杀】，不能发动玄注（视为“使用”）
             if (data.action === 'lukai_xuanzhu') {
-                const outcome = applyXuanzhuResponse(state, targetGeneral, data.cardId, '杀')
-                if (outcome) return outcome
-                state.pendingResponseQueue.shift()
-                // 士则（族陈群 / 族陈泰）：使用牌被响应
-                maybeShize(state, source)
-                return
+                return { error: '【玄注】只能在“使用”基本牌时发动，不能用于打出【杀】' }
             }
             // ── 嚣翻（彭羕）：观看牌堆底，取一张【杀】响应
             if (data.action === 'xiaofan') return startXiaofanResponse(state, targetGeneral, pending, 'slash')
@@ -1406,6 +1451,35 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 maybeShize(state, source)
                 return
             }
+            // ── 龙魂（神赵云）：两张♦当火【杀】打出（打出不加伤害，也不触发双黑弃牌；双黑弃牌仅黑色牌）
+            if (!data.action && !data.cardId && (data.cardIds ?? []).length === 2) {
+                if (!hasSkill(targetGeneral, 'zhaoyun_shen_longhun')) return { error: '你没有此技能' }
+                const pair = resolveLonghunPairCards(targetGeneral, data.cardIds, CardSuit.DIAMOND)
+                if ('error' in pair) return pair
+                for (const card of pair.cards) {
+                    if (!isCardUsableAsAttack(targetGeneral, card) && !wanshaSpAllowsSlash(state, targetGeneral, card)) return { error: '此牌不能当【杀】使用' }
+                    if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
+                    if (gezhiBlocksCard(state, targetGeneral, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
+                    if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+                }
+                for (const card of pair.cards) {
+                    const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
+                    if (idx >= 0) targetGeneral.hand.splice(idx, 1)
+                    state.discard.push(card)
+                }
+                addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(pair.cards[0])}、${cardFullName(pair.cards[1])}当【杀】打出抵挡南蛮入侵`)
+                state.pendingResponseQueue.shift()
+                for (const card of pair.cards) {
+                    checkMingzhe(state, targetGeneral, card, true)
+                    noteExpansionCardUsed(state, targetGeneral, card, [], undefined, true)
+                    markPlayedBasic(targetGeneral, card, BasicCardName.ATTACK, state)
+                }
+                maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, pair.cards[0])
+                runCardLostHooks(state, targetGeneral, pair.cards)
+                maybeShize(state, source)
+                return
+            }
+
             if (data.cardId) {
                 const cardIdx = targetGeneral.hand.findIndex(c => c.id === data.cardId)
                 if (cardIdx === -1) return { error: '手牌中没有此牌' }
@@ -1435,6 +1509,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 markPlayedBasic(targetGeneral, playedCard, BasicCardName.ATTACK, state)
                 // 龙吟（SP关平）：一名角色打出【杀】时（南蛮抵挡等）
                 maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, playedCard)
+                runCardLostHooks(state, targetGeneral, [playedCard])
                 // 冲阵（SP赵云）：以【龙胆】将【闪】当【杀】打出后
                 if (playedCard.name === BasicCardName.DODGE) {
                     triggerChongzhen(state, targetGeneral, playedCard, ctx.sourceGeneralIndex)
@@ -1644,7 +1719,10 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             state.pendingResponseQueue.shift()
 
             // 如果没有更多 HARVEST_PICK 待处理，剩余牌进弃牌堆
-            const hasMore = state.pendingResponseQueue.some(p => p.type === ResponseType.HARVEST_PICK)
+            const hasMore = state.pendingResponseQueue.some(p =>
+                p.type === ResponseType.HARVEST_PICK
+                || (pendingCtx(p).skillId === 'yangxiu_danlao'
+                    && pendingCtx(p).yangxiu_danlao_aoe?.responseType === ResponseType.HARVEST_PICK))
             if (!hasMore && pool.length > 0) {
                 state.discard.push(...pool)
                 addLog(state, `五谷丰登剩余 ${pool.length} 张牌进入弃牌堆`)

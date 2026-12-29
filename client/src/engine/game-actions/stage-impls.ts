@@ -11,7 +11,7 @@ import { cardFullName } from '../card-utils'
 import { addLog } from '../game-state'
 import { getGeneralName, getSkillDefById } from '../generals'
 import { PendingContext, pendingCtx } from '../pending-context'
-import { anranCardBlocked, hasSkill, indexOfGeneral, kingdomOf } from './base'
+import { anranCardBlocked, gezhiBlocksCategory, hasSkill, indexOfGeneral, kingdomOf } from './base'
 import { dispatchCardUse, handleTrickCard } from './card-play'
 import { removeCardFromHandOrEquip } from './damage'
 import { shefuNegateOnUse } from './shefu'
@@ -214,6 +214,8 @@ export function applyLingshuResponse(
     const card = general.hand.find(c => c.id === id)
     if (!card) return { error: '只能使用手牌' }
     if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
+    // 领戍把非基本手牌当基本牌使用/打出，按使用后的基本牌类别校验革制封牌
+    if (gezhiBlocksCategory(state, general, CardCategory.BASIC)) return { error: '【革制】：本回合只能使用指定类别的牌' }
     if (card.category === CardCategory.BASIC) return { error: '须选择非基本牌' }
     const removed = removeCardFromHandOrEquip(state, general, id)
     if ('error' in removed) return removed

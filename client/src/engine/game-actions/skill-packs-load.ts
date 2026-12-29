@@ -171,6 +171,7 @@ import './yanfuren-skills'
 
 import './chengui-skills'
 import './chenlin-skills'
+import './caiwenji-sp-skills'
 import './jianggan-skills'
 import './machao-mou-skills'
 import './pengyang-skills'
@@ -286,3 +287,25 @@ import './pangtong-mou-skills'
 
 // 王越
 import './wangyue-skills'
+
+// 蹋顿
+import './tadun-skills'
+
+// 杨修 / 严白虎
+import './yangxiu-yanbaihu-skills'
+
+// 傅肜 / 诸葛诞
+import './futong-zhugedan-skills'
+// 谋黄盖
+import './huanggai-mou-skills'
+// 刘宏 / 张宝 / 夏侯霸
+import './liuhong-zhangbao-xiahouba-skills'
+
+// 祖逖 / 卢植
+import './zuti-luzhi-skills'
+
+// 夏侯徽 / SP郭淮 / 韩馥
+import './xiahouhui-guohuai-hanfu-skills'
+import './yanjun-luxun-zhouyu-skills'
+import './xing-dongyun-huangzhong-zhangrang-skills'
+import './duanwei-zhangchunhua-sp-skills'

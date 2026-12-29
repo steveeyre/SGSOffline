@@ -61,23 +61,27 @@ function dot(weights: number[], x: number[]): number {
     return sum
 }
 
-/** 平均 log-loss；数据为空时返回 NaN */
+/**
+ * 平均 log-loss。
+ * `y` 允许是 [0,1] 的软标签（教师 Q 校准后的伪概率），按交叉熵 `-(y·log p + (1−y)·log(1−p))`；
+ * `y∈{0,1}` 时与旧的二值写法逐位一致。数据为空时返回 NaN。
+ */
 export function logLoss(data: readonly FitSample[], weights: number[]): number {
     if (data.length === 0) return Number.NaN
     let sum = 0
     for (const sample of data) {
         const p = Math.min(1 - 1e-9, Math.max(1e-9, sigmoid(dot(weights, sample.x))))
-        sum += sample.y === 1 ? -Math.log(p) : -Math.log(1 - p)
+        sum += -(sample.y * Math.log(p) + (1 - sample.y) * Math.log(1 - p))
     }
     return sum / data.length
 }
 
-/** 准确率（阈值 0.5）；数据为空时返回 NaN */
+/** 准确率（阈值 0.5；软标签按 y≥0.5 折成 1）；数据为空时返回 NaN */
 export function accuracy(data: readonly FitSample[], weights: number[]): number {
     if (data.length === 0) return Number.NaN
     let hit = 0
     for (const sample of data) {
-        if ((sigmoid(dot(weights, sample.x)) >= 0.5 ? 1 : 0) === sample.y) hit += 1
+        if ((sigmoid(dot(weights, sample.x)) >= 0.5 ? 1 : 0) === (sample.y >= 0.5 ? 1 : 0)) hit += 1
     }
     return hit / data.length
 }

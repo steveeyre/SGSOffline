@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "110fc06f1e9a4a57f97d36c4574b1e3b5f159a947dd5b9732acdd42525bed1ff",
+  "sourceHash": "a991f3320724e301426eff3680c9c9bcf7290b89e92bc5a05b55967e18596f8b",
   "id": "slash-hit",
   "title": "杀与命中",
   "summary": "杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。",
@@ -338,9 +338,9 @@
       "file": "huaman"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangzhong_jie",
@@ -743,6 +743,11 @@
       "file": "sunxiu_jie"
     },
     {
+      "id": "tadun",
+      "name": "蹋顿",
+      "file": "tadun"
+    },
+    {
       "id": "taishici_jie",
       "name": "界太史慈",
       "file": "taishici_jie"
@@ -938,6 +943,11 @@
       "file": "xuyou_sp"
     },
     {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
+    },
+    {
       "id": "yanfuren",
       "name": "严夫人",
       "file": "yanfuren"
@@ -961,6 +971,11 @@
       "id": "yangwan_mou",
       "name": "谋杨婉",
       "file": "yangwan_mou"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
     },
     {
       "id": "yangxiu_zu",
@@ -1268,7 +1283,7 @@
     "heqi_shi",
     "hetaihou",
     "huaman",
-    "huanggai",
+    "huanggai_jie",
     "huangzhong_jie",
     "huangzu",
     "huatuo_sp",
@@ -1349,6 +1364,7 @@
     "sunluyu_sp",
     "sunqian",
     "sunxiu_jie",
+    "tadun",
     "taishici_jie",
     "taishici_sp",
     "tianfeng",
@@ -1388,11 +1404,13 @@
     "xushi",
     "xushu",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren",
     "yangbiao_zu",
     "yangci_zu",
     "yangfeng",
     "yangwan_mou",
+    "yangxiu",
     "yangxiu_zu",
     "yangyan",
     "yangyi",

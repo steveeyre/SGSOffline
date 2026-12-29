@@ -74,9 +74,9 @@
    1,
    1
   ],
-  "huanggai_kurou": [
+  "huanggai_jiangji": [
    0,
-   1,
+   0,
    0,
    0
   ],
@@ -546,7 +546,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "daqiao_jie_guose": [
    0,
@@ -642,7 +642,7 @@
    0,
    0,
    1,
-   1
+   0
   ],
   "caocao_jie_jianxiong": [
    0,
@@ -701,7 +701,7 @@
   "chengpu_chunlao": [
    0,
    0,
-   1,
+   0,
    1
   ],
   "luxun_jie_qianxun": [
@@ -798,7 +798,7 @@
    0,
    0,
    1,
-   1
+   0
   ],
   "lingcao_dufeng": [
    0,
@@ -822,7 +822,7 @@
    0,
    1,
    1,
-   2
+   0
   ],
   "zhugeke_aocai": [
    0,
@@ -936,7 +936,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "caorui_xingshuai": [
    0,
@@ -1002,7 +1002,7 @@
    1,
    1,
    0,
-   1
+   0
   ],
   "sunshao_bizheng": [
    0,
@@ -1224,7 +1224,7 @@
    1,
    0,
    0,
-   1
+   0
   ],
   "chenqun_zu_mingdian": [
    0,
@@ -1356,7 +1356,7 @@
    0,
    0,
    1,
-   1
+   0
   ],
   "kuailiang_shenshi": [
    1,
@@ -1380,7 +1380,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "bianyue_bizu": [
    0,
@@ -1392,7 +1392,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "ruanyu_xingzuo": [
    0,
@@ -1554,7 +1554,7 @@
    0,
    0,
    1,
-   1
+   0
   ],
   "liushan_jie_ruoyu": [
    0,
@@ -1635,8 +1635,8 @@
    0
   ],
   "huanjie_jianli": [
-   1,
-   1,
+   0,
+   0,
    0,
    1
   ],
@@ -1650,7 +1650,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "huanjie_shi_zhengshuo": [
    0,
@@ -1703,7 +1703,7 @@
   "wangchang_zu_kaiji": [
    0,
    0,
-   2,
+   0,
    0
   ],
   "wangchang_zu_zhongliu": [
@@ -1872,7 +1872,7 @@
    1,
    1,
    0,
-   2
+   0
   ],
   "yuanshu_mou_weidi": [
    0,
@@ -1883,7 +1883,7 @@
   "pangdegong_heqia": [
    0,
    0,
-   1,
+   0,
    3
   ],
   "pangdegong_yinyi": [
@@ -1911,6 +1911,12 @@
    0
   ],
   "caomao_sp_qianlong": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "caomao_sp_juetao": [
    0,
    0,
    0,
@@ -1950,13 +1956,13 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "laiyinger_shawu": [
    0,
    0,
-   2,
-   1
+   0,
+   0
   ],
   "caochong_shu_chengxiang": [
    0,
@@ -1967,7 +1973,7 @@
   "caochong_shu_renxin": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "liuzan_fenyin": [
@@ -2052,7 +2058,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "lukang_zu_xiubei": [
    0,
@@ -2080,8 +2086,8 @@
   ],
   "luyusheng_zu_jianbai": [
    1,
-   1,
-   1,
+   0,
+   0,
    2
   ],
   "lidian_jie_wangxi": [
@@ -2255,8 +2261,8 @@
   "lifeng_shuliang": [
    0,
    2,
-   2,
-   2
+   0,
+   0
   ],
   "shamoke_jili": [
    0,
@@ -2310,7 +2316,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "zhanghe_sp_zhouxuan": [
    0,
@@ -2412,7 +2418,7 @@
    0,
    1,
    0,
-   1
+   0
   ],
   "yangxiu_zu_gaoshi": [
    0,
@@ -2436,7 +2442,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "jianggan_mou_mingfang": [
    0,
@@ -2586,7 +2592,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "xuwen_fuhui": [
    1,
@@ -2646,7 +2652,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "yuanshao_sp_huimeng": [
    0,
@@ -2826,7 +2832,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "wangling_mibei": [
    1,
@@ -2916,7 +2922,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "sunquan_sp_zhiheng": [
    0,
@@ -3042,7 +3048,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "zhurong_sp_manhou": [
    0,
@@ -3060,7 +3066,7 @@
    0,
    0,
    0,
-   0
+   1
   ],
   "zhuge_zu_fenshi": [
    0,
@@ -3071,7 +3077,7 @@
   "zhugeguo_zu_fuyao": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "zhangrang_taoluan": [
@@ -3120,7 +3126,7 @@
    1,
    0,
    0,
-   1
+   0
   ],
   "quancong_yaoming": [
    1,
@@ -3195,7 +3201,7 @@
    0
   ],
   "chenlin_songci": [
-   1,
+   0,
    1,
    0,
    0
@@ -3317,7 +3323,7 @@
   "wangling_zu_bolong": [
    0,
    0,
-   2,
+   0,
    0
   ],
   "lukang_keshou": [
@@ -3354,7 +3360,7 @@
    0,
    1,
    0,
-   1
+   0
   ],
   "zhangliao_xing_weifeng": [
    0,
@@ -3448,13 +3454,13 @@
   ],
   "huanggai_jie_kurou": [
    0,
-   1,
+   0,
    0,
    0
   ],
   "huanggai_zhaxiang": [
    0,
-   1,
+   0,
    0,
    0
   ],
@@ -3558,7 +3564,7 @@
    0,
    1,
    0,
-   1
+   0
   ],
   "peixiu_xingtu": [
    0,
@@ -3573,7 +3579,7 @@
    0
   ],
   "caiwenji_sp_chenqing": [
-   1,
+   0,
    0,
    0,
    0
@@ -3581,7 +3587,13 @@
   "caiwenji_sp_moshi": [
    0,
    0,
-   1,
+   0,
+   0
+  ],
+  "caiwenji_sp_linglong": [
+   0,
+   0,
+   0,
    0
   ],
   "caoxing_liushi": [
@@ -3611,7 +3623,7 @@
   "jiangwei_mou_zhuri": [
    0,
    1,
-   1,
+   0,
    1
   ],
   "jiangwei_mou_ranji": [
@@ -3640,9 +3652,9 @@
   ],
   "caomao_fensi": [
    0,
+   0,
    1,
-   1,
-   1
+   0
   ],
   "caomao_juetao": [
    0,
@@ -3660,7 +3672,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "qianzhao_weifu": [
    0,
@@ -3671,7 +3683,7 @@
   "qianzhao_kuansai": [
    1,
    0,
-   1,
+   0,
    0
   ],
   "liubei_shen_longnu": [
@@ -3688,7 +3700,7 @@
   ],
   "chentai_zu_fenjian": [
    0,
-   1,
+   0,
    3,
    0
   ],
@@ -3731,14 +3743,14 @@
   "xuyou_sp_qingxi": [
    1,
    1,
-   1,
+   0,
    1
   ],
   "xuyou_sp_jinmie": [
    0,
    0,
-   1,
-   1
+   0,
+   0
   ],
   "yanfuren_baocheng": [
    0,
@@ -3761,7 +3773,7 @@
   "madai_xing_longxiao": [
    0,
    0,
-   1,
+   0,
    1
   ],
   "madai_xing_juechou": [
@@ -3789,7 +3801,7 @@
    0
   ],
   "xiahouyuan_sp_shensu": [
-   1,
+   0,
    0,
    0,
    0
@@ -3803,8 +3815,8 @@
   "zhaoyun_zhaduo": [
    0,
    0,
-   1,
-   2
+   0,
+   0
   ],
   "menghuo_mou_jixu": [
    1,
@@ -3858,7 +3870,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "huojun_sigong": [
    0,
@@ -3893,20 +3905,20 @@
   "xunguan_zu_dunji": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "xunguan_zu_yunying": [
    0,
    1,
    0,
-   1
+   0
   ],
   "xunguan_zu_daojie": [
    0,
    0,
    0,
-   1
+   0
   ],
   "gongsunzan_yicong": [
    0,
@@ -3917,13 +3929,13 @@
   "linglie_shouhu": [
    1,
    1,
-   1,
+   0,
    0
   ],
   "linglie_ningzhun": [
    1,
    0,
-   2,
+   0,
    0
   ],
   "caoyi_miyi": [
@@ -3946,7 +3958,7 @@
   ],
   "lvlingqi_zhuangrong": [
    0,
-   1,
+   0,
    0,
    1
   ],
@@ -3965,14 +3977,14 @@
   "yanrou_choutao": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "yanrou_xiangxu": [
    0,
    1,
    1,
-   1
+   0
   ],
   "jiangwei_sp_youfu": [
    0,
@@ -3988,9 +4000,9 @@
   ],
   "wufu_zhonge": [
    1,
-   1,
+   0,
    2,
-   2
+   0
   ],
   "wufu_juekai": [
    0,
@@ -4000,7 +4012,7 @@
   ],
   "zhangmancheng_luecheng": [
    1,
-   1,
+   0,
    0,
    0
   ],
@@ -4013,7 +4025,7 @@
   "huzun_zhantao": [
    0,
    0,
-   1,
+   0,
    1
   ],
   "huzun_anjing": [
@@ -4038,7 +4050,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "zhangfei_sp_xushi": [
    1,
@@ -4056,7 +4068,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "machao_mou_tieqi": [
    0,
@@ -4167,7 +4179,7 @@
    0
   ],
   "lvbu_mou_wushuang": [
-   1,
+   0,
    0,
    0,
    0
@@ -4216,7 +4228,7 @@
   ],
   "huangzu_duanyang": [
    1,
-   1,
+   0,
    0,
    0
   ],
@@ -4293,8 +4305,8 @@
    0
   ],
   "wenyang_zhuifeng": [
-   1,
-   1,
+   0,
+   0,
    1,
    0
   ],
@@ -4362,7 +4374,7 @@
    0,
    0,
    0,
-   2
+   0
   ],
   "zhangjiao_jie_leiji": [
    0,
@@ -4457,7 +4469,7 @@
   "liru_mieji": [
    0,
    0,
-   3,
+   0,
    1
   ],
   "liru_fencheng": [
@@ -4530,7 +4542,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "zhujun_cuipo": [
    0,
@@ -4672,9 +4684,9 @@
   ],
   "hejin_zhaobing": [
    0,
+   0,
    1,
-   1,
-   1
+   0
   ],
   "hejin_zhuhuan": [
    0,
@@ -4697,8 +4709,8 @@
   "zerong_fozong": [
    0,
    0,
-   1,
-   1
+   0,
+   0
   ],
   "zhurong_juxiang": [
    0,
@@ -4746,13 +4758,13 @@
    0,
    1,
    0,
-   1
+   0
   ],
   "liuchen_qinwang": [
    0,
    0,
    0,
-   1
+   0
   ],
   "yanliang_shuangxiong": [
    0,
@@ -4806,7 +4818,7 @@
    1,
    1,
    0,
-   2
+   0
   ],
   "yanfuren_sp_nifu": [
    0,
@@ -4817,7 +4829,7 @@
   "yanliang_xing_xiaojue": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "yanliang_xing_cuxia": [
@@ -4883,7 +4895,7 @@
   "luxun_mou_zhanyan": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "luxun_shan_yujin": [
@@ -5112,7 +5124,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "lidian_ji_duanjin": [
    0,
@@ -5141,7 +5153,7 @@
   "haozhao_zhengu": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "haozhao_zhengbei": [
@@ -5292,7 +5304,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "zhangliao_shen_zhiti": [
    0,
@@ -5351,14 +5363,14 @@
   "lutan_zu_kuqu": [
    0,
    0,
-   2,
-   1
+   0,
+   0
   ],
   "lutan_zu_anliu": [
    0,
    0,
-   1,
-   1
+   0,
+   0
   ],
   "lutan_zu_zelie": [
    0,
@@ -5410,7 +5422,7 @@
   ],
   "zhuzhi_sp_fengzhi": [
    0,
-   1,
+   0,
    0,
    0
   ],
@@ -5483,7 +5495,7 @@
   "yangci_zu_jiandzhi": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "yangci_zu_quhuo": [
@@ -5496,7 +5508,7 @@
    1,
    0,
    1,
-   1
+   0
   ],
   "weiguan_shenpin": [
    0,
@@ -5664,12 +5676,12 @@
    0,
    1,
    0,
-   1
+   0
   ],
   "wanglun_zu_qiuxin": [
    0,
    0,
-   2,
+   0,
    0
   ],
   "wanglun_zu_jianyuan": [
@@ -5742,13 +5754,13 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "wukuang_lianzhu": [
-   1,
-   1,
    0,
-   1
+   0,
+   0,
+   0
   ],
   "simayi_sp_fuxiao": [
    0,
@@ -5830,15 +5842,15 @@
   ],
   "xinxianying_caijian": [
    1,
-   1,
    0,
-   1
+   0,
+   0
   ],
   "xinxianying_jieji": [
    1,
    1,
    1,
-   1
+   0
   ],
   "sunshangxiang_xing_guiji": [
    1,
@@ -5855,8 +5867,8 @@
   "simazhao_qiantun": [
    0,
    0,
-   1,
-   1
+   0,
+   0
   ],
   "simazhao_xiezheng": [
    0,
@@ -5873,8 +5885,8 @@
   "simazhao_weisi": [
    0,
    0,
-   1,
-   1
+   0,
+   0
   ],
   "simazhao_dangyi": [
    1,
@@ -5915,8 +5927,8 @@
   "zhugejin_mou_taozhou": [
    0,
    0,
-   2,
-   1
+   0,
+   0
   ],
   "zhugejin_mou_ziqing": [
    0,
@@ -6021,8 +6033,8 @@
    0
   ],
   "diaochan_shen_shenmei": [
-   1,
-   1,
+   0,
+   0,
    0,
    1
   ],
@@ -6042,7 +6054,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "huangchengyan_yinshi": [
    0,
@@ -6059,12 +6071,12 @@
   "caofang_jingju": [
    0,
    0,
-   1,
-   1
+   0,
+   0
   ],
   "caofang_weizhui": [
    0,
-   1,
+   0,
    1,
    0
   ],
@@ -6095,7 +6107,7 @@
   "zhugedan_shan_langan": [
    0,
    0,
-   2,
+   0,
    0
   ],
   "yangfeng_xuetu": [
@@ -6161,7 +6173,7 @@
   "caoang_kangkai": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "luji_huaiyu": [
@@ -6174,7 +6186,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "luji_zhenglun": [
    0,
@@ -6240,7 +6252,7 @@
    0,
    1,
    0,
-   1
+   0
   ],
   "dongyun_sheyan": [
    0,
@@ -6347,7 +6359,7 @@
   "zhenji_shan_chengxian": [
    1,
    0,
-   1,
+   0,
    0
   ],
   "liuzhang_mou_jutu": [
@@ -6419,7 +6431,7 @@
   "luyusheng_cangxin": [
    0,
    1,
-   2,
+   0,
    0
   ],
   "xiahoudun_mou_ganglie": [
@@ -6444,7 +6456,7 @@
    0,
    0,
    1,
-   1
+   0
   ],
   "yanyan_jie_juzhan": [
    0,
@@ -6466,7 +6478,7 @@
   ],
   "dongzhuo_banghuai": [
    0,
-   1,
+   0,
    0,
    0
   ],
@@ -6515,7 +6527,7 @@
   "caochong_renxin": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "zhoutai_buqu": [
@@ -6556,7 +6568,7 @@
   ],
   "wangai_qinli": [
    0,
-   2,
+   0,
    0,
    2
   ],
@@ -6659,7 +6671,7 @@
   "taoqian_yixiang": [
    0,
    0,
-   0,
+   1,
    0
   ],
   "taoqian_yirang": [
@@ -6689,12 +6701,12 @@
   "zhaoyun_shen_longhun": [
    0,
    0,
-   3,
+   0,
    0
   ],
   "zhaoyun_shan_longlin": [
    0,
-   1,
+   0,
    0,
    0
   ],
@@ -6719,7 +6731,7 @@
   "chengpu_jie_chunlao": [
    0,
    0,
-   2,
+   0,
    1
   ],
   "chengpu_jie_yinjian": [
@@ -6804,7 +6816,7 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "zhangfei_mou_paoxiao": [
    0,
@@ -6827,7 +6839,7 @@
   "zhaoyun_mou_jizhu": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "yangwan_youyan": [
@@ -6851,7 +6863,7 @@
   "yangwan_mou_xianchou": [
    0,
    0,
-   2,
+   0,
    0
   ],
   "shixie_bili": [
@@ -7005,6 +7017,288 @@
    0
   ],
   "pangtong_mou_hongce": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "wangyue_shifeng": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "wangyue_jiandao": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "wangcan_sanwen": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "wangcan_qiai": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "wangcan_denglou": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "tadun_luanzhan": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "yangxiu_danlao": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "yangxiu_jilei": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "yanbaihu_zhidao": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "yanbaihu_jili": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "furong_yilie": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "furong_duanju": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "zhugedan_gongao": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhugedan_juyi": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "huanggai_mou_lieji": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "huanggai_mou_quzhou": [
+   1,
+   1,
+   1,
+   0
+  ],
+  "liuhong_yujue": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "liuhong_tuxing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhangbao_shoufu": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "zhangbao_zhoufu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xiahouba_huijia": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "xiahouba_tuoxin": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zuti_jigu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zuti_zhubing": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "luzhi_lu_kejian": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "luzhi_lu_kuimang": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "xiahouhui_yishi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xiahouhui_shidu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xiahouhui_zhuide": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "guohuai_sp_jingce": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "hanfu_jieying": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "hanfu_weipo": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "yanjun_chaoxi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "yanjun_guanchao": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "luxun_lianying": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhouyu_shan_jiehuo": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhouyu_shan_xianger": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "zhouyu_shan_mieguo": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "dongyun_xing_bishi": [
+   1,
+   0,
+   2,
+   1
+  ],
+  "dongyun_xing_zhengting": [
+   1,
+   1,
+   2,
+   0
+  ],
+  "huangzhong_xing_shidi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "huangzhong_xing_yishi": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "huangzhong_xing_qishe": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhangrang_mou_lucun": [
+   1,
+   1,
+   2,
+   0
+  ],
+  "zhangrang_mou_tuisheng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "duanwei_langmie": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhangchunhua_sp_jueqing": [
    0,
    0,
    0,

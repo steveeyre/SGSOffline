@@ -291,8 +291,8 @@ console.log('[界朱治：安国连续执行]')
     if (ask) {
         s.pendingResponseQueue = [ask]
         handleRespond(s, HUMAN_PLAYER_ID, { action: '3' } as any)
-        check('安国：补闪并摸牌后不足两张，继续执行护甲',
-            zz.hand.length === 2 && (zz.armorPoints ?? 0) === 1,
+        check('安国：补闪同时自己摸牌共得两张，中断后续护甲',
+            zz.hand.length === 2 && (zz.armorPoints ?? 0) === 0,
             { hand: zz.hand.length, armor: zz.armorPoints })
     }
 
@@ -726,9 +726,14 @@ console.log('[新增武将]')
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunjian_shan_pingtao', targetIndices: [0] } as any)
     check('平讨：目标收到二选一询问', !!findPending(s, 'sunjian_shan_pingtao_choice'), queue(s))
     handleRespond(s, AI_PLAYER_ID, { action: 'give' } as any)
+    const ptGive = findPending(s, 'sunjian_shan_pingtao_give')
+    check('平讨：目标选交牌后由目标自己挑要交的牌（人工选牌窗口，不自动代选）',
+        !!ptGive && pt.pingtaoExtraTargets === undefined,
+        `ask=${!!ptGive} extra=${pt.pingtaoExtraTargets}`)
+    handleRespond(s, AI_PLAYER_ID, { cardIds: ['pt-v1'] } as any)
     check('平讨：目标交牌后下一张【杀】可多指定一个目标',
-        pt.pingtaoExtraTargets === 1 && pt.hand.length === 1,
-        `${pt.pingtaoExtraTargets}/${pt.hand.length}`)
+        pt.pingtaoExtraTargets === 1 && pt.pingtaoTurn === s.turnSerial && pt.hand.length === 1,
+        `${pt.pingtaoExtraTargets}/${pt.hand.length} turn=${pt.pingtaoTurn}/${s.turnSerial}`)
 }
 
 {
@@ -2649,7 +2654,7 @@ console.log('[扫奸 / 佐练 / 伪溃：阶段额度与结算]')
     check('佐练：额度按出牌阶段重置，不再跟着整回合走', (cm.zuolianUsesPhase ?? 0) === 0, `uses=${cm.zuolianUsesPhase}`)
 }
 {
-    // 伪溃（SP曹仁）：失去 1 点体力，目标没有【闪】时由曹仁指定弃其一张手牌
+    // 伪溃（SP曹仁）：失去 1 点体力，观看并可以获得目标手牌中的任意一张，然后视为对其使用【杀】
     const s = build(['sunquan', 'guojia', 'zhenji'], ['caoren_sp', 'caocao', 'huatuo'], 9604)
     const cr = s.generals[0]
     const victim = s.generals[1]
@@ -2665,15 +2670,17 @@ console.log('[扫奸 / 佐练 / 伪溃：阶段额度与结算]')
     const hpBefore = cr.hp
     const wkUse = handleUseSkill(s, AI_PLAYER_ID, { skillId: 'caoren_weikui', targetIndices: [1] } as any)
     const wkPick = findPending(s, 'caoren_weikui_pick')
-    check('伪溃：失去 1 点体力，目标无【闪】时询问弃其一张手牌',
+    check('伪溃：失去 1 点体力并询问获得目标一张手牌',
         !wkUse?.error && cr.hp === hpBefore - 1 && !!wkPick
         && (pendingCtx(wkPick!) as any).caoren_weikui_targetIndex === 1,
         `err=${wkUse?.error} hp=${cr.hp} queue=${queue(s)}`)
     handleRespond(s, AI_PLAYER_ID, { cardIds: ['wkb'] } as any)
-    check('伪溃：被指定的那张进弃牌堆，目标手牌少一张',
+    check('伪溃：获得指定的那张牌，随后视为对其使用【杀】',
         victim.hand.map((c: any) => c.id).join(',') === 'wka'
-        && s.discard.some((c: any) => c.id === 'wkb'),
-        `hand=${victim.hand.map((c: any) => c.id)}`)
+        && cr.hand.some((c: any) => c.id === 'wkb')
+        && !s.discard.some((c: any) => c.id === 'wkb')
+        && s.pendingResponseQueue.some((q: any) => q.type === ResponseType.DODGE),
+        `hand=${victim.hand.map((c: any) => c.id)} cr=${cr.hand.map((c: any) => c.id)} queue=${queue(s)}`)
 }
 console.log('[孤城 / 周旋：阶段额度与结算]')
 {
@@ -2778,11 +2785,19 @@ console.log('[孤城 / 周旋：阶段额度与结算]')
         cd.zhouxuanRecord === String(BasicCardName.DODGE) && cd.zhouxuanTargetIndex === 1,
         `record=${cd.zhouxuanRecord} target=${cd.zhouxuanTargetIndex}`)
     const cdHandBefore = cd.hand.length
+    const totalHandBefore = s.generals.reduce((n: number, g: any) => n + g.hand.length, 0)
     maybeChendengZhouxuanOnCard(s, s.generals[1], card('zx-hit', BasicCardName.DODGE, CardSuit.HEART, 6))
-    check('周旋：目标打出记录牌后，牌堆顶三张进陈登手牌并清空记录',
-        cd.hand.length === cdHandBefore + 3 && cd.zhouxuanRecord === undefined
-        && cd.zhouxuanTargetIndex === undefined,
-        `hand=${cd.hand.length}(${cdHandBefore}) record=${cd.zhouxuanRecord}`)
+    const zxDist = findPending(s, 'chendeng_zhouxuan_distribute')
+    check('周旋：目标打出记录牌后观看牌堆顶三张，弹出逐张分配窗口且尚未自动塞给陈登',
+        !!zxDist && cd.hand.length === cdHandBefore && (cd.zhouxuanPendingCards?.length ?? 0) === 3
+        && cd.zhouxuanRecord === undefined && cd.zhouxuanTargetIndex === undefined,
+        `ask=${!!zxDist} hand=${cd.hand.length}(${cdHandBefore}) pending=${cd.zhouxuanPendingCards?.length}`)
+    for (let i = 0; i < 3; i++) handleRespond(s, AI_PLAYER_ID, { action: `to_${i === 0 ? 0 : 2}` } as any)
+    const totalHandAfter = s.generals.reduce((n: number, g: any) => n + g.hand.length, 0)
+    check('周旋：三张牌按分配窗口逐张给出（可给任意角色），全部发完清理临时区',
+        totalHandAfter === totalHandBefore + 3 && (cd.zhouxuanPendingCards?.length ?? 0) === 0
+        && !findPending(s, 'chendeng_zhouxuan_distribute'),
+        `total=${totalHandAfter}(${totalHandBefore}) pending=${cd.zhouxuanPendingCards?.length}`)
     // 每回合限一次：同一回合再发直接被拒
     cd.hand.push(card('zx-d', BasicCardName.ATTACK, CardSuit.HEART, 8))
     const zxAgain = handleUseSkill(s, AI_PLAYER_ID,

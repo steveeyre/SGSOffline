@@ -52,6 +52,39 @@ export function runCardDeclaredHooks(
     for (const fn of declaredHooks) fn(state, user, card, targets)
 }
 
+/** 「群体锦囊实际目标已展开」的通知（供依赖完整目标集的技能比较上一张牌） */
+export type CardTargetsExpandedHook = (
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+) => void
+
+const targetsExpandedHooks: CardTargetsExpandedHook[] = []
+
+export function registerCardTargetsExpandedHook(fn: CardTargetsExpandedHook): void {
+    if (!targetsExpandedHooks.includes(fn)) targetsExpandedHooks.push(fn)
+}
+
+export function runCardTargetsExpandedHooks(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+): void {
+    for (const fn of targetsExpandedHooks) fn(state, user, card, targets)
+}
+
+/** 角色实际使用一张【杀】时（含技能直接调用 handleSlashUse 的虚拟【杀】） */
+export type SlashUsedHook = (state: GameState, user: GeneralInstance, card: Card) => void
+const slashUsedHooks: SlashUsedHook[] = []
+export function registerSlashUsedHook(fn: SlashUsedHook): void {
+    if (!slashUsedHooks.includes(fn)) slashUsedHooks.push(fn)
+}
+export function runSlashUsedHooks(state: GameState, user: GeneralInstance, card: Card): void {
+    for (const fn of slashUsedHooks) fn(state, user, card)
+}
+
 /** 「一张基本牌被打出」的通知（打出入口只有 general/card，没有 state） */
 export type CardPlayedHook = (
     general: GeneralInstance,

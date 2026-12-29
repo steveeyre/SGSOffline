@@ -3,7 +3,7 @@ schema: 3
 id: burst-tempo
 title: 蓄爆与节奏
 status: auto-draft
-sourceHash: 8faae41cf95cf12863835d0cf8018f7896913978f1e42f40d06caf391722cde6
+sourceHash: 36070878ab477a66b9bd3fb2dce828d055b891f838a9d038362f2014e3ddd900
 ---
 
 # 通用操作逻辑：蓄爆与节奏
@@ -148,7 +148,8 @@ sourceHash: 8faae41cf95cf12863835d0cf8018f7896913978f1e42f40d06caf391722cde6
 - [花鬘（huaman）](../generals/huaman.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [黄盖（huanggai）](../generals/huanggai.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄权（huangquan）](../generals/huangquan.md)
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
@@ -390,6 +391,7 @@ sourceHash: 8faae41cf95cf12863835d0cf8018f7896913978f1e42f40d06caf391722cde6
 - [徐馨（xuxin）](../generals/xuxin.md)
 - [许攸（xuyou）](../generals/xuyou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [族杨赐（yangci_zu）](../generals/yangci_zu.md)
@@ -400,6 +402,7 @@ sourceHash: 8faae41cf95cf12863835d0cf8018f7896913978f1e42f40d06caf391722cde6
 - [阳球（yangqiu）](../generals/yangqiu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [杨仪（yangyi）](../generals/yangyi.md)

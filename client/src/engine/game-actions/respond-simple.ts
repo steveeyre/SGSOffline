@@ -13,7 +13,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { PendingContext, SkillJudgeType, pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
-import { anranCardBlocked, checkTuntian, clearEquipSlot, findCardInHandOrEquip, hasSkill, indexOfGeneral, spendRenjie, triggerLianying, triggerXiaoji , hasWushuangSkill } from './base'
+import { anranCardBlocked, checkTuntian, clearEquipSlot, findCardInHandOrEquip, gezhiBlocksCard, hasSkill, indexOfGeneral, spendRenjie, triggerLianying, triggerXiaoji , hasWushuangSkill } from './base'
 import { makeShengmoVirtualBasic, takeShengmoCardForResponse } from './shengmo-utils'
 import { dealDamage, loseHp, maybeZongxuan, removeCardFromHandOrEquip } from './damage'
 import { markDaili } from './expansion-cards'
@@ -390,6 +390,27 @@ export function respondSkillGuanxingArrange(
         return resolveYanjiaoArrange(state, targetGeneral, pending, data)
     }
 
+    // 羽化（诸葛果）：观看牌堆顶 X 张后，人工分配任意数量置顶、其余置底
+    if (ctx.mode === 'yuhua') {
+        const yhCards = ctx.guanxingCards ?? []
+        const yhTopIds = data.topCardIds ?? []
+        const yhBottomIds = data.bottomCardIds ?? []
+        const yhAllIds = yhCards.map(c => c.id)
+        const yhSubmitted = [...yhTopIds, ...yhBottomIds]
+        if (yhSubmitted.length !== yhAllIds.length
+            || new Set(yhSubmitted).size !== yhSubmitted.length
+            || !yhSubmitted.every(id => yhAllIds.includes(id))) {
+            return { error: '请将全部牌分配到牌堆顶或牌堆底' }
+        }
+        const yhTop = yhTopIds.map(id => yhCards.find(c => c.id === id)!)
+        const yhBottom = yhBottomIds.map(id => yhCards.find(c => c.id === id)!)
+        state.deck.unshift(...yhTop)
+        state.deck.push(...yhBottom)
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(targetGeneral)}】【羽化】${yhTop.length}张置顶、${yhBottom.length}张置底`)
+        return
+    }
+
     const guanxingCards = ctx.guanxingCards ?? []
     const topIds = data.topCardIds ?? []
     const bottomIds = data.bottomCardIds ?? []
@@ -502,8 +523,9 @@ export function respondSkillGuanxingArrange(
         }
         if (bottomCards.length > 0) state.discard.push(...bottomCards)
         if (cxSum === sumLimit) {
-            targetGeneral.chengxiangBonus = (targetGeneral.chengxiangBonus ?? 0) + 1
-            addLog(state, `【${getGeneralName(targetGeneral)}】【称象】获得的牌点数之和为${sumLimit}，下次发动时亮出的牌数+1（当前+${targetGeneral.chengxiangBonus}）`)
+            // 文本只说“下一次发动此技能亮出的牌数+1”：标记不可叠加，最多亮 5 张
+            targetGeneral.chengxiangBonus = 1
+            addLog(state, `【${getGeneralName(targetGeneral)}】【称象】获得的牌点数之和为${sumLimit}，下次发动时亮出的牌数+1（最多5张）`)
         } else {
             targetGeneral.chengxiangBonus = 0
         }
@@ -1064,6 +1086,7 @@ export function respondSkillLuanwuResponse(
     if (data.cardId) {
         const lwCard = targetGeneral.hand.find(c => c.id === data.cardId)
         if (lwCard && anranCardBlocked(state, lwCard)) return { error: '【岸然】：这张牌本回合不能使用' }
+        if (lwCard && gezhiBlocksCard(state, targetGeneral, lwCard)) return { error: '【革制】：本回合只能使用指定类别的牌' }
     }
     // ── 剩墨（族王明山）：需要使用基本牌时，从本回合弃牌堆取牌，视为使用【杀】
     if (data.action === 'shengmo') {

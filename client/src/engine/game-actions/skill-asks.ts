@@ -496,37 +496,6 @@ export function confirmPangtongSpGuolunSwap(
 }
 
 
-/** pangtong_sp_songsang 的发动确认结算（自 handleSkillActivateConfirm 前置链提取） */
-export function confirmPangtongSpSongsang(
-    state: GameState,
-    targetGeneral: GeneralInstance,
-    pending: PendingResponse,
-    data: IntentRespond,
-): { error: string } | void {
-    const ctx = pendingCtx(pending)
-    const action = data.action
-    state.pendingResponseQueue.shift()
-    if (action !== 'confirm') return
-    if (!targetGeneral.usedLimitedSkills.includes('pangtong_sp_songsang')) {
-        targetGeneral.usedLimitedSkills.push('pangtong_sp_songsang')
-    }
-    if (targetGeneral.hp < targetGeneral.maxHp) {
-        recoverHp(state, targetGeneral, 1)
-        addLog(state, `【${getGeneralName(targetGeneral)}】【送丧】回复1点体力（${targetGeneral.hp}/${targetGeneral.maxHp}）`)
-    } else {
-        targetGeneral.maxHp += 1
-        addLog(state, `【${getGeneralName(targetGeneral)}】【送丧】加1点体力上限（${targetGeneral.hp}/${targetGeneral.maxHp}）`)
-    }
-    // 展骥是送丧授予的衍生技（generals.ts 的 grantedSkills 已登记），必须写进
-    // acquiredSkills 才能被 hasSkill 认到；写在 skills[] 里会变成开局自带。
-    if (!(targetGeneral.acquiredSkills ?? []).includes('pangtong_sp_zhanji')) {
-        targetGeneral.acquiredSkills = [...(targetGeneral.acquiredSkills ?? []), 'pangtong_sp_zhanji']
-    }
-    addLog(state, `【${getGeneralName(targetGeneral)}】【送丧】获得技能【展骥】`)
-    return
-}
-
-
 /** caiwenji_jie_duanchang 的发动确认结算（自 handleSkillActivateConfirm 前置链提取） */
 export function confirmCaiwenjiJieDuanchang(
     state: GameState,
@@ -1141,12 +1110,11 @@ export const pickCaorenMouJushouCard: ResponseHandler = (state, general, pending
 }
 
 
-/** 馈珠（李肃）：体力值最大的其他角色候选 */
+/** 馈珠（李肃）：任意其他存活角色候选 */
 function lisuKuizhuCandidates(state: GameState, owner: GeneralInstance): number[] {
-    const maxHpAmong = Math.max(...state.generals.filter(g => g.alive).map(g => g.hp))
     return state.generals
         .map((g, idx) => ({ g, idx }))
-        .filter(({ g }) => g.alive && g !== owner && g.hp === maxHpAmong)
+        .filter(({ g }) => g.alive && g !== owner)
         .map(({ idx }) => idx)
 }
 
@@ -1176,7 +1144,7 @@ export function confirmLisuKuizhu(
     }
     const candidates = lisuKuizhuCandidates(state, targetGeneral)
     if (candidates.length === 0) {
-        addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】没有体力值最大的其他角色`)
+        addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】没有其他角色`)
         scheduleLisuKuizhuResume(state, targetGeneral)
         return
     }
@@ -1186,7 +1154,7 @@ export function confirmLisuKuizhu(
         context: {
             skillId: 'lisu_kuizhu',
             skillName: '馈珠',
-            description: '选择一名体力值最大的其他角色，将手牌摸至与其相同（至多摸至五张）',
+            description: '选择一名其他角色，将手牌摸至与其相同（至多摸至五张）',
             candidateIndices: candidates,
         },
     })
@@ -1340,12 +1308,13 @@ export function confirmLisuKuizhuOption(
     if (action === 'damage' && from?.alive && victims.length > 0) {
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_CHOOSE_TARGET,
-            targetGeneralIndex: fromIdx,
+            targetGeneralIndex: state.generals.indexOf(targetGeneral),
             context: {
                 skillId: 'lisu_kuizhu_damage',
                 skillName: '馈珠',
-                description: '选择你攻击范围内的一名角色，对其造成1点伤害',
+                description: `令【${getGeneralName(from)}】对其攻击范围内的一名角色造成1点伤害`,
                 candidateIndices: victims,
+                lisu_kuizhu_victimFrom: fromIdx,
                 lisu_kuizhu_kuizhuOwnerIndex: state.generals.indexOf(targetGeneral),
             },
         })
@@ -2943,7 +2912,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'feiyi_hezhong', conf
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caomao_qianlong', confirmCaomaoQianlong)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caomao_juetao', confirmCaomaoJuetao)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_sp_guolun_swap', confirmPangtongSpGuolunSwap)
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_sp_songsang', confirmPangtongSpSongsang)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caiwenji_jie_duanchang', confirmCaiwenjiJieDuanchang)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lvmeng_jie_botu', confirmLvmengJieBotu)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lukang_zhuwei_buff', confirmLukangZhuweiBuff)

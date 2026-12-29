@@ -39,7 +39,7 @@ import { registerDamageAftershock } from './damage-aftershock'
 import { registerDamageModifyHook } from './damage-modify-hooks'
 import { registerCardUsedHook, registerSlashTargetsHook } from './card-used-hooks'
 import { registerCardUseInterceptHook } from './card-use-intercept'
-import { registerDeathAskHook } from './dying-hooks'
+import { registerDeathAskHook, registerDeathSelfAskHook } from './dying-hooks'
 import { registerDiscardBatchHook, registerHealHook } from './base'
 import { askPickCard } from './skill-primitives'
 import { cardLegalTargets } from '../legal-actions'
@@ -68,6 +68,7 @@ const ASK_XIAOWU_PICK = 'laiyinger_xiaowu_pick'
 const ASK_HUAPING = 'laiyinger_huaping_ask'
 const ASK_HUAPING_GIVE = 'laiyinger_huaping_give'
 const ASK_SHAWU = 'laiyinger_shawu_ask'
+const ASK_SHAWU_PICK = 'laiyinger_shawu_pick'
 const ASK_XIANLVE_RECORD = 'dongzhao_sp_xianlve_record'
 const ASK_XIANLVE_GIVE = 'dongzhao_sp_xianlve_give'
 const ASK_XIANLVE_GIVE_TARGET = 'dongzhao_sp_xianlve_give_target'
@@ -340,14 +341,9 @@ function grantShawu(state: GameState, owner: GeneralInstance, heir: GeneralInsta
 registerDeathAskHook(60, (state, dead) => {
     const deadIdx = indexOfGeneral(state, dead)
     for (const owner of state.generals) {
+        if (dead === owner) continue
         if (!owner.alive || !hasSkill(owner, LAIYINGER_HUAPING)) continue
         if (owner.laiyingerHuapingUsed) continue
-        if (dead === owner) {
-            owner.laiyingerHuapingUsed = true
-            const heir = aliveOthers(state, owner)[0]
-            if (heir) grantShawu(state, owner, heir)
-            continue
-        }
         pushAsk(state, owner, ASK_HUAPING, '化萍',
             `【${getGeneralName(dead)}】死亡：获得其当前所有武将技能并失去【绡舞】、移去所有“沙”标记并摸等量张牌`, {
                 laiyinger_huaping_dead: deadIdx,
@@ -356,6 +352,18 @@ registerDeathAskHook(60, (state, dead) => {
                 { action: 'decline', label: '不发动' },
             ])
     }
+})
+
+// 来莺儿本人阵亡且化萍未发动：由阵亡者本人人工选择一名其他角色获得【☆沙舞】与所有“沙”
+registerDeathSelfAskHook(60, ({ state, dead }) => {
+    if (!hasSkill(dead, LAIYINGER_HUAPING) || dead.laiyingerHuapingUsed) return
+    const cands = state.generals.filter(g => g.alive).map(g => indexOfGeneral(state, g))
+    if (cands.length === 0) {
+        dead.laiyingerHuapingUsed = true
+        return
+    }
+    askTarget(state, dead, ASK_HUAPING_GIVE, '化萍',
+        '你已阵亡：选择一名其他角色，其获得【☆沙舞】并获得你所有“沙”标记', cands)
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HUAPING, ((state, general, pending, data) => {
@@ -388,29 +396,44 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_HUAPING_GIVE, ((stat
     const heir = ti === undefined ? undefined : state.generals[ti]
     if (!heir?.alive || heir === general) return { error: '请选择一名其他存活角色' }
     state.pendingResponseQueue.shift()
-    if (!general.alive || !hasSkill(general, LAIYINGER_HUAPING) || general.laiyingerHuapingUsed) return
+    if (!hasSkill(general, LAIYINGER_HUAPING) || general.laiyingerHuapingUsed) return
     general.laiyingerHuapingUsed = true
     grantShawu(state, general, heir)
 }) as ResponseHandler)
 
-registerSlashTargetsHook((state, general, card, targets) => {
-    activeSlashCards.set(card.id, card)
-    if (card.choutaoNoRespond || !targets.length || !general?.alive) return
-    if (!hasSkill(general, LAIYINGER_SHAWU)) return
+function askShawuNext(state: GameState, general: GeneralInstance, remaining: number[]): void {
+    const next = [...remaining]
+    while (next.length > 0) {
+        const target = state.generals[next[0]]
+        if (target?.alive) break
+        next.shift()
+    }
+    if (next.length === 0) return
     const hasCards = general.hand.length >= 2
     const hasMark = (general.laiyingerSha ?? 0) > 0
     if (!hasCards && !hasMark) return
-    const key = `laiyinger_shawu_${card.id}`
-    if ((card as any)[key]) return
-    ;(card as any)[key] = true
+    const targetIdx = next[0]
+    const rest = next.slice(1)
     pushAsk(state, general, ASK_SHAWU, '☆沙舞',
         '当你使用【杀】指定目标后：可弃置两张手牌或移去1个“沙”标记，对其造成1点伤害', {
-            laiyinger_shawu_target: indexOfGeneral(state, targets[0]),
+            laiyinger_shawu_target: targetIdx,
+            laiyinger_shawu_remaining: rest,
         }, [
             ...(hasMark ? [{ action: 'mark', label: '移去1个“沙”标记，造成1点伤害并摸两张牌' }] : []),
             ...(hasCards ? [{ action: 'cards', label: '弃置两张手牌，造成1点伤害' }] : []),
             { action: 'decline', label: '不发动' },
         ])
+}
+
+registerSlashTargetsHook((state, general, card, targets) => {
+    activeSlashCards.set(card.id, card)
+    if (card.choutaoNoRespond || !targets.length || !general?.alive) return
+    if (!hasSkill(general, LAIYINGER_SHAWU)) return
+    const key = `laiyinger_shawu_${card.id}`
+    if ((card as any)[key]) return
+    ;(card as any)[key] = true
+    const remaining = targets.filter(t => t?.alive).map(t => indexOfGeneral(state, t))
+    askShawuNext(state, general, remaining)
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHAWU, ((state, general, pending, data) => {
@@ -418,18 +441,52 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHAWU, ((state, g
     const ctx = skillPendingCtx(pending, LAIYINGER_SHAWU)
     const target = state.generals[Number(ctx.laiyinger_shawu_target ?? -1)]
     if (!general.alive || !target?.alive || !hasSkill(general, LAIYINGER_SHAWU)) return
+    const remaining = (ctx.laiyinger_shawu_remaining as number[] | undefined)?.slice() ?? []
     const action = String((data as any)?.action ?? 'decline')
     if (action === 'mark' && (general.laiyingerSha ?? 0) > 0) {
         general.laiyingerSha = (general.laiyingerSha ?? 0) - 1
         dealDamage(state, general, target, 1)
         drawToHand(state, general, 2)
         addLog(state, `【${getGeneralName(general)}】【☆沙舞】移去1个“沙”标记，对【${getGeneralName(target)}】造成1点伤害并摸两张牌`)
+        askShawuNext(state, general, remaining)
     } else if (action === 'cards' && general.hand.length >= 2) {
-        const cards = general.hand.splice(0, 2)
-        discardCardsOf(state, general, cards)
-        dealDamage(state, general, target, 1)
-        addLog(state, `【${getGeneralName(general)}】【☆沙舞】弃置两张手牌，对【${getGeneralName(target)}】造成1点伤害`)
+        askPickCard(state, general, ASK_SHAWU_PICK, '☆沙舞', '选择两张手牌弃置，对目标造成1点伤害', {
+            count: 2,
+            candidateCardIds: general.hand.map(c => c.id),
+            extra: {
+                laiyinger_shawu_target: indexOfGeneral(state, target),
+                laiyinger_shawu_remaining: remaining,
+            },
+        })
+    } else {
+        askShawuNext(state, general, remaining)
     }
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_SHAWU_PICK, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, LAIYINGER_SHAWU)
+    const ids = ((data as any)?.cardIds as string[] | undefined)
+        ?? ((data as any)?.cardId ? [String((data as any).cardId)] : [])
+    const uniq = [...new Set(ids)]
+    if (uniq.length !== 2) return { error: '请选择两张手牌' }
+    const cards: Card[] = []
+    for (const id of uniq) {
+        const c = general.hand.find(h => h.id === id)
+        if (!c) return { error: '请选择两张手牌' }
+        cards.push(c)
+    }
+    state.pendingResponseQueue.shift()
+    const target = state.generals[Number(ctx.laiyinger_shawu_target ?? -1)]
+    const remaining = (ctx.laiyinger_shawu_remaining as number[] | undefined)?.slice() ?? []
+    if (!general.alive || !target?.alive || !hasSkill(general, LAIYINGER_SHAWU)) return
+    for (const c of cards) {
+        const i = general.hand.findIndex(h => h.id === c.id)
+        if (i >= 0) general.hand.splice(i, 1)
+    }
+    discardCardsOf(state, general, cards)
+    dealDamage(state, general, target, 1)
+    addLog(state, `【${getGeneralName(general)}】【☆沙舞】弃置两张手牌，对【${getGeneralName(target)}】造成1点伤害`)
+    askShawuNext(state, general, remaining)
 }) as ResponseHandler)
 
 // ════════════════════════════════════════════════════════════
@@ -1054,13 +1111,24 @@ registerDamageAftershock('afterDamageAlive', 880, ({ state, attacker, target }) 
 // 何进：诏兵 / 诛宦 / 延祸
 // ════════════════════════════════════════════════════════════
 
-function maybeHejinZhaobing(state: GameState, general: GeneralInstance): void {
+function performHejinZhaobing(state: GameState, general: GeneralInstance): void {
     if (!hasSkill(general, HEJIN_ZHAOBING) || general.hand.length === 0) return
     const cards = general.hand.splice(0, general.hand.length)
     discardCardsOf(state, general, cards)
     const x = cards.length
     addLog(state, `【${getGeneralName(general)}】【诏兵】弃置全部手牌共${x}张`)
     if (x > 0) askZhaobingTarget(state, general, x, [])
+}
+function maybeHejinZhaobing(state: GameState, general: GeneralInstance): void {
+    if (!hasSkill(general, HEJIN_ZHAOBING) || general.hand.length === 0) return
+    // 权威文本为「你可以弃置全部手牌」：保留人工确认窗口，不自动清空手牌
+    pushAsk(state, general, 'hejin_zhaobing_ask', '诏兵',
+        `是否弃置全部手牌（${general.hand.length}张）发动【诏兵】`,
+        { hejin_zhaobing_x: general.hand.length },
+        [
+            { action: 'confirm', label: '发动' },
+            { action: 'decline', label: '不发动' },
+        ])
 }
 
 function askZhaobingTarget(state: GameState, owner: GeneralInstance, remaining: number, chosen: number[]): void {
@@ -1121,7 +1189,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHAOBING_CHOICE, 
 }) as ResponseHandler)
 
 /** 准备阶段：诛宦 */
-export function maybeZhuhuanPrepPhase(state: GameState, general: GeneralInstance): void {
+function performHejinZhuhuan(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, HEJIN_ZHUHUAN)) return
     const slashes = general.hand.filter(c => c.category === CardCategory.BASIC && isSlashLikeCard(c))
     if (slashes.length === 0) return
@@ -1138,6 +1206,38 @@ export function maybeZhuhuanPrepPhase(state: GameState, general: GeneralInstance
         hejin_zhuhuan_x: x,
     })
 }
+export function maybeZhuhuanPrepPhase(state: GameState, general: GeneralInstance): void {
+    if (!general.alive || !hasSkill(general, HEJIN_ZHUHUAN)) return
+    const slashes = general.hand.filter(c => c.category === CardCategory.BASIC && isSlashLikeCard(c))
+    if (slashes.length === 0) return
+    // 权威文本为「你可以展示所有手牌并弃置其中所有的【杀】」：保留人工确认窗口
+    pushAsk(state, general, 'hejin_zhuhuan_ask', '诛宦',
+        `是否展示所有手牌并弃置其中${slashes.length}张【杀】发动【诛宦】`,
+        { hejin_zhuhuan_x: slashes.length },
+        [
+            { action: 'confirm', label: '发动' },
+            { action: 'decline', label: '不发动' },
+        ])
+}
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'hejin_zhaobing_ask', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String((data as any)?.action ?? 'confirm') === 'confirm') performHejinZhaobing(state, general)
+}) as ResponseHandler)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'hejin_zhuhuan_ask', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String((data as any)?.action ?? 'confirm') === 'confirm') performHejinZhuhuan(state, general)
+}) as ResponseHandler)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'hejin_zhuhuan_discard', ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, 'hejin_zhuhuan_discard')
+    const all = allCardIds(general)
+    const x = Math.min((ctx as any).hejin_zhuhuan_x ?? 0, all.length)
+    const raw = (data as any)?.cardIds ?? ((data as any)?.cardId ? [(data as any).cardId] : [])
+    const ids = [...new Set(raw as string[])].filter(id => all.includes(id))
+    if (ids.length !== x) return { error: `请弃置${x}张牌` }
+    state.pendingResponseQueue.shift()
+    for (const id of ids) tryDiscardCardById(state, general, id)
+    addLog(state, `【${getGeneralName(general)}】【诛宦】弃置${ids.length}张牌`)
+}) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ZHUHUAN_TARGET, ((state, general, pending, data) => {
     const ti = targetIdxOf(data)
@@ -1164,8 +1264,16 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHUHUAN_CHOICE, (
     if (String((data as any)?.action ?? 'damage') === 'damage') {
         dealDamage(state, owner, general, 1)
         if (general.alive) {
-            const ids = allCardIds(general).slice(0, x)
-            for (const id of ids) tryDiscardCardById(state, general, id)
+            const ids = allCardIds(general)
+            const need = Math.min(x, ids.length)
+            if (need > 0) {
+                // 权威文本：「受到1点伤害，然后弃置X张牌」由目标自行选牌，不自动替其弃
+                askPickCard(state, general, 'hejin_zhuhuan_discard', '诛宦',
+                    `受到1点伤害后，弃置${need}张牌`, {
+                        count: need, minCount: need, mode: 'discard',
+                        candidateCardIds: ids, extra: { hejin_zhuhuan_x: x }, immediate: true,
+                    })
+            }
         }
     } else {
         recoverHp(state, owner, 1)
@@ -1222,19 +1330,7 @@ registerSlashTargetsHook((state, general, card, targets) => {
     }
 })
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHOUTAO, ((state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
-    const ctx = skillPendingCtx(pending, YANROU_CHOUTAO)
-    if (String((data as any)?.action ?? 'decline') !== 'confirm') return
-    if (!general.alive) return
-    const user = state.generals[ctx.yanrou_choutao_user ?? -1]
-    if (!user?.alive) return
-    const cardId = String(ctx.yanrou_choutao_cardId ?? '')
-    const victimCardId = allCardIds(user).find(id => id !== cardId)
-    if (!victimCardId) {
-        addLog(state, `【${getGeneralName(general)}】【仇讨】使用者已无牌可弃`)
-        return
-    }
+function finishYanrouChoutao(state: GameState, general: GeneralInstance, ctx: any, user: GeneralInstance, cardId: string, victimCardId: string): void {
     tryDiscardCardById(state, user, victimCardId)
     const card = activeSlashCards.get(cardId) ?? findCardAnywhereById(state, cardId)
     if (card) {
@@ -1248,8 +1344,48 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHOUTAO, ((state,
         state.attackUsedThisTurn = Math.max(0, (state.attackUsedThisTurn ?? 0) - 1)
         addLog(state, `【${getGeneralName(general)}】【仇讨】此【杀】不计入次数`)
     }
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHOUTAO, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = skillPendingCtx(pending, YANROU_CHOUTAO)
+    if (String((data as any)?.action ?? 'decline') !== 'confirm') return
+    if (!general.alive) return
+    const user = state.generals[ctx.yanrou_choutao_user ?? -1]
+    if (!user?.alive) return
+    const cardId = String(ctx.yanrou_choutao_cardId ?? '')
+    const candIds = allCardIds(user).filter(id => id !== cardId)
+    if (candIds.length === 0) {
+        addLog(state, `【${getGeneralName(general)}】【仇讨】使用者已无牌可弃`)
+        return
+    }
+    // 仇讨由发动者（仇讨拥有者）选择弃置使用者哪一张牌，不再由引擎自动取第一张
+    askPickCard(state, general, 'yanrou_choutao_pick', '仇讨',
+        `选择弃置【${getGeneralName(user)}】的一张牌`,
+        {
+            count: 1,
+            candidateCardIds: candIds,
+            extra: {
+                yanrou_choutao_user: ctx.yanrou_choutao_user,
+                yanrou_choutao_self: ctx.yanrou_choutao_self,
+                yanrou_choutao_cardId: cardId,
+            },
+        })
 }) as ResponseHandler)
 
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'yanrou_choutao_pick', ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, YANROU_CHOUTAO)
+    const cardIds = (data.cardIds ?? []) as string[]
+    if (cardIds.length !== 1) return { error: '请选择一张牌' }
+    const victimCardId = cardIds[0]
+    const allowed = ctx.candidateCardIds ?? []
+    if (!allowed.includes(victimCardId)) return { error: '请选择一张合法的牌' }
+    state.pendingResponseQueue.shift()
+    if (!general.alive) return
+    const user = state.generals[ctx.yanrou_choutao_user ?? -1]
+    if (!user?.alive) return
+    finishYanrouChoutao(state, general, ctx, user, String(ctx.yanrou_choutao_cardId ?? ''), victimCardId)
+}) as ResponseHandler)
 function maybeYanrouXiangxu(state: GameState, general: GeneralInstance): void {
     if (!hasSkill(general, YANROU_XIANGXU) || general.yanrouXiangxuUsed) return
     if (general.yanrouDamageTurn !== (state.turnSerial ?? 0)) return
@@ -1258,8 +1394,32 @@ function maybeYanrouXiangxu(state: GameState, general: GeneralInstance): void {
     const wounded = state.generals.filter(g => g.alive && (g.hp ?? 0) < (g.maxHp ?? 0)).map(g => indexOfGeneral(state, g))
     if (wounded.length === 0) return
     const x = Math.min(5, total)
-    askTarget(state, general, ASK_XIANGXU_TARGET, '襄戌', `令一名已受伤角色回复${x}点体力并摸${x}张牌`, wounded)
+    // 襄戌为“你可以”：先询问是否发动，交给 AI/玩家决定是否为这点伤害交出限定技
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'yanrou_xiangxu',
+            skillName: '襄戌',
+            description: `本回合已造成${x}点伤害：令一名已受伤角色回复${x}点体力并摸${x}张牌？`,
+            options: [
+                { action: 'confirm', label: '发动' },
+                { action: 'decline', label: '不发动' },
+            ],
+        },
+    })
 }
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanrou_xiangxu', ((state, general, _pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String((data as any)?.action ?? 'decline') !== 'confirm') return
+    if (!hasSkill(general, YANROU_XIANGXU) || general.yanrouXiangxuUsed) return
+    const total = Math.min(5, general.yanrouDamage ?? 0)
+    if (total <= 0) return
+    const wounded = state.generals.filter(g => g.alive && (g.hp ?? 0) < (g.maxHp ?? 0)).map(g => indexOfGeneral(state, g))
+    if (wounded.length === 0) return
+    askTarget(state, general, ASK_XIANGXU_TARGET, '襄戌', `令一名已受伤角色回复${total}点体力并摸${total}张牌`, wounded)
+}) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_XIANGXU_TARGET, ((state, general, _pending, data) => {
     const ti = targetIdxOf(data)

@@ -1863,6 +1863,7 @@ console.log('[开局技能规则：限五次]')
     const limited = build(['huanggai', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 521)
     limited.skillLimitRule = 'limited'
     const kurou = limited.generals[3]
+    kurou.acquiredSkills.push('huanggai_kurou')
     kurou.hp = 8
     kurou.maxHp = 8
     limited.deck = Array.from({ length: 20 }, (_, i) =>
@@ -1877,6 +1878,7 @@ console.log('[开局技能规则：限五次]')
     const free = build(['huanggai', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 522)
     free.skillLimitRule = 'unlimited'
     const freeKurou = free.generals[3]
+    freeKurou.acquiredSkills.push('huanggai_kurou')
     freeKurou.hp = 8
     freeKurou.maxHp = 8
     free.deck = Array.from({ length: 20 }, (_, i) =>
@@ -1890,6 +1892,7 @@ console.log('[开局技能规则：限五次]')
 
     const legacy = build(['huanggai', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 523)
     legacy.skillLimitRule = undefined
+    legacy.generals[3].acquiredSkills.push('huanggai_kurou')
     check('未设置规则的老存档按无限制处理', !skillUseBlocked(legacy, legacy.generals[3], 'huanggai_kurou'))
 }
 
@@ -3863,5 +3866,43 @@ console.log('[体能上限可降到0 / 回合内阵亡立即结束 / 主公阵�
             queue(s))
     }
 }
+
+// 闪电：默认对自己使用，不需要选择目标；空 targets 出牌成功，并在判定区已有闪电 / 判定区废除时禁用
+    {
+        const s = build(['liubei', 'sunquan', 'zhangfei'], ['caocao', 'machao', 'huatuo'], 8831)
+        const me = s.generals[3]
+        s.activeGeneralIndex = 3
+        s.turnPhase = TurnPhase.ACTION
+        s.turnSerial = 91
+        const lightning = card('lt-self', TrickCardName.LIGHTNING, CardSuit.SPADE, 1,
+            CardCategory.TRICK, { trickType: TrickType.DELAYED })
+        const le = card('lt-le', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6,
+            CardCategory.TRICK, { trickType: TrickType.DELAYED })
+        me.hand = [lightning, le]
+        const ltInfo = cardUseInfo(s, HUMAN_PLAYER_ID, lightning.id)
+        check('闪电：合法目标查询为可用且不需要点选目标',
+            ltInfo.usable && ltInfo.targets.length === 0, JSON.stringify(ltInfo))
+        const leInfo = cardUseInfo(s, HUMAN_PLAYER_ID, le.id)
+        check('乐不思蜀：仍需选择其他角色目标（不被闪电兜底影响）',
+            leInfo.usable && leInfo.targets.length > 0 && leInfo.targets.every(i => i !== 3),
+            JSON.stringify(leInfo))
+        const ltOutcome = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: lightning.id, targetIndices: [] } as any)
+        check('闪电：空目标直接对自己使用并进入判定区',
+            !(ltOutcome && 'error' in ltOutcome)
+            && me.judgeZone.some(c => c.id === lightning.id)
+            && !me.hand.some(c => c.id === lightning.id),
+            ltOutcome ?? `judge=${me.judgeZone.map(c => c.name)}`)
+        const lightning2 = card('lt-self2', TrickCardName.LIGHTNING, CardSuit.HEART, 12,
+            CardCategory.TRICK, { trickType: TrickType.DELAYED })
+        me.hand = [lightning2]
+        const dupInfo = cardUseInfo(s, HUMAN_PLAYER_ID, lightning2.id)
+        check('闪电：自己判定区已有闪电时查询为不可用并给出原因',
+            !dupInfo.usable && (dupInfo.reason ?? '').includes('判定区已有【闪电】'),
+            JSON.stringify(dupInfo))
+        me.abolishedJudgeZone = true
+        const abolishedInfo = cardUseInfo(s, HUMAN_PLAYER_ID, le.id)
+        check('雄乱：判定区废除后延时锦囊查询不可用',
+            !abolishedInfo.usable, JSON.stringify(abolishedInfo))
+    }
 
 finishChecks('检查')

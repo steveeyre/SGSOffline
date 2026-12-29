@@ -3,7 +3,7 @@ schema: 3
 id: hurt-gain
 title: 卖血与受伤收益
 status: auto-draft
-sourceHash: 4922620e02c18394b98867fb4cd94b9423f854162ebb87474add2131b46411b2
+sourceHash: 9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007
 ---
 
 # 通用操作逻辑：卖血与受伤收益
@@ -81,7 +81,7 @@ sourceHash: 4922620e02c18394b98867fb4cd94b9423f854162ebb87474add2131b46411b2
 - [花鬘（huaman）](../generals/huaman.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
@@ -128,7 +128,6 @@ sourceHash: 4922620e02c18394b98867fb4cd94b9423f854162ebb87474add2131b46411b2
 - [界满宠（manchong_jie）](../generals/manchong_jie.md)
 - [糜芳（mifang）](../generals/mifang.md)
 - [庞宏（panghong）](../generals/panghong.md)
-- [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
 - [潘濬（panjun）](../generals/panjun.md)
 - [秦朗（qinlang）](../generals/qinlang.md)
 - [SP秦朗（qinlang_sp）](../generals/qinlang_sp.md)
@@ -148,6 +147,7 @@ sourceHash: 4922620e02c18394b98867fb4cd94b9423f854162ebb87474add2131b46411b2
 - [SP孙尚香（sunshangxiang_sp）](../generals/sunshangxiang_sp.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [孙翊（sunyi）](../generals/sunyi.md)
+- [蹋顿（tadun）](../generals/tadun.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王皑（wangai）](../generals/wangai.md)
@@ -197,6 +197,7 @@ sourceHash: 4922620e02c18394b98867fb4cd94b9423f854162ebb87474add2131b46411b2
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [谋杨奉（yangfeng_mou）](../generals/yangfeng_mou.md)
 - [羊徽瑜（yanghuiyu）](../generals/yanghuiyu.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [杨仪（yangyi）](../generals/yangyi.md)
 - [阎柔（yanrou）](../generals/yanrou.md)
 - [谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)

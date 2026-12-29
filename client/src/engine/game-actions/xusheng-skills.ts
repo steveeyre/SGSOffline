@@ -25,6 +25,8 @@ import { skillPendingCtx } from '../pending-context'
 import { askChooseTarget } from './damage'
 import { currentPhaseKey, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 import { askPickCard, takeCardFromArea } from './skill-primitives'
+import { resolvePoisonTurnEnd } from './poison-skills'
+import { advanceAfterTurn } from '../turn-advance'
 
 export const POJUN = 'xusheng_pojun'
 
@@ -110,39 +112,87 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xusheng_pojun_pick', ((stat
     addLog(state, `【${getGeneralName(general)}】【破军】将【${getGeneralName(target)}】的${picked.map(cardFullName).join('、')}置于自己的武将牌上（军）`)
 }) as ResponseHandler)
 
+function settlePojunReturn(
+    state: GameState,
+    g: GeneralInstance,
+    giveBack: Card[],
+    rest: Card[],
+    targetIdx: number,
+): void {
+    const target = state.generals[targetIdx]
+    if (giveBack.length > 0) {
+        if (target?.alive) {
+            target.hand.push(...giveBack)
+            addLog(state, `【${getGeneralName(g)}】【破军】交给【${getGeneralName(target)}】${giveBack.map(cardFullName).join('、')}`)
+        } else {
+            state.discard.push(...giveBack)
+        }
+    }
+    if (rest.length > 0) {
+        if (g.alive) {
+            g.hand.push(...rest)
+            addLog(state, `【${getGeneralName(g)}】【破军】获得剩余的${rest.map(cardFullName).join('、')}`)
+        } else {
+            state.discard.push(...rest)
+        }
+    }
+    g.pojunCards = []
+    g.pojunTurn = undefined
+    g.pojunGiveIndex = undefined
+    g.pojunGiveCount = undefined
+    g.pojunReturnPending = false
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xusheng_pojun_return', ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, POJUN)
+    const targetIdx = Number(ctx.xusheng_pojun_return_targetIndex ?? -1)
+    const cards = general.pojunCards ?? []
+    const giveCount = Math.min(general.pojunGiveCount ?? 0, cards.length)
+    const raw = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    const ids = [...new Set(raw)]
+    if (ids.length !== giveCount) return { error: `请选择交还 ${giveCount} 张“军”` }
+    if (ids.some(id => !cards.some(c => c.id === id))) return { error: '选择的牌不在“军”中' }
+    state.pendingResponseQueue.shift()
+    const giveBack = ids.map(id => cards.find(c => c.id === id)).filter((c): c is Card => !!c)
+    const rest = cards.filter(c => !ids.includes(c.id))
+    settlePojunReturn(state, general, giveBack, rest, targetIdx)
+    if (returnPojunCards(state)) return
+    if (resolvePoisonTurnEnd(state)) return
+    advanceAfterTurn(state)
+}) as ResponseHandler)
+
 /**
  * 回合结束：把「军」按 X 拆分 —— 交给目标 X 张，剩余的归徐盛。
+ * 有可选牌且需要玩家决定哪 X 张交回时，挂起 SKILL_PICK_CARD 由徐盛本人/AI 选牌。
+ * 返回 true 表示已挂起询问，调用方不要继续推进回合。
  * 由 turn-finish 在回合收尾统一调用。
  */
-export function returnPojunCards(state: GameState): void {
+export function returnPojunCards(state: GameState): boolean {
     for (const g of state.generals) {
         const cards = g.pojunCards
         if (!cards || cards.length === 0) continue
         if (g.pojunTurn !== state.turnSerial) continue
+        if (g.pojunReturnPending) continue
         const giveCount = Math.min(g.pojunGiveCount ?? 0, cards.length)
         const targetIdx = g.pojunGiveIndex ?? -1
-        const giveBack = cards.slice(0, giveCount)
-        const rest = cards.slice(giveCount)
-        g.pojunCards = []
-        g.pojunTurn = undefined
-        g.pojunGiveIndex = undefined
-        g.pojunGiveCount = undefined
         const target = state.generals[targetIdx]
-        if (giveBack.length > 0) {
-            if (target?.alive) {
-                target.hand.push(...giveBack)
-                addLog(state, `【${getGeneralName(g)}】【破军】交给【${getGeneralName(target)}】${giveBack.map(cardFullName).join('、')}`)
-            } else {
-                state.discard.push(...giveBack)
-            }
+        // 需要玩家选择“哪 X 张交回”时走选牌窗口；全给、全留或目标已阵亡时直接结算
+        if (target?.alive && giveCount > 0 && giveCount < cards.length) {
+            g.pojunReturnPending = true
+            askPickCard(state, g, 'xusheng_pojun_return', '破军',
+                `选择交给【${getGeneralName(target)}】的${giveCount}张“军”（其余归你）`, {
+                    count: giveCount,
+                    minCount: giveCount,
+                    mode: 'return',
+                    candidateCardIds: cards.map(c => c.id),
+                    extra: { xusheng_pojun_return_targetIndex: targetIdx },
+                    immediate: true,
+                })
+            return true
         }
-        if (rest.length > 0) {
-            if (g.alive) {
-                g.hand.push(...rest)
-                addLog(state, `【${getGeneralName(g)}】【破军】获得剩余的${rest.map(cardFullName).join('、')}`)
-            } else {
-                state.discard.push(...rest)
-            }
-        }
+        const giveBack = giveCount >= cards.length ? [...cards] : cards.slice(0, giveCount)
+        const rest = giveCount >= cards.length ? [] : cards.slice(giveCount)
+        settlePojunReturn(state, g, giveBack, rest, targetIdx)
     }
+    return false
 }

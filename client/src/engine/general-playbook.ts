@@ -116,7 +116,7 @@ export function slashDamageBonus(
         if (attacker.equip.weapon?.name === EquipmentCardName.GUDING_BLADE && target.hand.length === 0) {
             add('古锦刀')
         }
-        if (attacker.liegongBonusTarget === state.generals.indexOf(target)) add('烈弓')
+        if ((attacker.liegongBonusTargets ?? []).includes(state.generals.indexOf(target))) add('烈弓')
     }
     if (attacker.paoxiaoBonus) add('咆哮')
     return { amount, reasons }
@@ -614,11 +614,13 @@ export function pickDanshouChoice(
         if (targetHp <= 1 && has('3')) return '3'
         if (has('2') && cardCount >= 2) return '2'
         if (has('1') && cardCount >= 1) return '1'
-        if (has('3')) return '3'
-        if (has('4')) return '4'
-        return options[0]?.action ?? 'decline'
+        // ③要弃3张：手牌不足3张时只有斩杀才值得，平时别把自己打空
+        if (has('3') && cardCount >= 3) return '3'
+        // ④对敌人发动会白送其两张牌，没有可压制的选项时宁可不用
+        return 'decline'
     }
-    if (has('4') && cardCount >= 5) return '4'
+    // 对队友：④各摸两张，是给核心队友补牌的主要手段（低手牌也可配合②先腾出收益）
+    if (has('4') && cardCount >= 1) return '4'
     return 'decline'
 }
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "34584577334c15dc639147c80285b823aab10212af3380abd90bfdb6ecacbead",
+  "sourceHash": "fee2c8cf6f5a99fe1cb56f77210e5a071d9c5533aab1b2752f48ee67ec038e7d",
   "id": "card-economy",
   "title": "过牌与牌差",
   "summary": "过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。",
@@ -204,8 +204,8 @@
     },
     {
       "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "name": "黄盖",
+      "file": "huanggai"
     },
     {
       "id": "huangyueying",

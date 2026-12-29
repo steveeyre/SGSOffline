@@ -15,13 +15,14 @@ import {
 import { addLog, getAttackRange } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { skillPendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerDeathAskHook } from './dying-hooks'
 import {
-    cardKeepValue, clearCentralMark, clearEquipSlot, discardCardsOf, getDiscardPileCards, hasSkill, indexOfGeneral,
+    cardKeepValue, clearCentralMark, discardCardsOf, getDiscardPileCards, hasSkill, indexOfGeneral,
 } from './base'
 import { askChooseTarget, askSkill, drawForGeneral } from './damage'
+import { takeCardFromArea } from './skill-primitives'
 
 export const ZUOZHAN = 'zhugedan_shan_zuozhan'
 export const CUIBING = 'zhugedan_shan_cuibing'
@@ -174,7 +175,57 @@ function takeTwoDifferentBasics(state: GameState, to: GeneralInstance): number {
 
 // ── 摧冰：出牌阶段结束 ──────────────────────────────────────
 
-/** 出牌阶段结束检查点（turn-manager 调用）：同步结算，不产生询问 */
+const CUIBING_PICK = 'zhugedan_shan_cuibing_pick'
+
+function cuibingHasFieldCards(g: GeneralInstance): boolean {
+    return Object.values(g.equip ?? {}).some(Boolean) || (g.judgeZone?.length ?? 0) > 0
+}
+
+function askCuibingFieldPick(
+    state: GameState,
+    general: GeneralInstance,
+    remaining: number[],
+    left: number,
+): void {
+    if (!general.alive || left <= 0) return
+    const targetIdx = remaining.find((i) => {
+        const g = state.generals[i]
+        return !!g?.alive && g !== general && cuibingHasFieldCards(g)
+    })
+    if (targetIdx === undefined) return
+    const target = state.generals[targetIdx]
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_AREA_PICK,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: CUIBING_PICK, skillName: '摧冰',
+            description: `弃置【${getGeneralName(target)}】场上一张牌（还可弃置至多${left}张，每名角色限一次）`,
+            areaPickTargetIndex: targetIdx,
+            areaPickAction: 'discard',
+            areaPickAllowDecline: true,
+            zhugedan_cuibing_remaining: remaining.filter((i) => i !== targetIdx),
+            zhugedan_cuibing_left: left,
+        },
+    })
+}
+
+registerSkillResponse(ResponseType.SKILL_AREA_PICK, CUIBING_PICK, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const target = state.generals[Number(ctx.areaPickTargetIndex ?? -1)]
+    const remaining = [...(((ctx as Record<string, unknown>).zhugedan_cuibing_remaining as number[] | undefined) ?? [])]
+    const left = Number((ctx as Record<string, unknown>).zhugedan_cuibing_left ?? 0)
+    if (!general.alive || !target?.alive) return
+    if (String((data as { action?: string }).action ?? '') === 'decline') return
+    const rawId = String((data as { cardId?: string; cardIds?: string[] }).cardId
+        ?? (data as { cardIds?: string[] }).cardIds?.[0] ?? '')
+    const removed = rawId ? takeCardFromArea(state, target, rawId, true) : undefined
+    if (!removed) return { error: '请选择其场上一张牌' }
+    addLog(state, `【${getGeneralName(general)}】【摧冰】弃置【${getGeneralName(target)}】的${cardFullName(removed)}`)
+    askCuibingFieldPick(state, general, remaining, left - 1)
+}) as ResponseHandler)
+
+/** 出牌阶段结束检查点（turn-manager 调用）：手牌整理后，场上的牌逐名角色人工选择 */
 export function maybeCuibingActionEnd(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, CUIBING)) return
     const target = inRangeOthers(state, general)
@@ -186,20 +237,13 @@ export function maybeCuibingActionEnd(state: GameState, general: GeneralInstance
         general.hand = general.hand.filter((c) => !dropped.includes(c))
         discardCardsOf(state, general, dropped)
         addLog(state, `【${getGeneralName(general)}】【摧冰】手牌弃至${target}张`)
-        // 弃置场上至多等量张牌（优先敌方装备区）
-        let left = dropped.length
-        for (const g of state.generals) {
-            if (left <= 0) break
-            if (!g.alive || g === general) continue
-            for (const slot of ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const) {
-                if (left <= 0) break
-                const card = g.equip[slot]
-                if (!card) continue
-                clearEquipSlot(state, g, slot)
-                left -= 1
-                addLog(state, `【${getGeneralName(general)}】【摧冰】弃置【${getGeneralName(g)}】的${cardFullName(card)}`)
-            }
-        }
+        const others = state.generals
+            .map((g, i) => ({ g, i }))
+            .filter(({ g, i }) => g.alive && g !== general && i !== indexOfGeneral(state, general) && cuibingHasFieldCards(g))
+        // 敌方场上关键牌优先作为候选，其次己方；是否弃置与弃哪张由人工窗口选择（每名角色限一次）
+        const foes = others.filter(({ g }) => g.faction !== general.faction).map(({ i }) => i)
+        const friends = others.filter(({ g }) => g.faction === general.faction).map(({ i }) => i)
+        askCuibingFieldPick(state, general, [...foes, ...friends], dropped.length)
     } else if (general.hand.length < target) {
         const drawn = drawForGeneral(state, general, target - general.hand.length)
         general.hand.push(...drawn)

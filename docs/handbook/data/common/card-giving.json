@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ba6daed52062a1b98cd411f1174040ffb6f9b56e4def3d890e17f6e397f89558",
+  "sourceHash": "5197cf41cfd49bdd1d28fdfc5ec18f799d6c9eb1a7f8f382d72f28ed07cea5ca",
   "id": "card-giving",
   "title": "给牌",
   "summary": "把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。",
@@ -31,6 +31,11 @@
       "id": "caifuren",
       "name": "蔡夫人 / 界蔡夫人",
       "file": "caifuren&caifuren_jie"
+    },
+    {
+      "id": "caiwenji_sp",
+      "name": "SP蔡文姬",
+      "file": "caiwenji_sp"
     },
     {
       "id": "caoang",
@@ -151,6 +156,11 @@
       "id": "heyan",
       "name": "何晏",
       "file": "heyan"
+    },
+    {
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan_mou",
@@ -557,6 +567,7 @@
     "baoxin",
     "bulianshi_jie",
     "caifuren",
+    "caiwenji_sp",
     "caoang",
     "caorui",
     "caosong",
@@ -581,6 +592,7 @@
     "guojia_mou",
     "hejin",
     "heyan",
+    "huanggai_jie",
     "huangquan_mou",
     "huanjie",
     "hulie",

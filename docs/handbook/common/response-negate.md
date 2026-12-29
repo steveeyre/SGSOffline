@@ -3,7 +3,7 @@ schema: 3
 id: response-negate
 title: 响应与无懈
 status: auto-draft
-sourceHash: 7d9be2835d3fb52f0577f12a69c05120e1f7fa5864e523bf93dbec3e7dfab6b1
+sourceHash: 395126715962cab8ec920fea20f59806f85ea586ad2653eab92f7c3c3c6ee883
 ---
 
 # 通用操作逻辑：响应与无懈
@@ -31,7 +31,6 @@ sourceHash: 7d9be2835d3fb52f0577f12a69c05120e1f7fa5864e523bf93dbec3e7dfab6b1
 
 - [SP蔡文姬（caiwenji_sp）](../generals/caiwenji_sp.md)
 - [谋曹仁（caoren_mou）](../generals/caoren_mou.md)
-- [SP曹仁（caoren_sp）](../generals/caoren_sp.md)
 - [曹真（caozhen）](../generals/caozhen.md)
 - [昌豨（changxi）](../generals/changxi.md)
 - [陈登（chendeng）](../generals/chendeng.md)
@@ -65,7 +64,7 @@ sourceHash: 7d9be2835d3fb52f0577f12a69c05120e1f7fa5864e523bf93dbec3e7dfab6b1
 - [SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
 - [界郭图逢纪（guotu_jie）](../generals/guotu_jie.md)
 - [花鬘（huaman）](../generals/huaman.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
@@ -130,6 +129,7 @@ sourceHash: 7d9be2835d3fb52f0577f12a69c05120e1f7fa5864e523bf93dbec3e7dfab6b1
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [族杨赐（yangci_zu）](../generals/yangci_zu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)

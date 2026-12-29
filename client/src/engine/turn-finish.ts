@@ -23,6 +23,8 @@ import { maybeFangzongEndPhase } from './game-actions/huaman-skills'
 import { maybeBeizhuTurnEnd } from './game-actions/sunjun-skills'
 import { maybeLvmengSpBotu } from './game-actions/sunquan-sp-skills'
 import { beginExtraActionPhase } from './turn-action-phase'
+import { drawForTurn } from './turn-phase-flow'
+import { registerSkillResponse } from './skill-registry'
 import { runEndPhaseSkills } from './turn-end-phase'
 import { maybeGuixiang, maybeQinxue } from './turn-judge-phase'
 import {
@@ -49,6 +51,10 @@ import { maybeShuomengPhaseEnd } from './shuomeng'
 import { maybePianchongPhaseEnd } from './pianchong'
 import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
 import { currentPhaseKey, getCentralCards } from './game-actions/base'
+import { maybeHanfuJieyingEndPhase } from './game-actions/xiahouhui-guohuai-hanfu-skills'
+import { cleanupZhouyuShanMieguoExtraTurnEnd, maybeZhouyuShanMieguoNormalTurnEnd, maybeZhouyuShanXiangErEndPhase } from './game-actions/yanjun-luxun-zhouyu-skills'
+import { cleanupDongyunXingBishiExtraTurnEnd, maybeDongyunXingBishiTurnEnd, maybeZhangrangMouLucunTurnEnd } from './game-actions/xing-dongyun-huangzhong-zhangrang-skills'
+import { maybeDuanweiLangmieEndPhase } from './game-actions/duanwei-zhangchunhua-sp-skills'
 import {
     advanceAfterTurn, maybeTianfengGanggengEnd, triggerDianjun, triggerTuweiReturn,
 } from './turn-advance'
@@ -108,6 +114,17 @@ export function initTurnFinish(deps: TurnFinishDeps): void {
     triggerZhimeng = deps.triggerZhimeng
 }
 
+/** 承诏（董承）：优先对残血、少牌的敌方核心拼点；无手牌角色不能拼，不拿队友当靶子 */
+export function pickDongchengChengzhaoTarget(
+    state: GameState, general: GeneralInstance,
+): { g: GeneralInstance; i: number } | undefined {
+    return state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => g.alive && g !== general && g.hand.length > 0
+            && g.faction !== general.faction)
+        .sort((a, b) => (a.g.hp - b.g.hp) || (a.g.hand.length - b.g.hand.length) || (a.i - b.i))[0]
+}
+
 export function finishTurn(state: GameState): void {
     const general = getActiveGeneral(state)
     // 独断（谋鲁肃）：弃牌阶段结束但本回合还有被换到后面的阶段时，先把它们跑完
@@ -159,8 +176,8 @@ export function finishTurn(state: GameState): void {
         && triggerZhiming(state, general, 'discard')) return
     // 逐日（谋姜维）：弃牌阶段结束时手牌数变化则拼点
     if (general) maybeZhuri(state, general)
-    // 坚白（族陆郁生）：回合结束时交出一张牌并摸X张
-    if (general) maybeJianbaiEnd(state, general)
+    // 坚白（族陆郁生）：每回合结束时由本回合发动过坚白的角色交出一张牌并摸X张（不限于当前回合角色）
+    for (const g of state.generals) if (g.alive) maybeJianbaiEnd(state, g)
     // 高视 / 苦渡（族杨修 / 族杨众）：结束阶段
     if (general) triggerGaoshi(state, general)
     // 苦渡是「你可以重铸两张牌，令一名角色…」，由发动者选牌与目标，不能自动消耗限定技
@@ -193,6 +210,10 @@ export function finishTurn(state: GameState): void {
     if (general && maybeBeizhuTurnEnd(state, general)) return
     // 贵相（族吴苋）：结束阶段同样可被改写为出牌阶段
     if (general && state.pendingResponseQueue.length === 0 && maybeGuixiang(state, general, 'end')) return
+    // 节应（韩馥）：结束阶段令一名其他角色下回合获得无距离/额外目标并造伤禁牌
+    if (general && state.pendingResponseQueue.length === 0 && maybeHanfuJieyingEndPhase(state, general)) return
+    // 香饵（闪周瑜）：目标的下个结束阶段回复2点体力
+    if (general) maybeZhouyuShanXiangErEndPhase(state, general)
     finishTurnTail(state)
 }
 
@@ -208,6 +229,8 @@ export function finishTurnTail(state: GameState): void {
     if (state.pendingResponseQueue.length === 0
         && (maybePianchongPhaseEnd(state, 'end', { phaseKey: `${currentPhaseKey(state)}:end` })
             || maybeShuomengPhaseEnd(state, 'end', { phaseKey: `${currentPhaseKey(state)}:end` }))) return
+    if (state.pendingResponseQueue.length === 0 && general && maybeDongyunXingBishiTurnEnd(state, general)) return
+    if (state.pendingResponseQueue.length === 0 && general && maybeDuanweiLangmieEndPhase(state, general)) return
     runPhaseEndHooks(state)
     // 溃诛（界孙亮）：结束阶段结束时（六个检查点的最后一个）
     if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
@@ -397,10 +420,7 @@ export function finishTurnTail(state: GameState): void {
             && (general.gainedCardsThisTurn ?? 0) >= 2
             && !general.skillsUsedThisTurn.includes('dongcheng_chengzhao')
             && general.hand.length > 0) {
-            const ccTarget = state.generals
-                .map((g, i) => ({ g, i }))
-                .filter(({ g }) => g.alive && g !== general && g.hand.length > 0)
-                .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
+            const ccTarget = pickDongchengChengzhaoTarget(state, general)
             if (ccTarget) {
                 general.skillsUsedThisTurn.push('dongcheng_chengzhao')
                 state.pendingResponseQueue.unshift({
@@ -537,11 +557,78 @@ export function finishTurnTail(state: GameState): void {
         if (state.pendingResponseQueue.length > 0) return
     }
 
+    // 精策（SP郭淮）：结束阶段结束后执行额外摸牌/出牌阶段
+    if (general?.alive && state.pendingResponseQueue.length === 0 && maybeGuohuaiSpJingceEndPhase(state, general)) return
+
     finishTurnMeta(state)
 }
 
 /** 回合结束的记账与推进：跳过结束阶段的回合（秘会）也走这里 */
+const GUOHUAI_SP_JINGCE = 'guohuai_sp_jingce'
+
+/** 精策（SP郭淮）：结束阶段的条件检查并弹出选择询问 */
+function maybeGuohuaiSpJingceEndPhase(state: GameState, general: GeneralInstance): boolean {
+    if (!hasSkillById(general, GUOHUAI_SP_JINGCE)) return false
+    if (general.guohuaiSpJingceTurn === state.turnSerial) return false
+    const used = general.cardsUsedThisTurn ?? 0
+    if (used < general.hp) return false
+    const suitCount = new Set(general.guohuaiSpUsedSuits ?? []).size
+    const both = suitCount >= general.hp
+    general.guohuaiSpJingceTurn = state.turnSerial
+    const options = both
+        ? [
+            { action: 'both', label: '执行摸牌阶段和出牌阶段' },
+            { action: 'decline', label: '不发动' },
+        ]
+        : [
+            { action: 'draw', label: '执行摸牌阶段' },
+            { action: 'action', label: '执行出牌阶段' },
+            { action: 'decline', label: '不发动' },
+        ]
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: {
+            skillId: GUOHUAI_SP_JINGCE,
+            skillName: '精策',
+            description: both
+                ? '本回合使用过的牌数及花色数均不小于体力值，可执行摸牌阶段和出牌阶段'
+                : '本回合使用过的牌数不小于体力值，可执行摸牌阶段或出牌阶段',
+            options,
+            guohuai_sp_jingce_both: both,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【精策】`)
+    return true
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUOHUAI_SP_JINGCE, (state, general, _pending, data) => {
+    const action = String((data as { action?: string }).action ?? '')
+    state.pendingResponseQueue.shift()
+    if (!general?.alive) {
+        finishTurnMeta(state)
+        return
+    }
+    if (action === 'draw' || action === 'action' || action === 'both') {
+        addLog(state, `【${getGeneralName(general)}】【精策】执行额外的${action === 'draw' ? '摸牌阶段' : action === 'action' ? '出牌阶段' : '摸牌阶段和出牌阶段'}`)
+        if (action === 'draw' || action === 'both') {
+            const drawn = drawForTurn(state, general, 2)
+            if (drawn.length > 0) general.hand.push(...drawn)
+            addLog(state, `【${getGeneralName(general)}】【精策】摸${drawn.length}张牌`)
+        }
+        if (action === 'action' || action === 'both') {
+            beginExtraActionPhase(state, general)
+            return
+        }
+    }
+    finishTurnMeta(state)
+})
+
 export function finishTurnMeta(state: GameState): void {
+    // 宜室（夏侯徽）：红牌不计入手牌上限只持续到本回合结束
+    for (const g of state.generals) {
+        if (g.xiahouhuiYishiNoHandLimitIds?.length) g.xiahouhuiYishiNoHandLimitIds = undefined
+    }
     // 贲育（SP程昱）：所有技能无效直至本回合结束
     for (const g of state.generals) {
         if (g.allSkillsDisabled) g.allSkillsDisabled = false
@@ -553,6 +640,10 @@ export function finishTurnMeta(state: GameState): void {
     expireDelayedPindians(state)
     // 莽伏（SP陈宫）：此回合结束时移去剩余“伏兵”并失去等量体力
     chengongSpMangfuTurnEnd(state)
+    // 灭虢（闪周瑜）：额外回合结束清理与使命失败判定
+    cleanupZhouyuShanMieguoExtraTurnEnd(state)
+    cleanupDongyunXingBishiExtraTurnEnd(state)
+    maybeZhangrangMouLucunTurnEnd(state)
     // 相谶 / 命定（张裕）：回合结束时失去相谶获得的技能；命定已发动则失去 1 点体力
     const zyTurnEnd = getActiveGeneral(state)
     if (zyTurnEnd) maybeZhangyuTurnEnd(state, zyTurnEnd)
@@ -567,15 +658,18 @@ export function finishTurnMeta(state: GameState): void {
     triggerMengshiTurnEnd(state)
     // 识预 / 率俭（王元姬）：识预自动结算，率俭在本回合此时询问（有询问则不推进）
     if (maybeWangyuanjiTurnEnd(state)) return
-    // 破军（徐盛）：本回合被置于武将牌上的牌在回合结束时归还
-    returnPojunCards(state)
     // 彗企（文钦）：一名角色的回合结束时觉醒并获得额外回合
     maybeWenqinHuiqi(state)
     // 咏怀（阮籍）：仅成为过一张牌的目标的回合结束时，可视为使用一张牌名字数和为 5 的牌
     if (maybeRuanjiYonghuaiEnd(state)) return
+    // 破军（徐盛）：本回合被置于武将牌上的牌在回合结束时归还（有选牌询问时先挂起）
+    // 放在回合结束收尾末尾，询问完成后再补跑毒结算并推进回合
+    if (returnPojunCards(state)) return
     // 毒（加强版牌堆）：每个回合结束时，所有角色各弃置其所有“毒”并失去等量的体力；
     // 失去体力触发濒死等询问时先挂起，队列清空后由 resumeStalledTurn 续接推进
     if (resolvePoisonTurnEnd(state)) return
+    // 灭虢（闪周瑜）：额定回合结束后可发动
+    if (maybeZhouyuShanMieguoNormalTurnEnd(state)) return
     advanceAfterTurn(state)
 }
 

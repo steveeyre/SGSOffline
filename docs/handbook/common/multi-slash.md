@@ -3,7 +3,7 @@ schema: 3
 id: multi-slash
 title: 多刀与连杀
 status: auto-draft
-sourceHash: 7f293d483a8c302e1683ec66103e750452a2903472025728e1f89b78c49724b5
+sourceHash: 387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608
 ---
 
 # 通用操作逻辑：多刀与连杀
@@ -45,7 +45,7 @@ sourceHash: 7f293d483a8c302e1683ec66103e750452a2903472025728e1f89b78c49724b5
 - [管亥（guanhai）](../generals/guanhai.md)
 - [SP关平（guanping_sp）](../generals/guanping_sp.md)
 - [SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 - [霍峻（huojun）](../generals/huojun.md)
 - [胡遵（huzun）](../generals/huzun.md)
@@ -68,6 +68,7 @@ sourceHash: 7f293d483a8c302e1683ec66103e750452a2903472025728e1f89b78c49724b5
 - [牵招（qianzhao）](../generals/qianzhao.md)
 - [秦朗（qinlang）](../generals/qinlang.md)
 - [志孙权（sunquan_zhi）](../generals/sunquan_zhi.md)
+- [蹋顿（tadun）](../generals/tadun.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [魏延（weiyan）](../generals/weiyan.md)
 - [星文丑（wenchou_xing）](../generals/wenchou_xing.md)
@@ -80,6 +81,7 @@ sourceHash: 7f293d483a8c302e1683ec66103e750452a2903472025728e1f89b78c49724b5
 - [SP夏侯渊（xiahouyuan_sp）](../generals/xiahouyuan_sp.md)
 - [族荀灌（xunguan_zu）](../generals/xunguan_zu.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [阎柔（yanrou）](../generals/yanrou.md)
 - [张飞 / 界张飞（zhangfei）](../generals/zhangfei&zhangfei_jie.md)

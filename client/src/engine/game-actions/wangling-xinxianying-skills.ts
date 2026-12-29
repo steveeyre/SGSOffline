@@ -8,7 +8,7 @@
  * 才鉴：出牌阶段限一次，你可以与一名有手牌的其他角色各扣置一张手牌，然后猜对方扣置牌的牌名；
  *   猜对者获得双方扣置的牌并摸两张牌。
  *   【实现简化（用户确认）】不让对方参与猜牌：直接告知你对方扣置牌的花色、点数、牌名字数，
- *   由你反复猜直到猜对（猜错继续猜，不消耗回合/次数）。
+ *   主方按候选顺序反复猜直到猜中（猜错继续猜，不消耗回合/次数）。
  * 诫节：出牌阶段限一次，选择一名角色并选择一项：直到你的下个回合开始，当其下一次造成/受到伤害后，
  *   其弃置/摸两张牌，你摸一张牌。
  */
@@ -338,7 +338,8 @@ function askCaijianGuess(state: GameState, cj: NonNullable<GameState['pendingXin
     const answer = cj.targetCard
     if (!owner || !answer) { finishCaijian(state, null); return }
     const nameLen = cardNameLength(answer)
-    const names = [...new Set(allStateCards(state).map(c => String(c.name)).filter(n => cardNameLengthOf(n) === nameLen))]
+    const pool = [...allStateCards(state), ...(cj.ownerCard ? [cj.ownerCard] : []), ...(cj.targetCard ? [cj.targetCard] : [])]
+    const names = [...new Set(pool.map(c => String(c.name)).filter(n => cardNameLengthOf(n) === nameLen))]
     const info = `对方扣置的牌：花色${suitSymbol(answer.suit)}，点数${valueName(answer.value)}，牌名 ${nameLen} 个字。请猜牌名`
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,

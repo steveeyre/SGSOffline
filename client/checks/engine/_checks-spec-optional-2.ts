@@ -6,8 +6,7 @@
  *   - 秘计（王异）：点「不发动」→ 不摸牌、不进交牌询问；
  *   - 整辎（界夏侯渊）：点「不发动」→ 不回体力、武将牌不复原；
  *   - 遗礼（陆绩）：点「不发动」→ 不失去体力、不转移「橘」；
- *   - 迎驾（董昭）：点「不发动」→ 不弃手牌、不记限定技已用；
- *   - 送丧（界庞统）：点「不发动」→ 体力与体力上限都不变、不消耗限定技、不获展骥。
+ *   - 迎驾（董昭）：点「不发动」→ 不弃手牌、不记限定技已用。
  *
  * 座位：`build(humanIds, aiIds)` 的 AI 在前、人类在后（人类首位 → generals[aiIds.length]）。
  */
@@ -18,8 +17,7 @@ import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { beginActionPhase } from '../../src/engine/turn-action-phase'
 import { maybeXiahouyuanJieZhengzi } from '../../src/engine/game-actions/xiahouyuan-jie-skills'
 import { maybeDongzhaoYingjia, noteDongzhaoYingjiaTrick } from '../../src/engine/game-actions/dongzhao-skills'
-import { dealDamage } from '../../src/engine/game-actions/damage'
-import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 
 console.log('[可选：点不发动后的副作用检查]')
 
@@ -126,35 +124,6 @@ console.log('[可选：点不发动后的副作用检查]')
         check('迎驾：点「不发动」→ 手牌不动、不记限定技已用',
             dz.hand.length === 1 && !dz.yingjiaUsed && !findPending(st, 'dongzhao_yingjia_cost'),
             `hand=${dz.hand.length} | yingjiaUsed=${dz.yingjiaUsed} | queue ${queue(st).join('|')}`)
-    }
-}
-
-// ── 送丧：放弃不加体力上限、不消耗限定技、不获展骥 ──
-{
-    const st = build(['pangtong_sp', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 2415)
-    st.pendingResponseQueue = []
-    const pt = st.generals[3]
-    pt.hp = pt.maxHp
-    const maxBefore = pt.maxHp
-    const hpBefore = pt.hp
-    const victim = st.generals[0]
-    victim.hp = 1
-    dealDamage(st, st.generals[1], victim, 1)
-    for (let i = 0; i < 12 && st.pendingResponseQueue.length > 0; i++) {
-        const head = st.pendingResponseQueue[0]
-        if ((head.context as any)?.skillId === 'pangtong_sp_songsang') break
-        handleRespond(st, head.targetGeneralIndex >= 3 ? HUMAN_PLAYER_ID : AI_PLAYER_ID, { action: 'decline' } as any)
-    }
-    const ask = findPending(st, 'pangtong_sp_songsang')
-    check('送丧：其他角色死亡时挂出询问（前置条件成立）', !!ask, queue(st))
-    if (ask) {
-        st.pendingResponseQueue = [ask]
-        handleRespond(st, HUMAN_PLAYER_ID, { action: 'decline' } as any)
-        check('送丧：点「不发动」→ 体力与上限不变、不消耗限定技、不获展骥',
-            pt.maxHp === maxBefore && pt.hp === hpBefore
-            && !pt.usedLimitedSkills.includes('pangtong_sp_songsang')
-            && !(pt.acquiredSkills ?? []).includes('pangtong_sp_zhanji'),
-            `hp ${hpBefore}→${pt.hp} | maxHp ${maxBefore}→${pt.maxHp} | limited ${pt.usedLimitedSkills.join(',')} | acquired ${(pt.acquiredSkills ?? []).join(',')}`)
     }
 }
 

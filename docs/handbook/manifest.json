@@ -1,16 +1,16 @@
 {
   "schema": 4,
   "fileNaming": "member-ids-v1",
-  "generatedAt": "2026-12-27T16:34:04.624Z",
+  "generatedAt": "2026-12-28T17:10:47.345Z",
   "generator": "client/scripts/gen-general-handbook.mjs",
   "inventory": {
-    "totalGenerals": 581,
-    "brawlGenerals": 527,
-    "totalSkills": 1199,
-    "uniqueSkillIds": 1173,
-    "uniqueSkillBases": 1099,
-    "totalGroups": 526,
-    "generatedGroups": 525,
+    "totalGenerals": 584,
+    "brawlGenerals": 530,
+    "totalSkills": 1205,
+    "uniqueSkillIds": 1179,
+    "uniqueSkillBases": 1106,
+    "totalGroups": 530,
+    "generatedGroups": 529,
     "generatedCommonDocs": 23,
     "pilotIds": [
       "guojia",
@@ -258,18 +258,20 @@
       ],
       "skillIds": [
         "caiwenji_sp_chenqing",
-        "caiwenji_sp_moshi"
+        "caiwenji_sp_moshi",
+        "caiwenji_sp_linglong"
       ],
       "skillBaseIds": [
         "caiwenji_sp_chenqing",
-        "caiwenji_sp_moshi"
+        "caiwenji_sp_moshi",
+        "caiwenji_sp_linglong"
       ],
-      "reviewScore": 9,
+      "reviewScore": 13,
       "reviewReasons": [
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7756c28067ea1fa627e84b3f975c2f2b96fd512f799c7c8cca405266d47e07fd",
+      "sourceHash": "1ac64271a58d3ba439c83934d26f1bb109b7e9ca4786cba1a46cba1a5844ce4d",
       "markdown": "generals/caiwenji_sp.md",
       "data": "data/caiwenji_sp.json"
     },
@@ -693,13 +695,12 @@
         "caoren_weikui",
         "caoren_lizhan"
       ],
-      "reviewScore": 11,
+      "reviewScore": 9,
       "reviewReasons": [
-        "变体（SP）",
-        "长文本技能：伪溃"
+        "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "61c8b38b5f7ba680ff8b9016a5d1004f67c02907d8994f6c95930dbb1cd89aa3",
+      "sourceHash": "ba9766489eee35bcc9d26fe10102ce081f955a241960fe7ae98eed5e8829aebd",
       "markdown": "generals/caoren_sp.md",
       "data": "data/caoren_sp.json"
     },
@@ -1490,7 +1491,7 @@
       "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "c161a614b81ca986a86fb97594969a6dcae8e8f677bab7c69888b6f53693fd2b",
+      "sourceHash": "60e491d42c7759949096955659fcd9f300361444455df4ad9acbb1cccf4d600d",
       "markdown": "generals/chenlin.md",
       "data": "data/chenlin.json"
     },
@@ -3968,24 +3969,49 @@
     },
     {
       "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
+      "name": "黄盖",
       "primaryId": "huanggai",
       "family": "黄盖",
       "memberIds": [
-        "huanggai",
-        "huanggai_jie"
+        "huanggai"
       ],
-      "fileStem": "huanggai&huanggai_jie",
-      "archetype": "牌差 / 爆发式牌差；菜刀 / 多刀",
+      "fileStem": "huanggai",
+      "archetype": "牌差 / 爆发式牌差",
       "pools": [
         "classic2013",
         "balance",
-        "balance_ext",
+        "balance_ext"
+      ],
+      "skillIds": [
+        "huanggai_jiangji"
+      ],
+      "skillBaseIds": [
+        "huanggai_jiangji"
+      ],
+      "reviewScore": 7,
+      "reviewReasons": [
+        "无 AI 引用：将计"
+      ],
+      "reviewStatus": "auto-draft",
+      "sourceHash": "eed3fa4875046e194ceeee2eee15f5af2f173b84ee2422d3f91c20024f35c9b3",
+      "markdown": "generals/huanggai.md",
+      "data": "data/huanggai.json"
+    },
+    {
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "primaryId": "huanggai_jie",
+      "family": "黄盖",
+      "memberIds": [
+        "huanggai_jie"
+      ],
+      "fileStem": "huanggai_jie",
+      "archetype": "菜刀 / 多刀",
+      "pools": [
         "brawl"
       ],
       "skillIds": [
         "huanggai_jie_kurou",
-        "huanggai_kurou",
         "huanggai_zhaxiang"
       ],
       "skillBaseIds": [
@@ -3997,9 +4023,9 @@
         "变体（界）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "e33320da13d5078c8c54c4013b4560f1420b0eb93d9c90bd0078756a0ba6314d",
-      "markdown": "generals/huanggai&huanggai_jie.md",
-      "data": "data/huanggai&huanggai_jie.json"
+      "sourceHash": "a6b9c8f9ad644dcb76859dec5a1f19958e907a4210e1c2595df981b78e882a6d",
+      "markdown": "generals/huanggai_jie.md",
+      "data": "data/huanggai_jie.json"
     },
     {
       "id": "huangquan",
@@ -7894,12 +7920,12 @@
         "pangtong_sp_guolun",
         "pangtong_sp_songsang"
       ],
-      "reviewScore": 11,
+      "reviewScore": 9,
       "reviewReasons": [
         "变体（SP）"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1068f1921bfdbbb46633c3876c5eb68740f4da7e264acf1eea99533655dd74fe",
+      "sourceHash": "7e3f47209dd22b64d952d9b1746a6e72a635c75cb2ddf128c8b135243f9ebd91",
       "markdown": "generals/pangtong_sp.md",
       "data": "data/pangtong_sp.json"
     },
@@ -8428,7 +8454,7 @@
         "长文本技能：集军"
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "58b8a6efd0d7debffc7d5d7eb822bef96d74ca121eaaea54d18eede58491f12d",
+      "sourceHash": "621db2c51e03a0645677d3f191f3ad7e3c67d3c32b99feb528fd3911e6d9cd2b",
       "markdown": "generals/shu_zhangliang.md",
       "data": "data/shu_zhangliang.json"
     },
@@ -9264,10 +9290,10 @@
         "sunshao_bizheng",
         "sunshao_yidian"
       ],
-      "reviewScore": 4,
+      "reviewScore": 6,
       "reviewReasons": [],
       "reviewStatus": "auto-draft",
-      "sourceHash": "36310d7c189b872651705a09419bddbd29cfd7980ac4ab7ebd72a970b67a38a2",
+      "sourceHash": "076a12325865097353ed0782c00e9d24bb04a35bffdcddd1e436df020fb2b4ff",
       "markdown": "generals/sunshao.md",
       "data": "data/sunshao.json"
     },
@@ -9362,6 +9388,35 @@
       "sourceHash": "971477768cbdf02aa349cfa70f4ca13e7626e5a2b15477fb85837ec6c3390355",
       "markdown": "generals/sunziliufang.md",
       "data": "data/sunziliufang.json"
+    },
+    {
+      "id": "tadun",
+      "name": "蹋顿",
+      "primaryId": "tadun",
+      "family": "蹋顿",
+      "memberIds": [
+        "tadun"
+      ],
+      "fileStem": "tadun",
+      "archetype": "菜刀 / 多刀",
+      "pools": [
+        "brawl"
+      ],
+      "skillIds": [
+        "tadun_luanzhan"
+      ],
+      "skillBaseIds": [
+        "tadun_luanzhan"
+      ],
+      "reviewScore": 7,
+      "reviewReasons": [
+        "无检查引用：乱战",
+        "长文本技能：乱战"
+      ],
+      "reviewStatus": "auto-draft",
+      "sourceHash": "18dcb8792a9845c7de198e5d902a55f4908f5e2bd9c7a1ae0851ac2fbf3c80f0",
+      "markdown": "generals/tadun.md",
+      "data": "data/tadun.json"
     },
     {
       "id": "taishici_jie",
@@ -12231,6 +12286,36 @@
       "data": "data/xuyou_sp.json"
     },
     {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "primaryId": "yanbaihu",
+      "family": "严白虎",
+      "memberIds": [
+        "yanbaihu"
+      ],
+      "fileStem": "yanbaihu",
+      "archetype": "菜刀 / 多刀",
+      "pools": [
+        "brawl"
+      ],
+      "skillIds": [
+        "yanbaihu_zhidao",
+        "yanbaihu_jili"
+      ],
+      "skillBaseIds": [
+        "yanbaihu_zhidao",
+        "yanbaihu_jili"
+      ],
+      "reviewScore": 7,
+      "reviewReasons": [
+        "无检查引用：寄篱"
+      ],
+      "reviewStatus": "auto-draft",
+      "sourceHash": "e0681dd4a5e71648a5a59d4b920e81c2d5aa527318ab237dd6791ee5a564d724",
+      "markdown": "generals/yanbaihu.md",
+      "data": "data/yanbaihu.json"
+    },
+    {
       "id": "yanfuren",
       "name": "严夫人",
       "primaryId": "yanfuren",
@@ -12564,6 +12649,34 @@
       "sourceHash": "910aa89de39653fa48fa98f225ae67bf38f1a0fe21be8289bad1e1d531b81ea7",
       "markdown": "generals/yangwan_mou.md",
       "data": "data/yangwan_mou.json"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "primaryId": "yangxiu",
+      "family": "杨修",
+      "memberIds": [
+        "yangxiu"
+      ],
+      "fileStem": "yangxiu",
+      "archetype": "辅助 / 控制",
+      "pools": [
+        "brawl"
+      ],
+      "skillIds": [
+        "yangxiu_danlao",
+        "yangxiu_jilei"
+      ],
+      "skillBaseIds": [
+        "yangxiu_danlao",
+        "yangxiu_jilei"
+      ],
+      "reviewScore": 4,
+      "reviewReasons": [],
+      "reviewStatus": "auto-draft",
+      "sourceHash": "7cbe5852c6a066af876197429bc3f9b49a70801d864a8571130f5cc1db7dea32",
+      "markdown": "generals/yangxiu.md",
+      "data": "data/yangxiu.json"
     },
     {
       "id": "yangxiu_zu",
@@ -16134,6 +16247,11 @@
           "file": "caifuren&caifuren_jie"
         },
         {
+          "id": "caiwenji_sp",
+          "name": "SP蔡文姬",
+          "file": "caiwenji_sp"
+        },
+        {
           "id": "caoang",
           "name": "曹昂",
           "file": "caoang"
@@ -16252,6 +16370,11 @@
           "id": "heyan",
           "name": "何晏",
           "file": "heyan"
+        },
+        {
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan_mou",
@@ -16655,7 +16778,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ba6daed52062a1b98cd411f1174040ffb6f9b56e4def3d890e17f6e397f89558",
+      "sourceHash": "5197cf41cfd49bdd1d28fdfc5ec18f799d6c9eb1a7f8f382d72f28ed07cea5ca",
       "markdown": "common/card-giving.md",
       "data": "data/common/card-giving.json"
     },
@@ -17205,9 +17328,9 @@
           "file": "huangfusong"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan",
@@ -18350,6 +18473,11 @@
           "file": "yangwan_mou"
         },
         {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
+        },
+        {
           "id": "yangxiu_zu",
           "name": "族杨修",
           "file": "yangxiu_zu"
@@ -18816,7 +18944,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "16d1c3bd63d4ce2dedf2c2e9b8b9813b835c71c250ab9c369db0a2d5e60426d2",
+      "sourceHash": "a2500b2a7f36ffbf8c8eadf7192e65248edc615d483e6de95ccc48f03f9069bf",
       "markdown": "common/card-draw.md",
       "data": "data/common/card-draw.json"
     },
@@ -19211,9 +19339,9 @@
           "file": "huangfusong"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan",
@@ -19716,6 +19844,11 @@
           "file": "sunyi"
         },
         {
+          "id": "tadun",
+          "name": "蹋顿",
+          "file": "tadun"
+        },
+        {
           "id": "taishici_sp",
           "name": "SP太史慈",
           "file": "taishici_sp"
@@ -20011,6 +20144,11 @@
           "file": "xuyou_sp"
         },
         {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
+        },
+        {
           "id": "yanfuren_sp",
           "name": "SP严夫人",
           "file": "yanfuren_sp"
@@ -20044,6 +20182,11 @@
           "id": "yangwan_mou",
           "name": "谋杨婉",
           "file": "yangwan_mou"
+        },
+        {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
         },
         {
           "id": "yangyan",
@@ -20437,7 +20580,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "2a60c3c3971928d206266f08f7825c12e7e567ce2071477d4505d35e93be1b23",
+      "sourceHash": "1a545d2fce6c884b0f2cae48c064b8df3f36132b58b324123e4351fdf0c59ffe",
       "markdown": "common/direct-damage.md",
       "data": "data/common/direct-damage.json"
     },
@@ -20857,9 +21000,9 @@
           "file": "huangfusong"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan_mou",
@@ -21442,6 +21585,11 @@
           "file": "sunxiu_jie"
         },
         {
+          "id": "tadun",
+          "name": "蹋顿",
+          "file": "tadun"
+        },
+        {
           "id": "taishici_jie",
           "name": "界太史慈",
           "file": "taishici_jie"
@@ -21732,6 +21880,11 @@
           "file": "xuyou_sp"
         },
         {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
+        },
+        {
           "id": "yanfuren",
           "name": "严夫人",
           "file": "yanfuren"
@@ -21755,6 +21908,11 @@
           "id": "yangwan_mou",
           "name": "谋杨婉",
           "file": "yangwan_mou"
+        },
+        {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
         },
         {
           "id": "yangxiu_zu",
@@ -22148,7 +22306,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "dac47458f2e3c3e7273814a8f13c5531324ab05b43d88609184b3b29b38a4c85",
+      "sourceHash": "62e2eb686a699d941fc097067e3d250125546d0c765ad36ea85ba5039aed98f6",
       "markdown": "common/focus-fire.md",
       "data": "data/common/focus-fire.json"
     },
@@ -22528,9 +22686,9 @@
           "file": "huaman"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangyueying",
@@ -23459,7 +23617,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "6ed78ba72df89ed7dd5f505476af3ad68c5e407e97d3946a8526460b1c19841a",
+      "sourceHash": "d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd",
       "markdown": "common/retain-defense.md",
       "data": "data/common/retain-defense.json"
     },
@@ -23932,11 +24090,6 @@
           "id": "huangchengyan",
           "name": "黄承彦",
           "file": "huangchengyan"
-        },
-        {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
         },
         {
           "id": "huangyueying",
@@ -24444,11 +24597,6 @@
           "file": "sunshangxiang_xing"
         },
         {
-          "id": "sunshao",
-          "name": "孙邵",
-          "file": "sunshao"
-        },
-        {
           "id": "sunxiu_jie",
           "name": "界孙休",
           "file": "sunxiu_jie"
@@ -24762,6 +24910,11 @@
           "id": "yangwan_mou",
           "name": "谋杨婉",
           "file": "yangwan_mou"
+        },
+        {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
         },
         {
           "id": "yangxiu_zu",
@@ -25120,7 +25273,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9409d3ea60b9fc326b7733e2a4634e31a0e15b511ad6673fccfa519f1726a045",
+      "sourceHash": "30b9e36ff9812d04f7649c6f646c3fa5e706a5388ac45df8141a7bf842956e1c",
       "markdown": "common/control-disrupt.md",
       "data": "data/common/control-disrupt.json"
     },
@@ -25316,8 +25469,8 @@
         },
         {
           "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "name": "黄盖",
+          "file": "huanggai"
         },
         {
           "id": "huangyueying",
@@ -26071,7 +26224,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "34584577334c15dc639147c80285b823aab10212af3380abd90bfdb6ecacbead",
+      "sourceHash": "fee2c8cf6f5a99fe1cb56f77210e5a071d9c5533aab1b2752f48ee67ec038e7d",
       "markdown": "common/card-economy.md",
       "data": "data/common/card-economy.json"
     },
@@ -26401,9 +26554,9 @@
           "file": "huaman"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangzhong_jie",
@@ -26806,6 +26959,11 @@
           "file": "sunxiu_jie"
         },
         {
+          "id": "tadun",
+          "name": "蹋顿",
+          "file": "tadun"
+        },
+        {
           "id": "taishici_jie",
           "name": "界太史慈",
           "file": "taishici_jie"
@@ -27001,6 +27159,11 @@
           "file": "xuyou_sp"
         },
         {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
+        },
+        {
           "id": "yanfuren",
           "name": "严夫人",
           "file": "yanfuren"
@@ -27024,6 +27187,11 @@
           "id": "yangwan_mou",
           "name": "谋杨婉",
           "file": "yangwan_mou"
+        },
+        {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
         },
         {
           "id": "yangxiu_zu",
@@ -27267,7 +27435,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "110fc06f1e9a4a57f97d36c4574b1e3b5f159a947dd5b9732acdd42525bed1ff",
+      "sourceHash": "a991f3320724e301426eff3680c9c9bcf7290b89e92bc5a05b55967e18596f8b",
       "markdown": "common/slash-hit.md",
       "data": "data/common/slash-hit.json"
     },
@@ -27357,9 +27525,9 @@
           "file": "guanyu_sp"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huatuo_sp",
@@ -27472,6 +27640,11 @@
           "file": "sunquan_zhi"
         },
         {
+          "id": "tadun",
+          "name": "蹋顿",
+          "file": "tadun"
+        },
+        {
           "id": "taishici_jie",
           "name": "界太史慈",
           "file": "taishici_jie"
@@ -27530,6 +27703,11 @@
           "id": "xuyou_sp",
           "name": "SP许攸",
           "file": "xuyou_sp"
+        },
+        {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
         },
         {
           "id": "yanfuren",
@@ -27618,7 +27796,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7f293d483a8c302e1683ec66103e750452a2903472025728e1f89b78c49724b5",
+      "sourceHash": "387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608",
       "markdown": "common/multi-slash.md",
       "data": "data/common/multi-slash.json"
     },
@@ -28073,6 +28251,11 @@
           "file": "sunshao"
         },
         {
+          "id": "tadun",
+          "name": "蹋顿",
+          "file": "tadun"
+        },
+        {
           "id": "tianchou",
           "name": "田畴",
           "file": "tianchou"
@@ -28258,6 +28441,11 @@
           "file": "xuyou_sp"
         },
         {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
+        },
+        {
           "id": "yanfuren_sp",
           "name": "SP严夫人",
           "file": "yanfuren_sp"
@@ -28271,6 +28459,11 @@
           "id": "yangfeng_mou",
           "name": "谋杨奉",
           "file": "yangfeng_mou"
+        },
+        {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
         },
         {
           "id": "yangyi",
@@ -28449,7 +28642,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "69f6bd90f2a7b6467070a394882d688a85bacfffa8ab85cbc2718b80ee0c80c7",
+      "sourceHash": "81957776599d29e339e7947de81651a755b3683c7b9f2bfb81c14e1362c7d1a8",
       "markdown": "common/trick-usage.md",
       "data": "data/common/trick-usage.json"
     },
@@ -28502,11 +28695,6 @@
           "id": "caoren_mou",
           "name": "谋曹仁",
           "file": "caoren_mou"
-        },
-        {
-          "id": "caoren_sp",
-          "name": "SP曹仁",
-          "file": "caoren_sp"
         },
         {
           "id": "caoxing",
@@ -28679,9 +28867,9 @@
           "file": "huaman"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangyueying",
@@ -28999,6 +29187,11 @@
           "file": "sunshangxiang_xing"
         },
         {
+          "id": "sunshao",
+          "name": "孙邵",
+          "file": "sunshao"
+        },
+        {
           "id": "sunxiu_jie",
           "name": "界孙休",
           "file": "sunxiu_jie"
@@ -29167,6 +29360,11 @@
           "id": "xuyou_sp",
           "name": "SP许攸",
           "file": "xuyou_sp"
+        },
+        {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
         },
         {
           "id": "yanfuren",
@@ -29400,7 +29598,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd",
+      "sourceHash": "60ddf45f7f45577e3e92dd42a48520eda03dde159f5f9f808b48e4bdada0ef0b",
       "markdown": "common/equipment-range.md",
       "data": "data/common/equipment-range.json"
     },
@@ -29901,6 +30099,11 @@
           "file": "hejin"
         },
         {
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
+        },
+        {
           "id": "huanjie",
           "name": "桓阶",
           "file": "huanjie"
@@ -30179,11 +30382,6 @@
           "id": "sunshangxiang_sp",
           "name": "SP孙尚香",
           "file": "sunshangxiang_sp"
-        },
-        {
-          "id": "sunshao",
-          "name": "孙邵",
-          "file": "sunshao"
         },
         {
           "id": "sunxiu_jie",
@@ -30612,7 +30810,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "9a904a0b85189d71ae8bbc90c82c9b142208bf69cbb77102637af1162396e8e6",
+      "sourceHash": "ef4195fceaf7cf42c22d3eb8f939bdcb91747f798e8cb20a5b8a0e058e42eae6",
       "markdown": "common/healing-survival.md",
       "data": "data/common/healing-survival.json"
     },
@@ -30625,6 +30823,11 @@
           "id": "bianyue",
           "name": "卞玥",
           "file": "bianyue"
+        },
+        {
+          "id": "caiwenji_sp",
+          "name": "SP蔡文姬",
+          "file": "caiwenji_sp"
         },
         {
           "id": "cangci",
@@ -31217,11 +31420,6 @@
           "file": "sunshangxiang_xing"
         },
         {
-          "id": "sunshao",
-          "name": "孙邵",
-          "file": "sunshao"
-        },
-        {
           "id": "sunxiu_jie",
           "name": "界孙休",
           "file": "sunxiu_jie"
@@ -31477,6 +31675,11 @@
           "file": "yangwan"
         },
         {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
+        },
+        {
           "id": "yangxiu_zu",
           "name": "族杨修",
           "file": "yangxiu_zu"
@@ -31723,7 +31926,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "ed5a15f55efc4cfcedd07cb659e3246467d9f601894c16697d26a544e079bdf5",
+      "sourceHash": "2549cb116f73db73746413d746e7174a1c793db6f8302a675e72219644ae7a6a",
       "markdown": "common/hand-management.md",
       "data": "data/common/hand-management.json"
     },
@@ -31993,9 +32196,9 @@
           "file": "huangfusong"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangyueying_mou",
@@ -32228,11 +32431,6 @@
           "file": "panghong"
         },
         {
-          "id": "pangtong_sp",
-          "name": "SP庞统",
-          "file": "pangtong_sp"
-        },
-        {
           "id": "panjun",
           "name": "潘濬",
           "file": "panjun"
@@ -32326,6 +32524,11 @@
           "id": "sunyi",
           "name": "孙翊",
           "file": "sunyi"
+        },
+        {
+          "id": "tadun",
+          "name": "蹋顿",
+          "file": "tadun"
         },
         {
           "id": "taishici_sp",
@@ -32573,6 +32776,11 @@
           "file": "yanghuiyu"
         },
         {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
+        },
+        {
           "id": "yangyi",
           "name": "杨仪",
           "file": "yangyi"
@@ -32804,7 +33012,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "4922620e02c18394b98867fb4cd94b9423f854162ebb87474add2131b46411b2",
+      "sourceHash": "9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007",
       "markdown": "common/hurt-gain.md",
       "data": "data/common/hurt-gain.json"
     },
@@ -33780,11 +33988,6 @@
           "file": "caoren_mou"
         },
         {
-          "id": "caoren_sp",
-          "name": "SP曹仁",
-          "file": "caoren_sp"
-        },
-        {
           "id": "caozhen",
           "name": "曹真",
           "file": "caozhen"
@@ -33950,9 +34153,9 @@
           "file": "huaman"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan_mou",
@@ -34275,6 +34478,11 @@
           "file": "yangwan"
         },
         {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
+        },
+        {
           "id": "yangxiu_zu",
           "name": "族杨修",
           "file": "yangxiu_zu"
@@ -34461,7 +34669,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "7d9be2835d3fb52f0577f12a69c05120e1f7fa5864e523bf93dbec3e7dfab6b1",
+      "sourceHash": "395126715962cab8ec920fea20f59806f85ea586ad2653eab92f7c3c3c6ee883",
       "markdown": "common/response-negate.md",
       "data": "data/common/response-negate.json"
     },
@@ -35014,6 +35222,11 @@
           "id": "huangfusong",
           "name": "皇甫嵩",
           "file": "huangfusong"
+        },
+        {
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan",
@@ -35741,6 +35954,11 @@
           "file": "sunziliufang"
         },
         {
+          "id": "tadun",
+          "name": "蹋顿",
+          "file": "tadun"
+        },
+        {
           "id": "taishici_jie",
           "name": "界太史慈",
           "file": "taishici_jie"
@@ -36136,6 +36354,11 @@
           "file": "xuyou_sp"
         },
         {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
+        },
+        {
           "id": "yanfuren",
           "name": "严夫人",
           "file": "yanfuren"
@@ -36189,6 +36412,11 @@
           "id": "yangwan_mou",
           "name": "谋杨婉",
           "file": "yangwan_mou"
+        },
+        {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
         },
         {
           "id": "yangxiu_zu",
@@ -36677,7 +36905,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c",
+      "sourceHash": "42c8878a3b74346ade560722e29d4ff0126d79cea25acc52a02924b5790b462c",
       "markdown": "common/team-targeting.md",
       "data": "data/common/team-targeting.json"
     },
@@ -37267,9 +37495,9 @@
           "file": "huangfusong"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan",
@@ -38497,6 +38725,11 @@
           "file": "xuyou_sp"
         },
         {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
+        },
+        {
           "id": "yanfuren",
           "name": "严夫人",
           "file": "yanfuren"
@@ -39083,7 +39316,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "0a018d8fabec4aaf2e2d9aa97e90f5af5a9b8da41a549d7639a117022f6b432a",
+      "sourceHash": "5187373e22bb8d4d33551837e3e8d658d343c3b8ae290adca2786d20ffabbccc",
       "markdown": "common/action-ordering.md",
       "data": "data/common/action-ordering.json"
     },
@@ -39623,9 +39856,9 @@
           "file": "huangfusong"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan",
@@ -40308,11 +40541,6 @@
           "file": "sunshangxiang_sp"
         },
         {
-          "id": "sunshao",
-          "name": "孙邵",
-          "file": "sunshao"
-        },
-        {
           "id": "sunxiu_jie",
           "name": "界孙休",
           "file": "sunxiu_jie"
@@ -40321,6 +40549,11 @@
           "id": "sunyi",
           "name": "孙翊",
           "file": "sunyi"
+        },
+        {
+          "id": "tadun",
+          "name": "蹋顿",
+          "file": "tadun"
         },
         {
           "id": "taishici_jie",
@@ -40683,6 +40916,11 @@
           "file": "xuyou_sp"
         },
         {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
+        },
+        {
           "id": "yanfuren",
           "name": "严夫人",
           "file": "yanfuren"
@@ -40726,6 +40964,11 @@
           "id": "yangwan_mou",
           "name": "谋杨婉",
           "file": "yangwan_mou"
+        },
+        {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
         },
         {
           "id": "yangyan",
@@ -41214,7 +41457,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "bee44ab491a691ff0e5999468dc5be11918eef1fbeaed2a97b7af5aa5b5d7599",
+      "sourceHash": "dec1c8ce5682819707c0ced2d603e802079b841a9e158758dd575d5a4feb6ca6",
       "markdown": "common/endgame-lethal.md",
       "data": "data/common/endgame-lethal.json"
     },
@@ -41820,8 +42063,13 @@
         },
         {
           "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "name": "黄盖",
+          "file": "huanggai"
+        },
+        {
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan",
@@ -43029,6 +43277,11 @@
           "file": "xuyou_sp"
         },
         {
+          "id": "yanbaihu",
+          "name": "严白虎",
+          "file": "yanbaihu"
+        },
+        {
           "id": "yanfuren_sp",
           "name": "SP严夫人",
           "file": "yanfuren_sp"
@@ -43077,6 +43330,11 @@
           "id": "yangwan_mou",
           "name": "谋杨婉",
           "file": "yangwan_mou"
+        },
+        {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
         },
         {
           "id": "yangxiu_zu",
@@ -43610,7 +43868,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "8faae41cf95cf12863835d0cf8018f7896913978f1e42f40d06caf391722cde6",
+      "sourceHash": "36070878ab477a66b9bd3fb2dce828d055b891f838a9d038362f2014e3ddd900",
       "markdown": "common/burst-tempo.md",
       "data": "data/common/burst-tempo.json"
     },
@@ -44341,9 +44599,9 @@
           "file": "huangfusong"
         },
         {
-          "id": "huanggai",
-          "name": "黄盖 / 界黄盖",
-          "file": "huanggai&huanggai_jie"
+          "id": "huanggai_jie",
+          "name": "界黄盖",
+          "file": "huanggai_jie"
         },
         {
           "id": "huangquan",
@@ -45516,6 +45774,11 @@
           "file": "yangwan_mou"
         },
         {
+          "id": "yangxiu",
+          "name": "杨修",
+          "file": "yangxiu"
+        },
+        {
           "id": "yangxiu_zu",
           "name": "族杨修",
           "file": "yangxiu_zu"
@@ -45997,7 +46260,7 @@
         }
       ],
       "reviewStatus": "auto-draft",
-      "sourceHash": "1866cbbd0268becc3a7c65f6f2be63e3e19786f1b3c7da1326dcbe61f78ff828",
+      "sourceHash": "79150a1feec69e2850387d24a1a476169560b499f5bb63b3ed76530f19d85a37",
       "markdown": "common/skill-activation.md",
       "data": "data/common/skill-activation.json"
     }

@@ -294,6 +294,8 @@ export interface Card {
     stab?: boolean
     /** 佐军：不计入手牌上限，且不能使用或打出 */
     zuojunTagged?: boolean
+    /** 赂存（谋张让）：被置为“赂”的手牌，回合结束时随机移去 */
+    zhangrangMouLucunTag?: boolean
     /** 暮往：本回合收回的牌，下一次失去时须弃一张牌 */
     muwangTagged?: boolean
     /**
@@ -395,6 +397,12 @@ export interface Card {
     pangtongMouMark?: 'yang' | 'yin'
     /** 宏策（谋庞统）：这些牌不计入手牌上限 */
     pangtongMouNoHandLimit?: boolean
+    /** 宜室（夏侯徽）：以此法摸到的黑色牌，本回合无距离和次数限制 */
+    xiahouhuiYishiFreeTurn?: number
+    /** 无距离限制（牌面临时标记） */
+    noRange?: boolean
+    /** 不计入使用次数限制（牌面临时标记） */
+    noAttackLimit?: boolean
     /** 虚拟牌消耗的实体牌 id（族荀攸【奇策】全部手牌转化后供【蹈节】回收） */
     linkedCardIds?: string[]
 }

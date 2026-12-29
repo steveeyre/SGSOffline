@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4922620e02c18394b98867fb4cd94b9423f854162ebb87474add2131b46411b2",
+  "sourceHash": "9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007",
   "id": "hurt-gain",
   "title": "卖血与受伤收益",
   "summary": "卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。",
@@ -278,9 +278,9 @@
       "file": "huangfusong"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangyueying_mou",
@@ -513,11 +513,6 @@
       "file": "panghong"
     },
     {
-      "id": "pangtong_sp",
-      "name": "SP庞统",
-      "file": "pangtong_sp"
-    },
-    {
       "id": "panjun",
       "name": "潘濬",
       "file": "panjun"
@@ -611,6 +606,11 @@
       "id": "sunyi",
       "name": "孙翊",
       "file": "sunyi"
+    },
+    {
+      "id": "tadun",
+      "name": "蹋顿",
+      "file": "tadun"
     },
     {
       "id": "taishici_sp",
@@ -856,6 +856,11 @@
       "id": "yanghuiyu",
       "name": "羊徽瑜",
       "file": "yanghuiyu"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
     },
     {
       "id": "yangyi",
@@ -1141,7 +1146,7 @@
     "huaman",
     "huangchengyan",
     "huangfusong",
-    "huanggai",
+    "huanggai_jie",
     "huangyueying_mou",
     "huangzhong_shan",
     "huangzu",
@@ -1188,7 +1193,6 @@
     "manchong_jie",
     "mifang",
     "panghong",
-    "pangtong_sp",
     "panjun",
     "qinlang",
     "qinlang_sp",
@@ -1208,6 +1212,7 @@
     "sunshangxiang_sp",
     "sunxiu_jie",
     "sunyi",
+    "tadun",
     "taishici_sp",
     "tianfeng_shi",
     "wangai",
@@ -1257,6 +1262,7 @@
     "yangbiao_zu",
     "yangfeng_mou",
     "yanghuiyu",
+    "yangxiu",
     "yangyi",
     "yanrou",
     "yuanshu_mou",

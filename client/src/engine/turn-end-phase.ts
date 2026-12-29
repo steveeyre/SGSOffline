@@ -6,7 +6,7 @@
  * （chainGeneral / clearEquipSlot / pushReplacedEquip）走具体子模块。
  */
 import { discardWenjiCardsAtTurnEnd } from './game-actions/liuqi-sp-skills'
-import { maybeZhangrenChuanxinEnd } from './game-actions/zhangren-caofang-skills'
+import { maybeZhangrenChuanxinEnd, maybeCaofangWeizhuiEndPhase } from './game-actions/zhangren-caofang-skills'
 import { maybeZhangliangFangtongEnd } from './game-actions/zhangliang-skills'
 import { maybeSimazhaoXiezhengEnd, returnWeisiExiledAtTurnEnd } from './game-actions/simazhao-skills'
 import {
@@ -15,6 +15,8 @@ import {
     CardCategory,
     CardSuit,
     EquipSlot,
+    EQUIP_SLOT_ORDER,
+    EquipmentCardName,
     GameState,
     GeneralInstance,
     ResponseType,
@@ -62,7 +64,6 @@ export interface TurnEndPhaseDeps {
     triggerJieliEnd: (state: GameState, ...args: any[]) => any
     triggerKuanshi: (state: GameState, ...args: any[]) => any
     triggerLizhan: (state: GameState, ...args: any[]) => any
-    triggerMoshi: (state: GameState, ...args: any[]) => any
     triggerNishou: (state: GameState, ...args: any[]) => any
     triggerPitian: (state: GameState, ...args: any[]) => any
     triggerQiluan: (state: GameState, ...args: any[]) => any
@@ -81,7 +82,6 @@ let triggerGoude: TurnEndPhaseDeps['triggerGoude']
 let triggerJieliEnd: TurnEndPhaseDeps['triggerJieliEnd']
 let triggerKuanshi: TurnEndPhaseDeps['triggerKuanshi']
 let triggerLizhan: TurnEndPhaseDeps['triggerLizhan']
-let triggerMoshi: TurnEndPhaseDeps['triggerMoshi']
 let triggerNishou: TurnEndPhaseDeps['triggerNishou']
 let triggerPitian: TurnEndPhaseDeps['triggerPitian']
 let triggerQiluan: TurnEndPhaseDeps['triggerQiluan']
@@ -100,7 +100,6 @@ export function initTurnEndPhase(deps: TurnEndPhaseDeps): void {
     triggerJieliEnd = deps.triggerJieliEnd
     triggerKuanshi = deps.triggerKuanshi
     triggerLizhan = deps.triggerLizhan
-    triggerMoshi = deps.triggerMoshi
     triggerNishou = deps.triggerNishou
     triggerPitian = deps.triggerPitian
     triggerQiluan = deps.triggerQiluan
@@ -293,11 +292,16 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     // 结营（神刘备）④：结束阶段，横置一名其他角色，然后已横置的角色各摸一张牌
     if (hasSkillById(general, 'liubei_shen_jieying')) {
         const jyPool = [...aliveOthers].sort((a, b) => {
-            const aEnemy = a.faction !== general.faction ? 1 : 0
-            const bEnemy = b.faction !== general.faction ? 1 : 0
-            return (bEnemy - aEnemy)
-                || (a.chained === b.chained ? 0 : a.chained ? 1 : -1)
-                || b.hand.length - a.hand.length
+            // 攻略口径：优先横置未横置的队友（卖血/屯牌/即将行动），避免把藤甲队友连进传导链；
+            // 敌方只在没有可横置队友时才作为兜底，且不优先给敌方加手牌上限
+            const jyRank = (g: typeof general) => {
+                const ally = g.faction === general.faction
+                const vine = g.equip?.armor?.name === EquipmentCardName.VINE
+                if (ally && !vine) return g.chained ? 1 : 0
+                if (ally && vine) return 3
+                return g.chained ? 4 : 2
+            }
+            return (jyRank(a) - jyRank(b)) || b.hand.length - a.hand.length
         })
         const jyTarget = jyPool[0]
         if (jyTarget) chainGeneral(state, jyTarget, '结营')
@@ -411,17 +415,22 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     }
 
     // ══ 乱斗版扩展（二）结束阶段技能 ══
-    // 崩坏（界董卓）：锁定技，结束阶段选择失去1点体力或减1点体力上限（酒池③可使本回合失效）
-    if (general.alive && !skillBlockedReason(general, 'dongzhuo_banghuai', {
-        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
-    })) {
+    // 崩坏（界董卓 / 诸葛诞觉醒后）：锁定技，结束阶段选择失去1点体力或减1点体力上限（酒池③可使本回合失效）
+    const banghuaiId = hasSkillById(general, 'dongzhuo_banghuai')
+        ? (skillBlockedReason(general, 'dongzhuo_banghuai', {
+            turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
+        }) ? '' : 'dongzhuo_banghuai')
+        : hasSkillById(general, 'zhugedan_benghuai') && !skillBlockedReason(general, 'zhugedan_benghuai', {
+            turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
+        }) ? 'zhugedan_benghuai' : ''
+    if (general.alive && banghuaiId) {
         const lowestHp = Math.min(...state.generals.filter(g => g.alive).map(g => g.hp))
         if (general.hp > lowestHp) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
                 context: {
-                    skillId: 'dongzhuo_banghuai', skillName: '崩坏',
+                    skillId: banghuaiId, skillName: '崩坏',
                     description: '你不是全场体力值最低的角色：选择失去1点体力或减1点体力上限',
                     endPhaseSkill: true,
                     options: [
@@ -520,11 +529,15 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     if (hasSkillById(general, 'jiangwei_mou_ranji') && general.alive
         && !general.usedLimitedSkills.includes('jiangwei_mou_ranji')) {
         const phaseCount = new Set(general.usedCardPhases ?? []).size
+        const canKunfen = phaseCount >= general.hp
+        const canZhaoxiang = phaseCount <= general.hp
         const ranjiOptions = [
-            ...(phaseCount >= general.hp ? [{ action: 'kunfen', label: '获得【困奋】' }] : []),
-            ...(phaseCount <= general.hp ? [{ action: 'zhaoxiang', label: '获得【诈降】' }] : []),
+            ...(canKunfen && canZhaoxiang ? [{ action: 'both', label: '同时获得【困奋】和【诈降】' }] : []),
+            ...(canKunfen ? [{ action: 'kunfen', label: '获得【困奋】' }] : []),
+            ...(canZhaoxiang ? [{ action: 'zhaoxiang', label: '获得【诈降】' }] : []),
+            { action: 'decline', label: '不发动' },
         ]
-        if (ranjiOptions.length > 0) {
+        if (ranjiOptions.some(o => o.action !== 'decline')) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
@@ -591,18 +604,20 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         const zgOwner = state.generals[zgOwnerIdx]
         general.zhenguBy = undefined
         if (zgOwner?.alive) {
+            // 仍由镇骨持有者（郝昭）决定摸牌还是弃牌
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: state.generals.indexOf(general),
+                targetGeneralIndex: zgOwnerIdx,
                 context: {
                     skillId: 'haozhao_zhengu',
                     skillName: '镇骨',
-                    description: `【${getGeneralName(zgOwner)}】的【镇骨】：将手牌摸至或弃置至与其相同`,
+                    description: `【${getGeneralName(zgOwner)}】的【镇骨】：令【${getGeneralName(general)}】将手牌摸至或弃置至与你相同`,
                     options: [
-                        { action: 'draw', label: '将手牌摸至与其相同（至多五张）' },
-                        { action: 'discard', label: '将手牌弃置至与其相同' },
+                        { action: 'draw', label: '令其将手牌摸至与你相同（至多摸至五张）' },
+                        { action: 'discard', label: '令其将手牌弃置至与你相同' },
                     ],
                     haozhao_zhengu_ownerIndex: zgOwnerIdx,
+                    haozhao_zhengu_targetIndex: state.generals.indexOf(general),
                 },
             })
         }
@@ -821,9 +836,22 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         for (const caifuren of state.generals) {
             if (!caifuren.alive || caifuren === general) continue
             if (!hasSkillById(caifuren, 'caifuren_qieting')) continue
-            const hasEquip = Object.values(general.equip).some(Boolean)
+            const equipSlots = EQUIP_SLOT_ORDER.filter((s) => !!general.equip[s])
+            const hasEquip = equipSlots.length > 0
             const qietingOptions: { action: string; label: string }[] = []
-            if (hasEquip) qietingOptions.push({ action: 'equip', label: '将其装备区一张牌置入你的装备区' })
+            if (hasEquip) {
+                // 装备区有多张牌时必须把“哪一张”交给玩家自己选，不能在后端替人选第一件
+                if (equipSlots.length > 1) {
+                    for (const slot of equipSlots) {
+                        qietingOptions.push({
+                            action: `equip:${slot}`,
+                            label: `将其装备区的${cardFullName(general.equip[slot]!)}置入你的装备区`,
+                        })
+                    }
+                } else {
+                    qietingOptions.push({ action: 'equip', label: '将其装备区一张牌置入你的装备区' })
+                }
+            }
             qietingOptions.push({ action: 'draw', label: '摸一张牌' })
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -846,13 +874,35 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         for (const caifuren of state.generals) {
             if (!caifuren.alive || caifuren === general) continue
             if (!hasSkillById(caifuren, 'caifuren_jie_qieting')) continue
-            const hasEquip = Object.values(general.equip).some(Boolean)
+            const equipSlots = EQUIP_SLOT_ORDER.filter((s) => !!general.equip[s])
+            const hasEquip = equipSlots.length > 0
             const noCardsOnOthers = (general.cardsUsedOnOthersThisTurn ?? 0) === 0
             const jqOptions: { action: string; label: string }[] = []
-            if (hasEquip) jqOptions.push({ action: 'equip', label: '将其装备区一张牌置入你的装备区' })
+            if (hasEquip) {
+                // 多张装备逐张列出，保留人工选牌窗口
+                if (equipSlots.length > 1) {
+                    for (const slot of equipSlots) {
+                        jqOptions.push({
+                            action: `equip:${slot}`,
+                            label: `将其装备区的${cardFullName(general.equip[slot]!)}置入你的装备区`,
+                        })
+                    }
+                } else {
+                    jqOptions.push({ action: 'equip', label: '将其装备区一张牌置入你的装备区' })
+                }
+            }
             jqOptions.push({ action: 'draw', label: '摸一张牌' })
             if (hasEquip && noCardsOnOthers) {
-                jqOptions.push({ action: 'both', label: '执行上述两项' })
+                if (equipSlots.length > 1) {
+                    for (const slot of equipSlots) {
+                        jqOptions.push({
+                            action: `both:${slot}`,
+                            label: `将其装备区的${cardFullName(general.equip[slot]!)}置入你的装备区，并摸一张牌`,
+                        })
+                    }
+                } else {
+                    jqOptions.push({ action: 'both', label: '执行上述两项' })
+                }
             }
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -1014,15 +1064,15 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
 
     // 乱斗版扩展（九）：结束阶段技能
     triggerBifa(state, general)
-    triggerMoshi(state, general)
     triggerShefu(state, general)
     triggerQiluan(state, general)
     // 定品（势陈群）：每回合结束时，令本回合失去牌最多的一名角色摸两张牌
     maybeChenqunShiDingpinTurnEnd(state, general)
     // 秘会（SP貂蝉）：每轮结束时把额外回合分摊给一名男性角色
     maybeDiaochanSpMihuiEnd(state, general)
-    // 死志（SP貂蝉）：本回合拼点没赢的次数，在结束阶段折成失去体力
-    maybeDiaochanSpSizhiEnd(state, general)
+    // 死志（SP貂蝉）：本回合拼点没赢的次数，在结束阶段折成失去体力。
+    // 受伤触发可能发生在别人的回合，因此要对全场角色结算，而不是只看当前回合角色。
+    for (const g of state.generals) maybeDiaochanSpSizhiEnd(state, g)
     // 请君（吕伯奢）：每轮结束时令一名其他角色执行一个额外回合
     maybeLvbosheQingjunEnd(state, general)
     // 进趋（界王基）：本回合弃置过伤害牌时，可对弃置过非伤害牌的角色依次使用之
@@ -1144,6 +1194,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     if (maybeSimazhaoXiezhengEnd(state, general)) { /* 已挂起询问 */ }
     // 穿心（张任）：任意角色结束阶段可发动
     if (maybeZhangrenChuanxinEnd(state, general)) { /* 已挂起询问 */ }
+    // 危坠（曹芳）：其他魏势力角色结束阶段可发动
+    if (maybeCaofangWeizhuiEndPhase(state, general)) { /* 已挂起询问 */ }
     // 方统（张梁）：结束阶段
     if (general.alive) maybeZhangliangFangtongEnd(state, general)
     // 屯江（SP刘琦）：回合结束时弃置“问计”牌
@@ -1161,5 +1213,6 @@ function isHandMinOverall(state: GameState, general: GeneralInstance): boolean {
         (g) => !g.alive || g === general || g.hand.length >= general.hand.length,
     )
 }
+
 
 

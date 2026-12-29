@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "61c8b38b5f7ba680ff8b9016a5d1004f67c02907d8994f6c95930dbb1cd89aa3",
+  "sourceHash": "ba9766489eee35bcc9d26fe10102ce081f955a241960fe7ae98eed5e8829aebd",
   "group": {
     "id": "caoren_sp",
     "name": "SP曹仁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b510a8f934d8c578a9712b07715cf148741a59b4bb0c3720f1af7f949d308ace",
+      "sourceHash": "9051fda34a039ceb0b8db66b8d1dc29c4ff908a4f826ade3c2290e111d12e68b",
       "general": {
         "id": "caoren_sp",
         "name": "SP曹仁",
@@ -38,7 +38,7 @@
         {
           "id": "caoren_weikui",
           "name": "伪溃",
-          "description": "出牌阶段限一次，你可以失去1点体力，然后观看一名有手牌的其他角色的手牌。若其手牌中有【闪】，你视为对其使用一张不计入次数限制的【杀】，且你本回合计算与其的距离视为1；若没有【闪】，你弃置其中的一张牌。",
+          "description": "出牌阶段限一次，你可以失去1点体力并选择一名其他角色，你观看其手牌并获得其中一张，然后视为对其使用一张不计入次数限制的【杀】。",
           "type": "active",
           "trigger": "active",
           "commanderOnly": false,
@@ -212,15 +212,6 @@
           "internalized": true
         },
         {
-          "id": "caoren_weikui-discard-cost",
-          "category": "代价",
-          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
-          "skill": "伪溃",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
           "id": "caoren_weikui-lose-hp",
           "category": "代价",
           "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
@@ -239,15 +230,6 @@
           "internalized": true
         },
         {
-          "id": "caoren_weikui-distance",
-          "category": "目标",
-          "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
-          "skill": "伪溃",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
           "id": "caoren_lizhan-turn-end",
           "category": "时机",
           "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
@@ -257,10 +239,9 @@
           "internalized": true
         }
       ],
-      "reviewScore": 11,
+      "reviewScore": 9,
       "reviewReasons": [
-        "变体（SP）",
-        "长文本技能：伪溃"
+        "变体（SP）"
       ],
       "reviewQuestions": [
         "定位：按「控制 / 影响手牌」归类是否符合你的操作口径？",
@@ -290,7 +271,7 @@
           "trigger": "active",
           "commanderOnly": false,
           "descriptions": [
-            "出牌阶段限一次，你可以失去1点体力，然后观看一名有手牌的其他角色的手牌。若其手牌中有【闪】，你视为对其使用一张不计入次数限制的【杀】，且你本回合计算与其的距离视为1；若没有【闪】，你弃置其中的一张牌。"
+            "出牌阶段限一次，你可以失去1点体力并选择一名其他角色，你观看其手牌并获得其中一张，然后视为对其使用一张不计入次数限制的【杀】。"
           ],
           "owners": [
             {
@@ -442,18 +423,6 @@
       ]
     },
     {
-      "id": "caoren_weikui-discard-cost",
-      "category": "代价",
-      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
-      "skill": "伪溃",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "SP曹仁"
-      ]
-    },
-    {
       "id": "caoren_weikui-lose-hp",
       "category": "代价",
       "text": "失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。",
@@ -469,18 +438,6 @@
       "id": "caoren_weikui-convert",
       "category": "结算",
       "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
-      "skill": "伪溃",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "SP曹仁"
-      ]
-    },
-    {
-      "id": "caoren_weikui-distance",
-      "category": "目标",
-      "text": "先确认攻击范围/坐骑距离，再决定是否走位或换目标。",
       "skill": "伪溃",
       "status": "internalized",
       "confidence": "template",
@@ -567,10 +524,8 @@
     "retain-defense",
     "control-disrupt",
     "slash-hit",
-    "equipment-range",
     "hurt-gain",
     "card-conversion",
-    "response-negate",
     "team-targeting",
     "action-ordering",
     "endgame-lethal",
@@ -600,10 +555,9 @@
       ]
     }
   ],
-  "reviewScore": 11,
+  "reviewScore": 9,
   "reviewReasons": [
-    "变体（SP）",
-    "长文本技能：伪溃"
+    "变体（SP）"
   ],
   "review": {
     "status": "auto-draft",

@@ -23,10 +23,12 @@ import { pindianStart } from './pindian'
 import type { MoukuiJingMark } from '../transient-marks'
 import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, isExtraTrickResolution, type DeferredTrickEffect, type TrickEffectExtra } from '../negate'
+import { luanzhanExtraTargetCount, maybeLuanzhanAfterTargetSpecified } from './tadun-skills'
+import { enqueueDanlaoAoePrompt, maybeYanbaihuJiliTrick } from './yangxiu-yanbaihu-skills'
 import { applySlashPreHooks } from '../rule-hooks'
 import { runEquipEnterHooks } from './equip-enter-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, judgeZoneAbolishedSkillLabel, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, judgeZoneAbolishedSkillLabel, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit, huanggaiZhaxiangFreeCard } from './base'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
 import './damage'
@@ -84,7 +86,10 @@ import { maybeWuyiShibianExtraTrick } from './wuyi-skills'
 import { maybeLechenEmpowerExtraTrick } from './lechen-zhanghu-skills'
 import { noteDongzhaoYingjiaTrick } from './dongzhao-skills'
 import { maybeQianxun, maybeQianya, dispatchCardUse, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, getTurnOrderedTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
+import { runCardTargetsExpandedHooks } from './card-used-hooks'
 
+
+import { maybeHanfuWeipoOnTargets } from './xiahouhui-guohuai-hanfu-skills'
 
 export function handleTrickCard(
     state: GameState,
@@ -145,6 +150,10 @@ export function handleTrickCard(
 
     // 延时锦囊
     if (card.trickType === TrickType.DELAYED) {
+        // 闪电默认对自己使用：调用方省略目标时在这里兜底（结算层其他入口也共用）
+        if (card.name === TrickCardName.LIGHTNING && targets.length === 0) {
+            targets = [general]
+        }
         if (targets.length !== 1) return { error: '延时锦囊需要指定一个目标' }
         const target = targets[0]
 
@@ -168,7 +177,8 @@ export function handleTrickCard(
             if (!hasSkill(general, 'huangyueying_qicai') && !limuNoLimit(state, general, [target])
                 && !wenkanNoLimit(state, general, [target])
                 && !xianzhenNoLimit(state, general, [target])
-                && !wukuangMiddleNoLimit(state, general, card)) {
+                && !wukuangMiddleNoLimit(state, general, card)
+                && !huanggaiZhaxiangFreeCard(state, general)) {
                 const rangeInfo = getAttackRange(general, target, state.generals)
                 if (rangeInfo.distance > 1) return { error: '兵粮寸断目标距离太远（需距离1以内）' }
             }
@@ -206,6 +216,14 @@ export function handleTrickCard(
         return { error: `【${getGeneralName(zhichiTarget)}】发动【智迟】，【${cardDisplayName(card)}】对其无效` }
     }
 
+    // 寄篱（严白虎）：红色普通锦囊牌指定距离1的角色为目标时，严白虎也成为此牌的目标
+    const jiliSingleTargetTrick = name === TrickCardName.DISMANTLE || name === TrickCardName.STEAL
+        || name === TrickCardName.DUEL || name === TrickCardName.NEAR_FAR
+        || name === TrickCardName.BINGLIN || name === TrickCardName.CHUYI
+        || name === TrickCardName.SHUIYAN || name === TrickCardName.CHENHUO
+        || name === TrickCardName.TUIXIN || name === TrickCardName.FIRE_ATTACK
+    maybeYanbaihuJiliTrick(state, general, card, targets, { singleTargetChannel: jiliSingleTargetTrick })
+
     // 奋威（界甘宁/甘宁-竞）：令多目标锦囊对任意个目标无效
     let fenweiPending: PendingResponse | undefined
     // 群体锦囊在各自结算里展开目标：南蛮/万箭不含自己，桃园/五谷/以逸待劳含自己
@@ -224,6 +242,11 @@ export function handleTrickCard(
         const aoeTargets = fenweiRecipients.filter(t => t !== general)
         markJianETargets(state, general, card, aoeTargets)
         maybeDanyi(state, general, aoeTargets)
+        runCardTargetsExpandedHooks(state, general, card, fenweiRecipients)
+        // 乱战②（蹋顿）：黑色普通锦囊牌（如【南蛮入侵】）指定目标后同样按实际目标数检查
+        if (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB) {
+            maybeLuanzhanAfterTargetSpecified(state, general, card, fenweiRecipients)
+        }
     }
     // 凌人（曹婴）：使用伤害类锦囊牌指定目标后，猜测其中一名目标的手牌类别
     maybeCaoyingLingrenUse(state, general, card, fenweiRecipients)
@@ -265,7 +288,7 @@ export function handleTrickCard(
         || name === TrickCardName.TUIXIN || name === TrickCardName.FIRE_ATTACK) {
         // 巧说（界简雍）：拼点赢后，单一目标锦囊可以增加一个目标，第二个目标在本牌结算后单独再结算一次
         const qiaoshuoExtra = hasSkill(general, 'jianyong_qiaoshuo') && general.qiaoshuoWin
-            && targets.length === 2 ? targets[1] : undefined
+            && card.trickType === TrickType.INSTANT && targets.length === 2 ? targets[1] : undefined
         // 陷阵（界高顺）：拼点赢后，普通锦囊同样可以额外指定该角色为目标
         const xianzhenTrickExtra = xianzhenExtraTarget(state, general)
         const xianzhenExtra = xianzhenTrickExtra && targets.length === 2 && targets.includes(xianzhenTrickExtra)
@@ -274,11 +297,14 @@ export function handleTrickCard(
         const qirangExtra = card.zhugeguoQirangExtraTarget && targets.length === 2 ? targets[1] : undefined
         // 谮毁（界孙鲁班）：选项2令另一名角色也成为此牌的目标
         const sunlubanExtra = card.sunlubanJieExtraTarget && targets.length === 2 ? targets[1] : undefined
+        // 节应（韩馥）：目标下回合使用仅指定一个目标的普通锦囊牌可多指定一个目标
+        const hanfuExtra = general.hanfuJieyingActiveTurn === state.turnSerial
+            && targets.length === 2 ? targets[1] : undefined
         // 举策 / 倨傲：被强制追加的施放者与原目标并列时，按 BUG 台账额外目标走同一条二次结算通道
         const forcedExtra = typeof card.forcedExtraTargetIndex === 'number' && targets.length > 1
             ? targets.find(t => state.generals.indexOf(t) === card.forcedExtraTargetIndex)
             : undefined
-        const extraTargetGeneral = qiaoshuoExtra ?? xianzhenExtra ?? qirangExtra ?? sunlubanExtra ?? forcedExtra
+        const extraTargetGeneral = qiaoshuoExtra ?? xianzhenExtra ?? qirangExtra ?? sunlubanExtra ?? hanfuExtra ?? forcedExtra
         if (shanyuanEquipMost) {
             const legal = new Set(cardLegalTargets(state, general, card))
             if (!targets.every(t => legal.has(state.generals.indexOf(t)))) {
@@ -291,7 +317,15 @@ export function handleTrickCard(
             ? targets.slice(1, 1 + guowuExtraCount) : []
         const shanyuanExtras = !extraTargetGeneral && guowuExtras.length === 0
             && shanyuanEquipMost && targets.length > 1 ? targets.slice(1) : []
-        if (targets.length !== 1 && !extraTargetGeneral && guowuExtras.length === 0 && shanyuanExtras.length === 0) {
+        // 乱战（蹋顿）：使用黑色普通锦囊牌可额外选择 X 名角色为目标
+        const luanzhanExtraCount = luanzhanExtraTargetCount(general, card)
+        if (luanzhanExtraCount > 0 && targets.length > 1 + luanzhanExtraCount) {
+            return { error: `【乱战】最多额外指定${luanzhanExtraCount}名目标` }
+        }
+        const luanzhanExtras = !extraTargetGeneral && guowuExtras.length === 0 && shanyuanExtras.length === 0
+            && luanzhanExtraCount > 0 && targets.length > 1
+            ? targets.slice(1, 1 + luanzhanExtraCount) : []
+        if (targets.length !== 1 && !extraTargetGeneral && guowuExtras.length === 0 && shanyuanExtras.length === 0 && luanzhanExtras.length === 0) {
             return { error: '需要指定一名目标' }
         }
         if (extraTargetGeneral) {
@@ -301,7 +335,7 @@ export function handleTrickCard(
                 context: {
                     autoExecute: true,
                     skillId: 'extra_target_use',
-                    skillName: qiaoshuoExtra ? '巧说' : xianzhenExtra ? '陷阵' : sunlubanExtra ? '谮毁' : forcedExtra ? '举策/倨傲' : '祈禳',
+                    skillName: qiaoshuoExtra ? '巧说' : xianzhenExtra ? '陷阵' : sunlubanExtra ? '谮毁' : hanfuExtra ? '节应' : forcedExtra ? '举策/倨傲' : '祈禳',
                     extraCardId: card.id,
                     extraSourceIndex: state.generals.indexOf(general),
                     extraTargetIndex: state.generals.indexOf(extraTargetGeneral),
@@ -341,6 +375,22 @@ export function handleTrickCard(
                 })
             }
             targets = [targets[0]]
+        } else if (luanzhanExtras.length > 0) {
+            for (const et of luanzhanExtras) {
+                state.pendingResponseQueue.push({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: state.generals.indexOf(et),
+                    context: {
+                        autoExecute: true,
+                        skillId: 'extra_target_use',
+                        skillName: '乱战',
+                        extraCardId: card.id,
+                        extraSourceIndex: state.generals.indexOf(general),
+                        extraTargetIndex: state.generals.indexOf(et),
+                    },
+                })
+            }
+            targets = [targets[0]]
         }
         const target = targets[0]
         // 辞虑①（朱佩兰）：令此牌对其无效
@@ -368,11 +418,16 @@ export function handleTrickCard(
                 || wukuangMiddleNoLimit(state, general, card)
                 || general.infiniteRangePhase === true
                 || shanyuanEquipMost
+                || huanggaiZhaxiangFreeCard(state, general)
                 || !!extra?.__sheyanAdded
-            if (!tuixinFree && getAttackRange(general, target, state.generals).distance > 1) {
+            if (!tuixinFree && general.hanfuJieyingActiveTurn !== state.turnSerial
+                && getAttackRange(general, target, state.generals).distance > 1) {
                 return { error: '【推心置腹】的目标距离太远（需距离1以内）' }
             }
         }
+        // 危迫（韩馥）：普通锦囊指定其为目标后（合法性校验通过后），先摸至体力上限
+        maybeHanfuWeipoOnTargets(state, general, card,
+            extraTargetGeneral ? [...targets, extraTargetGeneral] : targets)
     }
     // 借刀杀人是双目标锦囊：持武器者 + 被要求出杀者，两者都受帷幕约束
     if (name === TrickCardName.BORROW_SWORD) {
@@ -393,7 +448,9 @@ export function handleTrickCard(
             && !wukuangMiddleNoLimit(state, general, card)
             && !general.infiniteRangePhase
             && !(general.huxiaoNoRangeTurn !== undefined && general.huxiaoNoRangeTurn === state.turnSerial)
+            && !huanggaiZhaxiangFreeCard(state, general)
             && !card.noRange
+            && general.hanfuJieyingActiveTurn !== state.turnSerial
             && !extra?.__sheyanAdded
             && !shanyuanEquipMost) {
             const rangeInfo = getAttackRange(general, targets[0], state.generals)
@@ -626,6 +683,7 @@ export function handleTrickCard(
             }
             // 谦雅按名义目标触发；巨象/藤甲/智迟只是令牌无效
             const qianyaTargets = others.slice()
+            card.resolvedTargetIndices = qianyaTargets.map(t => indexOfGeneral(state, t))
             // 咏怀（阮籍）：【南蛮入侵】按名义目标记账
             noteTargetedCardRecord(state, qianyaTargets, card)
 
@@ -694,19 +752,38 @@ export function handleTrickCard(
                     })
                     continue
                 }
+                const aoeCtx = {
+                    sourceGeneralIndex: gIdx,
+                    sourceCardId: card.id,
+                    needsNegate: true,
+                    trickCardName: card.name,
+                    trickTargetName: getGeneralName(others[i]),
+                    quyi_fuqi_noRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
+                    unavoidable: card.unavoidable === true || undefined,
+                }
+                if (enqueueDanlaoAoePrompt(state, card, others[i], {
+                    responseType: ResponseType.AOE_ATTACK,
+                    sourceIndex: gIdx,
+                    cardId: card.id,
+                    cardName: cardDisplayName(card),
+                    pendingContext: aoeCtx,
+                })) continue
                 state.pendingResponseQueue.unshift({
                     type: ResponseType.AOE_ATTACK,
                     targetGeneralIndex: tIdx,
-                    context: {
-                        sourceGeneralIndex: gIdx,
-                        sourceCardId: card.id,
-                        needsNegate: true,
-                        trickCardName: card.name,
-                        trickTargetName: getGeneralName(others[i]),
-                        quyi_fuqi_noRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
-                        unavoidable: card.unavoidable === true || undefined,
-                    },
+                    context: aoeCtx,
                 })
+            }
+            // 名义目标里被藤甲/智迟等判为无效、未进入上面循环的杨修，仍可发动【啖酪】
+            for (const qt of qianyaTargets) {
+                if (!others.includes(qt)) {
+                    enqueueDanlaoAoePrompt(state, card, qt, {
+                        responseType: ResponseType.AOE_ATTACK,
+                        sourceIndex: gIdx,
+                        cardId: card.id,
+                        cardName: cardDisplayName(card),
+                    })
+                }
             }
 
             // 从谏（张绣）：成为多目标普通锦囊牌的目标时触发（unshift 到最前，优先于各目标响应）
@@ -767,6 +844,7 @@ export function handleTrickCard(
             const gIdx = state.generals.indexOf(general)
             // 谦雅按名义目标触发（满血/智迟也已成为目标）
             const qianyaTargets = allWithSelf.filter(t => t.alive)
+            card.resolvedTargetIndices = qianyaTargets.map(t => indexOfGeneral(state, t))
             // 咏怀（阮籍）：【桃园结义】按名义目标记账
             noteTargetedCardRecord(state, qianyaTargets, card)
 
@@ -781,7 +859,15 @@ export function handleTrickCard(
             })
             if (healTargets.length === 0) {
                 addLog(state, '所有角色均已满血，【桃园结义】没有产生效果')
-                for (const t of qianyaTargets) maybeQianya(state, t)
+                for (const t of qianyaTargets) {
+                    maybeQianya(state, t)
+                    enqueueDanlaoAoePrompt(state, card, t, {
+                        responseType: ResponseType.PEACH_GARDEN_HEAL,
+                        sourceIndex: gIdx,
+                        cardId: card.id,
+                        cardName: cardDisplayName(card),
+                    })
+                }
                 break
             }
 
@@ -789,17 +875,36 @@ export function handleTrickCard(
             for (let i = healTargets.length - 1; i >= 0; i--) {
                 const t = healTargets[i]
                 const tIdx = state.generals.indexOf(t)
+                const healCtx = {
+                    sourceGeneralIndex: gIdx,
+                    sourceCardId: card.id,
+                    needsNegate: true,
+                    trickCardName: card.name,
+                    trickTargetName: getGeneralName(t),
+                }
+                if (enqueueDanlaoAoePrompt(state, card, t, {
+                    responseType: ResponseType.PEACH_GARDEN_HEAL,
+                    sourceIndex: gIdx,
+                    cardId: card.id,
+                    cardName: cardDisplayName(card),
+                    pendingContext: healCtx,
+                })) continue
                 state.pendingResponseQueue.unshift({
                     type: ResponseType.PEACH_GARDEN_HEAL,
                     targetGeneralIndex: tIdx,
-                    context: {
-                        sourceGeneralIndex: gIdx,
-                        sourceCardId: card.id,
-                        needsNegate: true,
-                        trickCardName: card.name,
-                        trickTargetName: getGeneralName(t),
-                    },
+                    context: healCtx,
                 })
+            }
+            // 满血/未列入回复的杨修仍是此牌目标，可发动【啖酪】
+            for (const t of qianyaTargets) {
+                if (!healTargets.includes(t)) {
+                    enqueueDanlaoAoePrompt(state, card, t, {
+                        responseType: ResponseType.PEACH_GARDEN_HEAL,
+                        sourceIndex: gIdx,
+                        cardId: card.id,
+                        cardName: cardDisplayName(card),
+                    })
+                }
             }
             // 谦雅（孙乾）：成为【桃园结义】的目标后
             for (const t of qianyaTargets) maybeQianya(state, t)
@@ -1357,6 +1462,7 @@ export function resolveTrickHarvest(a: TrickCaseArgs): { error: string } | void 
         .filter(t => !aoeExclude.includes(state.generals.indexOf(t)))
     // 谦雅按名义目标触发（智迟只是令牌无效，角色仍已成为目标）
     const qianyaTargets = allWithSelf.filter(t => t.alive)
+    card.resolvedTargetIndices = qianyaTargets.map(t => indexOfGeneral(state, t))
     // 咏怀（阮籍）：群体锦囊按名义目标记账
     noteTargetedCardRecord(state, qianyaTargets, card)
     // 智迟（陈宫）：普通锦囊牌对其无效
@@ -1376,17 +1482,36 @@ export function resolveTrickHarvest(a: TrickCaseArgs): { error: string } | void 
 
     for (let i = alive.length - 1; i >= 0; i--) {
         const tIdx = state.generals.indexOf(alive[i])
+        const harvestCtx = {
+            sourceGeneralIndex: gIdx,
+            sourceCardId: card.id,
+            needsNegate: true,
+            trickCardName: card.name,
+            trickTargetName: getGeneralName(alive[i]),
+        }
+        if (enqueueDanlaoAoePrompt(state, card, alive[i], {
+            responseType: ResponseType.HARVEST_PICK,
+            sourceIndex: gIdx,
+            cardId: card.id,
+            cardName: cardDisplayName(card),
+            pendingContext: harvestCtx,
+        })) continue
         state.pendingResponseQueue.unshift({
                     type: ResponseType.HARVEST_PICK,
                     targetGeneralIndex: tIdx,
-                    context: {
-                        sourceGeneralIndex: gIdx,
-                        sourceCardId: card.id,
-                        needsNegate: true,
-                        trickCardName: card.name,
-                        trickTargetName: getGeneralName(alive[i]),
-                    },
+                    context: harvestCtx,
                 })
+    }
+    // 智迟等未进入正式结算的杨修仍是【五谷丰登】目标，可发动【啖酪】放弃取牌
+    for (const t of qianyaTargets) {
+        if (!alive.includes(t)) {
+            enqueueDanlaoAoePrompt(state, card, t, {
+                responseType: ResponseType.HARVEST_PICK,
+                sourceIndex: gIdx,
+                cardId: card.id,
+                cardName: cardDisplayName(card),
+            })
+        }
     }
     // 谦雅（孙乾）：成为【五谷丰登】的目标后
     for (const t of qianyaTargets) maybeQianya(state, t)
@@ -1420,8 +1545,8 @@ export function resolveTrickFireAttack(a: TrickCaseArgs): { error: string } | vo
 /** IRON_CHAIN 的结算（自 handleTrickCard 的 switch 提取） */
 export function resolveTrickIronChain(a: TrickCaseArgs): { error: string } | void {
     const { state, general, card, targets, triggerJizhi, isBlackCard, aoeExclude, extra } = a
-    // 【铁索连环】常规最多两名目标；爬塔“锁江连舟”战法会放开上限
-    const lhMaxTargets = general.ironChainAnyTargets ? 99 : 2
+    // 【铁索连环】常规最多两名目标；乱战（蹋顿）黑色铁索可额外选择 X 名目标；爬塔“锁江连舟”战法会放开上限
+    const lhMaxTargets = general.ironChainAnyTargets ? 99 : 2 + luanzhanExtraTargetCount(general, card) + (card.yanbaihuJiliTargets?.length ?? 0)
     if (targets.length < 1 || targets.length > lhMaxTargets) {
         return { error: lhMaxTargets > 2 ? '【铁索连环】需要指定至少1个目标' : '【铁索连环】需要指定 1-2 个目标' }
     }
@@ -1471,7 +1596,7 @@ export function yiyiTargetIndices(
 /** 调虎离山：令一至两名其他角色暂时离场（不计距离与座次、不能用牌、不能成为牌的目标），然后摸一张牌 */
 export function resolveTrickDiaohu(a: TrickCaseArgs): { error: string } | void {
     const { state, general, card, targets, isBlackCard } = a
-    if (targets.length === 0 || targets.length > 2) {
+    if (targets.length === 0 || targets.length > 2 + (card.yanbaihuJiliTargets?.length ?? 0)) {
         return { error: '【调虎离山】需要指定一至两名其他角色' }
     }
     if (new Set(targets).size !== targets.length) {
@@ -1526,6 +1651,9 @@ export function resolveTrickYiyi(a: TrickCaseArgs): { error: string } | void {
         addLog(state, `【${getGeneralName(general)}】使用${cardFullName(card)}，没有目标`)
         return
     }
+    // 寄篱（严白虎）：红色普通锦囊指定距离1的角色时，严白虎也成为【以逸待劳】目标
+    maybeYanbaihuJiliTrick(state, general, card, named)
+    card.resolvedTargetIndices = named.map(t => state.generals.indexOf(t))
     // 谦雅按名义目标触发；咏怀（阮籍）按名义目标记账
     noteTargetedCardRecord(state, named, card)
     for (const t of named) maybeQianya(state, t)

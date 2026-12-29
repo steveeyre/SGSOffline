@@ -119,6 +119,8 @@ export interface GeneralClientView {
     wankangMarks?: number
     /** 兀突骨：“燃”标记数（UI 展示用） */
     ranshangMarks?: number
+    /** 蹋顿：“乱战”标记数（UI 展示用） */
+    luanzhanMarks?: number
     /** 神吕布 / SP诸葛亮授予：“暴怒”标记数（UI 展示用） */
     fanxinBaoNu?: number
     /** 夏侯杰：“裂”标记数（UI 展示用） */
@@ -248,6 +250,8 @@ export interface GeneralClientView {
     jianlouSubtypesThisTurn?: string[]
     /** 笔心（族张芝）：本轮已声明过的牌的类别（UI 技能标注用） */
     bixinDeclaredThisRound?: CardCategory[]
+    /** 断拒（傅肜）：已发动过的回合序号（UI 判断响应按钮是否可用） */
+    futongDuanjuTurn?: number
 }
 
 export interface GameStateClientView {

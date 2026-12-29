@@ -4,7 +4,7 @@
  * 仍留在主干的私有函数与 turn-manager 入口由 initRespondConfirm(deps) 注入。
  */
 import { cardDisplayName, cardFullName } from '../card-utils'
-import { xiahuiLocksCard } from './legal-gates'
+import { xiahuiLocksCard, jileiLocksCard } from './legal-gates'
 import { noteDeckDraws } from '../combat-stats'
 import { drawCards } from '../deck'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit } from '../game-state'
@@ -15,7 +15,7 @@ import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
 import { applyIronChainHooks } from '../rule-hooks'
 import { isSkillSuppressedByWansha } from '../skill-state'
-import { anranCardBlocked, checkTuntian, clearCentralMark, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason , hasWushuangSkill } from './base'
+import { anranCardBlocked, checkTuntian, clearCentralMark, clearEquipSlot, clearZhenyuOnHandBasic, findCardAnywhere, findCardInHandOrEquip, getCentralCards, gezhiBlocksCategory, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, virtualCardRegistry, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { shushangCandidates } from './rogue-skills'
 import { runDyingDeathInterceptHooks } from './dying-hooks'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou } from './damage'
@@ -24,13 +24,17 @@ import { handleDodgeSucceeded } from './dodge-response'
 import { pushPindianInitiatorPick } from './pindian'
 import { maybeHuatuoJiePuji } from './huatuo-jie-skills'
 import { respondXuanbeiPick } from './respond-simple'
+import { resolveLonghunPairCards } from './longhun-utils'
+import { consumeZhaoyunMouLongdan, zhaoyunMouLongdanCan } from './zhaoyun-mou-skills'
 import { executeDeferredMantian } from './dongzhao-skills'
 import { restoreOriginalCard } from './responses/shared'
 import { startYiyiSequence } from './ex-tricks'
 import { noteRecoverUseTracked } from './card-use-tracker'
 import { startDouzhenDuel } from './liyixiejing-skills'
+import { askCaofangJingjuResponsePick } from './caofang-jingju-response'
 import { continueKaijiAfterDiscard } from './wang-yang-zu-skills'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { danlaoInvalid, maybeDanlaoDeferredTrick } from './yangxiu-yanbaihu-skills'
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 
 export interface InitRespondConfirmDeps {
@@ -486,7 +490,7 @@ export function respondTrickTargetCardPick(
     const xiahuiBlocksPick = (card: Card | undefined | null): boolean =>
         ctx.trickType === 'dismantle' && xiahuiLocksCard(pickTarget, card)
     const handPickable = ctx.trickType === 'dismantle'
-        ? (luansuoBlocksHandDiscard(state) ? [] : pickTarget.hand.filter((c) => !xiahuiLocksCard(pickTarget, c)))
+        ? (luansuoBlocksHandDiscard(state) ? [] : pickTarget.hand.filter((c) => !xiahuiLocksCard(pickTarget, c) && !jileiLocksCard(pickTarget, c)))
         : pickTarget.hand
     const autoSlot = slotOrder.find((s) => !!pickTarget.equip[s]
         && !(s === 'armor' && armorCancel) && !xiahuiBlocksPick(pickTarget.equip[s]))
@@ -727,6 +731,7 @@ type WanshaCancelOpts = {
     key: string
     resumeAction: string
     resumeCardId?: string
+    resumeCardIds?: string[]
     realCard: boolean
     skillLabel?: string
 }
@@ -760,6 +765,7 @@ function maybeSimayiWanshaCancel(
             wanshaUseKey: opts.key,
             wanshaResumeAction: opts.resumeAction,
             wanshaResumeCardId: opts.resumeCardId,
+            wanshaResumeCardIds: opts.resumeCardIds,
             wanshaRealCard: opts.realCard,
             wanshaUserIndex: indexOfGeneral(state, rescuer),
             wanshaDyingIndex: indexOfGeneral(state, dying),
@@ -787,6 +793,45 @@ export function respondPeachSaveAsk(
     return out
 }
 
+/**
+ * 惊惧（曹芳）在濒死求桃响应里完成「视为使用【桃】/【酒】」：
+ * 选牌与选项窗口已经走完，当前 pending 应为原来的 PEACH_SAVE_ASK。
+ */
+export function resolveCaofangJingjuPeach(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    pending: PendingResponse,
+    basic: BasicCardName,
+): { error: string } | void {
+    if (basic !== BasicCardName.PEACH && basic !== BasicCardName.WINE) {
+        return { error: '【惊惧】只能视为使用【桃】或【酒】' }
+    }
+    const ctx = pendingCtx<Required<Pick<PendingContext, 'attackerGeneralIndex' | 'dyingGeneralIndex'>>>(pending)
+    const dyingGeneral = state.generals[ctx.dyingGeneralIndex]
+    if (!dyingGeneral || dyingGeneral.hp > 0) {
+        if (state.pendingResponseQueue[0] === pending) state.pendingResponseQueue.shift()
+        return
+    }
+    if (basic === BasicCardName.WINE && targetGeneral !== dyingGeneral) {
+        return { error: '只有濒死角色可以视为使用【酒】自救' }
+    }
+    const attacker = ctx.attackerGeneralIndex >= 0 ? state.generals[ctx.attackerGeneralIndex] : null
+    const hpBefore = dyingGeneral.hp
+    markBasicUsed(targetGeneral, basic)
+    recoverHp(state, dyingGeneral, 1)
+    if (dyingGeneral.hp > 0) triggerJuejing(state, dyingGeneral, 'leave')
+    if (dyingGeneral.hp > hpBefore) noteRecoverUseTracked(state, targetGeneral)
+    addLog(state, `【${getGeneralName(targetGeneral)}】【惊惧】视为使用【${basic === BasicCardName.WINE ? '酒' : '桃'}】，【${getGeneralName(dyingGeneral)}】回复至 ${dyingGeneral.hp}/${dyingGeneral.maxHp}`)
+    if (dyingGeneral.hp > 0) {
+        state.pendingResponseQueue.shift()
+        if (ctx.dyingFromDamage !== false) {
+            triggerDamagePassiveSkills(state, attacker, dyingGeneral, ctx.damageCardId, ctx.damageAmount ?? 1, ctx.damageFlippedAt)
+        }
+    } else {
+        ctx.neededHp = 1 - dyingGeneral.hp
+    }
+}
+
 function respondPeachSaveAskInner(
     state: GameState,
     targetGeneral: GeneralInstance,
@@ -806,17 +851,28 @@ function respondPeachSaveAskInner(
     const action = data.action
 
     // 岸然牌：本回合使用的下一张牌不能为「岸然」牌（含濒死求桃/酒等响应入口）
-    if (data.cardId) {
-        const saveCard = targetGeneral.hand.find(c => c.id === data.cardId)
+    for (const saveId of [data.cardId, ...(data.cardIds ?? [])]) {
+        if (!saveId) continue
+        const saveCard = targetGeneral.hand.find(c => c.id === saveId)
         if (saveCard && anranCardBlocked(state, saveCard)) {
             return { error: '【岸然】：这张牌本回合不能使用' }
         }
+    }
+    // 革制封牌覆盖自己/队友的濒死救援（含桃、酒与转化桃）；救援牌结算时均视为基本牌
+    if ((data.cardId || (data.cardIds ?? []).length) && action && action !== 'decline' && action !== 'skip_all' && action !== 'cancel'
+        && action !== 'wansha_cancel' && gezhiBlocksCategory(state, targetGeneral, CardCategory.BASIC)) {
+        return { error: '【革制】：本回合只能使用指定类别的牌' }
     }
 
     // 完杀②（界贾诩）：濒死结算期间，除濒死者和其以外的角色非锁定技失效
     if (action && action !== 'peach' && action !== 'skip_all' && action !== 'decline'
         && isSkillSuppressedByWansha(state, targetGeneral)) {
         return { error: '【完杀】：此濒死结算期间你的非锁定技失效' }
+    }
+
+    // ── 惊惧（曹芳）：移走其他角色判定区的一张牌，随后视为使用【桃】/【酒】
+    if (action === 'caofang_jingju') {
+        return askCaofangJingjuResponsePick(state, targetGeneral, 'peach')
     }
 
     // ── 嚣翻（彭羕）：观看牌堆底，取一张【桃】/【酒】救援
@@ -892,6 +948,39 @@ function respondPeachSaveAskInner(
         return
     }
 
+    // ── 龙魂（神赵云）：两张♥当【桃】使用，回复值 +1 ──
+    if (action === 'peach' && !data.cardId && (data.cardIds ?? []).length === 2) {
+        if (!hasSkill(targetGeneral, 'zhaoyun_shen_longhun')) return { error: '你没有此技能' }
+        const pair = resolveLonghunPairCards(targetGeneral, data.cardIds, CardSuit.HEART)
+        if ('error' in pair) return pair
+        for (const card of pair.cards) {
+            if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能使用该颜色的手牌' }
+        }
+        const pairIds = pair.cards.map(c => c.id)
+        if (maybeSimayiWanshaCancel(state, targetGeneral, dyingGeneral, pending, {
+            key: 'longhun:' + pairIds.join('+'), resumeAction: 'peach', resumeCardIds: pairIds,
+            realCard: true, skillLabel: '龙魂',
+        })) return
+        for (const card of pair.cards) {
+            const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
+            if (idx >= 0) targetGeneral.hand.splice(idx, 1)
+            state.discard.push(card)
+            checkMingzhe(state, targetGeneral, card)
+            clearZhenyuOnHandBasic(targetGeneral, String(card.name))
+        }
+        recoverHp(state, dyingGeneral, 2); if (dyingGeneral.hp > 0) triggerJuejing(state, dyingGeneral, 'leave')
+        markBasicUsed(targetGeneral, BasicCardName.PEACH)
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(pair.cards[0])}、${cardFullName(pair.cards[1])}当【桃】使用（回复值+1），【${getGeneralName(dyingGeneral)}】回复至 ${dyingGeneral.hp}/${dyingGeneral.maxHp}`)
+        if (dyingGeneral.hp > 0) {
+            maybeHuatuoJiePuji(state, targetGeneral, dyingGeneral)
+            state.pendingResponseQueue.shift()
+            if (ctx.dyingFromDamage !== false) triggerDamagePassiveSkills(state, attacker, dyingGeneral, ctx.damageCardId, ctx.damageAmount ?? 1, ctx.damageFlippedAt)
+        } else {
+            ctx.neededHp = 1 - dyingGeneral.hp
+        }
+        return
+    }
+
     if (action === 'peach' && data.cardId) {
         // 使用桃
         const cardIdx = targetGeneral.hand.findIndex(c => c.id === data.cardId)
@@ -899,20 +988,32 @@ function respondPeachSaveAskInner(
         const card = targetGeneral.hand[cardIdx]
         const isWineSave = card.name === BasicCardName.WINE && targetGeneral === dyingGeneral
         const lhHeartSave = hasSkill(targetGeneral, 'zhaoyun_shen_longhun') && card.suit === CardSuit.HEART
-        if (card.name !== BasicCardName.PEACH && !isWineSave && !lhHeartSave) return { error: '此牌不是【桃】' }
+        const mdPeachSave = hasSkill(targetGeneral, 'zhaoyun_mou_longdan')
+            && zhaoyunMouLongdanCan(targetGeneral, card, String(BasicCardName.PEACH))
+        const mdWineSave = targetGeneral === dyingGeneral && hasSkill(targetGeneral, 'zhaoyun_mou_longdan')
+            && zhaoyunMouLongdanCan(targetGeneral, card, String(BasicCardName.WINE))
+        if (card.name !== BasicCardName.PEACH && !isWineSave && !lhHeartSave && !mdPeachSave && !mdWineSave) {
+            return { error: '此牌不是【桃】' }
+        }
+        const mdSaveOutput = mdPeachSave ? BasicCardName.PEACH : mdWineSave ? BasicCardName.WINE : undefined
         if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能使用该颜色的手牌' }
         if (maybeSimayiWanshaCancel(state, targetGeneral, dyingGeneral, pending, {
             key: card.id, resumeAction: 'peach', resumeCardId: card.id, realCard: true,
-            skillLabel: lhHeartSave && card.name !== BasicCardName.PEACH ? '龙魂' : undefined,
+            skillLabel: lhHeartSave && card.name !== BasicCardName.PEACH ? '龙魂'
+                : mdSaveOutput ? '龙胆' : undefined,
         })) return
         targetGeneral.hand.splice(cardIdx, 1)
         state.discard.push(card)
+        if (mdSaveOutput) consumeZhaoyunMouLongdan(state, targetGeneral, card, String(mdSaveOutput))
         checkMingzhe(state, targetGeneral, card)
         recoverHp(state, dyingGeneral, 1); if (dyingGeneral.hp > 0) triggerJuejing(state, dyingGeneral, 'leave')
-        markBasicUsed(targetGeneral, isWineSave ? BasicCardName.WINE : BasicCardName.PEACH)
+        markBasicUsed(targetGeneral, isWineSave || mdWineSave ? BasicCardName.WINE : BasicCardName.PEACH)
         clearZhenyuOnHandBasic(targetGeneral, String(card.name))
         addLog(state, `【${getGeneralName(targetGeneral)}】${lhHeartSave && card.name !== BasicCardName.PEACH
-            ? `发动【龙魂】，将${cardFullName(card)}当【桃】使用` : `使用【${isWineSave ? '酒' : '桃'}】`}，【${getGeneralName(dyingGeneral)}】回复至 ${dyingGeneral.hp}/${dyingGeneral.maxHp}`)
+            ? `发动【龙魂】，将${cardFullName(card)}当【桃】使用`
+            : mdSaveOutput
+                ? `发动【龙胆】，将${cardFullName(card)}当【${mdWineSave ? '酒' : '桃'}】使用`
+                : `使用【${isWineSave ? '酒' : '桃'}】`}，【${getGeneralName(dyingGeneral)}】回复至 ${dyingGeneral.hp}/${dyingGeneral.maxHp}`)
         if (dyingGeneral.hp > 0) {
             // 普济（界华佗）：对本方/他人用【桃】救活后，令其选择重铸 / 展示手牌
             maybeHuatuoJiePuji(state, targetGeneral, dyingGeneral)
@@ -1145,11 +1246,16 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_wansha',
         }
         spendRenjie(state, general)
         if (ctx.wanshaRealCard) {
-            const cardId = ctx.wanshaResumeCardId as string | undefined
-            const i = cardId ? user.hand.findIndex(c => c.id === cardId) : -1
-            if (i >= 0) {
-                const card = user.hand.splice(i, 1)[0]
-                state.discard.push(card)
+            const resumeIds = [
+                ...((ctx.wanshaResumeCardIds as string[] | undefined) ?? []),
+                ...(ctx.wanshaResumeCardId ? [ctx.wanshaResumeCardId as string] : []),
+            ]
+            for (const cardId of resumeIds) {
+                const i = user.hand.findIndex(c => c.id === cardId)
+                if (i >= 0) {
+                    const card = user.hand.splice(i, 1)[0]
+                    state.discard.push(card)
+                }
             }
         }
         addLog(state, `【${getGeneralName(general)}】【完杀】移去1枚“忍”，取消【${getGeneralName(user)}】的【桃】`)
@@ -1158,6 +1264,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_wansha',
     respondPeachSaveAsk(state, user, ask, {
         action: resumeAction,
         cardId: ctx.wanshaResumeCardId as string | undefined,
+        cardIds: ctx.wanshaResumeCardIds as string[] | undefined,
     } as IntentRespond)
 }) as ResponseHandler)
 
@@ -1247,6 +1354,15 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
         addLog(state, `【${getGeneralName(target)}】受到【舍宴】影响，${cardDisplayName({ name: sheyanTrickName })}对其无效`)
         return
     }
+
+    // 啖酪（杨修）：成为普通锦囊牌的目标后，若不是唯一目标，可摸一张并令此牌对其无效
+    const danlaoCardId = effect.extra?.sourceCardId
+        ?? effect.extra?.duelCardId
+        ?? effect.extra?.fireAttackCardId
+    const danlaoCard = danlaoCardId
+        ? (findCardAnywhere(state, danlaoCardId) ?? virtualCardRegistry.get(danlaoCardId))
+        : undefined
+    if (maybeDanlaoDeferredTrick(state, effect, danlaoCard)) return
 
     switch (effect.type) {
         case 'candle': {
@@ -1372,7 +1488,9 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
             break
         }
         case 'iron_chain': {
-            const idxs = (effect.extra?.targetIndices as number[]) ?? [effect.targetIndex]
+            const idxs = ((effect.extra?.targetIndices as number[]) ?? [effect.targetIndex])
+                .filter(idx => !(danlaoCard && danlaoInvalid(danlaoCard, idx)))
+            if (idxs.length === 0) break
             const chained: GeneralInstance[] = []
             for (const idx of idxs) {
                 const chainedTarget = state.generals[idx]
@@ -1525,20 +1643,27 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
             break
         }
         case 'mantian': {
-            // 瞒天过海（董昭）：取一张 → 交一张，逐个目标进行
-            executeDeferredMantian(state, user, effect.targetIndex, effect.extra?.mantianRest ?? [])
+            // 瞒天过海（董昭）：取一张 → 交一张，逐个目标进行；被【啖酪】判无效的目标直接跳过
+            const allTargets = [effect.targetIndex, ...(effect.extra?.mantianRest ?? [])]
+            const kept = allTargets.filter(idx => idx >= 0 && !(danlaoCard && danlaoInvalid(danlaoCard, idx)))
+            if (kept.length > 0) executeDeferredMantian(state, user, kept[0], kept.slice(1))
             break
         }
         case 'diaohu': {
-            // 调虎离山：逐目标各开一次无懈窗口；当前目标结算/被抵消后推进下一个，全部结束后摸一张牌
-            advanceDiaohuSequence(state, effect, true)
+            // 调虎离山：逐目标各开一次无懈窗口；当前目标结算/被抵消/被啖酪无效后推进下一个，全部结束后摸一张牌
+            advanceDiaohuSequence(state, effect, !(danlaoCard && danlaoInvalid(danlaoCard, effect.targetIndex)))
             break
         }
         case 'yiyi': {
-            // 以逸待劳：己方所有目标逐个摸两张牌并弃置两张牌
-            const targetIndices = effect.extra?.targetIndices ?? (effect.targetIndex >= 0 ? [effect.targetIndex] : [])
-            startYiyiSequence(state, effect.userIndex, targetIndices, 0)
+            // 以逸待劳：己方所有目标逐个摸两张牌并弃置两张牌；被【啖酪】判无效的目标跳过
+            const targetIndices = (effect.extra?.targetIndices ?? (effect.targetIndex >= 0 ? [effect.targetIndex] : []))
+                .filter(idx => !(danlaoCard && danlaoInvalid(danlaoCard, idx)))
+            if (targetIndices.length > 0) startYiyiSequence(state, effect.userIndex, targetIndices, 0)
             break
+        }
+        default: {
+            // 其余延迟锦囊：目标被【啖酪】判为无效时直接跳过结算
+            if (danlaoCard && effect.targetIndex >= 0 && danlaoInvalid(danlaoCard, effect.targetIndex)) break
         }
     }
 }

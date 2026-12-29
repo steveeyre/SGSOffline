@@ -89,6 +89,19 @@ export function maybeJiaodiSlash(
         general.jiaodiSlashIds = [...(general.jiaodiSlashIds ?? []).slice(-10), card.id]
         general.jiaodiOriginalIndex = state.generals.indexOf(target)
         addLog(state, `【${getGeneralName(general)}】【剿狄】目标攻击范围${theirs}不大于自身${mine}，此【杀】伤害+1`)
+        if (target.hand.length > 0) {
+            askPickCard(state, general, `${JIAODI}_gain`, '剿狄',
+                `获得【${getGeneralName(target)}】的一张手牌`, {
+                    count: 1,
+                    mode: 'gain',
+                    candidateCardIds: target.hand.map((c) => c.id),
+                    extra: { gongsunzan_mou_jiaodi_target: state.generals.indexOf(target) },
+                })
+        } else {
+            addLog(state, `【${getGeneralName(general)}】【剿狄】目标没有手牌可获得`)
+        }
+    }
+    if (theirs >= mine) {
         const extraIdx = extra?.__jiaodiExtraTarget as number | undefined
         if (extraIdx !== undefined) {
             const extraTarget = state.generals[extraIdx]
@@ -96,12 +109,10 @@ export function maybeJiaodiSlash(
                 addLog(state, `【${getGeneralName(general)}】【剿狄】额外指定【${getGeneralName(extraTarget)}】为目标`)
             }
         }
-    }
-    if (theirs >= mine) {
         const ids = areaCardIds(target)
         if (ids.length > 0) {
             askPickCard(state, general, `${JIAODI}_discard`, '剿狄',
-                `弃置【${getGeneralName(target)}】区域内的一张牌，然后获得其一张手牌`, {
+                `弃置【${getGeneralName(target)}】区域内的一张牌`, {
                     count: 1,
                     mode: 'discard',
                     candidateCardIds: ids,
@@ -135,7 +146,7 @@ function jiaodiExtraCandidates(
 
 /**
  * 用【杀】前的挂起：需要追加目标时返回 true（本次用牌中止，等选了目标再带标记重新进入）。
- * 只有「目标攻击范围不大于你」那一支要求额外指定目标。
+ * 只有「目标攻击范围不小于你」那一支要求额外指定目标。
  */
 export function maybeJiaodiDefer(
     state: GameState,
@@ -150,7 +161,7 @@ export function maybeJiaodiDefer(
     if (targets.length !== 1) return false
     const target = targets[0]
     if (!target.alive || target === caster) return false
-    if (rangeValue(state, target, caster) > rangeValue(state, caster, target)) return false
+    if (rangeValue(state, target, caster) < rangeValue(state, caster, target)) return false
     const cands = jiaodiExtraCandidates(state, caster, card, targets)
     if (cands.length === 0) return false
     state.pendingResponseQueue.unshift({
@@ -159,7 +170,7 @@ export function maybeJiaodiDefer(
         context: {
             skillId: `${JIAODI}_extra`,
             skillName: '剿狄',
-            description: '目标攻击范围不大于你：额外指定一名角色为该【杀】的目标',
+            description: '目标攻击范围不小于你：额外指定一名角色为该【杀】的目标',
             candidateIndices: cands,
             gongsunzan_mou_jiaodi_cardId: card.id,
             gongsunzan_mou_jiaodi_baseTargets: targets.map((t) => indexOfGeneral(state, t)),
@@ -229,17 +240,6 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIAODI}_discard`, ((state
     const gone = discardAreaCardOf(state, victim, id)
     if (!gone) return
     addLog(state, `【${getGeneralName(general)}】【剿狄】弃置【${getGeneralName(victim)}】的${cardFullName(gone)}`)
-    if (victim.hand.length === 0) {
-        addLog(state, `【${getGeneralName(general)}】【剿狄】目标没有手牌可获得`)
-        return
-    }
-    askPickCard(state, general, `${JIAODI}_gain`, '剿狄',
-        `获得【${getGeneralName(victim)}】的一张手牌`, {
-            count: 1,
-            mode: 'gain',
-            candidateCardIds: victim.hand.map((c) => c.id),
-            extra: { gongsunzan_mou_jiaodi_target: idx },
-        })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIAODI}_gain`, ((state, general, pending, data) => {

@@ -101,6 +101,9 @@ for (const general of GENERALS) {
         defs.set(skill.id, list)
     }
 }
+for (const skill of GRANTED_SKILL_DEFS) {
+    if (!defs.has(skill.id)) defs.set(skill.id, [{ general: '<granted>', description: skill.description }])
+}
 const grantedIds = new Set(GRANTED_SKILL_DEFS.map(s => s.id))
 const hasDefinition = (id: string) => defs.has(id) || grantedIds.has(id)
 

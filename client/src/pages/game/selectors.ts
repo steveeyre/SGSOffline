@@ -9,12 +9,14 @@
  * 需要浏览器测量的（手牌区宽度 `handWidth`）由调用方量好后传进来。
  */
 import type { CSSProperties } from 'react'
-import { ResponseType, type Card, type EquipZone, type GeneralInstance, type PendingResponse } from 'sgsoffline-shared'
-import { BasicCardName, CardCategory, CardSuit, EquipSlot } from 'sgsoffline-shared'
-import { isSlashName } from '../../engine/card-utils'
+import { ResponseType, type Card, type EquipZone, type GeneralClientView, type GeneralInstance, type PendingResponse } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, TrickCardName } from 'sgsoffline-shared'
+import { cardNameOf, isSlashName } from '../../engine/card-utils'
 import { getGeneralById } from '../../engine/generals'
 import { getHandLimit } from '../../engine/game-state'
 import { pendingCtx } from '../../engine/pending-context'
+import { generalHasSkill } from '../../engine/skill-state'
+import { conversionYangOf } from '../../engine/conversion-skill'
 
 /**
  * 手牌展示顺序：整理手牌时拍下的牌序快照（`order`）优先，快照里没有的牌（新摸到的）
@@ -248,7 +250,7 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     zhoufang_duanfa: MANY,
     // 飞军（王平）：弃置任意张牌（手牌或装备区）
     wangping_feijun: MANY,
-    // 集军（族张梁）：弃置至少两张牌（手牌或装备区）并摸等量张
+    // 集军（数张梁）：弃置二至四张牌（手牌或装备区）并摸等量张
     shu_zhangliang_jijun: MANY,
     // 剑合（张华）：重铸至少两张同名牌或装备牌
     zhanghua_jianhe: MANY,
@@ -338,7 +340,8 @@ const EQUIP_SKILL_FILTER: Record<string, (card: Card) => boolean> = {
     sunquan_jing_zhiheng: () => true,
     simayi_shen_zhiheng: () => true,
     huanggai_kurou: () => true,
-    huanggai_jie_kurou: () => true,
+    huanggai_jiangji_zhaxiang: () => true,
+    sunshao_bizheng: () => true,
     jushou_jie_jianying: () => true,
     equip_zhangba_spear: () => true,
     guyong_shenxing: () => true,
@@ -371,7 +374,7 @@ const EQUIP_SKILL_FILTER: Record<string, (card: Card) => boolean> = {
     liuyao_yepo: () => true,
     // 飞军（王平）：弃置任意张牌，含装备区
     wangping_feijun: () => true,
-    // 集军（族张梁）：弃置至少两张牌，含装备区
+    // 集军（数张梁）：弃置二至四张牌，含装备区
     shu_zhangliang_jijun: () => true,
     // 据守（谋曹仁）：弃置至多两张牌，含装备区
     caoren_mou_jushou: () => true,
@@ -428,6 +431,140 @@ export function handConvertibleFilterOf(skillIds: ReadonlyArray<string>): ((card
         .filter((f): f is (card: Card) => boolean => !!f)
     if (filters.length === 0) return null
     return (card) => filters.some((f) => f(card))
+}
+
+/**
+ * 手牌被技能「视为/转化为」另一张牌时的牌面标注（参照三国杀 OL：牌角带目标牌名 + 来源技能）。
+ * inEffect=true 是当前已生效的转化（龙怒 / 禁酒 / 剑道 / 完杀 或已激活的转化技）；
+ * inEffect=false 表示手里这张牌可经主动技转化，但技能还没点开。
+ */
+export interface HandCardConversion {
+    /** 目标牌显示名，如「火杀」「雷杀」「杀」「决斗」「过河拆桥」 */
+    name: string
+    /** 来源技能显示名，如「龙怒」「武圣」 */
+    skillName: string
+    inEffect: boolean
+}
+
+export interface HandCardConversionInput {
+    card: Card
+    general: GeneralClientView | null | undefined
+    activeSkillDefs?: ReadonlyArray<{ id: string; name: string }>
+    activeSkillId?: string | null
+    /** 当前回合角色（完杀需要判断 SP 贾诩的回合） */
+    turnGeneral?: GeneralClientView | null
+}
+
+const DAMAGE_TRICK_NAMES = new Set<string>([
+    String(TrickCardName.DUEL), String(TrickCardName.BARBARIANS),
+    String(TrickCardName.ARROWS), String(TrickCardName.FIRE_ATTACK),
+])
+
+/** 主动转化技的固定目标牌名（动态的龙魂/解悬单独判断） */
+const HAND_CONVERSION_TARGET: Record<string, string> = {
+    guanyu_wusheng: '杀',
+    guanping_sp_yiji: '杀',
+    guanyu_sp_wusheng: '杀',
+    wuban_zu_zhanding: '杀',
+    jushou_jie_jianying: '基本牌',
+    simayi_jing_jiaozhao: '基本牌',
+    simayi_jing_jiaozhao_mod1: '任意牌',
+    liuchen_zhanjue: '决斗',
+    liuyao_yepo: '桃/杀',
+    dongzhuo_jiuse: '酒',
+    pangtong_jie_lianhuan: '铁索连环',
+    yanliang_shuangxiong: '决斗',
+    wangyun_zu_jiexuan: '顺手牵羊',
+    ganning_sp_qixi: '过河拆桥',
+    huban_huiyun: '火攻',
+    zhangte_shanyuan: '顺手牵羊',
+    ganning_qixi: '过河拆桥',
+    wangguan_miaoyan: '火攻',
+    xuhuang_duanliang: '兵粮寸断',
+    xuhuang_jie_duanliang: '兵粮寸断',
+    yujin_sp_lixing: '兵粮寸断',
+    daqiao_guose: '乐不思蜀',
+    daqiao_jie_guose: '乐不思蜀',
+    liuyan_limu: '乐不思蜀',
+    yanfuren_changzui: '酒',
+}
+
+function conversionTargetForSkill(skillId: string, card: Card, general: GeneralClientView): string {
+    if (skillId === 'zhaoyun_shen_longhun') {
+        if (card.suit === CardSuit.HEART) return '桃'
+        if (card.suit === CardSuit.DIAMOND) return '火杀'
+        if (card.suit === CardSuit.CLUB) return '闪'
+        if (card.suit === CardSuit.SPADE) return '无懈可击'
+    }
+    if (skillId === 'wangyun_zu_jiexuan') {
+        return conversionYangOf(general as never, skillId) !== false ? '顺手牵羊' : '过河拆桥'
+    }
+    return HAND_CONVERSION_TARGET[skillId] ?? '转化'
+}
+
+/** 锁定 / 阶段性的「均视为」：当前已经生效的转化 */
+function inEffectHandConversion(
+    card: Card,
+    general: GeneralClientView,
+    turnGeneral?: GeneralClientView | null,
+): { name: string; skillName: string } | undefined {
+    const red = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+    // 龙怒（神刘备·阳）：红色手牌视为火【杀】（桃/酒/装备仍按原牌使用）
+    if (generalHasSkill(general, 'liubei_shen_longnu')) {
+        if (general.longnuFirePhase && red
+            && card.category !== CardCategory.EQUIPMENT
+            && card.name !== BasicCardName.PEACH && card.name !== BasicCardName.WINE
+            && card.name !== BasicCardName.POISON) {
+            return { name: cardNameOf(String(BasicCardName.FIRE_SLASH)), skillName: '龙怒' }
+        }
+        // 龙怒（阴）：锦囊牌视为雷【杀】（无懈可击按原牌响应）
+        if (general.longnuThunderPhase && card.category === CardCategory.TRICK
+            && card.name !== TrickCardName.NEGATE) {
+            return { name: cardNameOf(String(BasicCardName.THUNDER_SLASH)), skillName: '龙怒' }
+        }
+    }
+    // 禁酒（界高顺）：自己的【酒】视为点数为 K 的【杀】
+    if (generalHasSkill(general, 'gaoshun_jinjiu') && card.name === BasicCardName.WINE) {
+        return { name: cardNameOf(String(BasicCardName.ATTACK)), skillName: '禁酒' }
+    }
+    // 剑道①（王越）：伤害类普通锦囊视为【决斗】
+    if (generalHasSkill(general, 'wangyue_jiandao')
+        && card.category === CardCategory.TRICK && String(card.trickType) !== 'delayed'
+        && DAMAGE_TRICK_NAMES.has(String(card.name))
+        && card.name !== TrickCardName.DUEL) {
+        return { name: cardNameOf(String(TrickCardName.DUEL)), skillName: '剑道' }
+    }
+    // 完杀（SP贾诩）：其回合内其他角色的红色基本牌（闪/桃/酒）视为【杀】
+    if (turnGeneral && generalHasSkill(turnGeneral, 'jiaxu_sp_wansha')
+        && general.alive !== false && (general.hp === undefined || general.hp > 0)
+        && card.category === CardCategory.BASIC && red
+        && card.name !== BasicCardName.ATTACK && card.name !== BasicCardName.FIRE_SLASH
+        && card.name !== BasicCardName.THUNDER_SLASH && card.name !== BasicCardName.ICE_SLASH) {
+        return { name: cardNameOf(String(BasicCardName.ATTACK)), skillName: '完杀' }
+    }
+    return undefined
+}
+
+/** 手牌当前是否有牌面转化标注（锁定转化 / 已激活转化技 / 可经主动技转化） */
+export function handCardConversionOf(input: HandCardConversionInput): HandCardConversion | undefined {
+    const { card, general, activeSkillDefs = [], activeSkillId, turnGeneral } = input
+    if (!general) return undefined
+    const locked = inEffectHandConversion(card, general, turnGeneral)
+    if (locked) return { ...locked, inEffect: true }
+    if (activeSkillId) {
+        const def = activeSkillDefs.find((s) => s.id === activeSkillId)
+        const filter = HAND_CONVERSION_FILTER[activeSkillId]
+        if (def && filter && filter(card)) {
+            return { name: conversionTargetForSkill(activeSkillId, card, general), skillName: def.name, inEffect: true }
+        }
+    }
+    for (const def of activeSkillDefs) {
+        const filter = HAND_CONVERSION_FILTER[def.id]
+        if (filter && filter(card)) {
+            return { name: conversionTargetForSkill(def.id, card, general), skillName: def.name, inEffect: false }
+        }
+    }
+    return undefined
 }
 
 export interface EquipSelectInput {

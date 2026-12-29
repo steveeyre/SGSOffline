@@ -208,6 +208,27 @@ export function macroScore(prior: number, median: number | null): number {
     return prior + Math.max(-MACRO_CLAMP, Math.min(MACRO_CLAMP, median / MACRO_UNIT))
 }
 
+/**
+ * `macro_blend` 实验：把候选间的中位叶子分按行内跨度归一到 [0, 1]，再乘 `MACRO_BLEND_W` 叠到先验上。
+ *
+ * 为什么不是放宽 `MACRO_CLAMP`：实测候选 `median` 的首选-次选差中位数是 0（p90 只有 4.4 叶分 ≈ 0.44
+ * 规则分），而先验首选-次选差中位数是 36 规则分——放宽夹紧到无限（`MACRO_CLAMP=200`）改写率也只有
+ * 1.8%。必须先归一量纲，搜索的排序才有机会影响选择。候选叶分全相同（跨度 0）时搜索没有信号，退回先验。
+ */
+export const MACRO_BLEND_W = 60
+
+export function macroBlendScores(priors: readonly number[], medians: readonly (number | null)[]): number[] {
+    const finite = medians.filter((m): m is number => m !== null && Number.isFinite(m))
+    const min = finite.length > 0 ? Math.min(...finite) : 0
+    const max = finite.length > 0 ? Math.max(...finite) : 0
+    return priors.map((prior, index) => {
+        const median = medians[index]
+        if (median === null || median === undefined || !Number.isFinite(median)) return prior
+        if (!(max > min)) return prior
+        return prior + MACRO_BLEND_W * ((median - min) / (max - min))
+    })
+}
+
 /** 宏线之间要拉开的分差：小于它以规则先验为准，避免有偏采样制造抖动 */
 export const MACRO_MARGIN = 8
 

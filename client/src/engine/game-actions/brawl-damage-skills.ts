@@ -1084,11 +1084,55 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENGPU_BIQIAN, ((sta
     }
     if (chosen) {
         const excess = chosen.hand.length - chosen.hp
-        const discarded = chosen.hand.splice(chosen.hand.length - excess, excess)
-        discardCardsOf(state, chosen, discarded)
-        addLog(state, `【${getGeneralName(owner ?? chosen)}】【蔽扦】令【${getGeneralName(chosen)}】弃置${discarded.length}张手牌至${chosen.hp}张，此伤害-1`)
-        continueDamage(Math.max(0, Number(ctx.chengpu_shi_biqian_amount ?? 1) - 1))
-        return
+        if (excess > 0) {
+            // 具体弃哪几张由被令弃置者本人选择（人工选牌；AI 走 ai-respond-skill-pick 分支）
+            askPickCard(state, chosen, 'chengpu_shi_biqian_pick', '蔽扦',
+                `手牌数大于体力值：弃置${excess}张手牌至${chosen.hp}张，然后此伤害-1`,
+                {
+                    count: excess,
+                    mode: 'discard',
+                    immediate: true,
+                    extra: {
+                        chengpu_shi_biqian_pick_owner: ctx.chengpu_shi_biqian_owner,
+                        chengpu_shi_biqian_pick_chosen: indexOfGeneral(state, chosen),
+                        chengpu_shi_biqian_pick_amount: ctx.chengpu_shi_biqian_amount,
+                        chengpu_shi_biqian_pick_card_id: ctx.chengpu_shi_biqian_card_id,
+                        chengpu_shi_biqian_pick_opts: ctx.chengpu_shi_biqian_opts,
+                        chengpu_shi_biqian_pick_target: ctx.chengpu_shi_biqian_target,
+                        chengpu_shi_biqian_pick_attacker: ctx.chengpu_shi_biqian_attacker,
+                    },
+                })
+            return
+        }
     }
     continueDamage(Math.max(0, Number(ctx.chengpu_shi_biqian_amount ?? 1)))
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chengpu_shi_biqian_pick', ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, 'chengpu_shi_biqian_pick')
+    const chosenIdx = ctx.chengpu_shi_biqian_pick_chosen ?? -1
+    const chosen = state.generals[chosenIdx] ?? general
+    if (!chosen?.alive) return
+    const picked = takePickedCardIds(chosen, pending, data)
+    if ('error' in picked) return picked
+    const excess = chosen.hand.length - chosen.hp
+    if (picked.ids.length !== excess) return { error: `需要弃置${excess}张手牌` }
+    const selected = new Set(picked.ids)
+    const discarded = chosen.hand.filter(c => selected.has(c.id))
+    if (discarded.length !== excess) return { error: '所选牌不在手牌中' }
+    state.pendingResponseQueue.shift()
+    chosen.hand = chosen.hand.filter(c => !selected.has(c.id))
+    discardCardsOf(state, chosen, discarded)
+    const owner = state.generals[ctx.chengpu_shi_biqian_pick_owner ?? -1]
+    const target = state.generals[ctx.chengpu_shi_biqian_pick_target ?? chosenIdx]
+    const attacker = state.generals[ctx.chengpu_shi_biqian_pick_attacker ?? -1]
+    addLog(state, `【${getGeneralName(owner ?? chosen)}】【蔽扦】令【${getGeneralName(chosen)}】弃置${discarded.length}张手牌至${chosen.hp}张，此伤害-1`)
+    const baseOpts = { ...(ctx.chengpu_shi_biqian_pick_opts ?? {}) }
+    const applied = new Set<string>((baseOpts.staticApplied as string[] | undefined) ?? [])
+    applied.add('chengpu_biqian')
+    if (target?.alive) {
+        dealDamage(state, attacker?.alive ? attacker : null, target,
+            Math.max(0, Number(ctx.chengpu_shi_biqian_pick_amount ?? 1) - 1),
+            ctx.chengpu_shi_biqian_pick_card_id, { ...baseOpts, staticApplied: [...applied] } as any)
+    }
 }) as ResponseHandler)

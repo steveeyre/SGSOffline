@@ -14,9 +14,16 @@ import { CardSuit, type Card, type GeneralClientView } from 'sgsoffline-shared'
 import { cardNameOf, suitSymbol, valueName } from '../../engine/card-utils'
 import { PlayingCard } from './display-parts'
 import { cardTooltipContent, useTooltip } from '../../components/Tooltip'
-import { HAND_SORT_MODE_LABEL, nextHandSortMode, type HandCardMetrics, type HandSortMode } from './selectors'
+import { HAND_SORT_MODE_LABEL, nextHandSortMode, type HandCardConversion, type HandCardMetrics, type HandSortMode } from './selectors'
 
 type TooltipHandlers = Pick<ReturnType<typeof useTooltip>, 'onEnter' | 'onMove' | 'onLeave'>
+
+function conversionTooltipItem(conv: HandCardConversion): { name: string; desc: string } {
+    return {
+        name: conv.inEffect ? '转化为' : '可转化',
+        desc: `${conv.skillName}：此牌${conv.inEffect ? '视为' : '可经发动转化为'}【${conv.name}】${conv.inEffect ? '' : '（尚未进入转化模式）'}`,
+    }
+}
 
 export type HandAreaProps = {
     /** 正在查看的武将（决定手牌内容与「已明置」标记）；未选定武将时不画牌 */
@@ -43,6 +50,10 @@ export type HandAreaProps = {
     discardStage: boolean
     /** 牌面状态：可用 / 不可用 / 可经技能转化，用于光效与置灰分级 */
     cardVisual?: (card: Card) => 'usable' | 'unusable' | 'convertible' | undefined
+    /** 花色受限的弃牌询问（火攻）：异花色手牌需要明显置灰，与普通“暂不可用”区分 */
+    suitLocked?: boolean
+    /** 牌被技能「视为」另一张牌时的标注（龙怒/武圣等）；没转化时为 undefined */
+    cardConversion?: (card: Card) => HandCardConversion | undefined
     /** 手牌区 DOM，用于量宽度 */
     handRef: Ref<HTMLDivElement>
     /** 当前是否允许选牌 */
@@ -68,14 +79,15 @@ export function HandArea(props: HandAreaProps) {
         general, visible, cards, metrics, listMode, forceCardRow, onToggleForceCardRow,
         onArrange, sortMode, arrangeDisabled, arrangeDisabledText, handRef, selectable, activeSkillId, isMingceCard,
         selectedIds, dimmed, onClickCard, draggingCardId, onDragStart, tooltip, dock,
-        handLimit, discardNeed, discardStage, cardVisual,
+        cardVisual, cardConversion, suitLocked,
+        handLimit, discardNeed, discardStage,
     } = props
     const revealedIds = new Set((general?.revealedCards ?? []).map((rc) => rc.id))
     const handCount = general?.hand?.length ?? general?.handCount ?? 0
     const overLimit = visible && handCount > handLimit
     const limitPct = handLimit > 0 ? Math.min(100, Math.round((handCount / handLimit) * 100)) : 100
     const discardPct = discardNeed > 0 ? Math.min(100, Math.round((selectedIds.length / discardNeed) * 100)) : 100
-    const handCardsClass = `hand-cards ${metrics.edge ? 'show-edge' : ''} ${metrics.band ? 'show-band' : ''} ${listMode ? 'list-mode' : ''}${overLimit ? ' over-limit' : ''}${discardStage ? ' discard-stage' : ''}`
+    const handCardsClass = `hand-cards ${metrics.edge ? 'show-edge' : ''} ${metrics.band ? 'show-band' : ''} ${listMode ? 'list-mode' : ''}${overLimit ? ' over-limit' : ''}${discardStage ? ' discard-stage' : ''}${suitLocked ? ' suit-locked' : ''}`
     const sortLabel = HAND_SORT_MODE_LABEL[sortMode]
     const nextSortLabel = HAND_SORT_MODE_LABEL[nextHandSortMode(sortMode)]
     const sortRuleText = sortMode === 'category'
@@ -126,6 +138,7 @@ export function HandArea(props: HandAreaProps) {
                                     {cards.map((card) => {
                                         const chipRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
                                         const visual = cardVisual?.(card)
+                                        const conv = cardConversion?.(card)
                                         const chipDisabled = !selectable
                                             || ((activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce') && !isMingceCard(card))
                                         const chipSelected = selectedIds.includes(card.id)
@@ -137,37 +150,54 @@ export function HandArea(props: HandAreaProps) {
                                                 onMouseEnter={(e) => {
                                                     const c = cardTooltipContent(card.name)
                                                     const extra = revealedIds.has(card.id) ? '已明置：对所有角色可见' : ''
-                                                    if (c) tooltip.onEnter(e, { title: c.title, items: extra ? [...c.items, { name: '', desc: extra }] : c.items })
-                                                    else if (extra) tooltip.onEnter(e, { title: '', items: [{ name: '', desc: extra }] })
+                                                    const extras: { name: string; desc: string }[] = []
+                                                    if (conv) extras.push(conversionTooltipItem(conv))
+                                                    if (extra) extras.push({ name: '', desc: extra })
+                                                    if (c) tooltip.onEnter(e, { title: c.title, items: extras.length ? [...c.items, ...extras] : c.items })
+                                                    else if (extras.length) tooltip.onEnter(e, { title: '', items: extras })
                                                 }}
                                                 onMouseMove={tooltip.onMove}
                                                 onMouseLeave={tooltip.onLeave}>
                                                 <b>{valueName(card.value)}{suitSymbol(card.suit)}</b>
                                                 <span>{cardNameOf(card.name)}</span>
-                                                {visual === 'convertible' && <em className="chip-conv" title="可经主动技能转化">转</em>}
+                                                {conv
+                                                    ? <em className={`chip-conv${conv.inEffect ? ' active' : ''}`}
+                                                        title={`${conv.skillName}：${conv.inEffect ? '视为' : '可转化当'}【${conv.name}】`}>{conv.name}</em>
+                                                    : visual === 'convertible' && <em className="chip-conv" title="可经主动技能转化">转</em>}
                                                 {discardStage && chipSelected && <em className="chip-discard">弃</em>}
                                             </button>
                                         )
                                     })}
                                 </div>
                             ) : (
-                                cards.map((card) => (
-                                    <PlayingCard
-                                        key={card.id} card={card}
-                                        selected={selectedIds.includes(card.id)}
-                                        dragging={draggingCardId === card.id}
-                                        onClick={() => onClickCard(card.id)}
-                                        onPointerDown={(e) => onDragStart(e, card)}
-                                        dimmed={dimmed(card)}
-                                        visual={cardVisual?.(card)}
-                                        revealed={revealedIds.has(card.id)}
-                                        discardCandidate={discardStage}
-                                        discardMark={discardStage && selectedIds.includes(card.id)}
-                                        onTooltipEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltip.onEnter(e, c) }}
-                                        onTooltipMove={tooltip.onMove}
-                                        onTooltipLeave={tooltip.onLeave}
-                                    />
-                                ))
+                                cards.map((card) => {
+                                    const conv = cardConversion?.(card)
+                                    return (
+                                        <PlayingCard
+                                            key={card.id} card={card}
+                                            selected={selectedIds.includes(card.id)}
+                                            dragging={draggingCardId === card.id}
+                                            onClick={() => onClickCard(card.id)}
+                                            onPointerDown={(e) => onDragStart(e, card)}
+                                            dimmed={dimmed(card)}
+                                            visual={cardVisual?.(card)}
+                                            conversion={conv}
+                                            revealed={revealedIds.has(card.id)}
+                                            discardCandidate={discardStage}
+                                            discardMark={discardStage && selectedIds.includes(card.id)}
+                                            onTooltipEnter={(e) => {
+                                                const c = cardTooltipContent(card.name)
+                                                const extras: { name: string; desc: string }[] = []
+                                                if (conv) extras.push(conversionTooltipItem(conv))
+                                                if (revealedIds.has(card.id)) extras.push({ name: '', desc: '已明置：对所有角色可见' })
+                                                if (c) tooltip.onEnter(e, { title: c.title, items: extras.length ? [...c.items, ...extras] : c.items })
+                                                else if (extras.length) tooltip.onEnter(e, { title: '', items: extras })
+                                            }}
+                                            onTooltipMove={tooltip.onMove}
+                                            onTooltipLeave={tooltip.onLeave}
+                                        />
+                                    )
+                                })
                             )}
                         </>
                     ) : null}

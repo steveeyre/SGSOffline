@@ -229,7 +229,7 @@ console.log('[利熏与馈珠]')
 }
 
 {
-    // 馈珠：出牌阶段结束时摸至体力最大者手牌数，由其弃牌换牌，获得多于一张时移去“珠”
+    // 馈珠：出牌阶段结束时摸至与一名其他角色相同（至多五张），然后二选一：移珠 / 令其造成伤害
     const s = build(['sunquan', 'huatuo', 'caocao'], ['lisu', 'zhenji', 'xiahoudun'], 81)
     const lisu = s.generals[0]
     const target = s.generals[3]
@@ -253,35 +253,23 @@ console.log('[利熏与馈珠]')
     check('馈珠在出牌阶段结束时询问', !!kzAsk, queue(s))
     handleRespond(s, AI_PLAYER_ID, { action: 'confirm' } as any)
     const kzTarget = findPending(s, 'lisu_kuizhu')
-    check('馈珠确认后选择体力最大的其他角色',
+    check('馈珠确认后可选择任意其他角色（不再限体力最大）',
         kzTarget?.type === ResponseType.SKILL_CHOOSE_TARGET
-        && (pendingCtx(kzTarget).candidateIndices ?? []).length === 1,
+        && (pendingCtx(kzTarget).candidateIndices ?? []).length === 5,
         queue(s))
     handleRespond(s, AI_PLAYER_ID, { targetIndex: 3 } as any)
-    check('馈珠把李肃手牌摸至目标手牌数',
-        lisu.hand.length === 3, `lisuHand=${lisu.hand.map(c => c.id).join(',')}`)
-    const kzDiscard = findPending(s, 'lisu_kuizhu_discard')
-    check('馈珠由目标选择要弃置的手牌', !!kzDiscard, queue(s))
-    check('馈珠：弃牌询问要求至少 1 张（若干张）', pendingCtx(kzDiscard!).minCount === 1,
-        String(pendingCtx(kzDiscard!).minCount))
-    const kzZero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
-    check('馈珠：若干张≥1，选 0 张被拒绝', !!kzZero && 'error' in kzZero, JSON.stringify(kzZero))
-    check('馈珠：拒绝 0 张后弃牌询问仍在队列', !!findPending(s, 'lisu_kuizhu_discard'), queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['kz2', 'kz3'] } as any)
-    const kzGain = findPending(s, 'lisu_kuizhu_gain')
-    check('馈珠弃置两张后获得李肃两张手牌',
-        !!kzGain && pendingCtx(kzGain).count === 2, queue(s))
-    if (kzGain) {
-        const gainIds = lisu.hand.slice(0, 2).map(c => c.id)
-        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: gainIds } as any)
-        const kzOption = findPending(s, 'lisu_kuizhu_option')
-        check('馈珠获得多于一张时询问李肃二选一', !!kzOption, queue(s))
-        check('馈珠交换后牌数正确', lisu.hand.length === 1 && target.hand.length === 3,
-            `lisu=${lisu.hand.length} target=${target.hand.length}`)
-        if (kzOption) {
-            handleRespond(s, AI_PLAYER_ID, { action: 'pearl' } as any)
-            check('馈珠移去1个“珠”', (lisu.pearlMarks ?? 0) === 0, lisu.pearlMarks)
-        }
+    check('馈珠把李肃手牌摸至与目标相同（至多五张）且不交换手牌',
+        lisu.hand.length === 3 && target.hand.length === 3,
+        `lisu=${lisu.hand.map(c => c.id).join(',')} target=${target.hand.length}`)
+    const kzOption = findPending(s, 'lisu_kuizhu_option')
+    check('馈珠摸牌后直接询问二选一', !!kzOption, queue(s))
+    if (kzOption) {
+        check('馈珠二选一选项为移珠/造成伤害',
+            (pendingCtx(kzOption).options ?? []).some((o: any) => o.action === 'pearl')
+            && (pendingCtx(kzOption).options ?? []).some((o: any) => o.action === 'damage'),
+            JSON.stringify(pendingCtx(kzOption).options))
+        handleRespond(s, AI_PLAYER_ID, { action: 'pearl' } as any)
+        check('馈珠移去1个“珠”', (lisu.pearlMarks ?? 0) === 0, lisu.pearlMarks)
     }
 }
 
@@ -312,7 +300,6 @@ console.log('[利熏与馈珠]')
     check('馈珠 AI：选择手牌最多的队友并把牌摸至相同',
         lisu.hand.length === 3, `lisuHand=${lisu.hand.length}`)
 }
-
 {
     // 出牌阶段开始时自动发起利熏判定
     const s = build(['sunquan', 'huatuo', 'caocao'], ['lisu', 'zhenji', 'xiahoudun'], 83)

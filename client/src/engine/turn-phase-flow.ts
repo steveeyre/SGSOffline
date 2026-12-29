@@ -255,8 +255,8 @@ export function runDrawPhase(
         }
 
         // 裸衣（界许褚）：亮出牌堆顶 X 张（X 为空白装备栏数），获得其中的基本牌/武器牌/【决斗】并放弃摸牌
-        if (hasSkillById(general, 'xuchu_jie_luoyi') && state.deck.length > 0) {
-            const luoyiX = EQUIP_SLOT_ORDER.filter((slot) => !general.equip[slot]).length
+        const luoyiX = EQUIP_SLOT_ORDER.filter((slot) => !general.equip[slot]).length
+        if (hasSkillById(general, 'xuchu_jie_luoyi') && state.deck.length > 0 && luoyiX > 0) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
@@ -344,6 +344,10 @@ export function runDrawPhase(
             if (general.shanduanDraw !== undefined) drawCount = general.shanduanDraw
             // 劫营（神甘宁）：持有“营”时摸牌阶段多摸一张
             if (general.yingMark) drawCount += 1
+            // 诈降（界黄盖）：摸牌阶段多摸 X 张（X 为已损失体力值）
+            if (hasSkillById(general, 'huanggai_zhaxiang')) {
+                drawCount += Math.max(0, (general.maxHp ?? general.hp) - general.hp)
+            }
             // 督粮（李严）：其下个回合摸牌阶段多摸两张牌
             if ((general.duliangDrawBonusCount ?? 0) > 0) {
                 drawCount += general.duliangDrawBonusCount!
@@ -395,23 +399,6 @@ export function runDrawPhaseEndSkills(
             },
         })
         addLog(state, `【${name}】可发动【眩惑】`)
-        return true
-    }
-
-    // 弼政（孙邵）：摸牌阶段结束时，可令一名其他角色摸两张牌
-    if (hasSkillById(general, 'sunshao_bizheng')
-        && state.generals.some(g => g.alive && g !== general)) {
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(general),
-            context: {
-                skillId: 'sunshao_bizheng',
-                skillName: '弼政',
-                description: '令一名其他角色摸两张牌，然后你与其之中手牌数大于体力上限的角色弃置两张牌',
-                skipAction,
-            },
-        })
-        addLog(state, `【${name}】可发动【弼政】`)
         return true
     }
 

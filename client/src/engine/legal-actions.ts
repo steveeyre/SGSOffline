@@ -16,9 +16,9 @@ import {
 } from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange, isSlashLikeCard, zhangteHasMostCategory } from './game-state'
 import { qiaomengBlocksCard } from './game-actions/qiaomeng-predicates'
-import { isBlackCard } from './card-utils'
-import { currentPhaseKey, expansionCardUseBlocked, hasSkill, hasWeimu, luansuoCardAsIronChain, slashIgnoresQuota, slashQuota, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenNoLimit } from './game-actions/base'
-import { handCardGateReason, slashConversionFor } from './game-actions/legal-gates'
+import { isBlackCard, longnuConvertedSlash } from './card-utils'
+import { currentPhaseKey, expansionCardUseBlocked, gezhiBlocksCard, hasSkill, hasWeimu, huanggaiZhaxiangFreeCard, luansuoCardAsIronChain, slashIgnoresQuota, slashQuota, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenNoLimit } from './game-actions/base'
+import { handCardGateReason, jileiLocksCard, slashConversionFor, zhangbaoLocksCard } from './game-actions/legal-gates'
 import { isDamageCard } from './game-actions/generals-shared'
 import { runLegalTargetGuards, runRangeFreeHooks } from './game-actions/legal-target-hooks'
 import { wumouBlocked } from './fanxin-predicates'
@@ -101,13 +101,12 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     if (card.anranBlockTurn !== undefined && card.anranBlockTurn === state.turnSerial) {
         return '【岸然】：这张牌本回合不能使用'
     }
-    if (active.gezhiLockTurn === state.turnSerial && (active.gezhiLockCategories?.length ?? 0) > 0
-        && !active.gezhiLockCategories!.includes(card.category)) {
-        return '【革制】：本回合只能使用指定类别的牌'
-    }
+    if (gezhiBlocksCard(state, active, card)) return '【革制】：本回合只能使用指定类别的牌'
     if (active.funanSealedTurn === state.turnSerial && active.funanSealedCards?.includes(card.id)) {
         return '【复难】：本回合不能使用这张牌'
     }
+    if (jileiLocksCard(active, card)) return '【鸡肋】：本回合不能使用此类手牌'
+    if (zhangbaoLocksCard(active, card)) return '【授符】：不能使用与“箓”同类型的牌'
     // 诱进（闪陆逊）：本回合不能使用或打出点数小于拼点牌的手牌。
     // 结算层（card-use.ts / dodge-response.ts）已按同一条判据拒绝，候选层不跟上的话，
     // 「待劳」会认为手里还有能用的牌而拒绝发动——拼点赢成 J、手里全是小牌时正撞这一条。
@@ -138,6 +137,9 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     }
     if (active.fudaoNoCardsTurn !== undefined && active.fudaoNoCardsTurn === state.turnSerial) {
         return '【决裂】：本回合不能再使用牌'
+    }
+    if (active.hanfuJieyingNoUseTurn !== undefined && active.hanfuJieyingNoUseTurn === state.turnSerial) {
+        return '【节应】：本回合造成伤害后不能再使用牌'
     }
     if (active.cannotUseTrickTurn !== undefined && active.cannotUseTrickTurn === state.turnSerial
         && card.category === CardCategory.TRICK) {
@@ -268,6 +270,8 @@ export function borrowSwordPairOk(
 function nearOnly(state: GameState, active: GeneralInstance, targetIndex: number, card?: Card): boolean {
     // 牌面自带“无距离限制”（镇舷等技能使用的牌）
     if (card?.noRange) return true
+    // 诈降（界黄盖）：本回合使用的前 X 张牌无距离限制
+    if (huanggaiZhaxiangFreeCard(state, active)) return true
     // 联诛（吴匡）：本回合最中间的牌使用无距离限制
     if (card && wukuangMiddleNoLimit(state, active, card)) return true
     // 奇才①（黄月英 / 界黄月英）、虎啸② 等：登记在 legal-target-hooks 的 `rangeFree` 表
@@ -377,28 +381,30 @@ function cardUseInfoCore(
         return { usable: true, targets: usableTargets }
     }
 
-    // 龙怒（神刘备）阳形态：红色手牌均视为火【杀】，仍计【杀】的次数。
-    // 次数用完时这些红牌（含红桃/方块锦囊）也出不去，不能按原牌名推荐。
-    const longnuRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-    if (active.longnuFirePhase && longnuRed
-        && card.category !== CardCategory.EQUIPMENT
-        && card.name !== BasicCardName.PEACH && card.name !== BasicCardName.WINE
-        && state.attackUsedThisTurn >= slashQuota(state, active)) {
-        return { usable: false, targets: [], reason: '【龙怒】：红牌视为火【杀】，【杀】的次数已用完' }
-    }
-
-    // 龙怒（神刘备）阴形态：锦囊牌均视为雷【杀】，只能按【杀】指定一名攻击范围内的其他角色，
-    // 群体/多目标锦囊（铁索连环等）与远距离锦囊都出不去。
-    if (active.longnuThunderPhase && card.category === CardCategory.TRICK
-        && card.name !== TrickCardName.NEGATE) {
+    // 龙怒（神刘备）：阳形态红色手牌均视为火【杀】且无距离限制，仍计【杀】次数；
+    // 阴形态锦囊牌均视为雷【杀】且不计次数，只能指定攻击范围内的其他角色。
+    // 必须排在装备/桃/群体锦囊等原牌分支之前，否则红色装备会被当作无目标装备直接使用。
+    const longnuSlash = longnuConvertedSlash(active, card)
+    if (longnuSlash) {
+        const noRange = longnuSlash.noRange === true
+            || active.huxiaoNoRangeTurn !== undefined && active.huxiaoNoRangeTurn === state.turnSerial
+            || wukuangMiddleNoLimit(state, active, longnuSlash)
         const targets = state.generals
             .map((_, i) => i)
             .filter((i) => i !== state.generals.indexOf(active)
-                && targetAllowed(state, active, card, i)
-                && getAttackRange(active, state.generals[i], state.generals).inRange)
-        return targets.length > 0
-            ? { usable: true, targets }
-            : { usable: false, targets: [], reason: '【龙怒】：锦囊视为雷【杀】，攻击范围内没有目标' }
+                && targetAllowed(state, active, longnuSlash, i)
+                && (noRange || getAttackRange(active, state.generals[i], state.generals).inRange))
+        if (targets.length === 0) {
+            return { usable: false, targets: [], reason: '【龙怒】：攻击范围内没有可选目标' }
+        }
+        const quotaLeft = opts.skipSlashQuota || state.attackUsedThisTurn < slashQuota(state, active)
+        const usableTargets = quotaLeft
+            ? targets
+            : targets.filter((i) => slashIgnoresQuota(state, active, longnuSlash, [state.generals[i]]))
+        if (usableTargets.length === 0) {
+            return { usable: false, targets: [], reason: '【龙怒】：本回合使用【杀】的次数已用完' }
+        }
+        return { usable: true, targets: usableTargets }
     }
 
     // 剑道①（王越）：伤害类锦囊牌均视为【决斗】，只能按【决斗】指定一名其他角色
@@ -430,12 +436,18 @@ function cardUseInfoCore(
         // AI / 人手点出的范围外目标会在 cardUseInfo 这里被判「不可用」。
         const weifuNoRange = active.weifuTurn === state.turnSerial
             && active.weifuCategory === card.category
+        // 天义（界太史慈）：拼点赢后本回合使用【杀】无距离限制
+        const tianyiNoRange = active.slashNoRangeTurn === true
+        // 鸱张（黄祖）：使用伤害类卡牌无距离限制（【杀】候选层与结算层同口径）
+        const chizhangNoRange = hasSkill(active, 'huangzu_chizhang')
+        const hanfuNoRange = active.hanfuJieyingActiveTurn === state.turnSerial
+        const zhaxiangFreeNoRange = huanggaiZhaxiangFreeCard(state, active)
         const wukuangMiddleNoRange = wukuangMiddleNoLimit(state, active, card)
         const targets = state.generals
             .map((_, i) => i)
             .filter((i) => i !== state.generals.indexOf(active)
                 && targetAllowed(state, active, card, i)
-                && (noRange || weifuNoRange || wukuangMiddleNoRange || card.noRange === true
+                && (noRange || weifuNoRange || tianyiNoRange || chizhangNoRange || hanfuNoRange || wukuangMiddleNoRange || zhaxiangFreeNoRange || card.noRange === true
                     || getAttackRange(active, state.generals[i], state.generals).inRange
                     // 陷阵（界高顺）：拼点赢后对其使用【杀】无距离限制
                     || xianzhenNoLimit(state, active, [state.generals[i]])))
@@ -473,6 +485,21 @@ function cardUseInfoCore(
     if (card.name === TrickCardName.NEGATE) {
         return { usable: false, targets: [], reason: '【无懈可击】只能在响应时使用', responseOnly: true }
     }
+    // 闪电：使用目标固定为自己，玩家不需要点选目标（引擎按空 targets 自动补自己）；
+    // 仍要提前校验自己能否接收，避免按钮亮着却点「出牌」被拒。
+    if (card.name === TrickCardName.LIGHTNING) {
+        const selfIdx = state.generals.indexOf(active)
+        if (active.abolishedJudgeZone) {
+            return { usable: false, targets: [], reason: `【${active.abolishedJudgeZoneSource ?? '雄乱'}】：判定区已废除，不能使用【闪电】` }
+        }
+        if (active.judgeZone.some(c => c.name === TrickCardName.LIGHTNING)) {
+            return { usable: false, targets: [], reason: '判定区已有【闪电】' }
+        }
+        if (!targetAllowed(state, active, card, selfIdx)) {
+            return { usable: false, targets: [], reason: '当前不能对自己使用【闪电】' }
+        }
+        return { usable: true, targets: [] }
+    }
     if (ENGINE_TARGET_TRICKS.has(card.name)) return { usable: true, targets: [] }
 
     // 借刀杀人是双目标锦囊：候选里只报「持刀者」（第一目标），被杀者由 AI/玩家自己再挑。
@@ -502,6 +529,7 @@ function cardUseInfoCore(
             || card.name === TrickCardName.TUIXIN
         // 缮垣（张特）：手牌中装备牌最多时，使用基本或普通锦囊牌可指定攻击范围内所有角色为目标
         const shanyuanEquipMost = zhangteHasMostCategory(active, CardCategory.EQUIPMENT)
+        const hanfuNoRange = active.hanfuJieyingActiveTurn === state.turnSerial
         // 爬塔模式单体锦囊的额外目标条件：与 handleTrickCard 的校验同一口径
         const hasEquip = (g: GeneralInstance) => Object.values(g.equip).some(Boolean)
         const hasArea = (g: GeneralInstance) => g.hand.length > 0
@@ -513,7 +541,7 @@ function cardUseInfoCore(
             if ((i === selfIdx && !selfAllowed)) return false
             const g = state.generals[i]
             if (!g || !targetAllowed(state, active, card, i)) return false
-            if (checkNear && near && !nearOnly(state, active, i, card)) return false
+            if (checkNear && near && !hanfuNoRange && !nearOnly(state, active, i, card)) return false
             if (card.name === TrickCardName.SHUIYAN) return hasEquip(g)
             if (card.name === TrickCardName.CHENHUO) return g.hand.length > 0
             // 火攻：目标须有手牌（与 handleTrickCard 的校验同一口径）。

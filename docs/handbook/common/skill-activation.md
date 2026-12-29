@@ -3,7 +3,7 @@ schema: 3
 id: skill-activation
 title: 技能发动与代价
 status: auto-draft
-sourceHash: 1866cbbd0268becc3a7c65f6f2be63e3e19786f1b3c7da1326dcbe61f78ff828
+sourceHash: 79150a1feec69e2850387d24a1a476169560b499f5bb63b3ed76530f19d85a37
 ---
 
 # 通用操作逻辑：技能发动与代价
@@ -141,7 +141,7 @@ sourceHash: 1866cbbd0268becc3a7c65f6f2be63e3e19786f1b3c7da1326dcbe61f78ff828
 - [花鬘（huaman）](../generals/huaman.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄权（huangquan）](../generals/huangquan.md)
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
@@ -376,6 +376,7 @@ sourceHash: 1866cbbd0268becc3a7c65f6f2be63e3e19786f1b3c7da1326dcbe61f78ff828
 - [阳球（yangqiu）](../generals/yangqiu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [杨仪（yangyi）](../generals/yangyi.md)

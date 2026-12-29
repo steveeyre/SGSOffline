@@ -7,6 +7,14 @@
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { hasSkill } from './base'
+import type { Card, GeneralInstance } from 'sgsoffline-shared'
+
+/** 安恤可获得的牌：自己只能取装备区；他人取手牌+装备，不含判定区 */
+export function bulianshiAnxuCandidates(owner: GeneralInstance, victim: GeneralInstance): Card[] {
+    const equips = Object.values(victim.equip).filter((c): c is NonNullable<typeof c> => !!c)
+    if (victim === owner) return equips
+    return [...victim.hand, ...equips]
+}
 import { registerDeathSelfAskHook } from './dying-hooks'
 
 registerDeathSelfAskHook(20, ({ state, dead, askSkill }) => {

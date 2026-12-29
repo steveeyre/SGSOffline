@@ -80,7 +80,7 @@ export function enterDyingState(
     state.dyingTurnSerial = state.turnSerial
     // 赍志(10) → 还阴(20)：各技能包登记在 dyingEntry；赍志回血后若已脱离濒死则整段中止
     // drawForGeneral 来自 damage.ts 的注入，通过 ctx 传给技能包
-    if (runDyingEntryHooks({ state, dying: target, drawForGeneral })) return
+    if (runDyingEntryHooks({ state, dying: target, drawForGeneral, damageCardId })) return
     // 挟术（族钟会）：本回合有角色进入过濒死状态，本回合此技能失效
     markXieshuDisabled(state)
 

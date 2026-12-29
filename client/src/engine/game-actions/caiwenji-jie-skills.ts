@@ -5,8 +5,8 @@
  * 四种花色各判过一次后获得【曲终】。
  * 断肠：阵亡时由自己二选一 —— 杀死自己的角色失去一个技能 / 弃置所有牌。
  * 曲终：每个结束阶段可以把本回合自己弃置的一张牌当【杀】使用；
- * 只有这张【杀】造成伤害、因此发动【悲歌】时，悲歌的「其」与「伤害来源」才对调
- * （对调靠把这张虚拟【杀】的牌 id 传进悲歌判定上下文，见 judge.ts 的 'beige'）。
+ * 拥有【曲终】后，【悲歌】判定结果中的「其」与「伤害来源」互换（按权威文本，
+ * 是所有悲歌判定都互换，不限于曲终那张【杀】造成的伤害）。
  */
 import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { CardSuit, ResponseType } from 'sgsoffline-shared'
@@ -34,12 +34,6 @@ let useVirtualSlashImpl: (
     },
 ) => { error: string } | void = () => {}
 let advanceTurnImpl: (state: GameState) => void = () => {}
-
-/**
- * 曲终这张虚拟【杀】的牌 id。悲歌判定据此判断「本次伤害是不是曲终那张杀造成的」——
- * 只有它是时，「其」与「伤害来源」才互换；普通【杀】的悲歌照常。
- */
-let qvzhongSlashCardId: string | null = null
 
 export function initCaiwenjiJie(deps: {
     useVirtualSlash: (
@@ -75,12 +69,9 @@ function discardAllCards(state: GameState, general: GeneralInstance): number {
 // 悲歌
 // ────────────────────────────────────────────────────────────
 
-registerDamageAftershock('afterDamageSettled', 20, ({ state, attacker, target, amount, fromSlash, damageCardId }) => {
+registerDamageAftershock('afterDamageSettled', 20, ({ state, attacker, target, amount, fromSlash }) => {
     if (amount <= 0 || !fromSlash || !target.alive) return
     const tgtName = getGeneralName(target)
-    // 这一下是不是【曲终】那张【杀】打出来的：是的话悲歌要互换「其」与「伤害来源」
-    const fromQvzhong = !!damageCardId && damageCardId === qvzhongSlashCardId
-    if (fromQvzhong) qvzhongSlashCardId = null
     for (const bg of state.generals) {
         if (!bg.alive || !hasSkill(bg, BEIGE)) continue
         if (bg.hand.length === 0 && !Object.values(bg.equip).some(Boolean)) continue
@@ -95,7 +86,8 @@ registerDamageAftershock('afterDamageSettled', 20, ({ state, attacker, target, a
                 caiwenji_jie_beige_ownerIndex: state.generals.indexOf(bg),
                 caiwenji_jie_beige_victimIndex: state.generals.indexOf(target),
                 caiwenji_jie_beige_sourceIndex: attacker ? state.generals.indexOf(attacker) : -1,
-                caiwenji_jie_beige_qvzhong: fromQvzhong,
+                // 曲终：拥有后所有悲歌判定的「其」与「伤害来源」互换
+                caiwenji_jie_beige_qvzhong: hasSkill(bg, QVZHONG),
             },
         })
         addLog(state, `【${getGeneralName(bg)}】可发动【悲歌】`)
@@ -251,8 +243,6 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, QVZHONG_TARGET, (state, 
     addLog(state, `【${getGeneralName(general)}】【曲终】将${cardFullName(played)}当【杀】使用`)
     useVirtualSlashImpl(state, general, targetIdx!, {
         label: '（曲终）', suit: played.suit as CardSuit, noLimit: true,
-        // 记下这张虚拟【杀】的 id：只有它的伤害触发的悲歌才互换「其」与「伤害来源」
-        onCreated: (vc) => { qvzhongSlashCardId = vc.id },
     })
     advanceTurnImpl(state)
 })

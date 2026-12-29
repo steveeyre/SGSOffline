@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7756c28067ea1fa627e84b3f975c2f2b96fd512f799c7c8cca405266d47e07fd",
+  "sourceHash": "1ac64271a58d3ba439c83934d26f1bb109b7e9ca4786cba1a46cba1a5844ce4d",
   "group": {
     "id": "caiwenji_sp",
     "name": "SP蔡文姬",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "98bafc68b53ef4c710994dd8ed9b38bb921e6a8100f2539089d52b69934bb7d3",
+      "sourceHash": "982a727eb7b20fbd0f829df6c4ca9a4dd5139163a8caacd73d3fea41f3a0006f",
       "general": {
         "id": "caiwenji_sp",
         "name": "SP蔡文姬",
@@ -94,9 +94,9 @@
         {
           "id": "caiwenji_sp_moshi",
           "name": "默识",
-          "description": "结束阶段，你可以将一张手牌当你本回合出牌阶段内使用过的第一张基本牌或普通锦囊牌使用，然后你可以将一张手牌当你本回合出牌阶段内使用过的第二张基本牌或普通锦囊牌使用。",
+          "description": "弃牌阶段开始时，你可以将一张牌当你本回合出牌阶段内使用过的第一张基本牌或普通锦囊牌使用，然后你可以将一张牌当你本回合出牌阶段内使用过的第二张基本牌或普通锦囊牌使用。",
           "type": "passive",
-          "trigger": "on_turn_end",
+          "trigger": "on_discard",
           "commanderOnly": false,
           "baseSkillId": null,
           "sharedBy": [],
@@ -105,7 +105,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -113,7 +113,7 @@
                 "count": 4
               },
               {
-                "file": "src/engine/game-actions/skill-hooks.ts",
+                "file": "src/engine/turn-discard-phase.ts",
                 "count": 2
               },
               {
@@ -133,8 +133,56 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-42.ts",
                 "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "caiwenji_sp_linglong",
+          "name": "玲珑",
+          "description": "出牌阶段限一次，你可以交给一名其他角色一张牌，令其选择一项：1.令你回复1点体力；2.令你摸两张牌。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 6,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caiwenji-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-play-skill-offers.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 4
               }
             ]
           }
@@ -143,7 +191,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 1,
-        "checkRefs": 5,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -175,7 +223,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-4.ts",
-            "count": 1
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-spec-optional-36.ts",
@@ -252,16 +300,43 @@
           "internalized": true
         },
         {
-          "id": "caiwenji_sp_moshi-turn-end",
+          "id": "caiwenji_sp_moshi-trigger",
           "category": "时机",
-          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
           "skill": "默识",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caiwenji_sp_linglong-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "玲珑",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caiwenji_sp_linglong-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "玲珑",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "caiwenji_sp_linglong-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "玲珑",
           "status": "internalized",
           "confidence": "template",
           "internalized": true
         }
       ],
-      "reviewScore": 9,
+      "reviewScore": 13,
       "reviewReasons": [
         "变体（SP）"
       ],
@@ -358,10 +433,10 @@
           "id": "caiwenji_sp_moshi",
           "name": "默识",
           "type": "passive",
-          "trigger": "on_turn_end",
+          "trigger": "on_discard",
           "commanderOnly": false,
           "descriptions": [
-            "结束阶段，你可以将一张手牌当你本回合出牌阶段内使用过的第一张基本牌或普通锦囊牌使用，然后你可以将一张手牌当你本回合出牌阶段内使用过的第二张基本牌或普通锦囊牌使用。"
+            "弃牌阶段开始时，你可以将一张牌当你本回合出牌阶段内使用过的第一张基本牌或普通锦囊牌使用，然后你可以将一张牌当你本回合出牌阶段内使用过的第二张基本牌或普通锦囊牌使用。"
           ],
           "owners": [
             {
@@ -374,7 +449,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -382,7 +457,7 @@
                 "count": 4
               },
               {
-                "file": "src/engine/game-actions/skill-hooks.ts",
+                "file": "src/engine/turn-discard-phase.ts",
                 "count": 2
               },
               {
@@ -402,8 +477,68 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-42.ts",
                 "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "caiwenji_sp_linglong",
+      "name": "玲珑",
+      "variants": [
+        {
+          "id": "caiwenji_sp_linglong",
+          "name": "玲珑",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以交给一名其他角色一张牌，令其选择一项：1.令你回复1点体力；2.令你摸两张牌。"
+          ],
+          "owners": [
+            {
+              "id": "caiwenji_sp",
+              "name": "SP蔡文姬"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 6,
+            "checkRefs": 4,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/caiwenji-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-play-skill-offers.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 4
               }
             ]
           }
@@ -497,10 +632,46 @@
       ]
     },
     {
-      "id": "caiwenji_sp_moshi-turn-end",
+      "id": "caiwenji_sp_moshi-trigger",
       "category": "时机",
-      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "text": "触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。",
       "skill": "默识",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP蔡文姬"
+      ]
+    },
+    {
+      "id": "caiwenji_sp_linglong-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "玲珑",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP蔡文姬"
+      ]
+    },
+    {
+      "id": "caiwenji_sp_linglong-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "玲珑",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP蔡文姬"
+      ]
+    },
+    {
+      "id": "caiwenji_sp_linglong-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "玲珑",
       "status": "internalized",
       "confidence": "template",
       "internalized": true,
@@ -509,7 +680,22 @@
       ]
     }
   ],
-  "advancedItems": [],
+  "advancedItems": [
+    {
+      "id": "adv-3",
+      "kind": "给牌目标",
+      "skill": "玲珑",
+      "text": "「玲珑」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-4",
+      "kind": "发动时机",
+      "skill": "玲珑",
+      "text": "「玲珑」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    }
+  ],
   "guides": [
     {
       "title": "SP蔡文姬详解：陈情与默识牌序（站点：三国杀移动版官网）",
@@ -566,8 +752,12 @@
       "source": "http://sanguosha.game.360.cn/211282862/211290420/211384633.html"
     }
   ],
-  "reviewQuestions": [],
+  "reviewQuestions": [
+    "「玲珑」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「玲珑」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  ],
   "commonTopicIds": [
+    "card-giving",
     "card-draw",
     "focus-fire",
     "retain-defense",
@@ -576,6 +766,7 @@
     "multi-slash",
     "trick-usage",
     "healing-survival",
+    "hand-management",
     "card-conversion",
     "response-negate",
     "team-targeting",
@@ -600,7 +791,7 @@
       ]
     }
   ],
-  "reviewScore": 9,
+  "reviewScore": 13,
   "reviewReasons": [
     "变体（SP）"
   ],

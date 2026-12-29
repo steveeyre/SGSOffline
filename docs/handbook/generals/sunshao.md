@@ -3,7 +3,7 @@ schema: 3
 id: sunshao
 name: 孙邵
 status: auto-draft
-sourceHash: 36310d7c189b872651705a09419bddbd29cfd7980ac4ab7ebd72a970b67a38a2
+sourceHash: 076a12325865097353ed0782c00e9d24bb04a35bffdcddd1e436df020fb2b4ff
 ---
 
 # 孙邵（sunshao）
@@ -13,10 +13,10 @@ sourceHash: 36310d7c189b872651705a09419bddbd29cfd7980ac4ab7ebd72a970b67a38a2
 - 技能组：孙邵（sunshao）
 - 定位：辅助 / 主动补牌
 - 合并形态数：1
-- 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 审校优先级：6
+- 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：3 条操作逻辑
-- 本文件源哈希：`36310d7c189b`
+- 本文件源哈希：`076a12325865`
 
 ### 成员一览
 
@@ -35,15 +35,15 @@ sourceHash: 36310d7c189b872651705a09419bddbd29cfd7980ac4ab7ebd72a970b67a38a2
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/sunshao.json`。
+- [ ] **发动时机 · 弼政**：「弼政」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
 
 ## 技能组与差异
 
 ### 弼政（sunshao_bizheng）
 
-- 孙邵（sunshao） · `sunshao_bizheng`（被动技（passive）；摸牌阶段（on_draw_cards））
-  - 权威描述：摸牌阶段结束时，你可以令一名其他角色摸两张牌，然后你与其之中手牌数大于体力上限的角色弃置两张牌。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-asks.ts`×2、`src/engine/turn-phase-flow.ts`×2、`src/engine/activation-preselect.ts`×1 等 5 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-3.ts`×5）；登记：否
+- 孙邵（sunshao） · `sunshao_bizheng`（主动技（active）；出牌阶段（主动）（active））
+  - 权威描述：出牌阶段限一次，你可以令一名角色获得弃牌堆中的两张普通锦囊牌或装备牌
+  - 引用：实现 9 处（`src/engine/game-actions/skill-resolve.ts`×4、`src/engine/game-actions/skill-asks.ts`×2、`src/engine/activation-preselect.ts`×1 等 5 个文件）；AI 7 处（`src/engine/local-ai-play.ts`×5、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-3.ts`×4）；登记：是
 - 文本一致性：一致
 
 ### 佚典（sunshao_yidian）
@@ -78,8 +78,8 @@ sourceHash: 36310d7c189b872651705a09419bddbd29cfd7980ac4ab7ebd72a970b67a38a2
 > 以下为通用模板/通用逻辑直接内化的基础操作口径；如发现例外，在作者注解里补充，不必逐条确认。
 
 - **定位**（孙邵）：以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。
-- **时机 · 弼政**（孙邵）：摸牌阶段与技能冲突：比较稳定摸牌与技能收益后再选。
-- **代价 · 弼政**（孙邵）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
+- **时机 · 弼政**（孙邵）：出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。
+- **次数 · 弼政**（孙邵）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
 - **时机 · 佚典**（孙邵）：触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。
 
 ## 重新生成

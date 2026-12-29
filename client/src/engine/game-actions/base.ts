@@ -293,6 +293,23 @@ export function notifyHpChanged(state: GameState, general: GeneralInstance, befo
 }
 
 /**
+ * 装备栏废除钩子：所有「废除装备栏」的调用点在写入 abolishedSlots 后调用
+ * runAbolishSlotHooks，把废除事件交给技能包（图兴等）处理。
+ * 放在 base 而不是直接让低层模块 import 技能包，避免 base → … → 技能包 → base 的初始化环。
+ */
+export type AbolishSlotHook = (state: GameState, owner: GeneralInstance, slots: EquipSlot[]) => void
+const abolishSlotHooks: AbolishSlotHook[] = []
+
+export function registerAbolishSlotHook(hook: AbolishSlotHook): void {
+    abolishSlotHooks.push(hook)
+}
+
+export function runAbolishSlotHooks(state: GameState, owner: GeneralInstance, slots: EquipSlot[]): void {
+    if (slots.length === 0) return
+    for (const hook of abolishSlotHooks) hook(state, owner, slots)
+}
+
+/**
  * 「这名角色现在有没有这个技能」的唯一实现。（含失去技能与义绝失效）
  * 本文件内直接叫 hasSkill，对外保留同名导出；不要在这里再包一层转发函数。
  */
@@ -410,6 +427,12 @@ export function changeMaxHp(state: GameState, general: GeneralInstance, delta: n
         const drawn = drawCards(state, 1)
         g.hand.push(...drawn)
         addLog(state, `【${getGeneralName(g)}】【陇骁】有角色的体力上限变化，摸${drawn.length}张牌`)
+    }
+    // 威重（诸葛诞觉醒后）：体力上限变化时摸两张牌
+    if (hasSkill(general, 'zhugedan_weizhong')) {
+        const drawn = drawCards(state, 2)
+        general.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【威重】体力上限变化，摸${drawn.length}张牌`)
     }
 }
 
@@ -541,6 +564,18 @@ export function qingzhengHandFreeThisTurn(state: GameState, general: GeneralInst
 }
 
 /**
+ * 诈降（界黄盖）②：本回合使用的前 X 张牌无距离与次数限制且不能被响应（X = 已损失体力值）。
+ * 由 card-play 的用牌入账（noteHuanggaiZhaxiangCardUsed）维护本回合已用牌数。
+ */
+export function huanggaiZhaxiangFreeCard(state: GameState, general: GeneralInstance): boolean {
+    if (!hasSkill(general, 'huanggai_zhaxiang')) return false
+    const x = Math.max(0, (general.maxHp ?? 0) - general.hp)
+    if (x <= 0) return false
+    const used = general.huanggaiZhaxiangTurn === state.turnSerial ? (general.huanggaiZhaxiangUsed ?? 0) : 0
+    return used < x
+}
+
+/**
  * 【酒】次数的作用域键：每个阶段各一份额度——`turnSerial:turnPhase:actionPhaseSerial`。
  * 不只看出牌阶段：结束阶段（如 SP 蔡文姬【默识】在结束阶段使用【酒】）、同回合的额外出牌阶段
  * （殿军 / 贵相 / 观微，actionPhaseSerial 会 +1）都是新的作用域。
@@ -558,6 +593,7 @@ function winePhaseKeyOf(state: GameState): string {
 export function wineUsableThisTurn(state: GameState, general: GeneralInstance, card?: Card): boolean {
     if (card && chengfanNoLimit(general, card)) return true
     if (qingzhengHandFreeThisTurn(state, general)) return true
+    if (huanggaiZhaxiangFreeCard(state, general)) return true
     return general.wineUsedPhaseKey !== winePhaseKeyOf(state)
 }
 
@@ -609,6 +645,8 @@ export function slashIgnoresQuota(
 ): boolean {
     if (card.noAttackLimit === true) return true
     if (card.linglieFreeUse === true) return true
+    // 诈降（界黄盖）：本回合使用的前 X 张牌无次数限制
+    if (huanggaiZhaxiangFreeCard(state, general)) return true
     // 联诛（吴匡）：本回合最中间的牌使用无距离与次数限制
     if (wukuangMiddleNoLimit(state, general, card)) return true
     // 清政（桓阶）：X=3 的本回合使用手牌不限次数（手牌里的【杀】不占次数）
@@ -950,6 +988,8 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
         + (hasSkill(general, 'zhaoyun_mou_jizhu')
             ? new Set(((general as any).zhaoyunMouJizhuCards ?? []).map((c: Card) => String(c.name))).size
             : 0)
+        // 积谷（祖逖）：之后每个出牌阶段的出杀次数累加
+        + (hasSkill(general, 'zuti_jigu') ? (general.zutiJiguSlashBonus ?? 0) : 0)
 }
 
 /** 是否拥有任意形态的【无双】（吕布 / 谋吕布 / 吕玲绮） */
@@ -958,20 +998,14 @@ export function hasWushuangSkill(general: GeneralInstance): boolean {
         || hasSkill(general, 'lvlingqi_wushuang')
 }
 
-/** 义襄②（陶谦）：其他角色出牌阶段内使用的第二张黑色牌对其无效 */
+/** 义襄（陶谦）旧版封锁效果已按新技能文本移除，保留兼容入口 */
 export function taoqianYixiangBlocksCard(
-    state: GameState,
-    user: GeneralInstance | null | undefined,
-    card: Card,
-    target: GeneralInstance | null | undefined,
+    _state: GameState,
+    _user: GeneralInstance | null | undefined,
+    _card: Card,
+    _target: GeneralInstance | null | undefined,
 ): boolean {
-    if (!state || !user || !target || user === target) return false
-    if (!hasSkill(target, 'taoqian_yixiang')) return false
-    if (state.turnPhase !== TurnPhase.ACTION) return false
-    const active = state.generals[state.activeGeneralIndex]
-    if (active !== user) return false
-    if ((user.cardsUsedPhaseCount ?? 0) !== 1) return false
-    return card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
+    return false
 }
 
 /** 当前拥有【无双】的存活角色数（无前②的 X；神吕布自己有「☆无双」，通常为 1） */
@@ -1203,6 +1237,18 @@ export function markCentralCard(state: GameState, card: Card): void {
 /** 岸然牌：本回合使用的下一张牌不能为「岸然」牌（作者确认口径，覆盖使用与响应入口） */
 export function anranCardBlocked(state: GameState, card: Card | undefined): boolean {
     return !!card && card.anranBlockTurn !== undefined && card.anranBlockTurn === state.turnSerial
+}
+
+/** 革制封牌：本回合只能使用指定类别的牌（同时覆盖自己与伤害来源，使用/打出/响应入口） */
+export function gezhiBlocksCategory(state: GameState, general: GeneralInstance, category: CardCategory): boolean {
+    if (general.gezhiLockTurn !== state.turnSerial) return false
+    const categories = general.gezhiLockCategories
+    if (!categories || categories.length === 0) return false
+    return !categories.includes(category)
+}
+
+export function gezhiBlocksCard(state: GameState, general: GeneralInstance, card: Card | undefined): boolean {
+    return !!card && gezhiBlocksCategory(state, general, card.category)
 }
 
 export function getCentralCards(state: GameState): Card[] {

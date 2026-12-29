@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { DockCtx } from '../context'
 import { GENERAL_NAMES } from '../../display-parts'
 import { ResponseType } from 'sgsoffline-shared'
@@ -38,6 +38,11 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
     const dock = page
     // 称象：玩家手写算式。hooks 必须在任何提前 return 之前调用
     const [cxExpr, setCxExpr] = useState('')
+    const [multiPicked, setMultiPicked] = useState<string[]>([])
+    const multiPendingKey = dock.pendingResponse
+        ? `${dock.pendingResponse.targetGeneralIndex}:${String(pendingCtx(dock.pendingResponse).skillId ?? '')}`
+        : ''
+    useEffect(() => { setMultiPicked([]) }, [multiPendingKey])
     // 称象没有 options，也不一定要切到响应者视角：显式放行，避免输入框被视角条件藏掉
     const cxExprAsk = pendingCtx(dock.pendingResponse ?? ({} as never)).skillId === 'caochong_shu_chengxiang'
     if (!(dock.myPendingResponse && (dock.isViewingResponding || dock.hasPendingOptions || cxExprAsk)
@@ -77,6 +82,11 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                             : {}),
                     ...(allowedTargets && pickedTarget !== undefined ? { targetIndices: [pickedTarget] } : {}),
                 })
+            const submitMulti = () => dock.handleRespond(undefined, {
+                action: multiPicked[0] ?? 'decline',
+                actions: multiPicked,
+                generalIndex: dock.pendingResponse!.targetGeneralIndex,
+            })
             // 选项级输入：某些技能把「选项」当确认键用——目标/牌在点选项之前就选好，
             // 点下去一次性提交（秉纪按桃/杀分目标，制衡按选项定弃牌张数，矫诏按牌名分目标）
             const perOptionTargets = (optCtx.optionTargetCandidates ?? {}) as Record<string, number[]>
@@ -107,7 +117,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                         : `先点选要交出的手牌（数量与所选项相同，已选 ${dock.selectedCardIds.length} 张）`}
                 </span>
             )}
-            {plainOptions
+            {!optCtx.multiSelect && plainOptions
                 .map((opt) => {
                     // 义烈：当【杀】需要在发动时已经点选攻击范围内的目标
                     const needShaTarget = pendingCtx(dock.pendingResponse!).skillId === 'zhouchu_yilie_pick'
@@ -160,6 +170,22 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                         <span key={opt.action} className="skill-option-tip">{optBtn}</span>
                     )
                 })}
+            {optCtx.multiSelect && (
+                <>
+                    {plainOptions.map((opt) => {
+                        const picked = multiPicked.includes(opt.action)
+                        return (
+                            <button key={opt.action} className={`btn btn-skill${picked ? ' active' : ''}`}
+                                onClick={() => setMultiPicked(picked
+                                    ? multiPicked.filter(a => a !== opt.action)
+                                    : [...multiPicked, opt.action])}>
+                                {opt.label}{picked ? ' ✓' : ''}
+                            </button>
+                        )
+                    })}
+                    <button className="btn" disabled={multiPicked.length === 0} onClick={submitMulti}>确定</button>
+                </>
+            )}
             {!(pendingCtx(dock.pendingResponse!).mandatory) && (
                 <button className="btn"
                     onClick={() => dock.handleRespond(undefined, {
@@ -371,7 +397,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                 <span className="skill-confirm-label">
                     {dock.activationTargetSelect && `点击角色选择目标（${dock.activationMinTargets}~${dock.activationMaxTargets === Infinity ? '不限' : dock.activationMaxTargets}名，已选${pickedTargets.length}名）`}
                     {dock.activationTargetSelect && dock.activationCardSelect && '，'}
-                    {dock.activationCardSelect && `选择手牌（${dock.activationMinCards}~${dock.activationMaxCards}张，已选${dock.selectedCardIds.length}张）`}
+                    {dock.activationCardSelect && `选择${pendingCtx(dock.pendingResponse!).skillId === 'chentai_zu_dongxu_damage' ? '装备' : '手牌'}（${dock.activationMinCards}~${dock.activationMaxCards}张，已选${dock.selectedCardIds.length}张）`}
                 </span>
                 <button className="btn btn-skill" disabled={!enoughTargets || !enoughCards}
                     onClick={() => dock.handleRespond(undefined, {

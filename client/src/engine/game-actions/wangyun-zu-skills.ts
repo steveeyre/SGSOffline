@@ -391,29 +391,52 @@ const respondSunjianShanPingtao: ResponseHandler = (state, general, pending, dat
     if (!owner?.alive) return
     const action = data.action as string | undefined
     if (action === 'slash') {
-        deps.useVirtualSlash(state, owner, state.generals.indexOf(general), {
-            // 原文「你视为对其使用一张【杀】」：无距离限制且不计入次数
-            noRange: true, noLimit: true, label: '【平讨】',
+        // 原文「你视为对其使用一张【杀】」：无距离限制，但按普通【杀】受本回合使用次数限制。
+        const slash = deps.useVirtualSlash(state, owner, state.generals.indexOf(general), {
+            noRange: true, label: '【平讨】',
         })
+        if (slash && 'error' in slash) addLog(state, `【平讨】${slash.error}`)
         return
     }
     if (action !== 'give') return
-    if (!hasCardInArea(general)) {
+    const poolIds = [...general.hand, ...equipCardsOf(general)].map(c => c.id)
+    if (poolIds.length === 0) {
         owner.pingtaoExtraTargets = (owner.pingtaoExtraTargets ?? 0) + 1
+        owner.pingtaoTurn = state.turnSerial
         addLog(state, `【${getGeneralName(general)}】没有牌可交给【${getGeneralName(owner)}】`)
         return
     }
-    const card = [...general.hand]
-        .sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
-        ?? Object.values(general.equip).find((c): c is Card => !!c)
-    if (!card) return
-    const detached = detachCardFromHandOrEquip(state, general, card.id)
-    if ('error' in detached) return
+    // 交哪一张由目标自己选，不再由引擎代选点数最小的牌。
+    deps.askPickCard(state, general, 'sunjian_shan_pingtao_give', '平讨',
+        `交给【${getGeneralName(owner)}】一张牌，然后其本回合下一张【杀】可多指定一个目标`, {
+            count: 1,
+            mode: 'give',
+            candidateCardIds: poolIds,
+            extra: {
+                allowEquip: true,
+                exactCount: true,
+                mandatory: true,
+                sunjian_shan_pingtao_ownerIndex: ownerIdx,
+            },
+        })
+}
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunjian_shan_pingtao_choice', respondSunjianShanPingtao)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'sunjian_shan_pingtao_give', (state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    const ownerIdx = ctx.sunjian_shan_pingtao_ownerIndex
+    const owner = ownerIdx === undefined ? undefined : state.generals[ownerIdx]
+    if (!owner?.alive) return
+    const cardId = (data.cardId as string | undefined)
+        ?? (data.cardIds as string[] | undefined)?.[0]
+    if (!cardId) return { error: '请选择一张牌交给【平讨】发动者' }
+    const detached = detachCardFromHandOrEquip(state, general, cardId)
+    if ('error' in detached) return detached
     owner.hand.push(detached)
     owner.pingtaoExtraTargets = (owner.pingtaoExtraTargets ?? 0) + 1
     addLog(state, `【${getGeneralName(general)}】交给【${getGeneralName(owner)}】${cardFullName(detached)}，其本回合下一张【杀】可多指定一个目标`)
-}
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunjian_shan_pingtao_choice', respondSunjianShanPingtao)
+})
 
 /**
  * 绝烈（闪孙坚）：当你使用【杀】指定目标后，你可以弃置至多五张牌，令目标角色弃置等量的牌，
@@ -985,27 +1008,63 @@ registerDamageAftershock('afterDamageAliveEarly', 30, ({ state, target, amount }
     addLog(state, `【${getGeneralName(target)}】【勤励】受到伤害后摸${times}张牌`)
 })
 
-/** 勤励（王皑）：回合结束时置入弃牌堆，对当前回合角色造成伤害 */
-export function maybeWangaiQinliEnd(state: GameState, general: GeneralInstance): void {
-    if (!hasSkill(general, 'wangai_qinli')) return
-    const ids = general.qinliCardIds ?? []
+/** 勤励（王皑）：回合结束时，由王皑选择是否弃置全部“勤励”牌并对当前回合角色造成伤害。
+ * 每回合结束时每名存活王皑各询问一次（包括自己回合，自己回合可选择不发动避免砸自己）。 */
+export function maybeWangaiQinliEnd(state: GameState, _active?: GeneralInstance): void {
+    for (const owner of state.generals) {
+        if (!owner.alive || !hasSkill(owner, 'wangai_qinli')) continue
+        const ids = owner.qinliCardIds ?? []
+        if (ids.length === 0) continue
+        if (!owner.hand.some(c => ids.includes(c.id))) continue
+        const ownerIdx = indexOfGeneral(state, owner)
+        const current = state.generals[state.activeGeneralIndex]
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: ownerIdx,
+            context: {
+                skillId: 'wangai_qinli_end',
+                skillName: '勤励',
+                description: `弃置所有“勤励”牌，对当前回合角色${current?.alive ? `【${getGeneralName(current)}】` : ''}造成伤害？`,
+                options: [
+                    { action: 'confirm', label: '弃置“勤励”牌并造成伤害' },
+                    { action: 'decline', label: '不发动' },
+                ],
+                wangai_qinli_end_owner: ownerIdx,
+            },
+        })
+        addLog(state, `【${getGeneralName(owner)}】可发动【勤励】`)
+    }
+}
+
+function resolveWangaiQinliEnd(state: GameState, owner: GeneralInstance): void {
+    if (!owner.alive || !hasSkill(owner, 'wangai_qinli')) return
+    const ids = owner.qinliCardIds ?? []
     if (ids.length === 0) return
     let count = 0
     for (const id of ids) {
-        const idx = general.hand.findIndex(c => c.id === id)
+        const idx = owner.hand.findIndex(c => c.id === id)
         if (idx < 0) continue
-        const [card] = general.hand.splice(idx, 1)
-        state.discard.push(card)
+        const [card] = owner.hand.splice(idx, 1)
+        if (card) state.discard.push(card)
         count++
     }
-    general.qinliCardIds = []
+    owner.qinliCardIds = []
     if (count === 0) return
     const victim = state.generals[state.activeGeneralIndex]
     if (!victim?.alive) return
-    const amount = general.hand.length === 0 ? count : 1
-    addLog(state, `【${getGeneralName(general)}】【勤励】弃置${count}张“勤励”牌，对【${getGeneralName(victim)}】造成${amount}点伤害`)
-    dealDamage(state, general, victim, amount)
+    const amount = owner.hand.length === 0 ? count : 1
+    addLog(state, `【${getGeneralName(owner)}】【勤励】弃置${count}张“勤励”牌，对【${getGeneralName(victim)}】造成${amount}点伤害`)
+    dealDamage(state, owner, victim, amount)
 }
+
+const confirmWangaiQinliEnd: ResponseHandler = (state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const owner = state.generals[(ctx.wangai_qinli_end_owner as number | undefined) ?? indexOfGeneral(state, general)] ?? general
+    if (String(data.action ?? 'decline') !== 'confirm') return
+    resolveWangaiQinliEnd(state, owner)
+}
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangai_qinli_end', confirmWangaiQinliEnd)
 
 // ─────────────────────────────────────────────────────────────
 // 曹爽
@@ -1108,9 +1167,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qinlang_sp_haochong'
 // ─────────────────────────────────────────────────────────────
 
 const CANGZHUO_NAMES = [
-    TrickCardName.DRAW_TWO, TrickCardName.DISMANTLE, TrickCardName.STEAL,
-    TrickCardName.DUEL, TrickCardName.FIRE_ATTACK, TrickCardName.BARBARIANS,
-    TrickCardName.ARROWS, BasicCardName.ATTACK, BasicCardName.DODGE, BasicCardName.PEACH,
+    // 攻略优先级：杀、桃、无懈可击、顺手牵羊等场上常见牌；冷门牌不记
+    BasicCardName.ATTACK, BasicCardName.PEACH, TrickCardName.NEGATE, TrickCardName.STEAL,
+    TrickCardName.DISMANTLE, BasicCardName.DODGE, TrickCardName.DRAW_TWO,
+    TrickCardName.DUEL, TrickCardName.FIRE_ATTACK, TrickCardName.BARBARIANS, TrickCardName.ARROWS,
 ]
 
 /** 藏拙（界卧龙诸葛）：游戏开始时记录至多 X 个牌名（X 为己方阵营人数） */
@@ -1142,12 +1202,53 @@ export function initCangzhuoRecordsState(state: GameState): void {
     }
 }
 
+/** 藏拙（界卧龙诸葛）：敌方使用记录牌名时先询问是否发动，而不是自动无效 */
+export function maybeAskCangzhuoNullify(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    cardIdx: number,
+    targets: GeneralInstance[],
+    extra?: Record<string, unknown>,
+): boolean {
+    const name = String(card.name)
+    const ownerIdx = state.generals.findIndex(owner =>
+        owner.alive && owner !== user && hasSkill(owner, 'wolong_jie_cangzhuo')
+        && owner.faction !== user.faction
+        && (owner.cangzhuoNames ?? []).includes(name))
+    if (ownerIdx < 0) return false
+    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'wolong_jie_cangzhuo_ask')) return true
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: ownerIdx,
+        context: {
+            skillId: 'wolong_jie_cangzhuo_ask',
+            skillName: '藏拙',
+            description: `【${getGeneralName(user)}】使用了你记录的【${cardDisplayName({ name } as Card)}】，是否发动【藏拙】令此牌无效并摸一张牌？`,
+            options: [
+                { action: 'confirm', label: '发动：令此牌无效并摸一张牌' },
+                { action: 'decline', label: '不发动' },
+            ],
+            wolong_jie_cangzhuo_casterIndex: indexOfGeneral(state, user),
+            wolong_jie_cangzhuo_cardId: card.id,
+            wolong_jie_cangzhuo_cardName: name,
+            wolong_jie_cangzhuo_targetIndices: targets.map(t => indexOfGeneral(state, t)),
+            wolong_jie_cangzhuo_extra: extra ?? {},
+            wolong_jie_cangzhuo_cardIdx: cardIdx,
+        },
+    })
+    addLog(state, `【${getGeneralName(state.generals[ownerIdx])}】可发动【藏拙】`)
+    return true
+}
+
 /** 藏拙：其他角色使用记录的牌名时，移去记录、摸一张并令此牌无效 */
 export function maybeCangzhuoNullify(state: GameState, user: GeneralInstance, card: Card): boolean {
     const name = String(card.name)
     for (const owner of state.generals) {
         if (!owner.alive || owner === user) continue
         if (!hasSkill(owner, 'wolong_jie_cangzhuo')) continue
+        // 藏拙是“可以选择令此牌无效”：同阵营角色出的牌（包括队友的杀/桃/锦囊）不自动反制
+        if (owner.faction === user.faction) continue
         const names = owner.cangzhuoNames ?? []
         const i = names.indexOf(name)
         if (i < 0) continue

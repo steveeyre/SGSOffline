@@ -358,7 +358,7 @@ console.log('[不屈：点数与已有“创”重复时“创”进弃牌堆]')
     check('不屈：点数重复 ⇒ 不回体力到 1', zt.hp <= 0, zt.hp)
 }
 
-console.log('[送丧：未受伤时改为加体力上限]')
+console.log('[送丧：满体力时自动加体力上限并回复1点体力]')
 {
     const s = build(['pangtong_sp', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 7721)
     s.pendingResponseQueue = []
@@ -371,21 +371,16 @@ console.log('[送丧：未受伤时改为加体力上限]')
     dealDamage(s, s.generals[1], victim, 1)
     for (let i = 0; i < 12 && s.pendingResponseQueue.length > 0; i++) {
         const head = s.pendingResponseQueue[0]
-        if (pendingCtx(head).skillId === 'pangtong_sp_songsang') break
         handleRespond(s, head.targetGeneralIndex >= 3 ? HUMAN_PLAYER_ID : AI_PLAYER_ID,
             { action: 'decline' } as any)
     }
-    const ask = s.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'pangtong_sp_songsang')
-    check('送丧：未受伤时同样询问', !!ask, queue(s))
-    if (ask) {
-        s.pendingResponseQueue = [ask]
-        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-        check('送丧：未受伤 ⇒ 加 1 点体力上限（不是回血）',
-            pt.maxHp === maxBefore + 1 && pt.hp === hpBefore,
-            { hp: pt.hp, maxHp: pt.maxHp })
-        check('送丧：加体力上限这支也授予展骥',
-            generalHasSkill(pt, 'pangtong_sp_zhanji'), pt.acquiredSkills)
-    }
+    check('送丧：满体力时也自动觉醒（不询问）', !findPending(s, 'pangtong_sp_songsang') && pt.awakened === true,
+        queue(s))
+    check('送丧：满体力 ⇒ 体力上限+1 且回复1点体力',
+        pt.maxHp === maxBefore + 1 && pt.hp === hpBefore + 1,
+        { hp: pt.hp, maxHp: pt.maxHp })
+    check('送丧：觉醒后授予展骥',
+        generalHasSkill(pt, 'pangtong_sp_zhanji'), pt.acquiredSkills)
 }
 
 console.log('[挑衅：目标不出【杀】改为弃其一张牌]')

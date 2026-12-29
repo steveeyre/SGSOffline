@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "dac47458f2e3c3e7273814a8f13c5531324ab05b43d88609184b3b29b38a4c85",
+  "sourceHash": "62e2eb686a699d941fc097067e3d250125546d0c765ad36ea85ba5039aed98f6",
   "id": "focus-fire",
   "title": "集火",
   "summary": "多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。",
@@ -428,9 +428,9 @@
       "file": "huangfusong"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan_mou",
@@ -1013,6 +1013,11 @@
       "file": "sunxiu_jie"
     },
     {
+      "id": "tadun",
+      "name": "蹋顿",
+      "file": "tadun"
+    },
+    {
       "id": "taishici_jie",
       "name": "界太史慈",
       "file": "taishici_jie"
@@ -1303,6 +1308,11 @@
       "file": "xuyou_sp"
     },
     {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
+    },
+    {
       "id": "yanfuren",
       "name": "严夫人",
       "file": "yanfuren"
@@ -1326,6 +1336,11 @@
       "id": "yangwan_mou",
       "name": "谋杨婉",
       "file": "yangwan_mou"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
     },
     {
       "id": "yangxiu_zu",
@@ -1801,7 +1816,7 @@
     "hetaihou",
     "huaman",
     "huangfusong",
-    "huanggai",
+    "huanggai_jie",
     "huangquan_mou",
     "huangyueying",
     "huangyueying_mou",
@@ -1918,6 +1933,7 @@
     "sunquan_zhi",
     "sunshao",
     "sunxiu_jie",
+    "tadun",
     "taishici_jie",
     "taishici_sp",
     "tianchou",
@@ -1976,11 +1992,13 @@
     "xuwen",
     "xuyou",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren",
     "yanfuren_sp",
     "yangfeng",
     "yanghu",
     "yangwan_mou",
+    "yangxiu",
     "yangxiu_zu",
     "yangyan",
     "yangyi",

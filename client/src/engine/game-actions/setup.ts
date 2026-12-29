@@ -77,6 +77,34 @@ export function triggerQiaojiChoose(state: GameState): void {
 }
 
 /**
+ * 将计（标黄盖）：锁定技，游戏开始时从【苦肉】【诈降】中选择一个获得。
+ * 只由建局钩子调用（单机 standard 流程在 local-match 里，与其他开局技能并列）。
+ */
+export function triggerJiangjiChoose(state: GameState): void {
+    for (let i = 0; i < state.generals.length; i++) {
+        const general = state.generals[i]
+        if (!general.alive || !hasSkill(general, 'huanggai_jiangji')) continue
+        if (general.acquiredSkills.includes('huanggai_kurou')
+            || general.acquiredSkills.includes('huanggai_jiangji_zhaxiang')) continue
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: i,
+            context: {
+                skillId: 'huanggai_jiangji',
+                skillName: '将计',
+                description: '选择获得【苦肉】或【诈降】',
+                options: [
+                    { action: 'kurou', label: '获得【苦肉】' },
+                    { action: 'zhaxiang', label: '获得【诈降】' },
+                ],
+                mandatory: true,
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】发动【将计】，选择获得【苦肉】或【诈降】`)
+    }
+}
+
+/**
  * 拥有势力技（`kingdomOnly`）的武将：开局选择本局势力，不用武将牌上的固有势力。
  *
  * 选项由武将定义反推，不维护武将名单——新增一个势力技武将自动获得询问。

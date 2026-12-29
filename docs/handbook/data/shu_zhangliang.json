@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "58b8a6efd0d7debffc7d5d7eb822bef96d74ca121eaaea54d18eede58491f12d",
+  "sourceHash": "621db2c51e03a0645677d3f191f3ad7e3c67d3c32b99feb528fd3911e6d9cd2b",
   "group": {
     "id": "shu_zhangliang",
     "name": "数张梁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8b25ef13e0ff738ac5e024775a13396b9d4fb8227828dd5bfe03e4289936e364",
+      "sourceHash": "cd8fe62bbbf9a24f485ee422a884b304282f917dcb20d0eaaff428fb5a5f9249",
       "general": {
         "id": "shu_zhangliang",
         "name": "数张梁",
@@ -38,7 +38,7 @@
         {
           "id": "shu_zhangliang_jijun",
           "name": "集军",
-          "description": "出牌阶段限一次，你可以弃置至少两张牌并摸等量的牌。若弃置牌的点数能通过加、减、乘、除和括号（每张牌恰好使用一次）算出下列数值：2，你摸一张牌；10，你对一名其他角色造成1点伤害；24，你摸两张牌；36，你对一名其他角色造成2点伤害。",
+          "description": "出牌阶段限一次，你可以弃置二至四张牌，并摸等量的牌。若弃置牌的点数能通过加、减、乘、除和括号（每张牌恰好使用一次）算出下列数值：10，你摸一张牌；24，你对一名其他角色造成1点伤害；36，你摸两张牌；53，你对其他角色造成2点伤害。",
           "type": "active",
           "trigger": "active",
           "commanderOnly": false,
@@ -79,7 +79,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 2,
+        "checkRefs": 5,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -98,7 +98,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-1221.ts",
-            "count": 1
+            "count": 4
           }
         ]
       },
@@ -180,7 +180,7 @@
           "trigger": "active",
           "commanderOnly": false,
           "descriptions": [
-            "出牌阶段限一次，你可以弃置至少两张牌并摸等量的牌。若弃置牌的点数能通过加、减、乘、除和括号（每张牌恰好使用一次）算出下列数值：2，你摸一张牌；10，你对一名其他角色造成1点伤害；24，你摸两张牌；36，你对一名其他角色造成2点伤害。"
+            "出牌阶段限一次，你可以弃置二至四张牌，并摸等量的牌。若弃置牌的点数能通过加、减、乘、除和括号（每张牌恰好使用一次）算出下列数值：10，你摸一张牌；24，你对一名其他角色造成1点伤害；36，你摸两张牌；53，你对其他角色造成2点伤害。"
           ],
           "owners": [
             {

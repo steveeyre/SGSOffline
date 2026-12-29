@@ -13,6 +13,7 @@ import { triggerDingfurenFudaoStart } from './brawl-state-skills'
 import {
     refillYingmenVisitors,
     triggerHongyanChoose,
+    triggerJiangjiChoose,
     triggerKingdomChoose,
     triggerQiaojiChoose,
     triggerShuzhiChoose,
@@ -94,6 +95,7 @@ export function runGlobalGameStartHooks(state: GameState, onlyIndex?: number): v
     triggerDingfurenFudaoStart(state, onlyIndex)
     triggerShuzhiChoose(state)
     triggerQiaojiChoose(state)
+    triggerJiangjiChoose(state)
     triggerXianfuChooseAll(state)
     triggerZhugeliangSpGameStart(state)
     // 寅谋（谋庞统）：游戏开始时选择初始阴阳形态

@@ -8,7 +8,9 @@ import { isEnemy, lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWo
 import { chainSplashValue, dodgeHoldValue, doomedFlankInfo, slashDamageAgainst, slashNature } from '../ai-forecast'
 import { damageSeverity } from '../ai-damage'
 import { keepValue } from '../ai-keep-context'
-import { aoeSourceCard, canWeijing, fendiDodgeLimit, holdsLastHandForAoe, intentionalDamageDecline, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { aoeSourceCard, canWeijing, chooseDongxuYangMove, fendiDodgeLimit, holdsLastHandForAoe, intentionalDamageDecline, pickCaofangJingjuResponseCard, pickDodge, pickGuijiePair, pickLonghunPair, pickXiewanDodgePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { chizhangBlocksCard } from '../game-actions/legal-gates'
+import { wanshaSpConvertsCard } from '../game-actions/jiaxu-sp-skills'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
 import { pickShengmoResponseCard, shengmoCanPrintBasic } from '../game-actions/shengmo-utils'
 import { armorIgnoredByHook } from '../game-actions/damage-hooks'
@@ -92,6 +94,19 @@ export function respondDodgeOrAoe(
         ? (ctx.attackCard as Card | undefined)?.id
         : (ctx.sourceCardId as string | undefined)
     const cardId = pickDodge(state, targetIndex, fendiLimited, chizhangSourceCardId)
+    // 龙魂（神赵云）双♣：两张♣当【闪】，额外弃置当前回合角色一张牌。
+    // 只有当当前回合角色是敌人且还有牌可弃、第二张♣不算太贵（或自己濒危）时才值得多付一张。
+    const lhSelf = state.generals[targetIndex]
+    const lhPair = pickLonghunPair(state, lhSelf, CardSuit.CLUB, (c) =>
+        (!!fendiLimited && !fendiLimited.includes(c.id))
+        || (!!lhSelf && (wanshaSpConvertsCard(state, lhSelf, c) || chizhangBlocksCard(state, chizhangSourceCardId, lhSelf, c))))
+    const lhActive = state.generals[state.activeGeneralIndex]
+    const lhActiveHasCard = !!lhActive?.alive && (lhActive.hand.length > 0 || Object.values(lhActive.equip).some(Boolean))
+    const singleDodgeCard = cardId ? lhSelf?.hand.find((c) => c.id === cardId) : undefined
+    const singleIsLonghunClub = !!singleDodgeCard && singleDodgeCard.suit === CardSuit.CLUB && singleDodgeCard.name !== BasicCardName.DODGE
+    const useLhPair = !!(lhPair && !ctx.unavoidable && lhActive && lhActiveHasCard && lhActive !== lhSelf
+        && isEnemy(state, lhActive, playerId) && (!singleDodgeCard || singleIsLonghunClub)
+        && (keepValue(lhPair[1]) <= 55 || (lhSelf?.hp ?? 0) <= 2))
     // 卖血主动放弃响应：奸雄拿高价值牌 / 刚烈反伤，在体力安全时吃下这一下
     if (cardId && !ctx.unavoidable) {
         const incSourceIndex = (pending.type === ResponseType.DODGE
@@ -167,13 +182,76 @@ export function respondDodgeOrAoe(
         traceMeta.futureDamage = hold.futureDamage
         traceMeta.futureRisk = hold.futureRisk
     }
+    // 惊惧（曹芳）：回合外用其他角色判定区/蓄谋区的一张牌换一次【闪】。
+    // 攻略口径：敌方蓄谋牌先抢（不消耗手牌且拆掉对方蓄谋）；无手牌闪时再拆敌方判定区，
+    // 队友判定区的兵乐只在危急/无其他来源时承接，队友蓄谋牌尽量不动。
+    {
+        const cjSelf = state.generals[targetIndex]
+        const cjPick = cjSelf && knowsSkill(cjSelf, 'caofang_jingju')
+            ? pickCaofangJingjuResponseCard(state, targetIndex, playerId, 'dodge')
+            : undefined
+        if (cjPick) {
+            const cjNoHandDodge = !cardId
+            const cjDanger = (cjSelf?.hp ?? 0) <= 1
+            const cjEnemyXumou = cjPick.enemy && cjPick.area === 'xumou'
+            const cjUse = cjEnemyXumou
+                || (cjNoHandDodge && (cjPick.enemy || cjPick.area === 'judge'
+                    || cjDanger || (cjSelf?.hp ?? 0) <= 2))
+            if (cjUse) {
+                traceCandidates.push({
+                    key: `${pending.type}:caofang_jingju`,
+                    score: cjNoHandDodge ? 78 : 60,
+                    note: cjEnemyXumou ? '惊惧：拆敌方蓄谋牌并视为使用闪' : '惊惧：移判定区牌视为使用闪',
+                    act: { payload: { action: 'caofang_jingju' } },
+                })
+                traceCandidates.push({ key: declineKey, score: 45 })
+                payload.action = 'caofang_jingju'
+                return
+            }
+        }
+    }
     // 只有一张关键防御牌时，为一张 AOE 交光手牌不划算
     if (pending.type === ResponseType.AOE_DODGE && cardId
         && holdsLastHandForAoe(state, targetIndex, cardId)) {
         traceCandidates.push({ key: declineKey, score: 72, note: '保留最后一张关键牌' })
         return
     }
+    // 卸尾（管亥）：两张手牌置为“饵”视为使用【闪】；留在手里的牌还能继续出杀/闪
+    {
+        const xwSelf = state.generals[targetIndex]
+        if (xwSelf && knowsSkill(xwSelf, 'guanhai_xiewan')) {
+            const xwPair = pickXiewanDodgePair(xwSelf, (c) =>
+                (!!fendiLimited && !fendiLimited.includes(c.id))
+                || chizhangBlocksCard(state, chizhangSourceCardId, xwSelf, c))
+            if (xwPair) {
+                const xwCost = keepValue(xwPair[0]) + keepValue(xwPair[1])
+                const xwDanger = (xwSelf.hp ?? 1) <= 2
+                const xwUse = !cardId
+                    ? (xwDanger || xwCost <= 70)
+                    : (!!hold?.hold && xwCost <= 70)
+                if (xwUse) {
+                    traceCandidates.push({
+                        key: `${pending.type}:xiewan_dodge`,
+                        score: cardId ? 60 : (xwDanger ? 75 : 68),
+                        note: '卸尾：两张手牌成饵视为使用闪',
+                        act: { payload: { action: 'xiewan_dodge', cardIds: xwPair.map((c) => c.id) } },
+                    })
+                    payload.action = 'xiewan_dodge'
+                    payload.cardIds = xwPair.map((c) => c.id)
+                    return
+                }
+            }
+        }
+    }
     if (cardId) {
+        if (useLhPair && lhPair) {
+            traceCandidates.push({
+                key: `${pending.type}:longhun_pair`,
+                score: hold?.hold ? 35 : 90,
+                note: '龙魂双♣：顺手弃当前回合角色一张牌',
+                act: { payload: { cardIds: lhPair.map((c) => c.id) } },
+            })
+        }
         traceCandidates.push({
             key: `${pending.type}:card`,
             score: hold?.hold ? 35 : 88,
@@ -185,13 +263,16 @@ export function respondDodgeOrAoe(
             score: hold?.hold ? 80 : 12,
             note: hold?.hold ? hold.reason : '硬吃伤害',
         })
-        if (!hold?.hold) payload.cardId = cardId
+        if (!hold?.hold) {
+            if (useLhPair && lhPair) payload.cardIds = lhPair.map((c) => c.id)
+            else payload.cardId = cardId
+        }
         // 留闪时也必须就此结束：继续往下走会让活墨/饰非/傲才/卫境/赈赡
         // 这些比闪更贵的资源替这一刀埋单，比直接出闪亏得更多。
         return
     }
-    // 玄注（陆凯·阳）：没有【闪】时置一张牌换【闪】，代价是手里最没用的那张
-    {
+    // 玄注（陆凯·阳）：响应【杀】使用【闪】时可用；万箭齐发要求打出【闪】，不能发动
+    if (pending.type === ResponseType.DODGE) {
         const xzSelf = state.generals[targetIndex]
         const xzUsable = (xzSelf?.hand.length ?? 0) > 0
             && knowsSkill(xzSelf, 'lukai_xuanzhu')
@@ -294,15 +375,15 @@ export function respondDodgeOrAoe(
         const dxSelf = state.generals[targetIndex]
         if (knowsSkill(dxSelf, 'chentai_zu_dongxu') && dxSelf) {
             const dxYang = dxSelf.dongxuYang !== false
-            const dxEquips = Object.values(dxSelf.equip).filter((c): c is Card => !!c)
-            const dxTarget = state.generals.findIndex((g, i) => g.alive && i !== targetIndex)
-            if ((!dxYang || dxEquips.length > 0) && (dxYang || dxTarget >= 0)) {
+            // 阳形态需要装备区有牌且场上有其他角色；阴形态只需一名其他角色即可（无装备也能摸牌至范围）
+            const dxMove = dxYang ? chooseDongxuYangMove(state, targetIndex, playerId) : null
+            if (!dxYang || dxMove) {
                 traceCandidates.push({ key: `${pending.type}:dongxu_dodge`, score: 64 })
                 traceCandidates.push({ key: declineKey, score: 45 })
                 payload.action = 'dongxu_dodge'
-                if (dxYang) {
-                    payload.cardId = [...dxEquips].sort((a, b) => keepValue(a) - keepValue(b))[0]?.id
-                    payload.targetIndex = dxTarget
+                if (dxYang && dxMove) {
+                    payload.cardId = dxMove.cardId
+                    payload.targetIndex = dxMove.targetIndex
                 }
                 return
             }
@@ -331,6 +412,19 @@ export function respondDodgeOrAoe(
             traceCandidates.push({ key: declineKey, score: 45 })
             payload.action = 'zhenyu_dodge'
             return
+        }
+    }
+    // 断拒（傅肜）：每回合限一次，手牌全部当【闪】；牌少时当作免费闪
+    {
+        const djSelf = state.generals[targetIndex]
+        if (knowsSkill(djSelf, 'furong_duanju') && djSelf && djSelf.hand.length > 0
+            && djSelf.futongDuanjuTurn !== state.turnSerial) {
+            traceCandidates.push({ key: `${pending.type}:duanju_dodge`, score: djSelf.hand.length <= 2 ? 64 : 40 })
+            traceCandidates.push({ key: declineKey, score: 45 })
+            if (djSelf.hand.length <= 2) {
+                payload.action = 'duanju_dodge'
+                return
+            }
         }
     }
     // 卫境（鲁芝）：每轮限一次的免费【闪】，优于需要交换手牌的赈赡

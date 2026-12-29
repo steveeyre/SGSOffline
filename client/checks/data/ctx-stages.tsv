@@ -35,6 +35,9 @@ caiwenji_jie_qvzhong_cardIds	询问+结算
 caiwenji_jie_qvzhong_targets	询问+结算
 caiwenji_sp_chenqing_dyingIndex	询问+结算
 caiwenji_sp_chenqing_ownerIndex	询问+结算
+caiwenji_sp_linglong_cardId	询问+结算
+caiwenji_sp_linglong_ownerIndex	询问+结算
+caiwenji_sp_linglong_targetIndex	询问+结算
 caiwenji_sp_moshi_cardId	询问+结算
 caiwenji_sp_moshi_category	结算
 caiwenji_sp_moshi_name	结算

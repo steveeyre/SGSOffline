@@ -1,7 +1,7 @@
 /** 直伤类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
 import { LIESHI_OPTIONS, applyLieshiOption, lieshiDisabledReason, lieshiOptionUsable } from './shared'
-import { cardFullName } from '../../card-utils'
+import { cardFullName, isSlashName } from '../../card-utils'
 import { addLog, getAttackRange } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
@@ -275,7 +275,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const target = state.generals[targetIdx]
         if (!target?.alive) return
         if (action === 'gainSlash') {
-            const deckIdx = state.deck.findIndex(c => c.name === BasicCardName.ATTACK)
+            const deckIdx = state.deck.findIndex(c => isSlashName(String(c.name)))
             if (deckIdx >= 0) {
                 const [slash] = state.deck.splice(deckIdx, 1)
                 target.hand.push(slash)

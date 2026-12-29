@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1068f1921bfdbbb46633c3876c5eb68740f4da7e264acf1eea99533655dd74fe",
+  "sourceHash": "7e3f47209dd22b64d952d9b1746a6e72a635c75cb2ddf128c8b135243f9ebd91",
   "group": {
     "id": "pangtong_sp",
     "name": "SP庞统",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "40aa74b09dd83363f83b6f67d20eacf655e12f31007aaa54ba1f6bbf1af6d0ff",
+      "sourceHash": "5b068b2a22e5ae39347306dd7d9c5bc25af1ed23e1aa6b0115ab5482168d15cf",
       "general": {
         "id": "pangtong_sp",
         "name": "SP庞统",
@@ -96,30 +96,22 @@
         {
           "id": "pangtong_sp_songsang",
           "name": "送丧",
-          "description": "限定技，当其他角色死亡时，若你已受伤，则你可以回复1点体力，否则你可以加1点体力上限。若如此做，你获得技能“展骥”。",
-          "type": "limited",
+          "description": "觉醒技，当其他角色死亡时，你加1点体力上限并回复1点体力，然后获得技能“展骥”。",
+          "type": "awakened",
           "trigger": "on_killed",
           "commanderOnly": false,
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/pangtong-sp-skills.ts",
-                "count": 3
-              },
-              {
-                "file": "src/engine/game-actions/skill-asks.ts",
-                "count": 3
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               }
             ],
@@ -131,19 +123,11 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-spec-optional-2.ts",
-                "count": 3
-              },
-              {
                 "file": "checks/engine/_checks-otherwise.ts",
-                "count": 2
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-skills-1.ts",
-                "count": 2
-              },
-              {
-                "file": "checks/engine/_checks-skill-text.ts",
                 "count": 1
               }
             ]
@@ -153,7 +137,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 11,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -189,10 +173,6 @@
           {
             "file": "checks/engine/_checks-skills-1.ts",
             "count": 4
-          },
-          {
-            "file": "checks/engine/_checks-spec-optional-2.ts",
-            "count": 1
           }
         ]
       },
@@ -243,24 +223,6 @@
           "internalized": true
         },
         {
-          "id": "pangtong_sp_songsang-limit",
-          "category": "次数",
-          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-          "skill": "送丧",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
-          "id": "pangtong_sp_songsang-limited",
-          "category": "次数",
-          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
-          "skill": "送丧",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
           "id": "pangtong_sp_songsang-heal",
           "category": "回复",
           "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
@@ -270,7 +232,7 @@
           "internalized": true
         }
       ],
-      "reviewScore": 11,
+      "reviewScore": 9,
       "reviewReasons": [
         "变体（SP）"
       ],
@@ -366,11 +328,11 @@
         {
           "id": "pangtong_sp_songsang",
           "name": "送丧",
-          "type": "limited",
+          "type": "awakened",
           "trigger": "on_killed",
           "commanderOnly": false,
           "descriptions": [
-            "限定技，当其他角色死亡时，若你已受伤，则你可以回复1点体力，否则你可以加1点体力上限。若如此做，你获得技能“展骥”。"
+            "觉醒技，当其他角色死亡时，你加1点体力上限并回复1点体力，然后获得技能“展骥”。"
           ],
           "owners": [
             {
@@ -379,23 +341,15 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/pangtong-sp-skills.ts",
-                "count": 3
-              },
-              {
-                "file": "src/engine/game-actions/skill-asks.ts",
-                "count": 3
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               }
             ],
@@ -407,19 +361,11 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-spec-optional-2.ts",
-                "count": 3
-              },
-              {
                 "file": "checks/engine/_checks-otherwise.ts",
-                "count": 2
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-skills-1.ts",
-                "count": 2
-              },
-              {
-                "file": "checks/engine/_checks-skill-text.ts",
                 "count": 1
               }
             ]
@@ -481,30 +427,6 @@
       "id": "pangtong_sp_songsang-trigger",
       "category": "时机",
       "text": "触发时机 on_killed：确认触发条件与是否值得发动，别错过响应窗口。",
-      "skill": "送丧",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "SP庞统"
-      ]
-    },
-    {
-      "id": "pangtong_sp_songsang-limit",
-      "category": "次数",
-      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-      "skill": "送丧",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "SP庞统"
-      ]
-    },
-    {
-      "id": "pangtong_sp_songsang-limited",
-      "category": "次数",
-      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
       "skill": "送丧",
       "status": "internalized",
       "confidence": "template",
@@ -621,7 +543,6 @@
     "retain-defense",
     "card-economy",
     "healing-survival",
-    "hurt-gain",
     "team-targeting",
     "action-ordering",
     "endgame-lethal",
@@ -658,7 +579,7 @@
       ]
     }
   ],
-  "reviewScore": 11,
+  "reviewScore": 9,
   "reviewReasons": [
     "变体（SP）"
   ],

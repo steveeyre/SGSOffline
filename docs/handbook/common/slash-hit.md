@@ -3,7 +3,7 @@ schema: 3
 id: slash-hit
 title: 杀与命中
 status: auto-draft
-sourceHash: 110fc06f1e9a4a57f97d36c4574b1e3b5f159a947dd5b9732acdd42525bed1ff
+sourceHash: a991f3320724e301426eff3680c9c9bcf7290b89e92bc5a05b55967e18596f8b
 ---
 
 # 通用操作逻辑：杀与命中
@@ -93,7 +93,7 @@ sourceHash: 110fc06f1e9a4a57f97d36c4574b1e3b5f159a947dd5b9732acdd42525bed1ff
 - [势贺齐（heqi_shi）](../generals/heqi_shi.md)
 - [何太后（hetaihou）](../generals/hetaihou.md)
 - [花鬘（huaman）](../generals/huaman.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
@@ -174,6 +174,7 @@ sourceHash: 110fc06f1e9a4a57f97d36c4574b1e3b5f159a947dd5b9732acdd42525bed1ff
 - [SP孙鲁育（sunluyu_sp）](../generals/sunluyu_sp.md)
 - [孙乾 / 界孙乾（sunqian）](../generals/sunqian&sunqian_jie.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
+- [蹋顿（tadun）](../generals/tadun.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
@@ -213,11 +214,13 @@ sourceHash: 110fc06f1e9a4a57f97d36c4574b1e3b5f159a947dd5b9732acdd42525bed1ff
 - [徐氏（xushi）](../generals/xushi.md)
 - [界徐庶（xushu）](../generals/xushu.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [族杨赐（yangci_zu）](../generals/yangci_zu.md)
 - [杨奉（yangfeng）](../generals/yangfeng.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [杨仪（yangyi）](../generals/yangyi.md)

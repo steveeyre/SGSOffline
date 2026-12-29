@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c161a614b81ca986a86fb97594969a6dcae8e8f677bab7c69888b6f53693fd2b",
+  "sourceHash": "60e491d42c7759949096955659fcd9f300361444455df4ad9acbb1cccf4d600d",
   "group": {
     "id": "chenlin",
     "name": "陈琳",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "42d9384eed45cb5ceea111608c6f2542b35f954f6b4572b271bd5b1e52967019",
+      "sourceHash": "2d00e55336b20cec9b3c126fb6a7b4f1ec5897f0d557815535b388e458cfcea8",
       "general": {
         "id": "chenlin",
         "name": "陈琳",
@@ -101,7 +101,7 @@
         {
           "id": "chenlin_songci",
           "name": "颂词",
-          "description": "每阶段每名角色限一次，出牌阶段，你可以选择一名手牌数不等于体力值的角色，若该角色的手牌数小于体力值，其摸两张牌；大于体力值，其弃置两张牌。",
+          "description": "出牌阶段每项限一次，你可以选择一名角色，①若该角色的手牌数不大于体力值，令其摸两张牌；②大于体力值，令其弃置两张手牌",
           "type": "active",
           "trigger": "active",
           "commanderOnly": false,
@@ -112,7 +112,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 8,
-            "checkRefs": 11,
+            "checkRefs": 13,
             "registered": true,
             "implFiles": [
               {
@@ -141,7 +141,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2b.ts",
-                "count": 5
+                "count": 7
               },
               {
                 "file": "checks/engine/_checks-preselect-three.ts",
@@ -162,7 +162,7 @@
       "generalRefs": {
         "implRefs": 22,
         "aiRefs": 2,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/chenlin-skills.ts",
@@ -226,7 +226,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-2b.ts",
-            "count": 6
+            "count": 7
           },
           {
             "file": "checks/engine/_checks-spec-optional-9.ts",
@@ -391,7 +391,7 @@
           "trigger": "active",
           "commanderOnly": false,
           "descriptions": [
-            "每阶段每名角色限一次，出牌阶段，你可以选择一名手牌数不等于体力值的角色，若该角色的手牌数小于体力值，其摸两张牌；大于体力值，其弃置两张牌。"
+            "出牌阶段每项限一次，你可以选择一名角色，①若该角色的手牌数不大于体力值，令其摸两张牌；②大于体力值，令其弃置两张手牌"
           ],
           "owners": [
             {
@@ -404,7 +404,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 8,
-            "checkRefs": 11,
+            "checkRefs": 13,
             "registered": true,
             "implFiles": [
               {
@@ -433,7 +433,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2b.ts",
-                "count": 5
+                "count": 7
               },
               {
                 "file": "checks/engine/_checks-preselect-three.ts",

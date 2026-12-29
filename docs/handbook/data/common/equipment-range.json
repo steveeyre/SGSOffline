@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0610daafb6852fb0deab9ca64d8fe80c90f97d304c8166cd16b4fdaa98dbabcd",
+  "sourceHash": "60ddf45f7f45577e3e92dd42a48520eda03dde159f5f9f808b48e4bdada0ef0b",
   "id": "equipment-range",
   "title": "装备与距离",
   "summary": "装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。",
@@ -61,11 +61,6 @@
       "id": "caoren_mou",
       "name": "谋曹仁",
       "file": "caoren_mou"
-    },
-    {
-      "id": "caoren_sp",
-      "name": "SP曹仁",
-      "file": "caoren_sp"
     },
     {
       "id": "caoxing",
@@ -238,9 +233,9 @@
       "file": "huaman"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangyueying",
@@ -558,6 +553,11 @@
       "file": "sunshangxiang_xing"
     },
     {
+      "id": "sunshao",
+      "name": "孙邵",
+      "file": "sunshao"
+    },
+    {
       "id": "sunxiu_jie",
       "name": "界孙休",
       "file": "sunxiu_jie"
@@ -726,6 +726,11 @@
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
+    },
+    {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
     },
     {
       "id": "yanfuren",
@@ -968,7 +973,6 @@
     "caochong_shu",
     "caochun",
     "caoren_mou",
-    "caoren_sp",
     "caoxing",
     "caoxiu_jie",
     "caoying",
@@ -1003,7 +1007,7 @@
     "hanhaoshihuan",
     "heqi_shi",
     "huaman",
-    "huanggai",
+    "huanggai_jie",
     "huangyueying",
     "huangzhong_jie",
     "huangzhong_shan",
@@ -1067,6 +1071,7 @@
     "sunquan_zhi",
     "sunshangxiang",
     "sunshangxiang_xing",
+    "sunshao",
     "sunxiu_jie",
     "taishici_jie",
     "wangguan",
@@ -1101,6 +1106,7 @@
     "xunyu",
     "xuyou",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren",
     "yangbiao_zu",
     "yangci_zu",

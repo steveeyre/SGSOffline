@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1866cbbd0268becc3a7c65f6f2be63e3e19786f1b3c7da1326dcbe61f78ff828",
+  "sourceHash": "79150a1feec69e2850387d24a1a476169560b499f5bb63b3ed76530f19d85a37",
   "id": "skill-activation",
   "title": "技能发动与代价",
   "summary": "技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。",
@@ -578,9 +578,9 @@
       "file": "huangfusong"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan",
@@ -1753,6 +1753,11 @@
       "file": "yangwan_mou"
     },
     {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
+    },
+    {
       "id": "yangxiu_zu",
       "name": "族杨修",
       "file": "yangxiu_zu"
@@ -2346,7 +2351,7 @@
     "huaman",
     "huangchengyan",
     "huangfusong",
-    "huanggai",
+    "huanggai_jie",
     "huangquan",
     "huangquan_mou",
     "huangyueying",
@@ -2581,6 +2586,7 @@
     "yangqiu",
     "yangwan",
     "yangwan_mou",
+    "yangxiu",
     "yangxiu_zu",
     "yangyan",
     "yangyi",

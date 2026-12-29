@@ -21,7 +21,7 @@ import { noteSkillUsesReset } from '../rule-reconciler'
 import { skillBlockedReason, skillKingdomAllowed } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
 import type { PendingSkillOption } from '../pending-context'
-import { cardUseInfoOutsideAction } from '../legal-actions'
+import { cardUseInfoOutsideAction, quoteVirtualUse, borrowSwordPairOk } from '../legal-actions'
 import { pindianStart } from './pindian'
 import { guardSkill } from './skill-primitives'
 import type { MoukuiJingMark } from '../transient-marks'
@@ -29,7 +29,7 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import '../turn-manager'
-import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, drinkVirtualWine, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn, markWineUsed } from './base'
+import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, discardCardsOf, drinkVirtualWine, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn, markWineUsed } from './base'
 import { askChooseTarget, chainGeneral, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { triggerQingjian } from './xiahoudun-skills'
 import './damage'
@@ -471,13 +471,15 @@ export function runChenlinSongci(
     const phaseKey = currentPhaseKey(state)
     if (general.songciPhaseKey !== phaseKey) {
         general.songciPhaseKey = phaseKey
-        general.songciUsedSeats = []
+        general.songciUsedOptions = []
     }
-    const used = general.songciUsedSeats ?? []
-    if (used.includes(tIdx)) return { error: '该角色已接受过【颂词】' }
-    if (target.hand.length === target.hp) return { error: '目标手牌数等于体力值，无法发动【颂词】' }
-    general.songciUsedSeats = [...used, tIdx]
-    if (target.hand.length < target.hp) {
+    const used = general.songciUsedOptions ?? []
+    const option = target.hand.length <= target.hp ? 'draw' : 'discard'
+    if (used.includes(option)) {
+        return { error: option === 'draw' ? '本阶段已发动过【颂词】的摸牌项' : '本阶段已发动过【颂词】的弃牌项' }
+    }
+    general.songciUsedOptions = [...used, option]
+    if (option === 'draw') {
         const n = drawCardsForGeneral(state, target, 2)
         addLog(state, `【${name}】发动【颂词】，【${getGeneralName(target)}】摸${n}张牌`)
     } else {
@@ -495,6 +497,43 @@ export function runChenlinSongci(
     return
 }
 
+
+export function runSunshaoBizheng(
+    state: GameState,
+    general: GeneralInstance,
+    data: IntentUseSkill,
+): { error: string } | void {
+    const name = getGeneralName(general)
+    if (!hasSkill(general, 'sunshao_bizheng')) return { error: '你没有此技能' }
+    const targets = resolveTargets(state, data)
+    if (targets.length !== 1) return { error: '请选择一名角色' }
+    if (general.skillsUsedThisTurn.includes('sunshao_bizheng')) {
+        return { error: '本阶段已发动过【弼政】' }
+    }
+    const target = targets[0]
+    if (!target?.alive) return { error: '目标无效' }
+    const eligible = state.discard.filter(c =>
+        c.category === CardCategory.EQUIPMENT
+        || (c.category === CardCategory.TRICK && c.trickType === TrickType.INSTANT))
+    if (eligible.length < 2) return { error: '弃牌堆中的普通锦囊牌或装备牌不足两张' }
+    general.skillsUsedThisTurn.push('sunshao_bizheng')
+    const targetIdx = indexOfGeneral(state, target)
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'sunshao_bizheng_pick',
+            skillName: '弼政',
+            description: `从弃牌堆选择两张普通锦囊牌或装备牌交给【${getGeneralName(target)}】`,
+            count: 2,
+            exactCount: true,
+            candidateCardIds: eligible.map(c => c.id),
+            sunshao_bizheng_targetIndex: targetIdx,
+        },
+    })
+    addLog(state, `【${name}】发动【弼政】，令【${getGeneralName(target)}】从弃牌堆获得两张普通锦囊牌或装备牌`)
+    return
+}
 
 export function runLushuJingTamo(
     state: GameState,
@@ -1634,10 +1673,14 @@ export function resolveMingdian(state: GameState, owner: GeneralInstance, cardId
 // ── 奋剑（族陈泰）──
 
 export function handleFenjian(state: GameState, owner: GeneralInstance, data: IntentUseSkill): { error: string } | void {
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== state.generals.indexOf(owner)) {
+        return { error: '【奋剑】只能在出牌阶段发动' }
+    }
     const phaseKey = currentPhaseKey(state)
     if (owner.fenjianPhaseKey !== phaseKey) {
         owner.fenjianPhaseKey = phaseKey
         owner.fenjianUsed = []
+        owner.fenjianLastTarget = undefined
     }
     const targetIdx = data.targetIndices?.[0]
     if (targetIdx === undefined) return { error: '请选择1名目标' }
@@ -1658,13 +1701,15 @@ export function handleFenjian(state: GameState, owner: GeneralInstance, data: In
     }
     if (options.length === 0) return { error: '该角色的攻击范围比较项本阶段已使用过' }
     const changedTarget = owner.fenjianLastTarget !== undefined && owner.fenjianLastTarget !== targetIdx
+    let costId: string | undefined
     if (changedTarget) {
-        const costId = data.cardIds?.[0]
+        costId = data.cardIds?.[0]
         if (!costId) return { error: '与上次选择的目标不同，须先弃置一张牌' }
-        const cost = removeCardFromHandOrEquip(state, owner, costId)
-        if ('error' in cost) return cost
-        addLog(state, `【${getGeneralName(owner)}】【奋剑】弃置${cardFullName(cost)}（目标与上次不同）`)
+        const hasCost = owner.hand.some(c => c.id === costId)
+            || Object.values(owner.equip).some(c => c?.id === costId)
+        if (!hasCost) return { error: '要弃置的牌不在你的手牌或装备区' }
     }
+    // 代价不在询问前扣除：等玩家选定比较项后再弃置，取消/放弃时不会白丢牌
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(owner),
@@ -1674,6 +1719,7 @@ export function handleFenjian(state: GameState, owner: GeneralInstance, data: In
             description: `视为对【${getGeneralName(target)}】使用一张【杀】`,
             options,
             chentai_zu_fenjian_choice_targetIndex: targetIdx,
+            ...(costId ? { chentai_zu_fenjian_choice_costId: costId } : {}),
         },
     })
 }
@@ -1684,11 +1730,36 @@ export function resolveFenjianChoice(
     owner: GeneralInstance,
     option: 'lt' | 'eq' | 'gt',
     targetIdx: number,
+    costId?: string,
 ): { error: string } | void {
     const target = state.generals[targetIdx]
-    if (!target?.alive) return
+    if (!owner.alive || !target?.alive || target === owner) return { error: '目标无效' }
+    const phaseKey = currentPhaseKey(state)
+    if (owner.fenjianPhaseKey !== phaseKey) {
+        owner.fenjianPhaseKey = phaseKey
+        owner.fenjianUsed = []
+        owner.fenjianLastTarget = undefined
+    }
+    const used = owner.fenjianUsed ?? []
+    if (used.includes(option)) return { error: '该角色的攻击范围比较项本阶段已使用过' }
     const mine = ownAttackRange(state, owner)
     const theirs = ownAttackRange(state, target)
+    const actual: 'lt' | 'eq' | 'gt' = theirs < mine ? 'lt' : theirs === mine ? 'eq' : 'gt'
+    if (actual !== option) return { error: '目标当前的攻击范围关系与所选比较项不符' }
+    const changedTarget = owner.fenjianLastTarget !== undefined && owner.fenjianLastTarget !== targetIdx
+    let cost: Card | undefined
+    let origSlot: EquipSlot | undefined
+    if (changedTarget) {
+        if (!costId) return { error: '与上次选择的目标不同，须先弃置一张牌' }
+        const hasCost = owner.hand.some(c => c.id === costId)
+            || Object.values(owner.equip).some(c => c?.id === costId)
+        if (!hasCost) return { error: '要弃置的牌不在你的手牌或装备区' }
+        origSlot = (Object.keys(owner.equip) as EquipSlot[]).find(slot => owner.equip[slot]?.id === costId)
+        const removed = removeCardFromHandOrEquip(state, owner, costId)
+        if ('error' in removed) return removed
+        cost = removed
+        addLog(state, `【${getGeneralName(owner)}】【奋剑】弃置${cardFullName(cost)}（目标与上次不同）`)
+    }
     const result = useVirtualSlash(state, owner, targetIdx, {
         label: '（奋剑）',
         // 卡面写的是「视为对一名角色使用一张不计入次数限制的【杀】」，点名目标 ⇒ 无距离限制
@@ -1697,46 +1768,92 @@ export function resolveFenjianChoice(
         noLimit: true,
         onCreated: (card) => { owner.fenjianCardId = card.id },
     })
-    if (result && 'error' in result) return result
-    owner.fenjianUsed = [...(owner.fenjianUsed ?? []), option]
+    if (result && 'error' in result) {
+        // 兜底：视为使用失败时归还已经弃置的代价牌，避免询问失败白丢牌
+        if (cost) {
+            const di = state.discard.findIndex(c => c.id === cost!.id)
+            if (di >= 0) state.discard.splice(di, 1)
+            delete cost.centralTurn
+            if (origSlot) owner.equip[origSlot] = cost
+            else owner.hand.push(cost)
+        }
+        return result
+    }
+    owner.fenjianUsed = [...used, option]
     owner.fenjianLastTarget = targetIdx
     addLog(state, `【${getGeneralName(owner)}】【奋剑】（攻击范围${theirs < mine ? '小于' : theirs === mine ? '等于' : '大于'}你）视为对【${getGeneralName(target)}】使用【杀】`)
 }
 
 
-/** 拾昔：弃置该花色所有手牌，视为使用记录的牌 */
-export function useShixiRecord(state: GameState, general: GeneralInstance, suit: string, targetIdx?: number): { error: string } | void {
+/** 拾昔：可记录的「单目标普通锦囊牌」白名单（铁索连环可指定 1~2 名目标，不属单目标） */
+export const SHIXI_RECORDABLE_TRICKS = [
+    TrickCardName.DRAW_TWO, TrickCardName.DISMANTLE, TrickCardName.STEAL,
+    TrickCardName.DUEL, TrickCardName.FIRE_ATTACK, TrickCardName.BORROW_SWORD,
+] as string[]
+
+/** 拾昔：按记录的牌名与花色构造虚拟锦囊（保留原花色，供帷幕 / 火攻等判定） */
+export function shixiMakeVirtualCard(state: GameState, general: GeneralInstance, suit: string, name: string): Card {
+    const idx = indexOfGeneral(state, general)
+    const id = `luyusheng_shixi_${state.turnSerial ?? 0}_${state.log?.length ?? 0}_${idx}_${name}_${suit}`
+    const vc = {
+        id, suit: suit as CardSuit, value: 1, category: CardCategory.TRICK,
+        name: name as TrickCardName, trickType: TrickType.INSTANT, virtual: true,
+    } as Card
+    virtualCardRegistry.set(id, vc)
+    return vc
+}
+
+/** 拾昔：弃置该花色所有手牌，视为使用记录的牌（走完整用牌流程，含目标合法性与用牌后触发） */
+export function useShixiRecord(state: GameState, general: GeneralInstance, suit: string, targetIndices: number[] = []): { error: string } | void {
     const record = (general.shixiRecords ?? []).find(r => r.suit === suit)
     if (!record) return { error: '没有记录此花色' }
-    // 拾昔记录的是「单目标普通锦囊」，凡引擎的单目标结算入口都该能再次视为使用
-    const supported = ['draw_two', 'duel', 'dismantle', 'steal', 'fire_attack', 'iron_chain']
-    if (!supported.includes(record.name)) return { error: '此记录牌暂不支持视为使用' }
+    if (!SHIXI_RECORDABLE_TRICKS.includes(record.name)) return { error: '此记录牌不是单目标普通锦囊，无法视为使用' }
     const cost = general.hand.filter(c => String(c.suit) === suit)
     if (cost.length === 0) return { error: '手中没有对应花色的牌' }
-    let target: GeneralInstance | undefined
-    if (record.name !== 'draw_two') {
-        target = targetIdx === undefined ? undefined : state.generals[targetIdx]
-        const allowSelf = record.name === 'iron_chain'
-        if (!target?.alive || (!allowSelf && target === general)) return { error: '需要选择一名目标角色' }
-        // 火攻是♥/♦牌，不受【帷幕】影响；其余记录牌按原花色判断黑色锦囊
-        if (record.name !== 'fire_attack' && hasWeimu(target)) return { error: '目标发动【帷幕】' }
-        if (record.name === 'fire_attack' && target.hand.length === 0) return { error: '目标没有手牌' }
-        if (record.name === 'duel' && kongchengBlocksTarget(target)) {
-            return { error: '目标发动【空城】' }
+    const name = record.name as TrickCardName
+    const vc = shixiMakeVirtualCard(state, general, suit, record.name)
+    const targets: GeneralInstance[] = []
+    if (name === TrickCardName.BORROW_SWORD) {
+        if (targetIndices.length !== 2) {
+            virtualCardRegistry.delete(vc.id)
+            return { error: '【借刀杀人】需要选择持有武器者与被【杀】目标两名角色' }
+        }
+        const [holderIdx, victimIdx] = targetIndices
+        const holder = state.generals[holderIdx]
+        const victim = state.generals[victimIdx]
+        if (!holder?.alive || !victim?.alive || !borrowSwordPairOk(state, general, vc, holderIdx, victimIdx)) {
+            virtualCardRegistry.delete(vc.id)
+            return { error: '【借刀杀人】目标不合法' }
+        }
+        targets.push(holder, victim)
+    } else if (name !== TrickCardName.DRAW_TWO) {
+        const targetIdx = targetIndices[0]
+        const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
+        const legal = quoteVirtualUse(state, general, vc).targets
+        if (!target?.alive || targetIdx === undefined || !legal.includes(targetIdx)) {
+            virtualCardRegistry.delete(vc.id)
+            return { error: '需要选择一名合法目标角色' }
+        }
+        targets.push(target)
+    } else {
+        const info = quoteVirtualUse(state, general, vc)
+        if (!info.usable) {
+            virtualCardRegistry.delete(vc.id)
+            return { error: info.reason ?? '此刻无法使用【无中生有】' }
         }
     }
     for (const c of cost) {
         const idx = general.hand.indexOf(c)
         if (idx >= 0) general.hand.splice(idx, 1)
-        state.discard.push(c)
     }
-    addLog(state, `【${getGeneralName(general)}】【拾昔】弃置${cost.length}张同花色牌，视为使用【${cardDisplayName({ name: record.name })}】`)
-    executeDeferredTrickEffect(state, {
-        type: record.name,
-        userIndex: state.generals.indexOf(general),
-        targetIndex: target ? state.generals.indexOf(target) : -1,
-        triggerJizhi: false,
-    })
+    discardCardsOf(state, general, cost)
+    const targetNames = targets.map(g => `【${getGeneralName(g)}】`).join('、')
+    addLog(state, `【${getGeneralName(general)}】【拾昔】弃置${cost.length}张同花色牌，视为${targetNames ? `对${targetNames}` : ''}使用【${cardDisplayName({ name: record.name })}】`)
+    const outcome = dispatchCardUse(state, general, vc, -1, targets)
+    if (outcome && 'error' in outcome) {
+        addLog(state, `【拾昔】使用失败：${outcome.error}`)
+        return outcome
+    }
 }
 
 
@@ -1788,7 +1905,8 @@ export function useLukangGucheng(state: GameState, general: GeneralInstance): { 
     const selfIdx = indexOfGeneral(state, general)
     const candidates = state.generals
         .map((g, idx) => ({ g, idx }))
-        .filter(({ g, idx }) => g.alive && idx !== selfIdx && g.hand.length > 0)
+        .filter(({ g, idx }) => g.alive && idx !== selfIdx
+            && (g.hand.length > 0 || equipCardsOf(g).length > 0))
         .map(({ idx }) => idx)
     if (candidates.length === 0) return { error: '没有可拼点的角色' }
     // 额度与计数都是「本阶段」的：这个标记以前只有读没有写（限一次形同虚设），
@@ -2716,6 +2834,7 @@ export function runZhuranMouJielu(
 // ─────────────────────────────────────────────────────────────
 registerSkillHandler('liuyan_limu', runLiuyanLimu)
 registerSkillHandler('chenlin_songci', runChenlinSongci)
+registerSkillHandler('sunshao_bizheng', runSunshaoBizheng)
 registerSkillHandler('lusu_jing_tamo', runLushuJingTamo)
 registerSkillHandler('lusu_jing_dingzhou', runLushuJingDingzhou)
 registerSkillHandler('sunchen_shi_nigu', runSunchenShiNigu)

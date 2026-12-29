@@ -15,11 +15,16 @@ export function RespondSkillAreaPickBlock({ ctx: page }: { ctx: DockCtx }) {
     if (!(dock.myPendingResponse && dock.isViewingResponding
         && dock.pendingResponse?.type === ResponseType.SKILL_AREA_PICK)) return null
     const ctx = pendingCtx(dock.pendingResponse)
-    const src = dock.gameState.generals[ctx.dongzhuo_hengzheng_targetIndex ?? -1]
+    const src = dock.gameState.generals[Number(ctx.areaPickTargetIndex ?? ctx.dongzhuo_hengzheng_targetIndex ?? -1)]
     if (!src) return null
     const skillName = String(ctx.skillName ?? '横征')
     const targetName = GENERAL_NAMES[src.generalId] ?? src.generalId ?? '对方'
     const equip = src.equip
+    const zdArea = typeof ctx.yanbaihu_zhidao_area === 'string' ? ctx.yanbaihu_zhidao_area : undefined
+    const zdCandidates = zdArea && Array.isArray(ctx.yanbaihu_zhidao_candidateIds)
+        ? new Set(ctx.yanbaihu_zhidao_candidateIds as string[])
+        : undefined
+    const allow = (id: string | undefined): boolean => !zdCandidates || (!!id && zdCandidates.has(id))
     const faces: { key: string; card: Card; tag: string }[] = []
     if (equip?.weapon) faces.push({ key: 'weapon', card: equip.weapon, tag: '武器' })
     if (equip?.armor) faces.push({ key: 'armor', card: equip.armor, tag: '防具' })
@@ -29,10 +34,22 @@ export function RespondSkillAreaPickBlock({ ctx: page }: { ctx: DockCtx }) {
     for (const jc of src.judgeZone ?? []) {
         faces.push({ key: `judge-${jc.id}`, card: jc, tag: `判定区·${cardNameOf(jc.name)}` })
     }
-    const handLen = Math.max(src.hand?.length ?? 0, src.handCount ?? 0)
-    const visibleHand = src.faction === dock.myFaction ? (src.hand ?? []) : []
+    const zoneFaces = zdArea
+        ? faces.filter(({ key, card }) => (zdArea === 'judge' ? key.startsWith('judge-') : zdArea === 'equip' ? !key.startsWith('judge-') : false) && allow(card.id))
+        : faces
+    const rawHand = src.hand ?? []
+    const visibleHand = src.faction === dock.myFaction
+        ? (zdArea && zdArea !== 'hand' ? [] : rawHand.filter(card => allow(card.id)))
+        : []
+    const handLen = zdArea && zdArea !== 'hand'
+        ? 0
+        : (visibleHand.length > 0 ? visibleHand.length : (zdCandidates ? zdCandidates.size : Math.max(rawHand.length, src.handCount ?? 0)))
+    const isDiscard = ctx.areaPickAction === 'discard'
+    const title = typeof ctx.description === 'string' && (zdArea || isDiscard)
+        ? `${skillName}：${ctx.description}`
+        : isDiscard ? `${skillName}：弃置【${targetName}】的一张牌` : `${skillName}：获得【${targetName}】的一张牌`
     return (
-        <CardPickPanel title={`${skillName}：获得【${targetName}】的一张牌`}>
+        <CardPickPanel title={title}>
             {visibleHand.map((card) => (
                 <CardPickFace key={card.id} card={card} tag="手牌"
                     onClick={() => emit.respond({ cardId: card.id })} />
@@ -41,10 +58,13 @@ export function RespondSkillAreaPickBlock({ ctx: page }: { ctx: DockCtx }) {
                 <CardPickBacks count={handLen} tag={`手牌 ×${handLen}（随机）`}
                     onClick={() => emit.respond({ cardId: '__random_hand__' })} />
             )}
-            {faces.map(({ key, card, tag }) => (
+            {zoneFaces.map(({ key, card, tag }) => (
                 <CardPickFace key={key} card={card} tag={tag}
                     onClick={() => emit.respond({ cardId: card.id })} />
             ))}
+            {(ctx.areaPickAllowDecline === true || ctx.skillId === 'zhugedan_shan_cuibing_pick') && (
+                <button className="btn" onClick={() => emit.respond({ action: 'decline' })}>放弃</button>
+            )}
         </CardPickPanel>
     )
 }

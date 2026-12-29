@@ -49,6 +49,8 @@ export interface DyingEntryCtx {
     state: GameState
     dying: GeneralInstance
     drawForGeneral: (state: GameState, general: GeneralInstance, count: number) => Card[]
+    /** 触发本次濒死的伤害牌（失去体力入濒死时为 undefined） */
+    damageCardId?: string
 }
 
 type DyingEntryHook = (ctx: DyingEntryCtx) => boolean

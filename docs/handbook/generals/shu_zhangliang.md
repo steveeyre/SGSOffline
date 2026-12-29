@@ -3,7 +3,7 @@ schema: 3
 id: shu_zhangliang
 name: 数张梁
 status: auto-draft
-sourceHash: 58b8a6efd0d7debffc7d5d7eb822bef96d74ca121eaaea54d18eede58491f12d
+sourceHash: 621db2c51e03a0645677d3f191f3ad7e3c67d3c32b99feb528fd3911e6d9cd2b
 ---
 
 # 数张梁（shu_zhangliang）
@@ -16,7 +16,7 @@ sourceHash: 58b8a6efd0d7debffc7d5d7eb822bef96d74ca121eaaea54d18eede58491f12d
 - 审校优先级：6（长文本技能：集军）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`58b8a6efd0d7`
+- 本文件源哈希：`621db2c51e03`
 
 ### 成员一览
 
@@ -42,7 +42,7 @@ sourceHash: 58b8a6efd0d7debffc7d5d7eb822bef96d74ca121eaaea54d18eede58491f12d
 ### 集军（shu_zhangliang_jijun）
 
 - 数张梁（shu_zhangliang） · `shu_zhangliang_jijun`（主动技（active）；出牌阶段（主动）（active））
-  - 权威描述：出牌阶段限一次，你可以弃置至少两张牌并摸等量的牌。若弃置牌的点数能通过加、减、乘、除和括号（每张牌恰好使用一次）算出下列数值：2，你摸一张牌；10，你对一名其他角色造成1点伤害；24，你摸两张牌；36，你对一名其他角色造成2点伤害。
+  - 权威描述：出牌阶段限一次，你可以弃置二至四张牌，并摸等量的牌。若弃置牌的点数能通过加、减、乘、除和括号（每张牌恰好使用一次）算出下列数值：10，你摸一张牌；24，你对一名其他角色造成1点伤害；36，你摸两张牌；53，你对其他角色造成2点伤害。
   - 引用：实现 1 处（`src/engine/game-actions/shu-zhangliang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-1221.ts`×3、`checks/repo/_selectors-check.ts`×2）；登记：否
 - 文本一致性：一致
 

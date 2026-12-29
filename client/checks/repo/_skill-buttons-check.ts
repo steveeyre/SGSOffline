@@ -39,9 +39,7 @@ const MUST_HAVE_BUTTON: Array<[string, string]> = [
     // 种子 3280522102 举一反三：这些技能在 skill-use.ts 里都有直接入口（点一下就能发动），
     // 但按钮表长期漏登记，玩家只能看到只读技能标签。逐条补登记后在此钉住防回归。
     ['ganning_jie', 'ganning_jie_qixi'],   // 奇袭（界甘宁，原表误指基础界面的 ganning_qixi）
-    // 界黄盖：原表指向基础 huanggai_kurou，点按钮走「直接结算」通道、跳过弃牌步骤必报错，
-    // 装备区也进不了可选状态，界面还会同时渲染两个「苦肉」
-    ['huanggai_jie', 'huanggai_jie_kurou'], // 苦肉（界黄盖）
+    // 界黄盖【苦肉】已改为「出牌阶段开始时」的触发技，不再需要出牌阶段按钮
     ['lusu_jie', 'lusu_jie_dimeng'],       // 缔盟（界鲁肃，需两名其他角色）
     ['ganning_shen', 'ganning_shen_poxi'], // 魄袭（神甘宁）
     ['jianyong', 'jianyong_qiaoshuo'],     // 巧说（界简雍）

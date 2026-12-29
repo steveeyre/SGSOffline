@@ -826,15 +826,19 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUANYU_MOU_WEISHI, ((
             && general.hand.length > 0 && general.guanyuMouWeishi1Turn !== state.turnSerial) {
             general.guanyuMouWeishi1Turn = state.turnSerial
             const count = Math.ceil(general.hand.length / 2)
-            const sorted = [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))
-            const discarded: Card[] = []
-            for (const c of sorted.slice(0, count)) {
-                const i = general.hand.findIndex((h) => h.id === c.id)
-                if (i >= 0) discarded.push(general.hand.splice(i, 1)[0])
-            }
-            discardCardsOf(state, general, discarded)
-            use.invalid = [...use.invalid, indexOfGeneral(state, general)]
-            addLog(state, `【${getGeneralName(general)}】【威势】弃置${discarded.length}张手牌，令此牌对其无效`)
+            // 「弃置半数手牌」具体弃哪几张由发动者本人选择（人工选牌）
+            askPickCard(state, general, GUANYU_MOU_WEISHI, '威势',
+                `弃置${count}张手牌，令此牌对你无效`, {
+                    count,
+                    mode: 'discard',
+                    candidateCardIds: general.hand.map((c) => c.id),
+                    extra: {
+                        guanyu_mou_weishi_use: {
+                            kind: 'invalidate', use, ownerIndex: indexOfGeneral(state, general), count,
+                        },
+                    },
+                })
+            return
         }
         nextWeishiOrResume(state, use)
         return
@@ -867,8 +871,29 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUANYU_MOU_WEISHI, ((
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, GUANYU_MOU_WEISHI, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, GUANYU_MOU_WEISHI)
+    const raw = ctx.guanyu_mou_weishi_use as
+        | (WeishiAttackUse | { kind: 'invalidate'; use: WeishiUse; ownerIndex: number; count: number })
+        | undefined
+    if (raw?.kind === 'invalidate') {
+        const use = raw.use
+        const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+        const count = raw.count
+        if (ids.length !== count) return { error: `【威势】需要弃置${count}张手牌` }
+        if (!ids.every((id) => general.hand.some((c) => c.id === id))) return { error: '所选牌不在手牌中' }
+        state.pendingResponseQueue.shift()
+        const discarded = ids.map((id) => general.hand.find((c) => c.id === id)!).filter(Boolean)
+        for (const c of discarded) {
+            const i = general.hand.findIndex((h) => h.id === c.id)
+            if (i >= 0) general.hand.splice(i, 1)
+        }
+        discardCardsOf(state, general, discarded)
+        use.invalid = [...use.invalid, raw.ownerIndex]
+        addLog(state, `【${getGeneralName(general)}】【威势】弃置${discarded.length}张手牌，令此牌对其无效`)
+        nextWeishiOrResume(state, use)
+        return
+    }
     state.pendingResponseQueue.shift()
-    const use = ctx.guanyu_mou_weishi_use as WeishiAttackUse | undefined
+    const use = raw as WeishiAttackUse | undefined
     if (!use || use.kind !== 'attack') return
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     const id = ids[0]

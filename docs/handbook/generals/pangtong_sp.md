@@ -3,7 +3,7 @@ schema: 3
 id: pangtong_sp
 name: SP庞统
 status: auto-draft
-sourceHash: 1068f1921bfdbbb46633c3876c5eb68740f4da7e264acf1eea99533655dd74fe
+sourceHash: 7e3f47209dd22b64d952d9b1746a6e72a635c75cb2ddf128c8b135243f9ebd91
 ---
 
 # SP庞统（pangtong_sp）
@@ -13,10 +13,10 @@ sourceHash: 1068f1921bfdbbb46633c3876c5eb68740f4da7e264acf1eea99533655dd74fe
 - 技能组：SP庞统（pangtong_sp）
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
-- 审校优先级：11（变体（SP））
+- 审校优先级：9（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`1068f1921bfd`
+- 本文件源哈希：`7e3f47209dd2`
 - 同族其他技能组（技能组不同，不合并）：[神庞统（pangtong_shen）](../generals/pangtong_shen.md)、[界庞统（pangtong_jie）](../generals/pangtong_jie.md)、[谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 
 ### 成员一览
@@ -49,9 +49,9 @@ sourceHash: 1068f1921bfdbbb46633c3876c5eb68740f4da7e264acf1eea99533655dd74fe
 
 ### 送丧（pangtong_sp_songsang）
 
-- SP庞统（pangtong_sp） · `pangtong_sp_songsang`（限定技（limited）；on_killed）
-  - 权威描述：限定技，当其他角色死亡时，若你已受伤，则你可以回复1点体力，否则你可以加1点体力上限。若如此做，你获得技能“展骥”。
-  - 引用：实现 7 处（`src/engine/game-actions/pangtong-sp-skills.ts`×3、`src/engine/game-actions/skill-asks.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-spec-optional-2.ts`×3、`checks/engine/_checks-otherwise.ts`×2、`checks/engine/_checks-skills-1.ts`×2 等 4 个文件）；登记：否
+- SP庞统（pangtong_sp） · `pangtong_sp_songsang`（awakened；on_killed）
+  - 权威描述：觉醒技，当其他角色死亡时，你加1点体力上限并回复1点体力，然后获得技能“展骥”。
+  - 引用：实现 1 处（`src/engine/game-actions/pangtong-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-otherwise.ts`×1、`checks/engine/_checks-skills-1.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
@@ -111,8 +111,6 @@ sourceHash: 1068f1921bfdbbb46633c3876c5eb68740f4da7e264acf1eea99533655dd74fe
 - **次数 · 过论**（SP庞统）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
 - **留牌 · 过论**（SP庞统）：注意点数条件：留牌时保留可用点数组合，避免拆散。
 - **时机 · 送丧**（SP庞统）：触发时机 on_killed：确认触发条件与是否值得发动，别错过响应窗口。
-- **次数 · 送丧**（SP庞统）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
-- **次数 · 送丧**（SP庞统）：限定技用后永久失效：留给能直接改变胜负或斩杀的回合。
 - **回复 · 送丧**（SP庞统）：回复前确认是否被压到体力上限以下；别让桃/回复溢出。
 
 ## 重新生成

@@ -3,7 +3,7 @@ schema: 3
 id: card-economy
 title: 过牌与牌差
 status: auto-draft
-sourceHash: 34584577334c15dc639147c80285b823aab10212af3380abd90bfdb6ecacbead
+sourceHash: fee2c8cf6f5a99fe1cb56f77210e5a071d9c5533aab1b2752f48ee67ec038e7d
 ---
 
 # 通用操作逻辑：过牌与牌差
@@ -66,7 +66,7 @@ sourceHash: 34584577334c15dc639147c80285b823aab10212af3380abd90bfdb6ecacbead
 - [顾雍 / 界顾雍（guyong）](../generals/guyong&guyong_jie.md)
 - [界韩当（handang_jie）](../generals/handang_jie.md)
 - [势贺齐（heqi_shi）](../generals/heqi_shi.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [黄盖（huanggai）](../generals/huanggai.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [黄祖（huangzu）](../generals/huangzu.md)

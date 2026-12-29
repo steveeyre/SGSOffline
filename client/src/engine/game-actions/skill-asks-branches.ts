@@ -602,7 +602,11 @@ export const chooseJinjinReturnTarget: ResponseHandler = (state, general, pendin
 
 // ── 十计 ────────────────────────────────────────────────────
 
-export const SHIJI_TRICK_NAMES: TrickCardName[] = [...VIRTUAL_TRICK_NAMES]
+// 十计：不能指定自己为目标，因此五谷丰登/桃园结义（默认目标包含自己且无法排除）不可声明；
+// 无中生有（默认目标为自己）、无懈可击（没有目标角色）也不在 VIRTUAL_TRICK_NAMES 中。
+export const SHIJI_TRICK_NAMES: TrickCardName[] = VIRTUAL_TRICK_NAMES.filter(
+    n => n !== TrickCardName.PEACH_GARDEN && n !== TrickCardName.HARVEST,
+)
 
 
 export const confirmShiji: ResponseHandler = (state, general, pending, data) => {
@@ -1043,8 +1047,9 @@ export function chooseBingjiCard(
             .filter(({ g, i }) => g.alive && i !== selfIdx && g.hp < g.maxHp)
             .map(({ i }) => i)
     } else {
-        // 原文点名目标 ⇒ 这张【杀】无距离限制，候选不再按攻击范围过滤（空城一类仍保留）
+        // 原文只写「不计入次数限制的【杀】」，仍须在攻击范围内（与 bingjiHandler 的选项过滤一致）
         candidates = virtualSlashTargetIndices(state, general)
+            .filter(i => getAttackRange(general, state.generals[i], state.generals).inRange)
     }
     if (candidates.length === 0) {
         addLog(state, `【${getGeneralName(general)}】【秉纪】没有合法目标`)
@@ -1085,8 +1090,8 @@ function applyBingjiTarget(
         recoverHp(state, target, 1)
         return
     }
-    // 原文「视为对一名其他角色使用…不计入次数限制的【杀】」，点名目标 ⇒ 另加无距离
-    useVirtualSlash(state, general, idx, { label: '【秉纪】', noRange: true, noLimit: true })
+    // 原文「不计入次数限制的【杀】」：不计次数，但保留距离校验
+    useVirtualSlash(state, general, idx, { label: '【秉纪】', noLimit: true })
 }
 
 /** 秉纪：对目标结算视为使用的【桃】/【杀】 */
@@ -1931,10 +1936,16 @@ export const confirmDongxuPierce: ResponseHandler = (state, general, pending, da
     const target = state.generals[(ctx.chentai_zu_dongxu_pierceTarget as number | undefined) ?? -1]
     const card = ctx.attackCard as Card | undefined
     if (!target?.alive || !general.alive) return
-    const form = applyDongxuForm(state, general)
+    const cardId = (data.cardId as string | undefined) ?? (data.cardIds as string[] | undefined)?.[0]
+    const targetIdx = (data.targetIndex as number | undefined) ?? (data.targetIndices as number[] | undefined)?.[0]
+    const form = applyDongxuForm(state, general, cardId, targetIdx)
     if (form && 'error' in form) {
         addLog(state, `【${getGeneralName(general)}】【动虚】${form.error}`)
         return
+    }
+    // 奋剑的【杀】被【闪】抵消时，结算末尾会先清掉奋剑标记；动虚令其依然造成伤害时恢复，让伤害钩子补记攻击范围-1
+    if (ctx.chentai_zu_dongxu_fenjian && card && !general.fenjianCardId) {
+        general.fenjianCardId = card.id
     }
     addLog(state, `【${getGeneralName(general)}】【动虚】此【杀】被抵消后依然造成伤害`)
     const dmg = calcKillDamage(state, general, target, card)

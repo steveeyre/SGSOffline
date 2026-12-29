@@ -19,7 +19,7 @@ import { randomInt } from '../rng'
 import { applyCardNullifiedHooks, applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
-import { anranCardBlocked, clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
+import { anranCardBlocked, clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, gezhiBlocksCard, gezhiBlocksCategory, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './weizi-skills'
 import { applyMengmoSwap } from './mengmo-swap'
@@ -27,8 +27,12 @@ import { maybeZhujunShanJujiang } from './wangyun-zu-skills'
 import { maybeZhangliaoMouTuxi } from './zhangliao-mou-skills'
 import { runCardGainHooks, runHandIncreaseHooks } from './card-gain-hooks'
 import { handleDodgeResponse, handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate, startAocaiPanel } from './dodge-response'
+import { applyGuanhaiXiewanDodge } from './guanhai-response'
+import { applyFutongDuanjuAoeDodge } from './futong-zhugedan-skills'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { runResponseCardUseHooks } from './response-card-use-hooks'
+import { deferLonghunDiscardPick, resolveLonghunPairCards } from './longhun-utils'
+import { enqueueDanlaoAoePrompt } from './yangxiu-yanbaihu-skills'
 
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, IntentUseSkill, isSpireVariant } from 'sgsoffline-shared'
 
@@ -452,6 +456,8 @@ export function handleNegateRespondImpl(
         if (cardIdx === -1) return { error: '手牌中没有此牌' }
         const card = general.hand[cardIdx]
         if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
+        // 论世把这张牌当【无懈可击】使用：按使用后的虚拟牌类别校验革制封牌
+        if (gezhiBlocksCategory(state, general, CardCategory.TRICK)) return { error: '【革制】：本回合只能使用指定类别的牌' }
         if (!nw.isCurrentlyNegated && chizhangBlocksCard(state, nw.trickCardId, general, card)) {
             return { error: '【鸱张】：不能使用或打出该颜色的牌响应此牌' }
         }
@@ -480,6 +486,60 @@ export function handleNegateRespondImpl(
         return
     }
 
+    // ── 龙魂（神赵云）：两张♠当【无懈可击】打出，弃置当前回合角色一张牌 ──
+    if (!data.cardId && !data.skillId && (data.cardIds ?? []).length === 2) {
+        const general = state.generals[data.generalIndex]
+        if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
+        if (!controlsGeneral(state, playerId, general)) return { error: '不能操作对方武将' }
+        if (!hasSkill(general, 'zhaoyun_shen_longhun')) return { error: '你没有此技能' }
+        if (hasSkill(general, 'pengyang_tuishi')) return { error: '【侻失】：你不能使用【无懈可击】' }
+        if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) return { error: '【伏骑】：你不能响应此牌' }
+        if (cannotUseHandCards(state, general)) return { error: '【雄乱】：本回合不能使用或打出手牌' }
+        if (jianECannotNegate(general, nw.isCurrentlyNegated ? nw.lastNegateCardId : nw.trickCardId)) {
+            return { error: '【謇谔】：本回合不能再抵消牌' }
+        }
+        const pair = resolveLonghunPairCards(general, data.cardIds, CardSuit.SPADE)
+        if ('error' in pair) return pair
+        for (const card of pair.cards) {
+            if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
+            if (gezhiBlocksCard(state, general, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
+            if (blockedByQianxi(general, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+            if (!nw.isCurrentlyNegated && chizhangBlocksCard(state, nw.trickCardId, general, card)) {
+                return { error: '【鸱张】：不能使用或打出该颜色的牌响应此牌' }
+            }
+        }
+        const playedCards: Card[] = pair.cards.map(card => ({
+            ...card, name: TrickCardName.NEGATE, category: CardCategory.TRICK,
+            trickType: TrickType.INSTANT, virtual: true,
+        }))
+        for (const card of pair.cards) {
+            const idx = general.hand.findIndex(c => c.id === card.id)
+            if (idx >= 0) general.hand.splice(idx, 1)
+            checkMingzhe(state, general, card)
+        }
+        state.discard.push(...playedCards)
+        const cardCounter = nw.isCurrentlyNegated
+        nw.isCurrentlyNegated = !nw.isCurrentlyNegated
+        noteNegateFx(state, data.generalIndex, cardCounter)
+        nw.lastNegateByIdx = data.generalIndex
+        nw.negateCount = (nw.negateCount ?? 0) + 1
+        nw.lastNegateBySkill = false
+        nw.lastNegateCardId = playedCards[0].id
+        markJianENegate(state, general)
+        const trickName = cardDisplayName({ name: nw.trickCardName })
+        addLog(state, `【${getGeneralName(general)}】发动【龙魂】，将${cardFullName(pair.cards[0])}、${cardFullName(pair.cards[1])}当【无懈可击】打出`)
+        addLog(state, nw.isCurrentlyNegated
+            ? `【${getGeneralName(general)}】打出${cardFullName(playedCards[0])}，抵消了【${trickName}】对【${nw.trickTargetName}】的效果`
+            : `【${getGeneralName(general)}】打出${cardFullName(playedCards[0])}，反制无懈，【${trickName}】继续生效`)
+        deferLonghunDiscardPick(state, general)
+        noteNegateCardUse(state, general, playedCards[0])
+        applyNegateResolvedHooks(state, general)
+        nw.passedPlayerIds = []
+        nw.startedAt = Date.now()
+        nw.anyoneHasNegate = anyoneHasNegate(state)
+        return
+    }
+
     if (data.cardId) {
         // ── 玩家出无懈可击 ──
         const general = state.generals[data.generalIndex]
@@ -496,6 +556,7 @@ export function handleNegateRespondImpl(
         if (cardIdx === -1) return { error: '手牌中没有此牌' }
         const card = general.hand[cardIdx]
         if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
+        if (gezhiBlocksCard(state, general, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
         // 伏骑（麹义）：与你距离为1的角色不能打出【无懈可击】
         if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) {
             return { error: '【伏骑】：你不能响应此牌' }
@@ -644,6 +705,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
     }
     // 谦雅要按“成为目标”的名义名单触发；藤甲/智迟只是令牌无效，不影响已成目标
     const qianyaTargets = others.slice()
+    card.resolvedTargetIndices = qianyaTargets.map(t => state.generals.indexOf(t))
     // 咏怀（阮籍）：【万箭齐发】按名义目标记账
     noteTargetedCardRecord(state, qianyaTargets, card)
 
@@ -686,10 +748,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
             })
             continue
         }
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.AOE_DODGE,
-            targetGeneralIndex: tIdx,
-            context: {
+        const arrowsCtx = {
                 sourceGeneralIndex: gIdx,
                 sourceCardId: card.id,
                 needsNegate: true,
@@ -697,8 +756,30 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
                 trickTargetName: getGeneralName(others[i]),
                 quyi_fuqi_noRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
                 unavoidable: card.unavoidable === true || undefined,
-            },
+            }
+        if (enqueueDanlaoAoePrompt(state, card, others[i], {
+            responseType: ResponseType.AOE_DODGE,
+            sourceIndex: gIdx,
+            cardId: card.id,
+            cardName: cardDisplayName(card),
+            pendingContext: arrowsCtx,
+        })) continue
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.AOE_DODGE,
+            targetGeneralIndex: tIdx,
+            context: arrowsCtx,
         })
+    }
+    // 藤甲/智迟等未进入正式结算的杨修仍是【万箭齐发】目标，可发动【啖酪】
+    for (const qt of qianyaTargets) {
+        if (!others.includes(qt)) {
+            enqueueDanlaoAoePrompt(state, card, qt, {
+                responseType: ResponseType.AOE_DODGE,
+                sourceIndex: gIdx,
+                cardId: card.id,
+                cardName: cardDisplayName(card),
+            })
+        }
     }
 
     // 从谏（张绣）：成为多目标普通锦囊牌的目标时触发（unshift 到最前，优先于各目标响应）
@@ -855,6 +936,11 @@ export function tryAoeVirtualDodge(
         if (outcome && 'error' in outcome) return { error: outcome.error }
         return { handled: true }
     }
+    if (action === 'duanju_dodge') {
+        const outcome = applyFutongDuanjuAoeDodge(state, targetGeneral)
+        if (outcome) return { error: outcome.error }
+        return { handled: true }
+    }
     if (action === 'weijing_dodge') {
         if (!hasSkill(targetGeneral, 'luzhi_weijing')) return { error: '你没有此技能' }
         const roundNo = currentRound(state)
@@ -863,6 +949,12 @@ export function tryAoeVirtualDodge(
         }
         targetGeneral.weijingRound = roundNo
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【卫境】，视为使用一张【闪】抵挡万箭齐发`)
+        return { handled: true }
+    }
+    if (action === 'xiewan_dodge') {
+        if (!hasSkill(targetGeneral, 'guanhai_xiewan')) return { error: '你没有此技能' }
+        const outcome = applyGuanhaiXiewanDodge(state, targetGeneral, data.cardIds)
+        if (outcome) return { error: outcome.error }
         return { handled: true }
     }
     if (action === 'zhenyu_dodge') {
@@ -876,9 +968,8 @@ export function tryAoeVirtualDodge(
         return { handled: true }
     }
     if (action === 'lukai_xuanzhu') {
-        const outcome = applyXuanzhuResponse(state, targetGeneral, data.cardId, '闪')
-        if (outcome) return { error: outcome.error }
-        return { handled: true }
+        // 玄注（陆凯·阳）：万箭齐发要求“打出”【闪】，不能发动玄注（视为“使用”）
+        return { error: '【玄注】只能在“使用”基本牌时发动，不能用于打出【闪】' }
     }
     if (action === 'huomo') {
         if (!hasSkill(targetGeneral, 'zhongyao_huomo')) return { error: '你没有此技能' }
@@ -1119,6 +1210,8 @@ export function runZhuzhiAnguoStep(
         addLog(state, `【${name}】【安国】：【${getGeneralName(target)}】将手牌中【闪】补至1${drawn > 0 ? `，摸${drawn}张牌` : ''}`)
         const selfDrawn = drawForGeneral(state, owner, 1)
         owner.hand.push(...selfDrawn)
+        // 攻略口径：本阶段因此技能获得的牌数包含朱治自己摸的牌，超过1张即中断后续项
+        gained += selfDrawn.length
         addLog(state, `【${name}】【安国】：你摸${selfDrawn.length}张牌`)
     } else if (step === 4) {
         target.armorPoints = (target.armorPoints ?? 0) + 1

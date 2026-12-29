@@ -193,6 +193,40 @@ export function resolveSkillJudge(
             checkTiandu(state, judgingGeneral, judgeCard)
             break
         }
+        case 'xiahouhui_shidu': {
+            checkTiandu(state, judgingGeneral, judgeCard)
+            const sdValue = judgeCard.value
+            const sdPool = [
+                ...judgingGeneral.hand,
+                ...Object.values(judgingGeneral.equip).filter((c): c is Card => !!c),
+            ]
+            const dp = new Set<number>([0])
+            for (const c of sdPool) {
+                for (const s of [...dp]) dp.add(s + c.value)
+            }
+            if (sdPool.length > 0 && dp.has(sdValue)) {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_PICK_CARD,
+                    targetGeneralIndex: state.generals.indexOf(judgingGeneral),
+                    context: {
+                        skillId: 'xiahouhui_shidu',
+                        skillName: '识度',
+                        description: `弃置若干张点数之和为${sdValue}的牌，然后回复1点体力`,
+                        mode: 'discard',
+                        count: sdPool.length,
+                        minCount: 1,
+                        candidateCardIds: sdPool.map(c => c.id),
+                        allowEquip: true,
+                        mandatory: false,
+                        exactCount: false,
+                        xiahouhui_shidu_value: sdValue,
+                    },
+                })
+            } else {
+                addLog(state, `【${name}】【识度】判定结果${sdValue}，没有点数之和为${sdValue}的牌可弃置`)
+            }
+            break
+        }
         case 'weifu': {
             const weifuCostCategory = extraContext.weifuCostCategory as string
             judgingGeneral.weifuCategory = judgeCard.category
@@ -514,9 +548,8 @@ export function resolveSkillJudge(
             break
         }
         case 'beige': {
-            // 悲歌（界蔡文姬）：判定花色决定效果；蔡文姬弃一张手牌作代价（弃哪张由她本人点）
-            // 只有【曲终】那张【杀】造成的伤害触发的这次悲歌，「其」与「伤害来源」才互换
-            // （红桃/方块给来源，梅花/黑桃落到受伤角色；普通【杀】的悲歌照常）
+            // 悲歌（界蔡文姬）：判定花色决定效果；蔡文姬弃一张牌作代价（弃哪张由她本人点）
+            // 拥有【曲终】时，本次悲歌判定的「其」与「伤害来源」互换
             const beigeOwnerIdx = extraContext.caiwenji_jie_beige_ownerIndex as number
             const beigeOwner = state.generals[beigeOwnerIdx]
             const beigeCtx: PendingContext = {
@@ -537,18 +570,20 @@ export function resolveSkillJudge(
                     beigeOwner.acquiredSkills = [...(beigeOwner.acquiredSkills ?? []), 'caiwenji_jie_qvzhong']
                     addLog(state, `【${getGeneralName(beigeOwner)}】【悲歌】已判定过四种花色，获得技能【曲终】`)
                 }
+                // 本次判定获得【曲终】后，这次判定的效果即按「已拥有曲终」互换
+                beigeCtx.caiwenji_jie_beige_qvzhong = hasSkill(beigeOwner, 'caiwenji_jie_qvzhong')
             }
             checkTiandu(state, judgingGeneral, judgeCard)
-            // 「弃置一张牌」的代价：付不付得出由牌数决定，付哪一张由蔡文姬自己选
+            // 「弃置一张牌」的代价可以是手牌或装备区牌，付哪一张由蔡文姬自己选
             if (beigeOwner?.alive && pushPickOwnCardAsk(state, beigeOwner, {
                 skillId: 'caiwenji_jie_beige_pay',
                 skillName: '悲歌',
-                description: `【悲歌】：选择一张手牌弃置（判定花色${suitSymbol(judgeSuit)}）`,
-                allowEquip: false,
+                description: `【悲歌】：选择一张牌弃置（判定花色${suitSymbol(judgeSuit)}）`,
+                allowEquip: true,
                 mandatory: true,
                 extraContext: beigeCtx,
             })) break
-            // 没有手牌可弃：按旧口径不收代价，效果照常结算
+            // 没有牌可弃：按旧口径不收代价，效果照常结算
             applyBeigeSuitEffects(state, beigeCtx, judgeSuit)
             break
         }
@@ -824,30 +859,30 @@ function applyBeigeSuitEffects(state: GameState, ctx: PendingContext, suit: Card
         }
     } else if (suit === CardSuit.CLUB) {
         if (!beigeDiscardSource?.alive) return
-        // 「弃置两张牌」同样由被要求弃牌的人自己点，不够两张就有几张弃几张
-        const want = Math.min(2, ownPickableIds(beigeDiscardSource, false).length)
+        // 「弃置两张牌」同样由被要求弃牌的人自己点，可以从手牌或装备区弃，不够两张就有几张弃几张
+        const want = Math.min(2, ownPickableIds(beigeDiscardSource, true).length)
         if (want > 0 && pushPickOwnCardAsk(state, beigeDiscardSource, {
             skillId: 'caiwenji_jie_beige_discard',
             skillName: '悲歌',
-            description: `【悲歌】：选择 ${want} 张手牌弃置`,
+            description: `【悲歌】：选择 ${want} 张牌弃置`,
             count: want,
-            allowEquip: false,
+            allowEquip: true,
             mandatory: true,
         })) return
-        addLog(state, `【${getGeneralName(beigeDiscardSource)}】因【悲歌】没有手牌可弃`)
+        addLog(state, `【${getGeneralName(beigeDiscardSource)}】因【悲歌】没有牌可弃`)
     } else {
         if (beigeFlipSource?.alive) deps.flipGeneral(state, beigeFlipSource, '悲歌')
     }
 }
 
-// 悲歌代价：蔡文姬弃一张手牌，弃哪张由她本人点
+// 悲歌代价：蔡文姬弃一张牌，弃哪张由她本人点
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caiwenji_jie_beige_pay', ((
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
     data: IntentRespond,
 ) => {
-    const picked = takePickedCardIds(general, pending, data, false)
+    const picked = takePickedCardIds(general, pending, data, true)
     if ('error' in picked) return picked
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -867,7 +902,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caiwenji_jie_beige_discard'
     pending: PendingResponse,
     data: IntentRespond,
 ) => {
-    const picked = takePickedCardIds(general, pending, data, false)
+    const picked = takePickedCardIds(general, pending, data, true)
     if ('error' in picked) return picked
     state.pendingResponseQueue.shift()
     const cards: Card[] = []

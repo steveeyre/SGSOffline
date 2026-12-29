@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0e3ac59ba46d6cc22b3228f2818b339a28e5bc8b1a04a6a691ced471842c3d4c",
+  "sourceHash": "42c8878a3b74346ade560722e29d4ff0126d79cea25acc52a02924b5790b462c",
   "id": "team-targeting",
   "title": "目标选择与队友协作",
   "summary": "目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。",
@@ -561,6 +561,11 @@
       "id": "huangfusong",
       "name": "皇甫嵩",
       "file": "huangfusong"
+    },
+    {
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan",
@@ -1288,6 +1293,11 @@
       "file": "sunziliufang"
     },
     {
+      "id": "tadun",
+      "name": "蹋顿",
+      "file": "tadun"
+    },
+    {
       "id": "taishici_jie",
       "name": "界太史慈",
       "file": "taishici_jie"
@@ -1683,6 +1693,11 @@
       "file": "xuyou_sp"
     },
     {
+      "id": "yanbaihu",
+      "name": "严白虎",
+      "file": "yanbaihu"
+    },
+    {
       "id": "yanfuren",
       "name": "严夫人",
       "file": "yanfuren"
@@ -1736,6 +1751,11 @@
       "id": "yangwan_mou",
       "name": "谋杨婉",
       "file": "yangwan_mou"
+    },
+    {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
     },
     {
       "id": "yangxiu_zu",
@@ -2333,6 +2353,7 @@
     "huaman",
     "huangchengyan",
     "huangfusong",
+    "huanggai_jie",
     "huangquan",
     "huangquan_mou",
     "huangyueying",
@@ -2478,6 +2499,7 @@
     "sunshao",
     "sunxiu_jie",
     "sunziliufang",
+    "tadun",
     "taishici_jie",
     "taishici_sp",
     "taoqian",
@@ -2557,6 +2579,7 @@
     "xuwen",
     "xuxin",
     "xuyou_sp",
+    "yanbaihu",
     "yanfuren",
     "yanfuren_sp",
     "yangbiao_zu",
@@ -2568,6 +2591,7 @@
     "yangqiu",
     "yangwan",
     "yangwan_mou",
+    "yangxiu",
     "yangxiu_zu",
     "yangyan",
     "yangyi",

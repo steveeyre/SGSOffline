@@ -2115,6 +2115,29 @@ console.log('[陈琳：笔伐 / 颂词]')
         !(scFull as any)?.error && victim.hand.length === 1
         && victim.hand[0].id === 'scd-h3' && !findPending(scDiscard, 'chenlin_songci_discard'),
         (scFull as any)?.error ?? victim.hand.map((c: any) => c.id))
+    // 颂词选项独立：同一阶段对同一角色先用弃牌项，之后可再用摸牌项
+    scDiscard.deck = Array.from({ length: 8 }, (_, i) =>
+        card('scd2-' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
+    const scBoth = handleUseSkill(scDiscard, HUMAN_PLAYER_ID, { skillId: 'chenlin_songci', targetIndices: [0] } as any)
+    check('颂词：弃牌项与摸牌项各自限一次，同阶段可分别发动',
+        !(scBoth as any)?.error && victim.hand.length === 3,
+        (scBoth as any)?.error ?? victim.hand.length)
+    // 颂词①「不大于」包含相等：手牌数等于体力值时走摸两张
+    const scEq = build(['chenlin', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2116)
+    const eqTarget = scEq.generals[0]
+    scEq.turnSerial = 9
+    scEq.turnPhase = TurnPhase.ACTION
+    eqTarget.hp = 2
+    eqTarget.hand = [
+        card('sceq1', BasicCardName.PEACH, CardSuit.HEART, 2),
+        card('sceq2', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    scEq.deck = Array.from({ length: 6 }, (_, i) =>
+        card('sceqd' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
+    const scEqRes = handleUseSkill(scEq, HUMAN_PLAYER_ID, { skillId: 'chenlin_songci', targetIndices: [0] } as any)
+    check('颂词：手牌数等于体力值时发动摸牌项',
+        !(scEqRes as any)?.error && eqTarget.hand.length === 4,
+        (scEqRes as any)?.error ?? eqTarget.hand.length)
 }
 
 {

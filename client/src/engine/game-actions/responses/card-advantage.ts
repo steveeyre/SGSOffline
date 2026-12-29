@@ -8,7 +8,8 @@ import { addLog, getAttackRange, getHandLimit } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { continueFromPrepPhase } from '../../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, clearCentralMark, detachCardFromHandOrEquip, aliveGeneralIndices, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan, findCardInHandOrEquip } from '../base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, clearCentralMark, detachCardFromHandOrEquip, aliveGeneralIndices, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan, findCardInHandOrEquip, virtualCardRegistry } from '../base'
+import { borrowSwordPairOk, cardUseInfoOutsideAction, quoteVirtualUse } from '../../legal-actions'
 import { removeCardFromHandOrEquip } from '../damage'
 import { duanchangSkillOptions } from '../damage'
 import { Card, GameState, GeneralInstance, ResponseType, TrickCardName } from 'sgsoffline-shared'
@@ -18,7 +19,7 @@ import { continueEndPhase } from '../../turn-manager'
 import { finishTurn } from '../../turn-manager'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, triggerDamagePassiveSkills, triggerJuejing } from '../damage'
 import { CHENGQI_SELF_NAMES, continuePlayPhaseEnd, applyJieli, applyJieliPick, chengqiTargetsOf } from '../response-impls'
-import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, continueGaoshi, finishHuanghan, performChengqiUse, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, useLilunCard, useShixiRecord } from '../skill-resolve'
+import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, continueGaoshi, finishHuanghan, performChengqiUse, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, useLilunCard, useShixiRecord, shixiMakeVirtualCard, SHIXI_RECORDABLE_TRICKS } from '../skill-resolve'
 import { resolveGuanguViewCount } from '../zhongyan-zu-skills'
 import { GOUDE_KINGDOM, GOUDE_SLASH, advanceTurnGuarded } from '../skill-core'
 import { KINGDOM_NAMES, currentPhaseKey } from '../base'
@@ -263,17 +264,38 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const suit = action.slice(6)
         const record = (general.shixiRecords ?? []).find(r => r.suit === suit)
         if (!record) return
-        if (record.name === 'draw_two') {
-            useShixiRecord(state, general, suit)
+        if (!SHIXI_RECORDABLE_TRICKS.includes(record.name)) {
+            addLog(state, `【${getGeneralName(general)}】【拾昔】记录的不是单目标普通锦囊，无法视为使用`)
             return
         }
-        const candidates = state.generals
-            .map((g, idx) => ({ g, idx }))
-            .filter(({ g, idx }) => g.alive && idx !== state.generals.indexOf(general))
-            .map(({ idx }) => idx)
-        if (candidates.length === 0) return
+        const selfIdx = indexOfGeneral(state, general)
+        if (!general.hand.some(c => String(c.suit) === suit)) {
+            addLog(state, `【${getGeneralName(general)}】【拾昔】手中没有对应花色的牌，无法视为使用`)
+            return
+        }
+        if (record.name === 'draw_two') {
+            useShixiRecord(state, general, suit, [])
+            return
+        }
+        const vc = shixiMakeVirtualCard(state, general, suit, record.name)
+        let candidates: number[] = []
+        if (record.name === 'borrow_sword') {
+            candidates = state.generals
+                .map((_, i) => i)
+                .filter(i => state.generals[i]?.alive && i !== selfIdx
+                    && state.generals.some((_, j) => j !== i && borrowSwordPairOk(state, general, vc, i, j)))
+        } else {
+            const info = quoteVirtualUse(state, general, vc)
+            candidates = info.usable ? info.targets : []
+        }
+        virtualCardRegistry.delete(vc.id)
+        if (candidates.length === 0) {
+            addLog(state, `【${getGeneralName(general)}】【拾昔】没有合法目标`)
+            return
+        }
         askChooseTarget(state, general, 'luyusheng_zu_shixi_target', '拾昔',
-            '选择此记录牌的目标', candidates, { luyusheng_zu_shixi_suit: suit })
+            record.name === 'borrow_sword' ? '选择持有武器且可成为【借刀杀人】第一目标的角色' : '选择此记录牌的目标',
+            candidates, { luyusheng_zu_shixi_suit: suit, luyusheng_zu_shixi_name: record.name })
         return
     },
 
@@ -311,18 +333,30 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             finishTurn(state)
             return
         }
-        // 弃哪些牌由该角色自己决定，这里取价值最低的若干张作为自动选择，避免再插一层选牌询问
-        const sjDrop = [...target.hand].sort((a, b) => a.value - b.value).slice(0, Math.min(count, target.hand.length))
-        for (const c of sjDrop) {
-            const ci = target.hand.indexOf(c)
-            if (ci >= 0) target.hand.splice(ci, 1)
-            state.discard.push(c)
+        // 弃置哪名角色的哪些牌由邓芝自己选（至多等量张、可不弃）
+        const sjPool = [
+            ...target.hand,
+            ...Object.values(target.equip).filter((c): c is Card => !!c),
+        ]
+        if (sjPool.length === 0) {
+            finishTurn(state)
+            return
         }
-        addLog(state, `【${getGeneralName(general)}】【素俭】令【${getGeneralName(target)}】弃置${sjDrop.length}张手牌`)
-        finishTurn(state)
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_PICK_CARD,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: 'dengzhi_sujian_discard',
+                skillName: '素俭',
+                description: `选择弃置【${getGeneralName(target)}】的至多${Math.min(count, sjPool.length)}张牌（可不弃）`,
+                count: Math.min(count, sjPool.length),
+                minCount: 0,
+                candidateCardIds: sjPool.map(c => c.id),
+                dengzhi_sujian_targetIndex: targetIdx,
+            },
+        })
         return
     },
-
     'SKILL_ACTIVATE_CONFIRM|mengda_goude': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
@@ -640,9 +674,42 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|luyusheng_zu_shixi_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const targetIdx = data.targetIndex as number | undefined
+        const suit = String(ctx.luyusheng_zu_shixi_suit ?? '')
+        const name = String(ctx.luyusheng_zu_shixi_name ?? '')
+        if (targetIdx === undefined) return { error: '请选择一名目标' }
+        const chosen = state.generals[targetIdx]
+        if (!chosen?.alive) return { error: '目标已阵亡' }
+        if (name === 'borrow_sword') {
+            const vc = shixiMakeVirtualCard(state, general, suit, name)
+            const victims = state.generals
+                .map((_, i) => i)
+                .filter(i => i !== targetIdx && borrowSwordPairOk(state, general, vc, targetIdx, i))
+            virtualCardRegistry.delete(vc.id)
+            state.pendingResponseQueue.shift()
+            if (victims.length === 0) {
+                addLog(state, `【${getGeneralName(general)}】【拾昔】没有合法的【借刀杀人】第二目标`)
+                return
+            }
+            askChooseTarget(state, general, 'luyusheng_zu_shixi_borrow_victim', '拾昔',
+                `为【借刀杀人】选择被【${getGeneralName(chosen)}】出【杀】的角色`,
+                victims, {
+                    luyusheng_zu_shixi_suit: suit,
+                    luyusheng_zu_shixi_holder: targetIdx,
+                })
+            return
+        }
         state.pendingResponseQueue.shift()
-        if (targetIdx === undefined) return
-        return useShixiRecord(state, general, String(ctx.luyusheng_zu_shixi_suit), targetIdx)
+        return useShixiRecord(state, general, suit, [targetIdx])
+    },
+
+    'SKILL_CHOOSE_TARGET|luyusheng_zu_shixi_borrow_victim': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const victimIdx = data.targetIndex as number | undefined
+        const holderIdx = Number(ctx.luyusheng_zu_shixi_holder ?? -1)
+        const suit = String(ctx.luyusheng_zu_shixi_suit ?? '')
+        if (victimIdx === undefined) return { error: '请选择一名目标' }
+        state.pendingResponseQueue.shift()
+        return useShixiRecord(state, general, suit, [holderIdx, victimIdx])
     },
 
     'SKILL_CHOOSE_TARGET|yanghu_huaiyuan_die': (state, general, pending, data) => {
@@ -1103,4 +1170,25 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wuxian_zu_yirong_discard', 
     }
     state.discard.push(...moved)
     addLog(state, `【${getGeneralName(general)}】【移荣】弃置${moved.map(c => cardFullName(c)).join('、')}至手牌上限`)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'dengzhi_sujian_discard', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    const allowed = ctx.candidateCardIds ?? []
+    const max = Math.max(0, ctx.count ?? 0)
+    if (ids.length > max) return { error: `至多选择 ${max} 张牌` }
+    for (const id of ids) if (!allowed.includes(id)) return { error: '请选择合法的牌' }
+    state.pendingResponseQueue.shift()
+    const targetIdx = ctx.dengzhi_sujian_targetIndex ?? -1
+    const target = state.generals[targetIdx]
+    if (general.alive && target?.alive && ids.length > 0) {
+        const dropped: Card[] = []
+        for (const id of ids) {
+            const removed = removeCardFromHandOrEquip(state, target, id)
+            if (removed && !('error' in removed)) dropped.push(removed)
+        }
+        addLog(state, `【${getGeneralName(general)}】【素俭】弃置【${getGeneralName(target)}】的${dropped.map(cardFullName).join('、') || '牌'}`)
+    }
+    finishTurn(state)
 }) as ResponseHandler)

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7d9be2835d3fb52f0577f12a69c05120e1f7fa5864e523bf93dbec3e7dfab6b1",
+  "sourceHash": "395126715962cab8ec920fea20f59806f85ea586ad2653eab92f7c3c3c6ee883",
   "id": "response-negate",
   "title": "响应与无懈",
   "summary": "响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。",
@@ -26,11 +26,6 @@
       "id": "caoren_mou",
       "name": "谋曹仁",
       "file": "caoren_mou"
-    },
-    {
-      "id": "caoren_sp",
-      "name": "SP曹仁",
-      "file": "caoren_sp"
     },
     {
       "id": "caozhen",
@@ -198,9 +193,9 @@
       "file": "huaman"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangquan_mou",
@@ -523,6 +518,11 @@
       "file": "yangwan"
     },
     {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
+    },
+    {
       "id": "yangxiu_zu",
       "name": "族杨修",
       "file": "yangxiu_zu"
@@ -711,7 +711,6 @@
   "relatedGroupIds": [
     "caiwenji_sp",
     "caoren_mou",
-    "caoren_sp",
     "caozhen",
     "changxi",
     "chendeng",
@@ -745,7 +744,7 @@
     "guojia_sp",
     "guotu_jie",
     "huaman",
-    "huanggai",
+    "huanggai_jie",
     "huangquan_mou",
     "huangzhong_jie",
     "huangzu",
@@ -810,6 +809,7 @@
     "yangbiao_zu",
     "yangci_zu",
     "yangwan",
+    "yangxiu",
     "yangxiu_zu",
     "yangyan",
     "yangzhong_zu",

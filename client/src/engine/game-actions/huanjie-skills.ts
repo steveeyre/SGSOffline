@@ -14,7 +14,7 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { shuffleInPlace } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp, clearEquipSlot, triggerXiaoji } from './base'
+import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp, clearEquipSlot, triggerXiaoji, runAbolishSlotHooks } from './base'
 import { askSkill, dealDamage, drawForGeneral, loseHp, triggerNishou } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { askPickCard } from './skill-primitives'
@@ -486,7 +486,60 @@ const confirmChendengZhouxuanRecord: ResponseHandler = (state, general, pending,
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chendeng_zhouxuan_record', confirmChendengZhouxuanRecord)
 
-/** 周旋触发：被记录的角色使用或打出一张牌时，若符合记录则观看牌堆顶三张并交给自己（简化） */
+const ZHOUXUAN_DISTRIBUTE = 'chendeng_zhouxuan_distribute'
+
+function askChendengZhouxuanDistribute(state: GameState, ownerIdx: number): void {
+    const owner = state.generals[ownerIdx]
+    const cards = owner?.zhouxuanPendingCards ?? []
+    if (!owner?.alive || cards.length === 0) {
+        if (owner) owner.zhouxuanPendingCards = undefined
+        return
+    }
+    const card = cards[0]
+    const options = state.generals
+        .map((g, idx) => g.alive
+            ? { action: `to_${idx}`, label: `将${cardFullName(card)}分配给【${getGeneralName(g)}】` }
+            : undefined)
+        .filter((o): o is { action: string; label: string } => !!o)
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: ownerIdx,
+        context: {
+            skillId: ZHOUXUAN_DISTRIBUTE,
+            skillName: '周旋',
+            description: `观看牌堆顶：将${cardFullName(card)}分配给任意角色（剩余${cards.length}张）`,
+            options,
+            chendeng_zhouxuan_ownerIndex: ownerIdx,
+        },
+    })
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHOUXUAN_DISTRIBUTE, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const ownerIdx = Number(ctx.chendeng_zhouxuan_ownerIndex ?? indexOfGeneral(state, general))
+    const owner = state.generals[ownerIdx]
+    const cards = owner?.zhouxuanPendingCards ?? []
+    const card = cards.shift()
+    if (!owner?.alive || !card) {
+        if (owner) owner.zhouxuanPendingCards = undefined
+        return
+    }
+    owner.zhouxuanPendingCards = cards
+    const action = String(data.action ?? '')
+    let target = owner
+    if (action.startsWith('to_')) {
+        const idx = Number(action.slice(3))
+        const chosen = state.generals[idx]
+        if (chosen?.alive) target = chosen
+    }
+    target.hand.push(card)
+    addLog(state, `【${getGeneralName(owner)}】【周旋】将${cardFullName(card)}分配给【${getGeneralName(target)}】`)
+    if (cards.length > 0) askChendengZhouxuanDistribute(state, ownerIdx)
+    else owner.zhouxuanPendingCards = undefined
+}) as ResponseHandler)
+
+/** 周旋触发：被记录的角色使用或打出一张牌时，若符合记录则观看牌堆顶三张并逐张分配给任意角色 */
 export function maybeChendengZhouxuanOnCard(
     state: GameState,
     user: GeneralInstance,
@@ -508,11 +561,13 @@ export function maybeChendengZhouxuanOnCard(
         owner.zhouxuanTargetIndex = undefined
         const shown: Card[] = []
         for (let i = 0; i < 3 && state.deck.length > 0; i++) shown.push(state.deck.pop()!)
-        owner.hand.push(...shown)
-        addLog(state, `【${getGeneralName(owner)}】【周旋】记录的牌名命中，观看牌堆顶三张并收入手牌（${shown.length}张）`)
+        addLog(state, `【${getGeneralName(owner)}】【周旋】记录的牌名命中，观看牌堆顶${shown.length}张牌并分配`)
+        if (shown.length === 0) return
+        owner.zhouxuanPendingCards = shown
+        askChendengZhouxuanDistribute(state, indexOfGeneral(state, owner))
+        return
     }
 }
-
 /** 丰积（陈登）：回合开始时，若手牌数不小于上个回合结束时的数量，摸两张且手牌上限等于体力上限 */
 export function maybeChendengFengjiStart(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'chendeng_fengji')) return
@@ -694,6 +749,7 @@ const confirmZhangliaoShenDuorui: ResponseHandler = (state, general, pending, da
         addLog(state, `【${getGeneralName(target)}】的${DUORUI_SLOT_NAMES[slot]}被废除，${cardFullName(oldEquip)}进入弃牌堆`)
     }
     target.abolishedSlots = [...abolished, slot] as any
+    runAbolishSlotHooks(state, target, [slot])
     general.duoruiSeats = [...(general.duoruiSeats ?? []), {
         seat: indexOfGeneral(state, target), slots: [slot], restoreTurn: state.turnSerial ?? 0,
     }]
@@ -820,11 +876,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wenpin_yushou', conf
  * 原为 `damage.ts` 中段的内联块，位置在「凌人之后、绝烈之前」。
  * 这里单独一个 `wushuang` stage，由核心在原位置调一次；返回增量为 +1。
  */
-registerDamageModifyHook('wushuang', 10, ({ state, attacker, target, amount, opts, staticDone }) => {
+registerDamageModifyHook('wushuang', 10, ({ state, attacker, target, amount, damageCardId, opts, staticDone }) => {
     if (amount <= 0 || !attacker || attacker === target) return 0
     if (!(opts?.fromSlash || opts?.fromDuel)) return 0
     if (!hasSkill(attacker, 'lvbu_mou_wushuang')) return 0
     if (attacker.wushuangBonusTurn === state.turnSerial) return 0
+    // 对方已使用或打出过【杀】/【闪】（如无双①要求的第二张闪/杀未凑够）则不再 +1
+    if (target.wushuangRespondedKey !== undefined && target.wushuangRespondedKey === (damageCardId ?? '')) return 0
     if (staticDone.has('lvbuMouWushuang')) return 0
     staticDone.add('lvbuMouWushuang')
     attacker.wushuangBonusTurn = state.turnSerial

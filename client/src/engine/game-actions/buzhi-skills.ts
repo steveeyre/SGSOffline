@@ -450,11 +450,11 @@ export function maybeCangxinPrevent(state: GameState, target: GeneralInstance): 
     const hearts = bottom.filter(c => c.suit === CardSuit.HEART)
     addLog(state, `【${getGeneralName(target)}】【藏心】展示牌堆底${bottom.length}张牌：${bottom.map(c => cardFullName(c)).join('、') || '（无）'}`)
     if (hearts.length === 0) return false
-    for (const card of hearts) {
-        const idx = state.deck.findIndex(c => c.id === card.id)
-        if (idx >= 0) state.deck.splice(idx, 1)
-        state.discard.push(card)
-    }
-    addLog(state, `【${getGeneralName(target)}】【藏心】弃置${hearts.length}张红桃牌，防止此伤害`)
+    // 弃一张红桃即可满足「包含红桃则防止此伤害」，不必把底三张里的红桃全弃掉
+    const chosen = hearts[0]
+    const idx = state.deck.findIndex(c => c.id === chosen.id)
+    if (idx >= 0) state.deck.splice(idx, 1)
+    state.discard.push(chosen)
+    addLog(state, `【${getGeneralName(target)}】【藏心】弃置${cardFullName(chosen)}，防止此伤害`)
     return true
 }

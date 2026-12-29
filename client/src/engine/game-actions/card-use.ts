@@ -12,11 +12,11 @@ import {
 import { addLog, getActiveGeneral, getHandLimit, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
 import { noteDeckDraws } from '../combat-stats'
-import { cardDisplayName, cardFullName } from '../card-utils'
+import { cardDisplayName, cardFullName, longnuConvertedSlash } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { SKILL_USE_LIMIT, consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { resolveTargets } from '../skill-registry'
-import { expansionCardUseBlocked, hasSkill, markCentralCard, noteFenjiActiveLoss } from './base'
+import { expansionCardUseBlocked, gezhiBlocksCard, hasSkill, markCentralCard, noteFenjiActiveLoss } from './base'
 import { askSkill, drawForGeneral } from './damage'
 import { noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
 import { asWumouSlash, wumouConvertsToSlash } from './lvbu-shen-skills'
@@ -36,6 +36,7 @@ import { maybeDouzhenIntercept, useDouzhenCard } from './liyixiejing-skills'
 import { isDamageCard } from './generals-shared'
 import { notifyRecast } from './recast-hooks'
 import { xiahuiBlocksCard } from './dongbai-skills'
+import { jileiLocksCard, zhangbaoLocksCard } from './legal-gates'
 import { zhendiBlocks } from './caozhen-skills'
 import { juntunBlocks } from './dengai-sp-skills'
 import { maybeGuanyuMouWeishiDefer, maybeLuotongMouJuceDefer } from './five-new-generals-skills'
@@ -98,11 +99,19 @@ export function handleUseCardImpl(
         addLog(state, `【${getGeneralName(general)}】【剑道】将${cardFullName(general.hand[cardIdx])}视为【决斗】使用`)
         void originalName
     }
+    // 宜室（夏侯徽）：以此法摸到的黑牌本回合无距离和次数限制
+    if (card.xiahouhuiYishiFreeTurn === state.turnSerial) {
+        card.noRange = true
+        card.noAttackLimit = true
+    }
+    // 节应（韩馥）：目标造成伤害后，本回合无法再使用牌
+    if (general.hanfuJieyingNoUseTurn === state.turnSerial) {
+        return { error: '【节应】：本回合造成伤害后不能再使用牌' }
+    }
     // 佐军（谋沮授）：被标记的牌直到其下个回合结束前不能使用
     if (card.zuojunTagged) return { error: '【佐军】：这些牌暂时不能使用' }
     // 革制（族陈群）：本回合只能使用指定类别的牌
-    if (general.gezhiLockTurn === state.turnSerial && (general.gezhiLockCategories?.length ?? 0) > 0
-        && !general.gezhiLockCategories!.includes(card.category)) {
+    if (gezhiBlocksCard(state, general, card)) {
         return { error: '【革制】：本回合只能使用指定类别的牌' }
     }
     // 圣质（神孙权）：发动非锁定技后的下一张牌无距离和次数限制
@@ -189,6 +198,14 @@ export function handleUseCardImpl(
     // 黠慧（董白）：其他角色拿到“黠慧”牌后，体力值减少前不能使用
     if (xiahuiBlocksCard(general, card)) {
         return { error: '【黠慧】：这张牌在你的体力值减少前不能使用' }
+    }
+    // 鸡肋（杨修）：被声明的此类手牌不能使用
+    if (jileiLocksCard(general, card)) {
+        return { error: '【鸡肋】：本回合不能使用此类手牌' }
+    }
+    // 授符（张宝）：有“箓”的角色不能使用与“箓”同类型的牌
+    if (zhangbaoLocksCard(general, card)) {
+        return { error: '【授符】：不能使用与“箓”同类型的牌' }
     }
     // 斗阵（李异谢旌）：自己的回合内，黑色基本牌只能当【决斗】、红色基本牌只能当【杀】
     if (maybeDouzhenIntercept(state, general, card)) {
@@ -335,8 +352,12 @@ export function handleUseCardImpl(
         if (!kuansaiOwner.alive || !hasSkill(kuansaiOwner, 'qianzhao_kuansai')) continue
         if (kuansaiOwner.kuansaiTurn === state.turnSerial) continue
         if (targets.length === 0 || targets.length < kuansaiOwner.hp) continue
+        const kuansaiCandidates = [...new Set(targets
+            .filter(t => t?.alive)
+            .map(t => state.generals.indexOf(t))
+            .filter(idx => idx >= 0))]
         const kuansaiTarget = targets.find(t => t !== kuansaiOwner && t !== general) ?? targets[0]
-        if (!kuansaiTarget) continue
+        if (!kuansaiTarget || kuansaiCandidates.length === 0) continue
         // 文本「你可以令其中一名目标角色选择一项」：先由牵招决定是否发动，再令目标二选一
         kuansaiOwner.kuansaiTurn = state.turnSerial
         state.pendingResponseQueue.push({
@@ -352,6 +373,7 @@ export function handleUseCardImpl(
                 ],
                 qianzhao_kuansai_ownerIndex: state.generals.indexOf(kuansaiOwner),
                 qianzhao_kuansai_targetIndex: state.generals.indexOf(kuansaiTarget),
+                qianzhao_kuansai_candidates: kuansaiCandidates,
                 qianzhao_kuansai_stage: 'owner',
             },
         })
@@ -566,22 +588,13 @@ export function handleUseCardImpl(
 
     // 龙怒（神刘备·锁定技，不需要玩家选择发动）：阳形态红色手牌均视为火【杀】且无距离限制；
     // 阴形态锦囊牌均视为雷【杀】且不计入次数限制。
-    // 只对「指定了其他角色」的牌生效：以自己为目标的红牌（桃/装备）仍按原牌结算，
-    // 否则【桃】和装备会被当成火【杀】打自己。
-    const lnOtherTarget = targets.some(t => t !== general)
-    if (hasSkill(general, 'liubei_shen_longnu') && lnOtherTarget) {
-        const lnRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-        const converted: Card | undefined = general.longnuFirePhase && lnRed
-            ? { ...card, name: BasicCardName.FIRE_SLASH, nature: 'fire', category: CardCategory.BASIC, trickType: undefined, noRange: true } as Card
-            : general.longnuThunderPhase && card.category === CardCategory.TRICK
-                ? { ...card, name: BasicCardName.THUNDER_SLASH, nature: 'thunder', category: CardCategory.BASIC, trickType: undefined, noAttackLimit: true } as Card
-                : undefined
-        if (converted) {
-            const lnOutcome = deps.handleBasicCard(state, general, converted, cardIdx, targets)
-            if (lnOutcome && 'error' in lnOutcome) return lnOutcome
-            deps.triggerJianying(state, general, card)
-            return lnOutcome
-        }
+    // 这是锁定转化，不因原牌是装备/桃/无中生有而保留原用途；无目标提交的【杀】由结算层拒绝。
+    const longnuCard = longnuConvertedSlash(general, card)
+    if (longnuCard) {
+        const lnOutcome = deps.handleBasicCard(state, general, longnuCard, cardIdx, targets)
+        if (lnOutcome && 'error' in lnOutcome) return lnOutcome
+        deps.triggerJianying(state, general, card)
+        return lnOutcome
     }
 
     // 朱雀羽扇：可以将一张♦手牌当【火杀】使用
@@ -774,6 +787,22 @@ export function handleUseCardImpl(
 
     // 役魂（界左慈）：使用指定花色的牌时摸一张
     maybeYihunDraw(state, general, card)
+
+    // 【闪电】默认对自己使用：客户端/技能调用可以不给目标，结算前补上自己，
+    // 让后续目标钩子与结算都按「目标为使用者」处理（龙怒等转化分支已在上方 return）。
+    if (card.name === TrickCardName.LIGHTNING && card.trickType === TrickType.DELAYED && targets.length === 0) {
+        targets.push(general)
+    }
+
+    // 灭虢（闪周瑜）：额外回合内不能对指定角色使用牌
+    if (general.zhouyuShanMieguoForbidden && general.zhouyuShanMieguoForbidden.length > 0) {
+        for (const t of targets) {
+            const ti = state.generals.indexOf(t)
+            if (ti >= 0 && general.zhouyuShanMieguoForbidden.includes(ti)) {
+                return { error: `【灭虢】：本回合不能对【${getGeneralName(t)}】使用牌` }
+            }
+        }
+    }
 
     const dispatched = deps.dispatchCardUse(state, general, card, cardIdx, targets, data.extra)
     if (!(dispatched && 'error' in dispatched)) {

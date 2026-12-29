@@ -49,7 +49,7 @@ import { addLog, getActiveGeneral, isSlashLikeCard } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { clearCentralMark, currentPhaseKey, getCentralCards, hasSkill, indexOfGeneral, recoverHp } from './base'
+import { clearCentralMark, currentPhaseKey, getCentralCards, hasSkill, indexOfGeneral, recoverHp, runAbolishSlotHooks } from './base'
 import { drawForGeneral, loseHp } from './damage';
 import { registerDamageHook } from './damage-hook-registry';
 import { registerCardUseInterceptHook } from './card-use-intercept'
@@ -407,6 +407,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, WEILV, ((state, gener
     state.pendingResponseQueue.shift()
     if (!slot || slot === 'decline' || !SLOT_LABELS[slot]) return
     general.abolishedSlots = [...(general.abolishedSlots ?? []), slot as EquipSlot]
+    runAbolishSlotHooks(state, general, [slot as EquipSlot])
     addLog(state, `【${getGeneralName(general)}】【维律】废除${SLOT_LABELS[slot]}栏`)
     const cands = state.generals
         .map((g, i) => ({ g, i }))

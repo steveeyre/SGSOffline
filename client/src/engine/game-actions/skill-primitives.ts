@@ -21,7 +21,7 @@ export function askPickCard(
     skillId: string,
     skillName: string,
     description: string,
-    opts: { count?: number; mode?: string; candidateCardIds?: string[]; extra?: Record<string, unknown>; immediate?: boolean } = {},
+    opts: { count?: number; minCount?: number; mode?: string; candidateCardIds?: string[]; extra?: Record<string, unknown>; immediate?: boolean } = {},
 ): void {
     const pickPending: PendingResponse = {
         type: ResponseType.SKILL_PICK_CARD,
@@ -29,6 +29,7 @@ export function askPickCard(
         context: {
             skillId, skillName, description,
             count: opts.count ?? 1,
+            ...(opts.minCount !== undefined ? { minCount: opts.minCount } : {}),
             mode: opts.mode ?? 'discard',
             candidateCardIds: opts.candidateCardIds,
             ...(opts.extra ?? {}),

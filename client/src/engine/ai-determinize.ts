@@ -7,7 +7,7 @@
  */
 import { BasicCardName, Card, GameState, TrickCardName } from 'sgsoffline-shared'
 import { isSlashCard } from './card-utils'
-import { experimentOn } from './ai-variant'
+import { experimentOn, noteExperiment } from './ai-variant'
 import { guessHand } from './ai-memory'
 import { focusMargin } from './ai-taunt'
 import { declineOf, surplusWeightOf } from './public-events'
@@ -40,6 +40,14 @@ export function determinizeUnknown(
 ): void {
     const ownFaction = state.players[perspective]?.faction
     if (!ownFaction) return
+    // 教师视角（特权信息）：跳过确定化，牌堆顺序与敌方暗牌保持真实，
+    // 让搜索在「看得到牌堆与对方手牌」的前提下估值（蒸馏用的老师，默认关闭）。
+    // 只影响被采样的推演世界：拆/顺等「从背面手牌里挑一张」的候选仍由 knownHand 的
+    // 明牌生成，教师照样只能盲选，学不到人类/学生拿不到的信息。
+    if (experimentOn(ownFaction, 'teacher_vision', false)) {
+        noteExperiment('teacher_vision')
+        return
+    }
     const evidenceEnabled = experimentOn(ownFaction, 'decline_determinize', true)
     // 已知牌堆顶与拒绝采样两个开关从没有 A/B 证据，已删除；定牌只按“无已知顶牌”口径走
     const pool: Card[] = [...state.deck]

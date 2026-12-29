@@ -3,7 +3,7 @@ schema: 3
 id: endgame-lethal
 title: 残局与斩杀
 status: auto-draft
-sourceHash: bee44ab491a691ff0e5999468dc5be11918eef1fbeaed2a97b7af5aa5b5d7599
+sourceHash: dec1c8ce5682819707c0ced2d603e802079b841a9e158758dd575d5a4feb6ca6
 ---
 
 # 通用操作逻辑：残局与斩杀
@@ -135,7 +135,7 @@ sourceHash: bee44ab491a691ff0e5999468dc5be11918eef1fbeaed2a97b7af5aa5b5d7599
 - [花鬘（huaman）](../generals/huaman.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
 - [皇甫嵩（huangfusong）](../generals/huangfusong.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [黄权（huangquan）](../generals/huangquan.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
@@ -272,9 +272,9 @@ sourceHash: bee44ab491a691ff0e5999468dc5be11918eef1fbeaed2a97b7af5aa5b5d7599
 - [孙乾 / 界孙乾（sunqian）](../generals/sunqian&sunqian_jie.md)
 - [神孙权（sunquan_shen）](../generals/sunquan_shen.md)
 - [SP孙尚香（sunshangxiang_sp）](../generals/sunshangxiang_sp.md)
-- [孙邵（sunshao）](../generals/sunshao.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [孙翊（sunyi）](../generals/sunyi.md)
+- [蹋顿（tadun）](../generals/tadun.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
@@ -347,6 +347,7 @@ sourceHash: bee44ab491a691ff0e5999468dc5be11918eef1fbeaed2a97b7af5aa5b5d7599
 - [界徐庶（xushu）](../generals/xushu.md)
 - [徐馨（xuxin）](../generals/xuxin.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
@@ -356,6 +357,7 @@ sourceHash: bee44ab491a691ff0e5999468dc5be11918eef1fbeaed2a97b7af5aa5b5d7599
 - [羊徽瑜（yanghuiyu）](../generals/yanghuiyu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
 - [杨仪（yangyi）](../generals/yangyi.md)
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)

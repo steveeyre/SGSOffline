@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ed5a15f55efc4cfcedd07cb659e3246467d9f601894c16697d26a544e079bdf5",
+  "sourceHash": "2549cb116f73db73746413d746e7174a1c793db6f8302a675e72219644ae7a6a",
   "id": "hand-management",
   "title": "手牌管理与弃牌",
   "summary": "手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。",
@@ -21,6 +21,11 @@
       "id": "bianyue",
       "name": "卞玥",
       "file": "bianyue"
+    },
+    {
+      "id": "caiwenji_sp",
+      "name": "SP蔡文姬",
+      "file": "caiwenji_sp"
     },
     {
       "id": "cangci",
@@ -613,11 +618,6 @@
       "file": "sunshangxiang_xing"
     },
     {
-      "id": "sunshao",
-      "name": "孙邵",
-      "file": "sunshao"
-    },
-    {
       "id": "sunxiu_jie",
       "name": "界孙休",
       "file": "sunxiu_jie"
@@ -873,6 +873,11 @@
       "file": "yangwan"
     },
     {
+      "id": "yangxiu",
+      "name": "杨修",
+      "file": "yangxiu"
+    },
+    {
       "id": "yangxiu_zu",
       "name": "族杨修",
       "file": "yangxiu_zu"
@@ -1120,6 +1125,7 @@
   ],
   "relatedGroupIds": [
     "bianyue",
+    "caiwenji_sp",
     "cangci",
     "caocao",
     "caochong_shu",
@@ -1238,7 +1244,6 @@
     "sunquan_sp",
     "sunshangxiang",
     "sunshangxiang_xing",
-    "sunshao",
     "sunxiu_jie",
     "sunziliufang",
     "taishici_sp",
@@ -1290,6 +1295,7 @@
     "yanghu",
     "yangqiu",
     "yangwan",
+    "yangxiu",
     "yangxiu_zu",
     "yangyi",
     "yangzhong_zu",

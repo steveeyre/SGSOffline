@@ -12,7 +12,8 @@ import { cardFullName, isSlashName } from '../card-utils'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
 import { engineDeps } from './generals-shared'
-import { askChooseTarget, askSkill, dealDamage, currentPhaseKey, drawToHand } from './damage'
+import { askChooseTarget, askSkill, dealDamage, currentPhaseKey, drawToHand, virtualCardRegistry } from './damage'
+import { registerDyingEntryHook } from './dying-hooks'
 import { askPickCard } from './skill-primitives'
 import { clearCentralMark, discardCardsOf, getCentralCards, hasSkill, indexOfGeneral, markCentralCard, recoverHp } from './base'
 import { flipGeneral } from './respond'
@@ -88,8 +89,14 @@ export function useCaseLinglieShouhu(a: {
     const target = targets[0]
     if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
     const targetIdx = indexOfGeneral(state, target)
-    const beforeHp = target.hp
-    const res = engineDeps().useVirtualSlash(state, general, targetIdx, { label: '【狩虎】', noLimit: true })
+    const ownerIndex = indexOfGeneral(state, general)
+    const res = engineDeps().useVirtualSlash(state, general, targetIdx, {
+        label: '【狩虎】',
+        noLimit: true,
+        onCreated: (vc: Card) => {
+            ;(vc as unknown as { __linglieShouhuOwner?: number }).__linglieShouhuOwner = ownerIndex
+        },
+    })
     if (res && 'error' in res) return res
     general.linglieShouhuPhaseKey = phaseKey
     const turn = state.turnSerial ?? 0
@@ -97,20 +104,34 @@ export function useCaseLinglieShouhu(a: {
         ...(general.linglieShouhuDistTargets ?? []).filter(d => d.turn === turn && d.idx !== targetIdx),
         { idx: targetIdx, turn },
     ]
-    if (target.hp < beforeHp || target.hp <= 0 || !target.alive) {
-        // 因此进入濒死（或已阵亡）：摸体力上限数张牌，这些牌使用时无次数限制
-        const drawn = drawToHand(state, general, general.maxHp)
-        for (const c of drawn) c.linglieFreeUse = true
-        addLog(state, `【${getGeneralName(general)}】【狩虎】目标进入濒死，摸${drawn.length}张牌`)
-    }
-    // 记下当前攻击范围外的角色，供「其他角色进入攻击范围后视为未发动」判断
+    // 记下使用后（含对目标 +1 距离）当前攻击范围外的角色，含刚打过的目标：
+    // 目标随后借凝准 +1 攻击范围重新进入范围时，狩虎视为未发动过
     general.linglieShouhuOutRange = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g, i }) => g.alive && g !== general && i !== targetIdx
+        .filter(({ g }) => g.alive && g !== general
             && !getAttackRange(general, g, state.generals).inRange)
         .map(({ i }) => i)
 }
 
+// 狩虎：若目标因此进入濒死状态，凌烈摸体力上限数张牌（因此获得的牌使用时无次数限制）
+// 必须挂在濒死入口：伤害尾段要等濒死结束才跑，救活后 target.hp>0 会漏发，阵亡后又过迟
+registerDyingEntryHook(30, ({ state, dying, damageCardId }) => {
+    if (!damageCardId) return false
+    const card = virtualCardRegistry.get(damageCardId) as unknown as {
+        __linglieShouhuOwner?: number
+        __linglieShouhuTriggered?: boolean
+    } | undefined
+    const ownerIdx = card?.__linglieShouhuOwner
+    if (ownerIdx === undefined || !card || card.__linglieShouhuTriggered) return false
+    card.__linglieShouhuTriggered = true
+    const owner = state.generals[ownerIdx]
+    if (!owner?.alive || !hasSkill(owner, LINGLIE_SHOUHU)) return false
+    if (!dying || dying.hp > 0) return false
+    const drawn = drawToHand(state, owner, owner.maxHp)
+    for (const c of drawn) c.linglieFreeUse = true
+    addLog(state, `【${getGeneralName(owner)}】【狩虎】目标进入濒死，摸${drawn.length}张牌`)
+    return false
+})
 registerSkillUseCase(LINGLIE_SHOUHU, useCaseLinglieShouhu)
 
 // ═════════════════════════════════════════════════════════════

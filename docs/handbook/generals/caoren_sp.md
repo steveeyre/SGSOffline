@@ -3,7 +3,7 @@ schema: 3
 id: caoren_sp
 name: SP曹仁
 status: auto-draft
-sourceHash: 61c8b38b5f7ba680ff8b9016a5d1004f67c02907d8994f6c95930dbb1cd89aa3
+sourceHash: ba9766489eee35bcc9d26fe10102ce081f955a241960fe7ae98eed5e8829aebd
 ---
 
 # SP曹仁（caoren_sp）
@@ -13,10 +13,10 @@ sourceHash: 61c8b38b5f7ba680ff8b9016a5d1004f67c02907d8994f6c95930dbb1cd89aa3
 - 技能组：SP曹仁（caoren_sp）
 - 定位：控制 / 影响手牌
 - 合并形态数：1
-- 审校优先级：11（变体（SP）；长文本技能：伪溃）
+- 审校优先级：9（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`61c8b38b5f7b`
+- 本文件源哈希：`ba9766489eee`
 - 同族其他技能组（技能组不同，不合并）：[曹仁（caoren）](../generals/caoren.md)、[谋曹仁（caoren_mou）](../generals/caoren_mou.md)
 
 ### 成员一览
@@ -42,7 +42,7 @@ sourceHash: 61c8b38b5f7ba680ff8b9016a5d1004f67c02907d8994f6c95930dbb1cd89aa3
 ### 伪溃（caoren_weikui）
 
 - SP曹仁（caoren_sp） · `caoren_weikui`（主动技（active）；出牌阶段（主动）（active））
-  - 权威描述：出牌阶段限一次，你可以失去1点体力，然后观看一名有手牌的其他角色的手牌。若其手牌中有【闪】，你视为对其使用一张不计入次数限制的【杀】，且你本回合计算与其的距离视为1；若没有【闪】，你弃置其中的一张牌。
+  - 权威描述：出牌阶段限一次，你可以失去1点体力并选择一名其他角色，你观看其手牌并获得其中一张，然后视为对其使用一张不计入次数限制的【杀】。
   - 引用：实现 5 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/general-meta.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×5、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-ai-b.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4b.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
@@ -106,10 +106,8 @@ sourceHash: 61c8b38b5f7ba680ff8b9016a5d1004f67c02907d8994f6c95930dbb1cd89aa3
 - **定位**（SP曹仁）：限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。
 - **时机 · 伪溃**（SP曹仁）：出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。
 - **次数 · 伪溃**（SP曹仁）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
-- **代价 · 伪溃**（SP曹仁）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
 - **代价 · 伪溃**（SP曹仁）：失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。
 - **结算 · 伪溃**（SP曹仁）：转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。
-- **目标 · 伪溃**（SP曹仁）：先确认攻击范围/坐骑距离，再决定是否走位或换目标。
 - **时机 · 励战**（SP曹仁）：回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。
 
 ## 重新生成

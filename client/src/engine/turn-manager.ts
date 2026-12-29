@@ -27,6 +27,7 @@ export { finishTurn } from './turn-finish'
 export { advanceAfterTurn, resumeAdvanceAfterTurn, resumeStalledTurn } from './turn-advance'
 export { runTurnStart } from './turn-start-phase'
 import { noteQianlongGain } from './game-actions/caomao-sp-skills'
+import { runAbolishSlotHooks } from './game-actions/base'
 export { finishJudgePhaseAndContinue, notifyDrawPhaseSkipped } from './turn-phase-flow'
 export { beginActionPhase, beginExtraActionPhase } from './turn-action-phase'
 import { initTurnDiscardPhase, maybeSkipDiscardPhase, enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, proceedAfterShuomeng, enterDiscardPhase, handleDiscard, finishDiscardPhaseTail, maybeQiaobian, resolveNishouSwaps, swapQingzhongHands, isEquipMaxOverall, equipCountOf } from './turn-discard-phase'
@@ -58,7 +59,7 @@ import {
     triggerJiangJieDiscard,
     resolveYonglueAttack, checkTuntian, markCardStateBaseline, syncCardState, triggerXuanfeng,
     triggerBifa, triggerBifaTurnStart, triggerZhendu, triggerQiluan, triggerMeibu,
-    triggerMumu, triggerShanjia, triggerChenqing, triggerMoshi, triggerGuanwei,
+    triggerMumu, triggerShanjia, triggerChenqing, triggerGuanwei,
     triggerYimou, triggerShefu, triggerTunchu, triggerShuliang, triggerShuliangDraw, triggerYongsiDiscard, triggerXianfuChoose,
     maybeLiyanFuhanStart,
     triggerXianfuDamage, triggerXianfuHeal, triggerLingjuFenxin, maybeZongxuan, triggerZhimeng,
@@ -373,6 +374,7 @@ export function resolveDufeng(
                 triggerNishou(state, general, card)
             }
             addLog(state, `【${getGeneralName(general)}】【独锋】废除${DUFENG_SLOT_NAMES[target] ?? ''}装备栏`)
+            runAbolishSlotHooks(state, general, [target])
         }
     }
     if (choice === 'loseHp' || choice === 'both') {
@@ -927,7 +929,7 @@ export function triggerLiangyinIn(state: GameState): void {
 
 initTurnEndPhase({
     maybePingjian, triggerBifa, triggerDaili, triggerFanshiAwaken, triggerGoude,
-    triggerJieliEnd, triggerKuanshi, triggerLizhan, triggerMoshi, triggerNishou,
+    triggerJieliEnd, triggerKuanshi, triggerLizhan, triggerNishou,
     triggerPitian, triggerQiluan, triggerShefu, triggerShuliang, triggerXiaoji,
     virtualSlashTargetIndices, triggerLiangyinIn,
 })

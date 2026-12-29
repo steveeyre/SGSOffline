@@ -201,6 +201,10 @@ console.log('[谋关羽·威势①]')
     check('威势①：成为其他角色非伤害牌目标后可询问', !(res && 'error' in res) && !!ask, `${JSON.stringify(res)} queue=${queue(s)}`)
     if (ask && ask.targetGeneralIndex === 3) {
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const pick = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_PICK_CARD
+            && pendingCtx(p).skillId === 'guanyu_mou_weishi')
+        check('威势①：确认后进入人工选牌窗口', !!pick, queue(s))
+        if (pick) handleRespond(s, me.playerId, { cardIds: [me.hand[0].id] } as any)
         check('威势①：弃置半数手牌令此牌无效', me.hand.length === 1 && me.guanyuMouWeishi1Turn === s.turnSerial,
             `${me.hand.length}/${me.guanyuMouWeishi1Turn}`)
     }

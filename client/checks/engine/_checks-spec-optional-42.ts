@@ -4,22 +4,22 @@
 import { BasicCardName, CardCategory, CardSuit, TurnPhase } from 'sgsoffline-shared'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 import { handleRespond } from '../../src/engine/game-actions'
-import { triggerMoshi } from '../../src/engine/game-actions/skill-hooks'
+import { enterDiscardPhase } from '../../src/engine/turn-discard-phase'
 import { finishTurn } from '../../src/engine/turn-finish'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 
 console.log('[可选：默识 / 窃听（界） 点不发动后的副作用检查]')
 
-// ── 默识（SP蔡文姬）：结束阶段放弃 → 不选牌、不转化使用、手牌不变、无残留 ──
+// ── 默识（SP蔡文姬）：弃牌阶段开始放弃 → 不选牌、不转化使用、手牌不变、无残留 ──
 {
     const st: any = build(['caiwenji_sp', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 2710)
     const cwj = st.generals[3]
     st.pendingResponseQueue = []
     cwj.hand = [card('op42-ms1', BasicCardName.DODGE, CardSuit.HEART, 2)]
     cwj.moshiCards = [{ name: BasicCardName.ATTACK, category: CardCategory.BASIC }]
-    triggerMoshi(st, cwj)
+    enterDiscardPhase(st, cwj)
     const ask = findPending(st, 'caiwenji_sp_moshi')
-    check('默识：结束阶段且本回合用过基本牌时挂出询问（前置条件成立）', !!ask, queue(st))
+    check('默识：弃牌阶段开始且本回合用过基本牌时挂出询问（前置条件成立）', !!ask, queue(st))
     if (ask) {
         st.pendingResponseQueue = [ask]
         handleRespond(st, HUMAN_PLAYER_ID, { action: 'decline' } as any)

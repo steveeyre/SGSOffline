@@ -239,9 +239,13 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
             y.pendingResponseQueue = [ask]
             const handBefore = xiayuanOwner.hand.length
             handleRespond(y, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+            const costAsk = findPending(y, 'yujin_mou_xiayuan_cost')
+            check('狭援：确认后弹出人工选牌，弃哪两张由于禁选择', !!costAsk, queue(y))
+            handleRespond(y, HUMAN_PLAYER_ID, { cardIds: ['yj1', 'yj3'] } as any)
             check('狭援补回失去的护甲', xyAlly.armorPoints === 2, xyAlly.armorPoints)
-            check('狭援弃置两张手牌', xiayuanOwner.hand.length === handBefore - 2,
-                `${handBefore} -> ${xiayuanOwner.hand.length}`)
+            check('狭援弃置两张手牌', xiayuanOwner.hand.length === handBefore - 2
+                && xiayuanOwner.hand.every((c: any) => c.id === 'yj2'),
+                `${handBefore} -> ${xiayuanOwner.hand.length}/${xiayuanOwner.hand.map((c: any) => c.id).join(',')}`)
             check('狭援记录本轮已发动', xiayuanOwner.xiayuanRound === (y.roundSerial ?? 0),
                 `${xiayuanOwner.xiayuanRound}/${y.roundSerial ?? 0}`)
         }
@@ -372,6 +376,9 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
     const llAtk = ll.generals[0]
     const llZy = ll.generals[3]
     ll.turnSerial = 60
+    // 龙临只在使用者自己的出牌阶段内触发（见攻略内化：回合外响应/借刀等无效）
+    ll.activeGeneralIndex = 0
+    ll.turnPhase = TurnPhase.ACTION
     llAtk.hand = []
     llZy.hand = [
         card('ll-pay', BasicCardName.DODGE, CardSuit.HEART, 2),
@@ -456,9 +463,9 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
     check('悲歌：判定过四种花色后获得【曲终】',
         generalHasSkill(beigeOwner, 'caiwenji_jie_qvzhong'), beigeOwner.beigeSuits)
 
-    // 曲终：只有「曲终」那张【杀】的伤害触发的悲歌才互换「其」与「伤害来源」
+    // 曲终：拥有【曲终】后，所有悲歌判定的「其」与「伤害来源」互换（不限于曲终那张【杀】）
     {
-        // 普通【杀】造成的伤害：即使持有曲终，♣ 也照常由伤害来源弃两张
+        // 普通【杀】造成的伤害：持有曲终时 ♣ 也互换，由受伤角色弃两张、伤害来源不掉牌
         const normalVictim = bg.generals[0]
         normalVictim.hp = normalVictim.maxHp
         normalVictim.hand = [
@@ -471,8 +478,8 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
         bg.deck = [card('qzj1', BasicCardName.DODGE, CardSuit.CLUB, 7)]
         dealDamage(bg, bg.generals[4], normalVictim, 1, 'slash-normal', { fromSlash: true })
         const nAsk = findPending(bg, 'caiwenji_jie_beige')
-        check('曲终：普通【杀】的悲歌不带互换标记',
-            !!nAsk && pendingCtx(nAsk).caiwenji_jie_beige_qvzhong !== true, pendingCtx(nAsk))
+        check('曲终：持有曲终后普通【杀】的悲歌也带互换标记',
+            !!nAsk && pendingCtx(nAsk).caiwenji_jie_beige_qvzhong === true, pendingCtx(nAsk))
         bg.pendingResponseQueue = nAsk ? [nAsk] : []
         if (nAsk) {
             handleRespond(bg, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
@@ -484,12 +491,12 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
             const nDis = findPending(bg, 'caiwenji_jie_beige_discard')
             if (nDis) {
                 bg.pendingResponseQueue = [nDis]
-                handleRespond(bg, HUMAN_PLAYER_ID,
+                handleRespond(bg, normalVictim.playerId,
                     { cardIds: (pendingCtx(nDis).candidateCardIds as string[]).slice(0, Number(pendingCtx(nDis).count ?? 2)) } as any)
             }
         }
-        check('曲终：普通【杀】的♣ 仍由伤害来源弃两张（受伤者不掉牌）',
-            normalVictim.hand.length === 3 && bg.generals[4].hand.length === 0,
+        check('曲终：拥有曲终时普通【杀】的♣ 也互换，由受伤者弃两张（伤害来源不掉牌）',
+            normalVictim.hand.length === 1 && bg.generals[4].hand.length === 1,
             `victim=${normalVictim.hand.length} source=${bg.generals[4].hand.length}`)
     }
 
@@ -1832,18 +1839,20 @@ console.log('[失去体力与受伤前锚点：矢北 / 诈降]')
     const peachAsks = sb3.pendingResponseQueue.filter((p: any) => p.type === ResponseType.PEACH_SAVE_ASK).length
     check('矢北：失血打进濒死不重复入队', peachAsks === 1, `peachAsks=${peachAsks} ` + queue(sb3))
 
-    // 诈降（界黄盖）：失去体力后摸三张
-    const zx = build(['huanggai_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3674)
+    // 诈降（标黄盖 ☆诈降）：失去体力后摸三张
+    const zx = build(['huanggai', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3674)
     const hg = zx.generals[3]
-    check('诈降：测试武将持有诈降', generalHasSkill(hg, 'huanggai_zhaxiang'), hg.generalId)
+    hg.acquiredSkills.push('huanggai_jiangji_zhaxiang')
+    check('诈降：测试武将持有☆诈降', generalHasSkill(hg, 'huanggai_jiangji_zhaxiang'), hg.generalId)
     zx.deck = Array.from({ length: 6 }, (_, i) => card('zx' + i, BasicCardName.ATTACK, CardSuit.SPADE, 7))
     const handBefore = hg.hand.length
     loseHp(zx, hg, 1)
     check('诈降：失去1点体力后摸三张', hg.hand.length === handBefore + 3, `hand=${hg.hand.length}`)
 
     // 失去体力把自己打进濒死：先濒死、摸牌排在其后（询问以自动执行的摸牌 pending 表示）
-    const zx2 = build(['huanggai_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3675)
+    const zx2 = build(['huanggai', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3675)
     const hg2 = zx2.generals[3]
+    hg2.acquiredSkills.push('huanggai_jiangji_zhaxiang')
     hg2.hp = 1
     zx2.deck = Array.from({ length: 6 }, (_, i) => card('zx' + i, BasicCardName.ATTACK, CardSuit.SPADE, 7))
     loseHp(zx2, hg2, 1)

@@ -3,7 +3,7 @@ schema: 3
 id: caiwenji_sp
 name: SP蔡文姬
 status: auto-draft
-sourceHash: 7756c28067ea1fa627e84b3f975c2f2b96fd512f799c7c8cca405266d47e07fd
+sourceHash: 1ac64271a58d3ba439c83934d26f1bb109b7e9ca4786cba1a46cba1a5844ce4d
 ---
 
 # SP蔡文姬（caiwenji_sp）
@@ -13,17 +13,17 @@ sourceHash: 7756c28067ea1fa627e84b3f975c2f2b96fd512f799c7c8cca405266d47e07fd
 - 技能组：SP蔡文姬（caiwenji_sp）
 - 定位：菜刀 / 多刀
 - 合并形态数：1
-- 审校优先级：9（变体（SP））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 审校优先级：13（变体（SP））
+- 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`7756c28067ea`
+- 本文件源哈希：`1ac64271a58d`
 - 同族其他技能组（技能组不同，不合并）：[界蔡文姬（caiwenji_jie）](../generals/caiwenji_jie.md)
 
 ### 成员一览
 
 | 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
 | --- | --- | --- | --- | --- | --- |
-| SP蔡文姬（caiwenji_sp） | 3 / female / qun | `brawl` | 菜刀 / 多刀 | 陈情、默识 | auto-draft |
+| SP蔡文姬（caiwenji_sp） | 3 / female / qun | `brawl` | 菜刀 / 多刀 | 陈情、默识、玲珑 | auto-draft |
 
 ### SP蔡文姬（caiwenji_sp）
 
@@ -31,11 +31,12 @@ sourceHash: 7756c28067ea1fa627e84b3f975c2f2b96fd512f799c7c8cca405266d47e07fd
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：SP（未找到同名基武将，按独立卡处理）
-- 技能：陈情（`caiwenji_sp_chenqing`）、默识（`caiwenji_sp_moshi`）
+- 技能：陈情（`caiwenji_sp_chenqing`）、默识（`caiwenji_sp_moshi`）、玲珑（`caiwenji_sp_linglong`）
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caiwenji_sp.json`。
+- [ ] **给牌目标 · 玲珑**：「玲珑」的给牌/分配目标：给谁、给什么、自己至少留几张？
+- [ ] **发动时机 · 玲珑**：「玲珑」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
 
 ## 技能组与差异
 
@@ -48,9 +49,16 @@ sourceHash: 7756c28067ea1fa627e84b3f975c2f2b96fd512f799c7c8cca405266d47e07fd
 
 ### 默识（caiwenji_sp_moshi）
 
-- SP蔡文姬（caiwenji_sp） · `caiwenji_sp_moshi`（被动技（passive）；回合结束时（on_turn_end））
-  - 权威描述：结束阶段，你可以将一张手牌当你本回合出牌阶段内使用过的第一张基本牌或普通锦囊牌使用，然后你可以将一张手牌当你本回合出牌阶段内使用过的第二张基本牌或普通锦囊牌使用。
-  - 引用：实现 8 处（`src/engine/game-actions/responses/slash.ts`×4、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-spec-optional-42.ts`×2）；登记：否
+- SP蔡文姬（caiwenji_sp） · `caiwenji_sp_moshi`（被动技（passive）；弃牌阶段（on_discard））
+  - 权威描述：弃牌阶段开始时，你可以将一张牌当你本回合出牌阶段内使用过的第一张基本牌或普通锦囊牌使用，然后你可以将一张牌当你本回合出牌阶段内使用过的第二张基本牌或普通锦囊牌使用。
+  - 引用：实现 8 处（`src/engine/game-actions/responses/slash.ts`×4、`src/engine/turn-discard-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-4.ts`×3、`checks/engine/_checks-spec-optional-42.ts`×2）；登记：否
+- 文本一致性：一致
+
+### 玲珑（caiwenji_sp_linglong）
+
+- SP蔡文姬（caiwenji_sp） · `caiwenji_sp_linglong`（主动技（active）；出牌阶段（主动）（active））
+  - 权威描述：出牌阶段限一次，你可以交给一名其他角色一张牌，令其选择一项：1.令你回复1点体力；2.令你摸两张牌。
+  - 引用：实现 1 处（`src/engine/game-actions/caiwenji-sp-skills.ts`×1）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-4.ts`×4）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
@@ -117,7 +125,10 @@ sourceHash: 7756c28067ea1fa627e84b3f975c2f2b96fd512f799c7c8cca405266d47e07fd
 - **结算 · 陈情**（SP蔡文姬）：转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。
 - **留牌 · 陈情**（SP蔡文姬）：注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。
 - **回复 · 陈情**（SP蔡文姬）：回复前确认是否被压到体力上限以下；别让桃/回复溢出。
-- **时机 · 默识**（SP蔡文姬）：回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。
+- **时机 · 默识**（SP蔡文姬）：触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。
+- **时机 · 玲珑**（SP蔡文姬）：出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。
+- **次数 · 玲珑**（SP蔡文姬）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
+- **回复 · 玲珑**（SP蔡文姬）：回复前确认是否被压到体力上限以下；别让桃/回复溢出。
 
 ## 重新生成
 

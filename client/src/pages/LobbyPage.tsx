@@ -10,12 +10,14 @@ import { getSettings, saveSettings } from '../engine/settings'
 import { GamePhase, GameMode, Faction, type SkillLimitRule } from 'sgsoffline-shared'
 import { startTdSession } from '../modes/TowerDefense/td-session'
 import { TD_DIFFICULTY_LABEL, TD_DIFFICULTY_STACK } from '../modes/TowerDefense/td-tables'
+import {
+    getModePreference, getOddityPreference, getRogueDifficultyPreference, getSidePreference,
+    getSkillLimitPreference, getTdDifficultyPreference, getWeaponEnhancePreference,
+    setModePreference, setOddityPreference, setRogueDifficultyPreference,
+    setSidePreference, setSkillLimitPreference, setTdDifficultyPreference,
+    setWeaponEnhancePreference, type LocalSide,
+} from './lobby-preferences'
 import './LobbyPage.css'
-
-const MODE_KEY = 'sgsoffline.gameMode'
-const ODDITY_KEY = 'sgsoffline.oddityMode'
-const SKILL_LIMIT_KEY = 'sgsoffline.skillLimitRule'
-const WEAPON_ENHANCE_KEY = 'sgsoffline.weaponEnhance'
 
 /** 四种对局模式的展示信息：卡片与一句话规则共用一份 */
 const MODE_CARDS: { mode: GameMode; name: string; meta: string }[] = [
@@ -25,80 +27,6 @@ const MODE_CARDS: { mode: GameMode; name: string; meta: string }[] = [
     { mode: GameMode.FOUR_VS_FOUR, name: '王者之战', meta: '4v4' },
     { mode: GameMode.BLOODY_BATTLE, name: '血战到底', meta: '4v4' },
 ]
-
-function getModePreference(): GameMode {
-    try {
-        const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(MODE_KEY) : null
-        if (stored === GameMode.DOUDIZHU || stored === GameMode.HUANLE_SHUANG || stored === GameMode.FOUR_VS_FOUR || stored === GameMode.BLOODY_BATTLE || stored === GameMode.CLASSIC) {
-            return stored
-        }
-    } catch {
-        /* ignore */
-    }
-    // 无记忆时默认第一项
-    return GameMode.DOUDIZHU
-}
-
-function setModePreference(mode: GameMode): void {
-    try {
-        if (typeof localStorage !== 'undefined') localStorage.setItem(MODE_KEY, mode)
-    } catch {
-        /* ignore */
-    }
-}
-
-function getOddityPreference(): boolean {
-    try {
-        return typeof localStorage !== 'undefined' && localStorage.getItem(ODDITY_KEY) === 'on'
-    } catch {
-        return false
-    }
-}
-
-function setOddityPreference(on: boolean): void {
-    try {
-        if (typeof localStorage !== 'undefined') localStorage.setItem(ODDITY_KEY, on ? 'on' : 'off')
-    } catch {
-        /* ignore */
-    }
-}
-
-function getSkillLimitPreference(): SkillLimitRule {
-    try {
-        const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(SKILL_LIMIT_KEY) : null
-        // 无记忆时开关默认关闭，即不限次数
-        return stored === 'limited' ? 'limited' : 'unlimited'
-    } catch {
-        return 'unlimited'
-    }
-}
-
-function setSkillLimitPreference(rule: SkillLimitRule): void {
-    try {
-        if (typeof localStorage !== 'undefined') localStorage.setItem(SKILL_LIMIT_KEY, rule)
-    } catch {
-        /* ignore */
-    }
-}
-
-function getWeaponEnhancePreference(): boolean {
-    try {
-        return typeof localStorage !== 'undefined' && localStorage.getItem(WEAPON_ENHANCE_KEY) === 'on'
-    } catch {
-        return false
-    }
-}
-
-function setWeaponEnhancePreference(on: boolean): void {
-    try {
-        if (typeof localStorage !== 'undefined') localStorage.setItem(WEAPON_ENHANCE_KEY, on ? 'on' : 'off')
-    } catch {
-        /* ignore */
-    }
-}
-
-/** 单机对局里“我”选哪一方；随机由开始按钮现场决定 */
-type LocalSide = 'random' | 'cool' | 'warm' | 'hotseat' | 'landlord' | 'farmers'
 
 /** 开局设置开关：开启为朱红，关闭为灰色 */
 function ToggleSwitch({ on, onChange, label, disabled }: {
@@ -132,10 +60,10 @@ export default function LobbyPage() {
     const [seedText, setSeedText] = useState('')
     /** 爬塔难度弹窗：进入前先选难度，可带种子 */
     const [rogueOpen, setRogueOpen] = useState(false)
-    const [rogueDifficulty, setRogueDifficulty] = useState<Difficulty>(1)
+    const [rogueDifficulty, setRogueDifficulty] = useState<Difficulty>(() => getRogueDifficultyPreference())
     const [rogueSeed, setRogueSeed] = useState('')
     const [rogueSeedError, setRogueSeedError] = useState('')
-    const [side, setSide] = useState<LocalSide>('random')
+    const [side, setSide] = useState<LocalSide>(() => getSidePreference(mode))
     /** 斗地主 / 欢乐成双的奇技模式：选将时额外从乱斗池抽 3 个技能 */
     const [oddity, setOddity] = useState<boolean>(() => getOddityPreference())
     /** 开局技能规则：同一武将技能/武器效果每回合至多发动五次，或不受限制 */
@@ -147,7 +75,7 @@ export default function LobbyPage() {
     const [advOpen, setAdvOpen] = useState(false)
     // 塔防：点了大厅入口先开难度对话框，确认后才建局并跳转
     const [tdDialogOpen, setTdDialogOpen] = useState(false)
-    const [tdDifficulty, setTdDifficulty] = useState(0)
+    const [tdDifficulty, setTdDifficulty] = useState(() => getTdDifficultyPreference())
     const [tdSeedText, setTdSeedText] = useState('')
     // 进大厅时读一次未打完的对局；没有存档时不显示入口
     const [resumeInfo] = useState<ResumeInfo | null>(() => getResumeInfo())
@@ -176,7 +104,23 @@ export default function LobbyPage() {
     function selectMode(next: GameMode) {
         setMode(next)
         setModePreference(next)
-        setSide('random')
+        // 每个模式分别记住上次所选阵营（斗地主地主/农民与冷/暖不互通）
+        setSide(getSidePreference(next))
+    }
+
+    function selectSide(next: LocalSide) {
+        setSide(next)
+        setSidePreference(mode, next)
+    }
+
+    function selectRogueDifficulty(next: Difficulty) {
+        setRogueDifficulty(next)
+        setRogueDifficultyPreference(next)
+    }
+
+    function selectTdDifficulty(next: number) {
+        setTdDifficulty(next)
+        setTdDifficultyPreference(next)
     }
 
     function selectOddity(on: boolean) {
@@ -386,7 +330,7 @@ export default function LobbyPage() {
                     <button
                         className="lobby-aside"
                         title="10 环、四层战场：部署武将牵制上行敌人，守住 10 点帅旗耐久"
-                        onClick={() => { setTdSeedText(''); setTdDifficulty(0); setTdDialogOpen(true) }}
+                        onClick={() => { setTdSeedText(''); setTdDialogOpen(true) }}
                     >
                         <span className="lobby-aside-name">塔防</span>
                         <span className="lobby-aside-arrow" aria-hidden>→</span>
@@ -400,7 +344,7 @@ export default function LobbyPage() {
                                 key={item.value}
                                 className={`lobby-pill${side === item.value ? ' is-active' : ''}`}
                                 aria-pressed={side === item.value}
-                                onClick={() => setSide(item.value)}
+                                onClick={() => selectSide(item.value)}
                             >{item.label}</button>
                         ))}
                     </div>
@@ -528,7 +472,7 @@ export default function LobbyPage() {
                                 <button
                                     key={d}
                                     className={`lobby-diff-btn ${rogueDifficulty === d ? 'active' : ''}`}
-                                    onClick={() => setRogueDifficulty(d)}
+                                    onClick={() => selectRogueDifficulty(d)}
                                     autoFocus={d === rogueDifficulty}
                                 >
                                     <b>难度 {d}</b>
@@ -571,7 +515,7 @@ export default function LobbyPage() {
                                 <button
                                     key={d}
                                     className={`lobby-diff-btn ${tdDifficulty === d ? 'active' : ''}`}
-                                    onClick={() => setTdDifficulty(d)}
+                                    onClick={() => selectTdDifficulty(d)}
                                 >
                                     <b>{d} · {TD_DIFFICULTY_LABEL[d]}</b>
                                 </button>

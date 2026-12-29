@@ -9,6 +9,7 @@
  * 锚点 `ninge` 就开在原位置，核心只负责在 `amount > 0` 时调一次。
  */
 import type { Card } from 'sgsoffline-shared'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
@@ -25,21 +26,53 @@ registerDamageAftershock('ninge', 10, ({ state, attacker, target }) => {
 
     const drawn = drawCards(state, 1)
     owner.hand.push(...drawn)
-    const slot = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const).find(s => target.equip[s])
-    let discarded: Card | undefined
-    if (slot) {
-        discarded = target.equip[slot]
-        clearEquipSlot(state, target, slot)
-    } else if (target.judgeZone.length > 0) {
-        discarded = target.judgeZone.shift()
+    const targetIdx = state.generals.indexOf(target)
+    const fieldCards = [
+        ...(['weapon', 'armor', 'plus_horse', 'minus_horse', 'treasure'] as const)
+            .map(s => target.equip[s]).filter((c): c is Card => !!c),
+        ...target.judgeZone,
+    ]
+    if (fieldCards.length === 0) {
+        addLog(state, `【${getGeneralName(owner)}】发动【狞恶】，摸一张牌`)
+        return
     }
-    if (discarded) {
-        state.discard.push(discarded)
-        if (slot) {
-            triggerXiaoji(state, target)
-            triggerNishou(state, target, discarded)
-        }
-    }
-    addLog(state, `【${getGeneralName(owner)}】发动【狞恶】，摸一张牌`
-        + (discarded ? `并弃置【${getGeneralName(target)}】的${cardFullName(discarded)}` : ''))
+    // 权威文本为「弃置其场上一张牌」：拆哪张由界典韦选择，不自动替其挑
+    state.pendingResponseQueue.unshift({
+        type: 'skill_pick_card' as any,
+        targetGeneralIndex: state.generals.indexOf(owner),
+        context: {
+            skillId: 'dianwei_jie_ninge_pick', skillName: '狞恶',
+            description: `弃置【${getGeneralName(target)}】场上一张牌`,
+            count: 1, mode: 'discard',
+            candidateCardIds: fieldCards.map(c => c.id),
+            dianwei_jie_ninge_targetIndex: targetIdx,
+        },
+    })
+    addLog(state, `【${getGeneralName(owner)}】发动【狞恶】，摸一张牌，令弃置【${getGeneralName(target)}】场上一张牌`)
 })
+const ningePickHandler: ResponseHandler = (state, general, pending, data) => {
+    const ctx: any = pending.context ?? {}
+    const target: any = state.generals[ctx.dianwei_jie_ninge_targetIndex as number]
+    const raw = (data as any)?.cardIds ?? ((data as any)?.cardId ? [(data as any).cardId] : [])
+    const id = Array.isArray(raw) ? String(raw[0] ?? '') : ''
+    state.pendingResponseQueue.shift()
+    if (!target || !id) return
+    const slots = ['weapon', 'armor', 'plus_horse', 'minus_horse', 'treasure'] as const
+    const slot = slots.find(s => target.equip?.[s]?.id === id)
+    if (slot) {
+        const discarded = target.equip[slot]
+        clearEquipSlot(state, target, slot)
+        state.discard.push(discarded)
+        triggerXiaoji(state, target)
+        triggerNishou(state, target, discarded)
+        addLog(state, `【${getGeneralName(general)}】【狞恶】弃置【${getGeneralName(target)}】的${cardFullName(discarded)}`)
+        return
+    }
+    const ji = target.judgeZone.findIndex((c: Card) => c.id === id)
+    if (ji >= 0) {
+        const [discarded] = target.judgeZone.splice(ji, 1)
+        state.discard.push(discarded)
+        addLog(state, `【${getGeneralName(general)}】【狞恶】弃置【${getGeneralName(target)}】的${cardFullName(discarded)}`)
+    }
+}
+registerSkillResponse('skill_pick_card' as any, 'dianwei_jie_ninge_pick', ningePickHandler)

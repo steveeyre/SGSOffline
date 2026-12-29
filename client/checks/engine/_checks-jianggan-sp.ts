@@ -91,8 +91,30 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0, 1] } as any)
     check('纵横：选完两名角色后选择从谁手里拿牌', !!findPending(s, 'jianggan_sp_zongheng_gain'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    const gainAsk: any = s.pendingResponseQueue[0]
+    check('纵横：选完角色后由蒋干本人挑要获得哪张手牌（不再随机拿）',
+        gainAsk?.context?.skillId === 'jianggan_sp_zongheng_gain_card'
+            && (gainAsk?.context?.candidateCardIds ?? []).includes('zh-src')
+            && !jg.hand.some(c => c.id === 'zh-src'),
+        { skill: gainAsk?.context?.skillId, hand: jg.hand.map(c => c.id) })
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['zh-src'] } as any)
     check('纵横：获得的牌进入蒋干手牌', jg.hand.some(c => c.id === 'zh-src'), jg.hand.map(c => c.id))
-    // 一项至多一张、优先低价值：同类别取 zh-c（点数5），同花色取 zh-a，同点数已被 zh-c 用掉
+    // 弃置另一名角色哪张同类别 / 花色 / 点数的牌由蒋干本人依次选择（窗口允许空选）
+    const discardCatAsk: any = s.pendingResponseQueue[0]
+    check('纵横：获得后弹出弃置同类别手牌的窗口',
+        discardCatAsk?.context?.skillId === 'jianggan_sp_zongheng_discard'
+            && discardCatAsk?.context?.jianggan_sp_zongheng_attr === 'category'
+            && (discardCatAsk?.context?.candidateCardIds ?? []).includes('zh-c'),
+        discardCatAsk?.context ?? null)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['zh-c'] } as any)
+    const discardSuitAsk: any = s.pendingResponseQueue[0]
+    check('纵横：再弹出弃置同花色手牌的窗口',
+        discardSuitAsk?.context?.skillId === 'jianggan_sp_zongheng_discard'
+            && discardSuitAsk?.context?.jianggan_sp_zongheng_attr === 'suit'
+            && (discardSuitAsk?.context?.candidateCardIds ?? []).includes('zh-a'),
+        discardSuitAsk?.context ?? null)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['zh-a'] } as any)
+    // 一项至多一张：同类别 / 同花色各弃一张，同点数牌已被处理，不自动弃其他牌
     check('纵横：另一名角色只被拆掉同类别/花色/点数的牌',
         s.generals[1].hand.length === otherBefore - 2
         && s.generals[1].hand.some(c => c.id === 'zh-b')

@@ -79,8 +79,13 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'wangmingshan_zu_shengmo' } as any)
     const ask = findPending(s, 'wangmingshan_zu_shengmo_pick')
     check('剩墨：出牌阶段可获得本回合弃牌堆一张牌',
-        !!ask && (ask.context as any).candidateCardIds?.includes('sm-a') && wm.shengmoRound === 1,
+        !!ask && (ask.context as any).candidateCardIds?.includes('sm-a'),
         s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['sm-a'] } as any)
+    check('剩墨：选牌结算后扣本轮次数并移入手牌',
+        wm.hand.some(c => c.id === 'sm-a') && !s.discard.some(c => c.id === 'sm-a')
+        && wm.shengmoRound === 1,
+        { hand: wm.hand.map(c => c.id), discard: s.discard.map(c => c.id), round: wm.shengmoRound })
 }
 
 // 其余技能：补足触发断言，避免 smoke 漏记
@@ -103,12 +108,23 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     s.activeGeneralIndex = 3
     s.turnPhase = TurnPhase.ACTION
     s.turnSerial = 64
-    zg.hand = [card('fy-h', BasicCardName.DODGE, CardSuit.HEART, 2)]
-    s.deck = [card('fy-d', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    zg.hand = [
+        card('fy-h', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('fy-h2', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+    ]
+    s.deck = [
+        card('fy-d', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('fy-d2', BasicCardName.PEACH, CardSuit.HEART, 4),
+        card('fy-d3', BasicCardName.PEACH, CardSuit.HEART, 5),
+    ]
     s.pendingResponseQueue = []
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'zhugeguo_zu_fuyao' } as any)
-    check('扶摇：出牌阶段展示手牌并视为使用单目标普通锦囊',
-        s.log.some(l => l.text.includes('扶摇')), s.log.slice(-4).map(l => l.text))
+    const fyYangAsk = findPending(s, 'zhugeguo_zu_fuyao_yang_pick')
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [zg.hand[0].id] } as any)
+    const fyUseAsk = findPending(s, 'zhugeguo_zu_fuyao')
+    check('扶摇：出牌阶段先阳展示至同数，再选择视为使用单目标普通锦囊',
+        !!fyYangAsk && !!fyUseAsk && s.log.some(l => l.text.includes('扶摇')),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
 }
 
 {
@@ -447,8 +463,8 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
             && s.log.some((l: any) => String(l.text ?? l).includes('闪袭')),
         { res, hand: hq.hand.map((c: any) => c.id), log: s.log.slice(-3) })
     const again = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'heqi_shi_shanxi', cardIds: ['sx-yj'], targetIndices: [4] } as any)
-    check('闪袭：出牌阶段限一次（第二次被拒）',
-        !!again && /已发动/.test(String((again as any).error ?? '')), again)
+    check('闪袭：出牌阶段每名角色限一次（对同一目标第二次被拒）',
+        !!again && /该角色.*发动过/.test(String((again as any).error ?? '')), again)
 }
 
 finishChecks('乱斗池机制断言：出牌阶段主动技能')

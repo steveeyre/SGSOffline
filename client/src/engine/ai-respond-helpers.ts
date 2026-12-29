@@ -21,14 +21,15 @@ import {
     TrickType,
 } from 'sgsoffline-shared'
 import { currentRound, kingdomOf, xianzhenIgnoresArmor } from './game-actions/base'
-import { chizhangBlocksCard, handCardGateReason, xiahuiLocksCard } from './game-actions/legal-gates'
+import { chizhangBlocksCard, handCardGateReason, xiahuiLocksCard, jileiLocksCard } from './game-actions/legal-gates'
+import { zhaoyunMouLongdanCan, zhaoyunMouLongdanInput, zhaoyunMouLongdanOutput } from './game-actions/zhaoyun-mou-skills'
 import { armorIgnoredByHook } from './game-actions/damage-hooks'
 import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/jiaxu-sp-skills'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { positionScore, type TagSlot } from './position-score'
 import { enemyRankScore, equipmentScore, type Tempo } from './ai-policy'
 import { tauntPresetOf, tauntScore, tauntVector } from './ai-taunt'
-import { isBlackCard, canPlayAsNegate, isDodgeCard, isSlashCard } from './card-utils'
+import { isBlackCard, canPlayAsNegate, canLiuxieZhuitingNegateCard, isDodgeCard, isSlashCard } from './card-utils'
 import { damageSeverity } from './ai-damage'
 import { chainSplashValue, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
 import { guessHand, handDodgeChance } from './ai-memory'
@@ -170,6 +171,25 @@ export function slashTargetValue(
         // 仍按 backfire 口径扣分
         score -= damageBackfire(g)
     }
+    // 势魏延【饮战】：优先打体力/牌数都不少于自己的目标，吃满加伤、拆牌与乘势回血
+    const yzSrc = state.generals[state.activeGeneralIndex]
+    if (yzSrc && yzSrc.alive && knowsSkill(yzSrc, 'weiyan_shi_yinzhan')) {
+        const srcCards = yzSrc.hand.length + Object.values(yzSrc.equip ?? {}).filter(Boolean).length
+        const tgtCards = g.hand.length + Object.values(g.equip ?? {}).filter(Boolean).length
+        if (yzSrc.hp <= g.hp) score += 8
+        if (srcCards <= tgtCards) score += 8
+        if (yzSrc.hp <= g.hp && srcCards <= tgtCards && yzSrc.hp < yzSrc.maxHp) score += 4
+    }
+    // 界黄忠【烈弓】：手牌数≥目标→强命（不能用闪）、体力≤目标→伤害+1。
+    // 使用【杀】时先扣掉这张杀本身，再按结算时的真实手牌数判断。
+    if (yzSrc && yzSrc.alive && knowsSkill(yzSrc, 'huangzhong_liegong')) {
+        const afterSlashHand = Math.max(0, yzSrc.hand.length - 1)
+        const lgNoDodge = afterSlashHand >= g.hand.length
+        const lgBonus = yzSrc.hp <= g.hp
+        if (lgNoDodge) score += 14
+        if (lgBonus) score += 10
+        if (lgNoDodge && lgBonus) score += 4
+    }
     // 属性【杀】命中横置目标会把同点数伤害传导给所有横置角色，按敌我净收益加权
     if (slash && g.chained && damage > 0) {
         const source = state.generals[state.activeGeneralIndex]
@@ -306,7 +326,7 @@ export function handCardBlocked(state: GameState, g: GeneralView, c: Card): bool
     if (g.handForbiddenTurn !== undefined && g.handForbiddenTurn === state.turnSerial) return true
     if (g.zhendiBlockedTurn !== undefined && g.zhendiBlockedTurn === state.turnSerial && g.hp === g.zhendiHpMark) return true
     if (g.juntunBlockedTurn !== undefined && g.juntunBlockedTurn === state.turnSerial) return true
-    if (blockedByQianxiView(g, c) || xiahuiLocksCard(g, c)) return true
+    if (blockedByQianxiView(g, c) || xiahuiLocksCard(g, c) || jileiLocksCard(g, c)) return true
     if (g.funanSealedTurn === state.turnSerial && !!g.funanSealedCards?.includes(c.id)) return true
     return !!(handCardGateReason('yujin', state, g, c) || handCardGateReason('xiace', state, g, c)
         || handCardGateReason('guqu', state, g, c))
@@ -372,6 +392,20 @@ export function pickDodge(
     return undefined
 }
 
+/** 龙魂（神赵云）：从手牌挑两张最便宜的同花色牌（用于双牌响应/救援报价） */
+export function pickLonghunPair(
+    state: GameState,
+    g: GeneralView | undefined,
+    suit: CardSuit,
+    unusable?: (c: Card) => boolean,
+): Card[] | undefined {
+    if (!g?.alive || !knowsSkill(g, 'zhaoyun_shen_longhun')) return undefined
+    const cards = g.hand
+        .filter((c) => c.suit === suit && !handCardBlocked(state, g, c) && !(unusable?.(c)))
+        .sort((a, b) => keepValue(a) - keepValue(b))
+    return cards.length >= 2 ? [cards[0], cards[1]] : undefined
+}
+
 /** 瑰杰（田丰）：挑两张最便宜的同色手牌当【闪】（没有每轮限次，只看有没有两张同色） */
 export function pickGuijiePair(
     g: GeneralView | undefined,
@@ -386,6 +420,28 @@ export function pickGuijiePair(
         .map((arr) => [arr[0], arr[1]])
         .sort((a, b) => (keepValue(a[0]) + keepValue(a[1])) - (keepValue(b[0]) + keepValue(b[1])))
     return pairs[0]
+}
+
+/** 卸尾（管亥）防御响应选牌：至少留一张手牌，优先把黑桃牌放进“饵”激活诱阙，其次弃最便宜的牌 */
+export function pickXiewanDodgePair(
+    g: GeneralView | undefined,
+    unusable?: (c: Card) => boolean,
+): Card[] | undefined {
+    if (!g?.alive || !knowsSkill(g, 'guanhai_xiewan')) return undefined
+    if (g.hand.length < 3) return undefined
+    const usable = g.hand.filter((c) => !blockedByQianxiView(g, c) && !unusable?.(c))
+    if (usable.length < 2) return undefined
+    const byValue = (a: Card, b: Card) => keepValue(a) - keepValue(b)
+    const erHasSpade = ((g as unknown as { erCards?: Card[] }).erCards ?? []).some((c) => c.suit === CardSuit.SPADE)
+    if (!erHasSpade) {
+        const spade = usable.filter((c) => c.suit === CardSuit.SPADE).sort(byValue)[0]
+        if (spade) {
+            const rest = usable.filter((c) => c.id !== spade.id).sort(byValue)[0]
+            if (rest) return [spade, rest]
+        }
+    }
+    const sorted = [...usable].sort(byValue)
+    return sorted.length >= 2 ? [sorted[0], sorted[1]] : undefined
 }
 
 /**
@@ -744,6 +800,26 @@ export function otherAliveIndex(state: GameState, excludeIndex: number, playerId
     return (enemy ?? others[0])?.index
 }
 
+/**
+ * 诈夺（赵云）：评估一名角色作为【决斗】发起者对赵云的反伤风险。
+ * 规避无双、卖血反伤（夏侯惇/曹操/法正/司马懿/郭嘉）以及手牌多（更可能有【杀】）的对象。
+ */
+export function zhaduoDuelDanger(g: GeneralView | undefined): number {
+    if (!g?.alive) return 0
+    let risk = Math.min(3, Math.floor(g.hand.length / 2))
+    const dangerSkills = [
+        'lvbu_wushuang', 'lvbu_jie_wushuang', 'lvbu_sp_wushuang',
+        'xiahoudun_ganglie', 'xiahoudun_jie_ganglie', 'xiahoudun_sp_ganglie',
+        'caocao_jianxiong', 'caocao_jie_jianxiong',
+        'fazheng_enyuan', 'fazheng_jie_enyuan',
+        'simayi_fankui', 'simayi_jie_fankui',
+        'guojia_yiji', 'guojia_jie_yiji',
+        'wolong_bazhen', 'sunce_jiangba',
+    ]
+    for (const sid of dangerSkills) if (knowsSkill(g, sid)) risk += 2
+    return risk
+}
+
 // ─────────────────────────────────────────────────────────────
 // 求桃的团队协同：先算清每个己方角色“最便宜”的救援方式，
 // 只让全局最便宜的人付账，其余人依次放弃。
@@ -773,7 +849,7 @@ function wineKeepCost(
     asker: GeneralView,
     playerId: string,
 ): number {
-    const slashes = asker.hand.filter((c) => isSlash(c) && !xiahuiLocksCard(asker, c))
+    const slashes = asker.hand.filter((c) => isSlash(c) && !xiahuiLocksCard(asker, c) && !jileiLocksCard(asker, c))
     if (slashes.length === 0) return 46
     for (let idx = 0; idx < state.generals.length; idx++) {
         const foe = state.generals[idx]
@@ -793,6 +869,44 @@ function wineKeepCost(
         }
     }
     return 46
+}
+
+/**
+ * 惊惧（曹芳）响应链选牌：候选来自其他角色的判定区/蓄谋区。
+ * 攻略口径：优先抢敌方蓄谋牌，其次拆敌方判定区延时牌；队友判定区可帮忙挪走，
+ * 队友蓄谋牌（对其有利）只在没有别的来源时最后考虑。
+ */
+export function pickCaofangJingjuResponseCard(
+    state: GameState,
+    selfIndex: number,
+    playerId: string,
+    mode: 'dodge' | 'peach' = 'dodge',
+    allowedIds?: string[],
+): { cardId: string; ownerIndex: number; area: 'judge' | 'xumou'; enemy: boolean; score: number } | undefined {
+    const self = state.generals[selfIndex]
+    if (!self || !knowsSkill(self, 'caofang_jingju')) return undefined
+    const allowed = allowedIds ? new Set(allowedIds) : undefined
+    let best: { cardId: string; ownerIndex: number; area: 'judge' | 'xumou'; enemy: boolean; score: number } | undefined
+    state.generals.forEach((g, i) => {
+        if (i === selfIndex || !g.alive) return
+        const enemy = isEnemy(state, g, playerId)
+        const groups: Array<['xumou' | 'judge', Card[]]> = [
+            ['xumou', g.xumouCards ?? []],
+            ['judge', g.judgeZone ?? []],
+        ]
+        for (const [area, cards] of groups) {
+            for (const card of cards) {
+                if (allowed && !allowed.has(card.id)) continue
+                let score = enemy
+                    ? (area === 'xumou' ? 100 : 80)
+                    : (area === 'judge' ? (mode === 'peach' ? 65 : 60) : 25)
+                if (!best || score > best.score || (score === best.score && card.id < best.cardId)) {
+                    best = { cardId: card.id, ownerIndex: i, area, enemy, score }
+                }
+            }
+        }
+    })
+    return best
 }
 
 /** 该角色救活濒死者所有可行方式中最便宜的一种 */
@@ -829,11 +943,59 @@ export function bestSaveMethod(
     }
     // 龙魂（神赵云）：红桃当桃，保留价值高于桃的红桃才轮得到它
     if (knowsSkill(asker, 'zhaoyun_shen_longhun')) {
-        const heart = asker.hand
-            .filter((c) => c.suit === CardSuit.HEART && !isPeach(c) && c.name !== BasicCardName.WINE
-                && !handCardBlocked(state, asker, c))
-            .sort((a, b) => keepValue(a) - keepValue(b))[0]
-        if (heart) methods.push({ action: 'peach', cardId: heart.id, label: '龙魂', cost: keepValue(heart) + 10 })
+        // 两张♥当桃回复值 +1：濒死需要补至少 2 点体力时优先报双♥，单♥救不活还得再问一轮
+        const pair = 1 - dying.hp >= 2
+            ? pickLonghunPair(state, asker, CardSuit.HEART)
+            : undefined
+        if (pair) {
+            methods.push({
+                action: 'peach',
+                cardIds: pair.map((c) => c.id),
+                label: '龙魂(双♥)',
+                cost: keepValue(pair[0]) + keepValue(pair[1]) + 8,
+            })
+        } else {
+            // 红桃当桃，保留价值高于桃的红桃才轮得到它
+            const heart = asker.hand
+                .filter((c) => c.suit === CardSuit.HEART && !isPeach(c) && c.name !== BasicCardName.WINE
+                    && !handCardBlocked(state, asker, c))
+                .sort((a, b) => keepValue(a) - keepValue(b))[0]
+            if (heart) methods.push({ action: 'peach', cardId: heart.id, label: '龙魂', cost: keepValue(heart) + 10 })
+        }
+    }
+    // 龙胆（谋赵云）：转化后框含【桃】时，【杀】/【闪】可当【桃】救队友并摸一张牌
+    if (knowsSkill(asker, 'zhaoyun_mou_longdan')) {
+        const mdInput = zhaoyunMouLongdanInput(asker)
+        const mdOutput = zhaoyunMouLongdanOutput(asker)
+        const mdCandidate = (output: BasicCardName) => mdOutput.includes(String(output))
+            ? asker.hand
+                .filter((c) => mdInput.includes(String(c.name))
+                    && zhaoyunMouLongdanCan(asker, c, String(output))
+                    && !handCardBlocked(state, asker, c))
+                .sort((a, b) => keepValue(a) - keepValue(b))[0]
+            : undefined
+        const mdPeach = mdCandidate(BasicCardName.PEACH)
+        if (mdPeach) {
+            methods.push({
+                action: 'peach', cardId: mdPeach.id, label: '龙胆',
+                cost: Math.max(4, keepValue(mdPeach) - 10),
+            })
+        }
+        if (askerIndex === dyingIndex) {
+            const mdWine = mdCandidate(BasicCardName.WINE)
+            if (mdWine) methods.push({ action: 'peach', cardId: mdWine.id, label: '龙胆(酒)', cost: 42 })
+        }
+    }
+    // 惊惧（曹芳）：移走其他角色判定区的一张牌，视为使用【桃】/【酒】；不消耗手牌
+    if (knowsSkill(asker, 'caofang_jingju')) {
+        const jdPick = pickCaofangJingjuResponseCard(state, askerIndex, playerId, 'peach')
+        if (jdPick) {
+            methods.push({
+                action: 'caofang_jingju',
+                label: '惊惧',
+                cost: Math.max(10, 125 - jdPick.score),
+            })
+        }
     }
     // 醇醪：移去“醇”，不消耗手牌；界程普每轮成本递增
     if (knowsSkill(asker, 'chengpu_chunlao')) {
@@ -945,7 +1107,8 @@ export function negateOptions(state: GameState, playerId: string): Array<{ index
             g,
             cards: g.alive && controlsGeneral(state, playerId, g)
                 && !(nw?.fuqiBlockedIndices ?? []).includes(index)
-                ? g.hand.filter((c) => canPlayAsNegate(g, c) && !blockedByQianxiView(g, c)
+                ? g.hand.filter((c) => (canPlayAsNegate(g, c) || canLiuxieZhuitingNegateCard(state, g, c))
+                    && !blockedByQianxiView(g, c)
                     // 鸱张（黄祖）：与结算层同一口径，被同色封锁的无懈不能报成候选
                     && !(nw && !nw.isCurrentlyNegated && chizhangBlocksCard(state, nw.trickCardId, g, c))
                     && g.jianEBlockNegateThisTurn !== true)
@@ -1221,4 +1384,49 @@ export function intentionalDamageDecline(
         if (self.hp > 1 && state.deck.length > 0) return true
     }
     return false
+}
+
+/**
+ * 动虚（族陈泰）阳形态：从自己装备区挑一张牌移给其他角色，并选目标。
+ * 攻略口径：优先给队友挂装备（空槽/弱槽提升最大），其次替换敌人更强的装备降级；
+ * 尽量保留自己的武器（影响攻击范围）与高价值装备。
+ */
+export function chooseDongxuYangMove(
+    state: GameState,
+    ownerIndex: number,
+    playerId: string,
+): { cardId: string; targetIndex: number } | null {
+    const owner = state.generals[ownerIndex]
+    if (!owner?.alive) return null
+    const targets = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== ownerIndex)
+    const equips = (Object.values(EquipSlot) as EquipSlot[])
+        .map((slot) => ({ slot, card: owner.equip[slot] }))
+        .filter((e): e is { slot: EquipSlot; card: Card } => !!e.card)
+    if (targets.length === 0 || equips.length === 0) return null
+    let best: { cardId: string; targetIndex: number; score: number } | null = null
+    for (const { slot, card } of equips) {
+        const cardVal = keepValue(card, owner)
+        for (const { g: target, i: targetIndex } of targets) {
+            const ally = !isEnemy(state, target, playerId)
+            const replaced = target.equip[slot]
+            const replacedVal = replaced ? keepValue(replaced, target) : 0
+            let score = 0
+            if (ally) {
+                if (!replaced) score += cardVal * 0.75 + 16
+                else if (cardVal > replacedVal) score += (cardVal - replacedVal) * 0.75
+                else score -= (replacedVal - cardVal) * 0.5 + 8
+                if (slot === EquipSlot.WEAPON && target.hand.some(isSlashCard)) score += 4
+            } else {
+                if (replaced && replacedVal > cardVal) score += (replacedVal - cardVal) * 0.8 + 6
+                else score -= cardVal * 0.8 + 18
+            }
+            // 自己失去装备的成本：武器影响攻击范围，尽量不动
+            score -= cardVal * 0.25
+            if (slot === EquipSlot.WEAPON) score -= 4
+            if (!best || score > best.score) best = { cardId: card.id, targetIndex, score }
+        }
+    }
+    return best ? { cardId: best.cardId, targetIndex: best.targetIndex } : null
 }

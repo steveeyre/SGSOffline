@@ -109,6 +109,7 @@ const ASK_HEQIA_USE = 'pangdegong_heqia_use'
 const ASK_LUECHENG_TARGET = 'zhangmancheng_luecheng_target'
 const ASK_LUECHENG_END = 'zhangmancheng_luecheng_end'
 const ASK_ZHONGJI_ASK = 'zhangmancheng_zhongji_ask'
+const ASK_ZHONGJI_PICK = 'zhangmancheng_zhongji_pick'
 const ASK_HUOZHONG_CARD = 'weifeng_huozhong_card'
 const ASK_HUOZHONG_CHOICE = 'weifeng_huozhong_choice'
 
@@ -686,7 +687,8 @@ function applyJiezhen(state: GameState, owner: GeneralInstance, target: GeneralI
     const def = getGeneralById(target.generalId)
     const lost: string[] = []
     for (const s of def?.skills ?? []) {
-        if (s.type === SkillType.LOCKED || s.type === SkillType.LIMITED) continue
+        // 权威文本：锁定技、限定技、主公技除外
+        if (s.type === SkillType.LOCKED || s.type === SkillType.LIMITED || s.commanderOnly) continue
         if (!target.lostSkills?.includes(s.id) && !lost.includes(s.id)) lost.push(s.id)
     }
     target.lostSkills = [...(target.lostSkills ?? []), ...lost]
@@ -1246,14 +1248,58 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHONGJI_ASK, ((st
         const n = drawToHand(state, general, general.maxHp - general.hand.length).length
         addLog(state, `【${getGeneralName(general)}】【螽集】摸${n}张牌至体力上限`)
     }
-    const dumpN = Math.min(count, general.hand.length)
+    const pool = [
+        ...general.hand,
+        ...Object.values(general.equip).filter((c): c is Card => !!c),
+    ]
+    const dumpN = Math.min(count, pool.length)
     if (dumpN > 0) {
-        const dumped = sortLow(general, general.hand, dumpN)
-        discardFromHand(state, general, dumped)
-        addLog(state, `【${getGeneralName(general)}】【螽集】弃置${dumped.length}张牌（第${count}次发动）`)
-    }
-}) as ResponseHandler)
+        // 弃置哪 X 张牌由张曼成自己选（手牌或装备），不再按价值自动弃
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_PICK_CARD,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: ASK_ZHONGJI_PICK,
+                skillName: '螽集',
+                description: `选择弃置${dumpN}张牌（第${count}次发动【螽集】）`,
+                count: dumpN,
+                minCount: dumpN,
+                candidateCardIds: pool.map((c) => c.id),
+                zhangmancheng_zhongji_dumpN: dumpN,
+            },
+        })
+    } else {
+        addLog(state, `【${getGeneralName(general)}】【螽集】没有可弃置的牌`)
+    }}) as ResponseHandler)
 
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_ZHONGJI_PICK, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, ZHANGMANCHENG_ZHONGJI)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? [])]
+    const need = Number(ctx.zhangmancheng_zhongji_dumpN ?? 0)
+    if (need > 0 && ids.length !== need) return { error: `请选择 ${need} 张牌` }
+    const allowed = ctx.candidateCardIds ?? []
+    if (ids.some((id) => !allowed.includes(id))) return { error: '请选择合法的牌' }
+    state.pendingResponseQueue.shift()
+    if (!general.alive) return
+    const dropped: Card[] = []
+    for (const id of ids) {
+        const hi = general.hand.findIndex((c) => c.id === id)
+        if (hi >= 0) {
+            dropped.push(general.hand.splice(hi, 1)[0])
+            continue
+        }
+        for (const slot of Object.keys(general.equip) as Array<keyof typeof general.equip>) {
+            if (general.equip[slot]?.id === id) {
+                dropped.push(general.equip[slot]!)
+                general.equip[slot] = undefined
+                break
+            }
+        }
+    }
+    sendToDiscard(state, dropped)
+    addLog(state, `【${getGeneralName(general)}】【螽集】弃置${dropped.map(cardFullName).join('、')}`)
+}) as ResponseHandler)
 // ═════════════════════════════════════════════════════════════
 // 胡遵 · 斩涛 / 安境
 // ═════════════════════════════════════════════════════════════
@@ -1266,35 +1312,107 @@ registerDamageAftershock('afterDamageBoth', 910, (ctx) => {
         if (!huzun.alive || huzun === attacker || !hasSkill(huzun, HUZUN_ZHANTAO)) continue
         const inRange = target === huzun || getAttackRange(huzun, target, state.generals).inRange
         if (!inRange) continue
-        const judgeCards = drawCards(state, 1)
-        const judge = judgeCards[0]
-        if (!judge) continue
-        state.discard.push(judge)
-        addLog(state, `【${getGeneralName(huzun)}】【斩涛】判定：${cardFullName(judge)}（伤害牌点数${card.value}）`)
-        if (judge.value > card.value) {
-            addLog(state, `【${getGeneralName(huzun)}】【斩涛】判定点数大于伤害牌，视为对${getGeneralName(attacker)}使用一张【杀】`)
-            engineDeps().useVirtualSlash(state, huzun, indexOfGeneral(state, attacker), { label: '斩涛' })
-        }
+        // 原文「你可以进行一次判定」：弹出是否发动窗口（AI 无代价必确认）
+        const hzIdx = indexOfGeneral(state, huzun)
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: hzIdx,
+            context: {
+                skillId: HUZUN_ZHANTAO,
+                skillName: '斩涛',
+                description: `进行判定，若点数大于造成伤害的牌点数（${card.value}），视为对${getGeneralName(attacker)}使用一张【杀】`,
+                options: [
+                    { action: 'confirm', label: '发动【斩涛】' },
+                    { action: 'decline', label: '不发动' },
+                ],
+                huzun_zhantao_owner: hzIdx,
+                huzun_zhantao_attacker: indexOfGeneral(state, attacker),
+                huzun_zhantao_damageCardId: damageCardId,
+            },
+        })
+        addLog(state, `【${getGeneralName(huzun)}】可发动【斩涛】`)
     }
 })
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUZUN_ZHANTAO, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, HUZUN_ZHANTAO)
+    state.pendingResponseQueue.shift()
+    if (actionOf(data) !== 'confirm') return
+    const huzun = state.generals[Number(ctx.huzun_zhantao_owner ?? indexOfGeneral(state, general))]
+    const attacker = state.generals[Number(ctx.huzun_zhantao_attacker ?? -1)]
+    const card = cardObjOf(state, ctx.huzun_zhantao_damageCardId)
+    if (!huzun?.alive || !attacker?.alive || !card || !hasSkill(huzun, HUZUN_ZHANTAO)) return
+    const judgeCards = drawCards(state, 1)
+    const judge = judgeCards[0]
+    if (!judge) return
+    state.discard.push(judge)
+    addLog(state, `【${getGeneralName(huzun)}】【斩涛】判定：${cardFullName(judge)}（伤害牌点数${card.value}）`)
+    if (judge.value > card.value) {
+        addLog(state, `【${getGeneralName(huzun)}】【斩涛】判定点数大于伤害牌，视为对${getGeneralName(attacker)}使用一张【杀】`)
+        engineDeps().useVirtualSlash(state, huzun, indexOfGeneral(state, attacker), { label: '斩涛' })
+    }
+}) as ResponseHandler)
 
 registerDamageAftershock('afterDamageBoth', 920, (ctx) => {
     const { state, attacker, amount } = ctx
     if (amount <= 0 || !attacker?.alive || !hasSkill(attacker, HUZUN_ANJING)) return
     if (attacker.huzunAnjingTurn === state.turnSerial) return
-    attacker.huzunAnjingTurn = state.turnSerial
-    attacker.huzunAnjingCount = (attacker.huzunAnjingCount ?? 0) + 1
-    const x = attacker.huzunAnjingCount
+    if ((attacker as unknown as { huzunAnjingPromptTurn?: number }).huzunAnjingPromptTurn === state.turnSerial) return
+    const count = (attacker.huzunAnjingCount ?? 0) + 1
     const injured = state.generals
-        .filter((g) => g.alive && g.hp < g.maxHp)
-        .sort((a, b) => a.hp - b.hp)
-        .slice(0, x)
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => g.alive && g.hp < g.maxHp)
+        .map(({ i }) => i)
     if (injured.length === 0) return
-    for (const g of injured) drawToHand(state, g, 1)
-    const lowest = [...injured].sort((a, b) => a.hp - b.hp)[0]
-    if (lowest) recoverHp(state, lowest, 1)
-    addLog(state, `【${getGeneralName(attacker)}】【安境】令${injured.length}名已受伤角色各摸一张牌，${lowest ? getGeneralName(lowest) : ''}回复1点体力`)
+    ;(attacker as unknown as { huzunAnjingPromptTurn?: number }).huzunAnjingPromptTurn = state.turnSerial
+    const maxPick = Math.min(count, injured.length)
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, attacker),
+        context: {
+            skillId: HUZUN_ANJING,
+            skillName: '安境',
+            description: `令至多${maxPick}名已受伤角色各摸一张牌，其中体力值最少的角色回复1点体力`,
+            options: [
+                { action: 'confirm', label: '发动【安境】' },
+                { action: 'decline', label: '不发动' },
+            ],
+            targetSelectOnActivate: true,
+            minTargets: 1,
+            maxTargets: maxPick,
+            targetCandidates: injured,
+            huzun_anjing_owner: indexOfGeneral(state, attacker),
+            huzun_anjing_x: maxPick,
+        },
+    })
+    addLog(state, `【${getGeneralName(attacker)}】可发动【安境】`)
 })
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUZUN_ANJING, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, HUZUN_ANJING)
+    state.pendingResponseQueue.shift()
+    const owner = state.generals[Number(ctx.huzun_anjing_owner ?? indexOfGeneral(state, general))]
+    search: {
+        if (!owner?.alive) break search
+        if (actionOf(data) !== 'confirm') break search
+        const x = Math.max(1, Number(ctx.huzun_anjing_x ?? 1))
+        const raw = (data as { targetIndices?: number[]; targetIndex?: number })
+        let picked = Array.isArray(raw.targetIndices) ? raw.targetIndices
+            : (typeof raw.targetIndex === 'number' ? [raw.targetIndex] : [])
+        picked = [...new Set(picked)].filter((i) => state.generals[i]?.alive && state.generals[i].hp < state.generals[i].maxHp).slice(0, x)
+        if (picked.length === 0) break search
+        owner.huzunAnjingTurn = state.turnSerial
+        owner.huzunAnjingCount = (owner.huzunAnjingCount ?? 0) + 1
+        const generals = picked.map((i) => state.generals[i])
+        for (const g of generals) drawToHand(state, g, 1)
+        const lowest = [...generals].sort((a, b) => a.hp - b.hp)[0]
+        if (lowest) recoverHp(state, lowest, 1)
+        addLog(state, `【${getGeneralName(owner)}】【安境】令${generals.length}名已受伤角色各摸一张牌，${lowest ? getGeneralName(lowest) : ''}回复1点体力`)
+        return
+    }
+    // 未确认或没有合法目标：撤销本次提示标记，允许本回合后续伤害再次询问
+    if (owner) (owner as unknown as { huzunAnjingPromptTurn?: number }).huzunAnjingPromptTurn = undefined
+}) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
 // 魏讽 · 惑众 / 蛀国

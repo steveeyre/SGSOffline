@@ -771,18 +771,50 @@ export function askJiushiDyingWine(state: GameState, dying: GeneralInstance): vo
     addLog(state, `【${getGeneralName(dying)}】可发动【酒诗】翻面视为使用一张【酒】`)
 }
 
-export function maybeGezhi(state: GameState, victim: GeneralInstance, source: GeneralInstance | null): void {
+/** 一名族陈群角色是否满足革制发动条件（用于受伤后同一时机排序/补问） */
+export function canGezhiOwner(
+    state: GameState,
+    owner: GeneralInstance,
+    victim: GeneralInstance,
+    source: GeneralInstance | null,
+): boolean {
+    if (!owner?.alive || !source?.alive || victim?.alive === false) return false
+    if (!hasSkill(owner, 'chenqun_zu_gezhi')) return false
+    if (owner.gezhiTurn === state.turnSerial) return false
+    if (owner === source) return false
+    if (victim !== owner && !getAttackRange(owner, victim, state.generals).inRange) return false
+    if (!hasCardInArea(owner) || !hasCardInArea(source)) return false
+    const ownerIdx = indexOfGeneral(state, owner)
+    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'chenqun_zu_gezhi'
+        && p.targetGeneralIndex === ownerIdx)) return false
+    return true
+}
+
+export function askGezhiForOwner(
+    state: GameState,
+    owner: GeneralInstance,
+    source: GeneralInstance,
+    victim: GeneralInstance = owner,
+): void {
+    if (!canGezhiOwner(state, owner, victim, source)) return
+    askSkill(state, owner, 'chenqun_zu_gezhi', '革制',
+        `弃置你与【${getGeneralName(source)}】各一张牌，且可分配这些牌`,
+        { chenqun_zu_gezhi_sourceIndex: state.generals.indexOf(source) }, true)
+}
+
+export function maybeGezhi(
+    state: GameState,
+    victim: GeneralInstance,
+    source: GeneralInstance | null,
+    options?: { skipOwner?: GeneralInstance | null; immediate?: boolean },
+): void {
     if (!victim?.alive || !source?.alive) return
     for (const owner of state.generals) {
-        if (!owner.alive || !hasSkill(owner, 'chenqun_zu_gezhi')) continue
-        if (owner.gezhiTurn === state.turnSerial) continue
-        if (owner === source) continue
-        if (victim !== owner && !getAttackRange(owner, victim, state.generals).inRange) continue
-        if (!hasCardInArea(owner) || !hasCardInArea(source)) continue
-        if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'chenqun_zu_gezhi')) continue
+        if (options?.skipOwner && owner === options.skipOwner) continue
+        if (!canGezhiOwner(state, owner, victim, source)) continue
         askSkill(state, owner, 'chenqun_zu_gezhi', '革制',
             `弃置你与【${getGeneralName(source)}】各一张牌，且可分配这些牌`,
-            { chenqun_zu_gezhi_sourceIndex: state.generals.indexOf(source) }, true)
+            { chenqun_zu_gezhi_sourceIndex: state.generals.indexOf(source) }, options?.immediate ?? true)
     }
 }
 
@@ -812,12 +844,34 @@ export function handleZuDamageHooks(
     damageCardId: string | undefined,
 ): void {
     if (amount <= 0) return
-    if (target.alive && hasSkill(target, 'chenqun_zu_mingdian')
-        && mingdianCandidates(state, target).length > 0) {
+    const canMingdian = target.alive && hasSkill(target, 'chenqun_zu_mingdian')
+        && mingdianCandidates(state, target).length > 0
+    const canVictimGezhi = !!attacker && target.alive && canGezhiOwner(state, target, target, attacker)
+    // 其他族陈群角色的革制先入队（目标自己的革制与明典需要按玩家选择的先后顺序入队）
+    maybeGezhi(state, target, attacker, { skipOwner: target })
+    if (canMingdian && canVictimGezhi && attacker) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: indexOfGeneral(state, target),
+            context: {
+                skillId: 'chenqun_zu_damage_order',
+                skillName: '革制/明典',
+                mandatory: true,
+                description: '受到伤害后，选择【明典】与【革制】的发动顺序',
+                chenqun_zu_damage_order_sourceIndex: indexOfGeneral(state, attacker),
+                options: [
+                    { action: 'mingdian_first', label: '先发动【明典】，再发动【革制】' },
+                    { action: 'gezhi_first', label: '先发动【革制】，再发动【明典】' },
+                    { action: 'none', label: '均不发动' },
+                ],
+            },
+        })
+    } else if (canMingdian) {
         askSkill(state, target, 'chenqun_zu_mingdian', '明典',
             '重铸任意张基本牌（每轮每个牌名限一次）', {}, true)
+    } else if (canVictimGezhi && attacker) {
+        askGezhiForOwner(state, target, attacker, target)
     }
-    maybeGezhi(state, target, attacker)
     if (attacker?.fenjianCardId && damageCardId === attacker.fenjianCardId) {
         attacker.fenjianRangePenalty = (attacker.fenjianRangePenalty ?? 0) + 1
         attacker.fenjianCardId = undefined
@@ -844,11 +898,12 @@ export function handleZhongshiDamageHooks(
 export function maybeTanfengDamage(state: GameState, attacker: GeneralInstance | null, target: GeneralInstance, damageCardId?: string): void {
     if (!attacker?.tanfengCardId || attacker.tanfengCardId !== damageCardId) return
     attacker.tanfengCardId = undefined
-    const diff = Math.abs(equipCardsOf(attacker).length - equipCardsOf(target).length)
+    // 「你与其装备区内牌数之差」按“你 − 其”取有符号差值：对方装备更多时收益为 0，不会倒赚
+    const diff = equipCardsOf(attacker).length - equipCardsOf(target).length
     if (diff <= 0) return
     const drawn = drawForGeneral(state, attacker, diff)
     attacker.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(attacker)}】【探锋】造成伤害，摸${drawn.length}张牌`)
+    addLog(state, `【${getGeneralName(attacker)}】【探锋】造成伤害，摸${drawn.length}张牌（装备差${diff}）`)
 }
 
 /**

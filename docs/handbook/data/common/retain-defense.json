@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6ed78ba72df89ed7dd5f505476af3ad68c5e407e97d3946a8526460b1c19841a",
+  "sourceHash": "d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd",
   "id": "retain-defense",
   "title": "留牌与防御",
   "summary": "回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。",
@@ -388,9 +388,9 @@
       "file": "huaman"
     },
     {
-      "id": "huanggai",
-      "name": "黄盖 / 界黄盖",
-      "file": "huanggai&huanggai_jie"
+      "id": "huanggai_jie",
+      "name": "界黄盖",
+      "file": "huanggai_jie"
     },
     {
       "id": "huangyueying",
@@ -1393,7 +1393,7 @@
     "hejin",
     "heqi_shi",
     "huaman",
-    "huanggai",
+    "huanggai_jie",
     "huangyueying",
     "huangzhong_jie",
     "huangzhong_shan",

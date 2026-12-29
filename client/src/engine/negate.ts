@@ -59,6 +59,9 @@ export function pushNegateCheck(
     /** 此牌不能被响应（如【作威】）：无懈可击同样不能打出，直接不开窗口 */
     unavoidable?: boolean,
 ): boolean {
+    if (deferredEffect && trickCardId && !deferredEffect.extra?.sourceCardId) {
+        deferredEffect.extra = { ...(deferredEffect.extra ?? {}), sourceCardId: trickCardId }
+    }
     if (unavoidable) {
         if (deferredEffect) deferredEffect.extra = { ...(deferredEffect.extra ?? {}), unavoidable: true }
         return false

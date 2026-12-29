@@ -2,7 +2,7 @@ import { BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameSta
 // 与 card-name-length 互相引用：两边都只在函数体里用对方的导出，不在模块顶层求值
 import { cardNameLength, cardNameLengthOf } from './card-name-length'
 import { generalHasSkill as hasSkillId, kingdomOfGeneral, skillKingdomAllowed } from './skill-state'
-import { xiahuiLocksCard } from './game-actions/legal-gates'
+import { xiahuiLocksCard, jileiLocksCard } from './game-actions/legal-gates'
 
 const CARD_DISPLAY: Record<string, string> = {
     attack: '杀', fire_slash: '火杀', thunder_slash: '雷杀', ice_slash: '冰杀', assassinate: '刺杀',
@@ -33,6 +33,31 @@ const CARD_DISPLAY: Record<string, string> = {
 
 export function cardDisplayName(card: { name: string }): string {
     return CARD_DISPLAY[card.name] ?? card.name
+}
+
+/**
+ * 龙怒（神刘备）锁定转化的统一口径：
+ * 阳形态红色手牌均视为火【杀】（无距离限制）；阴形态锦囊牌均视为雷【杀】（不计次数）。
+ * 转化不依赖是否已有目标：红色装备 / 桃 / 无中生有同样视为【杀】，必须按【杀】指定目标。
+ */
+export function longnuConvertedSlash(
+    general: { longnuFirePhase?: boolean; longnuThunderPhase?: boolean },
+    card: Card,
+): Card | undefined {
+    if (general.longnuFirePhase
+        && (card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND)) {
+        return {
+            ...card, name: BasicCardName.FIRE_SLASH, nature: 'fire',
+            category: CardCategory.BASIC, trickType: undefined, noRange: true,
+        } as Card
+    }
+    if (general.longnuThunderPhase && card.category === CardCategory.TRICK) {
+        return {
+            ...card, name: BasicCardName.THUNDER_SLASH, nature: 'thunder',
+            category: CardCategory.BASIC, trickType: undefined, noAttackLimit: true,
+        } as Card
+    }
+    return undefined
 }
 
 /** 按卡牌 name 取中文名：界面统一走这里，避免各处自建映射表漏项 */
@@ -120,6 +145,8 @@ export function cardFullName(card: Pick<Card, 'suit' | 'value' | 'name'>): strin
 export function canPlayAsNegate(general: GeneralInstance, card: Card): boolean {
     // 黠慧（董白）：带标记的黑牌在体力值减少前既不能使用也不能打出，含看破/龙魂这些转化出口
     if (xiahuiLocksCard(general, card)) return false
+    // 鸡肋（杨修）：被声明的此类手牌不能使用或打出
+    if (jileiLocksCard(general, card)) return false
     // 侻失（彭羕）：你不能使用【无懈可击】
     if (hasSkillId(general, 'pengyang_tuishi')) return false
     if (card.name === TrickCardName.NEGATE) return true

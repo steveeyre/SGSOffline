@@ -708,17 +708,15 @@ console.log('[P1：奇才② / 评鉴 / 谦雅 / 洛神提示 / 咆哮② / 苦�
 }
 
 {
-    // 苦肉（界黄盖）：失去【诈降】后仍按界版要求先弃一张牌
+    // 诈降（界黄盖）：失去【诈降】后不再提供前 X 张牌的无距离/次数/不可响应增益
     const s = build(['huanggai_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 314)
     const hg = s.generals[3]
     hg.lostSkills = ['huanggai_zhaxiang']
+    hg.hp = 2
     hg.hand = [card('hg-j1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
-    s.deck = Array.from({ length: 6 }, (_, i) => card('hgd' + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
-    const noPay = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huanggai_kurou', targetIndices: [], cardIds: [] } as any)
-    check('界黄盖失去诈降后苦肉仍须弃牌', !!noPay && 'error' in noPay, noPay)
-    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huanggai_kurou', targetIndices: [], cardIds: ['hg-j1'] } as any)
-    check('界黄盖失去诈降后苦肉不摸牌', hg.hand.length === 0 && hg.hp === 3,
-        `hand=${hg.hand.length} hp=${hg.hp}`)
+    s.pendingResponseQueue = []
+    const farSlash = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'hg-j1', targetIndices: [1] } as any)
+    check('界黄盖失去诈降后【杀】不再免距离', !!farSlash && 'error' in farSlash, farSlash)
 }
 
 console.log('[观星排列]')

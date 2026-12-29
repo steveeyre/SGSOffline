@@ -10,7 +10,7 @@ const EQUIP_SLOT_LABEL: Record<'weapon' | 'armor' | 'plus_horse' | 'minus_horse'
 /** 观看手牌 / 从别人手牌或装备里挑牌：候选牌铺在中央牌面面板里，底栏只留确认与放弃 */
 export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
-    if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.SKILL_PICK_CARD && pendingCtx(dock.pendingResponse).skillId !== 'pindian' && pendingCtx(dock.pendingResponse).skillId !== 'fazheng_xuanhuo_gain' && pendingCtx(dock.pendingResponse).skillId !== 'xizhicai_mou_jinjin_pick' && pendingCtx(dock.pendingResponse).skillId !== 'zhangsong_qiangshi' && pendingCtx(dock.pendingResponse).skillId !== 'zhangliao_mou_dengfeng_pick' && pendingCtx(dock.pendingResponse).skillId !== 'machao_mou_tieqi_gain' && pendingCtx(dock.pendingResponse).skillId !== 'zhujun_shan_fendi_pick' && !['yufan_zongxuan', 'yufan_jie_zongxuan'].includes(pendingCtx(dock.pendingResponse).skillId ?? ''))) return null
+    if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.SKILL_PICK_CARD && pendingCtx(dock.pendingResponse).skillId !== 'pindian' && pendingCtx(dock.pendingResponse).skillId !== 'fazheng_xuanhuo_gain' && pendingCtx(dock.pendingResponse).skillId !== 'xizhicai_mou_jinjin_pick' && pendingCtx(dock.pendingResponse).skillId !== 'zhangsong_qiangshi' && pendingCtx(dock.pendingResponse).skillId !== 'zhangliao_mou_dengfeng_pick' && pendingCtx(dock.pendingResponse).skillId !== 'machao_mou_tieqi_gain' && pendingCtx(dock.pendingResponse).skillId !== 'zhujun_shan_fendi_pick' && pendingCtx(dock.pendingResponse).skillId !== 'zhaoyun_shen_longhun_discard' && !['yufan_zongxuan', 'yufan_jie_zongxuan'].includes(pendingCtx(dock.pendingResponse).skillId ?? ''))) return null
     const pctx = pendingCtx(dock.pendingResponse)
     const need = Math.max(1, pctx?.count ?? 1)
     // 「任意张手牌」询问会显式下发 minCount: 0（未下发时默认至少 1 张）
@@ -37,7 +37,7 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
         ...(me?.hand ?? []).map((c: Card) => c.id),
         ...Object.values(me?.equip ?? {}).filter((c): c is Card => !!c).map((c) => c.id),
     ])
-    const ownerOf = new Map<string, { card: Card; ownerIdx: number; area: 'hand' | 'equip' | 'judge' }>()
+    const ownerOf = new Map<string, { card: Card; ownerIdx: number; area: 'hand' | 'equip' | 'judge' | 'xumou' | 'discard' }>()
     dock.gameState.generals.forEach((g, i) => {
         for (const c of g.hand ?? []) if (!ownerOf.has(c.id)) ownerOf.set(c.id, { card: c, ownerIdx: i, area: 'hand' })
         for (const c of Object.values(g.equip ?? {})) {
@@ -45,6 +45,9 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
         }
         for (const c of g.judgeZone ?? []) {
             if (c && !ownerOf.has(c.id)) ownerOf.set(c.id, { card: c, ownerIdx: i, area: 'judge' })
+        }
+        for (const c of ((g as { xumouCards?: Card[] }).xumouCards ?? [])) {
+            if (c && !ownerOf.has(c.id)) ownerOf.set(c.id, { card: c, ownerIdx: i, area: 'xumou' })
         }
     })
     const watchOwnerIdx = pctx?.watchHandOwnerIndex
@@ -57,7 +60,7 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
     const watchedOwnerName = watchedOwner
         ? (GENERAL_NAMES[watchedOwner.generalId] ?? watchedOwner.generalId)
         : '对方'
-    const foreignGroups = new Map<number, { card: Card; area: 'hand' | 'equip' | 'judge' }[]>()
+    const foreignGroups = new Map<number, { card: Card; area: 'hand' | 'equip' | 'judge' | 'xumou' | 'discard' }[]>()
     for (const id of candidates) {
         if (ownIds.has(id)) continue
         const hit = ownerOf.get(id)
@@ -66,7 +69,9 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
         list.push({ card: hit.card, area: hit.area })
         foreignGroups.set(hit.ownerIdx, list)
     }
-    const hasPickPanel = foreignGroups.size > 0 || equipChoices.length > 0 || watchedOnly.length > 0
+    const discardChoices = (dock.discardPile ?? []).filter((c: Card) =>
+    candidates.includes(c.id) && !ownIds.has(c.id) && !ownerOf.has(c.id))
+    const hasPickPanel = foreignGroups.size > 0 || equipChoices.length > 0 || watchedOnly.length > 0 || discardChoices.length > 0
     const toggleForeign = (id: string) => {
         const current = dock.selectedCardIds
         if (current.includes(id)) {
@@ -118,11 +123,17 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
                 : sourceLabel
             return ownerCards.map(({ card, area }) => (
                 <CardPickFace key={card.id} card={card}
-                    tag={`${ownerName}·${area === 'hand' ? '手牌' : area === 'equip' ? '装备' : '判定区'}`}
+                    tag={`${ownerName}·${area === 'hand' ? '手牌' : area === 'equip' ? '装备' : area === 'xumou' ? '蓄谋区' : '判定区'}`}
                     selected={dock.selectedCardIds.includes(card.id)}
                     onClick={() => toggleForeign(card.id)} />
             ))
         })}
+        {discardChoices.map((card: Card) => (
+            <CardPickFace key={card.id} card={card}
+                tag="弃牌堆"
+                selected={dock.selectedCardIds.includes(card.id)}
+                onClick={() => toggleForeign(card.id)} />
+        ))}
         {equipChoices.map(({ slot, card }) => (
             <CardPickFace key={slot} card={card!}
                 tag={`你的${EQUIP_SLOT_LABEL[slot]}`}

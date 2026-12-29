@@ -3,7 +3,7 @@ schema: 3
 id: card-giving
 title: 给牌
 status: auto-draft
-sourceHash: ba6daed52062a1b98cd411f1174040ffb6f9b56e4def3d890e17f6e397f89558
+sourceHash: 5197cf41cfd49bdd1d28fdfc5ec18f799d6c9eb1a7f8f382d72f28ed07cea5ca
 ---
 
 # 通用操作逻辑：给牌
@@ -32,6 +32,7 @@ sourceHash: ba6daed52062a1b98cd411f1174040ffb6f9b56e4def3d890e17f6e397f89558
 - [鲍信（baoxin）](../generals/baoxin.md)
 - [界步练师（bulianshi_jie）](../generals/bulianshi_jie.md)
 - [蔡夫人 / 界蔡夫人（caifuren）](../generals/caifuren&caifuren_jie.md)
+- [SP蔡文姬（caiwenji_sp）](../generals/caiwenji_sp.md)
 - [曹昂（caoang）](../generals/caoang.md)
 - [界曹叡（caorui）](../generals/caorui.md)
 - [曹嵩（caosong）](../generals/caosong.md)
@@ -56,6 +57,7 @@ sourceHash: ba6daed52062a1b98cd411f1174040ffb6f9b56e4def3d890e17f6e397f89558
 - [谋郭嘉（guojia_mou）](../generals/guojia_mou.md)
 - [何进（hejin）](../generals/hejin.md)
 - [何晏（heyan）](../generals/heyan.md)
+- [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [胡烈（hulie）](../generals/hulie.md)

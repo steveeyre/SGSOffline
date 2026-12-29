@@ -38,6 +38,7 @@ type ChengqiPick = { idx: number; ids: string[] }
 export function NegatePanel({ window: nw, generals, myFaction, onRespond }: NegatePanelProps) {
     const [chengqiPick, setChengqiPick] = useState<ChengqiPick | null>(null)
     const [lunshiPick, setLunshiPick] = useState<number | null>(null)
+    const [longhunPick, setLonghunPick] = useState<ChengqiPick | null>(null)
     const trickName = cardNameOf(nw.trickCardName)
     // 反制链编号：窗口里已经打出的无懈次数（0 = 首次询问，1 = 第一次反制……）
     const negateChain = nw.negateCount ?? 0
@@ -239,6 +240,54 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                                 </button>
                             )
                         ) : null
+                        const longhunSpades = hasSkillOf(g, 'zhaoyun_shen_longhun')
+                            ? (g.hand ?? []).filter((c) => c.suit === CardSuit.SPADE && c.name !== TrickCardName.NEGATE)
+                            : []
+                        const longhunPickedIds = longhunPick?.idx === idx
+                            ? longhunSpades.filter((c) => longhunPick.ids.includes(c.id)).map((c) => c.id)
+                            : []
+                        const longhunPairButton = longhunSpades.length >= 2 ? (
+                            longhunPick?.idx === idx ? (
+                                <div key={`${idx}-longhun-pick`} className="negate-chengqi-pick">
+                                    <div className="negate-chengqi-hint">
+                                        选2张♠手牌当【无懈可击】打出，并弃置当前回合角色一张牌（龙魂）
+                                    </div>
+                                    <CardPickPanel
+                                        title={`${name}·龙魂：选择2张♠手牌当【无懈可击】`}
+                                        hint={`已选 ${longhunPickedIds.length} / 2 张`}>
+                                        {longhunSpades.map((c) => {
+                                            const picked = longhunPickedIds.includes(c.id)
+                                            return (
+                                                <CardPickFace key={c.id} card={c}
+                                                    tag={`${suitSymbol(c.suit)}${valueName(c.value)} ${cardNameOf(c.name)}`}
+                                                    selected={picked}
+                                                    onClick={() => setLonghunPick({
+                                                        idx,
+                                                        ids: picked
+                                                            ? longhunPick.ids.filter((id) => id !== c.id)
+                                                            : [...longhunPick.ids, c.id],
+                                                    })} />
+                                            )
+                                        })}
+                                    </CardPickPanel>
+                                    <button className="btn btn-primary"
+                                        disabled={longhunPickedIds.length !== 2}
+                                        onClick={() => {
+                                            onRespond({ generalIndex: idx, cardIds: longhunPickedIds })
+                                            setLonghunPick(null)
+                                        }}>
+                                        确认龙魂
+                                    </button>
+                                    <button className="btn btn-secondary"
+                                        onClick={() => setLonghunPick(null)}>取消</button>
+                                </div>
+                            ) : (
+                                <button key={`${idx}-longhun`} className="btn btn-skill"
+                                    onClick={() => setLonghunPick({ idx, ids: [] })}>
+                                    {name} - 龙魂（选2张♠当无懈）
+                                </button>
+                            )
+                        ) : null
                         const jushouEquips = hasSkillOf(g, 'caoren_mou_jushou')
                             ? Object.values(g.equip ?? {}).filter(Boolean) as Card[]
                             : []
@@ -279,6 +328,7 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                             return [
                                 qiongtuButton,
                                 chengqiButton,
+                                longhunPairButton,
                                 lunshiButton,
                                 ...mengmoButtons,
                                 ...jushouButtons,
@@ -295,6 +345,7 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                         return [
                             qiongtuButton,
                             chengqiButton,
+                            longhunPairButton,
                             lunshiButton,
                             ...mengmoButtons,
                             ...jushouButtons,

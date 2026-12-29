@@ -945,10 +945,14 @@ export function useCaseHeqiShiShanxi(a: {
     const { state, general, targets, cardIds } = a
     if (!hasSkill(general, HEQI_SHANXI)) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION) return { error: '只能在出牌阶段发动' }
-    if (general.heqiShiShanxiPhaseKey === currentPhaseKey(state)) return { error: '本阶段已发动过【闪袭】' }
     const target = targets[0]
     if (!target || !target.alive) return { error: '请选择一名其他角色' }
     if (target === general) return { error: '不能以自己为目标' }
+    const phaseKey = currentPhaseKey(state)
+    const targetIdx = state.generals.indexOf(target)
+    const usedTargets = general.heqiShiShanxiPhaseKey === phaseKey
+        ? (general.heqiShiShanxiTargets ?? []) : []
+    if (usedTargets.includes(targetIdx)) return { error: '本阶段已对该角色发动过【闪袭】' }
     const cardId = cardIds[0]
     if (!cardId) return { error: '请选择一张“应机”牌' }
     const origIdx = general.hand.findIndex((c) => c.id === cardId && c.yingji)
@@ -973,7 +977,8 @@ export function useCaseHeqiShiShanxi(a: {
         general.hand.splice(origIdx, 0, orig)
         return res
     }
-    general.heqiShiShanxiPhaseKey = currentPhaseKey(state)
+    general.heqiShiShanxiPhaseKey = phaseKey
+    general.heqiShiShanxiTargets = [...usedTargets, targetIdx]
     discardCardsOf(state, general, [orig])
     addLog(state, `【${getGeneralName(general)}】【闪袭】将一张“应机”牌当作【决斗】对【${getGeneralName(target)}】使用`)
 }

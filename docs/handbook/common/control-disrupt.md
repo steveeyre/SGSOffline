@@ -3,7 +3,7 @@ schema: 3
 id: control-disrupt
 title: 控制与拆牌
 status: auto-draft
-sourceHash: 9409d3ea60b9fc326b7733e2a4634e31a0e15b511ad6673fccfa519f1726a045
+sourceHash: 30b9e36ff9812d04f7649c6f646c3fa5e706a5388ac45df8141a7bf842956e1c
 ---
 
 # 通用操作逻辑：控制与拆牌
@@ -122,7 +122,6 @@ sourceHash: 9409d3ea60b9fc326b7733e2a4634e31a0e15b511ad6673fccfa519f1726a045
 - [何晏（heyan）](../generals/heyan.md)
 - [花鬘（huaman）](../generals/huaman.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
-- [黄盖 / 界黄盖（huanggai）](../generals/huanggai&huanggai_jie.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
@@ -224,7 +223,6 @@ sourceHash: 9409d3ea60b9fc326b7733e2a4634e31a0e15b511ad6673fccfa519f1726a045
 - [神孙权（sunquan_shen）](../generals/sunquan_shen.md)
 - [孙尚香 / 界孙尚香（sunshangxiang）](../generals/sunshangxiang&sunshangxiang_jie.md)
 - [星孙尚香（sunshangxiang_xing）](../generals/sunshangxiang_xing.md)
-- [孙邵（sunshao）](../generals/sunshao.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
@@ -288,6 +286,7 @@ sourceHash: 9409d3ea60b9fc326b7733e2a4634e31a0e15b511ad6673fccfa519f1726a045
 - [阳球（yangqiu）](../generals/yangqiu.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
+- [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨仪（yangyi）](../generals/yangyi.md)
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)

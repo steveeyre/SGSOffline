@@ -12,7 +12,7 @@ import { CardSuit, type Card, type GameState, type GeneralInstance } from 'sgsof
 import { pendingCtx } from '../pending-context'
 
 /** 手牌封锁判据的稳定 id（裸字符串契约，新增一处要同时补 legal-actions 的调用点） */
-export type HandCardGateId = 'yujin' | 'xiace' | 'guqu'
+export type HandCardGateId = 'yujin' | 'xiace' | 'guqu' | 'zhouyu_shan_xianger'
 
 /** 返回封锁原因表示此刻不能用；返回 undefined 表示放行 */
 export type HandCardGate = (
@@ -41,6 +41,24 @@ export function xiahuiLocksCard(
         return false
     }
     return true
+}
+
+/** 鸡肋（杨修）：被声明类别的手牌不能使用、打出或弃置，直到来源自己的下个回合开始 */
+export function jileiLocksCard(
+    holder: GeneralInstance | null | undefined,
+    card: (Pick<Card, 'category'>) | null | undefined,
+): boolean {
+    if (!holder || !card || !holder.jileiCategory) return false
+    return holder.jileiCategory === card.category
+}
+
+/** 授符（张宝）：有“箓”的角色不能使用或打出与“箓”同类型的牌 */
+export function zhangbaoLocksCard(
+    holder: GeneralInstance | null | undefined,
+    card: (Pick<Card, 'category'>) | null | undefined,
+): boolean {
+    if (!holder || !card || !holder.zhangbaoLuCard) return false
+    return holder.zhangbaoLuCard.category === card.category
 }
 
 const handCardGates = new Map<HandCardGateId, HandCardGate>()

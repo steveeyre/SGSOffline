@@ -321,6 +321,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHAOYUN_MOU_JIZHU, ((
                 mode: 'jizhu_name',
                 count: ownerIdx,
                 targetIndices: [partnerIdx],
+                zhaoyun_mou_jizhu_revealIds: cards.map((c) => c.id),
                 options,
             },
         })
@@ -350,9 +351,25 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHAOYUN_MOU_JIZHU, ((
         const action = String((data as { action?: string }).action ?? '')
         const chosen = action.startsWith('name:') ? action.slice(5) : ''
         if (!owner?.alive || !partner?.alive || !chosen) return
-        const moved = partner.hand.filter((c) => String(c.name) === chosen)
-        partner.hand = partner.hand.filter((c) => String(c.name) !== chosen)
+        // 原文：将“协力”牌中一种牌名的所有牌置为“积著”牌——只移动本次亮出的那些牌，
+        // 不能顺手把伙伴手里未亮出的同名牌也一起拿走
+        const revealIds = (ctx.zhaoyun_mou_jizhu_revealIds as string[] | undefined) ?? []
+        const takeRevealed = (cards: Card[]) => {
+            const moved: Card[] = []
+            const kept: Card[] = []
+            for (const c of cards) {
+                const selected = revealIds.length === 0 || revealIds.includes(c.id)
+                if (selected && String(c.name) === chosen) moved.push(c)
+                else kept.push(c)
+            }
+            return { moved, kept }
+        }
+        const handPart = takeRevealed(partner.hand)
+        const pilePart = takeRevealed(jizhuCards(partner))
+        const moved = [...handPart.moved, ...pilePart.moved]
         if (moved.length === 0) return
+        partner.hand = handPart.kept
+        if (pilePart.moved.length > 0) anyG(partner).zhaoyunMouJizhuCards = pilePart.kept
         const pile = [...jizhuCards(owner), ...moved]
         anyG(owner).zhaoyunMouJizhuCards = pile
         addLog(state, `【${getGeneralName(owner)}】【积著】将${moved.length}张【${chosen}】置为“积著”牌`)

@@ -7,10 +7,10 @@ import {
     ResponseType, TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { addFx, addLog, getActiveGeneral, getAttackRange } from '../game-state'
-import { getGeneralName } from '../generals'
+import { getGeneralName, getSkillDefById } from '../generals'
 import { randomInt } from '../rng'
 import { cardFullName, isSlashName } from '../card-utils'
-import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerCardStateSyncHook } from './card-state-sync-hooks'
 import { registerCardDeclaredHook, registerCardUsedHook } from './card-used-hooks'
@@ -19,9 +19,9 @@ import { registerDyingQueueHook, registerDyingStartHook } from './dying-hooks'
 import { clearDyingRescuePrompts } from './dying'
 import { engineDeps } from './generals-shared'
 import { askChooseTarget, askSkill, dealDamage, currentPhaseKey, loseHp, drawToHand } from './damage'
-import { continueFromPrepPhase } from '../turn-manager'
+import { continueFromPrepPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
 import { askPickCard } from './skill-primitives'
-import { clearCentralMark, currentRound, discardCardsOf, drinkVirtualWine, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, markCentralCard, recoverHp, registerHealPreHook, tryResetChain, equipCountOf } from './base'
+import { applyFieldMove, cardKeepValue, clearCentralMark, currentRound, detachCardFromHandOrEquip, discardCardsOf, drinkVirtualWine, findCardInHandOrEquip, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, markCentralCard, movableFieldCards, recoverHp, registerHealPreHook, tryResetChain, equipCountOf } from './base'
 import { registerDamageModifyHook } from './damage-modify-hooks'
 import { isDamageCard } from './card-play-tail'
 import { finishDrawPhaseTail, runDrawPhaseEndSkills } from '../turn-phase-flow'
@@ -44,6 +44,10 @@ const SUITS: string[] = [CardSuit.SPADE, CardSuit.CLUB, CardSuit.HEART, CardSuit
 
 function othersAlive(state: GameState, self: GeneralInstance): GeneralInstance[] {
     return state.generals.filter(g => g.alive && g !== self)
+}
+
+function ownedCardsOf(g: GeneralInstance): Card[] {
+    return [...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c)]
 }
 
 function isRedSuit(suit: string): boolean {
@@ -72,14 +76,15 @@ export function maybeChenshiQingbeiRoundStart(state: GameState): void {
         g.chenshiQingbeiRound = round
         g.chenshiQingbeiSuits = []
         askSkill(state, g, ASK_CHENSHI_QINGBEI, '擎北',
-            '每轮开始：选择一种本轮不能使用的花色（不选择则本轮不限制）',
+            '每轮开始：选择任意种本轮不能使用的花色（可多选，至少一种）',
             {
+                multiSelect: true,
+                mandatory: true,
                 options: [
                     { action: CardSuit.SPADE, label: '♠ 黑桃' },
                     { action: CardSuit.CLUB, label: '♣ 梅花' },
                     { action: CardSuit.HEART, label: '♥ 红桃' },
                     { action: CardSuit.DIAMOND, label: '♦ 方块' },
-                    { action: 'decline', label: '不选择' },
                 ],
                 chenshi_qingbei_owner: indexOfGeneral(state, g),
             },
@@ -89,13 +94,17 @@ export function maybeChenshiQingbeiRoundStart(state: GameState): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHENSHI_QINGBEI, ((state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
     const ctx = skillPendingCtx(pending, CHENSHI_QINGBEI)
     const owner = state.generals[ctx.chenshi_qingbei_owner ?? -1] ?? general
-    const action = String((data as { action?: string }).action ?? 'decline')
-    if (!SUITS.includes(action)) return
-    owner.chenshiQingbeiSuits = [action]
-    addLog(state, `【${getGeneralName(owner)}】【擎北】选择本轮不能使用「${action}」花色的牌`)
+    const rawActions = (data as { actions?: unknown; action?: unknown }).actions
+    const rawList = Array.isArray(rawActions)
+        ? rawActions.map(String)
+        : typeof (data as { action?: unknown }).action === 'string' ? [String((data as { action?: unknown }).action)] : []
+    const picked = [...new Set(rawList.filter(s => SUITS.includes(s)))]
+    if (picked.length === 0) return { error: '【擎北】须至少选择一种花色' }
+    state.pendingResponseQueue.shift()
+    owner.chenshiQingbeiSuits = picked
+    addLog(state, `【${getGeneralName(owner)}】【擎北】选择本轮不能使用的花色：${picked.map(s => `「${s}」`).join('、')}`)
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
@@ -104,30 +113,22 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHENSHI_QINGBEI, 
 
 const ASK_LINGLIE_NINGZHUN = 'linglie_ningzhun_option'
 
-function moveOneFieldCard(state: GameState): void {
-    const alive = state.generals.filter(g => g.alive)
-    for (const from of alive) {
-        if (from.judgeZone.length > 0) {
-            const to = alive.find(g => g !== from)
-            if (to) {
-                const card = from.judgeZone.shift()!
-                to.judgeZone.push(card)
-                addLog(state, `【凝准】将【${getGeneralName(from)}】判定区的${cardFullName(card)}移动到【${getGeneralName(to)}】的判定区`)
-                return
-            }
-        }
-        for (const slot of Object.values(EquipSlot)) {
-            const card = from.equip[slot]
-            if (!card) continue
-            const to = alive.find(g => g !== from)
-            if (!to) continue
-            const old = to.equip[slot]
-            if (old) discardCardsOf(state, to, [old])
-            from.equip[slot] = undefined as any
-            to.equip[slot] = card
-            addLog(state, `【凝准】将【${getGeneralName(from)}】的${cardFullName(card)}移动到【${getGeneralName(to)}】`)
-            return
-        }
+function linglieMovableSourceIndices(state: GameState): number[] {
+    const alive = state.generals.map((g, i) => ({ g, i })).filter(({ g }) => g.alive)
+    return alive
+        .filter(({ g }) => alive.some(({ g: other }) => other !== g && movableFieldCards(g, other).length > 0))
+        .map(({ i }) => i)
+}
+
+function finishLinglieNingzhunOption(state: GameState, owner: GeneralInstance, action: string): void {
+    const used = [...(owner.linglieNingzhunUsed ?? [])]
+    if (!used.includes(action)) used.push(action)
+    if (used.length >= 2) {
+        owner.linglieNingzhunUsed = []
+        addLog(state, `【${getGeneralName(owner)}】【凝准】已执行两个选项，复原此技能`)
+        noteSkillUsesReset(state, owner, LINGLIE_NINGZHUN)
+    } else {
+        owner.linglieNingzhunUsed = used
     }
 }
 
@@ -146,7 +147,9 @@ function maybeLinglieNingzhunAfterCard(state: GameState, general: GeneralInstanc
     const opts: Array<{ action: string; label: string }> = []
     if (!used.includes('1')) opts.push({ action: '1', label: '攻击范围-1' })
     if (!used.includes('2')) opts.push({ action: '2', label: '攻击范围+1' })
-    if (!used.includes('3')) opts.push({ action: '3', label: '移动场上的一张牌' })
+    if (!used.includes('3') && linglieMovableSourceIndices(state).length > 0) {
+        opts.push({ action: '3', label: '移动场上的一张牌' })
+    }
     if (opts.length === 0) return
     general.linglieNingzhunCount = usedCount
     askSkill(state, general, ASK_LINGLIE_NINGZHUN, '凝准',
@@ -162,7 +165,8 @@ function maybeLinglieNingzhunAfterCard(state: GameState, general: GeneralInstanc
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_LINGLIE_NINGZHUN, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     const ctx = skillPendingCtx(pending, LINGLIE_NINGZHUN)
-    const owner = state.generals[ctx.linglie_ningzhun_owner ?? -1] ?? general
+    const ownerIdx = ctx.linglie_ningzhun_owner ?? indexOfGeneral(state, general)
+    const owner = state.generals[ownerIdx] ?? general
     const action = String((data as { action?: string }).action ?? '')
     if (!['1', '2', '3'].includes(action)) return
     const used = [...(owner.linglieNingzhunUsed ?? [])]
@@ -170,23 +174,78 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_LINGLIE_NINGZHUN,
     if (action === '1') {
         owner.linglieNingzhunRange = (owner.linglieNingzhunRange ?? 0) - 1
         addLog(state, `【${getGeneralName(owner)}】【凝准】攻击范围-1`)
+        finishLinglieNingzhunOption(state, owner, action)
     } else if (action === '2') {
         owner.linglieNingzhunRange = (owner.linglieNingzhunRange ?? 0) + 1
         addLog(state, `【${getGeneralName(owner)}】【凝准】攻击范围+1`)
+        finishLinglieNingzhunOption(state, owner, action)
     } else {
-        moveOneFieldCard(state)
-    }
-    used.push(action)
-    if (used.length >= 2) {
-        owner.linglieNingzhunUsed = []
-        addLog(state, `【${getGeneralName(owner)}】【凝准】已执行两个选项，复原此技能`)
-    } else {
-        owner.linglieNingzhunUsed = used
+        // 选项 3 由发动者本人依次选择来源角色、去向角色与具体场上牌，不再由引擎自动挑牌
+        const cands = linglieMovableSourceIndices(state)
+        if (cands.length === 0) return
+        askChooseTarget(state, owner, 'linglie_ningzhun_src', '凝准',
+            '选择要移动谁的一张场上牌', cands, { linglie_ningzhun_owner: ownerIdx })
     }
 }) as ResponseHandler)
 
-// ═════════════════════════════════════════════════════════════
-// 星张让 · 蠹害
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'linglie_ningzhun_src', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const cands = ctx.candidateIndices ?? []
+    const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
+    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名有可移动场上牌的角色' }
+    state.pendingResponseQueue.shift()
+    const src = state.generals[idx]
+    if (!src?.alive) return
+    const ownerIdx = ctx.linglie_ningzhun_owner ?? indexOfGeneral(state, general)
+    const destCands = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== idx && movableFieldCards(src, g).length > 0)
+        .map(({ i }) => i)
+    if (destCands.length === 0) return
+    askChooseTarget(state, state.generals[ownerIdx] ?? general, 'linglie_ningzhun_dest', '凝准',
+        `选择将【${getGeneralName(src)}】的场上牌移动到谁的区域`, destCands,
+        { linglie_ningzhun_owner: ownerIdx, linglie_ningzhun_src: idx })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'linglie_ningzhun_dest', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const cands = ctx.candidateIndices ?? []
+    const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
+    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的去向角色' }
+    state.pendingResponseQueue.shift()
+    const srcIdx = ctx.linglie_ningzhun_src ?? -1
+    const src = state.generals[srcIdx]
+    const dest = state.generals[idx]
+    if (!src?.alive || !dest?.alive) return
+    const ownerIdx = ctx.linglie_ningzhun_owner ?? indexOfGeneral(state, general)
+    const cards = movableFieldCards(src, dest).sort((a, b) => cardKeepValue(b) - cardKeepValue(a))
+    if (cards.length === 0) return
+    askPickCard(state, state.generals[ownerIdx] ?? general, 'linglie_ningzhun_card', '凝准',
+        `选择【${getGeneralName(src)}】的一张牌移动到【${getGeneralName(dest)}】`,
+        {
+            count: 1,
+            candidateCardIds: cards.map(c => c.id),
+            extra: { linglie_ningzhun_owner: ownerIdx, linglie_ningzhun_src: srcIdx, linglie_ningzhun_dest: idx },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'linglie_ningzhun_card', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const cardIds = (data.cardIds ?? []) as string[]
+    if (cardIds.length !== 1) return { error: '请选择一张牌' }
+    const cardId = cardIds[0]
+    const allowed = ctx.candidateCardIds ?? []
+    if (!allowed.includes(cardId)) return { error: '请选择一张可移动的场上牌' }
+    state.pendingResponseQueue.shift()
+    const ownerIdx = ctx.linglie_ningzhun_owner ?? indexOfGeneral(state, general)
+    const owner = state.generals[ownerIdx] ?? general
+    const ok = applyFieldMove(state, owner, ctx.linglie_ningzhun_src ?? -1,
+        ctx.linglie_ningzhun_dest ?? -1, cardId, '凝准')
+    if (!ok) return { error: '这张牌无法移动' }
+    finishLinglieNingzhunOption(state, owner, '3')
+}) as ResponseHandler)
+
+// ═════════════════════════════════════════════════════════════// 星张让 · 蠹害
 // ═════════════════════════════════════════════════════════════
 
 const ASK_DUHAI_SUIT = 'zhangrang_xing_duhai_suit'
@@ -1811,6 +1870,8 @@ const TAOQIAN_YIRANG = 'taoqian_yirang'
 const MOUZHANGXIU_FUXI = 'mouzhangxiu_fuxi'
 const MOUZHANGXIU_HAOYI = 'mouzhangxiu_haoyi'
 const CAOSONG_LILU = 'caosong_lilu'
+const CAOSONG_LILU_TARGET = 'caosong_lilu_target'
+const CAOSONG_LILU_PICK = 'caosong_lilu_pick'
 const CAOSONG_YIZHENG = 'caosong_yizheng'
 const CAOXIAN_LINGXI = 'caoxian_lingxi'
 const CAOXIAN_ZHIFOU = 'caoxian_zhifou'
@@ -1894,62 +1955,129 @@ registerDyingQueueHook(37, (state, target) => {
     }
 })
 
-// 义襄①：其他角色出牌阶段内使用的第一张牌对其造成伤害时，此伤害-1
-registerDamageModifyHook('amount', 235, (ctx) => {
-    const { state, attacker, target, amount } = ctx
-    if (amount <= 0 || !attacker || attacker === target) return 0
-    if (!hasSkill(target, TAOQIAN_YIXIANG)) return 0
-    if (state.turnPhase !== TurnPhase.ACTION) return 0
-    if (state.generals[state.activeGeneralIndex] !== attacker) return 0
-    if ((attacker.cardsUsedPhaseCount ?? 0) !== 0) return 0
-    if (ctx.staticDone.has('taoqian_yixiang_first')) return 0
-    ctx.staticDone.add('taoqian_yixiang_first')
-    addLog(state, `【${getGeneralName(target)}】【义襄】${getGeneralName(attacker)}使用的第一张牌对其伤害-1`)
-    return -1
+// 义襄：每回合限一次，当你成为体力值大于你的角色使用牌的目标后，可随机获得牌堆中一张没有的基本牌
+registerCardDeclaredHook((state, user, _card, targets) => {
+    if (!user || !targets?.length) return
+    for (const target of targets) {
+        if (!target?.alive || target === user || !hasSkill(target, TAOQIAN_YIXIANG)) continue
+        if (!(user.hp > target.hp)) continue
+        if (target.taoqianYixiangTurn === state.turnSerial) continue
+        const ti = indexOfGeneral(state, target)
+        const already = state.pendingResponseQueue.some(p =>
+            p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+            && pendingCtx(p).skillId === TAOQIAN_YIXIANG
+            && p.targetGeneralIndex === ti)
+        if (already) continue
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: ti,
+            context: {
+                skillId: TAOQIAN_YIXIANG,
+                skillName: '义襄',
+                description: '从牌堆中随机获得一张你没有的基本牌',
+                options: [
+                    { action: 'confirm', label: '发动义襄' },
+                    { action: 'decline', label: '不发动' },
+                ],
+                taoqian_yixiang_owner: ti,
+            },
+        })
+        addLog(state, `【${getGeneralName(target)}】可发动【义襄】`)
+    }
 })
 
-export function maybeTaoqianYirangActionStart(state: GameState, general: GeneralInstance): void {
-    if (!general.alive || !hasSkill(general, TAOQIAN_YIRANG)) return
-    if (general.taoqianYirangTurn === state.turnSerial) return
-    if (!general.hand.some(c => c.category !== CardCategory.BASIC)) return
-    const cands = othersAlive(state, general).map(g => indexOfGeneral(state, g))
-    if (cands.length === 0) return
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: indexOfGeneral(state, general),
-        context: {
-            skillId: TAOQIAN_YIRANG,
-            skillName: '揖让',
-            description: '将所有非基本牌交给一名其他角色，然后若其体力上限大于你，将体力上限增至与其相同并回复X点体力？',
-            options: [
-                { action: 'confirm', label: '交给一名其他角色' },
-                { action: 'decline', label: '不发动' },
-            ],
-            targetSelectOnActivate: true,
-            minTargets: 1,
-            maxTargets: 1,
-            targetCandidates: cands,
-            taoqian_yirang_owner: indexOfGeneral(state, general),
-        },
-    })
-    addLog(state, `【${getGeneralName(general)}】可发动【揖让】`)
-}
-
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TAOQIAN_YIRANG, ((state, general, pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TAOQIAN_YIXIANG, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, TAOQIAN_YIXIANG)
+    const owner = state.generals[ctx.taoqian_yixiang_owner ?? -1] ?? general
+    if (!owner?.alive || !hasSkill(owner, TAOQIAN_YIXIANG)) {
+        state.pendingResponseQueue.shift()
+        return
+    }
     state.pendingResponseQueue.shift()
+    if (String((data as { action?: string }).action ?? 'decline') !== 'confirm') return
+    if (owner.taoqianYixiangTurn === state.turnSerial) return
+    owner.taoqianYixiangTurn = state.turnSerial
+    const ownedNames = new Set<string>()
+    const collect = (cards: Card[] | undefined) => {
+        for (const c of cards ?? []) if (c.category === CardCategory.BASIC) ownedNames.add(String(c.name))
+    }
+    collect(owner.hand)
+    collect(owner.judgeZone)
+    for (const slot of Object.values(EquipSlot)) collect(owner.equip?.[slot] ? [owner.equip[slot]!] : undefined)
+    const candidates = state.deck.filter(c => c.category === CardCategory.BASIC && !ownedNames.has(String(c.name)))
+    if (candidates.length === 0) {
+        addLog(state, `【${getGeneralName(owner)}】【义襄】牌堆中没有可获得的新的基本牌`)
+        return
+    }
+    const pick = candidates[randomInt(candidates.length)]
+    const at = state.deck.indexOf(pick)
+    if (at < 0) return
+    state.deck.splice(at, 1)
+    owner.hand.push(pick)
+    addLog(state, `【${getGeneralName(owner)}】【义襄】从牌堆中随机获得${cardFullName(pick)}`)
+}) as ResponseHandler)
+
+registerSkillHandler(TAOQIAN_YIRANG, ((state, general) => {
+    if (!general?.alive || !hasSkill(general, TAOQIAN_YIRANG)) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION) return { error: '只能在出牌阶段发动' }
+    if (state.activeGeneralIndex !== indexOfGeneral(state, general)) return { error: '只能在自己的出牌阶段发动' }
+    if (general.taoqianYirangPhaseKey === currentPhaseKey(state)) return { error: '本阶段已发动过【揖让】' }
+    if (!general.hand.some(c => c.category !== CardCategory.BASIC)) return { error: '没有可交出的非基本牌' }
+    const cands = othersAlive(state, general).map(g => indexOfGeneral(state, g))
+    if (cands.length === 0) return { error: '没有其他角色' }
+    askChooseTarget(state, general, TAOQIAN_YIRANG, '揖让', '选择一名其他角色，然后将若干张非基本牌交给其', cands)
+    addLog(state, `【${getGeneralName(general)}】发动【揖让】`)
+}) as SkillHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, TAOQIAN_YIRANG, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, TAOQIAN_YIRANG)
     const owner = state.generals[ctx.taoqian_yirang_owner ?? -1] ?? general
-    if (!owner?.alive) return
-    if (String((data as { action?: string }).action ?? 'decline') !== 'confirm') return
+    if (!owner?.alive || !hasSkill(owner, TAOQIAN_YIRANG)) return { error: '技能已失效' }
+    if (owner.taoqianYirangPhaseKey === currentPhaseKey(state)) return { error: '本阶段已发动过【揖让】' }
     const ti = readTargetIndices(data)[0]
-    const target = ti !== undefined ? state.generals[ti] : undefined
-    if (!target?.alive || target === owner) return
-    const cards = owner.hand.filter(c => c.category !== CardCategory.BASIC)
-    if (cards.length === 0) return
-    owner.taoqianYirangTurn = state.turnSerial
-    owner.hand = owner.hand.filter(c => c.category === CardCategory.BASIC)
-    target.hand.push(...cards)
-    const x = cards.length
+    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    if (ti === undefined || !cands.includes(ti)) return { error: '请选择一名其他角色' }
+    const target = state.generals[ti]
+    if (!target?.alive || target === owner) return { error: '目标无效' }
+    const nonBasic = owner.hand.filter(c => c.category !== CardCategory.BASIC)
+    if (nonBasic.length === 0) return { error: '没有可交出的非基本牌' }
+    state.pendingResponseQueue.shift()
+    askPickCard(state, owner, TAOQIAN_YIRANG, '揖让',
+        `选择交给【${getGeneralName(target)}】的非基本牌（至少1张）`, {
+            count: nonBasic.length,
+            minCount: 1,
+            mode: 'give',
+            candidateCardIds: nonBasic.map(c => c.id),
+            extra: {
+                allowEquip: false,
+                mandatory: true,
+                taoqian_yirang_owner: indexOfGeneral(state, owner),
+                taoqian_yirang_targetIndex: ti,
+            },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, TAOQIAN_YIRANG, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, TAOQIAN_YIRANG)
+    const owner = state.generals[ctx.taoqian_yirang_owner ?? -1] ?? general
+    const target = state.generals[ctx.taoqian_yirang_targetIndex ?? -1]
+    if (!owner?.alive || !hasSkill(owner, TAOQIAN_YIRANG)) return { error: '技能已失效' }
+    if (!target?.alive || target === owner) return { error: '目标无效' }
+    if (owner.taoqianYirangPhaseKey === currentPhaseKey(state)) return { error: '本阶段已发动过【揖让】' }
+    const d = data as { cardIds?: string[]; cardId?: string }
+    const ids = [...new Set((d.cardIds ?? (d.cardId ? [d.cardId] : [])).map(String))]
+    const nonBasic = owner.hand.filter(c => c.category !== CardCategory.BASIC)
+    const pool = nonBasic.map(c => c.id)
+    if (ids.length === 0 || !ids.every(id => pool.includes(id))) return { error: '请选择至少一张非基本牌' }
+    state.pendingResponseQueue.shift()
+    const picked: Card[] = []
+    for (const id of ids) {
+        const at = owner.hand.findIndex(c => c.id === id)
+        if (at >= 0) picked.push(owner.hand.splice(at, 1)[0])
+    }
+    owner.taoqianYirangPhaseKey = currentPhaseKey(state)
+    target.hand.push(...picked)
+    const x = picked.length
     addLog(state, `【${getGeneralName(owner)}】【揖让】将${x}张非基本牌交给【${getGeneralName(target)}】`)
     if (target.maxHp > owner.maxHp) {
         owner.maxHp = target.maxHp
@@ -1988,6 +2116,10 @@ export function maybeMouzhangxiuFuxiActionStart(state: GameState, active: Genera
     }
 }
 
+const MOUZHANGXIU_FUXI_GIVE = 'mouzhangxiu_fuxi_give'
+const MOUZHANGXIU_FUXI_DISCARD = 'mouzhangxiu_fuxi_discard'
+const MOUZHANGXIU_HAOYI_GIVE = 'mouzhangxiu_haoyi_give'
+
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MOUZHANGXIU_FUXI, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     const ctx = skillPendingCtx(pending, MOUZHANGXIU_FUXI)
@@ -1995,35 +2127,60 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MOUZHANGXIU_FUXI, ((s
     const target = state.generals[ctx.mouzhangxiu_fuxi_target ?? -1]
     if (!owner?.alive || !target?.alive) return
     const action = String((data as { action?: string }).action ?? 'decline')
+    const ownerIdx = ctx.mouzhangxiu_fuxi_owner ?? indexOfGeneral(state, owner)
+    const targetIdx = ctx.mouzhangxiu_fuxi_target ?? indexOfGeneral(state, target)
     if (action === 'give') {
-        if (owner.hand.length === 0) return
-        const idx = randomInt(owner.hand.length)
-        const [card] = owner.hand.splice(idx, 1)
-        if (!card) return
-        target.hand.push(card)
-        const drawn = drawToHand(state, owner, 2)
-        addLog(state, `【${getGeneralName(owner)}】【附袭】交给【${getGeneralName(target)}】${cardFullName(card)}，摸${drawn.length}张牌`)
+        const pool = ownedCardsOf(owner)
+        if (pool.length === 0) return
+        askPickCard(state, owner, MOUZHANGXIU_FUXI_GIVE, '附袭', '选择交给其的一张牌', {
+            count: 1, minCount: 1, candidateCardIds: pool.map(c => c.id),
+            extra: { mouzhangxiu_fuxi_owner: ownerIdx, mouzhangxiu_fuxi_target: targetIdx },
+        })
     } else if (action === 'discard') {
-        let card: Card | undefined
-        if (target.hand.length > 0) {
-            const [removed] = target.hand.splice(randomInt(target.hand.length), 1)
-            card = removed
-        } else {
-            const slot = Object.values(target.equip).find(Boolean)
-            if (slot) {
-                for (const k of Object.keys(target.equip) as (keyof typeof target.equip)[]) {
-                    if (target.equip[k] === slot) { target.equip[k] = undefined; break }
-                }
-                card = slot
-            }
+        const pool = ownedCardsOf(target)
+        if (pool.length === 0) {
+            const res = engineDeps().useVirtualSlash(state, owner, targetIdx, { label: '【附袭】' })
+            if (res && 'error' in res) addLog(state, `【${getGeneralName(owner)}】【附袭】无法视为使用【杀】：${res.error}`)
+            return
         }
-        if (card) {
-            discardCardsOf(state, target, [card])
-            addLog(state, `【${getGeneralName(owner)}】【附袭】弃置【${getGeneralName(target)}】的${cardFullName(card)}`)
-        }
-        const res = engineDeps().useVirtualSlash(state, owner, indexOfGeneral(state, target), { label: '【附袭】' })
-        if (res && 'error' in res) addLog(state, `【${getGeneralName(owner)}】【附袭】无法视为使用【杀】：${res.error}`)
+        askPickCard(state, owner, MOUZHANGXIU_FUXI_DISCARD, '附袭', '选择弃置其一张牌', {
+            count: 1, minCount: 1, candidateCardIds: pool.map(c => c.id),
+            extra: { mouzhangxiu_fuxi_owner: ownerIdx, mouzhangxiu_fuxi_target: targetIdx },
+        })
     }
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, MOUZHANGXIU_FUXI_GIVE, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, MOUZHANGXIU_FUXI)
+    const owner = state.generals[ctx.mouzhangxiu_fuxi_owner ?? -1] ?? general
+    const target = state.generals[ctx.mouzhangxiu_fuxi_target ?? -1]
+    const id = (data.cardIds ?? [])[0] ?? data.cardId
+    if (!owner?.alive || !target?.alive || !id) return { error: '请选择一张牌' }
+    const card = findCardInHandOrEquip(owner, id as string)
+    if (!card) return { error: '请选择自己的一张牌' }
+    state.pendingResponseQueue.shift()
+    const taken = detachCardFromHandOrEquip(state, owner, card.id)
+    if ('error' in taken) return { error: taken.error }
+    target.hand.push(taken)
+    const drawn = drawToHand(state, owner, 2)
+    addLog(state, `【${getGeneralName(owner)}】【附袭】交给【${getGeneralName(target)}】${cardFullName(taken)}，摸${drawn.length}张牌`)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, MOUZHANGXIU_FUXI_DISCARD, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, MOUZHANGXIU_FUXI)
+    const owner = state.generals[ctx.mouzhangxiu_fuxi_owner ?? -1] ?? general
+    const target = state.generals[ctx.mouzhangxiu_fuxi_target ?? -1]
+    const id = (data.cardIds ?? [])[0] ?? data.cardId
+    if (!owner?.alive || !target?.alive || !id) return { error: '请选择一张牌' }
+    const card = findCardInHandOrEquip(target, id as string)
+    if (!card) return { error: '请选择其一张牌' }
+    state.pendingResponseQueue.shift()
+    const taken = detachCardFromHandOrEquip(state, target, card.id)
+    if ('error' in taken) return { error: taken.error }
+    discardCardsOf(state, target, [taken])
+    addLog(state, `【${getGeneralName(owner)}】【附袭】弃置【${getGeneralName(target)}】的${cardFullName(taken)}`)
+    const res = engineDeps().useVirtualSlash(state, owner, indexOfGeneral(state, target), { label: '【附袭】' })
+    if (res && 'error' in res) addLog(state, `【${getGeneralName(owner)}】【附袭】无法视为使用【杀】：${res.error}`)
 }) as ResponseHandler)
 
 export function maybeMouzhangxiuHaoyiEnd(state: GameState, general: GeneralInstance): void {
@@ -2050,6 +2207,36 @@ export function maybeMouzhangxiuHaoyiEnd(state: GameState, general: GeneralInsta
     addLog(state, `【${getGeneralName(general)}】可发动【豪义】`)
 }
 
+function pushMouzhangxiuHaoyiGive(state: GameState, owner: GeneralInstance, ids: string[], step: number): void {
+    if (step >= ids.length) return
+    const cardId = ids[step]
+    const card = owner.hand.find(c => c.id === cardId)
+    if (!card) {
+        pushMouzhangxiuHaoyiGive(state, owner, ids, step + 1)
+        return
+    }
+    const options = state.generals
+        .map((g, idx) => g.alive && g !== owner
+            ? { action: `give_${idx}`, label: `将${cardFullName(card)}交给【${getGeneralName(g)}】` }
+            : undefined)
+        .filter((o): o is { action: string; label: string } => !!o)
+    options.push({ action: 'keep', label: '留在手里（不分配）' })
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, owner),
+        context: {
+            skillId: MOUZHANGXIU_HAOYI_GIVE,
+            skillName: '豪义',
+            description: `分配${cardFullName(card)}（${step + 1}/${ids.length}）`,
+            options,
+            mouzhangxiu_haoyi_owner: indexOfGeneral(state, owner),
+            mouzhangxiu_haoyi_giveIds: ids,
+            mouzhangxiu_haoyi_giveStep: step,
+        },
+    })
+    addLog(state, `【${getGeneralName(owner)}】【豪义】选择是否将${cardFullName(card)}分配给其他角色`)
+}
+
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MOUZHANGXIU_HAOYI, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     const ctx = skillPendingCtx(pending, MOUZHANGXIU_HAOYI)
@@ -2067,9 +2254,62 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MOUZHANGXIU_HAOYI, ((
     }
     owner.hand.push(...gained)
     addLog(state, `【${getGeneralName(owner)}】【豪义】获得${gained.map(c => cardFullName(c)).join('、') || '0张牌'}`)
+    if (gained.length > 0) {
+        pushMouzhangxiuHaoyiGive(state, owner, gained.map(c => c.id), 0)
+    }
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MOUZHANGXIU_HAOYI_GIVE, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, MOUZHANGXIU_HAOYI)
+    state.pendingResponseQueue.shift()
+    const owner = state.generals[ctx.mouzhangxiu_haoyi_owner ?? -1] ?? general
+    if (!owner?.alive) return
+    const ids = ctx.mouzhangxiu_haoyi_giveIds ?? []
+    const step = ctx.mouzhangxiu_haoyi_giveStep ?? 0
+    const cardId = ids[step]
+    const action = String((data as { action?: string }).action ?? 'keep')
+    if (cardId && action.startsWith('give_')) {
+        const targetIdx = Number(action.slice(5))
+        const target = state.generals[targetIdx]
+        const card = owner.hand.find(c => c.id === cardId)
+        if (target?.alive && target !== owner && card) {
+            const hi = owner.hand.findIndex(c => c.id === cardId)
+            if (hi >= 0) owner.hand.splice(hi, 1)
+            target.hand.push(card)
+            addLog(state, `【${getGeneralName(owner)}】【豪义】将${cardFullName(card)}交给【${getGeneralName(target)}】`)
+        }
+    }
+    pushMouzhangxiuHaoyiGive(state, owner, ids, step + 1)
 }) as ResponseHandler)
 
 // ── 曹嵩 · 礼赂 / 翊正 ──
+function finishCaosongLiluTail(state: GameState, owner: GeneralInstance, skipAction: boolean): void {
+    if (!owner?.alive) return
+    if (runDrawPhaseEndSkills(state, owner, skipAction)) return
+    finishDrawPhaseTail(state, owner, skipAction)
+}
+
+function finishCaosongLilu(state: GameState, owner: GeneralInstance, skipAction: boolean): void {
+    if (!owner?.alive) return
+    const others = othersAlive(state, owner)
+    if (others.length === 0 || owner.hand.length === 0) {
+        finishCaosongLiluTail(state, owner, skipAction)
+        return
+    }
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, owner),
+        context: {
+            skillId: CAOSONG_LILU_TARGET,
+            skillName: '礼赂',
+            description: '选择一名其他角色，交给其至少一张手牌',
+            candidateIndices: others.map(g => indexOfGeneral(state, g)),
+            caosong_lilu_owner: indexOfGeneral(state, owner),
+            caosong_lilu_skipAction: skipAction,
+        },
+    })
+}
+
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CAOSONG_LILU, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     const ctx = skillPendingCtx(pending, CAOSONG_LILU)
@@ -2081,26 +2321,69 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CAOSONG_LILU, ((state
         const need = Math.max(0, cap - owner.hand.length)
         const drawn = drawToHand(state, owner, need)
         addLog(state, `【${getGeneralName(owner)}】【礼赂】将手牌摸至${owner.hand.length}张（摸${drawn.length}张）`)
-        const others = othersAlive(state, owner)
-        if (others.length > 0 && owner.hand.length > 0) {
-            const idx = randomInt(owner.hand.length)
-            const [card] = owner.hand.splice(idx, 1)
-            if (card) {
-                const recipient = others[randomInt(others.length)]
-                recipient.hand.push(card)
-                const given = 1
-                addLog(state, `【${getGeneralName(owner)}】【礼赂】交给【${getGeneralName(recipient)}】${cardFullName(card)}`)
-                if (given > (owner.caosongLiluLastGiven ?? 0)) {
-                    owner.maxHp += 1
-                    recoverHp(state, owner, 1)
-                    addLog(state, `【${getGeneralName(owner)}】【礼赂】给出牌数大于上次，体力上限+1并回复1点体力`)
-                }
-                owner.caosongLiluLastGiven = given
-            }
-        }
+        finishCaosongLilu(state, owner, skipAction)
+        return
     }
-    if (runDrawPhaseEndSkills(state, owner, skipAction)) return
-    finishDrawPhaseTail(state, owner, skipAction)
+    finishCaosongLiluTail(state, owner, skipAction)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CAOSONG_LILU_TARGET, ((state, general, pending, data) => {
+    const ti = readTargetIndices(data)[0]
+    const target = ti !== undefined ? state.generals[ti] : undefined
+    if (!target?.alive || target === general) return { error: '请选择一名其他存活角色' }
+    state.pendingResponseQueue.shift()
+    const ctx = skillPendingCtx(pending, CAOSONG_LILU)
+    const owner = state.generals[ctx.caosong_lilu_owner ?? -1] ?? general
+    const skipAction = Boolean(ctx.caosong_lilu_skipAction)
+    if (!owner?.alive) return
+    if (owner.hand.length === 0) {
+        finishCaosongLiluTail(state, owner, skipAction)
+        return
+    }
+    askPickCard(state, owner, CAOSONG_LILU_PICK, '礼赂',
+        `选择交给【${getGeneralName(target)}】的至少一张手牌`, {
+            count: owner.hand.length,
+            minCount: 1,
+            mode: 'give',
+            candidateCardIds: owner.hand.map(c => c.id),
+            extra: {
+                caosong_lilu_owner: indexOfGeneral(state, owner),
+                caosong_lilu_target: indexOfGeneral(state, target),
+                caosong_lilu_skipAction: skipAction,
+            },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, CAOSONG_LILU_PICK, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, CAOSONG_LILU)
+    const owner = state.generals[ctx.caosong_lilu_owner ?? -1] ?? general
+    const target = state.generals[ctx.caosong_lilu_target ?? -1]
+    const skipAction = Boolean(ctx.caosong_lilu_skipAction)
+    const rawIds = (data as any)?.cardIds as string[] | undefined
+    const ids = [...new Set(rawIds ?? ((data as any)?.cardId ? [String((data as any).cardId)] : []))]
+    if (ids.length === 0) return { error: '请至少交给一张手牌' }
+    const cards: Card[] = []
+    for (const id of ids) {
+        const c = owner?.hand.find(h => h.id === id)
+        if (!c) return { error: '请选择手牌' }
+        cards.push(c)
+    }
+    state.pendingResponseQueue.shift()
+    if (!owner?.alive || !target?.alive) return
+    for (const c of cards) {
+        const hi = owner.hand.findIndex(h => h.id === c.id)
+        if (hi >= 0) owner.hand.splice(hi, 1)
+        target.hand.push(c)
+    }
+    const given = cards.length
+    addLog(state, `【${getGeneralName(owner)}】【礼赂】交给【${getGeneralName(target)}】${cards.map(c => cardFullName(c)).join('、')}`)
+    if (given > (owner.caosongLiluLastGiven ?? 0)) {
+        owner.maxHp += 1
+        recoverHp(state, owner, 1)
+        addLog(state, `【${getGeneralName(owner)}】【礼赂】给出牌数大于上次，体力上限+1并回复1点体力`)
+    }
+    owner.caosongLiluLastGiven = given
+    finishCaosongLiluTail(state, owner, skipAction)
 }) as ResponseHandler)
 
 export function maybeCaosongYizhengEnd(state: GameState, general: GeneralInstance): void {
@@ -2189,7 +2472,7 @@ export function maybeCaoxianLingxiStartPhase(state: GameState, general: GeneralI
             count: Math.min(general.maxHp, general.hand.length),
             mode: 'show',
             candidateCardIds: general.hand.map(c => c.id),
-            extra: { caoxian_lingxi_owner: indexOfGeneral(state, general) },
+            extra: { caoxian_lingxi_owner: indexOfGeneral(state, general), caoxian_lingxi_phase: 'start' },
         })
     addLog(state, `【${getGeneralName(general)}】可发动【灵犀】`)
 }
@@ -2198,24 +2481,42 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_CAOXIAN_LINGXI, ((state,
     state.pendingResponseQueue.shift()
     const ctx = skillPendingCtx(pending, CAOXIAN_LINGXI)
     const owner = state.generals[ctx.caoxian_lingxi_owner ?? -1]
+    const isEnd = ctx.caoxian_lingxi_phase === 'end'
+    const resumeEnd = () => {
+        if (isEnd && owner?.alive) enterDiscardPhaseOrSkip(state, owner)
+    }
     if (!owner?.alive) return
     const d = data as { action?: string; cardIds?: string[]; cardId?: string }
-    if (d.action === 'decline') return
+    if (d.action === 'decline') {
+        resumeEnd()
+        return
+    }
     const ids = [...new Set(d.cardIds ?? (d.cardId ? [d.cardId] : []))].slice(0, owner.maxHp)
     const cards = ids.map(id => owner.hand.find(c => c.id === id)).filter((c): c is Card => !!c)
-    if (cards.length === 0) return
+    if (cards.length === 0) {
+        resumeEnd()
+        return
+    }
     owner.hand = owner.hand.filter(c => !cards.some(x => x.id === c.id))
     owner.caoxianYiCards = [...(owner.caoxianYiCards ?? []), ...cards]
-    addLog(state, `【${getGeneralName(owner)}】【灵犀】将${cards.map(c => cardFullName(c)).join('、')}置于武将牌上，称为“翼”`)
+    addLog(state, `【${getGeneralName(owner)}】【灵犀】${isEnd ? '出牌阶段结束，' : ''}将${cards.map(c => cardFullName(c)).join('、')}置于武将牌上，称为“翼”`)
+    resumeEnd()
 }) as ResponseHandler)
 
 export function maybeCaoxianLingxiEndPhase(state: GameState, general: GeneralInstance): void {
     if (!general?.alive || !hasSkill(general, CAOXIAN_LINGXI)) return
     if (general.hand.length === 0) return
-    const n = Math.min(general.maxHp, general.hand.length)
-    const cards = general.hand.splice(0, n)
-    general.caoxianYiCards = [...(general.caoxianYiCards ?? []), ...cards]
-    addLog(state, `【${getGeneralName(general)}】【灵犀】出牌阶段结束，将${cards.map(c => cardFullName(c)).join('、')}置于武将牌上，称为“翼”`)
+    const key = currentPhaseKey(state)
+    if (general.caoxianLingxiEndPhaseKey === key) return
+    general.caoxianLingxiEndPhaseKey = key
+    askPickCard(state, general, ASK_CAOXIAN_LINGXI, '灵犀',
+        '出牌阶段结束：将至多体力上限张手牌置于你的武将牌上，称为“翼”', {
+            count: Math.min(general.maxHp, general.hand.length),
+            mode: 'show',
+            candidateCardIds: general.hand.map(c => c.id),
+            extra: { caoxian_lingxi_owner: indexOfGeneral(state, general), caoxian_lingxi_phase: 'end' },
+        })
+    addLog(state, `【${getGeneralName(general)}】可发动【灵犀】（出牌阶段结束）`)
 }
 
 function caoxianYiSuitCount(owner: GeneralInstance): number {
@@ -2390,10 +2691,19 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUANNING_DUNSHI, ((st
         if (targets.length === 0) {
             addLog(state, `【${getGeneralName(owner)}】【遁世】没有攻击范围内的目标，无法视为使用【杀】`)
         } else {
-            const target = targets[0]
-            const res = engineDeps().useVirtualSlash(state, owner, indexOfGeneral(state, target), { label: '【遁世】' })
-            if (res && 'error' in res) addLog(state, `【${getGeneralName(owner)}】【遁世】无法使用【杀】：${res.error}`)
-            else addLog(state, `【${getGeneralName(owner)}】【遁世】视为对【${getGeneralName(target)}】使用一张【杀】`)
+            // 视为使用【杀】须由管宁本人选择目标，不能由引擎自动挑第一个角色
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_CHOOSE_TARGET,
+                targetGeneralIndex: indexOfGeneral(state, owner),
+                context: {
+                    skillId: 'guanning_dunshi_slash_target',
+                    skillName: '遁世',
+                    description: '将此牌视为【杀】使用，选择目标（可放弃）',
+                    candidateIndices: targets.map(t => indexOfGeneral(state, t)),
+                    guanning_dunshi_owner: indexOfGeneral(state, owner),
+                },
+            })
+            addLog(state, `【${getGeneralName(owner)}】【遁世】选择视为使用【杀】的目标`)
         }
     } else if (action === '闪') {
         addLog(state, `【${getGeneralName(owner)}】【遁世】视为打出一张【闪】`)
@@ -2404,6 +2714,23 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUANNING_DUNSHI, ((st
         const ok = drinkVirtualWine(state, owner)
         addLog(state, `【${getGeneralName(owner)}】【遁世】${ok ? '视为使用一张【酒】' : '本回合已使用过【酒】，视为使用【酒】失败'}`)
     }
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanning_dunshi_slash_target', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const owner = state.generals[ctx.guanning_dunshi_owner ?? -1] ?? general
+    if (!owner?.alive) return
+    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const targetIdx = Number((data as { targetIndex?: number }).targetIndex ?? -1)
+    if (targetIdx < 0 || !candidates.includes(targetIdx) || !state.generals[targetIdx]?.alive) {
+        addLog(state, `【${getGeneralName(owner)}】【遁世】放弃使用【杀】`)
+        return
+    }
+    const target = state.generals[targetIdx]
+    const res = engineDeps().useVirtualSlash(state, owner, targetIdx, { label: '【遁世】' })
+    if (res && 'error' in res) addLog(state, `【${getGeneralName(owner)}】【遁世】无法使用【杀】：${res.error}`)
+    else addLog(state, `【${getGeneralName(owner)}】【遁世】视为对【${getGeneralName(target)}】使用一张【杀】`)
 }) as ResponseHandler)
 
 registerDamageAftershock('afterDamageAny', 270, ({ state, attacker, target, amount }) => {
@@ -2450,6 +2777,19 @@ const GUANNING_RYZQ_SKILLS = [
     'yanghu_chongxin', 'zhangjiao_zhi_zhongxin',
 ]
 
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanning_dunshi_grant_skill', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const attacker = state.generals[Number(ctx.guanning_dunshi_attacker ?? -1)]
+    if (!attacker?.alive) return
+    const rawAction = String((data as { action?: string }).action ?? '')
+    const skillId = rawAction.startsWith('skill:') ? rawAction.slice('skill:'.length) : rawAction
+    if (!GUANNING_RYZQ_SKILLS.includes(skillId)
+        || hasSkill(attacker, skillId) || attacker.acquiredSkills.includes(skillId)) return
+    attacker.acquiredSkills.push(skillId)
+    addLog(state, `【${getGeneralName(attacker)}】获得技能「${getSkillDefById(skillId)?.name ?? skillId}」`)
+}) as ResponseHandler)
+
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanning_dunshi_damage', ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     const ctx = skillPendingCtx(pending, GUANNING_DUNSHI)
@@ -2467,10 +2807,29 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanning_dunshi_dama
         }
         addLog(state, `【${getGeneralName(owner)}】【遁世】防止此伤害`)
         if (attacker?.alive) {
-            const skillId = GUANNING_RYZQ_SKILLS.find(id => !hasSkill(attacker, id) && !attacker.acquiredSkills.includes(id))
-            if (skillId) {
-                attacker.acquiredSkills.push(skillId)
-                addLog(state, `【${getGeneralName(owner)}】【遁世】令【${getGeneralName(attacker)}】获得技能「${skillId}」`)
+            const attackerIdx = indexOfGeneral(state, attacker)
+            const grantPool = GUANNING_RYZQ_SKILLS.filter(id => !hasSkill(attacker, id)
+                && !attacker.acquiredSkills.includes(id))
+            const grantThree = grantPool.slice(0, 3)
+            if (grantThree.length > 0) {
+                // 选项 1 的“三选一”必须由管宁本人（技能发动者）人工选择，不能由引擎替选第一个
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: indexOfGeneral(state, owner),
+                    context: {
+                        skillId: 'guanning_dunshi_grant_skill',
+                        skillName: '遁世',
+                        description: `选择令【${getGeneralName(attacker)}】获得的“仁义礼智信”技能`,
+                        mandatory: true,
+                        options: grantThree.map(id => ({
+                            action: `skill:${id}`,
+                            label: `获得技能「${getSkillDefById(id)?.name ?? id}」`,
+                        })),
+                        guanning_dunshi_owner: indexOfGeneral(state, owner),
+                        guanning_dunshi_attacker: attackerIdx,
+                    },
+                })
+                addLog(state, `【${getGeneralName(owner)}】【遁世】令【${getGeneralName(attacker)}】从三个未拥有技能中选择一个获得`)
             } else {
                 addLog(state, `【${getGeneralName(attacker)}】已拥有全部“仁义礼智信”技能，无法获得新技能`)
             }

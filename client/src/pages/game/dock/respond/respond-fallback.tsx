@@ -42,12 +42,23 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             && rGeneral?.zhenyuDisabled !== true
             && dock.gameState.generals.some(g => g.alive && !g.chained)
         const hasWeijing =generalIdHasSkill(rGeneral?.generalId ?? '', 'luzhi_weijing')
+        const hasDuanju = generalIdHasSkill(rGeneral?.generalId ?? '', 'furong_duanju')
+            && (rGeneral?.hand?.length ?? 0) > 0
+            && rGeneral?.futongDuanjuTurn !== dock.gameState.turnSerial
+            && !(dock.pendingResponse?.type === ResponseType.DODGE
+                && !!pendingCtx(dock.pendingResponse).unavoidable)
+        const hasXiewan = generalIdHasSkill(rGeneral?.generalId ?? '', 'guanhai_xiewan')
+            && (rGeneral?.hand?.length ?? 0) >= 2
         const hasXianwan =generalIdHasSkill(rGeneral?.generalId ?? '', 'yangyan_xianwan')
         const hasXiaofan = generalIdHasSkill(rGeneral?.generalId ?? '', 'pengyang_xiaofan')
             && rGeneral?.xiaofanDisabledTurn !== dock.gameState.turnSerial
         const xiaofanBlocked = dock.pendingResponse?.type === ResponseType.DODGE
             && !!pendingCtx(dock.pendingResponse).unavoidable
         const hasLonghun =generalIdHasSkill(rGeneral?.generalId ?? '', 'zhaoyun_shen_longhun')
+        const hasJingju = generalIdHasSkill(rGeneral?.generalId ?? '', 'caofang_jingju')
+            && !(dock.pendingResponse?.type === ResponseType.DODGE && !!pendingCtx(dock.pendingResponse).unavoidable)
+            && dock.gameState.generals.some((g, i) => i !== dock.pendingResponse!.targetGeneralIndex && g.alive
+                && ((g.judgeZone?.length ?? 0) > 0 || (((g as { xumouCards?: Card[] }).xumouCards?.length ?? 0) > 0)))
         // 龙胆（赵云 / SP赵云 / 界赵云）：手牌里的【杀】可以当【闪】打出。
         // 引擎早就认这张牌（isCardUsableAsDodge），但界面上没人会想到去点一张【杀】，
         // 所以这里给一个会呼吸的按钮：点它就用已选中的、或手里最靠前的一张【杀】应答。
@@ -68,8 +79,17 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             .filter(c => c.suit === CardSuit.CLUB)
             .map(c => c.id)
         const longhunPick = dock.selectedCardIds.find(id => longhunIds.includes(id)) ?? longhunIds[0]
+        const longhunPairSel = dock.selectedCardIds.filter(id => longhunIds.includes(id))
+        const longhunPairReady = longhunPairSel.length === 2
         return (
             <>
+                {hasJingju && (
+                    <button className="btn btn-skill"
+                        {...hintProps(dock, '移走其他角色判定区（含蓄谋区）的一张牌，视为使用【闪】')}
+                        onClick={() => emit.respond({ action: 'caofang_jingju' })}>
+                        惊惧（移判定区牌当闪）
+                    </button>
+                )}
                 {longdanPick && (
                     <button className="btn btn-skill btn-convert-hint"
                         {...hintProps(dock, '手牌里的【杀】可以当【闪】打出（龙胆）')}
@@ -89,6 +109,14 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                         {...hintProps(dock, '手牌里的♣牌可以当【闪】打出（龙魂）')}
                         onClick={() => emit.respond({ cardId: longhunPick })}>
                         龙魂（♣当【闪】）
+                    </button>
+                )}
+                {hasLonghun && longhunIds.length >= 2 && (
+                    <button className="btn btn-skill"
+                        disabled={!longhunPairReady}
+                        {...hintProps(dock, '先选2张♣手牌：当【闪】打出，并弃置当前回合角色一张牌')}
+                        onClick={() => emit.respond({ cardIds: longhunPairSel })}>
+                        龙魂（2张♣当【闪】）
                     </button>
                 )}
                 {hasHuomo && (
@@ -124,12 +152,26 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                         八卦阵判定
                     </button>
                 )}
+                {hasDuanju && (
+                    <button className="btn btn-skill"
+                        onClick={() => emit.respond({ action: 'duanju_dodge' })}>
+                        断拒（所有手牌当闪）
+                    </button>
+                )}
                 {hasWeijing && (
                     <button className="btn btn-skill"
                         disabled={rGeneral.weijingRound !== undefined
                             && rGeneral.weijingRound === (dock.gameState.roundSerial ?? 0)}
                         onClick={() => emit.respond({ action: 'weijing_dodge' })}>
                         卫境（视为使用闪）
+                    </button>
+                )}
+                {hasXiewan && (
+                    <button className="btn btn-skill"
+                        disabled={dock.selectedCardIds.length !== 2}
+                        {...hintProps(dock, '先选两张手牌：置于武将牌上称为“饵”，视为使用一张【闪】')}
+                        onClick={() => emit.respond({ action: 'xiewan_dodge', cardIds: dock.selectedCardIds })}>
+                        卸尾（2张手牌当闪）
                     </button>
                 )}
                 {rGeneral?.generalId === 'chunyuqiong_mou' && (
@@ -333,6 +375,23 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
         )
     })()}
     {/* 义烈（周处）：决斗 / 南蛮万箭入口，两张同色手牌当【杀】 */}
+    {(dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
+        const lhGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        if (!generalIdHasSkill(lhGen?.generalId ?? '', 'zhaoyun_shen_longhun')) return null
+        const lhDiamondIds = (lhGen?.hand ?? [])
+            .filter(c => c.suit === CardSuit.DIAMOND)
+            .map(c => c.id)
+        const lhSel = dock.selectedCardIds.filter(id => lhDiamondIds.includes(id))
+        if (lhDiamondIds.length < 2) return null
+        return (
+            <button className="btn btn-skill"
+                disabled={lhSel.length !== 2}
+                {...hintProps(dock, '先选2张♦手牌：当火【杀】打出（龙魂）')}
+                onClick={() => dock.handleRespond(undefined, { cardIds: lhSel })}>
+                龙魂（2张♦当【杀】）
+            </button>
+        )
+    })()}
     {(dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
         const ylGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
         const hasYilie =generalIdHasSkill(ylGen?.generalId ?? '', 'zhouchu_yilie')
