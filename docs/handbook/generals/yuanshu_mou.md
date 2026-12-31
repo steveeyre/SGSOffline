@@ -3,7 +3,7 @@ schema: 3
 id: yuanshu_mou
 name: 谋袁术
 status: auto-draft
-sourceHash: 6d01e14b43b8e40f2369763c1f895f9365596195dc135a0d80d76c0e3892db81
+sourceHash: 4a7a96ec99d35f1142ec345805d879a837e27664d8862ef116e4bfe268c47242
 guideCovers: ["定位与运行逻辑","代价取舍·矜名","卖血安全线·枭噬"]
 ---
 
@@ -14,10 +14,10 @@ guideCovers: ["定位与运行逻辑","代价取舍·矜名","卖血安全线·�
 - 技能组：谋袁术（yuanshu_mou）
 - 定位：辅助 / 特殊辅助
 - 合并形态数：1
-- 审校优先级：23（变体（谋）；长文本技能：矜名；零实现引用：伪帝）
-- 需作者确认：2 项进阶操作 / 定位疑点（见下）
+- 审校优先级：15（变体（谋）；长文本技能：矜名）
+- 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`6d01e14b43b8`
+- 本文件源哈希：`4a7a96ec99d3`
 - 同族其他技能组（技能组不同，不合并）：[袁术（yuanshu）](../generals/yuanshu.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -28,7 +28,6 @@ guideCovers: ["定位与运行逻辑","代价取舍·矜名","卖血安全线·�
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- [ ] **运行逻辑 · 伪帝**：静态扫描未找到「伪帝」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。
 - [ ] **转化优先级 · 伪帝**：「伪帝」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？
 
 ## 技能组与差异
@@ -51,7 +50,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·矜名","卖血安全线·�
 
 - 谋袁术（yuanshu_mou） · `yuanshu_mou_weidi`（锁定技（locked）；回合开始时（on_turn_start））
   - 权威描述：锁定技，你视为拥有主公的主公技。
-  - 引用：实现 0 处（无）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-state.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/lord-skill-rules.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-1221.ts`×1、`checks/engine/_checks-brawl-state.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

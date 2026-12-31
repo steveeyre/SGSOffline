@@ -20,7 +20,7 @@ import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    cardKeepValue, clearCentralMark, clearEquipSlot, currentPhaseKey, discardCardsOf, getCentralCards, hasSkill, indexOfGeneral, equipCountOf
+    clearCentralMark, clearEquipSlot, currentPhaseKey, discardCardsOf, getCentralCards, hasSkill, indexOfGeneral, equipCountOf
 } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -214,9 +214,14 @@ export function maybeJianlouEquipUse(state: GameState, general: GeneralInstance)
     addLog(state, `【${getGeneralName(general)}】【舰楼】使用装备牌，摸${drawn.length}张牌`)
 }
 
+const JIANLOU_GAIN_ASK = 'wangjun_shan_jianlou_gain_confirm'
+const JIANLOU_GAIN_DISCARD = 'wangjun_shan_jianlou_discard'
+
 /**
  * ②本回合进入弃牌堆的装备牌：每个副类别限一次，可获得之。
- * 用懒检测（未被舰楼看过的牌）在出牌阶段结束 / 回合结束时各扫一次。
+ * 用懒检测（未被舰楼看过的牌）在出牌阶段结束 / 回合结束时各扫一次；
+ * 每次只向技能拥有者发一个「是否获得」的人工确认窗口，确认结算若需弃牌再开选牌窗口，
+ * 不自动获得装备、不自动替玩家弃牌。
  */
 export function maybeJianlouGain(state: GameState): void {
     for (const general of state.generals) {
@@ -226,6 +231,13 @@ export function maybeJianlouGain(state: GameState): void {
             general.jianlouSubtypes = []
             general.jianlouCount = 0
         }
+        const owner = indexOfGeneral(state, general)
+        const alreadyAsked = state.pendingResponseQueue.some((p) => {
+            const c = (p.context ?? {}) as Record<string, unknown>
+            return String(c.skillId ?? '') === JIANLOU_GAIN_ASK
+                && Number(c.wangjun_shan_jianlou_owner ?? -1) === owner
+        })
+        if (alreadyAsked) continue
         const fresh = getCentralCards(state).filter((c) => !c.jianlouSeen
             && c.category === CardCategory.EQUIPMENT)
         for (const card of fresh) {
@@ -233,34 +245,103 @@ export function maybeJianlouGain(state: GameState): void {
             const slot = equipSlotOf(card)
             if (!slot) continue
             if ((general.jianlouSubtypes ?? []).includes(slot)) continue
-            general.jianlouSubtypes = [...(general.jianlouSubtypes ?? []), slot]
             const first = (general.jianlouCount ?? 0) === 0
-            general.jianlouCount = (general.jianlouCount ?? 0) + 1
-            state.discard = state.discard.filter((c) => c.id !== card.id)
-            clearCentralMark(card)
-            general.hand.push(card)
-            addLog(state, `【${getGeneralName(general)}】【舰楼】获得进入弃牌堆的装备牌${cardFullName(card)}（${slot}）`)
-            if (!first && general.hand.length > 1) {
-                const lowest = [...general.hand]
-                    .filter((c) => c.id !== card.id)
-                    .sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
-                if (lowest) {
-                    general.hand = general.hand.filter((c) => c.id !== lowest.id)
-                    discardCardsOf(state, general, [lowest])
-                    addLog(state, `【${getGeneralName(general)}】【舰楼】本回合不是第一次获得，弃置${cardFullName(lowest)}`)
-                }
-            }
-            // 该装备栏没有牌则直接使用之
-            const key = slot as 'weapon' | 'armor' | 'plus_horse' | 'minus_horse'
-            if (!general.equip[key]) {
-                general.hand = general.hand.filter((c) => c.id !== card.id)
-                general.equip[key] = card
-                addLog(state, `【${getGeneralName(general)}】【舰楼】该装备栏没有牌，使用之`)
-            }
-            // 使用装备牌同样触发舰楼①
-            const bonus = drawForGeneral(state, general, 1)
-            general.hand.push(...bonus)
-            addLog(state, `【${getGeneralName(general)}】【舰楼】使用装备牌，摸${bonus.length}张牌`)
+            askSkill(state, general, JIANLOU_GAIN_ASK, '舰楼',
+                first
+                    ? `是否获得进入弃牌堆的装备牌${cardFullName(card)}（${slot}）`
+                    : `是否获得进入弃牌堆的装备牌${cardFullName(card)}（${slot}）？若不为本回合第一次，需弃置一张牌`,
+                {
+                    options: [
+                        { action: 'confirm', label: '获得' },
+                        { action: 'decline', label: '不获得' },
+                    ],
+                    wangjun_shan_jianlou_owner: owner,
+                    wangjun_shan_jianlou_cardId: card.id,
+                    wangjun_shan_jianlou_slot: slot,
+                    wangjun_shan_jianlou_first: first,
+                }, true)
+            break
         }
     }
 }
+
+/** 获得装备牌后：该装备栏为空则使用之（同样触发舰楼①摸牌），并继续扫描后续候选 */
+function finishJianlouGain(state: GameState, general: GeneralInstance, cardId: string, slot: string): void {
+    const card = general.hand.find((c) => c.id === cardId)
+    if (!card) return
+    const key = slot as 'weapon' | 'armor' | 'plus_horse' | 'minus_horse'
+    if (!general.equip[key]) {
+        general.hand = general.hand.filter((c) => c.id !== card.id)
+        general.equip[key] = card
+        addLog(state, `【${getGeneralName(general)}】【舰楼】该装备栏没有牌，使用之`)
+    }
+    // 使用装备牌同样触发舰楼①（沿用既有结算：获得后给一次摸牌）
+    const bonus = drawForGeneral(state, general, 1)
+    general.hand.push(...bonus)
+    addLog(state, `【${getGeneralName(general)}】【舰楼】使用装备牌，摸${bonus.length}张牌`)
+    maybeJianlouGain(state)
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIANLOU_GAIN_ASK, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ownerIdx = Number(ctx.wangjun_shan_jianlou_owner ?? -1)
+    const owner = state.generals[ownerIdx]
+    const cardId = String(ctx.wangjun_shan_jianlou_cardId ?? '')
+    const slot = String(ctx.wangjun_shan_jianlou_slot ?? '')
+    const action = String(data.action ?? '')
+    if (action !== 'confirm' || !owner?.alive || !hasSkill(owner, JIANLOU) || !cardId || !slot) {
+        maybeJianlouGain(state)
+        return
+    }
+    if ((owner.jianlouSubtypes ?? []).includes(slot)) {
+        maybeJianlouGain(state)
+        return
+    }
+    const card = state.discard.find((c) => c.id === cardId)
+        ?? getCentralCards(state).find((c) => c.id === cardId)
+    if (!card) return
+    const first = (owner.jianlouCount ?? 0) === 0
+    owner.jianlouSubtypes = [...(owner.jianlouSubtypes ?? []), slot]
+    owner.jianlouCount = (owner.jianlouCount ?? 0) + 1
+    state.discard = state.discard.filter((c) => c.id !== card.id)
+    clearCentralMark(card)
+    owner.hand.push(card)
+    addLog(state, `【${getGeneralName(owner)}】【舰楼】获得进入弃牌堆的装备牌${cardFullName(card)}（${slot}）`)
+    if (!first && owner.hand.length > 1) {
+        const others = owner.hand.filter((c) => c.id !== card.id).map((c) => c.id)
+        askPickCard(state, owner, JIANLOU_GAIN_DISCARD, '舰楼', '本回合不是第一次获得装备牌，弃置一张手牌', {
+            count: 1,
+            mode: 'discard',
+            candidateCardIds: others,
+            extra: {
+                wangjun_shan_jianlou_owner: ownerIdx,
+                wangjun_shan_jianlou_cardId: cardId,
+                wangjun_shan_jianlou_slot: slot,
+            },
+            immediate: true,
+        })
+        return
+    }
+    finishJianlouGain(state, owner, cardId, slot)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, JIANLOU_GAIN_DISCARD, ((state, general, pending, data) => {
+    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ownerIdx = Number(ctx.wangjun_shan_jianlou_owner ?? -1)
+    const owner = state.generals[ownerIdx]
+    const cardId = String(ctx.wangjun_shan_jianlou_cardId ?? '')
+    const slot = String(ctx.wangjun_shan_jianlou_slot ?? '')
+    const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    const valid = (ctx.candidateCardIds as string[] | undefined) ?? []
+    if (ids.length !== 1 || !valid.includes(ids[0])) return { error: '请选择一张手牌弃置' }
+    if (!owner) return
+    state.pendingResponseQueue.shift()
+    const picked = owner.hand.find((c) => c.id === ids[0])
+    if (picked) {
+        owner.hand = owner.hand.filter((c) => c.id !== picked.id)
+        discardCardsOf(state, owner, [picked])
+        addLog(state, `【${getGeneralName(owner)}】【舰楼】本回合不是第一次获得，弃置${cardFullName(picked)}`)
+    }
+    finishJianlouGain(state, owner, cardId, slot)
+}) as ResponseHandler)

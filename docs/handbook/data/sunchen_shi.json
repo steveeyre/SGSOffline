@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "28a28b5bfccdd45d8c141b3ab44e901652df0456c94d5e055cf968e5947d7140",
+  "sourceHash": "c2b7d224a5a18f74ac64957cbe706f5ef88d2f2a85f90a074fa5d7d9fd718399",
   "group": {
     "id": "sunchen_shi",
     "name": "势孙綝",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a0fa6861a6283ddff26f3e8cae64016bf8050ab9697efea389c97b7e684f84a4",
+      "sourceHash": "c12acd2dce960b35f7f82a444a774ab1b8e3454a08567ff2f890597f62be5ffc",
       "general": {
         "id": "sunchen_shi",
         "name": "势孙綝",
@@ -45,16 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 9,
             "aiRefs": 7,
-            "checkRefs": 10,
+            "checkRefs": 11,
             "registered": true,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 5
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/responses/direct-damage.ts",
@@ -94,6 +98,10 @@
               },
               {
                 "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]
@@ -301,16 +309,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 9,
             "aiRefs": 7,
-            "checkRefs": 10,
+            "checkRefs": 11,
             "registered": true,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 5
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/responses/direct-damage.ts",
@@ -350,6 +362,10 @@
               },
               {
                 "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]

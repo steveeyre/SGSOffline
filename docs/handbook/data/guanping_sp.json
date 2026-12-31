@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ae8996a01f831eba95b8107ebc7302145fe5876962d92e7691baa887165bf790",
+  "sourceHash": "0e8a0f469c1e761864514cfd19fe989252c1a16741bb68099d23a4d012bd1229",
   "group": {
     "id": "guanping_sp",
     "name": "SP关平",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2601058dced96023da0ee0c8d8b40afeacdb9f8ed0eddd46e3dc3044416f9b53",
+      "sourceHash": "3088b21ca2a0c7b3a86f5692c6164fc6c04e3a6b0b82dd94ef997869249e9a3f",
       "general": {
         "id": "guanping_sp",
         "name": "SP关平",
@@ -96,13 +96,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
@@ -129,6 +133,10 @@
               },
               {
                 "file": "checks/engine/_checks-b22.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               }
             ]
@@ -331,13 +339,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
@@ -364,6 +376,10 @@
               },
               {
                 "file": "checks/engine/_checks-b22.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               }
             ]

@@ -3,7 +3,7 @@ schema: 3
 id: zhangliang
 name: 张梁
 status: auto-draft
-sourceHash: 04d0f392ae11dc016b7827616c16d7e391187015ffd644a272a330ff1688843d
+sourceHash: 34e53fe3de58b5809d386f1efd5077d2e6045cacdd0f716d4bc641adf016cc3f
 ---
 
 # 张梁（zhangliang）
@@ -16,7 +16,7 @@ sourceHash: 04d0f392ae11dc016b7827616c16d7e391187015ffd644a272a330ff1688843d
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`04d0f392ae11`
+- 本文件源哈希：`34e53fe3de58`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -30,14 +30,14 @@ sourceHash: 04d0f392ae11dc016b7827616c16d7e391187015ffd644a272a330ff1688843d
 
 - 张梁（zhangliang） · `zhangliang_jijun`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用牌指定自己为目标后，你可以进行一次判定，然后你获得判定牌或将判定牌置于你的武将牌上，称为“方”。
-  - 引用：实现 4 处（`src/engine/game-actions/zhangliang-skills.ts`×2、`src/engine/game-actions/judge.ts`×1、`src/engine/pending-context.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhangfei-sp.ts`×2）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/zhangliang-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/judge.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zhangfei-sp.ts`×2、`checks/engine/_checks-ai-strategy-ag.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 方统（zhangliang_fangtong）
 
 - 张梁（zhangliang） · `zhangliang_fangtong`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以将一张手牌置入“方”中，然后你可以移去若干张“方”，对一名其他角色造成1点雷电伤害（若移去的“方”的点数之和等于36，改为造成3点雷电伤害）。
-  - 引用：实现 1 处（`src/engine/game-actions/zhangliang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhangfei-sp.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhangliang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zhangfei-sp.ts`×2、`checks/engine/_checks-ai-strategy-ag.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

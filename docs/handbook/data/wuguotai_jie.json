@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "93e260caecb82e265cd2fa7ca86ce5ae16f57b7dceb01c075d28ed811b45065b",
+  "sourceHash": "7e7ddaaf29469f554646a7acd58f874761d14db8036374d02b69b35f2f05acb2",
   "group": {
     "id": "wuguotai_jie",
     "name": "界吴国太",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "50159773cb54c31ecc634fdb64fb5a05089cd0602a663a40ba77b835843f9c35",
+      "sourceHash": "618ec199bc51d96b98a69a9f131f2cbee59f4f718c15b06b10d56715c64ab748",
       "general": {
         "id": "wuguotai_jie",
         "name": "界吴国太",
@@ -45,16 +45,20 @@
           "baseSkillId": "wuguotai_ganlu",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 5,
             "checkRefs": 4,
             "registered": true,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
-                "count": 4
+                "count": 5
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -309,16 +313,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 5,
             "checkRefs": 4,
             "registered": true,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
-                "count": 4
+                "count": 5
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/hand-tendency.ts",

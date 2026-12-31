@@ -3,7 +3,7 @@ schema: 3
 id: simazhao
 name: 司马昭
 status: auto-draft
-sourceHash: 068ffbd95119b53fda5a9a1cc613ada0fd779e535829f0174bd8734e1210d3ff
+sourceHash: 1dbe0346c4960b62f52f481019f58e31948d7ecfe450c5dcad2e874adba56764
 guideCovers: ["发动时机·谦吞","卖血安全线·挟征","转化优先级·挟征","使用时机·昭凶","转化优先级·威肆","发动时机·威肆"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·谦吞","卖血安全线·挟征","转化优先级�
 - 审校优先级：22（主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`068ffbd95119`
+- 本文件源哈希：`1dbe0346c496`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["发动时机·谦吞","卖血安全线·挟征","转化优先级�
 
 - 司马昭（simazhao） · `simazhao_qiantun`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色展示至少一张手牌，并与其拼点，其本次拼点牌只能从展示牌中选择。若你赢，你获得其展示的手牌；若你没赢，你获得其未展示的手牌。然后你展示手牌。
-  - 引用：实现 1 处（`src/engine/game-actions/simazhao-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-80.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/simazhao-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-80.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 挟征（simazhao_xiezheng）
@@ -52,7 +52,7 @@ guideCovers: ["发动时机·谦吞","卖血安全线·挟征","转化优先级�
 
 - 司马昭（simazhao） · `simazhao_weisi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名其他角色，令其选择其任意张手牌移出游戏直到回合结束，然后视为对其使用一张【决斗】，此牌对其造成伤害后，你获得其所有手牌。
-  - 引用：实现 1 处（`src/engine/game-actions/simazhao-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-80.ts`×2、`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/simazhao-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-80.ts`×2、`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 荡异（simazhao_dangyi）

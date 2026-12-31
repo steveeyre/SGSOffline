@@ -3,7 +3,7 @@ schema: 3
 id: menghuo_mou
 name: 谋孟获
 status: auto-draft
-sourceHash: 46055fe0308c8f0f1c020aa1fd8f478aad8cc2c23b10ebd5b7d14d0d7c5483a5
+sourceHash: f0e60398bb1f99f0b8103d460776c4d33d48f6492dc0b1bb6759430dd61c4fce
 guideCovers: ["使用时机·击虚","发动时机·击虚","给牌目标·再砺","使用时机·再砺"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·击虚","发动时机·击虚","给牌目标·再�
 - 审校优先级：11（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`46055fe0308c`
+- 本文件源哈希：`f0e60398bb1f`
 - 同族其他技能组（技能组不同，不合并）：[孟获（menghuo）](../generals/menghuo.md)、[SP孟获（menghuo_sp）](../generals/menghuo_sp.md)、[界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -32,7 +32,7 @@ guideCovers: ["使用时机·击虚","发动时机·击虚","给牌目标·再�
 
 - 谋孟获（menghuo_mou） · `menghuo_mou_jixu`（主动技（active）；使用牌时（on_use_card））
   - 权威描述：每回合限一次，你使用伤害牌时，你可观看一个目标的手牌并可用一张手牌交换其中一张。若交换牌中有能响应该伤害牌的牌，你摸两张牌。你使用伤害牌后，若造成了伤害，你可将若干张牌当【决斗】对等量角色使用。
-  - 引用：实现 1 处（`src/engine/game-actions/generals-shared.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-ai-legality.ts`×4、`checks/engine/_rule-reconcile-check.ts`×2、`checks/engine/_checks-ai.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/generals-shared.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-ai-legality.ts`×4、`checks/engine/_rule-reconcile-check.ts`×2、`checks/engine/_checks-ai.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 再砺（menghuo_mou_zaili）

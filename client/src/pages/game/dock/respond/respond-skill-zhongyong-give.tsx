@@ -12,7 +12,7 @@ export function RespondSkillZhongyongGiveBlock({ ctx: page }: { ctx: DockCtx }) 
     <>
         <span className="skill-confirm-label">
             {zy.zhoucang_zhongyong_allCards
-                ? '忠勇：点击一名其他角色，将【杀】与【闪】一并交给其'
+                ? '忠勇：点击一名本回合未因此获得牌的角色，将此牌与抵消牌一并交出其'
                 : '忠勇：点击一名其他角色，然后选择交给其的牌'}
         </span>
         {zy.zhoucang_zhongyong_allCards && (

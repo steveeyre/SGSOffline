@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0fec279afa7bc5bdb7b157186fcb351ce2b094416ec9e8231d2fb7e34a067e4c",
+  "sourceHash": "29b0b3cfef95c079ac13032a62e9984893dadc80945ac7e111702c3c35fabf38",
   "group": {
     "id": "mizhu",
     "name": "糜竺",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "84fbfbe65ca21057312db912a0248e5888b492eed5a0941afe98a645dec6c525",
+      "sourceHash": "6335470df461339d657224307124564daf431cb9b6e1e387cc3eb8182e6fc3b0",
       "general": {
         "id": "mizhu",
         "name": "糜竺",
@@ -109,9 +109,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 12,
             "aiRefs": 1,
             "checkRefs": 5,
             "registered": false,
@@ -122,10 +122,14 @@
               },
               {
                 "file": "src/engine/game-actions/game-start.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
               {
@@ -406,9 +410,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 12,
             "aiRefs": 1,
             "checkRefs": 5,
             "registered": false,
@@ -419,10 +423,14 @@
               },
               {
                 "file": "src/engine/game-actions/game-start.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
               {

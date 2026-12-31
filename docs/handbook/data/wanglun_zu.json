@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1b35747f3f96d5fe2aba436c05e3df9adc197c51d57958820a79ccc44ca9cd8d",
+  "sourceHash": "4d8340aa68d95d5b542c4b00a885b992d4e3a770409282abeb2b13360e0e3c34",
   "group": {
     "id": "wanglun_zu",
     "name": "族王沦",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c7a136d4ed40e3bf5dd3f7afe8f6b25fc290b4a3a880c390f008ea308be14ea5",
+      "sourceHash": "e0af0322d92aec84e3c8e39d6000727b422ccf1eb253c6dd314e176bd8a509ae",
       "general": {
         "id": "wanglun_zu",
         "name": "族王沦",
@@ -45,9 +45,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 5,
             "checkRefs": 4,
             "registered": true,
@@ -58,7 +58,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "aiFiles": [
@@ -342,9 +342,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 5,
             "checkRefs": 4,
             "registered": true,
@@ -355,7 +355,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "aiFiles": [

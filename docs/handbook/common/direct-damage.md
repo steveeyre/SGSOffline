@@ -3,7 +3,7 @@ schema: 3
 id: direct-damage
 title: 直伤
 status: auto-draft
-sourceHash: 18628b13d71496867e5821d714f6736aef163d70590b12bf04b9cd160312a001
+sourceHash: 8ec031a827750b21c7609b3449bdf80b881dd91f24f3f201fbc3420320b7beae
 ---
 
 # 通用操作逻辑：直伤
@@ -117,6 +117,7 @@ sourceHash: 18628b13d71496867e5821d714f6736aef163d70590b12bf04b9cd160312a001
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [界华雄（huaxiong_jie）](../generals/huaxiong_jie.md)
 - [胡烈（hulie）](../generals/hulie.md)
@@ -202,6 +203,7 @@ sourceHash: 18628b13d71496867e5821d714f6736aef163d70590b12bf04b9cd160312a001
 - [阮瑀（ruanyu）](../generals/ruanyu.md)
 - [审配（shenpei）](../generals/shenpei.md)
 - [数张梁（shu_zhangliang）](../generals/shu_zhangliang.md)
+- [司马徽（sima_hui）](../generals/sima_hui.md)
 - [司马朗（simalang）](../generals/simalang.md)
 - [司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)
 - [闪司马懿（simayi_shan）](../generals/simayi_shan.md)
@@ -217,6 +219,7 @@ sourceHash: 18628b13d71496867e5821d714f6736aef163d70590b12bf04b9cd160312a001
 - [孙翊（sunyi）](../generals/sunyi.md)
 - [蹋顿（tadun）](../generals/tadun.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
+- [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)

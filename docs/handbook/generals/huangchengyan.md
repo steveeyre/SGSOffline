@@ -3,7 +3,7 @@ schema: 3
 id: huangchengyan
 name: 黄承彦
 status: auto-draft
-sourceHash: 34d0ded4db40ef6adcb4c823d05fe5c938d74754b1436eb3d8a3f3207d5a0a63
+sourceHash: aff09ee9ad5b4202e9ee5352088a74418409a5e8421f49a29d643b96b8030cbb
 guideCovers: ["定位与运行逻辑","使用时机·解阵","发动时机·解阵","使用时机·择才","卖血安全线·隐世"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","使用时机·解阵","发动时机·解�
 - 审校优先级：14（长文本技能：解阵）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`34d0ded4db40`
+- 本文件源哈希：`aff09ee9ad5b`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["定位与运行逻辑","使用时机·解阵","发动时机·解�
 
 - 黄承彦（huangchengyan） · `huangchengyan_jiezhen`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色将其所有技能替换为“八阵”（锁定技、限定技、主公技除外），你的下个回合开始时或当其发动【八卦阵】进行判定后，其失去“八阵”并获得原技能，然后你获得其区域里的一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-70.ts`×3、`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-70.ts`×3、`checks/engine/_checks-brawl-state.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 择才（huangchengyan_zecai）

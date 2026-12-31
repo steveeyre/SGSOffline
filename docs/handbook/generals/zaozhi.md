@@ -3,7 +3,7 @@ schema: 3
 id: zaozhi
 name: 枣祗
 status: auto-draft
-sourceHash: b46133ef6ba0c17177eb5739a2bd461dc31631b741ef7f243b641ec20f813cfc
+sourceHash: a33cc4f88d04bfb0d073c9c14c2d6a37d7abfba3c195affe683d97f5ff5b405d
 ---
 
 # 枣祗（zaozhi）
@@ -16,7 +16,7 @@ sourceHash: b46133ef6ba0c17177eb5739a2bd461dc31631b741ef7f243b641ec20f813cfc
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b46133ef6ba0`
+- 本文件源哈希：`a33cc4f88d04`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -35,7 +35,7 @@ sourceHash: b46133ef6ba0c17177eb5739a2bd461dc31631b741ef7f243b641ec20f813cfc
 
 - 枣祗（zaozhi） · `zaozhi_jisu`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，若如下做后X未增加，你以将牌置于武将牌上的方式使用牌并摸牌至X张。（X为点数大于手牌数的武将牌上牌数）
-  - 引用：实现 1 处（`src/engine/game-actions/zaozhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zaozhi-skills.ts`×1）；AI 2 处（`src/engine/ai-locked-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

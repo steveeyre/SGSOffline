@@ -3,7 +3,7 @@ schema: 3
 id: sunshangxiang_xing
 name: 星孙尚香
 status: auto-draft
-sourceHash: a770b4b81d887e4da5e4b3dc66cc3e116de7419eda3256ab30cb3fc1b3a8b348
+sourceHash: e65722168e613648cd75f95ab6375707c7a6e799a128e396d6a5375346e52704
 ---
 
 # 星孙尚香（sunshangxiang_xing）
@@ -16,7 +16,7 @@ sourceHash: a770b4b81d887e4da5e4b3dc66cc3e116de7419eda3256ab30cb3fc1b3a8b348
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a770b4b81d88`
+- 本文件源哈希：`e65722168e61`
 
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`
@@ -36,14 +36,14 @@ sourceHash: a770b4b81d887e4da5e4b3dc66cc3e116de7419eda3256ab30cb3fc1b3a8b348
 
 - 星孙尚香（sunshangxiang_xing） · `sunshangxiang_xing_guiji`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合限一次，出牌阶段，你可以与一名手牌数小于你的男性角色交换手牌，然后其下个出牌阶段结束时，你可以与其交换手牌。
-  - 引用：实现 1 处（`src/engine/game-actions/zhangfei-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zhangfei-sp.ts`×2、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zhangfei-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zhangfei-sp.ts`×2、`checks/repo/_selectors-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 骄豪（sunshangxiang_xing_jiaohao）
 
 - 星孙尚香（sunshangxiang_xing） · `sunshangxiang_xing_jiaohao`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：其他角色出牌阶段限一次，其可以将手牌中的一张装备牌置于你的装备区中；准备阶段，你获得X张【影】（X为你空置的装备栏数的一半且向上取整）。
-  - 引用：实现 1 处（`src/engine/game-actions/zhangfei-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/skill-x-builtins.ts`×1、`src/engine/game-actions/zhangfei-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

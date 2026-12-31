@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8e0b4d08bf6246bf252e64855530a31a84aeb00b635aecadfce7c4be1d983771",
+  "sourceHash": "b7f78dfaf55793f482c66d05efe8b42a871b9e4ebe918bf8ecea7753b27d26de",
   "group": {
     "id": "luoxian",
     "name": "罗宪",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8352fd5d4cca1f148d3eeb0f85d2a9ead96659eaf776cafe06502d0f29b0154d",
+      "sourceHash": "324572208528b84f120325ddcaa0caf51f784c1676022deadff42410eda58857",
       "general": {
         "id": "luoxian",
         "name": "罗宪",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -78,11 +78,11 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-78.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-spec-optional-14.ts",
@@ -95,7 +95,7 @@
       "generalRefs": {
         "implRefs": 11,
         "aiRefs": 0,
-        "checkRefs": 5,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-core.ts",
@@ -142,7 +142,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-2.ts",
-            "count": 2
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-spec-optional-14.ts",
@@ -221,7 +221,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -250,11 +250,11 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-78.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-spec-optional-14.ts",

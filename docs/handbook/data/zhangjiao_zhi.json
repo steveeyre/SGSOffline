@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "eb33f8646826280fbca5de4c533e6e056aaeec1e32a847abe16ab001477fb077",
+  "sourceHash": "e36bdb4001a5a5ceed4b7597ae76c6f665f9d49ba0ea4260d6dbe31f301c1d41",
   "group": {
     "id": "zhangjiao_zhi",
     "name": "志张角",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d9436f58cd0c2a4f3249b8e9aae214f0e8e622ff02e66f0b4b22cb160766d285",
+      "sourceHash": "87a483a91951c176bc31793b8054a033f1a0f67eb6e94d021a5c42484dfc9c6d",
       "general": {
         "id": "zhangjiao_zhi",
         "name": "志张角",
@@ -109,9 +109,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 8,
             "aiRefs": 6,
             "checkRefs": 9,
             "registered": true,
@@ -119,6 +119,10 @@
               {
                 "file": "src/engine/game-actions/zhangjiao-zhi-skills.ts",
                 "count": 5
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-target-pick.ts",
@@ -362,9 +366,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 8,
             "aiRefs": 6,
             "checkRefs": 9,
             "registered": true,
@@ -372,6 +376,10 @@
               {
                 "file": "src/engine/game-actions/zhangjiao-zhi-skills.ts",
                 "count": 5
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-target-pick.ts",

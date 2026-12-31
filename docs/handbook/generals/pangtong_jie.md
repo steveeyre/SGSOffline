@@ -3,7 +3,7 @@ schema: 3
 id: pangtong_jie
 name: 界庞统
 status: auto-draft
-sourceHash: 0cd3d466adf1177e02cb7d9be8c7f1fc3f707c105ba5384d9800a5c59cc72857
+sourceHash: 902ebdbc0ceb5c2562fb2596b622009dd14401689e029dc90cb9793bb2e316cc
 guideCovers: ["使用时机·连环","使用时机·涅槃","补牌分配·涅槃"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·连环","使用时机·涅槃","补牌分配·涅�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`0cd3d466adf1`
+- 本文件源哈希：`902ebdbc0ceb`
 - 同族其他技能组（技能组不同，不合并）：[SP庞统（pangtong_sp）](../generals/pangtong_sp.md)、[神庞统（pangtong_shen）](../generals/pangtong_shen.md)、[谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 
 - 体力/性别/势力：3 / male / shu
@@ -32,7 +32,7 @@ guideCovers: ["使用时机·连环","使用时机·涅槃","补牌分配·涅�
 
 - 界庞统（pangtong_jie） · `pangtong_jie_lianhuan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你可以将一张手牌当【铁索连环】使用或重铸。每回合限一次，一名角色首次对连环状态的目标使用牌时，你可以为此牌增加任意名处于连环状态的目标。
-  - 引用：实现 9 处（`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/general-meta.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-1b.ts`×2、`checks/engine/_checks-spec-optional-25.ts`×2、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 18 处（`src/engine/game-actions/card-play-tail.ts`×8、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/game-actions/skill-use.ts`×2 等 8 个文件）；AI 7 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/local-ai.ts`×2）；检查 7 处（`checks/engine/_checks-skills-1b.ts`×2、`checks/engine/_checks-spec-optional-25.ts`×2、`checks/engine/_variant-text-data.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 涅槃（pangtong_niepan）

@@ -32,8 +32,8 @@
  * - 开济的「令其弃置你的一张手牌」：由被选角色走弃牌区域协议选一张手牌（手牌背面随机、不展示牌面）。
  * - 切议观看的牌按牌堆实际顺序记录颜色/类别（不下移、不公开）；「将一张牌置于牌堆顶」按展示的牌留在牌堆顶。
  * - 谏直的判定逐张直接执行（不走鬼才/缓释介入）；「分配」按分给你自己结算。
- * - 间难的「失去所有间难牌或最后手牌」简化为：该阶段的间难进入待触发态后，
- *   首次出现任意角色手牌为空或间难牌全部离开杨彪手牌时触发一次。
+ * - 间难的「失去所有间难牌或最后手牌」：记录杨彪摸牌后仍非空的角色集合，之后任一角色从非空变为空手
+ *   （阶段开始就空手的不算）或全部间难牌离开杨彪手牌时触发一次。
  * - 义叱采用引擎真实拼点流程（pindianStart，skillId=yangbiao_zu_yichi），拼点赢在 pindian 结算分支回调。
  */
 import {
@@ -622,6 +622,7 @@ export function maybeYangciJiandzhiEnd(state: GameState, general: GeneralInstanc
 
 const JIANNAN = 'yangbiao_zu_jiannan'
 const YICHI = 'yangbiao_zu_yichi'
+const ASK_YICHI_TARGET = 'yangbiao_zu_yichi_target'
 const ASK_JIANNAN_START = 'yangbiao_zu_jiannan_start'
 const ASK_JIANNAN_TRIGGER = 'yangbiao_zu_jiannan_trigger'
 const ASK_JIANNAN_TARGET = 'yangbiao_zu_jiannan_target'
@@ -660,6 +661,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JIANNAN_START, ((
     general.jiannanCardIds = drawn.map(c => c.id)
     general.jiannanCountTurn = (general.jiannanCountTurn ?? 0) + 1
     general.jiannanActivePhaseKey = currentPhaseKey(state)
+    general.jiannanNonEmptyIndices = state.generals
+        .map((g, i) => (g.alive && g.hand.length > 0 ? i : -1)).filter(i => i >= 0)
     addLog(state, `【${getGeneralName(general)}】【间难】摸${drawn.length}张牌（记为“间难”牌）`)
 }) as ResponseHandler)
 
@@ -770,7 +773,15 @@ export function maybeYangbiaoJiannanCheck(state: GameState): void {
         const key = owner.jiannanActivePhaseKey
         if (!key || key.endsWith('|done')) continue
         if (key !== currentPhaseKey(state)) continue
-        const emptyHand = state.generals.some(g => g.alive && g.hand.length === 0)
+        // 「失去最后的手牌」必须是本阶段从有手牌变成空手牌：只认之前非空、现在为空的角色，
+        // 阶段开始就空手的角色不算；若角色后来从空手摸到牌，则把他重新纳入观察。
+        const prevNonEmpty = owner.jiannanNonEmptyIndices ?? []
+        const emptyHand = prevNonEmpty.some(i => {
+            const g = state.generals[i]
+            return !!g?.alive && g.hand.length === 0
+        })
+        owner.jiannanNonEmptyIndices = state.generals
+            .map((g, i) => (g.alive && g.hand.length > 0 ? i : -1)).filter(i => i >= 0)
         const jnIds = owner.jiannanCardIds ?? []
         const lostAll = jnIds.length > 0 && jnIds.every(id => !owner.hand.some(c => c.id === id))
         if (!emptyHand && !lostAll) continue
@@ -827,12 +838,44 @@ export function maybeYangbiaoYichiEnd(state: GameState, general: GeneralInstance
     general.jiannanActivePhaseKey = undefined
     general.jiannanCardIds = []
     if (general.hand.length === 0) return
-    const foe = state.generals.find(g => g.alive && g !== general && g.hand.length > 0)
-    if (!foe) return
-    // 未发动间难也可拼点（X=0 时拼赢也无后续选项）
-    if (!pindianStart(state, general, foe, YICHI, '义叱', { yangbiaoYichiX: Math.min(x, 4) })) return
-    addLog(state, `【${getGeneralName(general)}】【义叱】与【${getGeneralName(foe)}】拼点`)
+    const cands = state.generals
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g }) => g.alive && g !== general && g.hand.length > 0)
+        .map(({ idx }) => idx)
+    if (cands.length === 0) return
+    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === ASK_YICHI_TARGET
+        && p.targetGeneralIndex === indexOfGeneral(state, general))) return
+    // 可以拼点 = 先确认是否发动并选择拼点对象；取消不扣手牌、不发起拼点
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: ASK_YICHI_TARGET,
+            skillName: '义叱',
+            description: '结束阶段：可与一名有手牌的其他角色拼点，赢则令其执行间难前 X 个选项',
+            candidateIndices: cands,
+            yangbiao_zu_yichi_x: Math.min(x, 4),
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】结束阶段可发动【义叱】`)
 }
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_YICHI_TARGET, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    const tIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
+    if (tIdx === undefined) {
+        addLog(state, `【${getGeneralName(general)}】【义叱】放弃发动`)
+        return
+    }
+    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    if (!cands.includes(tIdx)) return
+    const foe = state.generals[tIdx]
+    if (!foe?.alive || general.hand.length === 0 || foe.hand.length === 0) return
+    const x = Number(ctx.yangbiao_zu_yichi_x ?? 0)
+    if (!pindianStart(state, general, foe, YICHI, '义叱', { yangbiaoYichiX: x })) return
+    addLog(state, `【${getGeneralName(general)}】【义叱】与【${getGeneralName(foe)}】拼点`)
+}) as ResponseHandler)
 
 /** 拼点结算后：义叱赢 → 没赢的角色依次执行「间难」前 X 个选项 */
 export function applyYangbiaoYichiWin(state: GameState, winner: GeneralInstance, loser: GeneralInstance, x: number): void {

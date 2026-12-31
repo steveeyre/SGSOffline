@@ -3,7 +3,7 @@ schema: 3
 id: control-disrupt
 title: 控制与拆牌
 status: auto-draft
-sourceHash: c811989b4f7ea32083af6ee3d0367feb25a5e7cf37b304cc2f92d0d60573249b
+sourceHash: 6f2e4e347b9c5465bcc50e58a5422f6f6c0823e22e2fc83bd4a3d511656400f6
 ---
 
 # 通用操作逻辑：控制与拆牌
@@ -129,6 +129,7 @@ sourceHash: c811989b4f7ea32083af6ee3d0367feb25a5e7cf37b304cc2f92d0d60573249b
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [势桓阶（huanjie_shi）](../generals/huanjie_shi.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 - [胡烈（hulie）](../generals/hulie.md)
@@ -222,6 +223,7 @@ sourceHash: c811989b4f7ea32083af6ee3d0367feb25a5e7cf37b304cc2f92d0d60573249b
 - [孙峻（sunjun）](../generals/sunjun.md)
 - [界孙亮（sunliang_jie）](../generals/sunliang_jie.md)
 - [界孙鲁班（sunluban_jie）](../generals/sunluban_jie.md)
+- [SP孙鲁班（sunluban_sp）](../generals/sunluban_sp.md)
 - [孙鲁育（sunluyu）](../generals/sunluyu.md)
 - [SP孙鲁育（sunluyu_sp）](../generals/sunluyu_sp.md)
 - [孙乾 / 界孙乾（sunqian）](../generals/sunqian&sunqian_jie.md)
@@ -231,6 +233,7 @@ sourceHash: c811989b4f7ea32083af6ee3d0367feb25a5e7cf37b304cc2f92d0d60573249b
 - [星孙尚香（sunshangxiang_xing）](../generals/sunshangxiang_xing.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
+- [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王必（wangbi）](../generals/wangbi.md)
@@ -257,6 +260,7 @@ sourceHash: c811989b4f7ea32083af6ee3d0367feb25a5e7cf37b304cc2f92d0d60573249b
 - [界吴国太（wuguotai_jie）](../generals/wuguotai_jie.md)
 - [吴匡（wukuang）](../generals/wukuang.md)
 - [族吴苋（wuxian_zu）](../generals/wuxian_zu.md)
+- [夏侯尚（xiahou_shang）](../generals/xiahou_shang.md)
 - [夏侯霸（xiahouba）](../generals/xiahouba.md)
 - [夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
 - [谋夏侯惇（xiahoudun_mou）](../generals/xiahoudun_mou.md)

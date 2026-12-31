@@ -27,6 +27,10 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
     const isMe = who?.faction === myFaction
     const whoName = isMe ? '你' : (GENERAL_NAMES[who?.generalId ?? ''] ?? '对方')
     const ctx = pendingCtx(pendingResponse)
+    const selectParts = [
+        ctx?.targetSelectOnActivate || Object.keys((ctx?.optionTargetCandidates as Record<string, unknown> | undefined) ?? {}).length > 0 ? '目标' : '',
+        ctx?.cardSelectOnActivate || Object.keys((ctx?.optionCardCounts as Record<string, unknown> | undefined) ?? {}).length > 0 ? '牌' : '',
+    ].filter(Boolean)
     const descMap: Record<string, string> = {
         [ResponseType.PEACH_SAVE_ASK]: `濒死！等待${whoName}出【桃】救援`,
         [ResponseType.DODGE]: `等待${whoName}出【闪】`,
@@ -38,7 +42,9 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
             ? `${whoName}：${ctx?.description ?? '选择一项'}`
             : jianmiePromptOwner
                 ? `【${jianmiePromptOwner}】发动技能【翦灭】`
-                : `${whoName}：是否发动【${ctx?.skillName ?? '技能'}】`,
+                : selectParts.length > 0
+                    ? `${whoName}：请选择${selectParts.join('和')}后发动【${ctx?.skillName ?? '技能'}】`
+                    : `${whoName}：是否发动【${ctx?.skillName ?? '技能'}】`,
         [ResponseType.SKILL_FANJIAN_SUIT]: `等待${whoName}猜花色（反间）`,
         [ResponseType.SKILL_GANGLIE_CHOICE]: `等待${whoName}选择（刚烈）`,
         [ResponseType.SKILL_GANGLIE_TARGET]: `等待${whoName}选择刚烈的判定对象`,

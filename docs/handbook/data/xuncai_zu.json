@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f776bd49c3bcb28bf7ad8747e5700d67aeafd70a5e99f02390784c7d0ca49329",
+  "sourceHash": "0322b4dfed63270b8bb35ad3176b7d71a396611457f26b4bc7bd8e678b52bd01",
   "group": {
     "id": "xuncai_zu",
     "name": "族荀采",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1bae184fcdb3a106a4f06310c513393f76573ae2faf9d17c185735aeb746993f",
+      "sourceHash": "d59497bd4eab36dd3a7596b08f1cce4ac20aea1561eb098963e2ef7ca574aa80",
       "general": {
         "id": "xuncai_zu",
         "name": "族荀采",
@@ -45,9 +45,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 6,
             "checkRefs": 18,
             "registered": true,
@@ -58,7 +58,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/base.ts",
@@ -429,9 +429,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 6,
             "checkRefs": 18,
             "registered": true,
@@ -442,7 +442,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/base.ts",

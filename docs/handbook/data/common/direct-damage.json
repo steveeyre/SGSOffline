@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "18628b13d71496867e5821d714f6736aef163d70590b12bf04b9cd160312a001",
+  "sourceHash": "8ec031a827750b21c7609b3449bdf80b881dd91f24f3f201fbc3420320b7beae",
   "id": "direct-damage",
   "title": "直伤",
   "summary": "技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。",
@@ -458,6 +458,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huanjie",
       "name": "桓阶",
       "file": "huanjie"
@@ -883,6 +888,11 @@
       "file": "shu_zhangliang"
     },
     {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
+    },
+    {
       "id": "simalang",
       "name": "司马朗",
       "file": "simalang"
@@ -956,6 +966,11 @@
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "tianchou",
@@ -1802,6 +1817,7 @@
     "huangzhong_shan",
     "huangzhong_xing",
     "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huaxiong_jie",
     "hulie",
@@ -1887,6 +1903,7 @@
     "ruanyu",
     "shenpei",
     "shu_zhangliang",
+    "sima_hui",
     "simalang",
     "simayi",
     "simayi_shan",
@@ -1902,6 +1919,7 @@
     "sunyi",
     "tadun",
     "taishici_sp",
+    "tang_zhou",
     "tianchou",
     "tianfeng",
     "tianfeng_shi",

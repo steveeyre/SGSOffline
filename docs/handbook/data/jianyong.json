@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "79cc7798e4213aca2f8aae8edb138a7e87c147a92bb96e02e499152887794da1",
+  "sourceHash": "5de0baac14cff845014281b1850200bdf891564f8d8dc1d27e963d6721f48689",
   "group": {
     "id": "jianyong",
     "name": "界简雍",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d0bdc0c526e6ce2244f2a89a8ed33177dcdb1055c712f344292dd50f3dd53d4d",
+      "sourceHash": "ab520591130b4934eee88330d2505a3b584ace93d764bba3003ccc6d9245df41",
       "general": {
         "id": "jianyong",
         "name": "界简雍",
@@ -115,16 +115,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/pindian.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "aiFiles": [
@@ -140,7 +140,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 9,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -163,6 +163,10 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-47.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-87.ts",
             "count": 1
           },
           {
@@ -340,16 +344,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/pindian.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "aiFiles": [

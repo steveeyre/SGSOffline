@@ -3,7 +3,7 @@ schema: 3
 id: liuba
 name: 刘巴
 status: auto-draft
-sourceHash: 9f2d75304e958a228ec0e3fcaba7098747badf86ce73deccd0edb0ee5983b4c9
+sourceHash: 5e4bc828b0925681472bb557e0ed7e344a423c53acffa7571ea738fd28c5402b
 guideCovers: ["判定与控顶·铸币","代价取舍·铸币"]
 ---
 
@@ -14,10 +14,10 @@ guideCovers: ["判定与控顶·铸币","代价取舍·铸币"]
 - 技能组：刘巴（liuba）
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
-- 审校优先级：7（无检查引用：铸币）
+- 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`9f2d75304e95`
+- 本文件源哈希：`5e4bc828b092`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -39,7 +39,7 @@ guideCovers: ["判定与控顶·铸币","代价取舍·铸币"]
 
 - 刘巴（liuba） · `liuba_zhubi`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当♦牌因弃置而进入弃牌堆后，你可从牌堆或弃牌堆将一张【无中生有】置于牌堆顶。
-  - 引用：实现 1 处（`src/engine/game-actions/weizi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/weizi-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai-strategy-ag.ts`×2、`checks/engine/_checks-skills-3.ts`×1、`checks/engine/_checks-weizi.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

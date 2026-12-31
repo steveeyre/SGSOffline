@@ -3,7 +3,7 @@ schema: 3
 id: zuoci_jie
 name: 界左慈
 status: auto-draft
-sourceHash: 59a3e52f90328b016670ead98a3dd4122ffb9c3125dc5d44e54d587ac7e213db
+sourceHash: ed7f74d68b849e6db17adcb0901fd8ad0338a06994fae01f9ccaa7e51877da12
 ---
 
 # 界左慈（zuoci_jie）
@@ -16,7 +16,7 @@ sourceHash: 59a3e52f90328b016670ead98a3dd4122ffb9c3125dc5d44e54d587ac7e213db
 - 审校优先级：11（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`59a3e52f9032`
+- 本文件源哈希：`ed7f74d68b84`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -43,7 +43,7 @@ sourceHash: 59a3e52f90328b016670ead98a3dd4122ffb9c3125dc5d44e54d587ac7e213db
 
 - 界左慈（zuoci_jie） · `zuoci_jie_xinsheng`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：当你获得“役魂”指定花色的牌后，你从三个随机未登场的武将牌中选择其中一个武将牌上的一个技能获得之（以此法获得的技能仅能发动一次，发动后你失去此技能），若是本回合首次发动“新生”，你回复1点体力。
-  - 引用：实现 4 处（`src/engine/game-actions/zhugeliang-sp-skills.ts`×4）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/zhugeliang-sp-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-78.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

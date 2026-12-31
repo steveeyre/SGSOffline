@@ -162,6 +162,9 @@ console.log('[张昌蒲：严教 / 省身；司马朗：兴化描述]')
     zcp.hand = []
     zcp.hp = 3
     dealDamage(s, attacker, zcp, 1)
+    const ssAsk = findPending(s, 'zhangchangpu_shenshen_confirm')
+    check('省身：受到伤害后弹出可选择发动的确认窗口', !!ssAsk, s.pendingResponseQueue.length)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('省身：受到伤害后摸牌并加亮牌数',
         zcp.hand.length === 2 && zcp.zhangchangpuYanjiaoBonus === 2,
         { hand: zcp.hand.length, bonus: zcp.zhangchangpuYanjiaoBonus, hp: zcp.hp })
@@ -188,9 +191,31 @@ console.log('[张昌蒲：严教 / 省身；司马朗：兴化描述]')
     ally.hp = 1
     zcp.hp = 3
     dealDamage(s, attacker, zcp, 1)
+    check('省身：非全场最少时也先询问是否发动', !!findPending(s, 'zhangchangpu_shenshen_confirm'), s.pendingResponseQueue.length)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('省身：非全场最少时只摸一张且下次严教+1',
         zcp.hand.length === 3 && zcp.zhangchangpuYanjiaoBonus === 1,
         { hand: zcp.hand.length, bonus: zcp.zhangchangpuYanjiaoBonus, hp: zcp.hp, allyHp: ally.hp })
+}
+
+// 省身选择不发动：不摸牌、不累计严教加牌数
+{
+    const s = build(['zhangchangpu', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'machao'], 2806)
+    const zcp = s.generals[3]
+    const attacker = s.generals[0]
+    s.turnSerial = 36
+    s.deck = [card('ss4', BasicCardName.DODGE, CardSuit.CLUB, 5)]
+    for (const g of s.generals) {
+        if (g !== zcp) g.hand = [card(`ss3-h-${g.generalId}-${g.playerId}`, BasicCardName.DODGE, CardSuit.SPADE, 6)]
+    }
+    zcp.hand = []
+    zcp.hp = 3
+    dealDamage(s, attacker, zcp, 1)
+    check('省身：不发动时也要弹出确认窗口', !!findPending(s, 'zhangchangpu_shenshen_confirm'), s.pendingResponseQueue.length)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('省身：选择不发动则不摸牌也不加严教牌数',
+        zcp.hand.length === 0 && (zcp.zhangchangpuYanjiaoBonus ?? 0) === 0,
+        { hand: zcp.hand.length, bonus: zcp.zhangchangpuYanjiaoBonus })
 }
 
 // ── AI 分牌辅助 ──

@@ -3,7 +3,7 @@ schema: 3
 id: sunjian
 name: 孙坚 / 界孙坚
 status: auto-draft
-sourceHash: e10a6eeef7fc0273699498d12bac0c7b522c5db8f5a42ec2ed2b103fe81de13d
+sourceHash: 77c4848d8ce99f4578a464de74e9f145c5185d8845fe2b31ad66707ca45550f1
 guideCovers: ["形态差异","发动时机·英魂","补牌分配·英魂","补牌分配·破虏","卖血安全线·武烈","使用时机·武烈"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机·英魂","补牌分配·英魂","补�
 - 审校优先级：15（主公技模式差异；变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`e10a6eeef7fc`
+- 本文件源哈希：`77c4848d8ce9`
 - 同族其他技能组（技能组不同，不合并）：[闪孙坚（sunjian_shan）](../generals/sunjian_shan.md)
 
 ### 成员一览
@@ -45,7 +45,7 @@ guideCovers: ["形态差异","发动时机·英魂","补牌分配·英魂","补�
 - 孙坚（sunjian）、界孙坚（sunjian_jie） · `sunjian_yinghun`（主动技（active）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，若你已受伤，可令一名其他角色：摸X张牌然后弃一张牌；或摸一张牌然后弃X张牌（X为你已损失的体力值）。
   - 权威描述：准备阶段，你可令一名其他角色：摸X张牌然后弃一张牌；或摸一张牌然后弃X张牌（X为你已损失的体力值）。
-  - 引用：实现 4 处（`src/engine/turn-start-phase.ts`×2、`src/engine/hand-tendency.ts`×1、`src/modes/FightTheLandlord/landlord-draft.ts`×1）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-skills-1.ts`×5、`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-brawl-state.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 6 处（`src/engine/turn-start-phase.ts`×3、`src/engine/game-actions/skill-x-builtins.ts`×1、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-skills-1.ts`×5、`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-brawl-state.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 破虏（sunjian_polu）

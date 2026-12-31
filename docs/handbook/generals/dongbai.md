@@ -3,7 +3,7 @@ schema: 3
 id: dongbai
 name: 董白
 status: auto-draft
-sourceHash: 6f2979ba4f2a23d398170f01788a2f1962a5267c59736d01c0b65d8a261a8bc5
+sourceHash: 6ae263b704ccce76cee393c5b3d42fe130f4fd4d8e5fc48a07320243066bb5dc
 guideCovers: ["给牌目标·连诛","发动时机·连诛","代价取舍·黠慧"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·连诛","发动时机·连诛","代价取舍·黠�
 - 审校优先级：15（长文本技能：连诛；无检查引用：黠慧；长文本技能：黠慧）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`6f2979ba4f2a`
+- 本文件源哈希：`6ae263b704cc`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
@@ -32,7 +32,7 @@ guideCovers: ["给牌目标·连诛","发动时机·连诛","代价取舍·黠�
 
 - 董白（dongbai） · `dongbai_lianzhu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以展示并交给一名其他角色一张黑色牌，其选择一项：1.你摸两张牌；2.弃置两张牌。然后若其：1.未横置，你可对本回合未成为过本技能目标的一名角色重复此流程；2.选择与本回合上个选择不同，横置其。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/generals-shared.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-ai-legality.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-generals-shared.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/generals-shared.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-ai-legality.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-generals-shared.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 黠慧（dongbai_xiahui）

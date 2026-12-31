@@ -806,7 +806,11 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     foe.hand = [card('yc-b', BasicCardName.DODGE, CardSuit.HEART, 2)]
     s.pendingResponseQueue = []
     maybeYangbiaoYichiEnd(s, yb)
-    check('义叱：结束阶段可发起拼点（X 取本回合间难次数）',
+    const ycAsk = findPending(s, 'yangbiao_zu_yichi_target')
+    check('义叱：结束阶段先给出人工确认/选目标窗口，不自动发起拼点',
+        !!ycAsk && !s.pindian, { queue: queue(s), pindian: s.pindian })
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    check('义叱：选择目标后发起拼点（X 取本回合间难次数）',
         s.pindian?.skillId === 'yangbiao_zu_yichi' && s.pindian?.extra?.yangbiaoYichiX === 2, s.pindian)
     s.pindian = undefined
     s.pendingResponseQueue = []
@@ -1044,4 +1048,48 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
         { yang: zz.chengwangYang, queue: queue(s) })
 }
 
+// 间难：「失去最后的手牌」必须是阶段内从有手牌变成空手牌；阶段开始就空手的不触发
+{
+    const s = build(['yangbiao_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 652)
+    const yb = s.generals[3]
+    const emptySeat = s.generals[0]
+    s.turnSerial = 652
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.pendingResponseQueue = []
+    for (const g of s.generals) g.hand = []
+    s.deck = [
+        card('jn2-a', BasicCardName.ATTACK, CardSuit.HEART, 2),
+        card('jn2-b', BasicCardName.DODGE, CardSuit.SPADE, 3),
+    ]
+    maybeYangbiaoJiannanStart(s, yb)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    s.pendingResponseQueue = []
+    maybeYangbiaoJiannanCheck(s)
+    check('间难：阶段开始就空手的角色不算失去最后手牌',
+        !findPending(s, 'yangbiao_zu_jiannan_trigger'), queue(s))
+    // 空手角色摸到牌后重新纳入观察，再失去最后一张才算事件
+    emptySeat.hand = [card('jn2-x', BasicCardName.DODGE, CardSuit.CLUB, 4)]
+    maybeYangbiaoJiannanCheck(s)
+    emptySeat.hand = []
+    maybeYangbiaoJiannanCheck(s)
+    check('间难：先摸到牌再失去最后手牌后触发询问',
+        !!findPending(s, 'yangbiao_zu_jiannan_trigger'), queue(s))
+}
+// 义叱：取消选目标不发起拼点、不消耗手牌
+{
+    const s = build(['yangbiao_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 643)
+    const yb = s.generals[3]
+    const foe = s.generals[0]
+    s.turnSerial = 643
+    yb.jiannanCountTurn = 2
+    yb.hand = [card('yc-c', BasicCardName.ATTACK, CardSuit.SPADE, 12)]
+    foe.hand = [card('yc-d', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.pendingResponseQueue = []
+    s.pindian = undefined
+    maybeYangbiaoYichiEnd(s, yb)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('义叱：取消选目标不发起拼点且保留手牌',
+        !s.pindian && yb.hand.length === 1 && !findPending(s, 'yangbiao_zu_yichi_target'), { pindian: s.pindian, queue: queue(s) })
+}
 finishChecks('乱斗池机制断言：回合阶段与轮次触发')

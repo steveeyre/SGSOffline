@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "040f7bbda888d525f5f288ec9cb9b0e0e0f511e5c313dfa7a5acf63cc3f9c15b",
+  "sourceHash": "39b5a62cab20658409afd25f438cae3d6bef2339acf7d473890d6d15ca50394c",
   "group": {
     "id": "ruanyu",
     "name": "阮瑀",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6af97c52cfbe2d4af8cb1da859775018636d90c2656abb8d5df5bc6cdee757f4",
+      "sourceHash": "0414630284d3819fbca238e13d9b399db119c2ed385632c88936edef114c021e",
       "general": {
         "id": "ruanyu",
         "name": "阮瑀",
@@ -93,7 +93,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 18,
+            "checkRefs": 21,
             "registered": false,
             "implFiles": [
               {
@@ -126,7 +126,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-ruanyu.ts",
-                "count": 10
+                "count": 13
               },
               {
                 "file": "checks/engine/_checks-skills-31.ts",
@@ -365,7 +365,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 18,
+            "checkRefs": 21,
             "registered": false,
             "implFiles": [
               {
@@ -398,7 +398,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-ruanyu.ts",
-                "count": 10
+                "count": 13
               },
               {
                 "file": "checks/engine/_checks-skills-31.ts",

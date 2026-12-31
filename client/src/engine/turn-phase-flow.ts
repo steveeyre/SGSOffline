@@ -33,8 +33,10 @@ import { maybeWangjunTalang } from './game-actions/zhangni-skills'
 import { maybeLiujinQixinOnDraw } from './game-actions/liujinliupei-skills'
 import { resolveChengfanDrawPhase } from './game-actions/sunquan-zhi-skills'
 import { cangxinDrawCount } from './game-actions/buzhi-skills'
+import { resolveSkillX } from './game-actions/skill-x'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { maybePianchongPhaseEnd } from './pianchong'
+import { maybeSunlubanSpDangfaPhaseEnd } from './game-actions/sunluban-sp-skills'
 import { duduanAtBoundary, duduanContinue } from './turn-duduan'
 import { kingdomCount } from './game-actions/base'
 import { yuxiDrawBonus } from './game-actions/treasures'
@@ -42,6 +44,7 @@ import { maybeTansheng } from './game-actions/yujin-sp-skills'
 import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 import { maybeWangrongDrawPhase } from './game-actions/wangrong-skills'
 import { noteQianlongGain } from './game-actions/caomao-sp-skills'
+import { pangyuGanyiActive, resolvePangyuGanyiNeighborDraws } from './game-actions/pangyu-xiahoushang-skills'
 
 export interface TurnPhaseFlowDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -89,6 +92,20 @@ export function finishJudgePhaseAndContinue(
     // 逐日（谋姜维）：判定阶段结束时手牌数变化则拼点
     maybeZhuri(state, general)
 
+    // 党伐（SP孙鲁班）：判定阶段结束时
+    if (state.pendingResponseQueue.length === 0
+        && maybeSunlubanSpDangfaPhaseEnd(state, 'judge', { skipAction, skipDraw })) return
+
+    finishJudgePhaseAfterDangfa(state, general, skipAction, skipDraw)
+}
+
+/** 判定阶段处理完党伐询问后的收尾：独断计划判定 → 摸牌阶段 */
+export function finishJudgePhaseAfterDangfa(
+    state: GameState,
+    general: GeneralInstance,
+    skipAction: boolean,
+    skipDraw: boolean,
+): void {
     // 独断（谋鲁肃）：判定阶段结束，按本回合的阶段计划决定下一步走哪个阶段
     const duduanPlan = general.duduanPlan
     if (duduanPlan) {
@@ -356,7 +373,7 @@ export function runDrawPhase(
 
             const drawn = drawForTurn(state, general, drawCount)
             general.hand.push(...drawn)
-            addLog(state, `【${name}】摸了 ${drawn.length} 张牌${drawCount > 2 ? '（英姿+1）' : ''}`)
+            addLog(state, `【${name}】摸了 ${drawn.length} 张牌${drawCount > 2 && !pangyuGanyiActive(state) ? '（英姿+1）' : ''}`)
             noteQianlongGain(state, general, drawn)
             maybeHongyuan(state, general, drawn.length)
         }
@@ -436,6 +453,18 @@ export function finishDrawPhaseTail(
     runPhaseEndHooks(state)
     // 溃诛（界孙亮）：摸牌阶段结束时
     if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
+    // 党伐（SP孙鲁班）：摸牌阶段结束时
+    if (state.pendingResponseQueue.length === 0
+        && maybeSunlubanSpDangfaPhaseEnd(state, 'draw', { skipAction })) return
+    finishDrawPhaseAfterDangfa(state, general, skipAction)
+}
+
+/** 摸牌阶段处理完党伐询问后的收尾：进入出牌阶段或按跳过规则进弃牌 */
+export function finishDrawPhaseAfterDangfa(
+    state: GameState,
+    general: GeneralInstance,
+    skipAction: boolean,
+): void {
     // 独断（谋鲁肃）：摸牌阶段结束，按阶段计划决定下一步
     if (duduanAtBoundary(state, general, 'action')) return
     if (!skipAction) {
@@ -489,7 +518,8 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
     }
     // 止啼①（神张辽）：摸牌阶段多摸 X 张牌（X为场上被废除的装备栏数）
     if (hasSkillById(general, 'zhangliao_shen_zhiti')) {
-        const abolished = state.generals.reduce((n, g) => n + (g.alive ? ((g.abolishedSlots ?? []) as unknown[]).length : 0), 0)
+        const abolished = resolveSkillX(state, general, 'zhangliao_shen_zhiti', 'x',
+            state.generals.reduce((n, g) => n + (g.alive ? ((g.abolishedSlots ?? []) as unknown[]).length : 0), 0))
         count += abolished
     }
     // 绮胄②（势贺齐）：摸牌阶段额外摸两张牌且标记为“应机”牌
@@ -499,6 +529,8 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
     if (general.huaibingCount !== undefined) count = Math.max(0, general.huaibingCount)
     // 藏心①（陆郁生）：摸牌阶段改为摸牌堆底三张中的红桃数
     if (hasSkillById(general, 'luyusheng_cangxin')) count = cangxinDrawCount(state, general)
+    // 感义（庞淯）：所有角色摸牌阶段改为摸一张牌（覆盖前面的加值/改为），摸后上家与下家各摸一张
+    if (pangyuGanyiActive(state)) count = 1
     if (!hasSkillById(general, 'xuyou_cunmu') || state.deck.length === 0) {
         const drawn = drawCards(state, count)
         if (heqiQizhouExtra > 0) {
@@ -508,6 +540,7 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
         noteDeckDraws(state, drawn.slice(0, 2), { base: true })
         // 契心②（刘衿刘佩）：一次性摸两张牌后可使用一张基本牌
         maybeLiujinQixinOnDraw(state, general, drawn.length)
+        resolvePangyuGanyiNeighborDraws(state, general)
         return drawn
     }
     const drawn: Card[] = []
@@ -521,6 +554,7 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
     noteDeckDraws(state, drawn)
     noteDeckDraws(state, drawn.slice(0, 2), { base: true })
     maybeLiujinQixinOnDraw(state, general, drawn.length)
+    resolvePangyuGanyiNeighborDraws(state, general)
     return drawn
 }
 

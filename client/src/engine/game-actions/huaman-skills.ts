@@ -23,6 +23,7 @@ import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { resolveSkillX } from './skill-x'
 import {
     clearEquipSlot, discardCardsOf, drinkVirtualWine, hasSkill,
 } from './base'
@@ -170,7 +171,7 @@ export function findFangzongBlock(
 export function maybeFangzongEndPhase(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, FANGZONG)) return
     if (!fangzongActive(general, state.turnSerial)) return
-    const x = state.generals.filter((g) => g.alive).length
+    const x = resolveSkillX(state, general, FANGZONG, 'x', state.generals.filter((g) => g.alive).length)
     const need = x - general.hand.length
     if (need <= 0) return
     const drawn = drawForGeneral(state, general, need)

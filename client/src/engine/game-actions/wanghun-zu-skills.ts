@@ -48,11 +48,22 @@ function startFuxun(state: GameState, general: GeneralInstance): { error: string
     addLog(state, `【${getGeneralName(general)}】发动【抚循】`)
 }
 
-/** 抚循：手牌数与目标相同，且目标手牌本阶段仅因此法变化过（用阶段开始快照近似）。
+/** 抚循：手牌数与目标相同，且目标手牌本阶段仅因此法变化过（优先按阶段开始手牌 id 集合差判定）。
  * 注意：不要求发动者自己的手牌相对阶段开始恰好变化 1 张——发动者可以先挂装备/用牌调整手牌数再发动，
  * 原文只限制「其（目标）手牌数与你相同且本阶段仅以此法变化过」。 */
 function fuxunOnlyChangedByThis(owner: GeneralInstance, target: GeneralInstance, mode: 'gain' | 'give'): boolean {
     if (target.hand.length !== owner.hand.length) return false
+    // 有阶段开始的手牌 id 快照时按集合差判断：即使目标先使用/弃置再被补牌、最终张数碰巧相同，
+    // 也能识别出「本阶段不仅因此法变化过」。只走这一法时：gain = 少一张原牌，give = 多一张新牌。
+    const startIds = target.phaseStartHandIds
+    if (Array.isArray(startIds)) {
+        const now = new Set(target.hand.map(c => c.id))
+        const was = new Set(startIds)
+        if (mode === 'gain') {
+            return now.size === was.size - 1 && [...now].every(id => was.has(id))
+        }
+        return now.size === was.size + 1 && [...was].every(id => now.has(id))
+    }
     const targetDelta = target.hand.length - (target.phaseStartHandCount ?? target.hand.length)
     const expected = mode === 'gain' ? 1 : -1
     return targetDelta === -expected

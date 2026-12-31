@@ -47,15 +47,17 @@ const files = walk(ENGINE_ROOT).map((f) => ({ rel: f.slice(ENGINE_ROOT.length + 
 
 const asked = new Map<string, string>()
 for (const { rel, text } of files) {
-    for (const m of text.matchAll(/askSkill\(\s*[^,]+,\s*[^,]+,\s*'([a-z0-9_]+)'/g)) {
+    // X 变量登记（registerSkillXVariable({ skillId: 'x' })）不是玩家询问；先剥掉避免误判为断链
+    const scanText = text.replace(/registerSkillXVariable\(\{[\s\S]*?\}\)/g, '')
+    for (const m of scanText.matchAll(/askSkill\(\s*[^,]+,\s*[^,]+,\s*'([a-z0-9_]+)'/g)) {
         if (!asked.has(m[1])) asked.set(m[1], rel)
     }
-    for (const m of text.matchAll(/askChooseTarget\(\s*[^,]+,\s*[^,]+,\s*'([a-z0-9_]+)'/g)) {
+    for (const m of scanText.matchAll(/askChooseTarget\(\s*[^,]+,\s*[^,]+,\s*'([a-z0-9_]+)'/g)) {
         if (!asked.has(m[1])) asked.set(m[1], rel)
     }
     // 手写 `pendingResponseQueue.push({ context: { skillId: 'x' } })` 不走 askSkill，
     // 绝围（F-441）就是这种形态：只收 askSkill 会漏掉它。内部子步骤标记会在基线里带上 note。
-    for (const m of text.matchAll(/skillId:\s*'([a-z0-9_]+)'/g)) {
+    for (const m of scanText.matchAll(/skillId:\s*'([a-z0-9_]+)'/g)) {
         if (!asked.has(m[1])) asked.set(m[1], rel)
     }
 }

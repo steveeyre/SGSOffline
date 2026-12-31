@@ -3,7 +3,7 @@ schema: 3
 id: zhangbu
 name: 张布
 status: auto-draft
-sourceHash: 9f9763b60266922c4a98775b4d422cba64dfc17440c8bbc9fdac66747f233a9b
+sourceHash: e59641e533676ed239c5d8c1b7366b2be5f8f9ebbdfb63151b3f839f8f4725b2
 guideCovers: ["代价取舍·惩凶","补牌分配·妄专"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·惩凶","补牌分配·妄专"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`9f9763b60266`
+- 本文件源哈希：`e59641e53367`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["代价取舍·惩凶","补牌分配·妄专"]
 
 - 张布（zhangbu） · `zhangbu_chengxiong`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用锦囊牌仅指定其他角色为目标后，你可以选择一名牌数大于等于X的角色（X为你此阶段内使用的牌数），然后你可以弃置其一张牌，若此牌颜色与你使用的锦囊牌颜色相同，你对其造成1点伤害。
-  - 引用：实现 6 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-active-skills.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-active-skills.ts`×1 等 7 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 妄专（zhangbu_wangzhuan）

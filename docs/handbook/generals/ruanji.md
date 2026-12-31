@@ -3,7 +3,7 @@ schema: 3
 id: ruanji
 name: 阮籍
 status: auto-draft
-sourceHash: 9b1e02d1e0f9db4b7ea96cbd418d658ffa18c6e37d4fd832c62d7be0768d5b7f
+sourceHash: 4cc307e5773e51b79f2cbb6267afd1ec4b339b8c10639f89cd8af8cdde634887
 ---
 
 # 阮籍（ruanji）
@@ -16,7 +16,7 @@ sourceHash: 9b1e02d1e0f9db4b7ea96cbd418d658ffa18c6e37d4fd832c62d7be0768d5b7f
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`9b1e02d1e0f9`
+- 本文件源哈希：`4cc307e5773e`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -42,7 +42,7 @@ sourceHash: 9b1e02d1e0f9db4b7ea96cbd418d658ffa18c6e37d4fd832c62d7be0768d5b7f
 
 - 阮籍（ruanji） · `ruanji_yonghuai`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：你仅成为过一张牌的目标的回合结束时，你可以视为使用一张与该牌牌名字数和为 5 的基本牌或普通锦囊牌；若你不处于【酒】状态，以此法使用的牌仅对一个目标生效。
-  - 引用：实现 2 处（`src/engine/game-actions/ruanji-skills.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-ruanji.ts`×7）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/ruanji-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-ruanji.ts`×7、`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

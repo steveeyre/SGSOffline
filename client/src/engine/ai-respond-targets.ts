@@ -98,6 +98,62 @@ export function respondChooseTarget(
 ): void {
     const skillId = ctx.skillId as string
     const candidates = (ctx.candidateIndices as number[]) ?? []
+    // 荐才（司马徽）：火计优先给自己，连环优先给另一名友方，避免同时持有两者导致隐士②失效
+    if (skillId === 'sima_hui_jiancai') {
+        const jcStage = Number(ctx.sima_hui_jiancai_stage ?? 1)
+        const jcAlive = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+        if (jcAlive.length === 0) return
+        const jcScore = ({ i, g }: { i: number; g: NonNullable<typeof jcAlive[number]['g']> }) => {
+            const friend = isEnemy(state, g, playerId) ? 0 : 100
+            const self = i === targetIndex ? 50 : 0
+            const richer = g.hand.length * 2
+            const pref = jcStage === 1
+                ? self + 20
+                : (i === targetIndex ? -40 : self)
+            return friend + pref + richer + g.hp
+        }
+        const pick = [...jcAlive].sort((a, b) => jcScore(b) - jcScore(a) || a.i - b.i)[0]
+        payload.targetIndex = pick.i
+        payload.targetIndices = [pick.i]
+        return
+    }
+    // 泄机（唐周）第 1 项：优先选择有暗置手牌的敌方角色，其次任意有暗置手牌的候选
+    if (skillId === 'tangzhou_xieji_reveal') {
+        const txAlive = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+        if (txAlive.length === 0) return
+        const txScore = ({ i, g }: { i: number; g: NonNullable<typeof txAlive[number]['g']> }) => {
+            const rev = new Set(g.revealedCardIds ?? [])
+            const hidden = g.hand.filter(c => !rev.has(c.id)).length
+            return (isEnemy(state, g, playerId) ? 100 : 0) + hidden * 5 + g.hand.length - i * 0.01
+        }
+        const pick = [...txAlive].sort((a, b) => txScore(b) - txScore(a) || a.i - b.i)[0]
+        payload.targetIndex = pick.i
+        payload.targetIndices = [pick.i]
+        return
+    }
+    // 党伐（SP孙鲁班）：从候选里优先挑敌方、牌更多的角色；候选已按剩余手牌和筛过可行解
+    if (skillId === 'sunluban_sp_dangfa_pick') {
+        const ranked = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+            .map(({ i, g }) => ({
+                i, g,
+                enemy: isEnemy(state, g, playerId) ? 1 : 0,
+                cards: g.hand.length
+                    + Object.values(g.equip ?? {}).filter(Boolean).length
+                    + (g.judgeZone?.length ?? 0),
+            }))
+            .sort((a, b) => b.enemy - a.enemy || b.cards - a.cards || a.i - b.i)
+        const pick = ranked[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }
     if (handleReferenceVariantTarget(state, playerId, ctx, targetIndex, candidates, payload)) return
     // 遁世（管宁）：视为使用【杀】的目标由管宁本人选——只打敌人并优先残血，无敌人则放弃
     if (skillId === 'guanning_dunshi_slash_target') {
@@ -110,6 +166,31 @@ export function respondChooseTarget(
         } else {
             payload.action = 'decline'
         }
+        return
+    }
+    // 缮垣（张特）：转化【顺手牵羊】只对敌人，优先牌最多的目标
+    if (skillId === 'zhangte_shanyuan') {
+        const zsPick = candidates.map(i => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId))
+            .sort((a, b) => (b.g!.hand.length + Object.values(b.g!.equip ?? {}).filter(Boolean).length)
+                - (a.g!.hand.length + Object.values(a.g!.equip ?? {}).filter(Boolean).length) || a.i - b.i)[0]
+            ?? candidates.map(i => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)[0]
+        if (zsPick) {
+            payload.targetIndex = zsPick.i
+            payload.targetIndices = [zsPick.i]
+        }
+        return
+    }
+    // 益烈（傅肜）：所有手牌当一张多目标【杀】；目标只选敌人，优先残血、其次手牌少（难闪）
+    if (skillId === 'furong_yilie') {
+        const fyMax = Math.max(1, Number(ctx.maxPicks ?? 1))
+        const fyPicks = candidates
+            .map((idx) => ({ idx, g: state.generals[idx] }))
+            .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId))
+            .sort((a, b) => a.g!.hp - b.g!.hp || a.g!.hand.length - b.g!.hand.length || a.idx - b.idx)
+            .slice(0, fyMax)
+            .map(({ idx }) => idx)
+        if (fyPicks.length > 0) payload.targetIndices = fyPicks
         return
     }
     // 破虏（孙坚 / 界孙坚）：给任意名己方角色各摸牌，只选己方（含主公自己）
@@ -384,12 +465,37 @@ export function respondChooseTarget(
         }
         return
     }
-    // 横槊（曹操 / 界曹操）：优先对敌方魏势力角色出杀
+    // 旋风（凌统 / 界凌统）：优先拆敌人关键武器 / 防具与手牌；只挑手里还有牌的目标，
+    // 空手敌人不碰；敌方都无牌时才兜底落到有牌队友。
+    if (skillId === 'lingtong_xuanfeng') {
+        const xfPool = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const xfCardCount = (g: GeneralInstance) => g.hand.length + equippedCards(g).length * 2
+        const xfFoes = xfPool.filter(({ g }) => isEnemy(state, g!, playerId) && xfCardCount(g) > 0)
+            .sort((a, b) => xfCardCount(b.g!) - xfCardCount(a.g!) || a.i - b.i)
+        const xfAllies = xfPool.filter(({ g }) => !isEnemy(state, g!, playerId) && xfCardCount(g) > 0)
+            .sort((a, b) => xfCardCount(b.g!) - xfCardCount(a.g!) || a.i - b.i)
+        const xfPick = xfFoes[0] ?? xfAllies[0]
+        if (xfPick) {
+            payload.targetIndex = xfPick.i
+            payload.targetIndices = [xfPick.i]
+        } else {
+            payload.action = 'decline'
+        }
+        return
+    }
+    // 横槊（曹操 / 界曹操）：优先对敌方魏势力角色出杀；无敌方魏将时，卖血队友（奸雄 / 遗计 /
+    // 反馈 / 刚烈 等受伤后拿牌或反伤者）优先于普通队友。
     if (skillId === 'caocao_hengshuo_target') {
         const pool = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const hengshuoSellBlood = (g: GeneralInstance): boolean => [
+            'caocao_jianxiong', 'guojia_yiji', 'simayi_fankui', 'xiahoudun_ganglie',
+        ].some((sid) => knowsSkill(g, sid))
         const foes = pool.filter(({ g }) => isEnemy(state, g!, playerId))
-        const pick = (foes.length > 0 ? foes : pool)
-            .sort((a, b) => a.g.hp - b.g.hp || a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
+            .sort((a, b) => a.g!.hp - b.g!.hp || a.g!.hand.length - b.g!.hand.length || a.i - b.i)
+        const allies = pool.filter(({ g }) => !isEnemy(state, g!, playerId))
+            .sort((a, b) => Number(hengshuoSellBlood(b.g!)) - Number(hengshuoSellBlood(a.g!))
+                || a.g!.hp - b.g!.hp || a.i - b.i)
+        const pick = foes[0] ?? allies[0]
         if (pick) {
             payload.targetIndex = pick.i
             payload.targetIndices = [pick.i]
@@ -708,6 +814,56 @@ export function respondChooseTarget(
         else payload.action = 'decline'
         return
     }
+    // 授符（张宝）：放置“箓”优先选择敌方，优先牌多/威胁大的敌人；无敌人时选代价最小的队友
+    if (skillId === 'zhangbao_shoufu') {
+        const sfRank = candidates
+            .map(i => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+            .sort((a, b) => (isEnemy(state, b.g!, playerId) ? 1 : 0) - (isEnemy(state, a.g!, playerId) ? 1 : 0)
+                || (b.g!.hand.length + Object.values(b.g!.equip ?? {}).filter(Boolean).length)
+                - (a.g!.hand.length + Object.values(a.g!.equip ?? {}).filter(Boolean).length)
+                || a.g!.hp - b.g!.hp || a.i - b.i)
+        const sfPick = sfRank[0]
+        if (sfPick) {
+            payload.targetIndex = sfPick.i
+            payload.targetIndices = [sfPick.i]
+        }
+        return
+    }
+    // 穆穆（孙鲁育）：获得防具挑敌方的防具；弃置装备挑敌方装备价值最高者
+    if (skillId === 'sunluyu_mumu') {
+        const mmMode = String((ctx as Record<string, unknown>).sunluyu_mumu_mode ?? '')
+        const mmRank = candidates
+            .map(i => ({ i, g: state.generals[i] }))
+            .filter(({ i, g }) => !!g?.alive && i !== targetIndex
+                && (mmMode === 'gainArmor'
+                    ? !!g.equip?.[EquipSlot.ARMOR]
+                    : Object.values(g.equip ?? {}).some(Boolean)))
+            .map(({ i, g }) => ({
+                i, g,
+                enemy: isEnemy(state, g!, playerId) ? 1 : 0,
+                val: mmMode === 'gainArmor'
+                    ? equipCardValue(g!.equip![EquipSlot.ARMOR]!)
+                    : Object.values(g!.equip ?? {}).filter(Boolean).reduce((m, c) => Math.max(m, equipCardValue(c!)), 0),
+            }))
+            .sort((a, b) => b.enemy - a.enemy || b.val - a.val || a.i - b.i)
+        const mmPick = mmRank[0]
+        if (mmPick) {
+            payload.targetIndex = mmPick.i
+            payload.targetIndices = [mmPick.i]
+        }
+        return
+    }
+    // 舌耕（徐母）：严教目标选择己方队友，优先手牌最少者（同严教）
+    if (skillId === 'xumu_shegeng_target') {
+        const sgPool = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && !isEnemy(state, g!, playerId))
+            .sort((a, b) => (a.g!.hand.length - b.g!.hand.length) || (a.i - b.i))
+        if (sgPool[0]) payload.targetIndices = [sgPool[0].i]
+        else payload.action = 'decline'
+        return
+    }
     // 嚣獚（徐母）：挑衅目标挑「手牌 − 体力」差额最大的敌人——差额越大，他被逼弃牌/出杀的代价越高。
     if (skillId === 'xumu_xiaohuang_target') {
         const xhPool = candidates
@@ -716,6 +872,72 @@ export function respondChooseTarget(
             .sort((a, b) => ((b.g!.hand.length - b.g!.hp) - (a.g!.hand.length - a.g!.hp)) || (a.i - b.i))
         if (xhPool[0]) payload.targetIndices = [xhPool[0].i]
         else payload.action = 'decline'
+        return
+    }
+    // 卸尾（管亥）：视为使用【杀】——选攻击范围内血量最低的敌人，避免超出距离被引擎拒绝
+    if (skillId === 'guanhai_xiewan_target') {
+        const xwSelf = state.generals[targetIndex]
+        const xwRank = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && !!xwSelf
+                && getAttackRange(xwSelf, g!, state.generals).inRange)
+            .sort((a, b) => (isEnemy(state, b.g!, playerId) ? 1 : 0) - (isEnemy(state, a.g!, playerId) ? 1 : 0)
+                || a.g!.hp - b.g!.hp || a.g!.hand.length - b.g!.hand.length || a.i - b.i)
+        if (xwRank[0]) payload.targetIndex = xwRank[0].i
+        return
+    }
+    // 诱阙（管亥）：优先选手牌最多的敌人——若拼赢，他没赢时弃置点数大于拼点牌的手牌损失最大
+    if (skillId === 'guanhai_youque_target') {
+        const yqRank = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g!.hand.length > 0)
+            .sort((a, b) => (isEnemy(state, b.g!, playerId) ? 1 : 0) - (isEnemy(state, a.g!, playerId) ? 1 : 0)
+                || b.g!.hand.length - a.g!.hand.length || a.g!.hp - b.g!.hp || a.i - b.i)
+        if (yqRank[0]) payload.targetIndex = yqRank[0].i
+        return
+    }
+    // 伏间（曹婴）：观看手牌无代价，尽量看敌方手牌最多者（信息价值最高）
+    if (skillId === 'caoying_fujian_target') {
+        const fjRank = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+            .sort((a, b) => (isEnemy(state, b.g!, playerId) ? 1 : 0) - (isEnemy(state, a.g!, playerId) ? 1 : 0)
+                || b.g!.hand.length - a.g!.hand.length || a.i - b.i)
+        if (fjRank[0]) payload.targetIndex = fjRank[0].i
+        return
+    }
+
+    // 踏浪（王濬）：与手牌比自己多 1 张的角色交换。取对方手牌总价值最高者（敌方再加权，
+    // 等于把烂牌塞给敌人、换走好牌；无好牌可选时再按座位顺序）。
+    if (skillId === 'wangjun_talang_target') {
+        const tlRank = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+            .map(({ i, g }) => ({
+                i, g,
+                val: (isEnemy(state, g!, playerId) ? 40 : 0)
+                    + g!.hand.reduce((sum, c) => sum + keepValue(c, g), 0),
+            }))
+            .sort((a, b) => b.val - a.val || a.i - b.i)
+        if (tlRank[0]) payload.targetIndex = tlRank[0].i
+        return
+    }
+    // 乘流（王濬）：优先与手牌最少的队友交换（把溢出手牌转给最缺牌的队友）；
+    // 若只剩敌人可选，则挑手牌总价值最高者换走其好牌。
+    if (skillId === 'wangjun_chengliu_target') {
+        const clRank = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+            .map(({ i, g }) => ({
+                i, g,
+                enemy: isEnemy(state, g!, playerId) ? 1 : 0,
+                hand: g!.hand.length,
+                val: g!.hand.reduce((sum, c) => sum + keepValue(c, g), 0),
+            }))
+            .sort((a, b) => a.enemy - b.enemy
+                || (a.enemy === 0 ? a.hand - b.hand : b.val - a.val)
+                || a.i - b.i)
+        if (clRank[0]) payload.targetIndex = clRank[0].i
         return
     }
     // 攒和（费诗）：三次交换后补的那张【杀】——必须打在攻击范围内，否则用牌阶段判「距离太远」整条被拒
@@ -786,6 +1008,17 @@ export function respondChooseTarget(
             .filter(({ g }) => !!g?.alive && isEnemy(state, g!, playerId))
             .sort((a, b) => (a.g!.hp - b.g!.hp) || (a.i - b.i))
         if (hmPool[0]) payload.targetIndices = [hmPool[0].i]
+        else payload.action = 'decline'
+        return
+    }
+    if (skillId === 'zhongyao_sp_huomo_trick_target') {
+        const hmPool = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+        const hmFoes = hmPool.filter(({ g }) => isEnemy(state, g!, playerId))
+            .sort((a, b) => (a.g!.hp - b.g!.hp) || (a.i - b.i))
+        const hmPick = hmFoes[0] ?? hmPool[0]
+        if (hmPick) payload.targetIndices = [hmPick.i]
         else payload.action = 'decline'
         return
     }
@@ -982,7 +1215,7 @@ export function respondChooseTarget(
         else payload.action = 'decline'
         return
     }
-    if (skillId === 'huangzu_duanyang_target') {
+    if (skillId === 'huangzu_shi_duanyang_target') {
         // 断鞅：本阶段结束时用记下的【杀】；只选敌人（不误伤队友），
         // 优先残血可斩杀、其次手牌少（更可能命中）的目标。
         const dyPool = candidates.map((i) => ({ i, g: state.generals[i] }))
@@ -4301,7 +4534,314 @@ if (skillId === 'huangchengyan_zecai_target' || skillId === 'pangdegong_heqia_ta
         } else payload.action = 'decline'
         return
     }
-    if (skillId === 'yangci_zu_jiandzhi_give') {
+    if (skillId === 'sunliang_jie_kuizhu_draw') {
+        // 溃诛摸牌：给己方手牌最少的角色（含自己）补牌
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && !isEnemy(state, g, playerId))
+        const pick = pool.sort((a, b) => a.g.hand.length - b.g.hand.length || Number(b.g === state.generals[targetIndex]) - Number(a.g === state.generals[targetIndex]) || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }
+    if (skillId === 'sunliang_jie_kuizhu_damage') {
+        // 溃诛伤害：只打敌方，优先残血；没有敌方就放弃剩余次数（「至多」）
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId))
+        const pick = pool.sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else payload.action = 'decline'
+        return
+    }    if (skillId === 'yangzhi_wanyi_target') {
+        // 婉嫕：展示手牌给队友共享，优先手牌最少的己方（最缺牌用），不给敌方
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g !== state.generals[targetIndex] && !isEnemy(state, g, playerId))
+        const pick = pool.sort((a, b) => a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }
+    if (skillId === 'yangzhi_wanyi_draw') {
+        // 婉嫕摸牌：令手牌少于自己的己方角色摸一张，优先手牌最少的队友
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && !isEnemy(state, g, playerId))
+        const pick = pool.sort((a, b) => a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'luxun_lianying_fire') {
+        // 连营【火攻】：只选有手牌的敌方，优先手牌多的（更易凑同花色且收益更高）
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g.hand.length > 0 && isEnemy(state, g, playerId))
+        const pick = pool.sort((a, b) => b.g.hand.length - a.g.hand.length || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'liuling_xiaoye_target') {
+        // 啸野：虚拟【杀】/单体锦囊优先选敌方，优先残血
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g !== state.generals[targetIndex])
+        const foes = pool.filter(({ g }) => isEnemy(state, g, playerId))
+        const pick = (foes.length > 0 ? foes : pool)
+            .sort((a, b) => (a.g.hp - b.g.hp) || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'fuqian_pojiang_target') {
+        // 破降：牌交给己方队友，优先手牌最少的（最缺牌），无队友才退回其他候选
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g !== state.generals[targetIndex])
+        const allies = pool.filter(({ g }) => !isEnemy(state, g, playerId))
+        const pick = (allies.length > 0 ? allies : pool)
+            .sort((a, b) => a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'jiangwei_shen_pingxiang') {
+        // 平襄：视为使用至多九张火【杀】，全选攻击范围内的敌方
+        const maxPicks = Number((ctx as any).maxPicks ?? 9)
+        const foes = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId))
+            .map(({ i }) => i)
+        if (foes.length > 0) payload.targetIndices = foes.slice(0, Math.max(1, maxPicks))
+        return
+    }    if (skillId === 'liuhong_yujue') {
+        // 鬻爵：选有手牌的敌方，优先手牌最多者，逼其交牌
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g.hand.length > 0)
+        const foes = pool.filter(({ g }) => isEnemy(state, g, playerId))
+        const pick = (foes.length > 0 ? foes : pool)
+            .sort((a, b) => b.g.hand.length - a.g.hand.length || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'ruanji_yonghuai_target') {
+        // 咏怀目标：桃园/五谷选自己，其余选敌方残血
+        const cname = String((ctx as any).ruanji_yonghuai_cardName ?? '')
+        const selfSeat = targetIndex
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+        let pick
+        if (cname === '桃园结义' || cname === '五谷丰登') {
+            pick = pool.find(({ i }) => i === selfSeat)
+                ?? pool.filter(({ g }) => !isEnemy(state, g, playerId)).sort((a, b) => (a.g.hp / a.g.maxHp) - (b.g.hp / b.g.maxHp))[0]
+                ?? pool[0]
+        } else {
+            const foes = pool.filter(({ g }) => isEnemy(state, g, playerId))
+            pick = (foes.length > 0 ? foes : pool).sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0]
+        }
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'zhugeliang_sp_bingqu_target') {
+    // 并驱：优先选手牌最多的敌人（对方会用半数手牌转化），无敌人时选手牌最多的队友
+    const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+    const pick = cands
+        .map(i => ({ i, g: state.generals[i] }))
+        .filter(x => x.g?.alive)
+        .sort((a, b) => {
+            const ea = isEnemy(state, a.g, playerId) ? 1 : 0
+            const eb = isEnemy(state, b.g, playerId) ? 1 : 0
+            if (ea !== eb) return eb - ea
+            return b.g.hand.length - a.g.hand.length || a.i - b.i
+        })[0]
+    if (pick) payload.targetIndex = pick.i
+    return
+}
+if (skillId === 'zhugeliang_sp_bingqu_use') {
+    // 并驱：伤害/控制类锦囊指向敌人，补牌/回复类锦囊指向己方
+    const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+    const tr = String(ctx.zhugeliang_sp_bingqu_trick ?? '')
+    const friendly = ['draw_two', 'peach_garden', 'harvest'].includes(tr)
+    const pick = cands
+        .map(i => ({ i, g: state.generals[i] }))
+        .filter(x => x.g?.alive)
+        .sort((a, b) => {
+            const ea = isEnemy(state, a.g, playerId) ? 1 : 0
+            const eb = isEnemy(state, b.g, playerId) ? 1 : 0
+            if (friendly) {
+                if (ea !== eb) return ea - eb
+                return a.g.hand.length - b.g.hand.length || a.i - b.i
+            }
+            if (ea !== eb) return eb - ea
+            return a.g.hp - b.g.hp || b.g.hand.length - a.g.hand.length || a.i - b.i
+        })[0]
+    if (pick) payload.targetIndex = pick.i
+    return
+}if (skillId === 'huangquan_mou_qiaodui') {
+    // 巧对：交牌对象优先队友（触发推诚回流），选手牌较多者
+    const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+    const pick = cands
+        .map(i => ({ i, g: state.generals[i] }))
+        .filter(x => x.g?.alive)
+        .sort((a, b) => {
+            const ea = isEnemy(state, a.g, playerId) ? 1 : 0
+            const eb = isEnemy(state, b.g, playerId) ? 1 : 0
+            if (ea !== eb) return ea - eb
+            return b.g.hand.length - a.g.hand.length || a.i - b.i
+        })[0]
+    if (pick) payload.targetIndex = pick.i
+    return
+}if (skillId === 'huangzu_jinggong_target') {
+    // 精弓：无距离限制的【杀】，伤害 = min(3, 与目标距离)；优先敌方，能斩杀者优先、其次高伤害低血
+    const hzSelf = state.generals[targetIndex]
+    const hzPick = candidates
+        .map(i => ({ i, g: state.generals[i] }))
+        .filter(x => x.g?.alive && x.g !== hzSelf)
+        .map(x => {
+            const dist = hzSelf ? getAttackRange(hzSelf, x.g, state.generals).distance : 1
+            const dmg = Math.min(3, Math.max(1, dist))
+            const enemy = isEnemy(state, x.g, playerId) ? 1 : 0
+            const lethal = enemy && dmg >= x.g.hp ? 1 : 0
+            return { ...x, score: enemy * 1000 + lethal * 400 + dmg * 30 - x.g.hp * 8 }
+        })
+        .sort((a, b) => b.score - a.score || a.i - b.i)[0]
+    if (hzPick) {
+        payload.targetIndex = hzPick.i
+        payload.targetIndices = [hzPick.i]
+    }
+    return
+}if (skillId === 'xiahouba_huijia') {
+    // 回驾：无距离/无次数限制【杀】，优先敌方中手牌最少（难闪）者，其次残血
+    const hjPick = candidates
+        .map(i => ({ i, g: state.generals[i] }))
+        .filter(x => !!x.g?.alive)
+        .map(x => ({ ...x, enemy: isEnemy(state, x.g, playerId) ? 1 : 0 }))
+        .sort((a, b) => b.enemy - a.enemy || a.g.hand.length - b.g.hand.length || a.g.hp - b.g.hp || a.i - b.i)[0]
+    if (hjPick) {
+        payload.targetIndex = hjPick.i
+        payload.targetIndices = [hjPick.i]
+    }
+    return
+}if (skillId === 'xiahouba_tuoxin') {
+        // 托心：选敌方中牌最多（手牌+装备）的角色，抽其至少一张牌
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g !== state.generals[targetIndex]
+                && (g.hand.length > 0 || Object.values(g.equip ?? {}).some(Boolean)))
+        const foes = pool.filter(({ g }) => isEnemy(state, g, playerId))
+        const pick = [...(foes.length > 0 ? foes : pool)].sort((a, b) =>
+            (b.g.hand.length + Object.values(b.g.equip ?? {}).filter(Boolean).length)
+            - (a.g.hand.length + Object.values(a.g.equip ?? {}).filter(Boolean).length)
+            || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'hanfu_jieying') {
+        // 节应：优先给己方中【杀】/可主动用牌最多的角色（下回合无距离且可多指定目标）
+        const pool = candidates.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g !== state.generals[targetIndex] && !isEnemy(state, g, playerId))
+        const score = (g: any) => g.hand.filter(isSlash).length * 2
+            + g.hand.filter((c: any) => !isDodge(c) && !isPeach(c)).length
+        const pick = pool.sort((a, b) => score(b.g) - score(a.g) || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'yanjun_guanchao') {
+        // 观潮：把「潮汐」拨向有利面——自己当前为阴（下回合要弃2）先翻成阳；
+        // 其次翻敌方潮汐阳为阴（逼其弃2），再次给己方无潮汐者送上阳（摸2）/把己方阴翻阳；
+        // 都不满足才随便给敌方（强制选一名角色）
+        const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+        const cxSelf = state.generals[targetIndex]
+        const pool = cands.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const hasCx = (g: any) => knowsSkill(g, 'yanjun_chaoxi')
+        const isYang = (g: any) => g.yanjunChaoxiYang !== false
+        const pick = pool.find(({ g }) => g === cxSelf && hasCx(g) && !isYang(g))
+            ?? pool.find(({ g }) => g !== cxSelf && isEnemy(state, g, playerId) && hasCx(g) && isYang(g))
+            ?? pool.find(({ g }) => g !== cxSelf && !isEnemy(state, g, playerId) && hasCx(g) && !isYang(g))
+            ?? pool.find(({ g }) => g !== cxSelf && !isEnemy(state, g, playerId) && !hasCx(g))
+            ?? pool.find(({ g }) => isEnemy(state, g, playerId))
+            ?? pool[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        }
+        return
+    }    if (skillId === 'luzhi_lu_kejian') {
+        // 克坚选共同目标：优先敌方（拆敌牌并回收其中的【杀】），不拿队友开刀
+        const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+        const pick = cands.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId))
+            .sort((a, b) => a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else payload.action = 'decline'
+        return
+    }    if (skillId === 'wanniangongzhu_zhenge_choose') {
+        // 枕戈选被加成者：只给己方（没有己方候选才退而求其次），优先带武器或手里【杀】多、加成层数少的队友
+        const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+        const pool = cands.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const mine = pool.filter(({ g }) => !isEnemy(state, g, playerId))
+        const pick = [...(mine.length > 0 ? mine : pool)].sort((a, b) =>
+            Number(!!(b.g.equip as any)?.weapon) - Number(!!(a.g.equip as any)?.weapon)
+            || b.g.hand.filter(isSlash).length - a.g.hand.filter(isSlash).length
+            || (a.g.wannianZhengeRange ?? 0) - (b.g.wannianZhengeRange ?? 0)
+            || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else payload.action = 'decline'
+        return
+    }
+    if (skillId === 'wanniangongzhu_zhenge_slash_target') {
+        // 枕戈追加杀：只杀敌方，优先残血敌人
+        const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+        const pick = cands.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId))
+            .sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else payload.action = 'decline'
+        return
+    }    if (skillId === 'luotong_mou_juce') {
+        // 举策：额外目标优先选敌人（优先残血者），不把额外目标给队友
+        const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+        const pick = cands.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId))
+            .sort((a, b) => a.g.hp - b.g.hp || a.i - b.i)[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else payload.action = 'decline'
+        return
+    }    if (skillId === 'yangbiao_zu_yichi_target') {
+        // 义叱：先确认是否发动并选拼点对象；X=0 时拼赢无后续收益，不拿队友/自己白送拼点牌。
+        // X>0 时选敌方（优先残血敌人以配合间难选项四压血线，其次手牌多的敌人），无敌人则放弃。
+        const x = Number(ctx.yangbiao_zu_yichi_x ?? 0)
+        if (x <= 0) { payload.action = 'decline'; return }
+        const cands = (ctx.candidateIndices as number[] | undefined) ?? candidates
+        const foes = cands.map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && g.hand.length > 0 && isEnemy(state, g, playerId))
+            .sort((a, b) => a.g.hp - b.g.hp || b.g.hand.length - a.g.hand.length || a.i - b.i)
+        const pick = foes[0]
+        if (pick) {
+            payload.targetIndex = pick.i
+            payload.targetIndices = [pick.i]
+        } else payload.action = 'decline'
+        return
+    }    if (skillId === 'yangci_zu_jiandzhi_give') {
         // 谏直：把判定牌交给手牌最少的队友（含自己），缺少牌时优先补队友
         const cands = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
         const mine = cands.filter(({ g }) => !isEnemy(state, g, playerId))

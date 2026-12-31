@@ -1,0 +1,444 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "ea9614708e59b5f8336b6b69ec4ffb9a8d066a5eabb8c500889f4565a30a4269",
+  "group": {
+    "id": "sima_hui",
+    "name": "司马徽",
+    "family": "司马徽",
+    "primaryId": "sima_hui",
+    "memberIds": [
+      "sima_hui"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "1c80edd5b6c0a9d8c9a1f9ab6f1ca128c8096c148cb01759e2edfb8e796041ac",
+      "general": {
+        "id": "sima_hui",
+        "name": "司马徽",
+        "maxHp": 3,
+        "gender": "male",
+        "kingdom": "qun",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "特殊辅助",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "sima_hui_jiancai",
+          "name": "荐才",
+          "description": "游戏开始时，你令一名角色获得技能“火计”（一回合限2次），然后令一名角色获得“连环”（一回合限2次）",
+          "type": "passive",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/sima-hui-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sima-hui.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "sima_hui_yinshi",
+          "name": "隐士",
+          "description": "①当一名角色受到属性伤害时，若其处于连环状态且是此次伤害传导的起点，你可观看牌堆顶的X张牌并分配给任意角色（X为横置的角色数量）；②锁定技，当你受到属性伤害或锦囊牌造成的伤害时，若你未拥有技能“火计”和“连环”，你防止此伤害",
+          "type": "locked",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/sima-hui-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sima-hui.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 11,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sima-hui.ts",
+            "count": 10
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sima_hui_jiancai-trigger",
+          "category": "时机",
+          "text": "触发时机 on_game_start：确认触发条件与是否值得发动，别错过响应窗口。",
+          "skill": "荐才",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sima_hui_yinshi-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "隐士",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sima_hui_yinshi-chain",
+          "category": "联动",
+          "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+          "skill": "隐士",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sima_hui_yinshi-immunity",
+          "category": "边界",
+          "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+          "skill": "隐士",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 8,
+      "reviewReasons": [
+        "长文本技能：隐士"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 特殊辅助」归类是否符合你的操作口径？",
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "sima_hui_jiancai",
+      "name": "荐才",
+      "variants": [
+        {
+          "id": "sima_hui_jiancai",
+          "name": "荐才",
+          "type": "passive",
+          "trigger": "on_game_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "游戏开始时，你令一名角色获得技能“火计”（一回合限2次），然后令一名角色获得“连环”（一回合限2次）"
+          ],
+          "owners": [
+            {
+              "id": "sima_hui",
+              "name": "司马徽"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/sima-hui-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sima-hui.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "sima_hui_yinshi",
+      "name": "隐士",
+      "variants": [
+        {
+          "id": "sima_hui_yinshi",
+          "name": "隐士",
+          "type": "locked",
+          "trigger": "on_damage_received",
+          "commanderOnly": false,
+          "descriptions": [
+            "①当一名角色受到属性伤害时，若其处于连环状态且是此次伤害传导的起点，你可观看牌堆顶的X张牌并分配给任意角色（X为横置的角色数量）；②锁定技，当你受到属性伤害或锦囊牌造成的伤害时，若你未拥有技能“火计”和“连环”，你防止此伤害"
+          ],
+          "owners": [
+            {
+              "id": "sima_hui",
+              "name": "司马徽"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 2,
+            "aiRefs": 1,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/sima-hui-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sima-hui.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马徽"
+      ]
+    },
+    {
+      "id": "sima_hui_jiancai-trigger",
+      "category": "时机",
+      "text": "触发时机 on_game_start：确认触发条件与是否值得发动，别错过响应窗口。",
+      "skill": "荐才",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马徽"
+      ]
+    },
+    {
+      "id": "sima_hui_yinshi-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "隐士",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马徽"
+      ]
+    },
+    {
+      "id": "sima_hui_yinshi-chain",
+      "category": "联动",
+      "text": "横置/铁索与属性伤害联动：先确认敌我链条和传导收益，再决定是否连环。",
+      "skill": "隐士",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马徽"
+      ]
+    },
+    {
+      "id": "sima_hui_yinshi-immunity",
+      "category": "边界",
+      "text": "确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。",
+      "skill": "隐士",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "司马徽"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "定位与运行逻辑",
+      "skill": null,
+      "text": "司马徽 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "给牌目标",
+      "skill": "隐士",
+      "text": "「隐士」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "卖血安全线",
+      "skill": "隐士",
+      "text": "「隐士」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "司马徽 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
+    "「隐士」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「隐士」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "direct-damage",
+    "trick-usage",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "memberIds": [
+        "sima_hui"
+      ]
+    }
+  ],
+  "reviewScore": 8,
+  "reviewReasons": [
+    "长文本技能：隐士"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

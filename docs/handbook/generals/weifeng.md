@@ -3,7 +3,7 @@ schema: 3
 id: weifeng
 name: 魏讽
 status: auto-draft
-sourceHash: 65091a0c1fa5d5e99a87893b7288575c35711c4e8c0a82c5c922e99e3ef1b1bc
+sourceHash: c5f2183372e793935ca928719056b9c4686e75e1870e47a6744c352086aec654
 guideCovers: ["给牌目标·惑众","发动时机·惑众","补牌分配·蛀国"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·惑众","发动时机·惑众","补牌分配·蛀�
 - 审校优先级：8（长文本技能：惑众）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`65091a0c1fa5`
+- 本文件源哈希：`c5f2183372e7`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["给牌目标·惑众","发动时机·惑众","补牌分配·蛀�
 
 - 魏讽（weifeng） · `weifeng_huozhong`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限两次，你可以展示一张手牌并选择攻击范围内任意名其他角色，这些角色依次选择一项：1.获得一名不为其与你的角色一张牌；2.交给你一张牌。全部结算后，手牌数最多的其他角色展示手牌并将所有与你展示牌类型相同的牌置入牌堆顶。
-  - 引用：实现 1 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 蛀国（weifeng_zhuguo）

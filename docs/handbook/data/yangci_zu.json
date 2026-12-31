@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7c48544778aa736e68393e5d1fa0e3817888fc88ed0bbdaa7846b328525a095f",
+  "sourceHash": "46dd49531a6d1695b1aa39685b7a360f4335034702c4671a8e3e5f8d47640073",
   "group": {
     "id": "yangci_zu",
     "name": "族杨赐",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "94f340b3934fac5d4e658ea0d7e857aad2070625828cc5620b3858e95ff57862",
+      "sourceHash": "a68b2743253fc3bae62e0f8208de95fedc646a39b8cb1ff218bcd11b019b079a",
       "general": {
         "id": "yangci_zu",
         "name": "族杨赐",
@@ -121,7 +121,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -136,6 +136,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -416,7 +420,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -431,6 +435,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1

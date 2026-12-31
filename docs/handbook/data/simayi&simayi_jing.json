@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "022220a430cbe2a22736e69489616c6078bfd6eb775469291b726c68eee35fe3",
+  "sourceHash": "765e3cb03faaf9540a355f91c05efdf6f13fa064438c104a68987e5bde6be5b5",
   "group": {
     "id": "simayi",
     "name": "司马懿 / 司马懿-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7808e29851d31a25257cb1993969d013097395aaa67705ae6997807e982d5129",
+      "sourceHash": "0c050e31e0dbbece72a2be9db58f57184a1b657ff78b51fe2b0cbf9f3a9de5b2",
       "general": {
         "id": "simayi",
         "name": "司马懿",
@@ -46,13 +46,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
-            "aiRefs": 6,
-            "checkRefs": 8,
+            "implRefs": 7,
+            "aiRefs": 7,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
@@ -60,10 +64,6 @@
               {
                 "file": "src/engine/game-actions/simayi-skills.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -77,6 +77,10 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
               {
@@ -96,6 +100,10 @@
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-90.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-ai-strategy-i.ts",
@@ -180,7 +188,7 @@
       "generalRefs": {
         "implRefs": 30,
         "aiRefs": 2,
-        "checkRefs": 60,
+        "checkRefs": 65,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
@@ -252,7 +260,7 @@
           },
           {
             "file": "checks/engine/_checks-preselect-four.ts",
-            "count": 1
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-simayi-shan.ts",
@@ -260,6 +268,10 @@
           },
           {
             "file": "checks/engine/_checks-simayi-sp.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-3.ts",
             "count": 1
           },
           {
@@ -276,7 +288,7 @@
           },
           {
             "file": "checks/engine/_checks-zhangni.ts",
-            "count": 5
+            "count": 8
           },
           {
             "file": "checks/engine/_checks-zhongyao-sp.ts",
@@ -285,10 +297,6 @@
           {
             "file": "checks/engine/_position-check.ts",
             "count": 1
-          },
-          {
-            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
-            "count": 3
           }
         ]
       },
@@ -349,7 +357,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "58e63a8548b27ad23c6df9027eba864579081ebe6036dc73f7fcdd957ea999f0",
+      "sourceHash": "3cbdb5fca5ed02dea4cff72b301df056b85397ea31e2bc78ab14c71be9f496d5",
       "general": {
         "id": "simayi_jing",
         "name": "司马懿-竞",
@@ -531,7 +539,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 2,
-        "checkRefs": 8,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -567,6 +575,10 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-90.ts",
             "count": 3
           },
           {
@@ -689,13 +701,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
-            "aiRefs": 6,
-            "checkRefs": 8,
+            "implRefs": 7,
+            "aiRefs": 7,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
@@ -703,10 +719,6 @@
               {
                 "file": "src/engine/game-actions/simayi-skills.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -720,6 +732,10 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
               {
@@ -739,6 +755,10 @@
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-90.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-ai-strategy-i.ts",

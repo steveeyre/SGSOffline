@@ -3,7 +3,7 @@ schema: 3
 id: xusheng
 name: 徐盛
 status: auto-draft
-sourceHash: 9b54e03f5121841e95b1534acbbd7c3dd4fa5b4d45ff3ab2113ce403bfbd7644
+sourceHash: 6a880b0002c06c3fa1a3044e541337da56a72392fe20e1b8e8bb4d65a83fd31c
 guideCovers: ["给牌目标·破军","发动时机·破军"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·破军","发动时机·破军"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`9b54e03f5121`
+- 本文件源哈希：`6a880b0002c0`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["给牌目标·破军","发动时机·破军"]
 
 - 徐盛（xusheng） · `xusheng_pojun`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以将一名角色的至多X张牌置于你的武将牌上，称为“军”。此回合结束时，你交给该角色X张“军”，获得剩余的“军”（X为该角色的体力值）。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/xusheng-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-xusheng.ts`×7、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/xusheng-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-xusheng.ts`×7、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

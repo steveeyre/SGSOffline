@@ -3,7 +3,7 @@ schema: 3
 id: zhugeguo_zu
 name: 族诸葛果
 status: auto-draft
-sourceHash: f5b5d14d790d8300e7d66f0f121548203c3f5ba7768dbc92254287a0332ca1f4
+sourceHash: b3d707c4516525ec830f7df4ffa25e631dd7a7999daf8aaa2fec141d16c52daf
 guideCovers: ["转化优先级·扶摇","发动时机·扶摇","使用时机·纷势"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·扶摇","发动时机·扶摇","使用时机·�
 - 审校优先级：11（变体（族））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`f5b5d14d790d`
+- 本文件源哈希：`b3d707c45165`
 - 同族其他技能组（技能组不同，不合并）：[诸葛果（zhugeguo）](../generals/zhugeguo.md)
 
 - 体力/性别/势力：3 / female / shu
@@ -32,7 +32,7 @@ guideCovers: ["转化优先级·扶摇","发动时机·扶摇","使用时机·�
 
 - 族诸葛果（zhugeguo_zu） · `zhugeguo_zu_fuyao`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：转换技，出牌阶段，你可以将手牌中展示过和未展示过的牌：阳：展示至两者数量相同；阴：弃置至两者数量相同。然后视为使用一张本阶段未以此法使用过的单目标普通锦囊牌，并重铸一张牌。
-  - 引用：实现 4 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/conversion-skill.ts`×1）；AI 4 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-zhuge-zu.ts`×9、`checks/engine/_checks-brawl-active.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 6 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zu-zhuge-misc-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 4 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-zhuge-zu.ts`×9、`checks/engine/_checks-brawl-active.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 纷势（zhuge_zu_fenshi）

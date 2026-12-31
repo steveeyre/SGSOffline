@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b0af3e695bc39e8aefdf8ce6aa8525c72e29ca8ddbaf2d675aef8cdbe80be3f9",
+  "sourceHash": "6dc7f56e110338973b37d42a1e0e7e98e57f2581b433f26896dd767465b695bc",
   "group": {
     "id": "quyi",
     "name": "麹义",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b8af996421d5689fd284a9f70946ff33ab9afc4f8b634204acce07568682ea47",
+      "sourceHash": "e5b62696e575a51e4b8bb8922ea67d36d495f674018b5a2024b3a106f1d9500d",
       "general": {
         "id": "quyi",
         "name": "麹义",
@@ -48,7 +48,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
+            "aiRefs": 3,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
@@ -66,6 +66,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -87,7 +91,7 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
-            "aiRefs": 1,
+            "aiRefs": 3,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -106,6 +110,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 2
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -122,7 +130,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 1,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -163,6 +171,10 @@
           {
             "file": "checks/engine/_checks-core.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-locked-ai.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-skills-2b.ts",
@@ -256,7 +268,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
+            "aiRefs": 3,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
@@ -274,6 +286,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -307,7 +323,7 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
-            "aiRefs": 1,
+            "aiRefs": 3,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -325,6 +341,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1

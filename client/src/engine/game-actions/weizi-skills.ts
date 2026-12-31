@@ -399,21 +399,44 @@ export function maybeLiubaLiuzhuanCapture(state: GameState, fresh: Card[]): void
     addLog(state, `【${getGeneralName(owner)}】【流转】获得本回合进入弃牌堆的${captured.length}张牌`)
 }
 
-/** 铸币：方块牌因弃置进入弃牌堆后，把一张【无中生有】置于牌堆顶 */
+/** 铸币：方块牌因弃置进入弃牌堆后，可把一张【无中生有】置于牌堆顶（由刘巴本人选择是否发动） */
 export function maybeLiubaZhubi(state: GameState, fresh: Card[]): void {
     const owner = state.generals.find(g => g.alive && hasSkill(g, 'liuba_zhubi'))
     if (!owner) return
     if (!fresh.some(c => c.suit === CardSuit.DIAMOND)) return
     const pileCard = getDiscardPileCards(state).find(c => c.name === TrickCardName.DRAW_TWO)
+        ?? state.deck.find(c => c.name === TrickCardName.DRAW_TWO)
+    if (!pileCard) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, owner),
+        context: {
+            skillId: 'liuba_zhubi',
+            skillName: '铸币',
+            description: '可将一张【无中生有】置于牌堆顶',
+            options: [
+                { action: 'confirm', label: '置于牌堆顶' },
+                { action: 'decline', label: '不发动' },
+            ],
+            liuba_zhubi_cardId: pileCard.id,
+        },
+    })
+    addLog(state, `【${getGeneralName(owner)}】可发动【铸币】`)
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liuba_zhubi', ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, 'liuba_zhubi')
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') !== 'confirm') return
+    const cardId = ctx.liuba_zhubi_cardId as string | undefined
     let card: Card | undefined
-    if (pileCard) {
-        const fromDiscard = state.discard.findIndex(c => c.id === pileCard.id)
-        if (fromDiscard >= 0) card = state.discard.splice(fromDiscard, 1)[0]
-    } else {
-        const inDeck = state.deck.findIndex(c => c.name === TrickCardName.DRAW_TWO)
-        if (inDeck >= 0) card = state.deck.splice(inDeck, 1)[0]
+    const di = state.discard.findIndex(c => c.id === cardId)
+    if (di >= 0) card = state.discard.splice(di, 1)[0]
+    if (!card) {
+        const ki = state.deck.findIndex(c => c.id === cardId)
+        if (ki >= 0) card = state.deck.splice(ki, 1)[0]
     }
     if (!card) return
     state.deck.unshift(card)
-    addLog(state, `【${getGeneralName(owner)}】【铸币】将一张【无中生有】置于牌堆顶`)
-}
+    addLog(state, `【${getGeneralName(general)}】【铸币】将一张【无中生有】置于牌堆顶`)
+}) as ResponseHandler)

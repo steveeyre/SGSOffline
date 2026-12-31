@@ -3,7 +3,7 @@ schema: 3
 id: pangtong_shen
 name: 神庞统
 status: auto-draft
-sourceHash: e34a011fad0e2a51ae306f34ba32a5398e90135d0f2d014807f2d40c9895fe96
+sourceHash: 20a82dfdc842d91c240762c11a0ff3003b06eb4061bbe808dc0afc0d1118e8da
 guideCovers: ["转化优先级·鸾锁","代价取舍·鸾锁","补牌分配·凤燎"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·鸾锁","代价取舍·鸾锁","补牌分配·�
 - 审校优先级：11（变体（神））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`e34a011fad0e`
+- 本文件源哈希：`20a82dfdc842`
 - 同族其他技能组（技能组不同，不合并）：[SP庞统（pangtong_sp）](../generals/pangtong_sp.md)、[界庞统（pangtong_jie）](../generals/pangtong_jie.md)、[谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 
 - 体力/性别/势力：1 / male / shu
@@ -39,7 +39,7 @@ guideCovers: ["转化优先级·鸾锁","代价取舍·鸾锁","补牌分配·�
 
 - 神庞统（pangtong_shen） · `pangtong_shen_fengliao`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，转换技，当你使用牌指定一名角色为唯一目标后，阳：你令其摸一张牌；阴：你对其造成1点火焰伤害。
-  - 引用：实现 4 处（`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defs.ts`×2）；登记：否
+  - 引用：实现 4 处（`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-locked-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defs.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 鹍浴（pangtong_shen_kunyu）

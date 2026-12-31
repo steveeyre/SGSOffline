@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b6dda8bc831b13e866eaf4ce44098aa46cb794ab4bf525b45e2b0b88b6c53c2b",
+  "sourceHash": "a867c7532cb97ce31049ed9c223a1b60312e4da095d21f9ee64cd62a6a639bbf",
   "group": {
     "id": "zhurong_jie",
     "name": "界祝融",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "bd6e25ec4d8b50a9b747124a9b22493ab2d6bcb2b8750adc7d849de87098a575",
+      "sourceHash": "78cfe312a4e96358070bf6e9d9aa8d677831fc8f765e11268849e80608ea775d",
       "general": {
         "id": "zhurong_jie",
         "name": "界祝融",
@@ -97,7 +97,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 12,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -149,16 +149,16 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-skills-4b.ts",
                 "count": 3
               },
               {
                 "file": "checks/engine/_checks-spec-optional-30.ts",
                 "count": 2
-              },
-              {
-                "file": "checks/engine/_checks-preselect-four.ts",
-                "count": 1
               }
             ]
           }
@@ -243,7 +243,7 @@
       "generalRefs": {
         "implRefs": 16,
         "aiRefs": 1,
-        "checkRefs": 16,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -287,7 +287,7 @@
           },
           {
             "file": "checks/engine/_checks-preselect-four.ts",
-            "count": 1
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-skills-2.ts",
@@ -481,7 +481,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 12,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -533,16 +533,16 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-preselect-four.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-skills-4b.ts",
                 "count": 3
               },
               {
                 "file": "checks/engine/_checks-spec-optional-30.ts",
                 "count": 2
-              },
-              {
-                "file": "checks/engine/_checks-preselect-four.ts",
-                "count": 1
               }
             ]
           }

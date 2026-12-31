@@ -57,6 +57,7 @@ import { dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip, askChoos
 import { cardLegalTargets } from '../legal-actions'
 import { registerPhaseEndHook } from './phase-end-hooks'
 import { performSkillJudge } from './judge'
+import { resolveSkillX } from './skill-x'
 
 export interface XunLuZuSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
@@ -664,7 +665,8 @@ registerDamageAftershock('afterDamageAliveAsk', 31, ({ state, target, amount }) 
     if (amount <= 0) return
     const owner = target
     if (!owner.alive || !hasSkill(owner, ANLIU)) return
-    const x = Math.min(5, state.generals.filter(g => g.alive && g.hand.length === owner.hand.length).length)
+    const x = resolveSkillX(state, owner, ANLIU, 'x',
+        Math.min(5, state.generals.filter(g => g.alive && g.hand.length === owner.hand.length).length))
     if (x <= 0) return
     const cands = state.generals
         .map((g, i) => ({ g, i }))

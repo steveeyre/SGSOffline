@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e10a6eeef7fc0273699498d12bac0c7b522c5db8f5a42ec2ed2b103fe81de13d",
+  "sourceHash": "77c4848d8ce99f4578a464de74e9f145c5185d8845fe2b31ad66707ca45550f1",
   "group": {
     "id": "sunjian",
     "name": "孙坚 / 界孙坚",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "aacc25ecf0e54d2237497ce9c02a232bf455ec37d70aa2aa70f5941e392f484c",
+      "sourceHash": "c65eaef893cd3acaa0f92cf515c0681ddd95e26c494848ecb0fa30db6b51ddf0",
       "general": {
         "id": "sunjian",
         "name": "孙坚",
@@ -51,16 +51,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 2,
             "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-start-phase.ts",
-                "count": 2
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -298,7 +302,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9d7b3dd0f21bab34a904677afef676d292f420206831dca98a50824ff1a7aac5",
+      "sourceHash": "3c4a0443189ca0caf7ed178c7e80a7542a5061fe09694535e9de3c8211abeb3e",
       "general": {
         "id": "sunjian_jie",
         "name": "界孙坚",
@@ -338,16 +342,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 2,
             "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-start-phase.ts",
-                "count": 2
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -724,16 +732,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 2,
             "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-start-phase.ts",
-                "count": 2
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/hand-tendency.ts",

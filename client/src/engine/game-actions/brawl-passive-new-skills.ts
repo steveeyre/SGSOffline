@@ -1336,14 +1336,14 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SUNYI_JIQIAO, ((state
     addLog(state, `【${getGeneralName(owner)}】【激峭】将牌堆顶${cards.length}张牌置于武将牌上`)
 }) as ResponseHandler)
 
-// 激峭②：使用一张牌后，若武将牌上有“激峭”牌，获得其中一张，并比较剩余红黑数量
-registerCardUsedHook((state, user) => {
-    if (!user.alive || !hasSkill(user, SUNYI_JIQIAO)) return
+// 激峭②：使用一张牌后，若武将牌上有“激峭”牌，获得其中一张（由玩家选择，不再随机），并比较剩余红黑数量
+function resolveSunyiJiqiaoPick(state: GameState, user: GeneralInstance, cardId: string): boolean {
     const cards = user.sunyiJiqiaoCards
-    if (!cards || cards.length === 0) return
-    const pickIdx = randomInt(cards.length)
-    const [got] = cards.splice(pickIdx, 1)
-    if (!got) return
+    if (!cards || cards.length === 0) return false
+    const idx = cards.findIndex(c => c.id === cardId)
+    if (idx < 0) return false
+    const [got] = cards.splice(idx, 1)
+    if (!got) return false
     user.hand.push(got)
     const red = cards.filter(c => suitIsRed(c.suit)).length
     const black = cards.length - red
@@ -1357,6 +1357,34 @@ registerCardUsedHook((state, user) => {
         loseHp(state, user, 1)
         addLog(state, `【${getGeneralName(user)}】【激峭】剩余两色牌数量不等，失去1点体力`)
     }
+    return true
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, SUNYI_JIQIAO, ((state, general, _pending, data) => {
+    const raw = (data.cardIds as string[] | undefined) ?? (data.cardId ? [String(data.cardId)] : [])
+    const pickId = raw[0]
+    if (!pickId) return { error: '【激峭】须选择一张“激峭”牌' }
+    if (!resolveSunyiJiqiaoPick(state, general, pickId)) return { error: '【激峭】只能选择武将牌上的“激峭”牌' }
+    state.pendingResponseQueue.shift()
+}) as ResponseHandler)
+
+registerCardUsedHook((state, user) => {
+    if (!user.alive || !hasSkill(user, SUNYI_JIQIAO)) return
+    const cards = user.sunyiJiqiaoCards
+    if (!cards || cards.length === 0) return
+    if (cards.length === 1) {
+        resolveSunyiJiqiaoPick(state, user, cards[0].id)
+        return
+    }
+    // 多个可选时由使用者人工挑选（文本未写随机）；选择会影响剩余红黑是否相等（回血 / 失血）
+    askPickCard(state, user, SUNYI_JIQIAO, '激峭',
+        '获得一张“激峭”牌（剩余红黑数量相等回复体力，否则失去体力）', {
+            count: 1,
+            mode: 'sunyi_jiqiao_pick',
+            candidateCardIds: cards.map(c => c.id),
+            immediate: true,
+            extra: { sunyi_jiqiao_owner: indexOfGeneral(state, user) },
+        })
 })
 
 // 凶疑：限定技，濒死时二选一（徐氏不在场则替换为徐氏，否则回复至1点并获得魂姿）

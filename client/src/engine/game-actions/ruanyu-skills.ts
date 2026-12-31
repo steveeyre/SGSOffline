@@ -20,12 +20,12 @@
  * 妙弦②：每回合限一次，将「最后一张黑色手牌」当任意一种普通锦囊使用。
  *   - 「最后一张黑色手牌」按字面取「手里恰有一张黑色牌」；转化前该牌进弃牌堆；
  *   - 锦囊在奇策同款面板里选，选定后再选目标（无中/南蛮/万箭/桃园/五谷/铁索不需要点目标）；
- *   - 借刀杀人需要两个目标，本实现暂不开放（见 CHANGELOG 的文字依据与差异说明）。
+ *   - 借刀杀人分两步选目标：先选持有武器的其他角色，再选其攻击范围内的另一名角色。
  */
 import {
     Card, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName,
 } from 'sgsoffline-shared'
-import { addLog } from '../game-state'
+import { addLog, getAttackRange } from '../game-state'
 import { drawCards } from '../deck'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
@@ -224,10 +224,10 @@ export function maybeMiaoxianRedDraw(
     addLog(state, `【${getGeneralName(general)}】【妙弦】使用最后一张红色手牌${cardFullName(card)}，摸${drawn.length}张牌`)
 }
 
-/** 妙弦②可当的普通锦囊：借刀杀人需要两个目标，这版面板只支持单目标，暂不开放 */
+/** 妙弦②可当的普通锦囊（借刀杀人分两步选目标） */
 const MIAOXIAN_TRICKS: TrickCardName[] = [
     TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
-    TrickCardName.FIRE_ATTACK, TrickCardName.IRON_CHAIN,
+    TrickCardName.FIRE_ATTACK, TrickCardName.IRON_CHAIN, TrickCardName.BORROW_SWORD,
     TrickCardName.BARBARIANS, TrickCardName.ARROWS, TrickCardName.PEACH_GARDEN,
     TrickCardName.HARVEST, TrickCardName.DRAW_TWO,
 ]
@@ -243,6 +243,7 @@ const TRICK_LABEL: Partial<Record<string, string>> = {
     [TrickCardName.DUEL]: '决斗',
     [TrickCardName.FIRE_ATTACK]: '火攻',
     [TrickCardName.IRON_CHAIN]: '铁索连环',
+    [TrickCardName.BORROW_SWORD]: '借刀杀人',
     [TrickCardName.DRAW_TWO]: '无中生有',
 }
 
@@ -272,6 +273,24 @@ registerSkillResponse(ResponseType.SKILL_QICE_PICK, MIAOXIAN, ((state, general, 
     const suit = ctx.ruanyu_miaoxian_suit ?? CardSuit.SPADE
     const value = ctx.ruanyu_miaoxian_value ?? 1
     const label = TRICK_LABEL[trick] ?? '锦囊'
+    if (trick === TrickCardName.BORROW_SWORD) {
+        const selfIdx = indexOfGeneral(state, general)
+        const holders = state.generals
+            .map((g, i) => ({ g, i }))
+            .filter(({ g, i }) => g.alive && i !== selfIdx && !!g.equip.weapon)
+            .map(({ i }) => i)
+        if (holders.length === 0) {
+            addLog(state, `【${getGeneralName(general)}】【妙弦】没有${label}的合法目标`)
+            return
+        }
+        askChooseTarget(state, general, MIAOXIAN, '妙弦', `选择${label}中持有武器牌的角色（其须对另一名角色使用【杀】）`, holders, {
+            ruanyu_miaoxian_trick: trick,
+            ruanyu_miaoxian_suit: suit,
+            ruanyu_miaoxian_value: value,
+            ruanyu_miaoxian_stage: 'holder',
+        })
+        return
+    }
     if (TRICK_NEEDS_TARGET.has(trick)) {
         const cands = miaoxianCandidates(state, general, trick)
         if (cands.length === 0) {
@@ -299,10 +318,40 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, MIAOXIAN, ((state, gener
     }
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
-    state.pendingResponseQueue.shift()
     const trick = String(ctx.ruanyu_miaoxian_trick ?? '') as TrickCardName
     const suit = ctx.ruanyu_miaoxian_suit ?? CardSuit.SPADE
     const value = ctx.ruanyu_miaoxian_value ?? 1
+    if (trick === TrickCardName.BORROW_SWORD && ctx.ruanyu_miaoxian_stage !== 'victim') {
+        const holder = state.generals[idx]
+        if (!holder?.alive || !holder.equip.weapon) return { error: '该角色没有武器牌' }
+        const victims = state.generals
+            .map((g, i) => ({ g, i }))
+            .filter(({ g, i }) => g.alive && i !== idx && getAttackRange(holder, g, state.generals).inRange)
+            .map(({ i }) => i)
+        state.pendingResponseQueue.shift()
+        if (victims.length === 0) {
+            addLog(state, `【${getGeneralName(general)}】【妙弦】没有${TRICK_LABEL[trick] ?? '借刀杀人'}的合法目标`)
+            return
+        }
+        askChooseTarget(state, general, MIAOXIAN, '妙弦', `选择被【${getGeneralName(holder)}】使用【杀】的角色`, victims, {
+            ruanyu_miaoxian_trick: trick,
+            ruanyu_miaoxian_suit: suit,
+            ruanyu_miaoxian_value: value,
+            ruanyu_miaoxian_stage: 'victim',
+            ruanyu_miaoxian_holder: idx,
+        })
+        return
+    }
+    state.pendingResponseQueue.shift()
+    if (trick === TrickCardName.BORROW_SWORD) {
+        const holderIdx = ctx.ruanyu_miaoxian_holder as number | undefined
+        const holder = holderIdx === undefined ? undefined : state.generals[holderIdx]
+        if (!holder?.alive || !holder.equip.weapon) return { error: '该角色没有武器牌' }
+        const victim = state.generals[idx]
+        addLog(state, `【${getGeneralName(general)}】【妙弦】视为使用【借刀杀人】，令【${getGeneralName(holder)}】对【${getGeneralName(victim)}】使用【杀】`)
+        deps.executeVirtualTrick(state, general, trick, suit, value, [holderIdx!, idx], true)
+        return
+    }
     const target = state.generals[idx]
     addLog(state, `【${getGeneralName(general)}】【妙弦】视为对【${getGeneralName(target)}】使用${TRICK_LABEL[trick] ?? '锦囊'}`)
     deps.executeVirtualTrick(state, general, trick, suit, value, [idx], true)

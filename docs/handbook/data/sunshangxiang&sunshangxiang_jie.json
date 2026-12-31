@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "68c42b139195f424a916ab7390c23d4aec3c6cd5a321f173e83aa506b0b767a1",
+  "sourceHash": "ea148e01a3e8d5f16011ffaed9d0e10c8d6d1665eb686be5b2a9fc2a7b3c7486",
   "group": {
     "id": "sunshangxiang",
     "name": "孙尚香 / 界孙尚香",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4f84cb2d232fceada40db3f235f9ef3c3652a4a7c0fcebf3bf39f626922d3d17",
+      "sourceHash": "6df03a0d684117e88ee4216b15b37c0756afe50f7f6ccb91cede031db2c53b48",
       "general": {
         "id": "sunshangxiang",
         "name": "孙尚香",
@@ -186,7 +186,7 @@
       "generalRefs": {
         "implRefs": 13,
         "aiRefs": 1,
-        "checkRefs": 29,
+        "checkRefs": 31,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -251,6 +251,10 @@
           {
             "file": "checks/engine/_checks-skills-4.ts",
             "count": 1
+          },
+          {
+            "file": "checks/repo/_selectors-check.ts",
+            "count": 2
           }
         ]
       },

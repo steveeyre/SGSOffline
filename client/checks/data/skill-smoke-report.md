@@ -281,8 +281,8 @@
 | 烈弓 | huangzhong_liegong | ✓ | ✓ |
 | 摧锋 | huangzhong_shan_cuifeng | ✓ | ✓ |
 | 登难 | huangzhong_shan_dennan | ✓ | ✓ |
-| 鸱张 | huangzu_chizhang | ✓ | ✓ |
-| 断鞅 | huangzu_duanyang | ✓ | ✓ |
+| 鸱张 | huangzu_shi_chizhang | ✓ | ✓ |
+| 断鞅 | huangzu_shi_duanyang | ✓ | ✓ |
 | 谏立 | huanjie_jianli | ✓ | ✓ |
 | 清政 | huanjie_qingzheng | ✓ | ✓ |
 | 共谋 | huanjie_shi_gongmou | ✓ | ✓ |

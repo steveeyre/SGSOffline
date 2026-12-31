@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "68e87d736798376a7fd81e9d57ea7cdd33a391f60510d1c90b4eead569b6aaaf",
+  "sourceHash": "c0791fcdc78d5ce612117cb9b892f1b170594775e23b908e933c6765db14f40f",
   "id": "team-targeting",
   "title": "目标选择与队友协作",
   "summary": "目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。",
@@ -638,6 +638,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huanjie",
       "name": "桓阶",
       "file": "huanjie"
@@ -1133,6 +1138,16 @@
       "file": "mizhu"
     },
     {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
+    },
+    {
       "id": "pangde",
       "name": "庞德 / 界庞德",
       "file": "pangde&pangde_jie"
@@ -1233,6 +1248,11 @@
       "file": "shu_zhangliang"
     },
     {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
+    },
+    {
       "id": "simayi",
       "name": "司马懿 / 司马懿-竞",
       "file": "simayi&simayi_jing"
@@ -1303,6 +1323,11 @@
       "file": "sunluban_jie"
     },
     {
+      "id": "sunluban_sp",
+      "name": "SP孙鲁班",
+      "file": "sunluban_sp"
+    },
+    {
       "id": "sunluyu",
       "name": "孙鲁育",
       "file": "sunluyu"
@@ -1356,6 +1381,11 @@
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "taoqian",
@@ -1561,6 +1591,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahou_shang",
+      "name": "夏侯尚",
+      "file": "xiahou_shang"
     },
     {
       "id": "xiahouba",
@@ -2473,6 +2508,7 @@
     "huangzhong_shan",
     "huangzhong_xing",
     "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huanjie_shi",
     "huatuo",
@@ -2572,6 +2608,8 @@
     "menghuo_mou",
     "mifang",
     "mizhu",
+    "niufu",
+    "pang_yu",
     "pangde",
     "pangdegong",
     "panghong",
@@ -2592,6 +2630,7 @@
     "shenpei",
     "shixie",
     "shu_zhangliang",
+    "sima_hui",
     "simayi",
     "simayi_shan",
     "simayi_shen",
@@ -2606,6 +2645,7 @@
     "sunjun",
     "sunliang_jie",
     "sunluban_jie",
+    "sunluban_sp",
     "sunluyu",
     "sunluyu_sp",
     "sunqian",
@@ -2617,6 +2657,7 @@
     "tadun",
     "taishici_jie",
     "taishici_sp",
+    "tang_zhou",
     "taoqian",
     "tianchou",
     "tianfeng",
@@ -2658,6 +2699,7 @@
     "wujing",
     "wutugu",
     "wuyi",
+    "xiahou_shang",
     "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",

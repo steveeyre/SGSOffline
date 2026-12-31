@@ -3,7 +3,7 @@ schema: 3
 id: card-draw
 title: 补牌
 status: auto-draft
-sourceHash: 4fdacc130c4404519ea6b8cc86f229fa43f03ce8bb63bf6c8eecca8fdf5c70f8
+sourceHash: ebb80477c6562ce4940da9e264e4c1de311170b565e55a19eb2aba098d9fef41
 ---
 
 # 通用操作逻辑：补牌
@@ -148,7 +148,7 @@ sourceHash: 4fdacc130c4404519ea6b8cc86f229fa43f03ce8bb63bf6c8eecca8fdf5c70f8
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
-- [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [势桓阶（huanjie_shi）](../generals/huanjie_shi.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
@@ -243,6 +243,8 @@ sourceHash: 4fdacc130c4404519ea6b8cc86f229fa43f03ce8bb63bf6c8eecca8fdf5c70f8
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [糜芳（mifang）](../generals/mifang.md)
 - [糜竺（mizhu）](../generals/mizhu.md)
+- [牛辅（niufu）](../generals/niufu.md)
+- [庞淯（pang_yu）](../generals/pang_yu.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
@@ -263,6 +265,7 @@ sourceHash: 4fdacc130c4404519ea6b8cc86f229fa43f03ce8bb63bf6c8eecca8fdf5c70f8
 - [沙摩柯（shamoke）](../generals/shamoke.md)
 - [士燮（shixie）](../generals/shixie.md)
 - [数张梁（shu_zhangliang）](../generals/shu_zhangliang.md)
+- [司马徽（sima_hui）](../generals/sima_hui.md)
 - [司马朗（simalang）](../generals/simalang.md)
 - [司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)
 - [闪司马懿（simayi_shan）](../generals/simayi_shan.md)
@@ -328,6 +331,7 @@ sourceHash: 4fdacc130c4404519ea6b8cc86f229fa43f03ce8bb63bf6c8eecca8fdf5c70f8
 - [族吴苋（wuxian_zu）](../generals/wuxian_zu.md)
 - [吾彦（wuyan）](../generals/wuyan.md)
 - [吴懿（wuyi）](../generals/wuyi.md)
+- [夏侯尚（xiahou_shang）](../generals/xiahou_shang.md)
 - [夏侯霸（xiahouba）](../generals/xiahouba.md)
 - [夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
 - [谋夏侯惇（xiahoudun_mou）](../generals/xiahoudun_mou.md)

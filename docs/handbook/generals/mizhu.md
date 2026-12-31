@@ -3,7 +3,7 @@ schema: 3
 id: mizhu
 name: 糜竺
 status: auto-draft
-sourceHash: 0fec279afa7bc5bdb7b157186fcb351ce2b094416ec9e8231d2fb7e34a067e4c
+sourceHash: 29b0b3cfef95c079ac13032a62e9984893dadc80945ac7e111702c3c35fabf38
 guideCovers: ["给牌目标·资援","发动时机·资援","补牌分配·巨贾"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·资援","发动时机·资援","补牌分配·巨�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`0fec279afa7b`
+- 本文件源哈希：`29b0b3cfef95`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["给牌目标·资援","发动时机·资援","补牌分配·巨�
 
 - 糜竺（mizhu） · `mizhu_jujia`（锁定技（locked）；回合开始时（on_turn_start））
   - 权威描述：锁定技，①你的手牌上限+X；②游戏开始时，你多摸X张牌（X为你的体力上限）。
-  - 引用：实现 9 处（`src/engine/general-meta.ts`×6、`src/engine/game-actions/game-start.ts`×1、`src/engine/game-state.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/modes/_checks-oddity.ts`×5）；登记：否
+  - 引用：实现 12 处（`src/engine/general-meta.ts`×6、`src/engine/game-actions/game-start.ts`×2、`src/engine/game-state.ts`×2 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/modes/_checks-oddity.ts`×5）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

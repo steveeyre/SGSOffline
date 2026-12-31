@@ -3,7 +3,7 @@ schema: 3
 id: caoxing
 name: 曹性
 status: auto-draft
-sourceHash: 4d7afd3c80d30b3e05b96b22362f9786f44bf6541799c19e248eff91c0ae8cf9
+sourceHash: 7d705e494df264b177ac5169ecbab0015b3c2bda3841205218e2f0483ab0ae11
 guideCovers: ["卖血安全线·流矢","转化优先级·流矢","代价取舍·斩腕","补牌分配·斩腕"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·流矢","转化优先级·流矢","代价取舍�
 - 审校优先级：11（无检查引用：斩腕）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`4d7afd3c80d3`
+- 本文件源哈希：`7d705e494df2`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["卖血安全线·流矢","转化优先级·流矢","代价取舍�
 
 - 曹性（caoxing） · `caoxing_liushi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：①出牌阶段，你可以将一张♥牌置于牌堆顶，视为使用一张无距离与次数限制的【杀】，目标角色的手牌上限-1；②当你受到1点伤害后，你可以令当前回合角色本回合的手牌上限-1。
-  - 引用：实现 5 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/caoxing-skills.ts`×1、`src/engine/game-actions/card-play-tail.ts`×1 等 5 个文件）；AI 4 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-skills-4.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/caoxing-skills.ts`×1、`src/engine/game-actions/card-play-tail.ts`×1 等 5 个文件）；AI 4 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-skills-4.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 斩腕（caoxing_zhanwan）

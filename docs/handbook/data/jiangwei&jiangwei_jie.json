@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6b317afb16c7f34e04d3a81590a8ed719a402a7e93fbfc3c263a7bb410fc7d3c",
+  "sourceHash": "83f857f7a7306cb70d3d755b92f6fc73558683f3b1354d089f8b525e9a92f9a2",
   "group": {
     "id": "jiangwei",
     "name": "姜维 / 界姜维",
@@ -341,7 +341,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f81e74ec3001b61d461c68544cea25824cc8b63469dd44932ebe3e2a6902aa10",
+      "sourceHash": "d01be82123b73bbf108c25e50576dd0f5e302a4df7c70cfd9f7c7699498270f2",
       "general": {
         "id": "jiangwei_jie",
         "name": "界姜维",
@@ -505,7 +505,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 9,
+        "implRefs": 10,
         "aiRefs": 3,
         "checkRefs": 7,
         "implFiles": [
@@ -539,7 +539,7 @@
           },
           {
             "file": "src/engine/turn-start-phase.ts",
-            "count": 2
+            "count": 3
           }
         ],
         "aiFiles": [

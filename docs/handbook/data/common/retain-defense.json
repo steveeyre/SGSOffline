@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bd2163be0fd485df2b67a90619450f42423b5f38a87444f1a36a3a2a428a1b30",
+  "sourceHash": "b09454ea1540b63d1f32dbc987e8d57fe28a914d7b2c3748de11c27c0d934b40",
   "id": "retain-defense",
   "title": "留牌与防御",
   "summary": "回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。",
@@ -423,9 +423,9 @@
       "file": "huangzhong_xing"
     },
     {
-      "id": "huangzu",
-      "name": "黄祖",
-      "file": "huangzu"
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
     },
     {
       "id": "huanjie",
@@ -821,6 +821,11 @@
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "taoqian",
@@ -1460,7 +1465,7 @@
     "huangzhong_jie",
     "huangzhong_shan",
     "huangzhong_xing",
-    "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huatuo",
     "huatuo_sp",
@@ -1540,6 +1545,7 @@
     "sunshangxiang_sp",
     "sunyi",
     "taishici_sp",
+    "tang_zhou",
     "taoqian",
     "tianfeng",
     "wangai",

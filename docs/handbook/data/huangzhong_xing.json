@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cb5ec1eba2ae9aea2dfdf5ed1d2f75fd8b3602ae2e75d2dbfb3aa6e409e11156",
+  "sourceHash": "f1053f4e1ea968dde22ddaa7eb888fce52a3fe458f9876092a58c7920cc2eb45",
   "group": {
     "id": "huangzhong_xing",
     "name": "星黄忠",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "531f57745e08c768e6335cfedac8fdd0d4704baeb76fe752341f1b5eac4bdf7c",
+      "sourceHash": "62e592d4eb1c2c916809c77b669ce98e7b2b65983d12da65d9d9b0d6ae08a3b9",
       "general": {
         "id": "huangzhong_xing",
         "name": "星黄忠",
@@ -137,16 +137,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-state.ts",
-                "count": 2
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
@@ -160,6 +164,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/ai-wiring-baseline.ts",
                 "count": 2
@@ -175,7 +183,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -203,6 +211,10 @@
           {
             "file": "checks/engine/_checks-locked-ai.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sunluban-sp.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
@@ -447,16 +459,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-state.ts",
-                "count": 2
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
@@ -470,6 +486,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/ai-wiring-baseline.ts",
                 "count": 2

@@ -49,7 +49,8 @@ const NEW_GENERALS: Array<[string, string, number, string, string, string[]]> = 
     ['zhugeguo_zu', '族诸葛果', 3, 'shu', 'female', ['zhugeguo_zu_fuyao', 'zhuge_zu_fenshi']],
     ['weiguan', '卫瓘', 3, 'wei', 'male', ['weiguan_zhongyun', 'weiguan_shenpin']],
     ['zhugejin_mou', '谋诸葛瑾', 3, 'wu', 'male', ['zhugejin_mou_houde', 'zhugejin_mou_taozhou', 'zhugejin_mou_ziqing']],
-    ['huangzu', '黄祖', 4, 'qun', 'male', ['huangzu_chizhang', 'huangzu_duanyang']],
+    ['huangzu', '黄祖', 4, 'qun', 'male', ['huangzu_jinggong', 'huangzu_xiaojun']],
+    ['huangzu_shi', '势黄祖', 4, 'qun', 'male', ['huangzu_shi_chizhang', 'huangzu_shi_duanyang']],
 ]
 
 for (const [id, name, hp, kingdom, gender, skills] of NEW_GENERALS) {

@@ -2,6 +2,7 @@ import type { DockCtx } from '../context'
 import { Card, CardSuit, BasicCardName, ResponseType } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
 import { getGeneralById } from '../../../../engine/generals'
+import { getHandLimit } from '../../../../engine/game-state'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { HANDLED_RESPONSE_TYPES } from './handled-types'
 import { generalIdHasSkill } from '../../../../engine/skill-state'
@@ -42,6 +43,22 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             && rGeneral?.zhenyuDisabled !== true
             && dock.gameState.generals.some(g => g.alive && !g.chained)
         const hasWeijing =generalIdHasSkill(rGeneral?.generalId ?? '', 'luzhi_weijing')
+        const rStats = rGeneral as (typeof rGeneral & { yingyingDraw?: number; yingyingDiscard?: number }) | undefined
+        const yyLimit = rGeneral
+            ? getHandLimit(
+                rGeneral as unknown as Parameters<typeof getHandLimit>[0],
+                dock.gameState.generals as unknown as Parameters<typeof getHandLimit>[1],
+            )
+            : 0
+        const yyHand = rGeneral?.hand?.length ?? 0
+        const yySelected = rGeneral
+            ? dock.selectedCardIds.filter(id => rGeneral.hand?.some(c => c.id === id))
+            : []
+        const hasYingying = generalIdHasSkill(rGeneral?.generalId ?? '', 'malun_yingying')
+            && yyHand !== yyLimit
+            && (yyHand > yyLimit
+                ? yySelected.length === yyHand - yyLimit
+                : (rStats?.yingyingDraw ?? 0) <= (rStats?.yingyingDiscard ?? 0))
         const hasDuanju = generalIdHasSkill(rGeneral?.generalId ?? '', 'furong_duanju')
             && (rGeneral?.hand?.length ?? 0) > 0
             && rGeneral?.futongDuanjuTurn !== dock.gameState.turnSerial
@@ -156,6 +173,20 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                     <button className="btn btn-skill"
                         onClick={() => emit.respond({ action: 'duanju_dodge' })}>
                         断拒（所有手牌当闪）
+                    </button>
+                )}
+                {generalIdHasSkill(rGeneral?.generalId ?? '', 'malun_yingying') && yyHand !== yyLimit
+                    && (yyHand > yyLimit || (rStats?.yingyingDraw ?? 0) <= (rStats?.yingyingDiscard ?? 0)) && (
+                    <button className="btn btn-skill"
+                        disabled={!hasYingying}
+                        {...hintProps(dock, yyHand > yyLimit
+                            ? `先选${yyHand - yyLimit}张要弃置的手牌：调整为手牌上限，视为打出一张【闪】`
+                            : '摸牌至手牌上限，视为打出一张【闪】')}
+                        onClick={() => emit.respond({
+                            action: 'yingying_dodge',
+                            cardIds: yyHand > yyLimit ? yySelected : undefined,
+                        })}>
+                        营盈（调整手牌至上限视为出闪）
                     </button>
                 )}
                 {hasWeijing && (

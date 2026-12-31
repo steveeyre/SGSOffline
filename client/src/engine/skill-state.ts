@@ -17,7 +17,7 @@
  */
 import { GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
 import { pendingCtx, type PendingContext } from './pending-context'
-import { getGeneralById, skillBaseId, skillMatches } from './generals'
+import { getGeneralById, getSkillDefById, skillBaseId, skillMatches } from './generals'
 import { skillUsesInPhase } from './skill-limit'
 
 /**
@@ -55,6 +55,15 @@ export function generalIdHasSkill(generalId: string | undefined | null, skillId:
     return !!generalId && hasDefinedSkill(getGeneralById(generalId), skillId)
 }
 
+/** 熊扰（牛辅）：锁定技、限定技不受影响，其余技能（含临时获得）失效 */
+function isBlockedByXiongRao(general: SkillHolder, skillId: string): boolean {
+    const def = getGeneralById(general.generalId)
+    const skillDef = def?.skills.find((s) => skillMatches(general.generalId, s.id, skillId))
+        ?? (def?.grantedSkills ?? []).find((s) => skillMatches(general.generalId, s.id, skillId))
+        ?? getSkillDefById(skillId)
+    if (!skillDef) return true
+    return skillDef.type !== SkillType.LOCKED && skillDef.type !== SkillType.LIMITED
+}
 /**
  * 该技能是否属于持有者的非锁定技。
  * 评鉴 / 百出等临时获得的技能不在武将定义里，查不到按非锁定处理（宁严勿松）。
@@ -153,6 +162,8 @@ function skillCheckEntry(general: SkillHolder): SkillCheckCache {
 export function generalHasSkill(general: SkillHolder, skillId: string): boolean {
     // 贲育（SP程昱）：令伤害来源所有技能无效直至本回合结束（含锁定技）
     if ((general as { allSkillsDisabled?: boolean }).allSkillsDisabled) return false
+    // 熊扰（牛辅）：本回合所有技能失效（锁定技、限定技除外）
+    if ((general as { xiongRaoBan?: boolean }).xiongRaoBan && isBlockedByXiongRao(general, skillId)) return false
     // 屯江（SP刘琦）：手牌里有「问计」牌时，视为拥有那张牌的来源角色的技能。
     // 结果依赖手牌内容，而下面两层缓存只按「武将 id + 三个技能数组」建 key，所以必须走在缓存前面。
     // 但它是全池唯一的「看手牌」技能：先用一次身份判断挡掉所有人，避免为此白查武将定义与手牌
@@ -429,9 +440,12 @@ const USAGE_EXHAUSTED_BLOCKERS: Array<{
     {
         // 醉锋（谋周瑜）：出牌阶段限 X 次（X = 体力上限）
         skillId: 'zhouyu_mou_zuifeng',
-        reason: (g) => g.skillsUsedThisTurn.includes('__zuifeng_blocked__')
-            ? '本回合【醉锋】已失效'
-            : (g.zuifengUsesPhase ?? 0) >= g.maxHp ? '本阶段【醉锋】已用满次数' : undefined,
+        reason: (g) => {
+            if (g.skillsUsedThisTurn.includes('__zuifeng_blocked__')) return '本回合【醉锋】已失效'
+            const fixed = g.fixedSkillX?.['zhouyu_mou_zuifeng:x']
+            const limit = typeof fixed === 'number' && Number.isFinite(fixed) ? fixed : g.maxHp
+            return (g.zuifengUsesPhase ?? 0) >= limit ? '本阶段【醉锋】已用满次数' : undefined
+        },
     },
     {
         // 奇袭（SP甘宁）：基础 1 次 + 首次发动后本回合进弃牌堆的黑色牌数

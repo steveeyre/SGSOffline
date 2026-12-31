@@ -11,7 +11,7 @@
  *     且由**发动者**挑牌（与【过河拆桥】同口径）。
  *   - 「然后可以弃一张黑色牌复原」排在同一条队列的后面（拆牌结算完再问），
  *     确认后走 `ganning_jie_qixi_pick` 选一张黑色手牌弃掉，并清空本阶段的使用标记，可再次发动。
- *   - 【差异】复原只认「黑色**手牌**」（文本写「一张黑色牌」，引擎的代选通道只覆盖手牌）。
+ *   - 复原弃置的「一张黑色牌」包含黑色手牌与装备区里的黑色装备牌；装备牌经 detachCardFromHandOrEquip 离场（触发失去装备类效果），再进弃牌堆。
  */
 import { Card, CardSuit, GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
@@ -19,6 +19,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, resolveTargets, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { skillPendingCtx } from '../pending-context'
+import { detachCardFromHandOrEquip, discardCardsOf } from './base'
 
 export const GANNING_JIE_QIXI = 'ganning_jie_qixi'
 
@@ -89,9 +90,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${GANNING_JIE_QIXI}_
         addLog(state, `【${getGeneralName(general)}】【奇袭】选择不复原`)
         return
     }
-    const blackIds = general.hand.filter(isBlack).map((c) => c.id)
+    const equipBlack = Object.values(general.equip).filter((c): c is Card => !!c && isBlack(c))
+    const blackIds = [...general.hand.filter(isBlack), ...equipBlack].map((c) => c.id)
     if (blackIds.length === 0) {
-        addLog(state, `【${getGeneralName(general)}】【奇袭】没有黑色手牌，无法复原`)
+        addLog(state, `【${getGeneralName(general)}】【奇袭】没有黑色牌，无法复原`)
         return
     }
     deps.askPickCard(state, general, `${GANNING_JIE_QIXI}_pick`, '奇袭', '选择一张黑色牌弃置，以复原【奇袭】', {
@@ -106,12 +108,14 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${GANNING_JIE_QIXI}_pick`, 
     const ctx = skillPendingCtx(pending, GANNING_JIE_QIXI)
     const want = Number(ctx.count ?? 1)
     if (ids.length !== want) return { error: `请选择 ${want} 张牌` }
-    const card = general.hand.find((c) => c.id === ids[0])
-    if (!card) return { error: '手牌中没有这张牌' }
+    const card = [...general.hand, ...Object.values(general.equip).filter((c): c is Card => !!c)]
+        .find((c) => c.id === ids[0])
+    if (!card) return { error: '没有这张牌' }
     if (!isBlack(card)) return { error: '【奇袭】只能弃置黑色牌' }
+    const detached = detachCardFromHandOrEquip(state, general, card.id)
+    if ('error' in detached) return detached
     state.pendingResponseQueue.shift()
-    general.hand.splice(general.hand.indexOf(card), 1)
-    state.discard.push(card)
+    discardCardsOf(state, general, [detached])
     general.ganningJieQixiPhase = undefined
     addLog(state, `【${getGeneralName(general)}】【奇袭】弃置一张黑色牌，复原【奇袭】`)
 }) as ResponseHandler)

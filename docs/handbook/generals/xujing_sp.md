@@ -3,7 +3,7 @@ schema: 3
 id: xujing_sp
 name: SP许靖
 status: auto-draft
-sourceHash: b46e9ae7b7cf586a1540e81c8b80152cf0f69235c5b1084da61b563935755c7d
+sourceHash: 33423ddc487c429515e1a93b431c14a7ef07de98576e36a43cf9edf41a7ff648
 guideCovers: ["给牌目标·赏誉","卖血安全线·才瑕","补牌分配·才瑕"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·赏誉","卖血安全线·才瑕","补牌分配·�
 - 审校优先级：9（变体（SP）；长文本技能：赏誉）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`b46e9ae7b7cf`
+- 本文件源哈希：`33423ddc487c`
 - 同族其他技能组（技能组不同，不合并）：[许靖（xujing）](../generals/xujing.md)
 
 - 体力/性别/势力：3 / male / shu
@@ -39,7 +39,7 @@ guideCovers: ["给牌目标·赏誉","卖血安全线·才瑕","补牌分配·�
 
 - SP许靖（xujing_sp） · `xujing_sp_caixia`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你造成或受到伤害后，你可以摸至多X张牌（X为游戏人数且至多为5），此技能失效直到你之后累计使用等量张牌。
-  - 引用：实现 3 处（`src/engine/game-actions/xujing-sp-skills.ts`×3）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-skills-4b.ts`×3）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/xujing-sp-skills.ts`×4、`src/engine/game-actions/skill-x-builtins.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-skills-4b.ts`×3）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

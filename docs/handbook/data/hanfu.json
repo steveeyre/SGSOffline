@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "93a731e87d1f97474d2e2ff9bb513176f6a03293377fa41badef43167c40c552",
+  "sourceHash": "5fb064fbd37c02d30a40321327e838b585154ac1e24b62a3aeec4e3e7b669ede",
   "group": {
     "id": "hanfu",
     "name": "韩馥",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d00411aadded4acc781b1f8c3c562fcf6b5eecac681ff09e5d6e1aa9eb02a370",
+      "sourceHash": "0fe00408cd8193cd54d0d9277b295cdc6ef276ff3736bdf78090f1becffae7e9",
       "general": {
         "id": "hanfu",
         "name": "韩馥",
@@ -45,13 +45,21 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/xiahouhui-guohuai-hanfu-skills.ts",
                 "count": 1
@@ -59,14 +67,26 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-xiahouhui-guohuai-hanfu.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }
@@ -246,13 +266,21 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/xiahouhui-guohuai-hanfu-skills.ts",
                 "count": 1
@@ -260,14 +288,26 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-xiahouhui-guohuai-hanfu.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }

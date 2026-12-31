@@ -210,6 +210,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         if (active.cannotUseHandTurn === state.activeGeneralIndex) return false
         if (selfOnly && targetsOthers(targetIndices)) return false
         if (juzhanBlocked.length > 0 && targetIndices.some((i) => juzhanBlocked.includes(i))) return false
+        if (active.zhouyuShanMieguoForbidden?.length && targetIndices.some((i) => active.zhouyuShanMieguoForbidden!.includes(i))) return false
         // 手牌先过一遍统一口径（legal-actions.ts）：引擎要拒的牌不必真的打到引擎里，
         // 一次拒绝就会让整张作废。闪/无懈在技能转化后仍可用，所以只看非 responseOnly 的原因。
         // 重铸不是「使用」，允许空目标
@@ -1704,7 +1705,9 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // ── 技能实现：醉锋 / 奇袭（SP甘宁）/ 尊谏 / 振翼 ──
     // 醉锋：弃一张「该花色在手牌中唯一」的牌，观其一张手牌；同花色即造成火焰伤害。
     // 代价是废牌时，情报+伤害+顾曲锁牌一起算，稳赚。
-    if (knowsSkill(active, 'zhouyu_mou_zuifeng') && (active.zuifengUsesPhase ?? 0) < active.maxHp
+    if (knowsSkill(active, 'zhouyu_mou_zuifeng') && (active.zuifengUsesPhase ?? 0) <
+        (typeof active.fixedSkillX?.['zhouyu_mou_zuifeng:x'] === 'number'
+            ? active.fixedSkillX['zhouyu_mou_zuifeng:x'] : active.maxHp)
         && !active.skillsUsedThisTurn.includes('__zuifeng_blocked__')) {
         const zfCard = [...hand]
             .filter((c) => hand.filter((x) => x.suit === c.suit).length === 1)
@@ -1984,19 +1987,24 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         if (jzShown) {
             const jzName = active.jiaozhaoAs
             if (jzName === 'peach' && active.hp < active.maxHp && active.hp <= 2) {
-                offer('jiaozhao:peach', 58, ['value'], () => use(jzShown, []))
+                offer('jiaozhao:peach', 58, ['value'], () => use(jzShown, []), undefined,
+                    { kind: 'card', cardId: jzShown.id, targetIndices: [] })
             } else if (jzName === 'wine' && wineReady && jzFoe && slashesInHand.length > 0) {
-                offer('jiaozhao:wine', 60, ['burst'], () => use(jzShown, []))
+                offer('jiaozhao:wine', 60, ['burst'], () => use(jzShown, []), undefined,
+                    { kind: 'card', cardId: jzShown.id, targetIndices: [] })
             } else if (jzName === 'attack' && jzFoe && canAttack) {
                 offer('jiaozhao:attack', 56 + terms(jzFoe.g, { defense: 0.4 }), ['burst'],
-                    () => use(jzShown, [jzFoe.index]))
+                    () => use(jzShown, [jzFoe.index]), undefined,
+                    { kind: 'card', cardId: jzShown.id, targetIndices: [jzFoe.index] })
             } else if (jzName === 'draw_two') {
-                offer('jiaozhao:draw_two', 50, ['value'], () => use(jzShown, []))
+                offer('jiaozhao:draw_two', 50, ['value'], () => use(jzShown, []), undefined,
+                    { kind: 'card', cardId: jzShown.id, targetIndices: [] })
             } else if (jzName === 'dismantle' || jzName === 'steal' || jzName === 'duel') {
                 const jzTarget = enemies.filter(({ g }) => hasCard(g) || g.judgeZone.length > 0)
                     .sort((a, b) => cardRiches(b.g) - cardRiches(a.g))[0]
                 if (jzTarget) {
-                    offer('jiaozhao:trick', 54, ['control'], () => use(jzShown, [jzTarget.index]))
+                    offer('jiaozhao:trick', 54, ['control'], () => use(jzShown, [jzTarget.index]), undefined,
+                        { kind: 'card', cardId: jzShown.id, targetIndices: [jzTarget.index] })
                 }
             }
         }
@@ -2740,6 +2748,14 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                     () => useSkill('caifuren_xianzhou', [xianzhouAlly.index]),
                     skillAction('caifuren_xianzhou', [xianzhouAlly.index]))
             }
+        }
+    }
+    // 长袖（SP孙鲁班限定技）：固定所有角色当前的X；存活越少，党伐的X越容易凑满，优先早开
+    if (knowsSkill(active, 'sunluban_sp_changxiu') && !limitedUsed('sunluban_sp_changxiu')) {
+        const changxiuAlive = state.generals.filter((g) => g.alive).length
+        if (changxiuAlive <= 6) {
+            offer('skill:changxiu', changxiuAlive <= 4 ? 40 : 24, ['control'],
+                () => useSkill('sunluban_sp_changxiu'), skillAction('sunluban_sp_changxiu'))
         }
     }
     // 急袭（邓艾）：用“田”当顺手牵羊，优先顺有装备/判定区牌的敌人

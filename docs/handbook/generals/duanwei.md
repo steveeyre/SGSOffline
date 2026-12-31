@@ -3,7 +3,7 @@ schema: 3
 id: duanwei
 name: 段煨
 status: auto-draft
-sourceHash: bb6d425465b7eb31caf243cc49b1adbd1edd5b8643a93ba11fa32e21a588a032
+sourceHash: 4fdd971439e94279988b3e306c91b336d9ad94c913316cea0d31edc360ce0836
 ---
 
 # 段煨（duanwei）
@@ -16,7 +16,7 @@ sourceHash: bb6d425465b7eb31caf243cc49b1adbd1edd5b8643a93ba11fa32e21a588a032
 - 审校优先级：2
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`bb6d425465b7`
+- 本文件源哈希：`4fdd971439e9`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -35,7 +35,7 @@ sourceHash: bb6d425465b7eb31caf243cc49b1adbd1edd5b8643a93ba11fa32e21a588a032
 
 - 段煨（duanwei） · `duanwei_langmie`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：其他角色的出牌阶段结束时，若其此阶段使用过两张或更多同类型的牌，你可以摸一张牌；其他角色的结束阶段，若其此回合造成了2点或更多伤害，你可以弃置一张牌对其造成1点伤害
-  - 引用：实现 1 处（`src/engine/game-actions/duanwei-zhangchunhua-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-duanwei-zhangchunhua-sp.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/duanwei-zhangchunhua-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-duanwei-zhangchunhua-sp.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

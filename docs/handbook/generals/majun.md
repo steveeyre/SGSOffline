@@ -3,7 +3,7 @@ schema: 3
 id: majun
 name: 马钧
 status: auto-draft
-sourceHash: 8713a52b34d383cc8c74dc0e50eff7548c40e0978c88c0dbc58192fd0bb8b8c5
+sourceHash: 8a914f481800a4bdc55bf410f38cb27e537964d371e527613239a09806ecca32
 ---
 
 # 马钧（majun）
@@ -16,7 +16,7 @@ sourceHash: 8713a52b34d383cc8c74dc0e50eff7548c40e0978c88c0dbc58192fd0bb8b8c5
 - 审校优先级：2
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`8713a52b34d3`
+- 本文件源哈希：`8a914f481800`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -35,7 +35,7 @@ sourceHash: 8713a52b34d383cc8c74dc0e50eff7548c40e0978c88c0dbc58192fd0bb8b8c5
 
 - 马钧（majun） · `majun_qiaosi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以将【杀/酒/铁索连环】【闪/桃/过河拆桥】当另一侧一张牌使用并将两者移至同侧。任意侧唯一需要使用的牌名改为【无中生有】。
-  - 引用：实现 1 处（`src/engine/game-actions/zaozhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zaozhi-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

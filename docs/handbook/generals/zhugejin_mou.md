@@ -3,7 +3,7 @@ schema: 3
 id: zhugejin_mou
 name: 谋诸葛瑾
 status: auto-draft
-sourceHash: 18cd59af69dd64ce23858016704e32ff4421342218cc1d27479b514c9e2caf58
+sourceHash: cb29a8cb65463d525d0ff41cddf7aed61ba84f9e63512b01358b0f96f24f5b4a
 guideCovers: ["定位与运行逻辑","代价取舍·厚德","给牌目标·讨州","卖血安全线·讨州","卖血安全线·☆自矜","代价取舍·☆自矜"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·厚德","给牌目标·讨�
 - 审校优先级：11（变体（谋）；长文本技能：讨州）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`18cd59af69dd`
+- 本文件源哈希：`cb29a8cb6546`
 - 同族其他技能组（技能组不同，不合并）：[诸葛瑾 / 界诸葛瑾（zhugejin）](../generals/zhugejin&zhugejin_jie.md)
 
 - 体力/性别/势力：3 / male / wu
@@ -39,14 +39,14 @@ guideCovers: ["定位与运行逻辑","代价取舍·厚德","给牌目标·讨�
 
 - 谋诸葛瑾（zhugejin_mou） · `zhugejin_mou_taozhou`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以选择一名有手牌的其他角色并选择一个不大于 3 的正整数（选择的数字其他角色不可见），令其交给你任意张手牌（至多三张），此技能失效直到接下来选择数字轮游戏开始。若其给出的牌数不小于你选择的数字，则你与其各摸一张牌，否则其下 X 次受到的伤害 +1（若 X 不小于 2，其获得技能“自矜”，X 为你选择的数字减去其给出的牌数）。
-  - 引用：实现 1 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### ☆自矜（zhugejin_mou_ziqing）
 
 - 谋诸葛瑾（zhugejin_mou） · `zhugejin_mou_ziqing`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你使用牌后，若此牌未造成过伤害，你弃置一张牌或失去 1 点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-card.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-card.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "dac5362411241e3e43b1729f44388aa56a6b463c02d44a63a88fa7278e0fccc0",
+  "sourceHash": "383ec174f2bdf8ace28e4a4509febf741821ca35a356dc44848b65c3df2b1c15",
   "group": {
     "id": "huaman",
     "name": "花鬘",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "dcc8a7642ce10921323db3f6706a86a208ee7b5b57ae6694bda7dc335e9f763b",
+      "sourceHash": "73b472579d21a5352c6ba81f418ef011448963975f9a733831c383c763c89271",
       "general": {
         "id": "huaman",
         "name": "花鬘",
@@ -84,15 +84,19 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/huaman-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               }
             ],
@@ -398,15 +402,19 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/huaman-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               }
             ],

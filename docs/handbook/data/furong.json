@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "648b59ba4236bb79d49e17043cdffbbd4bff69002b6c56b27abcc10e7caf6809",
+  "sourceHash": "be7162a63c2ef13570ae1da4c85fdf40b9d2d53e64129b7314625f7cf031ae29",
   "group": {
     "id": "furong",
     "name": "傅肜",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "477b144adc360b3d451879ae058a01ae045a0571ab22e288dd3c3b4be6e177ba",
+      "sourceHash": "f7b4935a0dc3c49252f555532b8262d8898fc36849ec4696299587e57c19310e",
       "general": {
         "id": "furong",
         "name": "傅肜",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/futong-zhugedan-skills.ts",
                 "count": 1
@@ -59,11 +63,23 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-new-batch-1229.ts",
                 "count": 2
@@ -119,7 +135,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 4,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -138,6 +154,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
             "count": 1
           },
           {
@@ -267,13 +287,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/futong-zhugedan-skills.ts",
                 "count": 1
@@ -281,11 +305,23 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-new-batch-1229.ts",
                 "count": 2

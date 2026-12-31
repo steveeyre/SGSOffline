@@ -3,7 +3,7 @@ schema: 3
 id: liuhong
 name: 刘宏
 status: auto-draft
-sourceHash: 468d6958a5dd87ca11db221f4c4af034c769ea4e594f287893e9f9fa29f7caf4
+sourceHash: 67dfbcef8e0ec45de34b2a1a851d1a03e7932a0ed25e702e56744bdba738cd44
 ---
 
 # 刘宏（liuhong）
@@ -16,7 +16,7 @@ sourceHash: 468d6958a5dd87ca11db221f4c4af034c769ea4e594f287893e9f9fa29f7caf4
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`468d6958a5dd`
+- 本文件源哈希：`67dfbcef8e0e`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -35,7 +35,7 @@ sourceHash: 468d6958a5dd87ca11db221f4c4af034c769ea4e594f287893e9f9fa29f7caf4
 
 - 刘宏（liuhong） · `liuhong_yujue`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以废除你的一个装备栏，然后选择有手牌的一名其他角色，令其交给你一张手牌，然后其获得技能“执笏”直到你的下回合开始。
-  - 引用：实现 1 处（`src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-liuhong-zhangbao-xiahouba.ts`×4、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts`×1）；AI 3 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-liuhong-zhangbao-xiahouba.ts`×4、`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 图兴（liuhong_tuxing）

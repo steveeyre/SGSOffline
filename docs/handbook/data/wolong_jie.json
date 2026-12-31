@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "11b374454bb06d53def1e83604a314a88e164bd12c760ae7029afbba95094397",
+  "sourceHash": "b7089cbc7b3cfb926e266c2724daa0bb7364b68c188dd3807c6d3075e7986771",
   "group": {
     "id": "wolong_jie",
     "name": "界卧龙诸葛",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a20cbd6028167a64e7ceb4cd885a4c1dc2ad527bdcf570b6dad0ab698b14102d",
+      "sourceHash": "ed06baf8cf3bbd05317f1d62bd3a8333fd351fbc13942973034461e143ac255f",
       "general": {
         "id": "wolong_jie",
         "name": "界卧龙诸葛",
@@ -106,19 +106,23 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 3,
-            "baseOnlyImplRefs": 3,
-            "implRefs": 6,
-            "aiRefs": 7,
-            "checkRefs": 5,
+            "baseOnlyImplRefs": 10,
+            "implRefs": 13,
+            "aiRefs": 10,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/card-play-tail.ts",
-                "count": 2
+                "count": 8
               },
               {
                 "file": "src/engine/game-actions/skill-use.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/sima-hui-skills.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/general-meta.ts",
@@ -132,11 +136,11 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play-tail.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "src/engine/local-ai.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "src/engine/ai-keep.ts",
@@ -144,6 +148,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-ai-strategy-e.ts",
                 "count": 1
@@ -540,19 +548,23 @@
           ],
           "refs": {
             "literalImplRefs": 3,
-            "baseOnlyImplRefs": 3,
-            "implRefs": 6,
-            "aiRefs": 7,
-            "checkRefs": 5,
+            "baseOnlyImplRefs": 10,
+            "implRefs": 13,
+            "aiRefs": 10,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/card-play-tail.ts",
-                "count": 2
+                "count": 8
               },
               {
                 "file": "src/engine/game-actions/skill-use.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/sima-hui-skills.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/general-meta.ts",
@@ -566,11 +578,11 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play-tail.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "src/engine/local-ai.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "src/engine/ai-keep.ts",
@@ -578,6 +590,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-ai-strategy-e.ts",
                 "count": 1

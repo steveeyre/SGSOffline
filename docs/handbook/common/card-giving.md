@@ -3,7 +3,7 @@ schema: 3
 id: card-giving
 title: 给牌
 status: auto-draft
-sourceHash: ddd7477c7db3ceb1e9501e29a0a791dc395cc5041871b7bbadfd9b24281edbc4
+sourceHash: 559953f2637cacd315040725ad99841b6e30e25710faa7542fcf60561b63d560
 ---
 
 # 通用操作逻辑：给牌
@@ -94,6 +94,7 @@ sourceHash: ddd7477c7db3ceb1e9501e29a0a791dc395cc5041871b7bbadfd9b24281edbc4
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [牵招（qianzhao）](../generals/qianzhao.md)
+- [司马徽（sima_hui）](../generals/sima_hui.md)
 - [孙策 / 界孙策（sunce）](../generals/sunce&sunce_jie.md)
 - [势孙綝（sunchen_shi）](../generals/sunchen_shi.md)
 - [闪孙坚（sunjian_shan）](../generals/sunjian_shan.md)

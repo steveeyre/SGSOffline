@@ -3,7 +3,7 @@ schema: 3
 id: xiahoudun
 name: 夏侯惇 / 夏侯惇-竞
 status: auto-draft
-sourceHash: 4bc780bb4f5d10d960155ed8da648620588bb42a93d1f5b88ec7cd760821a172
+sourceHash: aaf0cf15256e174588b4b8a29930816ab75c7124dfb848f912dd0a9e2b2207f8
 guideCovers: ["形态差异","卖血安全线·刚烈","代价取舍·刚烈","给牌目标·清俭","使用时机·清俭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·刚烈","代价取舍·刚烈","�
 - 审校优先级：11（变体（竞））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`4bc780bb4f5d`
+- 本文件源哈希：`aaf0cf15256e`
 - 同族其他技能组（技能组不同，不合并）：[谋夏侯惇（xiahoudun_mou）](../generals/xiahoudun_mou.md)
 
 ### 成员一览
@@ -43,10 +43,10 @@ guideCovers: ["形态差异","卖血安全线·刚烈","代价取舍·刚烈","�
 
 - 夏侯惇（xiahoudun） · `xiahoudun_ganglie`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：你受到1点伤害后，可判定：非♥则伤害来源须弃两张手牌或受1点伤害。
-  - 引用：实现 8 处（`src/engine/ai-respond/skill-activate-confirm.ts`×3、`src/engine/game-actions/xiahoudun-skills.ts`×2、`src/engine/game-actions/respond-skill-activate.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-synergy.ts`×1 等 4 个文件）；检查 9 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-1b.ts`×1 等 6 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/ai-respond/skill-activate-confirm.ts`×4、`src/engine/game-actions/xiahoudun-skills.ts`×2、`src/engine/game-actions/respond-skill-activate.ts`×1 等 5 个文件）；AI 7 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-respond-targets.ts`×1 等 5 个文件）；检查 9 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-1b.ts`×1 等 6 个文件）；登记：否
 - 夏侯惇-竞（xiahoudun_jing） · `xiahoudun_jing_ganglie`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到1点伤害后，你可以选择一名其他角色并进行一次判定，若结果为：红色，你对其造成1点伤害；黑色，你弃置其一张牌。
-  - 引用：实现 17 处（`src/engine/ai-respond/skill-activate-confirm.ts`×5、`src/engine/game-actions/xiahoudun-skills.ts`×4、`src/engine/game-actions/respond-skill-activate.ts`×2 等 8 个文件）；AI 12 处（`src/engine/ai-damage.ts`×4、`src/engine/ai-respond-helpers.ts`×3、`src/engine/ai-synergy.ts`×2 等 5 个文件）；检查 21 处（`checks/engine/_checks-engine-rules.ts`×10、`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-spec-optional-18.ts`×2 等 7 个文件）；登记：否
+  - 引用：实现 18 处（`src/engine/ai-respond/skill-activate-confirm.ts`×6、`src/engine/game-actions/xiahoudun-skills.ts`×4、`src/engine/game-actions/respond-skill-activate.ts`×2 等 8 个文件）；AI 13 处（`src/engine/ai-damage.ts`×4、`src/engine/ai-respond-helpers.ts`×3、`src/engine/ai-respond-targets.ts`×2 等 5 个文件）；检查 21 处（`checks/engine/_checks-engine-rules.ts`×10、`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-spec-optional-18.ts`×2 等 7 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 清俭（xiahoudun_qingjian）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8a4ad0b0c48cd3f0bbd31ce3586ebc20e094265421c39b9cc0b1eb39bbea1714",
+  "sourceHash": "01413e7b13e9333d3fceb92dad77bf147930e292839f23891ced2f6e167f8c98",
   "group": {
     "id": "guojia",
     "name": "郭嘉 / 界郭嘉",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "cad2a333f23980c1664043a031fde937c6a06bb3b496971c9487febbbab82fae",
+      "sourceHash": "ca1e5d85f7593e0cf5c8dc3cbe6412b2eb100c87764dd0e31c1e1448a4bccbe7",
       "general": {
         "id": "guojia",
         "name": "郭嘉",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 14,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -98,6 +98,10 @@
                 "count": 1
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-skills-3.ts",
                 "count": 1
               },
@@ -126,13 +130,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
-            "aiRefs": 9,
-            "checkRefs": 19,
+            "implRefs": 10,
+            "aiRefs": 10,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
@@ -144,10 +152,6 @@
               {
                 "file": "src/engine/general-meta.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -172,6 +176,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-skill-option.ts",
                 "count": 1
               },
@@ -187,6 +195,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-niufu.ts",
                 "count": 3
               },
               {
@@ -228,7 +240,7 @@
       "generalRefs": {
         "implRefs": 47,
         "aiRefs": 3,
-        "checkRefs": 2672,
+        "checkRefs": 2755,
         "implFiles": [
           {
             "file": "src/engine/conversion-skill.ts",
@@ -397,7 +409,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "444aaf7392d5fea7170708a3bac90bff5290800325d4594bc31cc9e2e73f897f",
+      "sourceHash": "1293fa8414547d4622452be09f7847ef4d2f612e4430700fc216be2d276ae2c1",
       "general": {
         "id": "guojia_jie",
         "name": "界郭嘉",
@@ -435,7 +447,7 @@
             "baseOnlyImplRefs": 9,
             "implRefs": 12,
             "aiRefs": 1,
-            "checkRefs": 17,
+            "checkRefs": 18,
             "registered": false,
             "implFiles": [
               {
@@ -495,6 +507,10 @@
                 "count": 1
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-skills-3.ts",
                 "count": 1
               }
@@ -512,10 +528,10 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 10,
-            "baseOnlyImplRefs": 9,
-            "implRefs": 19,
-            "aiRefs": 17,
-            "checkRefs": 24,
+            "baseOnlyImplRefs": 10,
+            "implRefs": 20,
+            "aiRefs": 18,
+            "checkRefs": 27,
             "registered": false,
             "implFiles": [
               {
@@ -528,7 +544,7 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -569,6 +585,10 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-skill-option.ts",
                 "count": 1
               }
@@ -577,6 +597,10 @@
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-skills-1b.ts",
@@ -768,7 +792,7 @@
             "baseOnlyImplRefs": 9,
             "implRefs": 12,
             "aiRefs": 1,
-            "checkRefs": 17,
+            "checkRefs": 18,
             "registered": false,
             "implFiles": [
               {
@@ -828,6 +852,10 @@
                 "count": 1
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-skills-3.ts",
                 "count": 1
               }
@@ -854,7 +882,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 14,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -899,6 +927,10 @@
               },
               {
                 "file": "checks/engine/_checks-ai-b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
                 "count": 1
               },
               {
@@ -943,10 +975,10 @@
           ],
           "refs": {
             "literalImplRefs": 10,
-            "baseOnlyImplRefs": 9,
-            "implRefs": 19,
-            "aiRefs": 17,
-            "checkRefs": 24,
+            "baseOnlyImplRefs": 10,
+            "implRefs": 20,
+            "aiRefs": 18,
+            "checkRefs": 27,
             "registered": false,
             "implFiles": [
               {
@@ -959,7 +991,7 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -1000,6 +1032,10 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-skill-option.ts",
                 "count": 1
               }
@@ -1008,6 +1044,10 @@
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-skills-1b.ts",
@@ -1068,13 +1108,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
-            "aiRefs": 9,
-            "checkRefs": 19,
+            "implRefs": 10,
+            "aiRefs": 10,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
@@ -1086,10 +1130,6 @@
               {
                 "file": "src/engine/general-meta.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -1114,6 +1154,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-skill-option.ts",
                 "count": 1
               },
@@ -1129,6 +1173,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-niufu.ts",
                 "count": 3
               },
               {

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "550e3ad6b0bdaa8297250d7c78a130d4ea4e4b165e9136236bc82305dcb16f50",
+  "sourceHash": "87bc4be06a2d435d0039d7dd3be04b888e4bbceabda11ad9dcc6b13bb4bd2495",
   "group": {
     "id": "luyusheng_zu",
     "name": "族陆郁生",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "aea894e8c32d8484b76c9765bc25acaaf0b545bd322494c8131f5c6ef0311dc9",
+      "sourceHash": "40062468b77cb366c384244e1bf676c04f3dc43e34f8249b10bc69e85ea6bf72",
       "general": {
         "id": "luyusheng_zu",
         "name": "族陆郁生",
@@ -47,9 +47,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 2,
             "checkRefs": 10,
             "registered": true,
@@ -60,7 +60,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/expansion-cards.ts",
@@ -184,13 +184,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/responses/card-advantage.ts",
                 "count": 1
@@ -207,6 +211,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-85.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-lu-zu.ts",
                 "count": 2
@@ -424,9 +432,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 2,
             "checkRefs": 10,
             "registered": true,
@@ -437,7 +445,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/expansion-cards.ts",
@@ -576,13 +584,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/responses/card-advantage.ts",
                 "count": 1
@@ -599,6 +611,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-85.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-lu-zu.ts",
                 "count": 2

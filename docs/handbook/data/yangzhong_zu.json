@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "daa0b91cc072284f6009c2b80f3d92b42223a899dcc49a5dceca078f632fe103",
+  "sourceHash": "4f0ec7c27ba87578b45dfeb8bb202ddbaac5afd2cadf3d851e788d8f866274f7",
   "group": {
     "id": "yangzhong_zu",
     "name": "族杨众",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "16432d76d5ced6f13cd7d519db975495c835fc8f17f32e09cd5593e70f70cabb",
+      "sourceHash": "a08247210d151bee97bf6000c9a68d9f3067ffeb2dde62871c6cdd8dfab4d955",
       "general": {
         "id": "yangzhong_zu",
         "name": "族杨众",
@@ -151,7 +151,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -171,6 +171,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-87.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-19.ts",
                 "count": 2
               },
@@ -185,7 +189,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 12,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -213,6 +217,10 @@
           {
             "file": "checks/engine/_checks-ai-b.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-87.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-skills-1b.ts",
@@ -518,7 +526,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -537,6 +545,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-87.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-19.ts",
                 "count": 2

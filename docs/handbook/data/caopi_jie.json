@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2f275c1015a2a33003d37f94229865bc7766d9144f686b37e75ad1a6ebac8c8d",
+  "sourceHash": "b2ca7c82a2e928cf74c65765b5b51f7b37de9671fc0bbb82f17e999d616c7d5a",
   "group": {
     "id": "caopi_jie",
     "name": "界曹丕",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3291c490dacc309882c746cce89cf6f4c9e2715437c90fe6554c7249260d256c",
+      "sourceHash": "aeaa756dcc246d5edf023ab5f697669b06a4804f19e3e90b4ba57feb25c7274b",
       "general": {
         "id": "caopi_jie",
         "name": "界曹丕",
@@ -93,16 +93,16 @@
           "baseSkillId": "caopi_fangzhu",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 11,
+            "literalImplRefs": 15,
             "baseOnlyImplRefs": 0,
-            "implRefs": 11,
+            "implRefs": 15,
             "aiRefs": 2,
             "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caomao-sp-skills.ts",
-                "count": 9
+                "count": 12
               },
               {
                 "file": "src/engine/activation-preselect.ts",
@@ -110,6 +110,10 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               }
             ],
@@ -429,16 +433,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 11,
+            "literalImplRefs": 15,
             "baseOnlyImplRefs": 0,
-            "implRefs": 11,
+            "implRefs": 15,
             "aiRefs": 2,
             "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caomao-sp-skills.ts",
-                "count": 9
+                "count": 12
               },
               {
                 "file": "src/engine/activation-preselect.ts",
@@ -446,6 +450,10 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               }
             ],

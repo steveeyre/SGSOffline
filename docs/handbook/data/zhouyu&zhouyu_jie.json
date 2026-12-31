@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e7dfdd28a206b0dbc6ca1b76af6eb7ff92501833b078bd8ef3866939c721beab",
+  "sourceHash": "8930afe1706c953ee666f1602f97321e8b7c425bdbcdb717060506b565050203",
   "group": {
     "id": "zhouyu",
     "name": "周瑜 / 界周瑜",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6dad56dcb83af46c9b9093847dc269206fee10af37fad3f8d65f139b5ae06482",
+      "sourceHash": "8370fa205abd66dbd831b63095a0358b2d18a2237758f15b073b886a3b3f67d9",
       "general": {
         "id": "zhouyu",
         "name": "周瑜",
@@ -170,9 +170,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 56,
-        "aiRefs": 3,
-        "checkRefs": 40,
+        "implRefs": 57,
+        "aiRefs": 5,
+        "checkRefs": 56,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -203,6 +203,10 @@
             "count": 1
           },
           {
+            "file": "src/engine/legal-actions.ts",
+            "count": 1
+          },
+          {
             "file": "src/engine/position-roles.ts",
             "count": 1
           },
@@ -217,16 +221,16 @@
           {
             "file": "src/engine/turn-start-phase.ts",
             "count": 1
-          },
-          {
-            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
-            "count": 4
           }
         ],
         "aiFiles": [
           {
             "file": "src/engine/ai-taunt.ts",
             "count": 1
+          },
+          {
+            "file": "src/engine/local-ai-play.ts",
+            "count": 2
           },
           {
             "file": "src/engine/local-ai.ts",
@@ -247,6 +251,10 @@
             "count": 2
           },
           {
+            "file": "checks/engine/_checks-pang-yu-xiahou-shang.ts",
+            "count": 9
+          },
+          {
             "file": "checks/engine/_checks-round-basis.ts",
             "count": 1
           },
@@ -255,7 +263,19 @@
             "count": 7
           },
           {
+            "file": "checks/engine/_checks-sima-hui.ts",
+            "count": 3
+          },
+          {
             "file": "checks/engine/_checks-skills-3.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sunluban-sp.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-tang-zhou.ts",
             "count": 1
           },
           {
@@ -264,10 +284,6 @@
           },
           {
             "file": "checks/engine/_skill-confirm-policy.ts",
-            "count": 2
-          },
-          {
-            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
             "count": 2
           }
         ]

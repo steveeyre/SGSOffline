@@ -404,6 +404,7 @@ export function maybeZhouyuShanXiangErEndPhase(state: GameState, general: Genera
 export function maybeZhouyuShanMieguoNormalTurnEnd(state: GameState): boolean {
     for (const g of state.generals) {
         if (!g?.alive || !hasSkill(g, ZHOUYU_SHAN_MIEGUO)) continue
+        if (state.generals[state.activeGeneralIndex] !== g) continue
         if (g.zhouyuShanMieguoDone || g.zhouyuShanMieguoExtraActive) continue
         if (g.zhouyuShanMieguoAskedTurn === state.turnSerial) continue
         g.zhouyuShanMieguoAskedTurn = state.turnSerial

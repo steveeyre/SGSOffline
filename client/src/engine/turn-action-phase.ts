@@ -54,6 +54,7 @@ import { maybeXiahoubaTuoxinStart } from './game-actions/liuhong-zhangbao-xiahou
 import { maybeFozongActionStart } from './game-actions/zhugeguo-skills'
 import { maybeSunluyuSpActionStart } from './game-actions/sunluyu-sp-skills'
 import { maybeCaozhenSpSidiOtherActionStart } from './game-actions/caozhen-sp-skills'
+import { maybeNiufuXiaoxiActionStart } from './game-actions/niufu-skills'
 
 /** 独锋废除装备栏的顺序（武器/防具/+马/-马/宝物） */
 export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
@@ -369,7 +370,10 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     // 倚投（胡烈）：其他角色的出牌阶段开始时
     maybeHulieYitouActionStart(state, general)
     // 抚循（族王浑）：记录本阶段开始时各角色的手牌数，用于“仅以此法变化过”的判定
-    for (const g of state.generals) g.phaseStartHandCount = g.hand.length
+    for (const g of state.generals) {
+        g.phaseStartHandCount = g.hand.length
+        g.phaseStartHandIds = g.hand.map(c => c.id)
+    }
     triggerZhendu(state, general)
     triggerMeibu(state, general)
     maybeSunluyuSpActionStart(state, general)
@@ -585,6 +589,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeBolanActionPhasePrompt(state, general)
     // 匡弼（界孙登）：出牌阶段开始时，令一名其他角色将至多三张牌置于你武将牌上
     maybeKuangbiStart(state, general)
+    // 宵袭（牛辅）：锁定技，出牌阶段开始时减体力上限并选择攻击范围内的角色
+    maybeNiufuXiaoxiActionStart(state, general)
 }
 
 export function isHpMaxOverall(state: GameState, general: GeneralInstance): boolean {

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "23ad5e650662687150a8d9b94e3048b38e648126565ea8e95a23c9083aea3b67",
+  "sourceHash": "f54f85b9f07eb7b672a3de988fe7fcfbe3fea0593985c984310a6829c1031bb4",
   "id": "burst-tempo",
   "title": "蓄爆与节奏",
   "summary": "蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。",
@@ -678,9 +678,9 @@
       "file": "huangzhong_shan"
     },
     {
-      "id": "huangzu",
-      "name": "黄祖",
-      "file": "huangzu"
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
     },
     {
       "id": "huanjie",
@@ -1228,6 +1228,16 @@
       "file": "mizhu"
     },
     {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
+    },
+    {
       "id": "pangde",
       "name": "庞德 / 界庞德",
       "file": "pangde&pangde_jie"
@@ -1401,6 +1411,11 @@
       "id": "sunluban_jie",
       "name": "界孙鲁班",
       "file": "sunluban_jie"
+    },
+    {
+      "id": "sunluban_sp",
+      "name": "SP孙鲁班",
+      "file": "sunluban_sp"
     },
     {
       "id": "sunluyu",
@@ -1701,6 +1716,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahou_shang",
+      "name": "夏侯尚",
+      "file": "xiahou_shang"
     },
     {
       "id": "xiahouba",
@@ -2666,7 +2686,7 @@
     "huangquan_mou",
     "huangyueying",
     "huangzhong_shan",
-    "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huanjie_shi",
     "huatuo",
@@ -2776,6 +2796,8 @@
     "menghuo_mou",
     "menghuo_sp",
     "mizhu",
+    "niufu",
+    "pang_yu",
     "pangde",
     "pangdegong",
     "panghong",
@@ -2811,6 +2833,7 @@
     "sunjian_shan",
     "sunjun",
     "sunluban_jie",
+    "sunluban_sp",
     "sunluyu",
     "sunluyu_sp",
     "sunqian",
@@ -2871,6 +2894,7 @@
     "wuxian_zu",
     "wuyan",
     "wuyi",
+    "xiahou_shang",
     "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",

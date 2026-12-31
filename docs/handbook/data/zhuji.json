@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5ccc996c21f66c4b9289134617a9f4fba12246eefbf417d27a706e3ae5748ab2",
+  "sourceHash": "e243dc247b5a6450a753230e9f5dd4f3e36aa6bed95853b991e6829cafc33918",
   "group": {
     "id": "zhuji",
     "name": "朱绩",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "cd209ab37ce863fb0ecdf97241a09effbaf494337558c5c165e7bcc53f9d475d",
+      "sourceHash": "b81e7d9154803a10ce92663babbe1f08cd1cc6165ff7170218d2dc9c7f6e5a72",
       "general": {
         "id": "zhuji",
         "name": "朱绩",
@@ -49,9 +49,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 5,
             "checkRefs": 10,
             "registered": true,
@@ -62,7 +62,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -363,9 +363,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 5,
             "checkRefs": 10,
             "registered": true,
@@ -376,7 +376,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",

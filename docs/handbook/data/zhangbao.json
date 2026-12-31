@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "edc6259ec63ec2e176a1f8510a07ca510d11f5256b100a1d8fe711bd27c3c9a8",
+  "sourceHash": "1ab4e2c6237a6cdb4cbf5392272ef444f0626fb23e3e5542303f5546339cfd8d",
   "group": {
     "id": "zhangbao",
     "name": "张宝",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3ff824599ab17f4ce5c6cd42e532359a26c2cc9a579449d37085915b1e38596e",
+      "sourceHash": "29816d47e5c481bf48155944f887f5fc81f38a7e4980e0f5b3942d151b972eea",
       "general": {
         "id": "zhangbao",
         "name": "张宝",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 5,
+            "implRefs": 3,
+            "aiRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts",
                 "count": 1
@@ -59,11 +63,27 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-liuhong-zhangbao-xiahouba.ts",
                 "count": 3
@@ -71,6 +91,10 @@
               {
                 "file": "checks/engine/ai-wiring-baseline.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -85,13 +109,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts",
                 "count": 1
@@ -105,6 +133,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-liuhong-zhangbao-xiahouba.ts",
                 "count": 1
               }
@@ -114,8 +146,8 @@
       ],
       "generalRefs": {
         "implRefs": 27,
-        "aiRefs": 0,
-        "checkRefs": 12,
+        "aiRefs": 2,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -166,15 +198,28 @@
             "count": 1
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 2
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-liuhong-zhangbao-xiahouba.ts",
             "count": 11
+          },
+          {
+            "file": "checks/repo/_selectors-check.ts",
+            "count": 1
           }
         ]
       },
@@ -283,13 +328,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 5,
+            "implRefs": 3,
+            "aiRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts",
                 "count": 1
@@ -297,11 +346,27 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-liuhong-zhangbao-xiahouba.ts",
                 "count": 3
@@ -309,6 +374,10 @@
               {
                 "file": "checks/engine/ai-wiring-baseline.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -335,13 +404,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts",
                 "count": 1
@@ -354,6 +427,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-liuhong-zhangbao-xiahouba.ts",
                 "count": 1

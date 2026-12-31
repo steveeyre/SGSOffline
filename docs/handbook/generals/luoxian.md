@@ -3,7 +3,7 @@ schema: 3
 id: luoxian
 name: 罗宪
 status: auto-draft
-sourceHash: 8e0b4d08bf6246bf252e64855530a31a84aeb00b635aecadfce7c4be1d983771
+sourceHash: b7f78dfaf55793f482c66d05efe8b42a871b9e4ebe918bf8ecea7753b27d26de
 guideCovers: ["补牌分配·带砺"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·带砺"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`8e0b4d08bf62`
+- 本文件源哈希：`b7f78dfaf557`
 - 同族其他技能组（技能组不同，不合并）：[SP罗宪（luoxian_sp）](../generals/luoxian_sp.md)
 
 - 体力/性别/势力：4 / male / shu
@@ -32,7 +32,7 @@ guideCovers: ["补牌分配·带砺"]
 
 - 罗宪（luoxian） · `luoxian_daili`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：当你的手牌被展示时，你将此牌标记为“带砺”牌：1.“带砺”牌始终对所有角色可见；2.一名角色的回合结束时，若你的“带砺”牌数为偶数，你可以翻面，摸三张牌并展示之。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/expansion-cards.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-14.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/expansion-cards.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-skills-2.ts`×3、`checks/engine/_checks-spec-optional-14.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

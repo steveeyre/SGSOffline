@@ -16,6 +16,7 @@ import { askChooseTarget, askSkill, cardCategoryLabel, drawForGeneral } from './
 import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { registerCardUseUnavoidableHook } from './card-use-unavoidable'
 import { skillPendingCtx } from '../pending-context'
+import { resolveSkillX } from './skill-x'
 
 export const WENJI = 'liuqi_wenji'
 export const WENJI_TARGET = 'liuqi_wenji_target'
@@ -118,7 +119,7 @@ registerCardUseUnavoidableHook((state, general, card) => {
 export function maybeLiuqiTunjiangEnd(state: GameState, general: GeneralInstance): void {
     if (!general?.alive || !hasSkill(general, TUNJIANG)) return
     if ((general.damageDealtThisTurn ?? 0) > 0) return
-    const x = kingdomCount(state)
+    const x = resolveSkillX(state, general, TUNJIANG, 'x', kingdomCount(state))
     if (x <= 0) return
     if (state.pendingResponseQueue.some((p) => p.context?.skillId === TUNJIANG)) return
     askSkill(state, general, 'liuqi_tunjiang', '屯江',
@@ -131,7 +132,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUNJIANG, ((state, ge
     if (String((data as any)?.action ?? 'confirm') === 'decline') return
     if (!general?.alive || !hasSkill(general, TUNJIANG)) return
     if ((general.damageDealtThisTurn ?? 0) > 0) return
-    const x = kingdomCount(state)
+    const x = resolveSkillX(state, general, TUNJIANG, 'x', kingdomCount(state))
     if (x <= 0) return
     const drawn = drawForGeneral(state, general, x)
     general.hand.push(...drawn)

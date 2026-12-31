@@ -65,7 +65,7 @@ import { maybeDongheFuxuTurnEnd, maybeXushiWenguaGive } from '../../src/engine/g
 
 // 断鞅（黄祖）：造成伤害后重铸哪至多两张牌由黄祖自己选，不再由 lowValueCard 代挑
 {
-    const s = build(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 49)
+    const s = build(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 49)
     const hz = s.generals[3]
     const victim = s.generals[4]
     hz.hand = []
@@ -84,10 +84,10 @@ import { maybeDongheFuxuTurnEnd, maybeXushiWenguaGive } from '../../src/engine/g
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: 3,
         context: {
-            skillId: 'huangzu_duanyang_pick',
+            skillId: 'huangzu_shi_duanyang_pick',
             skillName: '断鞅',
             candidateCardIds: ['dy-1', 'dy-2'],
-            huangzu_duanyang_victimIndex: 4,
+            huangzu_shi_duanyang_victimIndex: 4,
         },
     } as any]
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['dy-2'] } as any)

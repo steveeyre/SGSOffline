@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4fdacc130c4404519ea6b8cc86f229fa43f03ce8bb63bf6c8eecca8fdf5c70f8",
+  "sourceHash": "ebb80477c6562ce4940da9e264e4c1de311170b565e55a19eb2aba098d9fef41",
   "id": "card-draw",
   "title": "补牌",
   "summary": "摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。",
@@ -613,9 +613,9 @@
       "file": "huangyueying_mou"
     },
     {
-      "id": "huangzu",
-      "name": "黄祖",
-      "file": "huangzu"
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
     },
     {
       "id": "huanjie",
@@ -1088,6 +1088,16 @@
       "file": "mizhu"
     },
     {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
+    },
+    {
       "id": "pangdegong",
       "name": "庞德公",
       "file": "pangdegong"
@@ -1186,6 +1196,11 @@
       "id": "shu_zhangliang",
       "name": "数张梁",
       "file": "shu_zhangliang"
+    },
+    {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
     },
     {
       "id": "simalang",
@@ -1511,6 +1526,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahou_shang",
+      "name": "夏侯尚",
+      "file": "xiahou_shang"
     },
     {
       "id": "xiahouba",
@@ -2403,7 +2423,7 @@
     "huangquan_mou",
     "huangyueying",
     "huangyueying_mou",
-    "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huanjie_shi",
     "huatuo",
@@ -2498,6 +2518,8 @@
     "menghuo_sp",
     "mifang",
     "mizhu",
+    "niufu",
+    "pang_yu",
     "pangdegong",
     "panghong",
     "pangtong_jie",
@@ -2518,6 +2540,7 @@
     "shamoke",
     "shixie",
     "shu_zhangliang",
+    "sima_hui",
     "simalang",
     "simayi",
     "simayi_shan",
@@ -2583,6 +2606,7 @@
     "wuxian_zu",
     "wuyan",
     "wuyi",
+    "xiahou_shang",
     "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",

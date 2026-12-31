@@ -3,7 +3,7 @@ schema: 3
 id: zhoucang
 name: 周仓 / 界周仓
 status: auto-draft
-sourceHash: 666756b4ebb77f42b5f35c4882a85af300e0f69199d2697a6410f78496072c59
+sourceHash: 6f9d44d1dd33448cc5d4d101e7b25ebb14ccb0deecf24000c8de82833bc8eaad
 guideCovers: ["形态差异","给牌目标·忠勇"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","给牌目标·忠勇"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`666756b4ebb7`
+- 本文件源哈希：`6f9d44d1dd33`
 
 ### 成员一览
 
@@ -41,11 +41,11 @@ guideCovers: ["形态差异","给牌目标·忠勇"]
 ### 忠勇（zhoucang_zhongyong）
 
 - 界周仓（zhoucang_jie） · `zhoucang_jie_zhongyong`（被动技（passive）；使用牌时（on_use_card））
-  - 权威描述：当你使用【杀】后，你可以将此【杀】以及目标角色使用的【闪】交给一名其他角色，若其获得的牌中有红色，则其可以对你攻击范围内的角色使用一张【杀】。若其获得的牌中有黑色，其摸一张牌。
-  - 引用：实现 6 处（`src/engine/game-actions/card-play-tail.ts`×4、`src/engine/hand-tendency.ts`×2）；AI 2 处（`src/engine/local-ai.ts`×2）；检查 7 处（`checks/engine/_checks-skills-2.ts`×3、`checks/engine/_checks-ai-strategy-y.ts`×2、`checks/engine/_variant-text-data.ts`×2）；登记：否
+  - 权威描述：当你使用的【杀】或红色伤害牌结算完成后，你可将此牌和抵消此牌的牌，交给一名角色（需本回合未因此获得牌）。若交给的牌颜色相同，其可使用一张无距离限制且伤害+1的【杀】。
+  - 引用：实现 8 处（`src/engine/game-actions/card-play-tail.ts`×6、`src/engine/hand-tendency.ts`×2）；AI 2 处（`src/engine/local-ai.ts`×2）；检查 10 处（`checks/engine/_checks-skills-2.ts`×4、`checks/engine/_checks-ai-strategy-y.ts`×2、`checks/engine/_pending-coverage-check.ts`×2 等 4 个文件）；登记：否
 - 周仓（zhoucang） · `zhoucang_zhongyong`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你对其他角色使用【杀】结算结束后，你可以将此【杀】或目标角色使用的【闪】交给另一名其他角色，然后若你交给其的牌为红色，其可以对你攻击范围内的一名角色使用一张【杀】。
-  - 引用：实现 3 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-ai-strategy-y.ts`×2、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-ai-strategy-y.ts`×2、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_pending-coverage-check.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ## 攻略整理（多来源整合）

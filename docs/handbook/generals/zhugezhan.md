@@ -3,7 +3,7 @@ schema: 3
 id: zhugezhan
 name: 诸葛瞻
 status: auto-draft
-sourceHash: b92af11e9558cb48245097c35e04a01ff1730653c06b51ec5c13a5c608d2d476
+sourceHash: 9a863d819ba2d74835281359b12e647daf72d6a4e49ee9e54bc3f2c47bca016e
 guideCovers: ["卖血安全线·罪论","代价取舍·罪论"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·罪论","代价取舍·罪论"]
 - 审校优先级：9（长文本技能：罪论；无检查引用：父荫）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`b92af11e9558`
+- 本文件源哈希：`9a863d819ba2`
 - 同族其他技能组（技能组不同，不合并）：[族诸葛瞻（zhugezhan_zu）](../generals/zhugezhan_zu.md)
 
 - 体力/性别/势力：3 / male / shu
@@ -33,7 +33,7 @@ guideCovers: ["卖血安全线·罪论","代价取舍·罪论"]
 
 - 诸葛瞻（zhugezhan） · `zhugezhan_zuilun`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以观看牌堆顶的三张牌，获得其中X张（X为你满足的选项数），然后以任意顺序放回其余的牌：1.本回合造成过伤害；2.本回合未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色各失去1点体力。
-  - 引用：实现 6 处（`src/engine/turn-end-phase.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-spec-optional-29.ts`×3、`checks/engine/_checks-skills-4b.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/turn-end-phase.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-spec-optional-29.ts`×3、`checks/engine/_checks-skills-4b.ts`×2、`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 父荫（zhugezhan_fuyin）

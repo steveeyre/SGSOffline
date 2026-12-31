@@ -3,7 +3,7 @@ schema: 3
 id: zhangchunhua_jie
 name: 界张春华 / SP张春华
 status: auto-draft
-sourceHash: 61b7f56e4c7dfb4182eb3ea0bd7529b1e9473bf5e4baa25c9792373806ea5876
+sourceHash: cc96c33feda177728a79ec920e66814c367e3c2b27d6979fc0f7462e31f242f1
 guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·伤逝","卖血安全线·绝情","代价取舍·绝情"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·�
 - 审校优先级：11（变体（界）；变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`61b7f56e4c7d`
+- 本文件源哈希：`cc96c33feda1`
 
 ### 成员一览
 
@@ -53,7 +53,7 @@ guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·�
 
 - 界张春华（zhangchunhua_jie）、SP张春华（zhangchunhua_sp） · `zhangchunhua_shangshi`（被动技（passive）；on_hp_changed）
   - 权威描述：当你的手牌数小于X时，你可以将手牌摸至X张（X为你已损失的体力值）。
-  - 引用：实现 20 处（`src/engine/general-meta.ts`×10、`src/engine/game-actions/damage-triggers.ts`×3、`src/engine/turn-discard-phase.ts`×3 等 7 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-engine-rules.ts`×9、`checks/modes/_checks-oddity.ts`×3）；登记：否
+  - 引用：实现 23 处（`src/engine/general-meta.ts`×10、`src/engine/game-actions/damage-triggers.ts`×4、`src/engine/turn-discard-phase.ts`×4 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-engine-rules.ts`×9、`checks/engine/_checks-sunluban-sp.ts`×4、`checks/modes/_checks-oddity.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 翦灭（zhangchunhua_jianmie）
@@ -67,7 +67,7 @@ guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·�
 
 - SP张春华（zhangchunhua_sp） · `zhangchunhua_sp_jueqing`（被动技（passive）；on_damage_dealt）
   - 权威描述：当你造成伤害时，你可以失去等量的体力。若如此做，此伤害值翻倍。伤害结算完毕后，修改“绝情”为“锁定技，你即将造成的伤害视为失去体力”
-  - 引用：实现 1 处（`src/engine/game-actions/duanwei-zhangchunhua-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-duanwei-zhangchunhua-sp.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/duanwei-zhangchunhua-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-duanwei-zhangchunhua-sp.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

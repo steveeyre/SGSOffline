@@ -3,7 +3,7 @@ schema: 3
 id: heqi_shi
 name: 势贺齐
 status: auto-draft
-sourceHash: 2448fe9b19ddae12baeb9fe8139c20b30dc2129bf31d8eff0bb36a8b64d9c74e
+sourceHash: 710a43a6d1e2d6e5af030894e7cb07bd2ed815bc2f5d072fbd3f966d0fdd4ff1
 guideCovers: ["转化优先级·闪袭","发动时机·闪袭","补牌分配·绮胄"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·闪袭","发动时机·闪袭","补牌分配·�
 - 审校优先级：13（变体（势）；长文本技能：绮胄）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`2448fe9b19dd`
+- 本文件源哈希：`710a43a6d1e2`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["转化优先级·闪袭","发动时机·闪袭","补牌分配·�
 
 - 势贺齐（heqi_shi） · `heqi_shi_qizhou`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：①有牌进入你的判定区或者装备区后，你可以将一名角色的一张手牌标记为“应机”牌；然后若此牌为【杀】，则你下次以此法发动后摸两张牌且标记为“应机”牌。②摸牌阶段，你额外摸两张牌且标记为“应机”牌。【“应机”牌：每名角色的回合结束后，所有角色将其手牌中的“应机”牌置入弃牌堆】
-  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/general-playbook.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-offense-63.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-offense-63.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

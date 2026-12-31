@@ -28,11 +28,11 @@ import { derivedRolesOf, GENERAL_ROLES } from '../../src/engine/general-meta'
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
     特殊: 5,
-    辅助: 112,
-    牌差: 131,
-    菜刀: 112,
+    辅助: 113,
+    牌差: 133,
+    菜刀: 113,
     直伤: 60,
-    控制: 119,
+    控制: 122,
     防御: 57,
     回复: 14,
 }
@@ -47,7 +47,7 @@ const EXPECTED_TAGS = { generals: 98, tags: 144 }
  * 主分类 / 顺序变动后按新表重算此常量：增删武将、改主分类或改武将 id 都会让它变，
  * 具体是哪一次变的不写在源码里，看 git log。
  */
-const PRIMARY_FINGERPRINT = 'b48e3266'
+const PRIMARY_FINGERPRINT = '58ac0d8c'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -206,7 +206,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 610', GENERAL_ARCHETYPE_LIST.length === 610, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 617', GENERAL_ARCHETYPE_LIST.length === 617, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))

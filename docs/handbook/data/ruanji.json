@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9b1e02d1e0f9db4b7ea96cbd418d658ffa18c6e37d4fd832c62d7be0768d5b7f",
+  "sourceHash": "4cc307e5773e51b79f2cbb6267afd1ec4b339b8c10639f89cd8af8cdde634887",
   "group": {
     "id": "ruanji",
     "name": "阮籍",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ba98576fe41d3a1b25b5fb16c5dde747c449d068c78e644ea4bc541f43205bc2",
+      "sourceHash": "cbb15a312432d2ba978792ca6af0b4f5a633f36a30aa33ee93b3008b57f54cc7",
       "general": {
         "id": "ruanji",
         "name": "阮籍",
@@ -81,16 +81,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/ruanji-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -103,6 +107,10 @@
               {
                 "file": "checks/engine/_checks-ruanji.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }
@@ -283,16 +291,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/ruanji-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -305,6 +317,10 @@
               {
                 "file": "checks/engine/_checks-ruanji.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }

@@ -111,11 +111,23 @@ console.log('[徐母]')
     const use = handleUseSkill(s, xm.playerId, { skillId: YANJIAO } as any)
     check('严教：出牌阶段弹选人框', !use && s.pendingResponseQueue[0]?.type === ResponseType.SKILL_CHOOSE_TARGET, use)
     handleRespond(s, xm.playerId, { targetIndices: [5] } as any)
-    check('严教：等分后两边各得两张', xm.hand.length === 2 && target.hand.length === 2,
-        `${xm.hand.length}/${target.hand.length}`)
+    const arrange = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_GUANXING_ARRANGE)
+    check('严教：亮牌后由目标角色在人工窗口分牌',
+        !!arrange && arrange.targetGeneralIndex === 5
+        && ((arrange.context as any).guanxingCards ?? []).length === 4,
+        arrange?.targetGeneralIndex)
+    // 点数和不等（2 vs 3）：拒绝，仍停在分牌窗口
+    handleRespond(s, target.playerId, { action: 'guanxing', topCardIds: ['y1'], bottomCardIds: ['y3'] } as any)
+    check('严教：两组点数和不等时被拒', s.pendingResponseQueue.includes(arrange!), s.pendingResponseQueue.length)
+    // 2+3 = 2+3：徐母拿 {y1,y3}，目标拿 {y2,y4}
+    handleRespond(s, target.playerId, { action: 'guanxing', topCardIds: ['y1', 'y3'], bottomCardIds: ['y2', 'y4'] } as any)
+    check('严教：等分后两边各得两张',
+        xm.hand.map(c => c.id).sort().join(',') === 'y1,y3' && target.hand.map(c => c.id).sort().join(',') === 'y2,y4',
+        `${xm.hand.map(c => c.id)}/${target.hand.map(c => c.id)}`)
     check('严教：两边点数和相等',
         xm.hand.reduce((n, c) => n + c.value, 0) === target.hand.reduce((n, c) => n + c.value, 0),
         `${xm.hand.map(c => c.value)} vs ${target.hand.map(c => c.value)}`)
+    check('严教：没有未分组牌时不扣手牌上限', (xm.handLimitPenalty ?? 0) === 0, xm.handLimitPenalty)
 }
 
 // ── ⑥：严教无法等分 → 全部进弃牌堆 + 手牌上限 -1 ─────────────
@@ -134,15 +146,48 @@ console.log('[徐母]')
         ...Array.from({ length: 6 }, (_, i) => dodge(`n5-${i}`, CardSuit.HEART, 1)),
     ]
     const xm = s.generals[3]
+    const target = s.generals[5]
     xm.hand = []
     handleUseSkill(s, xm.playerId, { skillId: YANJIAO } as any)
     handleRespond(s, xm.playerId, { targetIndices: [5] } as any)
+    const arrange = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_GUANXING_ARRANGE)
+    check('严教：无法等分时窗口标记 hasSplit=false', (arrange?.context as any)?.yanjiao_hasSplit === false,
+        (arrange?.context as any)?.yanjiao_hasSplit)
+    handleRespond(s, target.playerId, { action: 'guanxing', topCardIds: [], bottomCardIds: [] } as any)
     check('严教：无法等分时四张都进弃牌堆',
         ['n1', 'n2', 'n3', 'n4'].every(id => s.discard.some(c => c.id === id)),
         s.discard.map(c => c.id))
     check('严教：未分组多于一张 → 本回合手牌上限 -1',
         (xm.handLimitPenalty ?? 0) === 1, xm.handLimitPenalty)
     check('严教：徐母没有拿到牌', xm.hand.length === 0, xm.hand.length)
+}
+
+// ── ⑦：舌耕分牌后徐母拿到的牌更多 → 下一次挑衅额外弃一张 ──────
+{
+    const s = build(['xumu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 4206)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.turnSerial = 3
+    // 1 / 1 / 1 / 3 = 6：徐母拿三张 1（3 张），目标拿 3（1 张），点数相等但徐母牌更多
+    s.deck = [
+        dodge('g1', CardSuit.HEART, 1),
+        dodge('g2', CardSuit.DIAMOND, 1),
+        dodge('g3', CardSuit.CLUB, 1),
+        dodge('g4', CardSuit.SPADE, 3),
+        ...Array.from({ length: 4 }, (_, i) => dodge(`g5-${i}`, CardSuit.HEART, 1)),
+    ]
+    const xm = s.generals[3]
+    const target = s.generals[5]
+    xm.hand = []
+    target.hand = []
+    maybeShegengAfterDamage(s, xm, 4)
+    handleUseSkill(s, xm.playerId, { skillId: SHEGENG } as any)
+    handleRespond(s, xm.playerId, { targetIndices: [5] } as any)
+    handleRespond(s, target.playerId, { action: 'guanxing', topCardIds: ['g1', 'g2', 'g3'], bottomCardIds: ['g4'] } as any)
+    check('舌耕：徐母分得牌更多 → 下一次挑衅额外弃一张',
+        (xm.xumuTiaoxinDiscard ?? 0) === 1 && xm.hand.length === 3 && target.hand.length === 1,
+        `discard=${xm.xumuTiaoxinDiscard} hand=${xm.hand.length}/${target.hand.length}`)
 }
 
 finishChecks('徐母检查')

@@ -3,7 +3,7 @@ schema: 3
 id: zhenji
 name: 甄姬 / 界甄姬
 status: auto-draft
-sourceHash: 32484e6ecd71e8cc018959b204db0c91c68da7e9968a6c9f01c15415a501de74
+sourceHash: c37f7c81836bee432e58f338dc914bfaada8e5fa4c49bc741b26fcc0ed5b9d85
 guideCovers: ["形态差异"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异"]
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`32484e6ecd71`
+- 本文件源哈希：`c37f7c81836b`
 - 同族其他技能组（技能组不同，不合并）：[闪甄姬（zhenji_shan）](../generals/zhenji_shan.md)
 
 ### 成员一览
@@ -44,10 +44,10 @@ guideCovers: ["形态差异"]
 
 - 界甄姬（zhenji_jie） · `zhenji_jie_luoshen`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以进行判定，并获得生效后的判定牌，然后若你本次获得的牌颜色均相同，你可以重复此流程；你的手牌上限 +X（X 为你本回合因“洛神”获得的牌数）。
-  - 引用：实现 9 处（`src/engine/turn-start-phase.ts`×4、`src/engine/general-meta.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-ai-strategy-g.ts`×6、`checks/engine/_variant-text-data.ts`×2、`checks/modes/_checks-oddity.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/turn-start-phase.ts`×4、`src/engine/general-meta.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-ai-strategy-g.ts`×6、`checks/engine/_checks-brawl-offense-89.ts`×3、`checks/engine/_variant-text-data.ts`×2 等 7 个文件）；登记：否
 - 甄姬（zhenji） · `zhenji_luoshen`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以进行判定，若结果为黑色，你获得此牌并可重复此流程。
-  - 引用：实现 8 处（`src/engine/turn-start-phase.ts`×4、`src/engine/general-meta.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-ai-strategy-g.ts`×6、`checks/modes/_checks-oddity.ts`×2、`checks/engine/_checks-ai.ts`×1 等 6 个文件）；登记：否
+  - 引用：实现 8 处（`src/engine/turn-start-phase.ts`×4、`src/engine/general-meta.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 15 处（`checks/engine/_checks-ai-strategy-g.ts`×6、`checks/engine/_checks-brawl-offense-89.ts`×3、`checks/modes/_checks-oddity.ts`×2 等 7 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 倾国（zhenji_qingguo）

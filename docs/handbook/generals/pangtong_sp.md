@@ -3,7 +3,7 @@ schema: 3
 id: pangtong_sp
 name: SP庞统
 status: auto-draft
-sourceHash: b2c86be19df0353be109af67c6623771b054647ca06659b1376a75697a3077dc
+sourceHash: 3619c275eb89714798c688bd9f1d0e4f5585998a4c13937ef76f0ffd48d780b6
 guideCovers: ["发动时机·过论","补牌分配·过论","使用时机·送丧"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·过论","补牌分配·过论","使用时机·送�
 - 审校优先级：9（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`b2c86be19df0`
+- 本文件源哈希：`3619c275eb89`
 - 同族其他技能组（技能组不同，不合并）：[神庞统（pangtong_shen）](../generals/pangtong_shen.md)、[界庞统（pangtong_jie）](../generals/pangtong_jie.md)、[谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 
 - 体力/性别/势力：3 / male / shu
@@ -33,7 +33,7 @@ guideCovers: ["发动时机·过论","补牌分配·过论","使用时机·送�
 
 - SP庞统（pangtong_sp） · `pangtong_sp_guolun`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以展示一名其他角色的一张手牌，然后你可以用你的一张牌交换此牌。若如此做，交换前点数小的一方摸一张牌。
-  - 引用：实现 5 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/skill-use.ts`×1）；AI 7 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-1.ts`×4、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai-strategy-e.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-use.ts`×1）；AI 7 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-1.ts`×4、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai-strategy-e.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 送丧（pangtong_sp_songsang）

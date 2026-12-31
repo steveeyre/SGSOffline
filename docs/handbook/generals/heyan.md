@@ -3,7 +3,7 @@ schema: 3
 id: heyan
 name: 何晏
 status: auto-draft
-sourceHash: 643b81d18f35f10e5b7d871fb6a55b48fceaa77686a5c4711bcce7b7c213f8c5
+sourceHash: 3f73b7ee725052f1efc8fcedf94fb82bd8bfcb13b336fb51a6c1f7ab415df805
 guideCovers: ["给牌目标·崖柴","卖血安全线·崖柴","发动时机·清谈","代价取舍·清谈"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·崖柴","卖血安全线·崖柴","发动时机·�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`643b81d18f35`
+- 本文件源哈希：`3f73b7ee7250`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["给牌目标·崖柴","卖血安全线·崖柴","发动时机·�
 
 - 何晏（heyan） · `heyan_qingtan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令所有有手牌的角色选择一张手牌并同时展示之，然后你可以获得其中一种花色的牌，展示此花色的牌的角色各摸一张牌，且弃置其他展示的牌。
-  - 引用：实现 1 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -3,7 +3,7 @@ schema: 3
 id: chengpu_shi
 name: 势程普
 status: auto-draft
-sourceHash: 34c481aef9370de79490ec620a46af47dea8c0944eae4f966ae48dec4539c387
+sourceHash: 37109aa0d8de352f31bd5ee9defb803ab24baf9896a2e841798998476ee573c5
 guideCovers: ["代价取舍·蔽扦"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·蔽扦"]
 - 审校优先级：7（变体（势））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`34c481aef937`
+- 本文件源哈希：`37109aa0d8de`
 - 同族其他技能组（技能组不同，不合并）：[程普 / 界程普（chengpu）](../generals/chengpu&chengpu_jie.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -32,7 +32,7 @@ guideCovers: ["代价取舍·蔽扦"]
 
 - 势程普（chengpu_shi） · `chengpu_shi_duzuo`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：当你不因此技能获得牌后，你可以令一名角色从牌堆或者弃牌堆中获得一张火【杀】。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-hand-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-hand.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-hand-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-hand.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 蔽扦（chengpu_shi_biqian）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c7a6bbbd49577e8121834aa8b21c3ee81c33f4b19b613e5666ff6de016d245dd",
+  "sourceHash": "f420bc6a0dd2b27c198fdc08d10d325790d77c1a6814a4bcb11ee0269df598b0",
   "group": {
     "id": "buzhi",
     "name": "步骘",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f43305e430d255f2c1b349f72150ab2057763a7c154e60b378529af6d4831ff5",
+      "sourceHash": "e2a274c216da6b625cf888b1f7a0ba05d074760b8ae8ad7225677a48324bcd18",
       "general": {
         "id": "buzhi",
         "name": "步骘",
@@ -101,11 +101,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 8,
-            "checkRefs": 12,
+            "checkRefs": 13,
             "registered": true,
             "implFiles": [
               {
@@ -114,7 +114,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "aiFiles": [
@@ -154,6 +154,10 @@
               },
               {
                 "file": "checks/repo/_client-view-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               },
               {
@@ -412,11 +416,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 8,
-            "checkRefs": 12,
+            "checkRefs": 13,
             "registered": true,
             "implFiles": [
               {
@@ -425,7 +429,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "aiFiles": [
@@ -465,6 +469,10 @@
               },
               {
                 "file": "checks/repo/_client-view-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               },
               {

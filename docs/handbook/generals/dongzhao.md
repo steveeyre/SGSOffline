@@ -3,7 +3,7 @@ schema: 3
 id: dongzhao
 name: 董昭
 status: auto-draft
-sourceHash: ef24e8b3efbe424998bf31a133fd5a908710c23d0405e4c836b6091358e09338
+sourceHash: d329ed33d4e8ff777e0d7b1af513607b9f8d896379fd5e8957eb927d6b8f1324
 guideCovers: ["卖血安全线·妙略","使用时机·迎驾","补牌分配·迎驾","补牌分配·妙略"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·妙略","使用时机·迎驾","补牌分配·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`ef24e8b3efbe`
+- 本文件源哈希：`d329ed33d4e8`
 - 同族其他技能组（技能组不同，不合并）：[SP董昭（dongzhao_sp）](../generals/dongzhao_sp.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["卖血安全线·妙略","使用时机·迎驾","补牌分配·�
 
 - 董昭（dongzhao） · `dongzhao_miaolue`（被动技（passive）；on_game_start）
   - 权威描述：游戏开始时，你获得两张【瞒天过海】。当你受到伤害后，你可以选择一项：1.摸两张牌；2.从牌堆或者弃牌堆中获得一张你指定牌名的【过河拆桥】/【无懈可击】/【无中生有】。
-  - 引用：实现 2 处（`src/engine/game-actions/dongzhao-skills.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-dongzhao.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/dongzhao-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-dongzhao.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 迎驾（dongzhao_yingjia）

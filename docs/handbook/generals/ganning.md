@@ -3,7 +3,7 @@ schema: 3
 id: ganning
 name: 甘宁
 status: auto-draft
-sourceHash: d415044a024fc02eedf10f7985df2780c40ac8875f7f6fd004af4a8a2435dfa6
+sourceHash: 318d4284608bb1b697f238dc32e2259d5549324bd7b9ea5d46ceedec709b1cb9
 ---
 
 # 甘宁（ganning）
@@ -16,7 +16,7 @@ sourceHash: d415044a024fc02eedf10f7985df2780c40ac8875f7f6fd004af4a8a2435dfa6
 - 审校优先级：2
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`d415044a024f`
+- 本文件源哈希：`318d4284608b`
 - 同族其他技能组（技能组不同，不合并）：[界甘宁（ganning_jie）](../generals/ganning_jie.md)、[SP甘宁（ganning_sp）](../generals/ganning_sp.md)、[神甘宁（ganning_shen）](../generals/ganning_shen.md)
 
 - 体力/性别/势力：4 / male / wu

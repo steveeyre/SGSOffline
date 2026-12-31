@@ -3,7 +3,7 @@ schema: 3
 id: sunyi
 name: 孙翊
 status: auto-draft
-sourceHash: 7c138fdca3debc2b20a3bf510999ea5b8b5914ddea43027c15ecae21ce9ff366
+sourceHash: b93e4fcb4932ecf2c890e46f93a6e32a36442afd3380ba8cf5b9bdeec3819121
 guideCovers: ["卖血安全线·激峭","使用时机·凶疑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·激峭","使用时机·凶疑"]
 - 审校优先级：8（长文本技能：激峭）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`7c138fdca3de`
+- 本文件源哈希：`b93e4fcb4932`
 
 - 体力/性别/势力：5 / male / wu
 - 将池：`brawl`
@@ -31,14 +31,14 @@ guideCovers: ["卖血安全线·激峭","使用时机·凶疑"]
 
 - 孙翊（sunyi） · `sunyi_jiqiao`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：①出牌阶段开始时，你可以将牌堆顶的体力上限数张牌置于你的武将牌上直到此阶段结束；②当你使用一张牌后，若你的武将牌上有“激峭”牌，你获得其中一张，若剩余其中两种颜色的牌数量相等，则你回复1点体力，否则你失去1点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-ai-strategy-ag.ts`×3、`checks/engine/_checks-brawl-state.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 凶疑（sunyi_xiongyi）
 
 - 孙翊（sunyi） · `sunyi_xiongyi`（限定技（limited）；濒死时（on_dying））
   - 权威描述：限定技，当你处于濒死状态时，若“徐氏”不在场，则你可以将体力值回复至3点并将武将牌替换为“徐氏”（体力上限不变），否则你可以将体力值回复至1点并获得技能“魂姿”。
-  - 引用：实现 1 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-state.ts`×3、`checks/engine/_checks-ai-strategy-ag.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

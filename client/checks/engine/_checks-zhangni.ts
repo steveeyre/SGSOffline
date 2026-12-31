@@ -4,7 +4,7 @@
  * 断言目标：每条技能至少一条行为断言。
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-zhangni.ts
  */
-import { CardSuit, TurnPhase } from 'sgsoffline-shared'
+import { CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, finishChecks } from '../harness'
 import { getGeneralById } from '../../src/engine/generals'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
@@ -12,8 +12,9 @@ import { drawForGeneral } from '../../src/engine/game-actions/damage'
 import { runCardLostHooks } from '../../src/engine/game-actions/card-loss-hooks'
 import {
     MALUN_BIANMEI, MALUN_YINGYING, WANGJUN_CHENGLIU, WANGJUN_TALANG,
-    ZHANGNI_JUANWANG, ZHANGNI_SHIZHI,
+    ZHANGNI_JUANWANG, ZHANGNI_SHIZHI, resolveJuanwang,
     initZhangniSkills, maybeWangjunChengliu, maybeWangjunTalang,
+    canYingyingRespondDodge, applyYingyingDodge,
 } from '../../src/engine/game-actions/zhangni-skills'
 
 const ME = 3
@@ -21,15 +22,18 @@ const suits = [CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND]
 
 /** 最近一次「视为使用【杀】」打到谁（营盈那条目标面板的断言用） */
 let yySlashTarget: number | undefined
+let pinCalls = 0
+const usedPindianCards: string[] = []
 
 initZhangniSkills({
     drawForGeneral,
     finishTurn: () => undefined,
     finishDrawPhaseTail: () => undefined,
-    pindianStart: () => undefined,
+    pindianStart: () => { pinCalls += 1 },
     useVirtualSlash: (_s, _g, idx) => { yySlashTarget = idx },
     executeVirtualTrick: () => undefined,
-    loseHp: () => undefined,
+    loseHp: (state, general) => { general.hp = Math.max(0, general.hp - 1) },
+    dispatchCardUse: (_state: any, _user: any, card: any) => { usedPindianCards.push(card.id); return undefined },
     dealDamage: () => undefined,
 })
 
@@ -163,4 +167,103 @@ console.log('[张嶷 / 马伦 / 王濬]')
         s.generals.map((g) => g.hand.length))
 }
 
+{
+    // 营盈：响应【闪】时把手牌数调整到上限并视为打出【闪】
+    const s = build(['malun', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 4305)
+    const me = s.generals[ME]
+    me.hp = 3
+    me.maxHp = 3
+    me.hand = []
+    for (let i = 0; i < 5; i++) s.deck.push(card(`yy-d${i}`, 'slash', suits[i % 4], 5 + i))
+    check('营盈：手牌少于上限且累计摸牌不大于弃牌时可发动【闪】响应', canYingyingRespondDodge(s, me))
+    applyYingyingDodge(s, me, undefined)
+    check('营盈：摸至手牌上限并视为打出一张【闪】', me.hand.length === 3 && me.yingyingDraw === 3,
+        `hand=${me.hand.length} draw=${me.yingyingDraw}`)
+
+    // 手牌多于上限：需先在 cardIds 里选要弃置的多余手牌
+    me.hand = [
+        card('yy1', 'slash', CardSuit.SPADE, 2),
+        card('yy2', 'dodge', CardSuit.HEART, 3),
+        card('yy3', 'peach', CardSuit.CLUB, 4),
+        card('yy4', 'slash', CardSuit.DIAMOND, 5),
+        card('yy5', 'slash', CardSuit.SPADE, 6),
+    ]
+    me.yingyingDraw = 0
+    me.yingyingDiscard = 0
+    check('营盈：手牌多于上限时可发动【闪】响应', canYingyingRespondDodge(s, me))
+    applyYingyingDodge(s, me, ['yy1', 'yy2'])
+    check('营盈：弃置多余手牌至上限并视为打出一张【闪】',
+        me.hand.length === 3 && (me.yingyingDiscard ?? 0) === 2 && s.discard.some(c => c.id === 'yy1'),
+        `hand=${me.hand.length} discard=${me.yingyingDiscard}`)
+
+    // 累计摸牌多于弃牌：只能通过弃牌发动，手牌不足时不能发动
+    me.hand = [card('yy6', 'slash', CardSuit.HEART, 7)]
+    me.yingyingDraw = 4
+    me.yingyingDiscard = 2
+    const yyErr = applyYingyingDodge(s, me, undefined)
+    check('营盈：累计摸牌多于弃牌时手牌不足不能以摸牌方式发动',
+        !canYingyingRespondDodge(s, me) && !!yyErr && me.hand.length === 1,
+        `hand=${me.hand.length} err=${yyErr && 'error' in yyErr ? yyErr.error : ''}`)
+    // 响应窗口集成：挂起一张 DODGE 询问，用营盈视为打出【闪】后成功抵消
+    const s2 = build(['malun', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 4306)
+    const me2 = s2.generals[ME]
+    me2.playerId = 'me'
+    me2.hp = 3
+    me2.maxHp = 3
+    me2.hand = []
+    for (let i = 0; i < 4; i++) s2.deck.push(card(`yy-r${i}`, 'slash', suits[i % 4], 4 + i))
+    s2.pendingResponseQueue = [{
+        type: ResponseType.DODGE,
+        targetGeneralIndex: ME,
+        context: {
+            attackerGeneralIndex: 0,
+            attackCard: card('yy-atk', 'slash', CardSuit.SPADE, 8),
+            requiredDodges: 1,
+            dodgesReceived: 0,
+        },
+    }] as any
+    const dodgeResp = handleRespond(s2, 'me', { action: 'yingying_dodge' })
+    check('营盈：在【闪】响应窗口选择营盈后成功结清响应并摸至上限',
+        (!dodgeResp || !('error' in dodgeResp)) && s2.pendingResponseQueue.length === 0 && me2.hand.length === 3,
+        `err=${dodgeResp && 'error' in dodgeResp ? dodgeResp.error : ''} pending=${s2.pendingResponseQueue.length} hand=${me2.hand.length}`)
+}
+
+// 捐往：没赢的角色（不只是张嶷）都要选择使用拼点牌中的伤害牌或失去体力；
+// 张嶷赢时对手付代价后结束，张嶷没赢时付代价后继续拼点。
+{
+    pinCalls = 0
+    usedPindianCards.length = 0
+    const s = build(['zhangni', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 4399)
+    const zy = s.generals[ME]
+    const opp = s.generals[0]
+    zy.playerId = 'me'
+    opp.playerId = 'opp'
+    const zyCard = card('jp-zy', 'slash', CardSuit.SPADE, 9)
+    const oppCard = card('jp-opp', 'duel', CardSuit.CLUB, 5)
+    s.discard.push(zyCard, oppCard)
+    resolveJuanwang(s, zy, opp, zyCard, oppCard, true)
+    const payWin = s.pendingResponseQueue[0]
+    check('捐往：张嶷赢时由对手（没赢的角色）选择代价',
+        !!payWin && payWin.targetGeneralIndex === 0 && (payWin.context as any)?.skillId === `${ZHANGNI_JUANWANG}_pay`,
+        `${payWin?.targetGeneralIndex}/${(payWin?.context as any)?.skillId}`)
+    const oppHp = opp.hp
+    handleRespond(s, 'opp', { action: 'juanwang_card' } as any)
+    check('捐往：对手可用自己的拼点牌实体结算伤害牌',
+        usedPindianCards.includes('jp-opp') && !s.discard.some(c => c.id === 'jp-opp'), `${usedPindianCards}`)
+    check('捐往：张嶷赢后付完代价流程结束，不再重复拼点', pinCalls === 0, pinCalls)
+
+    const zyCard2 = card('jp-zy2', 'slash', CardSuit.SPADE, 9)
+    const oppCard2 = card('jp-opp2', 'dodge', CardSuit.HEART, 5)
+    s.discard.push(zyCard2, oppCard2)
+    resolveJuanwang(s, zy, opp, zyCard2, oppCard2, false)
+    const payLose = s.pendingResponseQueue[0]
+    check('捐往：张嶷没赢时由张嶷自己选择代价',
+        !!payLose && payLose.targetGeneralIndex === ME, `${payLose?.targetGeneralIndex}`)
+    check('捐往：张嶷没赢时选项含用其拼点牌打出', ((payLose?.context as any)?.options ?? [])
+        .some((o: any) => o.action === 'juanwang_card'), JSON.stringify((payLose?.context as any)?.options))
+    const zyHp = zy.hp
+    handleRespond(s, 'me', { action: 'juanwang_hp' } as any)
+    check('捐往：张嶷没赢付代价后继续与同一对手拼点',
+        zy.hp === zyHp - 1 && pinCalls === 1, `hp ${zyHp}->${zy.hp}, pin=${pinCalls}`)
+}
 finishChecks('乱斗池新技能')

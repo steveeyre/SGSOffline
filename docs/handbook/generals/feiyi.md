@@ -3,7 +3,7 @@ schema: 3
 id: feiyi
 name: 费祎
 status: auto-draft
-sourceHash: 78135899ad42c5664ca0327ab9537574c11f53e8d337e19dce61db13e7b7b8fe
+sourceHash: e79a8d64332f76cdb00cd715ae8c69c0f9509f3f75487f4b4c54822cf0d18156
 guideCovers: ["发动时机·晏如","代价取舍·晏如","补牌分配·和衷"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·晏如","代价取舍·晏如","补牌分配·和�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`78135899ad42`
+- 本文件源哈希：`e79a8d64332f`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["发动时机·晏如","代价取舍·晏如","补牌分配·和�
 
 - 费祎（feiyi） · `feiyi_yanru`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段各限一次，若你的手牌数为：奇数，你可以摸三张牌并弃置至少半数手牌；偶数，你可以弃置至少半数手牌并摸三张牌。
-  - 引用：实现 2 处（`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/skill-use.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-56.ts`×3、`checks/engine/_checks-skills-1.ts`×3、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/skill-use.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-56.ts`×3、`checks/engine/_checks-skills-1.ts`×3、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 和衷（feiyi_hezhong）

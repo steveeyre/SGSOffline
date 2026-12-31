@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "96a702963afb14b8374df653c17a252a76512235da647306b67999f1177ad498",
+  "sourceHash": "56ef4e58f76aba362277300318e6ebdd82ad291bb296d85dffd023dd637864af",
   "group": {
     "id": "caoying",
     "name": "曹婴",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ac9588017ce8d4c70dfda112746b1db31089cc3196c514dcbcb29307313b7da3",
+      "sourceHash": "fadcffec00657ba180f5921ad81fde111d65788f51902292396fc55937bd23c3",
       "general": {
         "id": "caoying",
         "name": "曹婴",
@@ -85,19 +85,27 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 11,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caoying-skills.ts",
-                "count": 4
+                "count": 7
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               }
             ],
@@ -109,7 +117,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               },
               {
@@ -336,19 +352,27 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 11,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caoying-skills.ts",
-                "count": 4
+                "count": 7
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               }
             ],
@@ -360,7 +384,15 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               },
               {

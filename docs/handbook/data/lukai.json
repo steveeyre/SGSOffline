@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "094ace3d86d3ede81d94bcf11c5f70a3d3e045646de095a51573615ff4054879",
+  "sourceHash": "3bfb1b42ca0d8398fd77621661dec6b6dd27a11c1b592c916e69d56796547a35",
   "group": {
     "id": "lukai",
     "name": "陆凯",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7aeb0e8fe3de581b552737b250091cf6a72db964d123b931f80d31542085e940",
+      "sourceHash": "9c50251186cefe647c091b604d6c9701f7eb8aa35f3044a7d8e9650daac94e2e",
       "general": {
         "id": "lukai",
         "name": "陆凯",
@@ -45,9 +45,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 17,
+            "literalImplRefs": 19,
             "baseOnlyImplRefs": 0,
-            "implRefs": 17,
+            "implRefs": 19,
             "aiRefs": 4,
             "checkRefs": 13,
             "registered": true,
@@ -59,6 +59,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-confirm.ts",
@@ -324,9 +328,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 17,
+            "literalImplRefs": 19,
             "baseOnlyImplRefs": 0,
-            "implRefs": 17,
+            "implRefs": 19,
             "aiRefs": 4,
             "checkRefs": 13,
             "registered": true,
@@ -338,6 +342,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-confirm.ts",

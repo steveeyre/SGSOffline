@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5415a7819060fd8d3ddcc59ab6bb3ba2ef8a686471481d1011c2e02841acbca0",
+  "sourceHash": "7f70656bfd443743fae13f4d93eda3be96587fc250f69c80845aaacd874f1d46",
   "group": {
     "id": "wangguang_zu",
     "name": "族王广",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5038cb213898a4c4a269f2ae76760915330e8aebf779a8270758abb0be432f13",
+      "sourceHash": "b3673a737a86f1881c8e07c66cb28de1b4f92dcb962e5d20f658807db4c3d3d3",
       "general": {
         "id": "wangguang_zu",
         "name": "族王广",
@@ -47,13 +47,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 4,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": true,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/wangguang-zu-skills.ts",
                 "count": 2
@@ -84,6 +88,10 @@
               },
               {
                 "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]
@@ -357,13 +365,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 4,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": true,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/wangguang-zu-skills.ts",
                 "count": 2
@@ -394,6 +406,10 @@
               },
               {
                 "file": "checks/engine/_legal-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
             ]

@@ -3,7 +3,7 @@ schema: 3
 id: weiguan
 name: 卫瓘
 status: auto-draft
-sourceHash: 611358384d902d2f2d2fd3de305130fc7a48a544d1101e583171b5d316085bb2
+sourceHash: 19a47b3868ac16587279e25ee60487f2c54ebf8d3be23d24a1191388b95faf78
 guideCovers: ["卖血安全线·忠允","代价取舍·忠允"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·忠允","代价取舍·忠允"]
 - 审校优先级：10（长文本技能：忠允）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`611358384d90`
+- 本文件源哈希：`19a47b3868ac`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["卖血安全线·忠允","代价取舍·忠允"]
 
 - 卫瓘（weiguan） · `weiguan_shenpin`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当一名角色的判定牌生效前，你可以打出一张与判定牌颜色不同的牌代替之。
-  - 引用：实现 3 处（`src/engine/turn-judge-phase.ts`×2、`src/engine/game-actions/respond-simple.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/turn-judge-phase.ts`×2、`src/engine/game-actions/respond-simple.ts`×1）；AI 2 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

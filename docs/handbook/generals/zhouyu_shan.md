@@ -3,7 +3,7 @@ schema: 3
 id: zhouyu_shan
 name: 闪周瑜
 status: auto-draft
-sourceHash: c0c1831901324f6f2d1bba928e5039f56384fca9dc47bef11c204efd9c9523ce
+sourceHash: 71a464f0668c6ecc75aa2620c3c6de8d7226c2b2672d04890f74496bb99b7a4c
 ---
 
 # 闪周瑜（zhouyu_shan）
@@ -16,7 +16,7 @@ sourceHash: c0c1831901324f6f2d1bba928e5039f56384fca9dc47bef11c204efd9c9523ce
 - 审校优先级：11（变体（闪））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`c0c183190132`
+- 本文件源哈希：`71a464f0668c`
 - 同族其他技能组（技能组不同，不合并）：[周瑜 / 界周瑜（zhouyu）](../generals/zhouyu&zhouyu_jie.md)、[谋周瑜（zhouyu_mou）](../generals/zhouyu_mou.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -43,14 +43,14 @@ sourceHash: c0c1831901324f6f2d1bba928e5039f56384fca9dc47bef11c204efd9c9523ce
 
 - 闪周瑜（zhouyu_shan） · `zhouyu_shan_xianger`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：使命技，出牌阶段限一次，你可以令一名角色于其下个结束阶段回复2点体力，期间其不能使用点数大于6的牌。失败：期间其受到的伤害值小于2；你减1点体力上限。
-  - 引用：实现 3 处（`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×2、`src/engine/game-actions/legal-gates.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×3、`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-brawl-reference-96.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×2、`src/engine/game-actions/legal-gates.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×3、`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-brawl-reference-96.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 灭虢（zhouyu_shan_mieguo）
 
 - 闪周瑜（zhouyu_shan） · `zhouyu_shan_mieguo`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：使命技，额定回合结束后，你可以获得一名其他角色至多三张牌并令其指定等量角色，然后你执行一个不能对其指定角色使用牌的额外回合：失败：此回合你未使用过牌；你减1点体力上限。
-  - 引用：实现 1 处（`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-reference-96.ts`×1、`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-reference-96.ts`×1、`checks/engine/_checks-preselect-five.ts`×1、`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

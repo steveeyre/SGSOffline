@@ -494,7 +494,8 @@ export const GENERAL_IMAGE: Record<string, string> = {
     yuejiu: '/generals/yuejiu.webp',
     weiguan: '/generals/weiguan.webp',
     zhugejin_mou: '/generals/zhugejin_mou.webp',
-    huangzu: '/generals/huangzu.webp',
+    huangzu: '/generals/huangzu_shi.webp',
+    huangzu_shi: '/generals/huangzu_shi.webp',
     huojun: '/generals/huojun.webp',
     lutan_zu: '/generals/lutan_zu.webp',
     zhugedan_zu: '/generals/zhugedan_zu.webp',
@@ -634,6 +635,11 @@ export const GENERAL_IMAGE: Record<string, string> = {
     yangzhi: '/generals/yangzhi.webp',
     wanniangongzhu: '/generals/wanniangongzhu.webp',
     jiangwei_shen: '/generals/jiangwei.webp',
+    niufu: '/generals/niufu.webp',
+    sima_hui: '/generals/sima_hui.webp',
+    pang_yu: '/generals/pang_yu.webp',
+    xiahou_shang: '/generals/xiahou_shang.webp',
+    tang_zhou: '/generals/tang_zhou.webp',
 }
 
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f07ae5bab666b102de0eee38867264e256c67f3aacce7504192789ff2b778e38",
+  "sourceHash": "3c6f515cd6c68bb19dd53fab414b85e1dc440e5aba5db918c7f0f31478c84963",
   "group": {
     "id": "guanping_jie",
     "name": "界关平",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9b5d6b3f6547c066db7d1f226720c44b12e5d30a8de38db19a9b2d8e06c69c87",
+      "sourceHash": "dc9e9e5a93d2b592c24486e3cf5f831e58a54be128eb0f599111d73ea93f6f58",
       "general": {
         "id": "guanping_jie",
         "name": "界关平",
@@ -47,11 +47,11 @@
           "baseSkillId": "guanping_longyin",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 11,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
@@ -61,6 +61,10 @@
               {
                 "file": "src/engine/game-actions/card-play.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -97,6 +101,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-11.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_variant-check.ts",
@@ -338,11 +346,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 11,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
@@ -352,6 +360,10 @@
               {
                 "file": "src/engine/game-actions/card-play.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -388,6 +400,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-11.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_variant-check.ts",

@@ -35,7 +35,7 @@ import { noteExpansionCardUsed } from './expansion-cards'
 import './duel-response'
 import { maybeTriggerLeiji } from './judge'
 import './dodge-response'
-import './auto-execute'
+import { registerAutoExecute } from './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
 import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeZhujunCuipo } from './wangyun-zu-skills'
 import { maybeChendengZhouxuanOnCard, maybeWenpinShouyu } from './huanjie-skills'
@@ -1174,6 +1174,10 @@ export function useCaseWolongHuoji(a: SkillUseCaseArgs): { error: string } | voi
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'wolong_huoji') && !hasSkill(general, 'wolong_jie_huoji')) return { error: '你没有此技能' }
+    const hjBase = data.skillId === 'wolong_huoji'
+    if (hjBase && (general.skillUseCountsThisTurn?.['wolong_huoji'] ?? 0) >= 2) {
+        return { error: '【火计】一回合限2次' }
+    }
     const hjCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
         : undefined
@@ -1186,7 +1190,15 @@ export function useCaseWolongHuoji(a: SkillUseCaseArgs): { error: string } | voi
         ...hjCard, name: TrickCardName.FIRE_ATTACK, category: CardCategory.TRICK,
         trickType: TrickType.INSTANT,
     }
-    return handleTrickCard(state, general, hjConverted, hjIdx, targets, undefined)
+    const hjCounts = hjBase
+        ? (general.skillUseCountsThisTurn ?? (general.skillUseCountsThisTurn = {}))
+        : undefined
+    if (hjCounts) hjCounts.wolong_huoji = (hjCounts.wolong_huoji ?? 0) + 1
+    const hjResult = handleTrickCard(state, general, hjConverted, hjIdx, targets, undefined)
+    if (hjCounts && hjResult && typeof hjResult === 'object' && 'error' in hjResult) {
+        hjCounts.wolong_huoji = Math.max(0, (hjCounts.wolong_huoji ?? 1) - 1)
+    }
+    return hjResult
 }
 
 
@@ -1295,12 +1307,22 @@ export function useCasePangtongLianhuan(a: SkillUseCaseArgs): { error: string } 
         state, general, data, name, targets, cardIds,
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
-    if (!hasSkill(general, 'pangtong_jie_lianhuan')) return { error: '你没有此技能' }
+    if (!hasSkill(general, 'pangtong_jie_lianhuan') && !hasSkill(general, 'pangtong_lianhuan')) return { error: '你没有此技能' }
+    const lhBase = data.skillId === 'pangtong_lianhuan'
+    if (lhBase && (general.skillUseCountsThisTurn?.['pangtong_lianhuan'] ?? 0) >= 2) {
+        return { error: '【连环】一回合限2次' }
+    }
     const lhCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
         : undefined
     if (!lhCard) return { error: '请选择一张手牌' }
-    if (data.extra?.recast) {
+    const lhCounts = lhBase
+        ? (general.skillUseCountsThisTurn ?? (general.skillUseCountsThisTurn = {}))
+        : undefined
+    const lhBump = () => { if (lhCounts) lhCounts.pangtong_lianhuan = (lhCounts.pangtong_lianhuan ?? 0) + 1 }
+    const lhRollback = () => { if (lhCounts) lhCounts.pangtong_lianhuan = Math.max(0, (lhCounts.pangtong_lianhuan ?? 1) - 1) }
+    if (data.extra?.recast || (lhBase && targets.length === 0)) {
+        lhBump()
         const lhRecastIdx = general.hand.indexOf(lhCard)
         general.hand.splice(lhRecastIdx, 1)
         state.discard.push(lhCard)
@@ -1314,7 +1336,10 @@ export function useCasePangtongLianhuan(a: SkillUseCaseArgs): { error: string } 
         ...lhCard, name: TrickCardName.IRON_CHAIN, category: CardCategory.TRICK,
         trickType: TrickType.INSTANT,
     }
-    return handleTrickCard(state, general, lhConverted, lhIdx, targets, undefined)
+    lhBump()
+    const lhResult = handleTrickCard(state, general, lhConverted, lhIdx, targets, undefined)
+    if (lhCounts && lhResult && typeof lhResult === 'object' && 'error' in lhResult) lhRollback()
+    return lhResult
 }
 
 
@@ -1631,7 +1656,6 @@ export function maybeZhongxin(state: GameState, general: GeneralInstance, card: 
 }
 
 
-/** 杀命中（未出闪）后的处理 */
 /** 忠勇（周仓）：杀结算结束后，询问是否将此【杀】或目标使用的【闪】交给另一名角色 */
 export function maybeZhongyong(
     state: GameState,
@@ -1641,11 +1665,30 @@ export function maybeZhongyong(
 ): void {
     if (attackerIdx === undefined) return
     const attacker = state.generals[attackerIdx]
-    if (!attacker?.alive || !hasSkill(attacker, 'zhoucang_zhongyong')) return
+    if (!attacker?.alive) return
+    const hasJie = hasSkill(attacker, 'zhoucang_jie_zhongyong')
+    if (!hasJie && !hasSkill(attacker, 'zhoucang_zhongyong')) return
     if (attackerIdx === targetIdx) return
+
+    // 界周仓：按整张牌结算完成后统一询问，这里只记录抵消此牌的牌（【闪】等）
+    if (hasJie) {
+        const attackCard = ctx.attackCard
+            ? state.discard.find(c => c.id === ctx.attackCard!.id)
+            : undefined
+        if (!attackCard) return
+        const blockIds = (ctx.dodgeCards ?? [])
+            .filter(c => state.discard.some(d => d.id === c.id))
+            .map(c => c.id)
+        if (blockIds.length > 0) {
+            attackCard.__zhongyongBlockCardIds = [
+                ...new Set([...(attackCard.__zhongyongBlockCardIds ?? []), ...blockIds]),
+            ]
+        }
+        return
+    }
+
     if (!state.generals.some(g => g.alive && g !== attacker)) return
 
-    const isJie = hasSkill(attacker, 'zhoucang_jie_zhongyong')
     const inDiscard = (c: Card) => state.discard.some(d => d.id === c.id)
     const attackCard = ctx.attackCard && inDiscard(ctx.attackCard) ? ctx.attackCard : undefined
     const dodgeCards = (ctx.dodgeCards ?? []).filter(inDiscard)
@@ -1655,9 +1698,9 @@ export function maybeZhongyong(
         type: ResponseType.SKILL_ZHONGYONG_GIVE,
         targetGeneralIndex: attackerIdx,
         context: {
-            skillId: isJie ? 'zhoucang_jie_zhongyong' : 'zhoucang_zhongyong',
+            skillId: 'zhoucang_zhongyong',
             skillName: '忠勇',
-            zhoucang_zhongyong_allCards: isJie,
+            zhoucang_zhongyong_allCards: false,
             attackCardId: attackCard?.id,
             attackCardLabel: attackCard ? cardFullName(attackCard) : undefined,
             dodgeCardIds: dodgeCards.map(c => c.id),
@@ -1665,6 +1708,81 @@ export function maybeZhongyong(
         },
     })
 }
+
+/** 界周仓【忠勇】：红色伤害锦囊在所有目标/无懈结算完后，补入结算完成检查 */
+export function pushZhongyongJieTrickSettle(state: GameState, general: GeneralInstance, card: Card): void {
+    if (!general?.alive || !hasSkill(general, 'zhoucang_jie_zhongyong')) return
+    if (card.category !== CardCategory.TRICK || card.trickType !== TrickType.INSTANT) return
+    if (!isDamageCard(card)) return
+    if (card.suit !== CardSuit.HEART && card.suit !== CardSuit.DIAMOND) return
+    if (card.__zhongyongAsked) return
+    if (!state.discard.some(c => c.id === card.id)) return
+    const already = state.pendingResponseQueue.some(p => {
+        const c = pendingCtx(p)
+        return c.skillId === 'zhoucang_jie_zhongyong_settle'
+            && c.zhoucang_jie_zhongyong_trickCardId === card.id
+    })
+    if (already) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'zhoucang_jie_zhongyong_settle',
+            autoExecute: true,
+            zhoucang_jie_zhongyong_trickCardId: card.id,
+        },
+    })
+}
+
+/** 界周仓【忠勇】：【杀】或红色伤害牌结算完成后的询问（整张牌只询问一次） */
+export function maybeZhongyongJieAfterCard(state: GameState, cardOrId: Card | string): void {
+    const card = typeof cardOrId === 'string'
+        ? state.discard.find(c => c.id === cardOrId)
+        : (state.discard.find(c => c.id === cardOrId.id) ?? cardOrId)
+    if (!card || card.__zhongyongAsked) return
+    const userIdx = card.__hejiUser ?? card.usedByIndex
+    const user = userIdx === undefined ? undefined : state.generals[userIdx]
+    if (!user?.alive || !hasSkill(user, 'zhoucang_jie_zhongyong')) return
+    const isRedDamageTrick = card.category === CardCategory.TRICK
+        && card.trickType === TrickType.INSTANT
+        && isDamageCard(card)
+        && (card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND)
+    if (!isSlashLikeCard(card) && !isRedDamageTrick) return
+    const cardInDiscard = state.discard.find(c => c.id === card.id)
+    if (!cardInDiscard) return
+    const serial = state.turnSerial ?? 0
+    const candidateIndices = state.generals
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g }) => g.alive && (g.zhongyongJieGainTurn ?? -1) !== serial)
+        .map(({ idx }) => idx)
+    if (candidateIndices.length === 0) return
+    card.__zhongyongAsked = true
+    const seen = new Set<string>()
+    const blockCards = (card.__zhongyongBlockCardIds ?? [])
+        .filter(id => !seen.has(id) && seen.add(id))
+        .map(id => state.discard.find(c => c.id === id))
+        .filter((c): c is Card => !!c)
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ZHONGYONG_GIVE,
+        targetGeneralIndex: userIdx!,
+        context: {
+            skillId: 'zhoucang_jie_zhongyong',
+            skillName: '忠勇',
+            zhoucang_zhongyong_allCards: true,
+            attackCardId: cardInDiscard.id,
+            attackCardLabel: cardFullName(cardInDiscard),
+            dodgeCardIds: blockCards.map(c => c.id),
+            dodgeCardLabel: blockCards.length > 0 ? cardFullName(blockCards[0]) : undefined,
+            candidateIndices,
+        },
+    })
+    addLog(state, `【${getGeneralName(user)}】可发动【忠勇】`)
+}
+
+registerAutoExecute('zhoucang_jie_zhongyong_settle', (state, _general, _pending, ctx) => {
+    const cardId = ctx.zhoucang_jie_zhongyong_trickCardId
+    if (cardId) maybeZhongyongJieAfterCard(state, cardId)
+})
 
 
 /** 酒的加成绑定到本回合使用的下一张【杀】，用掉即清除，避免延续到后续的【杀】 */
@@ -1981,6 +2099,7 @@ function notifySlashSettled(state: GameState, card: Card): void {
         const targets = targetIdxs.map(i => state.generals[i]).filter((g): g is GeneralInstance => !!g)
         runCardUsedHooks(state, user, card, targets)
     }
+    maybeZhongyongJieAfterCard(state, card)
 }
 
 

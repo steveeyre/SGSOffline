@@ -3,7 +3,7 @@ schema: 3
 id: gongsunzan_mou
 name: 谋公孙瓒
 status: auto-draft
-sourceHash: fa4da5c1d927d4b768effdcaceb12bacea51e3b2e02a97473f3ad47d0577896e
+sourceHash: 07cc3104a75d2d39fa3c2684660f7d912a5c63bbdbdd494ef111e6b4a5fb7f94
 guideCovers: ["代价取舍·剿狄","发动时机·保京"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·剿狄","发动时机·保京"]
 - 审校优先级：12（变体（谋）；无检查引用：剿狄）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`fa4da5c1d927`
+- 本文件源哈希：`07cc3104a75d`
 - 同族其他技能组（技能组不同，不合并）：[公孙瓒（gongsunzan）](../generals/gongsunzan.md)、[SP公孙瓒（gongsunzan_sp）](../generals/gongsunzan_sp.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -39,7 +39,7 @@ guideCovers: ["代价取舍·剿狄","发动时机·保京"]
 
 - 谋公孙瓒（gongsunzan_mou） · `gongsunzan_mou_baojing`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色的攻击范围+1或-1直到你的下个出牌阶段开始。
-  - 引用：实现 1 处（`src/engine/game-actions/gongsunzan-mou-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zero-assert.ts`×3）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/gongsunzan-mou-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zero-assert.ts`×3）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

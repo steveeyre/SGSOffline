@@ -3,7 +3,7 @@ schema: 3
 id: jianyong
 name: 界简雍
 status: auto-draft
-sourceHash: 79cc7798e4213aca2f8aae8edb138a7e87c147a92bb96e02e499152887794da1
+sourceHash: 5de0baac14cff845014281b1850200bdf891564f8d8dc1d27e963d6721f48689
 guideCovers: ["发动时机·巧说","发动时机·纵适"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·巧说","发动时机·纵适"]
 - 审校优先级：12（变体（界）；无检查引用：纵适）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`79cc7798e421`
+- 本文件源哈希：`5de0baac14cf`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -39,7 +39,7 @@ guideCovers: ["发动时机·巧说","发动时机·纵适"]
 
 - 界简雍（jianyong） · `jianyong_zongshi`（被动技（passive）；出牌阶段（主动）（active））
   - 权威描述：当你拼点结束后，若你赢，则你可以获得两张拼点牌中点数较小的一张，否则你可以收回你拼点的牌。
-  - 引用：实现 1 处（`src/engine/game-actions/pindian.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/pindian.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

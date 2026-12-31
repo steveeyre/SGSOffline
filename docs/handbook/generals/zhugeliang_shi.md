@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang_shi
 name: 势诸葛亮
 status: auto-draft
-sourceHash: 3712e2b8d30701dfc372a34aa7221841204ff7e540fb665a114fec5f1cad5c37
+sourceHash: 4984f97ea6831e57c3654585190ea9e161e167d52ad6c352ea51f5dda2999e94
 ---
 
 # 势诸葛亮（zhugeliang_shi）
@@ -13,10 +13,10 @@ sourceHash: 3712e2b8d30701dfc372a34aa7221841204ff7e540fb665a114fec5f1cad5c37
 - 技能组：势诸葛亮（zhugeliang_shi）
 - 定位：控制 / 特殊控制
 - 合并形态数：1
-- 审校优先级：12（变体（势）；无检查引用：空城）
+- 审校优先级：9（变体（势））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`3712e2b8d307`
+- 本文件源哈希：`4984f97ea683`
 - 同族其他技能组（技能组不同，不合并）：[诸葛亮 / 界诸葛亮（zhugeliang）](../generals/zhugeliang&zhugeliang_jie.md)、[SP诸葛亮（zhugeliang_sp）](../generals/zhugeliang_sp.md)
 
 - 体力/性别/势力：3 / male / shu
@@ -37,7 +37,7 @@ sourceHash: 3712e2b8d30701dfc372a34aa7221841204ff7e540fb665a114fec5f1cad5c37
 
 - 势诸葛亮（zhugeliang_shi） · `zhugeliang_shi_kongcheng`（被动技（passive）；on_used_as_target）
   - 权威描述：你成为伤害类牌目标时，你可令此牌伤害+1，然后使用者选择一项1.此牌无效2.若你未因此受到伤害，其失去一点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/wukuang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wukuang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 远虑（zhugeliang_shi_yuanlv）

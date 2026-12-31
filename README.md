@@ -7,6 +7,8 @@ modified: 2026-1230-1056-13
 
 复刻三国杀「统率三军」3v3、欢乐成双 2v2、斗地主、王者之战 4v4、肉鸽爬塔、塔防六个单机玩法。对局由基于规则算法的电脑接管对方阵营，全部逻辑在浏览器内运行；也可以在同一台电脑上分屏本地对战（统率三军 / 欢乐成双 / 斗地主 / 王者之战均支持）。
 
+> 参与开发或让智能体接手：先读 [AGENTS.md](AGENTS.md) 与 [docs/design/arch-ai-operations.md](docs/design/arch-ai-operations.md)；用 `npm run where -- <武将/技能/关键词>` 快速定位定义、实现、断言与手册。
+
 ---
 
 ## 游戏模式
@@ -68,6 +70,9 @@ npm run build:standalone  # 生成根目录的离线单文件 SGSOffline.html
 
 ## 自检
 ```bash
+npm run typecheck            # 类型检查
+npm run where -- <关键词>     # 定位武将/技能的定义、实现、断言与手册
+npm run check:plan           # 只打印：按改动文件规划受影响检查
 npm run check                # 引擎规则、技能分片、仓库文档/资源契约
 npm run check:selfplay:fast  # 20 局快速自对弈（搜索关闭）
 npm run check:regression     # 6 个固定局面回归（完整搜索，约 10 分钟，逐局面打印耗时）

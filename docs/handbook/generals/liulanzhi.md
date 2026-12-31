@@ -3,7 +3,7 @@ schema: 3
 id: liulanzhi
 name: 刘兰芝
 status: auto-draft
-sourceHash: b60f436dd2829ae09abc1593e56a079f587cc97a036e01f6e11e47ffd69641c9
+sourceHash: a15f31427e407fef23c217ffcb4e0b59c7b4b60ee24b39c40365c81d7a7ef46d
 ---
 
 # 刘兰芝（liulanzhi）
@@ -16,7 +16,7 @@ sourceHash: b60f436dd2829ae09abc1593e56a079f587cc97a036e01f6e11e47ffd69641c9
 - 审校优先级：10（长文本技能：相赴）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b60f436dd282`
+- 本文件源哈希：`a15f31427e40`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
@@ -37,7 +37,7 @@ sourceHash: b60f436dd2829ae09abc1593e56a079f587cc97a036e01f6e11e47ffd69641c9
 
 - 刘兰芝（liulanzhi） · `liulanzhi_xiangfu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合每项限一次，当你需要使用基本牌时，你可以选择一名其他异性角色，与其同时将手牌向对方调整一张，若你与其手牌数之差（你的手牌数减其手牌数）变化符合以下条件，则视为使用之：1.相思·正负性不变，【杀】；2.相逢·变为0，【酒】；3.相失·变为之前的相反数，【闪】；4.相守·未变化，【桃】。
-  - 引用：实现 1 处（`src/engine/game-actions/changxi-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-new-four-20261225.ts`×5、`checks/engine/_checks-xunshu-zu.ts`×5、`checks/engine/_checks-ai-b.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/changxi-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-new-four-20261225.ts`×5、`checks/engine/_checks-xunshu-zu.ts`×5、`checks/engine/_checks-ai-b.ts`×2 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### 一心（liulanzhi_yixin）

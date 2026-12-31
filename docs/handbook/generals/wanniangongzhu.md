@@ -3,7 +3,7 @@ schema: 3
 id: wanniangongzhu
 name: 万年公主
 status: auto-draft
-sourceHash: 8d25d336ca658fcb162f3e056aa486eaeba268106d9c0e4c137ee71ab1c4b825
+sourceHash: 1d144d3baa36dafd8d00bd9dc392549fe76d1a52044bf77516612c4a43d45f81
 ---
 
 # 万年公主（wanniangongzhu）
@@ -16,7 +16,7 @@ sourceHash: 8d25d336ca658fcb162f3e056aa486eaeba268106d9c0e4c137ee71ab1c4b825
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`8d25d336ca65`
+- 本文件源哈希：`1d144d3baa36`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
@@ -35,7 +35,7 @@ sourceHash: 8d25d336ca658fcb162f3e056aa486eaeba268106d9c0e4c137ee71ab1c4b825
 
 - 万年公主（wanniangongzhu） · `wanniangongzhu_zhenge`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以令一名角色的攻击范围+1（每名角色至多+5）。若所有除其以外的角色都在其攻击范围内，你可以令其视为对你选择的另一名角色使用一张【杀】。
-  - 引用：实现 1 处（`src/engine/game-actions/wannian-jiangwei-shen-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-wannian-jiangwei-shen.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wannian-jiangwei-shen-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-preselect-five.ts`×1、`checks/engine/_checks-wannian-jiangwei-shen.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 兴汉（wanniangongzhu_xinghan）

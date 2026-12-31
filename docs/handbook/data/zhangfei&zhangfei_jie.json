@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9d10c64bd32e7b6bf9258d38595d76970e06038d5e88bc1b9b1ef34b70678104",
+  "sourceHash": "e729b2c1fcf545e34d5f3d130125bcb1eec07f944d5177bfb46dc3698e2a2446",
   "group": {
     "id": "zhangfei",
     "name": "张飞 / 界张飞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "abe50b4abf56abb0ff99323237c3fa69be4e410261b0f4612c9eaca8465535d1",
+      "sourceHash": "b602a2f494b47d979d52134aa3856e4676cbb5313a712a61c49570f8d1bc2b10",
       "general": {
         "id": "zhangfei",
         "name": "张飞",
@@ -142,7 +142,7 @@
       "generalRefs": {
         "implRefs": 26,
         "aiRefs": 5,
-        "checkRefs": 652,
+        "checkRefs": 718,
         "implFiles": [
           {
             "file": "src/engine/game-actions/coop-new-skills.ts",

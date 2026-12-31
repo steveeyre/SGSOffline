@@ -3,7 +3,7 @@ schema: 3
 id: xiahouyuan
 name: 夏侯渊 / 界夏侯渊
 status: auto-draft
-sourceHash: 7a61ba333d519e646cd6314a154007947fe23cd86b3410abc6b6d0259289f898
+sourceHash: 1b6029e2bb20f7e6dcf7873c6fba36944f58ea21b9e9c4aa9c61b1d49411db5e
 guideCovers: ["形态差异","转化优先级·神速","代价取舍·神速"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","转化优先级·神速","代价取舍·神速"]
 - 审校优先级：13（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`7a61ba333d51`
+- 本文件源哈希：`1b6029e2bb20`
 - 同族其他技能组（技能组不同，不合并）：[SP夏侯渊（xiahouyuan_sp）](../generals/xiahouyuan_sp.md)
 
 ### 成员一览

@@ -3,7 +3,7 @@ schema: 3
 id: lisu
 name: 李肃
 status: auto-draft
-sourceHash: 2343ff9eaf66618b9a52162a2a47e5d330906999512ef0b43b039bcb2287e255
+sourceHash: 2f71828149dbe69a479dc564d9b1281d02bb99f837d01eb975743e0770a1bcd7
 guideCovers: ["定位与运行逻辑","卖血安全线·利熏","代价取舍·利熏","发动时机·馈珠","代价取舍·馈珠"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","卖血安全线·利熏","代价取舍·�
 - 审校优先级：11（无检查引用：利熏；长文本技能：利熏）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`2343ff9eaf66`
+- 本文件源哈希：`2f71828149db`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -43,7 +43,7 @@ guideCovers: ["定位与运行逻辑","卖血安全线·利熏","代价取舍·�
 
 - 李肃（lisu） · `lisu_kuizhu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段结束时，你可以将手牌摸至与一名其他角色相同（至多摸至五张），然后你选择一项：1.移去1个“珠”；2.令其对其攻击范围内的一名角色造成1点伤害。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-asks.ts`×2、`src/engine/turn-discard-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-1b.ts`×3、`checks/engine/_checks-spec-optional-22.ts`×2）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/skill-asks.ts`×2、`src/engine/turn-discard-phase.ts`×2、`src/engine/activation-preselect.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-1b.ts`×3、`checks/engine/_checks-spec-optional-22.ts`×2、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

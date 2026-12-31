@@ -3,7 +3,7 @@ schema: 3
 id: caochun
 name: 曹纯
 status: auto-draft
-sourceHash: 85ebb3ffb08e66b8e92b77766ea0ed2bcac8e1fe3e48d243cc0481fa9f7b074c
+sourceHash: 02a2db1572583fba157c7a15241c2313af179de75fe4907762eaa8ae1ffc07a4
 guideCovers: ["转化优先级·缮甲","代价取舍·缮甲"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·缮甲","代价取舍·缮甲"]
 - 审校优先级：6（长文本技能：缮甲）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`85ebb3ffb08e`
+- 本文件源哈希：`02a2db157258`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["转化优先级·缮甲","代价取舍·缮甲"]
 
 - 曹纯（caochun） · `caochun_shanjia`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以摸三张牌，然后弃置X张牌（X为3减去你失去过装备牌的数量，使用装备牌除外）。若你未以此法弃置基本牌，本阶段使用【杀】的次数上限+1；若你未以此法弃置锦囊牌，本阶段使用牌无距离限制；若你未以此法弃置非装备牌，你可以视为使用一张不计入次数的【杀】。
-  - 引用：实现 9 处（`src/engine/game-actions/responses/slash.ts`×3、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-13.ts`×5、`checks/engine/_checks-brawl-offense-1.ts`×3）；登记：否
+  - 引用：实现 10 处（`src/engine/game-actions/responses/slash.ts`×3、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-skills-13.ts`×5、`checks/engine/_checks-brawl-offense-1.ts`×3、`checks/engine/_checks-preselect-five.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1f79931873a2a54642419613a0dc8fad488219d265019765fc7f6eadf48fc735",
+  "sourceHash": "079fa35e9d73e2eadc7a507662b41a486f0bf32e3c24dd3679567ca27bbf3e7d",
   "group": {
     "id": "luxun_mou",
     "name": "谋陆逊",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "dda1dcef68062b477eba6b9fb804a9da5ccc0e1aec98f6a68eeb97ab58595dae",
+      "sourceHash": "45532df9caebbde010b9ad831fe67cc1336b5f63a17b28b5b0aa29d0138e6861",
       "general": {
         "id": "luxun_mou",
         "name": "谋陆逊",
@@ -48,13 +48,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
@@ -65,6 +69,10 @@
               },
               {
                 "file": "src/engine/game-actions/luxun-mou-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -82,6 +90,10 @@
               {
                 "file": "checks/engine/_checks-luxun-mou.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }
@@ -332,13 +344,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
@@ -349,6 +365,10 @@
               },
               {
                 "file": "src/engine/game-actions/luxun-mou-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -366,6 +386,10 @@
               {
                 "file": "checks/engine/_checks-luxun-mou.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }

@@ -3,7 +3,7 @@ schema: 3
 id: response-negate
 title: 响应与无懈
 status: auto-draft
-sourceHash: 8fb0a82b35a9eb2f24822a2990727c8b4a53d86b125de1de7bf3ed681b14b9e2
+sourceHash: 223115d3ce126fc024bb0f7b4d8fb76139076d29c0ac8059680262ecd8b0966a
 ---
 
 # 通用操作逻辑：响应与无懈
@@ -72,7 +72,7 @@ sourceHash: 8fb0a82b35a9eb2f24822a2990727c8b4a53d86b125de1de7bf3ed681b14b9e2
 - [谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
-- [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 - [神姜维（jiangwei_shen）](../generals/jiangwei_shen.md)
 - [贾诩 / 界贾诩 / SP贾诩（jiaxu）](../generals/jiaxu&jiaxu_jie&jiaxu_sp.md)
@@ -106,6 +106,7 @@ sourceHash: 8fb0a82b35a9eb2f24822a2990727c8b4a53d86b125de1de7bf3ed681b14b9e2
 - [谋马谡（masu_mou）](../generals/masu_mou.md)
 - [界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
+- [庞淯（pang_yu）](../generals/pang_yu.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [彭羕（pengyang）](../generals/pengyang.md)
 - [秦宓（qinmi）](../generals/qinmi.md)
@@ -117,6 +118,7 @@ sourceHash: 8fb0a82b35a9eb2f24822a2990727c8b4a53d86b125de1de7bf3ed681b14b9e2
 - [孙綝（sunchen）](../generals/sunchen.md)
 - [界孙鲁班（sunluban_jie）](../generals/sunluban_jie.md)
 - [孙鲁育（sunluyu）](../generals/sunluyu.md)
+- [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [王异 / 界王异（wangyi）](../generals/wangyi&wangyi_jie.md)

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9e0943e5c8fdfa3ef6a99c0c962cf226a5fd06b8be40a144b71d6d780bb7ae55",
+  "sourceHash": "ce22b7c7dc81b737e859c36a555ec3e6d8dd08e31ba92c3039b7c3581e7a00fd",
   "group": {
     "id": "sunshao",
     "name": "孙邵",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7c982ebb3c470c0831a299bc15dea33759c0b7233fc1d2b25a81338b705b77b1",
+      "sourceHash": "fce563f4eddebe728a9d018a946d1298e2dc3ab360ff801efeaeaa6e42ed68e5",
       "general": {
         "id": "sunshao",
         "name": "孙邵",
@@ -48,9 +48,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 10,
             "aiRefs": 7,
             "checkRefs": 4,
             "registered": true,
@@ -60,12 +60,12 @@
                 "count": 4
               },
               {
-                "file": "src/engine/game-actions/skill-asks.ts",
+                "file": "src/engine/activation-preselect.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -249,9 +249,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 10,
             "aiRefs": 7,
             "checkRefs": 4,
             "registered": true,
@@ -261,12 +261,12 @@
                 "count": 4
               },
               {
-                "file": "src/engine/game-actions/skill-asks.ts",
+                "file": "src/engine/activation-preselect.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "file": "src/engine/game-actions/skill-asks.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",

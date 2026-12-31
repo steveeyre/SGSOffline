@@ -3,7 +3,7 @@ schema: 3
 id: guohuai_sp
 name: SP郭淮
 status: auto-draft
-sourceHash: a7a88233b5bfc8a81cb2a216c2161d3bd8d74da7e30a7659de2668fb1e393d2e
+sourceHash: 17b6554c5e69409a7356775e4b89e0053fa42b6acc48ba921615ea8bafeb78ce
 ---
 
 # SP郭淮（guohuai_sp）
@@ -16,7 +16,7 @@ sourceHash: a7a88233b5bfc8a81cb2a216c2161d3bd8d74da7e30a7659de2668fb1e393d2e
 - 审校优先级：7（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a7a88233b5bf`
+- 本文件源哈希：`17b6554c5e69`
 - 同族其他技能组（技能组不同，不合并）：[界郭淮（guohuai_jie）](../generals/guohuai_jie.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -31,7 +31,7 @@ sourceHash: a7a88233b5bfc8a81cb2a216c2161d3bd8d74da7e30a7659de2668fb1e393d2e
 
 - SP郭淮（guohuai_sp） · `guohuai_sp_jingce`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，若你本回合使用过的牌数不小于体力值，你可以在此阶段结束后执行一个摸牌阶段或出牌阶段（若你本回合使用过的牌的花色数也不小于体力值，改为两个阶段均执行）。
-  - 引用：实现 2 处（`src/engine/game-actions/xiahouhui-guohuai-hanfu-skills.ts`×1、`src/engine/turn-finish.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-xiahouhui-guohuai-hanfu.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/xiahouhui-guohuai-hanfu-skills.ts`×1、`src/engine/turn-finish.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-xiahouhui-guohuai-hanfu.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

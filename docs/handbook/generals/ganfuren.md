@@ -3,7 +3,7 @@ schema: 3
 id: ganfuren
 name: 甘夫人
 status: auto-draft
-sourceHash: 27272607edb742e6a7393bc6995eef304aa78a8189d2ab5b11161067ef34f067
+sourceHash: 391ce7cbda0defbe618cc87ea30c53b5936998a844830f67a0f1e9ee8908a00f
 guideCovers: ["代价取舍·智诫","补牌分配·智诫","补牌分配·淑慎"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·智诫","补牌分配·智诫","补牌分配·淑�
 - 审校优先级：10（长文本技能：智诫）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`27272607edb7`
+- 本文件源哈希：`391ce7cbda0d`
 
 - 体力/性别/势力：3 / female / shu
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["代价取舍·智诫","补牌分配·智诫","补牌分配·淑�
 
 - 甘夫人（ganfuren） · `ganfuren_shushen`（被动技（passive）；on_hp_changed）
   - 权威描述：每名角色的回合各限一次，当你回复体力后，你可以令一名其他角色摸两张牌；当你一次获得至少两张牌后，你可以令一名其他角色回复1点体力。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/ganfuren-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-hand.ts`×3、`checks/engine/_checks-brawl-damage.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/ganfuren-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-hand.ts`×3、`checks/engine/_checks-brawl-damage.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

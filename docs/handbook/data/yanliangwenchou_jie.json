@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b3bdaa4b33cd180e10feededdb1430f1c82031bcb2bc7c7e200b70cce5d102c2",
+  "sourceHash": "2821a6a264f3c18f775609ac419b6c63a932d60abb5b952453de263c78ad9726",
   "group": {
     "id": "yanliangwenchou_jie",
     "name": "界颜良文丑",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "111d2f2647e201388fc2f866f5d4641af2e047153b6b8c3143af47ed32642d7b",
+      "sourceHash": "63748f5d90b7cd2bc9c3dfddbc02540151ffd96982ab12d407674e35a5255146",
       "general": {
         "id": "yanliangwenchou_jie",
         "name": "界颜良文丑",
@@ -45,16 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 11,
+            "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
-            "implRefs": 11,
+            "implRefs": 12,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-phase-flow.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -107,6 +111,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-19.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
@@ -245,16 +253,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 11,
+            "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
-            "implRefs": 11,
+            "implRefs": 12,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-phase-flow.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -307,6 +319,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-19.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-zero-assert.ts",

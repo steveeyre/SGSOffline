@@ -15,6 +15,7 @@ import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 import { askSkill, drawForGeneral } from './damage'
+import { resolveSkillX } from './skill-x'
 
 const draw = (state: GameState, general: GeneralInstance, n: number): number => {
     const drawn = drawForGeneral(state, general, Math.max(0, n))
@@ -128,7 +129,8 @@ export function maybeXujingSpCaixia(state: GameState, general: GeneralInstance):
     if (!general.alive || !hasSkill(general, 'xujing_sp_caixia')) return
     if ((general.caixiaRemaining ?? 0) > 0) return
     if (state.deck.length === 0) return
-    const x = Math.min(5, state.generals.length, state.deck.length)
+    const x = Math.min(resolveSkillX(state, general, 'xujing_sp_caixia', 'x',
+        Math.min(5, state.generals.length)), state.deck.length)
     if (x <= 0) return
     const options = [] as { action: string; label: string; amount?: number }[]
     for (let n = 1; n <= x; n++) {

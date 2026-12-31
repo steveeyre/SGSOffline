@@ -3,7 +3,7 @@ schema: 3
 id: buzhi
 name: 步骘
 status: auto-draft
-sourceHash: c7a6bbbd49577e8121834aa8b21c3ee81c33f4b19b613e5666ff6de016d245dd
+sourceHash: f420bc6a0dd2b27c198fdc08d10d325790d77c1a6814a4bcb11ee0269df598b0
 guideCovers: ["代价取舍·弘德","补牌分配·弘德","发动时机·定叛","代价取舍·定叛"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·弘德","补牌分配·弘德","发动时机·定�
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`c7a6bbbd4957`
+- 本文件源哈希：`f420bc6a0dd2`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["代价取舍·弘德","补牌分配·弘德","发动时机·定�
 
 - 步骘（buzhi） · `buzhi_dingpan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限X次（X为你本回合使用过的类别数），你可以令一名装备区有牌的角色摸一张牌并选择一项：1.你弃置其两张牌；2.收回装备区所有牌，然后你对其造成1点伤害。
-  - 引用：实现 6 处（`src/engine/game-actions/buzhi-skills.ts`×5、`src/engine/activation-preselect.ts`×1）；AI 8 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-targets.ts`×1 等 4 个文件）；检查 12 处（`checks/engine/_checks-buzhi.ts`×6、`checks/engine/_checks-xunshu-zu.ts`×2、`checks/engine/_checks-ai.ts`×1 等 6 个文件）；登记：是
+  - 引用：实现 7 处（`src/engine/game-actions/buzhi-skills.ts`×5、`src/engine/activation-preselect.ts`×2）；AI 8 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-targets.ts`×1 等 4 个文件）；检查 13 处（`checks/engine/_checks-buzhi.ts`×6、`checks/engine/_checks-xunshu-zu.ts`×2、`checks/engine/_checks-ai.ts`×1 等 7 个文件）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8f4896c511e18f1f586c097a5bf29d2c4060fb2a41cca13c8314d47644f3f572",
+  "sourceHash": "a8d2e0a30aa854f1db2de9119a55a3f9e227648a30eed8af9a353225efb457ae",
   "group": {
     "id": "zuti",
     "name": "祖逖",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "539a275d982466713e5083377dbd3eb2faccbb7322a3b8ae2c56a859ea431af2",
+      "sourceHash": "417625423bd219872eca27b615671b98bddf4f389186a3dfae0cad297acb79c7",
       "general": {
         "id": "zuti",
         "name": "祖逖",
@@ -48,7 +48,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -62,6 +62,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -88,7 +92,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
+            "aiRefs": 5,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
@@ -98,6 +102,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -118,8 +126,8 @@
       ],
       "generalRefs": {
         "implRefs": 13,
-        "aiRefs": 0,
-        "checkRefs": 11,
+        "aiRefs": 2,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
@@ -150,10 +158,27 @@
             "count": 1
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-locked-play.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 1
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-locked-ai.ts",
             "count": 1
           },
           {
@@ -241,7 +266,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -255,6 +280,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -293,7 +322,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
+            "aiRefs": 5,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
@@ -303,6 +332,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1

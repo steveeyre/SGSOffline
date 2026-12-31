@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7da196840af3767507a054d3fa37136e8b0b6fcfc984f20091b9fd4b397c8473",
+  "sourceHash": "288f892d8bd484e7437d488a04e552d267438c3081b90f047d48695f23e82a93",
   "id": "trick-usage",
   "title": "锦囊使用",
   "summary": "锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。",
@@ -413,6 +413,11 @@
       "file": "mifang"
     },
     {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
+    },
+    {
       "id": "panghong",
       "name": "庞宏",
       "file": "panghong"
@@ -446,6 +451,11 @@
       "id": "shixie",
       "name": "士燮",
       "file": "shixie"
+    },
+    {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
     },
     {
       "id": "simayi",
@@ -978,6 +988,7 @@
     "menghuo_mou",
     "menghuo_sp",
     "mifang",
+    "pang_yu",
     "panghong",
     "pangtong_mou",
     "quyi",
@@ -985,6 +996,7 @@
     "ruanji",
     "ruanyu",
     "shixie",
+    "sima_hui",
     "simayi",
     "simazhao",
     "sunce",

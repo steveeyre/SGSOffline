@@ -8,6 +8,7 @@ import {
 import { respondSkillActivateConfirm } from '../../src/engine/ai-respond/skill-activate-confirm'
 import { respondSkillPickCard } from '../../src/engine/ai-respond-skill-pick'
 import { maybeCangxinPrevent } from '../../src/engine/game-actions/buzhi-skills'
+import { handleRespond } from '../../src/engine/game-actions'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
 console.log('[乱斗池非族系第十六批·防御/肉盾主题（陆郁生/界孟获/陶谦）]')
@@ -104,10 +105,17 @@ function aiConfirm(s: any, index: number, ctx: any): any {
         card('cx-h2', BasicCardName.DODGE, CardSuit.HEART, 3),
     ]
     const prevented = maybeCangxinPrevent(s, ly)
-    check('藏心：牌堆底有红桃即防伤，且只弃一张红桃（不把底牌红桃全弃光）',
-        prevented && s.deck.length === 2 && s.deck.some(c => c.id === 'cx-h2')
-        && s.discard.length === 1 && s.discard[0]?.id === 'cx-h1',
-        { prevented, deck: s.deck.map(c => c.id), discard: s.discard.map(c => c.id) })
+    const cxPend = s.pendingResponseQueue.find((p: any) => p.context?.skillId === 'luyusheng_cangxin')
+    check('藏心：改为人工选牌窗口，由玩家决定弃哪些底牌', prevented && !!cxPend, cxPend?.context)
+    const cxAi: any = {}
+    if (cxPend) respondSkillPickCard(s, ly.playerId, cxPend.context as any, 0, cxAi)
+    check('藏心 AI：只选 1 张红桃即可防止本次伤害', Array.isArray(cxAi.cardIds) && cxAi.cardIds.length === 1 && cxAi.cardIds[0] === 'cx-h1', cxAi)
+    if (cxPend) handleRespond(s, ly.playerId, { action: 'confirm', cardIds: cxAi.cardIds } as any)
+    check('藏心：弃一张红桃防止伤害且保留其余红桃（不把底牌红桃全弃光）',
+        s.deck.length === 2 && s.deck.some(c => c.id === 'cx-h2')
+        && s.discard.length === 1 && s.discard[0]?.id === 'cx-h1'
+        && s.pendingResponseQueue.length === 0,
+        { deck: s.deck.map(c => c.id), discard: s.discard.map(c => c.id), queue: s.pendingResponseQueue.length })
 }
 
 finishChecks('乱斗池非族系第十六批·防御/肉盾主题（陆郁生/界孟获/陶谦）')

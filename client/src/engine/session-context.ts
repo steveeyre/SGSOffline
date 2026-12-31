@@ -29,6 +29,9 @@ import { exportVirtualCardsFor, importVirtualCardsFor } from './game-actions/bas
 import { exportCardLossBaselines, importCardLossBaselines } from './game-actions/skill-core'
 import type { Card } from 'sgsoffline-shared'
 import { getRandomCursor, getRandomSeed, setRandomCursor, setRandomSeed } from './rng'
+import {
+    exportPangtongMouContext, importPangtongMouContext, type PangtongMouSnapshot,
+} from './game-actions/pangtong-mou-skills'
 
 export interface SessionContext {
     seed: number
@@ -61,6 +64,8 @@ export interface SessionContext {
     virtualCards: Array<[string, Card]>
     /** 示教表（全局一份，跨局保留） */
     teach: TeachTable | null
+    /** 谋庞统【寅谋】：本回合手牌失去计数基线 + 阳/阴标记牌持有基线 */
+    pangtongMou: PangtongMouSnapshot
 }
 
 export function exportSessionContext(state: GameState): SessionContext {
@@ -78,6 +83,7 @@ export function exportSessionContext(state: GameState): SessionContext {
         deckDrawInfo: exportDeckDrawInfo(state),
         virtualCards: exportVirtualCardsFor(state),
         teach: activeTeachTable(),
+        pangtongMou: exportPangtongMouContext(state),
     }
 }
 
@@ -97,4 +103,5 @@ export function importSessionContext(state: GameState, context: SessionContext |
     importDeckDrawInfo(state, context.deckDrawInfo)
     importVirtualCardsFor(state, context.virtualCards)
     setActiveTeachTable(context.teach ?? null)
+    importPangtongMouContext(state, context.pangtongMou)
 }

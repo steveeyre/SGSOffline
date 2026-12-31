@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e427500861d528642470b22f1f01379ed5f02a75d83aab327135290355ef3bb8",
+  "sourceHash": "2f095f30035361884015a406c34889d01148ec4e9d1d6ec5b964aa14992e37c9",
   "group": {
     "id": "xinxianying",
     "name": "辛宪英",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "46a4ab017e9c44fd53d993b30244a41e50d369bb27d909be770975662845763b",
+      "sourceHash": "88335693176db0207118a75f2fff4e1495fafe8845cd5b99be5422b791cc7bb0",
       "general": {
         "id": "xinxianying",
         "name": "辛宪英",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/wangling-xinxianying-skills.ts",
                 "count": 1
@@ -89,13 +93,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 7,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/wangling-xinxianying-skills.ts",
                 "count": 1
@@ -254,13 +262,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/wangling-xinxianying-skills.ts",
                 "count": 1
@@ -310,13 +322,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 7,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/wangling-xinxianying-skills.ts",
                 "count": 1

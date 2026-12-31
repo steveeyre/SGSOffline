@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "59a3e52f90328b016670ead98a3dd4122ffb9c3125dc5d44e54d587ac7e213db",
+  "sourceHash": "ed7f74d68b849e6db17adcb0901fd8ad0338a06994fae01f9ccaa7e51877da12",
   "group": {
     "id": "zuoci_jie",
     "name": "界左慈",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fdbd99dcc8f0da999ef971e00348cf1ba056d073f18b4d40c86906596f4747cc",
+      "sourceHash": "8529e44811bf570dd7b7ea7360c816c536cc7807256a88d70011d3bd78f0d605",
       "general": {
         "id": "zuoci_jie",
         "name": "界左慈",
@@ -89,16 +89,20 @@
           "baseSkillId": "zuoci_xinsheng",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/zhugeliang-sp-skills.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -108,6 +112,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_variant-check.ts",
                 "count": 1
@@ -317,16 +325,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/zhugeliang-sp-skills.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -336,6 +348,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_variant-check.ts",
                 "count": 1

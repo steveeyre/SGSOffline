@@ -3,7 +3,7 @@ schema: 3
 id: lutan_zu
 name: 族陆昙
 status: auto-draft
-sourceHash: 5bca8aaf28e43c2133d7b8e14bcbd0e73f8f954ddf2b1d63110a97e4a0d15e76
+sourceHash: 1eeba9664bbed48099081b9057ad4d9bf9991a9d642e407f953463be4575b3d2
 guideCovers: ["卖血安全线·款曲","代价取舍·款曲","卖血安全线·暗流","代价取舍·暗流","补牌分配·泽烈"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·款曲","代价取舍·款曲","卖血安全线�
 - 审校优先级：9（变体（族））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`5bca8aaf28e4`
+- 本文件源哈希：`1eeba9664bbe`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
@@ -38,14 +38,14 @@ guideCovers: ["卖血安全线·款曲","代价取舍·款曲","卖血安全线�
 
 - 族陆昙（lutan_zu） · `lutan_zu_anliu`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害后，你可以令至多X名角色各弃置一张牌，然后你摸X张牌（X为与你手牌数相同的角色数，至多为5）。
-  - 引用：实现 1 处（`src/engine/game-actions/zu-xun-lu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/skill-x-builtins.ts`×1、`src/engine/game-actions/zu-xun-lu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 泽烈（lutan_zu_zelie）
 
 - 族陆昙（lutan_zu） · `lutan_zu_zelie`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当同族角色失去其场上最后一张牌后，你可令一名角色本回合下一次摸牌/弃牌后，其再摸一张牌／弃一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/responses/card-advantage.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

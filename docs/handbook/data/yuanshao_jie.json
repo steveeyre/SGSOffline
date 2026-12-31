@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bbf457fd6d76a897d7153d007e3c95b1d7b40a91ce39fa9a206870c5a5a1e0f1",
+  "sourceHash": "2cc3c006832fc33d050f17f4a627a57096b0e71de8beb24c5cc99c28e9579893",
   "group": {
     "id": "yuanshao_jie",
     "name": "界袁绍",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a0a91ab421eea1b0c54b035d61ee513dfc02700725178be2c5189cee82176bab",
+      "sourceHash": "11ec35098f2df6d05081a4ab3d947134010dbda620cdb9c78baf42ae81b6e4f6",
       "general": {
         "id": "yuanshao_jie",
         "name": "界袁绍",
@@ -45,13 +45,17 @@
           "baseSkillId": "yuanshao_luanji",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 6,
             "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/laiyinger-skills.ts",
                 "count": 1
@@ -245,13 +249,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 6,
             "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/laiyinger-skills.ts",
                 "count": 1

@@ -13,7 +13,7 @@ import { createDeck, shuffleDeck } from '../../engine/cards'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance } from '../../engine/game-state'
-import { applyLordSkillModeRule } from '../../engine/lord-skill-rules'
+import { applyLordSkillModeRule, grantWeidiLordSkills } from '../../engine/lord-skill-rules'
 import { initGameActions } from '../../engine/game-actions/lifecycle'
 import { getGeneralById, type GeneralPoolVersion } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID } from '../../engine/local-match'
@@ -99,6 +99,8 @@ export function setupFourPlay(state: GameState): void {
         }
         return general
     })
+
+    grantWeidiLordSkills(state)
 
     const deck = createDeck('tongshuai161', state.weaponEnhance === true)
     state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }

@@ -3,7 +3,7 @@ schema: 3
 id: caiwenji_sp
 name: SP蔡文姬
 status: auto-draft
-sourceHash: 9be3e488074012b5db3ae3c4ad42f3f2b3fd2f1b8b9a346dcdc877e77559f1a7
+sourceHash: 96787b8ef60a7fffb0b60383644a185e7137655e086d33b8403cc8749854d6b6
 guideCovers: ["转化优先级·陈情","代价取舍·陈情"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·陈情","代价取舍·陈情"]
 - 审校优先级：13（变体（SP））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`9be3e4880740`
+- 本文件源哈希：`96787b8ef60a`
 - 同族其他技能组（技能组不同，不合并）：[界蔡文姬（caiwenji_jie）](../generals/caiwenji_jie.md)
 
 - 体力/性别/势力：3 / female / qun
@@ -51,7 +51,7 @@ guideCovers: ["转化优先级·陈情","代价取舍·陈情"]
 
 - SP蔡文姬（caiwenji_sp） · `caiwenji_sp_linglong`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以交给一名其他角色一张牌，令其选择一项：1.令你回复1点体力；2.令你摸两张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/caiwenji-sp-skills.ts`×1）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-4.ts`×4）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/caiwenji-sp-skills.ts`×1）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-4.ts`×4）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

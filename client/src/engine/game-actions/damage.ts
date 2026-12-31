@@ -317,6 +317,7 @@ export function loseHp(state: GameState, target: GeneralInstance, amount: number
     // 同协（赵俨）：记录「本回合失去过体力」——不管失去体力时是否已有“协”标记都要记，
     // 否则在本回合早些时候（获得标记之前）失去过体力的角色会被误当成「未失去过体力」
     target.hpLostTurn = state.turnSerial
+    target.loseHpSeq = (target.loseHpSeq ?? 0) + 1
     if (target.tongxieBy !== undefined) target.tongxieLostHpTurn = state.turnSerial
     addLog(state, `【${getGeneralName(target)}】失去${amount}点体力，剩余 ${Math.max(0, target.hp)}/${target.maxHp}`)
     const lostSeat = state.generals.indexOf(target)
@@ -1233,7 +1234,10 @@ function runDamageTail(state: GameState, tail: PendingDamageTail): void {
 
     // ── 邀名（界全琮）：造成或受到伤害后，每回合限一次，选择一名角色结算
     // 它原来排在 伤逝 之后，所以挂在 afterDamageBothTail（伤逝仍是本文件的模块级 helper）
-    runDamageAftershocks('afterDamageBothTail', { state, attacker, target, amount, damageCardId, nature })
+    runDamageAftershocks('afterDamageBothTail', {
+        state, attacker, target, amount, damageCardId, nature,
+        chainTransmit: !!opts?.chainTransmit,
+    })
 
     // ── 铁索连环：属性伤害传导（受属性伤害后重置，并向其余横置角色传导）
     // 一次伤害只连锁一轮：先把所有横置角色重置，再逐个结算，传导出的伤害不再二次传导。

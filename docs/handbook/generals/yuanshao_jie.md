@@ -3,7 +3,7 @@ schema: 3
 id: yuanshao_jie
 name: 界袁绍
 status: auto-draft
-sourceHash: bbf457fd6d76a897d7153d007e3c95b1d7b40a91ce39fa9a206870c5a5a1e0f1
+sourceHash: 2cc3c006832fc33d050f17f4a627a57096b0e71de8beb24c5cc99c28e9579893
 guideCovers: ["发动时机·乱击"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·乱击"]
 - 审校优先级：15（变体（界）；主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`bbf457fd6d76`
+- 本文件源哈希：`2cc3c006832f`
 - 同族其他技能组（技能组不同，不合并）：[SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -32,7 +32,7 @@ guideCovers: ["发动时机·乱击"]
 
 - 界袁绍（yuanshao_jie） · `yuanshao_jie_luanji`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：①出牌阶段，你可以将两张花色相同的手牌当一张【万箭齐发】使用；②你使用【万箭齐发】时，可以少选择一个目标。
-  - 引用：实现 1 处（`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 血裔（yuanshao_xueyi）

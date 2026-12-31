@@ -116,6 +116,9 @@ console.log('[乘流 / 舰楼（闪王濬）]')
     ]
     s.discard.forEach((c) => markCentralCard(s, c))
     maybeJianlouGain(s)
+    check('舰楼：先弹出是否获得的确认窗口', s.pendingResponseQueue.some((p) => (p.context as any).skillId === 'wangjun_shan_jianlou_gain_confirm'),
+        s.pendingResponseQueue.map((p) => (p.context as any).skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const jianlouGained = [...self.hand, ...Object.values(self.equip).filter(Boolean)]
         .filter((c: any) => c.id === 'e1' || c.id === 'e2')
     check('舰楼同一副类别每回合只拿一张', jianlouGained.length === 1,

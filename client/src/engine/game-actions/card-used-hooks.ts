@@ -7,6 +7,29 @@
  */
 import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 
+/** 「一张牌的结算触发了使用牌后结算钩子」的通知（沿用 triggerUseCardResolvedHooks 的触发时机） */
+export type CardResolvedHook = (
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targetIndices: number[],
+) => void
+
+const resolvedHooks: CardResolvedHook[] = []
+
+export function registerCardResolvedHook(fn: CardResolvedHook): void {
+    if (!resolvedHooks.includes(fn)) resolvedHooks.push(fn)
+}
+
+export function runCardResolvedHooks(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targetIndices: number[],
+): void {
+    for (const fn of resolvedHooks) fn(state, user, card, targetIndices)
+}
+
 export type CardUsedHook = (
     state: GameState,
     user: GeneralInstance,
@@ -137,4 +160,27 @@ export function runSlashTargetsHooks(
     targets: GeneralInstance[],
 ): void {
     for (const fn of slashTargetsHooks) fn(state, general, card, targets)
+}
+
+/** 【杀】指定目标合法性确定后、进入逐目标结算前的追加目标钩子（如夏侯尚【问锋】） */
+export type SlashTargetsPreHook = (
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+) => void
+
+const slashTargetsPreHooks: SlashTargetsPreHook[] = []
+
+export function registerSlashTargetsPreHook(fn: SlashTargetsPreHook): void {
+    if (!slashTargetsPreHooks.includes(fn)) slashTargetsPreHooks.push(fn)
+}
+
+export function runSlashTargetsPreHooks(
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+): void {
+    for (const fn of slashTargetsPreHooks) fn(state, general, card, targets)
 }

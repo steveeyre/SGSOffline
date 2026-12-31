@@ -14,6 +14,7 @@ import { aiRespond } from '../../src/engine/local-ai'
 import { markCentralCard } from '../../src/engine/game-actions/base'
 import { runResponseCardUseHooks } from '../../src/engine/game-actions/response-card-use-hooks'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
+import { maybeLiubaZhubi } from '../../src/engine/game-actions/weizi-skills'
 
 console.log('[族陈群 / 族陈泰]')
 {
@@ -2610,4 +2611,58 @@ console.log('[吕范 / 孙邵 / 吾彦 AI]')
         `${nm2S.generals.map((g: any) => !!g.chained)}`)
 }
 
+// 抚循：目标本阶段还因其他方式换过牌（最终张数碰巧相同），不能转化基本牌
+{
+    const s = build(['wanghun_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 922)
+    const wh = s.generals[3]
+    const target = s.generals[2]
+    s.turnSerial = 62
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 10 }, (_, i) => card('fxd2' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
+    wh.hand = [
+        card('fx21', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+        card('fx22', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
+    ]
+    wh.phaseStartHandCount = 2
+    target.hand = [
+        card('fxt21', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+        card('fxt22', BasicCardName.DODGE, CardSuit.HEART, 8),
+        card('fxt23', BasicCardName.PEACH, CardSuit.HEART, 9),
+        card('fxt24', BasicCardName.WINE, CardSuit.SPADE, 10),
+    ]
+    target.phaseStartHandCount = 4
+    // 阶段开始时是 fxt25（已被用掉），fxt24 是之后从别处得来的
+    target.phaseStartHandIds = ['fxt21', 'fxt22', 'fxt23', 'fxt25']
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'wanghun_zu_fuxun' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'fuxun_gain' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 2 } as any)
+    check('抚循：目标本阶段还因其他方式换过牌时不提供转化',
+        wh.hand.length === 3 && target.hand.length === 3
+        && !findPending(s, 'wanghun_zu_fuxun_convert'),
+        `${wh.hand.length}/${target.hand.length}/${queue(s)}`)
+}
+// 铸币（刘巴）：方块牌因弃置进弃牌堆后改为人工确认，确认才把【无中生有】置于牌堆顶
+{
+    const s = build(['liuba', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 923)
+    const lb = s.generals.find((g: any) => g.generalId === 'liuba')!
+    lb.playerId = 'me'
+    const wz = card('lb-wz', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK, { trickType: 'instant' })
+    s.discard.push(wz)
+    const topBefore = s.deck[0]?.id
+    maybeLiubaZhubi(s, [card('lb-dm', BasicCardName.DODGE, CardSuit.DIAMOND, 3)])
+    const pend = findPending(s, 'liuba_zhubi')
+    check('铸币：方块牌弃置后弹出是否发动确认', !!pend)
+    handleRespond(s, 'me', { action: 'confirm' } as any)
+    check('铸币：确认后把【无中生有】置于牌堆顶', s.deck[0]?.id === 'lb-wz' && topBefore !== 'lb-wz',
+        `${s.deck[0]?.id}/${topBefore}`)
+    // 放弃则牌堆顶不变
+    const topBefore2 = s.deck[0]?.id
+    const wz2 = card('lb-wz2', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK, { trickType: 'instant' })
+    s.discard.push(wz2)
+    maybeLiubaZhubi(s, [card('lb-dm2', BasicCardName.DODGE, CardSuit.DIAMOND, 4)])
+    handleRespond(s, 'me', { action: 'decline' } as any)
+    check('铸币：放弃后不改变牌堆顶', s.deck[0]?.id === topBefore2, `${s.deck[0]?.id}/${topBefore2}`)
+}
 finishChecks('检查')

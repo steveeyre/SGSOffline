@@ -3,7 +3,7 @@ schema: 3
 id: caopi_jie
 name: 界曹丕
 status: auto-draft
-sourceHash: 2f275c1015a2a33003d37f94229865bc7766d9144f686b37e75ad1a6ebac8c8d
+sourceHash: b2ca7c82a2e928cf74c65765b5b51f7b37de9671fc0bbb82f17e999d616c7d5a
 guideCovers: ["卖血安全线·放逐","代价取舍·放逐","补牌分配·举才"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·放逐","代价取舍·放逐","补牌分配·�
 - 审校优先级：15（变体（界）；主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`2f275c1015a2`
+- 本文件源哈希：`b2ca7c82a2e9`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["卖血安全线·放逐","代价取舍·放逐","补牌分配·�
 
 - 界曹丕（caopi_jie） · `caopi_jie_fangzhu`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害后，你可以令一名其他角色选择一项：1.摸X张牌并翻面；2.弃置X张牌并失去1点体力。（X为你已损失的体力值）
-  - 引用：实现 11 处（`src/engine/game-actions/caomao-sp-skills.ts`×9、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-caomao-sp.ts`×4、`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_checks-spec-optional-6.ts`×2 等 5 个文件）；登记：否
+  - 引用：实现 15 处（`src/engine/game-actions/caomao-sp-skills.ts`×12、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-caomao-sp.ts`×4、`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_checks-spec-optional-6.ts`×2 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ### 举才（caopi_jucai）

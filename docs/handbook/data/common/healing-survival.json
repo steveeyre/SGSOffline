@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d262322935512593689d2ec8312b140cb6c595bf7d99d258e8537a5e7a4c845f",
+  "sourceHash": "ce3a1e707df7e3dcf63cb73cafa2d875410325466ab0db085b3b1688c62c86f1",
   "id": "healing-survival",
   "title": "回复与生存",
   "summary": "回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。",
@@ -471,6 +471,11 @@
       "id": "mizhu",
       "name": "糜竺",
       "file": "mizhu"
+    },
+    {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
     },
     {
       "id": "pangtong_jie",
@@ -1095,6 +1100,7 @@
     "menghuo_jie",
     "menghuo_sp",
     "mizhu",
+    "niufu",
     "pangtong_jie",
     "pangtong_shen",
     "pangtong_sp",

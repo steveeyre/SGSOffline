@@ -86,7 +86,7 @@ import { fuyinVoidsCard, kongchengBlocksTarget, xiangzhenNamanImmune } from '../
 import { maybeWuyiShibianExtraTrick } from './wuyi-skills'
 import { maybeLechenEmpowerExtraTrick } from './lechen-zhanghu-skills'
 import { noteDongzhaoYingjiaTrick } from './dongzhao-skills'
-import { maybeQianxun, maybeQianya, dispatchCardUse, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, getTurnOrderedTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
+import { maybeQianxun, maybeQianya, dispatchCardUse, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, pushZhongyongJieTrickSettle, fenweiOptions, getDirectionalTargets, getTurnOrderedTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
 import { runCardTargetsExpandedHooks } from './card-used-hooks'
 
 
@@ -955,6 +955,8 @@ export function handleTrickCard(
         triggerMoukuiJingOnUse(state, general, card, moukuiJingTargets)
         pushMoukuiJingSettle(state, general, card)
     }
+    // 忠勇（界周仓）：红色伤害锦囊结算完成后的检查排在本张牌所有目标响应之后
+    pushZhongyongJieTrickSettle(state, general, card)
 }
 
 

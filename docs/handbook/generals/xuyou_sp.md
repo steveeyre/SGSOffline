@@ -3,7 +3,7 @@ schema: 3
 id: xuyou_sp
 name: SP许攸
 status: auto-draft
-sourceHash: 40bf76a81fbf38ffc60ba14271e30cd653ee24f4edb2914226405999a184c7fb
+sourceHash: fff820ccad7c2a2362f4561e2d80237bb908072f7d820e07bc4fcb25a21d7008
 guideCovers: ["补牌分配·离叛","转化优先级·轻袭","发动时机·轻袭","转化优先级·烬灭","发动时机·烬灭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·离叛","转化优先级·轻袭","发动时机·�
 - 审校优先级：13（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`40bf76a81fbf`
+- 本文件源哈希：`fff820ccad7c`
 - 同族其他技能组（技能组不同，不合并）：[许攸（xuyou）](../generals/xuyou.md)
 
 - 体力/性别/势力：3 / male / wei
@@ -39,14 +39,14 @@ guideCovers: ["补牌分配·离叛","转化优先级·轻袭","发动时机·�
 
 - SP许攸（xuyou_sp） · `xuyou_sp_qingxi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：群势力技，出牌阶段对每名角色限一次，你可以选择一名手牌数小于你的角色，你将手牌数弃至与其相同，然后视为对其使用一张无次数距离限制的刺【杀】。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 8 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai-play.ts`×3、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 5 处（`checks/engine/_legal-check.ts`×3、`checks/engine/_checks-ai-legality.ts`×1、`checks/engine/_checks-ai.ts`×1）；登记：是
+  - 引用：实现 7 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 8 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai-play.ts`×3、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 5 处（`checks/engine/_legal-check.ts`×3、`checks/engine/_checks-ai-legality.ts`×1、`checks/engine/_checks-ai.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 烬灭（xuyou_sp_jinmie）
 
 - SP许攸（xuyou_sp） · `xuyou_sp_jinmie`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：魏势力技，出牌阶段限一次，你可以选择一名手牌数大于你的角色，视为你对其使用一张无次数距离限制的火【杀】，此牌造成伤害后，你将其手牌弃至与你相同。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/game-actions/skill-asks-branches.ts`×2、`src/engine/activation-preselect.ts`×1 等 4 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_legal-check.ts`×2）；登记：是
+  - 引用：实现 8 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-asks-branches.ts`×2 等 4 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_legal-check.ts`×2、`checks/repo/_selectors-check.ts`×1）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

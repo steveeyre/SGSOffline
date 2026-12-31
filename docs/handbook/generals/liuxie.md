@@ -3,7 +3,7 @@ schema: 3
 id: liuxie
 name: 刘协
 status: auto-draft
-sourceHash: 36b898800ad5cbca234006b5a29ac8ff72327fcbdba7326f6c8cd906d778edd8
+sourceHash: 637a23534ed1a2c83ef1d1f6c6277b65d7668a05e04a9589bd19cdf24a0d8c49
 guideCovers: ["代价取舍·天命","补牌分配·天命","给牌目标·密诏","转化优先级·密诏"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·天命","补牌分配·天命","给牌目标·密�
 - 审校优先级：12（主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`36b898800ad5`
+- 本文件源哈希：`637a23534ed1`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

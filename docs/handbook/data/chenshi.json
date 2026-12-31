@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "305101c7edb2a2daa3905ad6cd2367ed6824a857ab4028b28a9cf2c726f742dd",
+  "sourceHash": "10acbe66d5df2b9df0016a0d28e74c6d2da4c8f282627b0d0340215b87fb3113",
   "group": {
     "id": "chenshi",
     "name": "陈式",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7badae738ce6ab981455a3a2574be67c93beb3e16bf1f1e58ebb77007d9c888c",
+      "sourceHash": "7720c6b233779ffa6ce3b052bd69e7f6bc4a122c4c53451cd179150a2d4aa972",
       "general": {
         "id": "chenshi",
         "name": "陈式",
@@ -79,7 +79,7 @@
       "generalRefs": {
         "implRefs": 17,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 23,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
@@ -114,7 +114,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-78.ts",
-            "count": 1
+            "count": 11
           },
           {
             "file": "checks/engine/_checks-brawl-offense-84.ts",

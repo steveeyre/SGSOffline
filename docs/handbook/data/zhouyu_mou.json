@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a461a68e3c4941f7914ace5940f0399c376dd2da4a944c84f81e337c5a881ec6",
+  "sourceHash": "4e072bfea90a56ebef2a36a4606071b5e79d17b092deadf2527bccabc6a95c30",
   "group": {
     "id": "zhouyu_mou",
     "name": "谋周瑜",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6e17ab54cdd512b549b28ec0da124bf40ec4d83fe530fb047fc52a0c0506101a",
+      "sourceHash": "9de671b5e0b94333ce9cce88bf9b70d7be8849f37f5eba1c274e31d391a17b18",
       "general": {
         "id": "zhouyu_mou",
         "name": "谋周瑜",
@@ -45,26 +45,30 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 4,
+            "implRefs": 4,
+            "aiRefs": 6,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/zhugeliang-sp-skills.ts",
+                "file": "src/engine/skill-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
               {
-                "file": "src/engine/skill-state.ts",
+                "file": "src/engine/game-actions/zhugeliang-sp-skills.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play.ts",
-                "count": 3
+                "count": 5
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -238,26 +242,30 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 4,
+            "implRefs": 4,
+            "aiRefs": 6,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/zhugeliang-sp-skills.ts",
+                "file": "src/engine/skill-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
               {
-                "file": "src/engine/skill-state.ts",
+                "file": "src/engine/game-actions/zhugeliang-sp-skills.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play.ts",
-                "count": 3
+                "count": 5
               },
               {
                 "file": "src/engine/local-ai.ts",

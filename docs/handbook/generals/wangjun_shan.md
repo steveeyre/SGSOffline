@@ -3,7 +3,7 @@ schema: 3
 id: wangjun_shan
 name: 闪王濬
 status: auto-draft
-sourceHash: cba546195e86ae519c9e609afa83bdf3ea3bf920f0561307043deebb4fe42b55
+sourceHash: ec60bd95ad7e130e2bd8128e4aa6ed8f846d24816bc133d862045e96a1c8c977
 guideCovers: ["转化优先级·乘流","发动时机·乘流","代价取舍·舰楼","补牌分配·舰楼"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·乘流","发动时机·乘流","代价取舍·�
 - 审校优先级：11（变体（闪））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`cba546195e86`
+- 本文件源哈希：`ec60bd95ad7e`
 - 同族其他技能组（技能组不同，不合并）：[王濬（wangjun）](../generals/wangjun.md)
 
 - 体力/性别/势力：4 / male / qun

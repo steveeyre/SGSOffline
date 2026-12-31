@@ -3,7 +3,7 @@ schema: 3
 id: zhanghe_shan
 name: 闪张郃
 status: auto-draft
-sourceHash: ed1da346360fb8b018803d0f729b5bdfbfb4ee66726d911215b90f94440d134f
+sourceHash: 06662bd8c30ed798ab1289ca628bc8e5eb90b0c324cbf5360da125861dc30086
 guideCovers: ["使用时机·穷途","转化优先级·穷途","转化优先级·先著","发动时机·先著"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·穷途","转化优先级·穷途","转化优先级�
 - 审校优先级：11（变体（闪））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`ed1da346360f`
+- 本文件源哈希：`06662bd8c30e`
 - 同族其他技能组（技能组不同，不合并）：[SP张郃（zhanghe_sp）](../generals/zhanghe_sp.md)、[界张郃（zhanghe_jie）](../generals/zhanghe_jie.md)
 
 - 体力/性别/势力：4 / male / qun

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "16e0e6c68659b27a172d6f9baadf1c6d42c5991bc5901880dff7a959d89775fb",
+  "sourceHash": "eaa07387c45c7ea85227b5a11bc1dc84d04827a3f8f6d5a5d85d258deb525494",
   "group": {
     "id": "chenlin",
     "name": "陈琳",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "356bee8a37aae1f308a2cfe6a944a0cd48cc501cafface3e73b619f450a8a857",
+      "sourceHash": "8787ce7df4c4815519d9881408f2ea674278dae7f4fb86b7fe857e077c23f46a",
       "general": {
         "id": "chenlin",
         "name": "陈琳",
@@ -108,20 +108,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 8,
             "checkRefs": 13,
             "registered": true,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/skill-resolve.ts",
+                "file": "src/engine/activation-preselect.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/skill-max-uses.ts",
@@ -400,20 +400,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 8,
             "checkRefs": 13,
             "registered": true,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/skill-resolve.ts",
+                "file": "src/engine/activation-preselect.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/skill-max-uses.ts",

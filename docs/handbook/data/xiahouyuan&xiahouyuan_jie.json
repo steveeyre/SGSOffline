@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7a61ba333d519e646cd6314a154007947fe23cd86b3410abc6b6d0259289f898",
+  "sourceHash": "1b6029e2bb20f7e6dcf7873c6fba36944f58ea21b9e9c4aa9c61b1d49411db5e",
   "group": {
     "id": "xiahouyuan",
     "name": "夏侯渊 / 界夏侯渊",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2fc9d01362cca1b803208319ec317264f43b285e02fc4c7997f7a1b665fe7556",
+      "sourceHash": "74e32d87a288d6304d5aee49e864e1ea60b2f85fa8ba1c89d5f6f95097078a92",
       "general": {
         "id": "xiahouyuan",
         "name": "夏侯渊",
@@ -98,7 +98,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 2,
-        "checkRefs": 88,
+        "checkRefs": 91,
         "implFiles": [
           {
             "file": "src/engine/game-actions/index.ts",
@@ -183,6 +183,10 @@
           {
             "file": "checks/engine/_checks-spec-optional-9.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sunluban-sp.ts",
+            "count": 3
           }
         ]
       },

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bd915a84a844f7b30b5a6e64547ea8906145dc0a24fd17e959f509dead47e6bf",
+  "sourceHash": "cdf11a11ab3f52461d0dc90479db421b09f14fe59d886ec65fc9855e3754d36b",
   "group": {
     "id": "sunquan",
     "name": "孙权 / 孙权-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8df9569cdab4cf8f3d9bdcc6d63898f545a2a5db6108756278c3be69cb23449d",
+      "sourceHash": "a4c829f14755487be8505f6295f6e5def721457ba893e15aefc12fbb09605895",
       "general": {
         "id": "sunquan",
         "name": "孙权",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 5,
-            "checkRefs": 30,
+            "checkRefs": 35,
             "registered": false,
             "implFiles": [
               {
@@ -92,6 +92,10 @@
                 "count": 5
               },
               {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 4
+              },
+              {
                 "file": "checks/engine/_checks-skills-7.ts",
                 "count": 3
               },
@@ -112,6 +116,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-invariants.ts",
                 "count": 1
               },
@@ -121,14 +129,6 @@
               },
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
-                "count": 1
-              },
-              {
-                "file": "checks/engine/_checks-skills-4.ts",
-                "count": 1
-              },
-              {
-                "file": "checks/engine/_variant-text-data.ts",
                 "count": 1
               }
             ]
@@ -186,7 +186,7 @@
       "generalRefs": {
         "implRefs": 40,
         "aiRefs": 3,
-        "checkRefs": 3210,
+        "checkRefs": 3261,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -258,7 +258,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 110
+            "count": 112
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
@@ -376,7 +376,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2b4a0880ac30681e1cad2594600beee1f20a15c6042cf0daf683e2d9060ef21b",
+      "sourceHash": "b973d098ac5f326daf98071a6e05063302477211070c1a6c9b4906692e1a4086",
       "general": {
         "id": "sunquan_jing",
         "name": "孙权-竞",
@@ -412,7 +412,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 14,
             "aiRefs": 7,
-            "checkRefs": 40,
+            "checkRefs": 45,
             "registered": false,
             "implFiles": [
               {
@@ -456,6 +456,10 @@
                 "count": 5
               },
               {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 4
+              },
+              {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 4
               },
@@ -486,10 +490,6 @@
               {
                 "file": "checks/repo/_selectors-check.ts",
                 "count": 2
-              },
-              {
-                "file": "checks/engine/_checks-invariants.ts",
-                "count": 1
               }
             ]
           }
@@ -692,7 +692,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 14,
             "aiRefs": 7,
-            "checkRefs": 40,
+            "checkRefs": 45,
             "registered": false,
             "implFiles": [
               {
@@ -734,6 +734,10 @@
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
@@ -766,10 +770,6 @@
               {
                 "file": "checks/repo/_selectors-check.ts",
                 "count": 2
-              },
-              {
-                "file": "checks/engine/_checks-invariants.ts",
-                "count": 1
               }
             ]
           }
@@ -794,7 +794,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 5,
-            "checkRefs": 30,
+            "checkRefs": 35,
             "registered": false,
             "implFiles": [
               {
@@ -834,6 +834,10 @@
                 "count": 5
               },
               {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 4
+              },
+              {
                 "file": "checks/engine/_checks-skills-7.ts",
                 "count": 3
               },
@@ -854,6 +858,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-invariants.ts",
                 "count": 1
               },
@@ -863,14 +871,6 @@
               },
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
-                "count": 1
-              },
-              {
-                "file": "checks/engine/_checks-skills-4.ts",
-                "count": 1
-              },
-              {
-                "file": "checks/engine/_variant-text-data.ts",
                 "count": 1
               }
             ]

@@ -3,7 +3,7 @@ schema: 3
 id: luyusheng_zu
 name: 族陆郁生
 status: auto-draft
-sourceHash: 550e3ad6b0bdaa8297250d7c78a130d4ea4e4b165e9136236bc82305dcb16f50
+sourceHash: 87bc4be06a2d435d0039d7dd3be04b888e4bbceabda11ad9dcc6b13bb4bd2495
 guideCovers: ["转化优先级·拾昔","给牌目标·坚白","补牌分配·泽烈"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·拾昔","给牌目标·坚白","补牌分配·�
 - 审校优先级：15（变体（族）；长文本技能：坚白）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`550e3ad6b0bd`
+- 本文件源哈希：`87bc4be06a2d`
 - 同族其他技能组（技能组不同，不合并）：[陆郁生（luyusheng）](../generals/luyusheng.md)
 
 - 体力/性别/势力：3 / female / wu
@@ -33,7 +33,7 @@ guideCovers: ["转化优先级·拾昔","给牌目标·坚白","补牌分配·�
 
 - 族陆郁生（luyusheng_zu） · `luyusheng_zu_shixi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：每局游戏每个花色限一次，当你使用一个花色的单目标普通锦囊牌时，你记录此牌的牌名与花色。当你需要使用记录的牌时，你可以将你手中所有对应花色的牌置入弃牌堆，然后视为使用此牌。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/expansion-cards.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-lu-zu.ts`×3、`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_legal-check.ts`×2 等 6 个文件）；登记：是
+  - 引用：实现 7 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/expansion-cards.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-lu-zu.ts`×3、`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_legal-check.ts`×2 等 6 个文件）；登记：是
 - 文本一致性：一致
 
 ### 坚白（luyusheng_zu_jianbai）
@@ -47,7 +47,7 @@ guideCovers: ["转化优先级·拾昔","给牌目标·坚白","补牌分配·�
 
 - 族陆郁生（luyusheng_zu） · `lu_zu_zelie`（被动技（passive）；on_lose_equip）
   - 权威描述：当同族角色失去其场上最后一张牌后，你可以令一名角色本回合下一次摸牌/弃牌后，其再摸一张牌/弃一张牌。
-  - 引用：实现 2 处（`src/engine/game-actions/responses/card-advantage.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-lu-zu.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2、`checks/engine/_checks-zero-assert.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-85.ts`×3、`checks/engine/_checks-lu-zu.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -4,15 +4,15 @@
  * 断言目标：每条技能至少一条「修复前会失败」的行为断言，而不是只查文本。
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-wutugu.ts
  */
-import { BasicCardName, CardSuit, EquipSlot, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, findPending, finishChecks, queue } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
-import { dealDamage, handleRespond } from '../../src/engine/game-actions'
+import { dealDamage, dispatchCardUse, handleRespond } from '../../src/engine/game-actions'
 import { getSkillOption } from '../../src/engine/skill-registry'
 import { getHandLimit } from '../../src/engine/game-state'
 import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import {
-    HANYONG, QIAODUI, QINGJUE, TUICHENG, XUNSHI_DAOJIE,
+    HANYONG, QIAODUI, QIAODUI_PICK, QINGJUE, TUICHENG, XUNSHI_DAOJIE,
     maybeHanyong, maybeQiaoduiOnUse, triggerQingjueDiscard,
 } from '../../src/engine/game-actions/wutugu-skills'
 import { runGiveCardsHooks } from '../../src/engine/game-actions/give-hooks'
@@ -284,6 +284,74 @@ console.log('[兀突骨 / 谋黄权 / 族荀莳]')
     syncCardState(s)
     check('萦香：判定区的牌不算“你的牌”', judgeCard.yingxiangOwnerIndex === undefined,
         judgeCard.yingxiangOwnerIndex)
+}
+
+{
+    // ── 巧对②：非伤害锦囊【过河拆桥】指定谋黄权为目标 ⇒ 结算前询问，发动并交牌后整张牌无效 ──
+    const s = build(['huangquan_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 4701)
+    s.pendingResponseQueue = []
+    const hq = s.generals[3]
+    const healer = s.generals[4]
+    const receiver = s.generals[5]
+    hq.hand = [card('qd-a', BasicCardName.ATTACK, CardSuit.SPADE, 5), card('qd-b', BasicCardName.DODGE, CardSuit.HEART, 6)]
+    const dismantle = card('qd-dism', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK)
+    healer.hand = [dismantle]
+    dispatchCardUse(s, healer, dismantle, 0, [hq])
+    const ask = findPending(s, QIAODUI)
+    check('巧对②：非伤害锦囊指定谋黄权为目标时先询问是否发动',
+        !!ask && (ask.context as any)?.huangquan_mou_qiaodui_kind === 'voidPre',
+        JSON.stringify((ask?.context as any)?.huangquan_mou_qiaodui_kind ?? null))
+    handleRespond(s, hq.playerId, { action: 'activate' } as any)
+    const choose = findPending(s, QIAODUI)
+    check('巧对②：发动后进入选交牌对象窗口', !!choose,
+        s.pendingResponseQueue.map(q => `${q.type}:${(q.context as any)?.skillId}`))
+    handleRespond(s, hq.playerId, { targetIndex: 5 } as any)
+    const pick = findPending(s, QIAODUI_PICK)
+    check('巧对②：选完对象进入交牌询问', !!pick,
+        s.pendingResponseQueue.map(q => `${q.type}:${(q.context as any)?.skillId}`))
+    handleRespond(s, hq.playerId, { cardIds: ['qd-a'] } as any)
+    check('巧对②：交牌后【过河拆桥】整张无效（谋黄权手牌未被拆）', hq.hand.length === 1 && hq.hand[0].id === 'qd-b',
+        hq.hand.map(c => c.id))
+    check('巧对②：无效的牌进入弃牌堆', s.discard.some(c => c.id === 'qd-dism'), s.discard.map(c => c.id))
+    check('巧对②：接收者拿到交出的牌', receiver.hand.some(c => c.id === 'qd-a'), receiver.hand.map(c => c.id))
+    check('巧对②：日志记录令此牌无效',
+        JSON.stringify(s.log ?? []).includes('无效'), JSON.stringify(s.log ?? []).slice(-200))
+
+    // 放弃发动 ⇒ 原牌照常结算（过河拆桥开始处理谋黄权的手牌）
+    const s2 = build(['huangquan_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 4702)
+    s2.pendingResponseQueue = []
+    const hq2 = s2.generals[3]
+    const healer2 = s2.generals[4]
+    hq2.hand = [card('qd2-a', BasicCardName.ATTACK, CardSuit.SPADE, 5), card('qd2-b', BasicCardName.DODGE, CardSuit.HEART, 6)]
+    const dismantle2 = card('qd2-dism', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK)
+    healer2.hand = [dismantle2]
+    dispatchCardUse(s2, healer2, dismantle2, 0, [hq2])
+    check('巧对②：放弃前先看到询问', !!findPending(s2, QIAODUI))
+    handleRespond(s2, hq2.playerId, { action: 'decline' } as any)
+    check('巧对②：放弃发动后原牌照常结算（牌已离开手牌并进入用牌流程）',
+        !healer2.hand.some(c => c.id === 'qd2-dism')
+            && JSON.stringify(s2.log ?? []).includes('对【谋黄权】使用'),
+        `healer=${healer2.hand.map(c => c.id)} log=${JSON.stringify(s2.log ?? []).slice(-300)}`)
+    // 伤害牌同样整张无效：其他角色使用【杀】指定谋黄权 ⇒ 发动交牌后【杀】直接进弃牌堆、不进入出闪/伤害
+    const s3 = build(['huangquan_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 4703)
+    s3.pendingResponseQueue = []
+    const hq3 = s3.generals[3]
+    const attacker3 = s3.generals[4]
+    hq3.hand = [card('qd3-a', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
+    const slash3 = card('qd3-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8)
+    attacker3.hand = [slash3]
+    const hp3 = hq3.hp
+    dispatchCardUse(s3, attacker3, slash3, 0, [hq3])
+    check('巧对②：伤害牌【杀】指定谋黄权时同样先询问无效',
+        !!findPending(s3, QIAODUI) && (findPending(s3, QIAODUI)!.context as any)?.huangquan_mou_qiaodui_kind === 'voidPre')
+    handleRespond(s3, hq3.playerId, { action: 'activate' } as any)
+    handleRespond(s3, hq3.playerId, { targetIndex: 5 } as any)
+    handleRespond(s3, hq3.playerId, { cardIds: ['qd3-a'] } as any)
+    check('巧对②：【杀】整张无效后谋黄权不受伤、不进入出闪询问',
+        hq3.hp === hp3 && s3.pendingResponseQueue.every(q => (q.context as any)?.skillId === 'huangquan_mou_tuicheng'),
+        `hp=${hq3.hp}/${hq3.maxHp} pending=${s3.pendingResponseQueue.map(q => (q.context as any)?.skillId ?? q.type)}`)
+    check('巧对②：无效的【杀】进入弃牌堆', s3.discard.some(c => c.id === 'qd3-slash'),
+        s3.discard.map(c => c.id))
 }
 
 finishChecks('兀突骨 / 谋黄权 / 族荀莳检查')

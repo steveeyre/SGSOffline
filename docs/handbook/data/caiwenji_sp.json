@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9be3e488074012b5db3ae3c4ad42f3f2b3fd2f1b8b9a346dcdc877e77559f1a7",
+  "sourceHash": "96787b8ef60a7fffb0b60383644a185e7137655e086d33b8403cc8749854d6b6",
   "group": {
     "id": "caiwenji_sp",
     "name": "SP蔡文姬",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "aef5a1d71c1f58c9492ae1503f132c91f3c1928d661b0429dd04344496136998",
+      "sourceHash": "d3b1b9f10762df9a53aa52f0dd57edbe3c19115633871531ae8ff60d45b5a906",
       "general": {
         "id": "caiwenji_sp",
         "name": "SP蔡文姬",
@@ -169,13 +169,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 6,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/caiwenji-sp-skills.ts",
                 "count": 1
@@ -545,13 +549,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 6,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/caiwenji-sp-skills.ts",
                 "count": 1

@@ -55,6 +55,7 @@ import { clearCentralMark, currentPhaseKey, getCentralCards, hasSkill, indexOfGe
 import { drawForGeneral, loseHp } from './damage';
 import { registerDamageHook } from './damage-hook-registry';
 import { registerCardUseInterceptHook } from './card-use-intercept'
+import { registerCardResolvedHook } from './card-used-hooks'
 import { registerSlashDodgedHook } from '../rule-hooks'
 
 export const LIANZHU = 'wukuang_lianzhu'
@@ -223,6 +224,12 @@ type KongchengContext = {
     zhugeliang_shi_kongcheng_targetIndex?: number
 }
 
+function clearKongcheng(g: GeneralInstance): void {
+    g.kongchengCardId = undefined
+    g.kongchengUserId = undefined
+    g.kongchengHit = false
+}
+
 /** 重新走一遍这次用牌（可能去掉势诸葛亮） */
 function resumeKongcheng(
     state: GameState,
@@ -245,6 +252,8 @@ function resumeKongcheng(
     const remain = removeTarget ? [] : targets
     if (remain.length === 0) {
         // 只剩下他一个目标：整张作废，牌进弃牌堆
+        const zgl = state.generals[targetIdx]
+        if (zgl) clearKongcheng(zgl)
         user.hand.splice(idx, 1)
         state.discard.push(card)
         addLog(state, `【${getGeneralName(user)}】的${card.name}被【空城】取消`)
@@ -288,7 +297,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KONGCHENG}_choice`
     const zgl = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     state.pendingResponseQueue.shift()
     if (data.action === 'negate') {
-        if (zgl) addLog(state, `【${getGeneralName(general)}】选择令此牌对【${getGeneralName(zgl)}】无效`)
+        if (zgl) {
+            addLog(state, `【${getGeneralName(general)}】选择令此牌对【${getGeneralName(zgl)}】无效`)
+            clearKongcheng(zgl)
+        }
         resumeKongcheng(state, ctx, true)
         return
     }
@@ -309,11 +321,40 @@ registerSlashDodgedHook((state, _attacker, target, card) => {
     if (card.id !== target.kongchengCardId) return
     const userIdx = target.kongchengUserId
     const user = userIdx !== undefined ? state.generals[userIdx] : undefined
+    clearKongcheng(target)
     if (!user?.alive) return
     addLog(state, `【${getGeneralName(target)}】【空城】此牌未造成伤害，【${getGeneralName(user)}】失去1点体力`)
-    target.kongchengCardId = undefined
-    target.kongchengUserId = undefined
     loseHp(state, user, 1)
+})
+
+/**
+ * 空城②·通用结算后追扣：伤害类牌（决斗/南蛮/万箭/火攻等）结算结束时
+ * 若势诸葛亮未因此受到伤害（被无懈、被取消、未结算到等），其使用者失去 1 点体力。
+ * 有造成伤害时由上方伤害钩子置 kongchengHit = true，这里只清标记不追扣。
+ */
+export function maybeKongchengResolved(
+    state: GameState,
+    _general: GeneralInstance,
+    card: Card,
+    targetIndices: number[] = [],
+): void {
+    if (!card?.id) return
+    const touched = new Set(targetIndices)
+    for (const g of state.generals) {
+        if (!g || g.kongchengCardId !== card.id) continue
+        const user = g.kongchengUserId !== undefined ? state.generals[g.kongchengUserId] : undefined
+        const hit = g.kongchengHit === true
+        clearKongcheng(g)
+        if (hit || !user?.alive) continue
+        // AOE 等未显式传目标下标时，只要势诸葛亮曾是该牌目标就追扣；显式列出目标时仅在其内才扣
+        if (targetIndices.length > 0 && !touched.has(indexOfGeneral(state, g))) continue
+        addLog(state, `【${getGeneralName(g)}】【空城】此牌结算结束但未对其造成伤害，【${getGeneralName(user)}】失去1点体力`)
+        loseHp(state, user, 1)
+    }
+}
+
+registerCardResolvedHook((state, general, card, targetIndices) => {
+    maybeKongchengResolved(state, general, card, targetIndices)
 })
 
 /** 势诸葛亮受伤记回合（远虑用） */

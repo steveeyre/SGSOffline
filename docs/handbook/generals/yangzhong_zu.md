@@ -3,7 +3,7 @@ schema: 3
 id: yangzhong_zu
 name: 族杨众
 status: auto-draft
-sourceHash: daa0b91cc072284f6009c2b80f3d92b42223a899dcc49a5dceca078f632fe103
+sourceHash: 4f0ec7c27ba87578b45dfeb8bb202ddbaac5afd2cadf3d851e788d8f866274f7
 guideCovers: ["定位与运行逻辑","代价取舍·绝途","使用时机·苦渡","补牌分配·苦渡","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·绝途","使用时机·苦�
 - 审校优先级：18（变体（族）；无检查引用：绝途）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`daa0b91cc072`
+- 本文件源哈希：`4f0ec7c27ba8`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -46,7 +46,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·绝途","使用时机·苦�
 
 - 族杨众（yangzhong_zu） · `yang_zu_quhuo`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当你每回合第一次不因使用、打出或弃置而失去手牌中的【酒】或装备牌后，你可以令一名同族角色回复1点体力。
-  - 引用：实现 2 处（`src/engine/game-actions/responses/support.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-19.ts`×2、`checks/engine/_checks-zero-assert.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/responses/support.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-87.ts`×3、`checks/engine/_checks-spec-optional-19.ts`×2、`checks/engine/_checks-zero-assert.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

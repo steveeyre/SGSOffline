@@ -3,7 +3,7 @@ schema: 3
 id: chentai
 name: 陈泰
 status: auto-draft
-sourceHash: 8d18d1065b2380476301d663f9dd1be3c5cf4fc14c94890079f94c0722538e15
+sourceHash: 19d552c7868babfdd1c0f7775dd2779006df9021d41d4d503e1bba5fb2e85e92
 guideCovers: ["转化优先级·救陷","发动时机·救陷","补牌分配·沉勇"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·救陷","发动时机·救陷","补牌分配·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`8d18d1065b23`
+- 本文件源哈希：`19d552c7868b`
 - 同族其他技能组（技能组不同，不合并）：[族陈泰（chentai_zu）](../generals/chentai_zu.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["转化优先级·救陷","发动时机·救陷","补牌分配·�
 
 - 陈泰（chentai） · `chentai_jiuxian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以重铸一半的手牌（向上取整），视为使用一张【决斗】（此牌对目标角色造成伤害后，你可以令其攻击范围内的一名其他角色回复1点体力）。
-  - 引用：实现 1 处（`src/engine/game-actions/chentai-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-new-four-20261225.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/chentai-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-new-four-20261225.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 沉勇（chentai_chenyong）

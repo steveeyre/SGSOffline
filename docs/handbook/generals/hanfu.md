@@ -3,7 +3,7 @@ schema: 3
 id: hanfu
 name: 韩馥
 status: auto-draft
-sourceHash: 93a731e87d1f97474d2e2ff9bb513176f6a03293377fa41badef43167c40c552
+sourceHash: 5fb064fbd37c02d30a40321327e838b585154ac1e24b62a3aeec4e3e7b669ede
 ---
 
 # 韩馥（hanfu）
@@ -16,7 +16,7 @@ sourceHash: 93a731e87d1f97474d2e2ff9bb513176f6a03293377fa41badef43167c40c552
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`93a731e87d1f`
+- 本文件源哈希：`5fb064fbd37c`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -34,7 +34,7 @@ sourceHash: 93a731e87d1f97474d2e2ff9bb513176f6a03293377fa41badef43167c40c552
 
 - 韩馥（hanfu） · `hanfu_jieying`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以选择一名其他角色，该角色下回合使用仅指定一个目标的【杀】或普通锦囊牌无距离限制且可多指定一个目标，且当其造成伤害后，其无法再使用牌直到回合结束。
-  - 引用：实现 1 处（`src/engine/game-actions/xiahouhui-guohuai-hanfu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-xiahouhui-guohuai-hanfu.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/xiahouhui-guohuai-hanfu-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-xiahouhui-guohuai-hanfu.ts`×2、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 危迫（hanfu_weipo）

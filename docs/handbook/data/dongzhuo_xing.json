@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bcc306604aedfdab98bdc2137323701af00ce0e133d1a38b0eb1086eb07cb43c",
+  "sourceHash": "828d736cd732208eaaacb8a2219175cd16267c9453459aa4e3da964cf5e34317",
   "group": {
     "id": "dongzhuo_xing",
     "name": "星董卓",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d87bac4f9b4b745ae1d0826328a523cd7781c16a3acafcbbf827a3077f9e359b",
+      "sourceHash": "07b9f062a02f836c1f5dc0413a14b5da729d6c6ec5a93660901d8af250e2ce59",
       "general": {
         "id": "dongzhuo_xing",
         "name": "星董卓",
@@ -53,7 +53,7 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -71,6 +71,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -176,7 +180,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 0,
-        "checkRefs": 16,
+        "checkRefs": 17,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -208,6 +212,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-locked-ai.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-skills-22.ts",
@@ -355,7 +363,7 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -373,6 +381,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1

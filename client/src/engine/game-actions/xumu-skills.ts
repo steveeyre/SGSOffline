@@ -12,9 +12,9 @@
  *   下一次挑衅额外弃一张（`xumuTiaoxinDiscard`，由嚣獚结算时读取）。
  *
  * 严教（`xumu_yanjiao`，出牌阶段限一次）：选一名其他角色，亮出牌堆顶若干张（4 + 嚣獚加的额外数），
- *   自动按点数和找等分方案，两组牌分给徐母与目标；找不到等分则全部进弃牌堆且徐母本回合手牌上限 -1。
- *   【差异】文本为「令该角色将这些牌分成点数之和相等的两组」——引擎没有「让对手分牌」的交互入口，
- *   这里改成引擎自动等分（有解即分，无解即弃）。
+ *   然后由被选中的角色在 `SKILL_GUANXING_ARRANGE(mode='yanjiao')` 窗口里把这些牌分成
+ *   「给徐母 / 给自己 / 未分组」三栏（与张昌蒲严教同一套人工分牌流程，文本逐字相同）；
+ *   两组点数和必须相等，未分组的牌进弃牌堆，未分组多于 1 张则徐母本回合手牌上限 -1。
  */
 import {
     Card,
@@ -121,11 +121,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${SHEGENG}_target`, ((s
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (!target?.alive) return
     general.shegengPendingTurn = undefined
-    const gained = runYanjiao(state, general, target)
-    if (gained > Math.max(1, target.hand.length - gained)) {
-        general.xumuTiaoxinDiscard = (general.xumuTiaoxinDiscard ?? 0) + 1
-        addLog(state, `【${getGeneralName(general)}】【舌耕】获得的牌更多，下一次挑衅额外弃置一张`)
-    }
+    runYanjiao(state, general, target, true)
 }) as ResponseHandler)
 
 // ═════════════════════════════════════
@@ -152,29 +148,33 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${YANJIAO}_target`, ((s
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (!target?.alive) return
     general.yanjiaoTurn = state.turnSerial
-    runYanjiao(state, general, target)
+    runYanjiao(state, general, target, false)
 }) as ResponseHandler)
 
-/** 亮牌 → 等分 → 分配；返回徐母实际拿到的张数 */
-function runYanjiao(state: GameState, general: GeneralInstance, target: GeneralInstance): number {
+/** 亮牌 → 推出人工分牌窗口（由目标角色把这些牌分成给徐母 / 给自己 / 未分组）；shegeng 标记是否由舌耕发动 */
+function runYanjiao(state: GameState, general: GeneralInstance, target: GeneralInstance, fromShegeng: boolean): void {
     const extra = general.xumuRevealExtra ?? 0
     general.xumuRevealExtra = 0
     const revealCount = 4 + extra
     const revealed: Card[] = drawCards(state, revealCount).map((c: Card) => ({ ...c }))
     addLog(state, `【${getGeneralName(general)}】【严教】亮出 ${revealed.length} 张牌`)
     const total = revealed.reduce((sum, c) => sum + (c.value ?? 0), 0)
-    const subset = findEqualSplit(revealed, total)
-    if (!subset) {
-        state.discard.push(...revealed)
-        general.handLimitPenalty = (general.handLimitPenalty ?? 0) + 1
-        addLog(state, `【${getGeneralName(general)}】【严教】无法等分，全部置入弃牌堆，本回合手牌上限 -1`)
-        return 0
-    }
-    const rest = revealed.filter(c => !subset.includes(c))
-    general.hand.push(...subset)
-    target.hand.push(...rest)
-    addLog(state, `【${getGeneralName(general)}】【严教】等分为 ${subset.length} / ${rest.length} 两张，各得一组`)
-    return subset.length
+    const hasSplit = findEqualSplit(revealed, total) !== null
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_GUANXING_ARRANGE,
+        targetGeneralIndex: indexOfGeneral(state, target),
+        context: {
+            mode: 'yanjiao',
+            guanxingCards: revealed,
+            guanxingTopLabel: `给${getGeneralName(general)}`,
+            guanxingBottomLabel: `给${getGeneralName(target)}`,
+            yanjiao_kind: 'xumu',
+            yanjiao_ownerIndex: indexOfGeneral(state, general),
+            yanjiao_hasSplit: hasSplit,
+            xumu_yanjiao_shegeng: fromShegeng,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】【严教】令【${getGeneralName(target)}】将这些牌分成点数之和相等的两组并分配`)
 }
 
 /** 暴力枚举 2^n 个子集，找和相等的一组；找不到返回 null */

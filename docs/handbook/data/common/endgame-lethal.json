@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1afd19ecf7d4cdf0c7753a7f1c103a30cb983294ae05777ac22477a3a57cb8a9",
+  "sourceHash": "f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953",
   "id": "endgame-lethal",
   "title": "残局与斩杀",
   "summary": "残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。",
@@ -608,6 +608,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huanjie",
       "name": "桓阶",
       "file": "huanjie"
@@ -1103,6 +1108,11 @@
       "file": "mizhu"
     },
     {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
       "id": "pangde",
       "name": "庞德 / 界庞德",
       "file": "pangde&pangde_jie"
@@ -1201,6 +1211,11 @@
       "id": "shu_zhangliang",
       "name": "数张梁",
       "file": "shu_zhangliang"
+    },
+    {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
     },
     {
       "id": "simayi",
@@ -1311,6 +1326,11 @@
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "taoqian",
@@ -1501,6 +1521,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahou_shang",
+      "name": "夏侯尚",
+      "file": "xiahou_shang"
     },
     {
       "id": "xiahouba",
@@ -2372,6 +2397,7 @@
     "huangzhong_shan",
     "huangzhong_xing",
     "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huatuo",
     "huatuo_sp",
@@ -2471,6 +2497,7 @@
     "menghuo_sp",
     "mifang",
     "mizhu",
+    "niufu",
     "pangde",
     "pangdegong",
     "panghong",
@@ -2491,6 +2518,7 @@
     "renwan",
     "shenpei",
     "shu_zhangliang",
+    "sima_hui",
     "simayi",
     "simayi_shan",
     "simayi_shen",
@@ -2513,6 +2541,7 @@
     "tadun",
     "taishici_jie",
     "taishici_sp",
+    "tang_zhou",
     "taoqian",
     "tianchou",
     "tianfeng",
@@ -2551,6 +2580,7 @@
     "wutugu",
     "wuyan",
     "wuyi",
+    "xiahou_shang",
     "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",

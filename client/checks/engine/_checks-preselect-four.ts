@@ -10,9 +10,10 @@
  * - 克己：弃牌阶段的选项就是确认键，先点好要弃的牌（手牌或装备）再点「改为摸牌阶段」→
  *   直接弃牌摸牌并结束回合，不再弹 lvmeng_sp_keji_pick。
  * - 烈刃：确认询问上带 1 张拼点牌前置，确认时一并提交 → 发起方直接落牌并轮到对方选拼点牌，
- *   不再弹发起方的 pindian_pick。
+ *   不再弹发起方的 pindian_pick；修备（含临时取得）生效时候选限定装备区，对手仅有装备也照常触发。
+ * - 变体覆盖：界王异秘计（同一 skillId 通道）、SP吕蒙揭江后克己弃 2 张（含装备候选）。
  */
-import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardSuit, EquipSlot, EquipmentCardName, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
@@ -211,6 +212,134 @@ console.log('[烈刃（界祝融）]')
         {
             err: r, stage: s.pindian?.stage, first: s.pindian?.sunqian_shuomeng_firstCard?.id,
             queue: s.pendingResponseQueue.map((p: any) => `${p.type}/${(p.context as any)?.skillId ?? ''}/${p.targetGeneralIndex}`),
+        })
+}
+
+console.log('[秘计（界王异）]')
+{
+    const s = build(['wangyi_jie', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'guojia'], 2618)
+    const wy = s.generals[3]
+    const receiver = s.generals[4]
+    s.pendingResponseQueue = []
+    wy.hp = wy.maxHp - 1
+    wy.hand = [
+        card('j-mj-a', BasicCardName.DODGE, CardSuit.HEART, 3),
+        card('j-mj-b', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+    ]
+    for (let i = 0; i < 4; i++) s.deck.push(card(`j-mj-d${i}`, BasicCardName.DODGE, CardSuit.CLUB, i + 5))
+    runEndPhaseSkills(s, wy)
+    const ctx = viewCtx(s)
+    check('秘计（界王异）：结束阶段询问同样带目标+手牌前置',
+        ctx?.skillId === 'wangyi_miji' && ctx?.targetSelectOnActivate === true
+        && ctx?.cardSelectOnActivate === true && ctx?.maxCards === 1
+        && ((ctx?.targetCandidates as number[] | undefined) ?? []).includes(4),
+        { skillId: ctx?.skillId, targets: ctx?.targetCandidates, maxCards: ctx?.maxCards })
+    const r = handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [4], cardIds: ['j-mj-a'] } as never)
+    check('秘计（界王异）：确认时提交目标+手牌直接交牌结算',
+        !r && receiver.hand.some((c: any) => c.id === 'j-mj-a')
+        && !wy.hand.some((c: any) => c.id === 'j-mj-a')
+        && !s.pendingResponseQueue.some((p: any) => p.type === ResponseType.SKILL_MIJI_GIVE),
+        {
+            err: r, hand: wy.hand.map((c: any) => c.id), to: receiver.hand.map((c: any) => c.id),
+            queue: s.pendingResponseQueue.map((p: any) => p.type),
+        })
+}
+
+console.log('[克己（SP吕蒙·揭江后）]')
+{
+    const s = build(['lvmeng_sp', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 2619)
+    const me = s.generals[3]
+    s.pendingResponseQueue = []
+    me.jiejiangBoost = 1
+    me.hand = [
+        card('kj2-1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('kj2-2', BasicCardName.PEACH, CardSuit.DIAMOND, 9),
+    ]
+    me.equip[EquipSlot.WEAPON] = card('kj2-eq', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1, undefined, { category: 'equipment' })
+    s.attackUsedThisTurn = 0
+    for (let i = 0; i < 3; i++) s.deck.push(card(`kj2-d${i}`, BasicCardName.DODGE, CardSuit.CLUB, 4 + i))
+    let finished = 0
+    maybeLvmengSpKeji(s, me, () => { finished++ })
+    const ctx = viewCtx(s)
+    check('克己（SP吕蒙）：揭江后要求先点 2 张（手牌或装备）',
+        ctx?.cardSelectOnActivate === true && ctx?.minCards === 2 && ctx?.maxCards === 2
+        && (ctx?.optionCardCounts as Record<string, number> | undefined)?.keji_yes === 2
+        && ((ctx?.candidateCardIds as string[] | undefined) ?? []).includes('kj2-eq'),
+        { minCards: ctx?.minCards, maxCards: ctx?.maxCards, optionCardCounts: ctx?.optionCardCounts, cards: ctx?.candidateCardIds })
+    const r = handleRespond(s, HUMAN_PLAYER_ID, { action: 'keji_yes', cardIds: ['kj2-1', 'kj2-eq'] } as never)
+    check('克己（SP吕蒙）：一次提交一张手牌+一张装备即弃 2 摸 2 并结束回合',
+        !r && finished === 1 && !me.hand.some((c: any) => c.id === 'kj2-1')
+        && !me.equip[EquipSlot.WEAPON] && me.hand.length === 3,
+        { err: r, finished, hand: me.hand.map((c: any) => c.id), weapon: me.equip[EquipSlot.WEAPON]?.id })
+}
+
+console.log('[烈刃（界祝融·修备）]')
+{
+    const s: any = build(['zhurong_jie'], ['caocao', 'guojia', 'zhenji'], 2620)
+    const zr = s.generals[3]
+    const foe = s.generals[0]
+    s.pendingResponseQueue = []
+    s.turnSerial = 1
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    // 修备可能经「获得技能」临时取得：要按状态层判断，不能只看武将卡面
+    zr.acquiredSkills = ['lukang_zu_xiubei']
+    zr.hand = [
+        card('lr2-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('lr2-hi', BasicCardName.DODGE, CardSuit.SPADE, 13),
+    ]
+    zr.equip = {
+        [EquipSlot.WEAPON]: card('lr2-eq', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1, undefined, { category: 'equipment' }),
+    }
+    foe.hand = [
+        card('lr2-foe-a', BasicCardName.DODGE, CardSuit.CLUB, 5),
+        card('lr2-foe-b', BasicCardName.ATTACK, CardSuit.HEART, 9),
+    ]
+    s.pindian = undefined
+    const used = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'lr2-slash', targetIndices: [0] } as never)
+    const ctx = viewCtx(s)
+    check('烈刃（界祝融）：修备生效且自己有装备时，预选候选只有装备区的牌',
+        !(used && 'error' in used) && ctx?.skillId === 'zhurong_lierend'
+        && ctx?.cardSelectOnActivate === true
+        && ((ctx?.candidateCardIds as string[] | undefined) ?? []).join(',') === 'lr2-eq',
+        { err: used, cand: ctx?.candidateCardIds })
+    const r = handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['lr2-eq'] } as never)
+    check('烈刃（界祝融）：提交装备牌拼点后直接轮到对方选牌',
+        !r && s.pindian?.stage === 'opponent' && s.pindian?.sunqian_shuomeng_firstCard?.id === 'lr2-eq'
+        && !zr.equip[EquipSlot.WEAPON],
+        {
+            err: r, stage: s.pindian?.stage, first: s.pindian?.sunqian_shuomeng_firstCard?.id,
+            weapon: zr.equip[EquipSlot.WEAPON]?.id,
+        })
+}
+{
+    // 对手族陆康（修备）手牌打空只剩装备：烈刃仍应弹出确认，不能因 target.hand 为 0 而静默跳过
+    const s: any = build(['zhurong_jie'], ['lukang_zu', 'caocao', 'zhenji'], 2621)
+    const zr = s.generals[3]
+    const lk = s.generals[0]
+    s.pendingResponseQueue = []
+    s.turnSerial = 1
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    zr.hand = [
+        card('lr3-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('lr3-keep', BasicCardName.DODGE, CardSuit.HEART, 5),
+    ]
+    zr.equip = {}
+    lk.hand = []
+    lk.equip = {
+        [EquipSlot.WEAPON]: card('lr3-eq', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1, undefined, { category: 'equipment' }),
+    }
+    s.pindian = undefined
+    const used = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'lr3-slash', targetIndices: [0] } as never)
+    const ctx = viewCtx(s)
+    check('烈刃（界祝融）：对手仅有装备区牌时仍弹出确认，且预选自己的手牌',
+        !(used && 'error' in used) && ctx?.skillId === 'zhurong_lierend'
+        && ctx?.cardSelectOnActivate === true
+        && ((ctx?.candidateCardIds as string[] | undefined) ?? []).join(',') === 'lr3-keep',
+        {
+            err: used, skillId: ctx?.skillId, cand: ctx?.candidateCardIds,
+            queue: s.pendingResponseQueue.map((p: any) => `${p.type}/${(p.context as any)?.skillId ?? ''}`),
         })
 }
 

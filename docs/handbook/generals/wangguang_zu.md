@@ -3,7 +3,7 @@ schema: 3
 id: wangguang_zu
 name: 族王广
 status: auto-draft
-sourceHash: 5415a7819060fd8d3ddcc59ab6bb3ba2ef8a686471481d1011c2e02841acbca0
+sourceHash: 7f70656bfd443743fae13f4d93eda3be96587fc250f69c80845aaacd874f1d46
 guideCovers: ["运行逻辑·中流","使用时机·离论","发动时机·离论","使用时机·见机","转化优先级·见机","转化优先级·中流"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["运行逻辑·中流","使用时机·离论","发动时机·离�
 - 审校优先级：26（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`5415a7819060`
+- 本文件源哈希：`7f70656bfd44`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -32,7 +32,7 @@ guideCovers: ["运行逻辑·中流","使用时机·离论","发动时机·离�
 
 - 族王广（wangguang_zu） · `wangguang_zu_lilun`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以重铸两张牌名相同的牌（每种牌名每回合限一次），然后你可以使用其中一张牌。
-  - 引用：实现 4 处（`src/engine/game-actions/wangguang-zu-skills.ts`×2、`src/engine/hand-tendency.ts`×1、`src/engine/skill-state.ts`×1）；AI 4 处（`src/engine/ai-play-skill-offers.ts`×3、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-3.ts`×4、`checks/engine/_legal-check.ts`×1）；登记：是
+  - 引用：实现 6 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/wangguang-zu-skills.ts`×2、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 4 处（`src/engine/ai-play-skill-offers.ts`×3、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-3.ts`×4、`checks/engine/_legal-check.ts`×1、`checks/repo/_selectors-check.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 见机（wangguang_zu_jianji）

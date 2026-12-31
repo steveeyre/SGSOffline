@@ -160,7 +160,10 @@ export function resolveYanjiaoArrange(
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const cards = (ctx.guanxingCards ?? []) as Card[]
-    const ownerIdx = Number(ctx.zhangchangpu_yanjiao_ownerIndex)
+    const kind = ctx.yanjiao_kind === 'xumu' ? 'xumu' : 'zhangchangpu'
+    const ownerIdx = kind === 'xumu'
+        ? Number(ctx.yanjiao_ownerIndex)
+        : Number(ctx.zhangchangpu_yanjiao_ownerIndex)
     const owner = Number.isInteger(ownerIdx) ? state.generals[ownerIdx] : undefined
     if (!owner) return { error: '找不到严教发起者' }
     const byId = new Map(cards.map((c) => [c.id, c]))
@@ -178,7 +181,9 @@ export function resolveYanjiaoArrange(
     if (sumTop !== sumBottom) {
         return { error: `两组牌的点数之和必须相等（当前 ${sumTop} / ${sumBottom}）` }
     }
-    const hasSplit = ctx.zhangchangpu_yanjiao_hasSplit === true
+    const hasSplit = kind === 'xumu'
+        ? ctx.yanjiao_hasSplit === true
+        : ctx.zhangchangpu_yanjiao_hasSplit === true
     if (hasSplit) {
         if (topCards.length === 0 || bottomCards.length === 0) {
             return { error: '这些牌存在等和分法，两组都至少需要一张牌' }
@@ -194,8 +199,18 @@ export function resolveYanjiaoArrange(
     if (leftover.length > 0) state.discard.push(...leftover)
     addLog(state, `【${getGeneralName(targetGeneral)}】【严教】将${topCards.length}张牌（点数和${sumTop}）分给【${getGeneralName(owner)}】，将${bottomCards.length}张牌分给自己${leftover.length > 0 ? `，剩余${leftover.length}张置入弃牌堆` : ''}`)
     if (leftover.length > 1) {
-        owner.zhangchangpuTurnPenalty = (owner.zhangchangpuTurnPenalty ?? 0) + 1
-        addLog(state, `【${getGeneralName(owner)}】【严教】未分组的牌数大于1，本回合手牌上限-1`)
+        if (kind === 'xumu') {
+            owner.handLimitPenalty = (owner.handLimitPenalty ?? 0) + 1
+            addLog(state, `【${getGeneralName(owner)}】【严教】未分组的牌数大于1，本回合手牌上限-1`)
+        } else {
+            owner.zhangchangpuTurnPenalty = (owner.zhangchangpuTurnPenalty ?? 0) + 1
+            addLog(state, `【${getGeneralName(owner)}】【严教】未分组的牌数大于1，本回合手牌上限-1`)
+        }
+    }
+    // 舌耕（徐母）：若徐母因此获得的牌比目标多，下一次挑衅额外弃一张
+    if (kind === 'xumu' && ctx.xumu_yanjiao_shegeng === true && topCards.length > bottomCards.length) {
+        owner.xumuTiaoxinDiscard = (owner.xumuTiaoxinDiscard ?? 0) + 1
+        addLog(state, `【${getGeneralName(owner)}】【舌耕】获得的牌更多，下一次挑衅额外弃置一张`)
     }
 }
 
@@ -233,7 +248,9 @@ export function findBestYanjiaoSplit(
     return best
 }
 
-// ─────────────────────────── 省身：受到伤害后 ───────────────────────────
+// ─────────────────────────── 省身：受到伤害后（可选择是否发动） ───────────────────────────
+
+const ASK_SHENSHEN_CONFIRM = 'zhangchangpu_shenshen_confirm'
 
 registerDamageAftershock('afterDamageAlive', 960, ({ state, target, amount }) => {
     if (amount <= 0 || !target.alive) return
@@ -244,8 +261,31 @@ registerDamageAftershock('afterDamageAlive', 960, ({ state, target, amount }) =>
     const minHp = Math.min(...alive.map((g) => g.hp))
     const drawCount = target.hand.length <= minHand ? 2 : 1
     const bonus = target.hp <= minHp ? 2 : 1
-    const drawn = drawForGeneral(state, target, drawCount)
-    target.hand.push(...drawn)
-    target.zhangchangpuYanjiaoBonus = (target.zhangchangpuYanjiaoBonus ?? 0) + bonus
-    addLog(state, `【${getGeneralName(target)}】【省身】摸${drawn.length}张牌，下一次【严教】亮出的牌数+${bonus}（当前累计+${target.zhangchangpuYanjiaoBonus}）`)
+    askSkill(state, target, ASK_SHENSHEN_CONFIRM, '省身',
+        `你可以摸${drawCount}张牌，并令下一次【严教】亮出的牌数+${bonus}`,
+        {
+            options: [
+                { action: 'confirm', label: `发动：摸${drawCount}张牌并令下次严教+${bonus}` },
+                { action: 'decline', label: '不发动' },
+            ],
+            zhangchangpu_shenshen_owner: indexOfGeneral(state, target),
+            zhangchangpu_shenshen_draw: drawCount,
+            zhangchangpu_shenshen_bonus: bonus,
+        },
+        true,
+    )
 })
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHENSHEN_CONFIRM, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String((data as { action?: string }).action ?? '') !== 'confirm') return
+    const ctx = pendingCtx(pending) as Record<string, any>
+    const owner = state.generals[Number(ctx.zhangchangpu_shenshen_owner ?? -1)] ?? general
+    if (!owner?.alive || !hasSkill(owner, ZHANGCHANGPU_SHENSHEN)) return
+    const drawCount = Math.max(0, Number(ctx.zhangchangpu_shenshen_draw ?? 1))
+    const bonus = Number(ctx.zhangchangpu_shenshen_bonus ?? 1)
+    const drawn = drawForGeneral(state, owner, drawCount)
+    owner.hand.push(...drawn)
+    owner.zhangchangpuYanjiaoBonus = (owner.zhangchangpuYanjiaoBonus ?? 0) + bonus
+    addLog(state, `【${getGeneralName(owner)}】【省身】摸${drawn.length}张牌，下一次【严教】亮出的牌数+${bonus}（当前累计+${owner.zhangchangpuYanjiaoBonus}）`)
+}) as ResponseHandler)

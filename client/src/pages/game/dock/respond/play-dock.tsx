@@ -3,7 +3,9 @@ import { Card, CardCategory, CardSuit, TrickCardName } from 'sgsoffline-shared'
 import { getGeneralById } from '../../../../engine/generals'
 import { play } from '../../../../fx/track'
 import { generalIdHasSkill } from '../../../../engine/skill-state'
-import { PRESELECT_USE_TARGET_SKILL_IDS } from '../../../../engine/activation-preselect'
+import {
+    ACTIVE_SKILL_SELECTION_PROMPTS, PRESELECT_USE_CARD_SKILL_IDS, PRESELECT_USE_TARGET_SKILL_IDS,
+} from '../../../../engine/activation-preselect'
 import { hintProps } from '../hint-props'
 import { KeyHint } from '../../key-hint'
 /** 从 GamePage 的 action-dock 搬出。  */
@@ -117,7 +119,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
         return (
             <>
                 <span className="action-guide">
-                    请选择一名角色{skillDef ? `（${displayName}）` : ''}
+                    {ACTIVE_SKILL_SELECTION_PROMPTS[dock.activeSkillId!] ?? '选择一名角色'}
                 </span>
                 <button className="btn btn-primary btn-dock-primary" disabled={picked === 0}
                     {...hintProps(dock, picked === 0
@@ -181,8 +183,12 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                     ? '（选1张手牌：将【杀】当唯一需要使用的牌，或将该牌当【无中生有】）'
                 : dock.activeSkillId === 'huojun_jieyu'
                     ? '（选1张手牌，目标选其他角色则当【杀】，不选目标或选自己则当【无中生有】）'
-                : dock.activeSkillId === 'wolong_jie_huoji'
+                : dock.activeSkillId === 'wolong_jie_huoji' || dock.activeSkillId === 'wolong_huoji'
                     ? '（选1张红色手牌，再点选一名【火攻】目标）'
+                : dock.activeSkillId === 'pangtong_lianhuan'
+                    ? '（选1张手牌：点选1至2名目标当【铁索连环】使用，或不选目标直接确定重铸）'
+                : dock.activeSkillId === 'pangyu_fujian'
+                    ? '（将最后一张手牌当【无中生有】使用）'
                 : ''
         // 新武将的确认条件：牌数与目标数由技能自己校验
         const skillNeeds = (() => {
@@ -223,11 +229,15 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                 case 'huojun_jieyu':
                     return sel.length === 1
                         ? '' : '竭御需先选1张手牌'
-                case 'wolong_jie_huoji': {
+                case 'wolong_jie_huoji':
+                case 'wolong_huoji': {
                     const okRed = sel.length === 1 && isRed(sel[0])
                     return okRed && dock.selectedTargets.length === 1
                         ? '' : '火计需选1张红色手牌并点选1名目标'
                 }
+                case 'pangtong_lianhuan':
+                    return sel.length === 1 && dock.selectedTargets.length <= 2
+                        ? '' : '连环需选1张手牌，并点选0至2名目标'
                 default:
                     return ''
             }
@@ -236,9 +246,18 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
             <>
                 {/* 一句话 + 两颗按钮。技能该怎么点（选几张牌、几个目标）挂在「确定」的 tooltip 上，
                     不再把「激活中：选牌/选目标后点…」写成一整行说明书 */}
-                <span className="action-guide">是否发动【{displayName}】</span>
+                <span className="action-guide">
+                    {ACTIVE_SKILL_SELECTION_PROMPTS[dock.activeSkillId!]
+                        ?? (skillHint
+                            ? skillHint.replace(/^（|）$/g, '')
+                            : PRESELECT_USE_CARD_SKILL_IDS.has(dock.activeSkillId!)
+                                ? '选择一张牌'
+                                : '选择牌或目标')}
+                </span>
                 <button className="btn btn-primary btn-dock-primary"
                     disabled={!!skillNeeds
+                        || (PRESELECT_USE_CARD_SKILL_IDS.has(dock.activeSkillId!)
+                            && dock.selectedCardIds.length === 0)
                         || (dock.activeSkillId === 'huanggai_jie_kurou'
                             && dock.selectedCardIds.length !== 1)
                         || (dock.activeSkillId === 'jushou_jie_jianying'

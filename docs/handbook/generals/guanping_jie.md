@@ -3,7 +3,7 @@ schema: 3
 id: guanping_jie
 name: 界关平
 status: auto-draft
-sourceHash: f07ae5bab666b102de0eee38867264e256c67f3aacce7504192789ff2b778e38
+sourceHash: 3c6f515cd6c68bb19dd53fab414b85e1dc440e5aba5db918c7f0f31478c84963
 guideCovers: ["定位与运行逻辑","代价取舍·龙吟","补牌分配·龙吟"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·龙吟","补牌分配·龙�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`f07ae5bab666`
+- 本文件源哈希：`3c6f515cd6c6`
 - 同族其他技能组（技能组不同，不合并）：[SP关平（guanping_sp）](../generals/guanping_sp.md)
 
 - 体力/性别/势力：4 / male / shu
@@ -33,7 +33,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·龙吟","补牌分配·龙�
 
 - 界关平（guanping_jie） · `guanping_jie_longyin`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当一名角色于其出牌阶段内使用【杀】时，你可以弃置一张牌，令此【杀】不计入此阶段使用次数，若此【杀】为红色，你摸一张牌。
-  - 引用：实现 8 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-guanping-jie.ts`×3、`checks/engine/_checks-brawl-offense-25.ts`×2、`checks/engine/_checks-core.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/card-play.ts`×2、`src/engine/activation-preselect.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-guanping-jie.ts`×3、`checks/engine/_checks-brawl-offense-25.ts`×2、`checks/engine/_checks-core.ts`×2 等 7 个文件）；登记：否
 - 文本一致性：一致
 
 ### 竭勇（guanping_jieyong）

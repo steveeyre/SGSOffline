@@ -8,6 +8,7 @@ import { addLog, addFx, cardNameById, getAttackRange, getHandLimit, isSlashLikeC
 import { drawCards } from '../deck'
 import { cardDisplayName, cardFullName, isSlashName, suitSymbol } from '../card-utils'
 import { cardNameLength, cardNameLengthOf } from '../card-name-length'
+import { resolveSkillX } from './skill-x'
 import { getGeneralName } from '../generals'
 import '../position-score'
 import { rememberCards } from '../ai-memory'
@@ -2766,7 +2767,7 @@ export function runWuguotaiGanlu(
     const targets = resolveTargets(state, data)
     if (targets.length < 2 || targets[0] === targets[1]) return { error: '请选择两名角色' }
     const [first, second] = targets
-    const hpLost = Math.max(0, general.maxHp - general.hp)
+    const hpLost = Math.max(0, resolveSkillX(state, general, 'wuguotai_jie_ganlu', 'x', general.maxHp - general.hp))
     // 交换前后装备区牌数之差不变；差大于已损失体力时须弃两张手牌，付不起就不能发动
     const diff = Math.abs(equipCardsOf(first).length - equipCardsOf(second).length)
     if (diff > hpLost && general.hand.length < 2) {

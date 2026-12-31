@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c811989b4f7ea32083af6ee3d0367feb25a5e7cf37b304cc2f92d0d60573249b",
+  "sourceHash": "6f2e4e347b9c5465bcc50e58a5422f6f6c0823e22e2fc83bd4a3d511656400f6",
   "id": "control-disrupt",
   "title": "控制与拆牌",
   "summary": "拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。",
@@ -518,6 +518,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huanjie_shi",
       "name": "势桓阶",
       "file": "huanjie_shi"
@@ -983,6 +988,11 @@
       "file": "sunluban_jie"
     },
     {
+      "id": "sunluban_sp",
+      "name": "SP孙鲁班",
+      "file": "sunluban_sp"
+    },
+    {
       "id": "sunluyu",
       "name": "孙鲁育",
       "file": "sunluyu"
@@ -1026,6 +1036,11 @@
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "tianfeng",
@@ -1156,6 +1171,11 @@
       "id": "wuxian_zu",
       "name": "族吴苋",
       "file": "wuxian_zu"
+    },
+    {
+      "id": "xiahou_shang",
+      "name": "夏侯尚",
+      "file": "xiahou_shang"
     },
     {
       "id": "xiahouba",
@@ -1819,6 +1839,7 @@
     "huangyueying",
     "huangyueying_mou",
     "huangzu",
+    "huangzu_shi",
     "huanjie_shi",
     "huatuo",
     "hulie",
@@ -1912,6 +1933,7 @@
     "sunjun",
     "sunliang_jie",
     "sunluban_jie",
+    "sunluban_sp",
     "sunluyu",
     "sunluyu_sp",
     "sunqian",
@@ -1921,6 +1943,7 @@
     "sunshangxiang_xing",
     "sunxiu_jie",
     "taishici_sp",
+    "tang_zhou",
     "tianfeng",
     "tianfeng_shi",
     "wangbi",
@@ -1947,6 +1970,7 @@
     "wuguotai_jie",
     "wukuang",
     "wuxian_zu",
+    "xiahou_shang",
     "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",

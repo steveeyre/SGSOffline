@@ -3,7 +3,7 @@ schema: 3
 id: wutugu
 name: 兀突骨
 status: auto-draft
-sourceHash: f5ab49a9240971967b1bcf87162115bd6b1497455d6fbecf1621a34e17525430
+sourceHash: b714b48da1af7040f71168419d2f8716e6d6f548e8edacc7431adda887a2b30c
 guideCovers: ["卖血安全线·燃殇","补牌分配·燃殇","补牌分配·悍勇"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·燃殇","补牌分配·燃殇","补牌分配·�
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`f5ab49a92409`
+- 本文件源哈希：`b714b48da1af`
 
 - 体力/性别/势力：15 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["卖血安全线·燃殇","补牌分配·燃殇","补牌分配·�
 
 - 兀突骨（wutugu） · `wutugu_ranshang`（锁定技（locked）；受到伤害后（on_damage_received））
   - 权威描述：锁定技，①当你受到1点火焰伤害后，你获得1个“燃”标记；②结束阶段，你失去X点体力（X为你的“燃”标记数），然后若X大于2，你减2点体力上限并摸两张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/wutugu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-wutugu.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/skill-x-builtins.ts`×1、`src/engine/game-actions/wutugu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-sunluban-sp.ts`×2、`checks/engine/_checks-wutugu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 悍勇（wutugu_hanyong）

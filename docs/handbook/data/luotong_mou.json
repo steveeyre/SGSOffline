@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0a4eda21c0cf315a70fb86ce59c952900abc17523f2fb38dc94a6a943081aa47",
+  "sourceHash": "69e05363c00f9ae4ad9508146a4b6ba38b468d731a20dbf82a24682635ceae38",
   "group": {
     "id": "luotong_mou",
     "name": "谋骆统",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fb6f750fd9984cd3199890cdf1eeb14828d312a74955c5454d9d0ec18827bb85",
+      "sourceHash": "a9501aaee5c304f5d9b0db6599ef16ac7546d5167d153b8738bf294a856e5161",
       "general": {
         "id": "luotong_mou",
         "name": "谋骆统",
@@ -48,8 +48,8 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -63,11 +63,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-five-new-generals.ts",
                 "count": 2
@@ -88,8 +96,8 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -103,11 +111,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-five-new-generals.ts",
                 "count": 3
@@ -228,8 +244,8 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -243,11 +259,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-five-new-generals.ts",
                 "count": 2
@@ -280,8 +304,8 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -295,11 +319,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-five-new-generals.ts",
                 "count": 3

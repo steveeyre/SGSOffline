@@ -30,7 +30,7 @@ import '../damage-opts'
 import { pushNegateCheck } from '../negate'
 import { applyNegateCanceledHooks } from '../rule-hooks'
 import { continueDelayedTrickJudge, advanceAfterTurn, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clanSkillIdOf, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, fenjiActiveLoss, getCentralCards, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, markCentralCard, noteCardLoss, registerDiscardBatchHook, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clanSkillIdOf, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, fenjiActiveLoss, findCardAnywhere, getCentralCards, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, markCentralCard, noteCardLoss, registerDiscardBatchHook, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp, maybeShangshi, maybeZongxuan, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -368,6 +368,15 @@ export function resolveNegateWindow(state: GameState): void {
     }
 
     if (nw.isCurrentlyNegated) {
+        // 忠勇（界周仓）：记下实际抵消此锦囊的牌（【无懈可击】等）
+        if (nw.trickCardId && nw.lastNegateCardId) {
+            const trickCard = findCardAnywhere(state, nw.trickCardId)
+            const blockCard = findCardAnywhere(state, nw.lastNegateCardId)
+            if (trickCard && blockCard) {
+                const ids = trickCard.__zhongyongBlockCardIds ?? []
+                if (!ids.includes(blockCard.id)) trickCard.__zhongyongBlockCardIds = [...ids, blockCard.id]
+            }
+        }
         // 锦囊被无懈
         const trickName = cardDisplayName({ name: nw.trickCardName })
         addLog(state, `【${trickName}】对【${nw.trickTargetName}】的效果被无懈可击抵消`)
@@ -639,7 +648,8 @@ export function triggerDaili(state: GameState, ending: GeneralInstance): void {
         if (!owner.alive || !hasSkill(owner, 'luoxian_daili')) continue
         const ids = owner.dailiCardIds ?? []
         const count = owner.hand.filter(c => ids.includes(c.id)).length
-        if (count === 0 || count % 2 !== 0) continue
+        // 0 张也是偶数（攻略：空手牌/0张带砺牌在回合结束时同样能翻面摸三）
+        if (count % 2 !== 0) continue
         const ownerIdx = state.generals.indexOf(owner)
         if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'luoxian_daili'
             && p.targetGeneralIndex === ownerIdx)) continue

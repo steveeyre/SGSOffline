@@ -3,7 +3,7 @@ schema: 3
 id: wufu
 name: 伍孚
 status: auto-draft
-sourceHash: ea5b5cc415e0173d4073ad8ed670ced79b87aaef1e086518ee9053755f19699d
+sourceHash: 1b4ca03a36afecbbf5af37e181d0e56773fe88b0d80b315e2a164dd73cb4a4bb
 guideCovers: ["转化优先级·忠锷","发动时机·忠锷","使用时机·绝忾","发动时机·绝忾"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·忠锷","发动时机·忠锷","使用时机·�
 - 审校优先级：10（长文本技能：忠锷）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`ea5b5cc415e0`
+- 本文件源哈希：`1b4ca03a36af`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["转化优先级·忠锷","发动时机·忠锷","使用时机·�
 
 - 伍孚（wufu） · `wufu_zhonge`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以将手牌数调整至体力上限，然后与一名其他角色同时选择一项并依次执行：1.你与其依次摸一张牌；2.你与其依次视为对对方使用一张无距离与次数限制的【杀】。若其选择的项与你不同，每项操作在你执行时均多执行一次。
-  - 引用：实现 1 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 7 处（`src/engine/local-ai-play-candidates.ts`×6、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-state.ts`×3、`checks/engine/_checks-ai-strategy-p.ts`×1、`checks/engine/_checks-ai.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 7 处（`src/engine/local-ai-play-candidates.ts`×6、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-state.ts`×3、`checks/engine/_checks-ai-strategy-p.ts`×1、`checks/engine/_checks-ai.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 绝忾（wufu_juekai）

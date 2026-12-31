@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3d3c84e8d36aacff1d532de3995bd17c7f993474f86e3d155f726e1b791aba73",
+  "sourceHash": "6c97ac5c1552fcc20907f5b2f87a7d5b447c448087eb7485b1d22af713d77f3e",
   "group": {
     "id": "fuqian",
     "name": "傅佥",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "74d081cbb177a5997c0f733c1cff05a44b080a0278fb8d8068170e8dc8e1a393",
+      "sourceHash": "2b50be6914f363994f302728c7c51e459d39307173d5c9f1799f373818da5d19",
       "general": {
         "id": "fuqian",
         "name": "傅佥",
@@ -45,19 +45,27 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -71,6 +79,10 @@
               {
                 "file": "checks/engine/ai-wiring-baseline.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }
@@ -283,19 +295,27 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -309,6 +329,10 @@
               {
                 "file": "checks/engine/ai-wiring-baseline.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }

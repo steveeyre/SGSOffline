@@ -3,7 +3,7 @@ schema: 3
 id: wangrong
 name: 王荣
 status: auto-draft
-sourceHash: 8999c461e3be125a63059206c8b299ec3d01006c32e194c7af9fc72c3a675719
+sourceHash: 6345379cf12ad26c4270658f645ad6d1b00b09cb02a00c482e873b54e6929745
 guideCovers: ["代价取舍·丰姿"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·丰姿"]
 - 审校优先级：12（长文本技能：吉占）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`8999c461e3be`
+- 本文件源哈希：`6345379cf12a`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
@@ -49,7 +49,7 @@ guideCovers: ["代价取舍·丰姿"]
 
 - 王荣（wangrong） · `wangrong_fusong`（被动技（passive）；濒死时（on_dying））
   - 权威描述：当你死亡时，你可以令一名体力上限大于你的角色选择一项：1.获得技能“丰姿”；2.获得技能“吉占”。
-  - 引用：实现 6 处（`src/engine/game-actions/wangrong-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-1221.ts`×1、`checks/engine/_checks-brawl-offense-36.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/wangrong-skills.ts`×5、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-1221.ts`×1、`checks/engine/_checks-brawl-offense-36.ts`×1、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

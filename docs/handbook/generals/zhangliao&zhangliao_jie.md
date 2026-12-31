@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao
 name: 张辽 / 界张辽
 status: auto-draft
-sourceHash: 833007ad7d35f002285fc6b6618d756248f1482d5af9463c1502bfca08a372bb
+sourceHash: aa3aa3b2bfb73cd35b45626195085755100cb80730f7259e53434d45102e0e8c
 guideCovers: ["形态差异","代价取舍"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","代价取舍"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`833007ad7d35`
+- 本文件源哈希：`aa3aa3b2bfb7`
 - 同族其他技能组（技能组不同，不合并）：[谋张辽（zhangliao_mou）](../generals/zhangliao_mou.md)、[闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)、[神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 
 ### 成员一览
@@ -43,10 +43,10 @@ guideCovers: ["形态差异","代价取舍"]
 
 - 界张辽（zhangliao_jie） · `zhangliao_jie_tuxi`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：摸牌阶段结束时，你可以弃置至多两张手牌，选择等量名其他角色，获得其各一张手牌。
-  - 引用：实现 15 处（`src/engine/turn-phase-flow.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/respond-skill-activate.ts`×2 等 9 个文件）；AI 3 处（`src/engine/local-ai.ts`×2、`src/engine/ai-skill-option.ts`×1）；检查 22 处（`checks/engine/_checks-engine-rules.ts`×8、`checks/engine/_checks-ai.ts`×6、`checks/engine/_checks-skills-1.ts`×4 等 5 个文件）；登记：否
+  - 引用：实现 15 处（`src/engine/turn-phase-flow.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/respond-skill-activate.ts`×2 等 9 个文件）；AI 3 处（`src/engine/local-ai.ts`×2、`src/engine/ai-skill-option.ts`×1）；检查 24 处（`checks/engine/_checks-engine-rules.ts`×8、`checks/engine/_checks-ai.ts`×6、`checks/engine/_checks-skills-1.ts`×4 等 6 个文件）；登记：否
 - 张辽（zhangliao） · `zhangliao_tuxi`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：摸牌阶段，你可以放弃摸牌，改为获得至多两名角色的各一张手牌。
-  - 引用：实现 8 处（`src/engine/turn-phase-flow.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-batch.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 20 处（`checks/engine/_checks-engine-rules.ts`×8、`checks/engine/_checks-ai.ts`×6、`checks/engine/_checks-skills-1.ts`×3 等 5 个文件）；登记：否
+  - 引用：实现 8 处（`src/engine/turn-phase-flow.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-batch.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 22 处（`checks/engine/_checks-engine-rules.ts`×8、`checks/engine/_checks-ai.ts`×6、`checks/engine/_checks-skills-1.ts`×3 等 6 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ## 攻略整理（多来源整合）

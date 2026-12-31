@@ -1,5 +1,47 @@
 # SGSOffline 协作入口
 
+## 0. 新会话 / 任意智能体先读（30 秒上手）
+
+本仓库是纯前端三国杀单机版（TypeScript + React + Vite，无后端）。第一次接手先做：
+
+```bash
+npm install
+npm run where -- <武将名/武将id/技能名/skill_id/关键词>   # 输出定义、条款、实现、断言、手册与下一步命令
+npm run typecheck                                         # 秒级类型检查；对应 cd client && npx tsc --noEmit
+```
+
+**完整操作剧本**见 [docs/design/arch-ai-operations.md](docs/design/arch-ai-operations.md)：目录/权威源速查、常见改动步骤、检查地图、失败对照与回报模板。遇到本文件没写到的具体做法，先去那里找；不要凭猜测改生成物或基线。
+
+| 任务 | 入口 / 剧本 | 最小验证 |
+|---|---|---|
+| 新增武将 | playbook §1.1：`generals.ts` 定义与将池 → `general-archetypes.ts` → `generals-tags.xlsx` + `tags:gen` → 原画 → 技能包 → AI 接线 → 条款/断言 → 手册 | `npm run typecheck`；`npm run check -- archetypes position-check images skill-spec skill-smoke`；`npm run handbook:check` |
+| 改技能描述 | playbook §1.2：先改 `generals.ts` 权威文本，再同步 `skill-spec.tsv` 与断言标签，最后 `--accept=<skill_id>` | `npm run check -- skill-spec skill-text-lock`；再 `npm run handbook:check` |
+| 改技能实现 / 新挂载 | playbook §1.3：先 `where` 找全部使用点，按 `arch-trigger-model.md` 选挂法，写一个会先失败的断言 | `npm run typecheck`；`npm run check:affected`；`npm run check:selfplay:fast` |
+| 修 bug（检查 / 自对弈 / 玩家现场包） | playbook §1.4：现场包 `npm run bug -- <文件>` 或 `selfplay:bug` + `repro`；先留断言再修；写 `CHANGELOG.md` 台账 | 单跑断言片 → `check:affected` → `check:selfplay:fast` → 引擎核心补 `check:regression` → `npm run check` |
+| 改 AI 策略 | playbook §1.6 + `ai-decision-chain.md` / `ai-strength-roadmap.md` | `check:swing` / 成对 A/B，不凭单次胜率转正 |
+| 改 UI | playbook §1.7 + `arch-overview.md`；人工选择窗口不得由引擎代选 | `npm run typecheck`；`npm run build`；`npm run check -- selectors dock-registry design-token` |
+| 改文档 / 手册 / 标签表 | playbook §1.8；design 文档需索引与「相关文档」块；生成物只从源重生成 | `npm run check -- doc-links`；`npm run handbook:check` |
+| 任意改动先规划检查 | `npm run check:plan`（只打印不执行）或 `npm run check:plan -- --files=<文件列表>` | 按输出顺序跑定向检查，再跑收口验证 |
+
+**硬规则（先记住，细节见下方与 playbook §4）**：
+
+- 技能文本以 `client/src/engine/generals.ts` 为唯一权威；改文本必须同步 `skill-spec.tsv` 条款与含技能名的断言，再用 `_skill-text-lock-check.ts --accept=<id>`。
+- **先探路再读全文**：优先 `npm run where -- <武将/技能/关键词>`，再用 Grep/Read 的 `offset/limit` 定向读取；**不要整读** `CHANGELOG.md`、`generals.ts`、`skill-spec.tsv`、`docs/handbook/`。大输出只看 `FAIL`、错误签名与结尾摘要。引用写「文件 + 符号/技能名」，不写易漂移行号。
+- **权威优先级**：用户本轮明确指令 > 用户会话中已确认口径 > `generals.ts` 技能文本（语义）/ 当前代码与检查（实现） > `docs/design/` > 历史 log / `CHANGELOG.md` / 素材评审表。冲突时以最新要求为准；设计文档与代码/检查不一致时先核实，不要盲从旧文档。
+- **直接做 vs 先确认**：需求明确、范围在本任务内的实现/文档/断言/局部重构/生成物重建/定向验证可直接做并回报；只有规则口径存在多种合理解释、删除或重命名他人文件、修改全局基线数值、`git commit/push` 才先问。用户说「继续」即按当前批次自主推进，不逐步确认。`generals.ts` 的既有技能文本仍须按权威处理，不能未经要求改口径。
+- **并行工作区协议**：开工先 `git status --short` 并查看相关文件最近修改时间；只碰任务相关路径，不覆盖/回退外部未提交改动（含并行会话改动）。禁止 `git add -A`、`git add -u`、`git commit -a`；提交前显式列路径并检查 `git diff --cached --stat`。检查失败的文件若在开工后被他人改过，只重跑该片并核实，不要顺手「修好」无关失败。临时脚本/日志只放 `client/.batch/`，不在根目录建 `.batch/`。
+- **防假绿**：检查失败先定位根因。不要直接改 `*-baseline.json`、`EXPECTED`、`PRIMARY_FINGERPRINT` 等基线数值凑绿；文本锁只在条款与断言就绪后用 `--accept=<id>`，不用 `--write-baseline` 代替；不手改生成物（`general-tags.ts`、手册自动生成段、锚点表）；不要关闭搜索或改夹具绕过断言；未实际运行的验证必须写「未验证」，不得声称通过。
+- **验证入口**：改动后先 `npm run check:plan`（只打印受影响检查，不执行）再按建议跑；`npm run check:affected` 只覆盖 `client/src/engine/*.ts` 的技能改动，不替代 docs/手册/标签/UI 检查。全量 `npm run check` 很长，长命令后台跑、超时设 ≥600000ms。
+- 不自动 git commit；用户明确要求提交时，先在当前工作区让 `npm run check` 通过（引擎改动再 `check:regression`）再提交。
+- Windows 环境默认 PowerShell：多条语句用 `;`（需要失败短路用 pwsh 7 的 `&&`），路径含空格用引号/`-LiteralPath`。
+
+### 0.1 新会话 / 并行工作区自检清单
+
+1. `git status --short`：确认已有未提交改动，区分自己的与并行会话的，不覆盖。
+2. `npm run where -- <目标>`：先拿定义、条款、实现、断言与下一步命令。
+3. 完成任务后 `npm run check:plan -- --files=<改动文件>`（或省略 `--files` 读 `git status`）：按输出的定向检查顺序执行，再按「收口验证」跑 `typecheck` / `selfplay:fast` / `regression` / 全量 `check`。
+4. 回报按下方「完成时的回报格式」，明确哪些命令真正跑过、哪些未跑。
+
 ## 自对弈触发词（优先按此执行）
 
 命中下列任一句（语义相同即可）就直接执行对应入口，不要重新设计流程。
@@ -208,7 +250,7 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
   点将阵容统一用 `checks/harness.ts` 的 `forcedLineup()`，不要手写 `warmPicked = coolPicked`。
 - 修复记录写进根目录 `CHANGELOG.md` 的「问题修复台账」，编号唯一递增，条目含：文本依据、
   修复前现象、只读探针输出、改动位置、验证命令。
-- 技能实现改动先等作者确认；`generals.ts` 的技能文本是权威。
+- 技能实现改动按 §0「直接做 vs 先确认」执行；`generals.ts` 的技能文本是权威。
 
 ## 字符串契约与变体 id
 
@@ -280,7 +322,7 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
 
 - 小模型只做三件事：跑固定命令、读 summary/单个 repro、提出单点修复。
 - 不读完整对局日志；不一次改多个文件；不自动提交。
-- 技能实现改动先等确认；`generals.ts` 的技能文本是权威。
+- 技能实现改动按 §0「直接做 vs 先确认」执行；`generals.ts` 的技能文本是权威。
 - 搜索预算用固定节点数，不用墙钟裁剪；`--fast` 只用于找 bug 和性能基线。
 - 批量产物在 `.batch/`（已忽略）；保留 `summary.txt` 与需要的 `repro-<seed>.json`，其余可清理。
 
@@ -289,11 +331,12 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
 ## 完成时的回报格式
 
 ```text
-批次：种子 2000–2199，搜索 off（selfplay:bug）
-结果：完成 198 / 卡死 1 / 超时 1 / 拒绝 2
-首个问题：seed=2011，stuck pending=...
-复现：npm run repro -- --seed=2011 --fast --dump=...
-根因：<一句话>
-修复：<文件:行号>，只改一处
-回归：同批种子通过；check:regression 通过
+改动：<一句话目标与范围>
+修改文件：<路径 + 各一句话改动；不写易漂移行号>
+定位：<npm run where 找到的关键文件 / 技能 id；可选>
+验证：<命令 → exit code / 结果；未运行写“未验证”>
+风险/待确认：<口径二义、基线变化、待作者拍板；没有写“无”>
+下一步：<可选后续建议；没有写“无”>
 ```
+
+批量自对弈任务额外带：种子段、搜索档位、完成/卡死/超时/拒绝计数、首个问题与复现命令。

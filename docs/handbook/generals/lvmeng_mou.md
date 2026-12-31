@@ -3,7 +3,7 @@ schema: 3
 id: lvmeng_mou
 name: 谋吕蒙
 status: auto-draft
-sourceHash: d1e5682d935bad53c228506dd5e5b431b7b8b2875645a31c3fa7212f9aeb9211
+sourceHash: 4c42ab03d63fac58e3ae59ee4df4f5dd2814623349ba1cf3677be2d7e44f4e85
 guideCovers: ["给牌目标·英博"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·英博"]
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`d1e5682d935b`
+- 本文件源哈希：`4c42ab03d63f`
 - 同族其他技能组（技能组不同，不合并）：[SP吕蒙（lvmeng_sp）](../generals/lvmeng_sp.md)、[界吕蒙（lvmeng_jie）](../generals/lvmeng_jie.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -39,7 +39,7 @@ guideCovers: ["给牌目标·英博"]
 
 - 谋吕蒙（lvmeng_mou） · `lvmeng_mou_yingbo`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你使用的伤害牌若已有角色本轮使用过，则此牌造成的伤害改为火属性伤害且伤害+1；若本轮没有角色使用过，则此牌不能被响应且结算后你可将其交给一名其他角色。
-  - 引用：实现 2 处（`src/engine/game-actions/five-new-generals-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-five-new-generals.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/five-new-generals-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-ai-strategy-ag.ts`×2、`checks/engine/_checks-five-new-generals.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

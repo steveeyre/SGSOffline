@@ -16,8 +16,9 @@
  *
  * 雄望（SP袁绍）：锁定技。用 card-used 钩子记“使用基本牌的次数”，用摸牌完成钩子记
  *   “摸两张牌的次数”，两者相等时：① slashQuota 里放开【杀】次数（base.ts 已接）；
- *   ② 普通锦囊在使用前被拦下，改为一张虚拟【无中生有】（`card-use-intercept` 第二个钩子）。
- *   【差异】相等判定包含 0；【无懈可击】与延时锦囊不转化，视为使用的锦囊也不再转化。
+ *   ② 所有锦囊牌（含延时锦囊、无懈可击与视为使用的锦囊牌）在使用前被拦下，
+ *   改为一张虚拟【无中生有】（`card-use-intercept` 第二个钩子）。
+ *   【差异】相等判定包含 0（文本未排除 0:0）。
  *
  * 义从（公孙瓒）：锁定技。每次使用牌（不含视为牌）后，按 1→2→3 找首个可执行项，
  *   执行后把该项的数值 +1（累计推进，不按轮重置）：
@@ -406,23 +407,25 @@ registerDrawDoneHook((state, general, count) => {
     general.xiongwangDrawTwo = (general.xiongwangDrawTwo ?? 0) + 1
 })
 
-/** 雄望：普通锦囊视为【无中生有】 */
+/** 雄望：锦囊牌（含延时锦囊、无懈可击、视为锦囊牌）视为【无中生有】 */
 registerCardUseInterceptHook((state, general, card, cardIdx) => {
     if (!hasSkill(general, XIONGWANG)) return false
     if ((general.xiongwangBasic ?? 0) !== (general.xiongwangDrawTwo ?? 0)) return false
     if (card.category !== CardCategory.TRICK) return false
-    if (card.trickType !== TrickType.INSTANT) return false
-    if (card.name === TrickCardName.NEGATE || card.virtual) return false
-    // 实体锦囊进弃牌堆，然后当作【无中生有】结算
-    const idx = cardIdx >= 0 && general.hand[cardIdx]?.id === card.id
-        ? cardIdx
-        : general.hand.findIndex(c => c.id === card.id)
-    if (idx < 0) return false
-    general.hand.splice(idx, 1)
-    card.usedTurnSerial = state.turnSerial
-    state.discard.push(card)
+    // 文本只说“锦囊牌”：不排除延时锦囊、无懈可击与视为使用的锦囊
+    if (!card.virtual) {
+        const idx = cardIdx >= 0 && general.hand[cardIdx]?.id === card.id
+            ? cardIdx
+            : general.hand.findIndex(c => c.id === card.id)
+        if (idx < 0) return false
+        general.hand.splice(idx, 1)
+        card.usedTurnSerial = state.turnSerial
+        state.discard.push(card)
+    }
+    const seq = (general.xiongwangSeq ?? 0) + 1
+    general.xiongwangSeq = seq
     const vc: Card = {
-        id: `xiongwang_${state.log.length}_${idx}`,
+        id: `xiongwang_${seq}_${state.log.length}`,
         suit: card.suit,
         value: card.value,
         category: CardCategory.TRICK,

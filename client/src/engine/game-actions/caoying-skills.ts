@@ -13,6 +13,7 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { resolveSkillX } from './skill-x'
 import {
     currentPhaseKey, hasCardInArea, hasSkill, isLimitedSkillSpent,
     indexOfGeneral, recoverHp, tryResetChain,
@@ -314,7 +315,7 @@ export function maybeCaoyingFujianPrepare(state: GameState, general: GeneralInst
         context: {
             skillId: 'caoying_fujian',
             skillName: '伏间',
-            description: `准备阶段：是否观看一名其他角色的${Math.max(0, general.hp)}张手牌？`,
+            description: `准备阶段：是否观看一名其他角色的${resolveSkillX(state, general, 'caoying_fujian', 'x', Math.max(0, general.hp))}张手牌？`,
             options: [
                 { action: 'confirm', label: '发动伏间' },
                 { action: 'decline', label: '不发动' },
@@ -336,7 +337,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoying_fujian', ((s
         return
     }
     askChooseTarget(state, general, 'caoying_fujian_target', '伏间',
-        `选择一名其他角色，观看其${Math.max(0, general.hp)}张手牌`,
+        `选择一名其他角色，观看其${resolveSkillX(state, general, 'caoying_fujian', 'x', Math.max(0, general.hp))}张手牌`,
         others.map(t => indexOfGeneral(state, t)), undefined, true)
 }) as ResponseHandler)
 
@@ -353,7 +354,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caoying_fujian_target',
 
 function viewFujianTarget(state: GameState, general: GeneralInstance, target: GeneralInstance): void {
     if (!general.alive || !target?.alive) return
-    const x = Math.max(0, general.hp)
+    const x = resolveSkillX(state, general, 'caoying_fujian', 'x', Math.max(0, general.hp))
     if (x <= 0 || target.hand.length === 0) return
     const pool = [...target.hand]
     const shown: Card[] = []

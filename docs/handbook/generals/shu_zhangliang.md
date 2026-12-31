@@ -3,7 +3,7 @@ schema: 3
 id: shu_zhangliang
 name: 数张梁
 status: auto-draft
-sourceHash: 6073d08fea0583bd2d49ab250a63f71fa95ed8724a8320986ca08b6f8302b70b
+sourceHash: 2b2c3648057c1badf82ce3bd96a103f3949382e7a87fb4f9993e4fda41106f41
 ---
 
 # 数张梁（shu_zhangliang）
@@ -16,7 +16,7 @@ sourceHash: 6073d08fea0583bd2d49ab250a63f71fa95ed8724a8320986ca08b6f8302b70b
 - 审校优先级：6（长文本技能：集军）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`6073d08fea05`
+- 本文件源哈希：`2b2c3648057c`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -35,7 +35,7 @@ sourceHash: 6073d08fea0583bd2d49ab250a63f71fa95ed8724a8320986ca08b6f8302b70b
 
 - 数张梁（shu_zhangliang） · `shu_zhangliang_jijun`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置二至四张牌，并摸等量的牌。若弃置牌的点数能通过加、减、乘、除和括号（每张牌恰好使用一次）算出下列数值：10，你摸一张牌；24，你对一名其他角色造成1点伤害；36，你摸两张牌；53，你对其他角色造成2点伤害。
-  - 引用：实现 1 处（`src/engine/game-actions/shu-zhangliang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-1221.ts`×3、`checks/repo/_selectors-check.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/shu-zhangliang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-1221.ts`×3、`checks/repo/_selectors-check.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

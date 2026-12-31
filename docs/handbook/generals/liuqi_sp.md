@@ -3,7 +3,7 @@ schema: 3
 id: liuqi_sp
 name: SP刘琦
 status: auto-draft
-sourceHash: 10df8782e66d5eeba81de663a5b05b7192c354e6dd66764378f8068f94ff4eb3
+sourceHash: b9527949427efad702b90dc7a92b8caacc4c7ff7cec1a04454d40911b2ad1715
 ---
 
 # SP刘琦（liuqi_sp）
@@ -16,7 +16,7 @@ sourceHash: 10df8782e66d5eeba81de663a5b05b7192c354e6dd66764378f8068f94ff4eb3
 - 审校优先级：11（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`10df8782e66d`
+- 本文件源哈希：`b9527949427e`
 - 同族其他技能组（技能组不同，不合并）：[刘琦（liuqi）](../generals/liuqi.md)
 
 - 体力/性别/势力：3 / male / qun
@@ -38,7 +38,7 @@ sourceHash: 10df8782e66d5eeba81de663a5b05b7192c354e6dd66764378f8068f94ff4eb3
 
 - SP刘琦（liuqi_sp） · `liuqi_sp_wenji`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色交给你一张牌，然后你选择一项：1.你视为使用一张对你造成过伤害的基本牌或普通锦囊牌；2.其不计入距离和座次的计算，不能使用牌且不能成为任何牌的目标，直到回合结束。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/liuqi-sp-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-liuqi-sp.ts`×9、`checks/engine/_checks-preselect-four.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/liuqi-sp-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-liuqi-sp.ts`×9、`checks/engine/_checks-preselect-four.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 屯江（liuqi_sp_tunjiang）

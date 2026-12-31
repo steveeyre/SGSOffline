@@ -3,7 +3,7 @@ schema: 3
 id: zhenghun
 name: 郑浑
 status: auto-draft
-sourceHash: 7a5a04c6af9970ca84a54fc3325a6a1bf261c5b17bcf59c1ccb5648b46b0f96b
+sourceHash: 821875b4dba1fa934fbf460858aa785c579677ef82827688c6b6a18816d0cd33
 guideCovers: ["发动时机·强峙","代价取舍·强峙","卖血安全线·辟田","代价取舍·辟田"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·强峙","代价取舍·强峙","卖血安全线·�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`7a5a04c6af99`
+- 本文件源哈希：`821875b4dba1`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -39,7 +39,7 @@ guideCovers: ["发动时机·强峙","代价取舍·强峙","卖血安全线·�
 
 - 郑浑（zhenghun） · `zhenghun_pitian`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：①当你的牌因弃置而置入弃牌堆时，或当你受到伤害后，你的手牌上限+1；②结束阶段，若你的手牌数小于手牌上限，你可以将手牌摸至手牌上限（至多摸五张），然后失去因此技能获得的手牌上限加值。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/game-actions/responses/control.ts`×1、`src/engine/game-actions/zhenghun-skills.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-core.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/control.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-78.ts`×1、`checks/engine/_checks-core.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

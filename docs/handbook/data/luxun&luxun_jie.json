@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "516cd0568809830555896d4563b10260006957f2bb4c12d1fb5461aced1dc32b",
+  "sourceHash": "4775084da5d41f861f09283e3a69f1b37cc9e769342012435922a6876176edf0",
   "group": {
     "id": "luxun",
     "name": "陆逊 / 界陆逊",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a10a1ffe0ab07f85edf524ae59c70849898ae15db0d8864d202e9dc3eefdc7a7",
+      "sourceHash": "09403fc4cd706c1b4cff0468c4e9a42c0520dccfc3e96307a10c20e01394c80b",
       "general": {
         "id": "luxun",
         "name": "陆逊",
@@ -46,11 +46,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
-            "aiRefs": 1,
-            "checkRefs": 6,
+            "implRefs": 8,
+            "aiRefs": 2,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -58,17 +58,33 @@
                 "count": 3
               },
               {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
+              {
                 "file": "src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
                 "count": 3
@@ -228,7 +244,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f83db9d9816f3edd0319556684d30d9501e31e9aadddda6601b46c99bc750a9f",
+      "sourceHash": "86c0dd743d632e8b7c1940a3c90b4e42848b46acfa427dc8ce5e145a9aee45f2",
       "general": {
         "id": "luxun_jie",
         "name": "界陆逊",
@@ -316,15 +332,23 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 8,
-            "baseOnlyImplRefs": 5,
-            "implRefs": 13,
-            "aiRefs": 3,
-            "checkRefs": 11,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 16,
+            "aiRefs": 4,
+            "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/base.ts",
@@ -337,10 +361,6 @@
               {
                 "file": "src/engine/turn-discard-phase.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-confirm.ts",
@@ -361,11 +381,19 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-synergy.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
                 "count": 3
@@ -532,15 +560,23 @@
           ],
           "refs": {
             "literalImplRefs": 8,
-            "baseOnlyImplRefs": 5,
-            "implRefs": 13,
-            "aiRefs": 3,
-            "checkRefs": 11,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 16,
+            "aiRefs": 4,
+            "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/base.ts",
@@ -553,10 +589,6 @@
               {
                 "file": "src/engine/turn-discard-phase.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-confirm.ts",
@@ -577,11 +609,19 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-synergy.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
                 "count": 3
@@ -629,11 +669,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
-            "aiRefs": 1,
-            "checkRefs": 6,
+            "implRefs": 8,
+            "aiRefs": 2,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -641,17 +681,33 @@
                 "count": 3
               },
               {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
+              {
                 "file": "src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
                 "count": 3

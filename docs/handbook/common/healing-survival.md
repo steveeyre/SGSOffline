@@ -3,7 +3,7 @@ schema: 3
 id: healing-survival
 title: 回复与生存
 status: auto-draft
-sourceHash: d262322935512593689d2ec8312b140cb6c595bf7d99d258e8537a5e7a4c845f
+sourceHash: ce3a1e707df7e3dcf63cb73cafa2d875410325466ab0db085b3b1688c62c86f1
 ---
 
 # 通用操作逻辑：回复与生存
@@ -120,6 +120,7 @@ sourceHash: d262322935512593689d2ec8312b140cb6c595bf7d99d258e8537a5e7a4c845f
 - [界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [糜竺（mizhu）](../generals/mizhu.md)
+- [牛辅（niufu）](../generals/niufu.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)

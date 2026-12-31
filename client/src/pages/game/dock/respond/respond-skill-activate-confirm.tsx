@@ -47,17 +47,32 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
     const cxExprAsk = pendingCtx(dock.pendingResponse ?? ({} as never)).skillId === 'caochong_shu_chengxiang'
     if (!(dock.myPendingResponse && (dock.isViewingResponding || dock.hasPendingOptions || cxExprAsk)
         && !dock.gameState.negateWindow && dock.pendingResponse?.type === ResponseType.SKILL_ACTIVATE_CONFIRM)) return null
+    const actCtx = pendingCtx(dock.pendingResponse!)
+    const optTargets = (actCtx.optionTargetCandidates ?? {}) as Record<string, number[]>
+    const optCardCounts = (actCtx.optionCardCounts ?? {}) as Record<string, number>
+    const hasOptionTargetInputs = Object.keys(optTargets).length > 0
+    const hasOptionCardInputs = Object.keys(optCardCounts).length > 0
+    const hasOptions = ((actCtx.options as unknown[] | undefined)?.length ?? 0) > 0
+    const selectParts = [
+        dock.activationTargetSelect || hasOptionTargetInputs ? '目标' : '',
+        dock.activationCardSelect || hasOptionCardInputs ? '牌' : '',
+    ].filter(Boolean)
+    const selectionPrompt = selectParts.length > 0
+        ? (hasOptions
+            ? `请先选择${selectParts.join('和')}，再点选项发动【${actCtx.skillName ?? ''}】`
+            : `请选择${selectParts.join('和')}，再点“发动【${actCtx.skillName ?? ''}】”`)
+        : null
     return (
     <>
     <span className="skill-confirm-label">
-        {pendingCtx(dock.pendingResponse!).caopi_jie_fangzhu_stage === 'choice'
-            || pendingCtx(dock.pendingResponse!).simayi_shen_fangzhu_stage === 'choice'
-            ? (pendingCtx(dock.pendingResponse!).description as string | undefined) ?? '选择一项'
-            : pendingCtx(dock.pendingResponse!).skillId === 'jiangwei_zhiji_choice'
+        {actCtx.caopi_jie_fangzhu_stage === 'choice'
+            || actCtx.simayi_shen_fangzhu_stage === 'choice'
+            ? (actCtx.description as string | undefined) ?? '选择一项'
+            : actCtx.skillId === 'jiangwei_zhiji_choice'
                 ? '【志继】选择：'
                 : dock.jianmiePromptOwner
                     ? `【${dock.jianmiePromptOwner}】发动技能【翦灭】`
-                    : `是否发动【${pendingCtx(dock.pendingResponse!).skillName}】`}
+                    : selectionPrompt ?? `是否发动【${pendingCtx(dock.pendingResponse!).skillName}】`}
     </span>
     {(pendingCtx(dock.pendingResponse!).options as { action: string; label: string }[] | undefined)?.length ? (
         (() => {
@@ -71,7 +86,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
             const numericOptions = allOptions.filter((o): o is ActivateOption & { amount: number } =>
                 typeof o.amount === 'number')
             const plainOptions = allOptions.filter(o => typeof o.amount !== 'number')
-            const submitOption = (opt: ActivateOption, needCards?: number, allowedTargets?: number[], pickedTarget?: number) =>
+            const submitOption = (opt: ActivateOption, needCards?: number, pickedTargets?: number[]) =>
                 dock.handleRespond(undefined, {
                     action: opt.action,
                     generalIndex: dock.pendingResponse!.targetGeneralIndex,
@@ -80,7 +95,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                         : dock.selectedCardIds.length > 0
                             ? { cardIds: dock.selectedCardIds }
                             : {}),
-                    ...(allowedTargets && pickedTarget !== undefined ? { targetIndices: [pickedTarget] } : {}),
+                    ...(pickedTargets && pickedTargets.length > 0 ? { targetIndices: pickedTargets } : {}),
                 })
             const submitMulti = () => dock.handleRespond(undefined, {
                 action: multiPicked[0] ?? 'decline',
@@ -91,6 +106,8 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
             // 点下去一次性提交（秉纪按桃/杀分目标，制衡按选项定弃牌张数，矫诏按牌名分目标）
             const perOptionTargets = (optCtx.optionTargetCandidates ?? {}) as Record<string, number[]>
             const perOptionCardCounts = (optCtx.optionCardCounts ?? {}) as Record<string, number>
+            const perOptionTargetMulti = (optCtx.optionTargetMulti ?? {}) as Record<string, boolean>
+            const perOptionTargetSum = (optCtx.optionTargetSum ?? {}) as Record<string, number>
             const needTargetAny = Object.keys(perOptionTargets).length > 0
             const needCardCount = Object.keys(perOptionCardCounts).length > 0
                 ? Object.values(perOptionCardCounts)[0] : undefined
@@ -107,7 +124,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
             )}
             {needTargetAny && (
                 <span className="skill-confirm-label">
-                    先点选目标（已选 {dock.selectedTargets.length} 名），再点要使用的牌
+                    先点选目标（已选 {dock.selectedTargets.length} 名），再点要使用的选项
                 </span>
             )}
             {dock.activationCardSelect && (
@@ -127,11 +144,19 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                     const ylOwner = dock.generals[dock.pendingResponse!.targetGeneralIndex]
                     const ylShaReady = !!ylTarget?.alive && !!ylOwner
                         && getAttackRange(ylOwner, ylTarget, dock.generals).inRange
-                    // 选项级目标：只点了一个且在清单内，这一项才可点
+                    // 选项级目标：单选项只点了一个且在清单内；多选项（党伐）所有已点目标都在清单内并满足手牌数之和
                     const allowedTargets = perOptionTargets[opt.action]
-                    const pickedTarget = dock.selectedTargets.length === 1 ? dock.selectedTargets[0] : undefined
-                    const targetReady = !allowedTargets
-                        || (pickedTarget !== undefined && allowedTargets.includes(pickedTarget))
+                    const multiTargetOpt = !!perOptionTargetMulti[opt.action]
+                    const pickedTargets = allowedTargets
+                        ? dock.selectedTargets.filter(i => allowedTargets.includes(i))
+                        : dock.selectedTargets
+                    const allTargetsAllowed = !allowedTargets
+                        || dock.selectedTargets.every(i => allowedTargets.includes(i))
+                    const needTargetSum = perOptionTargetSum[opt.action]
+                    const pickedTargetSum = pickedTargets.reduce((sum, i) => sum + (dock.generals[i]?.handCount ?? 0), 0)
+                    const targetReady = !allowedTargets || (allTargetsAllowed && (multiTargetOpt
+                        ? pickedTargets.length > 0 && (needTargetSum === undefined || pickedTargetSum === needTargetSum)
+                        : (pickedTargets.length === 1)))
                     // 选项级牌数：凑够这一步要求的张数才可点
                     const needCards = perOptionCardCounts[opt.action]
                     const cardsReady = needCards === undefined
@@ -145,7 +170,9 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                         : needShaTarget && !ylShaReady
                             ? '当【杀】需要先点选攻击范围内的目标'
                             : !targetReady
-                                ? '先点选一名这项能作用的目标'
+                                ? (needTargetSum !== undefined
+                                    ? `先点选手牌数之和为 ${needTargetSum} 的目标（当前已选之和 ${pickedTargetSum}）`
+                                    : multiTargetOpt ? '先点选至少一名这项能作用的目标' : '先点选一名这项能作用的目标')
                                 : !cardsReady
                                     ? `先点选 ${needCards} 张牌（已选 ${dock.selectedCardIds.length} 张）`
                                     : optionSkillDescOf(opt) || undefined
@@ -155,7 +182,9 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                     const optBtn = (
                         <button className="btn btn-skill"
                             disabled={optDisabled}
-                            onClick={() => submitOption(opt, needCards, allowedTargets, pickedTarget)}>
+                            onClick={() => submitOption(opt, needCards, allowedTargets
+                                ? (multiTargetOpt ? pickedTargets : (pickedTargets.length === 1 ? pickedTargets : undefined))
+                                : undefined)}>
                             {opt.label}
                         </button>
                     )

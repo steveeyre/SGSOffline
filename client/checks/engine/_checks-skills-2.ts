@@ -324,6 +324,11 @@ console.log('[界徐庶：荐言]')
     triggerDaili(dl2, dl2.generals[0])
     check('带砺奇数张不询问', !findPending(dl2, 'luoxian_daili'), queue(dl2))
 
+    // 带砺：0 张带砺牌也是偶数，回合结束时同样询问（攻略：0张也算偶数）
+    const dl0 = build(['luoxian', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 122)
+    dl0.generals[3].hand = [card('dl0a', BasicCardName.ATTACK, CardSuit.SPADE, 3)]
+    triggerDaili(dl0, dl0.generals[0])
+    check('带砺0张带砺牌（偶数）也询问翻面', !!findPending(dl0, 'luoxian_daili'), queue(dl0))
     // 贵相：本回合第 X 个阶段（X=手牌上限）改为出牌阶段
     const gx = build(['wuxian_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 121)
     const gxWu = gx.generals[3]
@@ -1028,7 +1033,7 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
 }
 
 {
-    // 界周仓忠勇：此【杀】与目标使用的【闪】一并交出；红牌可出杀，黑牌摸一张
+    // 界周仓忠勇：结算完成后交此牌与抵消牌；同色方可令受牌者无距离且伤害+1出杀
     const s = build(['zhoucang_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 5081)
     const zc = s.generals[3]
     const receiver = s.generals[0]
@@ -1044,15 +1049,115 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
         targetGeneralIndex: 3,
         context: {
             skillId: 'zhoucang_jie_zhongyong', skillName: '忠勇', zhoucang_zhongyong_allCards: true,
-            attackCardId: 'zyj1', dodgeCardIds: ['zyj2'], zhongyongTargetIndex: 0,
+            attackCardId: 'zyj1', dodgeCardIds: ['zyj2'],
+            candidateIndices: [0, 3, 4, 5],
         },
     }]
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndex: 0 } as any)
-    check('界周仓忠勇一次交出杀与闪', receiver.hand.some(c => c.id === 'zyj1')
+    check('界周仓忠勇一次交出此牌与抵消牌', receiver.hand.some(c => c.id === 'zyj1')
         && receiver.hand.some(c => c.id === 'zyj2'), receiver.hand.map((c: any) => c.id))
-    check('界周仓忠勇红牌可出杀、黑牌摸一张',
-        s.pendingResponseQueue.some(p => p.type === ResponseType.SKILL_ZHONGYONG_SLASH)
-        && receiver.hand.some(c => c.id === 'zyjd'), queue(s))
+    check('界周仓忠勇交给的牌颜色不同：不摸牌也不能出杀',
+        !s.pendingResponseQueue.some(p => p.type === ResponseType.SKILL_ZHONGYONG_SLASH)
+        && !receiver.hand.some(c => c.id === 'zyjd'), queue(s))
+
+    // 同色（红+红）：受牌者获得额外【杀】；目标不限距离
+    const s3 = build(['zhoucang_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 5082)
+    const zc3 = s3.generals[3]
+    const recv3 = s3.generals[0]
+    zc3.hand = []
+    recv3.hand = []
+    s3.discard = [
+        card('zyj3', BasicCardName.ATTACK, CardSuit.HEART, 7),
+        card('zyj4', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+    ]
+    s3.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ZHONGYONG_GIVE,
+        targetGeneralIndex: 3,
+        context: {
+            skillId: 'zhoucang_jie_zhongyong', skillName: '忠勇', zhoucang_zhongyong_allCards: true,
+            attackCardId: 'zyj3', dodgeCardIds: ['zyj4'],
+            candidateIndices: [0, 3, 4, 5],
+        },
+    }]
+    handleRespond(s3, HUMAN_PLAYER_ID, { action: 'confirm', targetIndex: 0 } as any)
+    const zySlashAsk = s3.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ZHONGYONG_SLASH)
+    const zySlashCtx = zySlashAsk ? pendingCtx(zySlashAsk) : undefined
+    check('界周仓忠勇同色可出杀，且无距离限制、伤害+1、仅限本回合未因此获得牌者',
+        !!zySlashAsk
+        && zySlashCtx?.zhoucang_zhongyong_noRange === true
+        && zySlashCtx?.zhoucang_zhongyong_damagePlus === true
+        && (zySlashCtx?.candidateIndices as number[] | undefined)?.length === 5
+        && recv3.zhongyongJieGainTurn === s3.turnSerial,
+        `${queue(s3)} ${JSON.stringify(zySlashCtx)}`)
+
+    // 完整链路：界周仓用红【杀】→ 目标红【闪】→ 结算完成询问 → 交给无距离队友 → 队友无距离伤害+1【杀】
+    const s4 = build(['zhoucang_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 5083)
+    for (const g of s4.generals) g.hand = []
+    const zc4 = s4.generals[3]
+    const dodgeTarget = s4.generals[2]
+    const ally = s4.generals[4]
+    zc4.hand = [card('zyj5', BasicCardName.ATTACK, CardSuit.HEART, 7)]
+    dodgeTarget.hand = [card('zyj6', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    ally.hand = [card('zyj7', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
+    s4.activeGeneralIndex = 3
+    s4.activePlayerFaction = Faction.WARM
+    s4.turnPhase = TurnPhase.ACTION
+    handleUseCard(s4, HUMAN_PLAYER_ID, { cardId: 'zyj5', targetIndices: [2] } as any)
+    handleRespond(s4, AI_PLAYER_ID, { action: 'dodge', cardId: 'zyj6' } as any)
+    const giveAsk4 = s4.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ZHONGYONG_GIVE)
+    const giveCtx4 = giveAsk4 ? pendingCtx(giveAsk4) : undefined
+    check('界周仓忠勇：杀结算完成后才询问，并带上此【杀】与抵消的【闪】',
+        !!giveAsk4 && giveCtx4?.attackCardId === 'zyj5'
+        && (giveCtx4?.dodgeCardIds as string[] | undefined)?.includes('zyj6') === true
+        && (giveCtx4?.candidateIndices as number[] | undefined)?.includes(3) === true,
+        `${queue(s4)} ${JSON.stringify(giveCtx4)}`)
+    handleRespond(s4, HUMAN_PLAYER_ID, { action: 'confirm', targetIndex: 4 } as any)
+    check('界周仓忠勇：可交给本回合未因此获得牌的任意角色（含自己）且同色触发无距离杀',
+        ally.hand.some(c => c.id === 'zyj5') && ally.hand.some(c => c.id === 'zyj6')
+        && ally.zhongyongJieGainTurn === s4.turnSerial
+        && s4.pendingResponseQueue.some(p => p.type === ResponseType.SKILL_ZHONGYONG_SLASH),
+        `${queue(s4)} ${ally.hand.map((c: any) => c.id)}`)
+    // 选不在攻击范围内的角色 1（6 人桌距离 3），应允许
+    const bonusTarget = s4.generals[1]
+    bonusTarget.hp = 3
+    const slashUse = handleRespond(s4, ally.playerId, {
+        action: 'slash', cardId: 'zyj7', targetIndex: 1,
+    } as any)
+    check('界周仓忠勇：受牌者可对攻击范围外目标使用【杀】',
+        !(slashUse as any)?.error && s4.pendingResponseQueue.some(p => p.type === ResponseType.DODGE),
+        `${JSON.stringify(slashUse)} ${queue(s4)}`)
+    handleRespond(s4, bonusTarget.playerId, { action: 'decline' } as any)
+    check('界周仓忠勇：受牌者以此法使用的【杀】伤害+1',
+        bonusTarget.hp === 1, `hp=${bonusTarget.hp}`)
+
+    // 红色伤害锦囊：结算完成后才询问，且为整张牌只询问一次
+    const s5 = build(['zhoucang_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 5084)
+    for (const g of s5.generals) g.hand = []
+    const zc5 = s5.generals[3]
+    const duelTarget = s5.generals[2]
+    zc5.hand = [card('zyj8', TrickCardName.DUEL, CardSuit.DIAMOND, 1, CardCategory.TRICK, { trickType: 'instant' })]
+    s5.activeGeneralIndex = 3
+    s5.activePlayerFaction = Faction.WARM
+    s5.turnPhase = TurnPhase.ACTION
+    handleUseCard(s5, HUMAN_PLAYER_ID, { cardId: 'zyj8', targetIndices: [2] } as any)
+    check('界周仓忠勇：红色伤害锦囊结算过程中尚未询问',
+        !!s5.negateWindow
+        && !s5.pendingResponseQueue.some(p => p.type === ResponseType.SKILL_ZHONGYONG_GIVE),
+        `${queue(s5)} negate=${!!s5.negateWindow}`)
+    negateWindowTimeout(s5)
+    if (s5.pendingResponseQueue[0]?.type === ResponseType.ATTACK_DUEL) {
+        handleRespond(s5, duelTarget.playerId, { action: 'decline' } as any)
+    }
+    if (s5.pendingResponseQueue[0]?.type === ResponseType.ATTACK_DUEL) {
+        handleRespond(s5, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    }
+    processAutoExecutePending(s5)
+    const trickGive = s5.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ZHONGYONG_GIVE)
+    const trickGiveCtx = trickGive ? pendingCtx(trickGive) : undefined
+    check('界周仓忠勇：红色伤害牌结算完成后询问交牌（且仅一次）',
+        !!trickGive && trickGiveCtx?.attackCardId === 'zyj8'
+        && s5.pendingResponseQueue.filter(p => p.type === ResponseType.SKILL_ZHONGYONG_GIVE).length === 1,
+        `${queue(s5)} ${JSON.stringify(trickGiveCtx)}`)
 }
 
 {

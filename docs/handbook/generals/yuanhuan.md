@@ -3,7 +3,7 @@ schema: 3
 id: yuanhuan
 name: 袁涣
 status: auto-draft
-sourceHash: f024b124adf845a92ee869d14c666f791dd4193db9cb81a51321bd73b1390fac
+sourceHash: b5c723c4f821edd6e1a11b882f91a055c8a94dd7f70750fc3b794ef7b04849f7
 ---
 
 # 袁涣（yuanhuan）
@@ -16,7 +16,7 @@ sourceHash: f024b124adf845a92ee869d14c666f791dd4193db9cb81a51321bd73b1390fac
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`f024b124adf8`
+- 本文件源哈希：`b5c723c4f821`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -34,14 +34,14 @@ sourceHash: f024b124adf845a92ee869d14c666f791dd4193db9cb81a51321bd73b1390fac
 
 - 袁涣（yuanhuan） · `yuanhuan_qushu`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以从弃牌堆中获得一张非基本牌。若如此做：你本阶段内不能使用基本牌，且本回合的弃牌阶段结束时，你可以依次使用本阶段内弃置的基本牌。
-  - 引用：实现 2 处（`src/engine/game-actions/card-use.ts`×1、`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×3）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/card-use.ts`×1、`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×3、`checks/engine/_checks-brawl-offense-78.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 厉名（yuanhuan_liming）
 
 - 袁涣（yuanhuan） · `yuanhuan_liming`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你于回合内使用锦囊牌或装备牌后，你令自己本回合的手牌上限-1且选择一项：1.从牌堆获得一张基本牌。2.令一种牌名的基本牌于本回合内不计入手牌上限。
-  - 引用：实现 1 处（`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

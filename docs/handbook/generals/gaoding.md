@@ -3,7 +3,7 @@ schema: 3
 id: gaoding
 name: 高定
 status: auto-draft
-sourceHash: a9e1aa2f1a84aa2e211d03248a354e27960160eed0291049eb73ee95c0902231
+sourceHash: aa986495f76f01d7f3a8f0eab713f8fbd2f36c152f70c25f5e3ec76f54d3a365
 ---
 
 # 高定（gaoding）
@@ -16,7 +16,7 @@ sourceHash: a9e1aa2f1a84aa2e211d03248a354e27960160eed0291049eb73ee95c0902231
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a9e1aa2f1a84`
+- 本文件源哈希：`aa986495f76f`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -38,7 +38,7 @@ sourceHash: a9e1aa2f1a84aa2e211d03248a354e27960160eed0291049eb73ee95c0902231
 
 - 高定（gaoding） · `gaoding_pantan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以将一张牌当【知己知彼】使用，若因此转化与观看的牌包含：伤害牌，你摸一张牌；相同牌名，你视为使用【决斗】，若均满足，你变更势力。
-  - 引用：实现 1 处（`src/engine/game-actions/generals-shared.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-ai-legality.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-generals-shared.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/generals-shared.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-ai-legality.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-generals-shared.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 蛮异（gaoding_manyi）

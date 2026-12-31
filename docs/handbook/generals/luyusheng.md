@@ -3,7 +3,7 @@ schema: 3
 id: luyusheng
 name: 陆郁生
 status: auto-draft
-sourceHash: 4da782cc3b4537fc274e0261a3a71c915575d9263b8510b762d400454c745a6e
+sourceHash: ae18f9aff9c00fda9be83cfd7c92bca78b7bbe4beceb3482fc1f212dcaeef816
 guideCovers: ["代价取舍·润微","补牌分配·润微","卖血安全线·藏心","代价取舍·藏心"]
 ---
 
@@ -14,10 +14,10 @@ guideCovers: ["代价取舍·润微","补牌分配·润微","卖血安全线·�
 - 技能组：陆郁生（luyusheng）
 - 定位：防御 / 肉盾
 - 合并形态数：1
-- 审校优先级：9（无检查引用：藏心）
+- 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`4da782cc3b45`
+- 本文件源哈希：`ae18f9aff9c0`
 - 同族其他技能组（技能组不同，不合并）：[族陆郁生（luyusheng_zu）](../generals/luyusheng_zu.md)
 
 - 体力/性别/势力：3 / female / wu
@@ -39,7 +39,7 @@ guideCovers: ["代价取舍·润微","补牌分配·润微","卖血安全线·�
 
 - 陆郁生（luyusheng） · `luyusheng_cangxin`（锁定技（locked）；摸牌阶段（on_draw_cards））
   - 权威描述：锁定技，摸牌阶段开始时，你展示牌堆底三张牌并摸等于其中♥牌数张牌。当你受到伤害时，你展示牌堆底三张牌并弃置其中任意张牌，若包含♥牌，防止此伤害。
-  - 引用：实现 3 处（`src/engine/game-actions/buzhi-skills.ts`×1、`src/engine/hand-tendency.ts`×1、`src/engine/turn-phase-flow.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/buzhi-skills.ts`×5、`src/engine/hand-tendency.ts`×1、`src/engine/turn-phase-flow.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-buzhi.ts`×2、`checks/engine/_checks-brawl-defense-5.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

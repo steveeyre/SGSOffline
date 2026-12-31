@@ -3,7 +3,7 @@ schema: 3
 id: xumu
 name: 徐母
 status: auto-draft
-sourceHash: abd29f018acec3eae1adb8b195d47ce6f253e30bb8be91d7b84d6cbcbadf9234
+sourceHash: 04b87f9530933e87e183c5fd55d17d3f1d6ea4f1321cab83d747d5f3d30944a4
 guideCovers: ["发动时机·嚣獚","卖血安全线·舌耕","代价取舍·舌耕","发动时机·☆挑衅","代价取舍·☆挑衅","给牌目标·☆严教"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·嚣獚","卖血安全线·舌耕","代价取舍·�
 - 审校优先级：16（长文本技能：☆严教）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`abd29f018ace`
+- 本文件源哈希：`04b87f953093`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["发动时机·嚣獚","卖血安全线·舌耕","代价取舍·�
 
 - 徐母（xumu） · `xumu_shegeng`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：你受到伤害后，你可以对一名除伤害来源外的其他角色发动“严教”。若你因此获得的牌更多，你下一次发动“挑衅”时额外弃置一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/xumu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-xumu.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/xumu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-xumu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### ☆挑衅（tiaoxin）
@@ -52,7 +52,7 @@ guideCovers: ["发动时机·嚣獚","卖血安全线·舌耕","代价取舍·�
 
 - 徐母（xumu） · `xumu_yanjiao`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名其他角色并亮出牌堆顶的四张牌，令该角色将这些牌分成点数之和相等的两组并将这两组牌分配给你与其，然后将剩余未分组的牌置入弃牌堆。若未分组的牌数大于1，你本回合的手牌上限-1。
-  - 引用：实现 1 处（`src/engine/game-actions/xumu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-xumu.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/xumu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-xumu.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -3,7 +3,7 @@ schema: 3
 id: delayed-judge
 title: 延时锦囊与判定
 status: auto-draft
-sourceHash: 95d7f3cf4351c4358e20b07cf9cd7b1b48f65ab1c0b5ce6e9fca401aa1be89e9
+sourceHash: 672cdbebd44fcef33f9966e60c123e1c5d55e367a29486060859aa720a3bb92b
 ---
 
 # 通用操作逻辑：延时锦囊与判定
@@ -48,7 +48,7 @@ sourceHash: 95d7f3cf4351c4358e20b07cf9cd7b1b48f65ab1c0b5ce6e9fca401aa1be89e9
 - [界韩浩史涣（hanhaoshihuan）](../generals/hanhaoshihuan.md)
 - [势贺齐（heqi_shi）](../generals/heqi_shi.md)
 - [黄承彦（huangchengyan）](../generals/huangchengyan.md)
-- [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [胡遵（huzun）](../generals/huzun.md)
 - [李肃（lisu）](../generals/lisu.md)
 - [刘表（liubiao）](../generals/liubiao.md)

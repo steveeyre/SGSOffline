@@ -3,7 +3,7 @@ schema: 3
 id: guanping_sp
 name: SP关平
 status: auto-draft
-sourceHash: ae8996a01f831eba95b8107ebc7302145fe5876962d92e7691baa887165bf790
+sourceHash: 0e8a0f469c1e761864514cfd19fe989252c1a16741bb68099d23a4d012bd1229
 guideCovers: ["代价取舍·龙吟","补牌分配·龙吟"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·龙吟","补牌分配·龙吟"]
 - 审校优先级：10（变体（SP）；无检查引用：义继）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`ae8996a01f83`
+- 本文件源哈希：`0e8a0f469c1e`
 - 同族其他技能组（技能组不同，不合并）：[界关平（guanping_jie）](../generals/guanping_jie.md)
 
 - 体力/性别/势力：4 / male / shu
@@ -43,7 +43,7 @@ guideCovers: ["代价取舍·龙吟","补牌分配·龙吟"]
 
 - SP关平（guanping_sp） · `guanping_sp_longyin`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当一名角色使用或打出【杀】时，你可以弃置一张牌令此【杀】不计入次数限制。若此【杀】为红色，你于回合结束时摸一张牌；若你弃置的牌与此【杀】颜色相同，其于回合结束时摸一张牌。
-  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/guanping-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-18.ts`×5、`checks/engine/_checks-b22.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/card-play.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-18.ts`×5、`checks/engine/_checks-b22.ts`×1、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

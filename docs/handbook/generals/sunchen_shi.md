@@ -3,7 +3,7 @@ schema: 3
 id: sunchen_shi
 name: 势孙綝
 status: auto-draft
-sourceHash: 28a28b5bfccdd45d8c141b3ab44e901652df0456c94d5e055cf968e5947d7140
+sourceHash: c2b7d224a5a18f74ac64957cbe706f5ef88d2f2a85f90a074fa5d7d9fd718399
 guideCovers: ["给牌目标·逆固","发动时机·逆固","补牌分配·戮连"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·逆固","发动时机·逆固","补牌分配·戮�
 - 审校优先级：11（变体（势）；长文本技能：戮连）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`28a28b5bfccd`
+- 本文件源哈希：`c2b7d224a5a1`
 - 同族其他技能组（技能组不同，不合并）：[孙綝（sunchen）](../generals/sunchen.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -32,7 +32,7 @@ guideCovers: ["给牌目标·逆固","发动时机·逆固","补牌分配·戮�
 
 - 势孙綝（sunchen_shi） · `sunchen_shi_nigu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置若干张花色不同的牌，令攻击范围内的所有角色同时选择是否交给你一张牌，然后你本回合下X次造成的伤害+1（X为以此法选择不交给你牌的角色数）。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-resolve.ts`×5、`src/engine/game-actions/responses/direct-damage.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 7 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-nigu.ts`×6、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai.ts`×1 等 4 个文件）；登记：是
+  - 引用：实现 9 处（`src/engine/game-actions/skill-resolve.ts`×5、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/responses/direct-damage.ts`×1 等 4 个文件）；AI 7 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-nigu.ts`×6、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai.ts`×1 等 5 个文件）；登记：是
 - 文本一致性：一致
 
 ### 戮连（sunchen_shi_lulian）

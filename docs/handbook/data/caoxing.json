@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4d7afd3c80d30b3e05b96b22362f9786f44bf6541799c19e248eff91c0ae8cf9",
+  "sourceHash": "7d705e494df264b177ac5169ecbab0015b3c2bda3841205218e2f0483ab0ae11",
   "group": {
     "id": "caoxing",
     "name": "曹性",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3143c4cbf456704369ed4145ad77cdb0546ac4c63f41af930c7fd2c9c4b35013",
+      "sourceHash": "85c1c23692e76150001a4ff6c2fa10976998bbd144ff41232b10d5e966be9f81",
       "general": {
         "id": "caoxing",
         "name": "曹性",
@@ -45,16 +45,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 4,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/caoxing-skills.ts",
@@ -296,16 +296,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 4,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/caoxing-skills.ts",

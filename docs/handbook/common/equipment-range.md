@@ -3,7 +3,7 @@ schema: 3
 id: equipment-range
 title: 装备与距离
 status: auto-draft
-sourceHash: eb58be62fdb0f10c4e15450945823161fdcdfc7ebe7fbf9f477831b4cf5c37bf
+sourceHash: 314eca08278db6c0b72acf6979f4d7845db570ff3dc5c3982c9de44bf58076ed
 ---
 
 # 通用操作逻辑：装备与距离
@@ -80,6 +80,7 @@ sourceHash: eb58be62fdb0f10c4e15450945823161fdcdfc7ebe7fbf9f477831b4cf5c37bf
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 - [胡烈（hulie）](../generals/hulie.md)
@@ -118,6 +119,7 @@ sourceHash: eb58be62fdb0f10c4e15450945823161fdcdfc7ebe7fbf9f477831b4cf5c37bf
 - [SP马超（machao_sp）](../generals/machao_sp.md)
 - [界马岱（madai）](../generals/madai.md)
 - [星马岱（madai_xing）](../generals/madai_xing.md)
+- [牛辅（niufu）](../generals/niufu.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [潘濬（panjun）](../generals/panjun.md)

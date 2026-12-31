@@ -117,7 +117,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
 
 // ── 黄祖·断鞅：阶段结束人工选目标，命中伤害后才询问重铸，判定区也可重铸 ──
 {
-    const s = prep(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99104)
+    const s = prep(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99104)
     const hz = s.generals[0]
     hz.hand = []
     const slash = card('dy-end-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
@@ -137,14 +137,14 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     victim.judgeZone = [card('dy-v-le', TrickCardName.OVERINDULGENCE, CardSuit.HEART, 6, CardCategory.TRICK)]
 
     maybeHuangzuDuanyangEnd(s, hz)
-    const targetPend = findPending(s, 'huangzu_duanyang_target') as any
+    const targetPend = findPending(s, 'huangzu_shi_duanyang_target') as any
     check('断鞅：阶段结束时先弹出人工选目标（不自动打首位其他角色）',
         !!targetPend && (targetPend.context?.candidateIndices ?? []).includes(4)
         && !(targetPend.context?.candidateIndices ?? []).includes(0),
         { pending: targetPend?.context ?? null, queue: s.pendingResponseQueue.map((p: any) => p.type) })
     check('断鞅：选目标前不提前询问重铸/摸四',
-        !findPending(s, 'huangzu_duanyang_pick') && hz.hand.length === 0,
-        { pick: !!findPending(s, 'huangzu_duanyang_pick'), hand: hz.hand.length })
+        !findPending(s, 'huangzu_shi_duanyang_pick') && hz.hand.length === 0,
+        { pick: !!findPending(s, 'huangzu_shi_duanyang_pick'), hand: hz.hand.length })
 
     const chooseRes = handleRespond(s, AI_PLAYER_ID, { targetIndex: 4 } as any)
     check('断鞅：选定目标后使用记下的【杀】并进入【闪】响应',
@@ -152,14 +152,14 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
         && s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE),
         { res: chooseRes ?? null, queue: s.pendingResponseQueue.map((p: any) => p.type) })
     check('断鞅：目标尚未闪避/受伤前不提前询问重铸、不先摸四',
-        !findPending(s, 'huangzu_duanyang_pick') && hz.hand.length === 0,
-        { pick: !!findPending(s, 'huangzu_duanyang_pick'), hand: hz.hand.length })
+        !findPending(s, 'huangzu_shi_duanyang_pick') && hz.hand.length === 0,
+        { pick: !!findPending(s, 'huangzu_shi_duanyang_pick'), hand: hz.hand.length })
 
     const declineRes = handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
-    const pickPend = findPending(s, 'huangzu_duanyang_pick') as any
+    const pickPend = findPending(s, 'huangzu_shi_duanyang_pick') as any
     check('断鞅：实际造成伤害后才询问重铸受伤角色区域牌',
         !(declineRes && 'error' in (declineRes as any))
-        && !!pickPend && pickPend.context?.huangzu_duanyang_victimIndex === 4,
+        && !!pickPend && pickPend.context?.huangzu_shi_duanyang_victimIndex === 4,
         { res: declineRes ?? null, pick: pickPend?.context ?? null, queue: s.pendingResponseQueue.map((p: any) => p.type) })
     const cands: string[] = pickPend?.context?.candidateCardIds ?? []
     check('断鞅：判定区里的牌也进入重铸候选',
@@ -174,7 +174,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
 
 // ── 黄祖·断鞅：决斗中打出【杀】也算「不因使用失去手牌」 ──
 {
-    const s = prep(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99105)
+    const s = prep(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99105)
     const hz = s.generals[0]
     hz.hand = [card('dy-duel-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     s.pendingResponseQueue = [{
@@ -197,7 +197,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
 
 // ── 黄祖·断鞅：重铸失去【杀】也触发 ──
 {
-    const s = prep(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99108)
+    const s = prep(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99108)
     const hz = s.generals[0]
     const slash = card('dy-recast-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
     notifyRecast(s, hz, slash)
@@ -208,7 +208,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
 
 // ── 黄祖·鸱张选牌 AI：按伤害牌类型弃对应颜色安全牌，避开桃/闪/无懈 ──
 {
-    const s = prep(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99106)
+    const s = prep(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99106)
     const hz = s.generals[0]
     hz.hand = [
         card('cz-ai-safe', BasicCardName.ATTACK, CardSuit.HEART, 7),
@@ -222,9 +222,9 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     ]
     const pCz: any = {}
     respondSkillPickCard(s, AI_PLAYER_ID, {
-        skillId: 'huangzu_chizhang',
+        skillId: 'huangzu_shi_chizhang',
         candidateCardIds: hz.hand.map((c) => c.id),
-        huangzu_chizhang_use: {
+        huangzu_shi_chizhang_use: {
             playerId: AI_PLAYER_ID, cardId: 'cz-ai-used', cardName: 'attack', targetIndices: [3],
         },
     } as any, 0, pCz)
@@ -239,9 +239,9 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     ]
     const pCzSafe: any = {}
     respondSkillPickCard(s, AI_PLAYER_ID, {
-        skillId: 'huangzu_chizhang',
+        skillId: 'huangzu_shi_chizhang',
         candidateCardIds: hz.hand.map((c) => c.id),
-        huangzu_chizhang_use: {
+        huangzu_shi_chizhang_use: {
             playerId: AI_PLAYER_ID, cardId: 'cz-ai-used2', cardName: 'attack', targetIndices: [3],
         },
     } as any, 0, pCzSafe)
@@ -251,15 +251,15 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
 
 // ── 黄祖·断鞅重铸选牌 AI：对队友优先重铸兵乐等判定区牌 ──
 {
-    const s = prep(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99107)
+    const s = prep(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99107)
     const ally = s.generals[1]
     ally.hand = [card('dy-pick-hand', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     ally.judgeZone = [card('dy-pick-le', TrickCardName.OVERINDULGENCE, CardSuit.HEART, 6, CardCategory.TRICK)]
     const pDy: any = {}
     respondSkillPickCard(s, AI_PLAYER_ID, {
-        skillId: 'huangzu_duanyang_pick',
+        skillId: 'huangzu_shi_duanyang_pick',
         candidateCardIds: ['dy-pick-hand', 'dy-pick-le'],
-        huangzu_duanyang_victimIndex: 1,
+        huangzu_shi_duanyang_victimIndex: 1,
     } as any, 0, pDy)
     check('断鞅重铸 AI：对队友优先重铸判定区里的【乐不思蜀】',
         Array.isArray(pDy.cardIds) && pDy.cardIds.includes('dy-pick-le')

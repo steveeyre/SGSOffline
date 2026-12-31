@@ -21,6 +21,7 @@ import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
+import { resolveSkillX } from './skill-x'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, getDiscardPileCards, hasSkill, indexOfGeneral, lowValueCard, recoverHp } from './base'
 import { drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
@@ -308,7 +309,7 @@ export function maybeFangzhuAfterDamage(state: GameState, target: GeneralInstanc
         .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, target))
         .map(({ i }) => i)
     if (candidates.length === 0) return
-    const lost = fangzhuLostOf(target)
+    const lost = resolveSkillX(state, target, 'caopi_jie_fangzhu', 'x', fangzhuLostOf(target))
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
@@ -379,7 +380,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_fangzhu', 
     const candidates = (ctx.candidateIndices as number[]) ?? []
     if (candidates.length === 0) return
     // X 在作答时现算（见 fangzhu.ts）：入队时算的那份可能停在「还躺在 0 血、等桃」的瞬间
-    const lost = fangzhuLostOf(general)
+    const lost = resolveSkillX(state, general, 'caopi_jie_fangzhu', 'x', fangzhuLostOf(general))
     // 确认询问上已经点好目标（activation-preselect）：直接进二选一，不再追问一次目标
     const preset = [
         ...((data.targetIndices as number[] | undefined) ?? []),
@@ -411,7 +412,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caopi_jie_fangzhu', ((s
     }
     const victim = state.generals[chosenIdx]
     if (!victim?.alive) return { error: '目标已阵亡' }
-    const lost = fangzhuLostOf(general)
+    const lost = resolveSkillX(state, general, 'caopi_jie_fangzhu', 'x', fangzhuLostOf(general))
     state.pendingResponseQueue.shift()
     pushFangzhuChoice(state, general, chosenIdx, lost)
 }) as ResponseHandler)

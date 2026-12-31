@@ -3,7 +3,7 @@ schema: 3
 id: wuguotai_jie
 name: 界吴国太
 status: auto-draft
-sourceHash: 93e260caecb82e265cd2fa7ca86ce5ae16f57b7dceb01c075d28ed811b45065b
+sourceHash: 7e7ddaaf29469f554646a7acd58f874761d14db8036374d02b69b35f2f05acb2
 guideCovers: ["发动时机·甘露","代价取舍·甘露","代价取舍·补益","补牌分配·补益"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·甘露","代价取舍·甘露","代价取舍·补�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`93e260caecb8`
+- 本文件源哈希：`7e7ddaaf2946`
 
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["发动时机·甘露","代价取舍·甘露","代价取舍·补�
 
 - 界吴国太（wuguotai_jie） · `wuguotai_jie_ganlu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令两名角色交换装备区里的牌，然后若他们装备区里的牌数之差大于X（X为你已损失的体力值），你弃置两张手牌。
-  - 引用：实现 5 处（`src/engine/game-actions/skill-resolve.ts`×4、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：是
+  - 引用：实现 7 处（`src/engine/game-actions/skill-resolve.ts`×5、`src/engine/game-actions/skill-x-builtins.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 补益（wuguotai_buyi）

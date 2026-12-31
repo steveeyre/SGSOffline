@@ -305,6 +305,31 @@ initGanningJieSkills({ askPickCard })
         third && 'error' in third ? third.error : 'ok')
 }
 
+console.log('[界甘宁 奇袭：复原可弃装备区黑色牌]')
+{
+    const state = build(['ganning_jie', 'zhangfei', 'zhaoyun'], ['caocao', 'sunquan', 'liubei'])
+    const me = state.generals[ME]
+    const victim = state.generals[0]
+    state.turnPhase = TurnPhase.ACTION
+    state.activeGeneralIndex = ME
+    victim.hand = [card('v-e1', BasicCardName.DODGE, CardSuit.HEART, 5)]
+    me.hand = [card('m-red-only', BasicCardName.DODGE, CardSuit.HEART, 9)]
+    ;(me.equip as any).weapon = card('eq-black', BasicCardName.ATTACK, CardSuit.CLUB, 7)
+    state.deck = []
+    const use = handleUseSkill(state, me.playerId!, { skillId: 'ganning_jie_qixi', targetIndices: [0] })
+    check('奇袭装备复原：首次发动成功', !(use && 'error' in use), use && 'error' in use ? use.error : 'ok')
+    handleRespond(state, me.playerId!, { action: 'hand' } as any)
+    handleRespond(state, me.playerId!, { action: 'recover' } as any)
+    const pickBlack = state.pendingResponseQueue[0]
+    check('奇袭装备复原：候选包含装备区黑色牌',
+        pickBlack?.type === 'skill_pick_card' && ((pickBlack.context as any).candidateCardIds ?? []).includes('eq-black'),
+        pickBlack && (pickBlack.context as any).candidateCardIds)
+    handleRespond(state, me.playerId!, { cardIds: ['eq-black'] } as any)
+    check('奇袭装备复原：装备区黑色牌被弃置并复原技能',
+        !(me.equip as any).weapon && state.discard.some((c) => c.id === 'eq-black')
+        && me.ganningJieQixiPhase === undefined,
+        { weapon: (me.equip as any).weapon, discard: state.discard.map((c) => c.id), phase: me.ganningJieQixiPhase })
+}
 finishChecks('界周瑜改版检查')
 
 

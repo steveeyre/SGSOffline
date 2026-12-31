@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8fb0a82b35a9eb2f24822a2990727c8b4a53d86b125de1de7bf3ed681b14b9e2",
+  "sourceHash": "223115d3ce126fc024bb0f7b4d8fb76139076d29c0ac8059680262ecd8b0966a",
   "id": "response-negate",
   "title": "响应与无懈",
   "summary": "响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。",
@@ -233,9 +233,9 @@
       "file": "huangzhong_xing"
     },
     {
-      "id": "huangzu",
-      "name": "黄祖",
-      "file": "huangzu"
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
     },
     {
       "id": "huatuo",
@@ -403,6 +403,11 @@
       "file": "menghuo_mou"
     },
     {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
+    },
+    {
       "id": "pangde",
       "name": "庞德 / 界庞德",
       "file": "pangde&pangde_jie"
@@ -456,6 +461,11 @@
       "id": "sunluyu",
       "name": "孙鲁育",
       "file": "sunluyu"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "tianfeng",
@@ -802,7 +812,7 @@
     "huangquan_mou",
     "huangzhong_jie",
     "huangzhong_xing",
-    "huangzu",
+    "huangzu_shi",
     "huatuo",
     "jiangwei_shen",
     "jiaxu",
@@ -836,6 +846,7 @@
     "masu_mou",
     "menghuo_jie",
     "menghuo_mou",
+    "pang_yu",
     "pangde",
     "pengyang",
     "qinmi",
@@ -847,6 +858,7 @@
     "sunchen",
     "sunluban_jie",
     "sunluyu",
+    "tang_zhou",
     "tianfeng",
     "wangbi",
     "wangyi",

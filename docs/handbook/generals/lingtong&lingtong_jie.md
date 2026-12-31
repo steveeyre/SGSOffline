@@ -3,7 +3,7 @@ schema: 3
 id: lingtong
 name: 凌统 / 界凌统
 status: auto-draft
-sourceHash: 76b86859fb4200ae749028382442434f0a7136abc7cbc66c244249587571d4fa
+sourceHash: 819bb34145cbc1fbb7bb23f7d8f822336cb041b4f9739e6af3c02cf3abe981bd
 guideCovers: ["形态差异","代价取舍·旋风"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","代价取舍·旋风"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`76b86859fb42`
+- 本文件源哈希：`819bb34145cb`
 
 ### 成员一览
 
@@ -42,10 +42,10 @@ guideCovers: ["形态差异","代价取舍·旋风"]
 
 - 界凌统（lingtong_jie） · `lingtong_jie_xuanfeng`（被动技（passive）；on_lose_equip）
   - 权威描述：当你失去装备区里的牌后，或一次性失去至少两张牌后，你可以依次弃置至多两名其他角色共计至多两张牌。
-  - 引用：实现 20 处（`src/engine/game-actions/skill-core.ts`×5、`src/engine/general-meta.ts`×4、`src/engine/game-actions/respond-confirm.ts`×2 等 11 个文件）；AI 4 处（`src/engine/ai-synergy.ts`×2、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-3b.ts`×3、`checks/engine/_checks-spec-optional-26.ts`×3、`checks/engine/_variant-text-data.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 20 处（`src/engine/game-actions/skill-core.ts`×5、`src/engine/general-meta.ts`×4、`src/engine/game-actions/respond-confirm.ts`×2 等 11 个文件）；AI 5 处（`src/engine/ai-respond-targets.ts`×2、`src/engine/ai-synergy.ts`×2、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-brawl-offense-89.ts`×4、`checks/engine/_checks-skills-3b.ts`×3、`checks/engine/_checks-spec-optional-26.ts`×3 等 5 个文件）；登记：否
 - 凌统（lingtong） · `lingtong_xuanfeng`（被动技（passive）；on_lose_equip）
   - 权威描述：当你于弃牌阶段弃置至少两张牌，或当你失去装备区里的牌后，你可以依次弃置任意名其他角色的共计至多两张牌。
-  - 引用：实现 19 处（`src/engine/game-actions/skill-core.ts`×4、`src/engine/general-meta.ts`×4、`src/engine/game-actions/respond-confirm.ts`×2 等 11 个文件）；AI 4 处（`src/engine/ai-synergy.ts`×2、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-3b.ts`×3、`checks/engine/_checks-spec-optional-26.ts`×3、`checks/engine/_variant-text-data.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 19 处（`src/engine/game-actions/skill-core.ts`×4、`src/engine/general-meta.ts`×4、`src/engine/game-actions/respond-confirm.ts`×2 等 11 个文件）；AI 5 处（`src/engine/ai-respond-targets.ts`×2、`src/engine/ai-synergy.ts`×2、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-brawl-offense-89.ts`×4、`checks/engine/_checks-skills-3b.ts`×3、`checks/engine/_checks-spec-optional-26.ts`×3 等 5 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ## 攻略整理（多来源整合）

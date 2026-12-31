@@ -3,7 +3,7 @@ schema: 3
 id: yanjun
 name: 严峻
 status: auto-draft
-sourceHash: ffde2cba3fc3ff8b0b3f3dfda7d27028ab040415b1be3490179e5edcd8cfa5b9
+sourceHash: 7cb36a34e2c4faeb506b94f125bc2eaae8af851f4a78440d74d299ff535f9efa
 ---
 
 # 严峻（yanjun）
@@ -16,7 +16,7 @@ sourceHash: ffde2cba3fc3ff8b0b3f3dfda7d27028ab040415b1be3490179e5edcd8cfa5b9
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`ffde2cba3fc3`
+- 本文件源哈希：`7cb36a34e2c4`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
@@ -34,14 +34,14 @@ sourceHash: ffde2cba3fc3ff8b0b3f3dfda7d27028ab040415b1be3490179e5edcd8cfa5b9
 
 - 严峻（yanjun） · `yanjun_chaoxi`（锁定技（locked）；回合开始时（on_turn_start））
   - 权威描述：转换技，锁定技，准备阶段，阳：你摸两张牌。阴：你弃两张牌。
-  - 引用：实现 2 处（`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 观潮（yanjun_guanchao）
 
 - 严峻（yanjun） · `yanjun_guanchao`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你使用锦囊牌后，令一名角色获得或转换“潮汐”。
-  - 引用：实现 1 处（`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

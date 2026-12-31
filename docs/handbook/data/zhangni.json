@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "592cef4ec269afcb65ceea2c8f0a04a3be0e0d12095de0cf2c3ed3bbe7452ad7",
+  "sourceHash": "af5f9cd70bb0c8ce819657490476604d9b58e08288b57eecf8e8265d70a3a76c",
   "group": {
     "id": "zhangni",
     "name": "张嶷",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "152339f4661ef9876dbae0ff42317a02039e3eb4d1a8b04628ab31218d9c647b",
+      "sourceHash": "523658d98ef4462eef6704579949ac221ba8747973ef72bc17162af13a904bbf",
       "general": {
         "id": "zhangni",
         "name": "张嶷",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 5,
+            "implRefs": 4,
+            "aiRefs": 6,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/pindian.ts",
                 "count": 1
@@ -64,7 +68,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "src/engine/ai-respond-skill-pick.ts",
@@ -124,12 +128,24 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 9,
+        "implRefs": 12,
         "aiRefs": 1,
-        "checkRefs": 9,
+        "checkRefs": 10,
         "implFiles": [
           {
+            "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/dodge-response.ts",
+            "count": 1
+          },
+          {
             "file": "src/engine/game-actions/pindian.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/respond-batch.ts",
             "count": 1
           },
           {
@@ -186,7 +202,7 @@
           },
           {
             "file": "checks/engine/_checks-zhangni.ts",
-            "count": 3
+            "count": 4
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
@@ -273,13 +289,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 5,
+            "implRefs": 4,
+            "aiRefs": 6,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/pindian.ts",
                 "count": 1
@@ -292,7 +312,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "src/engine/ai-respond-skill-pick.ts",

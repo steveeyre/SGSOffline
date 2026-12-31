@@ -499,14 +499,14 @@ console.log('[白板技能技能实现：孤城 / 周旋]')
     check('贲育：按当前手牌数与伤害来源实时计算弃牌数（3-1=2）',
         (byPayload.cardIds ?? []).length === 2, JSON.stringify(byPayload))
     // 断鞅：候选牌已不在目标当前区域时宁可取消，也不能从牌堆挑回来被引擎拒绝
-    const dyState = prep(['huangzu', 'guojia', 'zhenji'], ['sunquan', 'caocao', 'huatuo'], 947)
+    const dyState = prep(['huangzu_shi', 'guojia', 'zhenji'], ['sunquan', 'caocao', 'huatuo'], 947)
     dyState.generals[3].hand = []
     dyState.deck = [card('dy-moved', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
     const dyPayload: any = {}
     respondSkillPickCard(dyState, AI_PLAYER_ID, {
-        skillId: 'huangzu_duanyang_pick', count: 1,
+        skillId: 'huangzu_shi_duanyang_pick', count: 1,
         candidateCardIds: ['dy-moved'],
-        huangzu_duanyang_victimIndex: 3,
+        huangzu_shi_duanyang_victimIndex: 3,
     } as any, 0, dyPayload)
     check('断鞅：目标区域已没有候选牌时取消选择', dyPayload.action === 'decline' && !dyPayload.cardIds,
         JSON.stringify(dyPayload))
@@ -711,6 +711,60 @@ console.log('[极略·鬼才（神司马懿）的改判]')
     check('极略·鬼才：盟友的【乐不思蜀】判到黑桃，会移去“忍”改判（不再一律放弃）',
         gcTrace?.chosen === `${ResponseType.JUDGE_INTERVENE}:card` && (smy.renjieMarks ?? 0) === 0,
         `chosen=${gcTrace?.chosen} 忍=${smy.renjieMarks} 手牌=${smy.hand.map((c: any) => c.id).join(',')}`)
+}
+console.log('[神品（卫瓘）的改判]')
+{
+    // 神品只能打出手牌、且颜色须与当前判定牌不同；此前改判 AI 分支只认鬼才/鬼道/缓释，
+    // 卫瓘在自己的响应窗口里一律放弃，导致“改判”这项能力永远用不上。
+    const s = build(['huatuo', 'caocao', 'xiahoudun'], ['weiguan', 'sunquan', 'zhenji'], 961)
+    const wg = s.generals[0]
+    wg.hand = [card('sp-red', BasicCardName.DODGE, CardSuit.HEART, 9)]
+    s.generals[1].judgeZone = [card('sp-le', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6,
+        CardCategory.TRICK, { trickType: 'delayed' })]
+    s.pendingResponseQueue = [{
+        type: ResponseType.JUDGE_INTERVENE,
+        targetGeneralIndex: 0,
+        context: {
+            judgingGeneralIndex: 1,
+            judgeCard: card('sp-judge', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            delayedTrickName: TrickCardName.OVERINDULGENCE,
+            toJudgeCardIds: [],
+            currentJudgeIndex: 0,
+            skipAction: false,
+            skipDraw: false,
+            declinedIntervenors: [],
+        },
+    } as any]
+    aiRespond(s, AI_PLAYER_ID)
+    const spTrace = takeRespondTrace()
+    check('神品：队友延时判定为黑色会打红色手牌改判',
+        spTrace?.chosen === `${ResponseType.JUDGE_INTERVENE}:card` && wg.hand.length === 0,
+        `chosen=${spTrace?.chosen} cand=${JSON.stringify(spTrace?.candidates?.map((c: any) => [c.key, c.note, c.chosen]))} 手牌=${wg.hand.map((c: any) => c.id).join(',')}`)
+
+    const s2 = build(['huatuo', 'caocao', 'xiahoudun'], ['weiguan', 'sunquan', 'zhenji'], 962)
+    const wg2 = s2.generals[0]
+    wg2.hand = [card('sp-black', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
+    s2.generals[3].judgeZone = [card('sp-le2', TrickCardName.OVERINDULGENCE, CardSuit.HEART, 6,
+        CardCategory.TRICK, { trickType: 'delayed' })]
+    s2.pendingResponseQueue = [{
+        type: ResponseType.JUDGE_INTERVENE,
+        targetGeneralIndex: 0,
+        context: {
+            judgingGeneralIndex: 3,
+            judgeCard: card('sp-judge2', BasicCardName.DODGE, CardSuit.HEART, 9),
+            delayedTrickName: TrickCardName.OVERINDULGENCE,
+            toJudgeCardIds: [],
+            currentJudgeIndex: 0,
+            skipAction: false,
+            skipDraw: false,
+            declinedIntervenors: [],
+        },
+    } as any]
+    aiRespond(s2, AI_PLAYER_ID)
+    const spTrace2 = takeRespondTrace()
+    check('神品：敌方延时判定已天过时会打异色黑色手牌改回生效',
+        spTrace2?.chosen === `${ResponseType.JUDGE_INTERVENE}:card` && wg2.hand.length === 0,
+        `chosen=${spTrace2?.chosen} 手牌=${wg2.hand.map((c: any) => c.id).join(',')}`)
 }
 console.log('[弃牌视角]')
 {
@@ -1898,7 +1952,7 @@ console.log('[嘲讽向量]')
 }
 {
     // 鸱张（黄祖）：候选层必须与结算层同口径，不能把被同色封锁的【闪】报成可出
-    const s = build(['caocao', 'sunquan', 'huatuo'], ['huangzu', 'zhenji', 'guojia'], 4325)
+    const s = build(['caocao', 'sunquan', 'huatuo'], ['huangzu_shi', 'zhenji', 'guojia'], 4325)
     const victim = s.generals[0]
     s.turnSerial = 9
     victim.hand = [
@@ -1923,7 +1977,7 @@ console.log('[嘲讽向量]')
         pickSlash(s, 0, ['cz-other-atk']) === pickSlash(s, 0),
         `${pickSlash(s, 0, ['cz-other-atk'])} vs ${pickSlash(s, 0)}`)
     // 无懈候选同样要与 respond-batch 的封锁口径一致
-    const n = build(['caocao', 'sunquan', 'huatuo'], ['huangzu', 'zhenji', 'guojia'], 4326)
+    const n = build(['caocao', 'sunquan', 'huatuo'], ['huangzu_shi', 'zhenji', 'guojia'], 4326)
     const responder = n.generals[0]
     n.turnSerial = 9
     responder.hand = [

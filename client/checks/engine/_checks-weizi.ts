@@ -218,6 +218,8 @@ console.log('[刘巴：流转 / 铸币]')
     const wu = card('zb-wu', TrickCardName.DRAW_TWO, CardSuit.HEART, 9, CardCategory.TRICK)
     s2.discard = [dia, wu]
     maybeLiubaZhubi(s2, [dia])
+    check('铸币：方块牌弃置后询问刘巴本人是否发动', !!findPending(s2, 'liuba_zhubi'))
+    handleRespond(s2, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('铸币：方块牌弃置后把【无中生有】置于牌堆顶',
         s2.deck[0]?.id === 'zb-wu' && !s2.discard.some(c => c.id === 'zb-wu'),
         s2.deck[0]?.id)

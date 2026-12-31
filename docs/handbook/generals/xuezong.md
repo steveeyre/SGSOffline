@@ -3,7 +3,7 @@ schema: 3
 id: xuezong
 name: 薛综
 status: auto-draft
-sourceHash: ae37a440d84f9ff9bcc1c3a300ba5eb5d666eb47eeba8e10fe75040c0376aea9
+sourceHash: 4f5027e1bd8aeda43eef392e5e1dee1f199dbe6dc079cfb5fec004d0340fd913
 guideCovers: ["发动时机·诫训","代价取舍·诫训"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·诫训","代价取舍·诫训"]
 - 审校优先级：9（无检查引用：复难；长文本技能：诫训）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`ae37a440d84f`
+- 本文件源哈希：`4f5027e1bd8a`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["发动时机·诫训","代价取舍·诫训"]
 
 - 薛综（xuezong） · `xuezong_jiexun`（主动技（active）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以令一名其他角色摸等同于场上♦牌数的牌，然后其弃置X张牌（X为此前此技能发动过的次数）。若该角色因此弃置了所有牌，你将复难改为“当其他角色使用或打出牌响应你使用的牌时，你获得其使用或打出的牌，并可以令其获得你使用的牌（其本回合不能使用或打出此牌）”
-  - 引用：实现 5 处（`src/engine/turn-end-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-1b.ts`×4、`checks/engine/_checks-spec-optional-39.ts`×2）；登记：否
+  - 引用：实现 5 处（`src/engine/turn-end-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-1b.ts`×4、`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-spec-optional-39.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

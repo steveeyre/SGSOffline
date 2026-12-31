@@ -3,7 +3,7 @@ schema: 3
 id: lidian_ji
 name: 骥李典
 status: auto-draft
-sourceHash: 2c2d198db3a2acf0177daeb3a6ce8e9992506deb374f15b59fa9f1523b9d3358
+sourceHash: 14f1f23d5c1537f8eab1ffd1c956da6f9218b9a92b67c6e3680ea199bc2d92e4
 guideCovers: ["代价取舍·断津","使用时机·慨公"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·断津","使用时机·慨公"]
 - 审校优先级：8（长文本技能：慨公）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`2c2d198db3a2`
+- 本文件源哈希：`14f1f23d5c15`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -31,14 +31,14 @@ guideCovers: ["代价取舍·断津","使用时机·慨公"]
 
 - 骥李典（lidian_ji） · `lidian_ji_duanjin`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用一张基本牌结算完毕后，你可以弃置一名本回合使用过牌的其他角色的一张牌。
-  - 引用：实现 8 处（`src/engine/game-actions/responses/control.ts`×5、`src/engine/game-actions/card-play.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-spec-optional-12.ts`×2）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/responses/control.ts`×5、`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 3 处（`src/engine/ai-respond-branches.ts`×2、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-ai-strategy-ag.ts`×4、`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-spec-optional-12.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 慨公（lidian_ji_kaigong）
 
 - 骥李典（lidian_ji） · `lidian_ji_kaigong`（被动技（passive）；on_damage_dealt）
   - 权威描述：每回合限一次，当你对其他角色造成伤害后或者受到其他角色造成的伤害后，你可以选择并展示你或者该角色的至多两张手牌并与牌堆底的等量张牌交换；若此过程中交换的牌至少包含三种花色，你可以使用其中一张牌（不计入次数限制）。
-  - 引用：实现 6 处（`src/engine/game-actions/lidian-skills.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/responses/control.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-core.ts`×3、`checks/engine/_checks-skills-16.ts`×2、`checks/engine/_checks-spec-optional-14.ts`×2 等 5 个文件）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/lidian-skills.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-ai-strategy-ag.ts`×4、`checks/engine/_checks-core.ts`×3、`checks/engine/_checks-skills-16.ts`×2 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

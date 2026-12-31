@@ -3,7 +3,7 @@ schema: 3
 id: dongyun_xing
 name: 星董允
 status: auto-draft
-sourceHash: 6e7294b4ee64a3cee6210b63a120f90230423d0db8ec4f832ac915be2950e96d
+sourceHash: 4c70edb27dbb8d315137fd4db535e6971a98615ce4f441fce7940f6d6be9f7e6
 ---
 
 # 星董允（dongyun_xing）
@@ -16,7 +16,7 @@ sourceHash: 6e7294b4ee64a3cee6210b63a120f90230423d0db8ec4f832ac915be2950e96d
 - 审校优先级：10（长文本技能：弼士）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`6e7294b4ee64`
+- 本文件源哈希：`4c70edb27dbb`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
@@ -43,7 +43,7 @@ sourceHash: 6e7294b4ee64a3cee6210b63a120f90230423d0db8ec4f832ac915be2950e96d
 
 - 星董允（dongyun_xing） · `dongyun_xing_zhengting`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名其他角色观看对方的手牌，然后你选择一项：1.你与其各选择手牌中每种花色各一张，然后弃置其余的手牌；2.你与其随机获得手牌中每种未包含的花色的牌各一张。
-  - 引用：实现 1 处（`src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-brawl-reference-96.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-brawl-reference-96.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

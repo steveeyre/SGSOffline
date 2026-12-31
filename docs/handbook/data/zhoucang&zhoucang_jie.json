@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "666756b4ebb77f42b5f35c4882a85af300e0f69199d2697a6410f78496072c59",
+  "sourceHash": "6f9d44d1dd33448cc5d4d101e7b25ebb14ccb0deecf24000c8de82833bc8eaad",
   "group": {
     "id": "zhoucang",
     "name": "周仓 / 界周仓",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "860755ff9b5d5282daffbf6629c589cb000f331a88816b76da67bd28e1730faa",
+      "sourceHash": "2d59acaae8271181f45eee27e6a6b80cdfd62098f0efc60435c03172c50f429f",
       "general": {
         "id": "zhoucang",
         "name": "周仓",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -77,6 +77,10 @@
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_pending-coverage-check.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -182,7 +186,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ff5547473e16853ad1a3b1382a0c0b18fbf59121831e401bbd8a9aa4a0ed8384",
+      "sourceHash": "540f96dccaddf74131d745e6fea9d7ded703b3499731c1eb781ed1ee4c13127a",
       "general": {
         "id": "zhoucang_jie",
         "name": "界周仓",
@@ -205,23 +209,23 @@
         {
           "id": "zhoucang_jie_zhongyong",
           "name": "忠勇",
-          "description": "当你使用【杀】后，你可以将此【杀】以及目标角色使用的【闪】交给一名其他角色，若其获得的牌中有红色，则其可以对你攻击范围内的角色使用一张【杀】。若其获得的牌中有黑色，其摸一张牌。",
+          "description": "当你使用的【杀】或红色伤害牌结算完成后，你可将此牌和抵消此牌的牌，交给一名角色（需本回合未因此获得牌）。若交给的牌颜色相同，其可使用一张无距离限制且伤害+1的【杀】。",
           "type": "passive",
           "trigger": "on_use_card",
           "commanderOnly": false,
           "baseSkillId": "zhoucang_zhongyong",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 3,
-            "implRefs": 6,
+            "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/card-play-tail.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -237,10 +241,14 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-ai-strategy-y.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_pending-coverage-check.ts",
                 "count": 2
               },
               {
@@ -254,7 +262,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 2,
-        "checkRefs": 2,
+        "checkRefs": 5,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -286,7 +294,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-2.ts",
-            "count": 1
+            "count": 4
           }
         ]
       },
@@ -360,7 +368,7 @@
           "trigger": "on_use_card",
           "commanderOnly": false,
           "descriptions": [
-            "当你使用【杀】后，你可以将此【杀】以及目标角色使用的【闪】交给一名其他角色，若其获得的牌中有红色，则其可以对你攻击范围内的角色使用一张【杀】。若其获得的牌中有黑色，其摸一张牌。"
+            "当你使用的【杀】或红色伤害牌结算完成后，你可将此牌和抵消此牌的牌，交给一名角色（需本回合未因此获得牌）。若交给的牌颜色相同，其可使用一张无距离限制且伤害+1的【杀】。"
           ],
           "owners": [
             {
@@ -369,16 +377,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 3,
-            "implRefs": 6,
+            "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/card-play-tail.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -394,10 +402,14 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-2.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-ai-strategy-y.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_pending-coverage-check.ts",
                 "count": 2
               },
               {
@@ -427,7 +439,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -453,6 +465,10 @@
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_pending-coverage-check.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",

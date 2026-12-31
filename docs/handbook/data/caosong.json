@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0aaed787ac95fe4e770cfc8b1f0fb08c58686c087b5e37ba24bd3d40b799efad",
+  "sourceHash": "35b5ad6d39c9883e9c1d6a0ccf2ca06f493f02b503ab609abc11aa9313506ebe",
   "group": {
     "id": "caosong",
     "name": "曹嵩",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c5c0ff2d324ed1d30ea39e43ac2a531a86981343f62f88eb0b19c3972c3990a6",
+      "sourceHash": "e2248c3b43e237a14856efb04f31c80925f3b21872022c056d7099af0bfd5463",
       "general": {
         "id": "caosong",
         "name": "曹嵩",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -63,6 +63,10 @@
               {
                 "file": "src/engine/turn-phase-flow.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -78,6 +82,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-offense-23.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               }
             ]
@@ -260,11 +268,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -278,6 +286,10 @@
               {
                 "file": "src/engine/turn-phase-flow.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -293,6 +305,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-offense-23.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               }
             ]

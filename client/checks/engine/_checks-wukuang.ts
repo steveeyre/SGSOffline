@@ -12,7 +12,7 @@ import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dispatchCardUse, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import {
     KONGCHENG, LIANZHU, TONGSHANG, WEILV, YUANLV,
-    maybeTongshangRoundStart, maybeYuanlvTurnEnd,
+    maybeKongchengResolved, maybeTongshangRoundStart, maybeYuanlvTurnEnd,
 } from '../../src/engine/game-actions/wukuang-skills'
 import { ZUODING_SP } from '../../src/engine/game-actions/zhongyao-sp-skills'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
@@ -471,6 +471,33 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
         !(res && 'error' in res), res)
     check('同裳：伙伴发动的是对方的装备，不触发向宠的摸牌',
         xc2.hand.length === 0, xc2.hand.length)
+}
+
+{
+    // ── 空城②：伤害类牌结算结束仍未造成伤害（非【杀】路径）⇒ 使用者失去 1 点体力 ──
+    const s = build(['zhugeliang_shi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3510)
+    const zgl = s.generals[3]
+    const user = s.generals[4]
+    const hpBefore = user.hp
+    zgl.kongchengCardId = 'kc-duel-1'
+    zgl.kongchengUserId = 4
+    zgl.kongchengHit = false
+    maybeKongchengResolved(s, user, card('kc-duel-1', TrickCardName.DUEL, CardSuit.SPADE, 8), [3])
+    check('空城：决斗等非杀伤害牌结算结束未造成伤害 ⇒ 使用者失去 1 点体力',
+        user.hp === hpBefore - 1, `${hpBefore}->${user.hp}`)
+    check('空城：追扣后清掉本张牌的空城标记', zgl.kongchengCardId === undefined && zgl.kongchengUserId === undefined,
+        `${zgl.kongchengCardId}/${zgl.kongchengUserId}`)
+
+    const s2 = build(['zhugeliang_shi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3511)
+    const zgl2 = s2.generals[3]
+    const user2 = s2.generals[4]
+    const hpBefore2 = user2.hp
+    zgl2.kongchengCardId = 'kc-fire-1'
+    zgl2.kongchengUserId = 4
+    zgl2.kongchengHit = true
+    maybeKongchengResolved(s2, user2, card('kc-fire-1', TrickCardName.FIRE_ATTACK, CardSuit.HEART, 2), [3])
+    check('空城：已造成伤害时结算结束不追扣', user2.hp === hpBefore2 && zgl2.kongchengCardId === undefined,
+        `${hpBefore2}->${user2.hp} card=${zgl2.kongchengCardId}`)
 }
 
 finishChecks('吴匡 / 势诸葛亮 / 向宠检查')

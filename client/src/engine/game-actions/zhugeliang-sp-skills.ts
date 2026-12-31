@@ -4,8 +4,8 @@
  * 口径说明（与 generals.ts 的技能文本一一对应，差异处单独标注）：
  *
  * 并驱（SP诸葛亮）：准备阶段与一名其他角色各声明一种普通锦囊牌，然后双方依次把
- *   半数手牌（向上取整）当对方声明的牌使用。出「半数」由引擎取价值最低的那几张，
- *   与【奇策】把全部手牌当一张锦囊使用的口径一致；需要目标的锦囊由使用者选目标。
+ *   半数手牌（向上取整）当对方声明的牌使用。出哪「半数」由使用者在 `beginBingquCostPick` 窗口里自己挑；
+ *   需要目标的锦囊由使用者选目标。
  *
  * 燔心（SP诸葛亮）：游戏开始时（以及被指定的角色死亡后）令一名其他角色获得
  *   【狂暴】【无谋】；该角色回合开始时，可移去其至多 5 枚「暴怒」并摸等量牌。
@@ -64,6 +64,7 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler } fro
 import { drawCards } from '../deck'
 import { clearCentralMark, currentPhaseKey, detachCardFromHandOrEquip, discardCardsOf, findCardInHandOrEquip, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, markCentralCard, markWineUsed } from './base'
 import { registerDeathAfterDiscardHook } from './dying-hooks'
+import { resolveSkillX } from './skill-x'
 
 // ─────────────────────────────────────────────────────────────
 // 依赖注入（避免与 damage / card-play / respond 的分片成环）
@@ -546,7 +547,7 @@ registerSkillHandler(ZUIFENG, (state, general, data) => {
     if (!hasSkill(general, ZUIFENG)) return { error: '你没有此技能' }
     if (general.skillsUsedThisTurn.includes('__zuifeng_blocked__')) return { error: '本回合【醉锋】已失效' }
     const used = general.zuifengUsesPhase ?? 0
-    if (used >= general.maxHp) return { error: '本阶段【醉锋】已用满次数' }
+    if (used >= resolveSkillX(state, general, ZUIFENG, 'x', general.maxHp)) return { error: '本阶段【醉锋】已用满次数' }
     const cardId = (data.cardIds ?? [])[0]
     const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
     if (!card) return { error: '请选择一张手牌' }

@@ -26,6 +26,7 @@ import {
 } from '../../src/engine/game-actions/dongbai-skills'
 import { maybeManyiEnd, noteGaodingTurnStart } from '../../src/engine/game-actions/gaoding-skills'
 import { maybeQinshenDiscardEnd, maybeWeidangEnd } from '../../src/engine/game-actions/sunziliufang-skills'
+import { finishDiscardPhaseTail } from '../../src/engine/turn-discard-phase'
 import { maybeFenyinDraw } from '../../src/engine/game-actions/liuzan-skills'
 import {
     continueYangyiQueues, maybeXiaanDebtEnd, maybeXiaanEnd, DINGCUO, XIAAN,
@@ -333,10 +334,13 @@ console.log('[勤慎：按本回合缺失花色摸牌]')
     s.discard = [card('qs-h', BasicCardName.DODGE, CardSuit.HEART, 2)]
     s.discard.forEach((c) => markCentralCard(s, c))
     const before = szlf.hand.length
-    maybeQinshenDiscardEnd(s, szlf)
-    check('勤慎：弃牌阶段结束会询问', !!findPending(s, QINSHEN), queue(s))
+    finishDiscardPhaseTail(s)
+    check('勤慎：由弃牌阶段收尾（而非结束阶段开头）触发询问', !!findPending(s, QINSHEN), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'qinshen' } as any)
     check('勤慎：缺失 3 种花色 → 摸三张', szlf.hand.length === before + 3, `${before}→${szlf.hand.length}`)
+    // 结束阶段开头不再重复询问
+    check('勤慎：弃牌收尾后已记录本回合，不重复询问',
+        szlf.qinshenTurn === 12 && !findPending(s, QINSHEN), String(szlf.qinshenTurn))
 }
 
 console.log('[伪谠：置牌堆底后获得同字数牌]')

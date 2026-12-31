@@ -3,7 +3,7 @@ schema: 3
 id: wangling_zu
 name: 族王凌
 status: auto-draft
-sourceHash: e7efab1307a0d5bf4a7069abb6b7a7629009e7e507ec917f44bbe9470752bddd
+sourceHash: 320d9b7310d0f33660538666f66c55210536007712f84319b3e6bb79e213b06e
 guideCovers: ["运行逻辑·中流","给牌目标·驳龙","转化优先级·驳龙","转化优先级·中流"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["运行逻辑·中流","给牌目标·驳龙","转化优先级·�
 - 审校优先级：22（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`e7efab1307a0`
+- 本文件源哈希：`320d9b7310d0`
 - 同族其他技能组（技能组不同，不合并）：[王凌（wangling）](../generals/wangling.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["运行逻辑·中流","给牌目标·驳龙","转化优先级·�
 
 - 族王凌（wangling_zu） · `wangling_zu_bolong`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色选择一项：1.你交给其一张牌，然后你视为对其使用一张雷【杀】；2.交给你X张牌（X为你的手牌数），然后其视为对你使用一张【酒】。
-  - 引用：实现 3 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×5、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-skills-4b.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-3.ts`×2 等 5 个文件）；登记：是
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-resolve.ts`×2）；AI 6 处（`src/engine/local-ai-play.ts`×5、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-skills-4b.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-3.ts`×2 等 5 个文件）；登记：是
 - 文本一致性：一致
 
 ### 中流（wangling_zu_zhongliu）

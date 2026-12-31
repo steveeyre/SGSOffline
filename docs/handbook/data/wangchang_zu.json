@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "85d050a4aeafff6ead68b1675ff9f691e6e173fa9bf73fcaa80fbd067c7a0515",
+  "sourceHash": "4a83916a9adb5161598d41cca16c20a51702d755131a933e76c92019ea36a734",
   "group": {
     "id": "wangchang_zu",
     "name": "族王昶",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5c085e19f305e6e8685041bdc9d49c097536404a0adf68b2e43c88682d9625b4",
+      "sourceHash": "9036062aea286634d677b14bb00c57c2845b0e50d1bdc1da7b73cda1909b2d40",
       "general": {
         "id": "wangchang_zu",
         "name": "族王昶",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 6,
             "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/respond-confirm.ts",
                 "count": 1
@@ -268,13 +272,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 6,
             "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/respond-confirm.ts",
                 "count": 1

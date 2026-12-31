@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ca5efc164cc56ef8e584386d970046007b7c96828cd5e07b9c4ac4d944fa88b1",
+  "sourceHash": "d2b50887b5e1736a01bb529db2c3657a556a69406031832100d7a82e69d1db31",
   "group": {
     "id": "yuanshao_sp",
     "name": "SP袁绍",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3209d8cf6900c6de4fc328fe6931feb598bff05c7843ed68dfdae45e86effc8f",
+      "sourceHash": "8a1f1d07713cc6b1440e0c49bac1b49dec13e80f0c10d8ecb89f061143bc0787",
       "general": {
         "id": "yuanshao_sp",
         "name": "SP袁绍",
@@ -118,7 +118,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 12,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -149,7 +149,7 @@
           },
           {
             "file": "checks/engine/_checks-yuanshao-sp.ts",
-            "count": 9
+            "count": 10
           }
         ]
       },

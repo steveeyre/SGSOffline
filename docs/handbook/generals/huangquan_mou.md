@@ -3,7 +3,7 @@ schema: 3
 id: huangquan_mou
 name: 谋黄权
 status: auto-draft
-sourceHash: 763e53bd32feb61e95222288716221bd435625922ee2867a0cbe409570f3d6d8
+sourceHash: ff26bb3064db0ea53bee2a8279fc5986f6ec7963144df412eaeabd4bb441a1cb
 guideCovers: ["给牌目标·巧对","使用时机·巧对","给牌目标·推诚"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·巧对","使用时机·巧对","给牌目标·推�
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`763e53bd32fe`
+- 本文件源哈希：`ff26bb3064db`
 - 同族其他技能组（技能组不同，不合并）：[黄权（huangquan）](../generals/huangquan.md)
 
 - 体力/性别/势力：3 / male / shu
@@ -32,14 +32,14 @@ guideCovers: ["给牌目标·巧对","使用时机·巧对","给牌目标·推�
 
 - 谋黄权（huangquan_mou） · `huangquan_mou_qiaodui`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：每回合限一次，当你使用牌指定其他角色为目标/成为其他角色使用牌的目标后，你可以交给一名其他角色至多两张牌，令此牌额外结算一次/无效。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/wutugu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-wutugu.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wutugu-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-wutugu.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 推诚（huangquan_mou_tuicheng）
 
 - 谋黄权（huangquan_mou） · `huangquan_mou_tuicheng`（锁定技（locked）；弃牌阶段（on_discard））
   - 权威描述：锁定技，当你交给其他角色牌后，该角色选择一项：1.交给你等量张牌（不能为你本回合交给其的牌）；2.令你摸等量张牌。
-  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wutugu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-locked-ai.ts`×2、`checks/engine/_checks-wutugu.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wutugu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-locked-ai.ts`×2、`checks/engine/_checks-wutugu.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

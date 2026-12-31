@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f5b5d14d790d8300e7d66f0f121548203c3f5ba7768dbc92254287a0332ca1f4",
+  "sourceHash": "b3d707c4516525ec830f7df4ffa25e631dd7a7999daf8aaa2fec141d16c52daf",
   "group": {
     "id": "zhugeguo_zu",
     "name": "族诸葛果",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "dbdb956de9fb3dfe28d6e61bc52df46cfd91fdf347a3f2972d10807279e1692d",
+      "sourceHash": "d997b36bfffcb92f42109096d3a1aa39083c4fa0d56ea07b3357791a0b961d29",
       "general": {
         "id": "zhugeguo_zu",
         "name": "族诸葛果",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 4,
             "checkRefs": 13,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
                 "count": 2
@@ -286,13 +290,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 4,
             "checkRefs": 13,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
                 "count": 2

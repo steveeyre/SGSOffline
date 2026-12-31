@@ -722,6 +722,39 @@
     border-color: var(--gold-100) !important;
     transform: translateY(-1px);
 }
+/* 自动锁定的唯一目标（如只有一名合法目标）：只展示、不可点掉 */
+.ask-target-chip.locked {
+    cursor: default;
+}
+.ask-target-chip.locked:hover {
+    transform: none;
+    background: rgba(201, 162, 83, 0.2) !important;
+    border-color: rgba(242, 204, 112, 0.55) !important;
+}
+/* 取消整次选牌的小 ×：与 chip 同处操作条末尾，始终 flex:none 不被文案挤压 */
+.ask-band-cancel {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(242, 204, 112, 0.45);
+    background: rgba(16, 13, 10, 0.5);
+    color: var(--paper-150);
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--t1), border-color var(--t1), color var(--t1);
+}
+.ask-band-cancel:hover {
+    background: rgba(201, 162, 83, 0.32);
+    border-color: var(--gold-100);
+    color: var(--paper-50);
+}
 
 /* ── 技能按钮类别融合：装备主动 / 限定 / 觉醒 + 转换技阴阳开关 ── */
 /* 装备主动技能不再染青色描边：与普通技能按钮同用纸金配色，避免按钮边缘出现突兀绿边 */
@@ -802,9 +835,15 @@
 .skill-kind-passive { cursor: default; }
 
 /* ── 手牌分级：可用 / 不可用 / 可转化 ── */
+/* 不可用牌要一眼看得出（闪 / 无懈可击在没有响应时）：比「可用」的亮边更灰、更暗，但仍保留牌面可读；
+   悬停时恢复正常亮度，方便确认牌名后再决定（不用点选） */
 .playing-card.card-visual-unusable {
-    filter: grayscale(0.15) brightness(0.98);
-    opacity: 0.92;
+    filter: grayscale(0.55) brightness(0.8) saturate(0.75);
+    opacity: 0.78;
+}
+.playing-card.card-visual-unusable:hover {
+    filter: none;
+    opacity: 1;
 }
 /* 火攻弃牌：只有与展示牌同花色可弃，异花色必须明显置灰（与普通“暂不可用”的轻压暗区分） */
 .hand-cards.suit-locked .playing-card.card-visual-unusable:not(.selected) {
@@ -848,7 +887,7 @@
     background: linear-gradient(180deg, var(--sky-200), var(--sky-400));
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
-.hand-chip.card-visual-unusable { opacity: 0.92; filter: grayscale(0.1); }
+.hand-chip.card-visual-unusable { opacity: 0.78; filter: grayscale(0.55) brightness(0.82); }
 .hand-cards.suit-locked .hand-chip.card-visual-unusable:not(.selected) {
     opacity: 0.48;
     filter: grayscale(0.92) brightness(0.7);
@@ -1291,10 +1330,11 @@ html[data-fx="1"] .play-feed-item {
     100% { outline-color: rgba(255, 218, 120, 0); outline-offset: 7px; }
 }
 
-/* 目标序号角标贴到右上缘，避开左上座位角标（帅/锋/阵营） */
+/* 目标序号角标贴到右上缘，避开左上座位角标（帅/锋/阵营）；
+   上缘收在卡内：座位行常常紧贴窗口上沿，-7px 溢出会被顶到屏幕边 */
 .target-order-badge {
-    top: -7px;
-    right: -7px;
+    top: 1px;
+    right: -6px;
     left: auto;
     min-width: 22px;
     height: 22px;

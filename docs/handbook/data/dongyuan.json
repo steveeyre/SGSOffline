@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "98e7c67cfecb0f167d84bd26708cf56f49eb80146bfd16aa083fd42187bc1759",
+  "sourceHash": "e98f29c90f77138dcd2c27582d252ab40f15399f8de9d22eaa80a776f9a82034",
   "group": {
     "id": "dongyuan",
     "name": "董予安",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "facf98202efcd89173b6ba633e35121f59b7427964c371a5c2c652d31d3259a9",
+      "sourceHash": "975a5dc869fc75d95b59b0e543f40754fd859d28f7dfb0f2e75a52656da02b5e",
       "general": {
         "id": "dongyuan",
         "name": "董予安",
@@ -175,7 +175,7 @@
       "generalRefs": {
         "implRefs": 16,
         "aiRefs": 0,
-        "checkRefs": 15,
+        "checkRefs": 25,
         "implFiles": [
           {
             "file": "src/engine/game-actions/dongyuan-skills.ts",
@@ -214,7 +214,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-78.ts",
-            "count": 1
+            "count": 11
           },
           {
             "file": "checks/engine/_checks-new-four-20261225.ts",

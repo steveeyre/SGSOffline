@@ -997,8 +997,7 @@ export function triggerKuduDraw(state: GameState, ending: GeneralInstance): void
 /**
  * 迂志①：每轮开始时，展示一张手牌，标记之并摸 X 张牌（X 为此牌牌名字数）。
  *
- * 简化点：引擎在大回合边界（startNewRound）统一结算“每轮开始/结束”，
- * 展示哪张手牌由引擎自动选（取牌名字数最大者），依据见根 CHANGELOG.md 的「generals.ts 调整记录」。
+ * 展示哪张手牌由玩家自己选（`askPickCard('zhonghui_zu_yuzhi_reveal')`，AI 由 ai-respond-skill-pick 分支挑牌名字数最大者）。
  */
 export function triggerYuzhiRoundStart(state: GameState): void {
     for (const general of state.generals) {

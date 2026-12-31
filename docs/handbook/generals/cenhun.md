@@ -3,7 +3,7 @@ schema: 3
 id: cenhun
 name: 岑昏
 status: auto-draft
-sourceHash: a5ee53227de38090777a6f5efea0fec3b56448bc8be29b2bf39d03439689bb61
+sourceHash: a7cc5d867ec3532f2c29b87e18c050f8a51e46de0c0ddc145281dc03e8fbebb2
 guideCovers: ["发动时机·极奢","补牌分配·极奢","卖血安全线·链祸"]
 ---
 
@@ -14,10 +14,10 @@ guideCovers: ["发动时机·极奢","补牌分配·极奢","卖血安全线·�
 - 技能组：岑昏（cenhun）
 - 定位：直伤 / 属性传导
 - 合并形态数：1
-- 审校优先级：9（无检查引用：链祸）
+- 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`a5ee53227de3`
+- 本文件源哈希：`a7cc5d867ec3`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["发动时机·极奢","补牌分配·极奢","卖血安全线·�
 
 - 岑昏（cenhun） · `cenhun_lianhuo`（锁定技（locked）；受到伤害后（on_damage_received））
   - 权威描述：锁定技，当你受到火焰伤害时，若你处于“连环状态”且是传导伤害的起点，此伤害+1。
-  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/cenhun-skills.ts`×1、`src/engine/general-meta.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/cenhun-skills.ts`×1、`src/engine/general-meta.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-offense-88.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

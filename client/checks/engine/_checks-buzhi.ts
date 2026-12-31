@@ -202,8 +202,12 @@ console.log('[陆郁生：润微 / 藏心]')
         card('cy2', BasicCardName.ATTACK, CardSuit.SPADE, 4),
         card('cy3', BasicCardName.PEACH, CardSuit.HEART, 6),
     ]
+    const hpBeforeLy = ly2.hp
     dealDamage(s2, s2.generals[0], ly2, 1)
-    check('藏心：红桃牌防止此伤害', ly2.hp === hpBefore, ly2.hp)
+    const cxPend2 = findPending(s2, 'luyusheng_cangxin')
+    check('藏心：红桃牌防伤改为人工选牌窗口', !!cxPend2 && ly2.hp === hpBeforeLy, s2.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    if (cxPend2) handleRespond(s2, ly2.playerId, { action: 'confirm', cardIds: ['cy1'] } as any)
+    check('藏心：弃置红桃牌防止此伤害', ly2.hp === hpBeforeLy, ly2.hp)
     // 牌堆底无红桃 → 正常受伤
     s2.deck = [
         card('cz1', BasicCardName.ATTACK, CardSuit.SPADE, 3),
@@ -212,7 +216,10 @@ console.log('[陆郁生：润微 / 藏心]')
     ]
     const hpBefore2 = ly2.hp
     dealDamage(s2, s2.generals[0], ly2, 1)
-    check('藏心：无红桃则不防伤', ly2.hp === hpBefore2 - 1, ly2.hp)
+    const cxPend3 = findPending(s2, 'luyusheng_cangxin')
+    check('藏心：无红桃时也展示并由玩家选择（可弃 0 张）', !!cxPend3, s2.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    if (cxPend3) handleRespond(s2, ly2.playerId, { action: 'confirm', cardIds: [] } as any)
+    check('藏心：无红桃则不防伤，伤害按原参数续跑', ly2.hp === hpBefore2 - 1, ly2.hp)
 }
 
 finishChecks('步骘 / 族吴班 / 陆郁生检查')

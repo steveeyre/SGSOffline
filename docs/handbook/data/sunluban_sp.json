@@ -1,0 +1,507 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "3bfd64a6110a799f7ef1a0ae6871cadc4eace021efd1a623306bb81bd9e31d67",
+  "group": {
+    "id": "sunluban_sp",
+    "name": "SP孙鲁班",
+    "family": "孙鲁班",
+    "primaryId": "sunluban_sp",
+    "memberIds": [
+      "sunluban_sp"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "96378f9001e2e003f9f0ddef199d92deeb2ba2318f007ecf8a1766bec52718fd",
+      "general": {
+        "id": "sunluban_sp",
+        "name": "SP孙鲁班",
+        "maxHp": 3,
+        "gender": "female",
+        "kingdom": "wu",
+        "variantPrefix": "SP",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "控制",
+        "sub": "减少手牌",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "sunluban_sp_dangfa",
+          "name": "党伐",
+          "description": "每个回合限一次，任一阶段结束时，你可弃置任意名手牌数之和为X的角色的所有牌。回合结束时，本回合未受过伤且因此技能弃牌的角色摸两倍于其弃牌数张牌（X为存活角色数）。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/sunluban-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sunluban_sp_changxiu",
+          "name": "长袖",
+          "description": "限定技，出牌阶段，你可固定所有角色的X。",
+          "type": "limited",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 5,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/sunluban-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 16,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sunluban-sp.ts",
+            "count": 15
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunluban_sp_dangfa-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "党伐",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunluban_sp_dangfa-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "党伐",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunluban_sp_dangfa-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "党伐",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunluban_sp_changxiu-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "长袖",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunluban_sp_changxiu-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "长袖",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "sunluban_sp_changxiu-limited",
+          "category": "次数",
+          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+          "skill": "长袖",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 11,
+      "reviewReasons": [
+        "变体（SP）"
+      ],
+      "reviewQuestions": [
+        "定位：按「控制 / 减少手牌」归类是否符合你的操作口径？",
+        "变体：未找到同名基武将；确认把「孙鲁班」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "sunluban_sp_dangfa",
+      "name": "党伐",
+      "variants": [
+        {
+          "id": "sunluban_sp_dangfa",
+          "name": "党伐",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "每个回合限一次，任一阶段结束时，你可弃置任意名手牌数之和为X的角色的所有牌。回合结束时，本回合未受过伤且因此技能弃牌的角色摸两倍于其弃牌数张牌（X为存活角色数）。"
+          ],
+          "owners": [
+            {
+              "id": "sunluban_sp",
+              "name": "SP孙鲁班"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 4,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 3,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-state.ts",
+                "count": 3
+              },
+              {
+                "file": "src/engine/game-actions/sunluban-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "sunluban_sp_changxiu",
+      "name": "长袖",
+      "variants": [
+        {
+          "id": "sunluban_sp_changxiu",
+          "name": "长袖",
+          "type": "limited",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "限定技，出牌阶段，你可固定所有角色的X。"
+          ],
+          "owners": [
+            {
+              "id": "sunluban_sp",
+              "name": "SP孙鲁班"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 5,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/sunluban-sp-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP孙鲁班"
+      ]
+    },
+    {
+      "id": "sunluban_sp_dangfa-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "党伐",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP孙鲁班"
+      ]
+    },
+    {
+      "id": "sunluban_sp_dangfa-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "党伐",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP孙鲁班"
+      ]
+    },
+    {
+      "id": "sunluban_sp_dangfa-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "党伐",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP孙鲁班"
+      ]
+    },
+    {
+      "id": "sunluban_sp_changxiu-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "长袖",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP孙鲁班"
+      ]
+    },
+    {
+      "id": "sunluban_sp_changxiu-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "长袖",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP孙鲁班"
+      ]
+    },
+    {
+      "id": "sunluban_sp_changxiu-limited",
+      "category": "次数",
+      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
+      "skill": "长袖",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "SP孙鲁班"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "代价取舍",
+      "skill": "党伐",
+      "text": "「党伐」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "使用时机",
+      "skill": "长袖",
+      "text": "「长袖」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "发动时机",
+      "skill": "长袖",
+      "text": "「长袖」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「党伐」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+    "「长袖」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+    "「长袖」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
+  ],
+  "commonTopicIds": [
+    "control-disrupt",
+    "hand-management",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "sunluban_jie",
+      "name": "界孙鲁班",
+      "memberIds": [
+        "sunluban_jie"
+      ]
+    },
+    {
+      "id": "sunluban_sp",
+      "name": "SP孙鲁班",
+      "memberIds": [
+        "sunluban_sp"
+      ]
+    }
+  ],
+  "reviewScore": 11,
+  "reviewReasons": [
+    "变体（SP）"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

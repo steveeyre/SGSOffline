@@ -3,7 +3,7 @@ schema: 3
 id: fuqian
 name: 傅佥
 status: auto-draft
-sourceHash: 3d3c84e8d36aacff1d532de3995bd17c7f993474f86e3d155f726e1b791aba73
+sourceHash: 6c97ac5c1552fcc20907f5b2f87a7d5b447c448087eb7485b1d22af713d77f3e
 ---
 
 # 傅佥（fuqian）
@@ -16,7 +16,7 @@ sourceHash: 3d3c84e8d36aacff1d532de3995bd17c7f993474f86e3d155f726e1b791aba73
 - 审校优先级：8（长文本技能：绝勇）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`3d3c84e8d36a`
+- 本文件源哈希：`6c97ac5c1552`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
@@ -35,7 +35,7 @@ sourceHash: 3d3c84e8d36aacff1d532de3995bd17c7f993474f86e3d155f726e1b791aba73
 
 - 傅佥（fuqian） · `fuqian_pojiang`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以交给一名其他角色一张牌并摸三张牌，然后你移去所有“绝”并失去1点体力（你以此法获得的牌本回合不计入你的手牌上限）。
-  - 引用：实现 1 处（`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 绝勇（fuqian_jueyong）

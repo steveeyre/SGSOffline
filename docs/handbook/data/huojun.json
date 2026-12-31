@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0961edc3bd71a5d9926d77345949a77754e4d26b17035ac3347ddd97b5a5eec3",
+  "sourceHash": "234cece732bb2518f2e36da57c729547ce0a6383dd5cd064c957687b3850665f",
   "group": {
     "id": "huojun",
     "name": "霍峻",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6fb1f45d2ebe2bc34f3932edf5a48632273523dce51df757338d0a1a1f7ab7c3",
+      "sourceHash": "fca4500d1a14df745dd43555afc1457027339f9b94ec525ae93c03da10ee6564",
       "general": {
         "id": "huojun",
         "name": "霍峻",
@@ -48,7 +48,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
+            "aiRefs": 8,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
@@ -58,6 +58,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 7
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -118,8 +122,8 @@
       ],
       "generalRefs": {
         "implRefs": 32,
-        "aiRefs": 0,
-        "checkRefs": 23,
+        "aiRefs": 2,
+        "checkRefs": 27,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
@@ -142,7 +146,12 @@
             "count": 1
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 2
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
@@ -159,6 +168,10 @@
           {
             "file": "checks/engine/_checks-brawl-hand.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
@@ -249,7 +262,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
+            "aiRefs": 8,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
@@ -259,6 +272,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 7
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1

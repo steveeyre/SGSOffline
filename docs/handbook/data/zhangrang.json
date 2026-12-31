@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "490592cb6dfd26409451a79486641fdd960a98388685310eb279a2f2b7d0b5ff",
+  "sourceHash": "4ecadf86a9ab90307f5d97749a86d38c735206254b69b903a95cec64ffc67104",
   "group": {
     "id": "zhangrang",
     "name": "张让",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3e450ebd03dcee44e8f92cea9062336853ddb64cfabcb22b9c94b84119892400",
+      "sourceHash": "ec6bcb1c6e2663cb6b6280e6c137a7c58a039ea5abbd88e64a5f4ef1f532100b",
       "general": {
         "id": "zhangrang",
         "name": "张让",
@@ -89,12 +89,16 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 63,
+        "implRefs": 64,
         "aiRefs": 4,
-        "checkRefs": 13,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/ai-respond/skill-activate-confirm.ts",
             "count": 1
           },
           {
@@ -136,10 +140,6 @@
           {
             "file": "src/engine/turn-advance.ts",
             "count": 1
-          },
-          {
-            "file": "src/engine/turn-finish.ts",
-            "count": 1
           }
         ],
         "aiFiles": [
@@ -164,6 +164,10 @@
           {
             "file": "checks/engine/_checks-ai-strategy-p.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-brawl-reference-96.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: chengyu_sp
 name: SP程昱
 status: auto-draft
-sourceHash: 97fc8b3a67522ce11ae4758047b21babd3d74622b7ca737c6c835f2e7a7d9310
+sourceHash: 8382e6de1ba670572ebed16e29d91c5b784062dc9394cdb43b9b9544fc278f36
 guideCovers: ["卖血安全线·贲育","补牌分配·贲育"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·贲育","补牌分配·贲育"]
 - 审校优先级：9（变体（SP）；长文本技能：贲育）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`97fc8b3a6752`
+- 本文件源哈希：`8382e6de1ba6`
 - 同族其他技能组（技能组不同，不合并）：[程昱（chengyu）](../generals/chengyu.md)
 
 - 体力/性别/势力：3 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["卖血安全线·贲育","补牌分配·贲育"]
 
 - SP程昱（chengyu_sp） · `chengyu_sp_shefu`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以扣置一张牌为“伏兵”，其他角色于你的回合外使用手牌时，你可以移去一张颜色和类别均与之相同的“伏兵”，令之无效。
-  - 引用：实现 10 处（`src/engine/game-actions/shefu.ts`×8、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-shefu.ts`×3）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/shefu.ts`×8、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-shefu.ts`×3、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 贲育（chengyu_sp_benyu）

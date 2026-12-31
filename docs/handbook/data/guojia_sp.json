@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "eb95c0e31af6212701ad4b799c86f5952823c93df34ae027393e9aab73b9e77d",
+  "sourceHash": "1ee4cceec85665e17c99a9fde133ea71051a0c28a83a8ab0190bf89826455c8d",
   "group": {
     "id": "guojia_sp",
     "name": "SP郭嘉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7ace0ca7b53a693f41162846c8694a74693b6f08428b151e87c79ff7fe46a21d",
+      "sourceHash": "3c7359b46e09a44b7589d81d2f3ce9e5c370b2ccac7b8216c597158c1c62210c",
       "general": {
         "id": "guojia_sp",
         "name": "SP郭嘉",
@@ -131,7 +131,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 11,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -151,6 +151,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-90.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-guojia-sp.ts",

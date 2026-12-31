@@ -44,6 +44,8 @@ console.log('[可选：诱敌 / 诫训 点不发动后的副作用检查]')
     st.generals[1].hand = []
     st.generals[2].hand = []
     st.generals[4].hand = [card('op39-jx-t4', BasicCardName.DODGE, CardSuit.CLUB, 6)]
+    // 诫训只在「场上♦牌数 > 0」（仅数装备区/判定区）时挂出询问：给目标判定区放一张♦牌满足前置
+    st.generals[4].judgeZone = [card('op39-jx-dz', TrickCardName.OVERINDULGENCE, CardSuit.DIAMOND, 6, CardCategory.TRICK)]
     st.generals[5].hand = []
     st.deck = Array.from({ length: 12 }, (_, i) => card('op39-jxd' + i, BasicCardName.PEACH, CardSuit.CLUB, 6))
     jx.jiexunUses = 1

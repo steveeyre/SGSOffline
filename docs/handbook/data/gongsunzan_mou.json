@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fa4da5c1d927d4b768effdcaceb12bacea51e3b2e02a97473f3ad47d0577896e",
+  "sourceHash": "07cc3104a75d2d39fa3c2684660f7d912a5c63bbdbdd494ef111e6b4a5fb7f94",
   "group": {
     "id": "gongsunzan_mou",
     "name": "谋公孙瓒",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d40efd70437dc24f76b47863cf88ac8d41bcc339278a071fb70ec39e9356f0b2",
+      "sourceHash": "2243c7abc78e59a19df7c7891fae72337e9166ae8df0a0693fd2c1b633ef3ed3",
       "general": {
         "id": "gongsunzan_mou",
         "name": "谋公孙瓒",
@@ -80,13 +80,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 4,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/gongsunzan-mou-skills.ts",
                 "count": 1
@@ -296,13 +300,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 4,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/gongsunzan-mou-skills.ts",
                 "count": 1

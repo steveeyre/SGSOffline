@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d05f53fdcaa913c7ac7c82fd8582294eb78c82b0d65a7f19495b977af6adee2a",
+  "sourceHash": "705346e3647ac5331e4a24f254531fa4e289d9a39a07b658d4fc855528c2e7e8",
   "group": {
     "id": "weizi",
     "name": "卫兹",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d49f03f01b78b3d354b4197448039b8b8c838a5d31fe2eff300c54024c340d9b",
+      "sourceHash": "3b5ad33066211c2e5cb44e946c73fd8c871b9863f89e38669e3604d2255e7e09",
       "general": {
         "id": "weizi",
         "name": "卫兹",
@@ -95,11 +95,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -108,6 +108,10 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               }
             ],
@@ -131,6 +135,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 1
               }
@@ -141,7 +149,7 @@
       "generalRefs": {
         "implRefs": 24,
         "aiRefs": 2,
-        "checkRefs": 16,
+        "checkRefs": 17,
         "implFiles": [
           {
             "file": "src/engine/game-actions/damage-triggers.ts",
@@ -209,6 +217,10 @@
           },
           {
             "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-skills-3.ts",
             "count": 1
           },
           {
@@ -383,11 +395,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -396,6 +408,10 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               }
             ],
@@ -417,6 +433,10 @@
               {
                 "file": "checks/engine/_checks-weizi.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",

@@ -452,7 +452,8 @@ export function GeneralMarkTokens({ general, tip, showStates = true }: {
 
 export function GeneralPanel({
     general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', identityLabel, showEquip = true,
-    isCandidate = false, isUnreachable = false, targetOrder, ping = false, onRightClick, thinking = false,
+    isCandidate = false, isUnreachable = false, isUntargetable = false, targetOrder, ping = false, onRightClick, thinking = false,
+    activePhaseLabel,
     onTooltipEnter, onTooltipMove, onTooltipLeave, onEquipTooltip, onTextTooltip,
 }: {
     general: GeneralClientView
@@ -460,6 +461,8 @@ export function GeneralPanel({
     isActive: boolean
     /** AI 深度搜索 / 较长时间没有新动静：把「行动中」改写成「思考中」 */
     thinking?: boolean
+    /** 当前阶段名（出牌阶段 / 弃牌阶段…）：行动者徽标照三国杀 OL 写成具体阶段，缺省仍写「行动中」 */
+    activePhaseLabel?: string
     isTarget: boolean
     isDragAllowed?: boolean
     onSelect?: (i: number) => void
@@ -484,6 +487,8 @@ export function GeneralPanel({
     isCandidate?: boolean
     /** 手里正选着距离受限的牌（杀 / 顺手牵羊 / 兵粮寸断）却够不到这张卡：整张半透明 */
     isUnreachable?: boolean
+    /** 已选中的牌正在选目标，这张卡不在合法目标里：去饱和压暗（与 isCandidate 互补） */
+    isUntargetable?: boolean
     /** 已选目标顺序（1 起）：多目标选择时按点选次序标号，再次点击 / 右键可取消 */
     targetOrder?: number
     /** 最近行动面板点选定位时的短促脉冲高亮 */
@@ -512,7 +517,7 @@ export function GeneralPanel({
     return (
         <div
             data-general-index={index}
-            className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isCandidate ? 'targetable' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${isUnreachable ? 'unreachable' : ''} ${fx ? `fx-${fx}` : ''} ${ping ? 'seat-ping' : ''}`}
+            className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isCandidate ? 'targetable' : ''} ${isUntargetable ? 'untargetable' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${isUnreachable ? 'unreachable' : ''} ${fx ? `fx-${fx}` : ''} ${ping ? 'seat-ping' : ''}`}
             onClick={() => onSelect?.(index)}
             onContextMenu={(e) => {
                 if (!onRightClick) return
@@ -523,7 +528,12 @@ export function GeneralPanel({
             onMouseMove={onTooltipMove}
             onMouseLeave={onTooltipLeave}
         >
-                        {/* 手牌摞挂在卡左外侧（绝对定位，不参与行内布局，不改变座位间距） */}
+                        {/* 已选目标序号：与操作条里的 chip 序号一一对应。
+                            单目标同样显示「1」，让「已选上」在卡片上也有落点（金框之外的第二重反馈） */}
+            {targetOrder != null && (
+                <span className="target-order-badge" aria-label={`第 ${targetOrder} 个目标`}>{targetOrder}</span>
+            )}
+            {/* 手牌摞挂在卡左外侧（绝对定位，不参与行内布局，不改变座位间距） */}
             <HandPeek cards={peekCards} revealedIds={revealedIds}
                 count={general.handCount ?? peekCards.length} />
             <div className="general-card-img">
@@ -589,8 +599,9 @@ export function GeneralPanel({
                     当前行动者写「行动中」（所有模式都标）；「已行动」只有统率三军有行动单元概念，别的模式不挂；
                     AI 长时间没有新动作（深度搜索）时，「行动中」原地改写成「思考中」 */}
                 {general.alive && isActive && (
-                    <div className={`general-active-badge${thinking ? ' thinking' : ''}`} {...tip(thinking ? '对方正在搜索最佳行动' : '当前行动者')}>
-                        {thinking ? '思考中' : '行动中'}
+                    <div className={`general-active-badge${thinking ? ' thinking' : ''}`}
+                        {...tip(thinking ? '对方正在搜索最佳行动' : `当前行动者${activePhaseLabel ? ` · ${activePhaseLabel}` : ''}`)}>
+                        {thinking ? '思考中' : (activePhaseLabel ?? '行动中')}
                     </div>
                 )}
                 {general.alive && isActive && (

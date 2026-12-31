@@ -16,6 +16,7 @@ import { detachCardFromHandOrEquip, discardCardsOf, hasSkill, indexOfGeneral } f
 import { askSkill, dealDamage, drawForGeneral } from './damage';
 import { registerDamageInterceptHook } from './damage-hook-registry';
 import { askPickCard } from './skill-primitives'
+import { resolveSkillX } from './skill-x'
 
 const JUTU = 'liuzhang_mou_jutu'
 const JUTU_PICK = 'liuzhang_mou_jutu_pick'
@@ -148,7 +149,7 @@ const runRenshan: SkillHandler = (state, general, data) => {
         general.renshanTurn = state.turnSerial
         general.renshanCount = 0
     }
-    const limit = Math.max(1, general.hp)
+    const limit = resolveSkillX(state, general, RENSHAN, 'x', Math.max(1, general.hp))
     if ((general.renshanCount ?? 0) >= limit) {
         return { error: `本回合【仁善】已发动 ${limit} 次（X 为你的体力值）` }
     }

@@ -3,7 +3,7 @@ schema: 3
 id: lukai
 name: 陆凯
 status: auto-draft
-sourceHash: 094ace3d86d3ede81d94bcf11c5f70a3d3e045646de095a51573615ff4054879
+sourceHash: 3bfb1b42ca0d8398fd77621661dec6b6dd27a11c1b592c916e69d56796547a35
 guideCovers: ["使用时机·玄注","转化优先级·玄注"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·玄注","转化优先级·玄注"]
 - 审校优先级：11（长文本技能：玄注；无检查引用：謇谔）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`094ace3d86d3`
+- 本文件源哈希：`3bfb1b42ca0d`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["使用时机·玄注","转化优先级·玄注"]
 
 - 陆凯（lukai） · `lukai_xuanzhu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：转换技，每回合限一次，你可以将一张牌置于你的武将牌上。若如此做，阳：你视为使用任意一张基本牌；阴：你视为使用任意一张仅指定唯一目标的普通锦囊牌。若此次被置于武将牌上的牌不为装备牌，则你弃置一张牌，否则你移去所有“玄注”牌，摸等量的牌。
-  - 引用：实现 17 处（`src/engine/ai-respond/dodge-or-aoe.ts`×3、`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/game-actions/respond-confirm.ts`×2 等 11 个文件）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-4.ts`×8、`checks/engine/_checks-brawl-offense-21.ts`×2、`checks/engine/_legal-check.ts`×2 等 4 个文件）；登记：是
+  - 引用：实现 19 处（`src/engine/ai-respond/dodge-or-aoe.ts`×3、`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/activation-preselect.ts`×2 等 12 个文件）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-4.ts`×8、`checks/engine/_checks-brawl-offense-21.ts`×2、`checks/engine/_legal-check.ts`×2 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ### 謇谔（lukai_jiane）

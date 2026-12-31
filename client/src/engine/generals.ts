@@ -1293,7 +1293,7 @@ export const GENERALS: GeneralDefinition[] = [
 
 
     // ══════════════════════════════════════════
-    // 乱斗版（534 个）
+    // 乱斗版（536 个）
     // ══════════════════════════════════════════
 
     // ── 特殊（5 个）──
@@ -2810,6 +2810,45 @@ export const GENERALS: GeneralDefinition[] = [
                 id: 'zhongyao_sp_huihao', name: '挥毫',
                 description: '锁定技，发动“佐定”后，若你本局使用过所有基本牌和仅存在黑色实体的普通锦囊牌，重置“活墨”。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
+            },
+        ],
+    },
+
+    {
+        id: 'sima_hui', name: '司马徽', maxHp: 3, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'sima_hui_jiancai', name: '荐才',
+                description: '游戏开始时，你令一名角色获得技能“火计”（一回合限2次），然后令一名角色获得“连环”（一回合限2次）',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_GAME_START,
+            },
+            {
+                id: 'sima_hui_yinshi', name: '隐士',
+                description: '①当一名角色受到属性伤害时，若其处于连环状态且是此次伤害传导的起点，你可观看牌堆顶的X张牌并分配给任意角色（X为横置的角色数量）；②锁定技，当你受到属性伤害或锦囊牌造成的伤害时，若你未拥有技能“火计”和“连环”，你防止此伤害',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_DAMAGE_RECEIVED,
+            },
+        ],
+        grantedSkills: [
+            {
+                id: 'wolong_huoji', name: '火计',
+                description: '出牌阶段，你可以将一张红色手牌当【火攻】使用。一回合限2次。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'pangtong_lianhuan', name: '连环',
+                description: '出牌阶段，你可以将一张手牌当【铁索连环】使用或重铸。一回合限2次。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+        ],
+    },
+
+    {
+        id: 'tang_zhou', name: '唐周', maxHp: 4, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'tangzhou_xieji', name: '泄机',
+                description: '锁定技，每回合结束后，你依次执行前两个可完全执行项：1.明置你和一名其他角色所有手牌；2.弃置所有【闪】；3.获得或弃置一张明置的【杀】并对其所有者造成1点伤害；4.执行一个额外回合。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_TURN_END,
             },
         ],
     },
@@ -4387,6 +4426,22 @@ export const GENERALS: GeneralDefinition[] = [
         ],
     },
 
+    {
+        id: 'pang_yu', name: '庞淯', maxHp: 3, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'pangyu_fujian', name: '伏剑',
+                description: '出牌阶段，你可以将最后一张手牌当作【无中生有】使用。你于出牌阶段使用普通锦囊牌不能被响应。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'pangyu_ganyi', name: '感义',
+                description: '锁定技，所有角色摸牌阶段改为摸一张牌，然后上家与下家各摸一张牌',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_DRAW_CARDS,
+            },
+        ],
+    },
+
     // ── 牌差/少弃牌（5 个）──
 
     {
@@ -5004,7 +5059,7 @@ export const GENERALS: GeneralDefinition[] = [
         ],
     },
 
-    // ── 牌差/阶段牌差（2 个）──
+    // ── 牌差/阶段牌差（3 个）──
 
     {
         id: 'guohuai_sp', name: 'SP郭淮', maxHp: 4, gender: 'male', kingdom: 'wei',
@@ -5029,6 +5084,22 @@ export const GENERALS: GeneralDefinition[] = [
                 id: 'guozhao_shan_zunwei', name: '尊位',
                 description: '出牌阶段限一次，你可以选择一名其他角色并选择一项，然后移除该项：1.将手牌数摸至与该角色相同（最多摸五张）；2.将其装备牌移至你的装备区直到你装备区的牌不少于其；3.将体力回复至与该角色相同。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+        ],
+    },
+
+    {
+        id: 'niufu', name: '牛辅', maxHp: 6, startingHp: 4, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'niufu_xiaoxi', name: '宵袭',
+                description: '锁定技，出牌阶段开始时，你减1或2点体力上限（至多减至1），选择一名你攻击范围内的其他角色，获得其X张牌或视为对其使用X张【杀】（X为你本次减少的上限数）。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_ACTION_START,
+            },
+            {
+                id: 'niufu_xiong_rao', name: '熊扰',
+                description: '限定技，准备阶段，你可以令所有其他角色本回合所有技能失效（锁定技、限定技除外），然后你将体力上限增至6点，并摸增加上限数张牌。',
+                type: SkillType.LIMITED, trigger: SkillTrigger.ON_TURN_START,
             },
         ],
     },
@@ -6402,12 +6473,28 @@ export const GENERALS: GeneralDefinition[] = [
         id: 'huangzu', name: '黄祖', maxHp: 4, gender: 'male', kingdom: 'qun',
         skills: [
             {
-                id: 'huangzu_chizhang', name: '鸱张',
+                id: 'huangzu_jinggong', name: '精弓',
+                description: '你可以将装备牌当无距离限制的【杀】使用。此【杀】造成的伤害改为X（X为你计算与该角色的距离且至多为3）。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'huangzu_xiaojun', name: '骁隽',
+                description: '你使用牌指定唯一目标后，你可以弃置其一半数量的手牌（向下取整）。若其中有与你指定其为目标的牌花色相同的牌，你弃置一半数量的手牌（向下取整）。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+        ],
+    },
+
+    {
+        id: 'huangzu_shi', name: '势黄祖', maxHp: 4, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'huangzu_shi_chizhang', name: '鸱张',
                 description: '你使用伤害类卡牌无距离限制。当你使用手牌中除闪电外的伤害类卡牌指定目标后，你可以弃置若干张手牌，令其他角色不能使用或者打出与你以此法弃置牌颜色相同的牌响应此牌。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
-                id: 'huangzu_duanyang', name: '断鞅',
+                id: 'huangzu_shi_duanyang', name: '断鞅',
                 description: '每回合限一次，当你不因使用失去手牌后，你可以将其中随机一张【杀】置于武将牌上，并于本阶段结束时使用之（无次数限制）；当你以此法使用【杀】造成伤害后，你可以重铸受伤角色区域里的至多两张牌，然后你摸四张牌。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
@@ -6602,7 +6689,7 @@ export const GENERALS: GeneralDefinition[] = [
         id: 'zhoucang_jie', name: '界周仓', maxHp: 4, gender: 'male', kingdom: 'shu',
         skills: [{
             id: 'zhoucang_jie_zhongyong', name: '忠勇',
-            description: '当你使用【杀】后，你可以将此【杀】以及目标角色使用的【闪】交给一名其他角色，若其获得的牌中有红色，则其可以对你攻击范围内的角色使用一张【杀】。若其获得的牌中有黑色，其摸一张牌。',
+            description: '当你使用的【杀】或红色伤害牌结算完成后，你可将此牌和抵消此牌的牌，交给一名角色（需本回合未因此获得牌）。若交给的牌颜色相同，其可使用一张无距离限制且伤害+1的【杀】。',
             type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
         }],
     },
@@ -7833,7 +7920,7 @@ export const GENERALS: GeneralDefinition[] = [
         ],
     },
 
-    // ── 控制/减少手牌（32 个）──
+    // ── 控制/减少手牌（33 个）──
 
     {
         id: 'cangci', name: '仓慈', maxHp: 3, gender: 'male', kingdom: 'wei',
@@ -8371,6 +8458,21 @@ export const GENERALS: GeneralDefinition[] = [
         ],
     },
 
+    {
+        id: 'sunluban_sp', name: 'SP孙鲁班', maxHp: 3, gender: 'female', kingdom: 'wu',
+        skills: [
+            {
+                id: 'sunluban_sp_dangfa', name: '党伐',
+                description: '每个回合限一次，任一阶段结束时，你可弃置任意名手牌数之和为X的角色的所有牌。回合结束时，本回合未受过伤且因此技能弃牌的角色摸两倍于其弃牌数张牌（X为存活角色数）。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_END,
+            },
+            {
+                id: 'sunluban_sp_changxiu', name: '长袖',
+                description: '限定技，出牌阶段，你可固定所有角色的X。',
+                type: SkillType.LIMITED, trigger: SkillTrigger.ACTIVE,
+            },
+        ],
+    },
     // ── 控制/控制判定（4 个）──
 
     {
@@ -9020,6 +9122,17 @@ export const GENERALS: GeneralDefinition[] = [
                 id: 'zhouyu_mou_guqu', name: '顾曲',
                 description: '锁定技，你的回合内：被展示过的手牌称为“阙”；手牌中有“阙”的其他角色只能使用“阙”；当有“阙”被使用后，你摸两张牌。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
+            },
+        ],
+    },
+
+    {
+        id: 'xiahou_shang', name: '夏侯尚', maxHp: 4, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'xiahoushang_wenfeng', name: '问锋',
+                description: '出牌阶段限一次，你可令任意名其他角色各猜测你的手牌中是否有【杀】。然后你展示手牌，若你的手牌中：有【杀】，当你于此阶段内使用【杀】选择目标后，你令所有选择“否”的角色也成为此【杀】的目标；没有【杀】，你弃置所有选择“是”的角色的各一张牌。你摸 X 张牌（X 为猜错的角色数）',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
         ],
     },
@@ -10708,7 +10821,7 @@ export const BALANCE_EXT_POOL_IDS: string[] = [
 ]
 
 /**
- * 乱斗版武将名单（556 名），按 `general-archetypes.ts` 的主分类 / 子流派分组，组内按 id 排序
+ * 乱斗版武将名单（559 名），按 `general-archetypes.ts` 的主分类 / 子流派分组，组内按 id 排序
  */
 export const BRAWL_POOL_IDS: string[] = [
     // 特殊（5 名）
@@ -10724,11 +10837,11 @@ export const BRAWL_POOL_IDS: string[] = [
     'kuailiangkuaiyue', 'liuhong', 'liwan', 'luxun_jie', 'luzhi', 'ruanyu', 'sunshangxiang_sp', 'sunziliufang',
     'tianfeng_shi', 'wangcan', 'wanghun_zu', 'weizi', 'xiahoudun_jing', 'xiahoushi', 'xizhicai_mou', 'xunyu_zu',
     'xushi', 'xushu', 'xuxin', 'yangfeng', 'yangwan', 'zhangchangpu', 'zhongyao', 'zhoufei_jie',
-    // 辅助 · 特殊辅助（32 名）
+    // 辅助 · 特殊辅助（33 名）
     'caosong', 'changxi', 'chengong_jie', 'diaochan_sp', 'feishi', 'guanning', 'guanping_jie', 'huanjie',
     'huanjie_shi', 'huban', 'hulie', 'liaohua', 'lisu', 'liulanzhi', 'liushan_jie', 'liuyao',
     'liuyong', 'lusu_mou', 'lusu_sp', 'majun', 'mazhong', 'pangdegong', 'panjun', 'ruanji',
-    'wangchang_zu', 'xiangchong', 'yangzhong_zu', 'yuanshu_mou', 'zaozhi', 'zhangyi_sp', 'zhaoyan', 'zhongyao_sp',
+    'sima_hui', 'tang_zhou', 'wangchang_zu', 'xiangchong', 'yangzhong_zu', 'yuanshu_mou', 'zaozhi', 'zhangyi_sp', 'zhaoyan', 'zhongyao_sp',
     // 辅助 · 进攻辅助（10 名）
     'caomao_sp', 'dongyun_xing', 'duanwei', 'hanfu', 'laiyinger', 'lusu_shen', 'wanniangongzhu', 'wuyi',
     'yangzhi', 'yuejiu',
@@ -10736,12 +10849,12 @@ export const BRAWL_POOL_IDS: string[] = [
     'caochong_shu',
     // 辅助 · 控制（1 名）
     'yangxiu',
-    // 牌差 · 多摸牌（83 名）
+    // 牌差 · 多摸牌（84 名）
     'bulianshi_jie', 'caoren', 'caoxian', 'chengui', 'chenshi', 'chenzhi', 'duyu', 'feiyi',
     'guohuai_jie', 'guotu_jie', 'handang_jie', 'heqi_shi', 'huangyueying_jie', 'huangyueying_mou', 'jianggan_mou', 'jiping',
     'jushou_jie', 'lidian_jie', 'lifeng', 'liuba', 'liubian', 'liubiao', 'liujinliupei', 'liuzan',
     'lukang_zu', 'luoxian', 'luoxian_sp', 'luyusheng_zu', 'lvfan', 'lvmeng_mou', 'lvmeng_sp', 'mengda',
-    'menghuo', 'pangtong_sp', 'pengyang', 'qinlang', 'qinlang_sp', 'shamoke', 'shu_zhangliang', 'sundeng_jie',
+    'menghuo', 'pang_yu', 'pangtong_sp', 'pengyang', 'qinlang', 'qinlang_sp', 'shamoke', 'shu_zhangliang', 'sundeng_jie',
     'sunjian_jie', 'sunquan_shen', 'sunquan_zhi', 'sunyi', 'wangchen_zu', 'wangjun', 'wangling', 'wangping',
     'wangrong', 'wuban_zu', 'wuxian_zu', 'wuyan', 'xiahouhui', 'xiahoujie', 'xizheng', 'xuelingyun',
     'xuelingyun_sp', 'xunshu_zu', 'xunshuang_zu', 'xunxu', 'xunyou_zu', 'xuwen', 'yanghu', 'yangxiu_zu',
@@ -10767,8 +10880,8 @@ export const BRAWL_POOL_IDS: string[] = [
     'simayi_shan',
     // 牌差 · 装备牌差（1 名）
     'lukang_shan',
-    // 牌差 · 阶段牌差（2 名）
-    'guohuai_sp', 'guozhao_shan',
+    // 牌差 · 阶段牌差（3 名）
+    'guohuai_sp', 'guozhao_shan', 'niufu',
     // 菜刀 · 加伤（12 名）
     'caoxiu_jie', 'caoying', 'gongsunzan_mou', 'guanyu_jie', 'guanyu_mou', 'lingju', 'lukang', 'taishici_sp',
     'wangling_zu', 'weiyan_shi', 'xuchu_jie', 'zhangliao_xing',
@@ -10783,7 +10896,7 @@ export const BRAWL_POOL_IDS: string[] = [
     'zhangmancheng', 'zhangren', 'zhangxiu_mou', 'zhangyi', 'zhaoyan_sp', 'zhaoyun', 'zhaoyun_mou', 'zhaoyun_shi',
     'zhugeshan', 'zhuji', 'zuti',
     // 菜刀 · 强中（21 名）
-    'chengji', 'dianwei_mou', 'fuwan_jie', 'gongsunzan_sp', 'huangzhong_jie', 'huangzhong_xing', 'huangzu', 'huoyi',
+    'chengji', 'dianwei_mou', 'fuwan_jie', 'gongsunzan_sp', 'huangzhong_jie', 'huangzhong_xing', 'huangzu', 'huangzu_shi', 'huoyi',
     'lukai', 'lvbu_jie', 'lvbu_mou', 'lvbu_shen', 'machao_mou', 'machao_shan', 'madai', 'pangde_jie',
     'sunjian_shan', 'xusheng', 'zhangxingcai', 'zhoucang_jie', 'zhujun_shan',
     // 菜刀 · 连杀（1 名）
@@ -10808,19 +10921,19 @@ export const BRAWL_POOL_IDS: string[] = [
     'shenpei', 'sunluban_jie', 'sunluyu', 'sunluyu_sp', 'tianfeng', 'yujin_sp', 'zhangbao',
     // 控制 · 限制摸牌（2 名）
     'hanhaoshihuan', 'xuhuang_jie',
-    // 控制 · 减少手牌（33 名）
+    // 控制 · 减少手牌（34 名）
     'cangci', 'caoshuang', 'caoshuang_mou', 'dingfeng_xing', 'dongzhao', 'duyu_sp', 'ganning_sp', 'gongsunyuan_jie',
     'guanlu', 'guanqiujian', 'haozhao', 'jiangwei_jie', 'lidian_ji', 'liuqi', 'liuqi_sp', 'lutan_zu',
-    'sunliang_jie', 'sunxiu_jie', 'wangyun_zu', 'xunchen_zu', 'yangqiu', 'yujin_jie', 'zhangbu', 'zhanghuyuechen',
+    'sunliang_jie', 'sunluban_sp', 'sunxiu_jie', 'wangyun_zu', 'xunchen_zu', 'yangqiu', 'yujin_jie', 'zhangbu', 'zhanghuyuechen',
     'zhangliao_jie', 'zhangliao_mou', 'zhangliao_shan', 'zhangliao_shen', 'zhangrang_xing', 'zhenghun', 'zhuran_jie', 'zhuran_mou',
     'zhuzhi_sp',
     // 控制 · 控制判定（5 名）
     'simayi_jing', 'weiguan', 'yangci_zu', 'zhugejin_jie', 'zhugeliang_jie',
-    // 控制 · 影响手牌（33 名）
+    // 控制 · 影响手牌（34 名）
     'caoren_sp', 'chengong_sp', 'dongyuan', 'fuhuanghou_sp', 'ganning_shen', 'gaoding', 'guojia_sp', 'heyan',
     'jianggan', 'jianggan_sp', 'jiangqin', 'jianyong', 'luxun_sp', 'luzhi_lu', 'lvboshe', 'masu_mou',
     'pangtong_mou', 'quhuang', 'simayi_sp', 'simazhao', 'sunshangxiang_xing', 'wangbi', 'wanglun_zu', 'wangyuanji',
-    'weifeng', 'wukuang', 'xinxianying', 'xuhuang_sp', 'xumu', 'xuyou', 'zhangjiao_zhi', 'zhongyan_zu',
+    'weifeng', 'wukuang', 'xiahou_shang', 'xinxianying', 'xuhuang_sp', 'xumu', 'xuyou', 'zhangjiao_zhi', 'zhongyan_zu',
     'zhouyu_mou',
     // 控制 · 控制距离（3 名）
     'liufeng_jie', 'wenpin_jing', 'zhanghe_jie',

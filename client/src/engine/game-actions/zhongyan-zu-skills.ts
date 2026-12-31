@@ -716,12 +716,13 @@ function bixinAllowedAt(general: GeneralInstance, phase: 'prep' | 'end' | 'actio
     const stage = general.zhangzhi_bixin_stage ?? 0
     if (stage === 0) return phase === 'prep' || phase === 'end'
     if (stage === 1) return isSelfTurn && (phase === 'prep' || phase === 'end')
-    if (stage === 2) return isSelfTurn && phase === 'prep'
+    // 第 2 次修改删去「准备阶段或」⇒ 只剩「结束阶段」；第 3 次删去「结束阶段，」⇒ 无时机，落在自己的出牌阶段
+    if (stage === 2) return isSelfTurn && phase === 'end'
     return isSelfTurn && phase === 'action'
 }
 
 /** 笔心：把已选好的类别与手牌转成一张基本牌使用 */
-function useBixinCards(state: GameState, general: GeneralInstance, basic: string, phase?: string): void {
+function useBixinCards(state: GameState, general: GeneralInstance, basic: Card['name'], phase?: string): void {
     const ids = general.zhangzhi_bixin_cardIds ?? []
     const cards: Card[] = []
     for (const id of ids) {
@@ -769,7 +770,8 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: string
         suit: cards[0].suit,
         value: cards[0].value,
         category: CardCategory.BASIC,
-        name: BasicCardName.ATTACK,
+        // 火【杀】/雷【杀】沿用所选基本牌名与伤害属性
+        name: basic,
         virtual: true,
     }
     if (virtualCardRegistry.size > 600) virtualCardRegistry.clear()
@@ -784,7 +786,7 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: string
             candidateIndices: cands, zhangzhi_bixin_cardIds: vc.id, zhangzhi_bixin_phase: phase,
         },
     })
-    addLog(state, `【${name}】【笔心】将${cards.length}张牌当【杀】使用`)
+    addLog(state, `【${name}】【笔心】将${cards.length}张牌当${basic === BasicCardName.FIRE_SLASH ? '火' : basic === BasicCardName.THUNDER_SLASH ? '雷' : ''}【杀】使用`)
 }
 
 /** 笔心：结算完成，进入洗墨 */
@@ -832,9 +834,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BIXIN, ((state, gener
     }
     general.zhangzhi_bixin_cardIds = pool.map(c => c.id)
     general.zhangzhi_bixin_category = entry.action
-    // 可用的转化目标：杀 / 桃 / 酒（闪不能主动使用）
+    // 可用的转化目标：普通【杀】/火【杀】/雷【杀】/【桃】/【酒】（【闪】不能主动使用）
     const options = [
         { action: 'slash', label: '当【杀】使用' },
+        { action: 'fire_slash', label: '当火【杀】使用' },
+        { action: 'thunder_slash', label: '当雷【杀】使用' },
         { action: 'peach', label: '当【桃】使用' },
         { action: 'wine', label: '当【酒】使用' },
     ]
@@ -856,8 +860,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${BIXIN}_basic`, ((s
     state.pendingResponseQueue.shift()
     const action = data.action as string | undefined
     const basic = action === 'slash' ? BasicCardName.ATTACK
-        : action === 'peach' ? BasicCardName.PEACH
-            : action === 'wine' ? BasicCardName.WINE : undefined
+        : action === 'fire_slash' ? BasicCardName.FIRE_SLASH
+            : action === 'thunder_slash' ? BasicCardName.THUNDER_SLASH
+                : action === 'peach' ? BasicCardName.PEACH
+                    : action === 'wine' ? BasicCardName.WINE : undefined
     if (!basic) {
         const cards = general.zhangzhi_bixin_cardIds ?? []
         general.zhangzhi_bixin_cardIds = undefined

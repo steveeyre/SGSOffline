@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b0e1f8e369d7f704cf4540911ed394233398e2317c2ff2477c6c271029b33786",
+  "sourceHash": "d202a8715733ad25dbe5f62b97f0eb13a22a329114d8b6ab007d2039065161e3",
   "group": {
     "id": "dingfeng_xing",
     "name": "星丁奉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "28d710b18cc1bb533b850e880e7de4be8d87cc4892b071e7006ed8d00ba0ba8d",
+      "sourceHash": "189f7a4f0876e43fc685cca63f69e13a63bb579c42d7e251006f9134f2825feb",
       "general": {
         "id": "dingfeng_xing",
         "name": "星丁奉",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -58,6 +58,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               }
             ],
@@ -71,6 +75,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-21.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-zhugeliang-sp.ts",
@@ -243,11 +251,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -256,6 +264,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               }
             ],
@@ -269,6 +281,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-21.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-zhugeliang-sp.ts",

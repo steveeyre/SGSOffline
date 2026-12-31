@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1ddca053c9215be39d39a59af42659626b87c0d4759deb1f49355766a8e04a2b",
+  "sourceHash": "40e87f6755354d58b8a3671a39f972b1ce325ca3e3a8c603c52f2a27a272205a",
   "group": {
     "id": "zhangzhi",
     "name": "张芝",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "88866b8633313d1be83ead780067b3752510e6eb6b1db22fedb4daaf0aa60e0d",
+      "sourceHash": "a3a6e0d376f1045fcc778f54a3a58d6213c68ffa27bd8e4abec8d2a9030bf5f5",
       "general": {
         "id": "zhangzhi",
         "name": "张芝",
@@ -127,7 +127,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 1,
-        "checkRefs": 8,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -159,7 +159,7 @@
           },
           {
             "file": "checks/engine/_checks-zhongyan-zu.ts",
-            "count": 6
+            "count": 7
           }
         ]
       },

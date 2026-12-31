@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0b1c8129d26c46dca3753b29353c4fc3c5a859f3e004fca1ec2289a03ed91cf5",
+  "sourceHash": "5455dad586e21508f48ee67182bff21e3eb70965b09f936a4b854b2c7dabad1f",
   "group": {
     "id": "zhenji_shan",
     "name": "闪甄姬",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "60d1cea90613e42068bf0ecf0897ae85769dae15cbb1454708d541d520859466",
+      "sourceHash": "cf7db6bf74210f26c5029a2607891ab9d971965f62a0e76ea3fe163d3b44d61a",
       "general": {
         "id": "zhenji_shan",
         "name": "闪甄姬",
@@ -89,13 +89,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 4,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhenji-shan-skills.ts",
                 "count": 1
@@ -319,13 +323,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 4,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhenji-shan-skills.ts",
                 "count": 1

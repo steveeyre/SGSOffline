@@ -3,7 +3,7 @@ schema: 3
 id: dengai_shan
 name: 闪邓艾
 status: auto-draft
-sourceHash: bd26c6c59c03a03eb8a7082e02957a4375fced64802b367067629cd5f01dab87
+sourceHash: f184ac7942a29634985d34c4603ccaacc2dd141929538116a5a625ab1a4c97b9
 ---
 
 # 闪邓艾（dengai_shan）
@@ -16,7 +16,7 @@ sourceHash: bd26c6c59c03a03eb8a7082e02957a4375fced64802b367067629cd5f01dab87
 - 审校优先级：14（变体（闪）；长文本技能：辟奇；无检查引用：骤临）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`bd26c6c59c03`
+- 本文件源哈希：`f184ac7942a2`
 - 同族其他技能组（技能组不同，不合并）：[界邓艾（dengai）](../generals/dengai.md)、[SP邓艾（dengai_sp）](../generals/dengai_sp.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -37,7 +37,7 @@ sourceHash: bd26c6c59c03a03eb8a7082e02957a4375fced64802b367067629cd5f01dab87
 
 - 闪邓艾（dengai_shan） · `dengai_shan_piqi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限两次，你可以视为对一名其他角色使用【顺手牵羊】（两次目标不能为同一名）。此牌结算过程中目标及其相邻角色可令【闪】视为【无懈可击】直到本回合结束，然后你再视为对其及一名如此做的角色使用【杀】。
-  - 引用：实现 3 处（`src/engine/game-actions/dengai-shan-skills.ts`×1、`src/engine/game-actions/respond-batch.ts`×1、`src/engine/game-actions/respond-confirm.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-shan18.ts`×4）；登记：否
+  - 引用：实现 5 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/dengai-shan-skills.ts`×1、`src/engine/game-actions/respond-batch.ts`×1 等 4 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-shan18.ts`×4）；登记：否
 - 文本一致性：一致
 
 ### 骤临（dengai_shan_zhoushuo）

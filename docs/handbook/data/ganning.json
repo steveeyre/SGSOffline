@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d415044a024fc02eedf10f7985df2780c40ac8875f7f6fd004af4a8a2435dfa6",
+  "sourceHash": "318d4284608bb1b697f238dc32e2259d5549324bd7b9ea5d46ceedec709b1cb9",
   "group": {
     "id": "ganning",
     "name": "甘宁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "de71748d459f14b098cc9cd37ec94b00994e9eb91b5d8095a39bd80d472b0ef9",
+      "sourceHash": "f1ded086ebcbac05d4609489cfd38f0872de0c5db1df4f4e47cb34057a43d60a",
       "general": {
         "id": "ganning",
         "name": "甘宁",
@@ -99,7 +99,7 @@
       "generalRefs": {
         "implRefs": 13,
         "aiRefs": 4,
-        "checkRefs": 33,
+        "checkRefs": 35,
         "implFiles": [
           {
             "file": "src/engine/game-actions/ganning-jie-skills.ts",
@@ -171,7 +171,7 @@
           },
           {
             "file": "checks/engine/_checks-zhouyu-jie.ts",
-            "count": 3
+            "count": 5
           },
           {
             "file": "checks/engine/_skill-confirm-policy.ts",

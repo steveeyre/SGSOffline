@@ -3,7 +3,7 @@ schema: 3
 id: yangci_zu
 name: 族杨赐
 status: auto-draft
-sourceHash: 7c48544778aa736e68393e5d1fa0e3817888fc88ed0bbdaa7846b328525a095f
+sourceHash: 46dd49531a6d1695b1aa39685b7a360f4335034702c4671a8e3e5f8d47640073
 guideCovers: ["判定与控顶·切议","补牌分配·切议","给牌目标·谏直","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["判定与控顶·切议","补牌分配·切议","给牌目标·�
 - 审校优先级：17（变体（族）；长文本技能：谏直）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`7c48544778aa`
+- 本文件源哈希：`46dd49531a6d`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -45,7 +45,7 @@ guideCovers: ["判定与控顶·切议","补牌分配·切议","给牌目标·�
 
 - 族杨赐（yangci_zu） · `yangci_zu_quhuo`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你每回合第一次不因使用、打出或弃置而失去手牌中的【酒】或装备牌后，你可以令一名同族角色回复 1 点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/responses/support.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-phase.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/responses/support.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-phase.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

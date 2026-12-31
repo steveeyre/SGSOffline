@@ -48,7 +48,7 @@ export function initBuzhiSkills(d: Partial<BuzhiSkillDeps>): void {
         return amount
     })
     // 藏心②：红桃牌伤害拦截
-    registerDamageInterceptHook(({ state, target }) => maybeCangxinPrevent(state, target))
+    registerDamageInterceptHook(({ state, attacker, target, amount, damageCardId, resumeOpts }) => maybeCangxinPrevent(state, target, attacker, amount, damageCardId, resumeOpts as any))
 }
 
 /** 装备区是否有牌（用于定叛目标筛选） */
@@ -442,19 +442,64 @@ export function cangxinDrawCount(state: GameState, general: GeneralInstance): nu
     return hearts.length
 }
 
-/** 藏心②：受到伤害时展示牌堆底三张并弃置其中任意张红桃；弃置了红桃则防止此伤害 */
-export function maybeCangxinPrevent(state: GameState, target: GeneralInstance): boolean {
+/** 藏心②：受到伤害时展示牌堆底三张，由玩家任选其中任意张弃置；包含♥牌则防止此伤害。
+ *  不在钩子里代选：推 SKILL_PICK_CARD 窗口（minCount 0），选完再决定防止或续跑原伤害。 */
+export function maybeCangxinPrevent(
+    state: GameState,
+    target: GeneralInstance,
+    attacker?: GeneralInstance | null,
+    amount = 1,
+    damageCardId?: string,
+    resumeOpts?: Record<string, unknown>,
+): boolean {
     if (!hasSkill(target, 'luyusheng_cangxin')) return false
+    if ((resumeOpts as any)?.__cangxinSkip) return false
     if (state.deck.length === 0) return false
+    if (state.pendingResponseQueue.some(p => p.context?.skillId === 'luyusheng_cangxin')) return true
     const bottom = state.deck.slice(-3)
-    const hearts = bottom.filter(c => c.suit === CardSuit.HEART)
     addLog(state, `【${getGeneralName(target)}】【藏心】展示牌堆底${bottom.length}张牌：${bottom.map(c => cardFullName(c)).join('、') || '（无）'}`)
-    if (hearts.length === 0) return false
-    // 弃一张红桃即可满足「包含红桃则防止此伤害」，不必把底三张里的红桃全弃掉
-    const chosen = hearts[0]
-    const idx = state.deck.findIndex(c => c.id === chosen.id)
-    if (idx >= 0) state.deck.splice(idx, 1)
-    state.discard.push(chosen)
-    addLog(state, `【${getGeneralName(target)}】【藏心】弃置${cardFullName(chosen)}，防止此伤害`)
+    askPickCard(state, target, 'luyusheng_cangxin', '藏心',
+        '选择弃置牌堆底展示牌中的任意张牌（包含♥牌则防止此伤害）', {
+            count: bottom.length, minCount: 0, mode: 'discard',
+            candidateCardIds: bottom.map(c => c.id),
+            immediate: true,
+            extra: {
+                luyusheng_cangxin_attackerIndex: attacker ? indexOfGeneral(state, attacker) : -1,
+                luyusheng_cangxin_amount: amount,
+                luyusheng_cangxin_cardId: damageCardId,
+                luyusheng_cangxin_opts: resumeOpts ?? {},
+            },
+        })
     return true
 }
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'luyusheng_cangxin', ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, 'luyusheng_cangxin') as any
+    state.pendingResponseQueue.shift()
+    if (!general.alive) return
+    const bottomIds = new Set(state.deck.slice(-3).map(c => c.id))
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    const picked: Card[] = []
+    for (const id of ids) {
+        if (!bottomIds.has(id)) continue
+        const i = state.deck.findIndex(c => c.id === id)
+        if (i < 0) continue
+        const [c] = state.deck.splice(i, 1)
+        state.discard.push(c)
+        picked.push(c)
+    }
+    if (picked.length > 0) {
+        addLog(state, `【${getGeneralName(general)}】【藏心】弃置${picked.map(c => cardFullName(c)).join('、')}`)
+    }
+    if (picked.some(c => c.suit === CardSuit.HEART)) {
+        addLog(state, `【${getGeneralName(general)}】【藏心】弃置牌中包含♥牌，防止此伤害`)
+        return
+    }
+    // 未弃置红桃（含放弃弃牌）：按原参数续跑这次伤害，并跳过藏心防止再次询问
+    const attackerIdx = Number(ctx.luyusheng_cangxin_attackerIndex ?? -1)
+    const attacker = attackerIdx >= 0 ? state.generals[attackerIdx] ?? null : null
+    const amount = Math.max(1, Number(ctx.luyusheng_cangxin_amount ?? 1) || 1)
+    const cardId = ctx.luyusheng_cangxin_cardId as string | undefined
+    const opts = { ...((ctx.luyusheng_cangxin_opts as Record<string, unknown> | undefined) ?? {}), __cangxinSkip: true }
+    dealDamage(state, attacker, general, amount, cardId, opts as any)
+}) as ResponseHandler)

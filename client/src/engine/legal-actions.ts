@@ -184,6 +184,8 @@ export function zhichiImmuneNow(state: GameState, index: number): boolean {
 function targetAllowed(state: GameState, active: GeneralInstance, card: Card, index: number): boolean {
     const target = state.generals[index]
     if (!target?.alive) return false
+    // 灭虢（闪周瑜）：额外回合内不能对指定角色使用牌
+    if (active.zhouyuShanMieguoForbidden?.includes(index)) return false
     if (card.category === CardCategory.TRICK && isBlackCard(card) && hasWeimu(target)) return false
     // 空城（诸葛亮）等「指定目标」层面的技能守卫：各技能包登记在 legal-target-hooks 的 `target` stage
     if (!runLegalTargetGuards('target', state, active, card, index)) return false
@@ -447,7 +449,7 @@ function cardUseInfoCore(
         // 天义（界太史慈）：拼点赢后本回合使用【杀】无距离限制
         const tianyiNoRange = active.slashNoRangeTurn === true
         // 鸱张（黄祖）：使用伤害类卡牌无距离限制（【杀】候选层与结算层同口径）
-        const chizhangNoRange = hasSkill(active, 'huangzu_chizhang')
+        const chizhangNoRange = hasSkill(active, 'huangzu_shi_chizhang')
         const hanfuNoRange = active.hanfuJieyingActiveTurn !== undefined
             && active.hanfuJieyingActiveTurn === state.turnSerial
         const zhaxiangFreeNoRange = huanggaiZhaxiangFreeCard(state, active)

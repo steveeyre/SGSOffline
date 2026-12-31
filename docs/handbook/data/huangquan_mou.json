@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "763e53bd32feb61e95222288716221bd435625922ee2867a0cbe409570f3d6d8",
+  "sourceHash": "ff26bb3064db0ea53bee2a8279fc5986f6ec7963144df412eaeabd4bb441a1cb",
   "group": {
     "id": "huangquan_mou",
     "name": "谋黄权",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "586be20a06b2e7c9be935a7a45185e57e70a0c5a07cac865e74082f638092d2c",
+      "sourceHash": "8e91a9be5b52e7c56e7e494b71c5f076b9e07fc24f4e12c1338142ad187eaad7",
       "general": {
         "id": "huangquan_mou",
         "name": "谋黄权",
@@ -45,15 +45,19 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -63,11 +67,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-wutugu.ts",
                 "count": 1
@@ -93,7 +105,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -122,7 +134,7 @@
               },
               {
                 "file": "checks/engine/_checks-wutugu.ts",
-                "count": 1
+                "count": 2
               }
             ]
           }
@@ -131,7 +143,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 1,
-        "checkRefs": 6,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -159,7 +171,7 @@
           },
           {
             "file": "checks/engine/_checks-wutugu.ts",
-            "count": 4
+            "count": 7
           }
         ]
       },
@@ -251,15 +263,19 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -269,11 +285,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-wutugu.ts",
                 "count": 1
@@ -311,7 +335,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -340,7 +364,7 @@
               },
               {
                 "file": "checks/engine/_checks-wutugu.ts",
-                "count": 1
+                "count": 2
               }
             ]
           }

@@ -3,7 +3,7 @@ schema: 3
 id: peixiu
 name: 裴秀
 status: auto-draft
-sourceHash: a391f3c7a3da0776a274d83b6a67ce9b7c8f094691709015e489b560920e3dbb
+sourceHash: 01cd9d10a39fef75697e4d8ca706cfe5bfce70d1e5855afedae7aba648b53d73
 guideCovers: ["补牌分配·行图","发动时机·爵制","代价取舍·爵制"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·行图","发动时机·爵制","代价取舍·爵�
 - 审校优先级：11（无检查引用：行图）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`a391f3c7a3da`
+- 本文件源哈希：`01cd9d10a39f`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["补牌分配·行图","发动时机·爵制","代价取舍·爵�
 
 - 裴秀（peixiu） · `peixiu_juezhi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以弃置至少两张牌，然后随机获得牌堆中一张点数为X的牌（X为你弃置的牌的点数之和除以13的余数，若余数为0，则X为13）。
-  - 引用：实现 5 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/game-actions/responses/slash.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-peixiu-juezhi.ts`×6、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-brawl-offense-8.ts`×1 等 4 个文件）；登记：是
+  - 引用：实现 7 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/responses/slash.ts`×1 等 4 个文件）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-peixiu-juezhi.ts`×6、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-brawl-offense-8.ts`×1 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

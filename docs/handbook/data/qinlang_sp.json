@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0cf1a473f9e2579d05bf75acbb0765264003c09339120dbf30ae7ad8bf66fccd",
+  "sourceHash": "154ceaf51514e80ba50e242db3db5f0878c558f27c8452df601db6a4156199a8",
   "group": {
     "id": "qinlang_sp",
     "name": "SP秦朗",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "54eb72edbe9f0accc0ead706ffadd5894747d348e7dbd74fa5e1afd7c66ef609",
+      "sourceHash": "8a02558945eb0c0b647043e3480368c40f55870b86e543c545c039f70c31a305",
       "general": {
         "id": "qinlang_sp",
         "name": "SP秦朗",
@@ -45,16 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/wangyun-zu-skills.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
                 "count": 1
@@ -294,16 +302,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/wangyun-zu-skills.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -313,6 +325,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
                 "count": 1

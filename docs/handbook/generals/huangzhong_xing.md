@@ -3,7 +3,7 @@ schema: 3
 id: huangzhong_xing
 name: 星黄忠
 status: auto-draft
-sourceHash: cb5ec1eba2ae9aea2dfdf5ed1d2f75fd8b3602ae2e75d2dbfb3aa6e409e11156
+sourceHash: f1053f4e1ea968dde22ddaa7eb888fce52a3fe458f9876092a58c7920cc2eb45
 ---
 
 # 星黄忠（huangzhong_xing）
@@ -16,7 +16,7 @@ sourceHash: cb5ec1eba2ae9aea2dfdf5ed1d2f75fd8b3602ae2e75d2dbfb3aa6e409e11156
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`cb5ec1eba2ae`
+- 本文件源哈希：`f1053f4e1ea9`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
@@ -49,7 +49,7 @@ sourceHash: cb5ec1eba2ae9aea2dfdf5ed1d2f75fd8b3602ae2e75d2dbfb3aa6e409e11156
 
 - 星黄忠（huangzhong_xing） · `huangzhong_xing_qishe`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：①你可以将一张装备牌当作【酒】使用；②你的手牌上限和攻击范围+X（X为你装备区内的牌数）。
-  - 引用：实现 3 处（`src/engine/game-state.ts`×2、`src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/game-state.ts`×4、`src/engine/game-actions/skill-x-builtins.ts`×1、`src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-sunluban-sp.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

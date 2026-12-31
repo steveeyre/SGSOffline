@@ -3,7 +3,7 @@ schema: 3
 id: simalang
 name: 司马朗
 status: auto-draft
-sourceHash: 07e1fa4a91813744c6f9ffcd6c6479532712bf06a9c7df8f6b1f05f6205f4942
+sourceHash: b812408882c193a592298fa17f5839e21a1499198a92739ee6c6e939d133062c
 guideCovers: ["卖血安全线·去疾","发动时机·去疾"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·去疾","发动时机·去疾"]
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`07e1fa4a9181`
+- 本文件源哈希：`b812408882c1`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -42,7 +42,7 @@ guideCovers: ["卖血安全线·去疾","发动时机·去疾"]
 
 - 司马朗（simalang） · `simalang_quji`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置两张牌，若包含黑色牌，你失去 1 点体力，然后令至多 X 名角色各回复 1 点体力（X 为你当前的体力值）。
-  - 引用：实现 1 处（`src/engine/game-actions/simalang-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/simalang-skills.ts`×1、`src/engine/game-actions/skill-x-builtins.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

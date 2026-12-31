@@ -3,7 +3,7 @@ schema: 3
 id: focus-fire
 title: 集火
 status: auto-draft
-sourceHash: 5391239d6fa2d4379c148e00f65db27301314b424a1eaa1a4af6161fa1cd7cd2
+sourceHash: 544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86
 ---
 
 # 通用操作逻辑：集火
@@ -124,6 +124,7 @@ sourceHash: 5391239d6fa2d4379c148e00f65db27301314b424a1eaa1a4af6161fa1cd7cd2
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 - [界华雄（huaxiong_jie）](../generals/huaxiong_jie.md)
@@ -205,6 +206,7 @@ sourceHash: 5391239d6fa2d4379c148e00f65db27301314b424a1eaa1a4af6161fa1cd7cd2
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [糜芳（mifang）](../generals/mifang.md)
+- [牛辅（niufu）](../generals/niufu.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
@@ -240,6 +242,7 @@ sourceHash: 5391239d6fa2d4379c148e00f65db27301314b424a1eaa1a4af6161fa1cd7cd2
 - [蹋顿（tadun）](../generals/tadun.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
+- [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
@@ -273,6 +276,7 @@ sourceHash: 5391239d6fa2d4379c148e00f65db27301314b424a1eaa1a4af6161fa1cd7cd2
 - [吴匡（wukuang）](../generals/wukuang.md)
 - [兀突骨（wutugu）](../generals/wutugu.md)
 - [吴懿（wuyi）](../generals/wuyi.md)
+- [夏侯尚（xiahou_shang）](../generals/xiahou_shang.md)
 - [夏侯霸（xiahouba）](../generals/xiahouba.md)
 - [夏侯徽（xiahouhui）](../generals/xiahouhui.md)
 - [夏侯荣（xiahourong）](../generals/xiahourong.md)

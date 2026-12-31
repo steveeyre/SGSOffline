@@ -3,7 +3,7 @@ schema: 3
 id: yuejin
 name: 乐进 / 界乐进
 status: auto-draft
-sourceHash: 0574b35bda9409a953807956d647b390dc464a3fd1901bf862b06f09d3066ada
+sourceHash: 01dd471e386701738aa9eae26b6d63e140ba4361ff2537f823c8a365736f2d39
 guideCovers: ["形态差异","卖血安全线·骁果","代价取舍·骁果"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·骁果","代价取舍·骁果"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`0574b35bda94`
+- 本文件源哈希：`01dd471e3867`
 
 ### 成员一览
 
@@ -42,10 +42,10 @@ guideCovers: ["形态差异","卖血安全线·骁果","代价取舍·骁果"]
 
 - 界乐进（yuejin_jie） · `yuejin_jie_xiaoguo`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：①其他角色的开始阶段，你可以弃置一张牌，令该角色选择一项：1.弃置一张装备牌；2.受到你对其造成的1点伤害。②一名角色的结束阶段，若本回合有装备牌进入弃牌堆，你摸一张牌。
-  - 引用：实现 13 处（`src/engine/turn-end-phase.ts`×5、`src/engine/turn-start-phase.ts`×2、`src/engine/activation-preselect.ts`×1 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-core.ts`×1 等 6 个文件）；登记：否
+  - 引用：实现 13 处（`src/engine/turn-end-phase.ts`×5、`src/engine/turn-start-phase.ts`×2、`src/engine/activation-preselect.ts`×1 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-ai-strategy-ag.ts`×3、`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_variant-text-data.ts`×2 等 7 个文件）；登记：否
 - 乐进（yuejin） · `yuejin_xiaoguo`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：其他角色的结束阶段，你可以弃置一张手牌，令该角色选择一项：1.弃置一张装备牌且你摸一张牌；2.受到1点伤害。
-  - 引用：实现 10 处（`src/engine/turn-end-phase.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-engine-rules.ts`×1 等 6 个文件）；登记：否
+  - 引用：实现 10 处（`src/engine/turn-end-phase.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-ai-strategy-ag.ts`×3、`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_checks-core.ts`×1 等 7 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ## 攻略整理（多来源整合）

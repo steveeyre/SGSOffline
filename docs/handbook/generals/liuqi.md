@@ -3,7 +3,7 @@ schema: 3
 id: liuqi
 name: 刘琦
 status: auto-draft
-sourceHash: 03c24041d9bf47271c7ece6fcc2c1128e1db461beb92e5bbb2565b76b7126f54
+sourceHash: cb69cd3d85e2dda8637f892394bd1ace62543a4a3745252b318f6b48149e3fff
 guideCovers: ["给牌目标·问计","补牌分配·屯江"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·问计","补牌分配·屯江"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`03c24041d9bf`
+- 本文件源哈希：`cb69cd3d85e2`
 - 同族其他技能组（技能组不同，不合并）：[SP刘琦（liuqi_sp）](../generals/liuqi_sp.md)
 
 - 体力/性别/势力：3 / male / qun
@@ -39,7 +39,7 @@ guideCovers: ["给牌目标·问计","补牌分配·屯江"]
 
 - 刘琦（liuqi） · `liuqi_tunjiang`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，若你本回合未造成过伤害，你可以摸X张牌（X为全场势力数）。
-  - 引用：实现 2 处（`src/engine/game-actions/liuqi-skills.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-liuqi.ts`×3）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/liuqi-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-x-builtins.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-liuqi.ts`×3、`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

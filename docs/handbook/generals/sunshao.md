@@ -3,7 +3,7 @@ schema: 3
 id: sunshao
 name: 孙邵
 status: auto-draft
-sourceHash: 9e0943e5c8fdfa3ef6a99c0c962cf226a5fd06b8be40a144b71d6d780bb7ae55
+sourceHash: ce22b7c7dc81b737e859c36a555ec3e6d8dd08e31ba92c3039b7c3581e7a00fd
 guideCovers: ["代价取舍·弼政","补牌分配·弼政"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·弼政","补牌分配·弼政"]
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：3 条操作逻辑
-- 本文件源哈希：`9e0943e5c8fd`
+- 本文件源哈希：`ce22b7c7dc81`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
@@ -36,7 +36,7 @@ guideCovers: ["代价取舍·弼政","补牌分配·弼政"]
 
 - 孙邵（sunshao） · `sunshao_bizheng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名角色获得弃牌堆中的两张普通锦囊牌或装备牌
-  - 引用：实现 9 处（`src/engine/game-actions/skill-resolve.ts`×4、`src/engine/game-actions/skill-asks.ts`×2、`src/engine/activation-preselect.ts`×1 等 5 个文件）；AI 7 处（`src/engine/local-ai-play.ts`×5、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-3.ts`×4）；登记：是
+  - 引用：实现 10 处（`src/engine/game-actions/skill-resolve.ts`×4、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-asks.ts`×2 等 5 个文件）；AI 7 处（`src/engine/local-ai-play.ts`×5、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-3.ts`×4）；登记：是
 - 文本一致性：一致
 
 ### 佚典（sunshao_yidian）

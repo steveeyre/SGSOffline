@@ -236,6 +236,10 @@
     "note": "可直接发起第四批：问计 / 秘计 / 克己 / 烈刃（提前选目标与手牌，确认一次即结算）"
   },
   {
+    "entry": "checks/engine/_checks-preselect-five.ts",
+    "note": "可直接发起第五批：27 个漏网技能（选目标 / 选牌 / 专用口径）与提示语口径"
+  },
+  {
     "entry": "checks/engine/_checks-zhangliao-shen.ts",
     "note": "神张辽：夺锐由本人选装备栏、猝袭二选一由被猝袭者决定、跳过摸牌阶段日志归因、止啼区域含判定区"
   },
@@ -1094,6 +1098,10 @@
     "note": "文档相对链接、design/log 命名与 README 索引"
   },
   {
+    "entry": "checks/repo/_ai-onboarding-check.ts",
+    "note": "智能体上手入口：文档、where/typecheck 脚本与操作手册"
+  },
+  {
     "entry": "checks/repo/_handbook-check.ts",
     "note": "武将操作手册（docs/handbook）源哈希 / 文件完整性（调用 handbook:check）"
   },
@@ -1805,6 +1813,30 @@
     "note": "拍板四项规则修复回归：陈式擎北任意花色多选/卫瓘忠允手牌二选一与区域选牌/闪诸葛诞摧冰人工弃场上牌与敌我判定/诸葛果羽化置顶置底人工窗口与AI"
   },
   {
+    "entry": "checks/engine/_checks-brawl-offense-85.ts",
+    "note": "乱斗第一百零七批：谋诸葛瑾自矜代价取舍/族陆景陆康陆郁生泽烈敌我补牌弃牌/徐妏摹画队友复现/关银屏雪恨废牌转化 AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-86.ts",
+    "note": "乱斗第一百零八批：界吕蒙勤学残血回复/摸牌取舍、界吕蒙与SP吕蒙博图额外回合确认；谋祝融牙镰、司马昭荡异已核无决策点"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-87.ts",
+    "note": "乱斗第一百零九批：蔡瑁精舟连敌方/解己方连环取舍；去惑共享分支回归；张昌蒲省身、界简雍纵适已核无决策点"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-88.ts",
+    "note": "乱斗第一百一十批：曹爽托孤尸体技能按评分取舍；闪王濬舰楼、刘协坠庭、闪张郃穷途回归"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-89.ts",
+    "note": "乱斗第一百一十一批：界凌统旋风选目标优先敌方装备/手牌；界曹操横槊卖血队友次之；洛神/激将共享分支回归"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-offense-90.ts",
+    "note": "乱斗第一百一十二批：鹰视排列按下家阵营取舍；至柔闪转杀/桃/无中报价；论世资格、藏器共享 fankui 分支回归"
+  },
+  {
     "entry": "checks/engine/_checks-brawl-reference-96.ts",
     "note": "乱斗第一百零八批：可参照补齐 96 将运行期 AI（SP鲁肃/SP袁绍/数张梁/SP公孙瓒/星颜良/SP司马懿/SP徐晃/星孙尚香/文聘/SP文聘/谋黄盖/闪周瑜/星董允/星黄忠/谋张让/SP曹真等确认/选目标/选牌策略）"
   },
@@ -1819,6 +1851,30 @@
   {
     "entry": "checks/engine/_checks-wannian-jiangwei-shen.ts",
     "note": "新增万年公主（枕戈/兴汉）与神姜维（天任/九伐/平襄），修改兀突骨悍勇与留赞力激"
+  },
+  {
+    "entry": "checks/engine/_checks-niufu.ts",
+    "note": "新增牛辅（宵袭/熊扰）"
+  },
+  {
+    "entry": "checks/engine/_checks-sunluban-sp.ts",
+    "note": "新增SP孙鲁班（党伐/长袖）"
+  },
+  {
+    "entry": "checks/engine/_checks-huangzu.ts",
+    "note": "新增黄祖（精弓/骁隽）"
+  },
+  {
+    "entry": "checks/engine/_checks-sima-hui.ts",
+    "note": "新增司马徽（荐才/隐士）及基版火计/连环"
+  },
+  {
+    "entry": "checks/engine/_checks-pang-yu-xiahou-shang.ts",
+    "note": "新增庞淯（伏剑/感义）与夏侯尚（问锋）"
+  },
+  {
+    "entry": "checks/engine/_checks-tang-zhou.ts",
+    "note": "新增唐周（泄机）"
   }
 ]
 

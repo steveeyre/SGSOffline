@@ -3,7 +3,7 @@ schema: 3
 id: sunluyu_sp
 name: SP孙鲁育
 status: auto-draft
-sourceHash: 6fb976d1efa5a27dffee2d63749448509cbcf1723261eacc40a0050de4a09bae
+sourceHash: a3a4c7772a08c9e62a644d7f23c018f275c07d30b13f42d55848dd7767e0b994
 guideCovers: ["代价取舍·魅步","代价取舍·穆穆","代价取舍·☆止息"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·魅步","代价取舍·穆穆","代价取舍·☆�
 - 审校优先级：11（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`6fb976d1efa5`
+- 本文件源哈希：`a3a4c7772a08`
 - 同族其他技能组（技能组不同，不合并）：[孙鲁育（sunluyu）](../generals/sunluyu.md)
 
 - 体力/性别/势力：3 / female / wu
@@ -32,14 +32,14 @@ guideCovers: ["代价取舍·魅步","代价取舍·穆穆","代价取舍·☆�
 
 - SP孙鲁育（sunluyu_sp） · `sunluyu_sp_meibu`（被动技（passive）；on_action_start）
   - 权威描述：其他角色的出牌阶段开始时，若你在其攻击范围内，你可以弃置一张牌，令该角色于本阶段获得技能“止息”。当其因“止息”弃置牌时，若此牌与你发动此技能弃置的牌花色相同，你获得之。
-  - 引用：实现 1 处（`src/engine/game-actions/sunluyu-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-new-four-20261225.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/sunluyu-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai-strategy-ag.ts`×2、`checks/engine/_checks-new-four-20261225.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 穆穆（sunluyu_sp_mumu）
 
 - SP孙鲁育（sunluyu_sp） · `sunluyu_sp_mumu`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以弃置/获得一名其他角色装备区里的一张牌，然后你本阶段使用【杀】的次数上限+1/-1。
-  - 引用：实现 1 处（`src/engine/game-actions/sunluyu-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-new-four-20261225.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/sunluyu-sp-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai-strategy-ag.ts`×2、`checks/engine/_checks-new-four-20261225.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### ☆止息（sunluyu_sp_zhixi）

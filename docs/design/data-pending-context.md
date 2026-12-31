@@ -34,11 +34,14 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
 | `wanshaOwnerIndex` | 完杀拥有者：濒死入队时记下，`skill-state` 的完杀压制据此判「这条技能还发不发」 |
 | `wanshaCardId` / `wanshaDyingIndex` / `wanshaUserIndex` | 完杀判定点的牌 id、濒死者与持有者下标：极略·完杀改成濒死时不再自动发动后，由响应询问回读这三个键 |
 | `simayiWanshaCheckedCardId` | 神司马懿·完杀：同一张牌只压制一次，记下已判定过的牌 id |
+| `yanjiao_kind` / `yanjiao_ownerIndex` | 严教分牌窗口的共享实现族（徐母☆严教 / 张昌蒲严教）：`yanjiao_kind` 区分 `xumu` / `zhangchangpu`，`yanjiao_ownerIndex` 记分牌拥有者下标 |
+| `yanjiao_hasSplit` / `xumu_yanjiao_shegeng` | 严教分牌窗口是否已完成分配；`xumu_yanjiao_shegeng` 标记本次严教来自徐母【舌耕】以结算差额惩罚 |
 | `watchHandCards` / `watchHandOwnerIndex` | 观看手牌类询问下发给界面的整手牌副本与归属下标（`respond-skill-pick-card-other` 读） |
 | `onlyHand` | 拆/顺类选牌协议（`TRICK_TARGET_CARD_PICK`）只允许选目标手牌，手牌不公开时随机抽一张（族王昶【开济】等） |
 | `areaPickTargetIndex` / `areaPickAction` / `areaPickAllowDecline` / `multiSelect` | 区域选牌协议：目标下标、动作（弃置/获得等）、是否允许放弃、是否多选（横征/忠允/摧冰等共用） |
 | `daojieCardIds` | 蹈节共享实现族：本次失去技能后要弃置的多张牌 id（`daojieCardId` 为单张兼容写法） |
 | `wanshaResumeCardIds` | 完杀响应续接协议：恢复结算时要继续处理的多张牌 id（`wanshaResumeCardId` 为单张兼容写法） |
+| `optionTargetCandidates` / `optionTargetMulti` / `optionTargetSum` | 选项即确认族的选项级目标输入：各选项合法目标、是否允许多选、目标手牌数之和约束（SP孙鲁班【党伐】等） |
 
 新增共享字段要在本表登记后再放宽，否则按新字段处理。
 

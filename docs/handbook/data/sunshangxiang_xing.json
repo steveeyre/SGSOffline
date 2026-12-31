@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a770b4b81d887e4da5e4b3dc66cc3e116de7419eda3256ab30cb3fc1b3a8b348",
+  "sourceHash": "e65722168e613648cd75f95ab6375707c7a6e799a128e396d6a5375346e52704",
   "group": {
     "id": "sunshangxiang_xing",
     "name": "星孙尚香",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1b800233616c466bbb7be104f84d78e7d8c05bec6d087241b9b974107c3c797e",
+      "sourceHash": "4a31d60c02cbd740c736988d78a1051870a690e94d3da6740e16ee533a40a631",
       "general": {
         "id": "sunshangxiang_xing",
         "name": "星孙尚香",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhangfei-sp-skills.ts",
                 "count": 1
@@ -67,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-buttons-check.ts",
@@ -85,13 +93,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zhangfei-sp-skills.ts",
                 "count": 1
@@ -231,13 +243,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhangfei-sp-skills.ts",
                 "count": 1
@@ -253,6 +269,10 @@
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-buttons-check.ts",
@@ -283,13 +303,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zhangfei-sp-skills.ts",
                 "count": 1

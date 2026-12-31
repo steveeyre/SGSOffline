@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "32484e6ecd71e8cc018959b204db0c91c68da7e9968a6c9f01c15415a501de74",
+  "sourceHash": "c37f7c81836bee432e58f338dc914bfaada8e5fa4c49bc741b26fcc0ed5b9d85",
   "group": {
     "id": "zhenji",
     "name": "甄姬 / 界甄姬",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "26c20b0cb8e2869b757a83e58838ac6a1f114a7fc8f2e6d15dc0b8c8defb6eca",
+      "sourceHash": "c43f50637ba7f582fd5d7280e42db3e2728fed6b59b7f9607cddc9c41666fedb",
       "general": {
         "id": "zhenji",
         "name": "甄姬",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 12,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -78,6 +78,10 @@
               {
                 "file": "checks/engine/_checks-ai-strategy-g.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 3
               },
               {
                 "file": "checks/modes/_checks-oddity.ts",
@@ -167,7 +171,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 2,
-        "checkRefs": 2853,
+        "checkRefs": 2906,
         "implFiles": [
           {
             "file": "src/engine/game-actions/respond-tail.ts",
@@ -219,7 +223,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 97
+            "count": 99
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
@@ -340,7 +344,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e6d8df013490c28ca74e17abe3275e04b149483473cfcef28ab20b5ededefc9d",
+      "sourceHash": "36616287bbcb5e2444f073ff6968da11814e03a858bf5a04051eb086d3ce48d2",
       "general": {
         "id": "zhenji_jie",
         "name": "界甄姬",
@@ -376,7 +380,7 @@
             "baseOnlyImplRefs": 8,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 13,
+            "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
@@ -406,6 +410,10 @@
               {
                 "file": "checks/engine/_checks-ai-strategy-g.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -495,7 +503,7 @@
       "generalRefs": {
         "implRefs": 5,
         "aiRefs": 1,
-        "checkRefs": 7,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -524,6 +532,10 @@
           {
             "file": "checks/engine/_archetypes-check.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-89.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-skills-3.ts",
@@ -654,7 +666,7 @@
             "baseOnlyImplRefs": 8,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 13,
+            "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
@@ -684,6 +696,10 @@
               {
                 "file": "checks/engine/_checks-ai-strategy-g.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -728,7 +744,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 12,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -754,6 +770,10 @@
               {
                 "file": "checks/engine/_checks-ai-strategy-g.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 3
               },
               {
                 "file": "checks/modes/_checks-oddity.ts",

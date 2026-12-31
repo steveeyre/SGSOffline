@@ -9,11 +9,11 @@
  * 需要浏览器测量的（手牌区宽度 `handWidth`）由调用方量好后传进来。
  */
 import type { CSSProperties } from 'react'
-import { ResponseType, type Card, type EquipZone, type GeneralClientView, type GeneralInstance, type PendingResponse } from 'sgsoffline-shared'
+import { ResponseType, type Card, type EquipZone, type GameState, type GeneralClientView, type GeneralInstance, type PendingResponse } from 'sgsoffline-shared'
 import { BasicCardName, CardCategory, CardSuit, EquipSlot, TrickCardName } from 'sgsoffline-shared'
 import { cardNameOf, isSlashName } from '../../engine/card-utils'
 import { getGeneralById } from '../../engine/generals'
-import { getHandLimit } from '../../engine/game-state'
+import { getAttackRange, getHandLimit } from '../../engine/game-state'
 import { pendingCtx } from '../../engine/pending-context'
 import { generalHasSkill } from '../../engine/skill-state'
 import { conversionYangOf } from '../../engine/conversion-skill'
@@ -260,6 +260,20 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     guanhai_xiewan: TWO,
     // 据守（谋曹仁）：弃置至多两张牌（手牌或装备区）
     caoren_mou_jushou: TWO,
+    // 其余首问选牌且可能一次选多张的主动技（只选 1 张的仍按默认）
+    luxun_lianying: MANY,
+    feiyi_yanru: MANY,
+    xuwen_fuhui: TWO,
+    wangguang_zu_lilun: TWO,
+    sunchen_shi_nigu: MANY,
+    yuanshao_jie_luanji: TWO,
+    chentai_jiuxian: MANY,
+    peixiu_juezhi: MANY,
+    xuyou_chenglue: TWO,
+    zhangte_shanyuan: TWO,
+    simalang_quji: TWO,
+    // 问锋（夏侯尚）：可令任意名其他角色各猜测
+    xiahoushang_wenfeng: MANY,
 }
 
 /**
@@ -380,6 +394,8 @@ const EQUIP_SKILL_FILTER: Record<string, (card: Card) => boolean> = {
     caoren_mou_jushou: () => true,
     // 强袭（界典韦）：「弃置一张武器牌」只收装备区里的武器
     dianwei_jie_qiangxi: (c) => c.equipSlot === EquipSlot.WEAPON,
+    // 精弓（黄祖）：「将装备牌当杀」只收装备牌（手牌与装备区均可）
+    huangzu_jinggong: (c) => c.category === CardCategory.EQUIPMENT,
 }
 
 /**
@@ -404,6 +420,8 @@ export const HAND_CONVERSION_FILTER: Record<string, (card: Card) => boolean> = {
     liuyao_yepo: () => true,
     dongzhuo_jiuse: () => true,
     pangtong_jie_lianhuan: () => true,
+    pangtong_lianhuan: () => true,
+    wolong_huoji: (c) => RED(c),
     yanliang_shuangxiong: () => true,
     zhaoyun_shen_longhun: () => true,
     wangyun_zu_jiexuan: () => true,
@@ -473,6 +491,8 @@ const HAND_CONVERSION_TARGET: Record<string, string> = {
     liuyao_yepo: '桃/杀',
     dongzhuo_jiuse: '酒',
     pangtong_jie_lianhuan: '铁索连环',
+    pangtong_lianhuan: '铁索连环',
+    wolong_huoji: '火攻',
     yanliang_shuangxiong: '决斗',
     wangyun_zu_jiexuan: '顺手牵羊',
     ganning_sp_qixi: '过河拆桥',
@@ -652,4 +672,219 @@ export function equipCardsOf(
         if (card && filter(card)) out.push(card)
     }
     return out
+}
+
+export interface ActiveSkillSelectionInput {
+    activeSkillId: string | null
+    /** 本地引擎状态；拿不到时返回 null，由调用方降级为不限制 */
+    state: GameState | null | undefined
+    selfIndex?: number
+    /** 已选中的手牌/装备牌 id，用于“第二张必须与第一张同花色/同名”等动态灰置 */
+    selectedCardIds?: readonly string[]
+}
+
+const ownCardsInAreas = (g: GeneralInstance): boolean =>
+    (g.hand?.length ?? 0) > 0
+    || Object.values(g.equip ?? {}).some(Boolean)
+    || (g.judgeZone?.length ?? 0) > 0
+
+/**
+ * 主动技「首问选目标」时哪些角色可选：约束与结算层同口径。
+ * 返回 null 表示不需要额外限制（调用方保留原有规则）；返回后，未通过的角色应置灰且不可点选。
+ */
+export function activeSkillTargetFilterOf(input: ActiveSkillSelectionInput): ((index: number) => boolean) | null {
+    const { activeSkillId, state } = input
+    if (!activeSkillId || !state) return null
+    const selfIdx = input.selfIndex ?? state.activeGeneralIndex
+    const self = state.generals[selfIdx]
+    if (!self?.alive) return null
+    const alive = (i: number) => !!state.generals[i]?.alive
+    const other = (i: number) => i !== selfIdx && alive(i)
+    const hand = (i: number) => state.generals[i]?.hand?.length ?? 0
+    const hasHand = (i: number) => hand(i) > 0
+    switch (activeSkillId) {
+        // ── 有手牌 / 拼点对象 ──
+        case 'guanhai_youque':
+        case 'lukang_zu_gucheng':
+        case 'pangtong_sp_guolun':
+        case 'wangling_mibei':
+        case 'xinxianying_caijian':
+        case 'zhangni_juanwang':
+        case 'simazhao_qiantun':
+        case 'zhugejin_mou_taozhou':
+            return (i) => other(i) && hasHand(i)
+        case 'xuyou_sp_jinmie':
+            return (i) => other(i) && hand(i) > (self.hand?.length ?? 0)
+        case 'xuyou_sp_qingxi':
+            return (i) => other(i) && hand(i) < (self.hand?.length ?? 0)
+        case 'sunshangxiang_xing_guiji': {
+            return (i) => {
+                if (!other(i)) return false
+                const g = state.generals[i]
+                const gender = getGeneralById(g.generalId)?.gender
+                return gender === 'male' && hand(i) < (self.hand?.length ?? 0)
+            }
+        }
+        case 'liulanzhi_xiangfu': {
+            const selfGender = getGeneralById(self.generalId)?.gender
+            return (i) => {
+                if (!other(i)) return false
+                const g = state.generals[i]
+                return getGeneralById(g.generalId)?.gender !== selfGender
+            }
+        }
+        // ── 有装备 / 有手牌 / 体力值 / 标记约束 ──
+        case 'buzhi_dingpan':
+            return (i) => alive(i) && Object.values(state.generals[i].equip ?? {}).some(Boolean)
+        case 'caozhen_mingfa':
+            return (i) => alive(i) && (state.generals[i].hp ?? 0) > 1
+        case 'zhanghu_cuijian':
+            return (i) => alive(i) && hasHand(i)
+        case 'zhangbao_shoufu':
+            return (i) => other(i) && !(state.generals[i] as any).zhangbaoLuCard
+        case 'chendeng_sp_yingshuo':
+            return (i) => other(i) && getAttackRange(self, state.generals[i], state.generals).inRange
+        case 'dengai_shan_piqi': {
+            const used = new Set<number>((self as any).piqiTargets ?? [])
+            const qicai = generalHasSkill(self, 'huangyueying_qicai')
+            return (i) => other(i) && !used.has(i) && ownCardsInAreas(state.generals[i])
+                && (qicai || getAttackRange(self, state.generals[i], state.generals).distance <= 1)
+        }
+        // ── “一名角色”（可含自己） ──
+        case 'guanhai_xiewan':
+        case 'jushou_mou_zuojun':
+        case 'luyusheng_zu_shixi':
+        case 'pengyang_xiaofan':
+        case 'yangxiu_zu_jiewu':
+        case 'zhangyu_xiangchen':
+        case 'xusheng_pojun':
+        case 'chenlin_songci':
+        case 'sunshao_bizheng':
+        case 'kuailiang_shenshi':
+        case 'yangfeng_xuetu':
+        case 'feishi_anzuo':
+        case 'wangchang_zu_kaiji':
+        case 'zhouyu_shan_xianger':
+        case 'xinxianying_jieji':
+        case 'zhangjiao_zhi_tianqi':
+            return (i) => alive(i)
+        // ── 明确“一名其他角色” ──
+        case 'lujing_zu_tanfeng':
+            return (i) => other(i) && getAttackRange(self, state.generals[i], state.generals).inRange
+        case 'wangchang_zu_kaiji': {
+            const round = state.roundSerial ?? 0
+            const used = (self as any).kaijiTargetsRound ?? {}
+            return (i) => alive(i) && used[String(i)] !== round
+        }
+        // ── “一名角色”（可含自己） ──
+        case 'guanhai_xiewan':
+        case 'jushou_mou_zuojun':
+        case 'luyusheng_zu_shixi':
+        case 'pengyang_xiaofan':
+        case 'yangxiu_zu_jiewu':
+        case 'zhangyu_xiangchen':
+        case 'xusheng_pojun':
+        case 'chenlin_songci':
+        case 'sunshao_bizheng':
+        case 'kuailiang_shenshi':
+        case 'yangfeng_xuetu':
+        case 'feishi_anzuo':
+        case 'zhouyu_shan_xianger':
+        case 'xinxianying_jieji':
+        case 'zhangjiao_zhi_tianqi':
+            return (i) => alive(i)
+        // ── 明确“一名其他角色” ──
+        case 'wanghun_zu_fuxun':
+        case 'wangling_zu_bolong':
+        case 'wanglun_zu_qiuxin':
+        case 'xuncai_zu_lieshi':
+        case 'zhuji_jiezhu':
+        case 'caoxing_liushi':
+        case 'liuqi_sp_wenji':
+        case 'dongyun_xing_zhengting':
+        case 'gongsunzan_mou_baojing':
+        case 'caiwenji_sp_linglong':
+        case 'furong_yilie':
+        case 'wufu_zhonge':
+        case 'zhangmancheng_luecheng':
+        case 'yanfuren_sp_channi':
+        case 'simazhao_weisi':
+        case 'xumu_yanjiao':
+        case 'huangchengyan_jiezhen':
+        case 'fuqian_pojiang':
+        case 'xuncan_zu_fushen':
+            return (i) => other(i)
+        case 'xiahoushang_wenfeng':
+            return (i) => other(i)
+        default:
+            return null
+    }
+}
+
+/**
+ * 主动技「首问选牌」时哪些手牌/装备可选：
+ * 返回 null 表示不额外限制；未通过的牌调用方应置灰并禁止点选。
+ */
+export function activeSkillCardFilterOf(input: ActiveSkillSelectionInput): ((card: Card) => boolean) | null {
+    const { activeSkillId, state } = input
+    if (!activeSkillId || !state) return null
+    const selfIdx = input.selfIndex ?? state.activeGeneralIndex
+    const self = state.generals[selfIdx]
+    if (!self) return null
+    const hand = self.hand ?? []
+    const handIds = new Set(hand.map(c => c.id))
+    const handOnly = (card: Card) => handIds.has(card.id)
+    const selected = (input.selectedCardIds ?? [])
+        .map(id => hand.find(c => c.id === id))
+        .filter((c): c is Card => !!c)
+    switch (activeSkillId) {
+        case 'zhongyao_sp_huomo':
+        case 'dongbai_lianzhu':
+            return (c) => handOnly(c) && (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
+        case 'luxun_lianying':
+        case 'feiyi_yanru':
+        case 'xuwen_fuhui':
+        case 'zhugeguo_zu_fuyao':
+        case 'menghuo_mou_jixu':
+        case 'peixiu_juezhi':
+        case 'gaoding_pantan':
+        case 'heyan_qingtan':
+        case 'weifeng_huozhong':
+        case 'xuyou_chenglue':
+        case 'chentai_jiuxian':
+        case 'zhenji_shan_chengxian':
+        case 'zhangte_liangzi':
+        case 'zhangte_shanyuan':
+        case 'simalang_quji':
+            return handOnly
+        case 'wangguang_zu_lilun': {
+            // 重铸两张牌名相同的牌：不足两张的牌名直接置灰；已选第一张后只亮同名牌
+            const counts = new Map<string, number>()
+            for (const c of hand) counts.set(String(c.name), (counts.get(String(c.name)) ?? 0) + 1)
+            if (selected.length > 0) {
+                const want = String(selected[0].name)
+                return (c) => handOnly(c) && String(c.name) === want
+            }
+            return (c) => handOnly(c) && (counts.get(String(c.name)) ?? 0) >= 2
+        }
+        case 'sunchen_shi_nigu': {
+            // 花色不能重复：已选花色的其余手牌置灰
+            const usedSuits = new Set(selected.map(c => c.suit))
+            return (c) => handOnly(c) && !usedSuits.has(c.suit)
+        }
+        case 'yuanshao_jie_luanji': {
+            // 两张同花色手牌：同花色不足两张的牌置灰；已选第一张后只亮同花色
+            const counts = new Map<CardSuit, number>()
+            for (const c of hand) counts.set(c.suit, (counts.get(c.suit) ?? 0) + 1)
+            if (selected.length > 0) {
+                const want = selected[0].suit
+                return (c) => handOnly(c) && c.suit === want
+            }
+            return (c) => handOnly(c) && (counts.get(c.suit) ?? 0) >= 2
+        }
+        case 'huangzu_jinggong':
+            return (c) => c.category === CardCategory.EQUIPMENT
+        default:
+            return null
+    }
 }

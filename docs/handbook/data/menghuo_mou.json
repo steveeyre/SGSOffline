@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "46055fe0308c8f0f1c020aa1fd8f478aad8cc2c23b10ebd5b7d14d0d7c5483a5",
+  "sourceHash": "f0e60398bb1f99f0b8103d460776c4d33d48f6492dc0b1bb6759430dd61c4fce",
   "group": {
     "id": "menghuo_mou",
     "name": "谋孟获",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "667472c45d69902339e668caf3f53b08d54952dc923025298853110c7128bf3c",
+      "sourceHash": "76975a80444b3189757b8412548b9c2196347d05640c2e29b7ef0410368a8be3",
       "general": {
         "id": "menghuo_mou",
         "name": "谋孟获",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/generals-shared.ts",
                 "count": 1
@@ -275,13 +279,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/generals-shared.ts",
                 "count": 1

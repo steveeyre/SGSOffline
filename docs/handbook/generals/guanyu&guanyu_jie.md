@@ -3,7 +3,7 @@ schema: 3
 id: guanyu
 name: 关羽 / 界关羽
 status: auto-draft
-sourceHash: ffacc1879aa77b76b4176c790a92947235124779281b68535d4afd61c6472809
+sourceHash: 11b3d4710eb6a4a43945d62f359a6d46417f81973d1b6a12692b5a579468013d
 guideCovers: ["形态差异","使用时机·忠义","发动时机·忠义","发动时机·义绝","代价取舍·义绝"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","使用时机·忠义","发动时机·忠义","发�
 - 审校优先级：9（长文本技能：忠义；变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`ffacc1879aa7`
+- 本文件源哈希：`11b3d4710eb6`
 - 同族其他技能组（技能组不同，不合并）：[谋关羽（guanyu_mou）](../generals/guanyu_mou.md)、[SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
 
 ### 成员一览

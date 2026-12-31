@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6fb976d1efa5a27dffee2d63749448509cbcf1723261eacc40a0050de4a09bae",
+  "sourceHash": "a3a4c7772a08c9e62a644d7f23c018f275c07d30b13f42d55848dd7767e0b994",
   "group": {
     "id": "sunluyu_sp",
     "name": "SP孙鲁育",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f34247d57e7b5df131de5ccb09c867280ba16b42347352a20e9a0ffd22279714",
+      "sourceHash": "538510df9b9d26d51ad47753d4a5572a4b11a9cb65d53cc7f5fe5f63e2e62694",
       "general": {
         "id": "sunluyu_sp",
         "name": "SP孙鲁育",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/sunluyu-sp-skills.ts",
                 "count": 1
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
                 "count": 2
@@ -81,13 +89,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/sunluyu-sp-skills.ts",
                 "count": 1
@@ -95,11 +107,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
                 "count": 2
@@ -294,13 +314,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/sunluyu-sp-skills.ts",
                 "count": 1
@@ -313,6 +337,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
                 "count": 2
@@ -342,13 +370,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/sunluyu-sp-skills.ts",
                 "count": 1
@@ -356,11 +388,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
                 "count": 2

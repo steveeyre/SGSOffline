@@ -43,5 +43,7 @@ export const GENERAL_ART_FALLBACK: Readonly<Record<string, string>> = {
     liuling: 'duanwei',
     yuanhuan: 'caozhen',
     jiangwei_shen: 'jiangwei',
+    /** 黄祖：暂无专属原画，先借势黄祖原画（补图后改回自己的 id 并删掉此行） */
+    huangzu: 'huangzu_shi',
 }
 

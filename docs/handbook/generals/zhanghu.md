@@ -3,7 +3,7 @@ schema: 3
 id: zhanghu
 name: 张虎
 status: auto-draft
-sourceHash: 6a51fe610f22a6f0664121b41c0a4df8f0fc615c460f44e3df35854d9afd602d
+sourceHash: 88b29924fbadd3a1ca5852e5f07c9fc102795bea1431b7af903b9fe308d6469f
 guideCovers: ["定位与运行逻辑","给牌目标·摧坚","发动时机·摧坚","给牌目标·同援"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","给牌目标·摧坚","发动时机·摧�
 - 审校优先级：8（长文本技能：同援）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`6a51fe610f22`
+- 本文件源哈希：`88b29924fbad`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["定位与运行逻辑","给牌目标·摧坚","发动时机·摧�
 
 - 张虎（zhanghu） · `zhanghu_cuijian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名有手牌的角色，若其手牌中有【闪】，其将所有【闪】和防具牌交给你，然后你交给其等量的牌。
-  - 引用：实现 1 处（`src/engine/game-actions/lechen-zhanghu-state.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-hand.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-state.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/lechen-zhanghu-state.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-hand.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-state.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 同援（zhanghu_tongyuan）

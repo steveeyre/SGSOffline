@@ -3,7 +3,7 @@ schema: 3
 id: quyi
 name: 麹义
 status: auto-draft
-sourceHash: b0af3e695bc39e8aefdf8ce6aa8525c72e29ca8ddbaf2d675aef8cdbe80be3f9
+sourceHash: 6dc7f56e110338973b37d42a1e0e7e98e57f2581b433f26896dd767465b695bc
 guideCovers: ["卖血安全线·骄恣"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·骄恣"]
 - 审校优先级：7（无检查引用：伏骑）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`b0af3e695bc3`
+- 本文件源哈希：`6dc7f56e1103`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -31,14 +31,14 @@ guideCovers: ["卖血安全线·骄恣"]
 
 - 麹义（quyi） · `quyi_fuqi`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你使用【杀】或普通锦囊牌指定目标后，与你距离为1的其他角色不能响应此牌。
-  - 引用：实现 3 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/skill-core.ts`×1、`src/engine/negate.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/skill-core.ts`×1、`src/engine/negate.ts`×1）；AI 3 处（`src/engine/ai-locked-play.ts`×2、`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ### 骄恣（quyi_jiaozi）
 
 - 麹义（quyi） · `quyi_jiaozi`（锁定技（locked）；on_damage_dealt）
   - 权威描述：锁定技，当你造成或受到伤害时，若你的手牌数为全场唯一最多，此伤害+1。
-  - 引用：实现 4 处（`src/engine/game-actions/quyi-skills.ts`×2、`src/engine/general-meta.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-engine-rules.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/quyi-skills.ts`×2、`src/engine/general-meta.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 3 处（`src/engine/ai-locked-play.ts`×2、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-engine-rules.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

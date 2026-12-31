@@ -9,6 +9,7 @@ import { chainSplashValue, dodgeHoldValue, doomedFlankInfo, slashDamageAgainst, 
 import { damageSeverity } from '../ai-damage'
 import { keepValue } from '../ai-keep-context'
 import { aoeSourceCard, canWeijing, chooseDongxuYangMove, fendiDodgeLimit, holdsLastHandForAoe, intentionalDamageDecline, pickCaofangJingjuResponseCard, pickDodge, pickGuijiePair, pickLonghunPair, pickXiewanDodgePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { canYingyingRespondDodge, yingyingDodgeDiscardCount } from '../game-actions/zhangni-skills'
 import { chizhangBlocksCard } from '../game-actions/legal-gates'
 import { wanshaSpConvertsCard } from '../game-actions/jiaxu-sp-skills'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
@@ -451,6 +452,26 @@ export function respondDodgeOrAoe(
                 payload.action = 'duanju_dodge'
                 return
             }
+        }
+    }
+    // 营盈（马伦）：把手牌调到上限视为打出【闪】；弃牌发动视为弃小牌换闪，摸牌发动则是免费闪
+    {
+        const yySelf = state.generals[targetIndex]
+        if (canYingyingRespondDodge(state, yySelf) && yySelf) {
+            const discardCount = yingyingDodgeDiscardCount(state, yySelf)
+            if (discardCount > 0) {
+                const ids = [...yySelf.hand].sort((a, b) => keepValue(a) - keepValue(b))
+                    .slice(0, discardCount).map((c) => c.id)
+                traceCandidates.push({ key: `${pending.type}:yingying_dodge`, score: 56 })
+                traceCandidates.push({ key: declineKey, score: 45 })
+                payload.action = 'yingying_dodge'
+                payload.cardIds = ids
+                return
+            }
+            traceCandidates.push({ key: `${pending.type}:yingying_dodge`, score: 70 })
+            traceCandidates.push({ key: declineKey, score: 45 })
+            payload.action = 'yingying_dodge'
+            return
         }
     }
     // 卫境（鲁芝）：每轮限一次的免费【闪】，优于需要交换手牌的赈赡

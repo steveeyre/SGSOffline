@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9425689e76e6cb870338e02a2292b7611df4fd9168414a9292ac7b188ab61aa1",
+  "sourceHash": "48b743c3d20785e8285345e9a8eb8d6d140fb5503fb3bc489a1b30b4bff48c7c",
   "group": {
     "id": "sundeng_jie",
     "name": "界孙登",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1c07e2978f9ef038da95013c1f26ab1933c33bf008452e4a05314d3cd90139fc",
+      "sourceHash": "87ca6c00955a5daedc1e9f512f13035871509cd4f905aa8f854f61d67e727b3a",
       "general": {
         "id": "sundeng_jie",
         "name": "界孙登",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -59,6 +59,10 @@
               {
                 "file": "src/engine/activation-preselect.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -75,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-24.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-skills-4b.ts",
@@ -202,11 +210,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -216,6 +224,10 @@
               {
                 "file": "src/engine/activation-preselect.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -232,6 +244,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-24.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-skills-4b.ts",

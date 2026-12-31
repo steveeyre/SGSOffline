@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "76b86859fb4200ae749028382442434f0a7136abc7cbc66c244249587571d4fa",
+  "sourceHash": "819bb34145cbc1fbb7bb23f7d8f822336cb041b4f9739e6af3c02cf3abe981bd",
   "group": {
     "id": "lingtong",
     "name": "凌统 / 界凌统",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "013f50aed565e380b508f84756c3f60986b69123831a8ea4a957b18eb8f0e614",
+      "sourceHash": "b9f4a8aae65176d2d6d2f369037925c3576f031817d6cd2790b3c0381b4b4326",
       "general": {
         "id": "lingtong",
         "name": "凌统",
@@ -50,8 +50,8 @@
             "literalImplRefs": 19,
             "baseOnlyImplRefs": 0,
             "implRefs": 19,
-            "aiRefs": 4,
-            "checkRefs": 8,
+            "aiRefs": 5,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
@@ -101,12 +101,12 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/ai-synergy.ts",
+                "file": "src/engine/ai-respond-targets.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 1
+                "file": "src/engine/ai-synergy.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -114,6 +114,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
                 "count": 3
@@ -237,7 +241,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8547b0621f79498ef33efa9eb6cb01166e133fa967b5a174aa95bec05cf6a0ca",
+      "sourceHash": "757de2fc626da6b193abae04124087e0e8c2f1b7971d8e0749b6f7dddf03a7ec",
       "general": {
         "id": "lingtong_jie",
         "name": "界凌统",
@@ -270,8 +274,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 19,
             "implRefs": 20,
-            "aiRefs": 4,
-            "checkRefs": 9,
+            "aiRefs": 5,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -321,12 +325,12 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/ai-synergy.ts",
+                "file": "src/engine/ai-respond-targets.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 1
+                "file": "src/engine/ai-synergy.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -334,6 +338,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
                 "count": 3
@@ -357,7 +365,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -377,6 +385,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-89.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-skills-3b.ts",
@@ -461,8 +473,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 19,
             "implRefs": 20,
-            "aiRefs": 4,
-            "checkRefs": 9,
+            "aiRefs": 5,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -512,12 +524,12 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/ai-synergy.ts",
+                "file": "src/engine/ai-respond-targets.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 1
+                "file": "src/engine/ai-synergy.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -525,6 +537,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
                 "count": 3
@@ -563,8 +579,8 @@
             "literalImplRefs": 19,
             "baseOnlyImplRefs": 0,
             "implRefs": 19,
-            "aiRefs": 4,
-            "checkRefs": 8,
+            "aiRefs": 5,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
@@ -614,12 +630,12 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/ai-synergy.ts",
+                "file": "src/engine/ai-respond-targets.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 1
+                "file": "src/engine/ai-synergy.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -627,6 +643,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
                 "count": 3

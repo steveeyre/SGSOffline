@@ -48,6 +48,7 @@ import { noteRender } from '../perf/render-count'
 import { ACTIVE_SKILLS_FOR, acquiredSkillDefs, panelSkillDefsOf, rennengSkillDefsFor, huangtianSkillDefsFor } from './game/skill-buttons'
 import { respondPromptAllowed } from './game/respond-prompt'
 import {
+    activeSkillCardFilterOf, activeSkillTargetFilterOf,
     arrangeHandCards, discardNeedOf, equipSelectFilterOf, fireAttackDiscardSuitOf, handCardConversionOf, handCardMetricsOf, handConvertibleFilterOf,
     handSelectionLimitOf, nextHandSortMode, type HandSortMode,
 } from './game/selectors'
@@ -596,20 +597,50 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     })
     // 火攻弃牌阶段：与展示牌不同花色的手牌按“不可用手牌”置灰
     const fireAttackDiscardSuit = fireAttackDiscardSuitOf(pendingResponse, myPendingResponse)
+    // 确认发动前先选牌（cardSelectOnActivate）：候选清单之外的手牌/装备置灰且不可选
+    const confirmActivationCtx = myPendingResponse && pendingResponse?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        ? pendingCtx(pendingResponse) : null
+    const confirmCardSelect = !!confirmActivationCtx?.cardSelectOnActivate
+    const confirmCardCandidates = confirmCardSelect && Array.isArray(confirmActivationCtx?.candidateCardIds)
+        ? confirmActivationCtx.candidateCardIds as string[]
+        : null
+    const confirmCardAllowed = (card: Card) => !confirmCardCandidates
+        || selectedCardIds.includes(card.id)
+        || confirmCardCandidates.includes(card.id)
+    // 主动技首问选目标/选牌：引擎口径的约束（手牌数比较、有手牌/装备、黑色牌等）用于置灰不可选项
+    const activeSkillRuleState = activeSkillId ? getLocalState() : null
+    const activeSkillTargetFilter = activeSkillId
+        ? activeSkillTargetFilterOf({ activeSkillId, state: activeSkillRuleState, selfIndex: activeGeneralIndex })
+        : null
+    const activeSkillCardFilter = activeSkillId
+        ? activeSkillCardFilterOf({ activeSkillId, state: activeSkillRuleState, selfIndex: activeGeneralIndex, selectedCardIds })
+        : null
+    const activeSkillCardAllowed = (card: Card) => !activeSkillCardFilter
+        || selectedCardIds.includes(card.id)
+        || activeSkillCardFilter(card)
+    /** 主动技首问选目标：不满足约束的角色整卡置灰，满足的角色点亮为候选 */
+    const activeSkillTargetGray = (idx: number) => !!activeSkillId && !!activeSkillTargetFilter
+        && !activeSkillTargetFilter(idx)
+    const activeSkillTargetLit = (idx: number) => !!activeSkillId && !!activeSkillTargetFilter
+        && activeSkillTargetFilter(idx)
     const handCardVisual = (card: Card): 'usable' | 'unusable' | 'convertible' | undefined => {
         if (fireAttackDiscardSuit !== undefined && card.suit !== fireAttackDiscardSuit) return 'unusable'
         if (selectedCardIds.includes(card.id)) return undefined
+        if (confirmCardSelect) return handCardDimmed(card) ? 'unusable' : 'usable'
         if (activeSkillId) return handCardDimmed(card) ? 'unusable' : 'usable'
         if (!playableCardIdSet) return undefined
         if (playableCardIdSet.has(card.id)) return 'usable'
         return convertibleCardFilter?.(card) ? 'convertible' : 'unusable'
     }
-    // 压暗只表示「当前选牌不收这张」（技能限牌名等场景）；出牌阶段「不可用牌」统一交给
+    // 压暗只表示「当前选牌不收这张」（技能限牌名/花色等场景）；出牌阶段「不可用牌」统一交给
     // cardVisual（card-visual-unusable）分级，不能再叠加 .dimmed 的双重压暗。
     const handCardDimmed = (card: Card) => {
-        if (canSelectCards
-            && (activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce')
-            && !isMingceCard(card)) return true
+        if (canSelectCards && confirmCardSelect && !confirmCardAllowed(card)) return true
+        if (canSelectCards && activeSkillId) {
+            if (!activeSkillCardAllowed(card)) return true
+            if ((activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce')
+                && !isMingceCard(card)) return true
+        }
         return false
     }
 
@@ -634,13 +665,23 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         : (displayGeneral?.hp ?? 0)
 
     // 装备栏能不能点：判定规则全在 selectors.equipSelectFilterOf，这里只取一次给左下角的栏
-    const equipSelectFilter = equipSelectFilterOf({
+    const baseEquipSelectFilter = equipSelectFilterOf({
         activeSkillId,
         isResponding: !!(myPendingResponse && isViewingResponding),
         pendingResponse,
         responders: gameState.generals,
         viewingGender: displayGeneral ? getGeneralById(displayGeneral.generalId)?.gender : undefined,
     })
+    const equipFilters: Array<(card: Card) => boolean> = []
+    if (baseEquipSelectFilter) equipFilters.push(baseEquipSelectFilter)
+    if (activeSkillCardFilter) equipFilters.push(activeSkillCardFilter)
+    if (confirmCardCandidates) {
+        const ids = confirmCardCandidates
+        equipFilters.push((card: Card) => ids.includes(card.id))
+    }
+    const equipSelectFilter = equipFilters.length === 0
+        ? null
+        : (card: Card) => equipFilters.every(f => f(card))
 
     // 当前情境下手牌最多能选中几张：出牌阶段单选，弃牌阶段最多弃到阈值，技能/响应按需放宽
     const handSelectionLimit = handSelectionLimitOf({
@@ -726,9 +767,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 if (card && suits.includes(card.suit)) return
             }
         }
+        // 主动技首问选牌的约束：置灰牌不可点选（取消已选中的牌不受限）
         if (selectedCardIds.includes(cardId)) {
             toggleCardSelection(cardId)
             return
+        }
+        if (activeSkillCardFilter) {
+            const clicked = displayGeneral?.hand?.find(c => c.id === cardId)
+                ?? (Object.values(displayGeneral?.equip ?? {}).find(c => !!c && c.id === cardId) as Card | undefined)
+            if (clicked && !activeSkillCardFilter(clicked)) return
         }
         if (selectedCardIds.length >= handSelectionLimit) {
             // 出牌阶段是单选：点另一张牌直接替换，避免残留上一张的选择
@@ -905,7 +952,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const canTargetWithSelectedCard = (idx: number, card: Card | undefined = selectedCard): boolean => {
         const targetView = generals[idx] as any
         // 继锋的转化牌名与选中的源牌不同，目标是否合法交给引擎按转化后的牌名校验
-        if (activeSkillId === 'huoyi_jifeng' || activeSkillId === 'huojun_jieyu' || activeSkillId === 'wolong_jie_huoji') return !!targetView?.alive
+        if (activeSkillId === 'huoyi_jifeng' || activeSkillId === 'huojun_jieyu' || activeSkillId === 'wolong_jie_huoji'
+            || activeSkillId === 'wolong_huoji' || activeSkillId === 'pangtong_lianhuan') return !!targetView?.alive
         // 调虎离山 / 问计（已离场）：不能成为牌的目标
         if (card?.name === TrickCardName.DIAOHU_LISHAN) {
             if (!targetView || !targetView.alive || targetView === activeGeneral) return false
@@ -1038,6 +1086,65 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const singleTargetCardSelected = !!selectedCard
         && SINGLE_TARGET_CARD_NAMES.includes(effectiveCardNameFor(selectedCard) ?? String(selectedCard.name))
         && selectedCardMaxTargets <= 1
+    // 出牌阶段已选牌的引擎判定：同一次查询既点亮「可选目标」也生成操作条引导，
+    // 不在界面里再写一份目标规则（与 dragInfoFor / playableCardIdSet 同源）
+    const actionCardInfo = (() => {
+        if (!canDimUnplayable || !selectedCard || !activeGeneral || displayGeneral !== activeGeneral) return null
+        const st = getLocalState()
+        const engActive = st?.generals[st.activeGeneralIndex]
+        if (!st || !engActive || st.activeGeneralIndex !== activeGeneralIndex) return null
+        return cardUseInfo(st, engActive.playerId, selectedCard.id)
+    })()
+    /** 选中需要指定目标的牌时，把引擎给出的合法目标点亮（与拖拽出牌的 allowed 同一口径） */
+    const actionTargetCandidates = actionCardInfo?.usable && actionCardInfo.targets.length > 0
+        ? actionCardInfo.targets
+        : null
+    const isActionTargetLit = (idx: number): boolean => !!actionTargetCandidates && actionTargetCandidates.includes(idx)
+    /**
+     * 已选牌正在选目标、且至少存在一名合法目标时，其余存活角色压暗：
+     * 三国杀 OL 用「可选目标亮、不可选目标暗」的对比把「能点谁」一次说清；自己席位不压暗（仍是行动者）。
+     */
+    const actionTargetGray = (idx: number): boolean => {
+        if (!actionTargetCandidates || actionTargetCandidates.length === 0) return false
+        if (idx === activeGeneralIndex) return false
+        const target = generals[idx]
+        return !!target?.alive && !actionTargetCandidates.includes(idx)
+    }
+    // 点「出牌」前还差什么：照 OL 的操作条明说「请点选目标 / 点出牌」，已选目标列成可取消的 chip
+    const actionGuide = (() => {
+        if (!canDimUnplayable || !selectedCard || !actionCardInfo) return null
+        const name = cardNameOf(String(effectiveCardNameFor(selectedCard) ?? selectedCard.name))
+        if (!actionCardInfo.usable) {
+            // reason 已是完整提示句（如「【闪】只能在响应时使用」），不再叠一层牌名前缀
+            return { label: actionCardInfo.reason ?? `【${name}】当前不可用`, asking: true }
+        }
+        if (actionCardInfo.targets.length === 0) return { label: `【${name}】点「出牌」`, asking: false }
+        // 铁索连环 / 调虎离山固定 1–2 名；其余按武器/技能加成后的上限算（无限即引擎给出的合法目标数）
+        const max = isIronChainSelected || isDiaohuSelected
+            ? 2
+            : selectedCardMaxTargets === Infinity
+                ? Math.max(1, actionCardInfo.targets.length)
+                : Math.max(1, selectedCardMaxTargets)
+        const picked = selectedTargets.length
+        if (picked === 0) {
+            return { label: max > 1 ? `【${name}】点选目标 0/${max}` : `【${name}】请点选 1 名目标`, asking: true }
+        }
+        if (picked < max) return { label: `已选 ${picked}/${max} 名目标，可继续点选或「出牌」`, asking: true }
+        return { label: `【${name}】目标已选，点「出牌」`, asking: false }
+    })()
+    // 自动锁定的唯一目标不能手动取消（toggleTarget 与面板点击都会拦），chip 只展示不给 ×
+    const actionLockedTargets = (() => {
+        if (!selectedCard || !canDimUnplayable) return [] as number[]
+        const auto = autoTargetIndexFor(selectedCard)
+        if (auto !== null) return [auto]
+        // 与 soleLegalTargetFor 同口径：单目标牌且引擎只给出一个合法目标时，选牌即自动锁定。
+        // 不能在这里直接调 soleLegalTargetFor：它内部引用的 isAoeCardName 定义在渲染后段（TDZ）
+        if (actionCardInfo?.usable && actionCardInfo.targets.length === 1 && selectedCardMaxTargets <= 1
+            && !isIronChainSelected && !isDiaohuSelected && selectedCard.name !== TrickCardName.BORROW_SWORD) {
+            return [actionCardInfo.targets[0]]
+        }
+        return [] as number[]
+    })()
     // 技能发动询问中先选目标（如突袭）：由引擎在询问上声明 targetSelectOnActivate
     const activationCtx = myPendingResponse && pendingResponse?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
         ? pendingCtx(pendingResponse) : null
@@ -1047,6 +1154,11 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const activationTargetCandidates = activationTargetSelect
         ? (activationCtx?.targetCandidates as number[] | undefined) ?? null
         : null
+    /** 确认发动前先选目标：不在候选清单内的角色置灰、不可选 */
+    const activationTargetGray = (idx: number) => !!activationTargetCandidates
+        && !activationTargetCandidates.includes(idx)
+    const activationTargetLit = (idx: number) => !!activationTargetCandidates
+        && activationTargetCandidates.includes(idx)
     const activationCardSelect = !!activationCtx?.cardSelectOnActivate
     const activationMinCards = activationCardSelect ? Math.max(0, Number(activationCtx.minCards) || 0) : 0
     const activationMaxCards = activationCardSelect ? Math.max(1, Number(activationCtx.maxCards) || 1) : 1
@@ -1056,16 +1168,23 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const respondTargetCandidates = respondTargetSelect
         ? (respondCtx?.targetCandidates ?? null)
         : null
+    const respondTargetGray = (idx: number) => !!respondTargetCandidates
+        && !respondTargetCandidates.includes(idx)
+    const respondTargetLit = (idx: number) => !!respondTargetCandidates
+        && respondTargetCandidates.includes(idx)
     // 需要选两名角色的主动技能：目标数由技能自己定，不能套用“单目标牌再点就替换”的规则
     const activeSkillMaxTargets = activeSkillId === 'liuxie_mizhao' || activeSkillId === 'diaochan_lijian'
         || activeSkillId === 'xizheng_wenkan' || activeSkillId === 'wuguotai_jie_ganlu'
         || activeSkillId === 'lusu_jie_dimeng'
+        || activeSkillId === 'pangtong_lianhuan' || activeSkillId === 'pangtong_jie_lianhuan'
         ? 2 : undefined
     const toggleTarget = (i: number) => {
         if (activationTargetCandidates && !activationTargetCandidates.includes(i)) {
             setError('该角色不在本次技能的可选目标内')
             return
         }
+        // 主动技首问选目标：不满足技能约束（手牌数、有手牌/装备、性别等）的角色不可选中
+        if (activeSkillId && activeSkillTargetFilter && !activeSkillTargetFilter(i)) return
         // 忠义（关羽）：只能点己方存活角色，数量不限（每名角色各放一张“忠义”牌）
         if (activeSkillId === 'guanyu_zhongyi') {
             const targetView = generals[i]
@@ -1170,12 +1289,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             return true
         }
         if (type !== ResponseType.SKILL_ZHONGYONG_GIVE && type !== ResponseType.SKILL_ZHONGYONG_SLASH) return false
-        if (i === pendingResponse.targetGeneralIndex) return true
+        const zyCtx = pendingCtx(pendingResponse)
+        // 界周仓【忠勇】「交给一名角色」允许选择已受伤以外的自己与任何未因此获得牌的角色
+        if (i === pendingResponse.targetGeneralIndex
+            && !(type === ResponseType.SKILL_ZHONGYONG_GIVE && zyCtx.zhoucang_zhongyong_allCards)) return true
         if (!generals[i]?.alive) return true
-        if (type === ResponseType.SKILL_ZHONGYONG_SLASH) {
-            const candidates = pendingCtx(pendingResponse).candidateIndices as number[] | undefined
-            if (candidates && !candidates.includes(i)) return true
-        }
+        const candidates = zyCtx.candidateIndices as number[] | undefined
+        if (candidates && !candidates.includes(i)) return true
         setSelection({ selectedTargets: [i] })
         return true
     }
@@ -2034,14 +2154,16 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             key={g.generalId} general={g} index={idx}
                             isActive={idx === activeGeneralIndex}
                             thinking={aiThinking && slowThinking}
+                            activePhaseLabel={PHASE_BANNER_LABEL[turnPhase]}
                             isTarget={selectedTargets.includes(idx)}
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
                             seatBadge={seatBadge}
                             identityLabel={identityLabelOf(g)}
                             ping={feedPingSeat === idx}
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
-                            isCandidate={isBoardCandidate(idx)}
-                            isUnreachable={distanceDimOf(idx)}
+                            isCandidate={isBoardCandidate(idx) || activeSkillTargetLit(idx) || activationTargetLit(idx) || respondTargetLit(idx) || isActionTargetLit(idx)}
+                            isUnreachable={distanceDimOf(idx) || activeSkillTargetGray(idx) || activationTargetGray(idx) || respondTargetGray(idx)}
+                            isUntargetable={actionTargetGray(idx)}
                             targetOrder={selectedTargets.includes(idx) ? selectedTargets.indexOf(idx) + 1 : undefined}
                             onRightClick={selectedTargets.includes(idx) ? () => { toggleTargetSelection(idx); sfx('tick') } : undefined}
                             onSelect={isSingleSelectSkill
@@ -2134,6 +2256,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 key={g.generalId} general={g} index={idx}
                             isActive={idx === activeGeneralIndex}
                             thinking={aiThinking && slowThinking}
+                            activePhaseLabel={PHASE_BANNER_LABEL[turnPhase]}
                             isTarget={selectedTargets.includes(idx)}
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
                             seatBadge={seatBadge}
@@ -2142,8 +2265,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             /* 己方席位的装备照画：斗地主一个人看左下栏就够，但统率三军 / 欢乐成双
                                这类团队模式要一眼看全友方三名武将的装备，座位卡上不能省 */
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
-                            isCandidate={isBoardCandidate(idx)}
-                            isUnreachable={distanceDimOf(idx)}
+                            isCandidate={isBoardCandidate(idx) || activeSkillTargetLit(idx) || activationTargetLit(idx) || respondTargetLit(idx) || isActionTargetLit(idx)}
+                            isUnreachable={distanceDimOf(idx) || activeSkillTargetGray(idx) || activationTargetGray(idx) || respondTargetGray(idx)}
+                            isUntargetable={actionTargetGray(idx)}
                             targetOrder={selectedTargets.includes(idx) ? selectedTargets.indexOf(idx) + 1 : undefined}
                             onRightClick={selectedTargets.includes(idx) ? () => { toggleTargetSelection(idx); sfx('tick') } : undefined}
                             onSelect={(needTargetPick)
@@ -2161,6 +2285,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     if (needMyTarget) {
                                         // 已选牌、激活技能或技能询问前选目标时，点击己方武将 = 选为目标
                                         if (selectedCardIds.length > 0 || activeSkillId || activationTargetSelect) {
+                                            if (activeSkillId && activeSkillTargetFilter && !activeSkillTargetFilter(i)) return
                                             if (!canTargetWithSelectedCard(i)) return
                                             // 仁德等单选技能：替换而非追加
                                             if (activeSkillId === 'liubei_rende' || activeSkillId === 'liubei_jie_rende') {
@@ -2241,10 +2366,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     dock={(
                         <>
                             {/* 询问操作带：当前在等什么 + 已选牌/目标计数，紧贴按钮左侧 */}
-                            <AskBand ctx={dockCtx} onRemoveTarget={(idx) => {
-                                        toggleTargetSelection(idx)
-                                        sfx('tick')
-                                    }} />
+                            <AskBand ctx={dockCtx} actionGuide={actionGuide} lockedTargets={actionLockedTargets}
+                                onCancel={() => {
+                                    clearSelection()
+                                    sfx('tick')
+                                }}
+                                onRemoveTarget={(idx) => {
+                                    toggleTarget(idx)
+                                    sfx('tick')
+                                }} />
                             <div className="action-btns action-dock">
                                 {/* 行动引导：用一句话回答「现在该我做什么」，不再让人从一堆按钮里猜 */}
                                 {/* 出牌按钮 / 技能询问面板 / 兜底响应：全在登记表里，见 game/dock/action-dock.tsx */}

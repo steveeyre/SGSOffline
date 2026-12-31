@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "90e8193f9c14a2f9f231418bdab06aaf2bb592c666b01d0a77897c2e8bcfc35a",
+  "sourceHash": "4e22ca1a6c51568e0d0abd22c9334ace3efab98e91ca11217a4d02d894418d1c",
   "group": {
     "id": "zhaoyun_jing",
     "name": "赵云-竞 / SP赵云",
@@ -370,7 +370,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f4e7596524b7289f66b9c963530b08489094ea83f42705baf02c230d8852ec9d",
+      "sourceHash": "a3fe23d9280d6e9eadc6ac4bf06538f4bb368ef0b94ba6e72d213d7754c8b264",
       "general": {
         "id": "zhaoyun_sp",
         "name": "SP赵云",
@@ -525,11 +525,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -539,6 +539,10 @@
               {
                 "file": "src/engine/game-actions/card-play.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/responses/direct-damage.ts",
@@ -556,6 +560,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
@@ -898,11 +906,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -912,6 +920,10 @@
               {
                 "file": "src/engine/game-actions/card-play.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/responses/direct-damage.ts",
@@ -929,6 +941,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2

@@ -141,6 +141,11 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUIZHU}_draw`, ((stat
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUIZHU}_damage`, ((state, general, pending, data) => {
+    // 文本是「至多等量名角色」：选够前允许放弃剩余次数（AI 不愿波及队友时也走这里）
+    if ((data as { action?: string }).action === 'decline') {
+        state.pendingResponseQueue.shift()
+        return
+    }
     const ctx = skillPendingCtx(pending, KUIZHU)
     const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)

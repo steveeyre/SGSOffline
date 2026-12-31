@@ -20,6 +20,8 @@ import { maybeFuxiaoTurnEnd } from './game-actions/simayi-sp-skills'
 import { maybeZhenjunEndPhase, settleZhenjunEndDraws } from './game-actions/yujin-jie-skills'
 import { maybeCaozhenSpSidiEndPhase } from './game-actions/caozhen-sp-skills'
 import { maybeKuizhuPhaseEnd } from './game-actions/sunliang-jie-skills'
+import { maybeSunlubanSpDangfaPhaseEnd, resolveSunlubanSpDangfaTurnEnd } from './game-actions/sunluban-sp-skills'
+import { registerSkillXVariable, resolveSkillX } from './game-actions/skill-x'
 import { maybeFangzongEndPhase } from './game-actions/huaman-skills'
 import { maybeBeizhuTurnEnd } from './game-actions/sunjun-skills'
 import { maybeLvmengSpBotu } from './game-actions/sunquan-sp-skills'
@@ -238,6 +240,14 @@ export function finishTurnTail(state: GameState): void {
     runPhaseEndHooks(state)
     // 溃诛（界孙亮）：结束阶段结束时（六个检查点的最后一个）
     if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
+    // 党伐（SP孙鲁班）：结束阶段结束时
+    if (state.pendingResponseQueue.length === 0 && maybeSunlubanSpDangfaPhaseEnd(state, 'end')) return
+    finishTurnTailAfterDangfa(state)
+}
+
+/** 结束阶段在党伐检查点之后的收尾：回答后从这里续接，避免重跑前面的结束阶段钩子。 */
+export function finishTurnTailAfterDangfa(state: GameState): void {
+    const general = getActiveGeneral(state)
     maybeJianlouGain(state)
     // 穿屋（张华）：回合结束时恢复本回合失去的技能
     restoreChuanwu(state)
@@ -525,7 +535,8 @@ export function finishTurnTail(state: GameState): void {
             // 不能用 roundState.roundNumber：那是行动单元大回合编号，粒度不同、涨得更快。
             const botuRound = state.roundSerial ?? 0
             const botuUsed = general.botuRound === botuRound ? (general.botuUses ?? 0) : 0
-            const botuLimit = Math.min(3, state.generals.filter((g) => g.alive).length)
+            const botuLimit = resolveSkillX(state, general, 'lvmeng_jie_botu', 'x',
+                Math.min(3, state.generals.filter((g) => g.alive).length))
             const botuSuits = new Set(getCentralCards(state).map((c) => c.suit))
             const botuReady = botuUsed < botuLimit
                 && botuSuits.has(CardSuit.SPADE) && botuSuits.has(CardSuit.HEART)
@@ -629,6 +640,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUOHUAI_SP_JINGCE, (s
 })
 
 export function finishTurnMeta(state: GameState): void {
+    // 党伐（SP孙鲁班）：回合结束时的延迟摸牌，先于清理与下一回合推进结算
+    resolveSunlubanSpDangfaTurnEnd(state)
     // 宜室（夏侯徽）：红牌不计入手牌上限只持续到本回合结束
     for (const g of state.generals) {
         if (g.xiahouhuiYishiNoHandLimitIds?.length) g.xiahouhuiYishiNoHandLimitIds = undefined
@@ -636,6 +649,7 @@ export function finishTurnMeta(state: GameState): void {
     // 贲育（SP程昱）：所有技能无效直至本回合结束
     for (const g of state.generals) {
         if (g.allSkillsDisabled) g.allSkillsDisabled = false
+        if (g.xiongRaoBan) g.xiongRaoBan = false
     }
     // 绮胄（势贺齐）：每名角色的回合结束后，所有角色将手牌中的“应机”牌置入弃牌堆
     clearHeqiYingjiAtTurnEnd(state)
@@ -682,3 +696,10 @@ export function finishTurnMeta(state: GameState): void {
 
 
 
+
+/** 长袖可固定的博图 X（存活角色数且至多 3）。 */
+registerSkillXVariable({
+    skillId: 'lvmeng_jie_botu',
+    key: 'x',
+    evaluate: (state) => Math.min(3, state.generals.filter((g) => g.alive).length),
+})

@@ -3,7 +3,7 @@ schema: 3
 id: zhangjiao_zhi
 name: 志张角
 status: auto-draft
-sourceHash: eb33f8646826280fbca5de4c533e6e056aaeec1e32a847abe16ab001477fb077
+sourceHash: e36bdb4001a5a5ceed4b7597ae76c6f665f9d49ba0ea4260d6dbe31f301c1d41
 guideCovers: ["给牌目标·众信","卖血安全线·众信","卖血安全线·天启","发动时机·天启"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·众信","卖血安全线·众信","卖血安全线�
 - 审校优先级：10（长文本技能：众信）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`eb33f8646826`
+- 本文件源哈希：`e36bdb4001a5`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["给牌目标·众信","卖血安全线·众信","卖血安全线�
 
 - 志张角（zhangjiao_zhi） · `zhangjiao_zhi_tianqi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可以令其将手牌摸至体力上限。
-  - 引用：实现 6 处（`src/engine/game-actions/zhangjiao-zhi-skills.ts`×5、`src/engine/game-actions/respond-target-pick.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-9.ts`×4、`checks/engine/_checks-brawl-offense-72.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：是
+  - 引用：实现 8 处（`src/engine/game-actions/zhangjiao-zhi-skills.ts`×5、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-9.ts`×4、`checks/engine/_checks-brawl-offense-72.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

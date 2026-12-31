@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2f36fb882e1fbd849ae172bfd83ed6e6b4226d0298a88a12370f3687c6ae2c49",
+  "sourceHash": "4b109260ed1b271c15db76e2ef92c99b6de52835bfcec4ae6b0b74e6035687fc",
   "group": {
     "id": "xuncan_zu",
     "name": "族荀粲",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e6fc8ebdc5f268dc982d44484bf068c592b7e0ad649a57d68d836948f32ef671",
+      "sourceHash": "931c5115919cfc08654a5872e19ab894ebc6e9102b6ba3ff79883e067c62555c",
       "general": {
         "id": "xuncan_zu",
         "name": "族荀粲",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
                 "count": 1
@@ -455,13 +459,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
                 "count": 1

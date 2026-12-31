@@ -12,6 +12,7 @@ import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha, skillBlockedReason } from '../skill-state'
 import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, findCardAnywhere, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom, virtualCardRegistry } from './base'
 import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
+import { resolveSkillX } from './skill-x'
 import { maybeZhurongSpTanluanHit } from './liujinliupei-skills'
 import { maybeWeiziLieJie, maybeWeiziYuanziDamage } from './weizi-skills'
 import { maybeWangchenAnranDamage } from './wangchen-zu-skills'
@@ -160,7 +161,7 @@ export function triggerExpansionDamageHooks(
 
 export function maybeShangshi(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive || !hasSkill(general, 'zhangchunhua_shangshi')) return false
-    const lost = general.maxHp - general.hp
+    const lost = resolveSkillX(state, general, 'zhangchunhua_shangshi', 'x', general.maxHp - general.hp)
     if (lost <= 0 || general.hand.length >= lost) return false
     const idx = indexOfGeneral(state, general)
     // 已经在等待同一个询问时不重复压入
@@ -921,7 +922,7 @@ export function maybeXuehen(
         seen.add(g)
         if (!g.alive || !hasSkill(g, 'guanyinping_xuehen')) continue
         if (g.xuehenTurn === state.turnSerial) continue
-        const max = Math.max(0, g.maxHp - g.hp)
+        const max = resolveSkillX(state, g, 'guanyinping_xuehen', 'x', Math.max(0, g.maxHp - g.hp))
         if (max <= 0 || g.hand.length === 0) continue
         g.xuehenTurn = state.turnSerial
         // 造成 / 受到伤害后的雪恨询问立即结算，不能排在群伤余下目标之后

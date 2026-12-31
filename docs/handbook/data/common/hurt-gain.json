@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "954e1875bc52d449ec155ff9481338ceb666068178fa86b76d86340f88e71b3c",
+  "sourceHash": "21f146407793d9b2a7f35c0616e33b46283ba1dbde0a0a12a9ec04ad11778f9a",
   "id": "hurt-gain",
   "title": "卖血与受伤收益",
   "summary": "卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。",
@@ -298,9 +298,9 @@
       "file": "huangzhong_shan"
     },
     {
-      "id": "huangzu",
-      "name": "黄祖",
-      "file": "huangzu"
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
     },
     {
       "id": "huatuo",
@@ -551,6 +551,11 @@
       "id": "shenpei",
       "name": "审配",
       "file": "shenpei"
+    },
+    {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
     },
     {
       "id": "simalang",
@@ -1180,7 +1185,7 @@
     "huanggai_jie",
     "huangyueying_mou",
     "huangzhong_shan",
-    "huangzu",
+    "huangzu_shi",
     "huatuo",
     "huatuo_sp",
     "huaxiong_jie",
@@ -1231,6 +1236,7 @@
     "quyi",
     "ruanyu",
     "shenpei",
+    "sima_hui",
     "simalang",
     "simayi",
     "simayi_shan",

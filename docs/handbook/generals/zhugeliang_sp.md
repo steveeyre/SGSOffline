@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang_sp
 name: SP诸葛亮
 status: auto-draft
-sourceHash: 28c5286f1494a4dcf95f9f8bd734e85a6141c416d9d0bb6bfa998a7ca6995129
+sourceHash: ff74ecfb52a511c9c7581750d9552477a0d36abf33989ceddb6e36d7efdd710e
 guideCovers: ["定位与运行逻辑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑"]
 - 审校优先级：15（特殊/未分类流派；变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`28c5286f1494`
+- 本文件源哈希：`ff74ecfb52a5`
 - 同族其他技能组（技能组不同，不合并）：[诸葛亮 / 界诸葛亮（zhugeliang）](../generals/zhugeliang&zhugeliang_jie.md)、[势诸葛亮（zhugeliang_shi）](../generals/zhugeliang_shi.md)
 
 - 体力/性别/势力：3 / male / shu
@@ -32,14 +32,14 @@ guideCovers: ["定位与运行逻辑"]
 
 - SP诸葛亮（zhugeliang_sp） · `zhugeliang_sp_bingqu`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以与一名其他角色各声明一种普通锦囊牌，然后双方依次将半数手牌（向上取整）当对方声明的牌使用。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/zhugeliang-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zhugeliang-sp.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhugeliang-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-78.ts`×1、`checks/engine/_checks-zhugeliang-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 燔心（zhugeliang_sp_fanxin）
 
 - SP诸葛亮（zhugeliang_sp） · `zhugeliang_sp_fanxin`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：游戏开始或“燔心”角色死亡后，你可以令一名其他角色获得“狂暴”“无谋”；其回合开始时，你可以移去其至多5个“暴怒”并摸等量的牌。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/zhugeliang-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhugeliang-sp.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhugeliang-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhugeliang-sp.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

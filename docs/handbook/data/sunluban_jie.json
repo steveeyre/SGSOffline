@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "84a673698c667a06695a7481005b688962bed941c7bbf93a3967783e0d19febe",
+  "sourceHash": "c262ab94750148598beb3099aedbb18b0310192aa11a5a93e63ff2031d655e2c",
   "group": {
     "id": "sunluban_jie",
     "name": "界孙鲁班",
@@ -453,6 +453,13 @@
       "name": "界孙鲁班",
       "memberIds": [
         "sunluban_jie"
+      ]
+    },
+    {
+      "id": "sunluban_sp",
+      "name": "SP孙鲁班",
+      "memberIds": [
+        "sunluban_sp"
       ]
     }
   ],

@@ -7,7 +7,7 @@
  *   「出牌阶段各限一次，你可以将手牌数弃或摸至本回合弃牌堆牌数」：
  *   - 目标数 N = 本回合进入弃牌堆的牌数（`discardTurn === state.turnSerial`）。
  *   - 「弃」与「摸」各限一次：spZhihengPhase 记阶段键，spZhihengDown / spZhihengUp 各记一次。
- *   - 弃牌由引擎代选价值最低的若干张（与反侧等主动技同一口径），摸牌走 drawForGeneral。
+ *   - 弃牌由玩家在 `askPickCard('sunquan_sp_zhiheng_pick')` 里自己选（选项上已点好牌时直接弃）；摸牌走 drawForGeneral。
  *
  * 克己（SP吕蒙）
  *   「弃牌阶段，若本回合未使用过【杀】，你可以弃置 1 张牌，将此阶段改为摸牌阶段」：
@@ -41,7 +41,7 @@ export const LVMENG_SP_KEJI = 'lvmeng_sp_keji'
 export const LVMENG_SP_BOTU = 'lvmeng_sp_botu'
 export const LVMENG_SP_JIEJIANG = 'lvmeng_sp_jiejiang'
 
-/** 按点数/价值挑最低的 n 张手牌（不逐张点选，AI 与玩家同一口径） */
+/** 按点数/价值挑最低的 n 张手牌（AI 报价/预览用；玩家正式发动走 askPickCard 自选） */
 function lowestHandCards(general: GeneralInstance, n: number) {
     return [...general.hand]
         .sort((a, b) => (a.value ?? 0) - (b.value ?? 0))

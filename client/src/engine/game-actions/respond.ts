@@ -2198,7 +2198,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
         case ResponseType.SKILL_ZHONGYONG_GIVE: {
             const zyCtx = pendingCtx(pending)
             const action = data.action as string | undefined
-            // 界周仓：将此【杀】与目标使用过的【闪】一并交给一名其他角色
+            // 界周仓：将此牌与抵消此牌的牌一并交给一名本回合未因此获得牌的角色
             if (zyCtx.zhoucang_zhongyong_allCards) {
                 if (!action || action === 'decline') {
                     addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【忠勇】`)
@@ -2206,10 +2206,18 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                     return
                 }
                 const allIdx = data.targetIndex as number | undefined
-                if (allIdx === undefined) return { error: '请选择一名其他角色' }
+                if (allIdx === undefined) return { error: '请选择一名角色' }
                 const allRecipient = state.generals[allIdx]
                 const selfIdx = state.generals.indexOf(targetGeneral)
-                if (!allRecipient?.alive || allIdx === selfIdx) return { error: '请选择一名其他角色' }
+                if (!allRecipient?.alive) return { error: '请选择一名存活角色' }
+                const candidates = Array.isArray(zyCtx.candidateIndices)
+                    ? (zyCtx.candidateIndices as number[]) : undefined
+                if (candidates && !candidates.includes(allIdx)) {
+                    return { error: '该角色本回合已因此获得过牌' }
+                }
+                if (allRecipient.zhongyongJieGainTurn === (state.turnSerial ?? 0)) {
+                    return { error: '该角色本回合已因此获得过牌' }
+                }
                 const giveIds = [zyCtx.attackCardId, ...((zyCtx.dodgeCardIds as string[] | undefined) ?? [])]
                     .filter((id): id is string => !!id)
                 const given: Card[] = []
@@ -2219,15 +2227,15 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 }
                 if (given.length === 0) { state.pendingResponseQueue.shift(); return }
                 allRecipient.hand.push(...given)
+                allRecipient.zhongyongJieGainTurn = state.turnSerial ?? 0
                 state.pendingResponseQueue.shift()
                 addLog(state, `【${getGeneralName(targetGeneral)}】发动【忠勇】，将${given.map(c => cardFullName(c)).join('、')}交给【${getGeneralName(allRecipient)}】`)
-                const isRed = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
-                const isBlack = (c: Card) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB
-                if (given.some(isRed)) pushZhongyongSlash(state, allIdx, selfIdx, given[0])
-                if (given.some(isBlack)) {
-                    const zyDrawn = drawForGeneral(state, allRecipient, 1)
-                    allRecipient.hand.push(...zyDrawn)
-                    addLog(state, `【${getGeneralName(allRecipient)}】因【忠勇】获得黑色牌，摸${zyDrawn.length}张牌`)
+                const colorOf = (c: Card) => (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)
+                    ? 'red'
+                    : (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB) ? 'black' : 'none'
+                const sameColor = given.every(c => colorOf(c) === colorOf(given[0]))
+                if (sameColor) {
+                    pushZhongyongSlash(state, allIdx, selfIdx, given[0], { noRange: true, damagePlus: true })
                 }
                 return
             }
@@ -2278,7 +2286,8 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             if (!data.cardId || slashTargetIdx === undefined) return { error: '请选择【杀】和目标' }
             const slashTarget = state.generals[slashTargetIdx]
             if (!slashTarget?.alive || slashTargetIdx === selfIdx) return { error: '请选择一名其他角色' }
-            if (!getAttackRange(targetGeneral, slashTarget, state.generals).inRange) {
+            const noRange = zyCtx.zhoucang_zhongyong_noRange === true
+            if (!noRange && !getAttackRange(targetGeneral, slashTarget, state.generals).inRange) {
                 return { error: '目标不在攻击范围内' }
             }
             const handIdx = targetGeneral.hand.findIndex(c => c.id === data.cardId)
@@ -2286,6 +2295,9 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             const slashCard = targetGeneral.hand[handIdx]
             if (!isCardUsableAsAttack(targetGeneral, slashCard)) return { error: '此牌不能当【杀】使用' }
             if (blockedByQianxi(targetGeneral, slashCard)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
+            if (zyCtx.zhoucang_zhongyong_damagePlus === true) slashCard.zhongyongBonusDamage = true
+            slashCard.usedByIndex = selfIdx
+            slashCard.__hejiUser = selfIdx
             targetGeneral.hand.splice(handIdx, 1)
             state.discard.push(slashCard)
             state.pendingResponseQueue.shift()

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "833007ad7d35f002285fc6b6618d756248f1482d5af9463c1502bfca08a372bb",
+  "sourceHash": "aa3aa3b2bfb73cd35b45626195085755100cb80730f7259e53434d45102e0e8c",
   "group": {
     "id": "zhangliao",
     "name": "张辽 / 界张辽",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5ca7cf87f99283b1d57f3202b509ca5b69abb5a83031665f758a16ab032ba2f4",
+      "sourceHash": "5d1ac5b783f839b2730ff4d5fae492d82266b21b931dda9c923017150a0dddff",
       "general": {
         "id": "zhangliao",
         "name": "张辽",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 20,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
               {
@@ -102,6 +102,10 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-skills-4.ts",
                 "count": 2
               },
@@ -116,7 +120,7 @@
       "generalRefs": {
         "implRefs": 43,
         "aiRefs": 3,
-        "checkRefs": 42,
+        "checkRefs": 58,
         "implFiles": [
           {
             "file": "src/engine/game-actions/huanjie-skills.ts",
@@ -195,7 +199,15 @@
             "count": 6
           },
           {
+            "file": "checks/engine/_checks-pang-yu-xiahou-shang.ts",
+            "count": 14
+          },
+          {
             "file": "checks/engine/_checks-shan18.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sima-hui.ts",
             "count": 1
           },
           {
@@ -204,6 +216,10 @@
           },
           {
             "file": "checks/engine/_checks-skills-4.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-tang-zhou.ts",
             "count": 1
           },
           {
@@ -217,14 +233,6 @@
           {
             "file": "checks/engine/_skill-confirm-policy.ts",
             "count": 3
-          },
-          {
-            "file": "checks/engine/_tactical-matrix.ts",
-            "count": 1
-          },
-          {
-            "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
-            "count": 2
           }
         ]
       },
@@ -267,7 +275,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "da2cf4f1ab68a51d83fbc9be08c250fc1886bd445fce2d0ede05c4c5ceb0bc6a",
+      "sourceHash": "4ae9c68b55ad2276f934c864e9129075c200d44271430a676d137dacf2ba0877",
       "general": {
         "id": "zhangliao_jie",
         "name": "界张辽",
@@ -303,7 +311,7 @@
             "baseOnlyImplRefs": 8,
             "implRefs": 15,
             "aiRefs": 3,
-            "checkRefs": 22,
+            "checkRefs": 24,
             "registered": false,
             "implFiles": [
               {
@@ -365,6 +373,10 @@
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-skills-4.ts",
@@ -515,7 +527,7 @@
             "baseOnlyImplRefs": 8,
             "implRefs": 15,
             "aiRefs": 3,
-            "checkRefs": 22,
+            "checkRefs": 24,
             "registered": false,
             "implFiles": [
               {
@@ -579,6 +591,10 @@
                 "count": 4
               },
               {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-skills-4.ts",
                 "count": 2
               },
@@ -609,7 +625,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 20,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
               {
@@ -659,6 +675,10 @@
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-skills-4.ts",

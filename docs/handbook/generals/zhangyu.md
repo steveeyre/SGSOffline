@@ -3,7 +3,7 @@ schema: 3
 id: zhangyu
 name: 张裕
 status: auto-draft
-sourceHash: 3fa0a6e502fe6fb11b6acad15cfbd8e440ff7f4e0fab7f2678dcfb47ca8e8333
+sourceHash: fa25da6b82197c4db819b52d92661de940314455ab676bb569d9e0a7bdc01b1f
 guideCovers: ["定位与运行逻辑","使用时机·相谶","发动时机·相谶","卖血安全线·命定","使用时机·命定"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","使用时机·相谶","发动时机·相�
 - 审校优先级：20（特殊/未分类流派；长文本技能：相谶；长文本技能：命定）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`3fa0a6e502fe`
+- 本文件源哈希：`fa25da6b8219`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["定位与运行逻辑","使用时机·相谶","发动时机·相�
 
 - 张裕（zhangyu） · `zhangyu_xiangchen`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名角色，然后从随机三个与其势力和初始体力值相同的武将的技能中选择一个获得（限定技、觉醒技、主公技除外；若已有三个以此法获得的技能则改为摸一张牌）；回合结束时，你失去以此法获得的技能。当你或上次发动此技能的目标角色体力值变化后，你可以发动此技能。
-  - 引用：实现 8 处（`src/engine/game-actions/zhangyu-skills.ts`×6、`src/engine/activation-preselect.ts`×1、`src/engine/skill-max-uses.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-zhangyu.ts`×6、`checks/engine/_checks-spec-optional-3.ts`×2）；登记：是
+  - 引用：实现 9 处（`src/engine/game-actions/zhangyu-skills.ts`×6、`src/engine/activation-preselect.ts`×2、`src/engine/skill-max-uses.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-zhangyu.ts`×6、`checks/engine/_checks-spec-optional-3.ts`×2）；登记：是
 - 文本一致性：一致
 
 ### 命定（zhangyu_mingding）

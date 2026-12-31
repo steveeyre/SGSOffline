@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b3222e10ec533ef57a7775f0bd502e3fa8b575677fa9809d7bd45eac25b15e7e",
+  "sourceHash": "ba999314c3fb5660db3d087e6cb897a5614d601ea00332b2d7931a8cabb0c7e2",
   "group": {
     "id": "jiaxu",
     "name": "贾诩 / 界贾诩 / SP贾诩",
@@ -17,7 +17,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c2a9970778c5adb364e23a02e1245123d2cce5cff169d1cb652b66c4b03fb380",
+      "sourceHash": "6b5ea461aac88ba970fb3b954d634a677fe56606e448596f3a4d6546a561a25d",
       "general": {
         "id": "jiaxu",
         "name": "贾诩",
@@ -53,7 +53,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 3,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -80,6 +80,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 1
@@ -224,7 +228,7 @@
       "generalRefs": {
         "implRefs": 35,
         "aiRefs": 3,
-        "checkRefs": 88,
+        "checkRefs": 90,
         "implFiles": [
           {
             "file": "src/engine/ai-respond/dodge-or-aoe.ts",
@@ -311,6 +315,10 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-niufu.ts",
+            "count": 2
+          },
+          {
             "file": "checks/engine/_checks-skills-1.ts",
             "count": 2
           },
@@ -332,10 +340,6 @@
           },
           {
             "file": "checks/engine/_legal-check.ts",
-            "count": 1
-          },
-          {
-            "file": "checks/engine/_tactical-bench.ts",
             "count": 1
           }
         ]
@@ -461,7 +465,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a769d8ee15bca1254dd4541daca036e07b5af4403ec4d0b43c171fb3cd450ea3",
+      "sourceHash": "5477d0f2498b924564af1441f999cdb7b85da49e4028f53ea88241ded0cbb8dc",
       "general": {
         "id": "jiaxu_jie",
         "name": "界贾诩",
@@ -495,7 +499,7 @@
             "baseOnlyImplRefs": 4,
             "implRefs": 5,
             "aiRefs": 3,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -526,6 +530,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
@@ -1283,7 +1291,7 @@
             "baseOnlyImplRefs": 4,
             "implRefs": 5,
             "aiRefs": 3,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -1315,6 +1323,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
               },
@@ -1345,7 +1357,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 3,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -1372,6 +1384,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 1

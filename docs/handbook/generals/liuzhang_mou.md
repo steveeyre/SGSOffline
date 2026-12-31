@@ -3,7 +3,7 @@ schema: 3
 id: liuzhang_mou
 name: 谋刘璋
 status: auto-draft
-sourceHash: d0e84afb43f73a1ce5b585e5d026e226163959d28effb50ed9a774350641c9d7
+sourceHash: b794de9088e99e000fdfd62c798b791dfad66a68f8022bdf7e5e7006a47f25b9
 guideCovers: ["卖血安全线·据土","代价取舍·据土","给牌目标·仁善","发动时机·仁善"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·据土","代价取舍·据土","给牌目标·�
 - 审校优先级：11（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`d0e84afb43f7`
+- 本文件源哈希：`b794de9088e9`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -39,7 +39,7 @@ guideCovers: ["卖血安全线·据土","代价取舍·据土","给牌目标·�
 
 - 谋刘璋（liuzhang_mou） · `liuzhang_mou_renshan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合限X次，你可以交给一名手牌数不大于你的其他角色一张牌（X为你的体力值）。
-  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/liuzhang-mou-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-12.ts`×3、`checks/repo/_selectors-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/liuzhang-mou-skills.ts`×1 等 4 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-12.ts`×3、`checks/engine/_checks-sunluban-sp.ts`×2、`checks/repo/_selectors-check.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

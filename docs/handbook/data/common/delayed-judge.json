@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "95d7f3cf4351c4358e20b07cf9cd7b1b48f65ab1c0b5ce6e9fca401aa1be89e9",
+  "sourceHash": "672cdbebd44fcef33f9966e60c123e1c5d55e367a29486060859aa720a3bb92b",
   "id": "delayed-judge",
   "title": "延时锦囊与判定",
   "summary": "延时锦囊与判定：先看判定牌/改判与下家行动收益，再决定贴谁、改不改。",
@@ -113,9 +113,9 @@
       "file": "huangchengyan"
     },
     {
-      "id": "huangzu",
-      "name": "黄祖",
-      "file": "huangzu"
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
     },
     {
       "id": "huzun",
@@ -298,7 +298,7 @@
     "hanhaoshihuan",
     "heqi_shi",
     "huangchengyan",
-    "huangzu",
+    "huangzu_shi",
     "huzun",
     "lisu",
     "liubiao",

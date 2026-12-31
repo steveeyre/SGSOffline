@@ -3,7 +3,7 @@ schema: 3
 id: sundeng_jie
 name: 界孙登
 status: auto-draft
-sourceHash: 9425689e76e6cb870338e02a2292b7611df4fd9168414a9292ac7b188ab61aa1
+sourceHash: 48b743c3d20785e8285345e9a8eb8d6d140fb5503fb3bc489a1b30b4bff48c7c
 guideCovers: ["补牌分配·匡弼"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·匡弼"]
 - 审校优先级：9（变体（界）；长文本技能：匡弼）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`9425689e76e6`
+- 本文件源哈希：`48b743c3d207`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["补牌分配·匡弼"]
 
 - 界孙登（sundeng_jie） · `sundeng_jie_kuangbi`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以令一名其他角色将至多三张牌置于你的武将牌上直到本阶段结束（当你使用牌时，若“匡弼”牌中没有与此牌花色相同的牌，则你随机移去一张“匡弼”牌并摸一张牌，否则移去一张此花色的“匡弼”牌并与该角色各摸一张牌）。
-  - 引用：实现 8 处（`src/engine/game-actions/wangyun-zu-skills.ts`×5、`src/engine/activation-preselect.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-24.ts`×2、`checks/engine/_checks-skills-4b.ts`×1）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/wangyun-zu-skills.ts`×5、`src/engine/activation-preselect.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-24.ts`×2、`checks/engine/_checks-ai-strategy-ag.ts`×1、`checks/engine/_checks-skills-4b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

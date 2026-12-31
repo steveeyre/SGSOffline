@@ -3,7 +3,7 @@ schema: 3
 id: lukang_zu
 name: 族陆康
 status: auto-draft
-sourceHash: 4993daf59531cc485ed8950d84c3c88de785ae44358e53f69c3960f91201c3a3
+sourceHash: f2039d8878457fb57cd6708bd7e2878d74fe01ae3b35d41363a0d65ba58567e8
 guideCovers: ["发动时机·修备","发动时机·孤城","代价取舍·孤城","补牌分配·泽烈"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·修备","发动时机·孤城","代价取舍·孤�
 - 审校优先级：11（变体（族））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`4993daf59531`
+- 本文件源哈希：`f2039d887845`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
@@ -32,21 +32,21 @@ guideCovers: ["发动时机·修备","发动时机·孤城","代价取舍·孤�
 
 - 族陆康（lukang_zu） · `lukang_zu_xiubei`（锁定技（locked）；出牌阶段（主动）（active））
   - 权威描述：锁定技，你参与的拼点中，拼点双方若装备区有牌，须用其装备区里的牌拼点。然后若你没赢，你从牌堆中获得与你拼点牌颜色相同的基本牌与装备牌各一张。
-  - 引用：实现 14 处（`src/engine/game-actions/pindian.ts`×8、`src/engine/game-actions/guanhai-skills.ts`×2、`src/engine/game-state.ts`×2 等 5 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/repo/_media-check.ts`×2）；登记：否
+  - 引用：实现 16 处（`src/engine/game-actions/pindian.ts`×10、`src/engine/game-actions/guanhai-skills.ts`×2、`src/engine/game-state.ts`×2 等 5 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/repo/_media-check.ts`×2、`checks/engine/_checks-preselect-four.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 孤城（lukang_zu_gucheng）
 
 - 族陆康（lukang_zu） · `lukang_zu_gucheng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名其他角色依次拼点，直到你没赢，然后你摸X张牌（X为本阶段你拼点的次数）。若X为1，你弃置其一张牌，然后本回合你使用【杀】不计入次数限制。
-  - 引用：实现 7 处（`src/engine/game-actions/pindian.ts`×2、`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1 等 5 个文件）；AI 6 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-4b.ts`×5、`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_checks-lu-zu.ts`×2 等 6 个文件）；登记：是
+  - 引用：实现 8 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/pindian.ts`×2、`src/engine/game-actions/skill-resolve.ts`×2 等 5 个文件）；AI 6 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-4b.ts`×5、`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_checks-lu-zu.ts`×2 等 6 个文件）；登记：是
 - 文本一致性：一致
 
 ### 泽烈（lu_zu_zelie）
 
 - 族陆康（lukang_zu） · `lu_zu_zelie`（被动技（passive）；on_lose_equip）
   - 权威描述：当同族角色失去其场上最后一张牌后，你可以令一名角色本回合下一次摸牌/弃牌后，其再摸一张牌/弃一张牌。
-  - 引用：实现 2 处（`src/engine/game-actions/responses/card-advantage.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-lu-zu.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2、`checks/engine/_checks-zero-assert.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-85.ts`×3、`checks/engine/_checks-lu-zu.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

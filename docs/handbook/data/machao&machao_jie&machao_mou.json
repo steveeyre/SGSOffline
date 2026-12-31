@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d29e5846937ed266a92d9994087f9329e369fbde6cfe913c1487f9a982cb06d4",
+  "sourceHash": "385073374012022ec1fa98b137ea139960d3e09ce105fbb8dec5657f7679b583",
   "group": {
     "id": "machao",
     "name": "马超 / 界马超 / 谋马超",
@@ -17,7 +17,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1095e9562fd7a25572582312bfa6c7968ea9a931ef6dcaf82e0203b0d24f2860",
+      "sourceHash": "3361ccea590e6cea92edf487c9fa2d2afdef727d4e86c91435d581862ae1435d",
       "general": {
         "id": "machao",
         "name": "马超",
@@ -166,7 +166,7 @@
       "generalRefs": {
         "implRefs": 21,
         "aiRefs": 2,
-        "checkRefs": 731,
+        "checkRefs": 751,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play.ts",

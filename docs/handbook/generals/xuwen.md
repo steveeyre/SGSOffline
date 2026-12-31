@@ -3,7 +3,7 @@ schema: 3
 id: xuwen
 name: 徐妏
 status: auto-draft
-sourceHash: 82eec3a23eecd735a604293e126b1fa92d0bf55a8b94b9f45c4434c31e309cea
+sourceHash: 770bac16029359d758924b8b98eb32b98fae1c8c0f0567ce48d6b2a33649cc7b
 guideCovers: ["使用时机·赋绘","转化优先级·赋绘","转化优先级·摹画"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·赋绘","转化优先级·赋绘","转化优先级�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`82eec3a23eec`
+- 本文件源哈希：`770bac160293`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
@@ -31,14 +31,14 @@ guideCovers: ["使用时机·赋绘","转化优先级·赋绘","转化优先级�
 
 - 徐妏（xuwen） · `xuwen_fuhui`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每种牌名每回合限一次，你可将两张手牌当作任意一张基本牌或普通锦囊牌使用，若两张手牌的花色组合为本回合首次，你可摸一张牌。
-  - 引用：实现 5 处（`src/engine/game-actions/brawl-active-skills.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/brawl-active-skills.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1 等 6 个文件）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 摹画（xuwen_mohua）
 
 - 徐妏（xuwen） · `xuwen_mohua`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：每轮限一次，其他角色回合结束时，你可依序使用其出牌阶段使用的相同牌名的基本牌或普通锦囊牌（视为该角色使用），若此牌目标与其使用该牌时存在相同目标，你摸此牌相同目标数的牌。
-  - 引用：实现 5 处（`src/engine/game-actions/brawl-active-skills.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-phase.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-active-skills.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-85.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-phase.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -3,7 +3,7 @@ schema: 3
 id: zhongyao_sp
 name: SP钟繇
 status: auto-draft
-sourceHash: c946c17712ae38df5239809a38bddb93ff6ddf05dfbd1cffde7d18df258a2a09
+sourceHash: 775e7b8f70b6984c9774bda7133b584e922dcdbc4bd2daea7affa5d138ada1b5
 ---
 
 # SP钟繇（zhongyao_sp）
@@ -13,10 +13,10 @@ sourceHash: c946c17712ae38df5239809a38bddb93ff6ddf05dfbd1cffde7d18df258a2a09
 - 技能组：SP钟繇（zhongyao_sp）
 - 定位：辅助 / 特殊辅助
 - 合并形态数：1
-- 审校优先级：17（变体（SP）；无检查引用：佐定；无检查引用：挥毫）
+- 审校优先级：14（变体（SP）；无检查引用：挥毫）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`c946c17712ae`
+- 本文件源哈希：`775e7b8f70b6`
 - 同族其他技能组（技能组不同，不合并）：[钟繇（zhongyao）](../generals/zhongyao.md)、[族钟繇（zhongyao_zu）](../generals/zhongyao_zu.md)
 
 - 体力/性别/势力：3 / male / wei
@@ -39,14 +39,14 @@ sourceHash: c946c17712ae38df5239809a38bddb93ff6ddf05dfbd1cffde7d18df258a2a09
 
 - SP钟繇（zhongyao_sp） · `zhongyao_sp_huomo`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合限一次，你可将一张黑色牌置于牌堆顶，视为使用同花色的基本牌或仅存在黑色实体的普通锦囊牌，然后从牌堆底摸一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/zhongyao-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-28.ts`×6、`checks/engine/_checks-ai.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zhongyao-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-28.ts`×6、`checks/engine/_checks-ai.ts`×1、`checks/repo/_selectors-check.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 佐定（zhongyao_sp_zuoding）
 
 - SP钟繇（zhongyao_sp） · `zhongyao_sp_zuoding`（被动技（passive）；on_used_as_target）
   - 权威描述：当一名角色成为♠牌的目标后，你可以令其摸一张牌，并选择是否展示：若此牌为黑色则取消该目标；若此牌为红色则你弃置一张牌。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/zhongyao-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhongyao-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-78.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 挥毫（zhongyao_sp_huihao）

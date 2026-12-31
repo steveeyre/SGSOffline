@@ -3,7 +3,7 @@ schema: 3
 id: slash-hit
 title: 杀与命中
 status: auto-draft
-sourceHash: 411a290ed917882d6a6d90b1ce40c0235060756d27438dee3d0a446dc75af296
+sourceHash: 81454b01980f744088006b9f05f950db175400aca6fbe7c25179664f66dfd388
 ---
 
 # 通用操作逻辑：杀与命中
@@ -101,6 +101,7 @@ sourceHash: 411a290ed917882d6a6d90b1ce40c0235060756d27438dee3d0a446dc75af296
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 - [胡烈（hulie）](../generals/hulie.md)
 - [霍峻（huojun）](../generals/huojun.md)
@@ -165,6 +166,7 @@ sourceHash: 411a290ed917882d6a6d90b1ce40c0235060756d27438dee3d0a446dc75af296
 - [马忠（mazhong）](../generals/mazhong.md)
 - [孟达（mengda）](../generals/mengda.md)
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
+- [牛辅（niufu）](../generals/niufu.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [裴秀（peixiu）](../generals/peixiu.md)
@@ -185,6 +187,7 @@ sourceHash: 411a290ed917882d6a6d90b1ce40c0235060756d27438dee3d0a446dc75af296
 - [蹋顿（tadun）](../generals/tadun.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
+- [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
@@ -209,6 +212,7 @@ sourceHash: 411a290ed917882d6a6d90b1ce40c0235060756d27438dee3d0a446dc75af296
 - [吴景（wujing）](../generals/wujing.md)
 - [兀突骨（wutugu）](../generals/wutugu.md)
 - [吴懿（wuyi）](../generals/wuyi.md)
+- [夏侯尚（xiahou_shang）](../generals/xiahou_shang.md)
 - [夏侯霸（xiahouba）](../generals/xiahouba.md)
 - [界夏侯氏（xiahoushi）](../generals/xiahoushi.md)
 - [夏侯渊 / 界夏侯渊（xiahouyuan）](../generals/xiahouyuan&xiahouyuan_jie.md)

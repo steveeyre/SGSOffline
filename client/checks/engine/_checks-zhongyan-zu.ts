@@ -377,9 +377,13 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     zz.acquiredSkills = [XIMUO]
     zz.hand = [card('bx-x', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
     s.deck = [card('bx-y', BasicCardName.ATTACK, CardSuit.HEART, 9)]
+    // stage=2 文本只剩「结束阶段」：准备阶段不应再询问
     maybeBixinPrep(s, zz)
+    check('洗墨：stage=2 时准备阶段不再询问', !findPending(s, BIXIN),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    check('洗墨：stage=2 时改为自己的结束阶段询问', maybeBixinEnd(s, zz))
     const ask = findPending(s, BIXIN)
-    check('洗墨：stage=2 时只在自己的准备阶段问', !!ask && ask.targetGeneralIndex === 3,
+    check('洗墨：stage=2 时机只在结束阶段', !!ask && ask.targetGeneralIndex === 3,
         ask?.targetGeneralIndex)
     handleRespond(s, zz.playerId, { action: 'basic' } as any)
     if (findPending(s, `${BIXIN}_basic`)) handleRespond(s, zz.playerId, { action: 'decline' } as any)
@@ -426,6 +430,33 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     recoverHp(s, ally, 1)
     check('飞白·阴：非红色牌回复 +1（共回复 2 点）', ally.hp === 3, ally.hp)
     check('飞白·阴：结算后转为阳', Boolean(zz.feibaiYang) === true, zz.feibaiYang)
+}
+
+{
+    // ── 笔心：任意基本牌包含火【杀】/雷【杀】 ──
+    const s = build(['zhangzhi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3210)
+    s.pendingResponseQueue = []
+    s.turnSerial = 11
+    s.turnPhase = TurnPhase.TURN_START
+    s.activeGeneralIndex = 3
+    const zz = s.generals[3]
+    zz.hand = [card('bx-f1', BasicCardName.ATTACK, CardSuit.HEART, 5)]
+    s.deck = [
+        card('bx-f2', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+        card('bx-f3', BasicCardName.PEACH, CardSuit.DIAMOND, 7),
+        card('bx-f4', BasicCardName.DODGE, CardSuit.CLUB, 8),
+    ]
+    maybeBixinPrep(s, zz)
+    handleRespond(s, zz.playerId, { action: 'basic' } as any)
+    const basicAsk = findPending(s, `${BIXIN}_basic`)
+    const acts = (((basicAsk?.context as any)?.options ?? []) as Array<{ action: string }>).map(o => o.action)
+    check('笔心：基本牌选项含火【杀】与雷【杀】', acts.includes('fire_slash') && acts.includes('thunder_slash'), acts.join(','))
+    handleRespond(s, zz.playerId, { action: 'fire_slash' } as any)
+    const slashAsk = s.pendingResponseQueue.find(q => (q.context as any)?.skillId === `${BIXIN}_slash`)
+    check('笔心：选择火【杀】后进入选目标窗口', !!slashAsk,
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId ?? q.type))
+    check('笔心：视为火【杀】的虚拟牌名保留火杀', JSON.stringify(s.log ?? []).includes('火【杀】'),
+        JSON.stringify(s.log ?? []).slice(-200))
 }
 
 finishChecks('孟获 / 族钟琰 / 张芝检查')

@@ -8,6 +8,7 @@
 import type { GameState } from 'sgsoffline-shared'
 import { drawCards } from '../deck'
 import { addLog, hasSkillOnGeneral } from '../game-state'
+import { resolveSkillX } from './skill-x'
 import { getGeneralById } from '../generals'
 import { triggerDingfurenFudaoStart } from './brawl-state-skills'
 import {
@@ -27,6 +28,7 @@ import { initChengfanMarksState } from './sunquan-zhi-skills'
 import { initQianlongState } from './caomao-sp-skills'
 import { maybePangtongMouYinmouGameStart } from './pangtong-mou-skills'
 import { maybeCaozhenSpSidiGameStart } from './caozhen-sp-skills'
+import { triggerSimaHuiJiancaiGameStart } from './sima-hui-skills'
 
 function nameOf(general: GameState['generals'][number]): string {
     return getGeneralById(general.generalId)?.name ?? general.generalId
@@ -74,7 +76,7 @@ export function applyStartHandBonuses(state: GameState, onlyIndex?: number): voi
             addLog(state, `【${name}】的初始手牌成为“绥”（${general.huaiyuanSui.length}张）`)
         }
         if (hasSkillOnGeneral(general, 'mizhu_jujia') && !general.jujiaDrawn) {
-            const cards = drawCards(state, general.maxHp)
+            const cards = drawCards(state, resolveSkillX(state, general, 'mizhu_jujia', 'x', general.maxHp))
             general.hand.push(...cards)
             general.jujiaDrawn = true
             addLog(state, `【${name}】发动【巨贾】，游戏开始时多摸${cards.length}张牌`)
@@ -115,4 +117,5 @@ export function runGlobalGameStartHooks(state: GameState, onlyIndex?: number): v
     triggerHongyanChoose(state)
     initDongzhaoMiaolueState(state, onlyIndex)
     maybeCaozhenSpSidiGameStart(state, onlyIndex)
+    triggerSimaHuiJiancaiGameStart(state, onlyIndex)
 }

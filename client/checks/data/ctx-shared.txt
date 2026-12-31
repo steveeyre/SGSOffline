@@ -86,6 +86,8 @@ opponentIndex
 optionCardCounts
 options
 optionTargetCandidates
+optionTargetMulti
+optionTargetSum
 otherIndex
 phase
 pickStep
@@ -154,3 +156,7 @@ areaPickAllowDecline
 multiSelect
 daojieCardIds
 wanshaResumeCardIds
+yanjiao_hasSplit
+yanjiao_kind
+yanjiao_ownerIndex
+xumu_yanjiao_shegeng

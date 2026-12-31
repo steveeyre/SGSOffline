@@ -3,7 +3,7 @@ schema: 3
 id: cangci
 name: 仓慈
 status: auto-draft
-sourceHash: 2924b56cd0cc2d555a4ada26ef58846281c1004e8371eb0dfec25625fd81707b
+sourceHash: 6329d91661b3189057885a79408e20d9f766b43359cf27afa920d2dd40561db8
 ---
 
 # 仓慈（cangci）
@@ -16,7 +16,7 @@ sourceHash: 2924b56cd0cc2d555a4ada26ef58846281c1004e8371eb0dfec25625fd81707b
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`2924b56cd0cc`
+- 本文件源哈希：`6329d91661b3`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -44,7 +44,7 @@ sourceHash: 2924b56cd0cc2d555a4ada26ef58846281c1004e8371eb0dfec25625fd81707b
 
 - 仓慈（cangci） · `cangci_qingyue`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：每回合限一次，当你受到伤害时，若伤害来源的手牌数大于你，你可以摸一张牌并弃置两张牌，防止此伤害
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-damage.ts`×5、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-state.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-damage.ts`×5、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

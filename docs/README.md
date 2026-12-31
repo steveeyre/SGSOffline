@@ -28,6 +28,7 @@ modified: 2026-1226-1157-55
 | 分组 | 文档 | 内容 |
 |---|---|---|
 | 工程 | [arch-overview.md](design/arch-overview.md) | 目录结构、模块划分、构建与检查命令 |
+| 工程 | [arch-ai-operations.md](design/arch-ai-operations.md) | 智能体操作手册：权威源速查、新增武将/改技能/修 bug/改 AI/UI 剧本、检查地图与常见失败对照 |
 | 工程 | [arch-trigger-model.md](design/arch-trigger-model.md) | 技能挂载模型：五种挂法、锚点与 order、锚点总表（生成） |
 | AI | [ai-decision-chain.md](design/ai-decision-chain.md) | AI 总入口与四条链路（选将 / 集火 / 出牌 / 技能与手牌）的模块与判据，按函数名定位，不写行号 |
 | AI | [ai-play-scoring.md](design/ai-play-scoring.md) | 出牌阶段评分体系 |

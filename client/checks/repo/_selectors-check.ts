@@ -17,6 +17,7 @@ import { CardCategory, CardSuit, EquipSlot, ResponseType, type GeneralClientView
 import { card, check, finishChecks } from '../harness'
 import { readGamePageCss } from './_page-css'
 import {
+    activeSkillCardFilterOf, activeSkillTargetFilterOf,
     arrangeHandCards, equipSelectFilterOf, fireAttackDiscardSuitOf, handCardConversionOf, handCardMetricsOf, handConvertibleFilterOf,
     handSelectionLimitOf, nextHandSortMode,
 } from '../../src/pages/game/selectors'
@@ -759,6 +760,71 @@ check(
     const missingWatch = watchEngine.filter(([file, snippet]) => !read(file).includes(snippet))
     check('清正/强识/诳城/魄袭/攻心/长驱/醉锋/击虚都下发观看手牌数据',
         missingWatch.length === 0, `缺少下发：${missingWatch.map(([f, s]) => `${f} :: ${s}`).join('；')}`)
+}
+
+// ── 主动技首问选目标/选牌的约束：不满足条件的角色/牌置灰不可选 ──
+{
+    const black = card('sf-b', 'analeptic', CardSuit.SPADE, 2, CardCategory.BASIC)
+    const red = card('sf-r', 'peach', CardSuit.HEART, 3, CardCategory.BASIC)
+    const eq = card('sf-e', 'crossbow', CardSuit.DIAMOND, 1, CardCategory.EQUIPMENT)
+    const slash1 = card('sf-s1', 'slash', CardSuit.HEART, 4, CardCategory.BASIC)
+    const slash2 = card('sf-s2', 'slash', CardSuit.DIAMOND, 8, CardCategory.BASIC)
+    const dodge = card('sf-d', 'dodge', CardSuit.CLUB, 2, CardCategory.BASIC)
+    const mkG = (generalId: string, hand: any[], equip: any = {}, hp = 4, extra: any = {}) => ({
+        generalId, alive: true, hand, equip, judgeZone: [], hp, ...extra,
+    })
+    const mkState = (self: any, others: any[]) => ({
+        activeGeneralIndex: 0,
+        generals: [self, ...others],
+    }) as any
+    const self = mkG('sunshangxiang', [black, red, eq, slash1, slash2, dodge], { weapon: eq })
+    const state = mkState(self, [
+        mkG('caocao', [dodge, dodge, dodge]),
+        mkG('zhenji', [dodge, dodge]),
+        mkG('liubei', [dodge], {}, 4, { zhangbaoLuCard: dodge }),
+    ])
+    const tJinmie = activeSkillTargetFilterOf({
+        activeSkillId: 'xuyou_sp_jinmie',
+        state: mkState(mkG('xuyou', [dodge, dodge]), [mkG('caocao', [dodge, dodge, dodge]), mkG('zhenji', [dodge, dodge])]),
+    })
+    check('主动技目标约束：烬灭只亮手牌数大于你的其他角色',
+        !!tJinmie && tJinmie(1) && !tJinmie(2) && !tJinmie(0))
+    const tGuiji = activeSkillTargetFilterOf({
+        activeSkillId: 'sunshangxiang_xing_guiji',
+        state: mkState(mkG('sunshangxiang', [dodge, dodge, dodge]), [
+            mkG('caocao', [dodge, dodge]), mkG('zhenji', [dodge, dodge]), mkG('liubei', [dodge, dodge, dodge]),
+        ]),
+    })
+    check('主动技目标约束：闺忌只亮手牌数小于你的男性其他角色',
+        !!tGuiji && tGuiji(1) && !tGuiji(2) && !tGuiji(3) && !tGuiji(0))
+    const tShoufu = activeSkillTargetFilterOf({ activeSkillId: 'zhangbao_shoufu', state })
+    check('主动技目标约束：授符不亮已有“箓”的角色',
+        !!tShoufu && tShoufu(1) && tShoufu(2) && !tShoufu(3) && !tShoufu(0))
+    const tDingpan = activeSkillTargetFilterOf({ activeSkillId: 'buzhi_dingpan', state })
+    check('主动技目标约束：定叛只亮装备区有牌的角色（含自己）',
+        !!tDingpan && tDingpan(0) && !tDingpan(1))
+    const cHuomo = activeSkillCardFilterOf({ activeSkillId: 'zhongyao_sp_huomo', state })
+    check('主动技选牌约束：活墨只亮黑色手牌，红色手牌/装备置灰',
+        !!cHuomo && cHuomo(black) && !cHuomo(red) && !cHuomo(eq))
+    check('主动技装备约束：精弓装备栏可选装备，手牌非装备置灰',
+        (() => {
+            const f = equipSelectFilterOf({ activeSkillId: 'huangzu_jinggong', isResponding: false, pendingResponse: null, responders: [] })
+            const c = activeSkillCardFilterOf({ activeSkillId: 'huangzu_jinggong', state })
+            return !!f && f(eq) && !!c && c(eq) && !c(slash1)
+        })())
+    const cLilun = activeSkillCardFilterOf({ activeSkillId: 'wangguang_zu_lilun', state, selectedCardIds: [] })
+    check('主动技选牌约束：离论把牌名不足两张的手牌置灰',
+        !!cLilun && cLilun(slash1) && cLilun(slash2) && !cLilun(dodge) && !cLilun(black))
+    const cSigu = activeSkillCardFilterOf({ activeSkillId: 'sunchen_shi_nigu', state, selectedCardIds: [slash1.id] })
+    check('主动技选牌约束：逆固已选花色后其余同花色手牌置灰',
+        !!cSigu && !cSigu(slash1) && cSigu(slash2))
+    check('GamePage 接入主动技/确认发动/响应选目标约束（置灰并阻止点选）',
+        read('pages', 'GamePage.tsx').includes('activeSkillTargetFilterOf')
+        && read('pages', 'GamePage.tsx').includes('activeSkillCardFilterOf')
+        && read('pages', 'GamePage.tsx').includes('activeSkillTargetGray(idx)')
+        && read('pages', 'GamePage.tsx').includes('activationTargetGray(idx)')
+        && read('pages', 'GamePage.tsx').includes('confirmCardCandidates')
+        && read('pages', 'GamePage.tsx').includes('respondTargetGray(idx)'))
 }
 
 finishChecks('selectors')

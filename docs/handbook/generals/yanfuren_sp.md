@@ -3,7 +3,7 @@ schema: 3
 id: yanfuren_sp
 name: SP严夫人
 status: auto-draft
-sourceHash: 5dd3911bb26192510753550aa49ac53a4b270a99b17746435aa946dcb94c1bdc
+sourceHash: d2e15f6a69d7ab3dff28062a2a0022e76479a972051c89f4cd4891c3efd487dc
 guideCovers: ["给牌目标·谗逆","卖血安全线·谗逆","代价取舍·匿伏"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·谗逆","卖血安全线·谗逆","代价取舍·�
 - 审校优先级：11（变体（SP）；长文本技能：谗逆）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`5dd3911bb261`
+- 本文件源哈希：`d2e15f6a69d7`
 - 同族其他技能组（技能组不同，不合并）：[严夫人（yanfuren）](../generals/yanfuren.md)
 
 - 体力/性别/势力：3 / female / qun
@@ -32,7 +32,7 @@ guideCovers: ["给牌目标·谗逆","卖血安全线·谗逆","代价取舍·�
 
 - SP严夫人（yanfuren_sp） · `yanfuren_sp_channi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以交给一名其他角色若干张手牌，然后该角色可以将至多等量张手牌当一张【决斗】使用。当其因此【决斗】：造成伤害后，其摸X张牌（X为其转化此【决斗】的牌数）；受到伤害后，你弃置所有手牌。
-  - 引用：实现 1 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-state.ts`×4、`checks/engine/_checks-brawl-offense-71.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-state.ts`×4、`checks/engine/_checks-brawl-offense-71.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 匿伏（yanfuren_sp_nifu）

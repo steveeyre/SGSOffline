@@ -3,7 +3,7 @@ schema: 3
 id: trick-usage
 title: 锦囊使用
 status: auto-draft
-sourceHash: 7da196840af3767507a054d3fa37136e8b0b6fcfc984f20091b9fd4b397c8473
+sourceHash: 288f892d8bd484e7437d488a04e552d267438c3081b90f047d48695f23e82a93
 ---
 
 # 通用操作逻辑：锦囊使用
@@ -108,6 +108,7 @@ sourceHash: 7da196840af3767507a054d3fa37136e8b0b6fcfc984f20091b9fd4b397c8473
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [糜芳（mifang）](../generals/mifang.md)
+- [庞淯（pang_yu）](../generals/pang_yu.md)
 - [庞宏（panghong）](../generals/panghong.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [麹义（quyi）](../generals/quyi.md)
@@ -115,6 +116,7 @@ sourceHash: 7da196840af3767507a054d3fa37136e8b0b6fcfc984f20091b9fd4b397c8473
 - [阮籍（ruanji）](../generals/ruanji.md)
 - [阮瑀（ruanyu）](../generals/ruanyu.md)
 - [士燮（shixie）](../generals/shixie.md)
+- [司马徽（sima_hui）](../generals/sima_hui.md)
 - [司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)
 - [司马昭（simazhao）](../generals/simazhao.md)
 - [孙策 / 界孙策（sunce）](../generals/sunce&sunce_jie.md)

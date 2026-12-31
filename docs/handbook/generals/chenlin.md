@@ -3,7 +3,7 @@ schema: 3
 id: chenlin
 name: 陈琳
 status: auto-draft
-sourceHash: 16e0e6c68659b27a172d6f9baadf1c6d42c5991bc5901880dff7a959d89775fb
+sourceHash: eaa07387c45c7ea85227b5a11bc1dc84d04827a3f8f6d5a5d85d258deb525494
 guideCovers: ["给牌目标·笔伐","卖血安全线·笔伐","发动时机·颂词","代价取舍·颂词"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·笔伐","卖血安全线·笔伐","发动时机·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`16e0e6c68659`
+- 本文件源哈希：`eaa07387c45c`
 - 同族其他技能组（技能组不同，不合并）：[谋陈琳（chenlin_mou）](../generals/chenlin_mou.md)
 
 - 体力/性别/势力：3 / male / qun
@@ -40,7 +40,7 @@ guideCovers: ["给牌目标·笔伐","卖血安全线·笔伐","发动时机·�
 
 - 陈琳（chenlin） · `chenlin_songci`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段每项限一次，你可以选择一名角色，①若该角色的手牌数不大于体力值，令其摸两张牌；②大于体力值，令其弃置两张手牌
-  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/skill-max-uses.ts`×1）；AI 8 处（`src/engine/local-ai-play.ts`×7、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-2b.ts`×7、`checks/engine/_checks-preselect-three.ts`×3、`checks/engine/_checks-ai-b.ts`×2 等 4 个文件）；登记：是
+  - 引用：实现 5 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/skill-max-uses.ts`×1）；AI 8 处（`src/engine/local-ai-play.ts`×7、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-2b.ts`×7、`checks/engine/_checks-preselect-three.ts`×3、`checks/engine/_checks-ai-b.ts`×2 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

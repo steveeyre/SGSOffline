@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ddd7477c7db3ceb1e9501e29a0a791dc395cc5041871b7bbadfd9b24281edbc4",
+  "sourceHash": "559953f2637cacd315040725ad99841b6e30e25710faa7542fcf60561b63d560",
   "id": "card-giving",
   "title": "给牌",
   "summary": "把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。",
@@ -343,6 +343,11 @@
       "file": "qianzhao"
     },
     {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
+    },
+    {
       "id": "sunce",
       "name": "孙策 / 界孙策",
       "file": "sunce&sunce_jie"
@@ -654,6 +659,7 @@
     "pangdegong",
     "pangtong_mou",
     "qianzhao",
+    "sima_hui",
     "sunce",
     "sunchen_shi",
     "sunjian_shan",

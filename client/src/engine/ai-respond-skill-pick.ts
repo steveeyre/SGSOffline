@@ -2,7 +2,7 @@
  * 技能选牌的 AI 取值（`respondSkillPickCard`）：按技能 id 从候选池挑牌。
  */
 import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, TrickCardName, TrickType } from 'sgsoffline-shared'
-import type { Card, GameState } from 'sgsoffline-shared'
+import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit } from './game-state'
 import { buildKeepContext, keepValue, payCostList, staticKeepValue } from './ai-keep-context'
 import { getCentralCards, getDiscardPileCards } from './game-actions/base'
@@ -39,8 +39,176 @@ const rawPool = candidates.length > 0
 // 表现就是技能白扔、再强制跳过（悲歌梅花「弃两张」踩过）。
 const pool = rawPool.filter((c, i) => rawPool.findIndex((o) => o.id === c.id) === i)
 const pickCount = (ctx.count as number) ?? 1
+if (skillId_pick === 'guanhai_youque_pick') {
+// 诱阙（管亥）：被拼点方选牌——挑点数最大的牌拼点（同点数优先少花价值高的牌）
+const yqPick = [...pool].sort((a, b) => (b.value ?? 0) - (a.value ?? 0)
+    || keepValue(a, self) - keepValue(b, self) || a.id.localeCompare(b.id))[0]
+if (yqPick) payload.cardIds = [yqPick.id]
+return
+}
+if (skillId_pick === 'zhugejin_mou_ziqing_pick') {
+    // 自矜：弃置一张牌——挑保留价值最低的一张（桃/闪等防御牌由 keepValue 自然抬高）
+    const zqPick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self) || a.id.localeCompare(b.id))[0]
+    if (zqPick) payload.cardIds = [zqPick.id]
+    return
+}
+if (skillId_pick === 'wangjun_shan_jianlou_discard') {
+    // 舰楼②：本回合非第一次获得装备牌，弃置一张手牌——挑保留价值最低的一张
+    const jlPick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self) || a.id.localeCompare(b.id))[0]
+    if (jlPick) payload.cardIds = [jlPick.id]
+    return
+}
+if (skillId_pick === 'guanyinping_xuehen') {
+    // 雪恨（作者口径）：寻求爆发且自身存活无虞时，【闪】【酒】【桃】【无懈可击】也可能作为可转化牌；
+    // 其余情形仍只转化废牌。即便允许转化防御牌，也优先废牌并尽量保留一张价值最高的防御牌。
+    const xhDefensive = new Set<string>([BasicCardName.PEACH, BasicCardName.DODGE, BasicCardName.WINE, TrickCardName.NEGATE])
+    const xhMax = Math.max(1, Number(ctx.count ?? 1))
+    const xhFoes = state.generals.filter((g) => g.alive && g !== self && isEnemy(state, g, playerId))
+    const xhBurst = xhFoes.some((g) => g.hp <= 2)
+    const xhSafe = self.hp >= 2 && self.hp >= Math.max(2, (self.maxHp ?? self.hp) - 1)
+    const xhNonDef = pool.filter((c) => !xhDefensive.has(String(c.name)))
+    const xhDef = pool.filter((c) => xhDefensive.has(String(c.name)))
+    let xhUsable = xhNonDef
+    if (xhBurst && xhSafe) {
+        const xhKeptDef = [...xhDef].sort((a, b) => keepValue(b, self) - keepValue(a, self))[0]
+        xhUsable = [...xhNonDef, ...xhDef.filter((c) => c !== xhKeptDef)]
+    }
+    if (xhUsable.length === 0) { payload.action = 'decline'; return }
+    const xhPick = [...xhUsable].sort((a, b) => keepValue(a, self) - keepValue(b, self))
+        .slice(0, Math.min(xhMax, xhUsable.length))
+    payload.cardIds = xhPick.map((c) => c.id)
+    return
+}
+if (skillId_pick === 'wangjun_chengliu_discard') {
+// 乘流（王濬）：未发动或交换后仍需弃牌时，从手牌里弃价值最低的几张（先弃冗余攻击牌/装备，留桃闪无懈）
+const clNeed = Math.max(1, Math.min(pickCount, pool.length))
+const clPick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self) || a.id.localeCompare(b.id))
+if (clPick.length > 0) payload.cardIds = clPick.slice(0, clNeed).map((c) => c.id)
+return
+}
+if (skillId_pick === 'xiahoushang_wenfeng_discard') {
+    // 问锋（夏侯尚）：弃置猜“是”角色的一张牌，从其手牌/装备中挑价值最高的牌弃置
+    const wfTarget = state.generals[Number(ctx.xiahoushang_wenfeng_discard_target ?? -1)]
+    if (wfTarget?.alive) {
+        const wfCands = candidates.length > 0 ? candidates : [...wfTarget.hand, ...equippedCards(wfTarget)].map(c => c.id)
+        const wfPool = [...wfTarget.hand, ...equippedCards(wfTarget)].filter(c => wfCands.includes(c.id))
+        const wfBest = [...wfPool].sort((a, b) => keepValue(b, wfTarget) - keepValue(a, wfTarget))[0]
+        if (wfBest) payload.cardIds = [wfBest.id]
+    }
+    return
+}
 if (handleReferenceVariantPick(state, playerId, ctx, self, pool, candidates, pickCount, payload)) return
-// 厚德弃牌（谋诸葛瑾）：优先弃敌人的牌（红杀/黑锦囊使用者），否则弃己方最低价值非防御牌
+if (skillId_pick === 'zhangbao_shoufu') {
+// 授符（张宝）：放置一张手牌为“箓”，优先放置价值最低的手牌
+const sfPick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+if (sfPick) payload.cardIds = [sfPick.id]
+return
+}if (skillId_pick === 'sunluyu_mumu') {
+// 穆穆（孙鲁育）：弃置目标装备区里的牌，选价值最高的一张（候选来自 areaOwnerIndex 的装备区）
+const mmOwnerIdx = Number((ctx as Record<string, unknown>).areaOwnerIndex ?? -1)
+const mmOwner = state.generals[mmOwnerIdx]
+const mmCand = ((ctx.candidateCardIds as string[] | undefined) ?? [])
+    .map(id => [...Object.values(mmOwner?.equip ?? {}).filter(Boolean), ...(mmOwner?.hand ?? [])].find(c => c!.id === id))
+    .filter((c): c is Card => !!c)
+const mmBest = [...mmCand].sort((a, b) => equipCardValue(b) - equipCardValue(a))[0]
+if (mmBest) payload.cardIds = [mmBest.id]
+return
+}if (skillId_pick === 'sunluyu_meibu') {
+// 魅步（孙鲁育）：弃一张牌令敌方“止息”，弃置价值最低的一张
+const mbPick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+if (mbPick) payload.cardIds = [mbPick.id]
+return
+}if (skillId_pick === 'zhangte_kuangcheng') {
+// 诳城（张特）：展示手牌只亮价值最低的一张
+const kcPick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+if (kcPick) payload.cardIds = [kcPick.id]
+return
+}if (skillId_pick === 'zhangte_kuangcheng_gain') {
+// 诳城（张特）：从展示牌中获得价值最高的一张
+const kcShown = (((ctx as Record<string, unknown>).watchHandCards as Card[] | undefined) ?? [])
+const kcBest = [...kcShown].sort((a, b) => keepValue(b, self) - keepValue(a, self))[0]
+if (kcBest) payload.cardIds = [kcBest.id]
+return
+}if (skillId_pick === 'zhangte_kuangcheng_give') {
+// 诳城（张特）：给牌时交出价值最低的一张
+const kcGive = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+if (kcGive) payload.cardIds = [kcGive.id]
+return
+}if (skillId_pick === 'zhangte_shanyuan') {
+// 缮垣（张特）：两张手牌当【顺手牵羊】，优先用价值最低的两张（同花色更省本回合可用花色）
+const zsPool = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self) || String(a.suit).localeCompare(String(b.suit)))
+if (zsPool.length >= 2) payload.cardIds = [zsPool[0].id, zsPool[1].id]
+return
+}if (skillId_pick === 'zhangte_liangzi') {
+// 量资（张特）：弃置一张手牌换其他类别牌，优先弃价值最低的一张
+const zlPick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+if (zlPick) payload.cardIds = [zlPick.id]
+return
+}if (skillId_pick === 'lvmeng_sp_keji_pick') {
+// 克己（SP吕蒙）：弃手牌或装备换取摸牌阶段，按 keepValue 从低到高弃
+const kjNeed = (ctx.lvmeng_sp_keji_pickCount as number | undefined) ?? pickCount
+const kjPick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self)).slice(0, kjNeed)
+payload.cardIds = kjPick.map(c => c.id)
+return
+}if (skillId_pick === 'lvmeng_sp_keji_discard') {
+// 克己不发动时的正常弃牌阶段：从手牌中弃 keepValue 最低的 count 张
+const kjExcess = (ctx.count as number | undefined) ?? pickCount
+const kjHand = self.hand.filter(c => candidates.length === 0 || candidates.includes(c.id))
+const kjPick = [...kjHand].sort((a, b) => keepValue(a, self) - keepValue(b, self)).slice(0, kjExcess)
+payload.cardIds = kjPick.map(c => c.id)
+return
+}if (skillId_pick === 'luyusheng_cangxin') {
+    // 藏心②：展示牌堆底三张，弃 1 张♥牌即可防止本次全部伤害；没有♥牌则不弃牌
+    const bottomIds = new Set(candidates.length > 0 ? candidates : state.deck.slice(-3).map(c => c.id))
+    const heart = state.deck.find(c => bottomIds.has(c.id) && c.suit === CardSuit.HEART)
+    payload.cardIds = heart ? [heart.id] : []
+    return
+}if (skillId_pick === 'xuelingyun_xialei_pick') {
+// 霞泪：观看牌堆顶 X 张，从中获得价值最高的一张，其余置于牌堆底
+const xlIds = new Set(candidates.length > 0 ? candidates : state.deck.slice(0, 3).map(c => c.id))
+const xlCards = state.deck.filter(c => xlIds.has(c.id))
+const xlBest = [...xlCards].sort((a, b) => keepValue(b, self) - keepValue(a, self))[0]
+if (xlBest) payload.cardIds = [xlBest.id]
+return
+}if (skillId_pick === 'huangzu_jinggong_pick') {
+    // 精弓：优先用更低价值的手牌装备，其次才是已装备的装备牌
+    const pick = [...pool].sort((a, b) => {
+        const ha = self.hand.some(h => h.id === a.id) ? 0 : 1
+        const hb = self.hand.some(h => h.id === b.id) ? 0 : 1
+        return keepValue(a, self) - keepValue(b, self) || ha - hb
+    })[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}
+if (skillId_pick === 'huangzu_xiaojun_self_pick') {
+    // 骁隽代价：弃置自己一半手牌，按 keepValue 升序保留闪桃等关键牌
+    const need = Math.max(1, Number(ctx.huangzu_xiaojun_selfCount ?? ctx.count ?? 1) || 1)
+    payload.cardIds = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self)).slice(0, need).map(c => c.id)
+    return
+}if (skillId_pick === 'xiahouba_huijia') {
+    // 回驾弃装备：手牌充裕（≥4，付得起未命中弃2手牌的代价）时优先拆敌方高价值装备；
+    // 否则弃自己价值最低的装备（命中还能摸2），避免把关键装备或手牌赔进去
+    const owned: Array<{ c: Card; owner: GeneralInstance }> = []
+    for (const g of state.generals) {
+        if (!g.alive) continue
+        for (const c of Object.values(g.equip ?? {})) {
+            if (c && candidates.includes(c.id)) owned.push({ c: c as Card, owner: g })
+        }
+    }
+    const enemyEq = owned.filter(x => isEnemy(state, x.owner, playerId))
+        .sort((a, b) => equipCardValue(b.c) - equipCardValue(a.c))[0]
+    const ownEq = owned.filter(x => !isEnemy(state, x.owner, playerId))
+        .sort((a, b) => equipCardValue(a.c) - equipCardValue(b.c))[0]
+    const pick = (self.hand.length >= 4 && enemyEq) ? enemyEq : (ownEq ?? enemyEq)
+    if (pick) payload.cardIds = [pick.c.id]
+    return
+}
+if (skillId_pick === 'xiahouba_huijia_discard') {
+    // 回驾未命中弃两2张手牌：弃最低价值的两张，保留桃闪
+    const need = Math.max(1, Number(ctx.count ?? 2) || 2)
+    payload.cardIds = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self)).slice(0, need).map(c => c.id)
+    return
+}// 厚德弃牌（谋诸葛瑾）：优先弃敌人的牌（红杀/黑锦囊使用者），否则弃己方最低价值非防御牌
 if (skillId_pick === 'zhugejin_mou_houde_pay' && candidates.length > 0) {
     const userIdx = Number((ctx as any).zhugejin_mou_houde_userIndex ?? -1)
     const hdUser = state.generals[userIdx]
@@ -1480,7 +1648,159 @@ if (skillId_pick === 'qiaozhou_xingbu_discard') {
     return
 }
 // 诫厉（族钟繇）：从观看过的牌名字数最大的手牌里挑价值最低的交换（至多 maxSwap 张；牌再好也至少换一张试试）
-if (skillId_pick === 'yangci_zu_qieyi_top') {
+if (skillId_pick === 'luxun_lianying') {
+    // 连营：手牌调整至1，保留价值最高的一张，弃掉其余价值最低的
+    const sorted = [...pool].sort((a, b) => keepValue(b, self) - keepValue(a, self))
+    const keep = sorted[0]
+    let discard = sorted.slice(1).map(c => c.id)
+    if (discard.length > Math.max(0, pool.length - 1)) discard = discard.slice(0, Math.max(0, pool.length - 1))
+    if (keep && discard.length > 0) payload.cardIds = discard
+    return
+}if (skillId_pick === 'liuling_shizui') {
+    // 酾醉弃牌：面对敌方牌时优先弃同花色（♣ 还能获得其牌），否则弃价值最低的牌
+    const use = (ctx as any).liuling_shizui_use
+    const src = use ? state.generals[use.userIndex] : undefined
+    const srcFoe = !!src && src !== self && isEnemy(state, src, playerId)
+    const allPool = [...pool]
+    let pick: Card | undefined
+    if (srcFoe && use) {
+        const matches = allPool.filter(c => c.suit === use.cardSuit)
+        const club = matches.filter(c => c.suit === CardSuit.CLUB)
+        pick = club.length > 0
+            ? club.sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+            : (matches.length > 0 ? matches.sort((a, b) => keepValue(a, self) - keepValue(b, self))[0] : undefined)
+    }
+    if (!pick) pick = allPool.sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'fuqian_pojiang') {
+    // 破降：交给队友一张价值最低的牌，自己摸三张并失去1点体力
+    const pick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'jiangwei_shen_jiufa') {
+    // 九伐：亮出的牌不在手牌里，按点数分组，每组拿保留价值最高的一张
+    const revealed = (self.shenjiangweiJiufaRevealed ?? []) as Card[]
+    const cands = revealed.filter(c => candidates.includes(c.id))
+    const groups = new Map<number, Card[]>()
+    for (const c of cands) {
+        if (!groups.has(c.value)) groups.set(c.value, [])
+        groups.get(c.value)!.push(c)
+    }
+    const picks: string[] = []
+    for (const list of groups.values()) {
+        const best = [...list].sort((a, b) => keepValue(b, self) - keepValue(a, self))[0]
+        if (best) picks.push(best.id)
+    }
+    if (picks.length > 0) payload.cardIds = picks
+    return
+}if (skillId_pick === 'liuhong_yujue') {
+    // 鬻爵交牌：被敌方刘宏索取时交最低价值牌；若主人是己方则给最高价值牌
+    const owner = state.generals[Number((ctx as any).liuhong_yujue_ownerIndex ?? -1)]
+    const ownerFoe = !!owner && owner !== self && isEnemy(state, owner, playerId)
+    const sorted = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))
+    const pick = ownerFoe ? sorted[0] : sorted[sorted.length - 1]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'sunliang_jie_chezheng_discard') {
+    // 掣政：因对攻击范围不含自己的角色用牌而弃一张牌，弃自己价值最低的牌
+    const pick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}
+if (skillId_pick === 'sunliang_jie_chezheng_victim') {
+    // 掣政②：非实体牌伤害后弃置受伤角色一张牌，从其候选里挑价值最高的一张
+    const victim = state.generals[Number((ctx as any).sunliang_jie_chezheng_target ?? -1)]
+    const allPool: Card[] = []
+    if (victim) {
+        for (const c of [...victim.hand, ...equippedCards(victim), ...victim.judgeZone]) {
+            if (candidates.includes(c.id) && !allPool.some(o => o.id === c.id)) allPool.push(c)
+        }
+    }
+    const pick = allPool.sort((a, b) => keepValue(b, self) - keepValue(a, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'liyan_yongsi_discard') {
+    // 庸肆：弃牌阶段开始时弃 X 张手牌，弃最低价值的牌
+    const need = Math.min(Number((ctx as any).pickCount ?? (ctx as any).count ?? 1), pool.length)
+    const sorted = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))
+    payload.cardIds = sorted.slice(0, need).map(c => c.id)
+    return
+}if (skillId_pick === 'zhugeliang_sp_bingqu_pick') {
+    // 并驱：指定半数手牌转化为锦囊，优先交出价值最低的牌
+    const need = Math.min(Number((ctx as any).pickCount ?? (ctx as any).count ?? 1), pool.length)
+    const sorted = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))
+    payload.cardIds = sorted.slice(0, need).map(c => c.id)
+    return
+}if (skillId_pick === 'chengui_yingtu_give') {
+    // 营图交牌：给队友优先给能直接装上的装备或高价值牌；给敌人交最低价值的牌
+    const recipientIdx = Number((ctx as any).chengui_yingtu_recipientIndex ?? -1)
+    const recipient = state.generals[recipientIdx]
+    const ally = !!recipient && !isEnemy(state, recipient, playerId)
+    let pick: Card | undefined
+    if (ally && recipient) {
+        const equipUseful = pool.filter(c => c.category === CardCategory.EQUIPMENT
+            && !(recipient.equip as any)?.[c.equipSlot ?? ''])
+        pick = (equipUseful.length > 0 ? equipUseful : [...pool])
+            .sort((a, b) => keepValue(b, self) - keepValue(a, self))[0]
+    } else {
+        pick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+    }
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'hetaihou_zhendu') {
+    // 鸩毒：弃一张手牌，优先弃冗余锦囊/废牌，保留闪桃等防御牌
+    const pick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'huangquan_mou_qiaodui_pick') {
+    // 巧对：至多两张手牌交给队友，只交 1 张最低价值的牌，避免把关键防御牌交光
+    const pick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'duanwei_langmie_pick') {
+    // 狼灭弃一张牌打1点伤害：弃自己价值最低的牌（手牌/装备）
+    const pick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'yuanhuan_qushu') {
+    // 取书：从弃牌堆非基本牌候选里拿保留价值最高的一张
+    const pile = state.discard.filter(c => candidates.includes(c.id) && c.category !== CardCategory.BASIC)
+    const pick = pile.sort((a, b) => keepValue(b, self) - keepValue(a, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'zhugeliang_shi_yuanlv_pick') {
+    // 远虑：从本回合中央区候选牌里拿价值最高的一张（每轮每种牌名限一次）
+    const central = getCentralCards(state).filter(c => candidates.includes(c.id))
+    const pick = central.sort((a, b) => keepValue(b, self) - keepValue(a, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'xiahouba_tuoxin') {
+    // 托心被指定交牌：至少交一张，选自己价值最低的牌
+    const pick = [...pool].sort((a, b) => keepValue(a, self) - keepValue(b, self))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'luzhi_lu_kejian') {
+    // 克坚弃置的是敌方目标区域内的牌（不在 self.hand），需从全场按候选 id 找牌；
+    // 优先弃高价值牌/装备，最多两张；其中的【杀】会回到卢植手里
+    const allPool: Card[] = []
+    for (const g of state.generals) {
+        for (const c of [...g.hand, ...equippedCards(g), ...g.judgeZone]) {
+            if (candidates.includes(c.id) && !allPool.some(o => o.id === c.id)) allPool.push(c)
+        }
+    }
+    const pick = allPool.sort((a, b) => keepValue(b, self) - keepValue(a, self))
+        .slice(0, Math.min(pickCount, 2)).map(c => c.id)
+    if (pick.length > 0) payload.cardIds = pick
+    return
+}if (skillId_pick === 'luotong_mou_kangming') {
+    // 抗明：展示反打牌时优先选能直接造成伤害的牌（杀/决斗/火攻/南蛮/万箭等）
+    const usable = pool
+    const dmg = usable.filter((c) => isDamageCard(c))
+    const pick = [...(dmg.length > 0 ? dmg : usable)].sort((a, b) => keepValue(a) - keepValue(b))[0]
+    if (pick) payload.cardIds = [pick.id]
+    return
+}if (skillId_pick === 'yangci_zu_qieyi_top') {
     // 切议：亮出的牌与所用牌颜色/类别不同时，把价值最低的手牌或装备置顶
     const topPick = lowestValueCards(pool, 1)
     if (topPick.length > 0) payload.cardIds = topPick
@@ -1516,8 +1836,8 @@ if (skillId_pick === 'zhonghui_zu_yuzhi_reveal') {
 }
 // 鸱张（黄祖）：按伤害牌类型弃对应颜色的安全手牌压响应；手牌宝贵，只在关键命中回合发动。
 // 【杀】/【万箭】→ 红牌压红【闪】；【南蛮】/【决斗】→ 黑牌压黑【杀】；【火攻】不靠响应牌，放弃。
-if (skillId_pick === 'huangzu_chizhang') {
-    const czUse = (ctx as any).huangzu_chizhang_use as
+if (skillId_pick === 'huangzu_shi_chizhang') {
+    const czUse = (ctx as any).huangzu_shi_chizhang_use as
         { cardId?: string; cardName?: string; targetIndices?: number[] } | undefined
     const czName = String(czUse?.cardName ?? '')
     const czTargets = (czUse?.targetIndices ?? [])
@@ -2400,9 +2720,20 @@ if (skillId_pick === 'lisu_kuizhu_discard') {
     else payload.cardIds = ownSorted.slice(0, bestK).map((c) => c.id)
     return
 }
-// 矜谨（SP秦朗）：作为伤害来源，弃几张都由自己选，AI 一张也不弃（让秦朗摸满 X 张）
+// 矜谨（SP秦朗）：作为伤害来源，弃几张都由自己选。
+// 秦朗是队友时一张不弃（让他摸满 X 张）；秦朗是敌方时用低价值非防御牌（保留值≤88，如【杀】）尽量顶掉其摸牌，
+// 保留【闪】【桃】等防御牌；没有低价值牌时放弃。
 if (skillId_pick === 'qinlang_sp_jinjin_pick') {
-    payload.action = 'decline'
+    const jjOwner = state.generals[Number(ctx.jinjinPickOwnerIndex ?? -1)]
+    if (jjOwner?.alive && isEnemy(state, jjOwner, playerId)) {
+        const jjMax = Math.min(pickCount, pool.length)
+        const jjPicks = [...pool]
+            .sort((a, b) => keepValue(a, self) - keepValue(b, self))
+            .slice(0, jjMax)
+            .filter((c) => keepValue(c, self) <= 88)
+        if (jjPicks.length > 0) payload.cardIds = jjPicks.map((c) => c.id)
+        else payload.action = 'decline'
+    } else payload.action = 'decline'
     return
 }
 // 竭逐（朱绩）：须弃置固定张数（到全场唯一手牌数的差），挑最没用的
@@ -2660,8 +2991,8 @@ if (ctx.exactCount === true && Number(ctx.count ?? 1) > 1) {
 }
 // 断鞅（黄祖）：重铸目标角色区域（手牌/装备/判定区）里的牌；按该角色**当前**区域与候选交集取，区域变了就少取/取消。
 // 对队友：优先重铸其判定区里的兵/乐/闪电，其余不瞎换；对敌人：只拆其高价值装备，其余放弃（避免帮敌换牌）。
-if (skillId_pick === 'huangzu_duanyang_pick') {
-    const victim = state.generals[Number((ctx as any).huangzu_duanyang_victimIndex ?? -1)]
+if (skillId_pick === 'huangzu_shi_duanyang_pick') {
+    const victim = state.generals[Number((ctx as any).huangzu_shi_duanyang_victimIndex ?? -1)]
     const area = victim
         ? [...victim.hand, ...equippedCards(victim), ...(victim.judgeZone ?? [])]
         : []

@@ -3,7 +3,7 @@ schema: 3
 id: huaman
 name: 花鬘
 status: auto-draft
-sourceHash: dac5362411241e3e43b1729f44388aa56a6b463c02d44a63a88fa7278e0fccc0
+sourceHash: 383ec174f2bdf8ace28e4a4509febf741821ca35a356dc44848b65c3df2b1c15
 guideCovers: ["补牌分配·象阵","补牌分配·芳踪","卖血安全线·嬉战","转化优先级·嬉战"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·象阵","补牌分配·芳踪","卖血安全线·�
 - 审校优先级：19（无检查引用：象阵；无检查引用：芳踪；无检查引用：嬉战；长文本技能：嬉战）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`dac536241124`
+- 本文件源哈希：`383ec174f2bd`
 
 - 体力/性别/势力：3 / female / shu
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["补牌分配·象阵","补牌分配·芳踪","卖血安全线·�
 
 - 花鬘（huaman） · `huaman_fangzong`（锁定技（locked）；回合结束时（on_turn_end））
   - 权威描述：锁定技，①你使用伤害类卡牌不能对你攻击范围内的角色为目标；②攻击范围内含有你的其他角色使用伤害类卡牌时，不能指定你为目标；③结束阶段，你将手牌摸至X张（X为场上存活人数）。
-  - 引用：实现 1 处（`src/engine/game-actions/huaman-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/huaman-skills.ts`×1、`src/engine/game-actions/skill-x-builtins.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ### 嬉战（huaman_xizhan）

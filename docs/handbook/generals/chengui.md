@@ -3,7 +3,7 @@ schema: 3
 id: chengui
 name: 陈珪
 status: auto-draft
-sourceHash: 9d8f8b8f53471bab5c422dbcd2134f96ba0a7d6de6323ffb44ea8ca16b5c34e1
+sourceHash: b199f476bc5614d0f38923f419be428d6fc9f61801c5844945e5ccafd2a96b2d
 guideCovers: ["给牌目标·营图","使用时机·营图","补牌分配·从势"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·营图","使用时机·营图","补牌分配·从�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`9d8f8b8f5347`
+- 本文件源哈希：`b199f476bc56`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -32,7 +32,7 @@ guideCovers: ["给牌目标·营图","使用时机·营图","补牌分配·从�
 
 - 陈珪（chengui） · `chengui_yingtu`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：每回合限一次，当你距离1的其他角色于摸牌阶段外获得牌后，你可以获得该角色的一张牌，然后交给你的下家/上家一张牌。若以此法给出的牌为装备牌，获得牌的角色使用之。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-asks.ts`×2、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_checks-spec-optional-21.ts`×2、`checks/engine/_legal-check.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-asks.ts`×2、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-spec-optional-21.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 从势（chengui_congshi）

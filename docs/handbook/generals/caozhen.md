@@ -3,7 +3,7 @@ schema: 3
 id: caozhen
 name: 曹真
 status: auto-draft
-sourceHash: b63d6d6ff4ab57312dbae69c57239d9c48792a6cdc2f933a58e383ecb3de9f8c
+sourceHash: a3282f5d64a684423de445e257b2a154fe899b1e1a755b464753cc9a5fb14220
 ---
 
 # 曹真（caozhen）
@@ -16,7 +16,7 @@ sourceHash: b63d6d6ff4ab57312dbae69c57239d9c48792a6cdc2f933a58e383ecb3de9f8c
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b63d6d6ff4ab`
+- 本文件源哈希：`a3282f5d64a6`
 - 同族其他技能组（技能组不同，不合并）：[势曹真（caozhen_shi）](../generals/caozhen_shi.md)、[SP曹真（caozhen_sp）](../generals/caozhen_sp.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -37,14 +37,14 @@ sourceHash: b63d6d6ff4ab57312dbae69c57239d9c48792a6cdc2f933a58e383ecb3de9f8c
 
 - 曹真（caozhen） · `caozhen_zhendi`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时或当你受到伤害后，你可以令一名角色摸一张牌，然后其不能使用和打出牌直到本回合结束或其的体力值改变。
-  - 引用：实现 1 处（`src/engine/game-actions/caozhen-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-caozhen.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/caozhen-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-caozhen.ts`×2、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 明伐（caozhen_mingfa）
 
 - 曹真（caozhen） · `caozhen_mingfa`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以对一名体力值大于1的角色造成1点伤害，然后此技能失效直到其死亡或回复体力。
-  - 引用：实现 1 处（`src/engine/game-actions/caozhen-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-caozhen.ts`×6）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/caozhen-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-caozhen.ts`×6）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

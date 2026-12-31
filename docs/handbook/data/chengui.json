@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9d8f8b8f53471bab5c422dbcd2134f96ba0a7d6de6323ffb44ea8ca16b5c34e1",
+  "sourceHash": "b199f476bc5614d0f38923f419be428d6fc9f61801c5844945e5ccafd2a96b2d",
   "group": {
     "id": "chengui",
     "name": "陈珪",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c8b599fb478ac0c62f8992bac2d5b49085c6be5ad55264c4c55593b68bbb6abf",
+      "sourceHash": "2805517f32d1943a4c14d59eecba94ac16a0bd1c1ef6d4f8a629dc668fa53a54",
       "general": {
         "id": "chengui",
         "name": "陈珪",
@@ -53,7 +53,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -87,6 +87,10 @@
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-spec-optional-21.ts",
@@ -275,7 +279,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -309,6 +313,10 @@
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-spec-optional-21.ts",

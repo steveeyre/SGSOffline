@@ -120,9 +120,29 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
         { hand: zj.hand.map(c => c.id), discard: s.discard.map(c => c.id) })
 }
 
+// 自矜：按牌结算结果 didDamage 判定（【杀】未造成伤害也要触发，造成伤害则不触发）
+{
+    const s = build(['zhugejin_mou', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 149)
+    const zj = s.generals[3]
+    zj.acquiredSkills = ['zhugejin_mou_ziqing']
+    zj.hand = [card('zj-run', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.pendingResponseQueue = []
+    const missedSlash = card('zj-miss', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    runCardUsedHooks(s, zj, missedSlash, [s.generals[0]])
+    check('自矜：【杀】未造成伤害后同样询问',
+        !!findPending(s, 'zhugejin_mou_ziqing_choice'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    s.pendingResponseQueue = []
+    const hitSlash = card('zj-hit', BasicCardName.ATTACK, CardSuit.SPADE, 8)
+    hitSlash.didDamage = true
+    runCardUsedHooks(s, zj, hitSlash, [s.generals[0]])
+    check('自矜：造成过伤害的牌不触发', !findPending(s, 'zhugejin_mou_ziqing_choice'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+}
+
 // 鸱张：同色禁响应判据（红牌弃置 ⇒ 不能以红牌响应，黑牌放行）
 {
-    const s = build(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 46)
+    const s = build(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 46)
     const hz = s.generals[3]
     s.generals[0].hand = [card('cz-src', 'sha', CardSuit.SPADE, 7)] as never
     s.turnSerial = 7
@@ -134,7 +154,7 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
 
 // 鸱张：使用伤害牌指定目标后由黄祖自选若干张（至少 1 张）手牌弃置（不再自动全弃）
 {
-    const s = build(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 461)
+    const s = build(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 461)
     const hz = s.generals[3]
     s.activeGeneralIndex = 3
     s.turnPhase = TurnPhase.ACTION
@@ -145,9 +165,9 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     ]
     const useRes = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'cz2-slash', targetIndices: [4] } as any)
     check('鸱张：使用伤害牌指定目标后先询问是否弃牌（不自动全弃）',
-        !(useRes && 'error' in (useRes as any)) && !!findPending(s, 'huangzu_chizhang'),
+        !(useRes && 'error' in (useRes as any)) && !!findPending(s, 'huangzu_shi_chizhang'),
         `${JSON.stringify(useRes ?? null)} queue=${queue(s)}`)
-    const pick = findPending(s, 'huangzu_chizhang') as any
+    const pick = findPending(s, 'huangzu_shi_chizhang') as any
     const czCands: string[] = pick?.context?.candidateCardIds ?? []
     check('鸱张：由黄祖自选若干张（至少 1 张），候选不含打出的伤害牌',
         pick?.type === ResponseType.SKILL_PICK_CARD && pick.context?.minCount === 1
@@ -155,7 +175,7 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
         JSON.stringify(pick?.context ?? null))
     const zero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
     check('鸱张：若干张≥1，选 0 张被拒绝且询问仍在',
-        !!zero && 'error' in zero && !!findPending(s, 'huangzu_chizhang'), JSON.stringify(zero))
+        !!zero && 'error' in zero && !!findPending(s, 'huangzu_shi_chizhang'), JSON.stringify(zero))
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['cz2-red'] } as any)
     check('鸱张：按所选只弃置 1 张，并记录红色封锁',
         !hz.hand.some((c: any) => c.id === 'cz2-red') && hz.hand.some((c: any) => c.id === 'cz2-black')
@@ -168,7 +188,7 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
 
 // 鸱张：点「放弃」→ 不弃牌、不记颜色封锁，伤害牌照常结算
 {
-    const s = build(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 462)
+    const s = build(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 462)
     const hz = s.generals[3]
     s.activeGeneralIndex = 3
     s.turnPhase = TurnPhase.ACTION

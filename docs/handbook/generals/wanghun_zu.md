@@ -3,7 +3,7 @@ schema: 3
 id: wanghun_zu
 name: 族王浑
 status: auto-draft
-sourceHash: 4273a097f685962e48e67dc74e54b093856d84e5baaa9bda679ff03e4b2e1b32
+sourceHash: 51ab5c306775b24d8e9bbdd42031a5b3e0b4dec9dc5ecb16c8d8ae785dcd17b8
 guideCovers: ["运行逻辑·中流","给牌目标·抚循","发动时机·抚循","发动时机·沉雅","转化优先级·中流"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["运行逻辑·中流","给牌目标·抚循","发动时机·抚�
 - 审校优先级：26（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`4273a097f685`
+- 本文件源哈希：`51ab5c306775`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -32,7 +32,7 @@ guideCovers: ["运行逻辑·中流","给牌目标·抚循","发动时机·抚�
 
 - 族王浑（wanghun_zu） · `wanghun_zu_fuxun`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一项：1.获得一名其他角色的一张手牌；2.交给一名其他角色一张手牌。若其手牌数与你相同且于本阶段仅以此法变化过，你可以将一张牌当任意一张基本牌使用。
-  - 引用：实现 8 处（`src/engine/game-actions/wanghun-zu-skills.ts`×4、`src/engine/game-actions/responses/support.ts`×3、`src/engine/activation-preselect.ts`×1）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-skills-3.ts`×3、`checks/engine/_checks-wang-zu.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2 等 6 个文件）；登记：是
+  - 引用：实现 9 处（`src/engine/game-actions/wanghun-zu-skills.ts`×4、`src/engine/game-actions/responses/support.ts`×3、`src/engine/activation-preselect.ts`×2）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-skills-3.ts`×4、`checks/engine/_checks-wang-zu.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2 等 6 个文件）；登记：是
 - 文本一致性：一致
 
 ### 沉雅（wanghun_zu_chenya）

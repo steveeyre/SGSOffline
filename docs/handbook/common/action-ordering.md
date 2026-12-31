@@ -3,7 +3,7 @@ schema: 3
 id: action-ordering
 title: 牌序与动作顺序
 status: auto-draft
-sourceHash: 9d6a97c28df90d98fb1bb6ddcc4b252b637c9365cdba2f4ba1e3a3a7baaaa0ca
+sourceHash: eab5ae06ec9cf57f784abb23285330cf65f0a7af49906adb085d613db919ddba
 ---
 
 # 通用操作逻辑：牌序与动作顺序
@@ -159,6 +159,7 @@ sourceHash: 9d6a97c28df90d98fb1bb6ddcc4b252b637c9365cdba2f4ba1e3a3a7baaaa0ca
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [势桓阶（huanjie_shi）](../generals/huanjie_shi.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
@@ -268,6 +269,8 @@ sourceHash: 9d6a97c28df90d98fb1bb6ddcc4b252b637c9365cdba2f4ba1e3a3a7baaaa0ca
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [糜芳（mifang）](../generals/mifang.md)
 - [糜竺（mizhu）](../generals/mizhu.md)
+- [牛辅（niufu）](../generals/niufu.md)
+- [庞淯（pang_yu）](../generals/pang_yu.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
@@ -287,6 +290,7 @@ sourceHash: 9d6a97c28df90d98fb1bb6ddcc4b252b637c9365cdba2f4ba1e3a3a7baaaa0ca
 - [阮瑀（ruanyu）](../generals/ruanyu.md)
 - [士燮（shixie）](../generals/shixie.md)
 - [数张梁（shu_zhangliang）](../generals/shu_zhangliang.md)
+- [司马徽（sima_hui）](../generals/sima_hui.md)
 - [司马朗（simalang）](../generals/simalang.md)
 - [司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)
 - [闪司马懿（simayi_shan）](../generals/simayi_shan.md)
@@ -302,6 +306,7 @@ sourceHash: 9d6a97c28df90d98fb1bb6ddcc4b252b637c9365cdba2f4ba1e3a3a7baaaa0ca
 - [孙峻（sunjun）](../generals/sunjun.md)
 - [界孙亮（sunliang_jie）](../generals/sunliang_jie.md)
 - [界孙鲁班（sunluban_jie）](../generals/sunluban_jie.md)
+- [SP孙鲁班（sunluban_sp）](../generals/sunluban_sp.md)
 - [孙鲁育（sunluyu）](../generals/sunluyu.md)
 - [SP孙鲁育（sunluyu_sp）](../generals/sunluyu_sp.md)
 - [孙乾 / 界孙乾（sunqian）](../generals/sunqian&sunqian_jie.md)
@@ -318,6 +323,7 @@ sourceHash: 9d6a97c28df90d98fb1bb6ddcc4b252b637c9365cdba2f4ba1e3a3a7baaaa0ca
 - [孙资刘放（sunziliufang）](../generals/sunziliufang.md)
 - [界太史慈（taishici_jie）](../generals/taishici_jie.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
+- [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
@@ -362,6 +368,7 @@ sourceHash: 9d6a97c28df90d98fb1bb6ddcc4b252b637c9365cdba2f4ba1e3a3a7baaaa0ca
 - [族吴苋（wuxian_zu）](../generals/wuxian_zu.md)
 - [吾彦（wuyan）](../generals/wuyan.md)
 - [吴懿（wuyi）](../generals/wuyi.md)
+- [夏侯尚（xiahou_shang）](../generals/xiahou_shang.md)
 - [夏侯霸（xiahouba）](../generals/xiahouba.md)
 - [夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
 - [谋夏侯惇（xiahoudun_mou）](../generals/xiahoudun_mou.md)

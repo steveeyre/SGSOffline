@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fd4ee18c88cc887b70b1c2504fbce9460b4f88b602c1db30827c09195e134c3f",
+  "sourceHash": "3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c",
   "id": "skill-activation",
   "title": "技能发动与代价",
   "summary": "技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。",
@@ -643,6 +643,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huanjie",
       "name": "桓阶",
       "file": "huanjie"
@@ -1123,6 +1128,16 @@
       "file": "mizhu"
     },
     {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
+    },
+    {
       "id": "pangde",
       "name": "庞德 / 界庞德",
       "file": "pangde&pangde_jie"
@@ -1233,6 +1248,11 @@
       "file": "shu_zhangliang"
     },
     {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
+    },
+    {
       "id": "simalang",
       "name": "司马朗",
       "file": "simalang"
@@ -1303,6 +1323,11 @@
       "file": "sunluban_jie"
     },
     {
+      "id": "sunluban_sp",
+      "name": "SP孙鲁班",
+      "file": "sunluban_sp"
+    },
+    {
       "id": "sunluyu",
       "name": "孙鲁育",
       "file": "sunluyu"
@@ -1371,6 +1396,11 @@
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "taoqian",
@@ -1571,6 +1601,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahou_shang",
+      "name": "夏侯尚",
+      "file": "xiahou_shang"
     },
     {
       "id": "xiahouba",
@@ -2474,6 +2509,7 @@
     "huangzhong_shan",
     "huangzhong_xing",
     "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huanjie_shi",
     "huatuo",
@@ -2570,6 +2606,8 @@
     "menghuo_sp",
     "mifang",
     "mizhu",
+    "niufu",
+    "pang_yu",
     "pangde",
     "pangdegong",
     "panghong",
@@ -2592,6 +2630,7 @@
     "shenpei",
     "shixie",
     "shu_zhangliang",
+    "sima_hui",
     "simalang",
     "simayi",
     "simayi_shan",
@@ -2606,6 +2645,7 @@
     "sunjun",
     "sunliang_jie",
     "sunluban_jie",
+    "sunluban_sp",
     "sunluyu",
     "sunluyu_sp",
     "sunqian",
@@ -2620,6 +2660,7 @@
     "sunyi",
     "taishici_jie",
     "taishici_sp",
+    "tang_zhou",
     "taoqian",
     "tianchou",
     "tianfeng",
@@ -2660,6 +2701,7 @@
     "wutugu",
     "wuxian_zu",
     "wuyi",
+    "xiahou_shang",
     "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",

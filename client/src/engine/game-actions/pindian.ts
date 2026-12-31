@@ -59,6 +59,12 @@ export function tianbianValue(general: GeneralInstance, card: Card): number {
     return card.value ?? 0
 }
 
+/** 修备（族陆康）在场时，有装备区牌也算可拼点；返回该角色当前是否有可拼点的牌 */
+export function pindianHasCard(general: GeneralInstance, other: GeneralInstance): boolean {
+    const xiubei = hasSkill(general, 'lukang_zu_xiubei') || hasSkill(other, 'lukang_zu_xiubei')
+    return general.hand.length > 0 || (xiubei && equipCardsOf(general).length > 0)
+}
+
 /** 修备（族陆康）：有装备牌时，拼点须用装备区的牌。返回本次可选牌 */
 export function pindianPoolOf(state: GameState, general: GeneralInstance): Card[] {
     if (state.pindian?.extra?.xiubei === true) {
@@ -774,18 +780,28 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         default:
             break
     }
-    // 纵适（界简雍）：赢则获得点数较小的一张拼点牌，没赢则收回自己的拼点牌
+    // 纵适（界简雍）：赢则可以选择获得点数较小的一张拼点牌，没赢则可以选择收回自己的拼点牌
     if (hasSkill(initiator, 'jianyong_zongshi')) {
         const zsPick = won
             ? [initiatorCard, opponentCard]
                 .filter((c): c is Card => !!c)
                 .reduce((a, b) => (b.value < a.value ? b : a))
             : initiatorCard
-        const zsIdx = state.discard.indexOf(zsPick)
-        if (zsIdx >= 0) {
-            state.discard.splice(zsIdx, 1)
-            initiator.hand.push(zsPick)
-            addLog(state, `【${getGeneralName(initiator)}】【纵适】获得${cardFullName(zsPick)}`)
+        if (zsPick) {
+            askSkill(state, initiator, 'jianyong_zongshi_confirm', '纵适',
+                won
+                    ? `你可以获得两张拼点牌中点数较小的一张（${cardFullName(zsPick)}）`
+                    : `你可以收回你拼点的牌（${cardFullName(zsPick)}）`,
+                {
+                    options: [
+                        { action: 'confirm', label: won ? `获得${cardFullName(zsPick)}` : `收回${cardFullName(zsPick)}` },
+                        { action: 'decline', label: '不发动' },
+                    ],
+                    jianyong_zongshi_owner: indexOfGeneral(state, initiator),
+                    jianyong_zongshi_cardId: zsPick.id,
+                },
+                true,
+            )
         }
     }
 
@@ -867,4 +883,18 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongyuan_chengen', (
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (!target?.alive || target === general || target.hand.length === 0) return
     pindianStart(state, general, target, 'dongyuan_chengen', '承恩')
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianyong_zongshi_confirm', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String((data as { action?: string }).action ?? '') !== 'confirm') return
+    const ctx = pendingCtx(pending) as Record<string, any>
+    const owner = state.generals[Number(ctx.jianyong_zongshi_owner ?? -1)] ?? general
+    if (!owner?.alive || !hasSkill(owner, 'jianyong_zongshi')) return
+    const cardId = String(ctx.jianyong_zongshi_cardId ?? '')
+    const idx = state.discard.findIndex((c) => c.id === cardId)
+    if (idx < 0) return
+    const [picked] = state.discard.splice(idx, 1)
+    owner.hand.push(picked)
+    addLog(state, `【${getGeneralName(owner)}】【纵适】获得${cardFullName(picked)}`)
 }) as ResponseHandler)

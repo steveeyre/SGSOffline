@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_jing
 name: 赵云-竞 / SP赵云
 status: auto-draft
-sourceHash: 90e8193f9c14a2f9f231418bdab06aaf2bb592c666b01d0a77897c2e8bcfc35a
+sourceHash: 4e22ca1a6c51568e0d0abd22c9334ace3efab98e91ca11217a4d02d894418d1c
 guideCovers: ["卖血安全线·救主","补牌分配·冲阵"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·救主","补牌分配·冲阵"]
 - 审校优先级：7（变体（竞）；变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`90e8193f9c14`
+- 本文件源哈希：`4e22ca1a6c51`
 - 同族其他技能组（技能组不同，不合并）：[赵云（zhaoyun）](../generals/zhaoyun.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)
 
 ### 成员一览
@@ -57,7 +57,7 @@ guideCovers: ["卖血安全线·救主","补牌分配·冲阵"]
 
 - SP赵云（zhaoyun_sp） · `zhaoyun_sp_chongzhen`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你发动“龙胆”使用或打出一张手牌时，你可以获得对方的一张手牌或对对方造成1点伤害。若其因此失去了最后一张手牌或进入了濒死状态，你摸两张牌。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/game-actions/card-play.ts`×2、`src/engine/game-actions/responses/direct-damage.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-16.ts`×2、`checks/engine/_checks-zhaoyun-jie.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-16.ts`×2 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -41,10 +41,36 @@ function readIds(data: object): string[] {
 // 寅谋：手牌失去计数与标记牌失去检测
 // ═════════════════════════════════════════════════════════════
 
-type HandBaseline = { turn: number; maps: Map<number, Set<string>> }
-type MarkInfo = { owner: number; mark: 'yang' | 'yin' }
+export type HandBaseline = { turn: number; maps: Map<number, Set<string>> }
+export type MarkInfo = { owner: number; mark: 'yang' | 'yin' }
 const handBaselines = new WeakMap<GameState, HandBaseline>()
 const markBaselines = new WeakMap<GameState, Map<string, MarkInfo>>()
+
+/** 跨线程上下文快照：寅谋的手牌基线与阴阳标记基线都挂在模块级 WeakMap 上 */
+export interface PangtongMouSnapshot {
+    hand: { turn: number; maps: Array<[number, string[]]> } | null
+    marks: Array<[string, MarkInfo]>
+}
+
+export function exportPangtongMouContext(state: GameState): PangtongMouSnapshot {
+    const hb = handBaselines.get(state)
+    return {
+        hand: hb ? { turn: hb.turn, maps: [...hb.maps.entries()].map(([idx, ids]) => [idx, [...ids]]) } : null,
+        marks: [...(markBaselines.get(state)?.entries() ?? [])].map(([id, info]) => [id, { ...info }]),
+    }
+}
+
+export function importPangtongMouContext(state: GameState, snap: PangtongMouSnapshot | undefined): void {
+    if (!snap) return
+    if (snap.hand) {
+        const maps = new Map<number, Set<string>>()
+        for (const [idx, ids] of snap.hand.maps) maps.set(idx, new Set(ids))
+        handBaselines.set(state, { turn: snap.hand.turn, maps })
+    } else {
+        handBaselines.delete(state)
+    }
+    markBaselines.set(state, new Map(snap.marks.map(([id, info]) => [id, { ...info }])))
+}
 
 function collectMarkedCards(state: GameState): Map<string, MarkInfo> {
     const out = new Map<string, MarkInfo>()

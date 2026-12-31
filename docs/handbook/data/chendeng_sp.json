@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e835a80f7a21c25b4562e80847281a5f40ea3530f4b77af07fd9934b845a00c8",
+  "sourceHash": "4e1af7d30b8988b86ede7019103b4f0d1c7f5081b39840c6c6ef69762034b695",
   "group": {
     "id": "chendeng_sp",
     "name": "SP陈登",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "380f2c96dda8846f2af88ce86427ce1bd4d1a03323688db2ec518b2769060267",
+      "sourceHash": "945c8821d32740cca30defbc3aab5443b3117e5e3f0523e0f64106d8050ff994",
       "general": {
         "id": "chendeng_sp",
         "name": "SP陈登",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 12,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 12,
+            "implRefs": 14,
             "aiRefs": 2,
-            "checkRefs": 12,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -73,7 +73,15 @@
                 "count": 2
               },
               {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               }
             ],
@@ -103,6 +111,10 @@
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }
@@ -117,13 +129,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 5,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/brawl-active-skills.ts",
                 "count": 1
@@ -402,11 +418,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 12,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 12,
+            "implRefs": 14,
             "aiRefs": 2,
-            "checkRefs": 12,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -430,7 +446,15 @@
                 "count": 2
               },
               {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               }
             ],
@@ -460,6 +484,10 @@
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }
@@ -486,13 +514,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 5,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/brawl-active-skills.ts",
                 "count": 1

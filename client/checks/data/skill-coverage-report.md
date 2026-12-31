@@ -123,7 +123,7 @@
 | 乘流（wangjun_chengliu） | wangjun | · | · | · | · | · | · | · | · | · | · | 0 |
 | 乘流（wangjun_shan_chengliu） | wangjun_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 惩凶（zhangbu_chengxiong） | zhangbu | 1 | · | 1 | 1 | · | · | · | 2 | · | · | 5 |
-| 鸱张（huangzu_chizhang） | huangzu | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
+| 鸱张（huangzu_shi_chizhang） | huangzu_shi | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
 | 驰阵（zhugeshan_chizhen） | zhugeshan | · | · | 1 | · | · | · | 1 | · | · | · | 2 |
 | 持纲（sunquan_shen_chigang） | sunquan_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 冲阵（zhaoyun_sp_chongzhen） | zhaoyun_sp | · | · | · | · | · | · | · | · | · | 1 | 1 |
@@ -206,7 +206,7 @@
 | 断津（lidian_ji_duanjin） | lidian_ji | · | · | · | 1 | · | · | · | · | · | 1 | 2 |
 | 断粮（xuhuang_duanliang） | xuhuang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 断粮（xuhuang_jie_duanliang） | xuhuang_jie | · | · | · | · | · | · | · | · | · | · | 0 |
-| 断鞅（huangzu_duanyang） | huangzu | · | 1 | · | · | · | · | · | · | · | · | 1 |
+| 断鞅（huangzu_shi_duanyang） | huangzu_shi | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 对辩（jianggan_sp_duibian） | jianggan_sp | · | · | 1 | · | · | · | · | · | · | 1 | 2 |
 | 遁迹（xunguan_zu_dunji） | xunguan_zu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 遁世（guanning_dunshi） | guanning | 3 | · | · | · | · | · | 2 | 1 | · | · | 6 |

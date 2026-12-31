@@ -3,7 +3,7 @@ schema: 3
 id: ruanyu
 name: 阮瑀
 status: auto-draft
-sourceHash: 040f7bbda888d525f5f288ec9cb9b0e0e0f511e5c313dfa7a5acf63cc3f9c15b
+sourceHash: 39b5a62cab20658409afd25f438cae3d6bef2339acf7d473890d6d15ca50394c
 guideCovers: ["卖血安全线·兴作","发动时机·兴作","使用时机·妙弦","发动时机·妙弦"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·兴作","发动时机·兴作","使用时机·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`040f7bbda888`
+- 本文件源哈希：`39b5a62cab20`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["卖血安全线·兴作","发动时机·兴作","使用时机·�
 
 - 阮瑀（ruanyu） · `ruanyu_miaoxian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：锁定技，①当你使用最后一张红色手牌时，你摸一张牌；②每回合限一次，你可以将你的最后一张黑色手牌当任意一种普通锦囊牌使用。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/ruanyu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 18 处（`checks/engine/_checks-ruanyu.ts`×10、`checks/engine/_checks-skills-31.ts`×4、`checks/engine/_checks-ai-strategy-i.ts`×3 等 4 个文件）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/ruanyu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 21 处（`checks/engine/_checks-ruanyu.ts`×13、`checks/engine/_checks-skills-31.ts`×4、`checks/engine/_checks-ai-strategy-i.ts`×3 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

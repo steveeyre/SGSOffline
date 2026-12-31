@@ -3,7 +3,7 @@ schema: 3
 id: chendeng_sp
 name: SP陈登
 status: auto-draft
-sourceHash: e835a80f7a21c25b4562e80847281a5f40ea3530f4b77af07fd9934b845a00c8
+sourceHash: 4e1af7d30b8988b86ede7019103b4f0d1c7f5081b39840c6c6ef69762034b695
 guideCovers: ["使用时机·望族","代价取舍·望族","给牌目标·营说","发动时机·营说","补牌分配·扶援"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·望族","代价取舍·望族","给牌目标·营�
 - 审校优先级：13（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`e835a80f7a21`
+- 本文件源哈希：`4e1af7d30b89`
 - 同族其他技能组（技能组不同，不合并）：[陈登（chendeng）](../generals/chendeng.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -32,14 +32,14 @@ guideCovers: ["使用时机·望族","代价取舍·望族","给牌目标·营�
 
 - SP陈登（chendeng_sp） · `chendeng_sp_wangzu`（被动技（passive）；on_hp_changed）
   - 权威描述：每回合限一次，当你受到其他角色造成的伤害时，你可以弃置一张手牌，令此伤害-1。
-  - 引用：实现 12 处（`src/engine/game-actions/brawl-damage-skills.ts`×3、`src/engine/game-actions/brawl-active-skills.ts`×2、`src/engine/game-actions/brawl-card-skills.ts`×2 等 6 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_rule-reconcile-check.ts`×5、`checks/engine/_checks-brawl-offense-40.ts`×4、`checks/engine/_checks-brawl-damage.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 14 处（`src/engine/game-actions/brawl-damage-skills.ts`×3、`src/engine/game-actions/brawl-active-skills.ts`×2、`src/engine/game-actions/brawl-card-skills.ts`×2 等 8 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_rule-reconcile-check.ts`×5、`checks/engine/_checks-brawl-offense-40.ts`×4、`checks/engine/_checks-brawl-damage.ts`×2 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ### 营说（chendeng_sp_yingshuo）
 
 - SP陈登（chendeng_sp） · `chendeng_sp_yingshuo`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以交给你攻击范围内的一名其他角色一张牌，令其选择一项：1.受到你对其造成的1点伤害；2.交给你至少两张牌。
-  - 引用：实现 5 处（`src/engine/game-actions/brawl-active-skills.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_rule-reconcile-check.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/brawl-active-skills.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1 等 6 个文件）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_rule-reconcile-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 扶援（chendeng_sp_fuyuan）

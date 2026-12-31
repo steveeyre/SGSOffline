@@ -3,8 +3,7 @@ schema: 3
 id: huangzu
 name: 黄祖
 status: auto-draft
-sourceHash: 36fb80009fb056f38c18fde7f261c91e4bad7a624ed07dbc11d3873dc046e0fc
-guideCovers: ["代价取舍·鸱张","使用时机·断鞅","补牌分配·断鞅"]
+sourceHash: e05f83c0499fe57b6a0f8ddc5c6f08b5d76803d2499c883bb41b9d8fe569fc71
 ---
 
 # 黄祖（huangzu）
@@ -14,68 +13,49 @@ guideCovers: ["代价取舍·鸱张","使用时机·断鞅","补牌分配·断�
 - 技能组：黄祖（huangzu）
 - 定位：菜刀 / 强中
 - 合并形态数：1
-- 审校优先级：8（长文本技能：断鞅）
-- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
-- 攻略内化：9 条操作逻辑
-- 本文件源哈希：`36fb80009fb0`
+- 审校优先级：6
+- 需作者确认：2 项进阶操作 / 定位疑点（见下）
+- 攻略内化：暂无（待批次检索）
+- 本文件源哈希：`e05f83c0499f`
+- 同族其他技能组（技能组不同，不合并）：[势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
-- 技能：鸱张（`huangzu_chizhang`）、断鞅（`huangzu_duanyang`）
+- 技能：精弓（`huangzu_jinggong`）、骁隽（`huangzu_xiaojun`）
 - 审校状态：auto-draft
+
+## 需作者确认：进阶操作 / 定位疑点
+
+- [ ] **发动时机 · 精弓**：「精弓」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？
+- [ ] **代价取舍 · 骁隽**：「骁隽」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？
 
 ## 技能组与差异
 
-### 鸱张（huangzu_chizhang）
+### 精弓（huangzu_jinggong）
 
-- 黄祖（huangzu） · `huangzu_chizhang`（被动技（passive）；使用牌时（on_use_card））
-  - 权威描述：你使用伤害类卡牌无距离限制。当你使用手牌中除闪电外的伤害类卡牌指定目标后，你可以弃置若干张手牌，令其他角色不能使用或者打出与你以此法弃置牌颜色相同的牌响应此牌。
-  - 引用：实现 3 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1、`src/engine/legal-actions.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-offense-19.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+- 黄祖（huangzu） · `huangzu_jinggong`（主动技（active）；出牌阶段（主动）（active））
+  - 权威描述：你可以将装备牌当无距离限制的【杀】使用。此【杀】造成的伤害改为X（X为你计算与该角色的距离且至多为3）。
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/huangzu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-preselect-five.ts`×3、`checks/repo/_selectors-check.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
-### 断鞅（huangzu_duanyang）
+### 骁隽（huangzu_xiaojun）
 
-- 黄祖（huangzu） · `huangzu_duanyang`（被动技（passive）；使用牌时（on_use_card））
-  - 权威描述：每回合限一次，当你不因使用失去手牌后，你可以将其中随机一张【杀】置于武将牌上，并于本阶段结束时使用之（无次数限制）；当你以此法使用【杀】造成伤害后，你可以重铸受伤角色区域里的至多两张牌，然后你摸四张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+- 黄祖（huangzu） · `huangzu_xiaojun`（被动技（passive）；使用牌时（on_use_card））
+  - 权威描述：你使用牌指定唯一目标后，你可以弃置其一半数量的手牌（向下取整）。若其中有与你指定其为目标的牌花色相同的牌，你弃置一半数量的手牌（向下取整）。
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/huangzu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-huangzu.ts`×1）；登记：否
 - 文本一致性：一致
-
-## 攻略整理（多来源整合）
-
-> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
-
-**攻略来源**
-
-- [1] [三国杀：势黄祖原来这么强？双刀摸四的小巧思（站点：网易订阅）](https://www.163.com/dy/article/L2KMKIIO0546I6UX.html)
-- [2] [三国杀：黄祖 鸱张、断鞅规则集描述（站点：萌娘百科）](https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%BB%84%E7%A5%96)
-- [3] [三国杀势黄祖技能介绍（站点：游侠手游）](https://m.ali213.net/news/gl2507/1679749.html)
-
-### 鸱张
-
-- 使用伤害类牌无距离限制；使用手牌中除【闪电】外的伤害类牌指定目标后，可弃若干手牌，令其他角色不能使用/打出与弃置牌颜色相同的牌来响应此牌。（来源：[1]）
-- **代价取舍**：出杀、万箭时弃红牌压红闪，出南蛮时弃黑牌压黑闪；两色都弃则基本无法响应；黄祖摸牌白、手牌宝贵，只在关键命中回合弃牌，平时不硬开。（来源：[1]）
-- 鸱张弃牌颜色与被禁响应颜色对应：弃红则红闪/红无懈不能响应，弃黑则黑闪/黑无懈不能响应；虚拟牌与无颜色牌除外。（来源：[2]）
-- 鸱张让伤害类牌无距离限制，不刚需武器或-1马；但顺手牵羊、兵粮寸断等锦囊仍受距离限制，别混用。（来源：[3]）
-
-### 断鞅
-
-- 每回合限一次，不因使用失去手牌后，可将其中随机一张【杀】置于武将牌上，本阶段结束时使用（无次数限制）；以此法杀造成伤害后，重铸受伤角色区域至多两张牌，然后摸四张牌。（来源：[1]）
-- **使用时机**：触发包括响应南蛮/决斗打出杀、弃牌阶段弃杀、被拆弃杀、技能弃杀；回合外触发的杀在当前阶段结束时用；每回合一次，有杀进弃置区时留意存杀。（来源：[1]）
-- **补牌分配**：杀中后先重铸受伤角色区域的牌（手牌、装备、判定区均可），再摸四张；也可重铸队友头上的兵乐，利大于弊；多目标命中时分别重铸两张，但总共只摸四张，摸到的牌先留防御。（来源：[1]）
-- 断鞅要求杀是“不因使用”进入弃牌堆：打出、弃置、重铸、置于牌堆/弃牌堆都算；正常出牌阶段使用出去的杀不触发。（来源：[2]）
-- 断鞅杀中后先重铸区域牌再摸牌；重铸队友装备/判定区牌属于辅助操作，残局优先保队友头上的兵乐被清掉。（来源：[3]）
 
 ## 已内化通用口径（无需逐条确认）
 
 > 以下为通用模板/通用逻辑直接内化的基础操作口径；如发现例外，在作者注解里补充，不必逐条确认。
 
 - **定位**（黄祖）：围绕【杀】与攻击范围打输出；先确认目标有【闪】/防具/卖血收益，再决定是否连杀或换目标。
-- **时机 · 鸱张**（黄祖）：触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。
-- **代价 · 鸱张**（黄祖）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
-- **目标 · 鸱张**（黄祖）：先确认攻击范围/坐骑距离，再决定是否走位或换目标。
-- **时机 · 断鞅**（黄祖）：触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。
-- **次数 · 断鞅**（黄祖）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
+- **时机 · 精弓**（黄祖）：出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。
+- **目标 · 精弓**（黄祖）：先确认攻击范围/坐骑距离，再决定是否走位或换目标。
+- **时机 · 骁隽**（黄祖）：触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。
+- **代价 · 骁隽**（黄祖）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
+- **留牌 · 骁隽**（黄祖）：注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。
 
 ## 重新生成
 

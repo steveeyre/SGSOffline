@@ -3,7 +3,7 @@ schema: 3
 id: furong
 name: 傅肜
 status: auto-draft
-sourceHash: 648b59ba4236bb79d49e17043cdffbbd4bff69002b6c56b27abcc10e7caf6809
+sourceHash: be7162a63c2ef13570ae1da4c85fdf40b9d2d53e64129b7314625f7cf031ae29
 ---
 
 # 傅肜（furong）
@@ -16,7 +16,7 @@ sourceHash: 648b59ba4236bb79d49e17043cdffbbd4bff69002b6c56b27abcc10e7caf6809
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`648b59ba4236`
+- 本文件源哈希：`be7162a63c2e`
 
 - 体力/性别/势力：5 / male / shu
 - 将池：`brawl`
@@ -37,7 +37,7 @@ sourceHash: 648b59ba4236bb79d49e17043cdffbbd4bff69002b6c56b27abcc10e7caf6809
 
 - 傅肜（furong） · `furong_yilie`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以将所有手牌当作【杀】使用，此【杀】无视距离，并可以选择至多等量名角色为目标。然后你可以体力上限-1，并将手牌摸至体力上限。
-  - 引用：实现 1 处（`src/engine/game-actions/futong-zhugedan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-new-batch-1229.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/futong-zhugedan-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-78.ts`×4、`checks/engine/_checks-new-batch-1229.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 断拒（furong_duanju）

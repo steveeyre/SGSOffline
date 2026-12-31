@@ -3,7 +3,7 @@ schema: 3
 id: card-economy
 title: 过牌与牌差
 status: auto-draft
-sourceHash: d3af9c06e8362915997aa3e9264cf32f5a010b546161c47e951b9bba5421ebf8
+sourceHash: 40a5c58b0a8c39e7abbd13f6c8143e0f2acc678996b5b70ba1b0ebda40ac81ec
 ---
 
 # 通用操作逻辑：过牌与牌差
@@ -70,7 +70,7 @@ sourceHash: d3af9c06e8362915997aa3e9264cf32f5a010b546161c47e951b9bba5421ebf8
 - [黄盖（huanggai）](../generals/huanggai.md)
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
-- [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [势桓阶（huanjie_shi）](../generals/huanjie_shi.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 - [胡班（huban）](../generals/huban.md)
@@ -116,6 +116,8 @@ sourceHash: d3af9c06e8362915997aa3e9264cf32f5a010b546161c47e951b9bba5421ebf8
 - [孟达（mengda）](../generals/mengda.md)
 - [孟获（menghuo）](../generals/menghuo.md)
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
+- [牛辅（niufu）](../generals/niufu.md)
+- [庞淯（pang_yu）](../generals/pang_yu.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
@@ -140,6 +142,7 @@ sourceHash: d3af9c06e8362915997aa3e9264cf32f5a010b546161c47e951b9bba5421ebf8
 - [星孙尚香（sunshangxiang_xing）](../generals/sunshangxiang_xing.md)
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [孙翊（sunyi）](../generals/sunyi.md)
+- [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [王粲（wangcan）](../generals/wangcan.md)

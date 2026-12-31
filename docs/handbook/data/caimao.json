@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1c4d6840a7bc5b2e36550a8fb8d68977b8d0a5b082b83a2838de622b4ae7c6f7",
+  "sourceHash": "be2e0cf18195334c1f6d3174c205bc073f27493495633658d191673345e229b2",
   "group": {
     "id": "caimao",
     "name": "蔡瑁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "983f0856c07b96c2c9eda97277e5ef994735155f8981c6aa2b9ff76af518c3a8",
+      "sourceHash": "865cc19bf44e052d8b0d0d664b6bc2e60f2d17ae33e6fe7eeec4e571a7e79021",
       "general": {
         "id": "caimao",
         "name": "蔡瑁",
@@ -93,16 +93,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond.ts",
@@ -116,6 +120,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-87.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-10.ts",
                 "count": 2
@@ -131,7 +139,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -159,6 +167,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-87.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-otherwise.ts",
@@ -319,16 +331,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond.ts",
@@ -342,6 +358,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-87.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-10.ts",
                 "count": 2

@@ -323,7 +323,44 @@ function pickSkillOptionRaw(
         : c.name === BasicCardName.DODGE ? 80
         : c.category === CardCategory.BASIC ? 70
         : c.category === CardCategory.TRICK ? 60 : 50)
-    // 间难（族杨彪）：摸两张 > 令敌方弃两张 > 令敌方失去体力 > 重铸敌方装备
+    // 宵袭（牛辅）：减 2 点体力上限换 X=2（能减到 1 时 X 仍按实际减少数计）
+    if (skillId === 'niufu_xiaoxi') {
+        if (has('reduce2')) return 'reduce2'
+        return has('reduce1') ? 'reduce1' : safeSkillFallback(options)
+    }
+    // 宵袭效果：目标牌多且不是残血敌人时拿牌，否则视为使用【杀】
+    if (skillId === 'niufu_xiaoxi_effect') {
+        const nxTarget = state.generals[Number(ctx.niufu_xiaoxi_target ?? -1)]
+        const nxX = Math.max(1, Number(ctx.niufu_xiaoxi_x ?? 1))
+        const nxEnemy = !!nxTarget && !!self && isEnemy(state, nxTarget, self.playerId)
+        const nxCards = nxTarget
+            ? nxTarget.hand.length + Object.values(nxTarget.equip ?? {}).filter(Boolean).length
+            : 0
+        if (has('gain') && nxCards > 0 && !(nxEnemy && nxTarget!.hp <= nxX)) return 'gain'
+        return has('slash') ? 'slash' : safeSkillFallback(options)
+    }
+    // 熊扰（牛辅）：限定技，场上有其他角色时发动换上限与摸牌并封印技能
+    if (skillId === 'niufu_xiong_rao') {
+        if (has('confirm') && state.generals.filter((g) => g.alive).length > 1) return 'confirm'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 党伐（SP孙鲁班）：有敌人带牌可弃时发动；否则放弃，等下个阶段结束再看
+    if (skillId === 'sunluban_sp_dangfa') {
+        if (has('confirm') && self?.alive
+            && state.generals.some((g) => g.alive && g !== self && isEnemy(state, g, self.playerId)
+                && (g.hand.length > 0 || Object.values(g.equip ?? {}).some(Boolean) || (g.judgeZone?.length ?? 0) > 0))) {
+            return 'confirm'
+        }
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 党伐：手牌和已满 X 后，仅在敌方 0 手牌角色还有装备/判定牌可弃时继续选，否则结束
+    if (skillId === 'sunluban_sp_dangfa_continue') {
+        const zeroEnemy = self?.alive && state.generals.some((g) => g.alive && g !== self
+            && g.hand.length === 0 && isEnemy(state, g, self.playerId)
+            && (Object.values(g.equip ?? {}).some(Boolean) || (g.judgeZone?.length ?? 0) > 0))
+        if (zeroEnemy && has('add_zero')) return 'add_zero'
+        return has('finish') ? 'finish' : safeSkillFallback(options)
+    }    // 间难（族杨彪）：摸两张 > 令敌方弃两张 > 令敌方失去体力 > 重铸敌方装备
     if (skillId === 'yangbiao_zu_jiannan_trigger') {
         for (const a of ['jn2', 'jn1', 'jn4', 'jn3']) {
             if (has(a)) return a
@@ -557,13 +594,17 @@ function pickSkillOptionRaw(
         if (has('yes') && clRemain.length > 0 && clWorth) return 'yes'
         return has('no') ? 'no' : safeSkillFallback(options)
     }
-    // 活墨（SP钟繇）：选它当哪张基本牌——残血且手里没桃就换成桃，否则拿去当【杀】。
+    // 活墨（SP钟繇）：残血且手里没桃就换成桃；否则优先【杀】，其次黑色实体普通锦囊
+    // （过河/顺手/决斗等指向敌人、无中生有补牌），最后才是【酒】。
     if (skillId === 'zhongyao_sp_huomo_use') {
         const lowHp = (self?.hp ?? 99) <= 2
         const hasPeach = self?.hand.some((c) => c.name === BasicCardName.PEACH) ?? false
         if (lowHp && !hasPeach && has('peach')) return 'peach'
         if (has('attack')) return 'attack'
         if (has('wine')) return 'wine'
+        for (const t of ['dismantle', 'steal', 'duel', 'draw_two', 'borrow_sword', 'barbarians', 'arrows']) {
+            if (has(t)) return t
+        }
         return has('decline') ? 'decline' : safeSkillFallback(options)
     }
     // 制衡（SP孙权）：把手牌数抹平到「本回合弃牌堆张数」。
@@ -2091,6 +2132,11 @@ function pickSkillOptionRaw(
             // 自立（觉醒技）：血有缺就回复，否则摸两张牌
             if (has('heal') && self && self.hp < self.maxHp) return 'heal'
             return has('draw') ? 'draw' : (has('heal') ? 'heal' : 'decline')
+        }
+        case 'lvmeng_jie_qinxue': {
+            // 勤学（觉醒技）：残血（1血且未满血）回1点保命；血线健康或已满血时摸两张，满血回复溢出不选
+            if (has('recover') && self && self.hp < self.maxHp && self.hp <= 1) return 'recover'
+            return has('draw') ? 'draw' : (has('recover') ? 'recover' : safeSkillFallback(options))
         }
         case 'zhangsong_xiantu': {
             // 献图：只给己方；先估其本阶段能否打出足够伤害，队友手牌饱和/无伤害能力/自己残血时不硬给

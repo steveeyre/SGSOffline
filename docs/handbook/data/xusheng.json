@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9b54e03f5121841e95b1534acbbd7c3dd4fa5b4d45ff3ab2113ce403bfbd7644",
+  "sourceHash": "6a880b0002c06c3fa1a3044e541337da56a72392fe20e1b8e8bb4d65a83fd31c",
   "group": {
     "id": "xusheng",
     "name": "徐盛",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1827e88bd6dda2a9dd05221a762037142c70304ec7b288c5a0669872fcfe1cf8",
+      "sourceHash": "999c43732da5f649e101b3bf1f7ee2f9c4c4813904263617b8db3badc01de450",
       "general": {
         "id": "xusheng",
         "name": "徐盛",
@@ -45,16 +45,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 4,
             "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/xusheng-skills.ts",
@@ -206,16 +206,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 4,
             "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/xusheng-skills.ts",

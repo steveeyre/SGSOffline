@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0574b35bda9409a953807956d647b390dc464a3fd1901bf862b06f09d3066ada",
+  "sourceHash": "01dd471e386701738aa9eae26b6d63e140ba4361ff2537f823c8a365736f2d39",
   "group": {
     "id": "yuejin",
     "name": "乐进 / 界乐进",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a075fad4d51ffc148c4e4ab50f35a49c6150b362021475c440cd625ff0ef6b0b",
+      "sourceHash": "e4f9908c731dd9006a510e6144cac446cb6f31975cb29797472d30996b727fc2",
       "general": {
         "id": "yuejin",
         "name": "乐进",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -93,6 +93,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-9.ts",
                 "count": 2
@@ -228,7 +232,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2283636e6a754f7493e0e02041243683ad1fd412feeb42064b42595333182961",
+      "sourceHash": "4c84ffa9c63689ac978d48058ca25b7cc695bf9ab8227b68cb2fe6868369596d",
       "general": {
         "id": "yuejin_jie",
         "name": "界乐进",
@@ -262,7 +266,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 13,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -305,6 +309,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-9.ts",
                 "count": 2
@@ -446,7 +454,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 13,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -489,6 +497,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-9.ts",
                 "count": 2
@@ -536,7 +548,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -579,6 +591,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-9.ts",
                 "count": 2

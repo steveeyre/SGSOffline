@@ -3,7 +3,7 @@ schema: 3
 id: pengyang
 name: 彭羕
 status: auto-draft
-sourceHash: a51958e7dae1badbe7536cbd773fd04e4eec898c72d0256dc08249f675e909d9
+sourceHash: 8f1540f2adb62d32e8148754cdd3547e644dbc00ddc843bd3155961f2b41d105
 guideCovers: ["代价取舍·嚣翻","补牌分配·侻失"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·嚣翻","补牌分配·侻失"]
 - 审校优先级：23（无检查引用：嚣翻；长文本技能：嚣翻；无检查引用：侻失；长文本技能：侻失；无检查引用：寸目）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`a51958e7dae1`
+- 本文件源哈希：`8f1540f2adb6`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -32,7 +32,7 @@ guideCovers: ["代价取舍·嚣翻","补牌分配·侻失"]
 
 - 彭羕（pengyang） · `pengyang_xiaofan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你需要使用牌时，你可以观看牌堆底的X+1张牌（X为你本回合使用过牌的类别数），并可以使用之，然后此牌结算结束后，你依次执行前X项：1.弃置判定区里的所有牌；2.弃置装备区里的所有牌；3.弃置所有手牌。
-  - 引用：实现 8 处（`src/engine/ai-respond/peach-save.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/dodge-or-aoe.ts`×1 等 7 个文件）；AI 7 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/ai-respond-branches.ts`×2、`src/engine/ai-respond-targets.ts`×1 等 4 个文件）；检查 0 处（无）；登记：是
+  - 引用：实现 9 处（`src/engine/activation-preselect.ts`×2、`src/engine/ai-respond/peach-save.ts`×2、`src/engine/ai-respond/dodge-or-aoe.ts`×1 等 7 个文件）；AI 7 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/ai-respond-branches.ts`×2、`src/engine/ai-respond-targets.ts`×1 等 4 个文件）；检查 0 处（无）；登记：是
 - 文本一致性：一致
 
 ### 侻失（pengyang_tuishi）

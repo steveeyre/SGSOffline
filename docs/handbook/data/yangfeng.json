@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "804f0862acef297731e347c5f84fbc136d003d9ec67dcdb46efbf703e3497a42",
+  "sourceHash": "5885450ec30d91986ef1571109997c12a5e7b0e84083bcece2ca967681451ce3",
   "group": {
     "id": "yangfeng",
     "name": "杨奉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "613c833c39d214ba24b2f227692fea7fdf5a0f66dfad2f4c160d205e38b20363",
+      "sourceHash": "4bc4ed4f4ed9a424549c090accc9e2087f026d60ed7515d70161c8f0b9b5a93a",
       "general": {
         "id": "yangfeng",
         "name": "杨奉",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 5,
             "checkRefs": 10,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/conversion-skill.ts",
                 "count": 1
@@ -305,13 +309,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 5,
             "checkRefs": 10,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/conversion-skill.ts",
                 "count": 1

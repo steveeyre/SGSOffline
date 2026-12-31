@@ -3,7 +3,7 @@ schema: 3
 id: huanggai_jie
 name: 界黄盖
 status: auto-draft
-sourceHash: 62c18a1580813e3017941947b6955d41f7343ab1e550bed02cc0f0da9a5146c0
+sourceHash: 6e05ecf668b8f5ad5edc73ae738d0273016556bae336ef08128aa39a6b2393f1
 ---
 
 # 界黄盖（huanggai_jie）
@@ -16,7 +16,7 @@ sourceHash: 62c18a1580813e3017941947b6955d41f7343ab1e550bed02cc0f0da9a5146c0
 - 审校优先级：9（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`62c18a158081`
+- 本文件源哈希：`6e05ecf668b8`
 - 同族其他技能组（技能组不同，不合并）：[黄盖（huanggai）](../generals/huanggai.md)、[谋黄盖（huanggai_mou）](../generals/huanggai_mou.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -37,7 +37,7 @@ sourceHash: 62c18a1580813e3017941947b6955d41f7343ab1e550bed02cc0f0da9a5146c0
 
 - 界黄盖（huanggai_jie） · `huanggai_jie_kurou`（被动技（passive）；on_hp_changed）
   - 权威描述：①出牌阶段开始时，你可以交给一名其他角色一张牌，然后你失去1点体力（若你以此法交出的牌为【桃】或者【酒】，则你改为失去2点体力）；②当你失去1点体力后，你获得2点“护甲”（护甲值上限为5）
-  - 引用：实现 16 处（`src/engine/game-actions/huanggai-skills.ts`×4、`src/engine/general-meta.ts`×4、`src/engine/game-actions/options.ts`×2 等 8 个文件）；AI 7 处（`src/engine/ai-keep.ts`×2、`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2 等 4 个文件）；检查 23 处（`checks/engine/_checks-engine-rules.ts`×6、`checks/engine/_checks-ai.ts`×4、`checks/engine/_checks-skills-1.ts`×4 等 8 个文件）；登记：否
+  - 引用：实现 17 处（`src/engine/game-actions/huanggai-skills.ts`×4、`src/engine/general-meta.ts`×4、`src/engine/game-actions/options.ts`×2 等 9 个文件）；AI 7 处（`src/engine/ai-keep.ts`×2、`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2 等 4 个文件）；检查 24 处（`checks/engine/_checks-engine-rules.ts`×6、`checks/engine/_checks-ai.ts`×4、`checks/engine/_checks-skills-1.ts`×4 等 9 个文件）；登记：否
 - 文本一致性：一致
 
 ### 诈降（huanggai_zhaxiang）

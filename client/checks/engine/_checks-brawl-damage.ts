@@ -11,7 +11,7 @@ import { maybeYangciQieyiStart, maybeYangciJiandzhiEnd, maybeYangbiaoJiannanStar
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../../src/engine/turn-judge-phase'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
-import { drawForGeneral } from '../../src/engine/game-actions/damage'
+import { drawForGeneral, loseHp } from '../../src/engine/game-actions/damage'
 import { runDyingEntryHooks } from '../../src/engine/game-actions/dying-hooks'
 import { advanceQiaomengRemaining, chizhenAllows, maybeLvdaiQinguo, resolveLvdaiQinguo, resolveZhugeshanJunsheng } from '../../src/engine/game-actions/lvdai-zhugeshan-skills'
 import { qiaomengBlockReason } from '../../src/engine/game-actions/qiaomeng-predicates'
@@ -83,6 +83,19 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     wg.hp = 2 // 体力变化后 2 = 手牌 2
     maybeWeiguanZhongyun(s)
     check('忠允：体力变化后体力值等于手牌数 ⇒ 回复1点体力', wg.hp === 3, { hp: wg.hp })
+
+    // 失去体力导致体力变化：不触发体力变化项（即使变化后体力值等于手牌数）
+    wg.maxHp = 3
+    wg.hp = 2
+    wg.hand = [card('zyn-3', 'peach', CardSuit.HEART, 7)] as never
+    wg.zhongyunHpTurn = undefined
+    wg.zhongyunHandTurn = undefined
+    maybeWeiguanZhongyun(s)
+    loseHp(s, wg, 1) // hp 2→1，手牌 1，相等但属于失去体力
+    maybeWeiguanZhongyun(s)
+    check('忠允：失去体力导致的体力变化不触发回复/伤害',
+        wg.hp === 1 && wg.zhongyunHpTurn === undefined,
+        { hp: wg.hp, hpTurn: wg.zhongyunHpTurn })
 }
 
 // 承望（族诸葛瞻）：出牌阶段前字段默认 && 回执照常

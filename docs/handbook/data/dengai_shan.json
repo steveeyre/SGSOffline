@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bd26c6c59c03a03eb8a7082e02957a4375fced64802b367067629cd5f01dab87",
+  "sourceHash": "f184ac7942a29634985d34c4603ccaacc2dd141929538116a5a625ab1a4c97b9",
   "group": {
     "id": "dengai_shan",
     "name": "闪邓艾",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5c76b04d0a0569f85da3aa514f13392b38b7277a2178dffe0fed8648537e2eae",
+      "sourceHash": "24ad9136ee10b0c9fe2fc77a6a9de8079ee2a88159c3960490f48933949a3a01",
       "general": {
         "id": "dengai_shan",
         "name": "闪邓艾",
@@ -47,13 +47,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 5,
             "aiRefs": 5,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/dengai-shan-skills.ts",
                 "count": 1
@@ -267,13 +271,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 5,
             "aiRefs": 5,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/dengai-shan-skills.ts",
                 "count": 1

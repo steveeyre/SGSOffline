@@ -3,7 +3,7 @@ schema: 3
 id: weizi
 name: 卫兹
 status: auto-draft
-sourceHash: d05f53fdcaa913c7ac7c82fd8582294eb78c82b0d65a7f19495b977af6adee2a
+sourceHash: 705346e3647ac5331e4a24f254531fa4e289d9a39a07b658d4fc855528c2e7e8
 guideCovers: ["给牌目标·援资","发动时机·援资","卖血安全线·烈节","代价取舍·烈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·援资","发动时机·援资","卖血安全线·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`d05f53fdcaa9`
+- 本文件源哈希：`705346e3647a`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -39,7 +39,7 @@ guideCovers: ["给牌目标·援资","发动时机·援资","卖血安全线·�
 
 - 卫兹（weizi） · `weizi_liejie`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害后，你可以弃置至多三张牌并摸等量的牌，然后你可以弃置伤害来源至多X张牌（X为你以此法弃置的红色牌数）。
-  - 引用：实现 8 处（`src/engine/game-actions/weizi-skills.ts`×7、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-spec-optional-17.ts`×2、`checks/engine/_checks-weizi.ts`×2、`checks/engine/_skill-confirm-policy.ts`×1）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/weizi-skills.ts`×7、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-state.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-spec-optional-17.ts`×2、`checks/engine/_checks-weizi.ts`×2、`checks/engine/_checks-preselect-five.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

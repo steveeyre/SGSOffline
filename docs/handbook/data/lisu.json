@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2343ff9eaf66618b9a52162a2a47e5d330906999512ef0b43b039bcb2287e255",
+  "sourceHash": "2f71828149dbe69a479dc564d9b1281d02bb99f837d01eb975743e0770a1bcd7",
   "group": {
     "id": "lisu",
     "name": "李肃",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fdcdcfc85bc3d846ca9b5da4b2c0aa93f9c7399258fa96e71577522c03b85394",
+      "sourceHash": "77d6f77b4c32fedb04de915c8bdd70b5e0d78bdb8f881a491764e105ad7c72f3",
       "general": {
         "id": "lisu",
         "name": "李肃",
@@ -88,11 +88,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -102,6 +102,10 @@
               {
                 "file": "src/engine/turn-discard-phase.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -134,6 +138,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-22.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }
@@ -405,11 +413,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -419,6 +427,10 @@
               {
                 "file": "src/engine/turn-discard-phase.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -451,6 +463,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-22.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }

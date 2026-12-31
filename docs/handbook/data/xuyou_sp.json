@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "40bf76a81fbf38ffc60ba14271e30cd653ee24f4edb2914226405999a184c7fb",
+  "sourceHash": "fff820ccad7c2a2362f4561e2d80237bb908072f7d820e07bc4fcb25a21d7008",
   "group": {
     "id": "xuyou_sp",
     "name": "SP许攸",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "50726d461e0f66f6a8efc296b82abb20cf8f8c095b4ecab3f8c386e4486dc286",
+      "sourceHash": "cb9b0472e0d8d5dcd0463d792aab00aaf5201ba42aad3038ac3c748fb2ea7de5",
       "general": {
         "id": "xuyou_sp",
         "name": "SP许攸",
@@ -101,9 +101,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 8,
             "checkRefs": 5,
             "registered": true,
@@ -114,7 +114,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/skill-asks.ts",
@@ -169,11 +169,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 5,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": true,
             "implFiles": [
               {
@@ -181,12 +181,12 @@
                 "count": 3
               },
               {
-                "file": "src/engine/game-actions/skill-asks-branches.ts",
+                "file": "src/engine/activation-preselect.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "file": "src/engine/game-actions/skill-asks-branches.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -211,6 +211,10 @@
               {
                 "file": "checks/engine/_legal-check.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }
@@ -475,9 +479,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 8,
             "checkRefs": 5,
             "registered": true,
@@ -488,7 +492,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/skill-asks.ts",
@@ -555,11 +559,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 5,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": true,
             "implFiles": [
               {
@@ -567,12 +571,12 @@
                 "count": 3
               },
               {
-                "file": "src/engine/game-actions/skill-asks-branches.ts",
+                "file": "src/engine/activation-preselect.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "file": "src/engine/game-actions/skill-asks-branches.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -597,6 +601,10 @@
               {
                 "file": "checks/engine/_legal-check.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/repo/_selectors-check.ts",
+                "count": 1
               }
             ]
           }

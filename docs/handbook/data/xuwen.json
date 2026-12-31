@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "82eec3a23eecd735a604293e126b1fa92d0bf55a8b94b9f45c4434c31e309cea",
+  "sourceHash": "770bac16029359d758924b8b98eb32b98fae1c8c0f0567ce48d6b2a33649cc7b",
   "group": {
     "id": "xuwen",
     "name": "徐妏",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2c97a1b8a4bb55cc07e6be1953235de8eda6762763b0039b7eb66b3a7b363e6e",
+      "sourceHash": "e3a0c480ca7f466e6227cec6ed0949f36b4e114e1bcbc569adff3d381a169c4b",
       "general": {
         "id": "xuwen",
         "name": "徐妏",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 5,
             "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/brawl-active-skills.ts",
                 "count": 1
@@ -105,13 +109,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-active-skills.ts",
                 "count": 1
@@ -141,6 +149,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-85.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
               },
@@ -155,7 +167,7 @@
       "generalRefs": {
         "implRefs": 117,
         "aiRefs": 2,
-        "checkRefs": 10,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-active-skills.ts",
@@ -204,6 +216,10 @@
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-85.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-brawl-phase.ts",
@@ -323,13 +339,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 5,
             "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/brawl-active-skills.ts",
                 "count": 1
@@ -395,13 +415,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-active-skills.ts",
                 "count": 1
@@ -430,6 +454,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-85.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1

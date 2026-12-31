@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4e2a4f1c96825f17d65a73465a00d3c700301d49084fdc83e3347accb48a9148",
+  "sourceHash": "5b140ad3e7f5cad76b03fe88c2931856d3694fa29eeb1bcfa6f88616353c1480",
   "group": {
     "id": "zhangte",
     "name": "张特",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "30e2c2a0e2faa9fe5c152354398111d0b45c7f9d9ac08458fa7bccd9b02cbbda",
+      "sourceHash": "0fac1b615173a2eeb48399f3caefb1704b5ba8598b5a6f1b24fb16f280946bcb",
       "general": {
         "id": "zhangte",
         "name": "张特",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zhangte-skills.ts",
                 "count": 1
@@ -59,11 +63,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
                 "count": 2
@@ -81,13 +93,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 5,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhangte-skills.ts",
                 "count": 1
@@ -95,11 +111,23 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
                 "count": 3
@@ -121,13 +149,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "implRefs": 4,
+            "aiRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhangte-skills.ts",
                 "count": 1
@@ -139,11 +171,27 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
                 "count": 4
@@ -154,8 +202,8 @@
       ],
       "generalRefs": {
         "implRefs": 32,
-        "aiRefs": 0,
-        "checkRefs": 15,
+        "aiRefs": 3,
+        "checkRefs": 17,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tricks.ts",
@@ -194,11 +242,20 @@
             "count": 2
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 3
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
@@ -333,13 +390,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zhangte-skills.ts",
                 "count": 1
@@ -347,11 +408,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
                 "count": 2
@@ -381,13 +450,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 5,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhangte-skills.ts",
                 "count": 1
@@ -395,11 +468,23 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
                 "count": 3
@@ -433,13 +518,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "implRefs": 4,
+            "aiRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhangte-skills.ts",
                 "count": 1
@@ -451,11 +540,27 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-zhangte-pangtong-mou-20261226.ts",
                 "count": 4

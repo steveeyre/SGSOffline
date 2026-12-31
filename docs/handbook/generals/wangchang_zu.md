@@ -3,7 +3,7 @@ schema: 3
 id: wangchang_zu
 name: 族王昶
 status: auto-draft
-sourceHash: 85d050a4aeafff6ead68b1675ff9f691e6e173fa9bf73fcaa80fbd067c7a0515
+sourceHash: 4a83916a9adb5161598d41cca16c20a51702d755131a933e76c92019ea36a734
 guideCovers: ["定位与运行逻辑","运行逻辑·中流","发动时机·开济","代价取舍·开济","转化优先级·中流"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","运行逻辑·中流","发动时机·开�
 - 审校优先级：19（变体（族）；零实现引用：中流）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`85d050a4aeaf`
+- 本文件源哈希：`4a83916a9adb`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["定位与运行逻辑","运行逻辑·中流","发动时机·开�
 
 - 族王昶（wangchang_zu） · `wangchang_zu_kaiji`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名角色（每名角色每轮限一次），令其弃置你的一张手牌。若此牌可以使用，你可以使用之并摸一张牌。
-  - 引用：实现 2 处（`src/engine/game-actions/respond-confirm.ts`×1、`src/engine/game-actions/wang-yang-zu-skills.ts`×1）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-active.ts`×4、`checks/engine/_checks-wang-zu.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/respond-confirm.ts`×1、`src/engine/game-actions/wang-yang-zu-skills.ts`×1）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-active.ts`×4、`checks/engine/_checks-wang-zu.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 中流（wangchang_zu_zhongliu）

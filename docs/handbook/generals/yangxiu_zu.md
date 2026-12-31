@@ -3,7 +3,7 @@ schema: 3
 id: yangxiu_zu
 name: 族杨修
 status: auto-draft
-sourceHash: 0f5bbaaf9a7dce6a159aa2cbbb8783cec3a2bbf699e1a7accc5a63bfcd32cf44
+sourceHash: 66eece0a2d9bf206a155aeb7a73563568c4acd686b7db5737bd6777791a56180
 guideCovers: ["判定与控顶·捷悟","补牌分配·捷悟","补牌分配·高视","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["判定与控顶·捷悟","补牌分配·捷悟","补牌分配·�
 - 审校优先级：15（变体（族）；长文本技能：捷悟）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`0f5bbaaf9a7d`
+- 本文件源哈希：`66eece0a2d9b`
 - 同族其他技能组（技能组不同，不合并）：[杨修（yangxiu）](../generals/yangxiu.md)
 
 - 体力/性别/势力：3 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["判定与控顶·捷悟","补牌分配·捷悟","补牌分配·�
 
 - 族杨修（yangxiu_zu） · `yangxiu_zu_jiewu`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以令一名角色的手牌于本阶段始终对你可见，然后你可以于本阶段使用牌指定其他角色为目标后展示该角色的一张手牌。若两张牌花色相同/此牌于本回合以此法被展示过，你摸一张牌/将你与其之中手牌较多的角色的一张手牌置于牌堆顶。
-  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/expansion-cards.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×5、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-ai-strategy-ah.ts`×3、`checks/engine/_checks-skills-3.ts`×1、`checks/engine/_checks-yang-zu.ts`×1 等 4 个文件）；登记：是
+  - 引用：实现 5 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/game-actions/expansion-cards.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×5、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-ai-strategy-ah.ts`×3、`checks/engine/_checks-skills-3.ts`×1、`checks/engine/_checks-yang-zu.ts`×1 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ### 高视（yangxiu_zu_gaoshi）
@@ -46,7 +46,7 @@ guideCovers: ["判定与控顶·捷悟","补牌分配·捷悟","补牌分配·�
 
 - 族杨修（yangxiu_zu） · `yang_zu_quhuo`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当你每回合第一次不因使用、打出或弃置而失去手牌中的【酒】或装备牌后，你可以令一名同族角色回复1点体力。
-  - 引用：实现 2 处（`src/engine/game-actions/responses/support.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-19.ts`×2、`checks/engine/_checks-zero-assert.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/responses/support.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-87.ts`×3、`checks/engine/_checks-spec-optional-19.ts`×2、`checks/engine/_checks-zero-assert.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

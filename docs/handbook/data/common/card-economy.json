@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d3af9c06e8362915997aa3e9264cf32f5a010b546161c47e951b9bba5421ebf8",
+  "sourceHash": "40a5c58b0a8c39e7abbd13f6c8143e0f2acc678996b5b70ba1b0ebda40ac81ec",
   "id": "card-economy",
   "title": "过牌与牌差",
   "summary": "过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。",
@@ -223,9 +223,9 @@
       "file": "huangyueying_mou"
     },
     {
-      "id": "huangzu",
-      "name": "黄祖",
-      "file": "huangzu"
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
     },
     {
       "id": "huanjie_shi",
@@ -453,6 +453,16 @@
       "file": "menghuo_mou"
     },
     {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
+    },
+    {
       "id": "pangtong_jie",
       "name": "界庞统",
       "file": "pangtong_jie"
@@ -571,6 +581,11 @@
       "id": "sunyi",
       "name": "孙翊",
       "file": "sunyi"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "tianfeng",
@@ -1030,7 +1045,7 @@
     "huanggai",
     "huangyueying",
     "huangyueying_mou",
-    "huangzu",
+    "huangzu_shi",
     "huanjie_shi",
     "huatuo",
     "huban",
@@ -1076,6 +1091,8 @@
     "mengda",
     "menghuo",
     "menghuo_mou",
+    "niufu",
+    "pang_yu",
     "pangtong_jie",
     "pangtong_mou",
     "pangtong_sp",
@@ -1100,6 +1117,7 @@
     "sunshangxiang_xing",
     "sunxiu_jie",
     "sunyi",
+    "tang_zhou",
     "tianfeng",
     "wangbi",
     "wangcan",

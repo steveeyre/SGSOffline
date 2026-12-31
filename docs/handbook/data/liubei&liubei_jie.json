@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8f4c69673ef0cb683a1b5c8063a698fd49e67b56cd6061c40d62ff80a1c99c67",
+  "sourceHash": "e5487a0a974d297af25bfa4f8f53e6d5b0e5f24ed5e427528d7955531d9e9d42",
   "group": {
     "id": "liubei",
     "name": "刘备 / 界刘备",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "77a357c0678625fe7bc2ea914455cbff259fac98952bc4fc392129d23e755055",
+      "sourceHash": "c06d24628e62b83a76e0a7d92e58436cf1f6c0baa11f2da1131d7fa0e649c6e4",
       "general": {
         "id": "liubei",
         "name": "刘备",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 6,
-            "checkRefs": 9,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -94,6 +94,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-offense-70.ts",
                 "count": 2
               },
@@ -120,6 +124,10 @@
               {
                 "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_ai-onboarding-check.ts",
+                "count": 1
               }
             ]
           }
@@ -138,7 +146,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 0,
-            "checkRefs": 8,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -165,8 +173,16 @@
             "aiFiles": [],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 4
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",
@@ -183,7 +199,7 @@
       "generalRefs": {
         "implRefs": 42,
         "aiRefs": 3,
-        "checkRefs": 635,
+        "checkRefs": 702,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -366,7 +382,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b056bf356a6a832aae3219473b6fc6e03ef06649020d4784e76f4380b1e4e924",
+      "sourceHash": "93dc23ba85d6b5f5a3ba2ddf0abbee77beb15bdf861e0617851a1fc66ac49925",
       "general": {
         "id": "liubei_jie",
         "name": "界刘备",
@@ -402,7 +418,7 @@
             "baseOnlyImplRefs": 7,
             "implRefs": 14,
             "aiRefs": 9,
-            "checkRefs": 17,
+            "checkRefs": 21,
             "registered": false,
             "implFiles": [
               {
@@ -462,6 +478,10 @@
                 "count": 7
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-offense-70.ts",
                 "count": 2
               },
@@ -492,6 +512,10 @@
               {
                 "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_ai-onboarding-check.ts",
+                "count": 1
               }
             ]
           }
@@ -510,7 +534,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 12,
+            "checkRefs": 19,
             "registered": false,
             "implFiles": [
               {
@@ -550,6 +574,14 @@
                 "count": 6
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 3
               },
@@ -572,7 +604,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 3,
-        "checkRefs": 14,
+        "checkRefs": 17,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -613,6 +645,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-89.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
@@ -726,7 +762,7 @@
             "baseOnlyImplRefs": 7,
             "implRefs": 14,
             "aiRefs": 9,
-            "checkRefs": 17,
+            "checkRefs": 21,
             "registered": false,
             "implFiles": [
               {
@@ -786,6 +822,10 @@
                 "count": 7
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-offense-70.ts",
                 "count": 2
               },
@@ -816,6 +856,10 @@
               {
                 "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/repo/_ai-onboarding-check.ts",
+                "count": 1
               }
             ]
           }
@@ -840,7 +884,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 6,
-            "checkRefs": 9,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -884,6 +928,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-offense-70.ts",
                 "count": 2
               },
@@ -909,6 +957,10 @@
               },
               {
                 "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_ai-onboarding-check.ts",
                 "count": 1
               }
             ]
@@ -940,7 +992,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 12,
+            "checkRefs": 19,
             "registered": false,
             "implFiles": [
               {
@@ -978,6 +1030,14 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",
@@ -1018,7 +1078,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 0,
-            "checkRefs": 8,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -1045,8 +1105,16 @@
             "aiFiles": [],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-89.ts",
+                "count": 4
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",

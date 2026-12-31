@@ -3,7 +3,7 @@ schema: 3
 id: dongzhuo_xing
 name: 星董卓
 status: auto-draft
-sourceHash: bcc306604aedfdab98bdc2137323701af00ce0e133d1a38b0eb1086eb07cb43c
+sourceHash: 828d736cd732208eaaacb8a2219175cd16267c9453459aa4e3da964cf5e34317
 guideCovers: ["代价取舍·雄进","补牌分配·雄进"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·雄进","补牌分配·雄进"]
 - 审校优先级：16（长文本技能：雄进；长文本技能：暴袭）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`bcc306604aed`
+- 本文件源哈希：`828d736cd732`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -32,7 +32,7 @@ guideCovers: ["代价取舍·雄进","补牌分配·雄进"]
 
 - 星董卓（dongzhuo_xing） · `dongzhuo_xing_xiongjin`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：每轮各限一次，①出牌阶段开始时，你可以摸X张牌（X为你已损失的体力值，至少为1且至多为3），然后本回合的弃牌阶段开始时，你弃置所有非基本牌。②其他角色的出牌阶段开始时，你可以令其摸X张牌（X为你已损失的体力值，至少为1且至多为3），然后本回合的弃牌阶段开始时，其弃置所有基本牌。
-  - 引用：实现 4 处（`src/engine/game-actions/skill-asks-branches.ts`×2、`src/engine/game-actions/skill-hooks.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-skills-4.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/skill-asks-branches.ts`×2、`src/engine/game-actions/skill-hooks.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-locked-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-skills-4.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 镇边（dongzhuo_xing_zhenbian）

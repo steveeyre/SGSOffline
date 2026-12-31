@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1df05b051daeda629ba6b8799255cf8b09b9bdd6e8296307dd0aa6e3ec18d1e9",
+  "sourceHash": "e76b67f5c2dcc8f9f115e3850e90cd2b471a15f629d145d626b466ab910d91f1",
   "group": {
     "id": "zhaoyun",
     "name": "赵云",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "33837f2abbe5f8ed0c687bce13394b5d49b27c7d8f91de76edde2272ef649b0e",
+      "sourceHash": "01def94676ab64ffc16a710f5f94d5164ee5cd2440a0593bba260f8e3a5146c3",
       "general": {
         "id": "zhaoyun",
         "name": "赵云",
@@ -111,7 +111,7 @@
       "generalRefs": {
         "implRefs": 57,
         "aiRefs": 11,
-        "checkRefs": 54,
+        "checkRefs": 55,
         "implFiles": [
           {
             "file": "src/engine/ai-respond/peach-save.ts",
@@ -215,7 +215,7 @@
           },
           {
             "file": "checks/engine/_checks-zhouyu-jie.ts",
-            "count": 7
+            "count": 8
           },
           {
             "file": "checks/engine/_decision-ab-check.ts",

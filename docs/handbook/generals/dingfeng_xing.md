@@ -3,7 +3,7 @@ schema: 3
 id: dingfeng_xing
 name: 星丁奉
 status: auto-draft
-sourceHash: b0e1f8e369d7f704cf4540911ed394233398e2317c2ff2477c6c271029b33786
+sourceHash: d202a8715733ad25dbe5f62b97f0eb13a22a329114d8b6ab007d2039065161e3
 guideCovers: ["给牌目标·荡尘","发动时机·荡尘","补牌分配·翦羽"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·荡尘","发动时机·荡尘","补牌分配·翦�
 - 审校优先级：11（长文本技能：荡尘；无检查引用：翦羽）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`b0e1f8e369d7`
+- 本文件源哈希：`d202a8715733`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["给牌目标·荡尘","发动时机·荡尘","补牌分配·翦�
 
 - 星丁奉（dingfeng_xing） · `dingfeng_xing_dangchen`（主动技（active）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以令一名其他角色交给你任意牌，然后你可以弃置等量张牌，令你本阶段内使用【杀】或普通锦囊牌指定该角色为目标后，可以进行一次判定，若判定结果的点数为X的倍数（X为你弃置的牌数），此牌对其额外结算一次。
-  - 引用：实现 8 处（`src/engine/game-actions/zhugeliang-sp-skills.ts`×7、`src/engine/activation-preselect.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-21.ts`×2、`checks/engine/_checks-zhugeliang-sp.ts`×1）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/zhugeliang-sp-skills.ts`×7、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-21.ts`×2、`checks/engine/_checks-ai-strategy-ag.ts`×1、`checks/engine/_checks-zhugeliang-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 翦羽（dingfeng_xing_jianyu）

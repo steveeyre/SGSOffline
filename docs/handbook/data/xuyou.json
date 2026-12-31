@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "845cf1ffda756f9f94deaa4a2bf4c426a95d8bab63ecd8673f9981e210a099b8",
+  "sourceHash": "97aaab535755225b0ae297dc9fee63c28e60439167b30532b374323188f74b30",
   "group": {
     "id": "xuyou",
     "name": "许攸",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "60bffe36a6f8f4efc32dbf0ef5c1a1ada539c79c88259b3a25b48e23d89bb5fb",
+      "sourceHash": "add081740233f67cfc286cf78fcd67c64e156819100b641f4510605c69f8b298",
       "general": {
         "id": "xuyou",
         "name": "许攸",
@@ -45,9 +45,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 10,
             "aiRefs": 5,
             "checkRefs": 7,
             "registered": false,
@@ -55,6 +55,10 @@
               {
                 "file": "src/engine/game-actions/skill-use.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/conversion-skill.ts",
@@ -198,7 +202,7 @@
       "generalRefs": {
         "implRefs": 14,
         "aiRefs": 1,
-        "checkRefs": 19,
+        "checkRefs": 20,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -266,7 +270,7 @@
           },
           {
             "file": "checks/repo/_selectors-check.ts",
-            "count": 2
+            "count": 3
           }
         ]
       },
@@ -385,9 +389,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 10,
             "aiRefs": 5,
             "checkRefs": 7,
             "registered": false,
@@ -395,6 +399,10 @@
               {
                 "file": "src/engine/game-actions/skill-use.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/conversion-skill.ts",

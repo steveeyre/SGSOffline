@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "643b81d18f35f10e5b7d871fb6a55b48fceaa77686a5c4711bcce7b7c213f8c5",
+  "sourceHash": "3f73b7ee725052f1efc8fcedf94fb82bd8bfcb13b336fb51a6c1f7ab415df805",
   "group": {
     "id": "heyan",
     "name": "何晏",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e073cec16425835952106f93ef47adf788cca44673914755ec65569f9355e7ed",
+      "sourceHash": "b6836fe488205b0aef779ce01966570ac1ac63911f056df4adf9a012de0d513d",
       "general": {
         "id": "heyan",
         "name": "何晏",
@@ -81,13 +81,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 6,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
                 "count": 1
@@ -342,13 +346,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 6,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
                 "count": 1

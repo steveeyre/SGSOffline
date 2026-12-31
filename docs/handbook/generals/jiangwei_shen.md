@@ -3,7 +3,7 @@ schema: 3
 id: jiangwei_shen
 name: 神姜维
 status: auto-draft
-sourceHash: 3904e50554df6d7505a1d57a49fb48455a5d97193e32b56070f3b39433260de5
+sourceHash: 61cae9c8ac5949b06d7c73cb7c178ab0ed37e9c00c0ef6fe876bf502584478dd
 ---
 
 # 神姜维（jiangwei_shen）
@@ -16,7 +16,7 @@ sourceHash: 3904e50554df6d7505a1d57a49fb48455a5d97193e32b56070f3b39433260de5
 - 审校优先级：13（变体（神））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`3904e50554df`
+- 本文件源哈希：`61cae9c8ac59`
 - 同族其他技能组（技能组不同，不合并）：[姜维 / 界姜维（jiangwei）](../generals/jiangwei&jiangwei_jie.md)、[谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)、[SP姜维（jiangwei_sp）](../generals/jiangwei_sp.md)
 
 - 体力/性别/势力：4 / male / shu
@@ -44,14 +44,14 @@ sourceHash: 3904e50554df6d7505a1d57a49fb48455a5d97193e32b56070f3b39433260de5
 
 - 神姜维（jiangwei_shen） · `jiangwei_shen_jiufa`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你每次使用或打出九张不同牌名的牌后，你可以亮出牌堆顶的九张牌，你选择并获得其中点数重复的牌各一张，其余的牌置入弃牌堆。
-  - 引用：实现 1 处（`src/engine/game-actions/wannian-jiangwei-shen-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-wannian-jiangwei-shen.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wannian-jiangwei-shen-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-wannian-jiangwei-shen.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 平襄（jiangwei_shen_pingxiang）
 
 - 神姜维（jiangwei_shen） · `jiangwei_shen_pingxiang`（限定技（limited）；出牌阶段（主动）（active））
   - 权威描述：限定技，出牌阶段，你可以减9点体力上限。若如此做，你视为使用至多九张火【杀】。然后你失去“九伐”且本局游戏你的手牌上限改为体力上限。
-  - 引用：实现 1 处（`src/engine/game-actions/wannian-jiangwei-shen-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-wannian-jiangwei-shen.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/wannian-jiangwei-shen-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-78.ts`×1、`checks/engine/_checks-wannian-jiangwei-shen.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

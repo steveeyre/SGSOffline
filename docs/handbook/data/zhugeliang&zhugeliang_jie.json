@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "eed20c63de985676b94a81ba984f70300daf136878726d69700ae0f18c53049c",
+  "sourceHash": "ecede08628eebf18cc6cf064f4310a0caac5ebd8d8939b340c827bc5a63b55a8",
   "group": {
     "id": "zhugeliang",
     "name": "诸葛亮 / 界诸葛亮",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a7fce3997237cf523f3f885104cd335f3b0e2a3fc9385a2255a5df6bb962d92c",
+      "sourceHash": "c634cd21697168946be5b76ff4b0be6d31c703d6c83ffb887b961feb578312a2",
       "general": {
         "id": "zhugeliang",
         "name": "诸葛亮",
@@ -48,16 +48,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-start-phase.ts",
-                "count": 5
+                "count": 7
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -75,6 +75,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 2
@@ -187,7 +191,7 @@
       "generalRefs": {
         "implRefs": 20,
         "aiRefs": 2,
-        "checkRefs": 32,
+        "checkRefs": 34,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -286,16 +290,16 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-sunluban-sp.ts",
+            "count": 2
+          },
+          {
             "file": "checks/engine/_checks-zhugeliang-sp.ts",
             "count": 1
           },
           {
             "file": "checks/modes/Roguelike/_checks-roguelike.ts",
             "count": 3
-          },
-          {
-            "file": "checks/repo/_selectors-check.ts",
-            "count": 1
           }
         ]
       },
@@ -357,7 +361,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b87ec3fdf27a20f8438436979df74aab6c9db72489bf81ad98b7d1b822920a41",
+      "sourceHash": "0cc85db3011e3c8d7cf221bcf702ce285ca7e4e9efa18855a694cbf5482b5903",
       "general": {
         "id": "zhugeliang_jie",
         "name": "界诸葛亮",
@@ -388,15 +392,15 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 1,
-            "baseOnlyImplRefs": 6,
-            "implRefs": 7,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 9,
             "aiRefs": 2,
-            "checkRefs": 9,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-start-phase.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -417,6 +421,10 @@
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-skills-10.ts",
@@ -524,7 +532,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 7,
+        "implRefs": 8,
         "aiRefs": 2,
         "checkRefs": 9,
         "implFiles": [
@@ -554,7 +562,7 @@
           },
           {
             "file": "src/engine/turn-start-phase.ts",
-            "count": 1
+            "count": 2
           }
         ],
         "aiFiles": [
@@ -662,16 +670,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-start-phase.ts",
-                "count": 5
+                "count": 7
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -689,6 +697,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 2
@@ -725,15 +737,15 @@
           ],
           "refs": {
             "literalImplRefs": 1,
-            "baseOnlyImplRefs": 6,
-            "implRefs": 7,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 9,
             "aiRefs": 2,
-            "checkRefs": 9,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-start-phase.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -754,6 +766,10 @@
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-skills-10.ts",

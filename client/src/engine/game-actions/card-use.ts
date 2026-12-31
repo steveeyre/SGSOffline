@@ -17,6 +17,7 @@ import { getGeneralName } from '../generals'
 import { SKILL_USE_LIMIT, consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { resolveTargets } from '../skill-registry'
 import { expansionCardUseBlocked, gezhiBlocksCard, hasSkill, markCentralCard, noteFenjiActiveLoss } from './base'
+import { maybeHuangzuXiaojun } from './huangzu-skills'
 import { askSkill, drawForGeneral } from './damage'
 import { noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
 import { asWumouSlash, wumouConvertsToSlash } from './lvbu-shen-skills'
@@ -837,6 +838,9 @@ export function handleUseCardImpl(
             }
         }
     }
+
+    // 骁隽（黄祖）：使用牌指定唯一目标后，可弃置目标一半手牌并向自己同类弃牌
+    maybeHuangzuXiaojun(state, general, card, targets)
 
     const dispatched = deps.dispatchCardUse(state, general, card, cardIdx, targets, data.extra)
     if (!(dispatched && 'error' in dispatched)) {

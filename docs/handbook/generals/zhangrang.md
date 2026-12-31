@@ -3,7 +3,7 @@ schema: 3
 id: zhangrang
 name: 张让
 status: auto-draft
-sourceHash: 490592cb6dfd26409451a79486641fdd960a98388685310eb279a2f2b7d0b5ff
+sourceHash: 4ecadf86a9ab90307f5d97749a86d38c735206254b69b903a95cec64ffc67104
 guideCovers: ["给牌目标·滔乱","卖血安全线·滔乱"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·滔乱","卖血安全线·滔乱"]
 - 审校优先级：6（长文本技能：滔乱）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`490592cb6dfd`
+- 本文件源哈希：`4ecadf86a9ab`
 - 同族其他技能组（技能组不同，不合并）：[谋张让（zhangrang_mou）](../generals/zhangrang_mou.md)
 
 - 体力/性别/势力：3 / male / qun

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8713a52b34d383cc8c74dc0e50eff7548c40e0978c88c0dbc58192fd0bb8b8c5",
+  "sourceHash": "8a914f481800a4bdc55bf410f38cb27e537964d371e527613239a09806ecca32",
   "group": {
     "id": "majun",
     "name": "马钧",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1a8420a34b2b0381c573b735de3f482c3657346037340cc6169a6f10222d8d17",
+      "sourceHash": "6554ec69af7e97d3a3b7c76e5509bbfc739bc3edcfb45b7fc88f59a076696761",
       "general": {
         "id": "majun",
         "name": "马钧",
@@ -48,7 +48,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
+            "aiRefs": 5,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -58,6 +58,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -74,8 +78,8 @@
       ],
       "generalRefs": {
         "implRefs": 3,
-        "aiRefs": 0,
-        "checkRefs": 3,
+        "aiRefs": 1,
+        "checkRefs": 4,
         "implFiles": [
           {
             "file": "src/engine/game-actions/zaozhi-skills.ts",
@@ -90,7 +94,12 @@
             "count": 1
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai-play-candidates.ts",
+            "count": 1
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
@@ -102,6 +111,10 @@
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
             "count": 1
           }
         ]
@@ -185,7 +198,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
+            "aiRefs": 5,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -195,6 +208,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1

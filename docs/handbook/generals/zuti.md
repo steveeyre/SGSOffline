@@ -3,7 +3,7 @@ schema: 3
 id: zuti
 name: 祖逖
 status: auto-draft
-sourceHash: 8f4896c511e18f1f586c097a5bf29d2c4060fb2a41cca13c8314d47644f3f572
+sourceHash: a8d2e0a30aa854f1db2de9119a55a3f9e227648a30eed8af9a353225efb457ae
 ---
 
 # 祖逖（zuti）
@@ -16,7 +16,7 @@ sourceHash: 8f4896c511e18f1f586c097a5bf29d2c4060fb2a41cca13c8314d47644f3f572
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`8f4896c511e1`
+- 本文件源哈希：`a8d2e0a30aa8`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -34,14 +34,14 @@ sourceHash: 8f4896c511e18f1f586c097a5bf29d2c4060fb2a41cca13c8314d47644f3f572
 
 - 祖逖（zuti） · `zuti_jigu`（锁定技（locked）；弃牌阶段（on_discard））
   - 权威描述：锁定技，若你在出牌阶段没有使用【杀】，你跳过弃牌阶段，并且你之后每个出牌阶段的出杀次数+1。
-  - 引用：实现 2 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/zuti-luzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zuti-luzhi.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/zuti-luzhi-skills.ts`×1）；AI 2 处（`src/engine/ai-locked-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zuti-luzhi.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 铸兵（zuti_zhubing）
 
 - 祖逖（zuti） · `zuti_zhubing`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以将弃牌堆中的所有【杀】洗回牌堆，然后你摸牌直至摸到的牌不是【杀】。
-  - 引用：实现 1 处（`src/engine/game-actions/zuti-luzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zuti-luzhi.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zuti-luzhi-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zuti-luzhi.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

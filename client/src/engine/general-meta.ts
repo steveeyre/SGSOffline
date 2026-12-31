@@ -351,6 +351,17 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     wanniangongzhu: ['support', 'control'],
     // 神姜维：天任攒标记叠体力上限，九伐亮牌获得重复点数牌，平襄减上限多刀并改手牌上限
     jiangwei_shen: ['damage', 'core'],
+    // 牛辅：宵袭减上限换牌或多刀，熊扰限定封印其他角色技能并回上限摸牌
+    niufu: ['core', 'control'],
+    sunluban_sp: ['control', 'support'],
+    // 司马徽：荐才赠予火计/连环，隐士防止属性与锦囊伤害并分配牌堆顶牌
+    sima_hui: ['support', 'tank'],
+    // 唐周：泄机回合结束按顺序明置双方手牌、弃所有闪、处理明置杀并可能追加额外回合
+    tang_zhou: ['control', 'core'],
+    // 庞淯：伏剑最后一张手牌当无中生有，感义令所有角色摸牌改为1并令上下家各摸1
+    pang_yu: ['support', 'core'],
+    // 夏侯尚：问锋猜手牌，有杀追加猜否目标、无杀弃牌并摸猜错数
+    xiahou_shang: ['damage', 'control'],
 }
 
 /**

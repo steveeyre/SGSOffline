@@ -16,6 +16,7 @@ import { addLog } from '../game-state'
 import { cardFullName, isBlackCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
+import { resolveSkillX } from './skill-x'
 import {
     registerSkillHandler, registerSkillResponse, type ResponseHandler,
 } from '../skill-registry'
@@ -114,7 +115,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${QUJI}_pay`, ((state, gene
         loseHp(state, general, 1)
     }
     if (!general.alive) return
-    const x = Math.max(0, general.hp)
+    const x = Math.max(0, resolveSkillX(state, general, QUJI, 'x', general.hp))
     const wounded = state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g }) => g.alive && g.hp < g.maxHp)

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6f2979ba4f2a23d398170f01788a2f1962a5267c59736d01c0b65d8a261a8bc5",
+  "sourceHash": "6ae263b704ccce76cee393c5b3d42fe130f4fd4d8e5fc48a07320243066bb5dc",
   "group": {
     "id": "dongbai",
     "name": "董白",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ffc1384e2c3471ca026c374a9810b35c338557e7f503435ac75f168ede521e1e",
+      "sourceHash": "8835ea4b46fe8e43c89c488b9766154324bf4535c4dcb442deee20b81b3dd744",
       "general": {
         "id": "dongbai",
         "name": "董白",
@@ -47,13 +47,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 5,
             "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
@@ -322,13 +326,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 5,
             "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1

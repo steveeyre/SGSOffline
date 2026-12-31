@@ -3,7 +3,7 @@ schema: 3
 id: guanyinping
 name: 关银屏
 status: auto-draft
-sourceHash: 8e79006f481adf067013c977d1b74d75b454af7b40cfae70e6a1b670d70be1b7
+sourceHash: 699e369d44731408a623f74f6aa5f6fe60246dd8814220224d62f826196e0f24
 guideCovers: ["卖血安全线·雪恨","使用时机·雪恨","发动时机·虎啸","使用时机·武继","发动时机·武继"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·雪恨","使用时机·雪恨","发动时机·�
 - 审校优先级：14（长文本技能：雪恨）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`8e79006f481a`
+- 本文件源哈希：`699e369d4473`
 
 - 体力/性别/势力：4 / female / shu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["卖血安全线·雪恨","使用时机·雪恨","发动时机·�
 
 - 关银屏（guanyinping） · `guanyinping_xuehen`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你每回合首次造成或受到伤害后，你可以展示至多X张手牌（X为你已损失的体力值），这些牌只能当不计入次数限制的【杀】使用或打出，直到你使用这些牌造成伤害。（修改后：使用以此法转化的【杀】结算结束后摸一张牌）
-  - 引用：实现 6 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/general-meta.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-skills-3.ts`×1）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/damage-triggers.ts`×3、`src/engine/general-meta.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1 等 5 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-85.ts`×5、`checks/engine/_checks-skills-3.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 虎啸（guanyinping_huxiao）

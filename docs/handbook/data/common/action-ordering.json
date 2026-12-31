@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9d6a97c28df90d98fb1bb6ddcc4b252b637c9365cdba2f4ba1e3a3a7baaaa0ca",
+  "sourceHash": "eab5ae06ec9cf57f784abb23285330cf65f0a7af49906adb085d613db919ddba",
   "id": "action-ordering",
   "title": "牌序与动作顺序",
   "summary": "牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。",
@@ -668,6 +668,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huanjie",
       "name": "桓阶",
       "file": "huanjie"
@@ -1213,6 +1218,16 @@
       "file": "mizhu"
     },
     {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
+    },
+    {
       "id": "pangdegong",
       "name": "庞德公",
       "file": "pangdegong"
@@ -1308,6 +1323,11 @@
       "file": "shu_zhangliang"
     },
     {
+      "id": "sima_hui",
+      "name": "司马徽",
+      "file": "sima_hui"
+    },
+    {
       "id": "simalang",
       "name": "司马朗",
       "file": "simalang"
@@ -1381,6 +1401,11 @@
       "id": "sunluban_jie",
       "name": "界孙鲁班",
       "file": "sunluban_jie"
+    },
+    {
+      "id": "sunluban_sp",
+      "name": "SP孙鲁班",
+      "file": "sunluban_sp"
     },
     {
       "id": "sunluyu",
@@ -1461,6 +1486,11 @@
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "taoqian",
@@ -1681,6 +1711,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahou_shang",
+      "name": "夏侯尚",
+      "file": "xiahou_shang"
     },
     {
       "id": "xiahouba",
@@ -2669,6 +2704,7 @@
     "huangzhong_shan",
     "huangzhong_xing",
     "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huanjie_shi",
     "huatuo",
@@ -2778,6 +2814,8 @@
     "menghuo_sp",
     "mifang",
     "mizhu",
+    "niufu",
+    "pang_yu",
     "pangdegong",
     "panghong",
     "pangtong_jie",
@@ -2797,6 +2835,7 @@
     "ruanyu",
     "shixie",
     "shu_zhangliang",
+    "sima_hui",
     "simalang",
     "simayi",
     "simayi_shan",
@@ -2812,6 +2851,7 @@
     "sunjun",
     "sunliang_jie",
     "sunluban_jie",
+    "sunluban_sp",
     "sunluyu",
     "sunluyu_sp",
     "sunqian",
@@ -2828,6 +2868,7 @@
     "sunziliufang",
     "taishici_jie",
     "taishici_sp",
+    "tang_zhou",
     "taoqian",
     "tianchou",
     "tianfeng",
@@ -2872,6 +2913,7 @@
     "wuxian_zu",
     "wuyan",
     "wuyi",
+    "xiahou_shang",
     "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",

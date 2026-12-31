@@ -3,7 +3,7 @@ schema: 3
 id: yangfeng
 name: 杨奉
 status: auto-draft
-sourceHash: 804f0862acef297731e347c5f84fbc136d003d9ec67dcdb46efbf703e3497a42
+sourceHash: 5885450ec30d91986ef1571109997c12a5e7b0e84083bcece2ca967681451ce3
 guideCovers: ["发动时机·血途","补牌分配·血途","代价取舍·威命","补牌分配·威命"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·血途","补牌分配·血途","代价取舍·威�
 - 审校优先级：10（长文本技能：威命）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`804f0862acef`
+- 本文件源哈希：`5885450ec30d`
 - 同族其他技能组（技能组不同，不合并）：[谋杨奉（yangfeng_mou）](../generals/yangfeng_mou.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -32,7 +32,7 @@ guideCovers: ["发动时机·血途","补牌分配·血途","代价取舍·威�
 
 - 杨奉（yangfeng） · `yangfeng_xuetu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：转换技，出牌阶段限一次，阳：你可以令一名角色回复1点体力；阴：你可以令一名角色摸两张牌。
-  - 引用：实现 2 处（`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/yangfeng-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-yangfeng.ts`×10）；登记：否
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×2、`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/yangfeng-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-yangfeng.ts`×10）；登记：否
 - 文本一致性：一致
 
 ### 威命（yangfeng_weiming）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a9e1aa2f1a84aa2e211d03248a354e27960160eed0291049eb73ee95c0902231",
+  "sourceHash": "aa986495f76f01d7f3a8f0eab713f8fbd2f36c152f70c25f5e3ec76f54d3a365",
   "group": {
     "id": "gaoding",
     "name": "高定",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c411e57a7c1e176267c9f70c2796e9f51426fe24f617e5ef62308906737c6a69",
+      "sourceHash": "6fda949109050afd31cf195f20ac20602ab68bf671cabf71e0ef95c5626f5411",
       "general": {
         "id": "gaoding",
         "name": "高定",
@@ -47,13 +47,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 6,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/generals-shared.ts",
                 "count": 1
@@ -277,13 +281,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 6,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/generals-shared.ts",
                 "count": 1

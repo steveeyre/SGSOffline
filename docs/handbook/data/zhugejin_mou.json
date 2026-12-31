@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "18cd59af69dd64ce23858016704e32ff4421342218cc1d27479b514c9e2caf58",
+  "sourceHash": "cb29a8cb65463d525d0ff41cddf7aed61ba84f9e63512b01358b0f96f24f5b4a",
   "group": {
     "id": "zhugejin_mou",
     "name": "谋诸葛瑾",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4b3855887a25f3ff42fc63118f64171f04961b00e9daae2c7a897e4d2af8c3b3",
+      "sourceHash": "8aab12d00698126ecb88a8d3355b7b5cb5717b3567cd6c6c02e1bae593819e20",
       "general": {
         "id": "zhugejin_mou",
         "name": "谋诸葛瑾",
@@ -93,13 +93,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
                 "count": 1
@@ -141,7 +145,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -158,7 +162,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-card.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
@@ -171,7 +175,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -194,7 +198,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 2
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
@@ -203,6 +207,10 @@
           {
             "file": "checks/engine/_checks-brawl-offense-83.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-85.ts",
+            "count": 4
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
@@ -386,13 +394,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
                 "count": 1
@@ -446,7 +458,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -463,7 +475,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-card.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: caoying
 name: 曹婴
 status: auto-draft
-sourceHash: 96a702963afb14b8374df653c17a252a76512235da647306b67999f1177ad498
+sourceHash: 56ef4e58f76aba362277300318e6ebdd82ad291bb296d85dffd023dd637864af
 guideCovers: ["补牌分配·凌人"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·凌人"]
 - 审校优先级：8（长文本技能：凌人）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`96a702963afb`
+- 本文件源哈希：`56ef4e58f76a`
 
 - 体力/性别/势力：4 / female / wei
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["补牌分配·凌人"]
 
 - 曹婴（caoying） · `caoying_fujian`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以观看一名其他角色的X张手牌（X为你的体力值）。
-  - 引用：实现 5 处（`src/engine/game-actions/caoying-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×1、`checks/engine/_checks-zero-assert.ts`×1）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/caoying-skills.ts`×7、`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/activation-preselect.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×1、`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×1、`checks/engine/_checks-preselect-five.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

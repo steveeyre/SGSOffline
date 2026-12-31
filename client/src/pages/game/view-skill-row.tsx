@@ -126,7 +126,9 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
         return huojunSkillBudget(st, eng) + 1e-9 < 1
     })()
 
-    const disabled = !!(usedThisTurn || usedLimited || levelLocked || usedThisRound || blockedReason || noYinbingCards || huoyiBlocked || huojunBlocked || jiushiBlocked)
+    // 伏剑（庞淯）：只有恰好一张手牌（最后一张手牌）时才能发动
+    const fujianBlocked = skill.id === 'pangyu_fujian' && (general.hand ?? []).length !== 1
+    const disabled = !!(usedThisTurn || usedLimited || levelLocked || usedThisRound || blockedReason || noYinbingCards || huoyiBlocked || huojunBlocked || jiushiBlocked || fujianBlocked)
     const disabledNote = disabled
         ? `（${usedLimited ? '限定技已使用'
             : blockedReason ?? (levelLocked ? `需“矫诏”修改至第${skill.jzLevel}层`
@@ -136,6 +138,7 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
                             : huoyiBlocked ? '当前没有唯一需要使用的牌名'
                                 : jiushiBlocked ? jiushiBlockedReason
                                 : huojunBlocked ? '本轮【竭御】次数不足'
+                                : fujianBlocked ? '需要恰好一张手牌'
                             : '本回合已使用')}）`
         : ''
     // 无限发动的技能没有次数上限：用过后不显示 `·N/99` 这类伪计数

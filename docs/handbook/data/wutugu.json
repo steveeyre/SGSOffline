@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f5ab49a9240971967b1bcf87162115bd6b1497455d6fbecf1621a34e17525430",
+  "sourceHash": "b714b48da1af7040f71168419d2f8716e6d6f548e8edacc7431adda887a2b30c",
   "group": {
     "id": "wutugu",
     "name": "兀突骨",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3b96459768cd30d5e8a093b4598f99c0d5bd5072686a9d0cf092cf0afcf47231",
+      "sourceHash": "a372e6d7f25b01ab8bd54e8dcf056c6cf5ef9d199049f81686b3c6d9bf31d9c0",
       "general": {
         "id": "wutugu",
         "name": "兀突骨",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/wutugu-skills.ts",
                 "count": 1
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-wutugu.ts",
                 "count": 1
@@ -119,7 +127,7 @@
       "generalRefs": {
         "implRefs": 10,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 24,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play.ts",
@@ -167,6 +175,10 @@
           {
             "file": "checks/engine/_checks-brawl-defense-6.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sunluban-sp.ts",
+            "count": 16
           },
           {
             "file": "checks/engine/_checks-wutugu.ts",
@@ -241,13 +253,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/wutugu-skills.ts",
                 "count": 1
@@ -260,6 +276,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-wutugu.ts",
                 "count": 1

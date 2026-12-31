@@ -1,4 +1,5 @@
 import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
+import { maybeQinshenDiscardEnd, setQinshenDiscardContinuation } from './game-actions/sunziliufang-skills'
 import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 /**
  * 弃牌阶段：进入/跳过判断、弃牌结算、弃牌后的收尾与续接。
@@ -32,6 +33,8 @@ import { registerCardLostHook } from './game-actions/card-loss-hooks'
 import { triggerDuanweiLangmieActionEnd } from './game-actions/duanwei-zhangchunhua-sp-skills'
 import { triggerCaozhenSpSidiActionEnd } from './game-actions/caozhen-sp-skills'
 import { maybeYuanhuanQushuDiscardBasics } from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
+import { maybeSunlubanSpDangfaPhaseEnd } from './game-actions/sunluban-sp-skills'
+import { resolveSkillX } from './game-actions/skill-x'
 
 /** 固政（界张昭张纮）：其他角色至少两张牌因弃置进入弃牌堆后，每阶段限一次询问 */
 export function maybeZhangzhaoGuzhengDiscard(state: GameState, giver: GeneralInstance, cards: Card[]): void {
@@ -932,7 +935,7 @@ export function handleDiscard(
     }
     // 伤逝（界张春华）：弃牌阶段弃牌后，若手牌低于已损失的体力值，询问是否摸至该值
     if (hasSkillById(general, 'zhangchunhua_shangshi')) {
-        const lost = general.maxHp - general.hp
+        const lost = resolveSkillX(state, general, 'zhangchunhua_shangshi', 'x', general.maxHp - general.hp)
         if (lost > 0 && general.hand.length < lost
             && !state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhangchunhua_shangshi')) {
             state.pendingResponseQueue.push({
@@ -976,6 +979,8 @@ export function finishDiscardPhaseTail(state: GameState): void {
     if (maybePianchongPhaseEnd(state, 'discard') || maybeShuomengPhaseEnd(state, 'discard')) return
     // 取书（袁涣）：本回合的弃牌阶段结束时，依次使用本阶段弃置的基本牌
     if (maybeYuanhuanQushuDiscardBasics(state, general)) return
+    // 勤慎（孙资刘放）：弃牌阶段结束时按本回合缺失花色摸牌
+    if (maybeQinshenDiscardEnd(state, general)) return
     runPhaseEndHooks(state)
     // 溃诛（界孙亮）：本阶段有牌不因使用进入弃牌堆时询问
     if (maybeKuizhuPhaseEnd(state, general)) return
@@ -1037,6 +1042,8 @@ export function finishDiscardPhaseTail(state: GameState): void {
             }
         }
     }
+    // 党伐（SP孙鲁班）：弃牌阶段结束时
+    if (maybeSunlubanSpDangfaPhaseEnd(state, 'discard')) return
     finishTurn(state)
 }
 
@@ -1151,4 +1158,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'gongsundu_zhenze', (
     const active = getActiveGeneral(state) ?? owner
     if (active?.alive) resumeDiscardPhase(state, active)
 })
+
+
+setQinshenDiscardContinuation(finishDiscardPhaseIfSettled)
 

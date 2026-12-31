@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "04d0f392ae11dc016b7827616c16d7e391187015ffd644a272a330ff1688843d",
+  "sourceHash": "34e53fe3de58b5809d386f1efd5077d2e6045cacdd0f716d4bc641adf016cc3f",
   "group": {
     "id": "zhangliang",
     "name": "张梁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ec2101b0ab3c3a06ab58287e9cab1942d5275061e46563c8695245a6f8375ded",
+      "sourceHash": "e08f7537369af3a58883944cb6357b30ebc04f9eebc31a530169c007176c3bbc",
       "general": {
         "id": "zhangliang",
         "name": "张梁",
@@ -45,16 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/zhangliang-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/judge.ts",
@@ -75,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               }
             ]
           }
@@ -89,13 +97,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zhangliang-skills.ts",
                 "count": 1
@@ -111,16 +123,24 @@
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               }
             ]
           }
         }
       ],
       "generalRefs": {
-        "implRefs": 12,
-        "aiRefs": 0,
-        "checkRefs": 12,
+        "implRefs": 13,
+        "aiRefs": 1,
+        "checkRefs": 16,
         "implFiles": [
+          {
+            "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+            "count": 1
+          },
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
             "count": 2
@@ -150,11 +170,20 @@
             "count": 1
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-respond-branches.ts",
+            "count": 1
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-ag.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-brawl-1221.ts",
@@ -251,16 +280,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/zhangliang-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/judge.ts",
@@ -281,6 +314,10 @@
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               }
             ]
           }
@@ -307,13 +344,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zhangliang-skills.ts",
                 "count": 1
@@ -329,6 +370,10 @@
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               }
             ]
           }

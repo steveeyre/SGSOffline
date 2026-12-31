@@ -8,6 +8,846 @@
   "目标"
  ],
  "perSkill": {
+  "guojia_tiandu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "guojia_yiji": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "liubei_rende": [
+   0,
+   1,
+   0,
+   1
+  ],
+  "liubei_jijiang": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xiaoqiao_tianxiang": [
+   0,
+   0,
+   2,
+   0
+  ],
+  "xiaoqiao_hongyan": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhugejin_huanshi": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "zhugejin_hongyuan": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhugejin_mingzhe": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "simayi_fankui": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "simayi_guicai": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "huanggai_jiangji": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhangliao_tuxi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "huangyueying_jizhi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "huangyueying_qicai": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunquan_zhiheng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunquan_renneng": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "zhenji_luoshen": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhenji_qingguo": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "jiangwei_tiaoxin": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "jiangwei_zhiji": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "zhouyu_yingzi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhouyu_fanjian": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhangfei_paoxiao": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xiahouyuan_shensu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "guanyu_wusheng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "guanyu_zhongyi": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "lvbu_wushuang": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "machao_mashu": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "machao_tieqi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "pangde_mashu": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "pangde_jianchu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "jiaxu_wansha": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "jiaxu_luanwu": [
+   0,
+   1,
+   1,
+   0
+  ],
+  "jiaxu_weimu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "diaochan_lijian": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "diaochan_biyue": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "daqiao_guose": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "daqiao_liuli": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ganning_qixi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhugeliang_guanxing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhugeliang_kongcheng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xuhuang_duanliang": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "wenpin_zhenwei": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "caocao_jianxiong": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "caocao_hengshuo": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "xiahoudun_ganglie": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunce_jiang": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunce_hunzi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunce_lijun": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "sunjian_yinghun": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunjian_polu": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "huatuo_jijiu": [
+   0,
+   1,
+   1,
+   0
+  ],
+  "huatuo_qingnang": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "sunshangxiang_jieyin": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "sunshangxiang_xiaoji": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhaoyun_longdan": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhaoyun_jiuzhu": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "guojia_jie_tiandu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "guojia_jie_yiji": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "liubei_jie_rende": [
+   0,
+   1,
+   0,
+   1
+  ],
+  "liubei_jie_jijiang": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "chengong_mingce": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "chengong_zhichi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunqian_qianya": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunqian_shuomeng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "simayi_jing_guicai": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "simayi_jing_jiaozhao": [
+   3,
+   1,
+   3,
+   0
+  ],
+  "simayi_jing_cangqi": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "lidian_xunxun": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "lidian_wangxi": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "zhouyu_jie_yingzi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhouyu_jie_fanjian": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "huangquan_dianhu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "huangquan_jianji": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "guyong_shenxing": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "guyong_bingyi": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "yufan_zongxuan": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "yufan_zhiyan": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "xuchu_jie_luoyi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "lvbu_jing_wushuang": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "lvbu_jing_zhanshen": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "lvbu_jing_xiaoxiong": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "machao_jie_tieqi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhoucang_zhongyong": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "fuwan_moukui": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhangjiao_leiji": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zhangjiao_guidao": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "dianwei_jie_qiangxi": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "dianwei_jie_ninge": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "daqiao_jie_guose": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "daqiao_jie_liuli": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunluban_jie_zengling": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "sunluban_jie_jiaojin": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ganning_jie_qixi": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "ganning_jie_fenwei": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "lingtong_xuanfeng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xunyou_qice": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xunyou_zhiyu": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "zhangliao_jie_tuxi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xiahoudun_jing_ganglie": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "xiahoudun_qingjian": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "dengai_tuntian": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "dengai_zaoxian": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "wangyi_zhenlie": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "wangyi_miji": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "caocao_jie_jianxiong": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "caocao_jie_qingzheng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "caocao_jie_shuzhi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "caocao_jie_hengshuo": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "sunce_jie_jiang": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunce_jie_hunzi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunce_jie_lijun": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "sunjian_wulie": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "chengpu_lihuo": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "chengpu_chunlao": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "luxun_jie_qianxun": [
+   0,
+   1,
+   1,
+   1
+  ],
+  "luxun_jie_lianying": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sp_sunshangxiang_liangzhu": [
+   0,
+   0,
+   2,
+   1
+  ],
+  "sp_sunshangxiang_fanxiang": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "wangji_qizhi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "wangji_jinqu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "jushou_jianying": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "jushou_shibei": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "wangping_feijun": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "wangping_binglue": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zumao_yinbing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "zumao_juedi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "dingfeng_duanbing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "dingfeng_fenxun": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "madai_mashu": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "madai_qianxi": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "lingcao_dufeng": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "yuejin_xiaoguo": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "caifuren_qieting": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "caifuren_xianzhou": [
+   0,
+   1,
+   1,
+   0
+  ],
+  "zhugeke_aocai": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "zhugeke_duwu": [
+   0,
+   1,
+   1,
+   0
+  ],
+  "litong_tuifeng": [
+   0,
+   0,
+   2,
+   0
+  ],
+  "yanyan_juzhan": [
+   0,
+   0,
+   0,
+   0
+  ],
   "xushao_pingjian": [
    1,
    0,
@@ -104,30 +944,6 @@
    0,
    0
   ],
-  "liubei_rende": [
-   0,
-   1,
-   0,
-   1
-  ],
-  "liubei_jijiang": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "liubei_jie_rende": [
-   0,
-   1,
-   0,
-   1
-  ],
-  "liubei_jie_jijiang": [
-   0,
-   0,
-   0,
-   0
-  ],
   "liuxie_tianming": [
    0,
    0,
@@ -170,13 +986,13 @@
    0,
    0
   ],
-  "sunqian_qianya": [
+  "sunqian_jie_qianya": [
    0,
    0,
    0,
    0
   ],
-  "sunqian_shuomeng": [
+  "sunqian_jie_shuomeng": [
    0,
    0,
    0,
@@ -189,18 +1005,6 @@
    0
   ],
   "sunshao_yidian": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunqian_jie_qianya": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunqian_jie_shuomeng": [
    0,
    0,
    0,
@@ -242,6 +1046,18 @@
    0,
    1
   ],
+  "yuanhuan_qushu": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "yuanhuan_liming": [
+   0,
+   2,
+   1,
+   0
+  ],
   "zhangsong_qiangshi": [
    0,
    0,
@@ -266,30 +1082,6 @@
    0,
    0
   ],
-  "guojia_tiandu": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "guojia_yiji": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "guojia_jie_tiandu": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "guojia_jie_yiji": [
-   0,
-   0,
-   0,
-   0
-  ],
   "guojia_mou_tiandu": [
    0,
    0,
@@ -297,30 +1089,6 @@
    0
   ],
   "guojia_mou_yiji": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "simayi_fankui": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "simayi_guicai": [
-   0,
-   0,
-   1,
-   1
-  ],
-  "xiaoqiao_tianxiang": [
-   0,
-   0,
-   2,
-   0
-  ],
-  "xiaoqiao_hongyan": [
    0,
    0,
    0,
@@ -548,22 +1316,10 @@
    0,
    0
   ],
-  "huangquan_dianhu": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "huangquan_jianji": [
-   0,
-   0,
-   1,
-   0
-  ],
   "huangquan_mou_qiaodui": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "huangquan_mou_tuicheng": [
@@ -608,18 +1364,6 @@
    1,
    0
   ],
-  "luxun_jie_qianxun": [
-   0,
-   1,
-   1,
-   1
-  ],
-  "luxun_jie_lianying": [
-   0,
-   0,
-   0,
-   0
-  ],
   "luzhi_qingzhong": [
    0,
    0,
@@ -641,18 +1385,6 @@
   "ruanyu_miaoxian": [
    0,
    0,
-   0,
-   0
-  ],
-  "sp_sunshangxiang_liangzhu": [
-   0,
-   0,
-   2,
-   1
-  ],
-  "sp_sunshangxiang_fanxiang": [
-   0,
-   1,
    0,
    0
   ],
@@ -723,18 +1455,6 @@
    0
   ],
   "weizi_liejie": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "xiahoudun_jing_ganglie": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "xiahoudun_qingjian": [
    0,
    0,
    0,
@@ -878,24 +1598,6 @@
    0,
    0
   ],
-  "zhugejin_huanshi": [
-   0,
-   0,
-   1,
-   1
-  ],
-  "zhugejin_hongyuan": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zhugejin_mingzhe": [
-   0,
-   0,
-   0,
-   0
-  ],
   "caosong_lilu": [
    0,
    1,
@@ -909,18 +1611,6 @@
    0
   ],
   "changxi_fance": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "chengong_mingce": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "chengong_zhichi": [
    0,
    0,
    0,
@@ -1376,6 +2066,18 @@
    0,
    0
   ],
+  "wanniangongzhu_zhenge": [
+   0,
+   0,
+   2,
+   0
+  ],
+  "wanniangongzhu_xinghan": [
+   0,
+   0,
+   0,
+   0
+  ],
   "wuyi_benxi": [
    0,
    0,
@@ -1386,6 +2088,18 @@
    0,
    0,
    0,
+   0
+  ],
+  "yangzhi_huaishuang": [
+   0,
+   1,
+   1,
+   0
+  ],
+  "yangzhi_wanyi": [
+   0,
+   0,
+   2,
    0
   ],
   "lejiu_cuijin": [
@@ -1550,18 +2264,6 @@
    0,
    0
   ],
-  "huangyueying_jizhi": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "huangyueying_qicai": [
-   0,
-   0,
-   0,
-   0
-  ],
   "huangyueying_jie_jizhi": [
    0,
    0,
@@ -1610,18 +2312,6 @@
    1,
    0
   ],
-  "jushou_jianying": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "jushou_shibei": [
-   0,
-   0,
-   0,
-   0
-  ],
   "jushou_jie_jianying": [
    0,
    0,
@@ -1633,18 +2323,6 @@
    0,
    0,
    0
-  ],
-  "lidian_xunxun": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "lidian_wangxi": [
-   0,
-   0,
-   0,
-   1
   ],
   "lidian_jie_wangxi": [
    0,
@@ -1886,24 +2564,6 @@
    0,
    0
   ],
-  "sunjian_yinghun": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunjian_wulie": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunjian_polu": [
-   0,
-   0,
-   0,
-   1
-  ],
   "sunquan_shen_yuheng": [
    0,
    0,
@@ -1975,18 +2635,6 @@
    1,
    4,
    1
-  ],
-  "wangping_feijun": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "wangping_binglue": [
-   0,
-   0,
-   0,
-   0
   ],
   "wangrong_jizhan": [
    0,
@@ -2286,25 +2934,13 @@
    0,
    0,
    0,
-   1
+   0
   ],
   "zhangzhi_ximuo": [
    0,
    0,
    0,
    1
-  ],
-  "zhenji_luoshen": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zhenji_qingguo": [
-   0,
-   0,
-   1,
-   0
   ],
   "zhenji_jie_luoshen": [
    0,
@@ -2384,30 +3020,6 @@
    0,
    0
   ],
-  "zhouyu_yingzi": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zhouyu_fanjian": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zhouyu_jie_yingzi": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zhouyu_jie_fanjian": [
-   0,
-   0,
-   0,
-   0
-  ],
   "zhugeguo_qirang": [
    0,
    0,
@@ -2433,18 +3045,6 @@
    0
   ],
   "zhuzhi_anguo": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zumao_yinbing": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zumao_juedi": [
    0,
    0,
    0,
@@ -2552,18 +3152,6 @@
    1,
    0
   ],
-  "guyong_shenxing": [
-   0,
-   1,
-   0,
-   0
-  ],
-  "guyong_bingyi": [
-   0,
-   0,
-   0,
-   1
-  ],
   "lingtong_jie_xuanfeng": [
    0,
    0,
@@ -2579,19 +3167,7 @@
   "malun_yingying": [
    0,
    0,
-   1,
-   0
-  ],
-  "sunquan_zhiheng": [
    0,
-   0,
-   0,
-   0
-  ],
-  "sunquan_renneng": [
-   0,
-   0,
-   1,
    0
   ],
   "sunquan_jing_zhiheng": [
@@ -2630,18 +3206,6 @@
    0,
    0
   ],
-  "wangji_qizhi": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "wangji_jinqu": [
-   0,
-   0,
-   0,
-   0
-  ],
   "wangji_jie_qizhi": [
    0,
    0,
@@ -2664,18 +3228,6 @@
    0,
    0,
    0,
-   0
-  ],
-  "yufan_zongxuan": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "yufan_zhiyan": [
-   0,
-   0,
-   1,
    0
   ],
   "zhangrang_taoluan": [
@@ -2786,12 +3338,6 @@
    0,
    0
   ],
-  "zhangliao_tuxi": [
-   0,
-   0,
-   0,
-   0
-  ],
   "zhugedan_zu_jiaojie": [
    0,
    0,
@@ -2846,30 +3392,6 @@
    0,
    0
   ],
-  "ganning_jie_qixi": [
-   0,
-   1,
-   0,
-   0
-  ],
-  "ganning_jie_fenwei": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "jiangwei_tiaoxin": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "jiangwei_zhiji": [
-   0,
-   1,
-   0,
-   0
-  ],
   "kanze_xiashu": [
    0,
    1,
@@ -2903,12 +3425,6 @@
   "chenlin_songci": [
    0,
    1,
-   0,
-   0
-  ],
-  "huanggai_jiangji": [
-   0,
-   0,
    0,
    0
   ],
@@ -2972,6 +3488,18 @@
    1,
    0
   ],
+  "niufu_xiaoxi": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "niufu_xiong_rao": [
+   0,
+   0,
+   0,
+   0
+  ],
   "caoxiu_qianju": [
    0,
    0,
@@ -3005,18 +3533,6 @@
   "gongsunzan_mou_baojing": [
    0,
    0,
-   0,
-   0
-  ],
-  "guanyu_wusheng": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "guanyu_zhongyi": [
-   0,
-   1,
    0,
    0
   ],
@@ -3110,12 +3626,6 @@
    0,
    1
   ],
-  "xuchu_jie_luoyi": [
-   0,
-   0,
-   0,
-   0
-  ],
   "zhangliao_xing_weifeng": [
    0,
    0,
@@ -3204,18 +3714,6 @@
    0,
    0,
    3,
-   0
-  ],
-  "dingfeng_duanbing": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "dingfeng_fenxun": [
-   0,
-   0,
-   1,
    0
   ],
   "dingfeng_jie_duanbing": [
@@ -3368,6 +3866,24 @@
    0,
    0
   ],
+  "jiangwei_shen_tianren": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "jiangwei_shen_jiufa": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "jiangwei_shen_pingxiang": [
+   0,
+   1,
+   0,
+   0
+  ],
   "jiangwei_sp_youfu": [
    0,
    0,
@@ -3392,12 +3908,6 @@
    0,
    0
   ],
-  "lingcao_dufeng": [
-   0,
-   1,
-   0,
-   0
-  ],
   "linglie_shouhu": [
    1,
    1,
@@ -3408,12 +3918,6 @@
    1,
    0,
    0,
-   0
-  ],
-  "litong_tuifeng": [
-   0,
-   0,
-   2,
    0
   ],
   "litong_jie_tuifeng": [
@@ -3464,24 +3968,6 @@
    0,
    0
   ],
-  "lvbu_jing_wushuang": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "lvbu_jing_zhanshen": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "lvbu_jing_xiaoxiong": [
-   0,
-   0,
-   0,
-   0
-  ],
   "lvlingqi_guowu": [
    0,
    0,
@@ -3505,12 +3991,6 @@
    0,
    0,
    0
-  ],
-  "madai_mashu": [
-   0,
-   0,
-   0,
-   1
   ],
   "madai_xing_yinfeng": [
    0,
@@ -3662,12 +4142,6 @@
    0,
    0
   ],
-  "xiahouyuan_shensu": [
-   0,
-   0,
-   0,
-   0
-  ],
   "xiahouyuan_jie_shensu": [
    0,
    0,
@@ -3762,12 +4236,6 @@
    0,
    1,
    1,
-   0
-  ],
-  "zhangfei_paoxiao": [
-   0,
-   0,
-   0,
    0
   ],
   "zhangfei_jie_paoxiao": [
@@ -3902,12 +4370,6 @@
    1,
    0
   ],
-  "zhoucang_zhongyong": [
-   0,
-   0,
-   0,
-   0
-  ],
   "zhugeshan_chizhen": [
    0,
    0,
@@ -3974,12 +4436,6 @@
    0,
    0
   ],
-  "fuwan_moukui": [
-   0,
-   0,
-   0,
-   0
-  ],
   "fuwan_jie_moukui": [
    0,
    0,
@@ -4016,13 +4472,13 @@
    0,
    0
   ],
-  "huangzu_chizhang": [
+  "huangzu_shi_chizhang": [
    0,
    0,
    0,
    0
   ],
-  "huangzu_duanyang": [
+  "huangzu_shi_duanyang": [
    1,
    0,
    0,
@@ -4041,12 +4497,6 @@
    0
   ],
   "lukai_jiane": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "lvbu_wushuang": [
    0,
    0,
    0,
@@ -4094,24 +4544,6 @@
    0,
    0
   ],
-  "machao_mashu": [
-   0,
-   0,
-   0,
-   1
-  ],
-  "machao_tieqi": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "machao_jie_tieqi": [
-   0,
-   0,
-   0,
-   0
-  ],
   "machao_mou_tieqi": [
    0,
    1,
@@ -4125,24 +4557,6 @@
    0
   ],
   "machao_shan_yangju": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "madai_qianxi": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "pangde_mashu": [
-   0,
-   0,
-   0,
-   1
-  ],
-  "pangde_jianchu": [
    0,
    0,
    0,
@@ -4232,24 +4646,6 @@
    0,
    0
   ],
-  "caifuren_xianzhou": [
-   0,
-   1,
-   1,
-   0
-  ],
-  "dianwei_jie_qiangxi": [
-   1,
-   1,
-   1,
-   1
-  ],
-  "dianwei_jie_ninge": [
-   0,
-   0,
-   0,
-   0
-  ],
   "guanyinping_xuehen": [
    0,
    0,
@@ -4325,24 +4721,6 @@
   "huangzhong_shan_xianguo": [
    0,
    1,
-   0,
-   0
-  ],
-  "jiaxu_wansha": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "jiaxu_luanwu": [
-   0,
-   1,
-   1,
-   0
-  ],
-  "jiaxu_weimu": [
-   0,
-   0,
    0,
    0
   ],
@@ -4580,12 +4958,6 @@
    0,
    0
   ],
-  "yuejin_xiaoguo": [
-   0,
-   0,
-   1,
-   0
-  ],
   "yuejin_jie_xiaoguo": [
    0,
    0,
@@ -4634,18 +5006,6 @@
    0,
    0
   ],
-  "zhangjiao_leiji": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zhangjiao_guidao": [
-   0,
-   0,
-   0,
-   1
-  ],
   "zhangjiao_jie_leiji": [
    0,
    0,
@@ -4688,12 +5048,6 @@
    0,
    0
   ],
-  "zhaoyun_longdan": [
-   0,
-   0,
-   0,
-   0
-  ],
   "zhaoyun_sp_chongzhen": [
    0,
    0,
@@ -4722,12 +5076,6 @@
    0,
    1,
    0,
-   0
-  ],
-  "zhugeke_duwu": [
-   0,
-   1,
-   1,
    0
   ],
   "zhujun_cuipo": [
@@ -4797,18 +5145,6 @@
    0
   ],
   "chentai_chenyong": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "diaochan_lijian": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "diaochan_biyue": [
    0,
    0,
    0,
@@ -4988,30 +5324,6 @@
    0,
    0
   ],
-  "daqiao_guose": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "daqiao_liuli": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "daqiao_jie_guose": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "daqiao_jie_liuli": [
-   0,
-   0,
-   0,
-   0
-  ],
   "fuhuanghou_zhuikong": [
    0,
    1,
@@ -5085,18 +5397,6 @@
    0
   ],
   "shenpei_beizhan": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunluban_jie_zengling": [
-   0,
-   1,
-   0,
-   0
-  ],
-  "sunluban_jie_jiaojin": [
    0,
    0,
    0,
@@ -5186,12 +5486,6 @@
    0,
    0
   ],
-  "xuhuang_duanliang": [
-   0,
-   0,
-   1,
-   0
-  ],
   "xuhuang_jie_duanliang": [
    0,
    0,
@@ -5276,12 +5570,6 @@
    1,
    1
   ],
-  "ganning_qixi": [
-   0,
-   0,
-   0,
-   0
-  ],
   "ganning_sp_qixi": [
    0,
    0,
@@ -5359,12 +5647,6 @@
    0,
    0,
    1
-  ],
-  "lingtong_xuanfeng": [
-   0,
-   0,
-   0,
-   0
   ],
   "liuqi_wenji": [
    0,
@@ -5522,12 +5804,6 @@
    1,
    0
   ],
-  "zhangliao_jie_tuxi": [
-   0,
-   0,
-   0,
-   0
-  ],
   "zhangliao_mou_tuxi": [
    1,
    0,
@@ -5624,22 +5900,16 @@
    0,
    0
   ],
-  "simayi_jing_guicai": [
+  "sunluban_sp_dangfa": [
+   1,
    0,
    0,
-   1,
-   1
-  ],
-  "simayi_jing_jiaozhao": [
-   3,
-   1,
-   3,
    0
   ],
-  "simayi_jing_cangqi": [
+  "sunluban_sp_changxiu": [
    0,
    0,
-   1,
+   0,
    0
   ],
   "weiguan_zhongyun": [
@@ -5690,25 +5960,7 @@
    0,
    0
   ],
-  "zhugeliang_guanxing": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "zhugeliang_kongcheng": [
-   0,
-   0,
-   0,
-   0
-  ],
   "zhugeliang_jie_guanxing": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "caifuren_qieting": [
    0,
    0,
    0,
@@ -6077,7 +6329,7 @@
   "xumu_shegeng": [
    0,
    0,
-   1,
+   0,
    1
   ],
   "tiaoxin": [
@@ -6160,12 +6412,6 @@
   ],
   "liufeng_qinling": [
    1,
-   0,
-   0,
-   0
-  ],
-  "wenpin_zhenwei": [
-   0,
    0,
    0,
    0
@@ -6614,18 +6860,6 @@
    0,
    0
   ],
-  "xunyou_qice": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "xunyou_zhiyu": [
-   0,
-   0,
-   1,
-   1
-  ],
   "xunyou_jie_zhiyu": [
    0,
    0,
@@ -6710,42 +6944,6 @@
    0,
    1
   ],
-  "caocao_jianxiong": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "caocao_hengshuo": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "caocao_jie_jianxiong": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "caocao_jie_qingzheng": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "caocao_jie_shuzhi": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "caocao_jie_hengshuo": [
-   0,
-   0,
-   1,
-   0
-  ],
   "caochong_chengxiang": [
    0,
    0,
@@ -6769,18 +6967,6 @@
    1,
    0,
    1
-  ],
-  "dengai_tuntian": [
-   0,
-   0,
-   0,
-   1
-  ],
-  "dengai_zaoxian": [
-   0,
-   1,
-   0,
-   0
   ],
   "dengai_sp_juntun": [
    0,
@@ -6812,6 +6998,18 @@
    0,
    0
   ],
+  "fuqian_pojiang": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "fuqian_jueyong": [
+   0,
+   0,
+   1,
+   0
+  ],
   "huaman_xiangzhen": [
    0,
    0,
@@ -6828,6 +7026,18 @@
    0,
    0,
    0,
+   0
+  ],
+  "liuling_shizui": [
+   1,
+   0,
+   1,
+   0
+  ],
+  "liuling_xiaoye": [
+   0,
+   0,
+   1,
    0
   ],
   "luotong_renzheng": [
@@ -6872,42 +7082,6 @@
    0,
    1
   ],
-  "sunce_jiang": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunce_hunzi": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunce_lijun": [
-   1,
-   1,
-   0,
-   0
-  ],
-  "sunce_jie_jiang": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunce_jie_hunzi": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "sunce_jie_lijun": [
-   1,
-   1,
-   0,
-   0
-  ],
   "taoqian_zhaohe": [
    0,
    0,
@@ -6931,18 +7105,6 @@
    0,
    0,
    2
-  ],
-  "wangyi_zhenlie": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "wangyi_miji": [
-   0,
-   0,
-   1,
-   0
   ],
   "wangyi_jie_zhenlie": [
    0,
@@ -6980,12 +7142,6 @@
    0,
    0
   ],
-  "xiahoudun_ganglie": [
-   0,
-   0,
-   0,
-   0
-  ],
   "xiahoudun_mou_ganglie": [
    0,
    0,
@@ -6993,12 +7149,6 @@
    0
   ],
   "xiahoudun_mou_qingjian": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "yanyan_juzhan": [
    0,
    0,
    0,
@@ -7112,12 +7262,6 @@
    0,
    0
   ],
-  "zhugeke_aocai": [
-   0,
-   1,
-   0,
-   0
-  ],
   "zhuji_sp_shizun": [
    1,
    0,
@@ -7130,18 +7274,6 @@
    0,
    0
   ],
-  "chengpu_lihuo": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "chengpu_chunlao": [
-   0,
-   0,
-   0,
-   1
-  ],
   "chengpu_jie_chunlao": [
    0,
    0,
@@ -7153,18 +7285,6 @@
    0,
    0,
    0
-  ],
-  "huatuo_jijiu": [
-   0,
-   1,
-   1,
-   0
-  ],
-  "huatuo_qingnang": [
-   0,
-   0,
-   1,
-   1
   ],
   "huatuo_jie_qingnang": [
    0,
@@ -7220,18 +7340,6 @@
    0,
    0
   ],
-  "sunshangxiang_jieyin": [
-   0,
-   0,
-   0,
-   1
-  ],
-  "sunshangxiang_xiaoji": [
-   0,
-   0,
-   0,
-   0
-  ],
   "sunshangxiang_jie_jieyin": [
    0,
    0,
@@ -7280,12 +7388,6 @@
    0,
    0
   ],
-  "zhaoyun_jiuzhu": [
-   0,
-   0,
-   1,
-   1
-  ],
   "zhaoyun_shan_longlin": [
    0,
    0,
@@ -7307,84 +7409,6 @@
   "zhaoyun_shen_longhun": [
    0,
    0,
-   0,
-   0
-  ],
-  "liuling_shizui": [
-   1,
-   0,
-   1,
-   0
-  ],
-  "liuling_xiaoye": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "yuanhuan_qushu": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "yuanhuan_liming": [
-   0,
-   2,
-   1,
-   0
-  ],
-  "fuqian_pojiang": [
-   1,
-   1,
-   0,
-   0
-  ],
-  "fuqian_jueyong": [
-   0,
-   0,
-   1,
-   0
-  ],
-  "yangzhi_huaishuang": [
-   0,
-   1,
-   1,
-   0
-  ],
-  "yangzhi_wanyi": [
-   0,
-   0,
-   2,
-   0
-  ],
-  "wanniangongzhu_zhenge": [
-   0,
-   0,
-   2,
-   0
-  ],
-  "wanniangongzhu_xinghan": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "jiangwei_shen_tianren": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "jiangwei_shen_jiufa": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "jiangwei_shen_pingxiang": [
-   0,
-   1,
    0,
    0
   ]

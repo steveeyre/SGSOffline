@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "411a290ed917882d6a6d90b1ce40c0235060756d27438dee3d0a446dc75af296",
+  "sourceHash": "81454b01980f744088006b9f05f950db175400aca6fbe7c25179664f66dfd388",
   "id": "slash-hit",
   "title": "杀与命中",
   "summary": "杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。",
@@ -378,6 +378,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huatuo_sp",
       "name": "SP华佗",
       "file": "huatuo_sp"
@@ -698,6 +703,11 @@
       "file": "menghuo_mou"
     },
     {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
       "id": "pangde",
       "name": "庞德 / 界庞德",
       "file": "pangde&pangde_jie"
@@ -796,6 +806,11 @@
       "id": "taishici_sp",
       "name": "SP太史慈",
       "file": "taishici_sp"
+    },
+    {
+      "id": "tang_zhou",
+      "name": "唐周",
+      "file": "tang_zhou"
     },
     {
       "id": "tianfeng",
@@ -916,6 +931,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahou_shang",
+      "name": "夏侯尚",
+      "file": "xiahou_shang"
     },
     {
       "id": "xiahouba",
@@ -1351,6 +1371,7 @@
     "huangzhong_jie",
     "huangzhong_xing",
     "huangzu",
+    "huangzu_shi",
     "huatuo_sp",
     "hulie",
     "huojun",
@@ -1415,6 +1436,7 @@
     "mazhong",
     "mengda",
     "menghuo_mou",
+    "niufu",
     "pangde",
     "pangtong_mou",
     "peixiu",
@@ -1435,6 +1457,7 @@
     "tadun",
     "taishici_jie",
     "taishici_sp",
+    "tang_zhou",
     "tianfeng",
     "wangbi",
     "wangchen_zu",
@@ -1459,6 +1482,7 @@
     "wujing",
     "wutugu",
     "wuyi",
+    "xiahou_shang",
     "xiahouba",
     "xiahoushi",
     "xiahouyuan",

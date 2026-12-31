@@ -4,7 +4,7 @@
  * 断言目标：每条技能至少一条「修复前会失败」的行为断言，而不是只查文本。
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-ruanyu.ts
  */
-import { BasicCardName, CardCategory, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { card, check, finishChecks, buildMatch as build, findPending, queue } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
@@ -282,9 +282,26 @@ console.log('[妙弦]')
     for (const g of s2.generals) g.hand = []
     const kb = card('mxk-b', BasicCardName.DODGE, CardSuit.SPADE, 7)
     ry2.hand = [kb]
+    s2.generals[0].equip.weapon = card('mxk-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    s2.generals[1].hand = [card('mxk-v', BasicCardName.DODGE, CardSuit.HEART, 2)]
     handleUseSkill(s2, ry2.playerId, { skillId: 'ruanyu_miaoxian', cardIds: [kb.id] } as any)
     const borrow = handleRespond(s2, ry2.playerId, { action: 'borrow_sword' } as any)
-    check('妙弦②：借刀杀人暂不开放', !!borrow && (borrow as any).error, JSON.stringify(borrow))
+    check('妙弦②：借刀杀人已开放并进入选持有武器角色', borrow === undefined, JSON.stringify(borrow))
+    const holderAsk = findPending(s2, 'ruanyu_miaoxian')
+    check('妙弦②：借刀杀人第一步候选是持武器的其他角色',
+        holderAsk?.type === ResponseType.SKILL_CHOOSE_TARGET
+            && ((holderAsk.context as any).candidateIndices ?? []).includes(0)
+            && !((holderAsk.context as any).candidateIndices ?? []).includes(3),
+        JSON.stringify(holderAsk?.context?.candidateIndices ?? null))
+    handleRespond(s2, ry2.playerId, { targetIndex: 0 } as any)
+    const victimAsk = findPending(s2, 'ruanyu_miaoxian')
+    check('妙弦②：借刀杀人第二步选攻击范围内的另一名角色',
+        victimAsk?.type === ResponseType.SKILL_CHOOSE_TARGET
+            && ((victimAsk.context as any).candidateIndices ?? []).includes(1)
+            && !((victimAsk.context as any).candidateIndices ?? []).includes(0),
+        JSON.stringify(victimAsk?.context?.candidateIndices ?? null))
+    const vres = handleRespond(s2, ry2.playerId, { targetIndex: 1 } as any)
+    check('妙弦②：借刀杀人第二步确认后视为使用成功', vres === undefined && findPending(s2, 'ruanyu_miaoxian') === undefined, JSON.stringify(vres))
 }
 
 {

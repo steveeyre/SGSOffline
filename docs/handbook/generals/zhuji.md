@@ -3,7 +3,7 @@ schema: 3
 id: zhuji
 name: 朱绩
 status: auto-draft
-sourceHash: 5ccc996c21f66c4b9289134617a9f4fba12246eefbf417d27a706e3ae5748ab2
+sourceHash: e243dc247b5a6450a753230e9f5dd4f3e36aa6bed95853b991e6829cafc33918
 guideCovers: ["使用时机·竭逐","转化优先级·竭逐","卖血安全线·还施"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·竭逐","转化优先级·竭逐","卖血安全线�
 - 审校优先级：12（长文本技能：竭逐；长文本技能：还施）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`5ccc996c21f6`
+- 本文件源哈希：`e243dc247b5a`
 - 同族其他技能组（技能组不同，不合并）：[SP朱绩（zhuji_sp）](../generals/zhuji_sp.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -33,7 +33,7 @@ guideCovers: ["使用时机·竭逐","转化优先级·竭逐","卖血安全线�
 
 - 朱绩（zhuji） · `zhuji_jiezhu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合限一次，你可以将手牌弃置至最接近的唯一值（场上没有其他角色持有该手牌数），然后视为使用一张指定至多X名角色为目标且无距离限制的普通【杀】（X为你以此法弃置的牌数）。此【杀】结算完毕后，若此【杀】指定的目标数为X且对所有目标均造成过伤害，则你将手牌数摸至最接近的唯一值。
-  - 引用：实现 8 处（`src/engine/game-actions/zhuji-skills.ts`×6、`src/engine/activation-preselect.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-skills-28.ts`×6、`checks/engine/_checks-zhuji.ts`×4）；登记：是
+  - 引用：实现 9 处（`src/engine/game-actions/zhuji-skills.ts`×6、`src/engine/activation-preselect.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-skills-28.ts`×6、`checks/engine/_checks-zhuji.ts`×4）；登记：是
 - 文本一致性：一致
 
 ### 还施（zhuji_huanshi）

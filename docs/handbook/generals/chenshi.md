@@ -3,7 +3,7 @@ schema: 3
 id: chenshi
 name: 陈式
 status: auto-draft
-sourceHash: 305101c7edb2a2daa3905ad6cd2367ed6824a857ab4028b28a9cf2c726f742dd
+sourceHash: 10acbe66d5df2b9df0016a0d28e74c6d2da4c8f282627b0d0340215b87fb3113
 guideCovers: ["补牌分配·擎北"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·擎北"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`305101c7edb2`
+- 本文件源哈希：`10acbe66d5df`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

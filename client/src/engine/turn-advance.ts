@@ -32,6 +32,7 @@ import { maybeLvbosheQingjunTurnEnd } from './game-actions/lvboshe-skills'
 import { takeDongyunXingBishiExtraTurn } from './game-actions/xing-dongyun-huangzhong-zhangrang-skills'
 import { beginQueuedShensuExtraTurn, maybeShensuTurnEnd } from './game-actions/xiahouyuan-sp-skills'
 import { consumeFangquanDraw, maybeDongzhaoYingjia } from './game-actions/dongzhao-skills'
+import { maybeTangzhouXieji } from './game-actions/tangzhou-skills'
 import { bumpLandlordRound, nextLandlordSeat } from '../modes/FightTheLandlord/landlord-turn'
 import { bumpPairRound, nextPairSeat } from '../modes/HappyPair/pair-turn'
 import { bumpFourRound, nextFourSeat } from '../modes/FourVFour/four-turn'
@@ -256,6 +257,8 @@ export function advanceAfterTurn(state: GameState): void {
         // 圣质（神孙权）：未使用的“下一张牌”加成只在获得它的回合有效
         endingGeneral.shengzhiNext = undefined
     }
+    // 泄机（唐周）：每回合结束后，依次执行前两个可完全执行项（可能依次触发两次询问）
+    if (maybeTangzhouXieji(state)) return
     // 连破（神司马懿）：本回合杀死过角色 → 询问是否执行一个额外回合。
     // 标记先清掉，避免拒绝后再次进入本分支形成重复询问。
     for (const lp of state.generals) {
@@ -353,6 +356,18 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
             ztExtra.zhaotuPenaltyPending = true
             addLog(state, `【${getGeneralName(ztExtra)}】因【诏图】执行一个手牌上限-2的额外回合`)
             state.activeGeneralIndex = ztIdx
+            runTurnStart(state)
+            return
+        }
+    }
+    // 泄机（唐周）：本回合结束后由唐周执行一个额外回合
+    if (state.tangzhouXiejiExtraFor !== undefined) {
+        const xiejiIdx = state.tangzhouXiejiExtraFor
+        state.tangzhouXiejiExtraFor = undefined
+        const xiejiExtra = state.generals[xiejiIdx]
+        if (xiejiExtra?.alive) {
+            addLog(state, `【${getGeneralName(xiejiExtra)}】因【泄机】执行一个额外回合`)
+            state.activeGeneralIndex = xiejiIdx
             runTurnStart(state)
             return
         }

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5a196046ca098f85b5334bfe768c2004033ba17b3d9b1ba6421a6b0d4b14abc8",
+  "sourceHash": "aed39f91080257cfff1c73a4fa249bdaca42355abf7fd5904a2264e26a4d1ee9",
   "group": {
     "id": "lvmeng_jie",
     "name": "界吕蒙",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3672380ec55276924c8ffff4f3f5e7719778e8df855913536d428c5ebbc56aa2",
+      "sourceHash": "eb880fda55465c46e02da57778f82457c064993ed752c503d7ba825b2423d133",
       "general": {
         "id": "lvmeng_jie",
         "name": "界吕蒙",
@@ -50,7 +50,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 6,
             "implRefs": 8,
-            "aiRefs": 2,
+            "aiRefs": 3,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -68,6 +68,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-skill-option.ts",
                 "count": 1
@@ -98,8 +102,8 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -113,11 +117,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-86.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
@@ -139,19 +151,19 @@
           "baseSkillId": "lvmeng_botu",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 11,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/skill-asks.ts",
-                "count": 3
+                "file": "src/engine/turn-finish.ts",
+                "count": 5
               },
               {
-                "file": "src/engine/turn-finish.ts",
+                "file": "src/engine/game-actions/skill-asks.ts",
                 "count": 3
               },
               {
@@ -179,6 +191,10 @@
                 "count": 4
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-86.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-12.ts",
                 "count": 2
               },
@@ -197,7 +213,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 0,
-        "checkRefs": 208,
+        "checkRefs": 217,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -240,7 +256,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 31
+            "count": 32
           },
           {
             "file": "checks/engine/_checks-brawl-damage.ts",
@@ -368,7 +384,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 6,
             "implRefs": 8,
-            "aiRefs": 2,
+            "aiRefs": 3,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -386,6 +402,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-skill-option.ts",
                 "count": 1
@@ -428,8 +448,8 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -443,11 +463,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-86.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
@@ -481,19 +509,19 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 11,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/skill-asks.ts",
-                "count": 3
+                "file": "src/engine/turn-finish.ts",
+                "count": 5
               },
               {
-                "file": "src/engine/turn-finish.ts",
+                "file": "src/engine/game-actions/skill-asks.ts",
                 "count": 3
               },
               {
@@ -519,6 +547,10 @@
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-86.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-spec-optional-12.ts",

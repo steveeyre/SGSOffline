@@ -166,6 +166,7 @@ npm run check:ci
 
 ## 相关文档
 
+- 智能体操作手册（权威源速查、常见改动剧本、检查地图与失败对照）：[arch-ai-operations.md](arch-ai-operations.md)
 - 技能挂载点（五种挂法、锚点与 `order`、锚点总表）：[arch-trigger-model.md](arch-trigger-model.md)
 - 验证命令与自对弈口径：[test-selfplay.md](test-selfplay.md)
 - 模式实现：[mode-roguelike-spire.md](mode-roguelike-spire.md)（爬塔）、[mode-four-v-four.md](mode-four-v-four.md)（4v4）、[mode-pick-extras.md](mode-pick-extras.md)（选将附加规则：奇技 / 点将）

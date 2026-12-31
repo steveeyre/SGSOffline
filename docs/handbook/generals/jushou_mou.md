@@ -3,7 +3,7 @@ schema: 3
 id: jushou_mou
 name: 谋沮授
 status: auto-draft
-sourceHash: 8f1f42d80640dbddfedae5712d7874b365c71542a35260df07d7db46a14aa03b
+sourceHash: e089f790da982a2c599362cb2af6e4fab82f20434addc80480375106cee9318a
 guideCovers: ["卖血安全线·佐军","发动时机·佐军","使用时机·暮往","代价取舍·暮往"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·佐军","发动时机·佐军","使用时机·�
 - 审校优先级：13（变体（谋）；长文本技能：佐军）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`8f1f42d80640`
+- 本文件源哈希：`e089f790da98`
 - 同族其他技能组（技能组不同，不合并）：[沮授 / 界沮授（jushou）](../generals/jushou&jushou_jie.md)
 
 - 体力/性别/势力：3 / male / qun
@@ -32,7 +32,7 @@ guideCovers: ["卖血安全线·佐军","发动时机·佐军","使用时机·�
 
 - 谋沮授（jushou_mou） · `jushou_mou_zuojun`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名角色摸三张牌，然后其选择一项：1.直到其下个回合结束，不能使用这些牌且这些牌不计入手牌上限；2.失去1点体力，摸一张牌并使用此次摸的四张牌中的任意张牌（不计入次数限制），然后弃置未使用的牌。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/game-actions/skill-asks.ts`×2、`src/engine/activation-preselect.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_legal-check.ts`×2）；登记：是
+  - 引用：实现 7 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-asks.ts`×2）；AI 6 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_legal-check.ts`×2）；登记：是
 - 文本一致性：一致
 
 ### 暮往（jushou_mou_muwang）

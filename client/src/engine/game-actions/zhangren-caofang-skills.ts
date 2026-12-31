@@ -31,6 +31,7 @@ import { discardCardsOf, findCardInHandOrEquip, detachCardFromHandOrEquip, wineU
 import { handleDodgeSucceeded, markJianENegate } from './dodge-response'
 import { engineDeps } from './generals-shared'
 import { maybeShize } from './skill-core'
+import { registerSkillXVariable, resolveSkillX } from './skill-x'
 import { resolveCaofangJingjuPeach } from './respond-confirm'
 import {
     caofangJingjuResponseSources,
@@ -117,7 +118,7 @@ export function maybeZhangrenFuniRoundStart(state: GameState): void {
     const round = currentRound(state)
     if (zr.funiRound === round) return
     zr.funiRound = round
-    const total = Math.ceil(alive.length / 2)
+    const total = resolveSkillX(state, zr, ZHANGREN_FUNI, 'x', Math.ceil(alive.length / 2))
     if (total <= 0) return
     const cands = state.generals.map((g, i) => g.alive ? i : -1).filter(i => i >= 0)
     if (cands.length === 0) return
@@ -599,3 +600,10 @@ registerSkillHandler(CAOFANG_WEIZHUI, (state, general, data) => {
 })
 
 void WEIZHUI_SKILL
+
+/** 长袖可固定的伏匿 X（存活角色数的一半，向上取整）。 */
+registerSkillXVariable({
+    skillId: ZHANGREN_FUNI,
+    key: 'x',
+    evaluate: (state) => Math.ceil(state.generals.filter((g) => g.alive).length / 2),
+})

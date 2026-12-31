@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f024b124adf845a92ee869d14c666f791dd4193db9cb81a51321bd73b1390fac",
+  "sourceHash": "b5c723c4f821edd6e1a11b882f91a055c8a94dd7f70750fc3b794ef7b04849f7",
   "group": {
     "id": "yuanhuan",
     "name": "袁涣",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d0521b50c7daefcb84eb26b3ad6f39b8ab3af324bd92ce787824c4c60e9122cf",
+      "sourceHash": "0848112b3681c09e3013dec106aa8166d7abeac86f8db2a651433e8df7c1d1e4",
       "general": {
         "id": "yuanhuan",
         "name": "袁涣",
@@ -45,15 +45,67 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
+            "literalImplRefs": 3,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/card-use.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "yuanhuan_liming",
+          "name": "厉名",
+          "description": "锁定技，当你于回合内使用锦囊牌或装备牌后，你令自己本回合的手牌上限-1且选择一项：1.从牌堆获得一张基本牌。2.令一种牌名的基本牌于本回合内不计入手牌上限。",
+          "type": "locked",
+          "trigger": "on_use_card",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/card-use.ts",
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -69,41 +121,9 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
-                "count": 3
-              }
-            ]
-          }
-        },
-        {
-          "id": "yuanhuan_liming",
-          "name": "厉名",
-          "description": "锁定技，当你于回合内使用锦囊牌或装备牌后，你令自己本回合的手牌上限-1且选择一项：1.从牌堆获得一张基本牌。2.令一种牌名的基本牌于本回合内不计入手牌上限。",
-          "type": "locked",
-          "trigger": "on_use_card",
-          "commanderOnly": false,
-          "baseSkillId": null,
-          "sharedBy": [],
-          "refs": {
-            "literalImplRefs": 1,
-            "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
-            "registered": false,
-            "implFiles": [
-              {
-                "file": "src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts",
-                "count": 1
-              }
-            ],
-            "aiFiles": [
-              {
-                "file": "src/engine/local-ai.ts",
-                "count": 1
-              }
-            ],
-            "checkFiles": [
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
                 "count": 2
@@ -263,13 +283,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/card-use.ts",
                 "count": 1
@@ -281,6 +305,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -289,6 +317,10 @@
               {
                 "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
               }
             ]
           }
@@ -315,13 +347,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts",
                 "count": 1
@@ -334,6 +370,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
                 "count": 2

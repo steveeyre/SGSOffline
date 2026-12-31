@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang
 name: 诸葛亮 / 界诸葛亮
 status: auto-draft
-sourceHash: eed20c63de985676b94a81ba984f70300daf136878726d69700ae0f18c53049c
+sourceHash: ecede08628eebf18cc6cf064f4310a0caac5ebd8d8939b340c827bc5a63b55a8
 guideCovers: ["形态差异","判定与控顶·观星","发动时机·观星"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","判定与控顶·观星","发动时机·观星"]
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`eed20c63de98`
+- 本文件源哈希：`ecede08628ee`
 - 同族其他技能组（技能组不同，不合并）：[SP诸葛亮（zhugeliang_sp）](../generals/zhugeliang_sp.md)、[势诸葛亮（zhugeliang_shi）](../generals/zhugeliang_shi.md)
 
 ### 成员一览
@@ -43,10 +43,10 @@ guideCovers: ["形态差异","判定与控顶·观星","发动时机·观星"]
 
 - 诸葛亮（zhugeliang） · `zhugeliang_guanxing`（主动技（active）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，观看牌堆顶X张牌（X为存活角色数，最多5），以任意顺序置于牌堆顶或底。
-  - 引用：实现 6 处（`src/engine/turn-start-phase.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_checks-skills-10.ts`×2、`checks/engine/_checks-skills-1.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 8 处（`src/engine/turn-start-phase.ts`×7、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-sunluban-sp.ts`×3、`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_checks-skills-10.ts`×2 等 5 个文件）；登记：否
 - 界诸葛亮（zhugeliang_jie） · `zhugeliang_jie_guanxing`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以观看牌堆顶的五张牌（当存活角色数小于4时改为三张），然后将这些牌以任意顺序置于牌堆顶或牌堆底。若你将这些牌均置于牌堆底，你可以于结束阶段再次“观星”。
-  - 引用：实现 7 处（`src/engine/turn-start-phase.ts`×6、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-engine-rules.ts`×4、`checks/engine/_checks-skills-10.ts`×2、`checks/engine/_variant-text-data.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/turn-start-phase.ts`×8、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-engine-rules.ts`×4、`checks/engine/_checks-sunluban-sp.ts`×3、`checks/engine/_checks-skills-10.ts`×2 等 5 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 空城（zhugeliang_kongcheng）

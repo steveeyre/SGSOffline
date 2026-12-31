@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d9f1daa1b5905c5367eb653c40a1abd3159d95f8d67d36572f91b7ca96eddfb9",
+  "sourceHash": "3e91bf28edc154a11b6bd0ad73af3157d1a6ce3b821f893d877d61749ad76700",
   "group": {
     "id": "wangjun",
     "name": "王濬",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0220d58b8f07187668036f16996add3f62638b4b59c2608d44fceb77ef013e1f",
+      "sourceHash": "51294c75a9d5b31b91b859c029339710d2416271f86074eb70284150712e2748",
       "general": {
         "id": "wangjun",
         "name": "王濬",
@@ -101,7 +101,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 1,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play.ts",
@@ -145,6 +145,10 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-88.ts",
             "count": 1
           },
           {

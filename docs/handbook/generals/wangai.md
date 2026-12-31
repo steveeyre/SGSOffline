@@ -3,7 +3,7 @@ schema: 3
 id: wangai
 name: 王皑
 status: auto-draft
-sourceHash: fb86d98ba084381c73f12646263a71c08048bd27a05b121c5ac919024a51a416
+sourceHash: a62ee907aab678ee1a3bf86e27137fe009dbc519b17dbb960fb0c91f96bf9e83
 guideCovers: ["卖血安全线·勤励","补牌分配·勤励"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·勤励","补牌分配·勤励"]
 - 审校优先级：7（无检查引用：勤励）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`fb86d98ba084`
+- 本文件源哈希：`a62ee907aab6`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["卖血安全线·勤励","补牌分配·勤励"]
 
 - 王皑（wangai） · `wangai_qinli`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段或当你受到1点伤害后，你摸一张牌。每回合结束时，你可将所有“勤励”牌置入弃牌堆，对当前回合角色造成1点伤害；若你因此失去所有手牌，改为对其造成等量伤害。
-  - 引用：实现 5 处（`src/engine/game-actions/wangyun-zu-skills.ts`×3、`src/engine/hand-tendency.ts`×1、`src/engine/turn-start-phase.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/wangyun-zu-skills.ts`×3、`src/engine/hand-tendency.ts`×1、`src/engine/turn-start-phase.ts`×1）；AI 2 处（`src/engine/ai-locked-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

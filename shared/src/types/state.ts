@@ -401,6 +401,8 @@ export interface GameState {
     }
     /** 放权：本回合结束后由该下标角色执行额外回合 */
     fangquanFor?: number
+    /** 泄机（唐周）：本回合结束后由该下标角色执行额外回合 */
+    tangzhouXiejiExtraFor?: number
     /** 神速（SP夏侯渊）：额外回合结束后恢复的原行动者下标 */
     shensuReturnIndex?: number
     /** 蜕骨（闪司马懿）：本回合结束后由该下标角色执行额外回合 */

@@ -3,7 +3,7 @@ schema: 3
 id: xuyou
 name: 许攸
 status: auto-draft
-sourceHash: 845cf1ffda756f9f94deaa4a2bf4c426a95d8bab63ecd8673f9981e210a099b8
+sourceHash: 97aaab535755225b0ae297dc9fee63c28e60439167b30532b374323188f74b30
 guideCovers: ["发动时机·成略","代价取舍·成略","判定与控顶·恃才","补牌分配·恃才"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·成略","代价取舍·成略","判定与控顶·�
 - 审校优先级：11（无检查引用：寸目）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`845cf1ffda75`
+- 本文件源哈希：`97aaab535755`
 - 同族其他技能组（技能组不同，不合并）：[SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 
 - 体力/性别/势力：3 / male / qun
@@ -32,7 +32,7 @@ guideCovers: ["发动时机·成略","代价取舍·成略","判定与控顶·�
 
 - 许攸（xuyou） · `xuyou_chenglue`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：转换技，出牌阶段限一次。阳：你可以摸一张牌，然后弃置两张手牌；阴：你可以摸两张牌，然后弃置一张手牌。若如此做，直到回合结束，你使用与弃置牌相同花色的牌无距离和次数限制。
-  - 引用：实现 8 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/base.ts`×1 等 5 个文件）；AI 5 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-spec-limit-1.ts`×5、`checks/repo/_selectors-check.ts`×2）；登记：否
+  - 引用：实现 10 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/activation-preselect.ts`×2、`src/engine/conversion-skill.ts`×1 等 6 个文件）；AI 5 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-spec-limit-1.ts`×5、`checks/repo/_selectors-check.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 恃才（xuyou_shicai）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ef24e8b3efbe424998bf31a133fd5a908710c23d0405e4c836b6091358e09338",
+  "sourceHash": "d329ed33d4e8ff777e0d7b1af513607b9f8d896379fd5e8957eb927d6b8f1324",
   "group": {
     "id": "dongzhao",
     "name": "董昭",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c98018b0a67fc3842dc00dacd47cb2a697a119902f6631d269fb0631ef094a2e",
+      "sourceHash": "7bb8964d968d8983e29d7b2f00e5bb40be03b8e8794c1b0fe440cb74ee4da247",
       "general": {
         "id": "dongzhao",
         "name": "董昭",
@@ -45,16 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/dongzhao-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-dongzhao.ts",
                 "count": 2
@@ -121,10 +129,14 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 27,
+        "implRefs": 28,
         "aiRefs": 0,
         "checkRefs": 12,
         "implFiles": [
+          {
+            "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+            "count": 1
+          },
           {
             "file": "src/engine/game-actions/card-play-tricks.ts",
             "count": 1
@@ -296,16 +308,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/dongzhao-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -315,6 +331,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-dongzhao.ts",
                 "count": 2

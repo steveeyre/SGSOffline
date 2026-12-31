@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao_shen
 name: 神张辽
 status: auto-draft
-sourceHash: 897c7196e0d64b651e8f24378fba5f33557dceeadd44c4015c41ccddd3fb4e28
+sourceHash: 3ab2acff7da703fd3a51fe84571177c8430cdacb1c1135fb5348ee088746b02e
 guideCovers: ["卖血安全线·猝袭","代价取舍·猝袭","代价取舍·止啼","补牌分配·止啼"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·猝袭","代价取舍·猝袭","代价取舍·�
 - 审校优先级：12（变体（神）；无检查引用：止啼）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`897c7196e0d6`
+- 本文件源哈希：`3ab2acff7da7`
 - 同族其他技能组（技能组不同，不合并）：[张辽 / 界张辽（zhangliao）](../generals/zhangliao&zhangliao_jie.md)、[谋张辽（zhangliao_mou）](../generals/zhangliao_mou.md)、[闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -46,7 +46,7 @@ guideCovers: ["卖血安全线·猝袭","代价取舍·猝袭","代价取舍·�
 
 - 神张辽（zhangliao_shen） · `zhangliao_shen_zhiti`（锁定技（locked）；摸牌阶段（on_draw_cards））
   - 权威描述：锁定技，①摸牌阶段，你多摸X张牌（X为场上被废除的装备栏数）；②其他角色的弃牌阶段结束时，若其有被废除的装备栏，你弃置其等量张牌
-  - 引用：实现 2 处（`src/engine/turn-discard-phase.ts`×1、`src/engine/turn-phase-flow.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 4 处（`src/engine/turn-phase-flow.ts`×2、`src/engine/game-actions/skill-x-builtins.ts`×1、`src/engine/turn-discard-phase.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -3,7 +3,7 @@ schema: 3
 id: zhangchangpu
 name: 张昌蒲
 status: auto-draft
-sourceHash: cc8b5e49047cee5e8b937f07ba81735a4979327b92fd46329840b85b90a7ed5a
+sourceHash: 53ea13618ffa82893b459d03df040b07eb52152594770e018f4c0ebcf6a4abc0
 guideCovers: ["给牌目标·严教","发动时机·严教","卖血安全线·省身","补牌分配·省身"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·严教","发动时机·严教","卖血安全线·�
 - 审校优先级：8（长文本技能：严教）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`cc8b5e49047c`
+- 本文件源哈希：`53ea13618ffa`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`

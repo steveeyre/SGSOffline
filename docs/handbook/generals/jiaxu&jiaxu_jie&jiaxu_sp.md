@@ -3,7 +3,7 @@ schema: 3
 id: jiaxu
 name: 贾诩 / 界贾诩 / SP贾诩
 status: auto-draft
-sourceHash: b3222e10ec533ef57a7775f0bd502e3fa8b575677fa9809d7bd45eac25b15e7e
+sourceHash: ba999314c3fb5660db3d087e6cb897a5614d601ea00332b2d7931a8cabb0c7e2
 guideCovers: ["形态差异","使用时机·乱武","卖血安全线·帷幕","卖血安全线·乱武","转化优先级·完杀","补牌分配·完杀"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","使用时机·乱武","卖血安全线·帷幕","�
 - 审校优先级：13（变体（界）；变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`b3222e10ec53`
+- 本文件源哈希：`ba999314c3fb`
 
 ### 成员一览
 
@@ -48,10 +48,10 @@ guideCovers: ["形态差异","使用时机·乱武","卖血安全线·帷幕","�
 
 - 界贾诩（jiaxu_jie） · `jiaxu_jie_wansha`（锁定技（locked）；濒死时（on_dying））
   - 权威描述：锁定技，你的回合内，当一名角色进入濒死状态时，你令除你和其以外的角色不能对其使用【桃】且所有非锁定技失效直到此次濒死结算结束。
-  - 引用：实现 5 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/jiaxu-skills.ts`×1、`src/engine/skill-state.ts`×1）；AI 3 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-ai.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/jiaxu-skills.ts`×1、`src/engine/skill-state.ts`×1）；AI 3 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-niufu.ts`×2、`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-ai.ts`×1）；登记：否
 - 贾诩（jiaxu） · `jiaxu_wansha`（锁定技（locked）；濒死时（on_dying））
   - 权威描述：锁定技，你的回合内，不处于濒死状态的其他角色不能使用【桃】。
-  - 引用：实现 4 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/jiaxu-skills.ts`×1）；AI 3 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-ai.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/jiaxu-skills.ts`×1）；AI 3 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-niufu.ts`×2、`checks/engine/_checks-ai.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 乱武（jiaxu_luanwu）

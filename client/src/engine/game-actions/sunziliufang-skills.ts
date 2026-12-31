@@ -2,8 +2,7 @@
  * 孙资刘放：勤慎 / 伪谠。
  *
  * 勤慎——弃牌阶段结束时，摸 X 张牌（X = 本回合没有进入过弃牌堆的花色数量，最多 4）。
- *   【差异】引擎里没有「弃牌阶段结束时」的独立钩子，随 runEndPhaseSkills（结束阶段开头）结算，
- *   与弃牌阶段收尾只差一步；X 为 0 时不询问。
+ *   挂在 finishDiscardPhaseTail（弃牌阶段收尾）里询问；X 为 0 时不询问。
  *
  * 伪谠——其他角色的结束阶段。X 同上：手里有字数为 X 的牌时，选一张置于牌堆底，
  *   再从牌堆里找第一张同字数的牌获得；若能使用则询问后使用（走统一的 useHandCard 流程）。
@@ -26,28 +25,40 @@ import {
     useHandCard,
 } from './generals-shared'
 
-/** 弃牌阶段结束时（runEndPhaseSkills 开头）：勤慎 */
-export function maybeQinshenDiscardEnd(state: GameState, general: GeneralInstance): void {
-    if (!general.alive || !hasSkill(general, QINSHEN)) return
-    if (general.qinshenTurn === state.turnSerial) return
+/** 由 turn-discard-phase 注入弃牌收尾续跑（回答完勤慎询问后继续走弃牌阶段结束流程） */
+let qinshenContinuation: ((state: GameState) => void) | undefined
+export function setQinshenDiscardContinuation(fn: (state: GameState) => void): void {
+    qinshenContinuation = fn
+}
+
+/** 弃牌阶段结束时：勤慎（返回 true 表示已挂起询问，调用方应暂停后续收尾） */
+export function maybeQinshenDiscardEnd(state: GameState, general: GeneralInstance): boolean {
+    if (!general.alive || !hasSkill(general, QINSHEN)) return false
+    if (general.qinshenTurn === state.turnSerial) return false
     const x = suitsAbsentFromDiscard(state)
-    if (x <= 0) return
+    if (x <= 0) return false
     general.qinshenTurn = state.turnSerial
     askSkill(state, general, QINSHEN, '勤慎', `本回合有${x}种花色没有进入过弃牌堆：摸${x}张牌？`, {
         sunziliufang_qinshen_count: x,
         options: [{ action: 'qinshen', label: `摸${x}张牌` }],
     }, false)
+    return true
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QINSHEN, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, QINSHEN)
     state.pendingResponseQueue.shift()
-    if (String(data.action ?? '') !== 'qinshen') return
+    if (String(data.action ?? '') !== 'qinshen') {
+        qinshenContinuation?.(state)
+        return
+    }
     const x = ctx.sunziliufang_qinshen_count ?? 0
-    if (x <= 0) return
-    const drawn = drawForGeneral(state, general, x)
-    general.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(general)}】【勤慎】摸${drawn.length}张牌`)
+    if (x > 0) {
+        const drawn = drawForGeneral(state, general, x)
+        general.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【勤慎】摸${drawn.length}张牌`)
+    }
+    qinshenContinuation?.(state)
 }) as ResponseHandler)
 
 /** 结束阶段（任一角色）：伪谠 */

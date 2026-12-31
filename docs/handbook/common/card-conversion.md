@@ -3,7 +3,7 @@ schema: 3
 id: card-conversion
 title: 转化与虚拟牌
 status: auto-draft
-sourceHash: a8194ef098b7f36919503d56bd92c540b720916df8201bea2b5e51435c6257e4
+sourceHash: 461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c
 ---
 
 # 通用操作逻辑：转化与虚拟牌
@@ -82,7 +82,7 @@ sourceHash: a8194ef098b7f36919503d56bd92c540b720916df8201bea2b5e51435c6257e4
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
-- [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 - [界华雄（huaxiong_jie）](../generals/huaxiong_jie.md)
@@ -131,6 +131,8 @@ sourceHash: a8194ef098b7f36919503d56bd92c540b720916df8201bea2b5e51435c6257e4
 - [孟达（mengda）](../generals/mengda.md)
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
 - [糜芳（mifang）](../generals/mifang.md)
+- [牛辅（niufu）](../generals/niufu.md)
+- [庞淯（pang_yu）](../generals/pang_yu.md)
 - [庞宏（panghong）](../generals/panghong.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)

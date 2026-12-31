@@ -3,7 +3,7 @@ schema: 3
 id: xiahouba
 name: 夏侯霸
 status: auto-draft
-sourceHash: 25231825eb6c7df9a62253113c5ec8334af58a5c8a691caf356cbf3158ceb5d9
+sourceHash: df2b6031bf8147cdee6fc829579f3429ae3f3710274d01912f0f200e5040f158
 ---
 
 # 夏侯霸（xiahouba）
@@ -16,7 +16,7 @@ sourceHash: 25231825eb6c7df9a62253113c5ec8334af58a5c8a691caf356cbf3158ceb5d9
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`25231825eb6c`
+- 本文件源哈希：`df2b6031bf81`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
@@ -36,14 +36,14 @@ sourceHash: 25231825eb6c7df9a62253113c5ec8334af58a5c8a691caf356cbf3158ceb5d9
 
 - 夏侯霸（xiahouba） · `xiahouba_huijia`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置场上一张装备牌，视为使用一张无距离与次数限制的【杀】。此【杀】结算结束后，若弃置的不为你/为你的牌且此【杀】未造成/造成过伤害，你弃置两张手牌/你摸两张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-liuhong-zhangbao-xiahouba.ts`×4、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts`×1）；AI 7 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1 等 4 个文件）；检查 8 处（`checks/engine/_checks-liuhong-zhangbao-xiahouba.ts`×4、`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 托心（xiahouba_tuoxin）
 
 - 夏侯霸（xiahouba） · `xiahouba_tuoxin`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以令一名其他角色交给你至少一张牌，然后直到回合结束，当你造成伤害时，其摸一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-liuhong-zhangbao-xiahouba.ts`×4）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/liuhong-zhangbao-xiahouba-skills.ts`×1）；AI 3 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-liuhong-zhangbao-xiahouba.ts`×4、`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

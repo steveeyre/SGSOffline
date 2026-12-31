@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2c2d198db3a2acf0177daeb3a6ce8e9992506deb374f15b59fa9f1523b9d3358",
+  "sourceHash": "14f1f23d5c1537f8eab1ffd1c956da6f9218b9a92b67c6e3680ea199bc2d92e4",
   "group": {
     "id": "lidian_ji",
     "name": "骥李典",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b8779ff0a624cbd006adaba00cf8fd5ec24da29bba13455568b6eaa231ff9bd7",
+      "sourceHash": "9bb8fc24a7367323d63ee219fa1cb8b47ade71cb172f000e99617d3064243556",
       "general": {
         "id": "lidian_ji",
         "name": "骥李典",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
-            "aiRefs": 1,
-            "checkRefs": 5,
+            "implRefs": 9,
+            "aiRefs": 3,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -61,17 +61,29 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/hand-tendency.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 2
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
                 "count": 3
@@ -93,11 +105,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 9,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -106,6 +118,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -124,6 +140,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
@@ -302,11 +322,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
-            "aiRefs": 1,
-            "checkRefs": 5,
+            "implRefs": 9,
+            "aiRefs": 3,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -318,17 +338,29 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/hand-tendency.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 2
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
                 "count": 3
@@ -362,11 +394,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 9,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
@@ -375,6 +407,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -393,6 +429,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3

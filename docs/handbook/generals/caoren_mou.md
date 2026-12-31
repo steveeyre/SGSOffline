@@ -3,7 +3,7 @@ schema: 3
 id: caoren_mou
 name: 谋曹仁
 status: auto-draft
-sourceHash: 6997c5361b647ad290bf5f5d73a33e14fe21e583f9d7ed19d70cbeb6b7753aec
+sourceHash: 107f9b37275b93b29ff4c3a3bd8a1a86a28e3131273ea5f70757848ae30365ae
 guideCovers: ["发动时机·据守","代价取舍·据守","卖血安全线·解围","代价取舍·解围"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·据守","代价取舍·据守","卖血安全线·�
 - 审校优先级：11（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`6997c5361b64`
+- 本文件源哈希：`107f9b37275b`
 - 同族其他技能组（技能组不同，不合并）：[曹仁（caoren）](../generals/caoren.md)、[SP曹仁（caoren_sp）](../generals/caoren_sp.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["发动时机·据守","代价取舍·据守","卖血安全线·�
 
 - 谋曹仁（caoren_mou） · `caoren_mou_jushou`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：①出牌阶段限一次，若你的武将牌正面朝上，你可以翻面，然后你弃置至多两张牌并获得等量的“护甲”，若弃置的牌为装备牌，你可以改为使用之；②你可以将装备区里的一张牌当【无懈可击】使用。
-  - 引用：实现 11 处（`src/engine/game-actions/skill-resolve.ts`×5、`src/engine/game-actions/respond-batch.ts`×2、`src/engine/game-actions/skill-asks.ts`×2 等 5 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/repo/_selectors-check.ts`×2）；登记：是
+  - 引用：实现 13 处（`src/engine/game-actions/skill-resolve.ts`×5、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/respond-batch.ts`×2 等 6 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/repo/_selectors-check.ts`×2）；登记：是
 - 文本一致性：一致
 
 ### 解围（caoren_mou_jiewei）

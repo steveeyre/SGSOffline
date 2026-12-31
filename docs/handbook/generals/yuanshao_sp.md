@@ -3,7 +3,7 @@ schema: 3
 id: yuanshao_sp
 name: SP袁绍
 status: auto-draft
-sourceHash: ca5efc164cc56ef8e584386d970046007b7c96828cd5e07b9c4ac4d944fa88b1
+sourceHash: d2b50887b5e1736a01bb529db2c3657a556a69406031832100d7a82e69d1db31
 ---
 
 # SP袁绍（yuanshao_sp）
@@ -16,7 +16,7 @@ sourceHash: ca5efc164cc56ef8e584386d970046007b7c96828cd5e07b9c4ac4d944fa88b1
 - 审校优先级：14（变体（SP）；无检查引用：雄望）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`ca5efc164cc5`
+- 本文件源哈希：`d2b50887b5e1`
 - 同族其他技能组（技能组不同，不合并）：[界袁绍（yuanshao_jie）](../generals/yuanshao_jie.md)
 
 - 体力/性别/势力：4 / male / qun

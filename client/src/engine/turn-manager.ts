@@ -27,6 +27,7 @@ export { finishTurn } from './turn-finish'
 export { advanceAfterTurn, resumeAdvanceAfterTurn, resumeStalledTurn } from './turn-advance'
 export { runTurnStart } from './turn-start-phase'
 import { noteQianlongGain } from './game-actions/caomao-sp-skills'
+import { maybeSunlubanSpDangfaPhaseEnd } from './game-actions/sunluban-sp-skills'
 import { runAbolishSlotHooks } from './game-actions/base'
 export { finishJudgePhaseAndContinue, notifyDrawPhaseSkipped } from './turn-phase-flow'
 export { beginActionPhase, beginExtraActionPhase } from './turn-action-phase'
@@ -555,6 +556,8 @@ export function continueFromPrepPhase(state: GameState): void {
     // 溃诛（界孙亮）：准备阶段结束时
     runPhaseEndHooks(state)
     if (maybeKuizhuPhaseEnd(state, getActiveGeneral(state))) return
+    // 党伐（SP孙鲁班）：准备阶段结束时
+    if (maybeSunlubanSpDangfaPhaseEnd(state, 'prep')) return
 
     // 直接进入判定阶段
     continueTurnFromJudge(state, false, false, false)
@@ -711,6 +714,8 @@ export function handleEndTurn(
     if (maybeKuizhuPhaseEnd(state, general)) return
 
     maybeJianlouGain(state)
+    // 党伐（SP孙鲁班）：出牌阶段结束时
+    if (maybeSunlubanSpDangfaPhaseEnd(state, 'action')) return
     enterDiscardPhaseOrSkip(state, general)
 }
 

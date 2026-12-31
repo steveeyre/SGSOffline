@@ -3,7 +3,7 @@ schema: 3
 id: xuncai_zu
 name: 族荀采
 status: auto-draft
-sourceHash: f776bd49c3bcb28bf7ad8747e5700d67aeafd70a5e99f02390784c7d0ca49329
+sourceHash: 0322b4dfed63270b8bb35ad3176b7d71a396611457f26b4bc7bd8e678b52bd01
 guideCovers: ["卖血安全线·烈誓","发动时机·烈誓","补牌分配·点盏","补牌分配·还阴","卖血安全线·蹈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·烈誓","发动时机·烈誓","补牌分配·�
 - 审校优先级：20（变体（族）；无检查引用：还阴）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`f776bd49c3bc`
+- 本文件源哈希：`0322b4dfed63`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["卖血安全线·烈誓","发动时机·烈誓","补牌分配·�
 
 - 族荀采（xuncai_zu） · `xuncai_zu_lieshi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以选择一项：1.废除判定区并受到1点火焰伤害；2.弃置所有【闪】；3.弃置所有【杀】。然后令一名其他角色选择其他两项中的一项。
-  - 引用：实现 8 处（`src/engine/game-actions/xuncai-zu-skills.ts`×4、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/base.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 18 处（`checks/engine/_checks-skills-3.ts`×14、`checks/engine/_checks-spec-optional-17.ts`×3、`checks/engine/_legal-check.ts`×1）；登记：是
+  - 引用：实现 9 处（`src/engine/game-actions/xuncai-zu-skills.ts`×4、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/base.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 18 处（`checks/engine/_checks-skills-3.ts`×14、`checks/engine/_checks-spec-optional-17.ts`×3、`checks/engine/_legal-check.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 点盏（xuncai_zu_dianzhan）

@@ -12,7 +12,7 @@
  *     ① `huatuo_jie_puji_recast`（SKILL_ACTIVATE_CONFIRM，目标角色）：重铸 → `huatuo_jie_puji_pick`
  *        （SKILL_PICK_CARD，候选限定黑色手牌）→ 弃一张、摸一张；
  *     ② `huatuo_jie_puji_show`（SKILL_ACTIVATE_CONFIRM，目标角色）：展示手牌，若全为红色，普济主人摸一张。
- *   - 【差异】「展示所有手牌」只做合法性判定 + 日志，不额外把目标手牌公开给界面（引擎没有逐张公开的通道）。
+ *   - 「展示所有手牌」把展示的牌写入 `revealedCardIds`（引擎公开明置通道，界面与 AI 均可见）。
  *   - 重铸按「弃一张 + 摸一张」实现（与引擎其它重铸同口径）。
  */
 import { Card, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
@@ -107,10 +107,10 @@ export function maybeHuatuoJiePuji(
     })
 }
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUATUO_JIE_PUJI}_recast`, ((state, general, _pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUATUO_JIE_PUJI}_recast`, ((state, general, pending, data) => {
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
-    const ownerIndex = state.generals.findIndex((g) => hasSkill(g, HUATUO_JIE_PUJI))
+    const ownerIndex = Number(pendingCtx(pending).huatuo_jie_puji_ownerIndex ?? -1)
     const blackIds = general.hand.filter(isBlack).map((c) => c.id)
     if (action !== 'recast' || blackIds.length === 0) {
         askShowHands(state, general, ownerIndex)
@@ -150,15 +150,20 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUATUO_JIE_PUJI}_pick`, (
     askShowHands(state, general, ownerIndex)
 }) as ResponseHandler)
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUATUO_JIE_PUJI}_show`, ((state, general, _pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUATUO_JIE_PUJI}_show`, ((state, general, pending, data) => {
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
     if (action !== 'show') {
         addLog(state, `【${getGeneralName(general)}】【普济】选择不展示手牌`)
         return
     }
-    const owner = state.generals.find((g) => g.alive && hasSkill(g, HUATUO_JIE_PUJI))
+    const ctxOwner = Number(pendingCtx(pending).huatuo_jie_puji_ownerIndex ?? -1)
+    const owner = state.generals[ctxOwner]?.alive
+        ? state.generals[ctxOwner]
+        : state.generals.find((g) => g.alive && hasSkill(g, HUATUO_JIE_PUJI))
     const allRed = general.hand.every(isRed)
+    // 展示即公开：写入 revealedCardIds，界面与 AI 都能看到这些手牌
+    general.revealedCardIds = [...new Set([...(general.revealedCardIds ?? []), ...general.hand.map((c) => c.id)])]
     addLog(state, `【${getGeneralName(general)}】【普济】展示所有手牌（${general.hand.length} 张），${allRed ? '均为红色' : '并非全红'}`)
     if (allRed && owner) {
         const got = drawCards(state, owner, 1)

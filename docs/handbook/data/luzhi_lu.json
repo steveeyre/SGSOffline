@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ae25de444514bb676b30b685283de9c98c950cbc8bb450acb776ca54ab82080e",
+  "sourceHash": "b932ba59b714158f78e5b0ac0835f92e2afa6ddabadd120264bf96d69b4fae14",
   "group": {
     "id": "luzhi_lu",
     "name": "卢植",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fce5113fedfeb24da0cc6052f07c95daa2cd5f7c4559937cc0a69a9cd6ce66e6",
+      "sourceHash": "4d612ca78a274f3de3731095230125d2bfa919b54f49c700dbdd44bd80f1e5df",
       "general": {
         "id": "luzhi_lu",
         "name": "卢植",
@@ -45,19 +45,31 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 7,
+            "implRefs": 2,
+            "aiRefs": 3,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zuti-luzhi-skills.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -67,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-zuti-luzhi.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
               }
             ]
           }
@@ -81,13 +97,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zuti-luzhi-skills.ts",
                 "count": 1
@@ -103,6 +123,10 @@
               {
                 "file": "checks/engine/_checks-zuti-luzhi.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }
@@ -223,19 +247,31 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 7,
+            "implRefs": 2,
+            "aiRefs": 3,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zuti-luzhi-skills.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -245,6 +281,10 @@
               {
                 "file": "checks/engine/_checks-zuti-luzhi.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
               }
             ]
           }
@@ -271,13 +311,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zuti-luzhi-skills.ts",
                 "count": 1
@@ -293,6 +337,10 @@
               {
                 "file": "checks/engine/_checks-zuti-luzhi.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }

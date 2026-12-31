@@ -816,11 +816,18 @@ function declineResponses(state: any): void {
     const beforeHand = owner.hand.length
     const beforeCards = [...(owner.sunyiJiqiaoCards ?? [])]
     runCardUsedHooks(s, owner, card('jq-used', BasicCardName.ATTACK, CardSuit.CLUB, 3))
+    const jqPending = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_PICK_CARD && p.context?.skillId === 'sunyi_jiqiao')
+    check('激峭：多张“激峭”牌时弹出人工选牌窗口（不再随机）',
+        !!jqPending && ((jqPending.context as any)?.candidateCardIds?.length === beforeCards.length),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    const chosenId = beforeCards[0].id
+    handleRespond(s, owner.playerId, { cardIds: [chosenId] } as any)
     const remain = owner.sunyiJiqiaoCards ?? []
     const red = remain.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
     const black = remain.length - red
-    check('激峭：使用一张牌后获得其中一张并比较红黑数量',
+    check('激峭：使用一张牌后获得所选的那张并比较红黑数量',
         owner.hand.length === beforeHand + 1 && remain.length === beforeCards.length - 1
+        && !remain.some(c => c.id === chosenId)
         && owner.hp === (red === black ? 3 : 1),
         { hand: owner.hand.length, remain: remain.length, hp: owner.hp, red, black })
     clearSunyiJiqiaoPhaseEnd(s)

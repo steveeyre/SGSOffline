@@ -3,7 +3,7 @@ schema: 3
 id: liuling
 name: 刘伶
 status: auto-draft
-sourceHash: 358df8ea2e3e9eaa16d00ec7123048cb2a2752c7a997f6675f6cfe454baaf1d9
+sourceHash: d2c333b6805af0438ae679a5fbb19c7afeeb53ff8b60897f824e51da28ef14ea
 ---
 
 # 刘伶（liuling）
@@ -16,7 +16,7 @@ sourceHash: 358df8ea2e3e9eaa16d00ec7123048cb2a2752c7a997f6675f6cfe454baaf1d9
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`358df8ea2e3e`
+- 本文件源哈希：`d2c333b6805a`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -36,14 +36,14 @@ sourceHash: 358df8ea2e3e9eaa16d00ec7123048cb2a2752c7a997f6675f6cfe454baaf1d9
 
 - 刘伶（liuling） · `liuling_shizui`（被动技（passive）；on_used_as_target）
   - 权威描述：每回合限一次。当你成为基本牌或普通锦囊牌的目标后，你可以弃置一张牌，然后视为使用一张【酒】。若你弃置的牌与其使用的牌花色相同，则此牌对你无效：若你弃置的牌为♣️，则你获得其使用的牌。
-  - 引用：实现 1 处（`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×3）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×3、`checks/engine/_checks-brawl-offense-78.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 啸野（liuling_xiaoye）
 
 - 刘伶（liuling） · `liuling_xiaoye`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：一名角色的结束阶段开始时，若你于当前回合内使用过【酒】，则你可以视为使用一张其于本回合内使用过的【杀】或普通锦囊牌。
-  - 引用：实现 1 处（`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

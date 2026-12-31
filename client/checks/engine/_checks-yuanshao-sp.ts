@@ -4,7 +4,7 @@
  * 断言目标：每条技能至少一条「修复前会失败」的行为断言，而不是只查文本。
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-yuanshao-sp.ts
  */
-import { BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName, TrickType, TurnPhase, type Card } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, findPending, finishChecks, queue } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dealDamage, dispatchCardUse, handleRespond } from '../../src/engine/game-actions'
@@ -67,6 +67,40 @@ console.log('[SP袁绍 / 公孙瓒 / 袁术]')
     const drawn = drawForGeneral(s, ys, 2)
     if (drawn.length > 0) ys.hand.push(...drawn)
     check('雄望：摸两张牌计入次数', (ys.xiongwangDrawTwo ?? 0) === 1, ys.xiongwangDrawTwo)
+}
+
+{
+    // ── 雄望：延时锦囊与视为使用的锦囊牌同样视为【无中生有】 ──
+    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao_sp', 'huatuo', 'sunquan'], 3404)
+    s.pendingResponseQueue = []
+    const ys = s.generals[0]
+    s.deck = [
+        card('xw2-d1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('xw2-d2', BasicCardName.DODGE, CardSuit.CLUB, 9),
+        card('xw2-d3', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+        card('xw2-d4', BasicCardName.PEACH, CardSuit.DIAMOND, 6),
+    ]
+    const lebu = card('xw-lebu', TrickCardName.LIGHTNING, CardSuit.SPADE, 1, CardCategory.TRICK, { trickType: TrickType.DELAYED })
+    ys.hand = [lebu]
+    dispatchCardUse(s, ys, lebu, 0, [ys])
+    check('雄望：延时锦囊也被当作【无中生有】（原牌进弃牌堆、未置入判定区）',
+        s.discard.some(c => c.id === 'xw-lebu') && !s.generals.some(g => (g.judgeZone ?? []).some(c => c.id === 'xw-lebu')),
+        s.discard.map(c => c.id))
+
+    // 视为使用的锦囊牌（无实体手牌）：同样转化为虚拟【无中生有】
+    const vTrick: Card = {
+        id: 'xw-vtrick', suit: CardSuit.CLUB, value: 7, category: CardCategory.TRICK,
+        name: TrickCardName.DISMANTLE, trickType: TrickType.INSTANT, virtual: true,
+    }
+    virtualCardRegistry.set(vTrick.id, vTrick)
+    const handBefore = ys.hand.length
+    const beforeVirt = [...virtualCardRegistry.keys()].length
+    dispatchCardUse(s, ys, vTrick, -1, [s.generals[3]])
+    check('雄望：视为使用的锦囊牌也被当作【无中生有】使用',
+        [...virtualCardRegistry.values()].slice(beforeVirt - 1).some(c => c.virtual && c.name === TrickCardName.DRAW_TWO)
+            || s.log.some((x: any) => String(x.text).includes('视为【无中生有】')),
+        s.log.slice(-5).map((x: any) => x.text))
+    check('雄望：视为锦囊转化不消耗额外手牌', ys.hand.length === handBefore, `${handBefore}->${ys.hand.length}`)
 }
 
 {

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d1e5682d935bad53c228506dd5e5b431b7b8b2875645a31c3fa7212f9aeb9211",
+  "sourceHash": "4c42ab03d63fac58e3ae59ee4df4f5dd2814623349ba1cf3677be2d7e44f4e85",
   "group": {
     "id": "lvmeng_mou",
     "name": "谋吕蒙",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2d4b25b8304d7e1f66505d17b465405e100175bbca192f8eaedc0b4ea73f6f82",
+      "sourceHash": "3226efa3e8bf0cc15d8b4e5914528c2a723d4472a4e45536ea42def7a58d74dc",
       "general": {
         "id": "lvmeng_mou",
         "name": "谋吕蒙",
@@ -100,8 +100,8 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -115,11 +115,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-five-new-generals.ts",
                 "count": 1
@@ -348,8 +356,8 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -363,11 +371,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-five-new-generals.ts",
                 "count": 1

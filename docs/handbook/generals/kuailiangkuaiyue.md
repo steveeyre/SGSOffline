@@ -3,7 +3,7 @@ schema: 3
 id: kuailiangkuaiyue
 name: 蒯良蒯越
 status: auto-draft
-sourceHash: 44d9dec587b6092a8b369d5f5eb95b262c1dbffc757e92986d0dab2a4f08dae4
+sourceHash: fc369f1af86ecc25366f89dc343c3400a51883ed5d638a7d23aa14bf1cd95167
 guideCovers: ["补牌分配·荐降","发动时机·审时","代价取舍·审时"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·荐降","发动时机·审时","代价取舍·审�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`44d9dec587b6`
+- 本文件源哈希：`fc369f1af86e`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -39,7 +39,7 @@ guideCovers: ["补牌分配·荐降","发动时机·审时","代价取舍·审�
 
 - 蒯良蒯越（kuailiangkuaiyue） · `kuailiang_shenshi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：转换技，出牌阶段限一次，阳：你令任意名角色各将手牌摸至5-X张（X为所选角色数）；阴：你弃置任意名角色的各一张牌，然后对其中手牌数唯一最多的角色造成1点伤害。
-  - 引用：实现 3 处（`src/engine/game-actions/zhanghe-xing-skills.ts`×2、`src/engine/conversion-skill.ts`×1）；AI 11 处（`src/engine/local-ai-play-tail.ts`×10、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-engine-rules.ts`×8、`checks/engine/_checks-skills-4.ts`×3）；登记：是
+  - 引用：实现 5 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zhanghe-xing-skills.ts`×2、`src/engine/conversion-skill.ts`×1）；AI 11 处（`src/engine/local-ai-play-tail.ts`×10、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-engine-rules.ts`×8、`checks/engine/_checks-skills-4.ts`×3）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

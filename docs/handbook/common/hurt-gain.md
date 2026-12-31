@@ -3,7 +3,7 @@ schema: 3
 id: hurt-gain
 title: 卖血与受伤收益
 status: auto-draft
-sourceHash: 954e1875bc52d449ec155ff9481338ceb666068178fa86b76d86340f88e71b3c
+sourceHash: 21f146407793d9b2a7f35c0616e33b46283ba1dbde0a0a12a9ec04ad11778f9a
 ---
 
 # 通用操作逻辑：卖血与受伤收益
@@ -85,7 +85,7 @@ sourceHash: 954e1875bc52d449ec155ff9481338ceb666068178fa86b76d86340f88e71b3c
 - [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 - [谋黄月英（huangyueying_mou）](../generals/huangyueying_mou.md)
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
-- [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 - [界华雄（huaxiong_jie）](../generals/huaxiong_jie.md)
@@ -136,6 +136,7 @@ sourceHash: 954e1875bc52d449ec155ff9481338ceb666068178fa86b76d86340f88e71b3c
 - [麹义（quyi）](../generals/quyi.md)
 - [阮瑀（ruanyu）](../generals/ruanyu.md)
 - [审配（shenpei）](../generals/shenpei.md)
+- [司马徽（sima_hui）](../generals/sima_hui.md)
 - [司马朗（simalang）](../generals/simalang.md)
 - [司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)
 - [闪司马懿（simayi_shan）](../generals/simayi_shan.md)

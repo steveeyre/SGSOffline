@@ -170,7 +170,9 @@ const aiActed = aiAct(aiState2, AI_PLAYER_ID)
 assert(aiActed, 'AI 能接管后位农民（独立 playerId）的行动')
 // 选将可能抽到出牌阶段有主动技的武将（如刘兰芝【相赴】）：AI 会先发动技能并停在选目标等应答，
 // 这里按真实调度先让 AI 应答待响应、再继续行动，直到它真正用出【麒麟弓】；断言的仍是动效座位归属。
-const hasAiUseFx = (): boolean => (aiState2.fx ?? []).some((e) => e.kind === 'use' && e.actor === 2)
+// 后位农民抽到带出牌阶段主动技的武将（如族王凌【驳龙】）时，可能先把武器当技能成本用掉而不产生
+// use 动效；技能/伤害动效同样应按行动者座位 2 归属，因此这里改用牌或技能动效都算。
+const hasAiUseFx = (): boolean => (aiState2.fx ?? []).some((e) => (e.kind === 'use' || e.kind === 'skill') && e.actor === 2)
 for (let step = 0; step < 20 && !hasAiUseFx(); step++) {
     const head2 = aiState2.pendingResponseQueue[0]
     if (head2) {

@@ -3,7 +3,7 @@ schema: 3
 id: xinxianying
 name: 辛宪英
 status: auto-draft
-sourceHash: e427500861d528642470b22f1f01379ed5f02a75d83aab327135290355ef3bb8
+sourceHash: 2f095f30035361884015a406c34889d01148ec4e9d1d6ec5b964aa14992e37c9
 guideCovers: ["卖血安全线·诫节","发动时机·诫节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·诫节","发动时机·诫节"]
 - 审校优先级：10（长文本技能：才鉴）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：3 条操作逻辑
-- 本文件源哈希：`e427500861d5`
+- 本文件源哈希：`2f095f300353`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
@@ -36,14 +36,14 @@ guideCovers: ["卖血安全线·诫节","发动时机·诫节"]
 
 - 辛宪英（xinxianying） · `xinxianying_caijian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名有手牌的其他角色各扣置一张手牌，你首先提问，问其一个只能用“是/否”回答的问题，回答的角色根据自己扣置的牌如实回答；然后其提问，轮流进行直至一方猜对对方扣置牌的牌名。猜对者获得双方扣置的牌并摸两张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-1221.ts`×2、`checks/engine/_checks-brawl-offense-42.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-1221.ts`×2、`checks/engine/_checks-brawl-offense-42.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 诫节（xinxianying_jieji）
 
 - 辛宪英（xinxianying） · `xinxianying_jieji`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名角色并选择一项：直到你的下个回合开始，当其下一次造成/受到伤害后，其弃置/摸两张牌，你摸一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 7 处（`src/engine/local-ai-play.ts`×6、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-1221.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 7 处（`src/engine/local-ai-play.ts`×6、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-1221.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

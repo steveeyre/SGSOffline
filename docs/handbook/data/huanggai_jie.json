@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "62c18a1580813e3017941947b6955d41f7343ab1e550bed02cc0f0da9a5146c0",
+  "sourceHash": "6e05ecf668b8f5ad5edc73ae738d0273016556bae336ef08128aa39a6b2393f1",
   "group": {
     "id": "huanggai_jie",
     "name": "界黄盖",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "effa18bb779d9f7267f52ae519f7f7c5353446b9f6a0846d655d79175dc53f7c",
+      "sourceHash": "bd7762133759561cebca7e3a398a7b7e1cd751843462b5430c35dc4cf717b432",
       "general": {
         "id": "huanggai_jie",
         "name": "界黄盖",
@@ -45,11 +45,11 @@
           "baseSkillId": "huanggai_kurou",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 11,
-            "implRefs": 16,
+            "implRefs": 17,
             "aiRefs": 7,
-            "checkRefs": 23,
+            "checkRefs": 24,
             "registered": false,
             "implFiles": [
               {
@@ -74,6 +74,10 @@
               },
               {
                 "file": "src/engine/game-actions/setup.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -134,6 +138,10 @@
               },
               {
                 "file": "checks/engine/_checks-ai-b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               }
             ]
@@ -377,11 +385,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 11,
-            "implRefs": 16,
+            "implRefs": 17,
             "aiRefs": 7,
-            "checkRefs": 23,
+            "checkRefs": 24,
             "registered": false,
             "implFiles": [
               {
@@ -406,6 +414,10 @@
               },
               {
                 "file": "src/engine/game-actions/setup.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -466,6 +478,10 @@
               },
               {
                 "file": "checks/engine/_checks-ai-b.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               }
             ]

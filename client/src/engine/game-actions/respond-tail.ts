@@ -37,6 +37,7 @@ import { performSkillJudge, maybeTriggerLeiji } from './judge'
 import { handleDodgeResponse, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
 import { AUTO_EXECUTE_HANDLERS, registerAutoExecute } from './auto-execute'
 import { runCardPlayedHooks, runCardUsedHooks } from './card-used-hooks'
+import { runCardUseUnavoidableHooks } from './card-use-unavoidable'
 import './card-use'
 import './skill-packs-load'
 import '../turn-phase-flow'
@@ -156,6 +157,10 @@ export function handleDodgeSucceededAfterRemoval(
     // 模式层：【杀】被【闪】成功抵消后的追加结算（爬塔战法：以杀止杀）
     applySlashDodgedHooks(state, attacker ?? null, targetGeneral, ctx.attackCard)
 
+    // 忠勇（周仓）：杀结算结束后，可将此【杀】或目标使用的【闪】交给另一名角色
+    // 必须先记下【闪】：界周仓的结算完成询问在 noteSlashTargetResolved 内统一触发
+    maybeZhongyong(state, ctx.attackerGeneralIndex, state.generals.indexOf(targetGeneral), ctx)
+
     // 士则（族陈群 / 族陈泰）：于回合内使用牌首次被响应后
     maybeShize(state, attacker)
 
@@ -184,9 +189,6 @@ export function handleDodgeSucceededAfterRemoval(
         attacker.paoxiaoBonus = true
         addLog(state, `【${getGeneralName(attacker)}】【咆哮】：本回合下一次【杀】造成伤害时，此伤害+1`)
     }
-
-    // 忠勇（周仓）：杀结算结束后，可将此【杀】或目标使用的【闪】交给另一名角色
-    maybeZhongyong(state, ctx.attackerGeneralIndex, state.generals.indexOf(targetGeneral), ctx)
 
     // 贯石斧：弃2张牌使杀仍然命中
     if (attacker?.equip.weapon?.name === EquipmentCardName.STONE_AXE
@@ -227,15 +229,22 @@ export function handleDodgeSucceededAfterRemoval(
     }
 }
 
-/** 忠勇：受牌者用一张【杀】指定攻击范围内的角色 */
-export function pushZhongyongSlash(state: GameState, recipientIdx: number, fromIdx: number, givenCard: Card): void {
+/** 忠勇：受牌者用一张【杀】指定攻击范围内的角色（界周仓为无距离限制且伤害+1） */
+export function pushZhongyongSlash(
+    state: GameState,
+    recipientIdx: number,
+    fromIdx: number,
+    givenCard: Card,
+    opts: { noRange?: boolean; damagePlus?: boolean } = {},
+): void {
     const recipient = state.generals[recipientIdx]
     if (!recipient?.alive) return
     // 候选范围必须按受牌者算：SKILL_ZHONGYONG_SLASH 校验时用的也是 targetGeneral（受牌者）。
     // 按交牌者（fromIdx）算会产出校验必然拒绝的候选，AI 选中后整次响应被判非法。
     const candidateIndices = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g, i }) => g.alive && i !== recipientIdx && getAttackRange(recipient, g, state.generals).inRange)
+        .filter(({ g, i }) => g.alive && i !== recipientIdx
+            && (opts.noRange === true || getAttackRange(recipient, g, state.generals).inRange))
         .map(({ i }) => i)
     if (candidateIndices.length === 0) return
     state.pendingResponseQueue.unshift({
@@ -243,6 +252,8 @@ export function pushZhongyongSlash(state: GameState, recipientIdx: number, fromI
         targetGeneralIndex: recipientIdx,
         context: {
             candidateIndices,
+            ...(opts.noRange ? { zhoucang_zhongyong_noRange: true } : {}),
+            ...(opts.damagePlus ? { zhoucang_zhongyong_damagePlus: true } : {}),
         },
     })
 }
@@ -268,6 +279,11 @@ export function calcKillDamage(state: GameState, attacker: GeneralInstance | nul
             || (attacker.wineBonusAttackNo !== undefined && attacker.wineBonusAttackNo === state.slashUsedThisTurn)) {
             dmg += 1
             bonusLog(`【酒】加成！杀伤害+1`)
+        }
+        // 忠勇（界周仓）：受牌者以此法使用的【杀】伤害+1
+        if (attackCard?.zhongyongBonusDamage) {
+            dmg += 1
+            bonusLog('【忠勇】加成！杀伤害+1')
         }
         // 龙魂（神赵云）：两张红色牌转化的【杀】伤害+1；加成绑定该牌 id，
         // 多目标【杀】每个目标都享受，被闪避/无懈后也不会泄漏到下一张【杀】。
@@ -326,6 +342,11 @@ export function calcKillDamage(state: GameState, attacker: GeneralInstance | nul
         if (attackCard?.taishiciSpYinzhanDelta) {
             dmg += attackCard.taishiciSpYinzhanDelta
             bonusLog(`【饮战】修正！杀伤害${attackCard.taishiciSpYinzhanDelta > 0 ? '+1' : '-1'}`)
+        }
+        // 精弓（黄祖）：此【杀】造成的伤害改为 X（计算与目标的距离，至多 3）
+        if (attackCard?.huangzuJinggongDamage !== undefined) {
+            dmg = attackCard.huangzuJinggongDamage
+            bonusLog(`【精弓】此【杀】伤害改为${dmg}`)
         }
     }
     return Math.max(0, dmg)
@@ -1516,6 +1537,8 @@ export function executeVirtualTrick(
     }
     if (virtualCardRegistry.size > 600) virtualCardRegistry.clear()
     virtualCardRegistry.set(card.id, card)
+    // 视为使用的牌同样要跑「此牌不能被响应」钩子（例如伏剑转化的无中生有）
+    runCardUseUnavoidableHooks(state, user, card, targets)
     const err = handleTrickCard(state, user, card, -1, targets)
     if (err) {
         addLog(state, `【${getGeneralName(user)}】的${cardDisplayName(card)}无法使用：${err.error}`)

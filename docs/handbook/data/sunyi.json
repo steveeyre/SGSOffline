@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7c138fdca3debc2b20a3bf510999ea5b8b5914ddea43027c15ecae21ce9ff366",
+  "sourceHash": "b93e4fcb4932ecf2c890e46f93a6e32a36442afd3380ba8cf5b9bdeec3819121",
   "group": {
     "id": "sunyi",
     "name": "孙翊",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "85f511e4f15a9ec6cc199f33fb583d8942f95799a2030c0eb51f517a714a84fe",
+      "sourceHash": "e6c7329a2cd0237f88e95bfaebb1c2ef287490d77ac9bc416e6cea3b8a91c603",
       "general": {
         "id": "sunyi",
         "name": "孙翊",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
@@ -59,14 +63,22 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
-                "count": 2
+                "count": 3
               }
             ]
           }
@@ -81,13 +93,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
@@ -103,19 +119,23 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               }
             ]
           }
         }
       ],
       "generalRefs": {
-        "implRefs": 13,
-        "aiRefs": 0,
-        "checkRefs": 17,
+        "implRefs": 14,
+        "aiRefs": 1,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
-            "count": 5
+            "count": 6
           },
           {
             "file": "src/engine/game-state.ts",
@@ -138,10 +158,19 @@
             "count": 3
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-respond-branches.ts",
+            "count": 1
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-ag.ts",
             "count": 1
           },
           {
@@ -264,13 +293,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
@@ -278,14 +311,22 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
-                "count": 2
+                "count": 3
               }
             ]
           }
@@ -312,13 +353,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
@@ -334,6 +379,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ag.ts",
+                "count": 1
               }
             ]
           }

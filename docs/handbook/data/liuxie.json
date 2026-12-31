@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "36b898800ad5cbca234006b5a29ac8ff72327fcbdba7326f6c8cd906d778edd8",
+  "sourceHash": "637a23534ed1a2c83ef1d1f6c6277b65d7668a05e04a9589bd19cdf24a0d8c49",
   "group": {
     "id": "liuxie",
     "name": "刘协",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e7d9ad00409c78f8efe25efb9ef4d4d7a5969ca6b93f015de101a84086040f11",
+      "sourceHash": "a60b66b4d14e43665633aff93a9dd502e5c21eb15a306de5c7c1462b885cf718",
       "general": {
         "id": "liuxie",
         "name": "刘协",
@@ -201,7 +201,7 @@
       "generalRefs": {
         "implRefs": 8,
         "aiRefs": 1,
-        "checkRefs": 18,
+        "checkRefs": 19,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -241,6 +241,10 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-61.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-88.ts",
             "count": 1
           },
           {

@@ -31,6 +31,7 @@ import { handleNewGeneralsTurnStart } from './game-actions/xiahouhui-guohuai-han
 import { maybeYanjunChaoxiPrepare, maybeZhouyuShanJiehuoTurnStart } from './game-actions/yanjun-luxun-zhouyu-skills'
 import { maybeZhangrangMouTuishengPrepare } from './game-actions/xing-dongyun-huangzhong-zhangrang-skills'
 import { clearHongyiMarksOf } from './game-actions/yanghuiyu-hongyi-skills'
+import { registerSkillXVariable, resolveSkillX } from './game-actions/skill-x'
 import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian } from './game-actions/wangyuanji-skills'
 import { maybeZongshiTurnStart } from './game-actions/liubiao-skills'
 import { maybeXunshuangBanjiPrep } from './game-actions/zu-xun-lu-skills'
@@ -89,6 +90,7 @@ import { maybeFiveNewGeneralsTurnStart } from './game-actions/five-new-generals-
 import { maybeDianweiMouKangyongTurnStart } from './game-actions/dianwei-mou-skills'
 import { maybeCoopTurnStart, resetCoopTurnState } from './game-actions/coop-new-skills'
 import { maybeWannianZhengePrep } from './game-actions/wannian-jiangwei-shen-skills'
+import { maybeNiufuXiongRaoPrep } from './game-actions/niufu-skills'
 import { maybeCaocaoHengshuoStart } from './game-actions/lord-more-skills'
 import { maybeHuangyueyingMouLixianPrep } from './game-actions/lixian-prep'
 
@@ -1221,7 +1223,8 @@ export function runTurnStart(state: GameState): void {
         && (general.generalId === 'sunjian_jie' || general.hp < general.maxHp)) {
         const others = state.generals.filter(g => g.alive && g !== general)
         if (others.length > 0) {
-            const sunjian_yinghun_lostHp = general.maxHp - general.hp
+            const sunjian_yinghun_lostHp = resolveSkillX(
+                state, general, 'sunjian_yinghun', 'x', general.maxHp - general.hp)
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_YINGHUN_CHOOSE,
                 targetGeneralIndex: state.generals.indexOf(general),
@@ -1247,7 +1250,8 @@ export function runTurnStart(state: GameState): void {
         const base = general.generalId === 'zhugeliang_jie' || general.generalId === 'jiangwei_jie'
             ? (alive < 4 ? 3 : 5)
             : Math.min(alive, 5)
-        const count = Math.min(base, state.deck.length)
+        const countBase = resolveSkillX(state, general, 'zhugeliang_guanxing', 'x', base)
+        const count = Math.min(countBase, state.deck.length)
         if (count > 0) {
             // 先询问是否发动，确认后才把牌从牌堆移出；放弃时原样放回牌堆顶
             const cards = state.deck.splice(0, count)
@@ -1345,6 +1349,8 @@ export function runTurnStart(state: GameState): void {
     maybeCaosongYizhengOwnerTurnStart(state, general)
     // 枕戈（万年公主）：准备阶段令一名角色攻击范围 +1，满足条件可令其视为使用【杀】
     maybeWannianZhengePrep(state, general)
+    // 熊扰（牛辅）：限定技，准备阶段封印其他角色本回合非锁定/非限定技能并回上限摸牌
+    maybeNiufuXiongRaoPrep(state, general)
     // ── 如果准备阶段有待处理的技能（洛神/观星/英魂等），等待完成后再继续
     // 完成后由各响应 handler 中的 continueFromPrepPhase() 推进到判定阶段
     if (state.pendingResponseQueue.length > 0) {
@@ -1526,3 +1532,15 @@ export function triggerFrontFlipSkills(state: GameState, general: GeneralInstanc
 
 
 
+
+/** 长袖可固定的观星 X（界诸葛亮/界姜维走各自基础值；其余为存活数且最多 5）。 */
+registerSkillXVariable({
+    skillId: 'zhugeliang_guanxing',
+    key: 'x',
+    evaluate: (state, general) => {
+        const alive = state.generals.filter((g) => g.alive).length
+        return general.generalId === 'zhugeliang_jie' || general.generalId === 'jiangwei_jie'
+            ? (alive < 4 ? 3 : 5)
+            : Math.min(alive, 5)
+    },
+})

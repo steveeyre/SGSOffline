@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5ce76b8220a8e32bf5ca0501726f45a9e7822df3a6cc1e6dc5ed4a58df73f208",
+  "sourceHash": "66853327483947523d62830a149883fab59a7c55c070668a48db3b91b793b3c3",
   "group": {
     "id": "malun",
     "name": "马伦",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2c2c750b11c8f383ae8dd4e75a14c1e59dd09fd75b69da4ef930b4536484a5c4",
+      "sourceHash": "deb757917b5511e433a0789dabe9e98f2f03f3d0b462499fe4d52d7020c95554",
       "general": {
         "id": "malun",
         "name": "马伦",
@@ -143,7 +143,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 1,
-        "checkRefs": 11,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -183,7 +183,7 @@
           },
           {
             "file": "checks/engine/_checks-zhangni.ts",
-            "count": 3
+            "count": 5
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "85ebb3ffb08e66b8e92b77766ea0ed2bcac8e1fe3e48d243cc0481fa9f7b074c",
+  "sourceHash": "02a2db1572583fba157c7a15241c2313af179de75fe4907762eaa8ae1ffc07a4",
   "group": {
     "id": "caochun",
     "name": "曹纯",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "47ee2a76c1b3c6a70d5991357e0405af2ab9717c033467c34eb7b880c7951437",
+      "sourceHash": "fd61f612c361152327f8627a90eda02ba7715b5789868bcdda5aaa2410b0faa7",
       "general": {
         "id": "caochun",
         "name": "曹纯",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 10,
             "aiRefs": 2,
-            "checkRefs": 8,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -66,6 +66,10 @@
               },
               {
                 "file": "src/engine/game-actions/base.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -95,6 +99,10 @@
               {
                 "file": "checks/engine/_checks-brawl-offense-1.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 2
               }
             ]
           }
@@ -234,11 +242,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
+            "implRefs": 10,
             "aiRefs": 2,
-            "checkRefs": 8,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -255,6 +263,10 @@
               },
               {
                 "file": "src/engine/game-actions/base.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 1
               },
               {
@@ -284,6 +296,10 @@
               {
                 "file": "checks/engine/_checks-brawl-offense-1.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 2
               }
             ]
           }

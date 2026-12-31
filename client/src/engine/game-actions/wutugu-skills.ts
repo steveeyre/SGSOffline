@@ -19,8 +19,8 @@
  *     （额外结算复用 dispatchCardUse 的同一张牌：杀走 handleSlashUse(skipAttackLimit)、
  *     普通锦囊走 handleTrickCard，与【狭策】同一套口径）。
  *   ②成为其他角色使用牌的目标后：交给一名其他角色至多两张牌，令此牌无效。
- *     引擎里「令此牌无效」只有伤害侧有统一出口（与【绝围】同一处理），
- *     因此实际效果是：此牌对自己的伤害按 0 结算；非伤害牌的「无效」不追（文本差异）。
+ *     在出牌拦截钩子里先于整张牌结算询问；发动则整张牌从使用者手里置入弃牌堆，
+ *     对其他目标的后续结算也一并跳过；放弃则重派发原牌继续结算。
  *
  * 推诚（谋黄权）：锁定技。挂在 give-hooks 的「交给之后」：接收者二选一——
  *   交回等量张（排除本回合你交给他的牌）或令你摸等量张。
@@ -57,6 +57,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx, type SkillPendingContext } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { resolveSkillX } from './skill-x'
 import {
     changeMaxHp,
     currentRound,
@@ -74,6 +75,7 @@ import { registerCardUsedHook } from './card-used-hooks'
 import { registerResponseCardUseHook } from './response-card-use-hooks'
 import { registerCardLostHook } from './card-loss-hooks'
 import { registerCardGainHook } from './card-gain-hooks'
+import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerGiveCardsHook, runGiveCardsHooks } from './give-hooks'
 
 export const RANSHANG = 'wutugu_ranshang'
@@ -87,6 +89,15 @@ export const YINGXIANG = 'xunshi_zu_yingxiang'
 export const XUNSHI_DAOJIE = 'xunshi_zu_daojie'
 
 interface WutuguDeps {
+    /** 巧对②：前置无效取消/放弃后，按原目标继续结算这张牌 */
+    dispatchCardUse: (
+        state: GameState,
+        general: GeneralInstance,
+        card: Card,
+        cardIdx: number,
+        targets: GeneralInstance[],
+        extra?: Record<string, unknown>,
+    ) => { error: string } | void
     /** 额外结算：杀 / 基本牌 / 锦囊（与【狭策】同一套入口） */
     handleSlashUse: (
         state: GameState,
@@ -108,6 +119,7 @@ interface WutuguDeps {
 }
 
 let deps: WutuguDeps = {
+    dispatchCardUse: () => undefined,
     handleSlashUse: () => undefined,
     handleTrickCard: () => undefined,
 }
@@ -142,7 +154,7 @@ registerDamageAftershock('afterDamageSettled', 9000, (ctx) => {
 /** 燃殇②：结束阶段失去 X 点体力，X > 2 时再减 2 点上限并摸两张牌 */
 export function maybeRanshangEnd(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, RANSHANG)) return
-    const x = general.ranshangMarks ?? 0
+    const x = resolveSkillX(state, general, RANSHANG, 'x', general.ranshangMarks ?? 0)
     if (x <= 0) return
     addLog(state, `【${getGeneralName(general)}】【燃殇】结束阶段：失去${x}点体力`)
     loseHp(state, general, x)
@@ -283,38 +295,74 @@ export function maybeQiaoduiOnUse(
     addLog(state, `【${getGeneralName(general)}】可发动【巧对】（${cardFullName(card)}额外结算一次）`)
 }
 
-/** 巧对②：其他角色使用牌指定你为目标后 */
+/** 巧对②：其他角色使用牌指定你为目标后 —— 统一由下方用牌拦截钩子在结算前询问 */
 export function maybeQiaoduiIncoming(
-    state: GameState,
-    user: GeneralInstance,
-    card: Card,
-    targets: GeneralInstance[],
+    _state: GameState,
+    _user: GeneralInstance,
+    _card: Card,
+    _targets: GeneralInstance[],
 ): void {
-    for (const target of targets) {
-        if (target === user || !target.alive || !hasSkill(target, QIAODUI)) continue
-        if (target.qiaoduiTurn === state.turnSerial) continue
-        if (target.hand.length === 0) continue
-        if (target.qiaoduiPendingCardId !== undefined) continue
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: indexOfGeneral(state, target),
-            context: {
-                skillId: QIAODUI,
-                skillName: '巧对',
-                description: '交给一名其他角色至多两张牌，令此牌无效',
-                huangquan_mou_qiaodui_cardId: card.id,
-                huangquan_mou_qiaodui_targets: [],
-                huangquan_mou_qiaodui_kind: 'void',
-            },
-        })
-        addLog(state, `【${getGeneralName(target)}】可发动【巧对】（令${cardFullName(card)}无效）`)
-    }
+    // 已由 registerCardUseInterceptHook 的前置拦截接管（含伤害牌与【杀】），此处保留空实现避免重复询问
+}
+
+/** 巧对②（前置拦截）：其他角色的牌指定谋黄权为目标时，在整张牌结算前询问是否令此牌无效 */
+registerCardUseInterceptHook((state, user, card, _cardIdx, targets, extra) => {
+    if (extra?.__qiaoduiResume || extra?.__qiaoduiSkip) return false
+    if (targets.length === 0) return false
+    if (targets.every(t => t === user)) return false
+    const target = targets.find(t => t !== user && t.alive && hasSkill(t, QIAODUI))
+    if (!target) return false
+    if (target.qiaoduiTurn === state.turnSerial) return false
+    if (target.hand.length === 0) return false
+    if (target.qiaoduiPendingCardId !== undefined) return false
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, target),
+        context: {
+            skillId: QIAODUI,
+            skillName: '巧对',
+            description: '交给一名其他角色至多两张牌，令此牌无效',
+            huangquan_mou_qiaodui_cardId: card.id,
+            huangquan_mou_qiaodui_targets: [],
+            huangquan_mou_qiaodui_kind: 'voidPre',
+            huangquan_mou_qiaodui_userIndex: indexOfGeneral(state, user),
+            huangquan_mou_qiaodui_cardIdx: _cardIdx,
+            huangquan_mou_qiaodui_targetIndices: targets.map(t => indexOfGeneral(state, t)),
+        },
+    })
+    addLog(state, `【${getGeneralName(target)}】可发动【巧对】（令${cardFullName(card)}无效）`)
+    return true
+})
+
+/** 巧对②前置无效：放弃/选错目标时按原样继续结算这张牌 */
+function resumeQiaoduiPreVoid(
+    state: GameState,
+    general: GeneralInstance,
+    userIdx: number | undefined,
+    cardId: string | undefined,
+    cardIdx: number | undefined,
+    targetIndices: number[] | undefined,
+): void {
+    const user = userIdx !== undefined ? state.generals[userIdx] : undefined
+    if (!user || !cardId) return
+    const handIdx = user.hand.findIndex(c => c.id === cardId)
+    const card = handIdx >= 0 ? user.hand[handIdx] : virtualCardRegistry.get(cardId)
+    if (!card) return
+    const targets = (targetIndices ?? []).map(i => state.generals[i]).filter((g): g is GeneralInstance => !!g?.alive)
+    deps.dispatchCardUse(state, user, card, handIdx, targets, { __qiaoduiResume: true })
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIAODUI, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, QIAODUI)
     state.pendingResponseQueue.shift()
-    if (String(data.action ?? '') === 'decline' || !general.alive) return
+    if (String(data.action ?? '') === 'decline' || !general.alive) {
+        if (String(ctx.huangquan_mou_qiaodui_kind ?? '') === 'voidPre') {
+            resumeQiaoduiPreVoid(state, general, ctx.huangquan_mou_qiaodui_userIndex,
+                ctx.huangquan_mou_qiaodui_cardId, ctx.huangquan_mou_qiaodui_cardIdx,
+                ctx.huangquan_mou_qiaodui_targetIndices)
+        }
+        return
+    }
     const cardId = String(ctx.huangquan_mou_qiaodui_cardId ?? '')
     const kind = String(ctx.huangquan_mou_qiaodui_kind ?? 'extra')
     const others = state.generals
@@ -325,6 +373,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIAODUI, ((state, gen
     general.qiaoduiPendingCardId = cardId
     general.qiaoduiPendingKind = kind
     general.qiaoduiPendingTargets = ctx.huangquan_mou_qiaodui_targets ?? []
+    general.qiaoduiPendingUserIndex = ctx.huangquan_mou_qiaodui_userIndex
+    general.qiaoduiPendingCardIdx = ctx.huangquan_mou_qiaodui_cardIdx
+    general.qiaoduiPendingTargetIndices = ctx.huangquan_mou_qiaodui_targetIndices
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, general),
@@ -342,9 +393,18 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, QIAODUI, ((state, genera
     const targetIdx = data.targetIndex as number | undefined
     const receiver = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (!receiver?.alive || receiver === general) {
+        const kind = general.qiaoduiPendingKind
+        const userIdx = general.qiaoduiPendingUserIndex
+        const cardId = general.qiaoduiPendingCardId
+        const cardIdx = general.qiaoduiPendingCardIdx
+        const tIdx = general.qiaoduiPendingTargetIndices
         general.qiaoduiPendingCardId = undefined
         general.qiaoduiPendingKind = undefined
         general.qiaoduiPendingTargets = undefined
+        general.qiaoduiPendingUserIndex = undefined
+        general.qiaoduiPendingCardIdx = undefined
+        general.qiaoduiPendingTargetIndices = undefined
+        if (kind === 'voidPre') resumeQiaoduiPreVoid(state, general, userIdx, cardId, cardIdx, tIdx)
         return
     }
     general.qiaoduiPendingToIndex = targetIdx
@@ -379,19 +439,41 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, QIAODUI_PICK, ((state, gener
     const cardId = general.qiaoduiPendingCardId
     const kind = general.qiaoduiPendingKind
     const targets = general.qiaoduiPendingTargets ?? []
+    const preUserIdx = general.qiaoduiPendingUserIndex
+    const preCardIdx = general.qiaoduiPendingCardIdx
+    const preTargetIndices = general.qiaoduiPendingTargetIndices
     general.qiaoduiPendingCardId = undefined
     general.qiaoduiPendingKind = undefined
     general.qiaoduiPendingTargets = undefined
-    general.qiaoduiPendingToIndex = undefined
-    if (!receiver?.alive) return
+    general.qiaoduiPendingUserIndex = undefined
+    general.qiaoduiPendingCardIdx = undefined
+    general.qiaoduiPendingTargetIndices = undefined
+    if (!receiver?.alive) {
+        if (kind === 'voidPre') {
+            general.qiaoduiPendingToIndex = undefined
+            resumeQiaoduiPreVoid(state, general, preUserIdx, cardId, preCardIdx, preTargetIndices)
+        } else {
+            general.qiaoduiPendingToIndex = undefined
+        }
+        return
+    }
     receiver.hand.push(...cards)
     addLog(state, `【${getGeneralName(general)}】【巧对】将${cards.map(c => cardFullName(c)).join('、')}交给【${getGeneralName(receiver)}】`)
     runGiveCardsHooks(state, general, receiver, cards, QIAODUI)
     general.qiaoduiTurn = state.turnSerial
     if (!cardId) return
-    if (kind === 'void') {
+    if (kind === 'voidPre') {
+        // 前置无效：牌尚未结算，直接把这张牌从使用者手里置入弃牌堆（虚拟牌仅作废）
+        const user = preUserIdx !== undefined ? state.generals[preUserIdx] : undefined
         const card = findCardAnywhere(state, cardId) ?? virtualCardRegistry.get(cardId)
-        if (card) card.qiaoduiVoid = true
+        if (user) {
+            const i = user.hand.findIndex(c => c.id === cardId)
+            if (i >= 0) {
+                const used = user.hand.splice(i, 1)[0]
+                used.usedTurnSerial = state.turnSerial
+                state.discard.push(used)
+            }
+        }
         addLog(state, `【${getGeneralName(general)}】【巧对】令${card ? cardFullName(card) : '此牌'}无效`)
         return
     }

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "78135899ad42c5664ca0327ab9537574c11f53e8d337e19dce61db13e7b7b8fe",
+  "sourceHash": "e79a8d64332f76cdb00cd715ae8c69c0f9509f3f75487f4b4c54822cf0d18156",
   "group": {
     "id": "feiyi",
     "name": "费祎",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "178b97dfbf4fb1f8ee22dc478d6ab63d000b88552b23fd509b66c5f3cde3d1f5",
+      "sourceHash": "d75156b052ce016c6c24b480474be768176ae219ba7c880ca70e0a0b7bb2cc56",
       "general": {
         "id": "feiyi",
         "name": "费祎",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 5,
             "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/card-play-tail.ts",
                 "count": 1
@@ -281,13 +285,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 5,
             "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/card-play-tail.ts",
                 "count": 1

@@ -3,7 +3,7 @@ schema: 3
 id: luxun_mou
 name: 谋陆逊
 status: auto-draft
-sourceHash: 1f79931873a2a54642419613a0dc8fad488219d265019765fc7f6eadf48fc735
+sourceHash: 079fa35e9d73e2eadc7a507662b41a486f0bf32e3c24dd3679567ca27bbf3e7d
 guideCovers: ["转化优先级·隽谋","补牌分配·隽谋","卖血安全线·绽炎","使用时机·绽炎"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·隽谋","补牌分配·隽谋","卖血安全线�
 - 审校优先级：15（变体（谋）；长文本技能：隽谋；长文本技能：绽炎）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`1f79931873a2`
+- 本文件源哈希：`079fa35e9d73`
 - 同族其他技能组（技能组不同，不合并）：[陆逊 / 界陆逊（luxun）](../generals/luxun&luxun_jie.md)、[闪陆逊（luxun_shan）](../generals/luxun_shan.md)、[SP陆逊（luxun_sp）](../generals/luxun_sp.md)
 
 - 体力/性别/势力：3 / male / wu
@@ -33,7 +33,7 @@ guideCovers: ["转化优先级·隽谋","补牌分配·隽谋","卖血安全线�
 
 - 谋陆逊（luxun_mou） · `luxun_mou_junmou`（被动技（passive）；on_used_as_target）
   - 权威描述：转换技，当一张目标包含你的牌结算结束后，你可以选择一张手牌：阳：此牌视为无距离与次数限制的火【杀】并选择一项：1.摸一张牌；2.摸两张牌，本阶段此技能失效；阴：手牌中此颜色的牌不计入手牌上限，然后横置至多两名角色，若横置两名角色，本阶段此技能失效
-  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/luxun-mou-skills.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-luxun-mou.ts`×7）；登记：否
+  - 引用：实现 6 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/conversion-skill.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-luxun-mou.ts`×7、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 绽炎（luxun_mou_zhanyan）

@@ -2422,8 +2422,9 @@ export function confirmCaseXuezongJiexun({
         jxTarget = [...jxFallback].sort((a, b) => jxCardCount(b) - jxCardCount(a))[0]
     }
     if (!jxTarget) return { error: "没有可以选择的角色" };
+    // 「场上♦牌数」只数装备区和判定区的♦牌，手牌不计入场上的牌
     const diamondCount = state.generals.reduce((sum, g) => {
-        const cards = [...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c), ...g.judgeZone]
+        const cards = [...Object.values(g.equip).filter((c): c is Card => !!c), ...g.judgeZone]
         return sum + cards.filter((c) => c.suit === CardSuit.DIAMOND).length
     }, 0)
     const uses = targetGeneral.jiexunUses ?? 0

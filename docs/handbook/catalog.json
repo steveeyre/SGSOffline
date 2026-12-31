@@ -122,23 +122,6 @@
     "generated": true
   },
   {
-    "id": "yuanshu_mou",
-    "name": "谋袁术",
-    "groupId": "yuanshu_mou",
-    "archetype": "辅助 / 特殊辅助",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 3,
-    "reviewScore": 23,
-    "reviewReasons": [
-      "变体（谋）",
-      "长文本技能：矜名",
-      "零实现引用：伪帝"
-    ],
-    "generated": true
-  },
-  {
     "id": "simazhao",
     "name": "司马昭",
     "groupId": "simazhao",
@@ -636,23 +619,6 @@
     "generated": true
   },
   {
-    "id": "zhongyao_sp",
-    "name": "SP钟繇",
-    "groupId": "zhongyao_sp",
-    "archetype": "辅助 / 特殊辅助",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 3,
-    "reviewScore": 17,
-    "reviewReasons": [
-      "变体（SP）",
-      "无检查引用：佐定",
-      "无检查引用：挥毫"
-    ],
-    "generated": true
-  },
-  {
     "id": "caoshuang_mou",
     "name": "谋曹爽",
     "groupId": "caoshuang_mou",
@@ -1144,6 +1110,22 @@
     "generated": true
   },
   {
+    "id": "yuanshu_mou",
+    "name": "谋袁术",
+    "groupId": "yuanshu_mou",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 15,
+    "reviewReasons": [
+      "变体（谋）",
+      "长文本技能：矜名"
+    ],
+    "generated": true
+  },
+  {
     "id": "zhangjiao_shan",
     "name": "闪张角",
     "groupId": "zhangjiao_shan",
@@ -1250,22 +1232,6 @@
     "reviewScore": 14,
     "reviewReasons": [
       "长文本技能：解阵"
-    ],
-    "generated": true
-  },
-  {
-    "id": "huatuo_jie",
-    "name": "界华佗",
-    "groupId": "huatuo",
-    "archetype": "回复",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 3,
-    "reviewScore": 14,
-    "reviewReasons": [
-      "变体（界）",
-      "无检查引用：急救"
     ],
     "generated": true
   },
@@ -1378,6 +1344,22 @@
     "reviewReasons": [
       "变体（SP）",
       "无检查引用：雄望"
+    ],
+    "generated": true
+  },
+  {
+    "id": "zhongyao_sp",
+    "name": "SP钟繇",
+    "groupId": "zhongyao_sp",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 14,
+    "reviewReasons": [
+      "变体（SP）",
+      "无检查引用：挥毫"
     ],
     "generated": true
   },
@@ -2208,22 +2190,6 @@
     "generated": true
   },
   {
-    "id": "zhugeliang_shi",
-    "name": "势诸葛亮",
-    "groupId": "zhugeliang_shi",
-    "archetype": "控制 / 特殊控制",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 2,
-    "reviewScore": 12,
-    "reviewReasons": [
-      "变体（势）",
-      "无检查引用：空城"
-    ],
-    "generated": true
-  },
-  {
     "id": "zhugeshan",
     "name": "诸葛尚",
     "groupId": "zhugeshan",
@@ -2627,6 +2593,37 @@
     "generated": true
   },
   {
+    "id": "huangzu_shi",
+    "name": "势黄祖",
+    "groupId": "huangzu_shi",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（势）",
+      "长文本技能：断鞅"
+    ],
+    "generated": true
+  },
+  {
+    "id": "huatuo_jie",
+    "name": "界华佗",
+    "groupId": "huatuo",
+    "archetype": "回复",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 3,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（界）"
+    ],
+    "generated": true
+  },
+  {
     "id": "jianggan_sp",
     "name": "SP蒋干",
     "groupId": "jianggan_sp",
@@ -2958,6 +2955,21 @@
     "reviewReasons": [
       "变体（闪）",
       "长文本技能：绝烈"
+    ],
+    "generated": true
+  },
+  {
+    "id": "sunluban_sp",
+    "name": "SP孙鲁班",
+    "groupId": "sunluban_sp",
+    "archetype": "控制 / 减少手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 11,
+    "reviewReasons": [
+      "变体（SP）"
     ],
     "generated": true
   },
@@ -3905,21 +3917,6 @@
     "generated": true
   },
   {
-    "id": "cenhun",
-    "name": "岑昏",
-    "groupId": "cenhun",
-    "archetype": "直伤 / 属性传导",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 2,
-    "reviewScore": 9,
-    "reviewReasons": [
-      "无检查引用：链祸"
-    ],
-    "generated": true
-  },
-  {
     "id": "chengji",
     "name": "成济",
     "groupId": "chengji",
@@ -4258,23 +4255,6 @@
     "generated": true
   },
   {
-    "id": "huatuo",
-    "name": "华佗",
-    "groupId": "huatuo",
-    "archetype": "回复",
-    "pools": [
-      "classic2013",
-      "balance",
-      "balance_ext"
-    ],
-    "skillCount": 2,
-    "reviewScore": 9,
-    "reviewReasons": [
-      "无检查引用：急救"
-    ],
-    "generated": true
-  },
-  {
     "id": "jiangwei_jie",
     "name": "界姜维",
     "groupId": "jiangwei",
@@ -4422,21 +4402,6 @@
     "reviewScore": 9,
     "reviewReasons": [
       "变体（SP）"
-    ],
-    "generated": true
-  },
-  {
-    "id": "luyusheng",
-    "name": "陆郁生",
-    "groupId": "luyusheng",
-    "archetype": "防御 / 肉盾",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 2,
-    "reviewScore": 9,
-    "reviewReasons": [
-      "无检查引用：藏心"
     ],
     "generated": true
   },
@@ -5053,6 +5018,21 @@
     "generated": true
   },
   {
+    "id": "zhugeliang_shi",
+    "name": "势诸葛亮",
+    "groupId": "zhugeliang_shi",
+    "archetype": "控制 / 特殊控制",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 9,
+    "reviewReasons": [
+      "变体（势）"
+    ],
+    "generated": true
+  },
+  {
     "id": "zhugezhan",
     "name": "诸葛瞻",
     "groupId": "zhugezhan",
@@ -5352,21 +5332,6 @@
     "generated": true
   },
   {
-    "id": "huangzu",
-    "name": "黄祖",
-    "groupId": "huangzu",
-    "archetype": "菜刀 / 强中",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 2,
-    "reviewScore": 8,
-    "reviewReasons": [
-      "长文本技能：断鞅"
-    ],
-    "generated": true
-  },
-  {
     "id": "huanjie",
     "name": "桓阶",
     "groupId": "huanjie",
@@ -5561,6 +5526,19 @@
     "generated": true
   },
   {
+    "id": "niufu",
+    "name": "牛辅",
+    "groupId": "niufu",
+    "archetype": "牌差 / 阶段牌差",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
     "id": "pangdegong",
     "name": "庞德公",
     "groupId": "pangdegong",
@@ -5614,6 +5592,21 @@
     "skillCount": 2,
     "reviewScore": 8,
     "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "sima_hui",
+    "name": "司马徽",
+    "groupId": "sima_hui",
+    "archetype": "辅助 / 特殊辅助",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 8,
+    "reviewReasons": [
+      "长文本技能：隐士"
+    ],
     "generated": true
   },
   {
@@ -6190,21 +6183,6 @@
     "generated": true
   },
   {
-    "id": "liuba",
-    "name": "刘巴",
-    "groupId": "liuba",
-    "archetype": "牌差 / 多摸牌",
-    "pools": [
-      "brawl"
-    ],
-    "skillCount": 2,
-    "reviewScore": 7,
-    "reviewReasons": [
-      "无检查引用：铸币"
-    ],
-    "generated": true
-  },
-  {
     "id": "liubian",
     "name": "刘辩",
     "groupId": "liubian",
@@ -6688,6 +6666,19 @@
     "generated": true
   },
   {
+    "id": "cenhun",
+    "name": "岑昏",
+    "groupId": "cenhun",
+    "archetype": "直伤 / 属性传导",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
     "id": "changxi",
     "name": "昌豨",
     "groupId": "changxi",
@@ -6903,6 +6894,34 @@
     "generated": true
   },
   {
+    "id": "huangzu",
+    "name": "黄祖",
+    "groupId": "huangzu",
+    "archetype": "菜刀 / 强中",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "huatuo",
+    "name": "华佗",
+    "groupId": "huatuo",
+    "archetype": "回复",
+    "pools": [
+      "classic2013",
+      "balance",
+      "balance_ext"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
     "id": "jianggan",
     "name": "蒋干",
     "groupId": "jianggan",
@@ -7078,6 +7097,19 @@
     "generated": true
   },
   {
+    "id": "luyusheng",
+    "name": "陆郁生",
+    "groupId": "luyusheng",
+    "archetype": "防御 / 肉盾",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
     "id": "luzhi",
     "name": "鲁芝",
     "groupId": "luzhi",
@@ -7147,6 +7179,19 @@
     "name": "糜芳",
     "groupId": "mifang",
     "archetype": "直伤 / 技能直伤",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 6,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "pang_yu",
+    "name": "庞淯",
+    "groupId": "pang_yu",
+    "archetype": "牌差 / 多摸牌",
     "pools": [
       "brawl"
     ],
@@ -7369,6 +7414,21 @@
     "skillCount": 2,
     "reviewScore": 6,
     "reviewReasons": [],
+    "generated": true
+  },
+  {
+    "id": "xiahou_shang",
+    "name": "夏侯尚",
+    "groupId": "xiahou_shang",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 6,
+    "reviewReasons": [
+      "长文本技能：问锋"
+    ],
     "generated": true
   },
   {
@@ -8206,6 +8266,19 @@
     "generated": true
   },
   {
+    "id": "liuba",
+    "name": "刘巴",
+    "groupId": "liuba",
+    "archetype": "牌差 / 多摸牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 2,
+    "reviewScore": 4,
+    "reviewReasons": [],
+    "generated": true
+  },
+  {
     "id": "liuqi",
     "name": "刘琦",
     "groupId": "liuqi",
@@ -8335,6 +8408,19 @@
     "reviewReasons": [
       "长文本技能：乱战"
     ],
+    "generated": true
+  },
+  {
+    "id": "tang_zhou",
+    "name": "唐周",
+    "groupId": "tang_zhou",
+    "archetype": "控制 / 影响手牌",
+    "pools": [
+      "brawl"
+    ],
+    "skillCount": 1,
+    "reviewScore": 4,
+    "reviewReasons": [],
     "generated": true
   },
   {

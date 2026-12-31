@@ -3,7 +3,7 @@ schema: 3
 id: zhangni
 name: 张嶷
 status: auto-draft
-sourceHash: 592cef4ec269afcb65ceea2c8f0a04a3be0e0d12095de0cf2c3ed3bbe7452ad7
+sourceHash: af5f9cd70bb0c8ce819657490476604d9b58e08288b57eecf8e8265d70a3a76c
 ---
 
 # 张嶷（zhangni）
@@ -16,7 +16,7 @@ sourceHash: 592cef4ec269afcb65ceea2c8f0a04a3be0e0d12095de0cf2c3ed3bbe7452ad7
 - 审校优先级：9（无检查引用：矢志）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`592cef4ec269`
+- 本文件源哈希：`af5f9cd70bb0`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
@@ -36,7 +36,7 @@ sourceHash: 592cef4ec269afcb65ceea2c8f0a04a3be0e0d12095de0cf2c3ed3bbe7452ad7
 
 - 张嶷（zhangni） · `zhangni_juanwang`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名其他角色拼点，然后没赢的角色使用拼点牌中的伤害牌或失去 1 点体力，此流程重复至你赢。
-  - 引用：实现 2 处（`src/engine/game-actions/pindian.ts`×1、`src/engine/game-actions/zhangni-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/pindian.ts`×1、`src/engine/game-actions/zhangni-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 矢志（zhangni_shizhi）

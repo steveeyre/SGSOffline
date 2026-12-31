@@ -7,7 +7,7 @@ import {
 } from 'sgsoffline-shared'
 import { buildMatch, card, check, findPending, finishChecks, queue } from '../harness'
 import { createGeneralInstance, hasSkillOnGeneral } from '../../src/engine/game-state'
-import { applyLordSkillModeRule } from '../../src/engine/lord-skill-rules'
+import { applyLordSkillModeRule, grantWeidiLordSkills } from '../../src/engine/lord-skill-rules'
 import { getGeneralById } from '../../src/engine/generals'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
@@ -249,4 +249,27 @@ const fourLord = createGeneralInstance(szDef, HUMAN_PLAYER_ID, Faction.WARM, Sea
 applyLordSkillModeRule(fourLord, GameMode.FOUR_VS_FOUR)
 check('主公技在 4v4 主公位生效', hasSkillOnGeneral(fourLord, 'simazhao_dangyi'))
 
+// ── 伪帝：视为拥有同阵营主公的主公技（4v4） ──
+{
+    const weidiDef = getGeneralById('yuanshu_mou')!
+    const weidi = createGeneralInstance(weidiDef, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FLANK_A)
+    applyLordSkillModeRule(weidi, GameMode.FOUR_VS_FOUR)
+    check('伪帝：本身不是主公技，4v4 非主公位不被禁用', hasSkillOnGeneral(weidi, 'yuanshu_mou_weidi'))
+    const liubei = createGeneralInstance(getGeneralById('liubei')!, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FOUR_LORD)
+    applyLordSkillModeRule(liubei, GameMode.FOUR_VS_FOUR)
+    const enemyLord = createGeneralInstance(getGeneralById('liubei')!, AI_PLAYER_ID, Faction.COOL, SeatRole.FOUR_LORD)
+    applyLordSkillModeRule(enemyLord, GameMode.FOUR_VS_FOUR)
+    const st: any = buildMatch(['liubei', 'yuanshu_mou', 'caocao', 'sunquan'], ['caocao', 'zhenji', 'guojia', 'sunquan'], 1411); st.mode = GameMode.FOUR_VS_FOUR; st.generals = [weidi, liubei, enemyLord]
+    grantWeidiLordSkills(st)
+    grantWeidiLordSkills(st)
+    check('伪帝：获得己方主公的主公技（激将），重复授予不叠加', hasSkillOnGeneral(weidi, 'liubei_jijiang')
+        && (weidi.acquiredSkills ?? []).filter(id => id === 'liubei_jijiang').length === 1, weidi.acquiredSkills?.join(','))
+    const weidi2 = createGeneralInstance(weidiDef, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FLANK_A)
+    const caocaoLord = createGeneralInstance(getGeneralById('caocao')!, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FOUR_LORD)
+    const st2: any = buildMatch(['liubei', 'yuanshu_mou', 'caocao', 'sunquan'], ['caocao', 'zhenji', 'guojia', 'sunquan'], 1412); st2.mode = GameMode.FOUR_VS_FOUR; st2.generals = [weidi2, caocaoLord, enemyLord]
+    grantWeidiLordSkills(st2)
+    check('伪帝：只取同阵营主公，不跨阵营取敌方主公的激将', !hasSkillOnGeneral(weidi2, 'liubei_jijiang'), String(weidi2.acquiredSkills))
+}
+
 finishChecks('乱斗池：吉平/数张梁/王荣/王凌/辛宪英/数曹冲/闪孙坚')
+

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "03c24041d9bf47271c7ece6fcc2c1128e1db461beb92e5bbb2565b76b7126f54",
+  "sourceHash": "cb69cd3d85e2dda8637f892394bd1ace62543a4a3745252b318f6b48149e3fff",
   "group": {
     "id": "liuqi",
     "name": "刘琦",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "81f90b48aad98a7266be3e6409c413928bdbb9e90f223fd558f47ef1701a158f",
+      "sourceHash": "b1036f2783f80681b41520b1eaa0cb3ebf4c0bea7e9997c5351ab04f9624a07d",
       "general": {
         "id": "liuqi",
         "name": "刘琦",
@@ -93,16 +93,24 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/liuqi-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -115,6 +123,10 @@
               {
                 "file": "checks/engine/_checks-liuqi.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }
@@ -317,16 +329,24 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/liuqi-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -339,6 +359,10 @@
               {
                 "file": "checks/engine/_checks-liuqi.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }

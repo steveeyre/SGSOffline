@@ -3,7 +3,7 @@ schema: 3
 id: simayi
 name: 司马懿 / 司马懿-竞
 status: auto-draft
-sourceHash: 022220a430cbe2a22736e69489616c6078bfd6eb775469291b726c68eee35fe3
+sourceHash: 765e3cb03faaf9540a355f91c05efdf6f13fa064438c104a68987e5bde6be5b5
 guideCovers: ["形态差异","卖血安全线","转化优先级","发动时机"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线","转化优先级","发动时机"]
 - 审校优先级：13（变体（竞））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`022220a430cb`
+- 本文件源哈希：`765e3cb03faa`
 - 同族其他技能组（技能组不同，不合并）：[神司马懿（simayi_shen）](../generals/simayi_shen.md)、[闪司马懿（simayi_shan）](../generals/simayi_shan.md)、[SP司马懿（simayi_sp）](../generals/simayi_sp.md)
 
 ### 成员一览
@@ -43,7 +43,7 @@ guideCovers: ["形态差异","卖血安全线","转化优先级","发动时机"]
 
 - 司马懿（simayi） · `simayi_fankui`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：你受到1点伤害后，可获得伤害来源的一张牌。
-  - 引用：实现 6 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/simayi-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 6 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×1、`src/engine/ai-skill-option.ts`×1 等 5 个文件）；检查 8 处（`checks/engine/_checks-ai.ts`×5、`checks/engine/_checks-ai-strategy-i.ts`×1、`checks/engine/_checks-skills-2.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 7 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/simayi-skills.ts`×2 等 4 个文件）；AI 7 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×1、`src/engine/ai-respond-targets.ts`×1 等 6 个文件）；检查 11 处（`checks/engine/_checks-ai.ts`×5、`checks/engine/_checks-brawl-offense-90.ts`×3、`checks/engine/_checks-ai-strategy-i.ts`×1 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ### 鬼才（simayi_guicai）

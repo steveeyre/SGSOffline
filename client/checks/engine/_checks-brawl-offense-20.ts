@@ -40,7 +40,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
 
 // ── 断鞅：物理移出弃牌堆并完整暂存 ──
 {
-    const s = prep(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99201)
+    const s = prep(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99201)
     const hz = s.generals[0]
     const slash = card('dy2-phys-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
     s.discard = [slash]
@@ -53,7 +53,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     // 阶段结束使用暂存的【杀】：从武将牌上取走并进入使用结算
     s.generals[4].hand = [card('dy2-p-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)]
     maybeHuangzuDuanyangEnd(s, hz)
-    const targetPend = findPending(s, 'huangzu_duanyang_target') as any
+    const targetPend = findPending(s, 'huangzu_shi_duanyang_target') as any
     check('断鞅：暂存的【杀】可在阶段结束选择目标', !!targetPend, targetPend?.context ?? null)
     const res = handleRespond(s, AI_PLAYER_ID, { targetIndex: 4 } as any)
     check('断鞅：使用暂存【杀】后武将牌上不再保留该牌，且重新进入弃牌堆/结算',
@@ -63,7 +63,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
         { res: res ?? null, held: (hz.duanyangCards ?? []).map(c => c.id), discard: s.discard.map(c => c.id) })
 
     // 放弃使用：武将牌上的【杀】回到弃牌堆
-    const s2 = prep(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99202)
+    const s2 = prep(['huangzu_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 99202)
     const hz2 = s2.generals[0]
     const slash2 = card('dy2-decline-slash', BasicCardName.ATTACK, CardSuit.CLUB, 8)
     hz2.duanyangCards = [slash2]

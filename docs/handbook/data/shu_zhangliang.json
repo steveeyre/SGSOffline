@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6073d08fea0583bd2d49ab250a63f71fa95ed8724a8320986ca08b6f8302b70b",
+  "sourceHash": "2b2c3648057c1badf82ce3bd96a103f3949382e7a87fb4f9993e4fda41106f41",
   "group": {
     "id": "shu_zhangliang",
     "name": "数张梁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b71516ce6b50bde65fa442139a5b391694fb860f9c59404b2ead7bf1ca00a359",
+      "sourceHash": "2257df59d9546b26d0774216df482ee5bae0b0cce23d05576593d4a75a0ea06b",
       "general": {
         "id": "shu_zhangliang",
         "name": "数张梁",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/shu-zhangliang-skills.ts",
                 "count": 1
@@ -193,13 +197,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/shu-zhangliang-skills.ts",
                 "count": 1

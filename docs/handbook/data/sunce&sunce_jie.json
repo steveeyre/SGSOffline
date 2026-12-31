@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f8e22ec48fb455802572eaeb87da8b9550b66e934947935e67c6991693a2caab",
+  "sourceHash": "b7e34244b51deaad8de384ef18b12cb89b081c291b6f391b0cd49fcd0b2c78cc",
   "group": {
     "id": "sunce",
     "name": "孙策 / 界孙策",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "71afecd98fca13d8be568e8654e5c09bc4bce9c5f85582deab8e16a48172945d",
+      "sourceHash": "a6ac576f43d01480bc71b75e1983269d3719717c2984550f8f8ccafc0165f42a",
       "general": {
         "id": "sunce",
         "name": "孙策",
@@ -208,7 +208,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 9,
-        "checkRefs": 37,
+        "checkRefs": 59,
         "implFiles": [
           {
             "file": "src/engine/game-actions/lord-more-skills.ts",
@@ -271,11 +271,23 @@
             "count": 2
           },
           {
+            "file": "checks/engine/_checks-pang-yu-xiahou-shang.ts",
+            "count": 17
+          },
+          {
+            "file": "checks/engine/_checks-sima-hui.ts",
+            "count": 4
+          },
+          {
             "file": "checks/engine/_checks-skills-1.ts",
             "count": 1
           },
           {
             "file": "checks/engine/_checks-skills-1b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-tang-zhou.ts",
             "count": 1
           },
           {
@@ -285,10 +297,6 @@
           {
             "file": "checks/engine/_position-check.ts",
             "count": 2
-          },
-          {
-            "file": "checks/engine/_skill-confirm-policy.ts",
-            "count": 1
           }
         ]
       },

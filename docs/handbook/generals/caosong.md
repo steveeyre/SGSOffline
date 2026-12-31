@@ -3,7 +3,7 @@ schema: 3
 id: caosong
 name: 曹嵩
 status: auto-draft
-sourceHash: 0aaed787ac95fe4e770cfc8b1f0fb08c58686c087b5e37ba24bd3d40b799efad
+sourceHash: 35b5ad6d39c9883e9c1d6a0ccf2ca06f493f02b503ab609abc11aa9313506ebe
 guideCovers: ["定位与运行逻辑","给牌目标·礼赂"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","给牌目标·礼赂"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`0aaed787ac95`
+- 本文件源哈希：`35b5ad6d39c9`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["定位与运行逻辑","给牌目标·礼赂"]
 
 - 曹嵩（caosong） · `caosong_lilu`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：摸牌阶段，你可以改为将手牌摸至体力上限（至多摸至五张），然后交给一名其他角色至少一张手牌。若你给出的牌数大于你上一次以此法给出的牌数，你加1点体力上限并回复1点体力。
-  - 引用：实现 6 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×2、`src/engine/turn-phase-flow.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-brawl-offense-23.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×2、`src/engine/turn-phase-flow.ts`×2 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-brawl-offense-23.ts`×1、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 翊正（caosong_yizheng）

@@ -8,7 +8,7 @@
  *     若输家自己的拼点牌是伤害牌（【杀】/【决斗】/【南蛮入侵】/【万箭齐发】/【火攻】），
  *     可以选「对赢家使用」，否则只能失去 1 点体力；由输家本人二选一。
  *   - 「此流程重复至你赢」：只要张嶷没赢，就自动用同一名对手再拼一次（不再消耗技能次数）。
- *   - 【差异】拼点牌已经进弃牌堆，这里按「虚拟牌」结算，不触发实体牌的使用钩子。
+ *   - 拼点牌已经进弃牌堆：由没赢的角色选择用自己那张拼点牌走 dispatchCardUse 按实体牌结算（保留花色点数与实体牌钩子），或失去 1 点体力；\n *     张嶷赢时对手付代价后结束，张嶷没赢时付代价后与同一对手继续拼点至赢。
  *
  * 矢志（张嶷）——锁定技
  *   - 失去牌后手牌为 0 时：摸 4 张；体力上限 > 1 则减 1 点上限（压当前体力），否则直接结束回合。
@@ -20,17 +20,17 @@
  *
  * 营盈（马伦）
  *   - 出牌阶段主动技：把手牌数调整到手牌上限（多则弃、少则摸），然后视为使用一张【杀】。
+ *   - 响应【杀】/【万箭齐发】需要【闪】时也可发动，调整后视为打出【闪】。
  *   - 「因营盈累计摸牌数 > 弃牌数则只能通过弃牌发动」：累计在 `yingyingDraw` / `yingyingDiscard`。
- *   - 【差异】「视为打出【闪】」没有响应窗口，落地为只调整手牌并写日志，不产生实际【闪】。
  *
  * 踏浪（王濬）——摸牌阶段
  *   - 摸牌阶段入口询问；发动则反复与「手牌比自己多 1 张」的角色交换手牌，直到没有这样的角色，之后不再摸牌。
- *   - 【差异】交换对象由引擎按「符合差值者」代选，不逐次点目标；不发动时补摸 2 张后进入阶段末。
+ *   - 每次交换由玩家在 `SKILL_CHOOSE_TARGET('wangjun_talang_target')` 里选符合差值的角色；不发动时补摸 2 张后进入阶段末。
  *
  * 乘流（王濬）——弃牌阶段
  *   - 弃牌阶段入口询问；发动则与手牌比自己少的角色反复交换，直到手牌不多于上限；
  *     然后对「期间因交换而减少手牌的其他角色」各造成 1 点伤害，随后直接结束回合。
- *   - 【差异】不逐次选交换对象，按「手牌最少者优先」代选。
+ *   - 每次交换由玩家在 `SKILL_CHOOSE_TARGET('wangjun_chengliu_target')` 里选目标（不逐次代选）。
  */
 import { Card, CardSuit, GameState, GeneralInstance, ResponseType, SkillType, TurnPhase } from 'sgsoffline-shared'
 import { addLog, getHandLimit } from '../game-state'
@@ -73,6 +73,7 @@ interface ZhangniDeps {
         isVirtual: boolean,
     ) => void
     loseHp: (state: GameState, general: GeneralInstance, amount: number, source?: GeneralInstance) => void
+    dispatchCardUse: typeof import('./card-play').dispatchCardUse
     dealDamage: (state: GameState, attacker: GeneralInstance, target: GeneralInstance, amount: number, cardId?: string, opts?: Record<string, unknown>) => void
 }
 
@@ -84,6 +85,7 @@ const deps: ZhangniDeps = {
     useVirtualSlash: () => undefined,
     executeVirtualTrick: () => undefined,
     loseHp: () => undefined,
+    dispatchCardUse: () => ({ error: '技能依赖未初始化' }),
     dealDamage: () => undefined,
 }
 
@@ -144,13 +146,14 @@ function usePindianDamageCard(
     card: Card,
     targetIndex: number,
 ): void {
-    if (SLASH_NAMES.includes(card.name)) {
-        deps.useVirtualSlash(state, user, targetIndex, {})
-        addLog(state, `【${getGeneralName(user)}】将拼点牌【${card.name}】当作【杀】对【${getGeneralName(state.generals[targetIndex])}】使用`)
+    // 按实体牌结算：拼点牌已不在手牌/装备区，走 dispatchCardUse 的非手牌入口，保留花色点数与实体牌钩子。
+    const outcome = deps.dispatchCardUse(state, user, card, -1, [state.generals[targetIndex]], { __usedFromNonHand: true })
+    if (outcome && 'error' in outcome) {
+        state.discard.push(card)
+        addLog(state, `【${getGeneralName(user)}】将拼点牌【${card.name}】当作伤害牌使用未成立：${outcome.error}`)
         return
     }
-    deps.executeVirtualTrick(state, user, card.name, card.suit, card.value, [targetIndex], true)
-    addLog(state, `【${getGeneralName(user)}】将拼点牌【${card.name}】对【${getGeneralName(state.generals[targetIndex])}】使用`)
+    addLog(state, `【${getGeneralName(user)}】使用拼点牌【${card.name}】对【${getGeneralName(state.generals[targetIndex])}】使用`)
 }
 
 // ─── 捐往 ─────────────────────────────────────────────
@@ -189,26 +192,35 @@ export function resolveJuanwang(
     initiator: GeneralInstance,
     opponent: GeneralInstance,
     initiatorCard: Card,
-    _opponentCard: Card | undefined,
+    opponentCard: Card | undefined,
     won: boolean,
 ): void {
-    if (won) {
-        addLog(state, `【${getGeneralName(initiator)}】【捐往】拼点赢，流程结束`)
+    // 没赢的角色（点数相同按引擎口径记为发起人没赢、对手赢）使用拼点牌中的伤害牌或失去 1 点体力；
+    // 若张嶷赢了，对手先付代价，随后流程结束；若张嶷没赢，张嶷付代价后与同一对手继续拼点至赢。
+    const loser = won ? opponent : initiator
+    const winner = won ? initiator : opponent
+    const loserCard = won ? opponentCard : initiatorCard
+    if (!loser.alive) {
+        if (!won) addLog(state, `【${getGeneralName(initiator)}】【捐往】已阵亡，流程结束`)
         return
     }
     const options: Array<{ action: string; label: string }> = []
-    if (isDamageCard(initiatorCard)) {
-        options.push({ action: 'juanwang_card', label: `使用拼点牌【${initiatorCard.name}】对【${getGeneralName(opponent)}】使用` })
+    if (loserCard && isDamageCard(loserCard)) {
+        options.push({ action: 'juanwang_card', label: `使用拼点牌【${loserCard.name}】对【${getGeneralName(winner)}】使用` })
     }
     options.push({ action: 'juanwang_hp', label: '失去 1 点体力' })
-    askSkill(state, initiator, `${ZHANGNI_JUANWANG}_pay`, '捐往',
-        '你拼点没赢：使用拼点牌中的伤害牌，或失去 1 点体力（之后继续拼点）', {
-        options,
-        zhangni_juanwang_loserCardId: initiatorCard.id,
-        zhangni_juanwang_winnerIndex: indexOfGeneral(state, opponent),
-        zhangni_juanwang_opponentIndex: indexOfGeneral(state, opponent),
-    })
-    addLog(state, `【${getGeneralName(initiator)}】【捐往】拼点没赢，由输家选择代价`)
+    askSkill(state, loser, `${ZHANGNI_JUANWANG}_pay`, '捐往',
+        won
+            ? '你没赢：使用拼点牌中的伤害牌，或失去 1 点体力'
+            : '你拼点没赢：使用拼点牌中的伤害牌，或失去 1 点体力（之后继续与同一对手拼点）', {
+            options,
+            zhangni_juanwang_loserCardId: loserCard?.id,
+            zhangni_juanwang_winnerIndex: indexOfGeneral(state, winner),
+            zhangni_juanwang_loserIndex: indexOfGeneral(state, loser),
+            // 张嶷没赢时，付完代价由张嶷（当前是输家）向对手继续发起拼点
+            zhangni_juanwang_repeatOpponentIndex: won ? -1 : indexOfGeneral(state, opponent),
+        })
+    addLog(state, `【${getGeneralName(initiator)}】【捐往】拼点${won ? '赢' : '没赢'}，由没赢的【${getGeneralName(loser)}】选择代价`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHANGNI_JUANWANG}_pay`, ((state, general, pending, data) => {
@@ -220,24 +232,23 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHANGNI_JUANWANG}_
         const i = state.discard.findIndex((c) => c.id === cardId)
         const card = i >= 0 ? state.discard.splice(i, 1)[0] : undefined
         const winnerIdx = ctx.zhangni_juanwang_winnerIndex as number
-        if (card && state.generals[winnerIdx]) {
+        const winner = state.generals[winnerIdx]
+        if (card && winner?.alive) {
             usePindianDamageCard(state, general, card, winnerIdx)
+        } else if (card) {
             state.discard.push(card)
         }
     } else {
         deps.loseHp(state, general, 1)
         addLog(state, `【${getGeneralName(general)}】【捐往】失去 1 点体力`)
     }
-    // 输家是张嶷本人：继续与同一对手拼点
-    const myIdx = indexOfGeneral(state, general)
-    if (myIdx === ctx.zhangni_juanwang_opponentIndex) {
-        const target = state.generals[myIdx]
-        if (target && general.alive && target.alive) {
-            deps.pindianStart(state, general, target, ZHANGNI_JUANWANG, '捐往', {})
-        }
+    // 张嶷没赢：付完代价继续与同一名对手拼点
+    const repeatOppIdx = ctx.zhangni_juanwang_repeatOpponentIndex as number | undefined
+    if (repeatOppIdx !== undefined && repeatOppIdx >= 0 && general.alive) {
+        const opp = state.generals[repeatOppIdx]
+        if (opp?.alive) deps.pindianStart(state, general, opp, ZHANGNI_JUANWANG, '捐往', {})
     }
 }) as ResponseHandler)
-
 // ─── 矢志 ─────────────────────────────────────────────
 
 registerCardLostHook((state, owner, cards) => {
@@ -387,6 +398,58 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_YINGYING}_us
     addLog(state, `【${getGeneralName(general)}】【营盈】摸${got}张牌至上限${limit}，视为使用【杀】`)
     askYingyingSlashTarget(state, general)
 }) as ResponseHandler)
+
+/** 营盈【闪】响应：是否可发动（手牌数与累计差值满足条件） */
+export function canYingyingRespondDodge(state: GameState, general: GeneralInstance | undefined): boolean {
+    if (!general?.alive || !hasSkill(general, MALUN_YINGYING)) return false
+    const limit = getHandLimit(general, state.generals)
+    const hand = general.hand.length
+    if (hand === limit) return false
+    if (hand > limit) return true
+    return (general.yingyingDraw ?? 0) <= (general.yingyingDiscard ?? 0)
+}
+
+/**
+ * 营盈【闪】响应：把手牌数调整到上限后视为打出一张【闪】。
+ * 手牌多于上限时需要在 cardIds 里选出要弃置的多余手牌。
+ */
+export function applyYingyingDodge(
+    state: GameState,
+    general: GeneralInstance,
+    cardIds: string[] | undefined,
+): { error: string } | void {
+    if (!general.alive || !hasSkill(general, MALUN_YINGYING)) return { error: '你没有此技能' }
+    const limit = getHandLimit(general, state.generals)
+    const hand = general.hand.length
+    if (hand === limit) return { error: '手牌数已等于手牌上限' }
+    if (hand > limit) {
+        const excess = hand - limit
+        const ids = [...new Set(cardIds ?? [])]
+        if (ids.length !== excess) return { error: `请选择${excess}张手牌弃置` }
+        if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择手牌' }
+        for (const id of ids) {
+            const removed = removeCardFromHandOrEquip(state, general, id)
+            if ('error' in removed) return removed
+            removed.discardTurn = state.turnSerial
+        }
+        general.yingyingDiscard = (general.yingyingDiscard ?? 0) + ids.length
+        addLog(state, `【${getGeneralName(general)}】【营盈】弃置${ids.length}张牌至上限${limit}，视为打出一张【闪】`)
+        return
+    }
+    if ((general.yingyingDraw ?? 0) > (general.yingyingDiscard ?? 0)) {
+        return { error: '因【营盈】累计摸牌多于弃牌，只能通过弃牌发动' }
+    }
+    const got = drawCards(state, general, limit - hand)
+    general.yingyingDraw = (general.yingyingDraw ?? 0) + got
+    addLog(state, `【${getGeneralName(general)}】【营盈】摸${got}张牌至上限${limit}，视为打出一张【闪】`)
+}
+
+/** 营盈【闪】响应时，若手牌超出上限需要弃置的牌数 */
+export function yingyingDodgeDiscardCount(state: GameState, general: GeneralInstance | undefined): number {
+    if (!general?.alive || !hasSkill(general, MALUN_YINGYING)) return 0
+    const limit = getHandLimit(general, state.generals)
+    return Math.max(0, general.hand.length - limit)
+}
 
 function askYingyingSlashTarget(state: GameState, general: GeneralInstance): void {
     const myIdx = indexOfGeneral(state, general)

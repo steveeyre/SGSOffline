@@ -30,6 +30,7 @@ import { runCardGainHooks, runHandIncreaseHooks } from './card-gain-hooks'
 import { handleDodgeResponse, handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate, startAocaiPanel } from './dodge-response'
 import { applyGuanhaiXiewanDodge } from './guanhai-response'
 import { applyFutongDuanjuAoeDodge } from './futong-zhugedan-skills'
+import { applyYingyingDodge } from './zhangni-skills'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { runResponseCardUseHooks } from './response-card-use-hooks'
 import { deferLonghunDiscardPick, resolveLonghunPairCards } from './longhun-utils'
@@ -981,6 +982,11 @@ export function tryAoeVirtualDodge(
     }
     if (action === 'lingshu_dodge') {
         const outcome = applyLingshuResponse(state, targetGeneral, data, BasicCardName.DODGE)
+        if (outcome && 'error' in outcome) return { error: outcome.error }
+        return { handled: true }
+    }
+    if (action === 'yingying_dodge') {
+        const outcome = applyYingyingDodge(state, targetGeneral, data.cardIds)
         if (outcome && 'error' in outcome) return { error: outcome.error }
         return { handled: true }
     }

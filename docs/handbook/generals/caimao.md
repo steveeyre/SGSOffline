@@ -3,7 +3,7 @@ schema: 3
 id: caimao
 name: 蔡瑁
 status: auto-draft
-sourceHash: 1c4d6840a7bc5b2e36550a8fb8d68977b8d0a5b082b83a2838de622b4ae7c6f7
+sourceHash: be2e0cf18195334c1f6d3174c205bc073f27493495633658d191673345e229b2
 guideCovers: ["发动时机·佐练","卖血安全线·精舟"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·佐练","卖血安全线·精舟"]
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`1c4d6840a7bc`
+- 本文件源哈希：`be2e0cf18195`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["发动时机·佐练","卖血安全线·精舟"]
 
 - 蔡瑁（caimao） · `caimao_jingzhou`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害时，你可以选择至多体力值数名角色，若这些角色已横置，则其重置，否则其横置。
-  - 引用：实现 3 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/respond.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-10.ts`×2、`checks/engine/_checks-otherwise.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-87.ts`×4、`checks/engine/_checks-spec-optional-10.ts`×2、`checks/engine/_checks-otherwise.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

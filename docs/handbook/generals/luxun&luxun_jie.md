@@ -3,7 +3,7 @@ schema: 3
 id: luxun
 name: 陆逊 / 界陆逊
 status: auto-draft
-sourceHash: 516cd0568809830555896d4563b10260006957f2bb4c12d1fb5461aced1dc32b
+sourceHash: 4775084da5d41f861f09283e3a69f1b37cc9e769342012435922a6876176edf0
 guideCovers: ["补牌分配·连营"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·连营"]
 - 审校优先级：7（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`516cd0568809`
+- 本文件源哈希：`4775084da5d4`
 - 同族其他技能组（技能组不同，不合并）：[谋陆逊（luxun_mou）](../generals/luxun_mou.md)、[闪陆逊（luxun_shan）](../generals/luxun_shan.md)、[SP陆逊（luxun_sp）](../generals/luxun_sp.md)
 
 ### 成员一览
@@ -49,10 +49,10 @@ guideCovers: ["补牌分配·连营"]
 
 - 界陆逊（luxun_jie） · `luxun_jie_lianying`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当你失去最后的手牌后，你可以令至多X名角色各摸一张牌（X为你此次失去的手牌数）。
-  - 引用：实现 13 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/base.ts`×2、`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×2 等 8 个文件）；AI 3 处（`src/engine/local-ai.ts`×2、`src/engine/ai-synergy.ts`×1）；检查 11 处（`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×3、`checks/engine/_variant-text-data.ts`×2、`checks/engine/ai-wiring-baseline.ts`×2 等 7 个文件）；登记：否
+  - 引用：实现 16 处（`src/engine/general-meta.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×2 等 9 个文件）；AI 4 处（`src/engine/local-ai.ts`×2、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-synergy.ts`×1）；检查 16 处（`checks/engine/_checks-brawl-offense-78.ts`×5、`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×3、`checks/engine/_variant-text-data.ts`×2 等 8 个文件）；登记：否
 - 陆逊（luxun） · `luxun_lianying`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以将手牌数调整至1，视为使用【火攻】或【无懈可击】。
-  - 引用：实现 5 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×3、`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 8 处（`src/engine/general-meta.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts`×2 等 4 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-brawl-offense-78.ts`×5、`checks/engine/_checks-yanjun-luxun-zhouyu.ts`×3、`checks/engine/ai-wiring-baseline.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 谦逊（luxun_qianxun）

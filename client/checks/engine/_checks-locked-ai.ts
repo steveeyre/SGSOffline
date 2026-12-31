@@ -413,8 +413,113 @@ const drawTwo = (id: string) => card(id, TrickCardName.DRAW_TWO, CardSuit.HEART,
         high === 'loseHp' && low === 'loseSkill', { high, low })
 }
 
-finishChecks('锁定技行动选择 AI 检查')
+{
+  // 克己（界吕蒙）：手牌溢出且未出杀时，出【杀】选项应被降分以保留克己
+  const s = actionState('lvmeng_jie', [atk('kj-slash'), card('kj-d1', BasicCardName.DODGE, CardSuit.HEART, 2), card('kj-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 3), card('kj-d3', BasicCardName.DODGE, CardSuit.CLUB, 4), card('kj-d4', BasicCardName.DODGE, CardSuit.SPADE, 5), card('kj-d5', BasicCardName.DODGE, CardSuit.HEART, 6)], 88192)
+  const g = s.generals[2]
+  const opts: any[] = [
+    { key: 'card:kj-slash', score: 50, act: { kind: 'card', cardId: 'kj-slash', targetIndices: [3] } },
+    { key: 'pass', score: 10 },
+  ]
+  s.generals[3].hp = 4
+  applyLockedSkillPlayAdjustments(s, g, opts)
+  check('锁定技 AI：克己手牌溢出时降低主动出【杀】的优先级', opts[0].score < 50, opts[0].score)
+}{
+  // 麹义：手牌唯一最多时【杀】享受骄恣加伤，且不应上 +1 马把身边敌人挤出伏骑距离 1
+  const s = actionState('quyi', [
+    card('qy-horse', EquipmentCardName.PLUS_HORSE, CardSuit.CLUB, 5, CardCategory.EQUIPMENT),
+    atk('qy-slash'), card('qy-d1', BasicCardName.DODGE, CardSuit.HEART, 2),
+  ], 88193)
+  const g = s.generals[2]
+  g.hand.push(card('qy-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 3), card('qy-d3', BasicCardName.DODGE, CardSuit.SPADE, 4))
+  s.generals[3].hand = [card('qy-e1', BasicCardName.DODGE, CardSuit.HEART, 5)]
+  s.generals[4].hand = []
+  s.generals[5].hand = []
+  const opts: any[] = [
+    { key: 'card:qy-horse', score: 50, act: { kind: 'card', cardId: 'qy-horse' } },
+    { key: 'card:qy-slash', score: 50, act: { kind: 'card', cardId: 'qy-slash', targetIndices: [3] } },
+  ]
+  applyLockedSkillPlayAdjustments(s, g, opts)
+  check('锁定技 AI：麹义伏骑在场时降低装备 +1 马（保住距离 1 封锁）', opts[0].score < 50, opts[0].score)
+  check('锁定技 AI：麹义手牌唯一最多时优先对距离 1 敌人出【杀】吃骄恣加伤', opts[1].score > 50, opts[1].score)
+}{
+  // 神庞统【凤燎】：阳状态优先对队友用单目标牌补牌，阴状态优先对敌人（横置更佳）打火伤
+  const s = actionState('pangtong_shen', [atk('fl-slash')], 88194)
+  const g = s.generals[2]
+  g.pangtongShenFengliaoYang = true
+  const optsYang: any[] = [
+    { key: 'ally', score: 50, act: { kind: 'card', cardId: 'fl-slash', targetIndices: [0] } },
+    { key: 'enemy', score: 50, act: { kind: 'card', cardId: 'fl-slash', targetIndices: [3] } },
+  ]
+  applyLockedSkillPlayAdjustments(s, g, optsYang)
+  check('锁定技 AI：神庞统凤燎阳状态优先指向队友补牌', optsYang[0].score > 50 && optsYang[1].score < 50, optsYang.map(o => o.score))
 
+  g.pangtongShenFengliaoYang = false
+  s.generals[3].chained = true
+  const optsYin: any[] = [
+    { key: 'ally', score: 50, act: { kind: 'card', cardId: 'fl-slash', targetIndices: [0] } },
+    { key: 'enemy', score: 50, act: { kind: 'card', cardId: 'fl-slash', targetIndices: [3] } },
+  ]
+  applyLockedSkillPlayAdjustments(s, g, optsYin)
+  check('锁定技 AI：神庞统凤燎阴状态优先火攻横置敌人并避免烧队友', optsYin[1].score > 50 && optsYin[0].score < 50, optsYin.map(o => o.score))
+}{
+  // 王皑【勤励】：自己回合优先用掉非勤励牌清空手牌，保留勤励牌等回合结束爆发
+  const s = actionState('wangai', [atk('wa-q1'), card('wa-n1', BasicCardName.DODGE, CardSuit.HEART, 2)], 88195)
+  const g = s.generals[2]
+  g.qinliCardIds = ['wa-q1']
+  const opts: any[] = [
+    { key: 'card:wa-n1', score: 50, act: { kind: 'card', cardId: 'wa-n1' } },
+    { key: 'card:wa-q1', score: 50, act: { kind: 'card', cardId: 'wa-q1', targetIndices: [3] } },
+  ]
+  applyLockedSkillPlayAdjustments(s, g, opts)
+  check('锁定技 AI：王皑勤励优先用掉非勤励牌清空手牌', opts[0].score > 50, opts[0].score)
+  check('锁定技 AI：王皑勤励非斩杀时保留勤励牌蓄爆', opts[1].score < 50, opts[1].score)
+}{
+  // 星董卓【雄进】：自己发动后本回合会弃光非基本牌，出牌阶段应优先用掉非基本牌、保留基本牌
+  const s = actionState('dongzhuo_xing', [
+    card('xj-n', TrickCardName.DISMANTLE, CardSuit.SPADE, 4, CardCategory.TRICK),
+    card('xj-b', BasicCardName.DODGE, CardSuit.HEART, 2),
+  ], 88196)
+  const g = s.generals[2]
+  g.xiongjinDiscardKind = 'nonbasic'
+  g.xiongjinDiscardTurn = s.turnSerial
+  const opts: any[] = [
+    { key: 'card:xj-n', score: 50, act: { kind: 'card', cardId: 'xj-n', targetIndices: [3] } },
+    { key: 'card:xj-b', score: 50, act: { kind: 'card', cardId: 'xj-b' } },
+  ]
+  applyLockedSkillPlayAdjustments(s, g, opts)
+  check('锁定技 AI：星董卓雄进后优先用掉将被弃置的非基本牌', opts[0].score > 50, opts[0].score)
+  check('锁定技 AI：星董卓雄进后保留基本牌作回合外防御', opts[1].score < 50, opts[1].score)
+}finishChecks('锁定技行动选择 AI 检查')
 
+// ── 枣祗【积粟】：锁定技但出牌顺序/选牌影响触发与摸牌数 ──
+{
+    const s = actionState('zaozhi', [card('js-low', BasicCardName.DODGE, CardSuit.HEART, 1), card('js-high', BasicCardName.ATTACK, CardSuit.SPADE, 10)], 88190, (st) => {
+        const g = st.generals[2]
+        g.generalPile = [card('js-p1', BasicCardName.DODGE, CardSuit.HEART, 9), card('js-p2', BasicCardName.DODGE, CardSuit.CLUB, 8)] as never
+    })
+    const g = s.generals[2]
+    const opts: any[] = [
+        { key: 'dodge', score: 50, act: { kind: 'card', cardId: 'js-low' }, value: { immediate: 50, strategic: 0 } },
+        { key: 'slash', score: 50, act: { kind: 'card', cardId: 'js-high' }, value: { immediate: 50, strategic: 0 } },
+    ]
+    applyLockedSkillPlayAdjustments(s, g, opts)
+    check('锁定技AI：枣祗【积粟】能触发并摸牌的牌排在不能触发的高点数牌前',
+        opts[0].score > opts[1].score && opts[1].score < 50,
+        opts.map(o => ({ key: o.key, score: o.score })))
+}
 
-
+// ── 祖逖【积谷】：不出杀可跳过弃牌并攒出杀次数，手牌溢出时优先保留积谷 ──
+{
+    const s = actionState('zuti', [
+        atk('jg-slash'), card('jg-1', BasicCardName.DODGE, CardSuit.HEART, 2), card('jg-2', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+        card('jg-3', BasicCardName.DODGE, CardSuit.CLUB, 4), card('jg-4', BasicCardName.PEACH, CardSuit.HEART, 5), card('jg-5', BasicCardName.PEACH, CardSuit.DIAMOND, 6),
+    ], 88191)
+    const g = s.generals[2]
+    const opts: any[] = [
+        { key: 'slash', score: 50, act: { kind: 'card', cardId: 'jg-slash', targetIndices: [3] }, value: { immediate: 50, strategic: 0 } },
+    ]
+    applyLockedSkillPlayAdjustments(s, g, opts)
+    check('锁定技AI：祖逖【积谷】手牌明显溢出且不能斩杀时，出杀降分保留跳过弃牌的收益',
+        opts[0].score < 50, opts.map(o => ({ key: o.key, score: o.score })))
+}

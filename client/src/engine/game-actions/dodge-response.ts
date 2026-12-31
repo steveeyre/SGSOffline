@@ -29,6 +29,7 @@ import { huangzhongXingShidiBlocksResponse } from './xing-dongyun-huangzhong-zha
 import { tryYangzhiWanyiDodge } from './liuling-yuanhuan-fuqian-yangzhi-skills'
 import { consumeYingyingRecastCard, yingyingRecastCardUsable } from './wangbi-skills'
 import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
+import { applyYingyingDodge } from './zhangni-skills'
 
 /** 闪响应用到的 index.ts 私有函数 */
 export interface DodgeResponseDeps {
@@ -281,6 +282,19 @@ export function handleDodgeResponse(
     // ── 动虚（族陈泰）：执行阳/阴效果，然后视为使用一张【闪】
     if (action === 'dongxu_dodge') {
         const outcome = deps.applyDongxuDodge(state, targetGeneral, data)
+        if (outcome) return outcome
+        ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.attackCard?.id ?? ctx.attackCardId ?? ''
+        if (ctx.dodgesReceived >= ctx.requiredDodges) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】成功防御【杀】`)
+            handleDodgeSucceeded(state, targetGeneral, ctx)
+        }
+        return
+    }
+
+    // ── 营盈（马伦）：把手牌数调整为手牌上限，视为打出一张【闪】
+    if (action === 'yingying_dodge') {
+        const outcome = applyYingyingDodge(state, targetGeneral, data.cardIds)
         if (outcome) return outcome
         ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
         targetGeneral.wushuangRespondedKey = ctx.attackCard?.id ?? ctx.attackCardId ?? ''

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b2c86be19df0353be109af67c6623771b054647ca06659b1376a75697a3077dc",
+  "sourceHash": "3619c275eb89714798c688bd9f1d0e4f5585998a4c13937ef76f0ffd48d780b6",
   "group": {
     "id": "pangtong_sp",
     "name": "SP庞统",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "362e3a28f210f966bd751f9fd21d0f8f0ba655254ae8ecd1c87d0a815615372f",
+      "sourceHash": "599c8167fa70adfd1ac775a9308ee431581bbd575560ed6f75d142086bdb72a3",
       "general": {
         "id": "pangtong_sp",
         "name": "SP庞统",
@@ -47,9 +47,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 7,
             "checkRefs": 7,
             "registered": false,
@@ -60,7 +60,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/skill-use.ts",
@@ -281,9 +281,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 7,
             "checkRefs": 7,
             "registered": false,
@@ -294,7 +294,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/skill-use.ts",

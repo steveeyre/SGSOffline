@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3fa0a6e502fe6fb11b6acad15cfbd8e440ff7f4e0fab7f2678dcfb47ca8e8333",
+  "sourceHash": "fa25da6b82197c4db819b52d92661de940314455ab676bb569d9e0a7bdc01b1f",
   "group": {
     "id": "zhangyu",
     "name": "张裕",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2093aba0836704cfcc5be84d311cc21258ae085fa48c8340adb45164c1219677",
+      "sourceHash": "0e62b9b451594423b2b024dfc908eedadf0a426ade4a0f86186d428f4340dde7",
       "general": {
         "id": "zhangyu",
         "name": "张裕",
@@ -45,9 +45,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 4,
             "checkRefs": 8,
             "registered": true,
@@ -58,7 +58,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/skill-max-uses.ts",
@@ -354,9 +354,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 4,
             "checkRefs": 8,
             "registered": true,
@@ -367,7 +367,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/skill-max-uses.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6a51fe610f22a6f0664121b41c0a4df8f0fc615c460f44e3df35854d9afd602d",
+  "sourceHash": "88b29924fbadd3a1ca5852e5f07c9fc102795bea1431b7af903b9fe308d6469f",
   "group": {
     "id": "zhanghu",
     "name": "张虎",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "50cbc16911e6ac7c93059963619ac45031912dd1327539544e1b73adca4212b0",
+      "sourceHash": "1997bb6e20cdb792ff6f3466f30d9fb0787c70d4f19b137d89ea8af1ffb9d9bf",
       "general": {
         "id": "zhanghu",
         "name": "张虎",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/lechen-zhanghu-state.ts",
                 "count": 1
@@ -294,13 +298,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/lechen-zhanghu-state.ts",
                 "count": 1

@@ -9,6 +9,7 @@ import { GENERALS, getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL
 import { dealDamage, handleNegateRespond, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, triggerJiangJieDiscard, triggerQingzheng, triggerShuzhiChoose, triggerJiangjiChoose, syncCardState, kingdomOf, performSkillJudge, maybeHongyuan, triggerCongshi, triggerLipanTurnEnd } from '../../src/engine/game-actions'
 import { currentPhaseKey, discardCardsOf, markCentralCard, huanggaiZhaxiangFreeCard } from '../../src/engine/game-actions/base'
 import { maybeHuanggaiJieKurouStart } from '../../src/engine/game-actions/huanggai-skills'
+import { maybeHuatuoJiePuji } from '../../src/engine/game-actions/huatuo-jie-skills'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { finishTurn, chooseActionUnit, handleYieldChoice, runTurnStart, enterDiscardPhaseOrSkip, judgeInterveneSkillName } from '../../src/engine/turn-manager'
 import { runDrawPhase } from '../../src/engine/turn-phase-flow'
@@ -1970,6 +1971,31 @@ console.log('[过论与展骥（SP庞统）]')
             .filter((k: string) => k.includes('tuwei'))
         check('突围：AI 不对「本阶段已拿过」的人再报价', tuweiKeys.length === 0, JSON.stringify(tuweiKeys))
     }
+}
+
+{
+    // 界华佗【普济】：展示所有手牌 ⇒ 写入公开明置，全红时普济主人摸一张
+    const s = build(['huatuo_jie', 'caocao', 'sunquan'], ['zhenji', 'guojia', 'machao'], 4601)
+    s.pendingResponseQueue = []
+    const healer = s.generals[3]
+    const healed = s.generals[0]
+    healer.hand = []
+    healed.hand = [
+        card('pj-r1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('pj-r2', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+    ]
+    s.deck = [card('pj-draw', BasicCardName.ATTACK, CardSuit.SPADE, 9), card('pj-next', BasicCardName.PEACH, CardSuit.HEART, 4)]
+    maybeHuatuoJiePuji(s, healer, healed)
+    const showAsk = findPending(s, 'huatuo_jie_puji_show')
+    check('普济：没有黑色牌时直接询问是否展示手牌', !!showAsk && showAsk.type === ResponseType.SKILL_ACTIVATE_CONFIRM,
+        queue(s))
+    handleRespond(s, healed.playerId, { action: 'show' } as const as any)
+    check('普济：展示所有手牌后这些牌进入公开明置（revealedCardIds）',
+        ['pj-r1', 'pj-r2'].every(id => (healed.revealedCardIds ?? []).includes(id)),
+        JSON.stringify(healed.revealedCardIds ?? []))
+    check('普济：展示的手牌均为红色 ⇒ 界华佗摸一张牌',
+        healer.hand.some(c => c.id === 'pj-draw') && healer.hand.length === 1,
+        healer.hand.map(c => c.id))
 }
 
 finishChecks('检查')

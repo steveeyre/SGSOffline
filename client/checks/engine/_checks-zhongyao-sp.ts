@@ -49,8 +49,8 @@ console.log('[SP钟繇]')
     handleRespond(s, zy.playerId, { cardIds: ['hm-black'] } as any)
     check('活墨：扣置的牌进了牌堆顶', s.deck[0]?.id === 'hm-black', s.deck[0]?.id)
     const useAsk = s.pendingResponseQueue[0]
-    check('活墨：扣完牌弹出使用面板', useAsk?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
-        && ((useAsk?.context as any)?.options ?? []).length === 3,
+    check('活墨：扣完牌弹出使用面板（3 张基本牌 + 7 张黑色实体普通锦囊）', useAsk?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && ((useAsk?.context as any)?.options ?? []).length === 10,
         (useAsk?.context as any)?.options)
     handleRespond(s, zy.playerId, { action: BasicCardName.PEACH } as any)
     check('活墨：本回合记录生效', zy.huomoSpTurn !== undefined, zy.huomoSpTurn)
@@ -81,6 +81,10 @@ console.log('[SP钟繇]')
     const handBefore = victim.hand.length
     handleRespond(s, zy.playerId, { action: 'activate' } as any)
     check('佐定：目标摸了一张牌', victim.hand.length === handBefore + 1, victim.hand.map(c => c.id))
+    const revealAsk = s.pendingResponseQueue[0]
+    check('佐定：摸牌后询问 SP钟繇 是否展示', (revealAsk?.context as any)?.skillId === `${ZUODING_SP}_reveal`,
+        (revealAsk?.context as any)?.skillId)
+    handleRespond(s, zy.playerId, { action: 'reveal' } as any)
     check('佐定：翻出黑色 ⇒ 取消该目标（牌进弃牌堆）',
         s.discard.some(c => c.id === 'zd-slash') && s.pendingResponseQueue.length === 0,
         s.discard.map(c => c.id))
@@ -99,6 +103,7 @@ console.log('[SP钟繇]')
     s.deck = [card('zd-red', BasicCardName.ATTACK, CardSuit.HEART, 5)]
     dispatchCardUse(s, user, duel, 0, [victim])
     handleRespond(s, zy.playerId, { action: 'activate' } as any)
+    handleRespond(s, zy.playerId, { action: 'reveal' } as any)
     const discardAsk = s.pendingResponseQueue[0]
     check('佐定：翻出红色 ⇒ 要求 SP钟繇 弃一张牌',
         discardAsk?.type === ResponseType.SKILL_PICK_CARD
@@ -205,6 +210,119 @@ console.log('[SP钟繇]')
     const dodgeAsk = s.pendingResponseQueue.find(p => (p as any).type === ResponseType.DODGE)
     check('两次放弃后原【杀】继续进入结算（出现闪响应或已掉血）',
         sima.hp < hpBefore || !!dodgeAsk, `${sima.hp}/${hpBefore} dodge=${!!dodgeAsk}`)
+}
+
+{
+    // ── 活墨·普通锦囊：扣黑牌当【无中生有】──
+    const s = build(['zhongyao_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3610)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.discard = []
+    const zy = s.generals[3]
+    zy.hand = [
+        card('hmt-black', BasicCardName.DODGE, CardSuit.CLUB, 7),
+        card('hmt-red', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    s.deck = [
+        card('hmt-top', BasicCardName.ATTACK, CardSuit.CLUB, 5),
+        card('hmt-bottom', BasicCardName.PEACH, CardSuit.DIAMOND, 2),
+    ]
+    handleUseSkill(s, zy.playerId, { skillId: HUMO_SP } as any)
+    handleRespond(s, zy.playerId, { cardIds: ['hmt-black'] } as any)
+    const useAsk = s.pendingResponseQueue[0]
+    const trickOpts = ((useAsk?.context as any)?.options ?? []) as Array<{ action: string }>
+    check('活墨：使用面板含黑色锦囊【无中生有】/【过河拆桥】/【借刀杀人】',
+        ['draw_two', 'dismantle', 'borrow_sword'].every(t => trickOpts.some(o => o.action === t)),
+        trickOpts.map(o => o.action).join(','))
+    const res = handleRespond(s, zy.playerId, { action: 'draw_two' } as any)
+    check('活墨：当【无中生有】视为使用成功', res === undefined, JSON.stringify(res))
+    check('活墨：视为使用的【无中生有】进入结算窗口',
+        (s as any).negateWindow?.trickCardName === 'draw_two',
+        (s as any).negateWindow?.trickCardName)
+    check('活墨：锦囊用完后实体牌回到牌堆顶、不留在弃牌堆',
+        s.deck[0]?.id === 'hmt-black' && !s.discard.some(c => c.id === 'hmt-black'),
+        { top: s.deck[0]?.id, discard: s.discard.map(c => c.id) })
+    check('活墨：当锦囊使用后也从牌堆底摸一张', zy.hand.some(c => c.id === 'hmt-bottom'), zy.hand.map(c => c.id))
+    check('活墨：当锦囊使用后记录本回合已发动', zy.huomoSpTurn !== undefined, zy.huomoSpTurn)
+}
+
+{
+    // ── 活墨·普通锦囊：需选目标的【过河拆桥】走人工选目标窗口 ──
+    const s = build(['zhongyao_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3611)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    const zy = s.generals[3]
+    const foe = s.generals[4]
+    zy.hand = [card('hmd-black', BasicCardName.DODGE, CardSuit.SPADE, 6)]
+    foe.hand = [card('hmd-foe', BasicCardName.PEACH, CardSuit.HEART, 4)]
+    s.deck = [card('hmd-top', BasicCardName.ATTACK, CardSuit.CLUB, 5), card('hmd-bottom', BasicCardName.DODGE, CardSuit.CLUB, 1)]
+    handleUseSkill(s, zy.playerId, { skillId: HUMO_SP } as any)
+    handleRespond(s, zy.playerId, { cardIds: ['hmd-black'] } as any)
+    handleRespond(s, zy.playerId, { action: 'dismantle' } as any)
+    const ask = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_CHOOSE_TARGET)
+    check('活墨：当【过河拆桥】进入人工选目标窗口',
+        !!ask && ((ask.context as any).candidateIndices ?? []).includes(4)
+            && !((ask.context as any).candidateIndices ?? []).includes(3),
+        JSON.stringify(ask?.context?.candidateIndices ?? null))
+}
+
+{
+    // ── 佐定：选择「不展示」⇒ 既不取消也不弃牌，原牌照常结算 ──
+    const s = build(['zhongyao_sp', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 3612)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    const zy = s.generals[3]
+    const user = s.generals[4]
+    const victim = s.generals[5]
+    const slash = card('zd-hide', BasicCardName.ATTACK, CardSuit.SPADE, 10)
+    user.hand = [slash]
+    zy.hand = [card('zy-hide', BasicCardName.DODGE, CardSuit.HEART, 3)]
+    victim.hand = []
+    s.deck = [card('zd-hide-black', BasicCardName.DODGE, CardSuit.CLUB, 2)]
+    dispatchCardUse(s, user, slash, 0, [victim])
+    handleRespond(s, zy.playerId, { action: 'activate' } as any)
+    const revealAsk = s.pendingResponseQueue[0]
+    check('佐定：发动后先问是否展示', (revealAsk?.context as any)?.skillId === `${ZUODING_SP}_reveal`,
+        (revealAsk?.context as any)?.skillId)
+    handleRespond(s, zy.playerId, { action: 'hide' } as any)
+    check('佐定：不展示 ⇒ 不要求弃牌', !s.pendingResponseQueue.some(p => (p.context as any)?.skillId === `${ZUODING_SP}_discard`),
+        s.pendingResponseQueue.map(p => (p.context as any)?.skillId ?? p.type))
+    check('佐定：不展示 ⇒ 目标没被取消，原牌继续结算（出现闪响应或掉血）',
+        s.pendingResponseQueue.some(p => p.type === ResponseType.DODGE || p.targetGeneralIndex === 5) || victim.hp < (victim.maxHp ?? 3),
+        s.pendingResponseQueue.map(p => `${p.type}:${p.targetGeneralIndex}`))
+    check('佐定：不展示 ⇒ 黑桃牌没被佐定取消',
+        !JSON.stringify(s.log ?? []).includes('被【佐定】取消'), JSON.stringify(s.log ?? []).slice(-200))
+}
+
+{
+    // ── 佐定·多目标：逐个目标询问，第一个被取消后继续问第二个 ──
+    const s = build(['zhongyao_sp', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 3613)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    const zy = s.generals[3]
+    const user = s.generals[4]
+    const v1 = s.generals[0]
+    const v2 = s.generals[1]
+    const arrows = card('zd-arrows', 'arrows' as any, CardSuit.SPADE, 1)
+    user.hand = [arrows]
+    s.deck = [card('zd-m-black', BasicCardName.DODGE, CardSuit.CLUB, 2)]
+    dispatchCardUse(s, user, arrows, 0, [v1, v2])
+    const firstAsk = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === ZUODING_SP)
+    check('佐定多目标：第一个目标被询问',
+        !!firstAsk && ((firstAsk.context as any).zhongyao_sp_zuoding_remaining ?? [])[0] === 0,
+        JSON.stringify((firstAsk?.context as any)?.zhongyao_sp_zuoding_remaining ?? null))
+    if (firstAsk) handleRespond(s, zy.playerId, { action: 'activate' } as any)
+    handleRespond(s, zy.playerId, { action: 'reveal' } as any)
+    const secondAsk = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === ZUODING_SP)
+    check('佐定多目标：第一个目标被取消后继续询问第二个目标',
+        !!secondAsk && ((secondAsk.context as any).zhongyao_sp_zuoding_remaining ?? [])[0] === 1,
+        JSON.stringify((secondAsk?.context as any)?.zhongyao_sp_zuoding_remaining ?? null))
+    if (secondAsk) handleRespond(s, zy.playerId, { action: 'decline' } as any)
+    check('佐定多目标：全部目标处理完后不再有佐定询问',
+        !s.pendingResponseQueue.some(p => (p.context as any)?.skillId === ZUODING_SP || (p.context as any)?.skillId === `${ZUODING_SP}_reveal`),
+        s.pendingResponseQueue.map(p => (p.context as any)?.skillId ?? p.type))
 }
 
 finishChecks('SP钟繇检查')

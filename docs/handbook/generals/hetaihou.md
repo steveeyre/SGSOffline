@@ -3,7 +3,7 @@ schema: 3
 id: hetaihou
 name: 何太后
 status: auto-draft
-sourceHash: 96ee5cf950dcf75e86ddbae336567a060c2ca90f3d5ee747ae4317c9c480dc79
+sourceHash: 8f9268fcb25da26472829e3c800e4b452aca34ced43ac7a81fec2a8fe676afce
 guideCovers: ["转化优先级·鸩毒","代价取舍·鸩毒","补牌分配·戚乱"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·鸩毒","代价取舍·鸩毒","补牌分配·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`96ee5cf950dc`
+- 本文件源哈希：`8f9268fcb25d`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["转化优先级·鸩毒","代价取舍·鸩毒","补牌分配·�
 
 - 何太后（hetaihou） · `hetaihou_zhendu`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：一名角色的出牌阶段开始时，你可以弃置一张手牌，依次执行以下所有项：1.令该角色视为使用一张【酒】；2.若该角色不为你，你对其造成1点伤害。
-  - 引用：实现 7 处（`src/engine/game-actions/responses/direct-damage.ts`×3、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/activation-preselect.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zero-assert.ts`×3）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/responses/direct-damage.ts`×3、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/activation-preselect.ts`×1 等 5 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-78.ts`×4、`checks/engine/_checks-zero-assert.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 戚乱（hetaihou_qiluan）

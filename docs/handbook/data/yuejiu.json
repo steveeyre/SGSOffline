@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "42e19d8523e1ae03392b9c454398b3daf0aa725af1a92526aa6cee5d7548dc42",
+  "sourceHash": "777823ae0c0e33b61074dc35292610272e657ef007c959357f9a9415459406ed",
   "group": {
     "id": "yuejiu",
     "name": "乐就",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3262a882d9c60c5c727b33b2aea8fa61e2afc609e50ccab946edf39355e45a15",
+      "sourceHash": "653ae59c090220f002875df23df52168749591fe87bef3cdaf93282b21a3ae7e",
       "general": {
         "id": "yuejiu",
         "name": "乐就",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
@@ -86,6 +90,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-offense-24.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               }
             ]
@@ -222,13 +230,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
@@ -263,6 +275,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-offense-24.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
                 "count": 1
               }
             ]

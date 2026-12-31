@@ -3,7 +3,7 @@ schema: 3
 id: ganning_jie
 name: 界甘宁
 status: auto-draft
-sourceHash: 2eacb35e183d0e9f46fb453e54813a403597e47b476a300c3a5adda549defcaa
+sourceHash: 535391b61345656fc642a0eeba0a18746acd08ddc913ed821dabd4b99ca80f2b
 guideCovers: ["使用时机·奋威","发动时机·奇袭","代价取舍·奇袭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·奋威","发动时机·奇袭","代价取舍·奇�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`2eacb35e183d`
+- 本文件源哈希：`535391b61345`
 - 同族其他技能组（技能组不同，不合并）：[甘宁（ganning）](../generals/ganning.md)、[SP甘宁（ganning_sp）](../generals/ganning_sp.md)、[神甘宁（ganning_shen）](../generals/ganning_shen.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -33,14 +33,14 @@ guideCovers: ["使用时机·奋威","发动时机·奇袭","代价取舍·奇�
 
 - 界甘宁（ganning_jie） · `ganning_jie_qixi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置一名角色区域内的一张牌，然后你可以弃置一张黑色牌并复原此技能。
-  - 引用：实现 1 处（`src/engine/game-actions/ganning-jie-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-zhouyu-jie.ts`×4、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-engine-rules.ts`×1 等 5 个文件）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/ganning-jie-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-zhouyu-jie.ts`×5、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-engine-rules.ts`×1 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### 奋威（ganning_fenwei）
 
 - 界甘宁（ganning_jie） · `ganning_jie_fenwei`（限定技（limited）；使用牌时（on_use_card））
   - 权威描述：限定技，当一张锦囊牌指定多个目标后，你可以令此牌对其中任意个目标无效，此牌结算后，再对其余目标额外结算一次。
-  - 引用：实现 7 处（`src/engine/game-actions/respond-skill-activate.ts`×3、`src/engine/game-actions/card-play-tricks.ts`×2、`src/engine/game-actions/respond-confirm-cases.ts`×2）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-core.ts`×8、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/respond-skill-activate.ts`×3、`src/engine/game-actions/card-play-tricks.ts`×2、`src/engine/game-actions/respond-confirm-cases.ts`×2）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-core.ts`×8、`checks/engine/_checks-niufu.ts`×2、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

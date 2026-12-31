@@ -3,7 +3,7 @@ schema: 3
 id: retain-defense
 title: 留牌与防御
 status: auto-draft
-sourceHash: bd2163be0fd485df2b67a90619450f42423b5f38a87444f1a36a3a2a428a1b30
+sourceHash: b09454ea1540b63d1f32dbc987e8d57fe28a914d7b2c3748de11c27c0d934b40
 ---
 
 # 通用操作逻辑：留牌与防御
@@ -110,7 +110,7 @@ sourceHash: bd2163be0fd485df2b67a90619450f42423b5f38a87444f1a36a3a2a428a1b30
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
-- [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
@@ -190,6 +190,7 @@ sourceHash: bd2163be0fd485df2b67a90619450f42423b5f38a87444f1a36a3a2a428a1b30
 - [SP孙尚香（sunshangxiang_sp）](../generals/sunshangxiang_sp.md)
 - [孙翊（sunyi）](../generals/sunyi.md)
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
+- [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
 - [王皑（wangai）](../generals/wangai.md)

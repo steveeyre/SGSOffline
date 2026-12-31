@@ -3,7 +3,7 @@ schema: 3
 id: luotong_mou
 name: 谋骆统
 status: auto-draft
-sourceHash: 0a4eda21c0cf315a70fb86ce59c952900abc17523f2fb38dc94a6a943081aa47
+sourceHash: 69e05363c00f9ae4ad9508146a4b6ba38b468d731a20dbf82a24682635ceae38
 guideCovers: ["转化优先级·抗明","补牌分配·抗明"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·抗明","补牌分配·抗明"]
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`0a4eda21c0cf`
+- 本文件源哈希：`69e05363c00f`
 - 同族其他技能组（技能组不同，不合并）：[骆统（luotong）](../generals/luotong.md)
 
 - 体力/性别/势力：3 / male / wu
@@ -32,14 +32,14 @@ guideCovers: ["转化优先级·抗明","补牌分配·抗明"]
 
 - 谋骆统（luotong_mou） · `luotong_mou_juce`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你于回合内使用第一张基本牌或普通锦囊牌指定目标时，你可以多选择一名角色为目标。若如此做，该角色于其下个回合内使用第一张基本牌或普通锦囊牌时，额外选择你为目标。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/five-new-generals-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-five-new-generals.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/five-new-generals-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-five-new-generals.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 抗明（luotong_mou_kangming）
 
 - 谋骆统（luotong_mou） · `luotong_mou_kangming`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当一张目标包含你的牌结算结束后，你摸一张牌并选择一项：1.展示一张本回合未以此法展示过的且可对使用者使用的【杀】或普通锦囊牌，视为对使用者使用之；2.摸两张牌，此技能失效直到你的回合开始或结束。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/five-new-generals-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-five-new-generals.ts`×3）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/five-new-generals-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-five-new-generals.ts`×3）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

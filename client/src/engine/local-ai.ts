@@ -766,7 +766,9 @@ export const SKILL_SCORE: Record<string, number> = {
     zhugeguo_zu_fuyao: 14,
     weiguan_zhongyun: 12, weiguan_shenpin: 12,
     zhugejin_mou_houde: 12, zhugejin_mou_taozhou: 12, zhugejin_mou_ziqing: 12,
-    huangzu_chizhang: 12, huangzu_duanyang: 12,
+    huangzu_shi_chizhang: 12, huangzu_shi_duanyang: 12,
+    tangzhou_xieji: 12,
+    huangzu_jinggong: 12, huangzu_xiaojun: 12,
     lvdai_qinguo: 12, gongsunzan_sp_qiaomeng: 12, zhugeshan_chizhen: 12, zhugeshan_sidi: 10, zhugeshan_junsheng: 10,
     zaozhi_jisu: 12, xufuren_zhiro: 12, xufuren_donggang: 12, majun_qiaosi: 12, huoyi_jifeng: 12, huojun_jieyu: 12, huojun_sigong: 12,
     liaohua_dangxian: 12, liaohua_fuxi: 12,
@@ -1159,6 +1161,11 @@ export const SKILL_SCORE: Record<string, number> = {
     yangzhi_huaishuang: 12, yangzhi_wanyi: 14,
     wanniangongzhu_zhenge: 14, wanniangongzhu_xinghan: 14,
     jiangwei_shen_tianren: 16, jiangwei_shen_jiufa: 16, jiangwei_shen_pingxiang: 18,
+    niufu_xiaoxi: 16, niufu_xiong_rao: 18,
+    sunluban_sp_dangfa: 14, sunluban_sp_changxiu: 10,
+    sima_hui_jiancai: 14, sima_hui_yinshi: 14, wolong_huoji: 12, pangtong_lianhuan: 12,
+    pangyu_fujian: 15, pangyu_ganyi: 14,
+    xiahoushang_wenfeng: 15,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */

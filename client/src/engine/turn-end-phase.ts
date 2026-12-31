@@ -34,6 +34,7 @@ import { maybeJinmingZhaobingXiangxuEndPhase } from './game-actions/laiyinger-sk
 import { maybeJiangweiSpEndPhase } from './game-actions/jiangwei-sp-skills'
 import { takeCardFromArea } from './game-actions/skill-primitives'
 import { maybeQiaoshiEndPhase } from './game-actions/caoying-skills'
+import { resolveSkillX } from './game-actions/skill-x'
 import {
     maybeFuqianJueyongEndPhase, maybeLiulingXiaoyeEndPhase, maybeYangzhiHuaishuangEndPhase,
 } from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
@@ -124,7 +125,7 @@ import { maybeMuruiDeathTurnEnd } from './game-actions/zhangyi-skills'
 import { maybeFenyueTurnEnd } from './game-actions/huangfusong-skills'
 import { maybeXiahuiTurnEnd } from './game-actions/dongbai-skills'
 import { maybeManyiEnd } from './game-actions/gaoding-skills'
-import { maybeQinshenDiscardEnd, maybeWeidangEnd } from './game-actions/sunziliufang-skills'
+import { maybeWeidangEnd } from './game-actions/sunziliufang-skills'
 import { clearDouzhenTurn } from './game-actions/liyixiejing-skills'
 import { maybeXiaanDebtEnd, maybeXiaanEnd } from './game-actions/yangyi-skills'
 import { maybeXianguoEnd } from './game-actions/huangzhong-shan-skills'
@@ -201,8 +202,6 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeXiahuiTurnEnd(state)
     // 蛮异（高定）：结束阶段三选一（含背水）
     maybeManyiEnd(state, general)
-    // 勤慎（孙资刘放）：弃牌阶段结束时按缺失花色摸牌
-    maybeQinshenDiscardEnd(state, general)
     // 斗阵（李异谢旌）：回合结束清掉「自己的回合内」标记
     clearDouzhenTurn(general)
     // 狷狭（杨仪）：结束阶段可视为依次使用至多三张单目标普通锦囊
@@ -403,8 +402,9 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
 
     // 诫训（薛综）：结束阶段可选发动，目标由薛综指定（摸♦数张，再弃此前发动次数张）
     if (hasSkillById(general, 'xuezong_jiexun') && general.alive && aliveOthers.length > 0) {
+        // 「场上♦牌数」只数装备区和判定区的♦牌，手牌不计入场上的牌
         const diamondCount = state.generals.reduce((sum, g) => {
-            const cards = [...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c), ...g.judgeZone]
+            const cards = [...Object.values(g.equip).filter((c): c is Card => !!c), ...g.judgeZone]
             return sum + cards.filter((c) => c.suit === CardSuit.DIAMOND).length
         }, 0)
         if (diamondCount > 0) {
@@ -417,6 +417,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                     endPhaseSkill: true,
                     targetSelectOnActivate: true,
                     maxTargets: 1,
+                    xuezong_jiexun_diamondCount: diamondCount,
+                    xuezong_jiexun_uses: general.jiexunUses ?? 0,
                 },
             })
             addLog(state, `【${name}】可发动【诫训】`)
@@ -736,7 +738,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
 
     // 秘计（王异）：已受伤时可摸X张，然后将等量手牌交给其他角色
     if (hasSkillById(general, 'wangyi_miji') && general.hp < general.maxHp) {
-        const x = general.maxHp - general.hp
+        const x = resolveSkillX(state, general, 'wangyi_miji', 'x', general.maxHp - general.hp)
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(general),
@@ -755,7 +757,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         if (!wy.mijiExtraThisTurn) continue
         if (!hasSkillById(wy, 'wangyi_miji')) continue
         wy.mijiExtraThisTurn = false
-        const mijiX = Math.max(0, wy.maxHp - wy.hp)
+        const mijiX = resolveSkillX(state, wy, 'wangyi_miji', 'x', Math.max(0, wy.maxHp - wy.hp))
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(wy),

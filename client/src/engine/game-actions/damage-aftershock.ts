@@ -48,6 +48,8 @@ export interface DamageAftershockCtx {
     fromSlash?: boolean
     /** 伤害是否来自【决斗】（势斩造的虚拟【决斗】没有实体卡 id） */
     fromDuel?: boolean
+    /** 仅 `afterDamageBothTail` 锚点提供：本次伤害是否为铁索传导伤害 */
+    chainTransmit?: boolean
     /** 仅 `afterDamageSettled` 锚点提供：本次伤害打空护甲时被抵消的点数 */
     armorBroken?: number
     /**

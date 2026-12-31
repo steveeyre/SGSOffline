@@ -3,7 +3,7 @@ schema: 3
 id: wanglun_zu
 name: 族王沦
 status: auto-draft
-sourceHash: 1b35747f3f96d5fe2aba436c05e3df9adc197c51d57958820a79ccc44ca9cd8d
+sourceHash: 4d8340aa68d95d5b542c4b00a885b992d4e3a770409282abeb2b13360e0e3c34
 guideCovers: ["运行逻辑·中流","转化优先级·求心","发动时机·求心","发动时机·简远","转化优先级·中流"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["运行逻辑·中流","转化优先级·求心","发动时机·�
 - 审校优先级：26（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`1b35747f3f96`
+- 本文件源哈希：`4d8340aa68d9`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["运行逻辑·中流","转化优先级·求心","发动时机·�
 
 - 族王沦（wanglun_zu） · `wanglun_zu_qiuxin`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色选择一项。若如此做，当你对其使用的下一张〔1.【杀】；2.普通锦囊牌〕结算结束后，你视为对其使用一张〔1.任意一种普通锦囊牌；2.【杀】〕。
-  - 引用：实现 5 处（`src/engine/game-actions/wanglun-zu-skills.ts`×4、`src/engine/activation-preselect.ts`×1）；AI 5 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-3.ts`×1、`checks/engine/_legal-check.ts`×1）；登记：是
+  - 引用：实现 6 处（`src/engine/game-actions/wanglun-zu-skills.ts`×4、`src/engine/activation-preselect.ts`×2）；AI 5 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-3.ts`×1、`checks/engine/_legal-check.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 简远（wanglun_zu_jianyuan）

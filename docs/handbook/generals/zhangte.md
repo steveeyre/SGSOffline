@@ -3,7 +3,7 @@ schema: 3
 id: zhangte
 name: 张特
 status: auto-draft
-sourceHash: 4e2a4f1c96825f17d65a73465a00d3c700301d49084fdc83e3347accb48a9148
+sourceHash: 5b140ad3e7f5cad76b03fe88c2931856d3694fa29eeb1bcfa6f88616353c1480
 ---
 
 # 张特（zhangte）
@@ -16,7 +16,7 @@ sourceHash: 4e2a4f1c96825f17d65a73465a00d3c700301d49084fdc83e3347accb48a9148
 - 审校优先级：12（长文本技能：缮垣）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`4e2a4f1c9682`
+- 本文件源哈希：`5b140ad3e7f5`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -37,21 +37,21 @@ sourceHash: 4e2a4f1c96825f17d65a73465a00d3c700301d49084fdc83e3347accb48a9148
 
 - 张特（zhangte） · `zhangte_kuangcheng`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到其他角色对你造成的伤害时，你可以令其观看你若干张手牌并令其选择一项：1.获得这些牌中的一张，防止此伤害，然后本阶段你不能再对其发动此技能；2.交给你一张与这些牌类别均不同的牌。
-  - 引用：实现 1 处（`src/engine/game-actions/zhangte-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhangte-pangtong-mou-20261226.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhangte-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-78.ts`×5、`checks/engine/_checks-zhangte-pangtong-mou-20261226.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 量资（zhangte_liangzi）
 
 - 张特（zhangte） · `zhangte_liangzi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置一张手牌，随机获得此牌类别外的牌各一张。
-  - 引用：实现 1 处（`src/engine/game-actions/zhangte-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-zhangte-pangtong-mou-20261226.ts`×3、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zhangte-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-zhangte-pangtong-mou-20261226.ts`×3、`checks/engine/ai-wiring-baseline.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 缮垣（zhangte_shanyuan）
 
 - 张特（zhangte） · `zhangte_shanyuan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：若你手中：锦囊牌最多，你使用非伤害牌指定唯一目标后，可对其造成1点伤害；装备牌最多，你使用基本或普通锦囊牌可以指定攻击范围内所有角色为目标；基本牌最多，你可以将两张手牌当【顺手牵羊】使用（不能使用本回合此前发动本技能时已用过的花色）。
-  - 引用：实现 2 处（`src/engine/game-actions/zhangte-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zhangte-pangtong-mou-20261226.ts`×4）；登记：否
+  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zhangte-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 7 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1 等 4 个文件）；检查 8 处（`checks/engine/_checks-brawl-offense-78.ts`×4、`checks/engine/_checks-zhangte-pangtong-mou-20261226.ts`×4）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

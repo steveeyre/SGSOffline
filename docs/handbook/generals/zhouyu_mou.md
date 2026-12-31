@@ -3,7 +3,7 @@ schema: 3
 id: zhouyu_mou
 name: 谋周瑜
 status: auto-draft
-sourceHash: a461a68e3c4941f7914ace5940f0399c376dd2da4a944c84f81e337c5a881ec6
+sourceHash: 4e072bfea90a56ebef2a36a4606071b5e79d17b092deadf2527bccabc6a95c30
 guideCovers: ["发动时机·醉锋","代价取舍·醉锋","补牌分配·顾曲"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·醉锋","代价取舍·醉锋","补牌分配·顾�
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`a461a68e3c49`
+- 本文件源哈希：`4e072bfea90a`
 - 同族其他技能组（技能组不同，不合并）：[周瑜 / 界周瑜（zhouyu）](../generals/zhouyu&zhouyu_jie.md)、[闪周瑜（zhouyu_shan）](../generals/zhouyu_shan.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -32,7 +32,7 @@ guideCovers: ["发动时机·醉锋","代价取舍·醉锋","补牌分配·顾�
 
 - 谋周瑜（zhouyu_mou） · `zhouyu_mou_zuifeng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限X次（X为你的体力上限），你可以弃置一个花色的唯一手牌并选择一名角色，你观看其手牌并展示其中一张。若弃置牌与展示牌花色相同，你对其造成1点火焰伤害。其可以将此牌当【酒】对你使用。
-  - 引用：实现 2 处（`src/engine/game-actions/zhugeliang-sp-skills.ts`×1、`src/engine/skill-state.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zhugeliang-sp.ts`×4）；登记：否
+  - 引用：实现 4 处（`src/engine/skill-state.ts`×2、`src/engine/game-actions/skill-x-builtins.ts`×1、`src/engine/game-actions/zhugeliang-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×5、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zhugeliang-sp.ts`×4）；登记：否
 - 文本一致性：一致
 
 ### 顾曲（zhouyu_mou_guqu）

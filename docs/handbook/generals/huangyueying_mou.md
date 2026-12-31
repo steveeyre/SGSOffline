@@ -3,7 +3,7 @@ schema: 3
 id: huangyueying_mou
 name: 谋黄月英
 status: auto-draft
-sourceHash: 798f3b561cb2610dba7d2d6053870d2ecdf49755131dd9559d3df017ad958da9
+sourceHash: 050190069d03451973eb9ac032c4545675da227de60a35c0464e3989f5f6cc64
 guideCovers: ["卖血安全线·理贤"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·理贤"]
 - 审校优先级：11（变体（谋）；长文本技能：并才）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`798f3b561cb2`
+- 本文件源哈希：`050190069d03`
 - 同族其他技能组（技能组不同，不合并）：[黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 
 - 体力/性别/势力：3 / female / shu
@@ -39,7 +39,7 @@ guideCovers: ["卖血安全线·理贤"]
 
 - 谋黄月英（huangyueying_mou） · `huangyueying_mou_bingcai`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当每回合的第一张基本牌被使用时，你可以重铸一张牌。若这两张牌均为伤害牌或非伤害牌，你令第一张基本牌对目标角色再结算一次。若你以此法重铸了锦囊牌，你为“理贤”添加一种牌名：【顺手牵羊】；【过河拆桥】；【铁索连环】。若以上牌名均已添加，你可以于准备阶段发动“理贤”。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/huangyueying-mou-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`×4、`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/huangyueying-mou-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`×4、`checks/engine/_checks-brawl-offense-78.ts`×1、`checks/engine/_checks-preselect-five.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

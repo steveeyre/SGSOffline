@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8d18d1065b2380476301d663f9dd1be3c5cf4fc14c94890079f94c0722538e15",
+  "sourceHash": "19d552c7868babfdd1c0f7775dd2779006df9021d41d4d503e1bba5fb2e85e92",
   "group": {
     "id": "chentai",
     "name": "陈泰",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "03e09ce2cb7c467dbe2ded7e66f69334b73a0813db39ff66cf2635dfe0b7d70d",
+      "sourceHash": "a916f5d71cc655f1fc6a3694f2cd3b890e30c450482d35e4f61b26489405a5c6",
       "general": {
         "id": "chentai",
         "name": "陈泰",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/chentai-skills.ts",
                 "count": 1
@@ -277,13 +281,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/chentai-skills.ts",
                 "count": 1

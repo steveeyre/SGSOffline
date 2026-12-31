@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b46e9ae7b7cf586a1540e81c8b80152cf0f69235c5b1084da61b563935755c7d",
+  "sourceHash": "33423ddc487c429515e1a93b431c14a7ef07de98576e36a43cf9edf41a7ff648",
   "group": {
     "id": "xujing_sp",
     "name": "SP许靖",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4649d5d84ad3069768772d0ff583d0bf575b0c29f67b72a68dc0bdd21206bdbb",
+      "sourceHash": "d0634f75ffe9436709f392147e65230660afd5cb0d20ebd0aa4b7c7202a0c509",
       "general": {
         "id": "xujing_sp",
         "name": "SP许靖",
@@ -81,16 +81,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 5,
             "aiRefs": 2,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/xujing-sp-skills.ts",
-                "count": 3
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -266,16 +270,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 5,
             "aiRefs": 2,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/xujing-sp-skills.ts",
-                "count": 3
+                "count": 4
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
               }
             ],
             "aiFiles": [

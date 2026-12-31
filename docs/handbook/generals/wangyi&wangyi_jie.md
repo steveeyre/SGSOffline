@@ -3,7 +3,7 @@ schema: 3
 id: wangyi
 name: 王异 / 界王异
 status: auto-draft
-sourceHash: 3f271135d2aeb24cf96a1199d0caede21a3ca9bd83bf50760a6caeac45f00790
+sourceHash: cf4ae8b316785abcd398cee982f12041a204e61257081590bf98448b1c42cb47
 guideCovers: ["形态差异","卖血安全线·贞烈","代价取舍·贞烈","给牌目标·秘计"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·贞烈","代价取舍·贞烈","�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`3f271135d2ae`
+- 本文件源哈希：`cf4ae8b31678`
 
 ### 成员一览
 
@@ -52,10 +52,10 @@ guideCovers: ["形态差异","卖血安全线·贞烈","代价取舍·贞烈","�
 
 - 界王异（wangyi_jie） · `wangyi_jie_miji`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以摸X张牌（X为你已损失的体力值），然后可以将至多等量的牌交给其他角色。
-  - 引用：实现 13 处（`src/engine/turn-end-phase.ts`×4、`src/engine/activation-preselect.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 9 个文件）；AI 3 处（`src/engine/ai-damage.ts`×2、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-preselect-four.ts`×1、`checks/engine/_checks-spec-optional-2.ts`×1）；登记：否
+  - 引用：实现 18 处（`src/engine/turn-end-phase.ts`×6、`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/skill-x-builtins.ts`×2 等 10 个文件）；AI 3 处（`src/engine/ai-damage.ts`×2、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-preselect-four.ts`×2、`checks/engine/_checks-sunluban-sp.ts`×2、`checks/engine/_variant-text-data.ts`×2 等 4 个文件）；登记：否
 - 王异（wangyi） · `wangyi_miji`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以摸X张牌（X为你已损失的体力值），然后可以将等量的手牌交给其他角色。
-  - 引用：实现 13 处（`src/engine/turn-end-phase.ts`×4、`src/engine/activation-preselect.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 9 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-preselect-four.ts`×1、`checks/engine/_checks-spec-optional-2.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 17 处（`src/engine/turn-end-phase.ts`×6、`src/engine/activation-preselect.ts`×2、`src/engine/game-state.ts`×2 等 10 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-preselect-four.ts`×2、`checks/engine/_checks-sunluban-sp.ts`×2、`checks/engine/_checks-spec-optional-2.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ## 攻略整理（多来源整合）

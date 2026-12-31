@@ -48,3 +48,9 @@ docs/reports/
 docs/general-tags/generals-tags backup-*.xlsx
 docs/general-tags/generals-calibration-*.xlsx
 docs/general-tags/~$*
+
+# ── 智能体/人工临时素材与备份（不入库）────────────
+# 备用原画目录（原画本体与映射以 client/public/generals/*.webp 为准）
+client/public/generals/备用/
+# 图片搜索/比对过程下载的素材
+searched-images/

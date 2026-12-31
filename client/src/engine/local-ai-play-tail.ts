@@ -326,7 +326,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 偕举（文钦）：本回合成为过牌目标的角色越多越赚
     if (knowsSkill(active, 'wenqin_xieju') && !onceUsed('wenqin_xieju')) {
         const xjCount = targetedThisTurn(state).filter((i: number) => state.generals[i]?.alive).length
-        if (xjCount > 0) offer('wenqin_xieju', 30, ['burst'], () => useSkill('wenqin_xieju', []))
+        if (xjCount > 0) offer('wenqin_xieju', 30, ['burst'], () => useSkill('wenqin_xieju', []), skillAction('wenqin_xieju', []))
     }
     // 庇族（卞玥）：只令手牌数与自己相同的角色各摸一张——同手牌数的队友多于敌人时才发，
 // 否则等于帮对面一起过牌资敌（攻略：发动前核对同手牌数的敌我名单）。
@@ -620,7 +620,10 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 这里不要再放一份「只换 keepValue ≤ 3」的兜底：keepValue 是 0–100 分，≤ 3 的牌根本不存在，
     // 那段代码永远不会命中，只会让探针误以为「接线存在」。
     // 火计：红牌当火攻；火攻需要目标有手牌，挑手牌最多的敌人（火攻无距离限制）
-    if (knowsSkill(active, 'wolong_huoji') && enemies.length > 0) {
+    // 司马徽授予的基版【火计】一回合限2次；界卧龙版无此限制
+    const hjBaseLimited = (active.acquiredSkills ?? []).includes('wolong_huoji')
+        && (active.skillUseCountsThisTurn?.['wolong_huoji'] ?? 0) >= 2
+    if (knowsSkill(active, 'wolong_huoji') && !hjBaseLimited && enemies.length > 0) {
         const hjRed = hand.filter((c) => (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND) && keepValue(c) <= 70)
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         const hjTarget = enemies
@@ -628,6 +631,16 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             .sort((a, b) => b.g.hand.length - a.g.hand.length || a.index - b.index)[0]
         if (hjRed && hjTarget) {
             offer('wolong_huoji', 42, ['burst'], () => useSkill('wolong_huoji', [hjTarget.index], [hjRed.id]), skillAction('wolong_huoji', [hjTarget.index], [hjRed.id]))
+        }
+    }
+    // 连环（司马徽授予的基版主动技）：用废牌重铸；每回合限2次
+    if ((active.acquiredSkills ?? []).includes('pangtong_lianhuan')
+        && (active.skillUseCountsThisTurn?.['pangtong_lianhuan'] ?? 0) < 2) {
+        const lhRecastCard = hand
+            .filter((c) => c.name !== TrickCardName.IRON_CHAIN && keepValue(c) <= 35)
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (lhRecastCard) {
+            offer('pangtong_lianhuan', 8, ['value'], () => useSkill('pangtong_lianhuan', [], [lhRecastCard.id]), skillAction('pangtong_lianhuan', [], [lhRecastCard.id]))
         }
     }
 

@@ -3,7 +3,7 @@ schema: 3
 id: caoshuang
 name: 曹爽
 status: auto-draft
-sourceHash: 20773dc5b2405ec97cf00f626957cf2740ee09bd88017dfe395d439cab701f28
+sourceHash: 17d0597e132837006b844000c97e44fc4b74519b724b736c7f813bf637d2f214
 guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·擅专"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·�
 - 审校优先级：10（长文本技能：擅专）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`20773dc5b240`
+- 本文件源哈希：`17d0597e1328`
 - 同族其他技能组（技能组不同，不合并）：[谋曹爽（caoshuang_mou）](../generals/caoshuang_mou.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·�
 
 - 曹爽（caoshuang） · `caoshuang_tuogu`（被动技（passive）；濒死时（on_dying））
   - 权威描述：当其他角色死亡时，你可以令其选择其武将牌上的一个技能（限定技、觉醒技、主公技除外），然后你依次执行以下所有项：1.失去上次以此法获得的技能；2.获得此技能。
-  - 引用：实现 3 处（`src/engine/game-actions/caoshuang-skills.ts`×2、`src/engine/game-actions/dying.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_checks-skills-4b.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/caoshuang-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/dying.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-88.ts`×5、`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_checks-skills-4b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 擅专（caoshuang_shanzhuan）

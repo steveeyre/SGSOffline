@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ffde2cba3fc3ff8b0b3f3dfda7d27028ab040415b1be3490179e5edcd8cfa5b9",
+  "sourceHash": "7cb36a34e2c4faeb506b94f125bc2eaae8af851f4a78440d74d299ff535f9efa",
   "group": {
     "id": "yanjun",
     "name": "严峻",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "748c7030216334b463c89f84829eb3cf8f5be2fcec3cdf181f77700052ed26eb",
+      "sourceHash": "599bcb67a1393bdc3925890e7c346010737e0867e5c22790344730261a61dfe4",
       "general": {
         "id": "yanjun",
         "name": "严峻",
@@ -48,8 +48,8 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -63,11 +63,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
                 "count": 2
@@ -88,8 +96,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -99,11 +107,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
                 "count": 1
@@ -114,8 +130,8 @@
       ],
       "generalRefs": {
         "implRefs": 16,
-        "aiRefs": 0,
-        "checkRefs": 9,
+        "aiRefs": 1,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/conversion-skill.ts",
@@ -150,11 +166,20 @@
             "count": 1
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/ai-respond-targets.ts",
+            "count": 1
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
@@ -232,8 +257,8 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -247,11 +272,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
                 "count": 2
@@ -284,8 +317,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -295,11 +328,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
                 "count": 1

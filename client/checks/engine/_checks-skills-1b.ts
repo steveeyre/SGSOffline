@@ -41,6 +41,8 @@ console.log('[巧说与纵适（界简雍）]')
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['qs1'] } as any)
     handleRespond(s, AI_PLAYER_ID, { cardIds: ['qs2'] } as any)
     check('巧说拼点赢后进入生效状态', jy.qiaoshuoWin === true, jy.qiaoshuoWin)
+    check('纵适：拼点赢后弹出可选择发动的确认窗口', !!findPending(s, 'jianyong_zongshi_confirm'), s.pendingResponseQueue.length)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('纵适获得点数较小的拼点牌', jy.hand.some(c => c.id === 'qs2'), jy.hand.map(c => c.id))
     jy.hand = [card('qs-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     jy.qiaoshuoWin = true
@@ -64,6 +66,8 @@ console.log('[巧说与纵适（界简雍）]')
     handleRespond(s, AI_PLAYER_ID, { cardIds: ['ql2'] } as any)
     check('巧说没赢后本回合不能使用锦囊牌',
         jy.cannotUseTrickTurn !== undefined, jy.cannotUseTrickTurn)
+    check('纵适：拼点没赢后弹出可选择收回的确认窗口', !!findPending(s, 'jianyong_zongshi_confirm'), s.pendingResponseQueue.length)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('纵适没赢收回自己的拼点牌', jy.hand.some(c => c.id === 'ql1'), jy.hand.map(c => c.id))
     jy.hand.push(card('ql-trick', TrickCardName.DRAW_TWO, CardSuit.SPADE, 7, CardCategory.TRICK, { trickType: 'instant' }))
     const trickRes = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'ql-trick', targetIndices: [] } as any)
@@ -1729,9 +1733,13 @@ console.log('[诫训：目标由薛综指定，摸♦数张再弃此前次数张
     const jx = s.generals[3]
     jx.hand = [
         card('jx-a', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+        // 手牌中的♦牌不计入「场上♦牌数」
+        card('jx-hand-d', BasicCardName.PEACH, CardSuit.DIAMOND, 3),
+    ]
+    jx.judgeZone = [
+        card('jx-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
         card('jx-d2', BasicCardName.PEACH, CardSuit.DIAMOND, 3),
     ]
-    s.generals[0].hand = [card('jx-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
     s.generals[1].hand = []
     s.generals[2].hand = []
     s.generals[4].hand = [card('jx-t4', BasicCardName.DODGE, CardSuit.CLUB, 6)]
@@ -1748,7 +1756,7 @@ console.log('[诫训：目标由薛综指定，摸♦数张再弃此前次数张
         jxCtx.targetSelectOnActivate === true && Array.isArray(jxCtx.targetCandidates)
         && jxCtx.targetCandidates.includes(4) && !jxCtx.targetCandidates.includes(3), jxCtx)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndex: 4 } as any)
-    check('诫训：摸♦数张后弃此前发动次数张（场上2张♦，第2次发动）',
+    check('诫训：只数装备/判定区♦牌（手牌♦不计），摸2张后弃1张',
         s.generals[4].hand.length === 2, s.generals[4].hand.map((c) => c.id))
     check('诫训：发动次数递增', jx.jiexunUses === 2, jx.jiexunUses)
 }
@@ -1762,7 +1770,8 @@ console.log('[诫训：弃光目标手牌时不再失去诫训，而把复难改
         g.hand = []
         for (const slot of Object.values(EquipSlot)) g.equip[slot] = undefined as any
     }
-    jx.hand = [card('jxu-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    jx.hand = []
+    jx.judgeZone = [card('jxu-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
     target.hand = []
     s.deck = Array.from({ length: 12 }, (_, i) => card('jxud' + i, BasicCardName.PEACH, CardSuit.CLUB, 6))
     jx.jiexunUses = 1

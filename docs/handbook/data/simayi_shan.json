@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "66a4b86613e40523e83b4b68df07509c2dbd2ba4198d68a55e85b8e64e87e4bb",
+  "sourceHash": "a8c19b75d598a1ecca429cefd5ea0776da241b5ec91fdc6dcee5e922975f98d2",
   "group": {
     "id": "simayi_shan",
     "name": "闪司马懿",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5d139ce397cde060646023b6772cb03b0a57f7463bb69397f23b75ae77f8ac03",
+      "sourceHash": "c1659389af86f49e4af2aa25376211944d11c829f0b7a84029f18ab0896d5ed3",
       "general": {
         "id": "simayi_shan",
         "name": "闪司马懿",
@@ -150,7 +150,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 14,
+        "checkRefs": 16,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -178,6 +178,10 @@
           {
             "file": "checks/engine/_checks-brawl-offense-73.ts",
             "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-90.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-simayi-shan.ts",

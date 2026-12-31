@@ -8,7 +8,7 @@
  *   node scripts/run-engine-checks.mjs checks/engine/_checks-ai-legality.ts
  */
 import {
-    BasicCardName, CardCategory, CardSuit, Faction, GamePhase, TrickCardName, TurnPhase,
+    BasicCardName, CardCategory, CardSuit, EquipmentCardName, Faction, GamePhase, TrickCardName, TurnPhase,
 } from 'sgsoffline-shared'
 import { listPlayOptions } from '../../src/engine/local-ai'
 import { currentPhaseKey } from '../../src/engine/game-actions/base'
@@ -613,6 +613,8 @@ console.log('[杨仪：狷狭 / 定措的 AI 报价]')
         const mumuState: any = build(['caocao', 'guojia', 'zhenji'], ['sunluyu', 'huatuo', 'sunquan'], 522)
         mumuState.pendingResponseQueue = []
         mumuState.generals[0].hand = [card('mm1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+        // 场上有防具牌（放在队友装备区，敌人无装备）时，缺【杀】的孙鲁育应选择获得防具
+        mumuState.generals[4].equip.armor = card('mm-armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2, CardCategory.EQUIPMENT)
         const mumuPayload = ask(mumuState, 'sunluyu_mumu', {
             options: [{ action: 'discard', label: '弃置场上的一张装备牌' },
                 { action: 'gainArmor', label: '获得场上的一张防具牌' }],

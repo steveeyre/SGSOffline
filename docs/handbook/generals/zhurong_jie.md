@@ -3,7 +3,7 @@ schema: 3
 id: zhurong_jie
 name: 界祝融
 status: auto-draft
-sourceHash: b6dda8bc831b13e866eaf4ce44098aa46cb794ab4bf525b45e2b0b88b6c53c2b
+sourceHash: a867c7532cb97ce31049ed9c223a1b60312e4da095d21f9ee64cd62a6a639bbf
 guideCovers: ["发动时机·长标"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·长标"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`b6dda8bc831b`
+- 本文件源哈希：`a867c7532cb9`
 - 同族其他技能组（技能组不同，不合并）：[SP祝融（zhurong_sp）](../generals/zhurong_sp.md)、[谋祝融（zhurong_mou）](../generals/zhurong_mou.md)
 
 - 体力/性别/势力：4 / female / shu
@@ -39,7 +39,7 @@ guideCovers: ["发动时机·长标"]
 
 - 界祝融（zhurong_jie） · `zhurong_lierend`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用【杀】指定目标后，你可以与目标角色拼点，若你赢，你获得其一张牌；若你没赢，你与其交换拼点的牌
-  - 引用：实现 12 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/card-play.ts`×2、`src/engine/game-actions/respond-tail.ts`×2 等 9 个文件）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-4b.ts`×3、`checks/engine/_checks-spec-optional-30.ts`×2、`checks/engine/_checks-preselect-four.ts`×1）；登记：否
+  - 引用：实现 12 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/card-play.ts`×2、`src/engine/game-actions/respond-tail.ts`×2 等 9 个文件）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-preselect-four.ts`×3、`checks/engine/_checks-skills-4b.ts`×3、`checks/engine/_checks-spec-optional-30.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 长标（zhurong_changbiao）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a8194ef098b7f36919503d56bd92c540b720916df8201bea2b5e51435c6257e4",
+  "sourceHash": "461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c",
   "id": "card-conversion",
   "title": "转化与虚拟牌",
   "summary": "转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。",
@@ -283,9 +283,9 @@
       "file": "huangzhong_xing"
     },
     {
-      "id": "huangzu",
-      "name": "黄祖",
-      "file": "huangzu"
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
     },
     {
       "id": "huanjie",
@@ -526,6 +526,16 @@
       "id": "mifang",
       "name": "糜芳",
       "file": "mifang"
+    },
+    {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
+    },
+    {
+      "id": "pang_yu",
+      "name": "庞淯",
+      "file": "pang_yu"
     },
     {
       "id": "panghong",
@@ -1067,7 +1077,7 @@
     "huangyueying_mou",
     "huangzhong_shan",
     "huangzhong_xing",
-    "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huatuo",
     "huaxiong_jie",
@@ -1116,6 +1126,8 @@
     "mengda",
     "menghuo_mou",
     "mifang",
+    "niufu",
+    "pang_yu",
     "panghong",
     "pangtong_jie",
     "pangtong_mou",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f6d959287196717da8664407482e49ff698250d469bd45f84328ccee49d84c6f",
+  "sourceHash": "85d5e2bcfaa9cbe2953a18a59535255198b104f34526c141cd6f23f21e50e3ad",
   "group": {
     "id": "feishi",
     "name": "费诗",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "59a6b24ba67eae0510d84dc0c86c4ce963668f7da997f6bf0a6f020a3a2bb706",
+      "sourceHash": "0e8f8c761ff3160fe919d9146a8cbde399c2301cf41d8d47f664ea85e759c4db",
       "general": {
         "id": "feishi",
         "name": "费诗",
@@ -89,13 +89,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/feishi-skills.ts",
                 "count": 1
@@ -338,13 +342,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 5,
             "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/feishi-skills.ts",
                 "count": 1

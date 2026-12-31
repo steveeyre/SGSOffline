@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "44d9dec587b6092a8b369d5f5eb95b262c1dbffc757e92986d0dab2a4f08dae4",
+  "sourceHash": "fc369f1af86ecc25366f89dc343c3400a51883ed5d638a7d23aa14bf1cd95167",
   "group": {
     "id": "kuailiangkuaiyue",
     "name": "蒯良蒯越",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "26c36c66fc7117b8955f88e68e60be5116f01040781f9008d90981db6d49beb1",
+      "sourceHash": "de13162434157f32b05f65288af7bbd38f95935db086bce9c257114fbf89f583",
       "general": {
         "id": "kuailiangkuaiyue",
         "name": "蒯良蒯越",
@@ -100,13 +100,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 5,
             "aiRefs": 11,
             "checkRefs": 11,
             "registered": true,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhanghe-xing-skills.ts",
                 "count": 2
@@ -351,13 +355,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 5,
             "aiRefs": 11,
             "checkRefs": 11,
             "registered": true,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/zhanghe-xing-skills.ts",
                 "count": 2

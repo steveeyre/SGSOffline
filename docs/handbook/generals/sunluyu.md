@@ -3,7 +3,7 @@ schema: 3
 id: sunluyu
 name: 孙鲁育
 status: auto-draft
-sourceHash: 12753a9f7431b324644e0ef1027dc5c0878bd3b1ba9ff074889134e9d30b9a66
+sourceHash: ecc5d12cd047b5d774720668ea738cf8488f496399484ab607b085ccf948edcf
 guideCovers: ["转化优先级·魅步","代价取舍·魅步","代价取舍·穆穆"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·魅步","代价取舍·魅步","代价取舍·�
 - 审校优先级：11（无检查引用：☆止息）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`12753a9f7431`
+- 本文件源哈希：`ecc5d12cd047`
 - 同族其他技能组（技能组不同，不合并）：[SP孙鲁育（sunluyu_sp）](../generals/sunluyu_sp.md)
 
 - 体力/性别/势力：3 / female / wu
@@ -32,14 +32,14 @@ guideCovers: ["转化优先级·魅步","代价取舍·魅步","代价取舍·�
 
 - 孙鲁育（sunluyu） · `sunluyu_meibu`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：其他角色的出牌阶段开始时，若你在其攻击范围内，你可以弃置一张牌，令该角色本阶段视为拥有技能“止息”。若你以此法弃置的牌不为【杀】或黑色锦囊牌，其本阶段计算与你的距离视为1。
-  - 引用：实现 7 处（`src/engine/game-actions/responses/control.ts`×3、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/activation-preselect.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zero-assert.ts`×3）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/responses/control.ts`×3、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/activation-preselect.ts`×1 等 5 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-zero-assert.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 穆穆（sunluyu_mumu）
 
 - 孙鲁育（sunluyu） · `sunluyu_mumu`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以选择一项：1.弃置场上的一张装备牌；2.获得场上的一张防具牌且你本阶段不能使用或打出【杀】。
-  - 引用：实现 10 处（`src/engine/game-actions/responses/control.ts`×4、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/game-actions/sunluyu-skills.ts`×2 等 5 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-zero-assert.ts`×6、`checks/engine/_checks-spec-optional-16.ts`×2、`checks/engine/_checks-ai-legality.ts`×1）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/responses/control.ts`×4、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/game-actions/sunluyu-skills.ts`×2 等 6 个文件）；AI 4 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 12 处（`checks/engine/_checks-zero-assert.ts`×6、`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-spec-optional-16.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### ☆止息（sunluyu_zhixi）

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "97fc8b3a67522ce11ae4758047b21babd3d74622b7ca737c6c835f2e7a7d9310",
+  "sourceHash": "8382e6de1ba670572ebed16e29d91c5b784062dc9394cdb43b9b9544fc278f36",
   "group": {
     "id": "chengyu_sp",
     "name": "SP程昱",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d4c19fa6d60d7557a69baf556b91f59057b90ccdeaaa46c794afd3fe8bd5136a",
+      "sourceHash": "55ca889beafcb2ada8835ee60e950b0f2935362a971e68e1b6025f00c6f69735",
       "general": {
         "id": "chengyu_sp",
         "name": "SP程昱",
@@ -45,16 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 10,
+            "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
-            "implRefs": 10,
+            "implRefs": 11,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/shefu.ts",
                 "count": 8
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -75,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-shefu.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }
@@ -252,16 +260,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 10,
+            "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
-            "implRefs": 10,
+            "implRefs": 11,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/shefu.ts",
                 "count": 8
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -282,6 +294,10 @@
               {
                 "file": "checks/engine/_checks-shefu.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
               }
             ]
           }

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8d25d336ca658fcb162f3e056aa486eaeba268106d9c0e4c137ee71ab1c4b825",
+  "sourceHash": "1d144d3baa36dafd8d00bd9dc392549fe76d1a52044bf77516612c4a43d45f81",
   "group": {
     "id": "wanniangongzhu",
     "name": "万年公主",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5ec22a4ec2327192a1c79026c9e12ef8abf18aec4be6ee68869c201f5a1ef9cf",
+      "sourceHash": "c63c38c6cc7635d580e7f4f3b9b51aecca188452c648dcfffaa02aeb2b4689cc",
       "general": {
         "id": "wanniangongzhu",
         "name": "万年公主",
@@ -45,13 +45,21 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/wannian-jiangwei-shen-skills.ts",
                 "count": 1
@@ -64,6 +72,14 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-wannian-jiangwei-shen.ts",
                 "count": 1
@@ -232,13 +248,21 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/wannian-jiangwei-shen-skills.ts",
                 "count": 1
@@ -251,6 +275,14 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-preselect-five.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-wannian-jiangwei-shen.ts",
                 "count": 1

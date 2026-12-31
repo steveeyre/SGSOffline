@@ -3,7 +3,7 @@ schema: 3
 id: luzhi_lu
 name: 卢植
 status: auto-draft
-sourceHash: ae25de444514bb676b30b685283de9c98c950cbc8bb450acb776ca54ab82080e
+sourceHash: b932ba59b714158f78e5b0ac0835f92e2afa6ddabadd120264bf96d69b4fae14
 ---
 
 # 卢植（luzhi_lu）
@@ -16,7 +16,7 @@ sourceHash: ae25de444514bb676b30b685283de9c98c950cbc8bb450acb776ca54ab82080e
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`ae25de444514`
+- 本文件源哈希：`b932ba59b714`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -35,14 +35,14 @@ sourceHash: ae25de444514bb676b30b685283de9c98c950cbc8bb450acb776ca54ab82080e
 
 - 卢植（luzhi_lu） · `luzhi_lu_kejian`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：每名角色的回合限一次，当你使用牌指定目标后，若此牌与上一张牌有相同的目标，则你可以弃置其至多两张牌，并获得其中的【杀】。
-  - 引用：实现 1 处（`src/engine/game-actions/zuti-luzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-zuti-luzhi.ts`×7）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zuti-luzhi-skills.ts`×1）；AI 3 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-zuti-luzhi.ts`×7、`checks/engine/_checks-brawl-offense-78.ts`×4）；登记：否
 - 文本一致性：一致
 
 ### 溃蟒（luzhi_lu_kuimang）
 
 - 卢植（luzhi_lu） · `luzhi_lu_kuimang`（被动技（passive）；on_killed）
   - 权威描述：一名角色死亡时，若你对其造成过伤害，你可以摸两张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/zuti-luzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zuti-luzhi.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zuti-luzhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zuti-luzhi.ts`×2、`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

@@ -5,6 +5,7 @@ import { BasicCardName, CardCategory, CardSuit, ResponseType, TurnPhase, TrickCa
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
+import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { triggerJueTu } from '../../src/engine/game-actions/skill-hooks'
 import { maybeYangbiaoJiannanCheck, maybeYangbiaoJiannanStart, maybeYangbiaoYichiEnd, maybeYangciJiandzhiEnd, maybeYangciQieyiStart } from '../../src/engine/game-actions/wang-yang-zu-skills'
 
@@ -223,8 +224,11 @@ console.log('[族杨氏攻略内化]')
     yb.hand = [card('yc0-a', BasicCardName.ATTACK, CardSuit.SPADE, 10)]
     foe.hand = [card('yc0-b', BasicCardName.DODGE, CardSuit.HEART, 2)]
     maybeYangbiaoYichiEnd(s, yb)
+    const ask = findPending(s, 'yangbiao_zu_yichi_target')
+    check('义叱：X=0 时仍给出拼点目标选择窗口', !!ask, queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
     const pd: any = s.pindian
-    check('义叱：X=0 时仍可发起拼点',
+    check('义叱：X=0 时确认目标后仍可发起拼点',
         pd?.skillId === 'yangbiao_zu_yichi' && pd?.extra?.yangbiaoYichiX === 0,
         pd)
 }

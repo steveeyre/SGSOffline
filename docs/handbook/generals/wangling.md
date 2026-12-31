@@ -3,7 +3,7 @@ schema: 3
 id: wangling
 name: 王凌
 status: auto-draft
-sourceHash: 28dd2a4bba657af8584941df3e90b67e3e813d8de12da37a5ace71fa3b6d9e8e
+sourceHash: 1aa11cc921b9523768db071db90a1d97df30d68f59f87931083b62b4a53cb006
 ---
 
 # 王凌（wangling）
@@ -16,7 +16,7 @@ sourceHash: 28dd2a4bba657af8584941df3e90b67e3e813d8de12da37a5ace71fa3b6d9e8e
 - 审校优先级：6（长文本技能：秘备）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`28dd2a4bba65`
+- 本文件源哈希：`1aa11cc921b9`
 - 同族其他技能组（技能组不同，不合并）：[族王凌（wangling_zu）](../generals/wangling_zu.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -36,7 +36,7 @@ sourceHash: 28dd2a4bba657af8584941df3e90b67e3e813d8de12da37a5ace71fa3b6d9e8e
 
 - 王凌（wangling） · `wangling_mibei`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名有手牌的其他角色各扣置一张手牌，然后亮出牌堆顶的一张牌，称为“密”。然后其与你依次选择一项：1.收回并重新扣置一张手牌；2.弃置“密”并重新亮出牌堆顶的一张牌，称为“密”。然后展示扣置的牌，点数较小者将“密”的点数加到其展示牌上，双方比较大小后弃置展示牌，若你赢，你摸两张牌，此技能视为未发动。
-  - 引用：实现 1 处（`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-1221.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-1221.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

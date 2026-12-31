@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a7a88233b5bfc8a81cb2a216c2161d3bd8d74da7e30a7659de2668fb1e393d2e",
+  "sourceHash": "17b6554c5e69409a7356775e4b89e0053fa42b6acc48ba921615ea8bafeb78ce",
   "group": {
     "id": "guohuai_sp",
     "name": "SP郭淮",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2231252005909bc326d954739a4b1e09f83b8fec82b558595d72303708f55d2a",
+      "sourceHash": "e30ba4f726eae320f09adb6ac6b0808497a427669782054b73b0674b7abcedfc",
       "general": {
         "id": "guohuai_sp",
         "name": "SP郭淮",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/xiahouhui-guohuai-hanfu-skills.ts",
                 "count": 1
@@ -68,6 +72,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-xiahouhui-guohuai-hanfu.ts",
                 "count": 2
@@ -176,13 +184,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/xiahouhui-guohuai-hanfu-skills.ts",
                 "count": 1
@@ -199,6 +211,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-xiahouhui-guohuai-hanfu.ts",
                 "count": 2

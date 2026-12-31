@@ -3,7 +3,7 @@ schema: 3
 id: yanliangwenchou_jie
 name: 界颜良文丑
 status: auto-draft
-sourceHash: b3bdaa4b33cd180e10feededdb1430f1c82031bcb2bc7c7e200b70cce5d102c2
+sourceHash: 2821a6a264f3c18f775609ac419b6c63a932d60abb5b952453de263c78ad9726
 guideCovers: ["代价取舍·双雄"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·双雄"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`b3bdaa4b33cd`
+- 本文件源哈希：`2821a6a264f3`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["代价取舍·双雄"]
 
 - 界颜良文丑（yanliangwenchou_jie） · `yanliang_shuangxiong`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：①摸牌阶段结束时，你可以弃置一张牌，若如此做，本回合你可以将任意一张与以此法弃置的牌颜色不同的牌当【决斗】使用；②结束阶段，你获得本回合对你造成伤害的牌。
-  - 引用：实现 11 处（`src/engine/turn-phase-flow.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/card-play-tail.ts`×1 等 10 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-75.ts`×3、`checks/engine/_checks-spec-optional-19.ts`×2、`checks/engine/_checks-zero-assert.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 12 处（`src/engine/turn-phase-flow.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 11 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-75.ts`×3、`checks/engine/_checks-spec-optional-19.ts`×2、`checks/engine/_checks-preselect-five.ts`×1 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

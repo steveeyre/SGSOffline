@@ -3,7 +3,7 @@ schema: 3
 id: xuncan_zu
 name: 族荀粲
 status: auto-draft
-sourceHash: 2f36fb882e1fbd849ae172bfd83ed6e6b4226d0298a88a12370f3687c6ae2c49
+sourceHash: 4b109260ed1b271c15db76e2ef92c99b6de52835bfcec4ae6b0b74e6035687fc
 guideCovers: ["转化优先级·熨身","发动时机·熨身","卖血安全线·伤神","补牌分配·伤神","使用时机·分钗","转化优先级·分钗"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·熨身","发动时机·熨身","卖血安全线�
 - 审校优先级：19（变体（族））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`2f36fb882e1f`
+- 本文件源哈希：`4b109260ed1b`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["转化优先级·熨身","发动时机·熨身","卖血安全线�
 
 - 族荀粲（xuncan_zu） · `xuncan_zu_fushen`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色回复 1 点体力，然后选择一项：1.其视为对你使用一张冰【杀】；2.视为对其使用一张冰【杀】。
-  - 引用：实现 1 处（`src/engine/game-actions/zu-xun-lu-skills.ts`×1）；AI 5 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zu-xun-lu-skills.ts`×1）；AI 5 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 伤神（xuncan_zu_shangshen）

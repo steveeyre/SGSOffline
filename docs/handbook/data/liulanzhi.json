@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b60f436dd2829ae09abc1593e56a079f587cc97a036e01f6e11e47ffd69641c9",
+  "sourceHash": "a15f31427e407fef23c217ffcb4e0b59c7b4b60ee24b39c40365c81d7a7ef46d",
   "group": {
     "id": "liulanzhi",
     "name": "刘兰芝",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d2f875a343e282944fb9be04657578d6dda6f46fb07ac2b18a6f408a00d661cb",
+      "sourceHash": "c9a12d26024440b57bc6ce7c59cbdbd3da24c435efe76f975f5bfacb79e5bde0",
       "general": {
         "id": "liulanzhi",
         "name": "刘兰芝",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 6,
             "checkRefs": 16,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/changxi-skills.ts",
                 "count": 1
@@ -284,13 +288,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 6,
             "checkRefs": 16,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/changxi-skills.ts",
                 "count": 1

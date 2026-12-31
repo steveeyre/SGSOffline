@@ -3,7 +3,7 @@ schema: 3
 id: yangbiao_zu
 name: 族杨彪
 status: auto-draft
-sourceHash: 766232b14b9a7084f4d43a37132a8a1a6c33d5d4e23b1525fafb42ec6435ffa4
+sourceHash: 4b327160646593cbf036a5d62cf24522e98de0cca12d8de004f86a6991e85090
 guideCovers: ["卖血安全线·间难","判定与控顶·间难","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·间难","判定与控顶·间难","代价取舍�
 - 审校优先级：15（变体（族）；长文本技能：间难）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`766232b14b9a`
+- 本文件源哈希：`4b3271606465`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

@@ -3,7 +3,7 @@ schema: 3
 id: malun
 name: 马伦
 status: auto-draft
-sourceHash: 5ce76b8220a8e32bf5ca0501726f45a9e7822df3a6cc1e6dc5ed4a58df73f208
+sourceHash: 66853327483947523d62830a149883fab59a7c55c070668a48db3b91b793b3c3
 ---
 
 # 马伦（malun）
@@ -16,7 +16,7 @@ sourceHash: 5ce76b8220a8e32bf5ca0501726f45a9e7822df3a6cc1e6dc5ed4a58df73f208
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`5ce76b8220a8`
+- 本文件源哈希：`668533274839`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`

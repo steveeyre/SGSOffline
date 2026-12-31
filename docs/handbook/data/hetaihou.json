@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "96ee5cf950dcf75e86ddbae336567a060c2ca90f3d5ee747ae4317c9c480dc79",
+  "sourceHash": "8f9268fcb25da26472829e3c800e4b452aca34ced43ac7a81fec2a8fe676afce",
   "group": {
     "id": "hetaihou",
     "name": "何太后",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "588406f469db0bf657f7458e30bb7c54f3b1040650248c9d1e9d216eea825b75",
+      "sourceHash": "c095973b5a6a4f088c071032342bd9e82bb85df5682cc109ba4130b2d2de6806",
       "general": {
         "id": "hetaihou",
         "name": "何太后",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "implRefs": 8,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -65,17 +65,29 @@
                 "count": 1
               },
               {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/hand-tendency.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
                 "count": 3
@@ -256,11 +268,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "implRefs": 8,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -276,17 +288,29 @@
                 "count": 1
               },
               {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/hand-tendency.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
                 "count": 3

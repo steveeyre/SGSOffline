@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "312e31c8bb9858a1268ac7ae4f4728eaf1ae6297001b4f47c8b5c3bae7ee5f62",
+  "sourceHash": "d43e7a7d41bec938e1f56541b2560f51e5d281c15014edb7009e113a58a59f5e",
   "id": "hand-management",
   "title": "手牌管理与弃牌",
   "summary": "手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。",
@@ -313,6 +313,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huanjie",
       "name": "桓阶",
       "file": "huanjie"
@@ -606,6 +611,11 @@
       "id": "sunchen",
       "name": "孙綝",
       "file": "sunchen"
+    },
+    {
+      "id": "sunluban_sp",
+      "name": "SP孙鲁班",
+      "file": "sunluban_sp"
     },
     {
       "id": "sunluyu_sp",
@@ -1238,6 +1248,7 @@
     "huangzhong_jie",
     "huangzhong_xing",
     "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huanjie_shi",
     "huatuo",
@@ -1297,6 +1308,7 @@
     "simayi_shan",
     "simayi_shen",
     "sunchen",
+    "sunluban_sp",
     "sunluyu_sp",
     "sunqian",
     "sunquan",

@@ -3,7 +3,7 @@ schema: 3
 id: jiangwei
 name: 姜维 / 界姜维
 status: auto-draft
-sourceHash: 6b317afb16c7f34e04d3a81590a8ed719a402a7e93fbfc3c263a7bb410fc7d3c
+sourceHash: 83f857f7a7306cb70d3d755b92f6fc73558683f3b1354d089f8b525e9a92f9a2
 guideCovers: ["形态差异","发动时机·挑衅","代价取舍·挑衅","补牌分配·志继"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机·挑衅","代价取舍·挑衅","补�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`6b317afb16c7`
+- 本文件源哈希：`83f857f7a730`
 - 同族其他技能组（技能组不同，不合并）：[谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)、[神姜维（jiangwei_shen）](../generals/jiangwei_shen.md)、[SP姜维（jiangwei_sp）](../generals/jiangwei_sp.md)
 
 ### 成员一览

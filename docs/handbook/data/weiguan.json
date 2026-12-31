@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "611358384d902d2f2d2fd3de305130fc7a48a544d1101e583171b5d316085bb2",
+  "sourceHash": "19a47b3868ac16587279e25ee60487f2c54ebf8d3be23d24a1191388b95faf78",
   "group": {
     "id": "weiguan",
     "name": "卫瓘",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "58ec770c51b31eed7709c96e23385a5bdb4650439be7539d285bf6fe450daf29",
+      "sourceHash": "21127b4d82e2d4d5a0c27e7ba0ddfa41c0768835641e2bdfad2aadc8ca40446a",
       "general": {
         "id": "weiguan",
         "name": "卫瓘",
@@ -92,7 +92,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -106,6 +106,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -123,7 +127,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -139,6 +143,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-b.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-brawl-card.ts",
@@ -344,7 +352,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -358,6 +366,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-branches.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1

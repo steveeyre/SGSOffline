@@ -3,7 +3,7 @@ schema: 3
 id: feishi
 name: 费诗
 status: auto-draft
-sourceHash: f6d959287196717da8664407482e49ff698250d469bd45f84328ccee49d84c6f
+sourceHash: 85d5e2bcfaa9cbe2953a18a59535255198b104f34526c141cd6f23f21e50e3ad
 ---
 
 # 费诗（feishi）
@@ -16,7 +16,7 @@ sourceHash: f6d959287196717da8664407482e49ff698250d469bd45f84328ccee49d84c6f
 - 审校优先级：8
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`f6d959287196`
+- 本文件源哈希：`85d5e2bcfaa9`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -45,7 +45,7 @@ sourceHash: f6d959287196717da8664407482e49ff698250d469bd45f84328ccee49d84c6f
 
 - 费诗（feishi） · `feishi_anzuo`（限定技（limited）；出牌阶段（主动）（active））
   - 权威描述：限定技，出牌阶段，你可令一名角色加1点体力上限，其每回合首次：失去所有手牌后，回复1点体力；回满体力后，减1点体力上限。
-  - 引用：实现 1 处（`src/engine/game-actions/feishi-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_limited-offer-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/feishi-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_limited-offer-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

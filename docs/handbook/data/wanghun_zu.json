@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4273a097f685962e48e67dc74e54b093856d84e5baaa9bda679ff03e4b2e1b32",
+  "sourceHash": "51ab5c306775b24d8e9bbdd42031a5b3e0b4dec9dc5ecb16c8d8ae785dcd17b8",
   "group": {
     "id": "wanghun_zu",
     "name": "族王浑",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "83503cb170f811bb9672b190122618b66f45d641bea7f9dbf4f0168495e60be7",
+      "sourceHash": "12c9709382a5ec5aead1157ad1d7b5fcff6e1b2c056e3ab731a607cba3473f33",
       "general": {
         "id": "wanghun_zu",
         "name": "族王浑",
@@ -47,11 +47,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 6,
-            "checkRefs": 12,
+            "checkRefs": 13,
             "registered": true,
             "implFiles": [
               {
@@ -64,7 +64,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "aiFiles": [
@@ -84,7 +84,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-wang-zu.ts",
@@ -208,7 +208,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 1,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -248,7 +248,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-3.ts",
-            "count": 3
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-skills-4b.ts",
@@ -384,11 +384,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 6,
-            "checkRefs": 12,
+            "checkRefs": 13,
             "registered": true,
             "implFiles": [
               {
@@ -401,7 +401,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "aiFiles": [
@@ -421,7 +421,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-wang-zu.ts",

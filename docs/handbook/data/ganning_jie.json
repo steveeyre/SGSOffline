@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2eacb35e183d0e9f46fb453e54813a403597e47b476a300c3a5adda549defcaa",
+  "sourceHash": "535391b61345656fc642a0eeba0a18746acd08ddc913ed821dabd4b99ca80f2b",
   "group": {
     "id": "ganning_jie",
     "name": "界甘宁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b6cdf4f7db31a26892ab6fe087df182f18847842036ec1963e4116cfcd75f903",
+      "sourceHash": "cb38a1d08d2cdb5c18f4b2fea4f04601682d66d826c23c0299d27a24b4e2f74f",
       "general": {
         "id": "ganning_jie",
         "name": "界甘宁",
@@ -53,7 +53,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -74,7 +74,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-zhouyu-jie.ts",
-                "count": 4
+                "count": 5
               },
               {
                 "file": "checks/engine/_checks-ai.ts",
@@ -82,6 +82,10 @@
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-niufu.ts",
                 "count": 1
               },
               {
@@ -109,7 +113,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 2,
-            "checkRefs": 9,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -141,6 +145,10 @@
                 "count": 8
               },
               {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_variant-check.ts",
                 "count": 1
               }
@@ -151,7 +159,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 1,
-        "checkRefs": 17,
+        "checkRefs": 20,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -202,12 +210,16 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-niufu.ts",
+            "count": 2
+          },
+          {
             "file": "checks/engine/_checks-skills-2.ts",
             "count": 1
           },
           {
             "file": "checks/engine/_checks-zhouyu-jie.ts",
-            "count": 2
+            "count": 3
           },
           {
             "file": "checks/engine/_position-check.ts",
@@ -351,7 +363,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -372,7 +384,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-zhouyu-jie.ts",
-                "count": 4
+                "count": 5
               },
               {
                 "file": "checks/engine/_checks-ai.ts",
@@ -380,6 +392,10 @@
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-niufu.ts",
                 "count": 1
               },
               {
@@ -419,7 +435,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 2,
-            "checkRefs": 9,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -449,6 +465,10 @@
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 8
+              },
+              {
+                "file": "checks/engine/_checks-niufu.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_variant-check.ts",

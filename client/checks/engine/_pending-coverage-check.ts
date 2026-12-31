@@ -34,6 +34,8 @@ const TYPE_DISPATCHED = new Map<string, string>([
     ['zhangjiao_leiji', 'ResponseType.SKILL_LEIJI_TARGET 的专属 case（选判定目标）'],
     ['chengpu_chunlao', 'ResponseType.SKILL_PICK_CARD + mode "pile" 的通用分支'],
     ['zhugeke_aocai', 'ResponseType.SKILL_GUANXING_ARRANGE + mode "aocai" 的通用分支（respond-simple.ts / aocai-panel）'],
+    ['zhoucang_zhongyong', 'ResponseType.SKILL_ZHONGYONG_GIVE 的专属 case（respond.ts / ai-respond-branches.ts）'],
+    ['zhoucang_jie_zhongyong', 'ResponseType.SKILL_ZHONGYONG_GIVE 的专属 case（respond.ts / ai-respond-branches.ts）'],
 ])
 
 /** 询问点：`skillId: 'x'` */
@@ -92,7 +94,11 @@ const ALIAS_REGISTRATION_RES: RegExp[] = [
 ]
 
 for (const file of files) {
-    const lines = readFileSync(join(process.cwd(), file), 'utf8').split('\n')
+    // `registerSkillXVariable({ skillId: 'x', ... })` 与 `resolveSkillX(..., 'x', ...)` 是技能 X 值登记表，
+    // 不是 pending 询问；剔除整段调用，避免其 `skillId:` 字段被 ASK_RE 误当成询问点。
+    const src = readFileSync(join(process.cwd(), file), 'utf8')
+        .replace(/registerSkillXVariable\(\{[\s\S]*?\}\)/g, '')
+    const lines = src.split('\n')
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i]
         ASK_RE.lastIndex = 0

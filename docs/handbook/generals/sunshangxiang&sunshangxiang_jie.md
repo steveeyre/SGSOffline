@@ -3,7 +3,7 @@ schema: 3
 id: sunshangxiang
 name: 孙尚香 / 界孙尚香
 status: auto-draft
-sourceHash: 68c42b139195f424a916ab7390c23d4aec3c6cd5a321f173e83aa506b0b767a1
+sourceHash: ea148e01a3e8d5f16011ffaed9d0e10c8d6d1665eb686be5b2a9fc2a7b3c7486
 guideCovers: ["形态差异","发动时机·结姻","代价取舍·结姻","补牌分配·枭姬"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机·结姻","代价取舍·结姻","补�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`68c42b139195`
+- 本文件源哈希：`ea148e01a3e8`
 - 同族其他技能组（技能组不同，不合并）：[SP孙尚香（sunshangxiang_sp）](../generals/sunshangxiang_sp.md)
 
 ### 成员一览

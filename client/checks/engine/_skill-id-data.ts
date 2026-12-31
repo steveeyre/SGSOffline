@@ -32,6 +32,8 @@ export const PHASE_SUFFIXES = new Set([
     'grant_skill', 'response_use', 'damage_order', 'discard_resume', 'gain_pick', 'guangu_count',
     // 族钟琰【观骨】选定观看张数后的确认阶段（基技能 zhongyan_zu_guangu + 后缀）
     'count',
+    // 技能发动前的确认窗口（如界简雍【纵适】：赢拿较小牌/没赢收回自己的拼点牌）
+    'confirm',
 ])
 
 /** 不属于任何武将技能的机制 id */

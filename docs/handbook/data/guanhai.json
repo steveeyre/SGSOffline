@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "af9559ffd128f1270a00b82c988d626277f5e9f44e9ae49774fe7b79a779492e",
+  "sourceHash": "95f928b8d26d0dfb5b3d5561fdee4ed74f6aa8da22e42dac2f756276aef85c86",
   "group": {
     "id": "guanhai",
     "name": "管亥",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0d6e8759827f929fc43391575572089d7b933f1f66f7526290ba8c8b4be3dc1e",
+      "sourceHash": "0838a8c191615b98eea89272a088affd2bf64dbcd278a078d820b982bf6a71eb",
       "general": {
         "id": "guanhai",
         "name": "管亥",
@@ -47,11 +47,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": true,
             "implFiles": [
               {
@@ -60,7 +60,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/ai-respond/dodge-or-aoe.ts",
@@ -103,6 +103,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
@@ -119,11 +123,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 4,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": true,
             "implFiles": [
               {
@@ -132,7 +136,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -153,6 +157,10 @@
               {
                 "file": "checks/engine/_checks-guanhai.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }
@@ -161,7 +169,7 @@
       "generalRefs": {
         "implRefs": 10,
         "aiRefs": 1,
-        "checkRefs": 18,
+        "checkRefs": 20,
         "implFiles": [
           {
             "file": "src/engine/game-actions/dodge-response.ts",
@@ -230,6 +238,10 @@
           {
             "file": "checks/engine/_checks-brawl-offense-3.ts",
             "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-78.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-guanhai.ts",
@@ -346,11 +358,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": true,
             "implFiles": [
               {
@@ -359,7 +371,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/ai-respond/dodge-or-aoe.ts",
@@ -402,6 +414,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/repo/_selectors-check.ts",
                 "count": 1
               }
@@ -430,11 +446,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 4,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": true,
             "implFiles": [
               {
@@ -443,7 +459,7 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -464,6 +480,10 @@
               {
                 "file": "checks/engine/_checks-guanhai.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 1
               }
             ]
           }

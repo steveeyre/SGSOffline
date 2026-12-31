@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3f271135d2aeb24cf96a1199d0caede21a3ca9bd83bf50760a6caeac45f00790",
+  "sourceHash": "cf4ae8b316785abcd398cee982f12041a204e61257081590bf98448b1c42cb47",
   "group": {
     "id": "wangyi",
     "name": "王异 / 界王异",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4fd5400c9e152f4f790c9dcbe7cb4138a215c965c36491bc4e74d9cac5b5f826",
+      "sourceHash": "07cc03098a7bc138d6370e2bd9b8d44d81779cb6907ac715f5b69dc1caddfb6f",
       "general": {
         "id": "wangyi",
         "name": "王异",
@@ -119,19 +119,23 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 17,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
+            "implRefs": 17,
             "aiRefs": 2,
-            "checkRefs": 3,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 2
               },
               {
@@ -155,7 +159,7 @@
                 "count": 1
               },
               {
-                "file": "src/engine/game-state.ts",
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
               {
@@ -176,7 +180,11 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-preselect-four.ts",
-                "count": 1
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
@@ -193,7 +201,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 1,
-        "checkRefs": 16,
+        "checkRefs": 25,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -234,6 +242,10 @@
           {
             "file": "checks/engine/_checks-spec-optional-2.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-sunluban-sp.ts",
+            "count": 9
           },
           {
             "file": "checks/engine/_checks-zhenlie-aocai.ts",
@@ -320,7 +332,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5e2e2ae2f41559377b906c5ebb84192255351a025aaa1afabe81ea353b3cdd79",
+      "sourceHash": "cd00fa16c825cff142b42b69032fd570fe902eb5687280007ae0578c41581658",
       "general": {
         "id": "wangyi_jie",
         "name": "界王异",
@@ -426,19 +438,27 @@
           "baseSkillId": "wangyi_miji",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 0,
-            "baseOnlyImplRefs": 13,
-            "implRefs": 13,
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 17,
+            "implRefs": 18,
             "aiRefs": 3,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 2
               },
               {
@@ -462,10 +482,6 @@
                 "count": 1
               },
               {
-                "file": "src/engine/game-state.ts",
-                "count": 1
-              },
-              {
                 "file": "src/engine/hand-tendency.ts",
                 "count": 1
               }
@@ -482,12 +498,16 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_variant-text-data.ts",
+                "file": "checks/engine/_checks-preselect-four.ts",
                 "count": 2
               },
               {
-                "file": "checks/engine/_checks-preselect-four.ts",
-                "count": 1
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
@@ -500,7 +520,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 2,
-        "checkRefs": 2,
+        "checkRefs": 3,
         "implFiles": [
           {
             "file": "src/engine/game-actions/respond-simple.ts",
@@ -544,6 +564,10 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-preselect-four.ts",
             "count": 1
           }
         ]
@@ -802,19 +826,27 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 0,
-            "baseOnlyImplRefs": 13,
-            "implRefs": 13,
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 17,
+            "implRefs": 18,
             "aiRefs": 3,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 2
               },
               {
@@ -838,10 +870,6 @@
                 "count": 1
               },
               {
-                "file": "src/engine/game-state.ts",
-                "count": 1
-              },
-              {
                 "file": "src/engine/hand-tendency.ts",
                 "count": 1
               }
@@ -858,12 +886,16 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_variant-text-data.ts",
+                "file": "checks/engine/_checks-preselect-four.ts",
                 "count": 2
               },
               {
-                "file": "checks/engine/_checks-preselect-four.ts",
-                "count": 1
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_variant-text-data.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
@@ -888,19 +920,23 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 17,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
+            "implRefs": 17,
             "aiRefs": 2,
-            "checkRefs": 3,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-state.ts",
                 "count": 2
               },
               {
@@ -924,7 +960,7 @@
                 "count": 1
               },
               {
-                "file": "src/engine/game-state.ts",
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
               {
@@ -945,7 +981,11 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-preselect-four.ts",
-                "count": 1
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-sunluban-sp.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-spec-optional-2.ts",

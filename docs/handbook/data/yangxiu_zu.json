@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0f5bbaaf9a7dce6a159aa2cbbb8783cec3a2bbf699e1a7accc5a63bfcd32cf44",
+  "sourceHash": "66eece0a2d9bf206a155aeb7a73563568c4acd686b7db5737bd6777791a56180",
   "group": {
     "id": "yangxiu_zu",
     "name": "族杨修",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "51ff98fe3e653c975092a5e9a2907909ac2526c829a364d685fccb15d6b14922",
+      "sourceHash": "d1bb4b763e34bf4a0a5c3201e69f0014e73d85dbfccb54d90a836dffc3b03274",
       "general": {
         "id": "yangxiu_zu",
         "name": "族杨修",
@@ -45,20 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 6,
             "checkRefs": 6,
             "registered": true,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/skill-resolve.ts",
+                "file": "src/engine/activation-preselect.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/expansion-cards.ts",
@@ -162,7 +162,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -182,6 +182,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-87.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-19.ts",
                 "count": 2
               },
@@ -196,7 +200,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 11,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -220,6 +224,10 @@
           {
             "file": "checks/engine/_checks-ai-strategy-ah.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-87.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-skills-3.ts",
@@ -365,20 +373,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 6,
             "checkRefs": 6,
             "registered": true,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/skill-resolve.ts",
+                "file": "src/engine/activation-preselect.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 1
+                "file": "src/engine/game-actions/skill-resolve.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/expansion-cards.ts",
@@ -501,7 +509,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -520,6 +528,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-87.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-19.ts",
                 "count": 2

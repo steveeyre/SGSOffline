@@ -3,7 +3,7 @@ schema: 3
 id: yuejiu
 name: 乐就
 status: auto-draft
-sourceHash: 42e19d8523e1ae03392b9c454398b3daf0aa725af1a92526aa6cee5d7548dc42
+sourceHash: 777823ae0c0e33b61074dc35292610272e657ef007c959357f9a9415459406ed
 guideCovers: ["代价取舍·催进","补牌分配·催进"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·催进","补牌分配·催进"]
 - 审校优先级：6（长文本技能：催进）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`42e19d8523e1`
+- 本文件源哈希：`777823ae0c0e`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["代价取舍·催进","补牌分配·催进"]
 
 - 乐就（yuejiu） · `lejiu_cuijin`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你或你攻击范围内的其他角色使用【杀】或【决斗】时，你可以弃置一张牌，令此牌对目标角色造成的伤害 + 1。每名目标限一次，当此牌被无效或抵消后、或造成的伤害被防止时，你摸两张牌，对使用者造成 1 点伤害
-  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-defs.ts`×2、`checks/engine/_checks-brawl-card.ts`×1、`checks/engine/_checks-brawl-offense-24.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-defs.ts`×2、`checks/engine/_checks-brawl-card.ts`×1、`checks/engine/_checks-brawl-offense-24.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

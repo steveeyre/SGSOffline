@@ -3,7 +3,7 @@ schema: 3
 id: zhangmancheng
 name: 张曼成
 status: auto-draft
-sourceHash: 0e73ce5a99d6d5251f98fdc9bd3f776204bb45fe3c5989fceed066cf8953c73e
+sourceHash: 5a20604e21652bd28eb5b16a99d2de0b9ebdc801bb91a911ba6f52e330385c80
 guideCovers: ["发动时机·掠城","代价取舍·螽集"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·掠城","代价取舍·螽集"]
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`0e73ce5a99d6`
+- 本文件源哈希：`5a20604e2165`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["发动时机·掠城","代价取舍·螽集"]
 
 - 张曼成（zhangmancheng） · `zhangmancheng_luecheng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名其他角色并标记所有手牌中的【杀】，令你本回合对其使用标记过的【杀】无次数限制，然后此回合结束时，其展示所有手牌，若其中有【杀】，其可以对你依次使用这些【杀】。
-  - 引用：实现 1 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 螽集（zhangmancheng_zhongji）

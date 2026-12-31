@@ -3,7 +3,7 @@ schema: 3
 id: wolong_jie
 name: 界卧龙诸葛
 status: auto-draft
-sourceHash: 11b374454bb06d53def1e83604a314a88e164bd12c760ae7029afbba95094397
+sourceHash: b7089cbc7b3cfb926e266c2724daa0bb7364b68c188dd3807c6d3075e7986771
 guideCovers: ["转化优先级·八阵","补牌分配·藏拙"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·八阵","补牌分配·藏拙"]
 - 审校优先级：13（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`11b374454bb0`
+- 本文件源哈希：`b7089cbc7b3c`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["转化优先级·八阵","补牌分配·藏拙"]
 
 - 界卧龙诸葛（wolong_jie） · `wolong_jie_huoji`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：出牌阶段，你可以将一张红色手牌当【火攻】使用。
-  - 引用：实现 6 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/game-actions/skill-use.ts`×2、`src/engine/general-meta.ts`×1 等 4 个文件）；AI 7 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×2、`src/engine/ai-keep.ts`×1）；检查 5 处（`checks/engine/_checks-ai-strategy-e.ts`×1、`checks/engine/_checks-brawl-card.ts`×1、`checks/engine/_mistakes.ts`×1 等 5 个文件）；登记：否
+  - 引用：实现 13 处（`src/engine/game-actions/card-play-tail.ts`×8、`src/engine/game-actions/skill-use.ts`×2、`src/engine/game-actions/sima-hui-skills.ts`×1 等 5 个文件）；AI 10 处（`src/engine/local-ai-play-tail.ts`×6、`src/engine/local-ai.ts`×3、`src/engine/ai-keep.ts`×1）；检查 7 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-ai-strategy-e.ts`×1、`checks/engine/_checks-brawl-card.ts`×1 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### 看破（wolong_kanpo）

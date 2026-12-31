@@ -2164,6 +2164,7 @@ const LEGACY_SKILL_USE_CASES: Array<[string, LegacySkillUseCase]> = [
     ["huban_huiyun", useCaseHubanHuiyun],
     ["xushao_pingjian", useCaseXushaoPingjian],
     ["simayi_shen_zhiheng", useCaseSimayiShenZhiheng],
+    ["pangtong_lianhuan", useCasePangtongLianhuan],
     ["pangtong_jie_lianhuan", useCasePangtongLianhuan],
     ["pangtong_jie_niepan", useCasePangtongNiepan],
     ["yanliang_shuangxiong", useCaseYanliangShuangxiong],

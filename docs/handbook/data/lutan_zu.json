@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5bca8aaf28e43c2133d7b8e14bcbd0e73f8f954ddf2b1d63110a97e4a0d15e76",
+  "sourceHash": "1eeba9664bbed48099081b9057ad4d9bf9991a9d642e407f953463be4575b3d2",
   "group": {
     "id": "lutan_zu",
     "name": "族陆昙",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4ad747810f5264c062d10370ef037db4026fece33fcda63c5c10f3c51be26803",
+      "sourceHash": "0038d71ddc78c22efd2e4336db967e5cda2fd0b7fa822e87568d3c5e9edab192",
       "general": {
         "id": "lutan_zu",
         "name": "族陆昙",
@@ -93,13 +93,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
                 "count": 1
@@ -129,13 +133,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/responses/card-advantage.ts",
                 "count": 1
@@ -360,13 +368,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/game-actions/skill-x-builtins.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zu-xun-lu-skills.ts",
                 "count": 1
@@ -408,13 +420,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/responses/card-advantage.ts",
                 "count": 1

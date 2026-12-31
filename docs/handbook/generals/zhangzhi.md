@@ -3,7 +3,7 @@ schema: 3
 id: zhangzhi
 name: 张芝
 status: auto-draft
-sourceHash: 1ddca053c9215be39d39a59af42659626b87c0d4759deb1f49355766a8e04a2b
+sourceHash: 40e87f6755354d58b8a3671a39f972b1ce325ca3e3a8c603c52f2a27a272205a
 guideCovers: ["补牌分配·笔心"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·笔心"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`1ddca053c921`
+- 本文件源哈希：`40e87f675535`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

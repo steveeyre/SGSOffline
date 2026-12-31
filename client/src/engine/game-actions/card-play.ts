@@ -21,7 +21,7 @@ import { resolveTargets } from '../skill-registry'
 import { generalHasSkill, skillBlockedReason } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
 import '../legal-actions'
-import { pindianStart } from './pindian'
+import { pindianHasCard, pindianStart } from './pindian'
 import { runCardUseInterceptHooks } from './card-use-intercept'
 import type { MoukuiJingMark } from '../transient-marks'
 import type { DamageOpts } from '../damage-opts'
@@ -56,8 +56,9 @@ import { armorDisabledByWuqian } from './lvbu-shen-skills'
 import { maybeHanyong, maybeQiaoduiIncoming, maybeQiaoduiOnUse } from './wutugu-skills'
 import { luanzhanExtraTargetCount, maybeLuanzhanAfterTargetSpecified } from './tadun-skills'
 import { enqueueDanlaoSlashPrompt, maybeYanbaihuJiliSlash } from './yangxiu-yanbaihu-skills'
+
 import { maybeHanfuWeipoOnTargets } from './xiahouhui-guohuai-hanfu-skills'
-import { runCardDeclaredHooks, runCardUsedHooks, runSlashTargetsHooks, runSlashUsedHooks } from './card-used-hooks'
+import { runCardDeclaredHooks, runCardResolvedHooks, runCardUsedHooks, runSlashTargetsPreHooks, runSlashTargetsHooks, runSlashUsedHooks } from './card-used-hooks'
 import { registerResponseCardUseHook } from './response-card-use-hooks'
 import { setDeferredDianzhanHandler, setDeferredSankuangHandler, stashDeferredDianzhan, stashDeferredSankuang } from './deferred-dianzhan'
 import { noteCardUseTracked } from './card-use-tracker'
@@ -1384,6 +1385,8 @@ export function triggerUseCardResolvedHooks(
 
     // 求心（族王沦）：对其使用的下一张声明牌结算结束后，视为执行另一项
     maybeQiuxinResolve(state, general, card, targetIndices)
+    // 空城（势诸葛亮）：伤害类牌结算结束仍未造成伤害 ⇒ 使用者失去 1 点体力
+    runCardResolvedHooks(state, general, card, targetIndices)
 
     // 威抚（牵招）：本回合的加成只作用于下一张同类别的牌
     if (general.weifuTurn === state.turnSerial && general.weifuCategory === card.category) {
@@ -1735,7 +1738,7 @@ export function handleSlashUse(
     const mouPaoxiaoNoRange = hasSkill(general, 'zhangfei_mou_paoxiao')
         && !!general.equip.weapon
     // 鸱张（黄祖）：使用伤害类卡牌无距离限制（【杀】及伤害类锦囊一并覆盖）
-    const chizhangNoRange = hasSkill(general, 'huangzu_chizhang')
+    const chizhangNoRange = hasSkill(general, 'huangzu_shi_chizhang')
     if (!chenglueFree && !xiongluanFree && !general.slashNoRangeTurn && !zhaxiangRedFree && !zhaxiangFree
         && !mouPaoxiaoNoRange && !chizhangNoRange
         && !limuFree && !huxiaoNoRange && !wushengDiamondFree && !weifuNoRange
@@ -1774,6 +1777,8 @@ export function handleSlashUse(
         }
     }
 
+    // 问锋（夏侯尚）：本阶段因问锋选择“否”的角色也成为此【杀】的目标（强制追加，不受距离限制）
+    runSlashTargetsPreHooks(state, general, card, targets)
     // 追击（SP马超）：使用【杀】指定目标后，弃置目标所有与此牌花色相同的牌
     maybeMachaoSpZhuiji(state, general, card, targets)
     // 誓仇（SP马超）：记录本张【杀】，结算结束后按累计伤害判定摸牌
@@ -2283,20 +2288,23 @@ export function handleSlashUse(
 
         // 烈刃（界祝融）：使用【杀】指定目标后，可与其拼点
         // 赢则获得其一张牌；没赢则与其交换拼点的牌（拼点牌此时在弃牌堆，由 pindian.ts 取回）
-        if (hasSkill(general, 'zhurong_lierend') && target !== general && target.alive
-            && general.hand.length > 0 && target.hand.length > 0) {
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: attackerIdx,
-                context: {
-                    skillId: 'zhurong_lierend',
-                    skillName: '烈刃',
-                    description: `与【${getGeneralName(target)}】拼点：赢则获得其一张牌，没赢则与其交换拼点的牌`,
-                    zhurong_lierend_targetIndex: targetIdx,
-                    attackCardId: card.id,
-                },
-            })
-            addLog(state, `【${getGeneralName(general)}】可发动【烈刃】`)
+        if (hasSkill(general, 'zhurong_lierend') && target !== general && target.alive) {
+            // 修备（族陆康）：参与者中有修备时，有装备区牌的一方可用装备区牌拼点，
+            // 手牌打空后只剩装备也能拼点；与 pindianStart / autoPindian 的口径一致
+            if (pindianHasCard(general, target) && pindianHasCard(target, general)) {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: attackerIdx,
+                    context: {
+                        skillId: 'zhurong_lierend',
+                        skillName: '烈刃',
+                        description: `与【${getGeneralName(target)}】拼点：赢则获得其一张牌，没赢则与其交换拼点的牌`,
+                        zhurong_lierend_targetIndex: targetIdx,
+                        attackCardId: card.id,
+                    },
+                })
+                addLog(state, `【${getGeneralName(general)}】可发动【烈刃】`)
+            }
         }
 
         // 振鞘（闪刘备）：武器栏中没有牌时，此【杀】对同一目标的结算执行两次
@@ -2782,9 +2790,9 @@ import { maybeHaoshiGuard } from './card-play-tricks'
 export { maybeHaoshiGuard }
 export type { TrickCaseArgs } from './card-play-tricks'
 
-import { moukuiOptions, moukuiDescription, moukuiJingOptions, moukuiJingDescription, resolveMoukuiJingAfter, triggerQianliu, maybeZhongxin, maybeZhongyong, consumeWineBonus, getDirectionalTargets, getTurnOrderedTargets, triggerJianjiang, markBasicUsed, slashSuitOf, noteSlashTargetResolved, isCardUsableAsAttack, triggerLonglin, triggerKangkai, triggerJianzheng, isAoeTrickCard, markJianETargets, maybeDanyi, maybeJueweiIncoming, maybeQiuxinResolve, maybeFuning, noteXiaofanCategory, noteTuishiDamageCard, maybeTuishiNullify } from './card-play-tail'
+import { moukuiOptions, moukuiDescription, moukuiJingOptions, moukuiJingDescription, resolveMoukuiJingAfter, triggerQianliu, maybeZhongxin, maybeZhongyong, consumeWineBonus, getDirectionalTargets, getTurnOrderedTargets, triggerJianjiang, markBasicUsed, slashSuitOf, noteSlashTargetResolved, pushZhongyongJieTrickSettle, isCardUsableAsAttack, triggerLonglin, triggerKangkai, triggerJianzheng, isAoeTrickCard, markJianETargets, maybeDanyi, maybeJueweiIncoming, maybeQiuxinResolve, maybeFuning, noteXiaofanCategory, noteTuishiDamageCard, maybeTuishiNullify } from './card-play-tail'
 export type { SkillUseCaseArgs } from './card-play-tail'
-export { runZhendanSkill, runQiangyiSkill, runFanJianSkill, runZhanJueSkill, runDuwuSkill, useCaseZhaoyunShenLonghun, useCaseGuanyinpingHuxiao, useCaseGuanyinpingWuji, useCaseJiangwanJincui, useCaseChenqunPindi, useCaseXunyuQuhu, useCaseTaishiciTianyi, useCaseGaoshunXianzhen, useCaseZhurongChangbiao, useCaseGanningShenPoxi, resolveGanningShenPoxiPick, useCaseLvmengJieGongxin, useCaseCaoxingLiushi, useCaseZhangzhaoZhijian, useCaseLusuDimeng, useCaseLusuJieDimeng, useCaseFeiyiYanru, useCaseLiyanDuliang, useCaseXuhuangXingZhiyan, useCasePangtongSpGuolun, useCaseXushuJianyan, confirmXushuJianyanKind, respondXushuJianyanTarget, useCaseJianyongQiaoshuo, useCaseBulianshiAnxu, useCaseZhoufangDuanfa, useCaseDongzhuoJiuse, useCaseWolongHuoji, useCaseHubanHuiyun, useCaseXushaoPingjian, useCaseSimayiShenZhiheng, useCasePangtongLianhuan, useCasePangtongNiepan, useCaseYanliangShuangxiong, moukuiOptions, moukuiDescription, moukuiJingOptions, moukuiJingDescription, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, resolveMoukuiJingAfter, fenweiOptions, triggerQianliu, zhongxinAvailableOf, maybeZhongxin, maybeZhongyong, consumeWineBonus, getDirectionalTargets, getTurnOrderedTargets, triggerJianjiang, virtualSlashTargetIndices, slashTargetsInRange, useVirtualSlash, isDamageCard, pushToGeneralPile, markBasicUsed, slashSuitOf, noteSlashTargetResolved, isCardUsableAsAttack, swapSeats, triggerLonglin, triggerKangkai, triggerJianzheng, isAoeTrickCard, markJianETargets, maybeDanyi, maybeJuewei, maybeJueweiIncoming, resolveJueweiRepeat, maybeQiuxinResolve, triggerCongshi, maybeFuning, queueNextTongxieSlash, noteXiaofanCategory, countTuishiFailures, noteTuishiDamageCard, maybeTuishiNullify } from './card-play-tail'
+export { runZhendanSkill, runQiangyiSkill, runFanJianSkill, runZhanJueSkill, runDuwuSkill, useCaseZhaoyunShenLonghun, useCaseGuanyinpingHuxiao, useCaseGuanyinpingWuji, useCaseJiangwanJincui, useCaseChenqunPindi, useCaseXunyuQuhu, useCaseTaishiciTianyi, useCaseGaoshunXianzhen, useCaseZhurongChangbiao, useCaseGanningShenPoxi, resolveGanningShenPoxiPick, useCaseLvmengJieGongxin, useCaseCaoxingLiushi, useCaseZhangzhaoZhijian, useCaseLusuDimeng, useCaseLusuJieDimeng, useCaseFeiyiYanru, useCaseLiyanDuliang, useCaseXuhuangXingZhiyan, useCasePangtongSpGuolun, useCaseXushuJianyan, confirmXushuJianyanKind, respondXushuJianyanTarget, useCaseJianyongQiaoshuo, useCaseBulianshiAnxu, useCaseZhoufangDuanfa, useCaseDongzhuoJiuse, useCaseWolongHuoji, useCaseHubanHuiyun, useCaseXushaoPingjian, useCaseSimayiShenZhiheng, useCasePangtongLianhuan, useCasePangtongNiepan, useCaseYanliangShuangxiong, moukuiOptions, moukuiDescription, moukuiJingOptions, moukuiJingDescription, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, resolveMoukuiJingAfter, fenweiOptions, triggerQianliu, zhongxinAvailableOf, maybeZhongxin, maybeZhongyong, consumeWineBonus, getDirectionalTargets, getTurnOrderedTargets, triggerJianjiang, virtualSlashTargetIndices, slashTargetsInRange, useVirtualSlash, isDamageCard, pushToGeneralPile, markBasicUsed, slashSuitOf, noteSlashTargetResolved, pushZhongyongJieTrickSettle, isCardUsableAsAttack, swapSeats, triggerLonglin, triggerKangkai, triggerJianzheng, isAoeTrickCard, markJianETargets, maybeDanyi, maybeJuewei, maybeJueweiIncoming, resolveJueweiRepeat, maybeQiuxinResolve, triggerCongshi, maybeFuning, queueNextTongxieSlash, noteXiaofanCategory, countTuishiFailures, noteTuishiDamageCard, maybeTuishiNullify } from './card-play-tail'
 
 
 

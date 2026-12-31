@@ -3,7 +3,7 @@ schema: 3
 id: guanhai
 name: 管亥
 status: auto-draft
-sourceHash: af9559ffd128f1270a00b82c988d626277f5e9f44e9ae49774fe7b79a779492e
+sourceHash: 95f928b8d26d0dfb5b3d5561fdee4ed74f6aa8da22e42dac2f756276aef85c86
 guideCovers: ["转化优先级·卸尾","发动时机·卸尾","转化优先级·诱阙","发动时机·诱阙"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·卸尾","发动时机·卸尾","转化优先级�
 - 审校优先级：10（长文本技能：诱阙）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`af9559ffd128`
+- 本文件源哈希：`95f928b8d26d`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -32,14 +32,14 @@ guideCovers: ["转化优先级·卸尾","发动时机·卸尾","转化优先级�
 
 - 管亥（guanhai） · `guanhai_xiewan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以将两张手牌置于你的武将牌上，称为“饵”，视为使用一张【杀】或【闪】。
-  - 引用：实现 8 处（`src/engine/game-actions/guanhai-skills.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/dodge-or-aoe.ts`×1 等 6 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-guanhai.ts`×2、`checks/engine/_checks-skills-4b.ts`×2、`checks/repo/_selectors-check.ts`×1）；登记：是
+  - 引用：实现 9 处（`src/engine/game-actions/guanhai-skills.ts`×3、`src/engine/activation-preselect.ts`×2、`src/engine/ai-respond/dodge-or-aoe.ts`×1 等 6 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-guanhai.ts`×2、`checks/engine/_checks-skills-4b.ts`×2、`checks/engine/_checks-brawl-offense-78.ts`×1 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ### 诱阙（guanhai_youque）
 
 - 管亥（guanhai） · `guanhai_youque`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以用点数最小的一张“饵”与一名其他角色拼点，没赢的角色弃置点数大于其拼点牌的所有手牌，视为对赢的角色使用一张【杀】，然后你于此【杀】造成伤害后摸两张牌。若你没有♠“饵”，此技能本阶段失效。
-  - 引用：实现 6 处（`src/engine/game-actions/guanhai-skills.ts`×4、`src/engine/activation-preselect.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-guanhai.ts`×2）；登记：是
+  - 引用：实现 7 处（`src/engine/game-actions/guanhai-skills.ts`×4、`src/engine/activation-preselect.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-guanhai.ts`×2、`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

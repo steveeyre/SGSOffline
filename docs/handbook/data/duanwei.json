@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bb6d425465b7eb31caf243cc49b1adbd1edd5b8643a93ba11fa32e21a588a032",
+  "sourceHash": "4fdd971439e94279988b3e306c91b336d9ad94c913316cea0d31edc360ce0836",
   "group": {
     "id": "duanwei",
     "name": "段煨",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9997f652d83ed1766cfa1066443c5f20e2de020c735b02099badbed421137aee",
+      "sourceHash": "5133ae70abf5fd9b40892453666ff60a08d7a2cdf4a0375aebec46eba468c05f",
       "general": {
         "id": "duanwei",
         "name": "段煨",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/duanwei-zhangchunhua-sp-skills.ts",
                 "count": 1
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-duanwei-zhangchunhua-sp.ts",
                 "count": 2
@@ -185,13 +193,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/duanwei-zhangchunhua-sp-skills.ts",
                 "count": 1
@@ -204,6 +216,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-78.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-duanwei-zhangchunhua-sp.ts",
                 "count": 2

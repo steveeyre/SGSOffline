@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "eb58be62fdb0f10c4e15450945823161fdcdfc7ebe7fbf9f477831b4cf5c37bf",
+  "sourceHash": "314eca08278db6c0b72acf6979f4d7845db570ff3dc5c3982c9de44bf58076ed",
   "id": "equipment-range",
   "title": "装备与距离",
   "summary": "装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。",
@@ -273,6 +273,11 @@
       "file": "huangzu"
     },
     {
+      "id": "huangzu_shi",
+      "name": "势黄祖",
+      "file": "huangzu_shi"
+    },
+    {
       "id": "huanjie",
       "name": "桓阶",
       "file": "huanjie"
@@ -461,6 +466,11 @@
       "id": "madai_xing",
       "name": "星马岱",
       "file": "madai_xing"
+    },
+    {
+      "id": "niufu",
+      "name": "牛辅",
+      "file": "niufu"
     },
     {
       "id": "pangde",
@@ -1055,6 +1065,7 @@
     "huangzhong_shan",
     "huangzhong_xing",
     "huangzu",
+    "huangzu_shi",
     "huanjie",
     "huatuo_sp",
     "hulie",
@@ -1093,6 +1104,7 @@
     "machao_sp",
     "madai",
     "madai_xing",
+    "niufu",
     "pangde",
     "pangdegong",
     "panjun",

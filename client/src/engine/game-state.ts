@@ -29,6 +29,7 @@ import { cardFullName, isSlashName } from './card-utils'
 import { recordSkillMeta } from './combat-stats'
 import { inferLogMeta, parseJudgeLogFx, parsePhaseSkipLog } from './log-meta'
 import { PRESELECT_CARD_SKILL_IDS, PRESELECT_TARGET_SKILL_IDS } from './activation-preselect'
+import { resolveSkillX } from './game-actions/skill-x'
 
 /**
  * 从武将定义创建武将实例
@@ -81,6 +82,10 @@ export interface ActivationInputsSpec {
     optionCardCounts?: Record<string, number>
     /** 选项型询问：每个选项各自的合法目标 */
     optionTargetCandidates?: Record<string, number[]>
+    /** 选项型询问：哪些选项允许一次预选多名目标 */
+    optionTargetMulti?: Record<string, boolean>
+    /** 选项型询问：目标手牌数之和的约束（如党伐需等于 X） */
+    optionTargetSum?: Record<string, number>
 }
 
 const hasCardsInArea = (g: GeneralInstance): boolean =>
@@ -137,6 +142,10 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
         'zhangsong_xiantu', 'zhaoyan_sp_bingji_choose', 'sunquan_sp_zhiheng_use', 'jiaozhao_declare',
         // 克己（SP吕蒙）：把「弃置N张牌，改为摸牌阶段」这个选项当确认键，先选好牌再点选项
         'lvmeng_sp_keji_use',
+        // 党伐（SP孙鲁班）：先点好手牌数之和为 X 的任意名角色，再点「发动【党伐】」选项
+        'sunluban_sp_dangfa',
+        // 清约（仓慈）：选项就是确认键，先点好要弃的两张牌，再点「摸一张牌并弃置两张牌，防止此伤害」
+        'cangci_qingyue',
     ])
     if ((ctx.options as unknown[] | undefined)?.length && !optionsWithInputs.has(ctx.skillId)
         && !PRESELECT_TARGET_SKILL_IDS.has(ctx.skillId) && !PRESELECT_CARD_SKILL_IDS.has(ctx.skillId)) return null
@@ -168,7 +177,7 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
         case 'wangyi_miji': {
             // 秘计：确认前可先选好交牌对象与要交出的手牌；确认后先摸牌，再直接按预选交牌。
             // 摸到的牌在确认前还看不到，所以手牌只列出当前已有的；张数按已损失体力（X）封顶。
-            const x = Math.max(0, Number(ctx.wangyi_miji_drawCount ?? self.maxHp - self.hp))
+            const x = Math.max(0, Number(ctx.wangyi_miji_drawCount ?? resolveSkillX(undefined, self, 'wangyi_miji', 'x', self.maxHp - self.hp)))
             if (x <= 0 || otherIndices.length === 0) return null
             const spec: ActivationInputsSpec = {
                 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,
@@ -183,10 +192,11 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
         }
         case 'zhurong_lierend': {
             // 烈刃：确认前先点好自己的拼点牌（修备生效且自己有装备时只能选装备区的牌）
+            // 修备可能在任意参与者身上（含通过“获得技能”临时取得），必须走状态层判断
             const opp = state.generals[Number(ctx.zhurong_lierend_targetIndex)]
             if (!opp?.alive) return null
-            const xiubei = generalIdHasSkill(self.generalId, 'lukang_zu_xiubei')
-                || generalIdHasSkill(opp.generalId, 'lukang_zu_xiubei')
+            const xiubei = generalHasSkill(self, 'lukang_zu_xiubei')
+                || generalHasSkill(opp, 'lukang_zu_xiubei')
             const equips = Object.values(self.equip).filter((c): c is Card => !!c)
             const ids = xiubei && equips.length > 0 ? equips.map(c => c.id) : self.hand.map(c => c.id)
             if (ids.length === 0) return null
@@ -387,10 +397,96 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }
         }
         case 'wangji_jie_qizhi': {
-            const candidates = ((ctx.wangji_qizhi_jieCandidates as number[] | undefined)
+            const candidates = ((ctx.wangji_qizhi_candidates as number[] | undefined)
                 ?? otherIndices).filter(i => state.generals[i]?.alive)
             if (candidates.length === 0) return null
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
+        }
+        // ── 第五批：目标 + 手牌 / 多张牌等需要专用口径的技能 ──
+        case 'chendeng_sp_wangzu':
+        case 'luxun_mou_junmou': {
+            if (self.hand.length === 0) return null
+            return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }
+        }
+        case 'caocao_hengshuo': {
+            // 横槊：确认后先选一张手牌中的【杀】，再选一名魏势力角色
+            const slashIds = self.hand.filter(c => isSlashName(String(c.name))).map(c => c.id)
+            const weiTargets = others
+                .filter(({ g }) => (g.kingdomOverride ?? getGeneralById(g.generalId)?.kingdom ?? 'qun') === 'wei')
+                .map(({ i }) => i)
+            if (slashIds.length === 0 || weiTargets.length === 0) return null
+            return {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: weiTargets,
+                cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: slashIds,
+            }
+        }
+        case 'caosong_lilu': {
+            // 礼赂：确认后先选其他角色，再交至少一张手牌（先摸到手牌上限；只能预选当前已有的手牌）
+            if (otherIndices.length === 0) return null
+            const spec: ActivationInputsSpec = {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,
+            }
+            if (self.hand.length > 0) {
+                spec.cardSelectOnActivate = true
+                spec.minCards = 0
+                spec.maxCards = self.hand.length
+                spec.candidateCardIds = self.hand.map(c => c.id)
+            }
+            return spec
+        }
+        case 'huanggai_jie_kurou': {
+            // 苦肉①：确认后先选其他角色，再选一张自己的手牌/装备牌交牌
+            if (otherIndices.length === 0) return null
+            const ids = [
+                ...self.hand.map(c => c.id),
+                ...Object.values(self.equip).filter((c): c is Card => !!c).map(c => c.id),
+            ]
+            if (ids.length === 0) return null
+            return {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,
+                cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: ids,
+            }
+        }
+        case 'cangci_qingyue': {
+            // 清约：选项就是确认键，先把要弃的两张牌（手牌/装备区）点好，再点「摸牌弃牌防伤害」
+            const ids = [
+                ...self.hand.map(c => c.id),
+                ...Object.values(self.equip).filter((c): c is Card => !!c).map(c => c.id),
+            ]
+            if (ids.length < 2) return null
+            return {
+                cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: ids,
+                optionCardCounts: { confirm: 2 },
+            }
+        }
+        case 'caochun_shanjia': {
+            // 缮甲：确认后摸三张再弃 X 张；只能预选当前手牌（摸到的新牌确认后才看得到）
+            const x = Number(ctx.caochun_shanjia_discardCount) || 0
+            const ids = self.hand.map(c => c.id)
+            if (x <= 0 || ids.length === 0) return null
+            const max = Math.min(x, ids.length)
+            return { cardSelectOnActivate: true, minCards: 1, maxCards: max, candidateCardIds: ids }
+        }
+        case 'weizi_liejie': {
+            // 烈节：确认后弃至多三张自己的牌（手牌/装备）
+            const ids = [
+                ...self.hand.map(c => c.id),
+                ...Object.values(self.equip).filter((c): c is Card => !!c).map(c => c.id),
+            ]
+            if (ids.length === 0) return null
+            return { cardSelectOnActivate: true, minCards: 1, maxCards: Math.min(3, ids.length), candidateCardIds: ids }
+        }
+        case 'sunluban_sp_dangfa': {
+            // 党伐：选项当确认键，先选好手牌数之和为 X 的任意名角色，再点「发动【党伐】」
+            const alive = state.generals.map((g, i) => ({ g, i })).filter(({ g }) => g.alive).map(({ i }) => i)
+            const x = Math.max(0, resolveSkillX(state, self, 'sunluban_sp_dangfa', 'x', alive.length))
+            if (x <= 0 || alive.length === 0) return null
+            return {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: alive.length, targetCandidates: alive,
+                optionTargetCandidates: { confirm: alive },
+                optionTargetMulti: { confirm: true },
+                optionTargetSum: { confirm: x },
+            }
         }
         default: {
             // 通用前置输入：清单里的技能在确认后还会插一条「选目标 / 选牌」，
@@ -1209,7 +1305,8 @@ export function getAttackRange(
     const baojingRange = attacker.baojingMod ?? 0
     // 骑射②（星黄忠）：攻击范围+X（X为装备区里的牌数）
     const qisheRange = hasSkillOnGeneral(attacker as never, 'huangzhong_xing_qishe')
-        ? Object.values(attacker.equip ?? {}).filter(Boolean).length : 0
+        ? resolveSkillX(undefined, attacker as never, 'huangzhong_xing_qishe', 'x',
+            Object.values(attacker.equip ?? {}).filter(Boolean).length) : 0
 
     const qinguoRange = attacker.qinguoRangeBonus ?? 0
     const huojunRange = attacker.huojunBonus ?? 0
@@ -1275,7 +1372,8 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     if (hasSkillOnGeneral(general, 'caochong_shu_chengxiang')) delta += 2
     // 骑射②（星黄忠）：你的手牌上限+X（X 为装备区内的牌数）
     if (hasSkillOnGeneral(general, 'huangzhong_xing_qishe')) {
-        delta += Object.values(general.equip ?? {}).filter(Boolean).length
+        delta += resolveSkillX(undefined, general, 'huangzhong_xing_qishe', 'x',
+            Object.values(general.equip ?? {}).filter(Boolean).length)
     }
     // 佐军（谋沮授）：被标记的牌不计入手牌上限
     delta += general.hand.filter(c => c.zuojunTagged).length
@@ -1319,7 +1417,7 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
         delta += general.hand.filter(c => pojiangIds.includes(c.id)).length
     }
     // 巨贾（糜竺）：手牌上限+X（X 为体力上限）
-    if (hasSkillOnGeneral(general, 'mizhu_jujia')) delta += general.maxHp
+    if (hasSkillOnGeneral(general, 'mizhu_jujia')) delta += resolveSkillX(undefined, general, 'mizhu_jujia', 'x', general.maxHp)
     // 绝境（神赵云）：手牌上限+2
     if (hasSkillOnGeneral(general, 'zhaoyun_shen_juejing')) delta += 2
     // 明鉴（曹叡）：其下个回合手牌上限+1

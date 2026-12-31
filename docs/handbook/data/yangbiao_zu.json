@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "766232b14b9a7084f4d43a37132a8a1a6c33d5d4e23b1525fafb42ec6435ffa4",
+  "sourceHash": "4b327160646593cbf036a5d62cf24522e98de0cca12d8de004f86a6991e85090",
   "group": {
     "id": "yangbiao_zu",
     "name": "族杨彪",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "982b12cd654f11cd52a7105e33cae924d031bafeb3c7b927d8503c04e8e8316c",
+      "sourceHash": "786685081401b73db3de8f93356b5e8cf02b6c2a0769fc0e68e6d8f669408c15",
       "general": {
         "id": "yangbiao_zu",
         "name": "族杨彪",
@@ -163,7 +163,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 11,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -186,7 +186,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-phase.ts",
-            "count": 5
+            "count": 7
           },
           {
             "file": "checks/engine/_checks-yang-zu.ts",

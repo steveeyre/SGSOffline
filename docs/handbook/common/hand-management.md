@@ -3,7 +3,7 @@ schema: 3
 id: hand-management
 title: 手牌管理与弃牌
 status: auto-draft
-sourceHash: 312e31c8bb9858a1268ac7ae4f4728eaf1ae6297001b4f47c8b5c3bae7ee5f62
+sourceHash: d43e7a7d41bec938e1f56541b2560f51e5d281c15014edb7009e113a58a59f5e
 ---
 
 # 通用操作逻辑：手牌管理与弃牌
@@ -88,6 +88,7 @@ sourceHash: 312e31c8bb9858a1268ac7ae4f4728eaf1ae6297001b4f47c8b5c3bae7ee5f62
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
+- [势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [势桓阶（huanjie_shi）](../generals/huanjie_shi.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
@@ -147,6 +148,7 @@ sourceHash: 312e31c8bb9858a1268ac7ae4f4728eaf1ae6297001b4f47c8b5c3bae7ee5f62
 - [闪司马懿（simayi_shan）](../generals/simayi_shan.md)
 - [神司马懿（simayi_shen）](../generals/simayi_shen.md)
 - [孙綝（sunchen）](../generals/sunchen.md)
+- [SP孙鲁班（sunluban_sp）](../generals/sunluban_sp.md)
 - [SP孙鲁育（sunluyu_sp）](../generals/sunluyu_sp.md)
 - [孙乾 / 界孙乾（sunqian）](../generals/sunqian&sunqian_jie.md)
 - [孙权 / 孙权-竞（sunquan）](../generals/sunquan&sunquan_jing.md)

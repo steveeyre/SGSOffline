@@ -51,6 +51,16 @@ declare module 'sgsoffline-shared' {
         jiaozhaoOriginal?: Card
         /** 谋溃：记录在【杀】上的宣告 */
         __moukuiJing?: MoukuiJingMark[]
+        /** 忠勇（界周仓）：抵消此牌的牌 id（【闪】/【无懈可击】） */
+        __zhongyongBlockCardIds?: string[]
+        /** 忠勇（界周仓）：已询问过结算后的交牌 */
+        __zhongyongAsked?: boolean
+        /** 忠勇（界周仓）：其以此法使用的【杀】伤害+1 */
+        zhongyongBonusDamage?: boolean
+        /** 精弓（黄祖）：装备牌当【杀】使用时，此【杀】的伤害改为该数值（距离，至多3） */
+        huangzuJinggongDamage?: number
+        /** 骁隽（黄祖）：同一张牌已询问过唯一目标后的弃牌 */
+        __huangzuXiaojunAsked?: boolean
         /** 透髓（成济）：抵消此【杀】所需的【闪】数 */
         requiredDodges?: number
         /** 同协（赵俨）：这张【杀】的唯一目标，结算结束后触发同协后续 */

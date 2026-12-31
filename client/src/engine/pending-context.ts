@@ -328,6 +328,9 @@ chentai_zu_fenjian_choice_costId?: string
     xuezong_funan_responseCardId?: string
     /** 薛综·复难：诫训已把复难改为强化版 */
     xuezong_funan_upgraded?: boolean
+    /** 诫训（薛综）：场上♦牌数（仅装备区与判定区）与此前发动次数，供 AI 判断是否值得发动 */
+    xuezong_jiexun_diamondCount?: number
+    xuezong_jiexun_uses?: number
     /** 伏骑（麹义）：该目标不能响应此牌，AOE 询问由 processAutoExecutePending 直接结算 */
     quyi_fuqi_noRespond?: boolean
     wanghun_zu_fuxun_convertName?: string
@@ -517,6 +520,8 @@ chenqun_zu_damage_order_sourceIndex?: number
     yangci_zu_jiandzhi_usedSuits?: string[]
     /** 间难（族杨彪）：已选选项，等待发动者选择执行角色 */
     yangbiao_zu_jiannan_option?: number
+    /** 义叱（族杨彪）：本次拼点获胜后要执行的间难选项数（X 取本回合发动间难次数，至多 4） */
+    yangbiao_zu_yichi_x?: number
     /** 间难选项四：由被执行角色选择锦囊置顶或失去体力 */
     yangbiao_zu_jiannan_opt4_trickId?: string
     gaolan_jungong_cost?: number
@@ -727,6 +732,8 @@ chenqun_zu_damage_order_sourceIndex?: number
     ruanyu_miaoxian_suit?: CardSuit
     ruanyu_miaoxian_value?: number
     ruanyu_miaoxian_trick?: string
+    ruanyu_miaoxian_stage?: string
+    ruanyu_miaoxian_holder?: number
     caocao_jie_qingzheng_targetIndex?: number
     wanglun_zu_qiuxin_ownerIndex?: number
     wanglun_zu_qiuxin_reward_targetIndex?: number
@@ -945,6 +952,10 @@ chenqun_zu_damage_order_sourceIndex?: number
     optionCardCounts?: Record<string, number>
     /** 选项型询问：每个选项各自的合法目标（没列出的选项不要求目标） */
     optionTargetCandidates?: Record<string, number[]>
+    /** 选项型询问：哪些选项允许一次预选多名目标 */
+    optionTargetMulti?: Record<string, boolean>
+    /** 选项型询问：目标手牌数之和的约束（如党伐需等于 X） */
+    optionTargetSum?: Record<string, number>
     tianduCardId?: string
     jiangwei_tiaoxin_canSlash?: boolean
     jiangwei_tiaoxin_userIndex?: number
@@ -1080,6 +1091,9 @@ chenqun_zu_damage_order_sourceIndex?: number
     xunyou_jie_zhiyu_allSame?: boolean
     xunyou_zhiyu_ownerIndex?: number
     zhoucang_zhongyong_allCards?: boolean
+    zhoucang_zhongyong_noRange?: boolean
+    zhoucang_zhongyong_damagePlus?: boolean
+    zhoucang_jie_zhongyong_trickCardId?: string
     zhanghe_sp_zhouxuan_max?: number
     zhanghe_sp_zhouxuan_resume?: boolean
     qinmi_zhuandui_duiAttackerIndex?: number
@@ -1286,10 +1300,13 @@ chenqun_zu_damage_order_sourceIndex?: number
     guanyu_jie_yijue_ownerIndex?: number
     /** 铁骑（谋马超）：发动者下标 */
     machao_mou_tieqi_ownerIndex?: number
-    /** 捐往（张嶷）：输家的拼点牌、赢家下标、对手下标 */
+    /** 铸币（刘巴）：待确认置顶的【无中生有】牌 id */
+    liuba_zhubi_cardId?: string
+    /** 捐往（张嶷）：输家的拼点牌与赢家下标 */
     zhangni_juanwang_loserCardId?: string
     zhangni_juanwang_winnerIndex?: number
-    zhangni_juanwang_opponentIndex?: number
+    /** 捐往：没赢的是张嶷时，付完代价要继续拼点的对手下标（-1 表示流程结束） */
+    zhangni_juanwang_repeatOpponentIndex?: number
     /** 辩眉（马伦）：赢后选项要还牌的角色下标与拼点牌 id */
     malun_bianmei_opponentIndex?: number
     malun_bianmei_opponentCardId?: string
@@ -1524,8 +1541,14 @@ chenqun_zu_damage_order_sourceIndex?: number
     zhugedan_zu_fuyu_candidates?: number[]
     zhugedan_zu_fuyu_targetIndex?: number
     zhugedan_zu_fuyu_givenId?: string
-    huangzu_duanyang_victimIndex?: number
-    huangzu_duanyang_cardId?: string
+    huangzu_shi_duanyang_victimIndex?: number
+    huangzu_shi_duanyang_cardId?: string
+    // 黄祖（精弓 / 骁隽）
+    huangzu_jinggong_cardId?: string
+    huangzu_xiaojun_cardId?: string
+    huangzu_xiaojun_targetIndex?: number
+    huangzu_xiaojun_suit?: CardSuit
+    huangzu_xiaojun_selfCount?: number
     zhangjiao_shan_jinglei_cands?: number[]
     zhangjiao_shan_jinglei_targetIndex?: number
 
@@ -1546,6 +1569,9 @@ chenqun_zu_damage_order_sourceIndex?: number
     huangquan_mou_qiaodui_cardId?: string
     huangquan_mou_qiaodui_kind?: string
     huangquan_mou_qiaodui_targets?: number[]
+    huangquan_mou_qiaodui_userIndex?: number
+    huangquan_mou_qiaodui_cardIdx?: number
+    huangquan_mou_qiaodui_targetIndices?: number[]
     /** 推诚：给出方下标、张数、本回合已交给接收者因而不能交回的牌 */
     huangquan_mou_tuicheng_giverIndex?: number
     huangquan_mou_tuicheng_count?: number
@@ -1673,6 +1699,11 @@ chenqun_zu_damage_order_sourceIndex?: number
     /** 严教（张昌蒲）：发起者下标与当前亮出的牌是否存在可分配的非空等和两组 */
     zhangchangpu_yanjiao_ownerIndex?: number
     zhangchangpu_yanjiao_hasSplit?: boolean
+    /** 严教（徐母 ☆严教 / 舌耕）：通用分牌上下文；kind='xumu' 时按徐母的惩罚字段与舌耕结算 */
+    yanjiao_kind?: 'zhangchangpu' | 'xumu'
+    yanjiao_ownerIndex?: number
+    yanjiao_hasSplit?: boolean
+    xumu_yanjiao_shegeng?: boolean
     /** 呈策（谋马谡）：发动者 / 目标下标与当前替换位置 */
     masu_mou_chengce_ownerIndex?: number
     masu_mou_chengce_targetIndex?: number
@@ -2040,9 +2071,16 @@ chenqun_zu_damage_order_sourceIndex?: number
     yuanshao_sp_huimeng_targetIndex?: number
     zhongyao_sp_huomo_pickCardId?: string
     zhongyao_sp_huomo_name?: string
+    zhongyao_sp_huomo_trick?: string
+    zhongyao_sp_huomo_stage?: string
+    zhongyao_sp_huomo_holder?: number
     zhongyao_sp_zuoding_cardId?: string
     zhongyao_sp_zuoding_userIndex?: number
     zhongyao_sp_zuoding_targetIndex?: number
+    zhongyao_sp_zuoding_targets?: number[]
+    zhongyao_sp_zuoding_remaining?: number[]
+    zhongyao_sp_zuoding_canceled?: number[]
+    zhongyao_sp_zuoding_revealedSuit?: CardSuit
     // ── SP司马懿（窄读取补齐）──
     simayi_sp_xumou_cardId?: string
     simayi_sp_fuxiao_cardId?: string
@@ -2181,7 +2219,7 @@ chenqun_zu_damage_order_sourceIndex?: number
     zhugejin_mou_houde_targets?: number[]
     zhugejin_mou_houde_cardId?: string
     zhugejin_mou_houde_extra?: Record<string, unknown>
-    huangzu_chizhang_use?: {
+    huangzu_shi_chizhang_use?: {
         playerId: string
         cardId: string
         cardName?: string
@@ -2201,6 +2239,11 @@ chenqun_zu_damage_order_sourceIndex?: number
     yangqiu_saojian_targetIndex?: number
     chendeng_zhouxuan_targetIndex?: number
     chendeng_zhouxuan_ownerIndex?: number
+    /** 荐才（司马徽）：当前询问阶段（1=火计目标，2=连环目标） */
+    sima_hui_jiancai_stage?: number
+    /** 隐士（司马徽）：发动者下标与观看牌堆顶张数 */
+    sima_hui_yinshi_ownerIndex?: number
+    sima_hui_yinshi_x?: number
     zhangliao_shen_cuxi_targetIndex?: number
     zhangliao_shen_cuxi_ownerIndex?: number
     zhangliao_shen_duorui_targetIndex?: number
@@ -2338,6 +2381,16 @@ chenqun_zu_damage_order_sourceIndex?: number
     caozhen_sp_sidi_mode?: 'start' | 'end' | 'actionStart'
     caozhen_sp_sidi_actionIndex?: number
     caozhen_sp_sidi_phaseKey?: string
+
+    /** 夏侯尚·问锋：逐名角色猜测与无【杀】分支的选牌弃置 */
+    xiahoushang_wenfeng_owner?: number
+    xiahoushang_wenfeng_targets?: number[]
+    xiahoushang_wenfeng_index?: number
+    xiahoushang_wenfeng_yes?: number[]
+    xiahoushang_wenfeng_no?: number[]
+    xiahoushang_wenfeng_discard_target?: number
+    xiahoushang_wenfeng_discard_rest?: number[]
+    xiahoushang_wenfeng_wrong_count?: number
 }
 
 /**

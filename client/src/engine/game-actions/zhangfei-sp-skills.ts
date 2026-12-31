@@ -19,6 +19,7 @@ import { gainShadowCards, noteBaoheSlashDodged, clearBaoheCard } from './shadow-
 import { registerSlashDodgedHook } from '../rule-hooks'
 import { handleSlashUse } from './card-play'
 import { askPickCard } from './skill-primitives'
+import { resolveSkillX } from './skill-x'
 
 export const ZHANGFEI_SP_BAOHE = 'zhangfei_sp_baohe'
 export const ZHANGFEI_SP_XUSHI = 'zhangfei_sp_xushi'
@@ -280,7 +281,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUIJI_BACK, ((state, 
 export function maybeJiaohaoPrepare(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, SUNSHANGXIANG_XING_JIAOHAO)) return
     const empty = countEmptySlots(general)
-    const x = Math.ceil(empty / 2)
+    const x = resolveSkillX(state, general, SUNSHANGXIANG_XING_JIAOHAO, 'x', Math.ceil(empty / 2))
     if (x > 0) gainShadowCards(state, general, x)
 }
 

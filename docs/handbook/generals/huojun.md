@@ -3,7 +3,7 @@ schema: 3
 id: huojun
 name: 霍峻
 status: auto-draft
-sourceHash: 0961edc3bd71a5d9926d77345949a77754e4d26b17035ac3347ddd97b5a5eec3
+sourceHash: 234cece732bb2518f2e36da57c729547ce0a6383dd5cd064c957687b3850665f
 ---
 
 # 霍峻（huojun）
@@ -16,7 +16,7 @@ sourceHash: 0961edc3bd71a5d9926d77345949a77754e4d26b17035ac3347ddd97b5a5eec3
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`0961edc3bd71`
+- 本文件源哈希：`234cece732bb`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
@@ -30,7 +30,7 @@ sourceHash: 0961edc3bd71a5d9926d77345949a77754e4d26b17035ac3347ddd97b5a5eec3
 
 - 霍峻（huojun） · `huojun_jieyu`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，每轮限0.5次，你仅能将目标为你/其他角色的手牌当【无中生有】／【杀】使用。
-  - 引用：实现 3 处（`src/engine/game-actions/zaozhi-skills.ts`×3）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/zaozhi-skills.ts`×3）；AI 8 处（`src/engine/local-ai-play-candidates.ts`×7、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 伺攻（huojun_sigong）

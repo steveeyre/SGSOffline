@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "20773dc5b2405ec97cf00f626957cf2740ee09bd88017dfe395d439cab701f28",
+  "sourceHash": "17d0597e132837006b844000c97e44fc4b74519b724b736c7f813bf637d2f214",
   "group": {
     "id": "caoshuang",
     "name": "曹爽",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "81ce54fb4eb3b64bedb9487a4ccd90d850c7aca0ff32e8741bd2ea02d0b07fcb",
+      "sourceHash": "c2ef46e308ca6330357852f9d46b26976e57d59a0bc45d18a3d8eb56c98036b7",
       "general": {
         "id": "caoshuang",
         "name": "曹爽",
@@ -45,16 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caoshuang-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/dying.ts",
@@ -68,6 +72,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-9.ts",
                 "count": 2
@@ -135,7 +143,7 @@
       "generalRefs": {
         "implRefs": 5,
         "aiRefs": 0,
-        "checkRefs": 9,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -159,6 +167,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-88.ts",
+            "count": 5
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -301,16 +313,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caoshuang-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/dying.ts",
@@ -324,6 +340,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-9.ts",
                 "count": 2

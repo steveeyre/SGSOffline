@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6e7294b4ee64a3cee6210b63a120f90230423d0db8ec4f832ac915be2950e96d",
+  "sourceHash": "4c70edb27dbb8d315137fd4db535e6971a98615ce4f441fce7940f6d6be9f7e6",
   "group": {
     "id": "dongyun_xing",
     "name": "星董允",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a3880b77870b32c4ed84969045696fb04716ef3e21223309e733a4540b7ef2e0",
+      "sourceHash": "1ce6bafcbf5b0e35b63f186f6a91602646d2f693da9b600785c395dd620b205e",
       "general": {
         "id": "dongyun_xing",
         "name": "星董允",
@@ -89,13 +89,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 2,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
                 "count": 1
@@ -323,13 +327,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 3,
             "aiRefs": 2,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
                 "count": 1

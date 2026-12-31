@@ -3,7 +3,7 @@ schema: 3
 id: zhenji_shan
 name: 闪甄姬
 status: auto-draft
-sourceHash: 0b1c8129d26c46dca3753b29353c4fc3c5a859f3e004fca1ec2289a03ed91cf5
+sourceHash: 5455dad586e21508f48ee67182bff21e3eb70965b09f936a4b854b2c7dabad1f
 guideCovers: ["转化优先级·济乡","代价取舍·济乡","发动时机·称贤"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·济乡","代价取舍·济乡","发动时机·�
 - 审校优先级：9（变体（闪））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`0b1c8129d26c`
+- 本文件源哈希：`5455dad586e2`
 - 同族其他技能组（技能组不同，不合并）：[甄姬 / 界甄姬（zhenji）](../generals/zhenji&zhenji_jie.md)
 
 - 体力/性别/势力：3 / female / wei
@@ -39,7 +39,7 @@ guideCovers: ["转化优先级·济乡","代价取舍·济乡","发动时机·�
 
 - 闪甄姬（zhenji_shan） · `zhenji_shan_chengxian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限两次，你可以将一张手牌当一张本回合未以此法使用过的普通锦囊牌使用，目标由你选择且数量最多为原卡牌的合法目标数。
-  - 引用：实现 1 处（`src/engine/game-actions/zhenji-shan-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-shan18.ts`×1、`checks/engine/_checks-skills-17.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/zhenji-shan-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-shan18.ts`×1、`checks/engine/_checks-skills-17.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

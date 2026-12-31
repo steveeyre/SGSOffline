@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6d01e14b43b8e40f2369763c1f895f9365596195dc135a0d80d76c0e3892db81",
+  "sourceHash": "4a7a96ec99d35f1142ec345805d879a837e27664d8862ef116e4bfe268c47242",
   "group": {
     "id": "yuanshu_mou",
     "name": "谋袁术",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4adf02bd5e0e8041a30a7cd4e8aa668939edff1559388bc29d9f865429ac7437",
+      "sourceHash": "12e84f508d009f9b57b9b8d9c3fd11081352b94bbe9641900410883bd9cfdf47",
       "general": {
         "id": "yuanshu_mou",
         "name": "谋袁术",
@@ -117,13 +117,18 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 0,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 0,
+            "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
-            "implFiles": [],
+            "implFiles": [
+              {
+                "file": "src/engine/lord-skill-rules.ts",
+                "count": 1
+              }
+            ],
             "aiFiles": [
               {
                 "file": "src/engine/local-ai.ts",
@@ -131,6 +136,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 1
@@ -142,7 +151,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -158,6 +167,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-1221.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-brawl-offense-82.ts",
@@ -270,15 +283,13 @@
           "internalized": true
         }
       ],
-      "reviewScore": 23,
+      "reviewScore": 15,
       "reviewReasons": [
         "变体（谋）",
-        "长文本技能：矜名",
-        "零实现引用：伪帝"
+        "长文本技能：矜名"
       ],
       "reviewQuestions": [
         "定位：按「辅助 / 特殊辅助」归类是否符合你的操作口径？",
-        "技能「伪帝」静态扫描没有规则实现引用：确认是通用机制/钩子实现还是漏挂（先跑 `npm run audit:skills`）。",
         "变体：确认与基武将「袁术」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
         "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
@@ -410,13 +421,18 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 0,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 0,
+            "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
-            "implFiles": [],
+            "implFiles": [
+              {
+                "file": "src/engine/lord-skill-rules.ts",
+                "count": 1
+              }
+            ],
             "aiFiles": [
               {
                 "file": "src/engine/local-ai.ts",
@@ -424,6 +440,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 1
@@ -570,14 +590,7 @@
   ],
   "advancedItems": [
     {
-      "id": "adv-2",
-      "kind": "运行逻辑",
-      "skill": "伪帝",
-      "text": "静态扫描未找到「伪帝」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
-      "status": "pending"
-    },
-    {
-      "id": "adv-5",
+      "id": "adv-4",
       "kind": "转化优先级",
       "skill": "伪帝",
       "text": "「伪帝」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
@@ -585,7 +598,6 @@
     }
   ],
   "reviewQuestions": [
-    "静态扫描未找到「伪帝」的实现引用，无法确认其实际运行逻辑：请确认触发/结算要点，或说明它属于通用机制。",
     "「伪帝」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
   ],
   "commonTopicIds": [
@@ -621,11 +633,10 @@
       ]
     }
   ],
-  "reviewScore": 23,
+  "reviewScore": 15,
   "reviewReasons": [
     "变体（谋）",
-    "长文本技能：矜名",
-    "零实现引用：伪帝"
+    "长文本技能：矜名"
   ],
   "review": {
     "status": "auto-draft",

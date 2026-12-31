@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a391f3c7a3da0776a274d83b6a67ce9b7c8f094691709015e489b560920e3dbb",
+  "sourceHash": "01cd9d10a39fef75697e4d8ca706cfe5bfce70d1e5855afedae7aba648b53d73",
   "group": {
     "id": "peixiu",
     "name": "裴秀",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f9dfc6edbfbdab94cfeca0d565a7642ee7c6c56402ee83408b85e0a82a62410f",
+      "sourceHash": "8a1b9763f91d70196d50810a9e3d84fc3422628bbe80f74ccdc22474609036c1",
       "general": {
         "id": "peixiu",
         "name": "裴秀",
@@ -96,9 +96,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 5,
             "checkRefs": 9,
             "registered": true,
@@ -106,6 +106,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/responses/slash.ts",
@@ -366,9 +370,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 5,
             "checkRefs": 9,
             "registered": true,
@@ -376,6 +380,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/responses/slash.ts",

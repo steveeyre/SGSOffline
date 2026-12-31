@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6997c5361b647ad290bf5f5d73a33e14fe21e583f9d7ed19d70cbeb6b7753aec",
+  "sourceHash": "107f9b37275b93b29ff4c3a3bd8a1a86a28e3131273ea5f70757848ae30365ae",
   "group": {
     "id": "caoren_mou",
     "name": "谋曹仁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "17dc07a0d945037fe410cb9f7a65095b5ced3a948db49b1a3ffec0351f609f07",
+      "sourceHash": "ca028568274b74dbbd12135689b5f79e56576e4f2445aa0321f9c24dfe8e8579",
       "general": {
         "id": "caoren_mou",
         "name": "谋曹仁",
@@ -45,9 +45,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 11,
+            "literalImplRefs": 13,
             "baseOnlyImplRefs": 0,
-            "implRefs": 11,
+            "implRefs": 13,
             "aiRefs": 5,
             "checkRefs": 7,
             "registered": true,
@@ -55,6 +55,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 5
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-batch.ts",
@@ -342,9 +346,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 11,
+            "literalImplRefs": 13,
             "baseOnlyImplRefs": 0,
-            "implRefs": 11,
+            "implRefs": 13,
             "aiRefs": 5,
             "checkRefs": 7,
             "registered": true,
@@ -352,6 +356,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 5
+              },
+              {
+                "file": "src/engine/activation-preselect.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-batch.ts",
