@@ -32,16 +32,17 @@ npm run handbook:check               # 源哈希 / 文件完整性校验
 
 产物在 `docs/handbook/`：
 
-- `generals/<memberId&memberId>.md`：同技能组武将及变体合并卡，文件名列出组内全部武将 id（如 `guojia&guojia_jie.md`）；含快速卡片、需作者确认的进阶操作/定位疑点、成员一览、技能组与差异、已内化通用口径、通用逻辑链接、形态详情；
+- `generals/<memberId&memberId>.md`：同技能组武将及变体合并卡（唯一人读武将文档与攻略的唯一存放处），文件名列出组内全部武将 id（如 `guojia&guojia_jie.md`）；含 frontmatter（`sourceHash`，有攻略覆盖项时附 `guideCovers: [...]`）、形态详情、需作者确认的进阶操作/定位疑点（仅在有确认项时列）、技能组与差异、攻略整理（多来源整合）、已内化通用口径、重新生成命令；攻略整理小节由作者直接在本文件内维护，生成器重写其他小节时原样保留该小节，不再从外部攻略 JSON 渲染；初始内容已按技能/其他要点归并，跨来源去重，与权威描述等价的复述省略；
 - `data/<memberId&memberId>.json`：技能组结构化事实与成员事实，供后续 LLM 整理和断言生成消费；
 - `common/<topic>.md`：通用逻辑卡（覆盖给牌、补牌、过牌与牌差、直伤、集火、杀与命中、多刀、锦囊、控制、装备、判定、留牌防御、回复生存、手牌管理、卖血、转化、响应、队友协作、牌序、残局、蓄爆、模式、技能发动等），列出核心口径、已内化通用口径、自动断言建议（开发项）与关联的已生成武将卡；
 - `data/common/<topic>.json`：通用逻辑卡的结构化事实；
 - `manifest.json`：生成索引与源哈希（`inventory` / `entries` / `commonDocs`），不含逐将目录；schema 4 起不再内嵌 `catalog`；
 - `catalog.json`：全部武将的定位、所属技能组、审校优先级与是否已生成的目录快照，是唯一全量目录（README 的审校队列也由它生成，`manifest.json` 不再重复存一份）；
-- `annotations/<generalId>.json`（单个形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）：作者确认内容，生成时合并、不会被覆盖；目录在首次确认时手工创建。旧 `annotations/skills/` 属已废弃的逐技能卡模型，`handbook:check` 发现即报错；
+- `generals/README.md`、`data/README.md`、`common/README.md`、`data/common/README.md`：各子目录的结构、文件用途与攻略维护方式说明（随生成器写出）；
 - `README.md`：本批试点、通用逻辑卡清单与下一步队列。
+- 攻略已完全并入 `generals/*.md`：不再有 `client/data/handbook-guides/`，也不再保留 `docs/handbook/annotations/`（`handbook:check` 发现任一旧目录会报错）；`data/<memberId&memberId>.json` 不重复存攻略正文。
 
-技能组内部 id 取组内无变体前缀的基武将 id（如 `guojia`、`liubei`），用于 manifest 索引与注解路径；没有基武将时取组内排序第一个成员 id。`--ids` 传入任意成员 id 会自动补齐同组变体，并生成长文件名（成员 id 以 `&` 连接）。
+技能组内部 id 取组内无变体前缀的基武将 id（如 `guojia`、`liubei`），用于 manifest 索引与文件命名；没有基武将时取组内排序第一个成员 id。`--ids` 传入任意成员 id 会自动补齐同组变体，并生成长文件名（成员 id 以 `&` 连接）。
 
 权威口径：技能文本只信 `client/src/engine/generals.ts`；流派只信 `client/src/engine/general-archetypes.ts`；引用计数是静态 token 扫描（`src/engine`、`src/modes` 为实现，`local-ai*` / `ai-*` 为 AI，`checks/` 为检查），不等同于「实现正确」或「AI 已理解」。武将数量、技能数、将池规模等随 `GENERALS` / `BRAWL_POOL_IDS` 变化，不在本文写死，以生成的 `manifest.json` / `catalog.json` 为准。
 
@@ -59,13 +60,9 @@ npm run handbook:check               # 源哈希 / 文件完整性校验
    - 同组形态技能文本/数值不同，询问哪些操作按形态分开；
    - 按技能文本抽出的有限高信号进阶提示：限定/限次使用时机、转化优先级、改判/控顶、卖血安全线、给牌/分配目标、补牌资源分配、弃牌代价、主动发动时机（每技能至多取高优先级两项，组内最多六项）。
 
-这些确认项不是策略定论。作者确认后按复用层级分别写入：
+这些确认项不是策略定论。作者维护的攻略内容直接写在技能组武将卡 `docs/handbook/generals/<memberId&memberId>.md` 的「攻略整理（多来源整合）」小节里（技能组共用，生成器保留不覆盖）；不再单独存 `client/data/handbook-guides/<groupId>.json`。
 
-- 武将组合差异：`docs/handbook/annotations/<generalId>.json`
-- 同技能组共用规则：`docs/handbook/annotations/groups/<groupId>.json`
-- 通用逻辑规则：`docs/handbook/annotations/common/<topicId>.json`
-
-攻略内化：`annotations/groups/<groupId>.json` 支持 `guides: [{ "title", "source", "rules": [...], "covers": [...] }]`。生成器把 `rules` 合并到卡片「专属操作逻辑（攻略内化）」分区，并把 `covers` 命中的进阶确认项（按 `kind` 或 `kind·技能名` 匹配，`*` 表示清空）收起，避免攻略已经回答的问题继续让作者确认。攻略内容必须来自可核查的公开攻略并保留来源链接；与 `generals.ts` 冲突时以技能文本为准。
+攻略写法：卡片「攻略整理（多来源整合）」小节由 `**攻略来源**` 编号列表 + `### 技能/其他要点` 下的 `- 条目` 组成，条目末尾用 `（来源：[N]）` 标注来源，可多个编号并列；同一要点只写一条。初始内容由多来源攻略按技能/其他要点归并、跨来源去重、与权威技能描述等价的复述（完全一致 / 被描述包含 / 二元组覆盖 ≥ 0.9）省略而来；后续人工增补直接编辑该小节即可。frontmatter 的 `guideCovers` 记录攻略已覆盖的进阶确认项（`kind` 或 `kind·技能名` 匹配，`["*"]` 表示全部收起），重新生成时对应确认项自动收起；攻略内容必须来自可核查的公开攻略并保留来源链接，与 `generals.ts` 冲突时以技能文本为准。
 
 内容示例：
 
@@ -77,7 +74,7 @@ npm run handbook:check               # 源哈希 / 文件完整性校验
 }
 ```
 
-生成器会把 `review.status`、`confirmedRules`、`notes` 合并进 JSON 与人读卡。确认后的文本若涉及可判定行为，应在 `checks/engine/` 补「修复前会红」的断言，或在 `probe` 脚本留复现场景；不要在生成文件上手改，因为下次生成会覆盖。
+生成器会把 `review.status`、`confirmedRules`、`notes` 合并进 JSON 与人读卡。确认后的文本若涉及可判定行为，应在 `checks/engine/` 补「修复前会红」的断言，或在 `probe` 脚本留复现场景；除攻略整理小节与 `guideCovers` 外，不要手改生成文件，因为下次生成会覆盖。
 
 ## 四、审校队列
 
@@ -93,11 +90,11 @@ npm run handbook:check               # 源哈希 / 文件完整性校验
 
 ## 五、过期检测与后续接线
 
-- 每张技能组武将卡和通用逻辑卡都带 `sourceHash`（对组内成员哈希、技能差异、候选规则、关联通用逻辑、作者注解等取哈希）；`npm run handbook:check` 会重算并对比，技能文本/流派/引用/分组一变就报「需重新生成」，并校验卡片与数据文件齐全、`catalog.json` 条目数与当前 `GENERALS` 一致、`annotations/` 目录下没有指向不存在对象的文件。
+- 每张技能组武将卡和通用逻辑卡都带 `sourceHash`（对组内成员哈希、技能差异、候选规则、关联通用逻辑等取哈希；不包含作者维护的攻略正文）；`npm run handbook:check` 会重算并对比，技能文本/流派/引用/分组/`guideCovers` 一变就报「需重新生成」，并校验卡片与数据文件齐全、`catalog.json` 条目数与当前 `GENERALS` 一致、`docs/handbook/annotations/` 与 `client/data/handbook-guides/` 旧目录已移除。
 - 生成时只清理由合并失效的旧逐将文件；不再生成 `skills/` 逐技能 md，生成器里的逐技能事实/渲染/旧 `annotations/skills/` 路径已删除。
 - `handbook:check` 已并入 `npm run check`：检查片 `checks/repo/_handbook-check.ts` 以只读方式调用它（单跑 `npm run check -- handbook`）；源一变整轮检查就会红，按提示运行 `npm run handbook:gen` 即可。
 - `manifest.json` 当前为 schema 4（不再内嵌 `catalog`；全量目录只在 `catalog.json`）。
-- 后续阶段：把 `annotations` 的确认规则批量转成断言/探针；按审校队列逐步扩大生成批次；把已确认规则作为 AI 离线评估的候选特征。
+- 后续阶段：把攻略整理小节里的规则批量转成断言/探针；按审校队列逐步扩大生成批次；把已确认规则作为 AI 离线评估的候选特征。
 
 ---
 

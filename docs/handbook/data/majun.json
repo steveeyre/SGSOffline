@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b917b5b5d0ac87524b480afb6b1088c327793e894cfac22a17ac22ae449371b3",
+  "sourceHash": "8713a52b34d383cc8c74dc0e50eff7548c40e0978c88c0dbc58192fd0bb8b8c5",
   "group": {
     "id": "majun",
     "name": "马钧",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "30cf878147e8e9d01560122c9bfa59f6b61fac4feadb9520c4b67f5153134b50",
+      "sourceHash": "1a8420a34b2b0381c573b735de3f482c3657346037340cc6169a6f10222d8d17",
       "general": {
         "id": "majun",
         "name": "马钧",
@@ -148,7 +148,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「辅助 / 特殊辅助」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -277,9 +277,6 @@
       "status": "pending"
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
   "reviewQuestions": [
     "马钧 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「巧思」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -310,8 +307,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": []
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

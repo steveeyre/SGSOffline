@@ -3,7 +3,8 @@ schema: 3
 id: zhaoyun_jing
 name: 赵云-竞 / SP赵云
 status: auto-draft
-sourceHash: f5356f32d1079b46f0fd1a18284badb783e6ae2d963564ebe9443cb3debc06e8
+sourceHash: 90e8193f9c14a2f9f231418bdab06aaf2bb592c666b01d0a77897c2e8bcfc35a
+guideCovers: ["卖血安全线·救主","补牌分配·冲阵"]
 ---
 
 # 赵云-竞 / SP赵云（zhaoyun_jing）
@@ -14,10 +15,10 @@ sourceHash: f5356f32d1079b46f0fd1a18284badb783e6ae2d963564ebe9443cb3debc06e8
 - 定位：回复；直伤 / 技能直伤
 - 合并形态数：2
 - 审校优先级：7（变体（竞）；变体（SP））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：12 条操作逻辑
-- 本文件源哈希：`f5356f32d107`
-- 同族其他技能组（技能组不同，不合并）：[赵云（zhaoyun）](../generals/zhaoyun.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：10 条操作逻辑
+- 本文件源哈希：`90e8193f9c14`
+- 同族其他技能组（技能组不同，不合并）：[赵云（zhaoyun）](../generals/zhaoyun.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)
 
 ### 成员一览
 
@@ -28,23 +29,13 @@ sourceHash: f5356f32d1079b46f0fd1a18284badb783e6ae2d963564ebe9443cb3debc06e8
 
 ### 赵云-竞（zhaoyun_jing）
 
-- 定位：回复
-- 体力/性别/势力：4 / male / shu
-- 将池：`classic2013`、`balance`、`balance_ext`
 - 变体关系：竞（基武将：赵云（zhaoyun））
 - 技能：龙胆（`zhaoyun_longdan`）、救主（`zhaoyun_jiuzhu`）
 
 ### SP赵云（zhaoyun_sp）
 
-- 定位：直伤 / 技能直伤
-- 体力/性别/势力：4 / male / qun
-- 将池：`brawl`
 - 变体关系：SP（基武将：赵云（zhaoyun））
 - 技能：龙胆（`zhaoyun_longdan`）、冲阵（`zhaoyun_sp_chongzhen`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhaoyun_jing.json`。
 
 ## 技能组与差异
 
@@ -52,13 +43,13 @@ sourceHash: f5356f32d1079b46f0fd1a18284badb783e6ae2d963564ebe9443cb3debc06e8
 
 - 赵云-竞（zhaoyun_jing）、SP赵云（zhaoyun_sp） · `zhaoyun_longdan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你可将【杀】当【闪】使用或打出，也可将【闪】当【杀】使用或打出。
-  - 引用：实现 14 处（`src/engine/hand-tendency.ts`×3、`src/engine/game-actions/dodge-response.ts`×2、`src/engine/game-actions/card-play-tail.ts`×1 等 11 个文件）；AI 17 处（`src/engine/ai-forecast.ts`×4、`src/engine/ai-keep.ts`×2、`src/engine/ai-respond-helpers.ts`×2 等 9 个文件）；检查 5 处（`checks/engine/_checks-zhaoyun-jie.ts`×2、`checks/engine/_checks-engine-rules.ts`×1、`checks/engine/_checks-skills-1.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 14 处（`src/engine/hand-tendency.ts`×3、`src/engine/game-actions/dodge-response.ts`×2、`src/engine/game-actions/card-play-tail.ts`×1 等 11 个文件）；AI 18 处（`src/engine/ai-forecast.ts`×4、`src/engine/ai-keep.ts`×2、`src/engine/ai-respond-helpers.ts`×2 等 9 个文件）；检查 5 处（`checks/engine/_checks-zhaoyun-jie.ts`×2、`checks/engine/_checks-engine-rules.ts`×1、`checks/engine/_checks-skills-1.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 救主（zhaoyun_jiuzhu）
 
 - 赵云-竞（zhaoyun_jing） · `zhaoyun_jiuzhu`（被动技（passive）；濒死时（on_dying））
-  - 权威描述：己方其他角色濒死时，若你体力>1，你可失去1点体力并弃一张牌，令其回复1点体力。
+  - 权威描述：己方其他角色濒死时，若你体力值大于1，你可失去1点体力并弃一张牌，令其回复1点体力。
   - 引用：实现 3 处（`src/engine/game-actions/respond-confirm.ts`×1、`src/engine/hand-tendency.ts`×1、`src/modes/FightTheLandlord/landlord-draft.ts`×1）；AI 3 处（`src/engine/ai-forecast.ts`×1、`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/modes/FightTheLandlord/_checks-ddz.ts`×1）；登记：否
 - 文本一致性：一致
 
@@ -71,7 +62,7 @@ sourceHash: f5356f32d1079b46f0fd1a18284badb783e6ae2d963564ebe9443cb3debc06e8
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -81,33 +72,24 @@ sourceHash: f5356f32d1079b46f0fd1a18284badb783e6ae2d963564ebe9443cb3debc06e8
 - [4] [三国杀SP赵云怎么用_三国杀SP赵云使用攻略（站点：3DM手游）](https://shouyou.3dmgame.com/gl/52758.html)
 - [5] [SP武将赵云攻略文（站点：游讯网）](https://sanguosha.youxi.com/211282862/211290420/211384723.html)
 
+### 龙胆
+
+- 3V3赵云：龙胆为杀闪互转；救主在己方其他角色濒死时，失去1点体力并弃一张牌令其回复1点体力。（来源：[3]）
+- **时机**：发动龙胆使用或打出手牌后的第一时间、牌的效果结算之前；由闪转化而来的杀指定目标后立即执行，响应事件打出转化后的杀、闪后也立即执行。（来源：[4]）
+- 龙胆杀闪互转与冲阵联动，每次发动龙胆都有额外收益；对方无手牌时收益下降，出牌阶段装诸葛连弩可不间断打击与削弱对手。（来源：[5]）
+- 冲阵在发动龙胆的同时触发，获得对方手牌或造成1点伤害；对手失最后一张手牌或进入濒死时自己再摸两张牌，注意留转化牌维持回合外的攻防节奏。（来源：[5]）
+
 ### 救主
 
 - 己方一名其他角色处于濒死状态时，你可以失去1点体力并弃置一张牌，然后该角色回复1点体力。（来源：[1]）
+- **卖血安全线**：救主需要你体力大于1才能发动，掉血加弃牌是透支桃子式救援；自己血量偏低时不要连续救队友，避免双双濒死。（来源：[1]）
 - 有角色濒死时，可自减1点体力并弃置一张牌，使该角色恢复1点体力；相当于透支桃子，摸到桃子后自己可以再恢复。（来源：[2]）
 - 赵云四血、防御能力不错，救主的掉血成本有血量兜底；救人前先判断自己是否还有后续回血/防御资源。（来源：[2]）
 - 救主属于牺牲自己血量换队友存活的辅助效果，搭配能回血或能给牌的队友可降低卖血压力。（来源：[3]）
 
-### 卖血安全线
+### 冲阵
 
-- 救主需要你体力大于1才能发动，掉血加弃牌是透支桃子式救援；自己血量偏低时不要连续救队友，避免双双濒死。（来源：[1]）
-
-### 3V3赵云
-
-- 龙胆为杀闪互转；救主在己方其他角色濒死时，失去1点体力并弃一张牌令其回复1点体力。（来源：[3]）
-
-### 时机
-
-- 发动龙胆使用或打出手牌后的第一时间、牌的效果结算之前；由闪转化而来的杀指定目标后立即执行，响应事件打出转化后的杀、闪后也立即执行。（来源：[4]）
-
-### 补牌分配
-
-- 优先冲阵抽关键牌；打掉对方最后一张手牌或将其打入濒死可再摸两张牌，手牌少的敌人配合古锭刀、诸葛连弩持续压制；杀与闪是赵云最需要的手牌。（来源：[4]）
-
-### 龙胆
-
-- 龙胆杀闪互转与冲阵联动，每次发动龙胆都有额外收益；对方无手牌时收益下降，出牌阶段装诸葛连弩可不间断打击与削弱对手。（来源：[5]）
-- 冲阵在发动龙胆的同时触发，获得对方手牌或造成1点伤害；对手失最后一张手牌或进入濒死时自己再摸两张牌，注意留转化牌维持回合外的攻防节奏。（来源：[5]）
+- **补牌分配**：优先冲阵抽关键牌；打掉对方最后一张手牌或将其打入濒死可再摸两张牌，手牌少的敌人配合古锭刀、诸葛连弩持续压制；杀与闪是赵云最需要的手牌。（来源：[4]）
 
 ## 已内化通用口径（无需逐条确认）
 

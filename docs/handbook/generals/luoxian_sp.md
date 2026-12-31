@@ -3,7 +3,7 @@ schema: 3
 id: luoxian_sp
 name: SP罗宪
 status: auto-draft
-sourceHash: cd63859dfefd0d252f53983870feeb432195e9d52c4d6d221c41282d86d3d762
+sourceHash: 2079aea62338e248a0341ab3b63e1eda81ff40dadf64c54ab226add1fc0c411b
 ---
 
 # SP罗宪（luoxian_sp）
@@ -16,22 +16,14 @@ sourceHash: cd63859dfefd0d252f53983870feeb432195e9d52c4d6d221c41282d86d3d762
 - 审校优先级：5（变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`cd63859dfefd`
+- 本文件源哈希：`2079aea62338`
 - 同族其他技能组（技能组不同，不合并）：[罗宪（luoxian）](../generals/luoxian.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP罗宪（luoxian_sp） | 4 / male / shu | `brawl` | 牌差 / 多摸牌 | 果毅 | auto-draft |
-
-### SP罗宪（luoxian_sp）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：SP（基武将：罗宪（luoxian））
 - 技能：果毅（`luoxian_sp_guoyi`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

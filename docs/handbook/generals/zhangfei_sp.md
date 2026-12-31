@@ -3,7 +3,8 @@ schema: 3
 id: zhangfei_sp
 name: SP张飞
 status: auto-draft
-sourceHash: 1e98ec98fb47edcf171aa78ec783bc894212bef1e814e25614b7ba8385809c4d
+sourceHash: b4b070c77e3f437960ef604be4155c54b4261fcffd6888ffa30123d5ec363c2c
+guideCovers: ["转化优先级·暴喝","发动时机·暴喝","给牌目标·虚势","发动时机·虚势"]
 ---
 
 # SP张飞（zhangfei_sp）
@@ -14,28 +15,16 @@ sourceHash: 1e98ec98fb47edcf171aa78ec783bc894212bef1e814e25614b7ba8385809c4d
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：11（变体（SP））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：7 条操作逻辑
-- 本文件源哈希：`1e98ec98fb47`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：5 条操作逻辑
+- 本文件源哈希：`b4b070c77e3f`
 - 同族其他技能组（技能组不同，不合并）：[张飞 / 界张飞（zhangfei）](../generals/zhangfei&zhangfei_jie.md)、[谋张飞（zhangfei_mou）](../generals/zhangfei_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP张飞（zhangfei_sp） | 4 / male / shu | `brawl` | 菜刀 / 多刀 | 暴喝、虚势 | auto-draft |
-
-### SP张飞（zhangfei_sp）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：SP（基武将：张飞（zhangfei））
 - 技能：暴喝（`zhangfei_sp_baohe`）、虚势（`zhangfei_sp_xushi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhangfei_sp.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,12 +39,12 @@ sourceHash: 1e98ec98fb47edcf171aa78ec783bc894212bef1e814e25614b7ba8385809c4d
 
 - SP张飞（zhangfei_sp） · `zhangfei_sp_xushi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以交给任意名角色各一张牌，然后你获得两倍数量的【影】。
-  - 引用：实现 1 处（`src/engine/game-actions/zhangfei-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zhangfei-sp.ts`×2、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zhangfei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zhangfei-sp.ts`×2、`checks/engine/_checks-brawl-offense-12.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -64,19 +53,14 @@ sourceHash: 1e98ec98fb47edcf171aa78ec783bc894212bef1e814e25614b7ba8385809c4d
 
 ### 暴喝
 
-- 一名角色的出牌阶段结束时，你可以弃置两张牌，然后视为你对攻击范围内包含其的所有角色使用一张无距离限制的【杀】；其中一名目标响应此【杀】后，此【杀】对剩余目标造成的伤害+1。（来源：[1]）
 - **发动时机**：在其他角色出牌阶段结束时触发；优先在多名敌人处在自己攻击范围、且对方闪储量有限时发动，靠首个目标闪掉后的后续增伤打多目标压血线。（来源：[1]）
 - **转化优先级**：暴喝本身弃置两张牌，素材优先留冗余牌和虚势获得的“影”，不要把杀、桃、关键锦囊当弃牌素材。（来源：[1]）
+- 暴喝是两牌换定向万箭：有人闪掉后续目标增伤；虚势类仁德给牌后获得两倍白板“影”，“影”可在自己回合内配合暴喝弃掉，作为输出素材循环。（来源：[2]）
 
 ### 虚势
 
-- 出牌阶段限一次，你可以交给任意名角色各一张牌，然后获得两倍数量的【影】。（来源：[1]）
 - **发动时机**：出牌阶段先交牌攒“影”，再用“影”配合暴喝弃置输出；给牌优先给队友补牌，自己至少留足防御再交多余手牌。（来源：[1]）
 - **给牌目标**：可交给任意名角色各一张；交得越多获得的“影”越多，但残局血线紧张时不要为攒“影”把防御牌交光。（来源：[1]）
-
-### 暴喝是两牌换定向万箭
-
-- 有人闪掉后续目标增伤；虚势类仁德给牌后获得两倍白板“影”，“影”可在自己回合内配合暴喝弃掉，作为输出素材循环。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

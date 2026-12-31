@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4ac0a5a33c6729a8e518c694fe339705f48b425d498180ce97394771840e8f37",
+  "sourceHash": "ca3928adb58c2aad5bb3d80241eb3828e0791329d1f08f6d5d0601c194718985",
   "group": {
     "id": "lechen",
     "name": "乐綝",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "87c49d253f148d5a7f6c65ff886682720c36c1eb2c465de7d7a54bae873142fe",
+      "sourceHash": "4d8ec27961d3e81dfad7d88c3b53e27fe8bdf2f0e52ee9b454a729f49f7ad2bc",
       "general": {
         "id": "lechen",
         "name": "乐綝",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/lechen-zhanghu-state.ts",
                 "count": 1
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-5.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -117,10 +125,14 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 66,
+        "implRefs": 67,
         "aiRefs": 0,
-        "checkRefs": 56,
+        "checkRefs": 57,
         "implFiles": [
+          {
+            "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+            "count": 1
+          },
           {
             "file": "src/engine/game-actions/card-play-tricks.ts",
             "count": 1
@@ -183,6 +195,10 @@
           {
             "file": "checks/engine/_checks-brawl-hand.ts",
             "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-5.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-brawl-phase.ts",
@@ -265,7 +281,7 @@
       ],
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -299,13 +315,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/lechen-zhanghu-state.ts",
                 "count": 1
@@ -318,6 +338,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-5.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -471,61 +495,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "乐綝武将技能介绍（站点：三国杀一将成名官网）",
-      "source": "https://x.sanguosha.com/hero/1224.html",
-      "rules": [
-        "破锐每轮限一次：其他角色结束阶段，弃一张牌并选择本回合失去过牌的另一名其他角色，视为对其使用X+1张【杀】（X=其本回合失去牌数，至多5），然后交给其X张手牌（不足则全给）。",
-        "破锐目标优先级：挑本回合被拆顺、弃牌多的敌人，失牌数越高杀数越多；交给对方的手牌是代价，自己手牌紧时先留关键牌。",
-        "破锐转化优先级：弃的牌优先用冗余小牌或装备，保留闪、桃；共护②删去“交给”后，破锐不再亏牌。",
-        "共护①：回合外一回合内失去第二张基本牌后，破锐改为每轮限两次；共护②：回合外造成或受到第2点伤害后，删去破锐交牌描述。两效果均触发后，红色基本牌不能被响应、红色普通锦囊可额外指定一个目标。",
-        "给牌目标：共护本身不给牌，破锐交牌给谁由破锐目标决定；共护②触发后交牌压力消失，可放心多选失牌多的敌人。",
-        "卖血安全线：共护条件要在回合外卖基本牌、吃伤害触发；4血将，回合外别为触发共护把闪桃全交出去，防御崩盘优先保命。"
-      ],
-      "covers": [
-        "给牌目标·破锐",
-        "转化优先级·破锐",
-        "给牌目标·共护",
-        "卖血安全线·共护"
-      ]
-    },
-    {
-      "title": "SP甄姬+乐綝组合五局：乐綝破锐多刀打法（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/video/BV1fsvEewE73/",
-      "rules": [
-        "破锐杀数随目标本回合失牌数上涨，配合能让对手反复失去牌的队友（顺手、拆迁、弃牌技能）可冲到X+1的满额多刀。",
-        "破锐交牌是对敌方的代价：手牌不足X张则全给，发动前算清自己余量，别把保命牌拱手让人。",
-        "共护要在回合外吃牌、吃伤害才能叠出双触发；没叠出来前乐綝只是一轮一次的多刀将，别硬换血赌共护上限。"
-      ],
-      "covers": [
-        "给牌目标·破锐",
-        "转化优先级·破锐",
-        "卖血安全线·共护"
-      ]
-    }
-  ],
-  "guideRules": [
-    "破锐每轮限一次：其他角色结束阶段，弃一张牌并选择本回合失去过牌的另一名其他角色，视为对其使用X+1张【杀】（X=其本回合失去牌数，至多5），然后交给其X张手牌（不足则全给）。",
-    "破锐目标优先级：挑本回合被拆顺、弃牌多的敌人，失牌数越高杀数越多；交给对方的手牌是代价，自己手牌紧时先留关键牌。",
-    "破锐转化优先级：弃的牌优先用冗余小牌或装备，保留闪、桃；共护②删去“交给”后，破锐不再亏牌。",
-    "共护①：回合外一回合内失去第二张基本牌后，破锐改为每轮限两次；共护②：回合外造成或受到第2点伤害后，删去破锐交牌描述。两效果均触发后，红色基本牌不能被响应、红色普通锦囊可额外指定一个目标。",
-    "给牌目标：共护本身不给牌，破锐交牌给谁由破锐目标决定；共护②触发后交牌压力消失，可放心多选失牌多的敌人。",
-    "卖血安全线：共护条件要在回合外卖基本牌、吃伤害触发；4血将，回合外别为触发共护把闪桃全交出去，防御崩盘优先保命。",
-    "破锐杀数随目标本回合失牌数上涨，配合能让对手反复失去牌的队友（顺手、拆迁、弃牌技能）可冲到X+1的满额多刀。",
-    "破锐交牌是对敌方的代价：手牌不足X张则全给，发动前算清自己余量，别把保命牌拱手让人。",
-    "共护要在回合外吃牌、吃伤害才能叠出双触发；没叠出来前乐綝只是一轮一次的多刀将，别硬换血赌共护上限。"
-  ],
-  "guideSources": [
-    {
-      "title": "乐綝武将技能介绍（站点：三国杀一将成名官网）",
-      "source": "https://x.sanguosha.com/hero/1224.html"
-    },
-    {
-      "title": "SP甄姬+乐綝组合五局：乐綝破锐多刀打法（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/video/BV1fsvEewE73/"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -560,41 +529,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "乐綝武将技能介绍（站点：三国杀一将成名官网）",
-        "source": "https://x.sanguosha.com/hero/1224.html",
-        "rules": [
-          "破锐每轮限一次：其他角色结束阶段，弃一张牌并选择本回合失去过牌的另一名其他角色，视为对其使用X+1张【杀】（X=其本回合失去牌数，至多5），然后交给其X张手牌（不足则全给）。",
-          "破锐目标优先级：挑本回合被拆顺、弃牌多的敌人，失牌数越高杀数越多；交给对方的手牌是代价，自己手牌紧时先留关键牌。",
-          "破锐转化优先级：弃的牌优先用冗余小牌或装备，保留闪、桃；共护②删去“交给”后，破锐不再亏牌。",
-          "共护①：回合外一回合内失去第二张基本牌后，破锐改为每轮限两次；共护②：回合外造成或受到第2点伤害后，删去破锐交牌描述。两效果均触发后，红色基本牌不能被响应、红色普通锦囊可额外指定一个目标。",
-          "给牌目标：共护本身不给牌，破锐交牌给谁由破锐目标决定；共护②触发后交牌压力消失，可放心多选失牌多的敌人。",
-          "卖血安全线：共护条件要在回合外卖基本牌、吃伤害触发；4血将，回合外别为触发共护把闪桃全交出去，防御崩盘优先保命。"
-        ],
-        "covers": [
-          "给牌目标·破锐",
-          "转化优先级·破锐",
-          "给牌目标·共护",
-          "卖血安全线·共护"
-        ]
-      },
-      {
-        "title": "SP甄姬+乐綝组合五局：乐綝破锐多刀打法（站点：哔哩哔哩）",
-        "source": "https://www.bilibili.com/video/BV1fsvEewE73/",
-        "rules": [
-          "破锐杀数随目标本回合失牌数上涨，配合能让对手反复失去牌的队友（顺手、拆迁、弃牌技能）可冲到X+1的满额多刀。",
-          "破锐交牌是对敌方的代价：手牌不足X张则全给，发动前算清自己余量，别把保命牌拱手让人。",
-          "共护要在回合外吃牌、吃伤害才能叠出双触发；没叠出来前乐綝只是一轮一次的多刀将，别硬换血赌共护上限。"
-        ],
-        "covers": [
-          "给牌目标·破锐",
-          "转化优先级·破锐",
-          "卖血安全线·共护"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

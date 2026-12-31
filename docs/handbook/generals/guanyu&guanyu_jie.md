@@ -3,7 +3,8 @@ schema: 3
 id: guanyu
 name: 关羽 / 界关羽
 status: auto-draft
-sourceHash: 3af308291afd9b805dfdc475831bf0006df58351c2a370b34902b62c014fd2aa
+sourceHash: ffacc1879aa77b76b4176c790a92947235124779281b68535d4afd61c6472809
+guideCovers: ["形态差异","使用时机·忠义","发动时机·忠义","发动时机·义绝","代价取舍·义绝"]
 ---
 
 # 关羽 / 界关羽（guanyu）
@@ -14,10 +15,10 @@ sourceHash: 3af308291afd9b805dfdc475831bf0006df58351c2a370b34902b62c014fd2aa
 - 定位：菜刀 / 加伤
 - 合并形态数：2
 - 审校优先级：9（长文本技能：忠义；变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`3af308291afd`
-- 同族其他技能组（技能组不同，不合并）：[SP关羽（guanyu_sp）](../generals/guanyu_sp.md)、[谋关羽（guanyu_mou）](../generals/guanyu_mou.md)
+- 本文件源哈希：`ffacc1879aa7`
+- 同族其他技能组（技能组不同，不合并）：[谋关羽（guanyu_mou）](../generals/guanyu_mou.md)、[SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
 
 ### 成员一览
 
@@ -28,23 +29,13 @@ sourceHash: 3af308291afd9b805dfdc475831bf0006df58351c2a370b34902b62c014fd2aa
 
 ### 关羽（guanyu）
 
-- 定位：菜刀 / 加伤
-- 体力/性别/势力：4 / male / shu
-- 将池：`classic2013`、`balance`、`balance_ext`
 - 变体关系：无
 - 技能：武圣（`guanyu_wusheng`）、忠义（`guanyu_zhongyi`）
 
 ### 界关羽（guanyu_jie）
 
-- 定位：菜刀 / 加伤
-- 体力/性别/势力：4 / male / shu
-- 将池：`brawl`
 - 变体关系：界（基武将：关羽（guanyu））
 - 技能：武圣（`guanyu_jie_wusheng`）、义绝（`guanyu_jie_yijue`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/guanyu.json`。
 
 ## 技能组与差异
 
@@ -52,29 +43,29 @@ sourceHash: 3af308291afd9b805dfdc475831bf0006df58351c2a370b34902b62c014fd2aa
 
 - 界关羽（guanyu_jie） · `guanyu_jie_wusheng`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：①你可以将一张红色牌当【杀】使用或打出；②你使用【杀】无距离限制。
-  - 引用：实现 15 处（`src/engine/game-actions/card-play.ts`×7、`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/game-actions/card-use.ts`×2 等 7 个文件）；AI 13 处（`src/engine/ai-forecast.ts`×4、`src/engine/ai-synergy.ts`×3、`src/engine/local-ai.ts`×2 等 7 个文件）；检查 26 处（`checks/engine/_checks-skill-cache.ts`×12、`checks/engine/_checks-ai-b.ts`×8、`checks/engine/_checks-core.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 15 处（`src/engine/game-actions/card-play.ts`×7、`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/game-actions/card-use.ts`×2 等 7 个文件）；AI 15 处（`src/engine/ai-forecast.ts`×4、`src/engine/ai-synergy.ts`×3、`src/engine/ai-skill-option.ts`×2 等 8 个文件）；检查 28 处（`checks/engine/_checks-skill-cache.ts`×12、`checks/engine/_checks-ai-b.ts`×8、`checks/repo/_selectors-check.ts`×3 等 6 个文件）；登记：否
 - 关羽（guanyu） · `guanyu_wusheng`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你可以将一张红色牌当【杀】使用或打出；你使用♦【杀】无距离限制。
-  - 引用：实现 8 处（`src/engine/game-actions/card-play.ts`×3、`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/card-use.ts`×1 等 6 个文件）；AI 11 处（`src/engine/ai-synergy.ts`×3、`src/engine/ai-forecast.ts`×2、`src/engine/local-ai.ts`×2 等 7 个文件）；检查 20 处（`checks/engine/_checks-skill-cache.ts`×12、`checks/engine/_checks-ai-b.ts`×3、`checks/engine/_checks-core.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/card-play.ts`×3、`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/card-use.ts`×1 等 6 个文件）；AI 13 处（`src/engine/ai-synergy.ts`×3、`src/engine/ai-forecast.ts`×2、`src/engine/ai-skill-option.ts`×2 等 8 个文件）；检查 22 处（`checks/engine/_checks-skill-cache.ts`×12、`checks/engine/_checks-ai-b.ts`×3、`checks/repo/_selectors-check.ts`×3 等 6 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 忠义（guanyu_zhongyi）
 
 - 关羽（guanyu） · `guanyu_zhongyi`（限定技（limited）；出牌阶段（主动）（active））
   - 权威描述：限定技，出牌阶段，你可以在任意名己方角色武将上各放置一张牌，然后摸等量张牌。武将牌上有“忠义”牌的角色使用【杀】无视目标防具，且下一次【杀】造成的伤害+1。此【杀】结算完毕后，将“忠义”牌置入弃牌堆。
-  - 引用：实现 5 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-2.ts`×4、`checks/engine/_checks-core.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-2.ts`×4、`checks/engine/_checks-core.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 义绝（guanyu_yijue）
 
 - 界关羽（guanyu_jie） · `guanyu_jie_yijue`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置一张牌，令一名其他角色展示一张手牌，若此牌为：红色，你获得此牌且你可以令其回复1点体力；黑色，其所有非锁定技失效且不能使用或打出手牌、你使用♥【杀】对其造成的伤害+1。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-2b.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai.ts`×1 等 5 个文件）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1 等 4 个文件）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-2b.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai.ts`×1 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -84,34 +75,22 @@ sourceHash: 3af308291afd9b805dfdc475831bf0006df58351c2a370b34902b62c014fd2aa
 ### 武圣
 
 - 红色牌当杀，红色闪/桃是否转化要算回合外防御；杀无距离（界关羽为方块杀无距离），优先集火远端核心；留红闪保证南蛮/决斗也能当杀响应。（来源：[1]）
+- **形态差异**：标/界关羽武圣距离不同；有义绝的形态偏控制+强命，有忠义的形态偏团队增伤/换牌，按当前形态安排输出节奏。（来源：[1]）
 
-### 义绝（界关羽）
+### 忠义
 
-- 出牌阶段限一次，弃1牌令目标展示1手牌——红色则你获得此牌并可令其回1血；黑色则其本回合非锁定技失效、不能使用或打出手牌，且你的红桃杀对其伤害+1。（来源：[1]）
-
-### 义绝对策
-
-- 优先对敌方核心用。对方亮红拿走桃/闪/无懈等关键牌，且可选择不让其回血；亮黑立即用红桃杀（酒杀更佳）强打并封卖血/防御技能；也可对队友用红牌帮回血，但会弃1牌。（来源：[1]）
-
-### 忠义（限定技）
-
-- 出牌阶段在任意名己方角色武将上各放1牌，然后摸等量牌；有忠义牌的角色使用杀无视目标防具且下一次杀伤害+1，杀结算后弃置。优先给能立即出杀/多刀/强命的核心（张飞、黄忠、自己、连弩位），先放忠义再出杀；也可给多名队友各1牌换等量手牌，但别把关键牌白白放上去。（来源：[1]）
-
-### 牌序
-
-- 先义绝看红/黑再决定杀或锦囊；有诸葛连弩/红桃杀时可蓄爆一轮；缺牌/怕拆迁，留防御。（来源：[1]）
-
-### 形态差异
-
-- 标/界关羽武圣距离不同；有义绝的形态偏控制+强命，有忠义的形态偏团队增伤/换牌，按当前形态安排输出节奏。（来源：[1]）
+- 忠义（限定技）：出牌阶段在任意名己方角色武将上各放1牌，然后摸等量牌；有忠义牌的角色使用杀无视目标防具且下一次杀伤害+1，杀结算后弃置。优先给能立即出杀/多刀/强命的核心（张飞、黄忠、自己、连弩位），先放忠义再出杀；也可给多名队友各1牌换等量手牌，但别把关键牌白白放上去。（来源：[1]）
 
 ### 义绝
 
+- 义绝（界关羽）：出牌阶段限一次，弃1牌令目标展示1手牌——红色则你获得此牌并可令其回1血；黑色则其本回合非锁定技失效、不能使用或打出手牌，且你的红桃杀对其伤害+1。（来源：[1]）
+- 义绝对策：优先对敌方核心用。对方亮红拿走桃/闪/无懈等关键牌，且可选择不让其回血；亮黑立即用红桃杀（酒杀更佳）强打并封卖血/防御技能；也可对队友用红牌帮回血，但会弃1牌。（来源：[1]）
+- **牌序**：先义绝看红/黑再决定杀或锦囊；有诸葛连弩/红桃杀时可蓄爆一轮；缺牌/怕拆迁，留防御。（来源：[1]）
 - 界关羽优点是不卡距离、不断杀、义绝可封手牌；缺点是回合外防御偏弱，节奏偏慢，需要留闪/桃。（来源：[2]）
 
-### 关键牌
+### 其他要点
 
-- 诸葛连弩、红桃杀；有连弩时留红牌可连续转化杀。（来源：[2]）
+- 关键牌：诸葛连弩、红桃杀；有连弩时留红牌可连续转化杀。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

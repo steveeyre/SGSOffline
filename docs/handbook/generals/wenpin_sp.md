@@ -3,7 +3,7 @@ schema: 3
 id: wenpin_sp
 name: SP文聘
 status: auto-draft
-sourceHash: 71e084fece0338d58dfade8638d02f2aa7a6c7601100f777682ecec963c5f465
+sourceHash: 5aed2f7180cc29649138251ffb82fe94db7951d2d73537d2de13452859f0d290
 ---
 
 # SP文聘（wenpin_sp）
@@ -16,22 +16,14 @@ sourceHash: 71e084fece0338d58dfade8638d02f2aa7a6c7601100f777682ecec963c5f465
 - 审校优先级：9（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`71e084fece03`
+- 本文件源哈希：`5aed2f7180cc`
 - 同族其他技能组（技能组不同，不合并）：[文聘 / 文聘-竞（wenpin）](../generals/wenpin&wenpin_jing.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP文聘（wenpin_sp） | 4 / male / wei | `brawl` | 防御 / 肉盾 | 庇部、金汤 | auto-draft |
-
-### SP文聘（wenpin_sp）
-
-- 定位：防御 / 肉盾
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：SP（基武将：文聘（wenpin））
 - 技能：庇部（`wenpin_sp_bibu`）、金汤（`wenpin_sp_jintang`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -84,6 +84,8 @@ export interface PlayTrace {
             key: string
             prior: number
             median: number | null
+            /** 中位数标准误（`medianStandardError`，MAD 估计）；样本不足 4 时为 Infinity */
+            se?: number | null
             score: number
             samples: number
             chosen: boolean
@@ -149,6 +151,8 @@ export interface RespondSearch {
     /** 推演是否推翻了规则层选择 */
     swapped: boolean
     margin: number
+    /** `respond_blend` 打开时的改写门槛（叶分）；未开时为空 */
+    need?: number
     /** 当前动作与放弃的推演中位数；用于复核「差一点就改」的决策 */
     baseValue: number | null
     altValue: number | null

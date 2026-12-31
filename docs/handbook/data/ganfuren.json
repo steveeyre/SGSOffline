@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c450e5a8361e431f2dd50f404d55f50481c7b0ea28a73133578be92e6c03efd7",
+  "sourceHash": "27272607edb742e6a7393bc6995eef304aa78a8189d2ab5b11161067ef34f067",
   "group": {
     "id": "ganfuren",
     "name": "甘夫人",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d6db4a5d2edf0e779cbe014eb50aef5572d7549cec9c3dcde0e45be96700d823",
+      "sourceHash": "0a70fef3285f251385af864f2c38c93262dd1ef7a5295d4a5f159d6201222aff",
       "general": {
         "id": "ganfuren",
         "name": "甘夫人",
@@ -45,16 +45,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -265,7 +265,7 @@
       ],
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -299,16 +299,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -491,54 +491,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "甘夫人新晋强力辅助：智诫与淑慎解析（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/KETNG8VA0546I6UX.html",
-      "rules": [
-        "智诫每轮限一次：展示目标一张手牌，其每用一张同类牌就摸牌并递增弃牌；同类牌用得越多次弃牌越多，连弩多杀场面要留意别让队友被弃光。",
-        "智诫代价取舍：同类牌使用一到两次最赚，次数越多弃牌越重；优先挂给用牌次数少、缺牌的队友，不要给持续多刀的将硬挂。",
-        "智诫补牌：阶段内摸牌多于弃牌时，你与目标各摸一张；优先补刚行动完、手牌少的队友，自己留桃闪防御。",
-        "淑慎：回复体力后令一名其他角色摸两张，优先补菜刀、爆发将；一次获得至少两张牌后令一名其他角色回 1 血，优先救卖血、高嘲讽队友。",
-        "摸牌阶段摸到两张牌也算一次获得至少两张牌，不被兵粮的回合即可稳定让队友回一滴血；回合外可适当卖血，回合内吃桃后触发淑慎补牌。"
-      ],
-      "covers": [
-        "代价取舍·智诫",
-        "补牌分配·智诫",
-        "补牌分配·淑慎"
-      ]
-    },
-    {
-      "title": "昭烈皇后甘夫人技能分析（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=88971",
-      "rules": [
-        "淑慎的两个方向分工：回血补牌对应卖血流、高嘲讽武将；摸两张对应菜刀流、高爆发武将，按场上队友类型选择。",
-        "甘夫人无防御技且惧拆迁与菜刀爆发，手牌不要轻易打空；被集火时先保命，再靠淑慎循环给队友补牌回血。"
-      ],
-      "covers": [
-        "补牌分配·淑慎"
-      ]
-    }
-  ],
-  "guideRules": [
-    "智诫每轮限一次：展示目标一张手牌，其每用一张同类牌就摸牌并递增弃牌；同类牌用得越多次弃牌越多，连弩多杀场面要留意别让队友被弃光。",
-    "智诫代价取舍：同类牌使用一到两次最赚，次数越多弃牌越重；优先挂给用牌次数少、缺牌的队友，不要给持续多刀的将硬挂。",
-    "智诫补牌：阶段内摸牌多于弃牌时，你与目标各摸一张；优先补刚行动完、手牌少的队友，自己留桃闪防御。",
-    "淑慎：回复体力后令一名其他角色摸两张，优先补菜刀、爆发将；一次获得至少两张牌后令一名其他角色回 1 血，优先救卖血、高嘲讽队友。",
-    "摸牌阶段摸到两张牌也算一次获得至少两张牌，不被兵粮的回合即可稳定让队友回一滴血；回合外可适当卖血，回合内吃桃后触发淑慎补牌。",
-    "淑慎的两个方向分工：回血补牌对应卖血流、高嘲讽武将；摸两张对应菜刀流、高爆发武将，按场上队友类型选择。",
-    "甘夫人无防御技且惧拆迁与菜刀爆发，手牌不要轻易打空；被集火时先保命，再靠淑慎循环给队友补牌回血。"
-  ],
-  "guideSources": [
-    {
-      "title": "甘夫人新晋强力辅助：智诫与淑慎解析（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/KETNG8VA0546I6UX.html"
-    },
-    {
-      "title": "昭烈皇后甘夫人技能分析（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=88971"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -567,36 +519,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "甘夫人新晋强力辅助：智诫与淑慎解析（站点：网易订阅）",
-        "source": "https://www.163.com/dy/article/KETNG8VA0546I6UX.html",
-        "rules": [
-          "智诫每轮限一次：展示目标一张手牌，其每用一张同类牌就摸牌并递增弃牌；同类牌用得越多次弃牌越多，连弩多杀场面要留意别让队友被弃光。",
-          "智诫代价取舍：同类牌使用一到两次最赚，次数越多弃牌越重；优先挂给用牌次数少、缺牌的队友，不要给持续多刀的将硬挂。",
-          "智诫补牌：阶段内摸牌多于弃牌时，你与目标各摸一张；优先补刚行动完、手牌少的队友，自己留桃闪防御。",
-          "淑慎：回复体力后令一名其他角色摸两张，优先补菜刀、爆发将；一次获得至少两张牌后令一名其他角色回 1 血，优先救卖血、高嘲讽队友。",
-          "摸牌阶段摸到两张牌也算一次获得至少两张牌，不被兵粮的回合即可稳定让队友回一滴血；回合外可适当卖血，回合内吃桃后触发淑慎补牌。"
-        ],
-        "covers": [
-          "代价取舍·智诫",
-          "补牌分配·智诫",
-          "补牌分配·淑慎"
-        ]
-      },
-      {
-        "title": "昭烈皇后甘夫人技能分析（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=88971",
-        "rules": [
-          "淑慎的两个方向分工：回血补牌对应卖血流、高嘲讽武将；摸两张对应菜刀流、高爆发武将，按场上队友类型选择。",
-          "甘夫人无防御技且惧拆迁与菜刀爆发，手牌不要轻易打空；被集火时先保命，再靠淑慎循环给队友补牌回血。"
-        ],
-        "covers": [
-          "补牌分配·淑慎"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

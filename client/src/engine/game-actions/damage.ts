@@ -56,6 +56,7 @@ import { noteDeckDraws, recordDamage, recordKill } from '../combat-stats'
 import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { BAOZU_SKILL_IDS, CLAN_PREFIXES, clanOf, sameColorPairAvailable } from './base'
+import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
 import { GOUDE_DISCARD_HAND, GOUDE_DRAW, baozuSkillOf, cardCategoryLabel, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, initMaxHpZeroHook, lowValueCard, markCentralCard, markGoude, noteFenjiActiveLoss, notifyHpChanged, renjieMarksOf, sameClan, seatOrderFrom, spendRenjie, tryResetChain, virtualCardRegistry, zhanshenEffect } from './base'
 import { noteSkillUsesReset } from '../rule-reconciler'
 import { runDamageAftershocks, type DamageAftershockCtx } from './damage-aftershock'
@@ -814,8 +815,9 @@ export function dealDamage(
     const armorIgnored = opts?.ignoresArmor === true
         || xianzhenIgnoresArmor(state, attacker, target)
         || armorIgnoredByHook(state, target)
-    if (!opts?.skipArmor && !armorIgnored && target.equip.armor) {
-        if (target.equip.armor.name === EquipmentCardName.VINE) {
+    const dmgArmor = (!opts?.skipArmor && !armorIgnored) ? effectiveArmorOf(state, target) : undefined
+    if (dmgArmor) {
+        if (dmgArmor.card.name === EquipmentCardName.VINE) {
             if (opts?.fromSlash && nature === 'normal') {
                 addLog(state, `【${getGeneralName(target)}】的【藤甲】使普通【杀】无效`)
                 if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
@@ -824,10 +826,12 @@ export function dealDamage(
             if (nature === 'fire') {
                 amount += 1
                 addLog(state, `【${getGeneralName(target)}】的【藤甲】被火焰引燃，伤害+1`)
+                noteTongshangArmorEffect(state, target, dmgArmor.shared)
             }
-        } else if (target.equip.armor.name === EquipmentCardName.SILVER_LION && amount > 1) {
+        } else if (dmgArmor.card.name === EquipmentCardName.SILVER_LION && amount > 1) {
             addLog(state, `【白银狮子】防止多余的伤害（${amount} → 1）`)
             amount = 1
+            noteTongshangArmorEffect(state, target, dmgArmor.shared)
         }
     }
 

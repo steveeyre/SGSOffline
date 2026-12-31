@@ -3,7 +3,8 @@ schema: 3
 id: zhongyu
 name: 钟毓
 status: auto-draft
-sourceHash: 387cdd9245a89abd6b9d75e8f1ec1a0fc3249a2e1e8f1fa465fbd145bf3298f7
+sourceHash: 05ba608e7b456c2cc5f9de8dea159055ccbc5f83ba45fa048eca242564978ca1
+guideCovers: ["补牌分配·智对","发动时机·捷思","代价取舍·捷思"]
 ---
 
 # 钟毓（zhongyu）
@@ -14,28 +15,16 @@ sourceHash: 387cdd9245a89abd6b9d75e8f1ec1a0fc3249a2e1e8f1fa465fbd145bf3298f7
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：12（无检查引用：智对；无检查引用：捷思）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：6 条操作逻辑
-- 本文件源哈希：`387cdd9245a8`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：5 条操作逻辑
+- 本文件源哈希：`05ba608e7b45`
 - 同族其他技能组（技能组不同，不合并）：[族钟毓（zhongyu_zu）](../generals/zhongyu_zu.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 钟毓（zhongyu） | 3 / male / wei | `brawl` | 牌差 / 多摸牌 | 智对、捷思 | auto-draft |
-
-### 钟毓（zhongyu）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：智对（`zhongyu_zhidui`）、捷思（`zhongyu_jiesi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhongyu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: 387cdd9245a89abd6b9d75e8f1ec1a0fc3249a2e1e8f1fa465fbd145bf3298f7
 
 - 钟毓（zhongyu） · `zhongyu_zhidui`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用牌时，若此牌与上一张被使用的牌牌名字数与类别：均相同，你可以摸两张牌或令此牌不计入次数；均不同，此技能本回合失效。
-  - 引用：实现 2 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/liujinliupei-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/liujinliupei-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ### 捷思（zhongyu_jiesi）
@@ -55,7 +44,7 @@ sourceHash: 387cdd9245a89abd6b9d75e8f1ec1a0fc3249a2e1e8f1fa465fbd145bf3298f7
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -65,20 +54,13 @@ sourceHash: 387cdd9245a89abd6b9d75e8f1ec1a0fc3249a2e1e8f1fa465fbd145bf3298f7
 ### 智对
 
 - 当你使用牌时，若此牌与上一张被使用的牌牌名字数与类别均相同，可摸两张牌或令此牌不计入次数；若两者均不同，此技能本回合失效。（来源：[1]）
+- 只相同一项既不触发也不失效：如无中生有接诸葛连弩无事发生，再接方天画戟时才触发智对；先装备诸葛连弩再出杀，字数与类别皆不同，智对本回合失效。（来源：[1]）
 - 若本阶段未以此法获得过该牌名的牌，可弃置该牌牌名字数张牌，令捷思本阶段发动次数上限+1；找四字牌较耗手牌，需要靠智对摸牌补充手牌后再用捷思检索。（来源：[1]）
-
-### 只相同一项既不触发也不失效
-
-- 如无中生有接诸葛连弩无事发生，再接方天画戟时才触发智对；先装备诸葛连弩再出杀，字数与类别皆不同，智对本回合失效。（来源：[1]）
+- 智对触发时二选一：摸两张牌用于续牌蓄爆，或令此牌不计入出杀次数用于连杀；按当前手牌量与输出需求选择。（来源：[2]）
 
 ### 捷思
 
-- 出牌阶段限一次，选择一个不大于5的正整数，随机获得一张此牌名字数的牌。（来源：[1]）
 - 捷思检索指定字数的牌是方差技，弃牌加次数上限要在手牌充裕时使用，不要为多搜一张把自己手牌抽空。（来源：[2]）
-
-### 智对触发时二选一
-
-- 摸两张牌用于续牌蓄爆，或令此牌不计入出杀次数用于连杀；按当前手牌量与输出需求选择。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

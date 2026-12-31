@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2fd3a17528ded4f88c4c3bab49f63c206c09cf53164cfbde4bec29a33bffdf4e",
+  "sourceHash": "5dd3911bb26192510753550aa49ac53a4b270a99b17746435aa946dcb94c1bdc",
   "group": {
     "id": "yanfuren_sp",
     "name": "SP严夫人",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0693914be4f6bce9dfc6ed504e8c3a22c4ad0a808a9a84ae99f1ea99df78f5a9",
+      "sourceHash": "4f5ac4a2447f719f22d7431697df48df0ea01753bc8fa571367a794d5ee438d4",
       "general": {
         "id": "yanfuren_sp",
         "name": "SP严夫人",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -71,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-71.ts",
+                "count": 1
               }
             ]
           }
@@ -115,7 +119,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -131,6 +135,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-71.ts",
+            "count": 5
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
@@ -202,7 +210,7 @@
       "reviewQuestions": [
         "定位：按「直伤 / 决斗」归类是否符合你的操作口径？",
         "变体：确认与基武将「严夫人」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -240,7 +248,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -262,6 +270,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-71.ts",
+                "count": 1
               }
             ]
           }
@@ -392,93 +404,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "SP严夫人谗逆匿伏攻略征集与配阵思路（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1114299&mobile=no",
-      "rules": [
-        "谗逆：出牌阶段限一次，交给一名其他角色若干张手牌，然后该角色可以将至多等量张手牌当一张【决斗】使用。",
-        "给牌目标：谗逆是给牌转化决斗，优先配无双、必中或高爆发菜刀（吕布、曹休、麴义等）；给牌量越多，对方转化决斗可用的牌越多，造成伤害后其摸牌数也越高。",
-        "谗逆结算：若其因此决斗造成伤害，其摸 X 张牌（X 为其转化此决斗的牌数）；若其因此决斗受到伤害，你弃置所有手牌。",
-        "卖血安全线：谗逆是双刃剑，队友被决斗反打会把你的手牌全部弃光；自己手牌少、或对面有强命/卖血反制时，谨慎交谗逆。",
-        "匿伏：锁定技，一名角色的结束阶段，你将手牌摸至或弃置至三张；多弃少摸，每回合结束自动把手牌压到三张。",
-        "代价取舍·匿伏：匿伏把手牌固定在三张，手牌上限低；谗逆给牌前先算清结束阶段要弃掉的牌，别把保命牌一并给出去。"
-      ],
-      "covers": [
-        "给牌目标·谗逆",
-        "卖血安全线·谗逆",
-        "代价取舍·匿伏"
-      ]
-    },
-    {
-      "title": "新将SP严夫人谗逆匿伏技能公告（站点：三国杀官网）",
-      "source": "https://www.sanguosha.com/news/20220519_6272_2814",
-      "rules": [
-        "谗逆转化出的决斗由队友执行，无距离与次数限制；给牌数与对方转化牌数上限持平。",
-        "匿伏在每名角色回合结束后调整手牌为三张；回合外留牌按三张规划，残局不要囤一堆牌被弃光。"
-      ],
-      "covers": [
-        "给牌目标·谗逆",
-        "代价取舍·匿伏"
-      ]
-    },
-    {
-      "title": "三国杀武将技能评析 SP严夫人（站点：哔哩哔哩专栏）",
-      "source": "https://m.bilibili.com/opus/676767132356182024",
-      "rules": [
-        "谗逆队友若被决斗反打，自己要弃置所有手牌；给自己包养型武将时留意其防御能力，避免两头落空。",
-        "匿伏时机为每名角色回合结束阶段，多弃少摸；三张手牌的保底牌量决定了谗逆只能打一波配合。"
-      ],
-      "covers": [
-        "卖血安全线·谗逆",
-        "代价取舍·匿伏"
-      ]
-    },
-    {
-      "title": "十周年武将专场 SP严夫人顶级辅助定位（站点：哔哩哔哩视频）",
-      "source": "https://www.bilibili.com/video/BV1mv4y157ej/",
-      "rules": [
-        "谗逆给牌后队友决斗造成伤害可按转化牌数摸牌，配合包养型菜刀打一波爆发；自身三血身板，被反打后弃光手牌防御很薄。",
-        "匿伏闭月三张，回合外靠三张手牌防守；关键回合优先留闪桃与无懈。"
-      ],
-      "covers": [
-        "给牌目标·谗逆",
-        "卖血安全线·谗逆"
-      ]
-    }
-  ],
-  "guideRules": [
-    "谗逆：出牌阶段限一次，交给一名其他角色若干张手牌，然后该角色可以将至多等量张手牌当一张【决斗】使用。",
-    "给牌目标：谗逆是给牌转化决斗，优先配无双、必中或高爆发菜刀（吕布、曹休、麴义等）；给牌量越多，对方转化决斗可用的牌越多，造成伤害后其摸牌数也越高。",
-    "谗逆结算：若其因此决斗造成伤害，其摸 X 张牌（X 为其转化此决斗的牌数）；若其因此决斗受到伤害，你弃置所有手牌。",
-    "卖血安全线：谗逆是双刃剑，队友被决斗反打会把你的手牌全部弃光；自己手牌少、或对面有强命/卖血反制时，谨慎交谗逆。",
-    "匿伏：锁定技，一名角色的结束阶段，你将手牌摸至或弃置至三张；多弃少摸，每回合结束自动把手牌压到三张。",
-    "代价取舍·匿伏：匿伏把手牌固定在三张，手牌上限低；谗逆给牌前先算清结束阶段要弃掉的牌，别把保命牌一并给出去。",
-    "谗逆转化出的决斗由队友执行，无距离与次数限制；给牌数与对方转化牌数上限持平。",
-    "匿伏在每名角色回合结束后调整手牌为三张；回合外留牌按三张规划，残局不要囤一堆牌被弃光。",
-    "谗逆队友若被决斗反打，自己要弃置所有手牌；给自己包养型武将时留意其防御能力，避免两头落空。",
-    "匿伏时机为每名角色回合结束阶段，多弃少摸；三张手牌的保底牌量决定了谗逆只能打一波配合。",
-    "谗逆给牌后队友决斗造成伤害可按转化牌数摸牌，配合包养型菜刀打一波爆发；自身三血身板，被反打后弃光手牌防御很薄。",
-    "匿伏闭月三张，回合外靠三张手牌防守；关键回合优先留闪桃与无懈。"
-  ],
-  "guideSources": [
-    {
-      "title": "SP严夫人谗逆匿伏攻略征集与配阵思路（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1114299&mobile=no"
-    },
-    {
-      "title": "新将SP严夫人谗逆匿伏技能公告（站点：三国杀官网）",
-      "source": "https://www.sanguosha.com/news/20220519_6272_2814"
-    },
-    {
-      "title": "三国杀武将技能评析 SP严夫人（站点：哔哩哔哩专栏）",
-      "source": "https://m.bilibili.com/opus/676767132356182024"
-    },
-    {
-      "title": "十周年武将专场 SP严夫人顶级辅助定位（站点：哔哩哔哩视频）",
-      "source": "https://www.bilibili.com/video/BV1mv4y157ej/"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -520,62 +445,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "SP严夫人谗逆匿伏攻略征集与配阵思路（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1114299&mobile=no",
-        "rules": [
-          "谗逆：出牌阶段限一次，交给一名其他角色若干张手牌，然后该角色可以将至多等量张手牌当一张【决斗】使用。",
-          "给牌目标：谗逆是给牌转化决斗，优先配无双、必中或高爆发菜刀（吕布、曹休、麴义等）；给牌量越多，对方转化决斗可用的牌越多，造成伤害后其摸牌数也越高。",
-          "谗逆结算：若其因此决斗造成伤害，其摸 X 张牌（X 为其转化此决斗的牌数）；若其因此决斗受到伤害，你弃置所有手牌。",
-          "卖血安全线：谗逆是双刃剑，队友被决斗反打会把你的手牌全部弃光；自己手牌少、或对面有强命/卖血反制时，谨慎交谗逆。",
-          "匿伏：锁定技，一名角色的结束阶段，你将手牌摸至或弃置至三张；多弃少摸，每回合结束自动把手牌压到三张。",
-          "代价取舍·匿伏：匿伏把手牌固定在三张，手牌上限低；谗逆给牌前先算清结束阶段要弃掉的牌，别把保命牌一并给出去。"
-        ],
-        "covers": [
-          "给牌目标·谗逆",
-          "卖血安全线·谗逆",
-          "代价取舍·匿伏"
-        ]
-      },
-      {
-        "title": "新将SP严夫人谗逆匿伏技能公告（站点：三国杀官网）",
-        "source": "https://www.sanguosha.com/news/20220519_6272_2814",
-        "rules": [
-          "谗逆转化出的决斗由队友执行，无距离与次数限制；给牌数与对方转化牌数上限持平。",
-          "匿伏在每名角色回合结束后调整手牌为三张；回合外留牌按三张规划，残局不要囤一堆牌被弃光。"
-        ],
-        "covers": [
-          "给牌目标·谗逆",
-          "代价取舍·匿伏"
-        ]
-      },
-      {
-        "title": "三国杀武将技能评析 SP严夫人（站点：哔哩哔哩专栏）",
-        "source": "https://m.bilibili.com/opus/676767132356182024",
-        "rules": [
-          "谗逆队友若被决斗反打，自己要弃置所有手牌；给自己包养型武将时留意其防御能力，避免两头落空。",
-          "匿伏时机为每名角色回合结束阶段，多弃少摸；三张手牌的保底牌量决定了谗逆只能打一波配合。"
-        ],
-        "covers": [
-          "卖血安全线·谗逆",
-          "代价取舍·匿伏"
-        ]
-      },
-      {
-        "title": "十周年武将专场 SP严夫人顶级辅助定位（站点：哔哩哔哩视频）",
-        "source": "https://www.bilibili.com/video/BV1mv4y157ej/",
-        "rules": [
-          "谗逆给牌后队友决斗造成伤害可按转化牌数摸牌，配合包养型菜刀打一波爆发；自身三血身板，被反打后弃光手牌防御很薄。",
-          "匿伏闭月三张，回合外靠三张手牌防守；关键回合优先留闪桃与无懈。"
-        ],
-        "covers": [
-          "给牌目标·谗逆",
-          "卖血安全线·谗逆"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: zhangni
 name: 张嶷
 status: auto-draft
-sourceHash: 5029675a7226bfc7b9f747522aa397a330d696ed0b27a3a1ea6dc4d089f52e31
+sourceHash: 592cef4ec269afcb65ceea2c8f0a04a3be0e0d12095de0cf2c3ed3bbe7452ad7
 ---
 
 # 张嶷（zhangni）
@@ -16,21 +16,13 @@ sourceHash: 5029675a7226bfc7b9f747522aa397a330d696ed0b27a3a1ea6dc4d089f52e31
 - 审校优先级：9（无检查引用：矢志）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`5029675a7226`
+- 本文件源哈希：`592cef4ec269`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 张嶷（zhangni） | 4 / male / shu | `brawl` | 牌差 / 多摸牌 | 捐往、矢志 | auto-draft |
-
-### 张嶷（zhangni）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：捐往（`zhangni_juanwang`）、矢志（`zhangni_shizhi`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

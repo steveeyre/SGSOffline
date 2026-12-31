@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "dec1c8ce5682819707c0ced2d603e802079b841a9e158758dd575d5a4feb6ca6",
+  "sourceHash": "1afd19ecf7d4cdf0c7753a7f1c103a30cb983294ae05777ac22477a3a57cb8a9",
   "id": "endgame-lethal",
   "title": "残局与斩杀",
   "summary": "残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。",
@@ -176,6 +176,11 @@
       "id": "caozhen_shi",
       "name": "势曹真",
       "file": "caozhen_shi"
+    },
+    {
+      "id": "caozhen_sp",
+      "name": "SP曹真",
+      "file": "caozhen_sp"
     },
     {
       "id": "caozhi_jie",
@@ -363,6 +368,11 @@
       "file": "dongzhuo_xing"
     },
     {
+      "id": "duanwei",
+      "name": "段煨",
+      "file": "duanwei"
+    },
+    {
       "id": "duyu",
       "name": "杜预",
       "file": "duyu"
@@ -383,14 +393,19 @@
       "file": "feishi"
     },
     {
-      "id": "fuhuanghou_jie",
-      "name": "界伏皇后",
-      "file": "fuhuanghou_jie"
-    },
-    {
       "id": "fuhuanghou_sp",
       "name": "SP伏皇后",
       "file": "fuhuanghou_sp"
+    },
+    {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
+    },
+    {
+      "id": "furong",
+      "name": "傅肜",
+      "file": "furong"
     },
     {
       "id": "fuwan",
@@ -508,6 +523,11 @@
       "file": "handang_jie"
     },
     {
+      "id": "hanfu",
+      "name": "韩馥",
+      "file": "hanfu"
+    },
+    {
       "id": "hanhaoshihuan",
       "name": "界韩浩史涣",
       "file": "hanhaoshihuan"
@@ -553,6 +573,11 @@
       "file": "huanggai_jie"
     },
     {
+      "id": "huanggai_mou",
+      "name": "谋黄盖",
+      "file": "huanggai_mou"
+    },
+    {
       "id": "huangquan",
       "name": "黄权",
       "file": "huangquan"
@@ -571,6 +596,11 @@
       "id": "huangzhong_shan",
       "name": "闪黄忠",
       "file": "huangzhong_shan"
+    },
+    {
+      "id": "huangzhong_xing",
+      "name": "星黄忠",
+      "file": "huangzhong_xing"
     },
     {
       "id": "huangzu",
@@ -641,6 +671,11 @@
       "id": "jiangwei_mou",
       "name": "谋姜维",
       "file": "jiangwei_mou"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jiangwei_sp",
@@ -778,9 +813,19 @@
       "file": "liufeng_sp"
     },
     {
+      "id": "liuhong",
+      "name": "刘宏",
+      "file": "liuhong"
+    },
+    {
       "id": "liulanzhi",
       "name": "刘兰芝",
       "file": "liulanzhi"
+    },
+    {
+      "id": "liuling",
+      "name": "刘伶",
+      "file": "liuling"
     },
     {
       "id": "liuqi",
@@ -893,6 +938,11 @@
       "file": "lutan_zu"
     },
     {
+      "id": "luxun",
+      "name": "陆逊 / 界陆逊",
+      "file": "luxun&luxun_jie"
+    },
+    {
       "id": "luxun_mou",
       "name": "谋陆逊",
       "file": "luxun_mou"
@@ -911,6 +961,11 @@
       "id": "luzhi",
       "name": "鲁芝",
       "file": "luzhi"
+    },
+    {
+      "id": "luzhi_lu",
+      "name": "卢植",
+      "file": "luzhi_lu"
     },
     {
       "id": "lvboshe",
@@ -1353,6 +1408,16 @@
       "file": "wangyuanji"
     },
     {
+      "id": "wangyue",
+      "name": "王越",
+      "file": "wangyue"
+    },
+    {
+      "id": "wanniangongzhu",
+      "name": "万年公主",
+      "file": "wanniangongzhu"
+    },
+    {
       "id": "weiguan",
       "name": "卫瓘",
       "file": "weiguan"
@@ -1438,6 +1503,11 @@
       "file": "wuyi"
     },
     {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
+    },
+    {
       "id": "xiahoudun",
       "name": "夏侯惇 / 夏侯惇-竞",
       "file": "xiahoudun&xiahoudun_jing"
@@ -1446,6 +1516,11 @@
       "id": "xiahoudun_mou",
       "name": "谋夏侯惇",
       "file": "xiahoudun_mou"
+    },
+    {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
     },
     {
       "id": "xiahoujie",
@@ -1673,6 +1748,11 @@
       "file": "yangyi"
     },
     {
+      "id": "yangzhi",
+      "name": "杨芷",
+      "file": "yangzhi"
+    },
+    {
       "id": "yangzhong_zu",
       "name": "族杨众",
       "file": "yangzhong_zu"
@@ -1748,6 +1828,11 @@
       "file": "zerong"
     },
     {
+      "id": "zhangbao",
+      "name": "张宝",
+      "file": "zhangbao"
+    },
+    {
       "id": "zhangbu",
       "name": "张布",
       "file": "zhangbu"
@@ -1759,8 +1844,8 @@
     },
     {
       "id": "zhangchunhua_jie",
-      "name": "界张春华",
-      "file": "zhangchunhua_jie"
+      "name": "界张春华 / SP张春华",
+      "file": "zhangchunhua_jie&zhangchunhua_sp"
     },
     {
       "id": "zhangfei",
@@ -1846,6 +1931,11 @@
       "id": "zhangni",
       "name": "张嶷",
       "file": "zhangni"
+    },
+    {
+      "id": "zhangrang_mou",
+      "name": "谋张让",
+      "file": "zhangrang_mou"
     },
     {
       "id": "zhangrang_xing",
@@ -2023,6 +2113,16 @@
       "file": "zhouyu_mou"
     },
     {
+      "id": "zhouyu_shan",
+      "name": "闪周瑜",
+      "file": "zhouyu_shan"
+    },
+    {
+      "id": "zhugedan",
+      "name": "诸葛诞",
+      "file": "zhugedan"
+    },
+    {
       "id": "zhugedan_shan",
       "name": "闪诸葛诞",
       "file": "zhugedan_shan"
@@ -2146,6 +2246,11 @@
       "id": "zuoci_jie",
       "name": "界左慈",
       "file": "zuoci_jie"
+    },
+    {
+      "id": "zuti",
+      "name": "祖逖",
+      "file": "zuti"
     }
   ],
   "relatedGroupIds": [
@@ -2181,6 +2286,7 @@
     "caozhang",
     "caozhen",
     "caozhen_shi",
+    "caozhen_sp",
     "caozhi_jie",
     "cenhun",
     "changxi",
@@ -2218,12 +2324,14 @@
     "dongzhao_sp",
     "dongzhuo",
     "dongzhuo_xing",
+    "duanwei",
     "duyu",
     "duyu_sp",
     "fazheng_jie",
     "feishi",
-    "fuhuanghou_jie",
     "fuhuanghou_sp",
+    "fuqian",
+    "furong",
     "fuwan",
     "ganning_shen",
     "ganning_sp",
@@ -2247,6 +2355,7 @@
     "guojia_mou",
     "guotu_jie",
     "handang_jie",
+    "hanfu",
     "hanhaoshihuan",
     "hejin",
     "heqi_shi",
@@ -2256,10 +2365,12 @@
     "huangchengyan",
     "huangfusong",
     "huanggai_jie",
+    "huanggai_mou",
     "huangquan",
     "huangyueying_mou",
     "huangzhong_jie",
     "huangzhong_shan",
+    "huangzhong_xing",
     "huangzu",
     "huanjie",
     "huatuo",
@@ -2274,6 +2385,7 @@
     "jianggan_sp",
     "jiangwei",
     "jiangwei_mou",
+    "jiangwei_shen",
     "jiangwei_sp",
     "jiaxu",
     "jiping",
@@ -2301,7 +2413,9 @@
     "liuchen",
     "liufeng_jie",
     "liufeng_sp",
+    "liuhong",
     "liulanzhi",
+    "liuling",
     "liuqi",
     "liuqi_sp",
     "liushan_jie",
@@ -2324,10 +2438,12 @@
     "lusu_jie",
     "lusu_mou",
     "lutan_zu",
+    "luxun",
     "luxun_mou",
     "luxun_shan",
     "luyusheng",
     "luzhi",
+    "luzhi_lu",
     "lvboshe",
     "lvbu",
     "lvbu_mou",
@@ -2416,6 +2532,8 @@
     "wangrong",
     "wangyi",
     "wangyuanji",
+    "wangyue",
+    "wanniangongzhu",
     "weiguan",
     "weiyan",
     "weiyan_shi",
@@ -2433,8 +2551,10 @@
     "wutugu",
     "wuyan",
     "wuyi",
+    "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",
+    "xiahouhui",
     "xiahoujie",
     "xiahourong",
     "xiahoushi",
@@ -2480,6 +2600,7 @@
     "yangxiu",
     "yangyan",
     "yangyi",
+    "yangzhi",
     "yangzhong_zu",
     "yanliang_xing",
     "yanliangwenchou_jie",
@@ -2495,6 +2616,7 @@
     "yujin_jie",
     "yujin_mou",
     "zerong",
+    "zhangbao",
     "zhangbu",
     "zhangchangpu",
     "zhangchunhua_jie",
@@ -2515,6 +2637,7 @@
     "zhangliao_xing",
     "zhangmancheng",
     "zhangni",
+    "zhangrang_mou",
     "zhangrang_xing",
     "zhangren",
     "zhangsong_jie",
@@ -2550,6 +2673,8 @@
     "zhoutai",
     "zhouyu",
     "zhouyu_mou",
+    "zhouyu_shan",
+    "zhugedan",
     "zhugedan_shan",
     "zhugedan_zu",
     "zhugeguo",
@@ -2574,7 +2699,8 @@
     "zhurong_sp",
     "zhuzhi_jie",
     "zumao",
-    "zuoci_jie"
+    "zuoci_jie",
+    "zuti"
   ],
   "review": {
     "status": "auto-draft",

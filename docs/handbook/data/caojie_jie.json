@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "413d7cb35c5100c5e7a67414d85d9640ac22875785263f34e281acfaeed69f5f",
+  "sourceHash": "162a3dc8883ef213d6d2b3dd94b5a6a8efaa8149280346340044fb43b4103d8a",
   "group": {
     "id": "caojie_jie",
     "name": "界曹节",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e8be33b39847e89a5101eeccbf7ac8b0fd782e0c2538f8ed89ecad579c9553c0",
+      "sourceHash": "75c80dc2bbbb9bc2c0b6c3db7f966f71f06951749aac4c0733605cff9ffe0e9d",
       "general": {
         "id": "caojie_jie",
         "name": "界曹节",
@@ -45,13 +45,17 @@
           "baseSkillId": "caojie_shouxi",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/caojie-jie-skills.ts",
                 "count": 1
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-77.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
                 "count": 2
@@ -85,13 +93,17 @@
           "baseSkillId": "caojie_huimin",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 8,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/caojie-jie-skills.ts",
                 "count": 1
@@ -103,11 +115,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 5
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-77.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
                 "count": 4
@@ -131,7 +151,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -150,6 +170,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-77.ts",
             "count": 1
           },
           {
@@ -243,7 +267,7 @@
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「曹节」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -277,13 +301,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/caojie-jie-skills.ts",
                 "count": 1
@@ -296,6 +324,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-77.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
                 "count": 2
@@ -329,13 +361,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
-            "aiRefs": 1,
-            "checkRefs": 8,
+            "implRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/caojie-jie-skills.ts",
                 "count": 1
@@ -347,11 +383,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 5
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-77.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-new-four-20261225.ts",
                 "count": 4
@@ -473,53 +517,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "界曹节技能浅析：守玺与惠民（高手游）",
-      "source": "https://m.gaoshouyou.com/zhuanqu/968574.html",
-      "rules": [
-        "守玺：成为伤害牌目标后，弃置至少一张伤害牌（通常用杀）对使用者造成1点伤害；若能确认此牌不会造成伤害（有闪/防具/被无效），可放心弃牌反伤并摸至手牌上限。",
-        "守玺留牌：手里尽量保留至少1张杀+1闪；每回合限一次，不要为小伤害弃掉关键伤害牌，但也不要因怕弃牌而放弃能反伤+补牌的机会。",
-        "惠民：出牌阶段限一次，令自己与手牌数≤体力值的角色各摸1张，手牌上限+X；优先选刚行动完、手牌少的队友和自己，尽量选满能受益目标。",
-        "惠民时机：尽量在自己手牌数≤体力值时发动（自己多摸1张），并先用牌/清手牌再惠民；配4血队友可让更多目标受益并抬高X。",
-        "连动：先惠民抬高本回合及下回合手牌上限，再靠回合外守玺把牌摸到上限；回合内先出牌降低手牌数，保证惠民与守玺的收益。",
-        "特殊过牌：残局且手牌上限较高、确保不会濒死时，可对自己使用火攻等伤害牌触发守玺，弃伤害牌反伤自己后摸至手牌上限。"
-      ],
-      "covers": [
-        "使用时机",
-        "代价取舍",
-        "发动时机",
-        "补牌分配"
-      ]
-    },
-    {
-      "title": "界曹节技能分析与实战（三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-2396195-1-1.html",
-      "rules": [
-        "守玺弃牌数已改为任意张，可按需要弃1张触发反伤，再根据是否受到伤害决定能否补牌。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "守玺：成为伤害牌目标后，弃置至少一张伤害牌（通常用杀）对使用者造成1点伤害；若能确认此牌不会造成伤害（有闪/防具/被无效），可放心弃牌反伤并摸至手牌上限。",
-    "守玺留牌：手里尽量保留至少1张杀+1闪；每回合限一次，不要为小伤害弃掉关键伤害牌，但也不要因怕弃牌而放弃能反伤+补牌的机会。",
-    "惠民：出牌阶段限一次，令自己与手牌数≤体力值的角色各摸1张，手牌上限+X；优先选刚行动完、手牌少的队友和自己，尽量选满能受益目标。",
-    "惠民时机：尽量在自己手牌数≤体力值时发动（自己多摸1张），并先用牌/清手牌再惠民；配4血队友可让更多目标受益并抬高X。",
-    "连动：先惠民抬高本回合及下回合手牌上限，再靠回合外守玺把牌摸到上限；回合内先出牌降低手牌数，保证惠民与守玺的收益。",
-    "特殊过牌：残局且手牌上限较高、确保不会濒死时，可对自己使用火攻等伤害牌触发守玺，弃伤害牌反伤自己后摸至手牌上限。",
-    "守玺弃牌数已改为任意张，可按需要弃1张触发反伤，再根据是否受到伤害决定能否补牌。"
-  ],
-  "guideSources": [
-    {
-      "title": "界曹节技能浅析：守玺与惠民（高手游）",
-      "source": "https://m.gaoshouyou.com/zhuanqu/968574.html"
-    },
-    {
-      "title": "界曹节技能分析与实战（三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-2396195-1-1.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -550,35 +547,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "界曹节技能浅析：守玺与惠民（高手游）",
-        "source": "https://m.gaoshouyou.com/zhuanqu/968574.html",
-        "rules": [
-          "守玺：成为伤害牌目标后，弃置至少一张伤害牌（通常用杀）对使用者造成1点伤害；若能确认此牌不会造成伤害（有闪/防具/被无效），可放心弃牌反伤并摸至手牌上限。",
-          "守玺留牌：手里尽量保留至少1张杀+1闪；每回合限一次，不要为小伤害弃掉关键伤害牌，但也不要因怕弃牌而放弃能反伤+补牌的机会。",
-          "惠民：出牌阶段限一次，令自己与手牌数≤体力值的角色各摸1张，手牌上限+X；优先选刚行动完、手牌少的队友和自己，尽量选满能受益目标。",
-          "惠民时机：尽量在自己手牌数≤体力值时发动（自己多摸1张），并先用牌/清手牌再惠民；配4血队友可让更多目标受益并抬高X。",
-          "连动：先惠民抬高本回合及下回合手牌上限，再靠回合外守玺把牌摸到上限；回合内先出牌降低手牌数，保证惠民与守玺的收益。",
-          "特殊过牌：残局且手牌上限较高、确保不会濒死时，可对自己使用火攻等伤害牌触发守玺，弃伤害牌反伤自己后摸至手牌上限。"
-        ],
-        "covers": [
-          "使用时机",
-          "代价取舍",
-          "发动时机",
-          "补牌分配"
-        ]
-      },
-      {
-        "title": "界曹节技能分析与实战（三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-2396195-1-1.html",
-        "rules": [
-          "守玺弃牌数已改为任意张，可按需要弃1张触发反伤，再根据是否受到伤害决定能否补牌。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

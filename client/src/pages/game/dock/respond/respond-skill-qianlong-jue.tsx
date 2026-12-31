@@ -2,7 +2,7 @@ import type { DockCtx } from '../context'
 import { ResponseType } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
 import { pendingCtx } from '../../../../engine/pending-context'
-import { AmountStepper } from './amount-stepper'
+import { AmountStepper } from '../amount-stepper'
 /** 决讨：选择失去的“决”数 */
 export function RespondSkillQianlongJueBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page

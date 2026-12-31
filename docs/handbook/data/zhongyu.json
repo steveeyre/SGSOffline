@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "387cdd9245a89abd6b9d75e8f1ec1a0fc3249a2e1e8f1fa465fbd145bf3298f7",
+  "sourceHash": "05ba608e7b456c2cc5f9de8dea159055ccbc5f83ba45fa048eca242564978ca1",
   "group": {
     "id": "zhongyu",
     "name": "钟毓",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "cdeb84ccd1926570676652650e4adba08fb07f099a1871cf56b4507f49530994",
+      "sourceHash": "2e919e78b6428f43774a1f49b270b99a813f8be721edd53fc310a7ec716fcc0b",
       "general": {
         "id": "zhongyu",
         "name": "钟毓",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
@@ -204,7 +208,7 @@
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
         "技能「智对」没有检查引用：确认是否补一条最小断言或探针场景。",
         "技能「捷思」没有检查引用：确认是否补一条最小断言或探针场景。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -238,13 +242,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
@@ -380,53 +388,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【武将钟毓】钟毓攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2060484",
-      "rules": [
-        "智对：当你使用牌时，若此牌与上一张被使用的牌牌名字数与类别均相同，可摸两张牌或令此牌不计入次数；若两者均不同，此技能本回合失效。",
-        "只相同一项既不触发也不失效：如无中生有接诸葛连弩无事发生，再接方天画戟时才触发智对；先装备诸葛连弩再出杀，字数与类别皆不同，智对本回合失效。",
-        "捷思：出牌阶段限一次，选择一个不大于5的正整数，随机获得一张此牌名字数的牌。",
-        "若本阶段未以此法获得过该牌名的牌，可弃置该牌牌名字数张牌，令捷思本阶段发动次数上限+1；找四字牌较耗手牌，需要靠智对摸牌补充手牌后再用捷思检索。"
-      ],
-      "covers": [
-        "补牌分配·智对",
-        "发动时机·捷思",
-        "代价取舍·捷思"
-      ]
-    },
-    {
-      "title": "【三国杀三服单挑专栏特别篇】钟毓-智辩捷才（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/1177768006437044232",
-      "rules": [
-        "智对触发时二选一：摸两张牌用于续牌蓄爆，或令此牌不计入出杀次数用于连杀；按当前手牌量与输出需求选择。",
-        "捷思检索指定字数的牌是方差技，弃牌加次数上限要在手牌充裕时使用，不要为多搜一张把自己手牌抽空。"
-      ],
-      "covers": [
-        "补牌分配·智对",
-        "代价取舍·捷思"
-      ]
-    }
-  ],
-  "guideRules": [
-    "智对：当你使用牌时，若此牌与上一张被使用的牌牌名字数与类别均相同，可摸两张牌或令此牌不计入次数；若两者均不同，此技能本回合失效。",
-    "只相同一项既不触发也不失效：如无中生有接诸葛连弩无事发生，再接方天画戟时才触发智对；先装备诸葛连弩再出杀，字数与类别皆不同，智对本回合失效。",
-    "捷思：出牌阶段限一次，选择一个不大于5的正整数，随机获得一张此牌名字数的牌。",
-    "若本阶段未以此法获得过该牌名的牌，可弃置该牌牌名字数张牌，令捷思本阶段发动次数上限+1；找四字牌较耗手牌，需要靠智对摸牌补充手牌后再用捷思检索。",
-    "智对触发时二选一：摸两张牌用于续牌蓄爆，或令此牌不计入出杀次数用于连杀；按当前手牌量与输出需求选择。",
-    "捷思检索指定字数的牌是方差技，弃牌加次数上限要在手牌充裕时使用，不要为多搜一张把自己手牌抽空。"
-  ],
-  "guideSources": [
-    {
-      "title": "【武将钟毓】钟毓攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2060484"
-    },
-    {
-      "title": "【三国杀三服单挑专栏特别篇】钟毓-智辩捷才（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/1177768006437044232"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -438,17 +399,17 @@
   ],
   "familyGroups": [
     {
-      "id": "zhongyu_zu",
-      "name": "族钟毓",
-      "memberIds": [
-        "zhongyu_zu"
-      ]
-    },
-    {
       "id": "zhongyu",
       "name": "钟毓",
       "memberIds": [
         "zhongyu"
+      ]
+    },
+    {
+      "id": "zhongyu_zu",
+      "name": "族钟毓",
+      "memberIds": [
+        "zhongyu_zu"
       ]
     }
   ],
@@ -460,36 +421,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【武将钟毓】钟毓攻略（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2060484",
-        "rules": [
-          "智对：当你使用牌时，若此牌与上一张被使用的牌牌名字数与类别均相同，可摸两张牌或令此牌不计入次数；若两者均不同，此技能本回合失效。",
-          "只相同一项既不触发也不失效：如无中生有接诸葛连弩无事发生，再接方天画戟时才触发智对；先装备诸葛连弩再出杀，字数与类别皆不同，智对本回合失效。",
-          "捷思：出牌阶段限一次，选择一个不大于5的正整数，随机获得一张此牌名字数的牌。",
-          "若本阶段未以此法获得过该牌名的牌，可弃置该牌牌名字数张牌，令捷思本阶段发动次数上限+1；找四字牌较耗手牌，需要靠智对摸牌补充手牌后再用捷思检索。"
-        ],
-        "covers": [
-          "补牌分配·智对",
-          "发动时机·捷思",
-          "代价取舍·捷思"
-        ]
-      },
-      {
-        "title": "【三国杀三服单挑专栏特别篇】钟毓-智辩捷才（站点：哔哩哔哩）",
-        "source": "https://www.bilibili.com/opus/1177768006437044232",
-        "rules": [
-          "智对触发时二选一：摸两张牌用于续牌蓄爆，或令此牌不计入出杀次数用于连杀；按当前手牌量与输出需求选择。",
-          "捷思检索指定字数的牌是方差技，弃牌加次数上限要在手牌充裕时使用，不要为多搜一张把自己手牌抽空。"
-        ],
-        "covers": [
-          "补牌分配·智对",
-          "代价取舍·捷思"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

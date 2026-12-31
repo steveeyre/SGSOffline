@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十三批·防御/团队保护主题（闪张角 / 闪甄姬 / 朱佩兰）
- * 攻略规则见 docs/handbook/annotations/groups/{zhangjiao_shan,zhenji_shan,zhupeilan}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：zhangjiao_shan、zhenji_shan、zhupeilan）。
  */
 import { Faction, TurnPhase } from 'sgsoffline-shared'
 import { respondSkillActivateConfirm, respondChooseTarget } from '../../src/engine/ai-respond-branches'

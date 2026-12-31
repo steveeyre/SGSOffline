@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第三十四批·菜刀/多刀主题（SP许攸 / 阎柔 / 谋张飞）
- * 攻略规则见 docs/handbook/annotations/groups/{xuyou_sp,yanrou,zhangfei_mou}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：xuyou_sp、yanrou、zhangfei_mou）。
  */
 import { BasicCardName, CardSuit, Faction, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { respondChooseTarget, respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'

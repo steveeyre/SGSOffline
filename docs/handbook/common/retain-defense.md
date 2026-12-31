@@ -3,7 +3,7 @@ schema: 3
 id: retain-defense
 title: 留牌与防御
 status: auto-draft
-sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
+sourceHash: bd2163be0fd485df2b67a90619450f42423b5f38a87444f1a36a3a2a428a1b30
 ---
 
 # 通用操作逻辑：留牌与防御
@@ -83,6 +83,8 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [星董卓（dongzhuo_xing）](../generals/dongzhuo_xing.md)
 - [费诗（feishi）](../generals/feishi.md)
 - [界伏皇后（fuhuanghou_jie）](../generals/fuhuanghou_jie.md)
+- [傅佥（fuqian）](../generals/fuqian.md)
+- [傅肜（furong）](../generals/furong.md)
 - [伏完 / 界伏完（fuwan）](../generals/fuwan&fuwan_jie.md)
 - [甘夫人（ganfuren）](../generals/ganfuren.md)
 - [神甘宁（ganning_shen）](../generals/ganning_shen.md)
@@ -107,6 +109,7 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 - [界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 - [闪黄忠（huangzhong_shan）](../generals/huangzhong_shan.md)
+- [星黄忠（huangzhong_xing）](../generals/huangzhong_xing.md)
 - [黄祖（huangzu）](../generals/huangzu.md)
 - [桓阶（huanjie）](../generals/huanjie.md)
 - [华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
@@ -116,6 +119,7 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [蒋琬-竞（jiangwan_jing）](../generals/jiangwan_jing.md)
 - [姜维 / 界姜维（jiangwei）](../generals/jiangwei&jiangwei_jie.md)
 - [谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)
+- [神姜维（jiangwei_shen）](../generals/jiangwei_shen.md)
 - [贾诩 / 界贾诩 / SP贾诩（jiaxu）](../generals/jiaxu&jiaxu_jie&jiaxu_sp.md)
 - [吉平（jiping）](../generals/jiping.md)
 - [沮授 / 界沮授（jushou）](../generals/jushou&jushou_jie.md)
@@ -127,7 +131,9 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [神刘备（liubei_shen）](../generals/liubei_shen.md)
 - [界刘谌（liuchen）](../generals/liuchen.md)
 - [SP刘封（liufeng_sp）](../generals/liufeng_sp.md)
+- [刘宏（liuhong）](../generals/liuhong.md)
 - [刘兰芝（liulanzhi）](../generals/liulanzhi.md)
+- [刘伶（liuling）](../generals/liuling.md)
 - [界刘禅（liushan_jie）](../generals/liushan_jie.md)
 - [刘焉（liuyan）](../generals/liuyan.md)
 - [刘繇（liuyao）](../generals/liuyao.md)
@@ -203,6 +209,7 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [族吴苋（wuxian_zu）](../generals/wuxian_zu.md)
 - [夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
 - [谋夏侯惇（xiahoudun_mou）](../generals/xiahoudun_mou.md)
+- [夏侯徽（xiahouhui）](../generals/xiahouhui.md)
 - [夏侯荣（xiahourong）](../generals/xiahourong.md)
 - [夏侯渊 / 界夏侯渊（xiahouyuan）](../generals/xiahouyuan&xiahouyuan_jie.md)
 - [向宠（xiangchong）](../generals/xiangchong.md)
@@ -232,9 +239,11 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
+- [杨芷（yangzhi）](../generals/yangzhi.md)
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)
 - [阎柔（yanrou）](../generals/yanrou.md)
 - [严颜 / 界严颜（yanyan）](../generals/yanyan&yanyan_jie.md)
+- [袁涣（yuanhuan）](../generals/yuanhuan.md)
 - [界袁绍（yuanshao_jie）](../generals/yuanshao_jie.md)
 - [袁术（yuanshu）](../generals/yuanshu.md)
 - [谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)
@@ -243,7 +252,7 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [笮融（zerong）](../generals/zerong.md)
 - [张布（zhangbu）](../generals/zhangbu.md)
 - [张昌蒲（zhangchangpu）](../generals/zhangchangpu.md)
-- [界张春华（zhangchunhua_jie）](../generals/zhangchunhua_jie.md)
+- [界张春华 / SP张春华（zhangchunhua_jie）](../generals/zhangchunhua_jie&zhangchunhua_sp.md)
 - [张飞 / 界张飞（zhangfei）](../generals/zhangfei&zhangfei_jie.md)
 - [闪张郃（zhanghe_shan）](../generals/zhanghe_shan.md)
 - [星张郃（zhanghe_xing）](../generals/zhanghe_xing.md)
@@ -252,6 +261,7 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [张角 / 界张角（zhangjiao）](../generals/zhangjiao&zhangjiao_jie.md)
 - [闪张角（zhangjiao_shan）](../generals/zhangjiao_shan.md)
 - [闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)
+- [谋张让（zhangrang_mou）](../generals/zhangrang_mou.md)
 - [张任（zhangren）](../generals/zhangren.md)
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
 - [张特（zhangte）](../generals/zhangte.md)
@@ -277,6 +287,8 @@ sourceHash: d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd
 - [周处（zhouchu）](../generals/zhouchu.md)
 - [界周妃（zhoufei_jie）](../generals/zhoufei_jie.md)
 - [周泰（zhoutai）](../generals/zhoutai.md)
+- [闪周瑜（zhouyu_shan）](../generals/zhouyu_shan.md)
+- [诸葛诞（zhugedan）](../generals/zhugedan.md)
 - [闪诸葛诞（zhugedan_shan）](../generals/zhugedan_shan.md)
 - [族诸葛诞（zhugedan_zu）](../generals/zhugedan_zu.md)
 - [诸葛果（zhugeguo）](../generals/zhugeguo.md)

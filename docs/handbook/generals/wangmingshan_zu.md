@@ -3,7 +3,8 @@ schema: 3
 id: wangmingshan_zu
 name: 族王明山
 status: auto-draft
-sourceHash: d4a9ac1214007e95b79b1d65e326340431a98b4acc755cd05bc4746cc3890ac4
+sourceHash: c46acf1ee30e0935e32adc130edaef1a93ab8282c0cb0d22add5a11351d18edf
+guideCovers: ["运行逻辑·中流","使用时机·弹雀","转化优先级·剩墨","发动时机·剩墨","转化优先级·中流"]
 ---
 
 # 族王明山（wangmingshan_zu）
@@ -14,27 +15,15 @@ sourceHash: d4a9ac1214007e95b79b1d65e326340431a98b4acc755cd05bc4746cc3890ac4
 - 定位：直伤 / 技能直伤
 - 合并形态数：1
 - 审校优先级：25（变体（族）；长文本技能：剩墨；零实现引用：中流）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：8 条操作逻辑
-- 本文件源哈希：`d4a9ac121400`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`c46acf1ee30e`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族王明山（wangmingshan_zu） | 3 / male / wei | `brawl` | 直伤 / 技能直伤 | 弹雀、剩墨、中流 | auto-draft |
-
-### 族王明山（wangmingshan_zu）
-
-- 定位：直伤 / 技能直伤
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 技能：弹雀（`wangmingshan_zu_dianque`）、剩墨（`wangmingshan_zu_shengmo`）、中流（`wangmingshan_zu_zhongliu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/wangmingshan_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,7 +38,7 @@ sourceHash: d4a9ac1214007e95b79b1d65e326340431a98b4acc755cd05bc4746cc3890ac4
 
 - 族王明山（wangmingshan_zu） · `wangmingshan_zu_shengmo`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每轮限一次，你于出牌阶段内的任意空闲时点，或需要使用基本牌时，可以获得本回合弃牌堆中的一张牌（不能是以此法选择过的点数）。若此牌点数在弃牌堆中的所有牌中不为最大或最小，你视为使用一张未以此法使用过的基本牌。
-  - 引用：实现 4 处（`src/engine/ai-respond/peach-save.ts`×2、`src/engine/game-actions/respond-confirm.ts`×1、`src/engine/game-actions/wang-yang-zu-skills.ts`×1）；AI 4 处（`src/engine/ai-play-skill-offers.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/ai-respond/peach-save.ts`×2、`src/engine/game-actions/respond-confirm.ts`×1、`src/engine/game-actions/shengmo-utils.ts`×1 等 4 个文件）；AI 4 处（`src/engine/ai-play-skill-offers.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 中流（wangmingshan_zu_zhongliu）
@@ -61,18 +50,13 @@ sourceHash: d4a9ac1214007e95b79b1d65e326340431a98b4acc755cd05bc4746cc3890ac4
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [【清议】苦研点数的弹鸟仙人——族王明山武将解析（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=2124863)
 - [2] [4800字手把手的族王明山全面讲解和栓点指南（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2274785)
 - [3] [0407OL正式服爆料新武将王明山制图速递（站点：哔哩哔哩）](https://www.bilibili.com/read/cv33638577/?opus_fallback=1)
-
-### 中流
-
-- **运行逻辑**：宗族技锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上技能视为未发动过；剩墨印出的牌属于非手牌渠道使用，可触发中流把弹雀视为未发动过，配合单回合多次弹雀。（来源：[1]）
-- **转化优先级**：靠剩墨印卡、八卦判闪、木马里的牌等非手牌渠道使用，触发中流重置弹雀；回合外出闪、桃、无懈也能记录点数触发弹雀，留意出回合最后一张牌的点数配合回合外手牌。（来源：[1]）
 
 ### 弹雀
 
@@ -82,9 +66,13 @@ sourceHash: d4a9ac1214007e95b79b1d65e326340431a98b4acc755cd05bc4746cc3890ac4
 
 ### 剩墨
 
-- **发动时机**：每轮限一次，出牌阶段任意空闲时点，或需要使用基本牌时，获得本回合弃牌堆中一张牌（不能是以此法选过的点数）；若此牌点数在弃牌堆所有牌中不为最大或最小，视为使用一张未以此法用过的基本牌。（来源：[1]）
 - **转化优先级**：捡牌后若无法印卡（断剩墨），整轮剩墨失效；基本牌每种只能印一次，回合内约有印杀、桃、酒三次机会；剩墨印卡会掐断弹雀点数记录，想弹雀先打伤害牌，再用剩墨刷新。（来源：[1]）
 - 剩墨只能捡本回合进入弃牌堆的牌，点数不能是弃牌堆最大或最小；用过的点数不能重复选，想保回合外防御不要先手断剩墨。（来源：[2]）
+
+### 中流
+
+- **运行逻辑**：宗族技锁定技，当你使用牌时，若此牌不为同族角色的手牌，你武将牌上技能视为未发动过；剩墨印出的牌属于非手牌渠道使用，可触发中流把弹雀视为未发动过，配合单回合多次弹雀。（来源：[1]）
+- **转化优先级**：靠剩墨印卡、八卦判闪、木马里的牌等非手牌渠道使用，触发中流重置弹雀；回合外出闪、桃、无懈也能记录点数触发弹雀，留意出回合最后一张牌的点数配合回合外手牌。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

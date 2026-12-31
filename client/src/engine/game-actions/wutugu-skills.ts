@@ -162,11 +162,11 @@ export function maybeRanshangEnd(state: GameState, general: GeneralInstance): vo
 
 function hanyongCardApplies(card: Card): boolean {
     if (card.name === TrickCardName.BARBARIANS || card.name === TrickCardName.ARROWS) return true
-    // 「普通【杀】」只指没有属性/爬塔变体的【杀】
-    return card.name === BasicCardName.ATTACK
+    // 文本写【杀】：普通、火、雷及爬塔变体【杀】都算
+    return card.category === CardCategory.BASIC && isSlashLikeCard(card)
 }
 
-/** 悍勇：使用【南蛮】【万箭】或普通【杀】指定目标后？已受伤则可发动 */
+/** 悍勇：使用【南蛮】【万箭】或【杀】指定目标后，选择一项；背水额外获得1枚“燃” */
 export function maybeHanyong(
     state: GameState,
     general: GeneralInstance,
@@ -176,8 +176,6 @@ export function maybeHanyong(
     if (!general.alive || !hasSkill(general, HANYONG)) return
     if (!hanyongCardApplies(card)) return
     if (card.hanyongAsked) return
-    // 悍勇要求「已受伤」：hp < maxHp 才可发动
-    if (!(general.hp < general.maxHp)) return
     const living = targets.filter(t => t.alive && t !== general)
     if (living.length === 0) return
     card.hanyongAsked = true
@@ -187,7 +185,7 @@ export function maybeHanyong(
         context: {
             skillId: HANYONG,
             skillName: '悍勇',
-            description: '已受伤：选择一项；背水则两项都执行并获得1枚“燃”',
+            description: '选择一项；背水则两项都执行并获得1枚“燃”',
             options: [
                 { action: 'draw', label: '摸两张牌' },
                 { action: 'damage', label: '令此牌造成的伤害+1' },

@@ -627,7 +627,9 @@ export function handleEndTurn(
     if (state.pendingResponseQueue.length > 0) return
 
     // 燕语（界夏侯氏）：出牌阶段结束时，本阶段失去过至少两张【杀】则令一名男性角色摸两张牌
-    if (hasSkillById(general, 'xiahoushi_yanyu') && (general.yanyuLostSlashes ?? 0) >= 2) {
+    if (hasSkillById(general, 'xiahoushi_yanyu')
+        && !(general.yanyuDisabledTurn !== undefined && general.yanyuDisabledTurn === (state.turnSerial ?? 0))
+        && (general.yanyuLostSlashes ?? 0) >= 2) {
         const yyCandidates = state.generals
             .map((g, i) => ({ g, i }))
             .filter(({ g }) => g.alive && g !== general && getGeneralById(g.generalId)?.gender === 'male')
@@ -806,6 +808,8 @@ export function maybeFeiyang(state: GameState, general: GeneralInstance): boolea
 }
 
 /** 结束阶段技能结算完毕：队列为空时推进到下一行动单元 */
+export { finishTurnTail }
+
 export function continueEndPhase(state: GameState): void {
     if (state.pendingResponseQueue.length > 0) return
     // 殿军：受伤结算被询问打断，队列清空后补上额外出牌阶段。

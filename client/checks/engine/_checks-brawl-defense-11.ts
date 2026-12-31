@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十二批·防御/团队保护主题（界卧龙诸葛 / 羊徽瑜 / 闪张郃）
- * 攻略规则见 docs/handbook/annotations/groups/{wolong_jie,yanghuiyu,zhanghe_shan}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：wolong_jie、yanghuiyu、zhanghe_shan）。
  */
 import { BasicCardName, CardSuit, EquipmentCardName, Faction, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { maybeAskCangzhuoNullify, maybeCangzhuoNullify, initCangzhuoRecordsState } from '../../src/engine/game-actions/wangyun-zu-skills'

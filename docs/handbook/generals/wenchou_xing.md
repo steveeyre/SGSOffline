@@ -3,7 +3,8 @@ schema: 3
 id: wenchou_xing
 name: 星文丑
 status: auto-draft
-sourceHash: 8478ac6fac16e7ca3a71edcddb3772835007a094efb903437ec834bbfac2c2ed
+sourceHash: 70dcd91a924eec7331d115375e279225893397c06337541bd0d9179361047e59
+guideCovers: ["转化优先级·连战","补牌分配·连战","代价取舍·威名","补牌分配·威名"]
 ---
 
 # 星文丑（wenchou_xing）
@@ -14,27 +15,15 @@ sourceHash: 8478ac6fac16e7ca3a71edcddb3772835007a094efb903437ec834bbfac2c2ed
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：8（长文本技能：连战）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：8 条操作逻辑
-- 本文件源哈希：`8478ac6fac16`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`70dcd91a924e`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 星文丑（wenchou_xing） | 4 / male / qun | `brawl` | 菜刀 / 多刀 | 连战、威名 | auto-draft |
-
-### 星文丑（wenchou_xing）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：连战（`wenchou_xing_lianzhan`）、威名（`wenchou_xing_weiming`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/wenchou_xing.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 8478ac6fac16e7ca3a71edcddb3772835007a094efb903437ec834bbfac2c2ed
 
 - 星文丑（wenchou_xing） · `wenchou_xing_lianzhan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用伤害牌指定唯一目标时，你可以额外选择一个目标或令此牌额外结算一次。此牌结算结束后，若此牌对目标角色造成过伤害的次数为：2，你可以回复 1 点体力（若你未受伤则改为摸两张牌）；0，目标角色视为对你使用一张同名牌。
-  - 引用：实现 2 处（`src/engine/game-actions/zhugeguo-skills.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/zhugeguo-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-9.ts`×3、`checks/engine/_checks-brawl-state.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 威名（wenchou_xing_weiming）
@@ -54,7 +43,7 @@ sourceHash: 8478ac6fac16e7ca3a71edcddb3772835007a094efb903437ec834bbfac2c2ed
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -70,13 +59,9 @@ sourceHash: 8478ac6fac16e7ca3a71edcddb3772835007a094efb903437ec834bbfac2c2ed
 
 ### 威名
 
-- 锁定技，成为其他角色使用牌的目标时，若其体力值小于你，或其本轮受到过你造成的伤害，其随机弃置一张手牌；两条件均满足，你摸一张牌。（来源：[1]）
 - **代价取舍**：威名是锁定技，队友体力小于你或被你打过伤害时，对你用牌也会被强制弃牌；给队友传牌、打配合时留意别误压队友手牌。（来源：[1]）
 - **补牌分配**：双条件同时满足才摸一张牌；回合外挨牌时尽量让目标同时满足血少和受过伤，靠威名补牌续防。（来源：[1]）
-
-### 威名是传统防御技
-
-- 血线压在敌人之上、且本轮打过伤害，敌人对你用牌就被随机弃牌，威慑菜刀和锦囊将。（来源：[2]）
+- 威名是传统防御技：血线压在敌人之上、且本轮打过伤害，敌人对你用牌就被随机弃牌，威慑菜刀和锦囊将。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

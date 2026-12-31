@@ -49,6 +49,26 @@ check('权重与特征一一对应', VALUE_WEIGHTS.length === VALUE_FEATURES.len
     const feats = valueFeatures(state, Faction.WARM)
     check('手牌差被截断到 [-1, 1]', feats[4] === 1, feats[4])
 }
+{
+    const state = build(904)
+    neutralize(state)
+    state.generals[0].hp = 1
+    const foeLow = valueFeatures(state, Faction.WARM)[9]
+    check('残血人数差：敌方残血越多对我方越有利（越大越好）', foeLow > 0, foeLow)
+    state.generals[3].hp = 1
+    const evenLow = valueFeatures(state, Faction.WARM)[9]
+    check('残血人数差：双方同样残血时回到 0', evenLow === 0, evenLow)
+}
+{
+    // 全员阵亡瞬间（终局判定前）曾出现 ourHp=0 → hand_per_hp_gap 0/0 = NaN；
+    // valueLogit / leaf_value_model 会整条变成 NaN，校准也被迫整行丢弃。
+    const state = build(905)
+    neutralize(state)
+    for (const g of state.generals) if (g.faction === Faction.WARM) g.alive = false
+    const feats = valueFeatures(state, Faction.WARM)
+    check('己方全员阵亡时特征仍全部有限（hand_per_hp_gap 不再 NaN）',
+        feats.every((v) => Number.isFinite(v)), feats)
+}
 
 console.log('[阶段 C：出牌排序集成]')
 {

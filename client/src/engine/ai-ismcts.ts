@@ -10,8 +10,12 @@
  *   不会出现在不同采样世界里共用同一个候选策略的高估（策略融合）；
  * - 子节点用宏动作 key（`slash` / `skill:kurou` / `equip_weapon` …）标识，
  *   同一 key 在不同世界里都是同一个动作抽象，避免「这个世界的具体牌在另一个
- *   世界不存在」造成的非局部性；某世界里没有该动作时由调用方的 apply 返回 false，
- *   该次下降止于叶子。
+ *   世界不存在」造成的非局部性；
+ * - **每个世界按自己的合法动作集展开**（availabilities）：同一节点在不同世界里
+ *   可用的动作集合可能不同（手牌不一样），所以「未展开的候选」每次都要按当前世界
+ *   的 `choices(state)` 重算——只按第一次看到的世界建过一次候选表，会让后续世界里
+ *   新出现的动作永远进不了树，而在本世界不存在的动作白占 UCB 名额；
+ *   某世界里执行不了的动作由调用方 `apply` 返回 false，该次下降止于叶子。
  *
  * 本模块只管搜索本身：采样、候选枚举、执行、推进与评估全部通过回调注入，
  * 因此可以脱离引擎单测，也不会把 local-ai 的模块级状态带进来。
@@ -76,13 +80,12 @@ interface IsmctsNode {
     /** 归一化后的累加值 */
     value: number
     children: Map<string, IsmctsNode>
-    untried: IsmctsChoice[]
-    /** 候选表是否已经生成过；不同世界里的候选集合可能不同 */
-    expanded: boolean
+    /** 该节点最近一次被选中的先验分（只用于同分破平，不影响 UCB 主序） */
+    prior: number
 }
 
-function makeNode(key: string): IsmctsNode {
-    return { key, visits: 0, value: 0, children: new Map(), untried: [], expanded: false }
+function makeNode(key: string, prior = 0): IsmctsNode {
+    return { key, visits: 0, value: 0, children: new Map(), prior }
 }
 
 /** UCB1：未访问过的子节点优先，其余按均值 + 探索项排序 */
@@ -93,14 +96,40 @@ function ucbOf(node: IsmctsNode, child: IsmctsNode, explore: number): number {
     return mean + bonus
 }
 
-function bestChild(node: IsmctsNode, explore: number): IsmctsNode | null {
-    let best: IsmctsNode | null = null
+/** 候选的确定性先后：先验分高的在前，同分按 key 字典序 */
+function priorOrder(a: IsmctsChoice, b: IsmctsChoice): number {
+    return b.score - a.score || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+}
+
+/**
+ * 在「当前世界合法的候选」里选一个子节点。
+ *
+ * 1. 本世界还没建过子节点的候选（未展开）优先，按先验分从高到低、同分按 key；
+ * 2. 本世界的合法候选全部已有子节点时，在它们之间按 UCB1 选（同分按先验分、再按 key）。
+ *
+ * 不在本世界 `choices` 里的子节点不参与：它们在别的世界合法、统计仍然保留，
+ * 但不能在这个世界被选中（这个世界里没有那张牌）。
+ */
+function selectChild(
+    node: IsmctsNode,
+    choices: readonly IsmctsChoice[],
+    explore: number,
+): IsmctsChoice | null {
+    let fresh: IsmctsChoice | null = null
+    for (const choice of choices) {
+        if (node.children.has(choice.key)) continue
+        if (!fresh || priorOrder(choice, fresh) < 0) fresh = choice
+    }
+    if (fresh) return fresh
+    let best: IsmctsChoice | null = null
     let bestScore = -Infinity
-    for (const child of node.children.values()) {
+    for (const choice of choices) {
+        const child = node.children.get(choice.key)
+        if (!child) continue
         const score = ucbOf(node, child, explore)
-        if (score > bestScore) {
+        if (!best || score > bestScore || (score === bestScore && priorOrder(choice, best) < 0)) {
+            best = choice
             bestScore = score
-            best = child
         }
     }
     return best
@@ -129,36 +158,22 @@ export function ismcts<S>(callbacks: IsmctsCallbacks<S>, budget: IsmctsBudget): 
         let node = root
         let depth = 0
         while (depth < maxDepth) {
-            if (!node.expanded) {
-                const choices = callbacks.choices(state)
-                if (choices.length === 0) break
-                node.untried = [...choices]
-                node.expanded = true
+            const choices = callbacks.choices(state)
+            if (choices.length === 0) break
+            const choice = selectChild(node, choices, explore)
+            if (!choice) break
+            let child = node.children.get(choice.key)
+            const created = !child
+            if (!child) {
+                child = makeNode(choice.key, choice.score)
+                node.children.set(choice.key, child)
+                nodes++
             }
-            let child: IsmctsNode | null = null
-            let created = false
-            if (node.untried.length > 0) {
-                // 未试候选按规则先验从高到低展开，key 相同则按字典序，保证确定性
-                node.untried.sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-                const choice = node.untried.shift()!
-                const existing = node.children.get(choice.key)
-                if (existing) {
-                    child = existing
-                } else {
-                    child = makeNode(choice.key)
-                    node.children.set(choice.key, child)
-                    nodes++
-                    created = true
-                }
-            } else {
-                child = bestChild(node, explore)
-            }
-            if (!child) break
-            if (!callbacks.apply(state, child.key)) {
-                // 该世界里没有这个动作抽象：删掉刚建的空子节点，
-                // 否则 UCB 会给它 ∞ 分，剩下所有迭代都耗在同一个失败动作上
+            if (!callbacks.apply(state, choice.key)) {
+                // 该世界执行不了这个动作抽象：删掉刚建的空子节点，否则 UCB 会给它 ∞ 分；
+                // 已有子节点保留（它在别的世界合法，统计仍然有效）。本次下降止于叶子。
                 if (created) {
-                    node.children.delete(child.key)
+                    node.children.delete(choice.key)
                     nodes--
                 }
                 break

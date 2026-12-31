@@ -1400,7 +1400,11 @@ console.log('[曹髦]')
     const fsHp = fsCao.hp
     const fsVictimHp = fsVictim.hp
     runTurnStart(fs)
-    check('忿肆令体力最高者受到1点伤害', fsVictim.hp === fsVictimHp - 1, `${fsVictimHp} -> ${fsVictim.hp}`)
+    const fsAsk = findPending(fs, 'caomao_fensi')
+    check('忿肆：准备阶段询问目标（由操作者选择，不自动挑人）',
+        !!fsAsk && fsVictim.hp === fsVictimHp, queue(fs))
+    if (fsAsk) handleRespond(fs, HUMAN_PLAYER_ID, { targetIndex: 2 } as any)
+    check('忿肆令所选的体力最高者受到1点伤害', fsVictim.hp === fsVictimHp - 1, `${fsVictimHp} -> ${fsVictim.hp}`)
     const fsDodge = fs.pendingResponseQueue.find((p: any) => p.type === ResponseType.DODGE)
     check('忿肆的【杀】进入闪响应结算', !!fsDodge, queue(fs))
     if (fsDodge) {

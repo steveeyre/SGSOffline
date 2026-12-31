@@ -3,7 +3,7 @@ schema: 3
 id: tadun
 name: 蹋顿
 status: auto-draft
-sourceHash: 18dcb8792a9845c7de198e5d902a55f4908f5e2bd9c7a1ae0851ac2fbf3c80f0
+sourceHash: 9120ab1d13ef34a46dd0eb667365986af19c7689057081d251205b8c5ed9d4f5
 ---
 
 # 蹋顿（tadun）
@@ -13,25 +13,17 @@ sourceHash: 18dcb8792a9845c7de198e5d902a55f4908f5e2bd9c7a1ae0851ac2fbf3c80f0
 - 技能组：蹋顿（tadun）
 - 定位：菜刀 / 多刀
 - 合并形态数：1
-- 审校优先级：7（无检查引用：乱战；长文本技能：乱战）
+- 审校优先级：4（长文本技能：乱战）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`18dcb8792a98`
+- 本文件源哈希：`9120ab1d13ef`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 蹋顿（tadun） | 4 / male / qun | `brawl` | 菜刀 / 多刀 | 乱战 | auto-draft |
-
-### 蹋顿（tadun）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 副标签：群杀
 - 技能：乱战（`tadun_luanzhan`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -43,7 +35,7 @@ sourceHash: 18dcb8792a9845c7de198e5d902a55f4908f5e2bd9c7a1ae0851ac2fbf3c80f0
 
 - 蹋顿（tadun） · `tadun_luanzhan`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你造成或受到伤害后，你获得1个“乱战”标记：1.当你使用【杀】或黑色普通锦囊牌时，你可以额外选择X名角色为目标（X为“乱战”标记数）；2.当你使用【杀】或黑色普通锦囊牌指定目标后，若此牌的目标角色数小于X，你移去一半（向下取整）“乱战”标记。
-  - 引用：实现 1 处（`src/engine/game-actions/tadun-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/tadun-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-skills-4.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

@@ -82,4 +82,4 @@ console.log('[SP张春华·绝情]')
         target.hp === tHp1 - 1 && !findPending(s, 'zhangchunhua_sp_jueqing', ResponseType.SKILL_ACTIVATE_CONFIRM),
         queue(s) + ', thp=' + target.hp)
 }
-finishChecks()
+finishChecks('段煨·SP张春华')

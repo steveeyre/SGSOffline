@@ -3,7 +3,7 @@ schema: 3
 id: gaoding
 name: 高定
 status: auto-draft
-sourceHash: 6317f41aebc54dadf90b62734feaf71fe2ee0ee9e162c4d21e1d13e8f7b5b186
+sourceHash: a9e1aa2f1a84aa2e211d03248a354e27960160eed0291049eb73ee95c0902231
 ---
 
 # 高定（gaoding）
@@ -16,22 +16,14 @@ sourceHash: 6317f41aebc54dadf90b62734feaf71fe2ee0ee9e162c4d21e1d13e8f7b5b186
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`6317f41aebc5`
+- 本文件源哈希：`a9e1aa2f1a84`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 高定（gaoding） | 4 / male / qun | `brawl` | 控制 / 影响手牌 | 叛探、蛮异 | auto-draft |
-
-### 高定（gaoding）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 副标签：直伤/技能直伤
 - 技能：叛探（`gaoding_pantan`）、蛮异（`gaoding_manyi`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,8 @@ schema: 3
 id: chengong
 name: 陈宫 / 界陈宫
 status: auto-draft
-sourceHash: ea820876e2064a3bb90c5b735efe1577b1addfbc413bdbe4458e5413e5ee3c71
+sourceHash: 9583ddb2b865a8d6644ba1d43b00ca5bbca2ed81432c6ad1f9c0aeb04fb64205
+guideCovers: ["定位与运行逻辑","形态差异","给牌目标·明策","转化优先级·明策","卖血安全线·智迟"]
 ---
 
 # 陈宫 / 界陈宫（chengong）
@@ -14,9 +15,9 @@ sourceHash: ea820876e2064a3bb90c5b735efe1577b1addfbc413bdbe4458e5413e5ee3c71
 - 定位：辅助 / 特殊辅助
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`ea820876e206`
+- 本文件源哈希：`9583ddb2b865`
 - 同族其他技能组（技能组不同，不合并）：[SP陈宫（chengong_sp）](../generals/chengong_sp.md)
 
 ### 成员一览
@@ -28,23 +29,13 @@ sourceHash: ea820876e2064a3bb90c5b735efe1577b1addfbc413bdbe4458e5413e5ee3c71
 
 ### 陈宫（chengong）
 
-- 定位：辅助 / 特殊辅助
-- 体力/性别/势力：3 / male / qun
-- 将池：`balance`、`balance_ext`
 - 变体关系：无
 - 技能：明策（`chengong_mingce`）、智迟（`chengong_zhichi`）
 
 ### 界陈宫（chengong_jie）
 
-- 定位：辅助 / 特殊辅助
-- 体力/性别/势力：3 / male / qun
-- 将池：`brawl`
 - 变体关系：界（基武将：陈宫（chengong））
 - 技能：明策（`chengong_jie_mingce`）、智迟（`chengong_jie_zhichi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/chengong.json`。
 
 ## 技能组与差异
 
@@ -62,27 +53,24 @@ sourceHash: ea820876e2064a3bb90c5b735efe1577b1addfbc413bdbe4458e5413e5ee3c71
 
 - 界陈宫（chengong_jie） · `chengong_jie_zhichi`（锁定技（locked）；受到伤害后（on_damage_received））
   - 权威描述：锁定技，当你于回合外受到伤害后，本回合【杀】和普通锦囊牌对你无效。
-  - 引用：实现 5 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×2、`src/engine/game-actions/chengong-skills.ts`×1、`src/engine/game-actions/skill-core.ts`×1 等 4 个文件）；AI 3 处（`src/engine/ai-forecast.ts`×2、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-core.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×2、`src/engine/game-actions/chengong-skills.ts`×1 等 5 个文件）；AI 3 处（`src/engine/ai-forecast.ts`×2、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-core.ts`×1）；登记：否
 - 陈宫（chengong） · `chengong_zhichi`（锁定技（locked）；受到伤害后（on_damage_received））
   - 权威描述：锁定技，你于回合外受到伤害后，本回合【杀】和普通锦囊牌对你无效。
-  - 引用：实现 4 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/chengong-skills.ts`×1、`src/engine/game-actions/skill-core.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-core.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/chengong-skills.ts`×1 等 5 个文件）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-core.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [界陈宫攻略：曹老板的谋士（站点：三国杀官方社区）](https://club.sanguosha.com/thread-1319492-1-5.html)
 - [2] [有智而迟的谋士——界陈宫简评（站点：小米游戏中心）](https://game.xiaomi.com/viewpoint/1624366642_1748920150947_13)
 
-### 陈宫定位是特殊辅助
-
-- 核心循环是出牌阶段用明策喂牌、借队友输出，回合外靠智迟吃一次伤害后获得本回合免杀、免普通锦囊的防御。（来源：[1]）
-
 ### 明策
 
+- 陈宫定位是特殊辅助：核心循环是出牌阶段用明策喂牌、借队友输出，回合外靠智迟吃一次伤害后获得本回合免杀、免普通锦囊的防御。（来源：[1]）
 - 界陈宫明策出杀不再受攻击范围限制，且无论队友选出杀还是摸牌，界陈宫都能跟着摸牌；配合强命、多杀菜刀队友收益最高。（来源：[1]）
 - 标陈宫明策的出杀目标必须在队友攻击范围内，队友够不到时只能走摸牌选项；界陈宫去掉距离限制，选队友和选目标的判断要按形态分开。（来源：[1]）
 - 明策优先把装备或杀交给输出核心队友，而不是牌多的队友；自己手里至少留一张防御牌再给牌。（来源：[1]）
@@ -91,15 +79,15 @@ sourceHash: ea820876e2064a3bb90c5b735efe1577b1addfbc413bdbe4458e5413e5ee3c71
 - 突破后明策第一项出杀为无距离限制的虚拟杀，第二项双方各过一张；选辅助搭档时优先选能稳定命中、多刀的武将。（来源：[2]）
 - 明策给出的装备和杀是唯一素材，给牌前先确认队友位置和攻击范围是否够得到目标。（来源：[2]）
 
-### 其他要点
-
-- 标陈宫摸牌选项只有队友摸1张；界陈宫摸牌选项双方各摸1张，出杀命中后双方再各摸1张，给牌收益按形态分别计算。（来源：[1]）
-
 ### 智迟
 
 - 智迟在回合外受伤后才触发，本回合杀和普通锦囊对你无效；预判敌方酒杀或爆发时，可提前承接一次可控伤害触发智迟，避免被连环爆发打死。（来源：[1]）
 - 智迟只挡回合内触发当回合，回合内和下回合不生效；不要因为有智迟就在自己回合掉以轻心。（来源：[1]）
 - 3血脆皮，智迟触发前最脆弱，站位和留牌要优先防首轮集火。（来源：[1]）
+
+### 其他要点
+
+- 标陈宫摸牌选项只有队友摸1张；界陈宫摸牌选项双方各摸1张，出杀命中后双方再各摸1张，给牌收益按形态分别计算。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -3,7 +3,8 @@ schema: 3
 id: zhonghui_zu
 name: 族钟会
 status: auto-draft
-sourceHash: 6366d51e5d1127228282988fea788197c2afd67b8fc051d231f06204f66a1f17
+sourceHash: 8bac25a5803f93cf3e4e1d512fb382ff21222462c6b829c3ab4e815b689981b2
+guideCovers: ["代价取舍·迂志","补牌分配·迂志","卖血安全线·挟术","代价取舍·挟术","使用时机·保族"]
 ---
 
 # 族钟会（zhonghui_zu）
@@ -14,29 +15,17 @@ sourceHash: 6366d51e5d1127228282988fea788197c2afd67b8fc051d231f06204f66a1f17
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：18（变体（族）；长文本技能：迂志；无检查引用：保族）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：7 条操作逻辑
-- 本文件源哈希：`6366d51e5d11`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`8bac25a5803f`
 - 同族其他技能组（技能组不同，不合并）：[界钟会（zhonghui_jie）](../generals/zhonghui_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族钟会（zhonghui_zu） | 4 / male / wei | `brawl` | 牌差 / 多摸牌 | 迂志、挟术、保族 | auto-draft |
-
-### 族钟会（zhonghui_zu）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 副标签：防御/团队保护、牌差/爆发式牌差
 - 技能：迂志（`zhonghui_zu_yuzhi`）、挟术（`zhonghui_zu_xieshu`）、保族（`zhonghui_zu_baozu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhonghui_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -51,7 +40,7 @@ sourceHash: 6366d51e5d1127228282988fea788197c2afd67b8fc051d231f06204f66a1f17
 
 - 族钟会（zhonghui_zu） · `zhonghui_zu_xieshu`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你使用牌造成伤害后，或受到牌造成的伤害后，你可以横置并弃置伤害牌名字数张牌，摸已损失体力值数张牌。若本回合有角色进入过濒死状态，本回合此技能失效。
-  - 引用：实现 7 处（`src/engine/game-actions/damage-triggers.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-skills-3.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/damage-triggers.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zhong-zu.ts`×2、`checks/engine/_checks-skills-3.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 保族（zhonghui_zu_baozu）
@@ -63,7 +52,7 @@ sourceHash: 6366d51e5d1127228282988fea788197c2afd67b8fc051d231f06204f66a1f17
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -73,24 +62,17 @@ sourceHash: 6366d51e5d1127228282988fea788197c2afd67b8fc051d231f06204f66a1f17
 ### 迂志
 
 - 锁定技，每轮开始时展示一张手牌标记之并摸X张牌（X为此牌牌名字数）；每轮结束时弃置标记牌，若本轮使用过的牌数或上一轮因此技能摸的牌数小于X，选受到1点雷电伤害或失去技能“保族”。（来源：[1]）
-
-### 迂志选标记牌要兼顾字数
-
-- 字数高摸牌多，但收尾凑牌数缺口也大；若用牌数和上轮摸牌数都凑不齐X，宁可吃1点雷电伤害，也要保住保族这个宗族限定技。（来源：[1]）
+- 迂志选标记牌要兼顾字数：字数高摸牌多，但收尾凑牌数缺口也大；若用牌数和上轮摸牌数都凑不齐X，宁可吃1点雷电伤害，也要保住保族这个宗族限定技。（来源：[1]）
 
 ### 挟术
 
-- 当你使用牌造成伤害后，或受到牌造成的伤害后，可横置并弃置伤害牌名字数张牌，摸已损失体力值数张牌；若本回合有角色进入过濒死状态，本回合此技能失效。（来源：[1]）
 - 挟术摸牌数只看已损失体力值，满血发动收益低；已处于连环（横置）状态不能再触发；技能直接造成的伤害不触发挟术，只有牌造成的伤害可以。（来源：[1]）
+- 挟术和保族互斥：自己进入濒死发动保族后不能再挟术；选择吃桃、酒脱离濒死而不用保族，脱离濒死后才可以发动挟术。（来源：[2]）
 - 挟术弃置牌数等于伤害牌牌名字数，摸牌数等于已损失体力；血量健康时发动挟术弃牌多、摸牌少，注意手牌别被掏空。（来源：[2]）
 
 ### 保族
 
 - 限定技，当一名同族角色进入濒死状态时，令其横置并回复1点体力；结算顺序在进入濒死状态时、求桃之前，与挟术互斥——用保族进入连环后不能再发动挟术。（来源：[1]）
-
-### 挟术和保族互斥
-
-- 自己进入濒死发动保族后不能再挟术；选择吃桃、酒脱离濒死而不用保族，脱离濒死后才可以发动挟术。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

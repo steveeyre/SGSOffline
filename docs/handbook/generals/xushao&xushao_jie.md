@@ -3,7 +3,8 @@ schema: 3
 id: xushao
 name: 许劭 / 界许劭
 status: auto-draft
-sourceHash: 66e8e72116333d4aab6241a52ff38391f675578890a62a4528f1ed7a165e7a44
+sourceHash: fd3e694f3f95020f149a909974e710fcaa3ab59b17f4a6fc6422b47882523a11
+guideCovers: ["定位与运行逻辑","卖血安全线·评荐","发动时机·评荐"]
 ---
 
 # 许劭 / 界许劭（xushao）
@@ -16,7 +17,7 @@ sourceHash: 66e8e72116333d4aab6241a52ff38391f675578890a62a4528f1ed7a165e7a44
 - 审校优先级：15（特殊/未分类流派；变体（界））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`66e8e7211633`
+- 本文件源哈希：`fd3e694f3f95`
 
 ### 成员一览
 
@@ -27,17 +28,11 @@ sourceHash: 66e8e72116333d4aab6241a52ff38391f675578890a62a4528f1ed7a165e7a44
 
 ### 许劭（xushao）
 
-- 定位：特殊
-- 体力/性别/势力：4 / male / qun
-- 将池：`brawl`
 - 变体关系：无
 - 技能：评荐（`xushao_pingjian`）
 
 ### 界许劭（xushao_jie）
 
-- 定位：特殊
-- 体力/性别/势力：3 / male / qun
-- 将池：`brawl`
 - 变体关系：界（基武将：许劭（xushao））
 - 技能：盈门（`xushao_jie_yingmen`）、评鉴（`xushao_jie_pingjian`）
 
@@ -51,10 +46,10 @@ sourceHash: 66e8e72116333d4aab6241a52ff38391f675578890a62a4528f1ed7a165e7a44
 
 - 界许劭（xushao_jie） · `xushao_jie_pingjian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以于对应时机发动“访客”的一个锁定技或无类型标签技能，然后你选择一项：1.移去该“访客”并摸一张牌；2.移去另一张“访客”。
-  - 引用：实现 16 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/xushao-skills.ts`×4、`src/engine/game-actions/card-play-tail.ts`×3 等 8 个文件）；AI 7 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×2、`src/engine/ai-skill-option.ts`×1）；检查 19 处（`checks/engine/_checks-skills-2b.ts`×7、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-3b.ts`×2 等 8 个文件）；登记：否
+  - 引用：实现 16 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/xushao-skills.ts`×4、`src/engine/game-actions/card-play-tail.ts`×3 等 8 个文件）；AI 7 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×2、`src/engine/ai-skill-option.ts`×1）；检查 21 处（`checks/engine/_checks-skills-2b.ts`×7、`checks/engine/_checks-ai-strategy-g.ts`×2、`checks/engine/_checks-core.ts`×2 等 9 个文件）；登记：否
 - 许劭（xushao） · `xushao_pingjian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，或结束阶段，或当你受到伤害后，你可以从对应时机的技能池中随机抽取三个技能，然后你选择并获得其中一个技能直到时机结束或你发动完此技能或你再次发动“评荐”（每个技能限获得一次）。
-  - 引用：实现 11 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/game-actions/xushao-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-spec-optional-20.ts`×2、`checks/engine/_checks-skills-2.ts`×1 等 5 个文件）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/game-actions/xushao-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-ai-strategy-g.ts`×2、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-spec-optional-20.ts`×2 等 6 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 盈门（xushao_yingmen）
@@ -66,7 +61,7 @@ sourceHash: 66e8e72116333d4aab6241a52ff38391f675578890a62a4528f1ed7a165e7a44
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -78,19 +73,13 @@ sourceHash: 66e8e72116333d4aab6241a52ff38391f675578890a62a4528f1ed7a165e7a44
 - 出牌阶段限一次，或结束阶段，或受到伤害后，从对应时机技能池随机抽取三个技能，选择获得其中一个直到时机结束、发动完此技能或再次发动评荐，每个技能限获得一次。（来源：[1]）
 - **发动时机**：三个时机分别触发——自己出牌阶段、结束阶段、受伤后；锁定技类技能拿到即生效，主动技要在对应时机主动用。（来源：[1]）
 - **卖血安全线**：受伤后抽的是受伤后技能，没有合适收益技能时可以不获得；4血将，技能池随机，不要把生存寄托在随机抽取的卖血技能上。（来源：[1]）
+- 评荐按时机分池：出牌阶段技能池、结束阶段技能池、受伤后技能池；主公技、限定技不进池，已选过的技能不再出现。（来源：[2]）
 - 获得的技能只持续到当前时机结束或发动完该技能，下次评荐重新抽取，不要把临时技能当永久技能规划。（来源：[2]）
-
-### 定位与运行逻辑
-
-- 技能库分出牌阶段、结束阶段、受伤后三个时机；拿到的技能按其原始时机发动，锁定技必须发动，其他技能用完即回到技能池。（来源：[1]）
 
 ### 其他要点
 
+- **定位与运行逻辑**：技能库分出牌阶段、结束阶段、受伤后三个时机；拿到的技能按其原始时机发动，锁定技必须发动，其他技能用完即回到技能池。（来源：[1]）
 - 每个技能只可获得一次，用过的技能不会再被抽到；三个技能都不想要时，可放弃获得，技能回到池中等待下次抽取。（来源：[1]）
-
-### 评荐按时机分池
-
-- 出牌阶段技能池、结束阶段技能池、受伤后技能池；主公技、限定技不进池，已选过的技能不再出现。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -3,7 +3,7 @@ schema: 3
 id: xiangchong
 name: 向宠
 status: auto-draft
-sourceHash: c320d6dc4279828eb96b0aec768f44812ea5a3c6591c31d4285e7aeadab67bf1
+sourceHash: 38b6fb90b1ab1f7857bbe4fabe9ab28cfc2540e209803b3edf82f967061d6ffe
 ---
 
 # 向宠（xiangchong）
@@ -16,21 +16,13 @@ sourceHash: c320d6dc4279828eb96b0aec768f44812ea5a3c6591c31d4285e7aeadab67bf1
 - 审校优先级：7（无检查引用：同裳）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`c320d6dc4279`
+- 本文件源哈希：`38b6fb90b1ab`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 向宠（xiangchong） | 4 / male / shu | `brawl` | 辅助 / 特殊辅助 | 维律、同裳 | auto-draft |
-
-### 向宠（xiangchong）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：维律（`xiangchong_weilv`）、同裳（`xiangchong_tongshang`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -51,7 +43,7 @@ sourceHash: c320d6dc4279828eb96b0aec768f44812ea5a3c6591c31d4285e7aeadab67bf1
 
 - 向宠（xiangchong） · `xiangchong_tongshang`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：每轮开始时，你指定一名其他角色，本轮与其共享双方所有装备效果。你发动对方装备的效果时可以摸一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/wukuang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/tongshang-utils.ts`×1、`src/engine/game-actions/wukuang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

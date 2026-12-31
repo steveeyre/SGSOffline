@@ -3,7 +3,8 @@ schema: 3
 id: xunchen_zu
 name: 族荀谌
 status: auto-draft
-sourceHash: 0905a4ee1bbea3d36ec3dd6a7ebde642134be8fad5bfc135dfedd06a04a0f901
+sourceHash: 19b3411b512f772753c8f4cdb453952c343b9e5e247f92ac6a603448686e0f7f
+guideCovers: ["给牌目标·三恇","使用时机·三恇","卖血安全线·蹈节"]
 ---
 
 # 族荀谌（xunchen_zu）
@@ -13,28 +14,16 @@ sourceHash: 0905a4ee1bbea3d36ec3dd6a7ebde642134be8fad5bfc135dfedd06a04a0f901
 - 技能组：族荀谌（xunchen_zu）
 - 定位：控制 / 减少手牌
 - 合并形态数：1
-- 审校优先级：17（变体（族）；无检查引用：三恇；无检查引用：卑势）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 审校优先级：14（变体（族）；无检查引用：卑势）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`0905a4ee1bbe`
+- 本文件源哈希：`19b3411b512f`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族荀谌（xunchen_zu） | 3 / male / wei | `brawl` | 控制 / 减少手牌 | 三恇、卑势、蹈节 | auto-draft |
-
-### 族荀谌（xunchen_zu）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 技能：三恇（`xunchen_zu_sankuang`）、卑势（`xunchen_zu_beishi`）、蹈节（`xunchen_zu_daojie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunchen_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 0905a4ee1bbea3d36ec3dd6a7ebde642134be8fad5bfc135dfedd06a04a0f901
 
 - 族荀谌（xunchen_zu） · `xunchen_zu_sankuang`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你每轮首次使用一种类别的牌后，你令一名其他角色交给你至少X张牌并获得你使用的牌（X为其满足的条件数：场上有牌、已受伤、体力值小于手牌数）。
-  - 引用：实现 1 处（`src/engine/game-actions/card-play.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/card-play.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 卑势（xunchen_zu_beishi）
@@ -56,12 +45,12 @@ sourceHash: 0905a4ee1bbea3d36ec3dd6a7ebde642134be8fad5bfc135dfedd06a04a0f901
 
 - 族荀谌（xunchen_zu） · `xunchen_zu_daojie`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。
-  - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-3.ts`×1、`checks/engine/_legal-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-skills-3.ts`×2、`checks/engine/_legal-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

@@ -3,7 +3,8 @@ schema: 3
 id: liufeng_sp
 name: SP刘封
 status: auto-draft
-sourceHash: d15266daffee323bdb13ea981ea798a2cc5e1bcbdc9fdb79f0126970f50e3b64
+sourceHash: e78ffa49e97f32e9dd3f5e95c3083f2419420918b8e0415075b35c5724ff762c
+guideCovers: ["发动时机·怀兵"]
 ---
 
 # SP刘封（liufeng_sp）
@@ -14,28 +15,16 @@ sourceHash: d15266daffee323bdb13ea981ea798a2cc5e1bcbdc9fdb79f0126970f50e3b64
 - 定位：牌差 / 偷牌
 - 合并形态数：1
 - 审校优先级：7（变体（SP））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：3 条操作逻辑
-- 本文件源哈希：`d15266daffee`
+- 本文件源哈希：`e78ffa49e97f`
 - 同族其他技能组（技能组不同，不合并）：[界刘封（liufeng_jie）](../generals/liufeng_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP刘封（liufeng_sp） | 4 / male / shu | `brawl` | 牌差 / 偷牌 | 怀兵 | auto-draft |
-
-### SP刘封（liufeng_sp）
-
-- 定位：牌差 / 偷牌
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：SP（未找到同名基武将，按独立卡处理）
 - 技能：怀兵（`liufeng_sp_huaibing`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/liufeng_sp.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,27 +32,24 @@ sourceHash: d15266daffee323bdb13ea981ea798a2cc5e1bcbdc9fdb79f0126970f50e3b64
 
 - SP刘封（liufeng_sp） · `liufeng_sp_huaibing`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：准备阶段，你可以获得两名其他角色各一张手牌，然后你展示手牌，令其中体力值较少的角色下个摸牌阶段摸牌数、出牌阶段【杀】的使用次数、弃牌阶段手牌上限改为其中红色牌的数量。
-  - 引用：实现 5 处（`src/engine/game-actions/liufeng-sp-skills.ts`×5）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-liufeng-sp.ts`×4）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/liufeng-sp-skills.ts`×5）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-liufeng-sp.ts`×4、`checks/engine/_checks-brawl-offense-76.ts`×3）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [蚀心入魔-慢（寇封·怀兵简评）（站点：哔哩哔哩）](https://www.bilibili.com/opus/1124209626768736256)
 
-### 怀兵准备阶段发动
+### 怀兵
 
-- 选择两名有手牌的角色，获得其各一张手牌，然后展示手牌，令其中体力值较少的角色下个摸牌阶段摸牌数、出牌阶段【杀】使用次数、弃牌阶段手牌上限改为你手牌中红色牌的数量。（来源：[1]）
-
-### 目标优先级
-
-- 优先选两名有手牌的敌人；出牌前预判自己手牌红牌数量，红牌多时手牌结构利于压敌方上限，黑牌多则限制效果弱，不要为发动而发动。（来源：[1]）
+- 怀兵准备阶段发动：选择两名有手牌的角色，获得其各一张手牌，然后展示手牌，令其中体力值较少的角色下个摸牌阶段摸牌数、出牌阶段【杀】使用次数、弃牌阶段手牌上限改为你手牌中红色牌的数量。（来源：[1]）
 
 ### 其他要点
 
+- 目标优先级：优先选两名有手牌的敌人；出牌前预判自己手牌红牌数量，红牌多时手牌结构利于压敌方上限，黑牌多则限制效果弱，不要为发动而发动。（来源：[1]）
 - 获得手牌后必须展示手牌，被限制的一方体力值较少；辅助队友时注意别把队友的摸牌数、杀次数或手牌上限压得过低，发动前先看两名目标的体力差与自己的红牌数。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）

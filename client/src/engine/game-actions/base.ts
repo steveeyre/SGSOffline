@@ -998,16 +998,6 @@ export function hasWushuangSkill(general: GeneralInstance): boolean {
         || hasSkill(general, 'lvlingqi_wushuang')
 }
 
-/** 义襄（陶谦）旧版封锁效果已按新技能文本移除，保留兼容入口 */
-export function taoqianYixiangBlocksCard(
-    _state: GameState,
-    _user: GeneralInstance | null | undefined,
-    _card: Card,
-    _target: GeneralInstance | null | undefined,
-): boolean {
-    return false
-}
-
 /** 当前拥有【无双】的存活角色数（无前②的 X；神吕布自己有「☆无双」，通常为 1） */
 export function wushuangHolderCount(state: GameState): number {
     return state.generals.filter(g => g.alive && hasWushuangSkill(g)).length

@@ -3,7 +3,8 @@ schema: 3
 id: xuncan_zu
 name: 族荀粲
 status: auto-draft
-sourceHash: 0d76097cee23e270b6f62804ce34a9f1a33d52105ea61bf7f5721abafb946fc2
+sourceHash: 2f36fb882e1fbd849ae172bfd83ed6e6b4226d0298a88a12370f3687c6ae2c49
+guideCovers: ["转化优先级·熨身","发动时机·熨身","卖血安全线·伤神","补牌分配·伤神","使用时机·分钗","转化优先级·分钗"]
 ---
 
 # 族荀粲（xuncan_zu）
@@ -14,27 +15,15 @@ sourceHash: 0d76097cee23e270b6f62804ce34a9f1a33d52105ea61bf7f5721abafb946fc2
 - 定位：回复
 - 合并形态数：1
 - 审校优先级：19（变体（族））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`0d76097cee23`
+- 本文件源哈希：`2f36fb882e1f`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族荀粲（xuncan_zu） | 3 / male / wei | `brawl` | 回复 | 熨身、伤神、分钗、蹈节 | auto-draft |
-
-### 族荀粲（xuncan_zu）
-
-- 定位：回复
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 技能：熨身（`xuncan_zu_fushen`）、伤神（`xuncan_zu_shangshen`）、分钗（`xuncan_zu_fenchai`）、蹈节（`xuncan_zu_daojie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xuncan_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -56,19 +45,19 @@ sourceHash: 0d76097cee23e270b6f62804ce34a9f1a33d52105ea61bf7f5721abafb946fc2
 
 - 族荀粲（xuncan_zu） · `xuncan_zu_fenchai`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，若首次成为你技能目标的异性角色存活，你的判定牌视为♥️，否则视为♠️。
-  - 引用：实现 2 处（`src/engine/game-actions/judge-extra-hooks.ts`×1、`src/engine/game-actions/zu-xun-lu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/judge-extra-hooks.ts`×1、`src/engine/game-actions/skill-side-effects.ts`×1、`src/engine/game-actions/zu-xun-lu-skills.ts`×1 等 4 个文件）；AI 3 处（`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-xun-zu-audit.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 蹈节（xuncan_zu_daojie）
 
 - 族荀粲（xuncan_zu） · `xuncan_zu_daojie`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去 1 点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。
-  - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-phase.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 3 处（`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-xun-zu-audit.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-phase.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

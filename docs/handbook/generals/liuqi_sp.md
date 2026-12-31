@@ -3,7 +3,7 @@ schema: 3
 id: liuqi_sp
 name: SP刘琦
 status: auto-draft
-sourceHash: b58df2e61c4ad3056f001e246a3721ce9ab3008a2c96145a0cce876c9826615d
+sourceHash: 10df8782e66d5eeba81de663a5b05b7192c354e6dd66764378f8068f94ff4eb3
 ---
 
 # SP刘琦（liuqi_sp）
@@ -16,22 +16,14 @@ sourceHash: b58df2e61c4ad3056f001e246a3721ce9ab3008a2c96145a0cce876c9826615d
 - 审校优先级：11（变体（SP））
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b58df2e61c4a`
+- 本文件源哈希：`10df8782e66d`
 - 同族其他技能组（技能组不同，不合并）：[刘琦（liuqi）](../generals/liuqi.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP刘琦（liuqi_sp） | 3 / male / qun | `brawl` | 控制 / 减少手牌 | 问计、屯江 | auto-draft |
-
-### SP刘琦（liuqi_sp）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：SP（基武将：刘琦（liuqi））
 - 技能：问计（`liuqi_sp_wenji`）、屯江（`liuqi_sp_tunjiang`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

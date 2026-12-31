@@ -3,7 +3,7 @@ schema: 3
 id: guanyu_sp
 name: SP关羽
 status: auto-draft
-sourceHash: a3045f182cd0842bcd2f1daaceae68aff39a1e86050c2b2e9fd5547d3d32e4bb
+sourceHash: 1e13b52e31f80bddb088f0301ebdfad0f6c51feb7539786d94ac13396aa37515
 ---
 
 # SP关羽（guanyu_sp）
@@ -16,23 +16,15 @@ sourceHash: a3045f182cd0842bcd2f1daaceae68aff39a1e86050c2b2e9fd5547d3d32e4bb
 - 审校优先级：10（变体（SP）；无检查引用：义绝）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a3045f182cd0`
+- 本文件源哈希：`1e13b52e31f8`
 - 同族其他技能组（技能组不同，不合并）：[关羽 / 界关羽（guanyu）](../generals/guanyu&guanyu_jie.md)、[谋关羽（guanyu_mou）](../generals/guanyu_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP关羽（guanyu_sp） | 4 / male / shu | `brawl` | 菜刀 / 多刀 | 武圣、义绝 | auto-draft |
-
-### SP关羽（guanyu_sp）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：SP（基武将：关羽（guanyu））
 - 副标签：辅助/特殊辅助
 - 技能：武圣（`guanyu_sp_wusheng`）、义绝（`guanyu_sp_yijue`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -46,7 +38,7 @@ sourceHash: a3045f182cd0842bcd2f1daaceae68aff39a1e86050c2b2e9fd5547d3d32e4bb
 
 - SP关羽（guanyu_sp） · `guanyu_sp_wusheng`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你可以将一张手牌当【杀】使用或打出。出牌阶段开始时，你可以令一名其他角色展示手牌，然后此阶段你对其使用的前X张【杀】无距离及次数限制且结算后你摸一张牌（X为其以此法展示的红色牌数）。
-  - 引用：实现 14 处（`src/engine/game-actions/guanyu-sp-skills.ts`×7、`src/engine/game-actions/card-use.ts`×2、`src/engine/activation-preselect.ts`×1 等 7 个文件）；AI 7 处（`src/engine/ai-forecast.ts`×2、`src/engine/local-ai-play-candidates.ts`×2、`src/engine/ai-respond-helpers.ts`×1 等 5 个文件）；检查 3 处（`checks/engine/_checks-spec-optional-22.ts`×2、`checks/engine/_checks-guanyu-sp.ts`×1）；登记：否
+  - 引用：实现 15 处（`src/engine/game-actions/guanyu-sp-skills.ts`×7、`src/engine/game-actions/card-use.ts`×2、`src/engine/activation-preselect.ts`×1 等 8 个文件）；AI 7 处（`src/engine/ai-forecast.ts`×2、`src/engine/local-ai-play-candidates.ts`×2、`src/engine/ai-respond-helpers.ts`×1 等 5 个文件）；检查 5 处（`checks/engine/_checks-spec-optional-22.ts`×2、`checks/engine/_checks-ai-b.ts`×1、`checks/engine/_checks-guanyu-sp.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 义绝（guanyu_sp_yijue）

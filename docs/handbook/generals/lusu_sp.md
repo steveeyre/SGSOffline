@@ -3,7 +3,7 @@ schema: 3
 id: lusu_sp
 name: SP鲁肃
 status: auto-draft
-sourceHash: ed715206286fdbc8bd758db5070600aca36945c2a7f921fe2f0e5b3b7bb8a72b
+sourceHash: 3e1c88aa7f28fd5facc267462972750aa34abe31d7c6d9c86147ed915550497d
 ---
 
 # SP鲁肃（lusu_sp）
@@ -13,25 +13,17 @@ sourceHash: ed715206286fdbc8bd758db5070600aca36945c2a7f921fe2f0e5b3b7bb8a72b
 - 技能组：SP鲁肃（lusu_sp）
 - 定位：辅助 / 特殊辅助
 - 合并形态数：1
-- 审校优先级：14（变体（SP）；无检查引用：赈济）
+- 审校优先级：11（变体（SP））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`ed715206286f`
+- 本文件源哈希：`3e1c88aa7f28`
 - 同族其他技能组（技能组不同，不合并）：[界鲁肃（lusu_jie）](../generals/lusu_jie.md)、[谋鲁肃（lusu_mou）](../generals/lusu_mou.md)、[神鲁肃（lusu_shen）](../generals/lusu_shen.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP鲁肃（lusu_sp） | 3 / male / wu | `brawl` | 辅助 / 特殊辅助 | 赈济、盟谟 | auto-draft |
-
-### SP鲁肃（lusu_sp）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
 - 变体关系：SP（未找到同名基武将，按独立卡处理）
 - 技能：赈济（`lusu_sp_zhenji`）、盟谟（`lusu_sp_mengmo`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -47,14 +39,14 @@ sourceHash: ed715206286fdbc8bd758db5070600aca36945c2a7f921fe2f0e5b3b7bb8a72b
 
 - SP鲁肃（lusu_sp） · `lusu_sp_zhenji`（主动技（active）；摸牌阶段（on_draw_cards））
   - 权威描述：你可以跳过摸牌阶段并视为使用一张【五谷丰登】，若如此做，之结算结束后，你可以获得于本回合置入弃牌堆的所有牌。
-  - 引用：实现 1 处（`src/engine/game-actions/lusu-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/lusu-sp-skills.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-reference-96.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 盟谟（lusu_sp_mengmo）
 
 - SP鲁肃（lusu_sp） · `lusu_sp_mengmo`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以将手牌弃至与一名其他角色等量，视为使用一张【无懈可击】并与其交换区域内的牌。
-  - 引用：实现 3 处（`src/engine/game-actions/respond-batch.ts`×2、`src/engine/game-actions/lusu-sp-skills.ts`×1）；AI 4 处（`src/engine/local-ai.ts`×4）；检查 1 处（`checks/engine/_checks-ai.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/respond-batch.ts`×2、`src/engine/card-utils.ts`×1、`src/engine/game-actions/lusu-sp-skills.ts`×1）；AI 5 处（`src/engine/local-ai.ts`×4、`src/engine/ai-reference-variants.ts`×1）；检查 1 处（`checks/engine/_checks-ai.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

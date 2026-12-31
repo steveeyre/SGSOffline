@@ -3,7 +3,7 @@ schema: 3
 id: yujin_sp
 name: SP于禁
 status: auto-draft
-sourceHash: 9d7405b4aa55252b005020fe483c2748a24e54ae567f78f5f70b000b77a6c0f6
+sourceHash: 54dd99ae58af2aafa507ce238db6858170f21ad6fd84ffe820bf741fc4c32abf
 ---
 
 # SP于禁（yujin_sp）
@@ -16,22 +16,14 @@ sourceHash: 9d7405b4aa55252b005020fe483c2748a24e54ae567f78f5f70b000b77a6c0f6
 - 审校优先级：9（变体（SP））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`9d7405b4aa55`
+- 本文件源哈希：`54dd99ae58af`
 - 同族其他技能组（技能组不同，不合并）：[界于禁（yujin_jie）](../generals/yujin_jie.md)、[谋于禁（yujin_mou）](../generals/yujin_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP于禁（yujin_sp） | 4 / male / wei | `brawl` | 控制 / 限制出牌 | 厉行、贪生 | auto-draft |
-
-### SP于禁（yujin_sp）
-
-- 定位：控制 / 限制出牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：SP（未找到同名基武将，按独立卡处理）
 - 技能：厉行（`yujin_sp_lixing`）、贪生（`yujin_sp_tansheng`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

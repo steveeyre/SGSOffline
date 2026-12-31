@@ -3,7 +3,7 @@ import { Card, ResponseType } from 'sgsoffline-shared'
 import { GENERAL_NAMES } from '../../display-parts'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
-import { WatchHandGroup } from './watch-hand-panel'
+import { WatchHandGroup } from '../watch-hand-panel'
 const EQUIP_SLOT_LABEL: Record<'weapon' | 'armor' | 'plus_horse' | 'minus_horse', string> = {
     weapon: '武器', armor: '防具', plus_horse: '+1马', minus_horse: '-1马',
 }

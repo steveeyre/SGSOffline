@@ -9,7 +9,7 @@ import { getGeneralById, skillMatches } from './generals'
 import { getAttackRange } from './game-state'
 import { generalHasSkill as hasSkill } from './skill-state'
 import { atMostChance, DECK_SIZE, deckMetaOf, KEY_CARD_COUNTS } from './deck-meta'
-import { guessHand, teamResource } from './ai-memory'
+import { guessHand, poolView, teamResource } from './ai-memory'
 import { damageSeverity, damageTriggerValue, effectiveDamage, type DamageNature } from './ai-damage'
 import { slashDamageBonus } from './general-playbook'
 import { armorIgnoredByHook } from './game-actions/damage-hooks'
@@ -582,16 +582,48 @@ export function evaluateAoe(
     }
 }
 
+/** 判定解除/生效对应的花色：乐不思蜀判♥解除、兵粮寸断判♣解除 */
+export type DelayedKind = 'overindulgence' | 'supply_shortage'
+
+const DELAYED_ESCAPE_SUIT: Record<DelayedKind, CardSuit> = {
+    overindulgence: CardSuit.HEART,
+    supply_shortage: CardSuit.CLUB,
+}
+
+export interface DelayedChanceOptions {
+    /** 延时锦囊的种类（决定看哪个花色的密度）；缺省乐不思蜀（♥） */
+    kind?: DelayedKind
+    /** 观察者（出牌方）playerId：给出且 `suit_density_judge` 实验打开时才按未知牌池花色密度折算 */
+    playerId?: string
+}
+
 /**
  * 延时锦囊真正生效的概率：判定花纹会解除，且对方有改判将时更容易被改掉。
- * 乐不思蜀判定♥解除、兵粮寸断判定♣解除，四色在牌堆里大致均分，基础解除率 1/4；
+ * 乐不思蜀判定♥解除、兵粮寸断判定♣解除。
+ *
+ * 默认口径：四色在牌堆里大致均分，基础解除率 1/4，改判将每张手牌按 3/4 算摸不到解除花色。
+ * 实验 `suit_density_judge`（默认关，规则取自 noname-ai `deckPredict`）：把这两个常数换成未知牌池的
+ * 实际花色密度（`poolView.suitRate`：牌堆四色均分 − 已公开的同花色牌，扣置牌按均分折），
+ * 乐看♥、兵看♣——已见牌偏了花色时，解除率跟着偏，不再一律 1/4。
  * 每名改判将按“手里至少有一张该花色”的概率折算。
  */
-export function delayedSuccessChance(state: GameState, target: GeneralView): number {
-    const escapeRate = 0.25
+export function delayedSuccessChance(
+    state: GameState,
+    target: GeneralView,
+    opts: DelayedChanceOptions = {},
+): number {
+    const faction = opts.playerId ? state.players[opts.playerId]?.faction : undefined
+    const dense = !!opts.playerId && experimentOn(faction, 'suit_density_judge', false)
+    let escapeRate = 0.25
+    if (dense) {
+        noteExperiment('suit_density_judge')
+        // 夹在 [0.05, 0.95]：单测/极端局面（花色被扣空）下不把解除率推到 0 或 1
+        escapeRate = Math.max(0.05, Math.min(0.95,
+            poolView(state, opts.playerId!).suitRate(DELAYED_ESCAPE_SUIT[opts.kind ?? 'overindulgence'])))
+    }
     const helpers = judgeHelpers(state, target.faction)
     const helperEscape = 1 - helpers.reduce(
-        (miss, g) => miss * Math.pow(0.75, g.hand.length), 1)
+        (miss, g) => miss * Math.pow(1 - escapeRate, g.hand.length), 1)
     const escape = Math.min(0.95, 1 - (1 - escapeRate) * (1 - helperEscape))
     return 1 - escape
 }

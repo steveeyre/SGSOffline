@@ -27,6 +27,7 @@ import type { DamageOpts } from '../damage-opts'
 import '../negate'
 import '../rule-hooks'
 import { continueFromPrepPhase, finishTurn, beginActionPhase, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, enterDiscardPhase } from '../turn-manager'
+import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
 import { discardCardsOf, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, aliveGeneralIndices, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn, markWineUsed } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, triggerNishou, TongxieDamageQueue } from './damage'
 import { triggerDamagePassiveSkills } from './damage'
@@ -1610,8 +1611,10 @@ export function finishShandao(state: GameState, general: GeneralInstance, picks:
     const pickSet = new Set(ordered)
     const arrowsTargets = seatOrderFrom(state, general, state.generals.filter(g => {
         if (!g.alive || g === general || pickSet.has(g)) return false
-        if (g.equip.armor?.name === EquipmentCardName.VINE) {
+        const gArmor = effectiveArmorOf(state, g)
+        if (gArmor?.card.name === EquipmentCardName.VINE) {
             addLog(state, `【${getGeneralName(g)}】的【藤甲】使【万箭齐发】无效`)
+            noteTongshangArmorEffect(state, g, gArmor.shared)
             return false
         }
         if (isZhichiImmune(state, g)) {

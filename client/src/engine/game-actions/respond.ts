@@ -28,6 +28,7 @@ import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { xiahuiLocksCard, jileiLocksCard, zhangbaoLocksCard } from './legal-gates'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
+import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
 import { anranCardBlocked, GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, getCentralCards, gezhiBlocksCard, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import { runGiveCardsHooks } from './give-hooks'
@@ -1239,7 +1240,8 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
 
             // 八卦阵判定
             if (action === 'eight_trigrams') {
-                if (!hasBaguaArmor(targetGeneral)) return { error: '未装备八卦阵' }
+                const aoeBagua = effectiveArmorOf(state, targetGeneral)
+                if (aoeBagua?.card.name !== EquipmentCardName.EIGHT_TRIGRAMS) return { error: '未装备八卦阵' }
                 if (xianzhenIgnoresArmor(state, source, targetGeneral)) {
                     return { error: '【陷阵】无视防具，无法使用八卦阵' }
                 }
@@ -1249,6 +1251,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 if (state.deck.length === 0) return { error: '牌堆为空' }
                 ctx.eightTrigramsUsed = true
                 ctx.eightTrigramsJudgedFor = ctx.dodgesReceived ?? 0
+                noteTongshangArmorEffect(state, targetGeneral, aoeBagua.shared)
                 performSkillJudge(state, targetGeneral, 'eight_trigrams', '八卦阵', {
                     pendingType: 'AOE_DODGE',
                 })
@@ -1297,7 +1300,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                     if (!isCardUsableAsDodge(targetGeneral, card)) return { error: '此牌不能当【闪】使用' }
                     if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
                     if (gezhiBlocksCard(state, targetGeneral, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
-                    if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+                    if (blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
                 }
                 for (const card of pair.cards) {
                     const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
@@ -1325,7 +1328,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 if (cardIdx === -1) return { error: '手牌中没有此牌' }
                 const card = targetGeneral.hand[cardIdx]
                 if (!isCardUsableAsDodge(targetGeneral, card)) return { error: '此牌不能当【闪】使用' }
-                if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+                if (blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
                 targetGeneral.hand.splice(cardIdx, 1)
                 state.discard.push(card)
                 playedCard = card
@@ -1460,7 +1463,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                     if (!isCardUsableAsAttack(targetGeneral, card) && !wanshaSpAllowsSlash(state, targetGeneral, card)) return { error: '此牌不能当【杀】使用' }
                     if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
                     if (gezhiBlocksCard(state, targetGeneral, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
-                    if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+                    if (blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
                 }
                 for (const card of pair.cards) {
                     const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
@@ -1485,7 +1488,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 if (cardIdx === -1) return { error: '手牌中没有此牌' }
                 const card = targetGeneral.hand[cardIdx]
                 if (!isCardUsableAsAttack(targetGeneral, card) && !wanshaSpAllowsSlash(state, targetGeneral, card)) return { error: '此牌不能当【杀】使用' }
-                if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+                if (blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
                 targetGeneral.hand.splice(cardIdx, 1)
                 state.discard.push(card)
                 playedCard = card
@@ -1819,8 +1822,11 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             const need = Math.max(0, (ctx.count as number) ?? 0)
             // 谦雅是“任意张牌”：允许把装备区的牌也交出去
             const allowEquip = !!ctx.allowEquip
-            if (cardIds.length < Math.max(1, need) || (need > 0 && cardIds.length !== need)) {
-                return { error: need > 0 ? `请选择 ${need} 张牌` : '请至少选择 1 张牌' }
+            // 基础孙乾谦雅为「任意张手牌」（≥0），界孙乾为「若干张牌」（≥1）
+            const isBaseQianya = ctx.skillId === 'sunqian_qianya' && !hasSkill(targetGeneral, 'sunqian_jie_qianya')
+            const minPicked = isBaseQianya ? 0 : 1
+            if (cardIds.length < Math.max(minPicked, need) || (need > 0 && cardIds.length !== need)) {
+                return { error: need > 0 ? `请选择 ${need} 张牌` : `请至少选择 ${minPicked} 张牌` }
             }
             const cards: Card[] = []
             for (const id of [...new Set(cardIds)]) {
@@ -1838,8 +1844,13 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             state.pendingResponseQueue.shift()
             // 「交给」是同一次发动的后续步骤，不是新的一次发动：
             // 标成 skillDetail，赛后统计才不会把一次强易/仁德/弘援记成两次。
-            addLog(state, `【${getGeneralName(targetGeneral)}】发动【${ctx.skillName}】，将${cards.map(c => cardFullName(c)).join('、')}交给【${getGeneralName(receiver)}】`,
-                { skillDetail: true })
+            if (cards.length === 0) {
+                addLog(state, `【${getGeneralName(targetGeneral)}】发动【${ctx.skillName}】，未交出牌`,
+                    { skillDetail: true })
+            } else {
+                addLog(state, `【${getGeneralName(targetGeneral)}】发动【${ctx.skillName}】，将${cards.map(c => cardFullName(c)).join('、')}交给【${getGeneralName(receiver)}】`,
+                    { skillDetail: true })
+            }
             // 推诚（谋黄权）/ 萦香（族荀莳）等挂在「交给之后」的技能
             runGiveCardsHooks(state, targetGeneral, receiver, cards, ctx.skillId as string | undefined)
             // 定州（界鲁肃）：交够牌之后「获得其场上的所有牌」——装备区和判定区的牌都进手牌。
@@ -1878,8 +1889,8 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                         `选择一张手牌交给【${getGeneralName(state.generals[rest[0]])}】`, 1)
                 }
             }
-            // 谦雅（孙乾 / 界孙乾）：交给一名角色所有手牌，或交给其他角色的牌数不小于体力值 →「你可以」摸一张牌
-            if (ctx.skillId === 'sunqian_qianya' && hasSkill(targetGeneral, 'sunqian_qianya')) {
+            // 谦雅（界孙乾）：交给一名角色所有手牌，或交给其他角色的牌数不小于体力值 →「你可以」摸一张牌；基础版无摸牌项
+            if (ctx.skillId === 'sunqian_qianya' && hasSkill(targetGeneral, 'sunqian_jie_qianya')) {
                 const phaseKey = currentPhaseKey(state)
                 if ((targetGeneral.hand.length === 0 || cards.length >= targetGeneral.hp)
                     && targetGeneral.qianyaDrawPhase !== phaseKey) {
@@ -1887,8 +1898,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                         targetGeneralIndex: state.generals.indexOf(targetGeneral),
                         context: {
-                            skillId: targetGeneral.generalId === 'sunqian_jie'
-                                ? 'sunqian_jie_qianya_draw' : 'sunqian_qianya_draw',
+                            skillId: 'sunqian_jie_qianya_draw',
                             skillName: '谦雅',
                             description: '你可以摸一张牌',
                         },
@@ -2231,9 +2241,16 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             const recipient = state.generals[recipientIdx]
             const selfIdx = state.generals.indexOf(targetGeneral)
             if (!recipient?.alive || recipientIdx === selfIdx) return { error: '请选择一名其他角色' }
-            const cardId = action === 'give_slash'
-                ? zyCtx.attackCardId as string | undefined
-                : (zyCtx.dodgeCardIds as string[] | undefined)?.[0]
+            let cardId: string | undefined
+            if (action === 'give_slash') {
+                cardId = zyCtx.attackCardId as string | undefined
+            } else {
+                const dodgeIds = (zyCtx.dodgeCardIds as string[] | undefined) ?? []
+                // AI 选定了具体一张闪才受理 cardId；报文未带、或 id 已不在记录内时回退首项
+                // （人类界面只交动作、不带 cardId，既有契约不变）。
+                const picked = data.cardId && dodgeIds.includes(data.cardId) ? data.cardId : undefined
+                cardId = picked ?? dodgeIds[0]
+            }
             if (!cardId) return { error: '没有可交出的牌' }
             const discardIdx = state.discard.findIndex(c => c.id === cardId)
             if (discardIdx === -1) return { error: '此牌已不在弃牌堆' }
@@ -2268,7 +2285,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             if (handIdx === -1) return { error: '手牌中没有此牌' }
             const slashCard = targetGeneral.hand[handIdx]
             if (!isCardUsableAsAttack(targetGeneral, slashCard)) return { error: '此牌不能当【杀】使用' }
-            if (blockedByQianxi(targetGeneral, slashCard)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+            if (blockedByQianxi(targetGeneral, slashCard)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
             targetGeneral.hand.splice(handIdx, 1)
             state.discard.push(slashCard)
             state.pendingResponseQueue.shift()

@@ -3,7 +3,8 @@ schema: 3
 id: yanliangwenchou_jie
 name: 界颜良文丑
 status: auto-draft
-sourceHash: 681935865bbf8140565d5f92bcc5997d85824488aaa0a1e4b833ef5ea7d446ae
+sourceHash: b3bdaa4b33cd180e10feededdb1430f1c82031bcb2bc7c7e200b70cce5d102c2
+guideCovers: ["代价取舍·双雄"]
 ---
 
 # 界颜良文丑（yanliangwenchou_jie）
@@ -14,27 +15,15 @@ sourceHash: 681935865bbf8140565d5f92bcc5997d85824488aaa0a1e4b833ef5ea7d446ae
 - 定位：直伤 / 决斗
 - 合并形态数：1
 - 审校优先级：5（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`681935865bbf`
+- 本文件源哈希：`b3bdaa4b33cd`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界颜良文丑（yanliangwenchou_jie） | 4 / male / qun | `brawl` | 直伤 / 决斗 | 双雄 | auto-draft |
-
-### 界颜良文丑（yanliangwenchou_jie）
-
-- 定位：直伤 / 决斗
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：双雄（`yanliang_shuangxiong`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/yanliangwenchou_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: 681935865bbf8140565d5f92bcc5997d85824488aaa0a1e4b833ef5ea7d446ae
 
 - 界颜良文丑（yanliangwenchou_jie） · `yanliang_shuangxiong`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：①摸牌阶段结束时，你可以弃置一张牌，若如此做，本回合你可以将任意一张与以此法弃置的牌颜色不同的牌当【决斗】使用；②结束阶段，你获得本回合对你造成伤害的牌。
-  - 引用：实现 11 处（`src/engine/turn-phase-flow.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/card-play-tail.ts`×1 等 10 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-19.ts`×2、`checks/engine/_checks-zero-assert.ts`×1、`checks/modes/_checks-oddity.ts`×1）；登记：否
+  - 引用：实现 11 处（`src/engine/turn-phase-flow.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/card-play-tail.ts`×1 等 10 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-75.ts`×3、`checks/engine/_checks-spec-optional-19.ts`×2、`checks/engine/_checks-zero-assert.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

@@ -3,7 +3,7 @@ schema: 3
 id: madai
 name: 界马岱
 status: auto-draft
-sourceHash: 68269ff11614ab4c08d9950470f55e16133c45a2a57de65cf601e02390c8ebdc
+sourceHash: f0b79e96f9f326a6297be831e1355e933a0c809daefd291b1795ca5ab1c29a1a
 ---
 
 # 界马岱（madai）
@@ -14,27 +14,15 @@ sourceHash: 68269ff11614ab4c08d9950470f55e16133c45a2a57de65cf601e02390c8ebdc
 - 定位：菜刀 / 强中
 - 合并形态数：1
 - 审校优先级：7（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`68269ff11614`
+- 本文件源哈希：`f0b79e96f9f3`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界马岱（madai） | 4 / male / shu | `balance_ext`、`brawl` | 菜刀 / 强中 | 马术、潜袭 | auto-draft |
-
-### 界马岱（madai）
-
-- 定位：菜刀 / 强中
 - 体力/性别/势力：4 / male / shu
 - 将池：`balance_ext`、`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：马术（`madai_mashu`）、潜袭（`madai_qianxi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/madai.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,31 +37,32 @@ sourceHash: 68269ff11614ab4c08d9950470f55e16133c45a2a57de65cf601e02390c8ebdc
 
 - 界马岱（madai） · `madai_qianxi`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以展示一张牌，令距离为1的其他角色本回合不能使用或打出与展示牌颜色相同的手牌。若如此做，你本回合使用此牌造成的伤害+1。
-  - 引用：实现 6 处（`src/engine/turn-start-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 5 个文件）；AI 3 处（`src/engine/local-ai.ts`×2、`src/engine/ai-keep-context.ts`×1）；检查 2 处（`checks/engine/_checks-spec-optional-49.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/turn-start-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 5 个文件）；AI 3 处（`src/engine/local-ai.ts`×2、`src/engine/ai-keep-context.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-21.ts`×2、`checks/engine/_checks-spec-optional-49.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [界马岱技能分析：潜袭封色与加伤（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=1800216)
 - [2] [界马岱前瞻：铁索酒火杀压制（站点：小米游戏中心）](https://game.xiaomi.com/viewpoint/1624366642_1756434275460_13)
 
+### 马术
+
+- 锁定技，你计算与其他角色的距离 -1；配合潜袭，少人数模式下基本可以贴脸封到多数目标。（来源：[1]）
+
 ### 潜袭
 
 - 出牌阶段开始时展示一张牌，距离为 1 的其他角色本回合不能使用或打出与这张牌颜色相同的手牌；你本回合使用这张牌造成的伤害 +1。（来源：[1]）
+- 摸到 AOE 时也可触发潜袭：亮万剑封闪桃，亮南蛮封黑杀；菜刀断杀时优先找包养补牌。（来源：[1]）
 - 潜袭从单目标改为范围技能，所有距离 1 以内的角色都被封同色牌；一号位主公位可封到二、三、七、八号位。（来源：[2]）
 - 潜袭失去了旧版摸一弃一的小过牌，本身摸牌白；手牌到位时再一锤定音，不要在断杀断牌时硬开潜袭。（来源：[2]）
 
 ### 其他要点
 
 - 展示红牌封对面的闪、桃，展示黑牌封黑杀、无懈、酒；酒加红杀可打暴击秒脆皮。（来源：[1]）
-
-### 摸到 AOE 时也可触发潜袭
-
-- 亮万剑封闪桃，亮南蛮封黑杀；菜刀断杀时优先找包养补牌。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -3,7 +3,8 @@ schema: 3
 id: zhenji_shan
 name: 闪甄姬
 status: auto-draft
-sourceHash: d4502e9e8793bb7969a3ebb22779c4cb75a4d35c6c6447c29083ec8fe9bd8450
+sourceHash: 0b1c8129d26c46dca3753b29353c4fc3c5a859f3e004fca1ec2289a03ed91cf5
+guideCovers: ["转化优先级·济乡","代价取舍·济乡","发动时机·称贤"]
 ---
 
 # 闪甄姬（zhenji_shan）
@@ -14,28 +15,16 @@ sourceHash: d4502e9e8793bb7969a3ebb22779c4cb75a4d35c6c6447c29083ec8fe9bd8450
 - 定位：防御 / 团队保护
 - 合并形态数：1
 - 审校优先级：9（变体（闪））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：6 条操作逻辑
-- 本文件源哈希：`d4502e9e8793`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：4 条操作逻辑
+- 本文件源哈希：`0b1c8129d26c`
 - 同族其他技能组（技能组不同，不合并）：[甄姬 / 界甄姬（zhenji）](../generals/zhenji&zhenji_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 闪甄姬（zhenji_shan） | 3 / female / wei | `brawl` | 防御 / 团队保护 | 济乡、称贤 | auto-draft |
-
-### 闪甄姬（zhenji_shan）
-
-- 定位：防御 / 团队保护
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
 - 变体关系：闪（基武将：甄姬（zhenji））
 - 技能：济乡（`zhenji_shan_jixiang`）、称贤（`zhenji_shan_chengxian`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhenji_shan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,19 +32,19 @@ sourceHash: d4502e9e8793bb7969a3ebb22779c4cb75a4d35c6c6447c29083ec8fe9bd8450
 
 - 闪甄姬（zhenji_shan） · `zhenji_shan_jixiang`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：回合内每种牌名限一次，当一名其他角色需要使用或打出一张基本牌时，你可以弃置一张牌令其视为使用或打出之，然后你摸一张牌并令“称贤”于此阶段可发动次数+1。
-  - 引用：实现 1 处（`src/engine/game-actions/zhenji-shan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zhenji-shan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/repo/_client-view-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 称贤（zhenji_shan_chengxian）
 
 - 闪甄姬（zhenji_shan） · `zhenji_shan_chengxian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限两次，你可以将一张手牌当一张本回合未以此法使用过的普通锦囊牌使用，目标由你选择且数量最多为原卡牌的合法目标数。
-  - 引用：实现 1 处（`src/engine/game-actions/zhenji-shan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-shan18.ts`×1、`checks/engine/_checks-skills-17.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zhenji-shan-skills.ts`×1）；AI 4 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-shan18.ts`×1、`checks/engine/_checks-skills-17.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -63,21 +52,13 @@ sourceHash: d4502e9e8793bb7969a3ebb22779c4cb75a4d35c6c6447c29083ec8fe9bd8450
 
 ### 济乡
 
-- 回合内每种牌名限一次，当一名其他角色需要使用或打出一张基本牌时，弃置一张牌令其视为使用或打出之，然后自己摸一张牌并令“称贤”于此阶段可发动次数+1。（来源：[1]）
+- 济乡是替队友视为使用/打出基本牌的转化渠道：队友手上缺该基本牌、或自己保留基本牌更关键时，优先用济乡转化响应；同一种牌名回合内只能用一次。（来源：[1]）
 - 济乡优先用于队友需要出桃、酒自救或需要打出杀、闪响应的场合；弃一张牌换队友一次基本牌响应加自己摸一牌，是回合外的补位防御技。（来源：[1]）
-
-### 济乡是替队友视为使用/打出基本牌的转化渠道
-
-- 队友手上缺该基本牌、或自己保留基本牌更关键时，优先用济乡转化响应；同一种牌名回合内只能用一次。（来源：[1]）
+- 配合节奏：济乡每发动一次，本阶段称贤可发动次数+1，先用济乡帮队友补基本牌，再在出牌阶段多印锦囊。（来源：[1]）
 
 ### 称贤
 
-- 出牌阶段限两次，将一张手牌当一张本回合未以此法使用过的普通锦囊牌使用；目标由自己选择，数量最多为原卡牌的合法目标数。（来源：[1]）
 - 称贤转化锦囊受原牌合法目标数限制，不能超出原牌可选目标人数；可把多余手牌转成五谷丰登、桃园结义等多目标锦囊辅助团队。（来源：[1]）
-
-### 配合节奏
-
-- 济乡每发动一次，本阶段称贤可发动次数+1，先用济乡帮队友补基本牌，再在出牌阶段多印锦囊。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

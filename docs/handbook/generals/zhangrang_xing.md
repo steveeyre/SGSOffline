@@ -3,7 +3,8 @@ schema: 3
 id: zhangrang_xing
 name: 星张让
 status: auto-draft
-sourceHash: 5056ba805e93e76f986177ec9d1eab10a8023815ff7f8d2ea1fdb6265fa747e1
+sourceHash: 197b46eb37e8070f07a0c7f779d3eda0d542d3f1e9d6de3e733abf23a25b6d40
+guideCovers: ["给牌目标·令色","转化优先级·令色"]
 ---
 
 # 星张让（zhangrang_xing）
@@ -14,27 +15,15 @@ sourceHash: 5056ba805e93e76f986177ec9d1eab10a8023815ff7f8d2ea1fdb6265fa747e1
 - 定位：控制 / 减少手牌
 - 合并形态数：1
 - 审校优先级：8
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：11 条操作逻辑
-- 本文件源哈希：`5056ba805e93`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：9 条操作逻辑
+- 本文件源哈希：`197b46eb37e8`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 星张让（zhangrang_xing） | 3 / male / qun | `brawl` | 控制 / 减少手牌 | 蠹害、令色 | auto-draft |
-
-### 星张让（zhangrang_xing）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：蠹害（`zhangrang_xing_duhai`）、令色（`zhangrang_xing_lingse`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhangrang_xing.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,12 +38,12 @@ sourceHash: 5056ba805e93e76f986177ec9d1eab10a8023815ff7f8d2ea1fdb6265fa747e1
 
 - 星张让（zhangrang_xing） · `zhangrang_xing_lingse`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可交给一名其他角色1张牌，然后随机获得该角色与此牌类型相同的2张牌，不足两张则视为其对你使用1张【杀】。若此【杀】造成伤害，则视为此技能未发动过。
-  - 引用：实现 1 处（`src/engine/game-actions/brawl-active-new-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/brawl-active-new-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-ai-strategy-h.ts`×1、`checks/engine/_checks-brawl-state.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -65,7 +54,6 @@ sourceHash: 5056ba805e93e76f986177ec9d1eab10a8023815ff7f8d2ea1fdb6265fa747e1
 
 ### 蠹害
 
-- 你成为其他角色使用牌的目标后，可以选择一种花色，然后令其增加此花色的“蠹”标记。该角色的回合结束时，若其手牌中有与“蠹”花色相同的牌，则其失去对应花色数点体力，然后移去这些花色的“蠹”。（来源：[1]）
 - 蠹害是延迟伤害，标记花色对手可以知晓，能通过丢掉特定花色规避体力流失；对卖血武将有少许克制，效果要等到目标回合才结算。（来源：[1]）
 - 蠹害标记在目标回合结束结算，期间可配合队友拆牌、压血，让其留住的同花色牌越少越好。（来源：[2]）
 - 蠹害选择花色时优先标记对手手牌中常见花色，提高回合结束流失体力的命中率。（来源：[4]）

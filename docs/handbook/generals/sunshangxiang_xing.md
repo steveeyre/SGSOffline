@@ -3,7 +3,7 @@ schema: 3
 id: sunshangxiang_xing
 name: 星孙尚香
 status: auto-draft
-sourceHash: 8930affdceb644c4baf84a6bc70f2b6450ee4274f22fbde9fae3c3d7cc892197
+sourceHash: a770b4b81d887e4da5e4b3dc66cc3e116de7419eda3256ab30cb3fc1b3a8b348
 ---
 
 # 星孙尚香（sunshangxiang_xing）
@@ -16,21 +16,13 @@ sourceHash: 8930affdceb644c4baf84a6bc70f2b6450ee4274f22fbde9fae3c3d7cc892197
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`8930affdceb6`
+- 本文件源哈希：`a770b4b81d88`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 星孙尚香（sunshangxiang_xing） | 3 / female / wu | `brawl` | 控制 / 影响手牌 | 闺忌、骄豪 | auto-draft |
-
-### 星孙尚香（sunshangxiang_xing）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：闺忌（`sunshangxiang_xing_guiji`）、骄豪（`sunshangxiang_xing_jiaohao`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

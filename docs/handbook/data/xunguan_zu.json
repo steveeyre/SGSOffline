@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8d753103653869d614fc6a14a84e75438b7814d70e69cdf2981bc62a967ce28b",
+  "sourceHash": "d4021a5f66993b0b4da66e69dab15d459727f34f62731ffa87e414f70decef4c",
   "group": {
     "id": "xunguan_zu",
     "name": "族荀灌",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "95f226dca866ee18dcd3a4dd51396738890d94c21b39cc226ac5315a8c499f41",
+      "sourceHash": "6d853299545773615a7d9d01321e43a4363bc487d3efa4f9787330ff158d5a87",
       "general": {
         "id": "xunguan_zu",
         "name": "族荀灌",
@@ -159,7 +159,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 12,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -179,6 +179,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-xun-zu-audit.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-xunshu-zu.ts",
@@ -286,7 +290,7 @@
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「荀灌」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -580,66 +584,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "消除武将信息差之族荀灌及打法策略分析（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?action=printable&mod=viewthread&tid=2369277",
-      "rules": [
-        "使用时机·遁迹：每回合首次使用黑色牌后，令一名角色用一张手牌交换此牌；每名角色的回合都适用；黑牌被蹈节回收、是装备/延时锦囊或未进入弃牌堆时，目标只弃一张手牌、拿不到此牌；转化的多张黑牌可整体交换。",
-        "补牌分配·云影：每个结束阶段，上次遁迹目标角色每满足一项执行一项：本回合扣减过体力，所有黑色手牌当无距离限制杀使用；本回合失去过手牌，手牌摸至X张（X为本回合弃牌堆黑色牌数，至多5）；满足两项可自选先后；是遁迹目标满足条件，不是荀灌自己。",
-        "卖血安全线·蹈节：每回合第一次使用非伤害普通锦囊牌结算后，失去1点体力或失去一个锁定技，令同族角色获得此牌；注意血线，需要回收锦囊时先蹈节。"
-      ],
-      "covers": [
-        "使用时机·遁迹",
-        "补牌分配·云影",
-        "卖血安全线·蹈节"
-      ]
-    },
-    {
-      "title": "荀灌技能浅析：遁迹交换与云影补牌（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/1624366642_1793951760890_13",
-      "rules": [
-        "遁迹触发时机为每回合使用第一张黑色牌结算后；目标无手牌时不执行交换；只要指定目标即获得遁迹标记，无论其是否因此失去或获得牌。",
-        "云影选项一的扣减过体力包含受伤或失去体力；选项二是摸至X张而非摸X张，按弃牌堆黑色牌数补牌，上限5张。"
-      ],
-      "covers": [
-        "使用时机·遁迹",
-        "补牌分配·云影"
-      ]
-    },
-    {
-      "title": "【新武将评测】族荀灌攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=2081196&mobile=2&mod=viewthread&tid=2314410",
-      "rules": [
-        "每个结束阶段之前可灵活替换遁迹目标，按当时谁扣血、谁失去手牌来选择；云影受益是补牌和出无距离杀，围绕黑牌储备规划回合内外操作。"
-      ],
-      "covers": [
-        "补牌分配·云影"
-      ]
-    }
-  ],
-  "guideRules": [
-    "使用时机·遁迹：每回合首次使用黑色牌后，令一名角色用一张手牌交换此牌；每名角色的回合都适用；黑牌被蹈节回收、是装备/延时锦囊或未进入弃牌堆时，目标只弃一张手牌、拿不到此牌；转化的多张黑牌可整体交换。",
-    "补牌分配·云影：每个结束阶段，上次遁迹目标角色每满足一项执行一项：本回合扣减过体力，所有黑色手牌当无距离限制杀使用；本回合失去过手牌，手牌摸至X张（X为本回合弃牌堆黑色牌数，至多5）；满足两项可自选先后；是遁迹目标满足条件，不是荀灌自己。",
-    "卖血安全线·蹈节：每回合第一次使用非伤害普通锦囊牌结算后，失去1点体力或失去一个锁定技，令同族角色获得此牌；注意血线，需要回收锦囊时先蹈节。",
-    "遁迹触发时机为每回合使用第一张黑色牌结算后；目标无手牌时不执行交换；只要指定目标即获得遁迹标记，无论其是否因此失去或获得牌。",
-    "云影选项一的扣减过体力包含受伤或失去体力；选项二是摸至X张而非摸X张，按弃牌堆黑色牌数补牌，上限5张。",
-    "每个结束阶段之前可灵活替换遁迹目标，按当时谁扣血、谁失去手牌来选择；云影受益是补牌和出无距离杀，围绕黑牌储备规划回合内外操作。"
-  ],
-  "guideSources": [
-    {
-      "title": "消除武将信息差之族荀灌及打法策略分析（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?action=printable&mod=viewthread&tid=2369277"
-    },
-    {
-      "title": "荀灌技能浅析：遁迹交换与云影补牌（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/1624366642_1793951760890_13"
-    },
-    {
-      "title": "【新武将评测】族荀灌攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=2081196&mobile=2&mod=viewthread&tid=2314410"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -674,45 +618,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "消除武将信息差之族荀灌及打法策略分析（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?action=printable&mod=viewthread&tid=2369277",
-        "rules": [
-          "使用时机·遁迹：每回合首次使用黑色牌后，令一名角色用一张手牌交换此牌；每名角色的回合都适用；黑牌被蹈节回收、是装备/延时锦囊或未进入弃牌堆时，目标只弃一张手牌、拿不到此牌；转化的多张黑牌可整体交换。",
-          "补牌分配·云影：每个结束阶段，上次遁迹目标角色每满足一项执行一项：本回合扣减过体力，所有黑色手牌当无距离限制杀使用；本回合失去过手牌，手牌摸至X张（X为本回合弃牌堆黑色牌数，至多5）；满足两项可自选先后；是遁迹目标满足条件，不是荀灌自己。",
-          "卖血安全线·蹈节：每回合第一次使用非伤害普通锦囊牌结算后，失去1点体力或失去一个锁定技，令同族角色获得此牌；注意血线，需要回收锦囊时先蹈节。"
-        ],
-        "covers": [
-          "使用时机·遁迹",
-          "补牌分配·云影",
-          "卖血安全线·蹈节"
-        ]
-      },
-      {
-        "title": "荀灌技能浅析：遁迹交换与云影补牌（站点：小米游戏中心）",
-        "source": "https://game.xiaomi.com/viewpoint/1624366642_1793951760890_13",
-        "rules": [
-          "遁迹触发时机为每回合使用第一张黑色牌结算后；目标无手牌时不执行交换；只要指定目标即获得遁迹标记，无论其是否因此失去或获得牌。",
-          "云影选项一的扣减过体力包含受伤或失去体力；选项二是摸至X张而非摸X张，按弃牌堆黑色牌数补牌，上限5张。"
-        ],
-        "covers": [
-          "使用时机·遁迹",
-          "补牌分配·云影"
-        ]
-      },
-      {
-        "title": "【新武将评测】族荀灌攻略（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?authorid=2081196&mobile=2&mod=viewthread&tid=2314410",
-        "rules": [
-          "每个结束阶段之前可灵活替换遁迹目标，按当时谁扣血、谁失去手牌来选择；云影受益是补牌和出无距离杀，围绕黑牌储备规划回合内外操作。"
-        ],
-        "covers": [
-          "补牌分配·云影"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

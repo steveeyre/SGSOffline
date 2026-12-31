@@ -3,7 +3,8 @@ schema: 3
 id: xunguan_zu
 name: 族荀灌
 status: auto-draft
-sourceHash: 8d753103653869d614fc6a14a84e75438b7814d70e69cdf2981bc62a967ce28b
+sourceHash: d4021a5f66993b0b4da66e69dab15d459727f34f62731ffa87e414f70decef4c
+guideCovers: ["使用时机·遁迹","补牌分配·云影","卖血安全线·蹈节"]
 ---
 
 # 族荀灌（xunguan_zu）
@@ -14,27 +15,15 @@ sourceHash: 8d753103653869d614fc6a14a84e75438b7814d70e69cdf2981bc62a967ce28b
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：15（变体（族）；长文本技能：云影）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`8d7531036538`
+- 本文件源哈希：`d4021a5f6699`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族荀灌（xunguan_zu） | 3 / female / qun | `brawl` | 菜刀 / 多刀 | 遁迹、云影、蹈节 | auto-draft |
-
-### 族荀灌（xunguan_zu）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 技能：遁迹（`xunguan_zu_dunji`）、云影（`xunguan_zu_yunying`）、蹈节（`xunguan_zu_daojie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunguan_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -61,7 +50,7 @@ sourceHash: 8d753103653869d614fc6a14a84e75438b7814d70e69cdf2981bc62a967ce28b
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

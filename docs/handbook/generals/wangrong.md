@@ -3,7 +3,8 @@ schema: 3
 id: wangrong
 name: 王荣
 status: auto-draft
-sourceHash: e905f08c3c5bd43b2d0fb127d14c5745be50467acb00e09eddff48c096cf0363
+sourceHash: 8999c461e3be125a63059206c8b299ec3d01006c32e194c7af9fc72c3a675719
+guideCovers: ["代价取舍·丰姿"]
 ---
 
 # 王荣（wangrong）
@@ -16,21 +17,13 @@ sourceHash: e905f08c3c5bd43b2d0fb127d14c5745be50467acb00e09eddff48c096cf0363
 - 审校优先级：12（长文本技能：吉占）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`e905f08c3c5b`
+- 本文件源哈希：`8999c461e3be`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 王荣（wangrong） | 3 / female / qun | `brawl` | 牌差 / 多摸牌 | 吉占、丰姿、赋颂 | auto-draft |
-
-### 王荣（wangrong）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：吉占（`wangrong_jizhan`）、丰姿（`wangrong_fengzi`）、赋颂（`wangrong_fusong`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -49,19 +42,19 @@ sourceHash: e905f08c3c5bd43b2d0fb127d14c5745be50467acb00e09eddff48c096cf0363
 
 - 王荣（wangrong） · `wangrong_fengzi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：出牌阶段限一次，当你使用基本牌或普通锦囊牌时，你可弃置一张同类型的手牌，令此牌额外结算一次。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wangrong-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-1221.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wangrong-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-1221.ts`×2、`checks/engine/_checks-brawl-offense-36.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 赋颂（wangrong_fusong）
 
 - 王荣（wangrong） · `wangrong_fusong`（被动技（passive）；濒死时（on_dying））
   - 权威描述：当你死亡时，你可以令一名体力上限大于你的角色选择一项：1.获得技能“丰姿”；2.获得技能“吉占”。
-  - 引用：实现 6 处（`src/engine/game-actions/wangrong-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-1221.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/wangrong-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-1221.ts`×1、`checks/engine/_checks-brawl-offense-36.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -71,20 +64,14 @@ sourceHash: e905f08c3c5bd43b2d0fb127d14c5745be50467acb00e09eddff48c096cf0363
 ### 丰姿
 
 - 出牌阶段限一次，使用基本牌或普通锦囊牌时，可弃置一张同类型手牌，令此牌额外结算一次；弃一张同类型牌换一次二次结算，是王荣核心爆发手段。（来源：[1]）
+- 丰姿酒杀：一般武将走喝酒出杀、丰姿再结算一次杀；打卖血将走酒、丰姿酒、再出杀，争取一击打穿卖血过牌。（来源：[1]）
+- 丰姿锦囊：有击杀点优先分叉杀，没击杀点用双顺双拆打控制；丰姿基本牌与锦囊牌共用一次次数，不要在冗余牌上浪费。（来源：[1]）
 - 丰姿弃的同类型手牌要提前留好，结算两次的牌优先选收益最高的杀、AOE、顺手、无中。（来源：[1]）
 - 丰姿出牌阶段限一次，基本牌与普通锦囊牌共用这一次；闪、无懈不可作为丰姿二次结算对象，发动前确认本阶段还没用过丰姿。（来源：[2]）
 
-### 丰姿酒杀
+### 赋颂
 
-- 一般武将走喝酒出杀、丰姿再结算一次杀；打卖血将走酒、丰姿酒、再出杀，争取一击打穿卖血过牌。（来源：[1]）
-
-### 丰姿锦囊
-
-- 有击杀点优先分叉杀，没击杀点用双顺双拆打控制；丰姿基本牌与锦囊牌共用一次次数，不要在冗余牌上浪费。（来源：[1]）
-
-### 赋颂死亡传承
-
-- 可选体力上限大于你的角色获得丰姿或吉占；残局交技能时优先给有爆发能力的队友。（来源：[2]）
+- 赋颂死亡传承：可选体力上限大于你的角色获得丰姿或吉占；残局交技能时优先给有爆发能力的队友。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

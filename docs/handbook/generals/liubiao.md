@@ -3,7 +3,7 @@ schema: 3
 id: liubiao
 name: 刘表
 status: auto-draft
-sourceHash: 1e8c4a37fbab4613ff5e93cac804dcec4d14389adfc0a235b8003f8119f9ed43
+sourceHash: 5763e31464d515bf4891f572bca3f8290507db1e1396436af545299a388c9fde
 ---
 
 # 刘表（liubiao）
@@ -14,27 +14,15 @@ sourceHash: 1e8c4a37fbab4613ff5e93cac804dcec4d14389adfc0a235b8003f8119f9ed43
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：8
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`1e8c4a37fbab`
+- 本文件源哈希：`5763e31464d5`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 刘表（liubiao） | 4 / male / qun | `brawl` | 牌差 / 多摸牌 | 自守、宗室 | auto-draft |
-
-### 刘表（liubiao）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：自守（`liubiao_zishou`）、宗室（`liubiao_zongshi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/liubiao.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 

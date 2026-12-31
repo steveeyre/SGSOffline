@@ -3,7 +3,8 @@ schema: 3
 id: gaoshun_jie
 name: 界高顺
 status: auto-draft
-sourceHash: c1da71747c56e2eac1a45d6c86b425e3deb43f8bc35fcbcbe2cd2aef7d0bac53
+sourceHash: 83c4820e050e4de8cdda7e88082001be89e1cd05f294499e5f301699220a56d5
+guideCovers: ["发动时机·陷阵","补牌分配·陷阵","转化优先级·禁酒"]
 ---
 
 # 界高顺（gaoshun_jie）
@@ -14,27 +15,15 @@ sourceHash: c1da71747c56e2eac1a45d6c86b425e3deb43f8bc35fcbcbe2cd2aef7d0bac53
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：16（变体（界）；长文本技能：陷阵；无检查引用：禁酒）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`c1da71747c56`
+- 本文件源哈希：`83c4820e050e`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界高顺（gaoshun_jie） | 4 / male / qun | `brawl` | 菜刀 / 多刀 | 陷阵、禁酒 | auto-draft |
-
-### 界高顺（gaoshun_jie）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：陷阵（`gaoshun_xianzhen`）、禁酒（`gaoshun_jinjiu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/gaoshun_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: c1da71747c56e2eac1a45d6c86b425e3deb43f8bc35fcbcbe2cd2aef7d0bac53
 
 - 界高顺（gaoshun_jie） · `gaoshun_xianzhen`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名其他角色拼点，然后你本回合根据拼点结果获得对应效果：若你赢，则你无视该角色的防具、对其使用牌无距离和次数限制、使用【杀】或普通锦囊牌时可以额外选择该角色为目标；否则其不能成为你使用【杀】的目标且【杀】不计入你的手牌上限，你本回合使用下一张牌时，取消之并令唯一目标摸两张牌。
-  - 引用：实现 12 处（`src/engine/game-actions/card-play-tail.ts`×4、`src/engine/game-actions/base.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 7 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/local-ai-play-candidates.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-dingfeng-jie.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
+  - 引用：实现 12 处（`src/engine/game-actions/card-play-tail.ts`×4、`src/engine/game-actions/base.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 8 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai-play-candidates.ts`×1 等 4 个文件）；检查 6 处（`checks/engine/_checks-dingfeng-jie.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-brawl-offense-3.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 禁酒（gaoshun_jinjiu）
@@ -54,16 +43,20 @@ sourceHash: c1da71747c56e2eac1a45d6c86b425e3deb43f8bc35fcbcbe2cd2aef7d0bac53
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [界高顺多方位分析及玩法模式（站点：4399手机游戏网）](https://a.4399.cn/gl/34405593_83975.html)
 - [2] [界高顺技能介绍（站点：三国杀OL官网）](https://www.sanguosha.com/hero/604)
 
-### 陷阵出牌阶段限一次，与一名角色拼点
+### 陷阵
 
-- 赢则无视其防具、对其用牌无距离和次数限制，杀/普通锦囊还可额外带该目标；优先对有防具或距离远的核心拼点。（来源：[1]）
+- 陷阵出牌阶段限一次，与一名角色拼点：赢则无视其防具、对其用牌无距离和次数限制，杀/普通锦囊还可额外带该目标；优先对有防具或距离远的核心拼点。（来源：[1]）
+
+### 禁酒
+
+- 禁酒为锁定技：你的【酒】均视为点数为K的【杀】，自己没有酒的回血/增伤效果，濒死也不能用酒自救，残血别指望酒保命。（来源：[2]）
 
 ### 其他要点
 
@@ -72,10 +65,6 @@ sourceHash: c1da71747c56e2eac1a45d6c86b425e3deb43f8bc35fcbcbe2cd2aef7d0bac53
 - 拼点成功的无视防具/无次数限制只针对该目标，对其他角色仍有限制；自身是摸牌白，需要队友补牌否则容易断杀。（来源：[1]）
 - 你的回合内其他角色不能使用【酒】；回合内把对面打到濒死时，对方只能靠桃救援，酒杀自救无效。（来源：[2]）
 - 手里的酒按K点杀使用，可留作拼点大点或回合内补刀；保留红桃闪/桃做回合外防御。（来源：[2]）
-
-### 禁酒为锁定技
-
-- 你的【酒】均视为点数为K的【杀】，自己没有酒的回血/增伤效果，濒死也不能用酒自救，残血别指望酒保命。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

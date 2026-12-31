@@ -3,7 +3,8 @@ schema: 3
 id: xinxianying
 name: 辛宪英
 status: auto-draft
-sourceHash: 92654a20acd82e3942e9a938af5c74714ee470d91e783c4690ed52771a802b13
+sourceHash: e427500861d528642470b22f1f01379ed5f02a75d83aab327135290355ef3bb8
+guideCovers: ["卖血安全线·诫节","发动时机·诫节"]
 ---
 
 # 辛宪英（xinxianying）
@@ -16,21 +17,13 @@ sourceHash: 92654a20acd82e3942e9a938af5c74714ee470d91e783c4690ed52771a802b13
 - 审校优先级：10（长文本技能：才鉴）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：3 条操作逻辑
-- 本文件源哈希：`92654a20acd8`
+- 本文件源哈希：`e427500861d5`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 辛宪英（xinxianying） | 3 / female / wei | `brawl` | 控制 / 影响手牌 | 才鉴、诫节 | auto-draft |
-
-### 辛宪英（xinxianying）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：才鉴（`xinxianying_caijian`）、诫节（`xinxianying_jieji`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -43,19 +36,19 @@ sourceHash: 92654a20acd82e3942e9a938af5c74714ee470d91e783c4690ed52771a802b13
 
 - 辛宪英（xinxianying） · `xinxianying_caijian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名有手牌的其他角色各扣置一张手牌，你首先提问，问其一个只能用“是/否”回答的问题，回答的角色根据自己扣置的牌如实回答；然后其提问，轮流进行直至一方猜对对方扣置牌的牌名。猜对者获得双方扣置的牌并摸两张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-1221.ts`×2）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-1221.ts`×2、`checks/engine/_checks-brawl-offense-42.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 诫节（xinxianying_jieji）
 
 - 辛宪英（xinxianying） · `xinxianying_jieji`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名角色并选择一项：直到你的下个回合开始，当其下一次造成/受到伤害后，其弃置/摸两张牌，你摸一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-1221.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/wangling-xinxianying-skills.ts`×1）；AI 7 处（`src/engine/local-ai-play.ts`×6、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-1221.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -64,14 +57,11 @@ sourceHash: 92654a20acd82e3942e9a938af5c74714ee470d91e783c4690ed52771a802b13
 ### 诫节
 
 - 出牌阶段限一次，选择一名角色并选择一项：直到你的下个回合开始，当其下一次造成伤害后弃置两张牌，或受到伤害后摸两张牌，你摸一张牌。（线上同构机制为OL“忠鉴”，分支选择与结算时机一致。）（来源：[1]）
+- 分支取舍：对队友选“受到伤害后摸两张”保其过牌，对敌方选“造成伤害后弃两张”压其手牌；诫节不是卖血技，自身不需要付血换收益，绑定队友时不怕其受伤回血，绑定敌方时别主动送其受伤摸牌。（来源：[1]）
 
-### 发动时机
+### 其他要点
 
-- 出牌阶段主动点选目标后生效，效果持续到你的下个回合开始；该角色在下一次造成/受到伤害后才结算，期间目标阵亡或伤害被避免则不触发。（来源：[1]）
-
-### 分支取舍
-
-- 对队友选“受到伤害后摸两张”保其过牌，对敌方选“造成伤害后弃两张”压其手牌；诫节不是卖血技，自身不需要付血换收益，绑定队友时不怕其受伤回血，绑定敌方时别主动送其受伤摸牌。（来源：[1]）
+- **发动时机**：出牌阶段主动点选目标后生效，效果持续到你的下个回合开始；该角色在下一次造成/受到伤害后才结算，期间目标阵亡或伤害被避免则不触发。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

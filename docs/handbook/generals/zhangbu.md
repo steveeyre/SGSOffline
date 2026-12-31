@@ -3,7 +3,8 @@ schema: 3
 id: zhangbu
 name: 张布
 status: auto-draft
-sourceHash: 281bbfeeec99b125dc63f8f19552fc1979ae850a9228a7b9bfc725fdc880eb7e
+sourceHash: 9f9763b60266922c4a98775b4d422cba64dfc17440c8bbc9fdac66747f233a9b
+guideCovers: ["代价取舍·惩凶","补牌分配·妄专"]
 ---
 
 # 张布（zhangbu）
@@ -14,27 +15,15 @@ sourceHash: 281bbfeeec99b125dc63f8f19552fc1979ae850a9228a7b9bfc725fdc880eb7e
 - 定位：控制 / 减少手牌
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`281bbfeeec99`
+- 本文件源哈希：`9f9763b60266`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 张布（zhangbu） | 4 / male / wu | `brawl` | 控制 / 减少手牌 | 惩凶、妄专 | auto-draft |
-
-### 张布（zhangbu）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：惩凶（`zhangbu_chengxiong`）、妄专（`zhangbu_wangzhuan`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhangbu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -54,7 +43,7 @@ sourceHash: 281bbfeeec99b125dc63f8f19552fc1979ae850a9228a7b9bfc725fdc880eb7e
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

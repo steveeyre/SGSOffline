@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ff41f8ee714be020430b9de6434735f402c2e9c3febd89183c0d05fdcaee0dfc",
+  "sourceHash": "36fb80009fb056f38c18fde7f261c91e4bad7a624ed07dbc11d3873dc046e0fc",
   "group": {
     "id": "huangzu",
     "name": "黄祖",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "91a4270e1ab7c557757c619b3d5bae56973395fd277c519b699af7769522a96e",
+      "sourceHash": "24ae26c517c706d869a908d155fa5f70243af47757f7a0ca5ac02b5cc1e31d9e",
       "general": {
         "id": "huangzu",
         "name": "黄祖",
@@ -45,19 +45,31 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/legal-actions.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -67,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-brawl-card.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-19.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
@@ -115,7 +131,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 0,
-        "checkRefs": 9,
+        "checkRefs": 16,
         "implFiles": [
           {
             "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
@@ -151,6 +167,14 @@
           {
             "file": "checks/engine/_checks-brawl-hand.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-19.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-20.ts",
+            "count": 2
           }
         ]
       },
@@ -216,7 +240,7 @@
       ],
       "reviewQuestions": [
         "定位：按「菜刀 / 强中」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -250,19 +274,31 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "implRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
+                "file": "src/engine/game-actions/card-play.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/legal-actions.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -272,6 +308,10 @@
               {
                 "file": "checks/engine/_checks-brawl-card.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-19.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
@@ -406,73 +446,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀：势黄祖原来这么强？双刀摸四的小巧思（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/L2KMKIIO0546I6UX.html",
-      "rules": [
-        "鸱张：使用伤害类牌无距离限制；使用手牌中除【闪电】外的伤害类牌指定目标后，可弃若干手牌，令其他角色不能使用/打出与弃置牌颜色相同的牌来响应此牌。",
-        "代价取舍·鸱张：出杀、万箭时弃红牌压红闪，出南蛮时弃黑牌压黑闪；两色都弃则基本无法响应；黄祖摸牌白、手牌宝贵，只在关键命中回合弃牌，平时不硬开。",
-        "断鞅：每回合限一次，不因使用失去手牌后，可将其中随机一张【杀】置于武将牌上，本阶段结束时使用（无次数限制）；以此法杀造成伤害后，重铸受伤角色区域至多两张牌，然后摸四张牌。",
-        "使用时机·断鞅：触发包括响应南蛮/决斗打出杀、弃牌阶段弃杀、被拆弃杀、技能弃杀；回合外触发的杀在当前阶段结束时用；每回合一次，有杀进弃置区时留意存杀。",
-        "补牌分配·断鞅：杀中后先重铸受伤角色区域的牌（手牌、装备、判定区均可），再摸四张；也可重铸队友头上的兵乐，利大于弊；多目标命中时分别重铸两张，但总共只摸四张，摸到的牌先留防御。"
-      ],
-      "covers": [
-        "代价取舍·鸱张",
-        "使用时机·断鞅",
-        "补牌分配·断鞅"
-      ]
-    },
-    {
-      "title": "三国杀：黄祖 鸱张、断鞅规则集描述（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%BB%84%E7%A5%96",
-      "rules": [
-        "鸱张弃牌颜色与被禁响应颜色对应：弃红则红闪/红无懈不能响应，弃黑则黑闪/黑无懈不能响应；虚拟牌与无颜色牌除外。",
-        "断鞅要求杀是“不因使用”进入弃牌堆：打出、弃置、重铸、置于牌堆/弃牌堆都算；正常出牌阶段使用出去的杀不触发。"
-      ],
-      "covers": [
-        "代价取舍·鸱张",
-        "使用时机·断鞅"
-      ]
-    },
-    {
-      "title": "三国杀势黄祖技能介绍（站点：游侠手游）",
-      "source": "https://m.ali213.net/news/gl2507/1679749.html",
-      "rules": [
-        "鸱张让伤害类牌无距离限制，不刚需武器或-1马；但顺手牵羊、兵粮寸断等锦囊仍受距离限制，别混用。",
-        "断鞅杀中后先重铸区域牌再摸牌；重铸队友装备/判定区牌属于辅助操作，残局优先保队友头上的兵乐被清掉。"
-      ],
-      "covers": [
-        "代价取舍·鸱张",
-        "补牌分配·断鞅"
-      ]
-    }
-  ],
-  "guideRules": [
-    "鸱张：使用伤害类牌无距离限制；使用手牌中除【闪电】外的伤害类牌指定目标后，可弃若干手牌，令其他角色不能使用/打出与弃置牌颜色相同的牌来响应此牌。",
-    "代价取舍·鸱张：出杀、万箭时弃红牌压红闪，出南蛮时弃黑牌压黑闪；两色都弃则基本无法响应；黄祖摸牌白、手牌宝贵，只在关键命中回合弃牌，平时不硬开。",
-    "断鞅：每回合限一次，不因使用失去手牌后，可将其中随机一张【杀】置于武将牌上，本阶段结束时使用（无次数限制）；以此法杀造成伤害后，重铸受伤角色区域至多两张牌，然后摸四张牌。",
-    "使用时机·断鞅：触发包括响应南蛮/决斗打出杀、弃牌阶段弃杀、被拆弃杀、技能弃杀；回合外触发的杀在当前阶段结束时用；每回合一次，有杀进弃置区时留意存杀。",
-    "补牌分配·断鞅：杀中后先重铸受伤角色区域的牌（手牌、装备、判定区均可），再摸四张；也可重铸队友头上的兵乐，利大于弊；多目标命中时分别重铸两张，但总共只摸四张，摸到的牌先留防御。",
-    "鸱张弃牌颜色与被禁响应颜色对应：弃红则红闪/红无懈不能响应，弃黑则黑闪/黑无懈不能响应；虚拟牌与无颜色牌除外。",
-    "断鞅要求杀是“不因使用”进入弃牌堆：打出、弃置、重铸、置于牌堆/弃牌堆都算；正常出牌阶段使用出去的杀不触发。",
-    "鸱张让伤害类牌无距离限制，不刚需武器或-1马；但顺手牵羊、兵粮寸断等锦囊仍受距离限制，别混用。",
-    "断鞅杀中后先重铸区域牌再摸牌；重铸队友装备/判定区牌属于辅助操作，残局优先保队友头上的兵乐被清掉。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀：势黄祖原来这么强？双刀摸四的小巧思（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/L2KMKIIO0546I6UX.html"
-    },
-    {
-      "title": "三国杀：黄祖 鸱张、断鞅规则集描述（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%BB%84%E7%A5%96"
-    },
-    {
-      "title": "三国杀势黄祖技能介绍（站点：游侠手游）",
-      "source": "https://m.ali213.net/news/gl2507/1679749.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -510,49 +483,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀：势黄祖原来这么强？双刀摸四的小巧思（站点：网易订阅）",
-        "source": "https://www.163.com/dy/article/L2KMKIIO0546I6UX.html",
-        "rules": [
-          "鸱张：使用伤害类牌无距离限制；使用手牌中除【闪电】外的伤害类牌指定目标后，可弃若干手牌，令其他角色不能使用/打出与弃置牌颜色相同的牌来响应此牌。",
-          "代价取舍·鸱张：出杀、万箭时弃红牌压红闪，出南蛮时弃黑牌压黑闪；两色都弃则基本无法响应；黄祖摸牌白、手牌宝贵，只在关键命中回合弃牌，平时不硬开。",
-          "断鞅：每回合限一次，不因使用失去手牌后，可将其中随机一张【杀】置于武将牌上，本阶段结束时使用（无次数限制）；以此法杀造成伤害后，重铸受伤角色区域至多两张牌，然后摸四张牌。",
-          "使用时机·断鞅：触发包括响应南蛮/决斗打出杀、弃牌阶段弃杀、被拆弃杀、技能弃杀；回合外触发的杀在当前阶段结束时用；每回合一次，有杀进弃置区时留意存杀。",
-          "补牌分配·断鞅：杀中后先重铸受伤角色区域的牌（手牌、装备、判定区均可），再摸四张；也可重铸队友头上的兵乐，利大于弊；多目标命中时分别重铸两张，但总共只摸四张，摸到的牌先留防御。"
-        ],
-        "covers": [
-          "代价取舍·鸱张",
-          "使用时机·断鞅",
-          "补牌分配·断鞅"
-        ]
-      },
-      {
-        "title": "三国杀：黄祖 鸱张、断鞅规则集描述（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%BB%84%E7%A5%96",
-        "rules": [
-          "鸱张弃牌颜色与被禁响应颜色对应：弃红则红闪/红无懈不能响应，弃黑则黑闪/黑无懈不能响应；虚拟牌与无颜色牌除外。",
-          "断鞅要求杀是“不因使用”进入弃牌堆：打出、弃置、重铸、置于牌堆/弃牌堆都算；正常出牌阶段使用出去的杀不触发。"
-        ],
-        "covers": [
-          "代价取舍·鸱张",
-          "使用时机·断鞅"
-        ]
-      },
-      {
-        "title": "三国杀势黄祖技能介绍（站点：游侠手游）",
-        "source": "https://m.ali213.net/news/gl2507/1679749.html",
-        "rules": [
-          "鸱张让伤害类牌无距离限制，不刚需武器或-1马；但顺手牵羊、兵粮寸断等锦囊仍受距离限制，别混用。",
-          "断鞅杀中后先重铸区域牌再摸牌；重铸队友装备/判定区牌属于辅助操作，残局优先保队友头上的兵乐被清掉。"
-        ],
-        "covers": [
-          "代价取舍·鸱张",
-          "补牌分配·断鞅"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

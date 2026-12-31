@@ -3,7 +3,8 @@ schema: 3
 id: huangquan
 name: 黄权
 status: auto-draft
-sourceHash: 73db15d75dfd3038d01abb329dfe24a98b659b1e1fb08c3e38e80210d3e0cf1b
+sourceHash: 1b0f6e1637a48276fe889e971ccc7dcb14c43ed6fd61e465bd704cf6dd9c5236
+guideCovers: ["补牌分配·点虎","发动时机·谏计","补牌分配·谏计"]
 ---
 
 # 黄权（huangquan）
@@ -14,28 +15,16 @@ sourceHash: 73db15d75dfd3038d01abb329dfe24a98b659b1e1fb08c3e38e80210d3e0cf1b
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：11（无检查引用：点虎）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`73db15d75dfd`
+- 本文件源哈希：`1b0f6e1637a4`
 - 同族其他技能组（技能组不同，不合并）：[谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 黄权（huangquan） | 3 / male / shu | `balance`、`balance_ext`、`brawl` | 辅助 / 条件补牌 | 点虎、谏计 | auto-draft |
-
-### 黄权（huangquan）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / shu
 - 将池：`balance`、`balance_ext`、`brawl`
 - 变体关系：无
 - 技能：点虎（`huangquan_dianhu`）、谏计（`huangquan_jianji`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huangquan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -55,7 +44,7 @@ sourceHash: 73db15d75dfd3038d01abb329dfe24a98b659b1e1fb08c3e38e80210d3e0cf1b
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

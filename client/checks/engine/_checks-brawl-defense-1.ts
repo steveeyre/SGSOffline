@@ -1,7 +1,7 @@
 /**
  * 乱斗池非族系·防御/团队防御主题（第十一批）：曹昂 / 陆绩 / 秦宓
  *
- * 对照 docs/handbook/annotations/groups/{caoang,luji,qinmi}.json：
+ * 对照 docs/handbook/generals/ 对应武将卡（攻略整理小节：caoang、luji、qinmi）：
  * - 曹昂【慷忾】：自己成为【杀】目标只摸一张牌，不再要求“交给自己一张牌”或把装备挪进手牌；
  *   AI 给队友优先给【闪】/可穿防具。
  * - 秦宓【谏征】：权威文本没有每回合限一次，同回合每次其他角色【杀】指定目标都可发动；

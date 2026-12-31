@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608",
+  "sourceHash": "6a170b50d6df8a91ab3e3439c4293326fb1fc41ffa93f1b1f46848a83acb5c50",
   "id": "multi-slash",
   "title": "多刀与连杀",
   "summary": "多刀、连杀与额外出杀：先排行动顺序与目标，避免第一刀打空导致后续全废。",
@@ -68,6 +68,11 @@
       "file": "dongzhuo_xing"
     },
     {
+      "id": "furong",
+      "name": "傅肜",
+      "file": "furong"
+    },
+    {
       "id": "gaolan",
       "name": "高览",
       "file": "gaolan"
@@ -103,6 +108,11 @@
       "file": "huanggai_jie"
     },
     {
+      "id": "huanggai_mou",
+      "name": "谋黄盖",
+      "file": "huanggai_mou"
+    },
+    {
       "id": "huatuo_sp",
       "name": "SP华佗",
       "file": "huatuo_sp"
@@ -121,6 +131,11 @@
       "id": "jiangwei_mou",
       "name": "谋姜维",
       "file": "jiangwei_mou"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jiangwei_sp",
@@ -258,6 +273,11 @@
       "file": "wujing"
     },
     {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
+    },
+    {
       "id": "xiahouyuan",
       "name": "夏侯渊 / 界夏侯渊",
       "file": "xiahouyuan&xiahouyuan_jie"
@@ -366,6 +386,11 @@
       "id": "zhuji",
       "name": "朱绩",
       "file": "zhuji"
+    },
+    {
+      "id": "zuti",
+      "name": "祖逖",
+      "file": "zuti"
     }
   ],
   "relatedGroupIds": [
@@ -379,6 +404,7 @@
     "dingfeng",
     "dongcheng",
     "dongzhuo_xing",
+    "furong",
     "gaolan",
     "gaoshun_jie",
     "gongsunzan",
@@ -386,10 +412,12 @@
     "guanping_sp",
     "guanyu_sp",
     "huanggai_jie",
+    "huanggai_mou",
     "huatuo_sp",
     "huojun",
     "huzun",
     "jiangwei_mou",
+    "jiangwei_shen",
     "jiangwei_sp",
     "lechen",
     "lingcao",
@@ -417,6 +445,7 @@
     "wuban_zu",
     "wufu",
     "wujing",
+    "xiahouba",
     "xiahouyuan",
     "xiahouyuan_sp",
     "xunguan_zu",
@@ -438,7 +467,8 @@
     "zhaoyun_shi",
     "zhoucang",
     "zhugeshan",
-    "zhuji"
+    "zhuji",
+    "zuti"
   ],
   "review": {
     "status": "auto-draft",

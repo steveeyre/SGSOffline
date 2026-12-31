@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "290535e5bb5da1f8521e239baba8887349d58c76f5aa40de7607c2377f684497",
+  "sourceHash": "e7dfdd28a206b0dbc6ca1b76af6eb7ff92501833b078bd8ef3866939c721beab",
   "group": {
     "id": "zhouyu",
     "name": "周瑜 / 界周瑜",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "262b4fd5f9287c82792899fda04af35128e0b5bb98c6aae955daa362e7707cd4",
+      "sourceHash": "6dad56dcb83af46c9b9093847dc269206fee10af37fad3f8d65f139b5ae06482",
       "general": {
         "id": "zhouyu",
         "name": "周瑜",
@@ -125,7 +125,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 7,
+            "aiRefs": 8,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -148,12 +148,12 @@
                 "count": 4
               },
               {
-                "file": "src/engine/local-ai.ts",
+                "file": "src/engine/ai-skill-option.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-skill-option.ts",
-                "count": 1
+                "file": "src/engine/local-ai.ts",
+                "count": 2
               }
             ],
             "checkFiles": [
@@ -170,10 +170,26 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 8,
+        "implRefs": 56,
         "aiRefs": 3,
-        "checkRefs": 26,
+        "checkRefs": 40,
         "implFiles": [
+          {
+            "file": "src/engine/game-actions/card-use.ts",
+            "count": 3
+          },
+          {
+            "file": "src/engine/game-actions/damage.ts",
+            "count": 5
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/yanjun-luxun-zhouyu-skills.ts",
+            "count": 33
+          },
           {
             "file": "src/engine/general-archetypes.ts",
             "count": 1
@@ -188,6 +204,18 @@
           },
           {
             "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-advance.ts",
+            "count": 4
+          },
+          {
+            "file": "src/engine/turn-finish.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
             "count": 1
           },
           {
@@ -211,6 +239,10 @@
             "count": 11
           },
           {
+            "file": "checks/engine/_checks-brawl-reference-96.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-engine-rules.ts",
             "count": 2
           },
@@ -225,6 +257,10 @@
           {
             "file": "checks/engine/_checks-skills-3.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
+            "count": 13
           },
           {
             "file": "checks/engine/_skill-confirm-policy.ts",
@@ -287,7 +323,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -302,7 +338,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fa8082ab46017b7ae827e58561b544851a37924138ec2f122df51e49cecd6a3f",
+      "sourceHash": "035d1537652c8951b0ff16fcfffe3c4bacaef0bab8d4d00376a8c814d841e18a",
       "general": {
         "id": "zhouyu_jie",
         "name": "界周瑜",
@@ -429,7 +465,7 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 3,
             "implRefs": 7,
-            "aiRefs": 12,
+            "aiRefs": 13,
             "checkRefs": 9,
             "registered": true,
             "implFiles": [
@@ -457,7 +493,7 @@
               },
               {
                 "file": "src/engine/ai-skill-option.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "checkFiles": [
@@ -484,7 +520,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 2,
-        "checkRefs": 11,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -516,6 +552,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-o.ts",
             "count": 1
           },
           {
@@ -608,7 +648,7 @@
       "reviewQuestions": [
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
         "变体：确认与基武将「周瑜」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -831,7 +871,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 7,
+            "aiRefs": 8,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -854,12 +894,12 @@
                 "count": 4
               },
               {
-                "file": "src/engine/local-ai.ts",
+                "file": "src/engine/ai-skill-option.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-skill-option.ts",
-                "count": 1
+                "file": "src/engine/local-ai.ts",
+                "count": 2
               }
             ],
             "checkFiles": [
@@ -893,7 +933,7 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 3,
             "implRefs": 7,
-            "aiRefs": 12,
+            "aiRefs": 13,
             "checkRefs": 9,
             "registered": true,
             "implFiles": [
@@ -921,7 +961,7 @@
               },
               {
                 "file": "src/engine/ai-skill-option.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "checkFiles": [
@@ -1039,53 +1079,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "界限突破武将：周瑜攻略文（三国杀OL官网）",
-      "source": "https://www.sanguosha.com/news/20161221_1389_2314",
-      "rules": [
-        "英姿：摸牌阶段多摸1，靠轮次积累牌差；回合外多留闪/桃/无懈，手牌上限与体力上限挂钩时可更大胆卖血/留团队牌，但别把血卖到无法承受集火。",
-        "标周瑜反间：令目标选一种花色后获得你一张手牌展示，猜错则受1伤害；手里尽量保留同花色/低价值牌降低其猜中，别在手里全是桃/闪/无懈时反间；优先对低血/怕伤害的敌人用。",
-        "界周瑜反间：展示一张手牌交给目标并令其本回合非锁定技失效，然后其二选一——展示所有手牌并弃置与你给的牌同花色的牌（至少两张），或失去1点体力。",
-        "界周瑜反间选牌色：给红桃清桃、给方块清闪、给关键防具同花色拆装备；目标血高有桃时更可能选失去体力，可配合乐不思蜀/酒杀；对卖血将/1血目标逼其失去体力（体力流失不触发卖血）。",
-        "反间不是必发：敌我均衡或手牌全是好牌/没有合适目标时可放弃；反间展示手牌会让对方知道你的牌，注意别暴露关键防御。",
-        "配合：界周瑜反间给牌可配合孙策觉醒、张春华/王异等需要失去体力的队友，也可封曹仁/刘协等非锁定技。"
-      ],
-      "covers": [
-        "形态差异",
-        "补牌分配·英姿",
-        "给牌目标·反间",
-        "卖血安全线·反间"
-      ]
-    },
-    {
-      "title": "雄姿英发—界周瑜初阶攻略（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/guide-info-9.html",
-      "rules": [
-        "反间集火目标时优先给方块/防具花色削弱防御，起手对留牌多的对手用红桃清桃；对1-2血目标再考虑反间，满血高血线目标可能选择掉血。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "英姿：摸牌阶段多摸1，靠轮次积累牌差；回合外多留闪/桃/无懈，手牌上限与体力上限挂钩时可更大胆卖血/留团队牌，但别把血卖到无法承受集火。",
-    "标周瑜反间：令目标选一种花色后获得你一张手牌展示，猜错则受1伤害；手里尽量保留同花色/低价值牌降低其猜中，别在手里全是桃/闪/无懈时反间；优先对低血/怕伤害的敌人用。",
-    "界周瑜反间：展示一张手牌交给目标并令其本回合非锁定技失效，然后其二选一——展示所有手牌并弃置与你给的牌同花色的牌（至少两张），或失去1点体力。",
-    "界周瑜反间选牌色：给红桃清桃、给方块清闪、给关键防具同花色拆装备；目标血高有桃时更可能选失去体力，可配合乐不思蜀/酒杀；对卖血将/1血目标逼其失去体力（体力流失不触发卖血）。",
-    "反间不是必发：敌我均衡或手牌全是好牌/没有合适目标时可放弃；反间展示手牌会让对方知道你的牌，注意别暴露关键防御。",
-    "配合：界周瑜反间给牌可配合孙策觉醒、张春华/王异等需要失去体力的队友，也可封曹仁/刘协等非锁定技。",
-    "反间集火目标时优先给方块/防具花色削弱防御，起手对留牌多的对手用红桃清桃；对1-2血目标再考虑反间，满血高血线目标可能选择掉血。"
-  ],
-  "guideSources": [
-    {
-      "title": "界限突破武将：周瑜攻略文（三国杀OL官网）",
-      "source": "https://www.sanguosha.com/news/20161221_1389_2314"
-    },
-    {
-      "title": "雄姿英发—界周瑜初阶攻略（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/guide-info-9.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -1111,6 +1104,13 @@
       ]
     },
     {
+      "id": "zhouyu_shan",
+      "name": "闪周瑜",
+      "memberIds": [
+        "zhouyu_shan"
+      ]
+    },
+    {
       "id": "zhouyu_mou",
       "name": "谋周瑜",
       "memberIds": [
@@ -1125,35 +1125,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "界限突破武将：周瑜攻略文（三国杀OL官网）",
-        "source": "https://www.sanguosha.com/news/20161221_1389_2314",
-        "rules": [
-          "英姿：摸牌阶段多摸1，靠轮次积累牌差；回合外多留闪/桃/无懈，手牌上限与体力上限挂钩时可更大胆卖血/留团队牌，但别把血卖到无法承受集火。",
-          "标周瑜反间：令目标选一种花色后获得你一张手牌展示，猜错则受1伤害；手里尽量保留同花色/低价值牌降低其猜中，别在手里全是桃/闪/无懈时反间；优先对低血/怕伤害的敌人用。",
-          "界周瑜反间：展示一张手牌交给目标并令其本回合非锁定技失效，然后其二选一——展示所有手牌并弃置与你给的牌同花色的牌（至少两张），或失去1点体力。",
-          "界周瑜反间选牌色：给红桃清桃、给方块清闪、给关键防具同花色拆装备；目标血高有桃时更可能选失去体力，可配合乐不思蜀/酒杀；对卖血将/1血目标逼其失去体力（体力流失不触发卖血）。",
-          "反间不是必发：敌我均衡或手牌全是好牌/没有合适目标时可放弃；反间展示手牌会让对方知道你的牌，注意别暴露关键防御。",
-          "配合：界周瑜反间给牌可配合孙策觉醒、张春华/王异等需要失去体力的队友，也可封曹仁/刘协等非锁定技。"
-        ],
-        "covers": [
-          "形态差异",
-          "补牌分配·英姿",
-          "给牌目标·反间",
-          "卖血安全线·反间"
-        ]
-      },
-      {
-        "title": "雄姿英发—界周瑜初阶攻略（三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/guide-info-9.html",
-        "rules": [
-          "反间集火目标时优先给方块/防具花色削弱防御，起手对留牌多的对手用红桃清桃；对1-2血目标再考虑反间，满血高血线目标可能选择掉血。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

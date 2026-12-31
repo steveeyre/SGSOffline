@@ -3,7 +3,8 @@ schema: 3
 id: sunxiu_jie
 name: 界孙休
 status: auto-draft
-sourceHash: f24b02e60ebaec7a66353bea03a41e839a277b3b3321c43fbd427dade61b8b18
+sourceHash: d6ebfc369bb2603d1cc340cde88cfb4db6674b8bc2beb8b6c7116c5773e80123
+guideCovers: ["卖血安全线·宴诛","发动时机·宴诛","判定与控顶·兴学","补牌分配·兴学","转化优先级·诏缚"]
 ---
 
 # 界孙休（sunxiu_jie）
@@ -14,28 +15,16 @@ sourceHash: f24b02e60ebaec7a66353bea03a41e839a277b3b3321c43fbd427dade61b8b18
 - 定位：控制 / 减少手牌
 - 合并形态数：1
 - 审校优先级：19（变体（界）；长文本技能：宴诛；主公技模式差异）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`f24b02e60eba`
+- 本文件源哈希：`d6ebfc369bb2`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界孙休（sunxiu_jie） | 3 / male / wu | `brawl` | 控制 / 减少手牌 | 宴诛、兴学、诏缚 | auto-draft |
-
-### 界孙休（sunxiu_jie）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 副标签：菜刀/加伤、额外摸牌
 - 技能：宴诛（`sunxiu_yanzhu`）、兴学（`sunxiu_xingxue`）、诏缚（`sunxiu_jie_zhaofu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/sunxiu_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: f24b02e60ebaec7a66353bea03a41e839a277b3b3321c43fbd427dade61b8b18
 
 - 界孙休（sunxiu_jie） · `sunxiu_yanzhu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色选择一项：1.弃置一张牌并获得“诛”直到其下个回合开始（当有“诛”的角色受到伤害时，移去“诛”，此伤害+1）；2.令你获得其装备区里的所有牌（至少一张），然后你将此技能修改为：出牌阶段限一次，你可以令一名其他角色获得“诛”直到其下个回合开始。
-  - 引用：实现 10 处（`src/engine/game-actions/skill-use.ts`×6、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1 等 4 个文件）；AI 7 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 7 处（`checks/engine/_checks-skills-4b.ts`×4、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-otherwise.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 10 处（`src/engine/game-actions/skill-use.ts`×6、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1 等 4 个文件）；AI 8 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 7 处（`checks/engine/_checks-skills-4b.ts`×4、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-otherwise.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 兴学（sunxiu_xingxue）
@@ -62,7 +51,7 @@ sourceHash: f24b02e60ebaec7a66353bea03a41e839a277b3b3321c43fbd427dade61b8b18
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -72,27 +61,21 @@ sourceHash: f24b02e60ebaec7a66353bea03a41e839a277b3b3321c43fbd427dade61b8b18
 ### 宴诛
 
 - 出牌阶段限一次，选一名其他角色。对没有装备的敌人发动，其只能令你获得区域内一张牌（含判定区，可帮队友解乐/兵）；对只有少量装备的敌人发动，其可能选择交装备让你失去宴诛并升级兴学，想升级时可主动找队友/1件装备敌人。（来源：[1]）
+- 界孙休无论是否升级都有收益：未升级可用宴诛稳定偷1牌并控下家牌，升级后兴学变为团队递牌+过牌。（来源：[2]）
 - 3血身板脆，留桃/防御，别为了升级兴学过早在危险位置失去宴诛。（来源：[2]）
-
-### 其他要点
-
-- 不想升级时，选装备很多且舍不得交的敌人，或优先对无装备敌人发动稳定拆1牌；敌人获得“诛”后，下一次受到伤害+1（直到其下个回合开始），是集火信号，队友应优先打有诛目标。（来源：[1]）
 
 ### 兴学
 
 - 结束阶段令至多X名角色依次摸1，再将1张牌置顶（升级后可交给另一名目标）；未升级X=体力值，升级后X=体力上限。优先选自己和队友补牌；也可控下家摸牌/判定（乐、兵、闪电）。（来源：[1]）
-
-### 兴学顺序
-
-- 从自己开始逆时针依次结算，后者会摸到前者放在牌堆顶的牌；下家是敌人时尽量把废牌放顶，下家是队友时把关键牌传给他。出牌阶段先把牌用低再结束，保证兴学补牌空间。（来源：[1]）
+- 兴学顺序：从自己开始逆时针依次结算，后者会摸到前者放在牌堆顶的牌；下家是敌人时尽量把废牌放顶，下家是队友时把关键牌传给他。出牌阶段先把牌用低再结束，保证兴学补牌空间。（来源：[1]）
 
 ### 诏缚
 
 - 主公技、锁定技，你距离1的角色视为在其他吴势力角色攻击范围内；双刃剑，别让敌方吴将借范围打队友；无主公位模式不生效。（来源：[1]）
 
-### 界孙休无论是否升级都有收益
+### 其他要点
 
-- 未升级可用宴诛稳定偷1牌并控下家牌，升级后兴学变为团队递牌+过牌。（来源：[2]）
+- 不想升级时，选装备很多且舍不得交的敌人，或优先对无装备敌人发动稳定拆1牌；敌人获得“诛”后，下一次受到伤害+1（直到其下个回合开始），是集火信号，队友应优先打有诛目标。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -6,11 +6,12 @@
  * 2) 猝袭把被猝袭者的二选一简化成「一定跳过摸牌阶段」，从未问过对方；
  * 3) 摸牌阶段把 skipDrawNextTurn 一律写成「因【宽释】跳过摸牌阶段」，猝袭造成的跳过被误记到宽释。
  */
-import { BasicCardName, CardSuit, EquipmentCardName, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 import { dealDamage, handleRespond, handleUseCard } from '../../src/engine/game-actions'
 import { triggerZhangliaoShenCuxi, maybeZhangliaoShenDuorui, zhangliaoShenZhitiDrawBonus } from '../../src/engine/game-actions/huanjie-skills'
 import { runDrawPhase } from '../../src/engine/turn-phase-flow'
+import { finishDiscardPhaseTail } from '../../src/engine/turn-discard-phase'
 import { beginActionPhase } from '../../src/engine/turn-action-phase'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { cardUseInfo } from '../../src/engine/legal-actions'
@@ -110,11 +111,11 @@ const logText = (s: any) => s.log.map((l: any) => l.text ?? '').join('\n')
         victim.skipDrawNextTurn === false && owner.hand.length === ownerHandBefore - 1,
         `skip=${victim.skipDrawNextTurn} hand=${owner.hand.length}`)
 
-    // ① 跳过摸牌：被猝袭者跳过、神张辽摸两张
+    // ① 跳过摸牌：被猝袭者跳过，神张辽不再额外摸牌
     handleRespond(s, victim.playerId, { action: 'cuxi_skip' } as any)
     check('猝袭①：由被猝袭者选择后跳过其摸牌阶段并记下来源',
         Boolean(victim.skipDrawNextTurn) && victim.skipDrawReason === '猝袭', victim.skipDrawReason)
-    check('猝袭①：神张辽摸两张牌', owner.hand.length === ownerHandBefore - 1 + 2,
+    check('猝袭①：神张辽不再因跳过摸牌额外摸两张牌', owner.hand.length === ownerHandBefore - 1,
         `${owner.hand.length} / ${owner.hand.map((c: any) => c.id)} q=${s.pendingResponseQueue.map((q: any) => q.type + ':' + (q.context?.skillId ?? ''))}`)
 }
 
@@ -203,9 +204,34 @@ const logText = (s: any) => s.log.map((l: any) => l.text ?? '').join('\n')
     v2.abolishedSlots = ['weapon', 'armor'] as any
     check('止啼：阵亡角色的废除栏不再提供摸牌加成', zhangliaoShenZhitiDrawBonus(s2) === 0,
         zhangliaoShenZhitiDrawBonus(s2))
+    // 止啼①不再有“至多5”的上限：场上8个废除装备栏则8个全部计数
+    const sCap = build(['zhangliao_shen', 'sunquan', 'zhenji'], ['zhoufei_jie', 'caocao', 'guojia'], 4184)
+    sCap.generals[0].abolishedSlots = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as any
+    sCap.generals[1].abolishedSlots = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as any
+    check('止啼：废除装备栏超过5个时仍按实际数量加摸牌', zhangliaoShenZhitiDrawBonus(sCap) === 8,
+        zhangliaoShenZhitiDrawBonus(sCap))
     v2.abolishedSlots = []
     const view = toClientView(s2, HUMAN_PLAYER_ID).generals[0] as any
     check('界面：废除栏通过客户端视图下发（座位卡据此画废除格）', Array.isArray(view.abolishedSlots), view.abolishedSlots)
+
+    // 止啼②：目标区域只剩判定区牌时也能弃置（“区域内”含判定区）
+    const sz = build(['zhangliao_shen', 'sunquan', 'zhenji'], ['zhoufei_jie', 'caocao', 'guojia'], 4183)
+    const oz = sz.generals[3]
+    const vz = sz.generals[0]
+    sz.activeGeneralIndex = 0
+    sz.turnSerial = 7
+    sz.turnPhase = TurnPhase.DISCARD
+    oz.zhitiTurn = undefined
+    vz.abolishedSlots = ['weapon'] as any
+    vz.hand = []
+    vz.equip = {} as any
+    vz.judgeZone = [card('zt-judge', TrickCardName.OVERINDULGENCE, CardSuit.HEART, 6, CardCategory.TRICK)]
+    sz.pendingResponseQueue = []
+    sz.deck = Array.from({ length: 6 }, (_, i) => card(`zt-deck-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
+    finishDiscardPhaseTail(sz)
+    check('止啼：区域只剩判定区牌时也能弃置',
+        vz.judgeZone.length === 0 && sz.discard.some((c: any) => c.id === 'zt-judge'),
+        { judge: vz.judgeZone.map((c) => c.id), discard: sz.discard.map((c) => c.id) })
 
     // 阵亡时把挂在神张辽身上的夺锐询问一并撤掉，并清空废除栏
     const s3 = build(['zhangliao_shen', 'sunquan', 'zhenji'], ['zhoufei_jie', 'caocao', 'guojia'], 4181)

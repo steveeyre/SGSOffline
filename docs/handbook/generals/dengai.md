@@ -3,7 +3,8 @@ schema: 3
 id: dengai
 name: 界邓艾
 status: auto-draft
-sourceHash: 75f441640ee7062ba65977b08aa8d5fed902b2619e61cc5627e0cb5a235d14de
+sourceHash: 1a3d01cf19e8c2a44b8454c243cc7777d7a1bfe95332a1719099cd9ddddefe0f
+guideCovers: ["代价取舍·屯田"]
 ---
 
 # 界邓艾（dengai）
@@ -14,28 +15,16 @@ sourceHash: 75f441640ee7062ba65977b08aa8d5fed902b2619e61cc5627e0cb5a235d14de
 - 定位：防御 / 肉盾
 - 合并形态数：1
 - 审校优先级：12（变体（界）；无检查引用：凿险）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`75f441640ee7`
+- 本文件源哈希：`1a3d01cf19e8`
 - 同族其他技能组（技能组不同，不合并）：[闪邓艾（dengai_shan）](../generals/dengai_shan.md)、[SP邓艾（dengai_sp）](../generals/dengai_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界邓艾（dengai） | 4 / male / wei | `balance`、`balance_ext`、`brawl` | 防御 / 肉盾 | 屯田、凿险 | auto-draft |
-
-### 界邓艾（dengai）
-
-- 定位：防御 / 肉盾
 - 体力/性别/势力：4 / male / wei
 - 将池：`balance`、`balance_ext`、`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：屯田（`dengai_tuntian`）、凿险（`dengai_zaoxian`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/dengai.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: 75f441640ee7062ba65977b08aa8d5fed902b2619e61cc5627e0cb5a235d14de
 
 - 界邓艾（dengai） · `dengai_tuntian`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当你于回合外失去牌后，或于回合内弃置【杀】后，你可以进行一次判定，若结果不为♥，你将此判定牌置于你的武将牌上，称为“田”（你计算与其他角色的距离-X，X为“田”的数量）。
-  - 引用：实现 12 处（`src/engine/game-actions/base.ts`×3、`src/engine/general-meta.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 8 个文件）；AI 2 处（`src/engine/ai-synergy.ts`×1、`src/engine/local-ai.ts`×1）；检查 14 处（`checks/engine/_checks-skills-1b.ts`×3、`checks/engine/_checks-skills-4.ts`×2、`checks/engine/_checks-skills-4b.ts`×2 等 7 个文件）；登记：否
+  - 引用：实现 12 处（`src/engine/game-actions/base.ts`×3、`src/engine/general-meta.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 8 个文件）；AI 3 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-synergy.ts`×1、`src/engine/local-ai.ts`×1）；检查 14 处（`checks/engine/_checks-skills-1b.ts`×3、`checks/engine/_checks-skills-4.ts`×2、`checks/engine/_checks-skills-4b.ts`×2 等 7 个文件）；登记：否
 - 文本一致性：一致
 
 ### 凿险（dengai_zaoxian）
@@ -55,7 +44,7 @@ sourceHash: 75f441640ee7062ba65977b08aa8d5fed902b2619e61cc5627e0cb5a235d14de
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -70,16 +59,13 @@ sourceHash: 75f441640ee7062ba65977b08aa8d5fed902b2619e61cc5627e0cb5a235d14de
 - 回合外被拆、被顺、被弃置都会触发屯田，留在有队友能接应的位置；注意封锁技能类武将可能把自己压成白板。（来源：[1]）
 - 队友技能令自己摸后弃牌属于回合外失去牌，可稳定触发屯田堆田；优先配合能主动让自己弃牌的队友加速觉醒。（来源：[3]）
 
-### 田同时提供距离-X
-
-- 田越多打得到、顺得到的人越多；前期优先攒到3田觉醒，不要过早把田当顺手牵羊用掉。（来源：[1]）
-
 ### 凿险
 
 - 凿险准备阶段田≥3才觉醒，减1点体力上限换急袭（田当顺手牵羊）；觉醒前是真空期，没人打你时容易不动白，需主动配合队友用牌刷田。（来源：[1]）
 
 ### 其他要点
 
+- 田同时提供距离-X：田越多打得到、顺得到的人越多；前期优先攒到3田觉醒，不要过早把田当顺手牵羊用掉。（来源：[1]）
 - 觉醒后用田当顺手优先扒敌方关键装备、手牌，完善自身防御；注意田消耗后距离会回落，规划好先顺谁再出杀。（来源：[1]）
 - 判定吃运气，连续红桃时不要硬凑觉醒条件；血线安全、田不足3时稳守等队友，不要强行卖血。（来源：[1]）
 - 每有一张田就相当于自带一匹减一马，攒田扩大攻击范围；急袭转化的顺手牵羊要配合田的数量使用，避免没距离。（来源：[2]）

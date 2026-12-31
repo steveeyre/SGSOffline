@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第十七批·防御/肉盾主题（王皑 / 兀突骨 / 谋夏侯惇）
- * 攻略规则见 docs/handbook/annotations/groups/{wangai,wutugu,xiahoudun_mou}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：wangai、wutugu、xiahoudun_mou）。
  */
 import { BasicCardName, CardSuit, Faction, TurnPhase } from 'sgsoffline-shared'
 import { respondSkillActivateConfirm } from '../../src/engine/ai-respond/skill-activate-confirm'

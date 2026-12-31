@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "74252332c0493331afc87c27a0fb8ad422345be439b38f6b366ea8bf6fae06e5",
+  "sourceHash": "78135899ad42c5664ca0327ab9537574c11f53e8d337e19dce61db13e7b7b8fe",
   "group": {
     "id": "feiyi",
     "name": "费祎",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "db69fc83506a24895c3407bc3aa05dd54bdbe52697ca29eac6cd45e2ebf0d595",
+      "sourceHash": "178b97dfbf4fb1f8ee22dc478d6ab63d000b88552b23fd509b66c5f3cde3d1f5",
       "general": {
         "id": "feiyi",
         "name": "费祎",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 5,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -72,6 +72,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-56.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 3
@@ -135,7 +139,7 @@
       "generalRefs": {
         "implRefs": 5,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -155,6 +159,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-56.ts",
+            "count": 6
           },
           {
             "file": "checks/engine/_checks-skills-1.ts",
@@ -239,7 +247,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -277,7 +285,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 5,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -300,6 +308,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-56.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 3
@@ -461,57 +473,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "志虑忠纯的中才之相—费祎武将攻略（站点：TapTap）",
-      "source": "https://www.taptap.cn/moment/496129118568450246",
-      "rules": [
-        "晏如在出牌阶段各限一次：手牌奇数先摸三张再弃至少半数，偶数先弃至少半数再摸三张；奇数起手先摸后弃，手牌结构更易控制。",
-        "晏如弃牌下限为半数、可多弃；为触发和衷可调到手牌一到两张，弃掉无用小点牌，保留关键锦囊与杀闪。",
-        "晏如 0 牌不能发动；获得额外出牌阶段时，该阶段内同样可各发动一次奇、偶晏如。",
-        "和衷在手牌数变为 1 时触发：可以选择不摸牌，从而放弃后续锦囊多结算；摸牌后在大于/小于中选一项，本回合下一张满足点数条件的普通锦囊额外结算一次。",
-        "和衷双结算增益可叠加，满足条件可让同一锦囊结算三次；额外结算的锦囊无法被无懈响应，发动时留意自己手牌不要打空。",
-        "和衷摸到的牌优先留作下一张锦囊的点数素材与回合外防御；锦囊双结算优先砸向敌方核心，空牌时先保闪桃。"
-      ],
-      "covers": [
-        "发动时机·晏如",
-        "代价取舍·晏如",
-        "补牌分配·和衷"
-      ]
-    },
-    {
-      "title": "费祎测评：晏如与和衷的操作公式（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-1302103-1-1.html",
-      "rules": [
-        "推荐操作顺序：奇数晏如→两次和衷调整→偶数晏如；偶数晏如与第二次和衷顺序可互换。",
-        "和衷第一段询问时若不摸牌，后续大于/小于选择与多结算都不触发；需要保留手牌防御时可以放弃本次和衷。"
-      ],
-      "covers": [
-        "发动时机·晏如",
-        "代价取舍·晏如"
-      ]
-    }
-  ],
-  "guideRules": [
-    "晏如在出牌阶段各限一次：手牌奇数先摸三张再弃至少半数，偶数先弃至少半数再摸三张；奇数起手先摸后弃，手牌结构更易控制。",
-    "晏如弃牌下限为半数、可多弃；为触发和衷可调到手牌一到两张，弃掉无用小点牌，保留关键锦囊与杀闪。",
-    "晏如 0 牌不能发动；获得额外出牌阶段时，该阶段内同样可各发动一次奇、偶晏如。",
-    "和衷在手牌数变为 1 时触发：可以选择不摸牌，从而放弃后续锦囊多结算；摸牌后在大于/小于中选一项，本回合下一张满足点数条件的普通锦囊额外结算一次。",
-    "和衷双结算增益可叠加，满足条件可让同一锦囊结算三次；额外结算的锦囊无法被无懈响应，发动时留意自己手牌不要打空。",
-    "和衷摸到的牌优先留作下一张锦囊的点数素材与回合外防御；锦囊双结算优先砸向敌方核心，空牌时先保闪桃。",
-    "推荐操作顺序：奇数晏如→两次和衷调整→偶数晏如；偶数晏如与第二次和衷顺序可互换。",
-    "和衷第一段询问时若不摸牌，后续大于/小于选择与多结算都不触发；需要保留手牌防御时可以放弃本次和衷。"
-  ],
-  "guideSources": [
-    {
-      "title": "志虑忠纯的中才之相—费祎武将攻略（站点：TapTap）",
-      "source": "https://www.taptap.cn/moment/496129118568450246"
-    },
-    {
-      "title": "费祎测评：晏如与和衷的操作公式（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-1302103-1-1.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -537,38 +498,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "志虑忠纯的中才之相—费祎武将攻略（站点：TapTap）",
-        "source": "https://www.taptap.cn/moment/496129118568450246",
-        "rules": [
-          "晏如在出牌阶段各限一次：手牌奇数先摸三张再弃至少半数，偶数先弃至少半数再摸三张；奇数起手先摸后弃，手牌结构更易控制。",
-          "晏如弃牌下限为半数、可多弃；为触发和衷可调到手牌一到两张，弃掉无用小点牌，保留关键锦囊与杀闪。",
-          "晏如 0 牌不能发动；获得额外出牌阶段时，该阶段内同样可各发动一次奇、偶晏如。",
-          "和衷在手牌数变为 1 时触发：可以选择不摸牌，从而放弃后续锦囊多结算；摸牌后在大于/小于中选一项，本回合下一张满足点数条件的普通锦囊额外结算一次。",
-          "和衷双结算增益可叠加，满足条件可让同一锦囊结算三次；额外结算的锦囊无法被无懈响应，发动时留意自己手牌不要打空。",
-          "和衷摸到的牌优先留作下一张锦囊的点数素材与回合外防御；锦囊双结算优先砸向敌方核心，空牌时先保闪桃。"
-        ],
-        "covers": [
-          "发动时机·晏如",
-          "代价取舍·晏如",
-          "补牌分配·和衷"
-        ]
-      },
-      {
-        "title": "费祎测评：晏如与和衷的操作公式（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-1302103-1-1.html",
-        "rules": [
-          "推荐操作顺序：奇数晏如→两次和衷调整→偶数晏如；偶数晏如与第二次和衷顺序可互换。",
-          "和衷第一段询问时若不摸牌，后续大于/小于选择与多结算都不触发；需要保留手牌防御时可以放弃本次和衷。"
-        ],
-        "covers": [
-          "发动时机·晏如",
-          "代价取舍·晏如"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

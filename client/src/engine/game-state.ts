@@ -940,6 +940,8 @@ export type RangeSubject = SkillHolder & {
     hp: number
     maxHp: number
     generalPile?: Card[]
+    /** 万年公主【枕戈】：该角色已累计获得的攻击范围加成（至多 +5） */
+    wannianZhengeRange?: number
     qimouDistanceReduce?: number
     /** 飏驹（闪马超）：本回合已对其他角色使用牌的张数，用于距离 -1 */
     yangjuUsed?: number
@@ -1213,10 +1215,12 @@ export function getAttackRange(
     const huojunRange = attacker.huojunBonus ?? 0
     const ningzhunRange = (attacker as any).linglieNingzhunRange ?? 0
     const hengyeRange = hasSkillOnGeneral(attacker, 'lvmeng_mou_hengye') ? (attacker.lvmengMouHengyeRange ?? 0) : 0
+    // 枕戈（万年公主）：被选择过的角色攻击范围累计 +1（至多 +5），永久生效
+    const zhengeRange = attacker.wannianZhengeRange ?? 0
     let baseRange = jiaodiRange > 0
-        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange + qisheRange)
+        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange + qisheRange + zhengeRange)
         : Math.max(1, Math.max(weaponRange, shanduanRange)
-            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange + qisheRange)
+            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange + hengyeRange + qisheRange + zhengeRange)
     // 奋剑（族陈泰）：本回合攻击范围-1（至多减至0），允许低于通常的 1 点下限
     baseRange = Math.max(0, baseRange - (attacker.fenjianRangePenalty ?? 0))
     // 诏缚（界孙休主公技·锁定技）：拥有者距离为1的角色视为在其他吴势力角色的攻击范围内
@@ -1303,6 +1307,17 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     delta -= general.liushiTurnPenalty ?? 0
     // 严教（张昌蒲）：未分组牌数大于 1 时本回合手牌上限-1（回合结束清零）
     delta -= general.zhangchangpuTurnPenalty ?? 0
+    // 厉名（袁涣）：本回合手牌上限-1；选定的基本牌牌名不计入手牌上限
+    delta -= general.yuanhuanLimingPenalty ?? 0
+    const limingExempt = general.yuanhuanLimingExemptNames ?? []
+    if (limingExempt.length > 0) {
+        delta += general.hand.filter(c => c.category === CardCategory.BASIC && limingExempt.includes(String(c.name))).length
+    }
+    // 破降（傅佥）：以此法获得的牌本回合不计入手牌上限
+    const pojiangIds = general.fuqianPojianDrawIds ?? []
+    if (pojiangIds.length > 0) {
+        delta += general.hand.filter(c => pojiangIds.includes(c.id)).length
+    }
     // 巨贾（糜竺）：手牌上限+X（X 为体力上限）
     if (hasSkillOnGeneral(general, 'mizhu_jujia')) delta += general.maxHp
     // 绝境（神赵云）：手牌上限+2
@@ -1339,6 +1354,8 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     if (hasSkillOnGeneral(general, 'lvmeng_mou_hengye')) delta += general.lvmengMouHengyeHandLimit ?? 0
     // 润微（陆郁生）：本阶段手牌上限±1
     delta += general.runweiDelta ?? 0
+    // 平襄（神姜维）：本局游戏手牌上限改为体力上限
+    if (general.shenjiangweiHandLimitMaxHp) return Math.max(0, general.maxHp + delta)
     // 急攻（郭图逢纪）：本回合手牌上限等于本阶段造成的伤害值
     if (general.jigongActive) return Math.max(0, (general.damageDealtThisTurn ?? 0) + delta)
     if (general.handLimitOverride !== undefined) {

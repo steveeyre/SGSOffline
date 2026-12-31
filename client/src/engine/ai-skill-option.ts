@@ -30,10 +30,32 @@ import { kingdomOf } from './game-actions/base'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { pickAnranMode, pickBanghuaiChoice, pickBolongChoice, pickDanshouChoice, pickDinganFollowUpChoice, pickFuningPlan, pickFushenMode, pickFuxunPlan, pickGaobianChoice, pickLieshiChoice } from './general-playbook'
 import { fanceScores } from './ai-quote-rules'
+import { fanceCandleFieldCard } from './game-actions/changxi-skills'
 import { damageBackfire } from './ai-synergy'
 import { beginDecision, endDecision } from './ai-audit'
 import type { CandidateRecord } from './ai-audit'
 import type { GeneralView } from './ai-respond-helpers'
+
+/** 临时获得/借用技能时的通用强度表（相谶、博览等共用；与具体武将无关） */
+const BORROWED_SKILL_UTILITY: Record<string, number> = {
+    sunquan_zhiheng: 95, zhangliao_tuxi: 92, liubei_rende: 90,
+    ganning_qixi: 88, xunyu_quhu: 85, caorui_mingjian: 82,
+    zhouyu_fanjian: 80, taishici_tianyi: 78, jiangwei_tiaoxin: 76,
+    simayi_fankui: 74, guanyu_wusheng: 74, zhaoyun_longdan: 76,
+    guojia_yiji: 72, xiahouyuan_ganglie: 70, sunshangxiang_xiaoji: 70,
+    huangyueying_jizhi: 70, huanggai_kurou: 68, lvmeng_keji: 68,
+    zhugeliang_guanxing: 66, machao_tieji: 62,
+}
+/** 需要主动消耗手牌才能产生收益的技能：手牌为空时大幅降权 */
+const BORROWED_SKILL_NEEDS_HAND = new Set([
+    'sunquan_zhiheng', 'liubei_rende', 'ganning_qixi', 'xunyu_quhu',
+    'zhouyu_fanjian', 'taishici_tianyi', 'jiangwei_tiaoxin', 'guanyu_wusheng',
+])
+
+function borrowedSkillUtility(skillId: string, hasHand: boolean): number {
+    const base = BORROWED_SKILL_UTILITY[skillId] ?? 40
+    return !hasHand && BORROWED_SKILL_NEEDS_HAND.has(skillId) ? base - 35 : base
+}
 
 /** 与 local-ai 的 SkillTrace 结构一致（只写不读，无需共享类型） */
 export interface SkillTraceLike {
@@ -308,8 +330,8 @@ function pickSkillOptionRaw(
         }
         return safeSkillFallback(options)
     }
-    // 猝袭（神张辽）：被猝袭的一方二选一。残血先保命跳过摸牌；否则宁可吃 1 点伤害，
-    // 也不给神张辽白送两张牌。
+    // 猝袭（神张辽）：被猝袭的一方二选一。残血先保命跳过摸牌；否则宁可吃 1 点伤害。
+    
     if (skillId === 'zhangliao_shen_cuxi_choice') {
         if ((self?.hp ?? 3) <= 1 && has('cuxi_skip')) return 'cuxi_skip'
         return has('cuxi_damage') ? 'cuxi_damage' : safeSkillFallback(options)
@@ -550,8 +572,15 @@ function pickSkillOptionRaw(
         if (has('zhiheng_up')) return 'zhiheng_up'
         return has('decline') ? 'decline' : safeSkillFallback(options)
     }
-    // 武圣②（SP关羽）：拿到无距离连刀名额基本净赚
-    if (skillId === 'guanyu_sp_wusheng') return 'activate'
+    // 武圣②（SP关羽）：只用于对敌人展示手牌发动，没有敌方候选时不空发
+    if (skillId === 'guanyu_sp_wusheng') {
+        const wsCands = (ctx.guanyu_sp_wusheng_candidates as number[] | undefined) ?? []
+        const hasFoe = wsCands.some((i) => {
+            const g = state.generals[i]
+            return !!g?.alive && isEnemy(state, g, playerId)
+        })
+        return hasFoe ? 'activate' : 'decline'
+    }
     // 天妒（谋郭嘉）：阳面至少两张非保命牌才换锦囊；阴面低血量且有自伤花色风险时不硬判
     if (skillId === 'guojia_mou_tiandu') {
         if (!self) return 'decline'
@@ -774,10 +803,19 @@ function pickSkillOptionRaw(
     if (skillId === 'zhaoyun_jie_jiezhan') {
         return (self?.hp ?? 0) >= 2 ? 'activate' : 'decline'
     }
-    // 相谶（张裕）：三个随机技能里取第一个（都是用一次的收益，挑不出来就顺手拿）
+    // 相谶（张裕）：三个随机技能里按通用强度表挑（有手牌优先换牌/偷牌/伤害主动技，空手优先被动保命）
     if (skillId === 'zhangyu_xiangchen_pick') {
         const zyOptions = ((ctx.options as { action: string }[] | undefined) ?? []).map((o) => o.action)
-        return zyOptions[0] ?? 'decline'
+            .filter((a) => a && a !== 'decline')
+        if (zyOptions.length === 0) return 'decline'
+        const zyHasHand = ((self?.hand.length ?? 0) + equippedCards(self).length) > 0
+        let zyPick = zyOptions[0]
+        let zyScore = -Infinity
+        for (const action of zyOptions) {
+            const sc = borrowedSkillUtility(action, zyHasHand)
+            if (sc > zyScore) { zyPick = action; zyScore = sc }
+        }
+        return zyPick
     }
     // 诱进（闪陆逊）：点数下限对自己也生效，手牌太少别开
     if (skillId === 'luxun_shan_yujin') {
@@ -1307,7 +1345,7 @@ function pickSkillOptionRaw(
         return has('draw') ? 'draw' : safeSkillFallback(options)
     }
     // 蹈节（族荀攸 / 族荀采 / 族荀谌）：高血线先崩血保住【蹈节】；1-2 血时优先失去【蹈节】，避免丢掉主技能
-    if (skillId === 'xunyou_zu_daojie' || skillId === 'xuncai_zu_daojie' || skillId === 'xunchen_zu_daojie'
+    if (skillId === 'xunyou_zu_daojie' || skillId === 'xunyu_zu_daojie' || skillId === 'xuncai_zu_daojie' || skillId === 'xunchen_zu_daojie'
         || skillId === 'xunshi_zu_daojie' || skillId === 'xunshu_zu_daojie' || skillId === 'xunguan_zu_daojie'
         || skillId === 'xunshuang_zu_daojie' || skillId === 'xuncan_zu_daojie') {
         // 族荀粲：场上已无异性能挂【分钗】时，分钗会让所有判定变黑桃，优先借蹈节丢掉分钗
@@ -2225,21 +2263,59 @@ function pickSkillOptionRaw(
             return has('guohe') ? 'guohe' : safeSkillFallback(options)
         }
         case 'zhongyan_bolan_pick': {
-            // 博览：优先能直接变现（换牌/偷牌/拆牌）的技能
-            for (const pick of ['sunquan_zhiheng', 'liubei_rende', 'zhangliao_tuxi',
-                'ganning_qixi', 'xunyu_quhu', 'caorui_mingjian', 'zhouyu_fanjian',
-                'taishici_tianyi', 'jiangwei_tiaoxin']) {
-                if (has(pick)) return pick
+            // 博览：由钟琰为“当前回合角色”三选一——敌方回合挑最弱的（优先未登记强度的技能），
+            // 己方回合才优先能直接变现的强技能，不能不分敌我把主动强技送给敌人。
+            const blCurrent = state.generals[(ctx.zhongyan_bolan_turnIndex as number) ?? -1]
+            const blActions = options.map((o) => o.action).filter((a) => a && a !== 'decline')
+            if (blActions.length === 0) return 'decline'
+            const blHasHand = !blCurrent
+                || ((blCurrent.hand.length + equippedCards(blCurrent).length) > 0)
+            const blFriendly = !blCurrent || !isEnemy(state, blCurrent, playerId)
+            let blPick = blActions[0]
+            let blScore = blFriendly ? -Infinity : Infinity
+            for (const a of blActions) {
+                const sc = borrowedSkillUtility(a, blHasHand)
+                if (blFriendly ? sc > blScore : sc < blScore) { blPick = a; blScore = sc }
             }
-            return options[0]?.action ?? 'decline'
+            return blPick
         }
         // ══ 乱斗池：周处 / 羊祜 / 势田丰 ══
         case 'zhouchu_shanduan_draw':
         case 'zhouchu_shanduan_range':
         case 'zhouchu_shanduan_sha':
-        case 'zhouchu_shanduan_limit':
-            // 善断：本阶段数值总取可选池里最大的一项
-            return options[options.length - 1]?.action ?? safeSkillFallback(options)
+        case 'zhouchu_shanduan_limit': {
+            // 善断：把可用数值（每回合每个数值只能用一次）分配给摸牌数/攻击范围/杀次数/手牌上限。
+            // 不再一律取最大值：攻击范围已够得着敌人时选最小值，把大数值留给【杀】次数或手牌上限；
+            // 【杀】次数只取“够本回合手里的【杀】打出”的最小值（没杀就取最小），弃牌阶段才取最大。
+            const sd = self
+            const sdChoices = (ctx.zhouchu_shanduan_choices as number[] | undefined) ?? []
+            const sdCands = options.map((o, idx) => {
+                const m = /^v(\d+)$/.exec(o.action)
+                const amount = sdChoices[m ? Number(m[1]) : idx]
+                return { action: o.action, amount: Number.isFinite(Number(amount)) ? Number(amount) : NaN }
+            }).filter((o) => Number.isFinite(o.amount))
+            if (sdCands.length === 0 || !sd) return safeSkillFallback(options)
+            const sdAsc = [...sdCands].sort((a, b) => a.amount - b.amount)
+            const sdMax = sdAsc[sdAsc.length - 1]
+            if (skillId === 'zhouchu_shanduan_draw') return sdMax.action
+            if (skillId === 'zhouchu_shanduan_limit') return sdMax.action
+            const sdMyIdx = state.generals.indexOf(sd)
+            const sdFoes = state.generals.filter((g, i) => i !== sdMyIdx && g.alive && isEnemy(state, g, playerId))
+            if (skillId === 'zhouchu_shanduan_range') {
+                if (sdFoes.length === 0) return sdAsc[0].action
+                const sdCovered = sdFoes.some((g) => getAttackRange(sd, g, state.generals).inRange)
+                if (sdCovered) return sdAsc[0].action
+                const sdNeed = Math.min(...sdFoes.map((g) => getAttackRange(sd, g, state.generals).distance))
+                const sdCurrent = Math.max(...sdFoes.map((g) => getAttackRange(sd, g, state.generals).range))
+                const sdHit = sdAsc.find((o) => Math.max(sdCurrent, o.amount) >= sdNeed)
+                return (sdHit ?? sdMax).action
+            }
+            // 按当前手牌里的【杀】数决定次数上限所需数值；洗牌/抽牌前留余地取至少 1
+            const sdSlashCount = sd.hand.filter((c) => isSlashCard(c)).length
+            if (sdSlashCount <= 0) return sdAsc[0].action
+            const sdSlashPick = sdAsc.find((o) => o.amount >= sdSlashCount)
+            return (sdSlashPick ?? sdMax).action
+        }
         case 'zhouchu_yilie_pick': {
             // 义烈：受伤先当【桃】，其次当【杀】，最后才当【酒】
             if (self && self.hp < self.maxHp && has('peach')) return 'peach'
@@ -2309,21 +2385,44 @@ function pickSkillOptionRaw(
             return lrRev.some(c => c.category === CardCategory.EQUIPMENT) ? 'yes' : 'no'
         }
         case 'wangyuanji_shiyu_1': {
-            // 识预：基本牌几乎每回合都会用到
-            return 'yes'
+            // 基本牌：目标手里一张基本牌都没有时，本回合基本无从打出，猜“无”；
+            // 手里有基本牌才按先验猜“有”（基本牌出场率最高）。
+            const syBasic = state.generals[(ctx.wangyuanji_shiyu_targetIndex as number) ?? -1]
+            const syBasicHand = syBasic?.hand ?? []
+            if (syBasicHand.length === 0) return 'yes'
+            return syBasicHand.some((c) => c.category === CardCategory.BASIC) ? 'yes' : 'no'
         }
         case 'wangyuanji_shiyu_2': {
-            // 锦囊牌比基本牌少：手牌 3 张以上才押“有”
+            // 锦囊牌：手里真有锦囊就猜“有”；一张锦囊都没有且手牌薄时猜“无”，
+            // 其余按先验（手牌 3 张以上才押有）。
             const syTrick = state.generals[(ctx.wangyuanji_shiyu_targetIndex as number) ?? -1]
-            return (syTrick?.hand.length ?? 0) >= 3 ? 'yes' : 'no'
+            const syTrickHand = syTrick?.hand ?? []
+            if (syTrickHand.some((c) => c.category === CardCategory.TRICK)) return 'yes'
+            if (syTrickHand.length === 0) return 'no'
+            return syTrickHand.length >= 3 ? 'yes' : 'no'
         }
         case 'wangyuanji_shiyu_3': {
-            // 装备牌很少会被专门打出来换收益
-            return 'no'
+            // 装备牌：手里还压着未装备的装备牌，回合内很可能装上，猜“有”；否则猜“无”。
+            const syEquip = state.generals[(ctx.wangyuanji_shiyu_targetIndex as number) ?? -1]
+            const syHasEquip = (syEquip?.hand ?? []).some((c) => c.category === CardCategory.EQUIPMENT)
+            return syHasEquip ? 'yes' : 'no'
         }
         case 'wangyuanji_shiyu_pick': {
-            // 盲选：看不到牌面，取第一张即可
-            return options[0]?.action ?? 'pick:0'
+            // 盲选：位置虽被打乱，但状态里可读牌面，优先挑保留价值最高的那张；读不到牌面再退回第一张。
+            const syVictim = state.generals[(ctx.wangyuanji_shiyu_victimIndex as number) ?? -1]
+            const syBlind = (ctx.wangyuanji_shiyu_blindIds as string[] | undefined) ?? []
+            let syBest: string | undefined
+            let syBestWorth = -1
+            for (const opt of options) {
+                const syMatch = /^pick:(\d+)$/.exec(opt.action)
+                if (!syMatch) continue
+                const syCardId = syBlind[Number(syMatch[1])]
+                const syCard = syVictim?.hand.find((c) => c.id === syCardId)
+                if (!syCard) continue
+                const syWorth = keepValue(syCard)
+                if (syWorth > syBestWorth) { syBestWorth = syWorth; syBest = opt.action }
+            }
+            return syBest ?? options[0]?.action ?? 'pick:0'
         }
         case 'wangyuanji_shuaijian': {
             // 率俭：手牌是主要资源，有手牌区可选就压手牌区（换来自己摸牌）
@@ -2426,12 +2525,27 @@ function pickSkillOptionRaw(
             const zrWounded = state.generals
                 .filter((g) => g.alive && !isEnemy(state, g, playerId) && g.hp < g.maxHp).length
             const zrFoes = state.generals.filter((g) => g.alive && isEnemy(state, g, playerId))
-            const { peach, chuyi } = fanceScores(zrSelf, zrWounded, zrFoes, getHandLimit(zrSelf, state.generals))
-            if (has('fance_peach') && peach > 0) return 'fance_peach'
-            if (has('fance_chuyi') && chuyi > 0) return 'fance_chuyi'
-            // 洞烛先机只吃场上一张牌（判定区废牌优先），报价没算它，面板给了就发
-            if (has('fance_candle')) return 'fance_candle'
+            const { candle, peach, chuyi } = fanceScores(
+                zrSelf, zrWounded, zrFoes, getHandLimit(zrSelf, state.generals),
+                fanceCandleFieldCard(state, zrSelf))
+            // 三项都按同一套收益分比较，不能因为 peach/chuyi 先判就压掉更划算的洞烛先机。
+            const zrCandidates: Array<[string, number]> = [
+                ['fance_candle', candle],
+                ['fance_peach', peach],
+                ['fance_chuyi', chuyi],
+                ['fance_far', zrFoes.some(f => f.faction !== zrSelf.faction) ? 55 : 0],
+                ['fance_borrow', 0],
+            ]
+            if (has('fance_exchange')) zrCandidates.push(['fance_exchange', 1])
+            const zrBest = zrCandidates
+                .filter(([action, score]) => has(action) && score > 0)
+                .sort((a, b) => b[1] - a[1])[0]
+            if (zrBest) return zrBest[0]
             return safeSkillFallback(options)
+        }
+        case 'changxi_fance_perm': {
+            const pref = options.find(o => o.action === 'perm:0,1,2') ?? options.find(o => o.action.startsWith('perm:'))
+            return pref?.action ?? safeSkillFallback(options)
         }
         case 'zhangyi_murui': {
             // 暮锐：白捡一次用牌。只在自己手里真有「现在打出去就赚」的牌时发动：

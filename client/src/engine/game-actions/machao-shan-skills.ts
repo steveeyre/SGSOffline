@@ -5,9 +5,8 @@
  * 飏驹②——本回合你每对其他角色使用一张牌，你计算与其他角色的距离 -1：计数记在
  *   `yangjuUsed`（`getAttackRange` 直接读），每回合开始归零。
  *
- * 【未落地】文本末句「因此进入你攻击范围的角色可与你拼点（至多 X 次）」：
- *   引擎没有「由对手发起拼点」的反向询问范式（`pindianStart` 的发起方必须是当前行动者），
- *   这里只保留距离缩减；拼点分支与用户口径确认后再接（见 CHANGELOG 的待办说明）。
+ * 口径核对：generals.ts 中「飏驹」权威文本仅到「本回合你每对其他角色使用一张牌，你计算与其他角色的距离-1」，
+ *   并无旧注释所写「因此进入你攻击范围的角色可与你拼点」末句，故无需再接反向拼点。
  */
 import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 import { hasSkillOnGeneral, getSeatDistance } from '../game-state'

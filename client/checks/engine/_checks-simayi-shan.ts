@@ -4,7 +4,7 @@
  * buildMatch 的席位是 aiIds 在前（0–2）、humanIds 在后（3–5），本片把闪司马懿放在 3 号位。
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-simayi-shan.ts
  */
-import { BasicCardName, CardSuit, EquipmentCardName, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { clearEquipSlot, dealDamage, flipGeneral, handleRespond } from '../../src/engine/game-actions'
@@ -42,10 +42,18 @@ console.log('[鹰视：翻面时观牌堆底并按死亡数蓄谋]')
     // 无人死亡 → 蓄谋 0 张
     flipGeneral(s, sm, '鹰视测试')
     check('鹰视：未有人死亡时蓄谋 0 张', (sm.xumouCards ?? []).length === 0, sm.xumouCards?.length)
-    check('鹰视：区域内一张牌被放回牌堆顶', s.deck[s.deck.length - 1]?.id === area.id,
-        s.deck.map((c) => c.id))
-    check('鹰视：无人死亡时三张观牌全部回牌堆底', ['d3', 'd4', 'd5'].every((id) => s.deck.some((c) => c.id === id)),
-        s.deck.map((c) => c.id))
+    const arrangeAsk = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_GUANXING_ARRANGE)
+    const arrangeCtx = arrangeAsk ? pendingCtx(arrangeAsk) as any : undefined
+    check('鹰视：弹出手动排序窗口（置顶/置底），候选=观到的三张 + 区域内一张',
+        arrangeAsk?.targetGeneralIndex === 3
+        && arrangeCtx?.mode === 'yingshi'
+        && JSON.stringify((arrangeCtx?.guanxingCards ?? []).map((c: any) => c.id).sort())
+            === JSON.stringify(['d3', 'd4', 'd5', 'sm-area']),
+        arrangeCtx?.guanxingCards?.map((c: any) => c.id))
+    handleRespond(s, sm.playerId, { action: 'guanxing', topCardIds: ['sm-area'], bottomCardIds: ['d3', 'd4', 'd5'] } as any)
+    check('鹰视：玩家排定的牌置于牌堆顶', s.deck[0]?.id === 'sm-area', s.deck.map((c) => c.id))
+    check('鹰视：玩家排定的牌置于牌堆底', ['d3', 'd4', 'd5'].every((id) => s.deck.some((c) => c.id === id))
+        && s.deck[s.deck.length - 1]?.id === 'd5', s.deck.map((c) => c.id))
 
     // 一人死亡 → 蓄谋 1 张
     const s2 = build(['simayi_shan', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 6202)
@@ -59,6 +67,33 @@ console.log('[鹰视：翻面时观牌堆底并按死亡数蓄谋]')
     ]
     flipGeneral(s2, sm2, '鹰视测试')
     check('鹰视：死亡 1 人时蓄谋 1 张', (sm2.xumouCards ?? []).length === 1, sm2.xumouCards?.length)
+    const ask2 = s2.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_GUANXING_ARRANGE)
+    const ids2 = ((pendingCtx(ask2!) as any)?.guanxingCards ?? []).map((c: any) => c.id)
+    check('鹰视：蓄谋后其余牌进入排序窗口（可选置顶/置底）', !!ask2 && ids2.length === 2, ids2)
+    handleRespond(s2, sm2.playerId, { action: 'guanxing', topCardIds: [], bottomCardIds: ids2 } as any)
+    check('鹰视：全部置底时牌堆顶不变、排定的牌落在牌堆底',
+        s2.deck[0]?.id === 'e1' && ids2.includes(s2.deck[s2.deck.length - 1]?.id),
+        s2.deck.map((c) => c.id))
+
+    // 手牌、装备区均空时，“区域内的一张牌”仍应包含判定区
+    const s3 = build(['simayi_shan', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 6207)
+    const sm3 = s3.generals[3]
+    sm3.hand = []
+    sm3.equip = {} as any
+    sm3.judgeZone = [card('sm-judge', TrickCardName.OVERINDULGENCE, CardSuit.HEART, 6, CardCategory.TRICK)]
+    s3.deck = [
+        card('g1', BasicCardName.ATTACK, CardSuit.SPADE, 1),
+        card('g2', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('g3', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+    ]
+    flipGeneral(s3, sm3, '鹰视测试')
+    const ask3 = s3.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_GUANXING_ARRANGE)
+    const ids3 = ((pendingCtx(ask3!) as any)?.guanxingCards ?? []).map((c: any) => c.id)
+    check('鹰视：判定区牌属于“区域内”，进入排序窗口',
+        sm3.judgeZone.length === 0 && ids3.includes('sm-judge'), ids3)
+    handleRespond(s3, sm3.playerId, { action: 'guanxing', topCardIds: ['sm-judge'], bottomCardIds: ['g1', 'g2', 'g3'] } as any)
+    check('鹰视：判定区牌被排到牌堆顶',
+        s3.deck[0]?.id === 'sm-judge', s3.deck.map((c) => c.id))
 }
 
 console.log('[蜕骨：回合开始翻面摸牌并收回装备]')
@@ -70,6 +105,9 @@ console.log('[蜕骨：回合开始翻面摸牌并收回装备]')
         card('f1', BasicCardName.ATTACK, CardSuit.SPADE, 1),
         card('f2', BasicCardName.DODGE, CardSuit.HEART, 2),
         card('f3', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+        card('f4', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+        card('f5', BasicCardName.DODGE, CardSuit.HEART, 5),
+        card('f6', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
     ]
     const foe = s.generals[0]
     foe.equip.weapon = card('fw', BasicCardName.ATTACK, CardSuit.SPADE, 7, EquipmentCardName.QINGGANG_SWORD)
@@ -83,8 +121,15 @@ console.log('[蜕骨：回合开始翻面摸牌并收回装备]')
 
     handleRespond(s, sm.playerId, { action: 'confirm' } as any)
     check('蜕骨：翻面', sm.flipped === true, sm.flipped)
-    check('蜕骨：按存活势力数摸牌', sm.hand.length >= 3 - 1 + 0 || sm.hand.length >= 3, sm.hand.length)
-    check('蜕骨：本回合手牌上限加成与势力数一致', (sm.handLimitDelta ?? 0) >= 1, sm.handLimitDelta)
+    // 翻面触发鹰视：先按要求回答人工排序窗口（全部置底）
+    const tgArrange = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_GUANXING_ARRANGE)
+    if (tgArrange) {
+        const tgIds = ((pendingCtx(tgArrange) as any)?.guanxingCards ?? []).map((c: any) => c.id)
+        handleRespond(s, sm.playerId, { action: 'guanxing', topCardIds: [], bottomCardIds: tgIds } as any)
+    }
+    check('蜕骨：按存活势力数摸牌', sm.hand.length >= 1, sm.hand.length)
+    check('蜕骨：本回合手牌上限加成与摸牌数一致',
+        (sm.handLimitDelta ?? 0) === sm.hand.length, { delta: sm.handLimitDelta, hand: sm.hand.length })
 
     const targetPend = s.pendingResponseQueue[0]
     check('蜕骨：随后询问收回装备的目标', !!targetPend, s.pendingResponseQueue.length)

@@ -3,7 +3,7 @@ schema: 3
 id: huanggai_jie
 name: 界黄盖
 status: auto-draft
-sourceHash: a6b9c8f9ad644dcb76859dec5a1f19958e907a4210e1c2595df981b78e882a6d
+sourceHash: 62c18a1580813e3017941947b6955d41f7343ab1e550bed02cc0f0da9a5146c0
 ---
 
 # 界黄盖（huanggai_jie）
@@ -16,22 +16,14 @@ sourceHash: a6b9c8f9ad644dcb76859dec5a1f19958e907a4210e1c2595df981b78e882a6d
 - 审校优先级：9（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a6b9c8f9ad64`
-- 同族其他技能组（技能组不同，不合并）：[黄盖（huanggai）](../generals/huanggai.md)
+- 本文件源哈希：`62c18a158081`
+- 同族其他技能组（技能组不同，不合并）：[黄盖（huanggai）](../generals/huanggai.md)、[谋黄盖（huanggai_mou）](../generals/huanggai_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界黄盖（huanggai_jie） | 4 / male / wu | `brawl` | 菜刀 / 多刀 | 苦肉、诈降 | auto-draft |
-
-### 界黄盖（huanggai_jie）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：界（基武将：黄盖（huanggai））
 - 技能：苦肉（`huanggai_jie_kurou`）、诈降（`huanggai_zhaxiang`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -45,7 +37,7 @@ sourceHash: a6b9c8f9ad644dcb76859dec5a1f19958e907a4210e1c2595df981b78e882a6d
 
 - 界黄盖（huanggai_jie） · `huanggai_jie_kurou`（被动技（passive）；on_hp_changed）
   - 权威描述：①出牌阶段开始时，你可以交给一名其他角色一张牌，然后你失去1点体力（若你以此法交出的牌为【桃】或者【酒】，则你改为失去2点体力）；②当你失去1点体力后，你获得2点“护甲”（护甲值上限为5）
-  - 引用：实现 16 处（`src/engine/game-actions/huanggai-skills.ts`×4、`src/engine/general-meta.ts`×4、`src/engine/game-actions/options.ts`×2 等 8 个文件）；AI 6 处（`src/engine/ai-keep.ts`×2、`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2）；检查 19 处（`checks/engine/_checks-engine-rules.ts`×6、`checks/engine/_checks-skills-1.ts`×4、`checks/engine/_variant-text-data.ts`×2 等 7 个文件）；登记：否
+  - 引用：实现 16 处（`src/engine/game-actions/huanggai-skills.ts`×4、`src/engine/general-meta.ts`×4、`src/engine/game-actions/options.ts`×2 等 8 个文件）；AI 7 处（`src/engine/ai-keep.ts`×2、`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2 等 4 个文件）；检查 23 处（`checks/engine/_checks-engine-rules.ts`×6、`checks/engine/_checks-ai.ts`×4、`checks/engine/_checks-skills-1.ts`×4 等 8 个文件）；登记：否
 - 文本一致性：一致
 
 ### 诈降（huanggai_zhaxiang）

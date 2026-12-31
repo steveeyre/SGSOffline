@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "900e0862733ca92e2032d686f0945aafdc4ccc1bfa89de1b602001479e9b8e12",
+  "sourceHash": "81c419c8b29c27b22431f509ad84ea1bd17dc1c0cedd80c675f0d60c47bf1f9b",
   "group": {
     "id": "yanghu",
     "name": "羊祜",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "41825b3d1c859f0b0c2f575e4b980ce0f64a768b10f985eb4393efaf5b6e95cb",
+      "sourceHash": "80e12c9ae2dea86bf759af7e8f5431e3163bbff68989037616ffa7c448526978",
       "general": {
         "id": "yanghu",
         "name": "羊祜",
@@ -88,9 +88,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 7,
             "checkRefs": 6,
             "registered": true,
@@ -98,6 +98,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -306,7 +310,7 @@
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
         "技能「怀远」没有检查引用：确认是否补一条最小断言或探针场景。",
         "技能「德彰」没有检查引用：确认是否补一条最小断言或探针场景。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -391,9 +395,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 7,
             "checkRefs": 6,
             "registered": true,
@@ -401,6 +405,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -578,62 +586,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "武将排位全析——羊祜:稳到极致的老牌运营典范（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=1352263&mobile=no&mod=viewthread&tid=1413728",
-      "rules": [
-        "怀远补牌分配：初始手牌称为“绥”；失去一张绥后为一名角色选择一项：手牌上限+1、攻击范围+1、摸一张牌；可包括自己在内，同一名角色可重复选项。摸牌项优先补给缺牌队友，上限与范围加成按团队站位分配，阵亡时可把已累加的上限和范围加值转给一名其他角色。",
-        "崇信发动时机：出牌阶段限一次，令一名有手牌的其他角色与你各重铸一张牌；回合内先出牌再重铸，目标必须有手牌，重铸出的牌用于过牌找关键装备与防御牌。",
-        "绥牌离开手牌区即结算，一次性失去多张绥每张单独结算；除通过使用外，被获得、弃置也计入失去绥。"
-      ],
-      "covers": [
-        "补牌分配·怀远",
-        "发动时机·崇信"
-      ]
-    },
-    {
-      "title": "三国杀:羊祜 武将词条（怀远/崇信/德彰）（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E7%BE%8A%E7%A5%9C",
-      "rules": [
-        "德彰为觉醒技：准备阶段若你没有绥，减1点体力上限并获得卫戍；尽快把初始手牌用出去或交出去以完成觉醒，觉醒前不要刻意留着绥牌拖延节奏。"
-      ],
-      "covers": [
-        "补牌分配·怀远"
-      ]
-    },
-    {
-      "title": "三国杀羊祜 - 武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/497",
-      "rules": [
-        "羊祜定位运营辅助：用初始手牌提供多功能收益，清空初始手牌后觉醒；崇信每回合只重铸一次，重铸后配合卫戍的过牌与弃牌共振控场。"
-      ],
-      "covers": [
-        "发动时机·崇信"
-      ]
-    }
-  ],
-  "guideRules": [
-    "怀远补牌分配：初始手牌称为“绥”；失去一张绥后为一名角色选择一项：手牌上限+1、攻击范围+1、摸一张牌；可包括自己在内，同一名角色可重复选项。摸牌项优先补给缺牌队友，上限与范围加成按团队站位分配，阵亡时可把已累加的上限和范围加值转给一名其他角色。",
-    "崇信发动时机：出牌阶段限一次，令一名有手牌的其他角色与你各重铸一张牌；回合内先出牌再重铸，目标必须有手牌，重铸出的牌用于过牌找关键装备与防御牌。",
-    "绥牌离开手牌区即结算，一次性失去多张绥每张单独结算；除通过使用外，被获得、弃置也计入失去绥。",
-    "德彰为觉醒技：准备阶段若你没有绥，减1点体力上限并获得卫戍；尽快把初始手牌用出去或交出去以完成觉醒，觉醒前不要刻意留着绥牌拖延节奏。",
-    "羊祜定位运营辅助：用初始手牌提供多功能收益，清空初始手牌后觉醒；崇信每回合只重铸一次，重铸后配合卫戍的过牌与弃牌共振控场。"
-  ],
-  "guideSources": [
-    {
-      "title": "武将排位全析——羊祜:稳到极致的老牌运营典范（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=1352263&mobile=no&mod=viewthread&tid=1413728"
-    },
-    {
-      "title": "三国杀:羊祜 武将词条（怀远/崇信/德彰）（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E7%BE%8A%E7%A5%9C"
-    },
-    {
-      "title": "三国杀羊祜 - 武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/497"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -667,42 +619,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "武将排位全析——羊祜:稳到极致的老牌运营典范（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?authorid=1352263&mobile=no&mod=viewthread&tid=1413728",
-        "rules": [
-          "怀远补牌分配：初始手牌称为“绥”；失去一张绥后为一名角色选择一项：手牌上限+1、攻击范围+1、摸一张牌；可包括自己在内，同一名角色可重复选项。摸牌项优先补给缺牌队友，上限与范围加成按团队站位分配，阵亡时可把已累加的上限和范围加值转给一名其他角色。",
-          "崇信发动时机：出牌阶段限一次，令一名有手牌的其他角色与你各重铸一张牌；回合内先出牌再重铸，目标必须有手牌，重铸出的牌用于过牌找关键装备与防御牌。",
-          "绥牌离开手牌区即结算，一次性失去多张绥每张单独结算；除通过使用外，被获得、弃置也计入失去绥。"
-        ],
-        "covers": [
-          "补牌分配·怀远",
-          "发动时机·崇信"
-        ]
-      },
-      {
-        "title": "三国杀:羊祜 武将词条（怀远/崇信/德彰）（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E7%BE%8A%E7%A5%9C",
-        "rules": [
-          "德彰为觉醒技：准备阶段若你没有绥，减1点体力上限并获得卫戍；尽快把初始手牌用出去或交出去以完成觉醒，觉醒前不要刻意留着绥牌拖延节奏。"
-        ],
-        "covers": [
-          "补牌分配·怀远"
-        ]
-      },
-      {
-        "title": "三国杀羊祜 - 武将技能介绍（站点：三国杀OL官网）",
-        "source": "https://www.sanguosha.com/hero/497",
-        "rules": [
-          "羊祜定位运营辅助：用初始手牌提供多功能收益，清空初始手牌后觉醒；崇信每回合只重铸一次，重铸后配合卫戍的过牌与弃牌共振控场。"
-        ],
-        "covers": [
-          "发动时机·崇信"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

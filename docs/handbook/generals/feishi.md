@@ -3,7 +3,7 @@ schema: 3
 id: feishi
 name: 费诗
 status: auto-draft
-sourceHash: 4a10a2b16337858c9417f25c88850d8c9088410287b8d37ffdf537bad38dbdd6
+sourceHash: f6d959287196717da8664407482e49ff698250d469bd45f84328ccee49d84c6f
 ---
 
 # 费诗（feishi）
@@ -16,21 +16,13 @@ sourceHash: 4a10a2b16337858c9417f25c88850d8c9088410287b8d37ffdf537bad38dbdd6
 - 审校优先级：8
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`4a10a2b16337`
+- 本文件源哈希：`f6d959287196`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 费诗（feishi） | 3 / male / shu | `brawl` | 辅助 / 特殊辅助 | 攒和、按祚 | auto-draft |
-
-### 费诗（feishi）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：攒和（`feishi_zanhe`）、按祚（`feishi_anzuo`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,8 @@ schema: 3
 id: huangquan_mou
 name: 谋黄权
 status: auto-draft
-sourceHash: 1defc5456b64f5c2dc5a7ada3e1da7b88de32f7599d46622df5113a8b269abe3
+sourceHash: 763e53bd32feb61e95222288716221bd435625922ee2867a0cbe409570f3d6d8
+guideCovers: ["给牌目标·巧对","使用时机·巧对","给牌目标·推诚"]
 ---
 
 # 谋黄权（huangquan_mou）
@@ -14,28 +15,16 @@ sourceHash: 1defc5456b64f5c2dc5a7ada3e1da7b88de32f7599d46622df5113a8b269abe3
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：9（变体（谋））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：9 条操作逻辑
-- 本文件源哈希：`1defc5456b64`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：8 条操作逻辑
+- 本文件源哈希：`763e53bd32fe`
 - 同族其他技能组（技能组不同，不合并）：[黄权（huangquan）](../generals/huangquan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 谋黄权（huangquan_mou） | 3 / male / shu | `brawl` | 辅助 / 条件补牌 | 巧对、推诚 | auto-draft |
-
-### 谋黄权（huangquan_mou）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：谋（基武将：黄权（huangquan））
 - 技能：巧对（`huangquan_mou_qiaodui`）、推诚（`huangquan_mou_tuicheng`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huangquan_mou.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,12 +39,12 @@ sourceHash: 1defc5456b64f5c2dc5a7ada3e1da7b88de32f7599d46622df5113a8b269abe3
 
 - 谋黄权（huangquan_mou） · `huangquan_mou_tuicheng`（锁定技（locked）；弃牌阶段（on_discard））
   - 权威描述：锁定技，当你交给其他角色牌后，该角色选择一项：1.交给你等量张牌（不能为你本回合交给其的牌）；2.令你摸等量张牌。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/wutugu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-wutugu.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wutugu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-locked-ai.ts`×2、`checks/engine/_checks-wutugu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -73,7 +62,6 @@ sourceHash: 1defc5456b64f5c2dc5a7ada3e1da7b88de32f7599d46622df5113a8b269abe3
 
 ### 推诚
 
-- 锁定技，交给其他角色牌后，该角色选择一项：交给你等量张牌（不能为你本回合交给其的牌），或令你摸等量张牌。（来源：[1]）
 - **给牌目标**：交牌后必有等量回流（还牌或摸牌），牌差不亏；优先交给手牌结构不同、还得出异牌的队友；本回合交出去的牌不能被还回，留意回流牌种。（来源：[1]）
 - 推诚还牌不能选择你本回合交过去的牌，交牌前先想好回流牌可能是什么，避免关键牌被原样还回。（来源：[2]）
 - 推诚为锁定技，交牌即触发回流；给队友牌时等量回流兜底，不会出现纯亏牌的单方向输送。（来源：[3]）

@@ -28,7 +28,8 @@ import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect, type TrickEffectExtra } from '../negate'
 import { applyCardNullifiedHooks, applyCardTargetedHooks, applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, taoqianYixiangBlocksCard, markWineUsed, huanggaiZhaxiangFreeCard } from './base'
+import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, markWineUsed, huanggaiZhaxiangFreeCard } from './base'
 import { fenshiExtraAllowed } from './fenshi-predicates'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { slashUseConversionFor } from './legal-gates'
@@ -323,13 +324,15 @@ export function maybeQianxun(state: GameState, target: GeneralInstance): void {
 }
 
 
-/** 谦雅（孙乾）：成为【杀】或锦囊牌目标后，可将任意张牌交给一名其他角色
- *  界版（sunqian_jie_qianya）文本只对锦囊，成为【杀】目标时不触发，故由 fromSlash 关掉。 */
+/** 谦雅（孙乾）：成为锦囊牌目标后，可将任意张手牌交给一名其他角色
+ *  界版（sunqian_jie_qianya）成为【杀】或锦囊牌目标后均可发动，且可交手牌或装备区的若干张牌。 */
 export function maybeQianya(state: GameState, target: GeneralInstance, fromSlash = false): void {
-    if (fromSlash && target.generalId === 'sunqian_jie') return
+    const isJie = hasSkill(target, 'sunqian_jie_qianya')
+    if (fromSlash && !isJie) return
     if (!hasSkill(target, 'sunqian_qianya')) return
-    const isJie = target.generalId === 'sunqian_jie'
-    if (target.hand.length === 0 && (isJie || !Object.values(target.equip).some(Boolean))) return
+    if (isJie) {
+        if (target.hand.length === 0 && !Object.values(target.equip).some(Boolean)) return
+    } else if (target.hand.length === 0) return
     const candidates = state.generals
         .map((g, idx) => ({ g, idx }))
         .filter(({ g }) => g.alive && g !== target)
@@ -342,9 +345,9 @@ export function maybeQianya(state: GameState, target: GeneralInstance, fromSlash
         context: {
             skillId: 'sunqian_qianya',
             skillName: '谦雅',
-            description: isJie ? '将若干张手牌交给一名其他角色' : '将若干张牌交给一名其他角色',
+            description: isJie ? '将若干张牌交给一名其他角色' : '将任意张手牌交给一名其他角色',
             candidateIndices: candidates,
-            allowEquip: !isJie,
+            allowEquip: isJie,
         },
     })
     addLog(state, `【${getGeneralName(target)}】可发动【谦雅】`)
@@ -1540,7 +1543,7 @@ export function slashMaxTargets(state: GameState, general: GeneralInstance, card
         : isLastCard)
     let maxTargets = fangtianExtra ? 3 : 1
     // 节应（韩馥）：目标下回合使用【杀】可多指定一个目标
-    if (general.hanfuJieyingActiveTurn === state.turnSerial) maxTargets += 1
+    if (general.hanfuJieyingActiveTurn !== undefined && general.hanfuJieyingActiveTurn === state.turnSerial) maxTargets += 1
     // 目标数覆盖（无谋：锦囊当【杀】用，目标数等于原锦囊的目标数）
     if (card.slashMaxTargetsOverride !== undefined) {
         maxTargets = Math.max(maxTargets, card.slashMaxTargetsOverride)
@@ -1737,7 +1740,7 @@ export function handleSlashUse(
         && !mouPaoxiaoNoRange && !chizhangNoRange
         && !limuFree && !huxiaoNoRange && !wushengDiamondFree && !weifuNoRange
         && !hasSkill(general, 'guanyu_jie_wusheng') && !card.noRange
-        && general.hanfuJieyingActiveTurn !== state.turnSerial
+        && (general.hanfuJieyingActiveTurn === undefined || general.hanfuJieyingActiveTurn !== state.turnSerial)
         && !zhuangshiNoRangeActive(general)) {
         // 短兵：额外指定的距离1目标不受攻击范围限制
         const duanbingExtra = (hasDuanbing && targets.length > 1) ? targets[targets.length - 1] : undefined
@@ -1936,7 +1939,7 @@ export function handleSlashUse(
             addLog(state, `【${getGeneralName(target)}】可发动【天命】`)
         }
 
-        // 谦雅（孙乾）：成为【杀】的目标后，可将任意张牌交给一名其他角色（界版只对锦囊，内部会跳过）
+        // 谦雅（孙乾）：成为【杀】的目标后，界孙乾可将若干张牌交给一名其他角色（基础版只对锦囊触发，内部会跳过）
         maybeQianya(state, target, true)
 
         // 伏骑（麹义）：锁定技，与你距离为1的其他角色不能响应此牌
@@ -1980,12 +1983,14 @@ export function handleSlashUse(
         // 藤甲：普通【杀】对其无效——不该要求出【闪】，也不触发命中类武器（寒冰剑等）。
         // 火杀/雷杀照常结算；青釭剑、忠义、陷阵无视防具时照常。
         const vineOpts = slashDamageOpts(general, card, state.weaponEnhance === true)
-        if (target.equip.armor?.name === EquipmentCardName.VINE
+        const cpArmor = effectiveArmorOf(state, target)
+        if (cpArmor?.card.name === EquipmentCardName.VINE
             && vineOpts.nature === 'normal'
             && !vineOpts.ignoresArmor
             && !armorDisabledByWuqian(state, target)
             && !xianzhenIgnoresArmor(state, general, target)) {
             addLog(state, `【${getGeneralName(target)}】的【藤甲】使普通【杀】无效`)
+            noteTongshangArmorEffect(state, target, cpArmor.shared)
             noteArmorNullify(state, targetIdx, EquipmentCardName.VINE)
             applyCardNullifiedHooks(state, card.id, targetIdx)
             noteSlashTargetResolved(state, card)
@@ -1993,13 +1998,14 @@ export function handleSlashUse(
         }
 
         // 仁王盾：黑色杀无效。无色虚拟【杀】（驳龙、矫诏等）不属于黑色，自然穿过
-        if (target.equip.armor?.name === EquipmentCardName.NIOH_SHIELD
+        if (cpArmor?.card.name === EquipmentCardName.NIOH_SHIELD
             && !armorDisabledByWuqian(state, target)
             && !xianzhenIgnoresArmor(state, general, target)) {
             // 青釭剑无视防具
             if (general.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD) {
                 if (attackSuit === CardSuit.SPADE || attackSuit === CardSuit.CLUB) {
                     addLog(state, `【${getGeneralName(target)}】的仁王盾抵消了黑色【杀】`)
+                    noteTongshangArmorEffect(state, target, cpArmor.shared)
                     noteArmorNullify(state, targetIdx, EquipmentCardName.NIOH_SHIELD)
                     applyCardNullifiedHooks(state, card.id, targetIdx)
                     noteSlashTargetResolved(state, card)

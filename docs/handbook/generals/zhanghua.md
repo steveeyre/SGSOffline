@@ -3,7 +3,8 @@ schema: 3
 id: zhanghua
 name: 张华
 status: auto-draft
-sourceHash: af74ade8c3d12f4d0059ea921f861f68545dbf9e6736d0476de01512afa2476e
+sourceHash: 9e18a8a3cdda4631b789943667fb8340fbec306a03b127cdd049a0239703fc21
+guideCovers: ["发动时机·剑合","卖血安全线·穿屋"]
 ---
 
 # 张华（zhanghua）
@@ -13,28 +14,16 @@ sourceHash: af74ade8c3d12f4d0059ea921f861f68545dbf9e6736d0476de01512afa2476e
 - 技能组：张华（zhanghua）
 - 定位：直伤 / 技能直伤
 - 合并形态数：1
-- 审校优先级：13（无检查引用：弼昏）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：7 条操作逻辑
-- 本文件源哈希：`af74ade8c3d1`
+- 审校优先级：10
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：4 条操作逻辑
+- 本文件源哈希：`9e18a8a3cdda`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 张华（zhanghua） | 3 / male / wei | `brawl` | 直伤 / 技能直伤 | 弼昏、剑合、穿屋 | auto-draft |
-
-### 张华（zhanghua）
-
-- 定位：直伤 / 技能直伤
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：弼昏（`zhanghua_bihun`）、剑合（`zhanghua_jianhe`）、穿屋（`zhanghua_chuanwu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhanghua.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,14 +31,14 @@ sourceHash: af74ade8c3d12f4d0059ea921f861f68545dbf9e6736d0476de01512afa2476e
 
 - 张华（zhanghua） · `zhanghua_bihun`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你使用牌指定其他角色为目标时，若你的手牌数大于手牌上限，你取消之，然后若其为此牌的唯一目标，其获得之。
-  - 引用：实现 1 处（`src/engine/game-actions/card-use.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/card-use.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defense-11.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 剑合（zhanghua_jianhe）
 
 - 张华（zhanghua） · `zhanghua_jianhe`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段每名角色限一次，你可以重铸至少两张同名牌或装备牌，令一名角色选择一项：1.重铸等量张此类别的牌；2.受到你造成的1点雷电伤害。
-  - 引用：实现 3 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 3 处（`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_legal-check.ts`×1、`checks/repo/_selectors-check.ts`×1）；登记：是
+  - 引用：实现 3 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_legal-check.ts`×1、`checks/repo/_selectors-check.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 穿屋（zhanghua_chuanwu）
@@ -61,7 +50,7 @@ sourceHash: af74ade8c3d12f4d0059ea921f861f68545dbf9e6736d0476de01512afa2476e
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 3 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -70,7 +59,7 @@ sourceHash: af74ade8c3d12f4d0059ea921f861f68545dbf9e6736d0476de01512afa2476e
 
 ### 弼昏
 
-- 锁定技，当你使用牌指定其他角色为目标时，若你的手牌数大于手牌上限，你取消之；若其为此牌唯一目标，其获得此牌。（来源：[1]）
+- 弼昏多数情况下是负面：手牌大于手牌上限时指定目标会取消并变送牌；3血4牌出牌不触发，结算节点在指定目标时；手牌过多时须先造成或受到伤害、失去弼昏后再正常用牌。（来源：[1]）
 - 张华通过不断重铸牌造成雷电伤害；手牌多时不能正常用牌，出牌前先把手牌压到不超过上限，避免弼昏把关键牌送给唯一目标。（来源：[2]）
 
 ### 剑合
@@ -79,12 +68,7 @@ sourceHash: af74ade8c3d12f4d0059ea921f861f68545dbf9e6736d0476de01512afa2476e
 
 ### 穿屋
 
-- 锁定技，当你造成或受到伤害后，你失去武将牌上前X个技能直到回合结束（X为你的攻击范围），并摸本次失去技能数张牌。（来源：[1]）
 - **卖血安全线**：造成或受到伤害后会临时失去前X个技能（X为攻击范围），再摸等量牌；3血将，先算清失去技能期间弼昏等锁定技是否仍在生效，别在技能被封时强用牌送牌。（来源：[1]）
-
-### 弼昏多数情况下是负面
-
-- 手牌大于手牌上限时指定目标会取消并变送牌；3血4牌出牌不触发，结算节点在指定目标时；手牌过多时须先造成或受到伤害、失去弼昏后再正常用牌。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

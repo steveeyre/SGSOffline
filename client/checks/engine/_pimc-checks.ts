@@ -2,7 +2,10 @@ import {
     BasicCardName, CardCategory, CardSuit, TrickCardName,
 } from 'sgsoffline-shared'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
-import { DECISION_NODE_CAP, macroBudget, macroOf, macroScore, macroSearchPlan, pickMacroReps } from '../../src/engine/ai-pimc'
+import {
+    DECISION_NODE_CAP, macroBlendScores, macroBudget,
+    macroEvidenceScores, macroOf, macroPairedScores, macroScore, macroSearchPlan, pickMacroReps,
+} from '../../src/engine/ai-pimc'
 import { aiAct, takePlayTrace } from '../../src/engine/local-ai'
 import { loadPatchBank } from '../../src/engine/ai-variant'
 import { buildBench as build, card, check, finishChecks } from '../harness'
@@ -97,6 +100,63 @@ console.log('[阶段 B：宏动作与预算]')
         && macroScore(50, -500) === 30
         && macroScore(50, null) === 50,
         [macroScore(50, 500), macroScore(50, -500), macroScore(50, null)])
+}
+
+console.log('[macro_evidence：统计显著 + 先验量纲的证据合成]')
+{
+    // 噪声级中位差：中位只差 3 叶分、标准误 8 → 不显著 → 一分不加，仍按先验排序
+    const noisy = macroEvidenceScores([70, 60], [10, 13], [8, 8])
+    check('macro_evidence：中位差落在标准误内（噪声）时退回先验',
+        noisy[0] === 70 && noisy[1] === 60, noisy)
+    // 对照：旧 macroBlendScores 同输入会把次选直接抬满 60 分、整条翻掉先验（考题27 的情形）
+    const legacy = macroBlendScores([70, 60], [10, 13])
+    check('macro_blend 旧口径会把噪声级中位差拉满 60 分（证明为何要替换）',
+        legacy[1] === 120 && legacy[0] === 70, legacy)
+    // 统计显著但只有 7.87 规则分的证据：哪怕 SE 极小、优势显著，也不足以越过先验差 13 + 门槛 8
+    const smallGain = macroEvidenceScores([115, 102], [0, 78.73], [0.001, 0.001])
+    check('macro_evidence：显著但量纲不足时不翻先验（7.87 分 < 13 + 8）',
+        smallGain[0] === 115 && Math.abs(smallGain[1] - 109.873) < 1e-6
+        && smallGain[0] - smallGain[1] > 5, smallGain)
+    // 统计显著且叶分差足够大：1000 叶分 = 100 规则分，封顶 MACRO_BLEND_W=60 → 可以翻过 50 分先验差
+    const strong = macroEvidenceScores([120, 70], [0, 1000], [1, 1])
+    check('macro_evidence：显著且证据够大时按规则分叠加并封顶 60 分',
+        strong[0] === 120 && strong[1] === 130, strong)
+    // 标准误不可用（样本不足 4 → Infinity）：视为无法判断，不加分
+    const unavailable = macroEvidenceScores([70, 60], [10, 13], [Infinity, Infinity])
+    check('macro_evidence：标准误不可用时不加分', unavailable[0] === 70 && unavailable[1] === 60, unavailable)
+}
+
+console.log('[macro_paired：同一采样世界的配对差抵消世界方差]')
+{
+    const W = 10000
+    // 每个世界两侧都剧烈波动（±10000），但备选恒比基准好 20 叶分：
+    // 边际中位数标准误巨大（旧口径不判），配对差方差为 0 → mean 20 > 0 → +2 规则分
+    const ref = [W, -W, W, -W, W, -W, W, -W, W, -W]
+    const alt = ref.map((v) => v + 20)
+    const paired = macroPairedScores([70, 60], [ref, alt])
+    check('macro_paired：世界方差被配对差抵消（同向恒定优势判显著）',
+        paired[0] === 70 && Math.abs(paired[1] - 62) < 1e-9, paired)
+    const marginal = macroEvidenceScores([70, 60], [0, 20], [3962, 3962])
+    check('macro_paired 对照：同一批数据的独立标准误把优势埋掉（旧口径不加分）',
+        marginal[0] === 70 && marginal[1] === 60, marginal)
+    // 配对差正负相抵（均值 0）→ 噪声不改分
+    const noisyAlt = ref.map((v, i) => v + (i % 2 === 0 ? 10 : -10))
+    check('macro_paired：配对差正负相抵时不加分',
+        macroPairedScores([70, 60], [ref, noisyAlt])[1] === 60)
+    // 共同世界不足 8 → 不判
+    check('macro_paired：配对世界不足 8 时不判',
+        macroPairedScores([70, 60], [ref.slice(0, 7), alt.slice(0, 7)])[1] === 60)
+    // 所有世界完全相同 → 没有变数，不判
+    check('macro_paired：没有变数世界时不判',
+        macroPairedScores([70, 60], [ref, ref])[1] === 60)
+    // 备选配对更好但幅度很大（+1000 叶分）→ 按 10:1 折算并封顶 60 分
+    const bigAlt = ref.map((v) => v + 1000)
+    check('macro_paired：显著优势折算规则分并封顶 60',
+        macroPairedScores([120, 70], [ref, bigAlt])[1] === 130)
+    // 备选更差 → 不给基准加反向分，也不压低先验
+    const worseAlt = ref.map((v) => v - 20)
+    check('macro_paired：备选更差时不改先验',
+        macroPairedScores([70, 60], [ref, worseAlt])[1] === 60)
 }
 
 console.log('[阶段 B：同一状态与种子可复现]')

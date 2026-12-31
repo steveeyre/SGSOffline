@@ -3,7 +3,7 @@ schema: 3
 id: simayi_sp
 name: SP司马懿
 status: auto-draft
-sourceHash: 536392b99232ef4b3ba7647d285f29d0d421feff274f2beb3acf04165b1f9231
+sourceHash: a9df592789bf8280113b068340c0b1f8172525ebd6a4aa7a99352e8883930f0f
 ---
 
 # SP司马懿（simayi_sp）
@@ -16,22 +16,14 @@ sourceHash: 536392b99232ef4b3ba7647d285f29d0d421feff274f2beb3acf04165b1f9231
 - 审校优先级：11（变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`536392b99232`
+- 本文件源哈希：`a9df592789bf`
 - 同族其他技能组（技能组不同，不合并）：[司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)、[神司马懿（simayi_shen）](../generals/simayi_shen.md)、[闪司马懿（simayi_shan）](../generals/simayi_shan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP司马懿（simayi_sp） | 4 / male / wei | `brawl` | 控制 / 影响手牌 | 伏枭、蓄逆 | auto-draft |
-
-### SP司马懿（simayi_sp）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：SP（基武将：司马懿（simayi））
 - 技能：伏枭（`simayi_sp_fuxiao`）、蓄逆（`simayi_sp_xuying`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -43,14 +35,14 @@ sourceHash: 536392b99232ef4b3ba7647d285f29d0d421feff274f2beb3acf04165b1f9231
 
 - SP司马懿（simayi_sp） · `simayi_sp_fuxiao`（被动技（passive）；on_used_as_target）
   - 权威描述：其他角色使用牌指定你为目标时，若你武将牌正面朝上，你可以翻面并令此牌无效。一个回合结束时，若你武将牌背面朝上，你回复一点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/simayi-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/simayi-sp-skills.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-reference-96.ts`×1、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 蓄逆（simayi_sp_xuying）
 
 - SP司马懿（simayi_sp） · `simayi_sp_xuying`（被动技（passive）；on_hp_changed）
   - 权威描述：你回复体力时，可以改为蓄谋牌堆顶的两张牌；你翻至正面时，可以获得任意张蓄谋牌并令一名角色执行一个额外的判定阶段。此阶段内，你视为拥有“鬼才”。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/simayi-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/simayi-sp-skills.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-reference-96.ts`×1、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

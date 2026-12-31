@@ -3,7 +3,7 @@ schema: 3
 id: donghe
 name: 董和
 status: auto-draft
-sourceHash: ba1d75448e8b637241cb71d4e3254091788122b4cbc5d0390c21cde05bd2058f
+sourceHash: 04d6ef2467fb950194b8cda2486769795d1d7fbc4b352aa6a8858def6188ef3c
 ---
 
 # 董和（donghe）
@@ -16,21 +16,13 @@ sourceHash: ba1d75448e8b637241cb71d4e3254091788122b4cbc5d0390c21cde05bd2058f
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`ba1d75448e8b`
+- 本文件源哈希：`04d6ef2467fb`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 董和（donghe） | 4 / male / shu | `brawl` | 辅助 / 条件补牌 | 抑盈、抚恤 | auto-draft |
-
-### 董和（donghe）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：抑盈（`donghe_yiying`）、抚恤（`donghe_fuxu`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

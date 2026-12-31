@@ -3,7 +3,7 @@ schema: 3
 id: wangling
 name: 王凌
 status: auto-draft
-sourceHash: 7a7b2bdfaae0ff3370b4d5aee0be8f1edc0673c9da58585b74fd925fcca86e79
+sourceHash: 28dd2a4bba657af8584941df3e90b67e3e813d8de12da37a5ace71fa3b6d9e8e
 ---
 
 # 王凌（wangling）
@@ -16,22 +16,14 @@ sourceHash: 7a7b2bdfaae0ff3370b4d5aee0be8f1edc0673c9da58585b74fd925fcca86e79
 - 审校优先级：6（长文本技能：秘备）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`7a7b2bdfaae0`
+- 本文件源哈希：`28dd2a4bba65`
 - 同族其他技能组（技能组不同，不合并）：[族王凌（wangling_zu）](../generals/wangling_zu.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 王凌（wangling） | 4 / male / wei | `brawl` | 牌差 / 多摸牌 | 秘备 | auto-draft |
-
-### 王凌（wangling）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：秘备（`wangling_mibei`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

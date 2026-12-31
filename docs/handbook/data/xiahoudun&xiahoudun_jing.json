@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e7ae0435cdf828ae105afbe5df02310c77d34e78b99331d824ec9351f2a4d8ab",
+  "sourceHash": "4bc780bb4f5d10d960155ed8da648620588bb42a93d1f5b88ec7cd760821a172",
   "group": {
     "id": "xiahoudun",
     "name": "夏侯惇 / 夏侯惇-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7a9e3b2f5bfe816d63fddfa22e16193bc25e48f6b4e515fc5d6584f17dbae2a6",
+      "sourceHash": "15edee7c32b554db430a3ad4fba22bc7803ca3adb4eb2d2191a7049fdb741274",
       "general": {
         "id": "xiahoudun",
         "name": "夏侯惇",
@@ -49,7 +49,7 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 5,
+            "aiRefs": 6,
             "checkRefs": 9,
             "registered": false,
             "implFiles": [
@@ -81,7 +81,7 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/ai-synergy.ts",
@@ -124,7 +124,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 3,
-        "checkRefs": 354,
+        "checkRefs": 407,
         "implFiles": [
           {
             "file": "src/engine/game-actions/damage-triggers.ts",
@@ -175,6 +175,18 @@
             "count": 5
           },
           {
+            "file": "checks/engine/_checks-ai-strategy-c.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-j.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-m.ts",
+            "count": 5
+          },
+          {
             "file": "checks/engine/_checks-ai.ts",
             "count": 65
           },
@@ -183,36 +195,24 @@
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-brawl-state.ts",
-            "count": 3
+            "file": "checks/engine/_checks-brawl-defense-10.ts",
+            "count": 2
           },
           {
-            "file": "checks/engine/_checks-caoren.ts",
+            "file": "checks/engine/_checks-brawl-defense-11.ts",
             "count": 5
           },
           {
-            "file": "checks/engine/_checks-colorless.ts",
-            "count": 5
+            "file": "checks/engine/_checks-brawl-defense-12.ts",
+            "count": 4
           },
           {
-            "file": "checks/engine/_checks-core.ts",
-            "count": 39
-          },
-          {
-            "file": "checks/engine/_checks-decline-snapshot.ts",
-            "count": 3
-          },
-          {
-            "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 43
-          },
-          {
-            "file": "checks/engine/_checks-ex-tricks.ts",
+            "file": "checks/engine/_checks-brawl-defense-3.ts",
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-guanping-jie.ts",
-            "count": 5
+            "file": "checks/engine/_checks-brawl-defense-4.ts",
+            "count": 3
           }
         ]
       },
@@ -249,7 +249,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -264,7 +264,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ffd79e754ae436d18269b351e0f1ca17ab289db2fd6c10bba3ca6e4ff10ec5dd",
+      "sourceHash": "c234cfc72c3f2aec8aa25d2e59bf80cd9fc59195afd5c86c3400710c9e513576",
       "general": {
         "id": "xiahoudun_jing",
         "name": "夏侯惇-竞",
@@ -299,7 +299,7 @@
             "literalImplRefs": 9,
             "baseOnlyImplRefs": 8,
             "implRefs": 17,
-            "aiRefs": 11,
+            "aiRefs": 12,
             "checkRefs": 21,
             "registered": false,
             "implFiles": [
@@ -343,7 +343,7 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "src/engine/ai-synergy.ts",
@@ -446,7 +446,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 2,
-        "checkRefs": 12,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -483,6 +483,10 @@
           {
             "file": "checks/engine/_checks-ai-b.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-m.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -587,7 +591,7 @@
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
         "变体：确认与基武将「夏侯惇」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -624,7 +628,7 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 5,
+            "aiRefs": 6,
             "checkRefs": 9,
             "registered": false,
             "implFiles": [
@@ -656,7 +660,7 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/ai-synergy.ts",
@@ -714,7 +718,7 @@
             "literalImplRefs": 9,
             "baseOnlyImplRefs": 8,
             "implRefs": 17,
-            "aiRefs": 11,
+            "aiRefs": 12,
             "checkRefs": 21,
             "registered": false,
             "implFiles": [
@@ -758,7 +762,7 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "src/engine/ai-synergy.ts",
@@ -985,56 +989,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "界限突破武将：夏侯惇攻略文（三国杀OL官网）",
-      "source": "http://sanguosha.com/news/20161101_1544_3818",
-      "rules": [
-        "刚烈（标/经典）：受到1点伤害后判定，非红桃则来源选择弃两张手牌或受1点伤害；每点伤害分别触发，酒杀/多点伤害可连续刚烈；对低血/手牌少敌人可主动卖血逼伤，对卖血/桃多/司马懿等反制将慎卖。",
-        "刚烈（夏侯惇-竞）：受伤后可选一名其他角色判定，红色你对其造成1点伤害，黑色你弃置其一张牌；红可补刀，黑优先拆关键装备/桃闪；可选伤害来源以外目标，优先敌方核心。",
-        "清俭：每回合限一次，摸牌阶段外获得牌后（无中/顺手/五谷/铁索重铸/队友给牌/击杀奖励），可展示任意张交给一名其他角色，当前回合角色本回合手牌上限+X（X为给出牌包含的类别数）。",
-        "清俭分配：优先给缺牌核心/蓄爆队友，或把废牌交给队友换自己手牌上限；尽量让给出的牌包含基本/锦囊/装备不同类别，上限+X更高；每回合一次，留最有用的牌。",
-        "卖血安全线：4血可适度卖1血，但别连续卖到1-2血；怕体力流失（张春华等）不能触发刚烈；判定可被司马懿/张角改判，注意反制。",
-        "定位：辅助+反伤，清俭是核心；不要只当不动白，主动用无中/顺手/五谷等触发清俭支援团队。"
-      ],
-      "covers": [
-        "形态差异",
-        "卖血安全线·刚烈",
-        "代价取舍·刚烈",
-        "给牌目标·清俭",
-        "使用时机·清俭"
-      ]
-    },
-    {
-      "title": "界夏侯惇使用攻略（3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/53003.html",
-      "rules": [
-        "可用决斗主动触发刚烈：赢则对方掉血，输则对方需面对刚烈判定，相当于半强命锦囊。",
-        "清俭送牌可破诸葛亮空城/卡姜维觉醒，也可给核心续航；装备区获得的牌不触发清俭。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "刚烈（标/经典）：受到1点伤害后判定，非红桃则来源选择弃两张手牌或受1点伤害；每点伤害分别触发，酒杀/多点伤害可连续刚烈；对低血/手牌少敌人可主动卖血逼伤，对卖血/桃多/司马懿等反制将慎卖。",
-    "刚烈（夏侯惇-竞）：受伤后可选一名其他角色判定，红色你对其造成1点伤害，黑色你弃置其一张牌；红可补刀，黑优先拆关键装备/桃闪；可选伤害来源以外目标，优先敌方核心。",
-    "清俭：每回合限一次，摸牌阶段外获得牌后（无中/顺手/五谷/铁索重铸/队友给牌/击杀奖励），可展示任意张交给一名其他角色，当前回合角色本回合手牌上限+X（X为给出牌包含的类别数）。",
-    "清俭分配：优先给缺牌核心/蓄爆队友，或把废牌交给队友换自己手牌上限；尽量让给出的牌包含基本/锦囊/装备不同类别，上限+X更高；每回合一次，留最有用的牌。",
-    "卖血安全线：4血可适度卖1血，但别连续卖到1-2血；怕体力流失（张春华等）不能触发刚烈；判定可被司马懿/张角改判，注意反制。",
-    "定位：辅助+反伤，清俭是核心；不要只当不动白，主动用无中/顺手/五谷等触发清俭支援团队。",
-    "可用决斗主动触发刚烈：赢则对方掉血，输则对方需面对刚烈判定，相当于半强命锦囊。",
-    "清俭送牌可破诸葛亮空城/卡姜维觉醒，也可给核心续航；装备区获得的牌不触发清俭。"
-  ],
-  "guideSources": [
-    {
-      "title": "界限突破武将：夏侯惇攻略文（三国杀OL官网）",
-      "source": "http://sanguosha.com/news/20161101_1544_3818"
-    },
-    {
-      "title": "界夏侯惇使用攻略（3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/53003.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -1075,37 +1029,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "界限突破武将：夏侯惇攻略文（三国杀OL官网）",
-        "source": "http://sanguosha.com/news/20161101_1544_3818",
-        "rules": [
-          "刚烈（标/经典）：受到1点伤害后判定，非红桃则来源选择弃两张手牌或受1点伤害；每点伤害分别触发，酒杀/多点伤害可连续刚烈；对低血/手牌少敌人可主动卖血逼伤，对卖血/桃多/司马懿等反制将慎卖。",
-          "刚烈（夏侯惇-竞）：受伤后可选一名其他角色判定，红色你对其造成1点伤害，黑色你弃置其一张牌；红可补刀，黑优先拆关键装备/桃闪；可选伤害来源以外目标，优先敌方核心。",
-          "清俭：每回合限一次，摸牌阶段外获得牌后（无中/顺手/五谷/铁索重铸/队友给牌/击杀奖励），可展示任意张交给一名其他角色，当前回合角色本回合手牌上限+X（X为给出牌包含的类别数）。",
-          "清俭分配：优先给缺牌核心/蓄爆队友，或把废牌交给队友换自己手牌上限；尽量让给出的牌包含基本/锦囊/装备不同类别，上限+X更高；每回合一次，留最有用的牌。",
-          "卖血安全线：4血可适度卖1血，但别连续卖到1-2血；怕体力流失（张春华等）不能触发刚烈；判定可被司马懿/张角改判，注意反制。",
-          "定位：辅助+反伤，清俭是核心；不要只当不动白，主动用无中/顺手/五谷等触发清俭支援团队。"
-        ],
-        "covers": [
-          "形态差异",
-          "卖血安全线·刚烈",
-          "代价取舍·刚烈",
-          "给牌目标·清俭",
-          "使用时机·清俭"
-        ]
-      },
-      {
-        "title": "界夏侯惇使用攻略（3DM手游）",
-        "source": "https://shouyou.3dmgame.com/gl/53003.html",
-        "rules": [
-          "可用决斗主动触发刚烈：赢则对方掉血，输则对方需面对刚烈判定，相当于半强命锦囊。",
-          "清俭送牌可破诸葛亮空城/卡姜维觉醒，也可给核心续航；装备区获得的牌不触发清俭。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

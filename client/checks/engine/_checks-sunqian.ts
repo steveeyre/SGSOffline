@@ -1,13 +1,13 @@
 /**
- * 孙乾（谦雅 / 说盟）检查。
+ * 孙乾（平衡版 / 平衡扩展版）：谦雅 / 说盟检查。
  *
- * 谦雅：成为【杀】或锦囊牌目标后，可将任意张牌（含装备）交给一名其他角色；
- *       每阶段限一次，交光手牌或交出的牌数 ≥ 体力值 → 可摸一张。
- * 说盟：每个阶段结束时，本阶段失去至少两张牌 → 可与一名角色拼点，
- *       赢 → 视为【无中生有】，没赢 → 其视为对你使用【过河拆桥】。
+ * 谦雅：成为锦囊牌目标后，可将任意张手牌交给一名其他角色（只能交手牌，无摸牌项）。
+ * 说盟：出牌阶段结束时，可与一名角色拼点；赢 → 视为使用【无中生有】，否则其视为对你使用【过河拆桥】。
+ *
+ * 界孙乾（乱斗版）的谦雅（杀或锦囊、若干张牌、每阶段限一次摸牌）与说盟（每阶段失去≥2）另有检查覆盖。
  */
-import { BasicCardName, CardSuit, EquipmentCardName, TurnPhase } from 'sgsoffline-shared'
-import { handleRespond, handleUseCard } from '../../src/engine/game-actions'
+import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, TrickCardName, TurnPhase } from 'sgsoffline-shared'
+import { handleRespond, handleUseCard, processAutoExecutePending } from '../../src/engine/game-actions'
 import { handleEndTurn } from '../../src/engine/turn-manager'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { maybeShuomengPhaseEnd } from '../../src/engine/shuomeng'
@@ -53,99 +53,99 @@ function slashSunqian(s: any): void {
     }
 }
 
+/** 让曹操对孙乾使用一张延时锦囊（乐不思蜀），停在谦雅询问上 */
+function trickSunqian(s: any): void {
+    s.activeGeneralIndex = 0
+    s.generals[0].hand = [card('cc-le', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6,
+        CardCategory.TRICK, { trickType: 'delayed' })]
+    handleUseCard(s, AI_PLAYER_ID, { cardId: 'cc-le', targetIndices: [3] } as any)
+}
+
 // ── ① 技能定义
 {
     const def = getGeneralById('sunqian')!
     const qianya = def.skills.find(sk => sk.id === 'sunqian_qianya')!
     const shuomeng = def.skills.find(sk => sk.id === 'sunqian_shuomeng')!
-    check('谦雅文本：【杀】或锦囊、若干张牌',
-        qianya.description.includes('【杀】或锦囊牌') && qianya.description.includes('若干张牌'),
+    check('谦雅文本：只对锦囊、任意张手牌',
+        qianya.description.includes('锦囊牌的目标后')
+        && !qianya.description.includes('【杀】')
+        && qianya.description.includes('任意张手牌'),
         qianya.description)
-    check('说盟文本：每个阶段结束时、失去至少2张牌',
-        shuomeng.description.includes('每个阶段结束时') && shuomeng.description.includes('至少2张牌'),
+    check('说盟文本：出牌阶段结束时、否则视为过河拆桥',
+        shuomeng.description.includes('出牌阶段结束时')
+        && shuomeng.description.includes('否则其视为对你使用一张【过河拆桥】'),
         shuomeng.description)
 }
 
-// ── ② 成为【杀】的目标后询问谦雅
+// ── ② 成为【杀】的目标后不询问谦雅
 {
     const { s } = setup()
     slashSunqian(s)
-    check('成为【杀】的目标后询问谦雅', !!findPending(s, 'sunqian_qianya'), queue(s))
+    check('成为【杀】的目标后不询问谦雅', !findPending(s, 'sunqian_qianya'), queue(s))
 }
 
-// ── ③ 任意张牌：装备区也能交出去
+// ── ③ 成为锦囊目标后询问谦雅；只能交手牌
 {
     const { s, sq } = setup()
     sq.equip.weapon = {
         ...card('sq-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6),
         category: 'equipment', equipSlot: 'weapon', attackRange: 2,
     }
-    slashSunqian(s)
+    trickSunqian(s)
+    check('成为锦囊牌的目标后询问谦雅', !!findPending(s, 'sunqian_qianya'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 1 } as any)
     const give = findPending(s, 'sunqian_qianya')
-    check('交给阶段允许装备区（allowEquip）', !!give && pendingCtx(give).allowEquip === true, queue(s))
-    const err: any = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['sq-w'] } as any)
-    check('装备区的牌可以交出去', !err, err)
-    check('装备离手', sq.equip.weapon === undefined, !!sq.equip.weapon)
-    check('接收方拿到这张装备', s.generals[1].hand.some((c: any) => c.id === 'sq-w'),
-        s.generals[1].hand.map((c: any) => c.id))
-    check('交出1张（未交光手牌、少于体力值）不询问摸牌',
-        !findPending(s, 'sunqian_qianya_draw'), queue(s))
+    check('谦雅：只能交手牌（allowEquip=false）', !!give && pendingCtx(give).allowEquip === false, queue(s))
+    const bad = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['sq-w'] } as any)
+    check('谦雅：装备区的牌不能交出',
+        !!bad && 'error' in bad && sq.equip.weapon?.id === 'sq-w' && sq.hand.length === 2,
+        `${JSON.stringify(bad)}/${sq.equip.weapon?.id}/${sq.hand.length}`)
+    const ok = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['sq1'] } as any)
+    check('谦雅：手牌可以交出',
+        !ok && sq.hand.length === 1 && s.generals[1].hand.some((c: any) => c.id === 'sq1'),
+        `${JSON.stringify(ok)}/${sq.hand.map((c: any) => c.id)}`)
+    check('谦雅：基础版没有摸牌项', !findPending(s, 'sunqian_qianya_draw'), queue(s))
 }
 
-// ── ④ 交光手牌 → 每阶段限一次摸一张
+// ── ④ 任意张手牌：允许交 0 张；交光手牌也不询问摸牌
+{
+    const { s, sq } = setup()
+    trickSunqian(s)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 1 } as any)
+    const zero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('谦雅：任意张手牌允许交 0 张',
+        !zero && sq.hand.length === 2 && !findPending(s, 'sunqian_qianya'), `${JSON.stringify(zero)}/${sq.hand.length}`)
+}
 {
     const { s, sq } = setup()
     sq.hand = [dodgeOf('sq1', 5)]
-    slashSunqian(s)
+    trickSunqian(s)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 1 } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['sq1'] } as any)
-    check('交光手牌后询问摸一张', !!findPending(s, 'sunqian_qianya_draw'), queue(s))
-    const before = sq.hand.length
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    check('确认后摸一张', sq.hand.length === before + 1, `${before}→${sq.hand.length}`)
-
-    // 同一阶段再触发一次：条件仍然满足，但每阶段限一次
-    const { s: s2, sq: sq2 } = setup()
-    sq2.hand = [dodgeOf('sq1', 5)]
-    slashSunqian(s2)
-    handleRespond(s2, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    handleRespond(s2, HUMAN_PLAYER_ID, { targetIndex: 1 } as any)
-    handleRespond(s2, HUMAN_PLAYER_ID, { cardIds: ['sq1'] } as any)
-    handleRespond(s2, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    sq2.hand = [dodgeOf('sq3', 4)]
-    slashSunqian(s2)
-    const again = findPending(s2, 'sunqian_qianya')
-    if (again) {
-        handleRespond(s2, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-        handleRespond(s2, HUMAN_PLAYER_ID, { targetIndex: 1 } as any)
-        handleRespond(s2, HUMAN_PLAYER_ID, { cardIds: ['sq3'] } as any)
-    }
-    check('同一阶段第二次交光手牌不再询问摸牌',
-        !findPending(s2, 'sunqian_qianya_draw'), queue(s2))
+    check('交光手牌后不询问摸牌',
+        !findPending(s, 'sunqian_qianya_draw') && sq.hand.length === 0, queue(s))
 }
 
-// ── ⑤ 说盟：本阶段失去至少两张牌才询问
+// ── ⑤ 说盟：出牌阶段结束即可询问，不要求失去牌
 {
     const { s, sq } = setup()
-    sq.hand = [dodgeOf('sq3', 4)]
-    sq.shuomengPhaseIds = ['gone1', 'gone2', 'sq3']
-    sq.shuomengSnapshotPhase = 'prev'
+    sq.hand = [dodgeOf('sq1', 5)]
+    s.generals[0].hand = [dodgeOf('opp', 2)]
     const asked = maybeShuomengPhaseEnd(s, 'action')
-    check('失去两张牌 → 询问说盟', asked && !!findPending(s, 'sunqian_shuomeng'), queue(s))
+    check('说盟：没有失去牌也能在出牌阶段结束时发动', asked && !!findPending(s, 'sunqian_shuomeng'), queue(s))
     check('说盟询问带阶段续接标签',
         pendingCtx(findPending(s, 'sunqian_shuomeng'))?.sunqian_shuomeng_resume === 'action',
         pendingCtx(findPending(s, 'sunqian_shuomeng'))?.sunqian_shuomeng_resume)
 }
 {
     const { s, sq } = setup()
-    sq.hand = [dodgeOf('sq1', 5), dodgeOf('sq3', 4)]
-    sq.shuomengPhaseIds = ['gone1', 'sq1', 'sq3']
-    sq.shuomengSnapshotPhase = 'prev'
-    const asked = maybeShuomengPhaseEnd(s, 'action')
-    check('只失去一张牌 → 不询问说盟', !asked && !findPending(s, 'sunqian_shuomeng'), queue(s))
+    sq.hand = [dodgeOf('sq1', 5)]
+    s.generals[0].hand = [dodgeOf('opp', 2)]
+    const asked = maybeShuomengPhaseEnd(s, 'draw')
+    check('说盟：非出牌阶段结束时不询问', !asked && !findPending(s, 'sunqian_shuomeng'), queue(s))
 }
 
 // ── ⑥ 说盟：拼点赢 → 视为【无中生有】
@@ -153,16 +153,17 @@ function slashSunqian(s: any): void {
     const { s, sq } = setup()
     sq.hand = [card('big', BasicCardName.ATTACK, CardSuit.SPADE, 12)]
     s.generals[0].hand = [card('small', BasicCardName.DODGE, CardSuit.HEART, 2)]
-    sq.shuomengPhaseIds = ['goneA', 'goneB', 'big']
-    sq.shuomengSnapshotPhase = 'prev'
     maybeShuomengPhaseEnd(s, 'action')
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'big' } as any)
     handleRespond(s, AI_PLAYER_ID, { cardId: 'small' } as any)
     const wuzhong = findPending(s, 'sunqian_shuomeng_wuzhong')
-    check('拼点赢 → 视为使用【无中生有】', !!wuzhong, queue(s))
+    check('说盟：拼点赢 → 视为使用【无中生有】', !!wuzhong, queue(s))
+    // 无中生有指定自己时触发基础谦雅，先放弃；再由自动执行结算无中生有
+    const qy = findPending(s, 'sunqian_qianya')
+    if (qy) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
     const before = sq.hand.length
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    processAutoExecutePending(s)
     check('【无中生有】摸牌', sq.hand.length >= before + 2, `${before}→${sq.hand.length}`)
     check('结算完回到出牌阶段结束流程（回合推进、队列清空）',
         s.pendingResponseQueue.length === 0
@@ -176,13 +177,14 @@ function slashSunqian(s: any): void {
     sq.hand = [card('low', BasicCardName.DODGE, CardSuit.HEART, 2), dodgeOf('sq-keep', 6)]
     s.generals[0].hand = [card('high', BasicCardName.DODGE, CardSuit.HEART, 13)]
     sq.hand[0].value = 1
-    sq.shuomengPhaseIds = ['goneA', 'goneB', 'low']
-    sq.shuomengSnapshotPhase = 'prev'
     maybeShuomengPhaseEnd(s, 'action')
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'low' } as any)
     handleRespond(s, AI_PLAYER_ID, { cardId: 'high' } as any)
-    check('拼点没赢 → 拆牌的选牌询问',
+    // 过河拆桥指定孙乾时也会触发基础谦雅；放弃后停在拆牌的选牌询问
+    const qy = findPending(s, 'sunqian_qianya')
+    if (qy) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('说盟：拼点没赢 → 拆牌的选牌询问',
         s.pendingResponseQueue.some((p: any) => p.type === 'trick_target_card_pick'), queue(s))
 }
 
@@ -196,15 +198,10 @@ function slashSunqian(s: any): void {
     s.pendingResponseQueue = []
     s.deck = Array.from({ length: 12 }, (_, i) => dodgeOf(`dk${i}`, (i % 9) + 1))
     s.generals[0].hand = [dodgeOf('opp-hand', 3)] // 拼点目标要有手牌
-    sq.hand = [dodgeOf('r1', 5), dodgeOf('r2', 6), dodgeOf('r3', 7)]
-    // 上个阶段结束时的快照（阶段键要是上一个阶段）→ 本阶段这就是初始手牌
-    s.turnPhase = TurnPhase.TURN_START
-    maybeShuomengPhaseEnd(s, 'prep')
-    s.turnPhase = TurnPhase.ACTION
-    sq.hand = [dodgeOf('r3', 7)] // 本阶段用掉两张
+    sq.hand = [dodgeOf('r1', 5)]
     handleEndTurn(s, HUMAN_PLAYER_ID)
     const ask = findPending(s, 'sunqian_shuomeng')
-    check('走真实出牌阶段结束时询问说盟（本阶段失去2张）', !!ask, queue(s))
+    check('走真实出牌阶段结束时询问说盟（无需失去牌）', !!ask, queue(s))
     check('真实流程里的续接标签是 action',
         !!ask && pendingCtx(ask).sunqian_shuomeng_resume === 'action',
         ask ? pendingCtx(ask).sunqian_shuomeng_resume : null)

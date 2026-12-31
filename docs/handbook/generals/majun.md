@@ -3,7 +3,7 @@ schema: 3
 id: majun
 name: 马钧
 status: auto-draft
-sourceHash: b917b5b5d0ac87524b480afb6b1088c327793e894cfac22a17ac22ae449371b3
+sourceHash: 8713a52b34d383cc8c74dc0e50eff7548c40e0978c88c0dbc58192fd0bb8b8c5
 ---
 
 # 马钧（majun）
@@ -16,21 +16,13 @@ sourceHash: b917b5b5d0ac87524b480afb6b1088c327793e894cfac22a17ac22ae449371b3
 - 审校优先级：2
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b917b5b5d0ac`
+- 本文件源哈希：`8713a52b34d3`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 马钧（majun） | 4 / male / wei | `brawl` | 辅助 / 特殊辅助 | 巧思 | auto-draft |
-
-### 马钧（majun）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：巧思（`majun_qiaosi`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

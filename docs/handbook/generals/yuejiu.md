@@ -3,7 +3,8 @@ schema: 3
 id: yuejiu
 name: 乐就
 status: auto-draft
-sourceHash: a00ea097c6b6b469942f2c3d41eecdd8f4b9a15663ff6f9ecdf167142847f79c
+sourceHash: 42e19d8523e1ae03392b9c454398b3daf0aa725af1a92526aa6cee5d7548dc42
+guideCovers: ["代价取舍·催进","补牌分配·催进"]
 ---
 
 # 乐就（yuejiu）
@@ -14,27 +15,15 @@ sourceHash: a00ea097c6b6b469942f2c3d41eecdd8f4b9a15663ff6f9ecdf167142847f79c
 - 定位：辅助 / 进攻辅助
 - 合并形态数：1
 - 审校优先级：6（长文本技能：催进）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：7 条操作逻辑
-- 本文件源哈希：`a00ea097c6b6`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`42e19d8523e1`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 乐就（yuejiu） | 4 / male / qun | `brawl` | 辅助 / 进攻辅助 | 催进 | auto-draft |
-
-### 乐就（yuejiu）
-
-- 定位：辅助 / 进攻辅助
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：催进（`lejiu_cuijin`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/yuejiu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: a00ea097c6b6b469942f2c3d41eecdd8f4b9a15663ff6f9ecdf167142847f79c
 
 - 乐就（yuejiu） · `lejiu_cuijin`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你或你攻击范围内的其他角色使用【杀】或【决斗】时，你可以弃置一张牌，令此牌对目标角色造成的伤害 + 1。每名目标限一次，当此牌被无效或抵消后、或造成的伤害被防止时，你摸两张牌，对使用者造成 1 点伤害
-  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-defs.ts`×2、`checks/engine/_checks-brawl-card.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-defs.ts`×2、`checks/engine/_checks-brawl-card.ts`×1、`checks/engine/_checks-brawl-offense-24.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -57,20 +46,13 @@ sourceHash: a00ea097c6b6b469942f2c3d41eecdd8f4b9a15663ff6f9ecdf167142847f79c
 
 ### 催进
 
-- 当你或你攻击范围内的其他角色使用【杀】或【决斗】时，你可以弃置一张牌，令此牌对目标角色造成的伤害+1；每名目标限一次；此牌被无效或抵消后、或造成的伤害被防止时，你摸两张牌并对使用者造成1点伤害。（来源：[1]）
+- **补牌分配**：催进的补偿摸牌只在牌没打出去或被防住时触发；杀不中时自己摸两张并反打使用者，可配合需要受伤或积累道心值等机制的队友打出收益。（来源：[1]）
 - 催进可给攻击范围内队友的杀加伤；队友杀中是正常加伤，杀不中也能触发摸牌并对使用者造成伤害，配合需要受伤层数/标记的队友收益很高。（来源：[2]）
 - 你或攻击范围内的角色使用【杀】时，可弃置一张牌令此【杀】伤害+1；若此杀未造成伤害，你摸一张牌且使用者受到你造成的1点伤害。（来源：[3]）
 
-### 代价取舍
-
-- 加伤要先弃一张牌，乐就自身摸牌能力弱，别为无关的小伤把关键闪、桃交出去；队友用杀时跟加伤保集火，敌人用杀时先确认自己能防住再发动惩罚。（来源：[1]）
-
-### 补牌分配
-
-- 催进的补偿摸牌只在牌没打出去或被防住时触发；杀不中时自己摸两张并反打使用者，可配合需要受伤或积累道心值等机制的队友打出收益。（来源：[1]）
-
 ### 其他要点
 
+- **代价取舍**：加伤要先弃一张牌，乐就自身摸牌能力弱，别为无关的小伤把关键闪、桃交出去；队友用杀时跟加伤保集火，敌人用杀时先确认自己能防住再发动惩罚。（来源：[1]）
 - 乐就本身是四血单技能武将，摸牌能力羸弱，阵容能否成立高度依赖使用者有杀可出；加伤收益与队友输出绑定，残局拉扯能力有限。（来源：[2]）
 - 作为队友用杀时可以提供关键加伤，作为对手用杀时如果确认能够防御则予以惩罚；发动前先看自己攻击范围内有哪些角色。（来源：[3]）
 

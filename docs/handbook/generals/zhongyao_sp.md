@@ -3,7 +3,7 @@ schema: 3
 id: zhongyao_sp
 name: SP钟繇
 status: auto-draft
-sourceHash: 44275c56f07e826d7da6a4e7d127d49190f9b48932e6cd80d432e33cc0c4f4a8
+sourceHash: c946c17712ae38df5239809a38bddb93ff6ddf05dfbd1cffde7d18df258a2a09
 ---
 
 # SP钟繇（zhongyao_sp）
@@ -16,22 +16,14 @@ sourceHash: 44275c56f07e826d7da6a4e7d127d49190f9b48932e6cd80d432e33cc0c4f4a8
 - 审校优先级：17（变体（SP）；无检查引用：佐定；无检查引用：挥毫）
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`44275c56f07e`
+- 本文件源哈希：`c946c17712ae`
 - 同族其他技能组（技能组不同，不合并）：[钟繇（zhongyao）](../generals/zhongyao.md)、[族钟繇（zhongyao_zu）](../generals/zhongyao_zu.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP钟繇（zhongyao_sp） | 3 / male / wei | `brawl` | 辅助 / 特殊辅助 | 活墨、佐定、挥毫 | auto-draft |
-
-### SP钟繇（zhongyao_sp）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：SP（基武将：钟繇（zhongyao））
 - 技能：活墨（`zhongyao_sp_huomo`）、佐定（`zhongyao_sp_zuoding`）、挥毫（`zhongyao_sp_huihao`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -61,7 +53,7 @@ sourceHash: 44275c56f07e826d7da6a4e7d127d49190f9b48932e6cd80d432e33cc0c4f4a8
 
 - SP钟繇（zhongyao_sp） · `zhongyao_sp_huihao`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，发动“佐定”后，若你本局使用过所有基本牌和仅存在黑色实体的普通锦囊牌，重置“活墨”。
-  - 引用：实现 1 处（`src/engine/game-actions/zhongyao-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhongyao-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

@@ -38,7 +38,7 @@ import {
     takeRespondTrace,
     takeSkillTrace,
 } from '../../src/engine/local-ai'
-import { loadPatchBank as cuLoadPatchBank } from '../../src/engine/ai-variant'
+import { loadPatchBank as cuLoadPatchBank, variantStats as cuVariantStats } from '../../src/engine/ai-variant'
 import { BRAWL_POOL_IDS as CU_POOL, getGeneralPool } from '../../src/engine/generals'
 import { checkGameOver } from '../../src/engine/game-state'
 import { resumeStalledTurn } from '../../src/engine/turn-manager'
@@ -59,7 +59,8 @@ import { BRAWL_POOL_IDS as FZ_POOL } from '../../.batch/opponents/v0-2026-12-15/
 
 const seedCount = Number(process.env.SGS_DUEL_SEEDS ?? 60)
 const startSeed = Number(process.env.SGS_DUEL_SEED ?? 7000)
-const SAME_ENGINE = process.env.SGS_DUEL_SAME === '1' || process.argv.includes('--same')
+const AB = process.env.SGS_DUEL_AB === '1'
+const SAME_ENGINE = AB || process.env.SGS_DUEL_SAME === '1' || process.argv.includes('--same')
 const DEBUG = process.env.SGS_DUEL_DEBUG === '1'
 const MAX_STEPS = 4000
 const MAX_ROUNDS = 200
@@ -68,18 +69,56 @@ const FAST_OFF = {
     macro_pimc: false, play_rollout: false, value_prior: false,
     respond_rollout: false, negate_rollout: false,
 } as any
-for (const load of [cuLoadPatchBank, fzLoadPatchBank]) {
-    const errors = load({
+// 当前侧可额外打开的默认关实验（冻结侧永远保持 FAST_OFF，旧规则电脑不变）。
+// SGS_DUEL_EXPERIMENTS=rule-all 打开全部在 fast 档有实际效果的规则/信念/留牌开关；
+// 也可以用逗号分隔指定单个实验名。搜索类开关（macro/rollout/ismcts/leaf_* 等）在
+// fast 档不会被调用，要测它们需另走完整搜索档，避免这里误以为已覆盖。
+const RULE_ALL = [
+    'value_prior', 'belief_calibrate', 'belief_ml_calib', 'belief_peach_guard',
+    'suit_density_judge', 'dodge_hold_face', 'evidence_decay', 'keep_aggro',
+    'keep_ctx_play', 'pay_intent', 'junk_line_70', 'focus_finish_first',
+    'peach_keep_team', 'negate_posterior',
+]
+const expRaw = (process.env.SGS_DUEL_EXPERIMENTS ?? '').trim()
+const extraNames = expRaw === 'rule-all' ? RULE_ALL
+    : expRaw.split(',').map((s) => s.trim()).filter(Boolean)
+const EXTRA = Object.fromEntries(extraNames.map((name) => [name, true])) as any
+{
+    const cuErrors = cuLoadPatchBank({
+        warm: { id: 'duel-warm', rules: [], experiments: { ...FAST_OFF, ...EXTRA } },
+        cool: { id: 'duel-cool', rules: [], experiments: { ...FAST_OFF, ...EXTRA } },
+    })
+    const fzErrors = fzLoadPatchBank({
         warm: { id: 'duel-warm', rules: [], experiments: FAST_OFF },
         cool: { id: 'duel-cool', rules: [], experiments: FAST_OFF },
     })
-    if (errors.length) {
-        console.error('补丁校验失败：', errors)
+    if (cuErrors.length || fzErrors.length) {
+        console.error('补丁校验失败：', cuErrors, fzErrors)
         process.exit(2)
     }
 }
+if (extraNames.length) console.error(`[duel] 当前侧实验：${extraNames.join(', ')}`)
 initGameActions()
 fzInitGameActions()
+
+const hitTotals: Record<string, number> = {}
+function loadCuPatchForSide(treatmentFaction: Faction | null): void {
+    const expFor = (faction: Faction) => ({
+        ...FAST_OFF,
+        ...(treatmentFaction === faction ? EXTRA : {}),
+    })
+    const errors = cuLoadPatchBank({
+        warm: { id: 'duel-warm', rules: [], experiments: expFor(Faction.WARM) },
+        cool: { id: 'duel-cool', rules: [], experiments: expFor(Faction.COOL) },
+    })
+    if (errors.length) throw new Error(`补丁校验失败：${errors.join('; ')}`)
+}
+function collectCuHits(): void {
+    const rules = cuVariantStats().rules
+    for (const [key, value] of Object.entries(rules)) {
+        hitTotals[key] = (hitTotals[key] ?? 0) + value
+    }
+}
 
 function drain(): void {
     takePlayTrace(); takeRespondTrace(); takeSkillTrace(); takeDiscardTrace()
@@ -172,6 +211,11 @@ interface Leg {
 }
 
 function playLeg(seed: number, frozenFaction: Faction, frozenIsHuman: boolean): Leg {
+    // 同引擎 A/B：冻结位改当对照侧，另一侧（处理侧）挂 EXTRA，两侧换座位抵消偏差
+    if (AB) {
+        const treatment = frozenFaction === Faction.WARM ? Faction.COOL : Faction.WARM
+        loadCuPatchForSide(treatment)
+    }
     // 第一个参数是「HUMAN_PLAYER_ID 坐哪一方」：冻结版不坐玩家位时，玩家位归当前版
     const humanFaction = frozenIsHuman
         ? frozenFaction
@@ -210,6 +254,7 @@ function playLeg(seed: number, frozenFaction: Faction, frozenIsHuman: boolean): 
             break
         }
     }
+    if (AB) collectCuHits()
     const currentWon = winner === 'draw' || winner === 'stuck' ? null : winner !== frozenFaction
     return { seed, frozenFaction, frozenIsHuman, winner, currentWon, steps, ok }
 }
@@ -220,10 +265,11 @@ const summary: any = {
     legs: seedCount * 2,
     startSeed,
     opponent: 'v0-2026-12-15',
-    mode: SAME_ENGINE ? '同引擎对照' : '冻结版 vs 当前版',
+    mode: AB ? '同引擎 A/B（处理侧 vs 对照侧）' : SAME_ENGINE ? '同引擎对照' : '冻结版 vs 当前版',
     poolIntersection: CU_POOL.filter((id: string) => FZ_POOL.includes(id)).length,
     currentWins: 0, frozenWins: 0, draws: 0, broken: 0, steps: 0,
     avgSteps: 0, currentWinRate: 0,
+    experimentsOn: extraNames,
 }
 
 for (let i = 0; i < seedCount; i += 1) {
@@ -243,4 +289,5 @@ for (const leg of legs) {
 summary.avgSteps = Math.round(summary.steps / legs.length)
 const decided = summary.currentWins + summary.frozenWins
 summary.currentWinRate = decided ? Number((summary.currentWins / decided * 100).toFixed(1)) : 0
+summary.experimentHits = AB ? hitTotals : cuVariantStats().rules
 console.log(JSON.stringify({ summary, legs }, null, 2))

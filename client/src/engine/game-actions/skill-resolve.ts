@@ -2368,7 +2368,6 @@ export function askChengqiDrawTarget(
             skillId: 'zhongyao_zu_chengqi_draw', skillName: '承启',
             description: '此牌牌名字数等于 X：令一名角色摸一张牌',
             candidateIndices: cands,
-            zhongyao_zu_chengqi_drawAmount: 1,
             ...(resume ? {
                 zhongyao_zu_chengqi_resumeName: resume.name,
                 zhongyao_zu_chengqi_resumeTargetIdx: resume.targetIdx,

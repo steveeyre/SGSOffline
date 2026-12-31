@@ -165,8 +165,8 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
             // ── 桃园结义：己方回复人数多于敌方且不把敌人救出斩杀线 ──
             if (allyHealed > enemyHealed && !enemyLeavesKillLine) {
                 qiceOffer(TrickCardName.PEACH_GARDEN,
-                    BASE_SCORE.peach_garden + (allyHealed - enemyHealed) * 12
-                    + (allyDeficit > enemyDeficit ? 6 : 0), ['value'])
+                    BASE_SCORE.peach_garden + (allyHealed - enemyHealed) * 15
+                    + (allyDeficit > enemyDeficit ? 6 : 0) + (allyHealed >= 3 ? 8 : 0), ['value'])
             }
             // ── 五谷丰登：己方拿牌人数占优、扣除自身手牌成本后仍有牌差才用（巩固优势） ──
             const qiceAllyPicks = allies.filter(({ index }) => !zhichiImmuneNow(state, index)).length
@@ -343,6 +343,7 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
         offer('skill:jishe', 30, ['value'], () => useSkill('cenhun_jishe', []), skillAction('cenhun_jishe', []))
     }
     if (knowsSkill(active, 'xiahoushi_yanyu') && (active.yanyuRecast ?? 0) < 2
+        && !(active.yanyuDisabledTurn !== undefined && active.yanyuDisabledTurn === (state.turnSerial ?? 0))
         && hand.filter(isSlashCard).length >= 2) {
         const spareSlash = [...hand].filter(isSlashCard).sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (spareSlash) {
@@ -387,7 +388,18 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
     if (knowsSkill(active, 'zhuran_danshou')
         && hand.length + equippedCards(active).length > 0 && (active.danshouItems?.length ?? 0) < 4) {
         const dsItems = active.danshouItems ?? []
-        const dsFoe = enemies.find(({ g }) => g.alive)
+        // 目标按行动价值排序：可击杀敌人优先；其次挑有牌可拆/可获得且牌多的敌人；再按通用威胁分。
+        // 不能只看座次第一个存活敌人——若其无牌且③已用，会误判整项无用而跳过对其他敌人的①②。
+        const dsFoeScore = (e: { g: GeneralInstance }): number => {
+            const lethal = !dsItems.includes(3) && e.g.hp <= 1 ? 100 : 0
+            const stealable = (!dsItems.includes(1) || !dsItems.includes(2)) && hasCardInArea(e.g)
+                ? 40 + cardRiches(e.g) * 5
+                : 0
+            return lethal + stealable + enemyTargetScore(state, e.g)
+        }
+        const dsFoe = enemies
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => dsFoeScore(b) - dsFoeScore(a) || a.index - b.index)[0]
         const dsLethal = !!dsFoe && dsFoe.g.hp <= 1 && !dsItems.includes(3)
         const dsCardCount = hand.length + equippedCards(active).length
         // 敌方只剩④可用（①②已用或目标无牌、③已用）时不要对敌人发动④送其两张牌；

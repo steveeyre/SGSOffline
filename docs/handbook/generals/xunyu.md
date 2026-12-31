@@ -3,7 +3,8 @@ schema: 3
 id: xunyu
 name: 界荀彧
 status: auto-draft
-sourceHash: 914de9bd2f22e0c569d063941cd5193b62260db45fbef0947ec4b0c23758eeb1
+sourceHash: e63b830da94f5223e3f0508178984956d4efde50b018d3677705ddf3e7cfc401
+guideCovers: ["发动时机·驱虎","卖血安全线·节命","代价取舍·节命"]
 ---
 
 # 界荀彧（xunyu）
@@ -14,29 +15,17 @@ sourceHash: 914de9bd2f22e0c569d063941cd5193b62260db45fbef0947ec4b0c23758eeb1
 - 定位：辅助 / 受伤补牌
 - 合并形态数：1
 - 审校优先级：9（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`914de9bd2f22`
+- 本文件源哈希：`e63b830da94f`
 - 同族其他技能组（技能组不同，不合并）：[族荀彧（xunyu_zu）](../generals/xunyu_zu.md)、[SP荀彧（xunyu_sp）](../generals/xunyu_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界荀彧（xunyu） | 3 / male / wei | `brawl` | 辅助 / 受伤补牌 | 驱虎、节命 | auto-draft |
-
-### 界荀彧（xunyu）
-
-- 定位：辅助 / 受伤补牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 副标签：防御/肉盾
 - 技能：驱虎（`xunyu_quhu`）、节命（`xunyu_jieming`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunyu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -44,47 +33,35 @@ sourceHash: 914de9bd2f22e0c569d063941cd5193b62260db45fbef0947ec4b0c23758eeb1
 
 - 界荀彧（xunyu） · `xunyu_quhu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名体力值大于你的角色拼点，若你赢，则该角色对其攻击范围内你选择的一名角色造成1点伤害，否则其对你造成1点伤害。
-  - 引用：实现 6 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/pindian.ts`×1 等 4 个文件）；AI 7 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/pindian.ts`×1 等 4 个文件）；AI 8 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 节命（xunyu_jieming）
 
 - 界荀彧（xunyu） · `xunyu_jieming`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到1点伤害后，你可以选择一项：1.令一名角色摸X张牌，然后其将手牌弃置至X张（X为其体力上限且至多为5）；2.令一名角色摸两张牌，然后若其手牌数小于体力上限，则你可以摸一张牌。
-  - 引用：实现 12 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×2 等 8 个文件）；AI 7 处（`src/engine/ai-damage.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1 等 5 个文件）；检查 5 处（`checks/engine/_checks-ai-legality.ts`×2、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_legal-check.ts`×1）；登记：否
+  - 引用：实现 12 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×2 等 8 个文件）；AI 7 处（`src/engine/ai-damage.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1 等 5 个文件）；检查 7 处（`checks/engine/_checks-ai-legality.ts`×2、`checks/engine/_checks-brawl-offense-22.ts`×2、`checks/engine/_checks-skills-2.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [三国杀界荀彧玩法攻略（TapTap / 三国杀移动版 / 三国杀OL / 腾讯网）](https://www.taptap.cn/moment/517613254587973925)
 
-### 定位
+### 驱虎
 
-- 3血卖血辅助/控制，【驱虎】借体力大于自己的角色拼点造成伤害，【节命】受伤后补牌或制衡；可主动卖血触发节命。（来源：[1]）
+- **定位**：3血卖血辅助/控制，【驱虎】借体力大于自己的角色拼点造成伤害，【节命】受伤后补牌或制衡；可主动卖血触发节命。（来源：[1]）
+- 驱虎时机：出牌阶段限一次，只能与体力值大于你的角色拼点；赢则令其对其攻击范围内你选择的角色造成1点伤害（可让敌人打敌人核心、补刀或打卖血队友），没赢则其对你造成1点伤害（可主动卖血触发节命）；先看场上谁体力大于自己，适当卖血避免满血成白板。（来源：[1]）
+- 拼点取舍：想赢用大点确保打伤害/补刀；想主动卖血用可舍弃的小点；驱虎造成的伤害来源是该角色，击杀反贼奖励归其而不是荀彧；驱虎可破空城/智迟等防御或让敌方背锅，目标选攻击范围内能打到关键人的角色。（来源：[1]）
+- 定位配合：适合高体力上限、多刀或依赖手牌的队友（界吕布、界华雄、袁绍、曹性等）；也可用驱虎打卖血队友使其触发技能；自身3血脆，别只贪驱虎把回合外防御打空。（来源：[1]）
 
-### 驱虎时机
+### 节命
 
-- 出牌阶段限一次，只能与体力值大于你的角色拼点；赢则令其对其攻击范围内你选择的角色造成1点伤害（可让敌人打敌人核心、补刀或打卖血队友），没赢则其对你造成1点伤害（可主动卖血触发节命）；先看场上谁体力大于自己，适当卖血避免满血成白板。（来源：[1]）
-
-### 拼点取舍
-
-- 想赢用大点确保打伤害/补刀；想主动卖血用可舍弃的小点；驱虎造成的伤害来源是该角色，击杀反贼奖励归其而不是荀彧；驱虎可破空城/智迟等防御或让敌方背锅，目标选攻击范围内能打到关键人的角色。（来源：[1]）
-
-### 节命安全线
-
-- 每受到1点伤害后可发动；3血不要无脑卖到1血，留桃/闪/无懈；有桃或队友能救时可主动吃伤害；多点伤害会多次触发，面对酒杀/AOE先算能否活下来。（来源：[1]）
-
-### 节命分支选择
-
-- 选项1令一名角色摸X张再弃至X张（X为其体力上限且至多5）——优先手牌少的队友大补牌，或给手牌超多的敌人（糜竺、吕蒙等）强行弃到上限；选项2令一名角色摸两张，若其手牌数小于体力上限则荀彧摸一张——给手牌已多/不想弃牌的队友或自己摸2并争取白摸1；看目标手牌与体力上限选收益最大项。（来源：[1]）
-
-### 定位配合
-
-- 适合高体力上限、多刀或依赖手牌的队友（界吕布、界华雄、袁绍、曹性等）；也可用驱虎打卖血队友使其触发技能；自身3血脆，别只贪驱虎把回合外防御打空。（来源：[1]）
+- 节命安全线：每受到1点伤害后可发动；3血不要无脑卖到1血，留桃/闪/无懈；有桃或队友能救时可主动吃伤害；多点伤害会多次触发，面对酒杀/AOE先算能否活下来。（来源：[1]）
+- 节命分支选择：选项1令一名角色摸X张再弃至X张（X为其体力上限且至多5）——优先手牌少的队友大补牌，或给手牌超多的敌人（糜竺、吕蒙等）强行弃到上限；选项2令一名角色摸两张，若其手牌数小于体力上限则荀彧摸一张——给手牌已多/不想弃牌的队友或自己摸2并争取白摸1；看目标手牌与体力上限选收益最大项。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

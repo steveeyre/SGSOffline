@@ -465,7 +465,6 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_hand`, ((stat
             options,
             zhongyan_zu_guangu_kind: 'hand',
             zhongyan_zu_guangu_sourceIndex: targetIdx,
-            zhongyan_zu_guangu_maxCount: maxCount,
         },
     })
     addLog(state, `【${getGeneralName(general)}】【观骨】阴：选择观看【${getGeneralName(target)}】的手牌张数`)
@@ -658,7 +657,6 @@ registerSkillHandler(GUANGU, (state, general) => {
             options,
             zhongyan_zu_guangu_kind: 'deck',
             zhongyan_zu_guangu_sourceIndex: -1,
-            zhongyan_zu_guangu_maxCount: maxCount,
         },
     })
     addLog(state, `【${getGeneralName(general)}】【观骨】阳：选择观看牌堆顶的牌数`)

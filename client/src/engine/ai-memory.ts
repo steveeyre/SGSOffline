@@ -5,7 +5,7 @@
 import {
     BasicCardName, Card, CardSuit, EquipmentCardName, GameState, SeatRole, TrickCardName,
 } from 'sgsoffline-shared'
-import { deckMetaOf, DECK_BLACK_RATIO, KEY_CARD_COUNTS, KIND_BLACK_SHARE, keyKindOf } from './deck-meta'
+import { deckMetaOf, DECK_BLACK_RATIO, DECK_SUIT_RATIO, KEY_CARD_COUNTS, KIND_BLACK_SHARE, keyKindOf } from './deck-meta'
 import { getAttackRange } from './game-state'
 import { dodgeAliasOf, handTendencyOf, type HandTendency } from './hand-tendency'
 import { focusMargin, tauntVector } from './ai-taunt'
@@ -175,6 +175,10 @@ export interface PoolView {
     blackLeft: number
     /** 未知牌里的黑牌占比（花色推断的基准） */
     blackRatio: number
+    /** 某花色在未知牌池里还剩几张：牌堆四色均分（`DECK_SUIT_RATIO`）× 大小 − 已公开的同花色牌；扣置牌不知道花色，按均分折 */
+    suitLeft: (suit: CardSuit) => number
+    /** 一张未知牌属于某花色的概率；乐♥/兵♣解除、八卦红牌生效这类判定概率按它折算 */
+    suitRate: (suit: CardSuit) => number
 }
 
 /**
@@ -238,6 +242,16 @@ export function buildPoolView(state: GameState, playerId: string): PoolView {
     const blackLeft = Math.max(0, Math.min(unseen,
         Math.round(blackTotal - knownBlack - hidden.size * DECK_BLACK_RATIO)))
     const blackRatio = blackLeft / unseen
+    // 花色密度（取法同 blackLeft）：牌堆四色均分，扣掉已经露面的同花色牌；
+    // 伏兵/粮这类扣置牌不知道花色，按均分折算。供判定类概率（乐/兵解除、八卦红牌）使用。
+    const suitCounted = new Map<CardSuit, number>()
+    for (const card of known.values()) {
+        suitCounted.set(card.suit, (suitCounted.get(card.suit) ?? 0) + 1)
+    }
+    const suitTotal = meta.size * DECK_SUIT_RATIO
+    const suitLeft = (suit: CardSuit): number => Math.max(0, Math.min(unseen,
+        Math.round(suitTotal - (suitCounted.get(suit) ?? 0) - hidden.size * DECK_SUIT_RATIO)))
+    const suitRate = (suit: CardSuit): number => suitLeft(suit) / unseen
 
     const playedCounts = new Map<HandKind, number>()
     const playedIds = new Set<string>()
@@ -259,6 +273,8 @@ export function buildPoolView(state: GameState, playerId: string): PoolView {
         played: (kind) => playedCounts.get(kind) ?? 0,
         blackLeft,
         blackRatio,
+        suitLeft,
+        suitRate,
     }
 }
 
@@ -502,14 +518,48 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
         return out
     }
 
+    // 实验 `belief_ml_calib` 的闪后验校准：离线 150 局（种子 7000–7149）拟合的 7 维逻辑回归。
+    // 基线 pDodge 明显失准（holdout logloss 0.7277→0.6414、Brier 0.2585→0.2256、acc 55.4%→62.7%）；
+    // 特征全部来自 guessHand 当下已有的公开量，不读取暗牌、不递归调用 guessHand。
+    // 未知牌为 0 或已经是确定值 0/1 时保持原值。
+    const calibrateDodge = (raw: number): number => {
+        if (!(raw > 0 && raw < 1) || unknown <= 0) return raw
+        const faction = state.players[playerId]?.faction
+        if (!faction || !experimentOn(faction, 'belief_ml_calib')) return raw
+        noteExperiment('belief_ml_calib')
+        let enemyHands = 0
+        for (const other of state.generals) {
+            if (other.alive && other.faction !== faction) enemyHands += other.hand.length
+        }
+        const values = [
+            size, unknown, size > 0 ? known.length / size : 0, raw,
+            enemyHands, state.deck?.length ?? 0, g?.hp ?? 0,
+        ]
+        const mean = [2.732923, 2.687189, 0.02114, 0.348318, 7.35526, 94.084983, 3.188411]
+        const std = [1.236537, 1.251302, 0.113878, 0.189906, 2.851907, 32.706623, 1.060914]
+        const weights = [0.342202, -0.159353, -0.150998, 0.558288, -0.169442, -0.241859, 0.064281]
+        let z = 0
+        for (let i = 0; i < values.length; i++) {
+            const normalized = Math.max(-4, Math.min(4, (values[i] - mean[i]) / std[i]))
+            z += weights[i] * normalized
+        }
+        return 1 / (1 + Math.exp(-z))
+    }
+
     return {
         size,
         known,
         unknown,
         expected,
-        atLeastOne: (kind) => calibrateBelief(chanceOf(kind)),
+        atLeastOne: (kind) => {
+            const p = calibrateBelief(chanceOf(kind))
+            return kind === 'dodge' ? calibrateDodge(p) : p
+        },
         keyCardOdds,
-        atLeastOneKey: (kind) => calibrateBelief(chanceOf(kind)),
+        atLeastOneKey: (kind) => {
+            const p = calibrateBelief(chanceOf(kind))
+            return kind === 'dodge' ? calibrateDodge(p) : p
+        },
         knownRatio: size > 0 ? known.length / size : 0,
         confidence: size > 0 ? known.length / size : 1,
         tendency,

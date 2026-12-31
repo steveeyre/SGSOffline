@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8fa364fcec6a9b412d6a8ea76230ed85798efb146567561a1d179883713c0452",
+  "sourceHash": "1576ee3ec0acdf463de1ced0ed09e4be4af5b98aa8db7e0be9a8902a182a46e4",
   "group": {
     "id": "yanliang_xing",
     "name": "星颜良",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "cce6c5e7a29c7931db369dd671a8ed504f39289ae0ed30d83b8e22378e214ef0",
+      "sourceHash": "452a332c4acdc77e62f41c9a0f281e758de0f2066d8c2571e73d50500ef27b82",
       "general": {
         "id": "yanliang_xing",
         "name": "星颜良",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 5,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -71,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-p.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-buttons-check.ts",
@@ -119,7 +123,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/game-actions/zhugeguo-skills.ts",
@@ -138,6 +142,14 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-p.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-reference-96.ts",
             "count": 1
           },
           {
@@ -201,7 +213,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「直伤 / 决斗」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -239,7 +251,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 5,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -261,6 +273,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-p.ts",
+                "count": 1
               },
               {
                 "file": "checks/repo/_skill-buttons-check.ts",
@@ -412,9 +428,6 @@
       "status": "pending"
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
   "reviewQuestions": [
     "「骁决」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
     "「骁决」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -451,8 +464,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": []
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: yanfuren
 name: 严夫人
 status: auto-draft
-sourceHash: 4148eeada798c956f18b8f2c130627043eac6ebec37458b71047c255bb9a8c28
+sourceHash: 7e3e81b158239666bfd933dec5660ea1b630011255ee2f0b659bf601a81fb0c4
 ---
 
 # 严夫人（yanfuren）
@@ -16,22 +16,14 @@ sourceHash: 4148eeada798c956f18b8f2c130627043eac6ebec37458b71047c255bb9a8c28
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`4148eeada798`
+- 本文件源哈希：`7e3e81b15823`
 - 同族其他技能组（技能组不同，不合并）：[SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 严夫人（yanfuren） | 3 / female / qun | `brawl` | 菜刀 / 多刀 | 保城、长醉 | auto-draft |
-
-### 严夫人（yanfuren）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：保城（`yanfuren_baocheng`）、长醉（`yanfuren_changzui`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

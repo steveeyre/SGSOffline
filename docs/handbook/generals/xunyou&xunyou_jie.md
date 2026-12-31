@@ -3,7 +3,8 @@ schema: 3
 id: xunyou
 name: 荀攸 / 界荀攸
 status: auto-draft
-sourceHash: 4e82583bd1540d0e547ec1c7b90d30efa424951cd0753315b9aba6dfaa6ef875
+sourceHash: 4cc3f5f3368e313b4ac5ef00a3ffeff9b714f39428838755e3e5dcffe7c23f24
+guideCovers: ["形态差异","发动时机","卖血安全线","代价取舍"]
 ---
 
 # 荀攸 / 界荀攸（xunyou）
@@ -14,9 +15,9 @@ sourceHash: 4e82583bd1540d0e547ec1c7b90d30efa424951cd0753315b9aba6dfaa6ef875
 - 定位：防御 / 团队保护
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`4e82583bd154`
+- 本文件源哈希：`4cc3f5f3368e`
 - 同族其他技能组（技能组不同，不合并）：[族荀攸（xunyou_zu）](../generals/xunyou_zu.md)
 
 ### 成员一览
@@ -28,23 +29,13 @@ sourceHash: 4e82583bd1540d0e547ec1c7b90d30efa424951cd0753315b9aba6dfaa6ef875
 
 ### 荀攸（xunyou）
 
-- 定位：防御 / 团队保护
-- 体力/性别/势力：3 / male / wei
-- 将池：`balance`、`balance_ext`
 - 变体关系：无
 - 技能：奇策（`xunyou_qice`）、智愚（`xunyou_zhiyu`）
 
 ### 界荀攸（xunyou_jie）
 
-- 定位：防御 / 团队保护
-- 体力/性别/势力：3 / male / wei
-- 将池：`brawl`
 - 变体关系：界（基武将：荀攸（xunyou））
 - 技能：奇策（`xunyou_qice`）、智愚（`xunyou_jie_zhiyu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunyou.json`。
 
 ## 技能组与差异
 
@@ -59,41 +50,32 @@ sourceHash: 4e82583bd1540d0e547ec1c7b90d30efa424951cd0753315b9aba6dfaa6ef875
 
 - 界荀攸（xunyou_jie） · `xunyou_jie_zhiyu`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害后，你可以摸一张牌并展示所有手牌，然后令伤害来源弃置一张手牌。若你的手牌颜色均相同，你获得弃置的牌且“奇策”的发动次数上限+1直到你的回合结束。
-  - 引用：实现 18 处（`src/engine/game-actions/xunyou-skills.ts`×4、`src/engine/game-actions/respond-confirm-cases.ts`×3、`src/engine/game-actions/respond-target-pick.ts`×3 等 7 个文件）；AI 4 处（`src/engine/ai-damage.ts`×2、`src/engine/local-ai.ts`×2）；检查 5 处（`checks/engine/_checks-skills-4.ts`×3、`checks/engine/_variant-text-data.ts`×2）；登记：否
+  - 引用：实现 20 处（`src/engine/ai-respond/skill-activate-confirm.ts`×4、`src/engine/game-actions/xunyou-skills.ts`×4、`src/engine/game-actions/respond-confirm-cases.ts`×3 等 7 个文件）；AI 4 处（`src/engine/ai-damage.ts`×2、`src/engine/local-ai.ts`×2）；检查 5 处（`checks/engine/_checks-skills-4.ts`×3、`checks/engine/_variant-text-data.ts`×2）；登记：否
 - 荀攸（xunyou） · `xunyou_zhiyu`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害后，你可以摸一张牌，然后展示所有手牌，若颜色均相同，伤害来源弃置一张手牌。
-  - 引用：实现 8 处（`src/engine/game-actions/xunyou-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1 等 7 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-4.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 9 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/xunyou-skills.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×1 等 7 个文件）；AI 2 处（`src/engine/ai-damage.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-4.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [十二奇策之荀攸攻略（三国杀官方社区）](https://club.sanguosha.com/thread-179720-1-1.html)
 - [2] [荀攸技能分析与使用技巧（三国杀十周年）](http://sanguosha.game.360.cn/211282862/211290418/211370526.html)
 
-### 奇策时机
+### 奇策
 
-- 先把能直接用的牌（装备、锦囊、多余杀等）打出去，再用剩余1~2张低价值牌奇策；手里有桃/酒/无懈等高质量牌时不要无脑奇策，避免为奇策而奇策。（来源：[1]）
-
-### 奇策选什么
-
-- 集火补刀用决斗；敌方残血多且己方状态好时用南蛮入侵/万箭齐发；解队友乐/兵或拆关键装备用顺手牵羊/过河拆桥；己方伤者多于对方用桃园结义；无中生有仅手牌≤2时考虑；不能奇策无懈与延时锦囊。（来源：[1]）
+- 奇策时机：先把能直接用的牌（装备、锦囊、多余杀等）打出去，再用剩余1~2张低价值牌奇策；手里有桃/酒/无懈等高质量牌时不要无脑奇策，避免为奇策而奇策。（来源：[1]）
+- 奇策选什么：集火补刀用决斗；敌方残血多且己方状态好时用南蛮入侵/万箭齐发；解队友乐/兵或拆关键装备用顺手牵羊/过河拆桥；己方伤者多于对方用桃园结义；无中生有仅手牌≤2时考虑；不能奇策无懈与延时锦囊。（来源：[1]）
+- **卖血安全线**：3血脆皮，智愚只是防守不是卖血收益，不要主动吃伤害；奇策打空手牌后要留防御，避免回合外被集火。（来源：[1]）
+- 奇策前先使用装备、锦囊、桃酒之外能用的牌，通常以仅剩的1~2张牌发动收益最高。（来源：[2]）
+- 手里高质量牌越多，奇策频率应越低；手牌差或被卡手时才是奇策的最佳时机。（来源：[2]）
 
 ### 智愚
 
 - 受伤后摸1并展示手牌，尽量保持手牌同色让伤害来源弃牌；空手牌时必触发；若手牌保密比摸1更重要可放弃发动；怕酒杀等多点伤害。（来源：[1]）
-
-### 卖血安全线
-
-- 3血脆皮，智愚只是防守不是卖血收益，不要主动吃伤害；奇策打空手牌后要留防御，避免回合外被集火。（来源：[1]）
-
-### 奇策
-
-- 奇策前先使用装备、锦囊、桃酒之外能用的牌，通常以仅剩的1~2张牌发动收益最高。（来源：[2]）
-- 手里高质量牌越多，奇策频率应越低；手牌差或被卡手时才是奇策的最佳时机。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

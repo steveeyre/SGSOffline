@@ -28,6 +28,7 @@ import { enqueueDanlaoAoePrompt, maybeYanbaihuJiliTrick } from './yangxiu-yanbai
 import { applySlashPreHooks } from '../rule-hooks'
 import { runEquipEnterHooks } from './equip-enter-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
+import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
 import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, judgeZoneAbolishedSkillLabel, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit, huanggaiZhaxiangFreeCard } from './base'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
@@ -219,6 +220,7 @@ export function handleTrickCard(
     // 寄篱（严白虎）：红色普通锦囊牌指定距离1的角色为目标时，严白虎也成为此牌的目标
     const jiliSingleTargetTrick = name === TrickCardName.DISMANTLE || name === TrickCardName.STEAL
         || name === TrickCardName.DUEL || name === TrickCardName.NEAR_FAR
+        || name === TrickCardName.FAR_REACH
         || name === TrickCardName.BINGLIN || name === TrickCardName.CHUYI
         || name === TrickCardName.SHUIYAN || name === TrickCardName.CHENHUO
         || name === TrickCardName.TUIXIN || name === TrickCardName.FIRE_ATTACK
@@ -283,6 +285,7 @@ export function handleTrickCard(
 
     if (name === TrickCardName.DISMANTLE || name === TrickCardName.STEAL
         || name === TrickCardName.DUEL || name === TrickCardName.NEAR_FAR
+        || name === TrickCardName.FAR_REACH
         || name === TrickCardName.BINGLIN || name === TrickCardName.CHUYI
         || name === TrickCardName.SHUIYAN || name === TrickCardName.CHENHUO
         || name === TrickCardName.TUIXIN || name === TrickCardName.FIRE_ATTACK) {
@@ -298,7 +301,8 @@ export function handleTrickCard(
         // 谮毁（界孙鲁班）：选项2令另一名角色也成为此牌的目标
         const sunlubanExtra = card.sunlubanJieExtraTarget && targets.length === 2 ? targets[1] : undefined
         // 节应（韩馥）：目标下回合使用仅指定一个目标的普通锦囊牌可多指定一个目标
-        const hanfuExtra = general.hanfuJieyingActiveTurn === state.turnSerial
+        const hanfuExtra = general.hanfuJieyingActiveTurn !== undefined
+            && general.hanfuJieyingActiveTurn === state.turnSerial
             && targets.length === 2 ? targets[1] : undefined
         // 举策 / 倨傲：被强制追加的施放者与原目标并列时，按 BUG 台账额外目标走同一条二次结算通道
         const forcedExtra = typeof card.forcedExtraTargetIndex === 'number' && targets.length > 1
@@ -420,7 +424,7 @@ export function handleTrickCard(
                 || shanyuanEquipMost
                 || huanggaiZhaxiangFreeCard(state, general)
                 || !!extra?.__sheyanAdded
-            if (!tuixinFree && general.hanfuJieyingActiveTurn !== state.turnSerial
+            if (!tuixinFree && (general.hanfuJieyingActiveTurn === undefined || general.hanfuJieyingActiveTurn !== state.turnSerial)
                 && getAttackRange(general, target, state.generals).distance > 1) {
                 return { error: '【推心置腹】的目标距离太远（需距离1以内）' }
             }
@@ -450,7 +454,7 @@ export function handleTrickCard(
             && !(general.huxiaoNoRangeTurn !== undefined && general.huxiaoNoRangeTurn === state.turnSerial)
             && !huanggaiZhaxiangFreeCard(state, general)
             && !card.noRange
-            && general.hanfuJieyingActiveTurn !== state.turnSerial
+            && (general.hanfuJieyingActiveTurn === undefined || general.hanfuJieyingActiveTurn !== state.turnSerial)
             && !extra?.__sheyanAdded
             && !shanyuanEquipMost) {
             const rangeInfo = getAttackRange(general, targets[0], state.generals)
@@ -586,6 +590,11 @@ export function handleTrickCard(
             if (err) return err
             break
         }
+        case TrickCardName.FAR_REACH: {
+            const err = resolveTrickFarReach(trickArgs)
+            if (err) return err
+            break
+        }
         case TrickCardName.BINGLIN: {
             const err = resolveTrickBinglin(trickArgs)
             if (err) return err
@@ -707,8 +716,10 @@ export function handleTrickCard(
 
             // 藤甲：南蛮入侵（普通伤害）无效
             others = others.filter(t => {
-                if (t.equip.armor?.name === EquipmentCardName.VINE) {
+                const tArmor = effectiveArmorOf(state, t)
+                if (tArmor?.card.name === EquipmentCardName.VINE) {
                     addLog(state, `【${getGeneralName(t)}】的【藤甲】使【南蛮入侵】无效`)
+                    noteTongshangArmorEffect(state, t, tArmor.shared)
                     return false
                 }
                 return true
@@ -1269,6 +1280,25 @@ function resolveRogueSingleTarget(
 }
 
 
+/** 远交近攻：对一名与你势力不同的角色使用，其摸一张牌，然后你摸三张牌 */
+export function resolveTrickFarReach(a: TrickCaseArgs): { error: string } | void {
+    const { state, general, card, targets } = a
+    if (targets.length !== 1) return { error: '需要指定一名与你势力不同的角色' }
+    const target = targets[0]
+    if (target === general) return { error: '不能对自己使用【远交近攻】' }
+    if (target.faction === general.faction) return { error: '【远交近攻】只能指定势力不同的角色' }
+    const gIdx = state.generals.indexOf(general)
+    const tIdx = state.generals.indexOf(target)
+    addLog(state, `【${getGeneralName(general)}】对【${getGeneralName(target)}】使用${cardFullName(card)}`)
+    const effect: DeferredTrickEffect = {
+        type: 'far_reach', userIndex: gIdx, targetIndex: tIdx, triggerJizhi: false,
+        extra: { effectLabel: TrickCardName.FAR_REACH },
+    }
+    const deferred = pushNegateCheck(state, card.name, gIdx, tIdx, getGeneralName(target), effect, undefined, card.id, card.unavoidable === true)
+    if (!deferred) executeDeferredTrickEffect(state, effect)
+}
+
+
 /** 兵临城下：展示牌堆顶四张牌，依次对目标使用其中的【杀】，其余按原顺序放回牌堆顶 */
 export function resolveTrickBinglin(a: TrickCaseArgs): { error: string } | void {
     return resolveRogueSingleTarget(a, 'binglin', { effectLabel: TrickCardName.BINGLIN })
@@ -1359,15 +1389,19 @@ export function resolveTrickMantian(a: TrickCaseArgs): { error: string } | void 
 }
 
 
+const binglinFinishCallbacks = new Map<string, () => void>()
+let binglinFinishSeq = 0
+
 /** 兵临城下：展示牌堆顶四张牌，逐张使用其中的【杀】，其余按原顺序放回牌堆顶 */
-export function startBinglin(state: GameState, caster: GeneralInstance, targetIdx: number): void {
+export function startBinglin(state: GameState, caster: GeneralInstance, targetIdx: number, onFinish?: () => void): void {
     const revealed = state.deck.splice(0, Math.min(4, state.deck.length))
     if (revealed.length === 0) {
         addLog(state, `【${getGeneralName(caster)}】【兵临城下】牌堆为空，无事发生`)
+        onFinish?.()
         return
     }
     addLog(state, `【${getGeneralName(caster)}】【兵临城下】展示牌堆顶${revealed.length}张牌：${revealed.map(c => cardFullName(c)).join('、')}`)
-    binglinStep(state, caster, targetIdx, revealed, 0, [])
+    binglinStep(state, caster, targetIdx, revealed, 0, [], onFinish)
 }
 
 
@@ -1382,6 +1416,7 @@ export function binglinStep(
     revealed: Card[],
     from: number,
     usedIds: string[],
+    onFinish?: () => void,
 ): void {
     const target = state.generals[targetIdx]
     let nextIndex = from
@@ -1412,6 +1447,8 @@ export function binglinStep(
         state.attackUsedThisTurn = Math.min(state.attackUsedThisTurn, slashUsedBefore)
         addLog(state, `【${getGeneralName(caster)}】【兵临城下】对【${getGeneralName(target)}】使用${cardFullName(card)}`)
         if (state.pendingResponseQueue.length > 0) {
+            const finishToken = onFinish ? `binglin_finish_${++binglinFinishSeq}` : undefined
+            if (finishToken && onFinish) binglinFinishCallbacks.set(finishToken, onFinish)
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(caster),
@@ -1423,6 +1460,7 @@ export function binglinStep(
                     rogue_binglin_next_cards: revealed,
                     rogue_binglin_next_index: nextIndex,
                     rogue_binglin_next_usedIds: usedIds,
+                    ...(finishToken ? { rogue_binglin_next_finishToken: finishToken } : {}),
                 },
             })
             return
@@ -1434,6 +1472,7 @@ export function binglinStep(
         state.deck.unshift(...unused)
         addLog(state, `【兵临城下】未使用的${unused.map(c => cardFullName(c)).join('、')}按原顺序放回牌堆顶`)
     }
+    onFinish?.()
 }
 
 
@@ -1443,7 +1482,10 @@ export function binglinResume(state: GameState, caster: GeneralInstance, ctx: Pe
     const revealed = (ctx.rogue_binglin_next_cards as Card[]) ?? []
     const from = (ctx.rogue_binglin_next_index as number) ?? 0
     const usedIds = (ctx.rogue_binglin_next_usedIds as string[]) ?? []
-    binglinStep(state, caster, targetIdx, revealed, from, usedIds)
+    const token = ctx.rogue_binglin_next_finishToken as string | undefined
+    const onFinish = token ? binglinFinishCallbacks.get(token) : undefined
+    if (token) binglinFinishCallbacks.delete(token)
+    binglinStep(state, caster, targetIdx, revealed, from, usedIds, onFinish)
 }
 
 

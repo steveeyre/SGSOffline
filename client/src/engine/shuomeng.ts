@@ -39,6 +39,9 @@ export function maybeShuomengPhaseEnd(
     let asked = false
     for (const general of state.generals) {
         if (!general.alive || !hasSkillById(general, 'sunqian_shuomeng')) continue
+        const isJie = hasSkillById(general, 'sunqian_jie_shuomeng')
+        // 基础孙乾只在出牌阶段结束时发动；界孙乾每个阶段结束时且需本阶段失去至少两张牌
+        if (!isJie && resume !== 'action') continue
         // 同一个阶段只评估一次：结束阶段的阶段键与弃牌阶段会重合，用 phaseKey 覆盖区分
         if (general.shuomengSnapshotPhase === phaseKey) continue
         const baseline = general.shuomengPhaseIds
@@ -47,27 +50,33 @@ export function maybeShuomengPhaseEnd(
         const lost = baseline ? baseline.filter(id => !currentSet.has(id)).length : 0
         general.shuomengPhaseIds = current
         general.shuomengSnapshotPhase = phaseKey
-        if (asked || lost < 2) continue
+        if (asked) continue
+        if (isJie && lost < 2) continue
         if (general.hand.length === 0) continue
         const candidates = state.generals
             .map((g, idx) => ({ g, idx }))
             .filter(({ g }) => g.alive && g !== general && g.hand.length > 0)
             .map(({ idx }) => idx)
         if (candidates.length === 0) continue
+        const gainTarget = isJie ? '另一名其他角色' : '一名角色'
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_SHUOMENG_TARGET,
             targetGeneralIndex: state.generals.indexOf(general),
             context: {
                 skillId: 'sunqian_shuomeng',
                 skillName: '说盟',
-                description: `本阶段失去了${lost}张牌：与一名角色拼点，赢→视为使用【无中生有】，没赢→其视为对你使用【过河拆桥】`,
+                description: isJie
+                    ? `本阶段失去了${lost}张牌：与${gainTarget}拼点，赢→视为使用【无中生有】，没赢→其视为对你使用【过河拆桥】`
+                    : `出牌阶段结束：与${gainTarget}拼点，赢→视为使用【无中生有】，否则其视为对你使用【过河拆桥】`,
                 candidateIndices: candidates,
                 sunqian_shuomeng_resume: resume,
                 sunqian_shuomeng_skipAction: !!extra.skipAction,
                 sunqian_shuomeng_skipDraw: !!extra.skipDraw,
             },
         })
-        addLog(state, `【${getGeneralName(general)}】可发动【说盟】（本阶段失去${lost}张牌）`)
+        addLog(state, isJie
+            ? `【${getGeneralName(general)}】可发动【说盟】（本阶段失去${lost}张牌）`
+            : `【${getGeneralName(general)}】可发动【说盟】`)
         asked = true
     }
     return asked

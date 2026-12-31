@@ -3,7 +3,8 @@ schema: 3
 id: yanrou
 name: 阎柔
 status: auto-draft
-sourceHash: 7de1c6779ef583018b709da41f505e53faf676911d58c37e17780839bfd5544e
+sourceHash: 195ccab094e1d44e2734668c59da43b1f33cbd5ea49c69239736870d1d0f6965
+guideCovers: ["代价取舍·仇讨","使用时机·襄戌","补牌分配·襄戌"]
 ---
 
 # 阎柔（yanrou）
@@ -14,27 +15,15 @@ sourceHash: 7de1c6779ef583018b709da41f505e53faf676911d58c37e17780839bfd5544e
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：6
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：6 条操作逻辑
-- 本文件源哈希：`7de1c6779ef5`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：4 条操作逻辑
+- 本文件源哈希：`195ccab094e1`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 阎柔（yanrou） | 4 / male / qun | `brawl` | 菜刀 / 多刀 | 仇讨、襄戌 | auto-draft |
-
-### 阎柔（yanrou）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：仇讨（`yanrou_choutao`）、襄戌（`yanrou_xiangxu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/yanrou.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,19 +31,19 @@ sourceHash: 7de1c6779ef583018b709da41f505e53faf676911d58c37e17780839bfd5544e
 
 - 阎柔（yanrou） · `yanrou_choutao`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用【杀】指定目标后/成为【杀】的目标后，你可以弃置此【杀】使用者的一张牌，令目标角色/你不能响应此【杀】。若使用者为你，此【杀】不计入次数。
-  - 引用：实现 1 处（`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-11.ts`×3、`checks/engine/_checks-brawl-state.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 襄戌（yanrou_xiangxu）
 
 - 阎柔（yanrou） · `yanrou_xiangxu`（限定技（limited）；回合结束时（on_turn_end））
   - 权威描述：限定技，结束阶段，若你本回合造成过伤害，你可以令一名已受伤的角色回复X点体力并摸X张牌（X为你本回合造成的伤害值且至多为5）。
-  - 引用：实现 1 处（`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/laiyinger-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-11.ts`×3、`checks/engine/_checks-brawl-state.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -63,16 +52,8 @@ sourceHash: 7de1c6779ef583018b709da41f505e53faf676911d58c37e17780839bfd5544e
 
 ### 仇讨
 
-- 当你使用【杀】指定目标后，或成为【杀】的目标后，你可以弃置此【杀】使用者的一张牌，令目标角色/你不能响应此【杀】；若使用者是你，此【杀】不计入次数。（来源：[1]）
+- 仇讨两用：进攻时配合自己的强命多刀，弃对方闪或防御牌后杀不可被抵消；被人杀时也可弃其牌反制。（来源：[1]）
 - 仇讨弃使用者一张牌后杀不可被抵消，自己出杀时不计入次数；定位为可强命多刀、并通过造成的伤害值带来一次性辅助效果的进攻/辅助将。（来源：[2]）
-
-### 仇讨两用
-
-- 进攻时配合自己的强命多刀，弃对方闪或防御牌后杀不可被抵消；被人杀时也可弃其牌反制。（来源：[1]）
-
-### 襄戌（限定技）
-
-- 结束阶段，若你本回合造成过伤害，你可以令一名已受伤的角色回复X点体力并摸X张牌（X为本回合造成的伤害值，至多为5）。（来源：[1]）
 
 ### 襄戌
 

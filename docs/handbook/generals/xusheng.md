@@ -3,7 +3,8 @@ schema: 3
 id: xusheng
 name: 徐盛
 status: auto-draft
-sourceHash: 16fa11158ef8cb4a38ae0fadd73008f1cd770621ed75664e45aac9ccc5a0d525
+sourceHash: 9b54e03f5121841e95b1534acbbd7c3dd4fa5b4d45ff3ab2113ce403bfbd7644
+guideCovers: ["给牌目标·破军","发动时机·破军"]
 ---
 
 # 徐盛（xusheng）
@@ -14,27 +15,15 @@ sourceHash: 16fa11158ef8cb4a38ae0fadd73008f1cd770621ed75664e45aac9ccc5a0d525
 - 定位：菜刀 / 强中
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`16fa11158ef8`
+- 本文件源哈希：`9b54e03f5121`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 徐盛（xusheng） | 4 / male / wu | `brawl` | 菜刀 / 强中 | 破军 | auto-draft |
-
-### 徐盛（xusheng）
-
-- 定位：菜刀 / 强中
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：破军（`xusheng_pojun`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xusheng.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -47,7 +36,7 @@ sourceHash: 16fa11158ef8cb4a38ae0fadd73008f1cd770621ed75664e45aac9ccc5a0d525
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

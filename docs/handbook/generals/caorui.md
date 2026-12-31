@@ -3,7 +3,8 @@ schema: 3
 id: caorui
 name: 界曹叡
 status: auto-draft
-sourceHash: 76c6cf702e9c5be81779b01ad4a1c21d2c1a68205c366df988361712a0d2ab86
+sourceHash: 75653bf26e2f4c7ba6079b6cdd8a01cbcce1fe835bad67b11cef6f316c494dc8
+guideCovers: ["卖血安全线","补牌分配·恢拓","给牌目标·明鉴","发动时机·明鉴","卖血安全线·兴衰","使用时机·兴衰"]
 ---
 
 # 界曹叡（caorui）
@@ -14,28 +15,16 @@ sourceHash: 76c6cf702e9c5be81779b01ad4a1c21d2c1a68205c366df988361712a0d2ab86
 - 定位：辅助 / 主动补牌
 - 合并形态数：1
 - 审校优先级：19（变体（界）；主公技模式差异）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`76c6cf702e9c`
+- 本文件源哈希：`75653bf26e2f`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界曹叡（caorui） | 3 / male / wei | `brawl` | 辅助 / 主动补牌 | 恢拓、明鉴、兴衰 | auto-draft |
-
-### 界曹叡（caorui）
-
-- 定位：辅助 / 主动补牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 副标签：卖血、辅助/受伤补牌、防御/肉盾
 - 技能：恢拓（`caorui_huituo`）、明鉴（`caorui_mingjian`）、兴衰（`caorui_xingshuai`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caorui.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,19 +39,19 @@ sourceHash: 76c6cf702e9c5be81779b01ad4a1c21d2c1a68205c366df988361712a0d2ab86
 
 - 界曹叡（caorui） · `caorui_mingjian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以将所有手牌交给一名其他角色，该角色于其下个回合内：手牌上限+1、出牌阶段内使用【杀】的次数上限+1、第一次造成伤害后你可以发动一次“恢拓”。
-  - 引用：实现 8 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/general-meta.ts`×3、`src/modes/FightTheLandlord/landlord-draft.ts`×1）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4b.ts`×1、`checks/modes/FightTheLandlord/_checks-ddz.ts`×1）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/general-meta.ts`×3、`src/modes/FightTheLandlord/landlord-draft.ts`×1）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 5 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-brawl-offense-44.ts`×1、`checks/engine/_checks-skills-4b.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 兴衰（caorui_xingshuai）
 
 - 界曹叡（caorui） · `caorui_xingshuai`（限定技（limited）；濒死时（on_dying）；主公技）
   - 权威描述：主公技，限定技，当你进入濒死状态时，你可以令其他魏势力角色选择是否令你回复1点体力，选择是的角色于此次濒死结算结束后受到1点无伤害来源的伤害。
-  - 引用：实现 1 处（`src/engine/game-actions/lord-more-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-state.ts`×6）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/lord-more-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-brawl-state.ts`×6、`checks/engine/_checks-brawl-offense-61.ts`×4）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -72,24 +61,18 @@ sourceHash: 76c6cf702e9c5be81779b01ad4a1c21d2c1a68205c366df988361712a0d2ab86
 ### 恢拓
 
 - 受伤后令一名角色判定，红色回复1点体力（无论本次受几点伤害都只回1），黑色摸X张（X为本次伤害值）。自己残血优先给自己，核心队友濒危可给队友；带加伤武将克制此技能，装白银狮子可减少多点伤害压力。（来源：[1]）
+- **卖血安全线**：3血但有恢拓防御，可适度卖血给团队补牌/回复，但怕加伤一刀打残；明鉴后自己空手牌，回合外不要站进多人集火位。（来源：[1]）
 
 ### 明鉴
 
 - 出牌阶段限一次，把全部手牌交给一名队友，其下回合手牌上限+1、出杀次数+1，界曹叡还能在其首次造成伤害后发动一次恢拓。尽量在队友出牌前给，优先交给多刀、加伤或用牌效率高的核心；给牌辅助可以先把自己能用的锦囊装备用掉，但别把队友能开的关键锦囊先浪费掉。（来源：[1]）
+- 明鉴目标要避开负面牌：手里有古锭刀等会坑队友的牌时，先自己处理掉再考虑明鉴；状态极差、手牌上限高的队友也可给，但优先把牌交给能立刻转化为输出的核心。（来源：[1]）
 - 明鉴配多刀/加伤/刷牌/过牌类队友收益最高；被明鉴者下回合手牌上限+1，不要给手牌溢出仍弃牌的队友。（来源：[2]）
 - 知道被明鉴者下回合会爆发时，可提前留桃/防御给曹叡自己。（来源：[2]）
-
-### 明鉴目标要避开负面牌
-
-- 手里有古锭刀等会坑队友的牌时，先自己处理掉再考虑明鉴；状态极差、手牌上限高的队友也可给，但优先把牌交给能立刻转化为输出的核心。（来源：[1]）
 
 ### 兴衰
 
 - 主公技、限定技，濒死时可令其他魏势力角色依次选择是否令你回复1点体力，选择者在此次濒死结算后受到1点无来源伤害；可配合郭嘉、荀彧等卖血魏将，但司马懿、夏侯惇因无来源/无目标难以触发；无主公位模式不生效。（来源：[1]）
-
-### 卖血安全线
-
-- 3血但有恢拓防御，可适度卖血给团队补牌/回复，但怕加伤一刀打残；明鉴后自己空手牌，回合外不要站进多人集火位。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

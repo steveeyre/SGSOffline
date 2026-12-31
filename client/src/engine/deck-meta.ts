@@ -42,6 +42,17 @@ export type KeyCardKind = keyof typeof KEY_CARD_COUNTS
  */
 export const DECK_BLACK_RATIO = 1 / 2
 
+/**
+ * 全牌堆里单个花色的占比：172 张中 ♠♥♣♦ 各 43 张、160 张中各 40 张，四色严格均分 1/4
+ * （`checks/repo/_deck-check.ts` 对着 `createDeck()` 校验）。
+ *
+ * 乐不思蜀判定♥解除、兵粮寸断判定♣解除、八卦阵判定红牌生效——这类「判定概率」要按
+ * 未知牌池里该花色的剩余密度折算（`ai-memory.poolView.suitRate`），而不是一律拿均分常数。
+ * 做法取自 noname-ai 的 `deckPredict`（`suitRemaining(suit) / totalRemaining()`）；
+ * 那个仓库默认牌堆不均衡，所以它对每个判定都现算；本仓库四色均分，这里只留一份基准。
+ */
+export const DECK_SUIT_RATIO = 1 / 4
+
 /** 军争 / 竞技牌堆与统率共用同一份 172 张牌表，黑牌占比同为 1/2 */
 export const JUNZHENG_BLACK_RATIO = 1 / 2
 

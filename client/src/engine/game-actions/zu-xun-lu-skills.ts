@@ -241,7 +241,10 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_BANJI_CARD, ((state, gen
     if (targetIndices.length > 1) {
         holdBanjiCard(state, card)
         askChooseTarget(state, general, 'xunshuang_zu_banji_target', '佯疾',
-            `为${cardFullName(card)}选择目标`, targetIndices, { xunshuang_zu_banji_cardId: card.id }, true)
+            `为${cardFullName(card)}选择目标`, targetIndices, {
+                xunshuang_zu_banji_cardId: card.id,
+                xunshuang_zu_banji_cardName: String(card.name),
+            }, true)
         return
     }
     if (targetIndices.length === 1) targets = [state.generals[targetIndices[0]]]

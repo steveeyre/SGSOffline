@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd",
+  "sourceHash": "068ffbd95119b53fda5a9a1cc613ada0fd779e535829f0174bd8734e1210d3ff",
   "group": {
     "id": "simazhao",
     "name": "司马昭",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0fe0c10605ecb6ec41cd12d1707a82fc6ca28f7e946137232904af24915b06da",
+      "sourceHash": "ac3465b3cedde22fe15a591b8cafca72dad189e1e715a17e8cc8aaef462d6c15",
       "general": {
         "id": "simazhao",
         "name": "司马昭",
@@ -48,8 +48,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 6,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -59,11 +59,23 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-80.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 1
@@ -121,13 +133,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/simazhao-skills.ts",
                 "count": 1
@@ -140,6 +156,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-80.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 1
@@ -160,8 +180,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -171,14 +191,26 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-80.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
@@ -239,7 +271,7 @@
       "generalRefs": {
         "implRefs": 5,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -273,8 +305,12 @@
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-brawl-state.ts",
+            "file": "checks/engine/_checks-brawl-offense-80.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-state.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-zhangfei-sp.ts",
@@ -421,7 +457,7 @@
       "reviewQuestions": [
         "定位：按「控制 / 影响手牌」归类是否符合你的操作口径？",
         "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -458,8 +494,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 2,
+            "aiRefs": 6,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -469,11 +505,23 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-80.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 1
@@ -555,13 +603,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/simazhao-skills.ts",
                 "count": 1
@@ -574,6 +626,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-80.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 1
@@ -606,8 +662,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -617,14 +673,26 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-80.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
@@ -867,57 +935,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "司马昭攻略（荣耀俱乐部）",
-      "source": "https://club-api.c.hihonor.com/thread-29467432-1-1.html",
-      "rules": [
-        "谦吞：出牌阶段限一次，目标展示至少1张手牌后用展示牌拼点；你赢拿展示的全部牌，没赢拿未展示的全部牌。看到对方只亮1张小牌/亮出K时，用自己小牌或大牌对应选择拼赢/拼没赢来拿牌；自己手里保留A/K应对拼点，拼点会展示自己手牌，注意别暴露关键防御。",
-        "挟征：结束阶段令至多三名角色依次将随机1张手牌置于牌堆顶，然后视为使用兵临城下（亮顶4张依次对目标出杀）；若未造成伤害自己失去1点体力。既能拆敌方手牌，也能控顶（把杀/废牌放顶，控下家摸牌/判定）；发动前确认有杀可造成伤害，残血时别白掉血。",
-        "昭凶：限定技，准备阶段若已受伤且发动过挟征，可变势力至晋，失去谦吞、获得威肆/荡异并升级挟征。转型前先用谦吞偷牌，满足条件后尽快发动；变身后不能再靠谦吞控手牌。",
-        "威肆：出牌阶段限一次，令目标将任意张手牌扣置到回合结束，然后视为对其使用决斗；决斗造成伤害后获得其所有手牌。目标全扣牌会缺杀易受伤但拿不到牌，留杀则可能拼赢；优先对低血核心/缺杀目标使用，并确保自己有杀接决斗。",
-        "荡异：主公技，造成伤害时可令伤害+1，每局限X次（获得技能时已损失体力+1）；留给关键伤害/击杀，不要浪费在1点小伤害；无主公位模式不生效。",
-        "卖血安全线：3血无防御，不要主动卖血；挟征未造成伤害掉1血要算好，残血时优先确保伤害或放弃挟征。"
-      ],
-      "covers": [
-        "发动时机·谦吞",
-        "卖血安全线·挟征",
-        "转化优先级·挟征",
-        "使用时机·昭凶",
-        "转化优先级·威肆",
-        "发动时机·威肆"
-      ]
-    },
-    {
-      "title": "司马昭玩法解析（三国杀咸话）",
-      "source": "https://www.163.com/dy/article/KSOBNJRG0546I6UX.html",
-      "rules": [
-        "挟征可当控顶+输出：把队友/自己的杀控到牌堆顶再兵临城下，或把杀拿走降低下家摸牌质量。",
-        "谦吞是心理博弈但主动权在司马昭：对方全亮用K则用小牌拿未展示，对方只亮小牌则用大牌拿展示。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "谦吞：出牌阶段限一次，目标展示至少1张手牌后用展示牌拼点；你赢拿展示的全部牌，没赢拿未展示的全部牌。看到对方只亮1张小牌/亮出K时，用自己小牌或大牌对应选择拼赢/拼没赢来拿牌；自己手里保留A/K应对拼点，拼点会展示自己手牌，注意别暴露关键防御。",
-    "挟征：结束阶段令至多三名角色依次将随机1张手牌置于牌堆顶，然后视为使用兵临城下（亮顶4张依次对目标出杀）；若未造成伤害自己失去1点体力。既能拆敌方手牌，也能控顶（把杀/废牌放顶，控下家摸牌/判定）；发动前确认有杀可造成伤害，残血时别白掉血。",
-    "昭凶：限定技，准备阶段若已受伤且发动过挟征，可变势力至晋，失去谦吞、获得威肆/荡异并升级挟征。转型前先用谦吞偷牌，满足条件后尽快发动；变身后不能再靠谦吞控手牌。",
-    "威肆：出牌阶段限一次，令目标将任意张手牌扣置到回合结束，然后视为对其使用决斗；决斗造成伤害后获得其所有手牌。目标全扣牌会缺杀易受伤但拿不到牌，留杀则可能拼赢；优先对低血核心/缺杀目标使用，并确保自己有杀接决斗。",
-    "荡异：主公技，造成伤害时可令伤害+1，每局限X次（获得技能时已损失体力+1）；留给关键伤害/击杀，不要浪费在1点小伤害；无主公位模式不生效。",
-    "卖血安全线：3血无防御，不要主动卖血；挟征未造成伤害掉1血要算好，残血时优先确保伤害或放弃挟征。",
-    "挟征可当控顶+输出：把队友/自己的杀控到牌堆顶再兵临城下，或把杀拿走降低下家摸牌质量。",
-    "谦吞是心理博弈但主动权在司马昭：对方全亮用K则用小牌拿未展示，对方只亮小牌则用大牌拿展示。"
-  ],
-  "guideSources": [
-    {
-      "title": "司马昭攻略（荣耀俱乐部）",
-      "source": "https://club-api.c.hihonor.com/thread-29467432-1-1.html"
-    },
-    {
-      "title": "司马昭玩法解析（三国杀咸话）",
-      "source": "https://www.163.com/dy/article/KSOBNJRG0546I6UX.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -950,38 +967,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "司马昭攻略（荣耀俱乐部）",
-        "source": "https://club-api.c.hihonor.com/thread-29467432-1-1.html",
-        "rules": [
-          "谦吞：出牌阶段限一次，目标展示至少1张手牌后用展示牌拼点；你赢拿展示的全部牌，没赢拿未展示的全部牌。看到对方只亮1张小牌/亮出K时，用自己小牌或大牌对应选择拼赢/拼没赢来拿牌；自己手里保留A/K应对拼点，拼点会展示自己手牌，注意别暴露关键防御。",
-          "挟征：结束阶段令至多三名角色依次将随机1张手牌置于牌堆顶，然后视为使用兵临城下（亮顶4张依次对目标出杀）；若未造成伤害自己失去1点体力。既能拆敌方手牌，也能控顶（把杀/废牌放顶，控下家摸牌/判定）；发动前确认有杀可造成伤害，残血时别白掉血。",
-          "昭凶：限定技，准备阶段若已受伤且发动过挟征，可变势力至晋，失去谦吞、获得威肆/荡异并升级挟征。转型前先用谦吞偷牌，满足条件后尽快发动；变身后不能再靠谦吞控手牌。",
-          "威肆：出牌阶段限一次，令目标将任意张手牌扣置到回合结束，然后视为对其使用决斗；决斗造成伤害后获得其所有手牌。目标全扣牌会缺杀易受伤但拿不到牌，留杀则可能拼赢；优先对低血核心/缺杀目标使用，并确保自己有杀接决斗。",
-          "荡异：主公技，造成伤害时可令伤害+1，每局限X次（获得技能时已损失体力+1）；留给关键伤害/击杀，不要浪费在1点小伤害；无主公位模式不生效。",
-          "卖血安全线：3血无防御，不要主动卖血；挟征未造成伤害掉1血要算好，残血时优先确保伤害或放弃挟征。"
-        ],
-        "covers": [
-          "发动时机·谦吞",
-          "卖血安全线·挟征",
-          "转化优先级·挟征",
-          "使用时机·昭凶",
-          "转化优先级·威肆",
-          "发动时机·威肆"
-        ]
-      },
-      {
-        "title": "司马昭玩法解析（三国杀咸话）",
-        "source": "https://www.163.com/dy/article/KSOBNJRG0546I6UX.html",
-        "rules": [
-          "挟征可当控顶+输出：把队友/自己的杀控到牌堆顶再兵临城下，或把杀拿走降低下家摸牌质量。",
-          "谦吞是心理博弈但主动权在司马昭：对方全亮用K则用小牌拿未展示，对方只亮小牌则用大牌拿展示。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,8 @@ schema: 3
 id: heqi_shi
 name: 势贺齐
 status: auto-draft
-sourceHash: dfa6f0754fddda7b49ab976f83f99b54775925ef6450b57e8f5a881c57211b3c
+sourceHash: 2448fe9b19ddae12baeb9fe8139c20b30dc2129bf31d8eff0bb36a8b64d9c74e
+guideCovers: ["转化优先级·闪袭","发动时机·闪袭","补牌分配·绮胄"]
 ---
 
 # 势贺齐（heqi_shi）
@@ -14,27 +15,15 @@ sourceHash: dfa6f0754fddda7b49ab976f83f99b54775925ef6450b57e8f5a881c57211b3c
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：13（变体（势）；长文本技能：绮胄）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`dfa6f0754fdd`
+- 本文件源哈希：`2448fe9b19dd`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 势贺齐（heqi_shi） | 4 / male / wu | `brawl` | 牌差 / 多摸牌 | 闪袭、绮胄 | auto-draft |
-
-### 势贺齐（heqi_shi）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：势（未找到同名基武将，按独立卡处理）
 - 技能：闪袭（`heqi_shi_shanxi`）、绮胄（`heqi_shi_qizhou`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/heqi_shi.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,19 +31,19 @@ sourceHash: dfa6f0754fddda7b49ab976f83f99b54775925ef6450b57e8f5a881c57211b3c
 
 - 势贺齐（heqi_shi） · `heqi_shi_shanxi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段每名角色限一次，你可以将一张“应机”牌当作【决斗】对一名其他角色使用。
-  - 引用：实现 1 处（`src/engine/game-actions/brawl-active-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-active.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/brawl-active-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-active.ts`×3、`checks/engine/_checks-brawl-offense-63.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 绮胄（heqi_shi_qizhou）
 
 - 势贺齐（heqi_shi） · `heqi_shi_qizhou`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：①有牌进入你的判定区或者装备区后，你可以将一名角色的一张手牌标记为“应机”牌；然后若此牌为【杀】，则你下次以此法发动后摸两张牌且标记为“应机”牌。②摸牌阶段，你额外摸两张牌且标记为“应机”牌。【“应机”牌：每名角色的回合结束后，所有角色将其手牌中的“应机”牌置入弃牌堆】
-  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/general-playbook.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/general-playbook.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-offense-63.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

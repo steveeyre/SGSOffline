@@ -3,7 +3,8 @@ schema: 3
 id: yujin_jie
 name: 界于禁
 status: auto-draft
-sourceHash: e7f5c11ba60e07a9332d8aeb0165b3bf29373ba744d1291c549903d1988d2020
+sourceHash: 0dbf52590d6824f2628194a425536977b218697300dec1ad8bb1561c274a4f66
+guideCovers: ["代价取舍·镇军"]
 ---
 
 # 界于禁（yujin_jie）
@@ -14,35 +15,27 @@ sourceHash: e7f5c11ba60e07a9332d8aeb0165b3bf29373ba744d1291c549903d1988d2020
 - 定位：控制 / 减少手牌
 - 合并形态数：1
 - 审校优先级：7（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：2 条操作逻辑
-- 本文件源哈希：`e7f5c11ba60e`
+- 本文件源哈希：`0dbf52590d68`
 - 同族其他技能组（技能组不同，不合并）：[SP于禁（yujin_sp）](../generals/yujin_sp.md)、[谋于禁（yujin_mou）](../generals/yujin_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界于禁（yujin_jie） | 4 / male / wei | `brawl` | 控制 / 减少手牌 | 镇军、毅重 | auto-draft |
-
-### 界于禁（yujin_jie）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：镇军（`yujin_jie_zhenjun`）、毅重（`yujin_jie_yizhong`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/yujin_jie.json`。
+- [ ] **补牌分配 · 镇军**：「镇军」补牌后的资源分配：优先给谁、自己留多少防御？
 
 ## 技能组与差异
 
 ### 镇军（yujin_zhenjun）
 
 - 界于禁（yujin_jie） · `yujin_jie_zhenjun`（被动技（passive）；回合开始时（on_turn_start））
-  - 权威描述：准备阶段，你可以弃置一名角色 X 张牌（X 为其手牌数减体力值且至少为 1），然后选择一项：1.你弃置与其中非装备牌数等量张牌；2.结束阶段，其摸与其中非装备牌数等量张牌。
+  - 权威描述：准备阶段或结束阶段，你可以弃置一名角色的X张牌（X为其手牌数减体力值且至少为1），若其中没有装备牌，你选择一项：1.你弃置一张牌；2.该角色摸X张牌
   - 引用：实现 1 处（`src/engine/game-actions/yujin-jie-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
@@ -50,12 +43,12 @@ sourceHash: e7f5c11ba60e07a9332d8aeb0165b3bf29373ba744d1291c549903d1988d2020
 
 - 界于禁（yujin_jie） · `yujin_jie_yizhong`（锁定技（locked）；on_damage_dealt）
   - 权威描述：锁定技，当 体力值不小于你的角色/你 使用黑色【杀】指定 你/手牌数不大于你的角色 为目标后，你令此牌无效/不能被响应。
-  - 引用：实现 1 处（`src/engine/game-actions/yujin-jie-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/yujin-jie-skills.ts`×1）；AI 2 处（`src/engine/local-ai-play-candidates.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -65,9 +58,9 @@ sourceHash: e7f5c11ba60e07a9332d8aeb0165b3bf29373ba744d1291c549903d1988d2020
 
 - **代价取舍**：准备阶段弃一名角色X张牌（X=其手牌数−体力值，至少1），然后二选一：你弃与其中非装备牌数等量张牌，或结束阶段其摸与非装备牌数等量张牌；拆队友冗余牌换其补牌，拆敌人则自己承担等量弃牌。（来源：[1]）
 
-### 毅重为锁定技
+### 毅重
 
-- 体力值不小于你的角色使用黑色【杀】指定你时此牌无效；手牌数不大于你的角色无法响应你的黑色【杀】。（来源：[1]）
+- 毅重为锁定技：体力值不小于你的角色使用黑色【杀】指定你时此牌无效；手牌数不大于你的角色无法响应你的黑色【杀】。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

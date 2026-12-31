@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d09f30177be47013c219d6a0c51a62363bf797a7fedbd2c0a787389ee5d7aac4",
+  "sourceHash": "5a196046ca098f85b5334bfe768c2004033ba17b3d9b1ba6421a6b0d4b14abc8",
   "group": {
     "id": "lvmeng_jie",
     "name": "界吕蒙",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6c02581f80f2e54fe9a590163d12ffa462df85ab1c3cd0d3b67cd1ddff6ee319",
+      "sourceHash": "3672380ec55276924c8ffff4f3f5e7719778e8df855913536d428c5ebbc56aa2",
       "general": {
         "id": "lvmeng_jie",
         "name": "界吕蒙",
@@ -50,7 +50,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 6,
             "implRefs": 8,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -68,6 +68,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -193,7 +197,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 0,
-        "checkRefs": 173,
+        "checkRefs": 208,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -223,6 +227,10 @@
             "count": 2
           },
           {
+            "file": "checks/engine/_checks-ai-strategy-h.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-ai.ts",
             "count": 6
           },
@@ -239,6 +247,10 @@
             "count": 19
           },
           {
+            "file": "checks/engine/_checks-brawl-defense-3.ts",
+            "count": 5
+          },
+          {
             "file": "checks/engine/_checks-brawl-defs.ts",
             "count": 4
           },
@@ -247,20 +259,12 @@
             "count": 12
           },
           {
-            "file": "checks/engine/_checks-brawl-phase.ts",
-            "count": 27
+            "file": "checks/engine/_checks-brawl-offense-19.ts",
+            "count": 5
           },
           {
-            "file": "checks/engine/_checks-brawl-state.ts",
-            "count": 42
-          },
-          {
-            "file": "checks/engine/_checks-core.ts",
-            "count": 10
-          },
-          {
-            "file": "checks/engine/_checks-dengai-sp.ts",
-            "count": 1
+            "file": "checks/engine/_checks-brawl-offense-20.ts",
+            "count": 2
           }
         ]
       },
@@ -327,7 +331,7 @@
       "reviewQuestions": [
         "定位：按「牌差 / 少弃牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「吕蒙」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -364,7 +368,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 6,
             "implRefs": 8,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -382,6 +386,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -605,50 +613,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【OL】界吕蒙武将攻略（三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1118822",
-      "rules": [
-        "克己：锁定技，若本回合出牌阶段未使用或打出杀，跳过弃牌阶段；为觉醒/蓄爆尽量不出杀，用锦囊/装备/桃，但团队需要集火时可牺牲克己出杀，别无脑蹲坑。",
-        "勤学：准备或结束阶段手牌数-体力值≥2时觉醒，减1体力上限，选择摸2或回1并获攻心；可适当卖血/克己尽快凑够差值（如4牌2血准备阶段觉醒，或6牌4血结束阶段觉醒）；摸2还是回1看血线和手牌。",
-        "攻心：出牌阶段看一名其他角色手牌，展示其中一张红桃选择弃置或置顶；优先拆敌方桃/无中/关键红桃，或把废红桃置顶控下家判定/摸牌；看到的信息用于集火。",
-        "博图：回合结束时若本回合置入弃牌堆的牌含四种花色，可执行额外回合（每轮限X次，X=存活且最多3）；手里多留不同花色，红桃可顺手用攻心弃置凑花色；梅花/黑桃用锦囊/杀，方块用火杀/贯石斧/闪。",
-        "凑花色细节：可用过河拆桥拆装备凑花色，丈八/贯石斧/寒冰剑是凑花色神器；不要贸然出杀导致无法克己而弃一大堆牌；实在凑不齐可放弃克己弃牌凑花色，争取额外回合。"
-      ],
-      "covers": [
-        "补牌分配·勤学"
-      ]
-    },
-    {
-      "title": "界吕蒙技能介绍（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-159.html",
-      "rules": [
-        "以克己保持高手牌数，为脆弱队友准备桃/无懈，同时蓄爆连弩/杀；觉醒后用攻心干扰敌方留牌。",
-        "4血慢节奏将，怕强拆/速攻，前期低调藏身份。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "克己：锁定技，若本回合出牌阶段未使用或打出杀，跳过弃牌阶段；为觉醒/蓄爆尽量不出杀，用锦囊/装备/桃，但团队需要集火时可牺牲克己出杀，别无脑蹲坑。",
-    "勤学：准备或结束阶段手牌数-体力值≥2时觉醒，减1体力上限，选择摸2或回1并获攻心；可适当卖血/克己尽快凑够差值（如4牌2血准备阶段觉醒，或6牌4血结束阶段觉醒）；摸2还是回1看血线和手牌。",
-    "攻心：出牌阶段看一名其他角色手牌，展示其中一张红桃选择弃置或置顶；优先拆敌方桃/无中/关键红桃，或把废红桃置顶控下家判定/摸牌；看到的信息用于集火。",
-    "博图：回合结束时若本回合置入弃牌堆的牌含四种花色，可执行额外回合（每轮限X次，X=存活且最多3）；手里多留不同花色，红桃可顺手用攻心弃置凑花色；梅花/黑桃用锦囊/杀，方块用火杀/贯石斧/闪。",
-    "凑花色细节：可用过河拆桥拆装备凑花色，丈八/贯石斧/寒冰剑是凑花色神器；不要贸然出杀导致无法克己而弃一大堆牌；实在凑不齐可放弃克己弃牌凑花色，争取额外回合。",
-    "以克己保持高手牌数，为脆弱队友准备桃/无懈，同时蓄爆连弩/杀；觉醒后用攻心干扰敌方留牌。",
-    "4血慢节奏将，怕强拆/速攻，前期低调藏身份。"
-  ],
-  "guideSources": [
-    {
-      "title": "【OL】界吕蒙武将攻略（三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1118822"
-    },
-    {
-      "title": "界吕蒙技能介绍（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-159.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -665,6 +629,13 @@
   ],
   "familyGroups": [
     {
+      "id": "lvmeng_mou",
+      "name": "谋吕蒙",
+      "memberIds": [
+        "lvmeng_mou"
+      ]
+    },
+    {
       "id": "lvmeng_sp",
       "name": "SP吕蒙",
       "memberIds": [
@@ -677,13 +648,6 @@
       "memberIds": [
         "lvmeng_jie"
       ]
-    },
-    {
-      "id": "lvmeng_mou",
-      "name": "谋吕蒙",
-      "memberIds": [
-        "lvmeng_mou"
-      ]
     }
   ],
   "reviewScore": 11,
@@ -693,32 +657,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【OL】界吕蒙武将攻略（三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1118822",
-        "rules": [
-          "克己：锁定技，若本回合出牌阶段未使用或打出杀，跳过弃牌阶段；为觉醒/蓄爆尽量不出杀，用锦囊/装备/桃，但团队需要集火时可牺牲克己出杀，别无脑蹲坑。",
-          "勤学：准备或结束阶段手牌数-体力值≥2时觉醒，减1体力上限，选择摸2或回1并获攻心；可适当卖血/克己尽快凑够差值（如4牌2血准备阶段觉醒，或6牌4血结束阶段觉醒）；摸2还是回1看血线和手牌。",
-          "攻心：出牌阶段看一名其他角色手牌，展示其中一张红桃选择弃置或置顶；优先拆敌方桃/无中/关键红桃，或把废红桃置顶控下家判定/摸牌；看到的信息用于集火。",
-          "博图：回合结束时若本回合置入弃牌堆的牌含四种花色，可执行额外回合（每轮限X次，X=存活且最多3）；手里多留不同花色，红桃可顺手用攻心弃置凑花色；梅花/黑桃用锦囊/杀，方块用火杀/贯石斧/闪。",
-          "凑花色细节：可用过河拆桥拆装备凑花色，丈八/贯石斧/寒冰剑是凑花色神器；不要贸然出杀导致无法克己而弃一大堆牌；实在凑不齐可放弃克己弃牌凑花色，争取额外回合。"
-        ],
-        "covers": [
-          "补牌分配·勤学"
-        ]
-      },
-      {
-        "title": "界吕蒙技能介绍（三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/hero-detail-159.html",
-        "rules": [
-          "以克己保持高手牌数，为脆弱队友准备桃/无懈，同时蓄爆连弩/杀；觉醒后用攻心干扰敌方留牌。",
-          "4血慢节奏将，怕强拆/速攻，前期低调藏身份。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "81957776599d29e339e7947de81651a755b3683c7b9f2bfb81c14e1362c7d1a8",
+  "sourceHash": "7da196840af3767507a054d3fa37136e8b0b6fcfc984f20091b9fd4b397c8473",
   "id": "trick-usage",
   "title": "锦囊使用",
   "summary": "锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。",
@@ -46,6 +46,11 @@
       "id": "caoying",
       "name": "曹婴",
       "file": "caoying"
+    },
+    {
+      "id": "caozhen_sp",
+      "name": "SP曹真",
+      "file": "caozhen_sp"
     },
     {
       "id": "caozhi_jie",
@@ -173,6 +178,11 @@
       "file": "guojia_sp"
     },
     {
+      "id": "hanfu",
+      "name": "韩馥",
+      "file": "hanfu"
+    },
+    {
       "id": "hanhaoshihuan",
       "name": "界韩浩史涣",
       "file": "hanhaoshihuan"
@@ -191,6 +201,11 @@
       "id": "huangchengyan",
       "name": "黄承彦",
       "file": "huangchengyan"
+    },
+    {
+      "id": "huanggai_mou",
+      "name": "谋黄盖",
+      "file": "huanggai_mou"
     },
     {
       "id": "huangyueying",
@@ -226,6 +241,11 @@
       "id": "huoyi",
       "name": "霍弋",
       "file": "huoyi"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jianyong",
@@ -283,6 +303,11 @@
       "file": "liuchen"
     },
     {
+      "id": "liuling",
+      "name": "刘伶",
+      "file": "liuling"
+    },
+    {
       "id": "liuqi_sp",
       "name": "SP刘琦",
       "file": "liuqi_sp"
@@ -328,9 +353,9 @@
       "file": "lusu_sp"
     },
     {
-      "id": "luxun_jie",
-      "name": "界陆逊",
-      "file": "luxun_jie"
+      "id": "luxun",
+      "name": "陆逊 / 界陆逊",
+      "file": "luxun&luxun_jie"
     },
     {
       "id": "luyusheng_zu",
@@ -508,6 +533,11 @@
       "file": "wangyi&wangyi_jie"
     },
     {
+      "id": "wangyue",
+      "name": "王越",
+      "file": "wangyue"
+    },
+    {
       "id": "wangyun_zu",
       "name": "族王允",
       "file": "wangyun_zu"
@@ -683,6 +713,11 @@
       "file": "yangyi"
     },
     {
+      "id": "yanjun",
+      "name": "严峻",
+      "file": "yanjun"
+    },
+    {
       "id": "yanliang_xing",
       "name": "星颜良",
       "file": "yanliang_xing"
@@ -691,6 +726,11 @@
       "id": "yanliangwenchou_jie",
       "name": "界颜良文丑",
       "file": "yanliangwenchou_jie"
+    },
+    {
+      "id": "yuanhuan",
+      "name": "袁涣",
+      "file": "yuanhuan"
     },
     {
       "id": "yuanshao_jie",
@@ -724,8 +764,8 @@
     },
     {
       "id": "zhangchunhua_jie",
-      "name": "界张春华",
-      "file": "zhangchunhua_jie"
+      "name": "界张春华 / SP张春华",
+      "file": "zhangchunhua_jie&zhangchunhua_sp"
     },
     {
       "id": "zhanghu",
@@ -736,6 +776,11 @@
       "id": "zhangrang",
       "name": "张让",
       "file": "zhangrang"
+    },
+    {
+      "id": "zhangrang_mou",
+      "name": "谋张让",
+      "file": "zhangrang_mou"
     },
     {
       "id": "zhangte",
@@ -860,6 +905,7 @@
     "caoren",
     "caoshuang",
     "caoying",
+    "caozhen_sp",
     "caozhi_jie",
     "changxi",
     "chengji",
@@ -885,10 +931,12 @@
     "guanyu_mou",
     "guojia_mou",
     "guojia_sp",
+    "hanfu",
     "hanhaoshihuan",
     "heqi_shi",
     "huaman",
     "huangchengyan",
+    "huanggai_mou",
     "huangyueying",
     "huangyueying_mou",
     "huangzhong_shan",
@@ -896,6 +944,7 @@
     "huban",
     "huojun",
     "huoyi",
+    "jiangwei_shen",
     "jianyong",
     "jiaxu",
     "jiping",
@@ -907,6 +956,7 @@
     "liubei_shen",
     "liubei_sp",
     "liuchen",
+    "liuling",
     "liuqi_sp",
     "liuxie",
     "liuyong",
@@ -916,7 +966,7 @@
     "luotong_mou",
     "lusu_jie",
     "lusu_sp",
-    "luxun_jie",
+    "luxun",
     "luyusheng_zu",
     "lvbu",
     "lvbu_mou",
@@ -952,6 +1002,7 @@
     "wanglun_zu",
     "wangrong",
     "wangyi",
+    "wangyue",
     "wangyun_zu",
     "wenpin",
     "wenpin_sp",
@@ -987,8 +1038,10 @@
     "yangfeng_mou",
     "yangxiu",
     "yangyi",
+    "yanjun",
     "yanliang_xing",
     "yanliangwenchou_jie",
+    "yuanhuan",
     "yuanshao_jie",
     "yuanshao_sp",
     "yuanshu_mou",
@@ -998,6 +1051,7 @@
     "zhangchunhua_jie",
     "zhanghu",
     "zhangrang",
+    "zhangrang_mou",
     "zhangte",
     "zhangxiu",
     "zhaoyun",

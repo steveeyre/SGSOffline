@@ -3,7 +3,7 @@ schema: 3
 id: yangxiu
 name: 杨修
 status: auto-draft
-sourceHash: 7cbe5852c6a066af876197429bc3f9b49a70801d864a8571130f5cc1db7dea32
+sourceHash: 1a38d6c0fe45e91591b99db3ef10e7f1fd84612637614647ad70841cf89153c8
 ---
 
 # 杨修（yangxiu）
@@ -16,22 +16,14 @@ sourceHash: 7cbe5852c6a066af876197429bc3f9b49a70801d864a8571130f5cc1db7dea32
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`7cbe5852c6a0`
+- 本文件源哈希：`1a38d6c0fe45`
 - 同族其他技能组（技能组不同，不合并）：[族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 杨修（yangxiu） | 3 / male / wei | `brawl` | 辅助 / 控制 | 啖酪、鸡肋 | auto-draft |
-
-### 杨修（yangxiu）
-
-- 定位：辅助 / 控制
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：啖酪（`yangxiu_danlao`）、鸡肋（`yangxiu_jilei`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

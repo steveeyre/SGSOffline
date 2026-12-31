@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "600d5906ea9ca896f1ce3e71987c6f0341f278eb39b0c6585d28a3f9b52f9b9c",
+  "sourceHash": "7a61ba333d519e646cd6314a154007947fe23cd86b3410abc6b6d0259289f898",
   "group": {
     "id": "xiahouyuan",
     "name": "夏侯渊 / 界夏侯渊",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9dec90d9b75705c6dd52169e1bd305ccd70172ac8317ca77cf35ff49440965f1",
+      "sourceHash": "2fc9d01362cca1b803208319ec317264f43b285e02fc4c7997f7a1b665fe7556",
       "general": {
         "id": "xiahouyuan",
         "name": "夏侯渊",
@@ -98,7 +98,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 2,
-        "checkRefs": 84,
+        "checkRefs": 88,
         "implFiles": [
           {
             "file": "src/engine/game-actions/index.ts",
@@ -154,7 +154,7 @@
         "checkFiles": [
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 56
+            "count": 60
           },
           {
             "file": "checks/engine/_checks-ai.ts",
@@ -237,7 +237,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -252,7 +252,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "039d5a609617bb258259d6c9f0ec072a5f18c543a5bb0e424574e32239b8549f",
+      "sourceHash": "c3dab0ef9c855154230c8f97139f0f38c833720fb83e295b032b3a258290ddb5",
       "general": {
         "id": "xiahouyuan_jie",
         "name": "界夏侯渊",
@@ -386,16 +386,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 2,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/xiahouyuan-jie-skills.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -415,6 +419,10 @@
               },
               {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 1
               }
             ]
@@ -592,7 +600,7 @@
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
         "变体：确认与基武将「夏侯渊」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -816,16 +824,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 2,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/xiahouyuan-jie-skills.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -845,6 +857,10 @@
               },
               {
                 "file": "checks/engine/_checks-spec-optional-2.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 1
               }
             ]
@@ -993,78 +1009,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀:夏侯渊 武将词条（神速/设变）（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%A4%8F%E4%BE%AF%E6%B8%8A",
-      "rules": [
-        "形态差异：标准版神速可选一至两项：跳过判定和摸牌阶段，或跳过出牌阶段并弃一张装备牌，每选一项视为使用一张无距离限制的杀；界限突破版再加第三项跳过弃牌阶段并翻面，三项全选一回合可出三张无距离杀。",
-        "神速转化优先级：每项跳过阶段都对应一张无距离限制的普通杀；优先用跳判定摸牌阶段压敌血线，需要多刀收割时再弃装备跳出牌阶段，翻面项留到关键回合，避免反复翻面跳过自己回合。",
-        "神速代价取舍：第二项要弃置一张装备牌，第三项翻面；装备稀缺时别贪第三刀，翻面后下回合行动受限。设变：翻面时可移动场上一张装备牌，可转移敌方关键武器或防具，也可补自己装备为下一次神速做准备。"
-      ],
-      "covers": [
-        "形态差异",
-        "转化优先级·神速",
-        "代价取舍·神速"
-      ]
-    },
-    {
-      "title": "【核心团攻略】神速破敌——夏侯渊（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/thread-1445804-1-1.html",
-      "rules": [
-        "达成条件后一回合内可以出三张普通杀，一般作为补刀使用；第一段跳判定也需先评估这张杀的收益，不要为出杀而空跳阶段，优先收割残血目标。"
-      ],
-      "covers": [
-        "转化优先级·神速"
-      ]
-    },
-    {
-      "title": "三国杀夏侯渊攻略（谋夏侯渊·整辎）（站点：TapTap）",
-      "source": "https://www.taptap.cn/app/7035/strategy/entity/29381624",
-      "rules": [
-        "整辎：回合结束时若本回合造成伤害不小于自身体力值，可回复1点体力并复原武将牌；想触发整辎回血翻回，回合内要把伤害打足，神速多刀配合出牌阶段输出，翻面后尽快靠整辎复原。"
-      ],
-      "covers": [
-        "代价取舍·神速"
-      ]
-    },
-    {
-      "title": "三国杀:兵贵神速!夏侯渊解析（站点：搜狐）",
-      "source": "https://www.sohu.com/a/392790653_120099906",
-      "rules": [
-        "神速可一回合杀两次，突破后可杀三次；第三段跳弃牌阶段适合关键牌溢出时使用，弃牌阶段被跳过会少弃牌，注意手牌上限压力。设变翻面时转移关键装备，兼顾进攻与自保。"
-      ],
-      "covers": [
-        "代价取舍·神速"
-      ]
-    }
-  ],
-  "guideRules": [
-    "形态差异：标准版神速可选一至两项：跳过判定和摸牌阶段，或跳过出牌阶段并弃一张装备牌，每选一项视为使用一张无距离限制的杀；界限突破版再加第三项跳过弃牌阶段并翻面，三项全选一回合可出三张无距离杀。",
-    "神速转化优先级：每项跳过阶段都对应一张无距离限制的普通杀；优先用跳判定摸牌阶段压敌血线，需要多刀收割时再弃装备跳出牌阶段，翻面项留到关键回合，避免反复翻面跳过自己回合。",
-    "神速代价取舍：第二项要弃置一张装备牌，第三项翻面；装备稀缺时别贪第三刀，翻面后下回合行动受限。设变：翻面时可移动场上一张装备牌，可转移敌方关键武器或防具，也可补自己装备为下一次神速做准备。",
-    "达成条件后一回合内可以出三张普通杀，一般作为补刀使用；第一段跳判定也需先评估这张杀的收益，不要为出杀而空跳阶段，优先收割残血目标。",
-    "整辎：回合结束时若本回合造成伤害不小于自身体力值，可回复1点体力并复原武将牌；想触发整辎回血翻回，回合内要把伤害打足，神速多刀配合出牌阶段输出，翻面后尽快靠整辎复原。",
-    "神速可一回合杀两次，突破后可杀三次；第三段跳弃牌阶段适合关键牌溢出时使用，弃牌阶段被跳过会少弃牌，注意手牌上限压力。设变翻面时转移关键装备，兼顾进攻与自保。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀:夏侯渊 武将词条（神速/设变）（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%A4%8F%E4%BE%AF%E6%B8%8A"
-    },
-    {
-      "title": "【核心团攻略】神速破敌——夏侯渊（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/thread-1445804-1-1.html"
-    },
-    {
-      "title": "三国杀夏侯渊攻略（谋夏侯渊·整辎）（站点：TapTap）",
-      "source": "https://www.taptap.cn/app/7035/strategy/entity/29381624"
-    },
-    {
-      "title": "三国杀:兵贵神速!夏侯渊解析（站点：搜狐）",
-      "source": "https://www.sohu.com/a/392790653_120099906"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -1107,53 +1051,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀:夏侯渊 武将词条（神速/设变）（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%A4%8F%E4%BE%AF%E6%B8%8A",
-        "rules": [
-          "形态差异：标准版神速可选一至两项：跳过判定和摸牌阶段，或跳过出牌阶段并弃一张装备牌，每选一项视为使用一张无距离限制的杀；界限突破版再加第三项跳过弃牌阶段并翻面，三项全选一回合可出三张无距离杀。",
-          "神速转化优先级：每项跳过阶段都对应一张无距离限制的普通杀；优先用跳判定摸牌阶段压敌血线，需要多刀收割时再弃装备跳出牌阶段，翻面项留到关键回合，避免反复翻面跳过自己回合。",
-          "神速代价取舍：第二项要弃置一张装备牌，第三项翻面；装备稀缺时别贪第三刀，翻面后下回合行动受限。设变：翻面时可移动场上一张装备牌，可转移敌方关键武器或防具，也可补自己装备为下一次神速做准备。"
-        ],
-        "covers": [
-          "形态差异",
-          "转化优先级·神速",
-          "代价取舍·神速"
-        ]
-      },
-      {
-        "title": "【核心团攻略】神速破敌——夏侯渊（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/thread-1445804-1-1.html",
-        "rules": [
-          "达成条件后一回合内可以出三张普通杀，一般作为补刀使用；第一段跳判定也需先评估这张杀的收益，不要为出杀而空跳阶段，优先收割残血目标。"
-        ],
-        "covers": [
-          "转化优先级·神速"
-        ]
-      },
-      {
-        "title": "三国杀夏侯渊攻略（谋夏侯渊·整辎）（站点：TapTap）",
-        "source": "https://www.taptap.cn/app/7035/strategy/entity/29381624",
-        "rules": [
-          "整辎：回合结束时若本回合造成伤害不小于自身体力值，可回复1点体力并复原武将牌；想触发整辎回血翻回，回合内要把伤害打足，神速多刀配合出牌阶段输出，翻面后尽快靠整辎复原。"
-        ],
-        "covers": [
-          "代价取舍·神速"
-        ]
-      },
-      {
-        "title": "三国杀:兵贵神速!夏侯渊解析（站点：搜狐）",
-        "source": "https://www.sohu.com/a/392790653_120099906",
-        "rules": [
-          "神速可一回合杀两次，突破后可杀三次；第三段跳弃牌阶段适合关键牌溢出时使用，弃牌阶段被跳过会少弃牌，注意手牌上限压力。设变翻面时转移关键装备，兼顾进攻与自保。"
-        ],
-        "covers": [
-          "代价取舍·神速"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

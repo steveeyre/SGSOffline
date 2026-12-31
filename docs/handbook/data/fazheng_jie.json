@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "81460a6db3f172fc08a3f0a6b4caf0f6181ac675867a8791f1d553128005dfee",
+  "sourceHash": "69a63d077574f0e19d34e5bf4ff907335f61fb75cefec89df6ca08c9e8e0901b",
   "group": {
     "id": "fazheng_jie",
     "name": "界法正",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "234b5725a2a5e9bcbbcce17182dfb8d0571a40539bfc7b29c3429fdb251a9485",
+      "sourceHash": "df9b64f02527fabc2357f3dafc954b17f0bee84a8bb72996b006b3f47b5168fc",
       "general": {
         "id": "fazheng_jie",
         "name": "界法正",
@@ -48,7 +48,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 6,
             "implRefs": 7,
-            "aiRefs": 4,
+            "aiRefs": 6,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
@@ -72,6 +72,10 @@
             "aiFiles": [
               {
                 "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
                 "count": 2
               },
               {
@@ -306,7 +310,7 @@
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「法正」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -343,7 +347,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 6,
             "implRefs": 7,
-            "aiRefs": 4,
+            "aiRefs": 6,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
@@ -367,6 +371,10 @@
             "aiFiles": [
               {
                 "file": "src/engine/ai-damage.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
                 "count": 2
               },
               {
@@ -560,56 +568,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "界法正武将攻略（站点：九游）",
-      "source": "https://www.9game.cn/sgs/11223280.html",
-      "rules": [
-        "眩惑在摸牌阶段结束时发动：先把两张手牌交给一名角色A，再另选一名角色B；队友有杀/决斗时，引导A对B出杀或决斗打配合集火。",
-        "A选“将所有手牌交给你”时，优先眩惑无杀、手牌差的敌方角色，直接拿其全部手牌；别把队友残血的闪、菜刀的杀拿走。",
-        "恩怨①：一次性从一名其他角色获得至少两张牌后，可令其摸一张牌，维持与该角色之间的牌差循环。",
-        "眩惑交出的两张优先用废牌、多余装备；自己至少留一张红桃防御牌，关键锦囊不交出。"
-      ],
-      "covers": [
-        "给牌目标·眩惑",
-        "给牌目标·恩怨"
-      ]
-    },
-    {
-      "title": "法正技能规则解析（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E6%B3%95%E6%AD%A3",
-      "rules": [
-        "恩怨②：受到1点伤害后，令伤害来源选择——交一张手牌给你（此牌花色不为♥你再摸一张），或失去1点体力；三血身板不要主动卖血换牌，残血时留桃/闪保命。",
-        "对方交出红桃牌时你不摸牌，交非红桃你赚一牌差；被集火时恩怨只是威慑，不能当正式防御技。",
-        "眩惑转化优先级：手里红桃桃、闪、无懈优先保留；黑色废杀、多余装备、用不上的锦囊作为交出的两张素材。",
-        "A、B必须为不同角色；眩惑前确认A能否对B出杀，避免A被迫交全部手牌而B不是你想压的目标。"
-      ],
-      "covers": [
-        "卖血安全线·恩怨",
-        "转化优先级·眩惑"
-      ]
-    }
-  ],
-  "guideRules": [
-    "眩惑在摸牌阶段结束时发动：先把两张手牌交给一名角色A，再另选一名角色B；队友有杀/决斗时，引导A对B出杀或决斗打配合集火。",
-    "A选“将所有手牌交给你”时，优先眩惑无杀、手牌差的敌方角色，直接拿其全部手牌；别把队友残血的闪、菜刀的杀拿走。",
-    "恩怨①：一次性从一名其他角色获得至少两张牌后，可令其摸一张牌，维持与该角色之间的牌差循环。",
-    "眩惑交出的两张优先用废牌、多余装备；自己至少留一张红桃防御牌，关键锦囊不交出。",
-    "恩怨②：受到1点伤害后，令伤害来源选择——交一张手牌给你（此牌花色不为♥你再摸一张），或失去1点体力；三血身板不要主动卖血换牌，残血时留桃/闪保命。",
-    "对方交出红桃牌时你不摸牌，交非红桃你赚一牌差；被集火时恩怨只是威慑，不能当正式防御技。",
-    "眩惑转化优先级：手里红桃桃、闪、无懈优先保留；黑色废杀、多余装备、用不上的锦囊作为交出的两张素材。",
-    "A、B必须为不同角色；眩惑前确认A能否对B出杀，避免A被迫交全部手牌而B不是你想压的目标。"
-  ],
-  "guideSources": [
-    {
-      "title": "界法正武将攻略（站点：九游）",
-      "source": "https://www.9game.cn/sgs/11223280.html"
-    },
-    {
-      "title": "法正技能规则解析（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E6%B3%95%E6%AD%A3"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -642,37 +600,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "界法正武将攻略（站点：九游）",
-        "source": "https://www.9game.cn/sgs/11223280.html",
-        "rules": [
-          "眩惑在摸牌阶段结束时发动：先把两张手牌交给一名角色A，再另选一名角色B；队友有杀/决斗时，引导A对B出杀或决斗打配合集火。",
-          "A选“将所有手牌交给你”时，优先眩惑无杀、手牌差的敌方角色，直接拿其全部手牌；别把队友残血的闪、菜刀的杀拿走。",
-          "恩怨①：一次性从一名其他角色获得至少两张牌后，可令其摸一张牌，维持与该角色之间的牌差循环。",
-          "眩惑交出的两张优先用废牌、多余装备；自己至少留一张红桃防御牌，关键锦囊不交出。"
-        ],
-        "covers": [
-          "给牌目标·眩惑",
-          "给牌目标·恩怨"
-        ]
-      },
-      {
-        "title": "法正技能规则解析（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E6%B3%95%E6%AD%A3",
-        "rules": [
-          "恩怨②：受到1点伤害后，令伤害来源选择——交一张手牌给你（此牌花色不为♥你再摸一张），或失去1点体力；三血身板不要主动卖血换牌，残血时留桃/闪保命。",
-          "对方交出红桃牌时你不摸牌，交非红桃你赚一牌差；被集火时恩怨只是威慑，不能当正式防御技。",
-          "眩惑转化优先级：手里红桃桃、闪、无懈优先保留；黑色废杀、多余装备、用不上的锦囊作为交出的两张素材。",
-          "A、B必须为不同角色；眩惑前确认A能否对B出杀，避免A被迫交全部手牌而B不是你想压的目标。"
-        ],
-        "covers": [
-          "卖血安全线·恩怨",
-          "转化优先级·眩惑"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

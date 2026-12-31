@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "60ddf45f7f45577e3e92dd42a48520eda03dde159f5f9f808b48e4bdada0ef0b",
+  "sourceHash": "eb58be62fdb0f10c4e15450945823161fdcdfc7ebe7fbf9f477831b4cf5c37bf",
   "id": "equipment-range",
   "title": "装备与距离",
   "summary": "装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。",
@@ -173,6 +173,11 @@
       "file": "fuhuanghou_sp"
     },
     {
+      "id": "furong",
+      "name": "傅肜",
+      "file": "furong"
+    },
+    {
       "id": "gaolan",
       "name": "高览",
       "file": "gaolan"
@@ -218,6 +223,11 @@
       "file": "handang_jie"
     },
     {
+      "id": "hanfu",
+      "name": "韩馥",
+      "file": "hanfu"
+    },
+    {
       "id": "hanhaoshihuan",
       "name": "界韩浩史涣",
       "file": "hanhaoshihuan"
@@ -251,6 +261,11 @@
       "id": "huangzhong_shan",
       "name": "闪黄忠",
       "file": "huangzhong_shan"
+    },
+    {
+      "id": "huangzhong_xing",
+      "name": "星黄忠",
+      "file": "huangzhong_xing"
     },
     {
       "id": "huangzu",
@@ -336,6 +351,11 @@
       "id": "liufeng_jie",
       "name": "界刘封",
       "file": "liufeng_jie"
+    },
+    {
+      "id": "liuhong",
+      "name": "刘宏",
+      "file": "liuhong"
     },
     {
       "id": "liuqi_sp",
@@ -593,6 +613,11 @@
       "file": "wangyuanji"
     },
     {
+      "id": "wanniangongzhu",
+      "name": "万年公主",
+      "file": "wanniangongzhu"
+    },
+    {
       "id": "weifeng",
       "name": "魏讽",
       "file": "weifeng"
@@ -656,6 +681,16 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
+    },
+    {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
     },
     {
       "id": "xiahoujie",
@@ -771,6 +806,11 @@
       "id": "yangzhong_zu",
       "name": "族杨众",
       "file": "yangzhong_zu"
+    },
+    {
+      "id": "yuanhuan",
+      "name": "袁涣",
+      "file": "yuanhuan"
     },
     {
       "id": "yuanshu_mou",
@@ -995,6 +1035,7 @@
     "dongyuan",
     "dongzhuo",
     "fuhuanghou_sp",
+    "furong",
     "gaolan",
     "gaoshun_jie",
     "gongsunzan_mou",
@@ -1004,6 +1045,7 @@
     "guanyu_sp",
     "guozhao_shan",
     "handang_jie",
+    "hanfu",
     "hanhaoshihuan",
     "heqi_shi",
     "huaman",
@@ -1011,6 +1053,7 @@
     "huangyueying",
     "huangzhong_jie",
     "huangzhong_shan",
+    "huangzhong_xing",
     "huangzu",
     "huanjie",
     "huatuo_sp",
@@ -1028,6 +1071,7 @@
     "liubei_shan",
     "liubei_shen",
     "liufeng_jie",
+    "liuhong",
     "liuqi_sp",
     "liuyan",
     "lujing_zu",
@@ -1079,6 +1123,7 @@
     "wangjun_shan",
     "wangping",
     "wangyuanji",
+    "wanniangongzhu",
     "weifeng",
     "weiguan",
     "weiyan",
@@ -1092,6 +1137,8 @@
     "wujing",
     "wukuang",
     "wuyi",
+    "xiahouba",
+    "xiahouhui",
     "xiahoujie",
     "xiahouyuan",
     "xiahouyuan_sp",
@@ -1115,6 +1162,7 @@
     "yangxiu_zu",
     "yangyan",
     "yangzhong_zu",
+    "yuanhuan",
     "yuanshu_mou",
     "yuejin",
     "yuejiu",

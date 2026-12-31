@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第十八批·防御/肉盾主题（界张春华 / 界钟会 / 周不疑）
- * 攻略规则见 docs/handbook/annotations/groups/{zhangchunhua_jie,zhonghui_jie,zhoubuyi}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：zhangchunhua_jie、zhonghui_jie、zhoubuyi）。
  */
 import { TrickCardName } from 'sgsoffline-shared'
 import { SHIJI_TRICK_NAMES } from '../../src/engine/game-actions/skill-asks-branches'

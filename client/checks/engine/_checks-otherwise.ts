@@ -203,7 +203,7 @@ console.log('[舍宴：选中的已是目标则无效，不是目标则成为目
     check('舍宴：成为额外目标时不再打无效标记', !(chosen as any).sheyanTrick, (chosen as any).sheyanTrick)
 }
 
-console.log('[惴恐：赢则对方只能指定自己，没赢则拿牌并视为对其使用杀]')
+console.log('[惴恐：赢则对方只能指定自己，没赢则拿牌]')
 {
     const s = build(['fuhuanghou_jie', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 7710)
     s.pendingResponseQueue = []
@@ -233,8 +233,8 @@ console.log('[惴恐：赢则对方只能指定自己，没赢则拿牌并视为
     resolvePindian(s, fh.hand[0] ?? card('zk2-x', BasicCardName.ATTACK, CardSuit.SPADE, 3), foeCard)
     check('惴恐：没赢 ⇒ 获得对方拼点的牌',
         fh.hand.some(c => c.id === 'zk2-b'), fh.hand.map(c => c.id))
-    check('惴恐：没赢 ⇒ 对方视为对伏皇后使用【杀】',
-        s.pendingResponseQueue.some(p => p.type === ResponseType.DODGE && p.targetGeneralIndex === 3),
+    check('惴恐：没赢 ⇒ 不视为使用【杀】',
+        !s.pendingResponseQueue.some(p => p.type === ResponseType.DODGE),
         queue(s))
     check('惴恐：没赢 ⇒ 不写「只能指定自己」',
         (foe as any).useOnlySelfTurn === undefined, (foe as any).useOnlySelfTurn)

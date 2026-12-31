@@ -3,7 +3,7 @@ schema: 3
 id: zaozhi
 name: 枣祗
 status: auto-draft
-sourceHash: cf47fe3b556b922ae48dde9246bf6444360eeab8251bf497ba6d4e16492f1e6b
+sourceHash: b46133ef6ba0c17177eb5739a2bd461dc31631b741ef7f243b641ec20f813cfc
 ---
 
 # 枣祗（zaozhi）
@@ -16,21 +16,13 @@ sourceHash: cf47fe3b556b922ae48dde9246bf6444360eeab8251bf497ba6d4e16492f1e6b
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`cf47fe3b556b`
+- 本文件源哈希：`b46133ef6ba0`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 枣祗（zaozhi） | 4 / male / wei | `brawl` | 辅助 / 特殊辅助 | 积粟 | auto-draft |
-
-### 枣祗（zaozhi）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：积粟（`zaozhi_jisu`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

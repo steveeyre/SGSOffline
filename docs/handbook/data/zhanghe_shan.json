@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a39f84e5e1039090aa1a93aa2189391ca0b582c9fc02bf723dd14c50efae6670",
+  "sourceHash": "ed1da346360fb8b018803d0f729b5bdfbfb4ee66726d911215b90f94440d134f",
   "group": {
     "id": "zhanghe_shan",
     "name": "闪张郃",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "693b3b351a706499d3d04a08fa290301f22cab0905a36b26c2b4160ebd7f3f12",
+      "sourceHash": "0d0aa020fe896484b74001b17fe282d9e5a6282d45035433bc00ee6c99a0bfa2",
       "general": {
         "id": "zhanghe_shan",
         "name": "闪张郃",
@@ -97,7 +97,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 9,
             "registered": true,
             "implFiles": [
               {
@@ -125,15 +125,15 @@
                 "count": 5
               },
               {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 1
               },
               {
                 "file": "checks/repo/_selectors-check.ts",
-                "count": 1
-              },
-              {
-                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -143,7 +143,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -171,6 +171,14 @@
           {
             "file": "checks/engine/_checks-ai-b.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-j.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defense-11.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -275,7 +283,7 @@
       "reviewQuestions": [
         "定位：按「防御 / 团队保护」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「张郃」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -373,7 +381,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 9,
             "registered": true,
             "implFiles": [
               {
@@ -401,15 +409,15 @@
                 "count": 5
               },
               {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 1
               },
               {
                 "file": "checks/repo/_selectors-check.ts",
-                "count": 1
-              },
-              {
-                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -517,58 +525,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "闪张郃武将体验分析（第二版）：穷途/先著（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&tid=2446609",
-      "rules": [
-        "穷途：群势力技，每回合限一次，你可视为使用一张【无懈可击】并摸一张牌；若此无懈生效，你将被响应牌置于你的武将牌上，否则你将势力变更至魏，并获得武将牌上的所有牌。",
-        "使用时机·穷途：每回合一次，留给最关键的那张锦囊（解兵乐、反无懈关键输出）；不想转势力时不要贸然打无懈冒险，回合内可用来解自己身上的兵乐。",
-        "转化优先级·穷途：无懈生效后被响应牌留在武将牌上储备；无懈被反无邪则转魏并拿回储备牌形成小爆发，储备牌优先留非伤害牌供先著转化。",
-        "先著：魏势力技，出牌阶段每个类型限一次，你可弃置一张非伤害牌，视为使用一张不计入次数限制的【杀】；若此【杀】造成伤害，你可使用本次弃置的牌。",
-        "发动时机·先著：出牌阶段空闲时间点发动，锦囊、装备各限一次，相当于回合内额外两刀；优先把冗余锦囊/装备转化成杀，命中后再用回本次弃置的牌续收益。",
-        "转化优先级·先著：弃置的非伤害牌优先选低价值锦囊和闲置装备；顺手、兵粮等带距离限制的牌转化成杀后仍受距离限制，无合法目标时命中也会跳过。"
-      ],
-      "covers": [
-        "使用时机·穷途",
-        "转化优先级·穷途",
-        "转化优先级·先著",
-        "发动时机·先著"
-      ]
-    },
-    {
-      "title": "闪张郃浅析：前期印无懈龟缩防守，后期三连杀一波带走（站点：高手游）",
-      "source": "https://m.gaoshouyou.com/zhuanqu/942951.html",
-      "rules": [
-        "穷途先摸一张再放牌，摸牌要等无懈全部结算后才到手；有非基本牌必须放武将牌上，不能主动转势力。",
-        "先著杀命中后可以使用本次弃置的牌，白银狮子回血前提是杀要命中；多刀前先确认攻击范围与目标手牌量。"
-      ],
-      "covers": [
-        "使用时机·穷途",
-        "发动时机·先著"
-      ]
-    }
-  ],
-  "guideRules": [
-    "穷途：群势力技，每回合限一次，你可视为使用一张【无懈可击】并摸一张牌；若此无懈生效，你将被响应牌置于你的武将牌上，否则你将势力变更至魏，并获得武将牌上的所有牌。",
-    "使用时机·穷途：每回合一次，留给最关键的那张锦囊（解兵乐、反无懈关键输出）；不想转势力时不要贸然打无懈冒险，回合内可用来解自己身上的兵乐。",
-    "转化优先级·穷途：无懈生效后被响应牌留在武将牌上储备；无懈被反无邪则转魏并拿回储备牌形成小爆发，储备牌优先留非伤害牌供先著转化。",
-    "先著：魏势力技，出牌阶段每个类型限一次，你可弃置一张非伤害牌，视为使用一张不计入次数限制的【杀】；若此【杀】造成伤害，你可使用本次弃置的牌。",
-    "发动时机·先著：出牌阶段空闲时间点发动，锦囊、装备各限一次，相当于回合内额外两刀；优先把冗余锦囊/装备转化成杀，命中后再用回本次弃置的牌续收益。",
-    "转化优先级·先著：弃置的非伤害牌优先选低价值锦囊和闲置装备；顺手、兵粮等带距离限制的牌转化成杀后仍受距离限制，无合法目标时命中也会跳过。",
-    "穷途先摸一张再放牌，摸牌要等无懈全部结算后才到手；有非基本牌必须放武将牌上，不能主动转势力。",
-    "先著杀命中后可以使用本次弃置的牌，白银狮子回血前提是杀要命中；多刀前先确认攻击范围与目标手牌量。"
-  ],
-  "guideSources": [
-    {
-      "title": "闪张郃武将体验分析（第二版）：穷途/先著（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&tid=2446609"
-    },
-    {
-      "title": "闪张郃浅析：前期印无懈龟缩防守，后期三连杀一波带走（站点：高手游）",
-      "source": "https://m.gaoshouyou.com/zhuanqu/942951.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -614,39 +570,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "闪张郃武将体验分析（第二版）：穷途/先著（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&tid=2446609",
-        "rules": [
-          "穷途：群势力技，每回合限一次，你可视为使用一张【无懈可击】并摸一张牌；若此无懈生效，你将被响应牌置于你的武将牌上，否则你将势力变更至魏，并获得武将牌上的所有牌。",
-          "使用时机·穷途：每回合一次，留给最关键的那张锦囊（解兵乐、反无懈关键输出）；不想转势力时不要贸然打无懈冒险，回合内可用来解自己身上的兵乐。",
-          "转化优先级·穷途：无懈生效后被响应牌留在武将牌上储备；无懈被反无邪则转魏并拿回储备牌形成小爆发，储备牌优先留非伤害牌供先著转化。",
-          "先著：魏势力技，出牌阶段每个类型限一次，你可弃置一张非伤害牌，视为使用一张不计入次数限制的【杀】；若此【杀】造成伤害，你可使用本次弃置的牌。",
-          "发动时机·先著：出牌阶段空闲时间点发动，锦囊、装备各限一次，相当于回合内额外两刀；优先把冗余锦囊/装备转化成杀，命中后再用回本次弃置的牌续收益。",
-          "转化优先级·先著：弃置的非伤害牌优先选低价值锦囊和闲置装备；顺手、兵粮等带距离限制的牌转化成杀后仍受距离限制，无合法目标时命中也会跳过。"
-        ],
-        "covers": [
-          "使用时机·穷途",
-          "转化优先级·穷途",
-          "转化优先级·先著",
-          "发动时机·先著"
-        ]
-      },
-      {
-        "title": "闪张郃浅析：前期印无懈龟缩防守，后期三连杀一波带走（站点：高手游）",
-        "source": "https://m.gaoshouyou.com/zhuanqu/942951.html",
-        "rules": [
-          "穷途先摸一张再放牌，摸牌要等无懈全部结算后才到手；有非基本牌必须放武将牌上，不能主动转势力。",
-          "先著杀命中后可以使用本次弃置的牌，白银狮子回血前提是杀要命中；多刀前先确认攻击范围与目标手牌量。"
-        ],
-        "covers": [
-          "使用时机·穷途",
-          "发动时机·先著"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

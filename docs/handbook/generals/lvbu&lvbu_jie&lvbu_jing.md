@@ -3,7 +3,8 @@ schema: 3
 id: lvbu
 name: 吕布 / 界吕布 / 吕布-竞
 status: auto-draft
-sourceHash: e977e603b4f99181fa5e97746bea4fd0ebe67d21eb8d9b18e4367caf4f6a821e
+sourceHash: 0a5223c7df594707c56ae7d8cd1a52175a94ca498a8be675eeec1e659f97dda3
+guideCovers: ["形态差异","转化优先级·利驭","补牌分配·利驭","发动时机·战神","补牌分配·战神"]
 ---
 
 # 吕布 / 界吕布 / 吕布-竞（lvbu）
@@ -14,9 +15,9 @@ sourceHash: e977e603b4f99181fa5e97746bea4fd0ebe67d21eb8d9b18e4367caf4f6a821e
 - 定位：菜刀 / 强中；菜刀 / 多刀
 - 合并形态数：3
 - 审校优先级：9（变体（界）；变体（竞））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`e977e603b4f9`
+- 本文件源哈希：`0a5223c7df59`
 - 同族其他技能组（技能组不同，不合并）：[谋吕布（lvbu_mou）](../generals/lvbu_mou.md)、[神吕布（lvbu_shen）](../generals/lvbu_shen.md)
 
 ### 成员一览
@@ -29,31 +30,18 @@ sourceHash: e977e603b4f99181fa5e97746bea4fd0ebe67d21eb8d9b18e4367caf4f6a821e
 
 ### 吕布（lvbu）
 
-- 定位：菜刀 / 强中
-- 体力/性别/势力：4 / male / qun
-- 将池：`classic2013`
 - 变体关系：无
 - 技能：无双（`lvbu_wushuang`）
 
 ### 界吕布（lvbu_jie）
 
-- 定位：菜刀 / 强中
-- 体力/性别/势力：5 / male / qun
-- 将池：`brawl`
 - 变体关系：界（基武将：吕布（lvbu））
 - 技能：无双（`lvbu_wushuang`）、利驭（`lvbu_jie_liyu`）
 
 ### 吕布-竞（lvbu_jing）
 
-- 定位：菜刀 / 多刀
-- 体力/性别/势力：4 / male / qun
-- 将池：`balance`、`balance_ext`、`brawl`
 - 变体关系：竞（基武将：吕布（lvbu））
 - 技能：无双（`lvbu_jing_wushuang`）、战神（`lvbu_jing_zhanshen`）、虓雄（`lvbu_jing_xiaoxiong`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/lvbu.json`。
 
 ## 技能组与差异
 
@@ -61,10 +49,10 @@ sourceHash: e977e603b4f99181fa5e97746bea4fd0ebe67d21eb8d9b18e4367caf4f6a821e
 
 - 吕布-竞（lvbu_jing） · `lvbu_jing_wushuang`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，①当你使用【杀】指定一名角色为目标后，其需连续使用两张【闪】才能抵消；②当你使用【决斗】指定其他角色为目标后，或成为其他角色使用【决斗】的目标后，其每次响应需连续打出两张【杀】。
-  - 引用：实现 3 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/lvbu-shen-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 10 处（`src/engine/ai-synergy.ts`×2、`src/engine/local-ai-play-candidates.ts`×2、`src/engine/local-ai.ts`×2 等 7 个文件）；检查 9 处（`checks/engine/_checks-lvbu-shen.ts`×6、`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-skills-1.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/lvbu-shen-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 11 处（`src/engine/ai-synergy.ts`×2、`src/engine/local-ai-play-candidates.ts`×2、`src/engine/local-ai.ts`×2 等 8 个文件）；检查 10 处（`checks/engine/_checks-lvbu-shen.ts`×6、`checks/engine/_variant-text-data.ts`×2、`checks/engine/_checks-brawl-offense-35.ts`×1 等 4 个文件）；登记：否
 - 吕布（lvbu）、界吕布（lvbu_jie） · `lvbu_wushuang`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，你使用【杀】时目标需打出两张【闪】才能抵消；你使用/成为【决斗】目标时，对方每次需打出两张【杀】。
-  - 引用：实现 3 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/lvbu-shen-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 10 处（`src/engine/ai-synergy.ts`×2、`src/engine/local-ai-play-candidates.ts`×2、`src/engine/local-ai.ts`×2 等 7 个文件）；检查 8 处（`checks/engine/_checks-lvbu-shen.ts`×6、`checks/engine/_checks-skills-1.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/lvbu-shen-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 11 处（`src/engine/ai-synergy.ts`×2、`src/engine/local-ai-play-candidates.ts`×2、`src/engine/local-ai.ts`×2 等 8 个文件）；检查 9 处（`checks/engine/_checks-lvbu-shen.ts`×6、`checks/engine/_checks-brawl-offense-35.ts`×1、`checks/engine/_checks-skills-1.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 利驭（lvbu_liyu）
@@ -90,7 +78,7 @@ sourceHash: e977e603b4f99181fa5e97746bea4fd0ebe67d21eb8d9b18e4367caf4f6a821e
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -104,27 +92,15 @@ sourceHash: e977e603b4f99181fa5e97746bea4fd0ebe67d21eb8d9b18e4367caf4f6a821e
 ### 利驭
 
 - 杀造成伤害后，你可拿其区域一张牌——拿装备则视为对其指定的另一名角色使用决斗（配合无双强度高）；拿非装备则其摸1（净牌差为0但可拆其桃/闪/无懈并查看手牌）。（来源：[1]）
+- 利驭选择：优先拿关键装备（武器/防具/+1马）触发无双决斗打敌方核心，尤其拿防具/攻击距离后能压血；对方有装备且决斗可被无懈时，先逼无懈或选无懈少的敌人；拿手牌只在需要拆关键牌或对方无装备时用。（来源：[1]）
+- 利驭风险：决斗可能反伤自己/打错队友，释放前算清双方杀数与卖血收益；击杀目标后不触发利驭。（来源：[1]）
+- 先杀后锦囊：先用杀触发利驭拿关键牌/压血，再用决斗/南蛮等扩大输出；不要先交决斗让敌人把杀耗掉。（来源：[2]）
 - 5血身板可卖一次血换节奏，但不要把闪桃全打光，利驭拿到闪/桃先补自己防御。（来源：[2]）
-
-### 利驭选择
-
-- 优先拿关键装备（武器/防具/+1马）触发无双决斗打敌方核心，尤其拿防具/攻击距离后能压血；对方有装备且决斗可被无懈时，先逼无懈或选无懈少的敌人；拿手牌只在需要拆关键牌或对方无装备时用。（来源：[1]）
-
-### 利驭风险
-
-- 决斗可能反伤自己/打错队友，释放前算清双方杀数与卖血收益；击杀目标后不触发利驭。（来源：[1]）
 
 ### 战神
 
 - 准备阶段三选一——摸牌阶段多摸1（缺牌/长局稳）、杀伤害+1（有强命/酒杀/多刀时爆发）、杀额外选一个目标（多人集火/方天画戟）；根据手牌和身份选，缺杀时优先摸牌，爆发回合选伤害+1。（来源：[1]）
-
-### 形态差异
-
-- 吕布-竞还有虓雄边锋技，边锋身份下战神多第4项（出牌阶段多出一杀）；5血身板适合作肉盾，但摸牌白怕断杀，留杀/武器/距离。（来源：[1]）
-
-### 先杀后锦囊
-
-- 先用杀触发利驭拿关键牌/压血，再用决斗/南蛮等扩大输出；不要先交决斗让敌人把杀耗掉。（来源：[2]）
+- **形态差异**：吕布-竞还有虓雄边锋技，边锋身份下战神多第4项（出牌阶段多出一杀）；5血身板适合作肉盾，但摸牌白怕断杀，留杀/武器/距离。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

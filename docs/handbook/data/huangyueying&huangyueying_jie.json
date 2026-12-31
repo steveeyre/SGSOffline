@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "af008963bd0675e1e10cc00ad05614719b266dd1de155d9a89bee845daa53fba",
+  "sourceHash": "ece1952fe6e4acf2c986019ef3ba87bac0b30d8b0da62dee8e92ebedb4e3f0f5",
   "group": {
     "id": "huangyueying",
     "name": "黄月英 / 界黄月英",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d5aee59115fe24a60d3a3d9a99c845b2490f9d6d827f8da138ae4f53ce9dfbdf",
+      "sourceHash": "0d862a72b0ed44eaad1f3367c53a0ea855c4dd3ec78e47e31fbf7c7650fadc30",
       "general": {
         "id": "huangyueying",
         "name": "黄月英",
@@ -48,11 +48,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
-            "aiRefs": 4,
-            "checkRefs": 11,
+            "implRefs": 14,
+            "aiRefs": 5,
+            "checkRefs": 14,
             "registered": false,
             "implFiles": [
               {
@@ -60,12 +60,12 @@
                 "count": 3
               },
               {
-                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
+                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -106,6 +106,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -114,6 +118,10 @@
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-26.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
@@ -332,7 +340,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -347,7 +355,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c474dc7b519710532edfaa20ee2daf8d3840d2d61dac7b2ca1ec2b2e814abdc3",
+      "sourceHash": "ae67562d0174f2b2a74005518301b44bec65d94563837c0e831d71de6dccb00e",
       "general": {
         "id": "huangyueying_jie",
         "name": "界黄月英",
@@ -377,13 +385,17 @@
           "baseSkillId": "huangyueying_jizhi",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
-            "baseOnlyImplRefs": 13,
-            "implRefs": 14,
-            "aiRefs": 6,
-            "checkRefs": 12,
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 14,
+            "implRefs": 16,
+            "aiRefs": 7,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 3
+              },
               {
                 "file": "src/engine/game-actions/damage.ts",
                 "count": 3
@@ -395,10 +407,6 @@
               {
                 "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/card-play-tricks.ts",
@@ -435,6 +443,10 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -443,6 +455,10 @@
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-26.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
@@ -695,7 +711,7 @@
       "reviewQuestions": [
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
         "变体：确认与基武将「黄月英」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -729,13 +745,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
-            "baseOnlyImplRefs": 13,
-            "implRefs": 14,
-            "aiRefs": 6,
-            "checkRefs": 12,
+            "literalImplRefs": 2,
+            "baseOnlyImplRefs": 14,
+            "implRefs": 16,
+            "aiRefs": 7,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 3
+              },
               {
                 "file": "src/engine/game-actions/damage.ts",
                 "count": 3
@@ -747,10 +767,6 @@
               {
                 "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/game-actions/card-play-tricks.ts",
@@ -787,6 +803,10 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -795,6 +815,10 @@
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-26.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
@@ -823,11 +847,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
-            "aiRefs": 4,
-            "checkRefs": 11,
+            "implRefs": 14,
+            "aiRefs": 5,
+            "checkRefs": 14,
             "registered": false,
             "implFiles": [
               {
@@ -835,12 +859,12 @@
                 "count": 3
               },
               {
-                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
+                "file": "src/engine/game-actions/jiangwei-sp-skills.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -881,6 +905,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -889,6 +917,10 @@
               {
                 "file": "checks/engine/_checks-skills-1.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-26.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
@@ -1189,53 +1221,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "黄月英使用攻略（三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-67058-1-1.html",
-      "rules": [
-        "集智爆发：每使用一张非转化锦囊摸1张，先用无中/顺手/铁索重铸等低风险锦囊滚雪球，再决定是否用关键锦囊；手里锦囊越多越要留防御牌，别为了过牌把闪/桃全打光。",
-        "当前集智版本：使用非转化锦囊摸1；若摸到的是基本牌，可视情况弃置该基本牌令本回合手牌上限+1，防御压力大/手牌溢出时用，缺杀闪时优先保留基本牌。",
-        "奇才：使用锦囊无距离限制，顺手/兵粮可跨距离控关键目标；界黄月英的防具被其他角色弃置时取消，优先装备八卦/仁王/藤甲等防具，不怕被拆。",
-        "锦囊不要乱用：无懈要留给关键锦囊；顺手/过河拆桥优先拆敌方核心防具/距离/桃闪；铁索重铸可当集智过牌，也可连环敌方核心配合属性伤害。",
-        "3血脆皮：手牌上限低，爆发后容易空城被集火；回合外至少留闪/桃/无懈，没有防御牌时宁可少用一张锦囊。"
-      ],
-      "covers": [
-        "形态差异",
-        "代价取舍·集智",
-        "补牌分配·集智",
-        "代价取舍·奇才"
-      ]
-    },
-    {
-      "title": "界黄月英玩法介绍（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-203.html",
-      "rules": [
-        "集智是滚雪球技能：先用容易产生收益的锦囊，再用杀/装备收尾；手牌溢出时优先处理多余锦囊而不是弃掉闪桃。",
-        "界黄月英防具被拆无效，可更大胆地挂防具；但仍怕强命和体力流失。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "集智爆发：每使用一张非转化锦囊摸1张，先用无中/顺手/铁索重铸等低风险锦囊滚雪球，再决定是否用关键锦囊；手里锦囊越多越要留防御牌，别为了过牌把闪/桃全打光。",
-    "当前集智版本：使用非转化锦囊摸1；若摸到的是基本牌，可视情况弃置该基本牌令本回合手牌上限+1，防御压力大/手牌溢出时用，缺杀闪时优先保留基本牌。",
-    "奇才：使用锦囊无距离限制，顺手/兵粮可跨距离控关键目标；界黄月英的防具被其他角色弃置时取消，优先装备八卦/仁王/藤甲等防具，不怕被拆。",
-    "锦囊不要乱用：无懈要留给关键锦囊；顺手/过河拆桥优先拆敌方核心防具/距离/桃闪；铁索重铸可当集智过牌，也可连环敌方核心配合属性伤害。",
-    "3血脆皮：手牌上限低，爆发后容易空城被集火；回合外至少留闪/桃/无懈，没有防御牌时宁可少用一张锦囊。",
-    "集智是滚雪球技能：先用容易产生收益的锦囊，再用杀/装备收尾；手牌溢出时优先处理多余锦囊而不是弃掉闪桃。",
-    "界黄月英防具被拆无效，可更大胆地挂防具；但仍怕强命和体力流失。"
-  ],
-  "guideSources": [
-    {
-      "title": "黄月英使用攻略（三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-67058-1-1.html"
-    },
-    {
-      "title": "界黄月英玩法介绍（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-203.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -1275,35 +1260,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "黄月英使用攻略（三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-67058-1-1.html",
-        "rules": [
-          "集智爆发：每使用一张非转化锦囊摸1张，先用无中/顺手/铁索重铸等低风险锦囊滚雪球，再决定是否用关键锦囊；手里锦囊越多越要留防御牌，别为了过牌把闪/桃全打光。",
-          "当前集智版本：使用非转化锦囊摸1；若摸到的是基本牌，可视情况弃置该基本牌令本回合手牌上限+1，防御压力大/手牌溢出时用，缺杀闪时优先保留基本牌。",
-          "奇才：使用锦囊无距离限制，顺手/兵粮可跨距离控关键目标；界黄月英的防具被其他角色弃置时取消，优先装备八卦/仁王/藤甲等防具，不怕被拆。",
-          "锦囊不要乱用：无懈要留给关键锦囊；顺手/过河拆桥优先拆敌方核心防具/距离/桃闪；铁索重铸可当集智过牌，也可连环敌方核心配合属性伤害。",
-          "3血脆皮：手牌上限低，爆发后容易空城被集火；回合外至少留闪/桃/无懈，没有防御牌时宁可少用一张锦囊。"
-        ],
-        "covers": [
-          "形态差异",
-          "代价取舍·集智",
-          "补牌分配·集智",
-          "代价取舍·奇才"
-        ]
-      },
-      {
-        "title": "界黄月英玩法介绍（三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/hero-detail-203.html",
-        "rules": [
-          "集智是滚雪球技能：先用容易产生收益的锦囊，再用杀/装备收尾；手牌溢出时优先处理多余锦囊而不是弃掉闪桃。",
-          "界黄月英防具被拆无效，可更大胆地挂防具；但仍怕强命和体力流失。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,8 @@ schema: 3
 id: caoang
 name: 曹昂
 status: auto-draft
-sourceHash: 160ba9f16c7b1147da11e8486d4dd73f25f3737ddbe7f6d95056c651e0ee8ae2
+sourceHash: 81a0ee603fda74786d3969e1fad5df979b703b9dba12ef2bb009d225fe1be93c
+guideCovers: ["给牌目标·慷忾"]
 ---
 
 # 曹昂（caoang）
@@ -14,27 +15,15 @@ sourceHash: 160ba9f16c7b1147da11e8486d4dd73f25f3737ddbe7f6d95056c651e0ee8ae2
 - 定位：防御 / 团队防御
 - 合并形态数：1
 - 审校优先级：2
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：10 条操作逻辑
-- 本文件源哈希：`160ba9f16c7b`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：9 条操作逻辑
+- 本文件源哈希：`81a0ee603fda`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 曹昂（caoang） | 4 / male / wei | `brawl` | 防御 / 团队防御 | 慷忾 | auto-draft |
-
-### 曹昂（caoang）
-
-- 定位：防御 / 团队防御
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：慷忾（`caoang_kangkai`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caoang.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: 160ba9f16c7b1147da11e8486d4dd73f25f3737ddbe7f6d95056c651e0ee8ae2
 
 - 曹昂（caoang） · `caoang_kangkai`（被动技（passive）；on_used_as_target）
   - 权威描述：当一名角色成为【杀】的目标后，若你与其距离1以内，你可以摸一张牌，然后交给其一张牌并展示之。若此牌为装备牌，该角色可以使用此牌。
-  - 引用：实现 7 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-engine-rules.ts`×5、`checks/engine/_checks-skills-1b.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-engine-rules.ts`×4、`checks/engine/_checks-brawl-defense-1.ts`×3、`checks/engine/_checks-skills-1b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -56,7 +45,6 @@ sourceHash: 160ba9f16c7b1147da11e8486d4dd73f25f3737ddbe7f6d95056c651e0ee8ae2
 
 ### 慷忾
 
-- 当一名角色（含自己）成为【杀】的目标后，若你与其距离1以内，你可以摸一张牌，然后交给其一张牌并展示；若此牌为装备牌，该角色可以使用此牌。（来源：[1]）
 - 慷忾每张【杀】指定目标后都可发动，无次数限制；保护范围以曹昂与目标的距离计算，装备-1马可扩大范围，自己与队友都不要乱装+1马把自己卡出保护圈。（来源：[1]）
 - 自己成为【杀】目标时也可以发动慷忾摸一张牌；但“交给其一张牌”因目标是自己无法执行，只拿到摸牌收益，别指望给自己塞闪。（来源：[1]）
 - 必要时可对状态健康的队友使用【杀】触发慷忾，帮自己过一张并把关键装备/【闪】交给队友；前提是队友有闪或防具，不会白挨伤害。（来源：[1]）
@@ -66,15 +54,9 @@ sourceHash: 160ba9f16c7b1147da11e8486d4dd73f25f3737ddbe7f6d95056c651e0ee8ae2
 ### 其他要点
 
 - 队友成为【杀】目标时，优先给【闪】保证其能响应；若是酒杀或连弩集火，优先给【八卦阵】【仁王盾】等防具，摸到装备也可直接把装备区里的防具交给其立即穿上。（来源：[1]）
+- 给牌不一定是刚摸到的那张：可以用原有手牌或装备区的装备牌交给队友，顺便调整自己的手牌结构；给队友的牌会展示，注意别暴露关键底牌。（来源：[1]）
+- 距离判定：只看曹昂与成为【杀】目标的角色之间的距离，目标与曹昂的距离不影响；-1坐骑能增加可保护对象，+1坐骑可能让队友不在距离1以内。（来源：[2]）
 - 曹昂可以将自己装备区的牌交给队友（自己成为目标时不能把装备交给自己）；交给队友的装备牌其可以立即使用，适合临时补防具或替换坐骑。（来源：[2]）
-
-### 给牌不一定是刚摸到的那张
-
-- 可以用原有手牌或装备区的装备牌交给队友，顺便调整自己的手牌结构；给队友的牌会展示，注意别暴露关键底牌。（来源：[1]）
-
-### 距离判定
-
-- 只看曹昂与成为【杀】目标的角色之间的距离，目标与曹昂的距离不影响；-1坐骑能增加可保护对象，+1坐骑可能让队友不在距离1以内。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

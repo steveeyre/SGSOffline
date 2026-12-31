@@ -4,7 +4,7 @@
  * 简化与边界（写入条款表）：
  * - SP董昭为 4v4 模式专属，身份与主公/忠臣判断使用 4v4 的 SeatRole.FOUR_LORD 与 faction：
  *   先略①在己方主公回合开始时触发；造王按己方忠臣（继位）/敌方忠臣（击杀获胜）记录身份效果。
- * - 谋袁术【伪帝】为锁定技定义，4v4 暂无主公技定义，无实际效果。
+ * - 谋袁术【伪帝】目前只登记了锁定技定义，尚未按文本「视为拥有主公的主公技」动态授予 4v4 主公的主公技（待落地缺口）。
  * - 神貂蝉【迷朦】的合法目标以“神貂蝉视角”取：按神貂蝉的攻击范围/距离与空城、帷幕等目标限制筛选。
  * - 来莺儿【绡舞】由方向上的每名角色各自选择一项（逐人询问，非操作者代选）。
  */
@@ -457,6 +457,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHAWU, ((state, g
                 laiyinger_shawu_target: indexOfGeneral(state, target),
                 laiyinger_shawu_remaining: remaining,
             },
+            // 选「弃两张」后紧接着选牌：必须排在队里已有响应（目标的【闪】询问）之前。
+            // 原来 push 到队尾，轮到它时手牌可能已被用掉一张 → 候选剩 1 张 → 引擎判「请选择两张手牌」→ 强制跳过
+            immediate: true,
         })
     } else {
         askShawuNext(state, general, remaining)
@@ -465,6 +468,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHAWU, ((state, g
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_SHAWU_PICK, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, LAIYINGER_SHAWU)
+    // 手牌已不足两张（排队期间被用掉）：付不出「弃两张」，静默撤下询问，效果作废
+    if (!general.alive || general.hand.length < 2) {
+        state.pendingResponseQueue.shift()
+        return
+    }
     const ids = ((data as any)?.cardIds as string[] | undefined)
         ?? ((data as any)?.cardId ? [String((data as any).cardId)] : [])
     const uniq = [...new Set(ids)]

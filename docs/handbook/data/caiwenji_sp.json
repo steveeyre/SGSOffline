@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1ac64271a58d3ba439c83934d26f1bb109b7e9ca4786cba1a46cba1a5844ce4d",
+  "sourceHash": "9be3e488074012b5db3ae3c4ad42f3f2b3fd2f1b8b9a346dcdc877e77559f1a7",
   "group": {
     "id": "caiwenji_sp",
     "name": "SP蔡文姬",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "982a727eb7b20fbd0f829df6c4ca9a4dd5139163a8caacd73d3fea41f3a0006f",
+      "sourceHash": "aef5a1d71c1f58c9492ae1503f132c91f3c1928d661b0429dd04344496136998",
       "general": {
         "id": "caiwenji_sp",
         "name": "SP蔡文姬",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -62,6 +62,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               }
             ],
@@ -76,6 +80,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-1.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-skills-15.ts",
                 "count": 3
@@ -104,8 +112,8 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 1,
-            "checkRefs": 5,
+            "aiRefs": 2,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -127,11 +135,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-1.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-skills-4.ts",
                 "count": 3
@@ -191,7 +207,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 1,
-        "checkRefs": 8,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -216,6 +232,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-1.ts",
+            "count": 5
           },
           {
             "file": "checks/engine/_checks-skills-15.ts",
@@ -343,7 +363,7 @@
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「蔡文姬」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -377,11 +397,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -394,6 +414,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               }
             ],
@@ -408,6 +432,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-1.ts",
+                "count": 5
+              },
               {
                 "file": "checks/engine/_checks-skills-15.ts",
                 "count": 3
@@ -448,8 +476,8 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 1,
-            "checkRefs": 5,
+            "aiRefs": 2,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -471,11 +499,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-1.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-skills-4.ts",
                 "count": 3
@@ -696,62 +732,6 @@
       "status": "pending"
     }
   ],
-  "guides": [
-    {
-      "title": "SP蔡文姬详解：陈情与默识牌序（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/guide-info-2.html",
-      "rules": [
-        "陈情（每轮限一次）：当一名角色进入濒死状态时（包括自己），可令另一名其他角色摸四张牌并弃四张；若其以此法弃置的四张花色各不相同，其视为对濒死者使用一张【桃】。",
-        "陈情不是稳定桃：救人前先看被选队友的手牌花色，优先选手牌多且花色分散的队友；队友平时尽量保留不同花色的【闪】【桃】提高救回概率。",
-        "陈情选人优先顺序：能利用摸牌/弃牌的队友（孙尚香、步骘、诸葛瑾、凌统、邓艾、界夏侯惇等）＞手牌多且花色分散的队友＞已受伤有白银狮子的队友；不要给手牌空的敌人。",
-        "每轮限一次：优势时不要为小场面随便交掉，留给核心队友濒死或需要大过牌的关键回合；敌人濒死时若队友安全，也可对队友发动陈情当四牌制衡，但别在强敌将起时浪费。",
-        "默识（结束阶段）：依次将一张手牌当本回合出牌阶段使用的第一张、第二张基本牌或普通锦囊牌使用；牌序决定收益，把最想复制的牌安排在出牌阶段第一、第二张。",
-        "默识优先复制【无中生有】【顺手牵羊】等高效牌；复制的【杀】属性与之前使用的杀一致，颜色按默识牌本身颜色（可用红牌当杀破仁王盾）。",
-        "酒杀牌序：手里有【酒】时，出牌阶段先出【杀】再喝酒，把【酒】留作第二张；结束阶段默识第一张【杀】，就能打出两张杀且其中一张带酒加成。",
-        "默识在结束阶段消耗手牌会降低回合外防御：自己残血或缺【闪】【桃】时少复制或只复制关键牌，不要为了双杀把防御牌打空。"
-      ],
-      "covers": [
-        "转化优先级·陈情",
-        "代价取舍·陈情"
-      ]
-    },
-    {
-      "title": "SP蔡文姬技能分析与实战操作：陈情过牌与默识双刀（站点：三国杀十周年）",
-      "source": "http://sanguosha.game.360.cn/211282862/211290420/211384633.html",
-      "rules": [
-        "陈情至少是四牌制衡：即使救不回濒死者，也可以给队友换四张牌；若队友弃出的四张花色齐全，就额外视为对濒死者使用【桃】。",
-        "敌方角色濒死时也可以发动陈情：只要己方没有立即被击杀的风险，就让手牌最多的队友摸四弃四，相当于回合外大过牌。",
-        "陈情与诸葛瑾、孙尚香、SP孙尚香、凌统、界夏侯惇等有额外收益；配合这些队友时优先选他们，能把摸四弃四的收益再放大。"
-      ],
-      "covers": [
-        "转化优先级·陈情",
-        "代价取舍·陈情"
-      ]
-    }
-  ],
-  "guideRules": [
-    "陈情（每轮限一次）：当一名角色进入濒死状态时（包括自己），可令另一名其他角色摸四张牌并弃四张；若其以此法弃置的四张花色各不相同，其视为对濒死者使用一张【桃】。",
-    "陈情不是稳定桃：救人前先看被选队友的手牌花色，优先选手牌多且花色分散的队友；队友平时尽量保留不同花色的【闪】【桃】提高救回概率。",
-    "陈情选人优先顺序：能利用摸牌/弃牌的队友（孙尚香、步骘、诸葛瑾、凌统、邓艾、界夏侯惇等）＞手牌多且花色分散的队友＞已受伤有白银狮子的队友；不要给手牌空的敌人。",
-    "每轮限一次：优势时不要为小场面随便交掉，留给核心队友濒死或需要大过牌的关键回合；敌人濒死时若队友安全，也可对队友发动陈情当四牌制衡，但别在强敌将起时浪费。",
-    "默识（结束阶段）：依次将一张手牌当本回合出牌阶段使用的第一张、第二张基本牌或普通锦囊牌使用；牌序决定收益，把最想复制的牌安排在出牌阶段第一、第二张。",
-    "默识优先复制【无中生有】【顺手牵羊】等高效牌；复制的【杀】属性与之前使用的杀一致，颜色按默识牌本身颜色（可用红牌当杀破仁王盾）。",
-    "酒杀牌序：手里有【酒】时，出牌阶段先出【杀】再喝酒，把【酒】留作第二张；结束阶段默识第一张【杀】，就能打出两张杀且其中一张带酒加成。",
-    "默识在结束阶段消耗手牌会降低回合外防御：自己残血或缺【闪】【桃】时少复制或只复制关键牌，不要为了双杀把防御牌打空。",
-    "陈情至少是四牌制衡：即使救不回濒死者，也可以给队友换四张牌；若队友弃出的四张花色齐全，就额外视为对濒死者使用【桃】。",
-    "敌方角色濒死时也可以发动陈情：只要己方没有立即被击杀的风险，就让手牌最多的队友摸四弃四，相当于回合外大过牌。",
-    "陈情与诸葛瑾、孙尚香、SP孙尚香、凌统、界夏侯惇等有额外收益；配合这些队友时优先选他们，能把摸四弃四的收益再放大。"
-  ],
-  "guideSources": [
-    {
-      "title": "SP蔡文姬详解：陈情与默识牌序（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/guide-info-2.html"
-    },
-    {
-      "title": "SP蔡文姬技能分析与实战操作：陈情过牌与默识双刀（站点：三国杀十周年）",
-      "source": "http://sanguosha.game.360.cn/211282862/211290420/211384633.html"
-    }
-  ],
   "reviewQuestions": [
     "「玲珑」的给牌/分配目标：给谁、给什么、自己至少留几张？",
     "「玲珑」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
@@ -798,40 +778,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "SP蔡文姬详解：陈情与默识牌序（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/guide-info-2.html",
-        "rules": [
-          "陈情（每轮限一次）：当一名角色进入濒死状态时（包括自己），可令另一名其他角色摸四张牌并弃四张；若其以此法弃置的四张花色各不相同，其视为对濒死者使用一张【桃】。",
-          "陈情不是稳定桃：救人前先看被选队友的手牌花色，优先选手牌多且花色分散的队友；队友平时尽量保留不同花色的【闪】【桃】提高救回概率。",
-          "陈情选人优先顺序：能利用摸牌/弃牌的队友（孙尚香、步骘、诸葛瑾、凌统、邓艾、界夏侯惇等）＞手牌多且花色分散的队友＞已受伤有白银狮子的队友；不要给手牌空的敌人。",
-          "每轮限一次：优势时不要为小场面随便交掉，留给核心队友濒死或需要大过牌的关键回合；敌人濒死时若队友安全，也可对队友发动陈情当四牌制衡，但别在强敌将起时浪费。",
-          "默识（结束阶段）：依次将一张手牌当本回合出牌阶段使用的第一张、第二张基本牌或普通锦囊牌使用；牌序决定收益，把最想复制的牌安排在出牌阶段第一、第二张。",
-          "默识优先复制【无中生有】【顺手牵羊】等高效牌；复制的【杀】属性与之前使用的杀一致，颜色按默识牌本身颜色（可用红牌当杀破仁王盾）。",
-          "酒杀牌序：手里有【酒】时，出牌阶段先出【杀】再喝酒，把【酒】留作第二张；结束阶段默识第一张【杀】，就能打出两张杀且其中一张带酒加成。",
-          "默识在结束阶段消耗手牌会降低回合外防御：自己残血或缺【闪】【桃】时少复制或只复制关键牌，不要为了双杀把防御牌打空。"
-        ],
-        "covers": [
-          "转化优先级·陈情",
-          "代价取舍·陈情"
-        ]
-      },
-      {
-        "title": "SP蔡文姬技能分析与实战操作：陈情过牌与默识双刀（站点：三国杀十周年）",
-        "source": "http://sanguosha.game.360.cn/211282862/211290420/211384633.html",
-        "rules": [
-          "陈情至少是四牌制衡：即使救不回濒死者，也可以给队友换四张牌；若队友弃出的四张花色齐全，就额外视为对濒死者使用【桃】。",
-          "敌方角色濒死时也可以发动陈情：只要己方没有立即被击杀的风险，就让手牌最多的队友摸四弃四，相当于回合外大过牌。",
-          "陈情与诸葛瑾、孙尚香、SP孙尚香、凌统、界夏侯惇等有额外收益；配合这些队友时优先选他们，能把摸四弃四的收益再放大。"
-        ],
-        "covers": [
-          "转化优先级·陈情",
-          "代价取舍·陈情"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

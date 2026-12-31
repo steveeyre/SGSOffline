@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十八批·菜刀/多刀主题（乐綝 / 凌操 / 凌烈）
- * 攻略规则见 docs/handbook/annotations/groups/{lechen,lingcao,linglie}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：lechen、lingcao、linglie）。
  */
 import { BasicCardName, CardSuit, EquipSlot, Faction, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, handleUseSkill, syncCardState } from '../../src/engine/game-actions'

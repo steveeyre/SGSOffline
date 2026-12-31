@@ -3,7 +3,8 @@ schema: 3
 id: guanyu_mou
 name: 谋关羽
 status: auto-draft
-sourceHash: d27e28efbf9bc99a5224349fe3c55f59136cad1ca10c309b6a98ae2916cb7f48
+sourceHash: ed954952b0e7b7c46d41ec4d53e2c99f0a3a12a44cf45d212303bd689a8c5e0b
+guideCovers: ["代价取舍·威势","补牌分配·威势","转化优先级·倨傲","发动时机·倨傲"]
 ---
 
 # 谋关羽（guanyu_mou）
@@ -14,28 +15,16 @@ sourceHash: d27e28efbf9bc99a5224349fe3c55f59136cad1ca10c309b6a98ae2916cb7f48
 - 定位：菜刀 / 加伤
 - 合并形态数：1
 - 审校优先级：13（变体（谋））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`d27e28efbf9b`
+- 本文件源哈希：`ed954952b0e7`
 - 同族其他技能组（技能组不同，不合并）：[关羽 / 界关羽（guanyu）](../generals/guanyu&guanyu_jie.md)、[SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 谋关羽（guanyu_mou） | 4 / male / shu | `brawl` | 菜刀 / 加伤 | 冠武、威势、倨傲 | auto-draft |
-
-### 谋关羽（guanyu_mou）
-
-- 定位：菜刀 / 加伤
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：谋（基武将：关羽（guanyu））
 - 技能：冠武（`guanyu_mou_guanwu`）、威势（`guanyu_mou_weishi`）、倨傲（`guanyu_mou_juao`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/guanyu_mou.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,56 +39,41 @@ sourceHash: d27e28efbf9bc99a5224349fe3c55f59136cad1ca10c309b6a98ae2916cb7f48
 
 - 谋关羽（guanyu_mou） · `guanyu_mou_weishi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：每回合每项限一次，1.你成为其他角色非伤害牌目标后，可弃置半数手牌（向上取整），令此牌对你无效；2.其他角色使用目标包括你的伤害牌结算后，你可摸两张牌，并可对其使用一张【杀】。
-  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/five-new-generals-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-five-new-generals.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/five-new-generals-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-16.ts`×5、`checks/engine/_checks-five-new-generals.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 倨傲（guanyu_mou_juao）
 
 - 谋关羽（guanyu_mou） · `guanyu_mou_juao`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可弃置一张牌然后视为对攻击范围内任意名其他角色使用一张无次数限制的【杀】或普通锦囊牌，若如此做，此牌目标下次使用的【杀】或普通锦囊牌无次数限制且须额外指定你为目标。
-  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/five-new-generals-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-five-new-generals.ts`×3、`checks/engine/_checks-ai-legality.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/five-new-generals-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 7 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/ai-respond-targets.ts`×1 等 4 个文件）；检查 9 处（`checks/engine/_checks-brawl-offense-16.ts`×4、`checks/engine/_checks-five-new-generals.ts`×3、`checks/engine/_checks-ai-legality.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [端阳庆典新将谋关羽技能说明（站点：三国杀一将成名官网）](https://x.sanguosha.com/news/20260616_2004_3116.html)
 - [2] [端阳庆典谋关羽首发公告（站点：荣耀俱乐部）](https://club-api.c.hihonor.com/cn/thread-30258972-1-1.html)
 
-### 冠武为锁定技
+### 冠武
 
-- 回合开始自动从场上/弃牌堆/牌堆获得【青龙偃月刀】，本轮每使用两张【杀】本轮杀伤害+1；回合内优先把【杀】打在高价值目标上，叠好两张杀的增伤节奏。（来源：[1]）
+- 冠武为锁定技：回合开始自动从场上/弃牌堆/牌堆获得【青龙偃月刀】，本轮每使用两张【杀】本轮杀伤害+1；回合内优先把【杀】打在高价值目标上，叠好两张杀的增伤节奏。（来源：[1]）
 
-### 威势代价取舍
+### 威势
 
-- 被非伤害牌指定后才可弃半数手牌（向上取整）令此牌无效；弃置时先丢废牌、冗余锦囊和装备，手里留闪、桃、无懈等关键响应牌，别把要防御的牌弃掉。（来源：[1]）
-
-### 威势补牌分配
-
-- 被伤害牌打中后摸两张牌并可反打一张【杀】；补到的牌先留足自己回合外防御，再把杀、酒、决斗等输出牌交给当前回合能立即行动的队友。（来源：[1]）
-
-### 倨傲转化优先级
-
-- 优先把废牌、冗余牌转化成【杀】或顺手牵羊、过河拆桥、决斗这类即时收益锦囊；无中生有、桃等自保牌必须留在手里。（来源：[1]）
-
-### 倨傲发动时机
-
-- 出牌阶段先打常规牌再开倨傲；指定敌人后其下次使用【杀】或普通锦囊必须以你为目标且无距离次数限制，注意别把己方脆皮卷入，也可用来逼敌方核心先出手。（来源：[1]）
+- 威势代价取舍：被非伤害牌指定后才可弃半数手牌（向上取整）令此牌无效；弃置时先丢废牌、冗余锦囊和装备，手里留闪、桃、无懈等关键响应牌，别把要防御的牌弃掉。（来源：[1]）
+- 威势补牌分配：被伤害牌打中后摸两张牌并可反打一张【杀】；补到的牌先留足自己回合外防御，再把杀、酒、决斗等输出牌交给当前回合能立即行动的队友。（来源：[1]）
+- 威势两项每回合各限一次：非伤害牌被指定时弃牌抵消，伤害牌结算后摸二并可反打；不要为抵消一张无关轻锦囊把手牌弃空。（来源：[2]）
 
 ### 倨傲
 
+- 倨傲转化优先级：优先把废牌、冗余牌转化成【杀】或顺手牵羊、过河拆桥、决斗这类即时收益锦囊；无中生有、桃等自保牌必须留在手里。（来源：[1]）
+- 倨傲发动时机：出牌阶段先打常规牌再开倨傲；指定敌人后其下次使用【杀】或普通锦囊必须以你为目标且无距离次数限制，注意别把己方脆皮卷入，也可用来逼敌方核心先出手。（来源：[1]）
 - 倨傲目标多选攻击范围内可被集火的敌人，威胁大的后排优先；一次可指定任意名攻击范围内其他角色。（来源：[1]）
-
-### 倨傲出牌阶段限一次
-
-- 弃一张牌视为对攻击范围内任意名其他角色使用一张【杀】或普通锦囊，被指定目标下次出杀/锦囊须额外指定你为目标且无距离次数限制，选目标前先判断己方站位。（来源：[2]）
-
-### 威势两项每回合各限一次
-
-- 非伤害牌被指定时弃牌抵消，伤害牌结算后摸二并可反打；不要为抵消一张无关轻锦囊把手牌弃空。（来源：[2]）
+- 倨傲出牌阶段限一次：弃一张牌视为对攻击范围内任意名其他角色使用一张【杀】或普通锦囊，被指定目标下次出杀/锦囊须额外指定你为目标且无距离次数限制，选目标前先判断己方站位。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

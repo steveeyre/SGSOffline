@@ -51,9 +51,10 @@ export const VALUE_WEIGHTS: readonly number[] = [
     2.5518, 0, 0, 0.0788,
     // 三个新维度先置 0：没经过 `value:promote` 两道门之前不许改行为
     0, 0, 0,
-    // 19 维公开信息扩展包（ai-value-public.ts）同样先置 0：只算特征，不改行为
+    // 20 维公开信息扩展包（ai-value-public.ts）同样先置 0：只算特征，不改行为
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,
 ]
 
 /**
@@ -168,8 +169,8 @@ export function valueFeatures(state: GameState, faction: Faction): number[] {
         state.activePlayerFaction === faction ? 0.5 : -0.5,
         // 血量占比差：同样掉 2 血，3 人残阵和 1 人满血的处境完全不同，绝对差看不出来
         clampUnit((myMaxHp > 0 ? myHp / myMaxHp : 0) - (foeMaxHp > 0 ? foeHp / foeMaxHp : 0)),
-        // 残血人数差：≤1 体力的角色既是斩杀窗口，也是随时会掉人的风险点
-        clampUnit((myLowHp - foeLowHp) / 3),
+        // 残血人数差：≤1 体力的角色既是斩杀窗口，也是随时会掉人的风险点；越大越好（我方残血越少越好）
+        clampUnit((foeLowHp - myLowHp) / 3),
         // 主帅裸装：没有防具的主帅在下一轮更容易被打穿
         clampUnit((myCommanderArmor - foeCommanderArmor) / 2),
         // 牌堆余量：残局价值与开局价值不能用同一把尺子

@@ -3,7 +3,8 @@ schema: 3
 id: laiyinger
 name: 来莺儿
 status: auto-draft
-sourceHash: da874afb6cad29b3df7925d41ab768e3f3fb28dffd44c9a4b486381abf2cdaa8
+sourceHash: 500869e9320782468fa4e3f585aff85b72a39684c68dd9e9f89c2ebe7cfbff90
+guideCovers: ["发动时机·绡舞","补牌分配·绡舞","给牌目标·化萍","使用时机·化萍","代价取舍·☆沙舞","补牌分配·☆沙舞"]
 ---
 
 # 来莺儿（laiyinger）
@@ -14,27 +15,15 @@ sourceHash: da874afb6cad29b3df7925d41ab768e3f3fb28dffd44c9a4b486381abf2cdaa8
 - 定位：辅助 / 进攻辅助
 - 合并形态数：1
 - 审校优先级：12（长文本技能：绡舞）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`da874afb6cad`
+- 本文件源哈希：`500869e93207`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 来莺儿（laiyinger） | 3 / female / qun | `brawl` | 辅助 / 进攻辅助 | 绡舞、化萍、☆沙舞 | auto-draft |
-
-### 来莺儿（laiyinger）
-
-- 定位：辅助 / 进攻辅助
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：绡舞（`laiyinger_xiaowu`）、化萍（`laiyinger_huaping`）、☆沙舞（`laiyinger_shawu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/laiyinger.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,74 +31,50 @@ sourceHash: da874afb6cad29b3df7925d41ab768e3f3fb28dffd44c9a4b486381abf2cdaa8
 
 - 来莺儿（laiyinger） · `laiyinger_xiaowu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择你的上家或下家并选择一名终止角色，这些角色按此方向依次选择一项：1.令你摸一张牌；2.摸一张牌。若选择令你摸牌的角色较多，你获得1个“沙”标记；若选择令自己摸牌的角色较多，你对令自己摸牌的角色各造成1点伤害。
-  - 引用：实现 1 处（`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 化萍（laiyinger_huaping）
 
 - 来莺儿（laiyinger） · `laiyinger_huaping`（限定技（limited）；回合开始时（on_turn_start））
   - 权威描述：限定技，当一名角色死亡时，若该角色不为你，则你可以获得该角色当前所有武将技能并失去技能“绡舞”、移去所有“沙”标记并摸等量张牌，否则你可以令一名其他角色获得技能“沙舞”并将所有“沙”标记交给其。
-  - 引用：实现 1 处（`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### ☆沙舞（laiyinger_shawu）
 
 - 来莺儿（laiyinger） · `laiyinger_shawu`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用【杀】指定一名角色为目标后，你可以弃置两张手牌或移去1个“沙”标记，对其造成1点伤害。若你移去了“沙”标记，你摸两张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/laiyinger-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-brawl-offense-23.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [来莺儿武将技能介绍（站点：三国杀一将成名官网）](https://x.sanguosha.com/hero/562.html)
 - [2] [来莺儿技能解析与强度讨论（站点：九游）](https://www.9game.cn/news/6797489.html)
 
-### 绡舞出牌阶段限一次
+### 绡舞
 
-- 选上家或下家方向连续的角色，依次选择令你摸牌或自己摸牌；选令你摸牌的人多则得1个“沙”，选自己摸的人多则你对令自己摸牌的角色各造成1点伤害。（来源：[1]）
+- 绡舞出牌阶段限一次：选上家或下家方向连续的角色，依次选择令你摸牌或自己摸牌；选令你摸牌的人多则得1个“沙”，选自己摸的人多则你对令自己摸牌的角色各造成1点伤害。（来源：[1]）
+- 绡舞时机：出牌阶段前期发动拿信息/过牌，“沙”标记攒着给沙舞用；连续角色尽量包夹敌我，左右各取提高直伤期望。（来源：[1]）
+- 绡舞补牌：自己摸到的牌优先留闪、桃和杀；“沙”是沙舞的弹药，不要在其他地方乱交。（来源：[1]）
+- 绡舞方向选择看上下家局势：队友在一侧、敌人在另一侧时，选敌多的方向逼其选自己摸牌，攒直伤；沙标记攒得越多，沙舞爆发越足。（来源：[2]）
 
-### 绡舞时机
+### 化萍
 
-- 出牌阶段前期发动拿信息/过牌，“沙”标记攒着给沙舞用；连续角色尽量包夹敌我，左右各取提高直伤期望。（来源：[1]）
-
-### 绡舞补牌
-
-- 自己摸到的牌优先留闪、桃和杀；“沙”是沙舞的弹药，不要在其他地方乱交。（来源：[1]）
-
-### 化萍限定技
-
-- 其他角色死亡时可获得其全部武将技能，失去绡舞和所有“沙”并摸等量牌；自己死亡时（化萍未发动）可令一名其他角色获得沙舞并把所有“沙”交给其。（来源：[1]）
-
-### 化萍目标
-
-- 拿到强将技能优先给自己；死亡时把沙舞加“沙”交给存活的强力队友，别交给即将阵亡的人。（来源：[1]）
-
-### 化萍时机
-
-- 本局唯一一次，队友死亡技能强势时再收；保留自己不死时不主动发动。（来源：[1]）
-
-### 沙舞
-
-- 使用杀指定一名角色后，可弃两张手牌或移去1个“沙”，对其造成1点伤害；移去“沙”则摸两张牌。（来源：[1]）
-
-### 沙舞代价
-
-- 优先消耗“沙”打额外伤害并摸两牌；两手牌只在沙不足、需要收口伤害时弃；留足闪、桃防御。（来源：[1]）
-
-### 沙舞补牌
-
-- 移沙摸到的两牌优先补防御；3血脆皮，额外伤害要换得值。（来源：[1]）
-
-### 绡舞方向选择看上下家局势
-
-- 队友在一侧、敌人在另一侧时，选敌多的方向逼其选自己摸牌，攒直伤；沙标记攒得越多，沙舞爆发越足。（来源：[2]）
+- 化萍限定技：其他角色死亡时可获得其全部武将技能，失去绡舞和所有“沙”并摸等量牌；自己死亡时（化萍未发动）可令一名其他角色获得沙舞并把所有“沙”交给其。（来源：[1]）
+- 化萍目标：拿到强将技能优先给自己；死亡时把沙舞加“沙”交给存活的强力队友，别交给即将阵亡的人。（来源：[1]）
+- 化萍时机：本局唯一一次，队友死亡技能强势时再收；保留自己不死时不主动发动。（来源：[1]）
 
 ### 其他要点
 
+- 沙舞：使用杀指定一名角色后，可弃两张手牌或移去1个“沙”，对其造成1点伤害；移去“沙”则摸两张牌。（来源：[1]）
+- 沙舞代价：优先消耗“沙”打额外伤害并摸两牌；两手牌只在沙不足、需要收口伤害时弃；留足闪、桃防御。（来源：[1]）
+- 沙舞补牌：移沙摸到的两牌优先补防御；3血脆皮，额外伤害要换得值。（来源：[1]）
 - 沙舞两手牌代价较重，3血将不要每刀都追额外伤害；有沙就用沙换伤害加摸牌，没沙时用普通杀收口即可。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）

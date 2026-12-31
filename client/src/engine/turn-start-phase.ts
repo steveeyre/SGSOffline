@@ -24,7 +24,8 @@ import { resetSkillUses } from './skill-limit'
 import { findJudgeIntervenor, judgeInterveneSkillName, maybeGuixiang, maybeQinxue, startJudgePhase } from './turn-judge-phase'
 import { maybeChendengFengjiStart, maybeHuanjieQingzheng, resolveDeferredBahu, shouldDeferBahuForGongmou, triggerHuanjieShiGongmou, triggerZhangliaoShenCuxi } from './game-actions/huanjie-skills'
 import { noteQianlongGain } from './game-actions/caomao-sp-skills'
-import { expireLingrenSkills } from './game-actions/caoying-skills'
+import { expireLingrenSkills, maybeCaoyingFujianPrepare } from './game-actions/caoying-skills'
+import { clearYangzhiWanyiAtTurnStart } from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
 import { expireLiuhongZhihuSkills } from './game-actions/liuhong-zhangbao-xiahouba-skills'
 import { handleNewGeneralsTurnStart } from './game-actions/xiahouhui-guohuai-hanfu-skills'
 import { maybeYanjunChaoxiPrepare, maybeZhouyuShanJiehuoTurnStart } from './game-actions/yanjun-luxun-zhouyu-skills'
@@ -87,6 +88,7 @@ import { pendingCtx } from './pending-context'
 import { maybeFiveNewGeneralsTurnStart } from './game-actions/five-new-generals-skills'
 import { maybeDianweiMouKangyongTurnStart } from './game-actions/dianwei-mou-skills'
 import { maybeCoopTurnStart, resetCoopTurnState } from './game-actions/coop-new-skills'
+import { maybeWannianZhengePrep } from './game-actions/wannian-jiangwei-shen-skills'
 import { maybeCaocaoHengshuoStart } from './game-actions/lord-more-skills'
 import { maybeHuangyueyingMouLixianPrep } from './game-actions/lixian-prep'
 
@@ -465,6 +467,8 @@ export function runTurnStart(state: GameState): void {
     general.infiniteRangePhase = false
     general.gongqiSuit = undefined
     general.yanyuRecast = 0
+    general.yanyuNonSlashRecasts = 0
+    general.yanyuDisabledTurn = undefined
     general.handLimitDelta = 0
     // 诏图（曹芳）：目标执行的额外回合手牌上限-2，仅该回合生效
     if (general.zhaotuPenaltyPending) {
@@ -527,6 +531,7 @@ export function runTurnStart(state: GameState): void {
     general.lingrenBonusTargetIndex = undefined
     expireLingrenSkills(state, general)
     expireLiuhongZhihuSkills(state, general)
+    clearYangzhiWanyiAtTurnStart(state, general)
     general.duanfaCount = 0
     general.yirongUsesPhase = 0
     general.damagedCardIds = []
@@ -847,6 +852,8 @@ export function runTurnStart(state: GameState): void {
     }
 
     // ── 准备阶段被动
+    // 伏间（曹婴）：准备阶段观看一名其他角色的 X 张手牌（X 为体力值）
+    if (maybeCaoyingFujianPrepare(state, general)) return
     // 劫火（闪周瑜）：回合开始时询问是否令场上下次伤害改为3点火焰伤害
     if (maybeZhouyuShanJiehuoTurnStart(state, general)) return
     // 潮汐（严峻）：转换技，准备阶段阳摸两张 / 阴弃两张
@@ -1336,6 +1343,8 @@ export function runTurnStart(state: GameState): void {
     maybeLiyanFuhanStart(state, general)
     // 翊正（曹嵩）：直到曹嵩下回合开始，到期清除
     maybeCaosongYizhengOwnerTurnStart(state, general)
+    // 枕戈（万年公主）：准备阶段令一名角色攻击范围 +1，满足条件可令其视为使用【杀】
+    maybeWannianZhengePrep(state, general)
     // ── 如果准备阶段有待处理的技能（洛神/观星/英魂等），等待完成后再继续
     // 完成后由各响应 handler 中的 continueFromPrepPhase() 推进到判定阶段
     if (state.pendingResponseQueue.length > 0) {

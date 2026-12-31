@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十批·防御/团队保护主题（谋曹仁 / 势程普 / SP程昱）
- * 攻略规则见 docs/handbook/annotations/groups/{caoren_mou,chengpu_shi,chengyu_sp}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：caoren_mou、chengpu_shi、chengyu_sp）。
  */
 import { BasicCardName, CardCategory, CardSuit, Faction, TurnPhase } from 'sgsoffline-shared'
 import { dealDamage, handleRespond } from '../../src/engine/game-actions'

@@ -152,6 +152,17 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     const no: any = {}
     respondSkillActivateConfirm(s2, AI_PLAYER_ID, ctx, 0, no)
     check('穿心 AI：仅1张牌且敌方健康未回血时放弃', no.action !== 'yes', no)
+    // 两张都是高价值牌（双桃）且目标健康未回血：不应把桃白折成一张可能被闪的杀
+    const sExp = prep(['zhangren', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'guojia'], 9916)
+    const zrExp = sExp.generals[0]
+    activateZhangrenFuniFromShadowDiscard(sExp)
+    zrExp.hand = [
+        card('cx-ai-p1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('cx-ai-p2', BasicCardName.PEACH, CardSuit.DIAMOND, 4),
+    ] as any
+    const noExp: any = {}
+    respondSkillActivateConfirm(sExp, AI_PLAYER_ID, ctx, 0, noExp)
+    check('穿心 AI：目标健康未回血且手里只有高价值牌时不硬折牌', noExp.action !== 'yes', noExp)
     const pickPayload: any = {}
     respondSkillPickCard(s, AI_PLAYER_ID, {
         skillId: 'zhangren_chuanxin_pick', candidateCardIds: ['cx-ai-peach', 'cx-ai-atk'],

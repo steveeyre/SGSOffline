@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1a545d2fce6c884b0f2cae48c064b8df3f36132b58b324123e4351fdf0c59ffe",
+  "sourceHash": "18628b13d71496867e5821d714f6736aef163d70590b12bf04b9cd160312a001",
   "id": "direct-damage",
   "title": "直伤",
   "summary": "技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。",
@@ -283,6 +283,11 @@
       "file": "dongzhuo"
     },
     {
+      "id": "duanwei",
+      "name": "段煨",
+      "file": "duanwei"
+    },
+    {
       "id": "duyu_sp",
       "name": "SP杜预",
       "file": "duyu_sp"
@@ -291,6 +296,11 @@
       "id": "fazheng_jie",
       "name": "界法正",
       "file": "fazheng_jie"
+    },
+    {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
     },
     {
       "id": "fuwan",
@@ -368,6 +378,11 @@
       "file": "guotu_jie"
     },
     {
+      "id": "hanfu",
+      "name": "韩馥",
+      "file": "hanfu"
+    },
+    {
       "id": "haozhao",
       "name": "界郝昭",
       "file": "haozhao"
@@ -408,6 +423,11 @@
       "file": "huanggai_jie"
     },
     {
+      "id": "huanggai_mou",
+      "name": "谋黄盖",
+      "file": "huanggai_mou"
+    },
+    {
       "id": "huangquan",
       "name": "黄权",
       "file": "huangquan"
@@ -426,6 +446,11 @@
       "id": "huangzhong_shan",
       "name": "闪黄忠",
       "file": "huangzhong_shan"
+    },
+    {
+      "id": "huangzhong_xing",
+      "name": "星黄忠",
+      "file": "huangzhong_xing"
     },
     {
       "id": "huangzu",
@@ -598,6 +623,11 @@
       "file": "liufeng_jie"
     },
     {
+      "id": "liuhong",
+      "name": "刘宏",
+      "file": "liuhong"
+    },
+    {
       "id": "liuqi",
       "name": "刘琦",
       "file": "liuqi"
@@ -678,6 +708,11 @@
       "file": "lutan_zu"
     },
     {
+      "id": "luxun",
+      "name": "陆逊 / 界陆逊",
+      "file": "luxun&luxun_jie"
+    },
+    {
       "id": "luxun_mou",
       "name": "谋陆逊",
       "file": "luxun_mou"
@@ -691,6 +726,11 @@
       "id": "luyusheng",
       "name": "陆郁生",
       "file": "luyusheng"
+    },
+    {
+      "id": "luzhi_lu",
+      "name": "卢植",
+      "file": "luzhi_lu"
     },
     {
       "id": "lvboshe",
@@ -918,11 +958,6 @@
       "file": "taishici_sp"
     },
     {
-      "id": "taoqian",
-      "name": "陶谦",
-      "file": "taoqian"
-    },
-    {
       "id": "tianchou",
       "name": "田畴",
       "file": "tianchou"
@@ -993,6 +1028,16 @@
       "file": "wangyuanji"
     },
     {
+      "id": "wangyue",
+      "name": "王越",
+      "file": "wangyue"
+    },
+    {
+      "id": "wanniangongzhu",
+      "name": "万年公主",
+      "file": "wanniangongzhu"
+    },
+    {
       "id": "weiguan",
       "name": "卫瓘",
       "file": "weiguan"
@@ -1053,6 +1098,11 @@
       "file": "wuyan"
     },
     {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
+    },
+    {
       "id": "xiahoudun",
       "name": "夏侯惇 / 夏侯惇-竞",
       "file": "xiahoudun&xiahoudun_jing"
@@ -1061,6 +1111,11 @@
       "id": "xiahoudun_mou",
       "name": "谋夏侯惇",
       "file": "xiahoudun_mou"
+    },
+    {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
     },
     {
       "id": "xiahoujie",
@@ -1263,6 +1318,11 @@
       "file": "yangyi"
     },
     {
+      "id": "yangzhi",
+      "name": "杨芷",
+      "file": "yangzhi"
+    },
+    {
       "id": "yangzhong_zu",
       "name": "族杨众",
       "file": "yangzhong_zu"
@@ -1323,6 +1383,11 @@
       "file": "zerong"
     },
     {
+      "id": "zhangbao",
+      "name": "张宝",
+      "file": "zhangbao"
+    },
+    {
       "id": "zhangbu",
       "name": "张布",
       "file": "zhangbu"
@@ -1334,8 +1399,8 @@
     },
     {
       "id": "zhangchunhua_jie",
-      "name": "界张春华",
-      "file": "zhangchunhua_jie"
+      "name": "界张春华 / SP张春华",
+      "file": "zhangchunhua_jie&zhangchunhua_sp"
     },
     {
       "id": "zhangfei",
@@ -1543,6 +1608,11 @@
       "file": "zhouyu_mou"
     },
     {
+      "id": "zhouyu_shan",
+      "name": "闪周瑜",
+      "file": "zhouyu_shan"
+    },
+    {
       "id": "zhugedan_zu",
       "name": "族诸葛诞",
       "file": "zhugedan_zu"
@@ -1697,8 +1767,10 @@
     "dongyuan",
     "dongzhao",
     "dongzhuo",
+    "duanwei",
     "duyu_sp",
     "fazheng_jie",
+    "fuqian",
     "fuwan",
     "gaoding",
     "gaolan",
@@ -1714,6 +1786,7 @@
     "guojia",
     "guojia_mou",
     "guotu_jie",
+    "hanfu",
     "haozhao",
     "hejin",
     "hetaihou",
@@ -1722,10 +1795,12 @@
     "huangchengyan",
     "huangfusong",
     "huanggai_jie",
+    "huanggai_mou",
     "huangquan",
     "huangyueying_mou",
     "huangzhong_jie",
     "huangzhong_shan",
+    "huangzhong_xing",
     "huangzu",
     "huanjie",
     "huaxiong_jie",
@@ -1760,6 +1835,7 @@
     "liubiao",
     "liuchen",
     "liufeng_jie",
+    "liuhong",
     "liuqi",
     "liuqi_sp",
     "liuyong",
@@ -1776,9 +1852,11 @@
     "lusu_mou",
     "lusu_shen",
     "lutan_zu",
+    "luxun",
     "luxun_mou",
     "luxun_shan",
     "luyusheng",
+    "luzhi_lu",
     "lvboshe",
     "lvbu",
     "lvbu_mou",
@@ -1824,7 +1902,6 @@
     "sunyi",
     "tadun",
     "taishici_sp",
-    "taoqian",
     "tianchou",
     "tianfeng",
     "tianfeng_shi",
@@ -1839,6 +1916,8 @@
     "wangrong",
     "wangyi",
     "wangyuanji",
+    "wangyue",
+    "wanniangongzhu",
     "weiguan",
     "weiyan",
     "weiyan_shi",
@@ -1851,8 +1930,10 @@
     "wujing",
     "wutugu",
     "wuyan",
+    "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",
+    "xiahouhui",
     "xiahoujie",
     "xiahourong",
     "xiaoqiao",
@@ -1893,6 +1974,7 @@
     "yangxiu",
     "yangyan",
     "yangyi",
+    "yangzhi",
     "yangzhong_zu",
     "yanliang_xing",
     "yanliangwenchou_jie",
@@ -1905,6 +1987,7 @@
     "yufan",
     "yujin_mou",
     "zerong",
+    "zhangbao",
     "zhangbu",
     "zhangchangpu",
     "zhangchunhua_jie",
@@ -1949,6 +2032,7 @@
     "zhoutai",
     "zhouyu",
     "zhouyu_mou",
+    "zhouyu_shan",
     "zhugedan_zu",
     "zhugejin_mou",
     "zhugeke",

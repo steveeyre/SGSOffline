@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7ef83b6638c208170343c756d331fcea884b32b6f985ce1d7e45da4f4ce1d92b",
+  "sourceHash": "3f271135d2aeb24cf96a1199d0caede21a3ca9bd83bf50760a6caeac45f00790",
   "group": {
     "id": "wangyi",
     "name": "王异 / 界王异",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "57381b0c83a35dd2ef2e352622dc711d080f6bf6176fcc5a62eba9a3c5c1f53d",
+      "sourceHash": "4fd5400c9e152f4f790c9dcbe7cb4138a215c965c36491bc4e74d9cac5b5f826",
       "general": {
         "id": "wangyi",
         "name": "王异",
@@ -305,7 +305,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -320,7 +320,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "19c826732d99b99f75c9c6053c94f4a4a26267183aa3218cf4d9d919ec24ce40",
+      "sourceHash": "5e2e2ae2f41559377b906c5ebb84192255351a025aaa1afabe81ea353b3cdd79",
       "general": {
         "id": "wangyi_jie",
         "name": "界王异",
@@ -602,7 +602,7 @@
       "reviewQuestions": [
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
         "变体：确认与基武将「王异」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -1041,54 +1041,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "新武将系列——界王异（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?filter=author&mod=viewthread&orderby=dateline&tid=1742640",
-      "rules": [
-        "形态差异：标王异贞烈为失1点体力令此牌对你无效，然后弃置其一张牌；界王异贞烈为失1点体力无效后，二选一：获得其一张牌，或本回合结束阶段发动一次秘计（可叠加多次）。",
-        "卖血安全线·贞烈：贞烈以体力流失为代价，3血将；血量低、手里无桃时不要硬贞烈，防不住延时锦囊（乐不思蜀、兵粮寸断）。",
-        "代价取舍·贞烈：第一滴血一般选获得使用者一张牌；使用者无牌时再选结束阶段秘计；手里没防御牌选拿牌，有防御牌可选秘计叠加。",
-        "秘计：结束阶段摸X张牌（X为已损失体力值），然后可将等量/至多等量手牌交给其他角色；体力越低摸牌越多，牌优先补残血或缺牌队友。",
-        "给牌目标·秘计：交给队友的牌挑关键牌（桃、闪、无懈、关键装备），自己保留防御；秘计可配合贞烈的界版多次触发，一轮内叠多次秘计摸牌可观。"
-      ],
-      "covers": [
-        "形态差异",
-        "卖血安全线·贞烈",
-        "代价取舍·贞烈",
-        "给牌目标·秘计"
-      ]
-    },
-    {
-      "title": "三国杀界·王异技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-136.html",
-      "rules": [
-        "贞烈可主动放弃防御化解高伤害杀和关键锦囊，同时打击敌人；适当保持较低体力，才能触发秘计调整手牌并把牌分给队友。"
-      ],
-      "covers": [
-        "卖血安全线·贞烈",
-        "给牌目标·秘计"
-      ]
-    }
-  ],
-  "guideRules": [
-    "形态差异：标王异贞烈为失1点体力令此牌对你无效，然后弃置其一张牌；界王异贞烈为失1点体力无效后，二选一：获得其一张牌，或本回合结束阶段发动一次秘计（可叠加多次）。",
-    "卖血安全线·贞烈：贞烈以体力流失为代价，3血将；血量低、手里无桃时不要硬贞烈，防不住延时锦囊（乐不思蜀、兵粮寸断）。",
-    "代价取舍·贞烈：第一滴血一般选获得使用者一张牌；使用者无牌时再选结束阶段秘计；手里没防御牌选拿牌，有防御牌可选秘计叠加。",
-    "秘计：结束阶段摸X张牌（X为已损失体力值），然后可将等量/至多等量手牌交给其他角色；体力越低摸牌越多，牌优先补残血或缺牌队友。",
-    "给牌目标·秘计：交给队友的牌挑关键牌（桃、闪、无懈、关键装备），自己保留防御；秘计可配合贞烈的界版多次触发，一轮内叠多次秘计摸牌可观。",
-    "贞烈可主动放弃防御化解高伤害杀和关键锦囊，同时打击敌人；适当保持较低体力，才能触发秘计调整手牌并把牌分给队友。"
-  ],
-  "guideSources": [
-    {
-      "title": "新武将系列——界王异（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?filter=author&mod=viewthread&orderby=dateline&tid=1742640"
-    },
-    {
-      "title": "三国杀界·王异技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-136.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -1124,37 +1076,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "新武将系列——界王异（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?filter=author&mod=viewthread&orderby=dateline&tid=1742640",
-        "rules": [
-          "形态差异：标王异贞烈为失1点体力令此牌对你无效，然后弃置其一张牌；界王异贞烈为失1点体力无效后，二选一：获得其一张牌，或本回合结束阶段发动一次秘计（可叠加多次）。",
-          "卖血安全线·贞烈：贞烈以体力流失为代价，3血将；血量低、手里无桃时不要硬贞烈，防不住延时锦囊（乐不思蜀、兵粮寸断）。",
-          "代价取舍·贞烈：第一滴血一般选获得使用者一张牌；使用者无牌时再选结束阶段秘计；手里没防御牌选拿牌，有防御牌可选秘计叠加。",
-          "秘计：结束阶段摸X张牌（X为已损失体力值），然后可将等量/至多等量手牌交给其他角色；体力越低摸牌越多，牌优先补残血或缺牌队友。",
-          "给牌目标·秘计：交给队友的牌挑关键牌（桃、闪、无懈、关键装备），自己保留防御；秘计可配合贞烈的界版多次触发，一轮内叠多次秘计摸牌可观。"
-        ],
-        "covers": [
-          "形态差异",
-          "卖血安全线·贞烈",
-          "代价取舍·贞烈",
-          "给牌目标·秘计"
-        ]
-      },
-      {
-        "title": "三国杀界·王异技能介绍（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/hero-detail-136.html",
-        "rules": [
-          "贞烈可主动放弃防御化解高伤害杀和关键锦囊，同时打击敌人；适当保持较低体力，才能触发秘计调整手牌并把牌分给队友。"
-        ],
-        "covers": [
-          "卖血安全线·贞烈",
-          "给牌目标·秘计"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

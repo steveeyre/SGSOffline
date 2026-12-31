@@ -584,7 +584,7 @@ export interface IntentNegateRespond {
     generalIndex: number
     /** 不打出实体牌、改用技能视为使用【无懈可击】（穷途 / 承启 / 盟谟） */
     skillId?: string
-    /** 承启：当作【无懈可击】用的手牌（至少两张） */
+    /** 承启 / 盟谟：当作【无懈可击】用的手牌（承启至少两张；盟谟为弃至与目标等量所选的牌） */
     cardIds?: string[]
     /** 盟谟：交换区域牌的对象（其手牌数必须不多于发动者） */
     targetIndex?: number

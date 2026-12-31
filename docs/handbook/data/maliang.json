@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b2e6ac293a5b327b878c8304a51121242b9f1145a424934297982ddcf7b42baa",
+  "sourceHash": "8495591bcd50e3d115cc795bcc3dfb474eea100303c3f91ce6fe8c15e699ab17",
   "group": {
     "id": "maliang",
     "name": "马良",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1e797b768c1f3bb90a3b8ca4389e694545f19ad2b434c9665f95c7f17d99bfab",
+      "sourceHash": "633c958dc258d98057ce8282e4f1d17debb5da66badfe37ccaf87bbaee7ba91e",
       "general": {
         "id": "maliang",
         "name": "马良",
@@ -92,8 +92,8 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -107,11 +107,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-79.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-skills-20.ts",
                 "count": 1
@@ -131,7 +139,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 5,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -151,6 +159,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-79.ts",
+            "count": 5
           },
           {
             "file": "checks/engine/_checks-skills-20.ts",
@@ -208,7 +220,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -301,8 +313,8 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -316,11 +328,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-79.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_checks-skills-20.ts",
                 "count": 1
@@ -390,64 +410,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【马良攻略】画一个姑娘陪着我，再画个花边的被窝（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&ordertype=1&page=5&tid=364709",
-      "rules": [
-        "自书补牌分配：回合外获得的牌在其他角色结束阶段置入弃牌堆，留不住外援；回合内不因此技能获得牌时摸一张。回合内顺手牵羊、无中生有、重铸铁索等过牌动作都会额外摸一，留好锦囊刷牌差。",
-        "应援给牌目标：回合内使用的牌结算结束后置入弃牌堆时，可交给一名其他角色（每种牌名每回合限一次）；把用过的关键装备、锦囊交给能发挥的队友，自己至少留闪桃防御。",
-        "应援使用时机：每种牌名每回合限一次，只有回合内用过的牌才能应援；先输出后交牌，不要把回合内还要用的基本牌提前交给队友。"
-      ],
-      "covers": [
-        "补牌分配·自书",
-        "给牌目标·应援",
-        "使用时机·应援"
-      ]
-    },
-    {
-      "title": "三国杀:马良 武将词条（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%A9%AC%E8%89%AF",
-      "rules": [
-        "自书负面是回合外获得的牌留不住，无法和马钧、刘备这类给牌辅助长期配合；回合内摸到的牌才能沉淀，爆发回合集中把手牌转化为输出与应援。"
-      ],
-      "covers": [
-        "补牌分配·自书"
-      ]
-    },
-    {
-      "title": "三国杀马良-技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/pc/hero-detail-89.html",
-      "rules": [
-        "应援把自己发挥过的牌交给队友，将合适的牌交给特定队友进一步提高我方能力；交牌前先确认队友位置与需求，避免关键牌落到不动白手里。"
-      ],
-      "covers": [
-        "给牌目标·应援",
-        "使用时机·应援"
-      ]
-    }
-  ],
-  "guideRules": [
-    "自书补牌分配：回合外获得的牌在其他角色结束阶段置入弃牌堆，留不住外援；回合内不因此技能获得牌时摸一张。回合内顺手牵羊、无中生有、重铸铁索等过牌动作都会额外摸一，留好锦囊刷牌差。",
-    "应援给牌目标：回合内使用的牌结算结束后置入弃牌堆时，可交给一名其他角色（每种牌名每回合限一次）；把用过的关键装备、锦囊交给能发挥的队友，自己至少留闪桃防御。",
-    "应援使用时机：每种牌名每回合限一次，只有回合内用过的牌才能应援；先输出后交牌，不要把回合内还要用的基本牌提前交给队友。",
-    "自书负面是回合外获得的牌留不住，无法和马钧、刘备这类给牌辅助长期配合；回合内摸到的牌才能沉淀，爆发回合集中把手牌转化为输出与应援。",
-    "应援把自己发挥过的牌交给队友，将合适的牌交给特定队友进一步提高我方能力；交牌前先确认队友位置与需求，避免关键牌落到不动白手里。"
-  ],
-  "guideSources": [
-    {
-      "title": "【马良攻略】画一个姑娘陪着我，再画个花边的被窝（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&ordertype=1&page=5&tid=364709"
-    },
-    {
-      "title": "三国杀:马良 武将词条（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%A9%AC%E8%89%AF"
-    },
-    {
-      "title": "三国杀马良-技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/pc/hero-detail-89.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -471,44 +433,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【马良攻略】画一个姑娘陪着我，再画个花边的被窝（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&ordertype=1&page=5&tid=364709",
-        "rules": [
-          "自书补牌分配：回合外获得的牌在其他角色结束阶段置入弃牌堆，留不住外援；回合内不因此技能获得牌时摸一张。回合内顺手牵羊、无中生有、重铸铁索等过牌动作都会额外摸一，留好锦囊刷牌差。",
-          "应援给牌目标：回合内使用的牌结算结束后置入弃牌堆时，可交给一名其他角色（每种牌名每回合限一次）；把用过的关键装备、锦囊交给能发挥的队友，自己至少留闪桃防御。",
-          "应援使用时机：每种牌名每回合限一次，只有回合内用过的牌才能应援；先输出后交牌，不要把回合内还要用的基本牌提前交给队友。"
-        ],
-        "covers": [
-          "补牌分配·自书",
-          "给牌目标·应援",
-          "使用时机·应援"
-        ]
-      },
-      {
-        "title": "三国杀:马良 武将词条（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E9%A9%AC%E8%89%AF",
-        "rules": [
-          "自书负面是回合外获得的牌留不住，无法和马钧、刘备这类给牌辅助长期配合；回合内摸到的牌才能沉淀，爆发回合集中把手牌转化为输出与应援。"
-        ],
-        "covers": [
-          "补牌分配·自书"
-        ]
-      },
-      {
-        "title": "三国杀马良-技能介绍（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/index.php/pc/hero-detail-89.html",
-        "rules": [
-          "应援把自己发挥过的牌交给队友，将合适的牌交给特定队友进一步提高我方能力；交牌前先确认队友位置与需求，避免关键牌落到不动白手里。"
-        ],
-        "covers": [
-          "给牌目标·应援",
-          "使用时机·应援"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

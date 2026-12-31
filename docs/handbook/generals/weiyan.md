@@ -3,7 +3,8 @@ schema: 3
 id: weiyan
 name: 魏延
 status: auto-draft
-sourceHash: 3fe704d4ecefd6ff8ea57f0f6a43fad42ff518fe5c1ee466c349e0b59eaecf9c
+sourceHash: 0b3455d1da3ed4d476a68f5a2b8fa64328df701429ee129347bd3f9772d055c5
+guideCovers: ["补牌分配·狂骨","卖血安全线·奇谋","使用时机·奇谋"]
 ---
 
 # 魏延（weiyan）
@@ -13,29 +14,17 @@ sourceHash: 3fe704d4ecefd6ff8ea57f0f6a43fad42ff518fe5c1ee466c349e0b59eaecf9c
 - 技能组：魏延（weiyan）
 - 定位：菜刀 / 多刀
 - 合并形态数：1
-- 审校优先级：9（无检查引用：狂骨）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 审校优先级：6
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`3fe704d4ecef`
+- 本文件源哈希：`0b3455d1da3e`
 - 同族其他技能组（技能组不同，不合并）：[势魏延（weiyan_shi）](../generals/weiyan_shi.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 魏延（weiyan） | 4 / male / shu | `brawl` | 菜刀 / 多刀 | 狂骨、奇谋 | auto-draft |
-
-### 魏延（weiyan）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：狂骨（`weiyan_kuanggu`）、奇谋（`weiyan_qimou`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/weiyan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,19 +32,19 @@ sourceHash: 3fe704d4ecefd6ff8ea57f0f6a43fad42ff518fe5c1ee466c349e0b59eaecf9c
 
 - 魏延（weiyan） · `weiyan_kuanggu`（被动技（passive）；on_damage_dealt）
   - 权威描述：当你对一名角色造成1点伤害后，若其扣减体力前你计算与其的距离不大于1，你可以选择一项：1.回复1点体力；2.摸一张牌。
-  - 引用：实现 2 处（`src/engine/game-actions/weiyan-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/weiyan-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-9.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 奇谋（weiyan_qimou）
 
 - 魏延（weiyan） · `weiyan_qimou`（限定技（limited）；出牌阶段（主动）（active））
   - 权威描述：限定技，出牌阶段，你可以失去任意点体力，摸X张牌，然后你本回合计算与其他角色的距离-X、使用【杀】的次数上限+X（X为你以此法失去的体力数）。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/general-meta.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_checks-ai-b.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/general-meta.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-9.ts`×4、`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_checks-ai-b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -65,23 +54,14 @@ sourceHash: 3fe704d4ecefd6ff8ea57f0f6a43fad42ff518fe5c1ee466c349e0b59eaecf9c
 ### 狂骨
 
 - 对距离≤1的角色造成1点伤害后，选择摸1或回1；通常优先摸牌找杀/输出，只有不回血就要额外弃牌或濒死时才回血；每次伤害分别触发，酒杀/AOE可多次触发。（来源：[1]）
+- 扩大狂骨范围：-1马/进攻马很重要，先提升距离让左右敌人都能被狂骨；先拆/压左右敌人防御再出杀，避免杀不中无法触发。（来源：[1]）
+- AOE与牌序：先杀/拆削弱敌方防御，再放AOE多触发狂骨；没有AOE时集中对距离1目标输出，别把杀浪费在摸不到牌的距离外目标。（来源：[1]）
 - 装备-1坐骑后狂骨覆盖范围更大，优先保留。（来源：[2]）
 
-### 扩大狂骨范围
+### 奇谋
 
-- -1马/进攻马很重要，先提升距离让左右敌人都能被狂骨；先拆/压左右敌人防御再出杀，避免杀不中无法触发。（来源：[1]）
-
-### 奇谋时机
-
-- 限定技，出牌阶段失去X点体力，摸X张，本回合距离-X、可多出X张杀；尽量在开局1~2回合有输出牌（杀/AOE/连弩/决斗）时开，按集火目标距离定X，手里杀多/AOE多可多失血换额外杀和过牌。（来源：[1]）
-
-### 奇谋安全线
-
-- 不要无牌无脑自爆，至少留1血/桃并确认不会立刻被补刀；X不能超过当前体力，用完限定后靠狂骨续航；南蛮/万箭是奇谋后最大过牌来源，队友可配合暂不出杀/卖血。（来源：[1]）
-
-### AOE与牌序
-
-- 先杀/拆削弱敌方防御，再放AOE多触发狂骨；没有AOE时集中对距离1目标输出，别把杀浪费在摸不到牌的距离外目标。（来源：[1]）
+- 奇谋时机：限定技，出牌阶段失去X点体力，摸X张，本回合距离-X、可多出X张杀；尽量在开局1~2回合有输出牌（杀/AOE/连弩/决斗）时开，按集火目标距离定X，手里杀多/AOE多可多失血换额外杀和过牌。（来源：[1]）
+- 奇谋安全线：不要无牌无脑自爆，至少留1血/桃并确认不会立刻被补刀；X不能超过当前体力，用完限定后靠狂骨续航；南蛮/万箭是奇谋后最大过牌来源，队友可配合暂不出杀/卖血。（来源：[1]）
 
 ### 其他要点
 

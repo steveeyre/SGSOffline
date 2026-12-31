@@ -89,7 +89,6 @@ registerCardGainHook((state, receiver, addedCardIds) => {
             ],
             wangcan_sanwen_ownerIndex: state.generals.indexOf(receiver),
             wangcan_sanwen_discardIds: discardIds,
-            wangcan_sanwen_showIds: showIds,
         },
     })
 })

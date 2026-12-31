@@ -3,7 +3,7 @@ schema: 3
 id: xufuren
 name: 徐夫人
 status: auto-draft
-sourceHash: 1f04eed2d5fec11587ac3d762c28dfe0d220651285b93a2e0bab5d3ccf0b3197
+sourceHash: be04e80475bcd39b06b05e95d470972d148d3548b25f51c112d64a5a0b7007e6
 ---
 
 # 徐夫人（xufuren）
@@ -16,21 +16,13 @@ sourceHash: 1f04eed2d5fec11587ac3d762c28dfe0d220651285b93a2e0bab5d3ccf0b3197
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`1f04eed2d5fe`
+- 本文件源哈希：`be04e80475bc`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 徐夫人（xufuren） | 3 / female / wu | `brawl` | 控制 / 特殊控制 | 至柔、动刚 | auto-draft |
-
-### 徐夫人（xufuren）
-
-- 定位：控制 / 特殊控制
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：至柔（`xufuren_zhiro`）、动刚（`xufuren_donggang`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -235,15 +235,15 @@ const qtFoe = pickSkillOption(state, state.generals[seat] as any, state.generals
     'caifuren_qieting', qietingOptions, { caifuren_qieting_endingIndex: ENEMY_ATTACKER })
 check('窃听：回合结束的是敌方，拿他的装备', qtFoe === 'equip', `实际 ${qtFoe}`)
 
-// 谦雅（界孙乾）：文本只对「锦囊牌」，成为【杀】目标时不该触发；
-// 基础孙乾两条路径都触发。两者共用同一实现，靠 fromSlash 区分。
+// 谦雅（界孙乾）：成为【杀】或锦囊牌目标时均可触发；
+// 基础孙乾文本只对「锦囊牌」，成为【杀】目标时不触发。两者共用同一实现，靠 fromSlash 区分。
 {
     const qyJie = buildMatch(['zhangfei', 'zhenji', 'liubei'], ['sunqian_jie', 'caocao', 'machao'])
     qyJie.generals[0].hand = [card('qy_j', 'dodge', 'heart', 2)]
     const jieAsk = () => qyJie.pendingResponseQueue.some((p: any) => (p.context as any)?.skillId === 'sunqian_qianya')
     qyJie.pendingResponseQueue.length = 0
     maybeQianya(qyJie, qyJie.generals[0], true)
-    check('谦雅（界）：成为【杀】目标不触发', !jieAsk(), '界版不该响应杀')
+    check('谦雅（界）：成为【杀】目标触发', jieAsk(), '界版应响应杀')
     qyJie.pendingResponseQueue.length = 0
     maybeQianya(qyJie, qyJie.generals[0], false)
     check('谦雅（界）：成为锦囊目标仍触发', jieAsk(), '界版响应锦囊')
@@ -253,7 +253,9 @@ check('窃听：回合结束的是敌方，拿他的装备', qtFoe === 'equip', 
     const baseAsk = () => qyBase.pendingResponseQueue.some((p: any) => (p.context as any)?.skillId === 'sunqian_qianya')
     qyBase.pendingResponseQueue.length = 0
     maybeQianya(qyBase, qyBase.generals[0], true)
-    check('谦雅（基础）：成为【杀】目标仍触发', baseAsk(), '基础版响应杀')
+    check('谦雅（基础）：成为【杀】目标不触发', !baseAsk(), '基础版不该响应杀')
+    maybeQianya(qyBase, qyBase.generals[0], false)
+    check('谦雅（基础）：成为锦囊目标触发', baseAsk(), '基础版响应锦囊')
 }
 
 // ══ 乱斗池第 2 批（F-385）：收益必须落在己方的 8 处 ══
@@ -340,6 +342,12 @@ check('悲歌：受伤的是队友应发动',
 check('悲歌：受伤的是敌人不发动',
     askCtx('caiwenji_jie_beige', { caiwenji_jie_beige_victimIndex: FOE_A }).action === 'decline',
     '别给对面回血')
+// 拥有【曲终】后「其」与伤害来源互换、收益方换到另一边：敌人受伤也可以发动
+state.generals[seat].acquiredSkills = ['caiwenji_jie_qvzhong']
+check('悲歌：拥有【曲终】时敌人受伤也可发动',
+    askCtx('caiwenji_jie_beige', { caiwenji_jie_beige_victimIndex: FOE_A }).action === 'confirm',
+    '曲终：收益方换了')
+state.generals[seat].acquiredSkills = []
 
 
 

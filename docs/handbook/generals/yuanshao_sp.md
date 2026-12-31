@@ -3,7 +3,7 @@ schema: 3
 id: yuanshao_sp
 name: SP袁绍
 status: auto-draft
-sourceHash: 11c192e372d15c6d02efdf1131e95361eca002ca92705f1d170043f0e6c6deba
+sourceHash: ca5efc164cc56ef8e584386d970046007b7c96828cd5e07b9c4ac4d944fa88b1
 ---
 
 # SP袁绍（yuanshao_sp）
@@ -13,25 +13,17 @@ sourceHash: 11c192e372d15c6d02efdf1131e95361eca002ca92705f1d170043f0e6c6deba
 - 技能组：SP袁绍（yuanshao_sp）
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
-- 审校优先级：17（变体（SP）；无检查引用：会盟；无检查引用：雄望）
+- 审校优先级：14（变体（SP）；无检查引用：雄望）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`11c192e372d1`
+- 本文件源哈希：`ca5efc164cc5`
 - 同族其他技能组（技能组不同，不合并）：[界袁绍（yuanshao_jie）](../generals/yuanshao_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP袁绍（yuanshao_sp） | 4 / male / qun | `brawl` | 牌差 / 多摸牌 | 会盟、雄望 | auto-draft |
-
-### SP袁绍（yuanshao_sp）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：SP（未找到同名基武将，按独立卡处理）
 - 技能：会盟（`yuanshao_sp_huimeng`）、雄望（`yuanshao_sp_xiongwang`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -44,14 +36,14 @@ sourceHash: 11c192e372d15c6d02efdf1131e95361eca002ca92705f1d170043f0e6c6deba
 
 - SP袁绍（yuanshao_sp） · `yuanshao_sp_huimeng`（被动技（passive）；on_used_as_target）
   - 权威描述：当你成为牌的目标时，你可以与使用者同时明置若干张牌，若两者有相同花色，你重铸你所有明置牌或转移此牌的唯一目标。
-  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/yuanshao-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/yuanshao-sp-skills.ts`×1）；AI 2 处（`src/engine/ai-reference-variants.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-reference-96.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 雄望（yuanshao_sp_xiongwang）
 
 - SP袁绍（yuanshao_sp） · `yuanshao_sp_xiongwang`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，若你使用基本牌和摸两张牌的次数相同，你使用【杀】无次数限制，锦囊牌视为【无中生有】。
-  - 引用：实现 2 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/yuanshao-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/yuanshao-sp-skills.ts`×1）；AI 2 处（`src/engine/local-ai.ts`×2）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

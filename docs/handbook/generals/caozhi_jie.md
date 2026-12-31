@@ -3,7 +3,8 @@ schema: 3
 id: caozhi_jie
 name: 界曹植
 status: auto-draft
-sourceHash: 24fb980fc00fae2e0f1e2abe44be6f7d0f21fa0b456f3d02ce43692789f3e939
+sourceHash: 2808d761eaf8b0fd744437683a7b9d8189ed2c791acb055acd47a053e8689d64
+guideCovers: ["代价取舍·落英","卖血安全线·酒诗","转化优先级·酒诗","卖血安全线·成章","补牌分配·成章"]
 ---
 
 # 界曹植（caozhi_jie）
@@ -14,28 +15,16 @@ sourceHash: 24fb980fc00fae2e0f1e2abe44be6f7d0f21fa0b456f3d02ce43692789f3e939
 - 定位：牌差 / 利用废牌
 - 合并形态数：1
 - 审校优先级：15（变体（界）；长文本技能：酒诗）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`24fb980fc00f`
+- 本文件源哈希：`2808d761eaf8`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界曹植（caozhi_jie） | 3 / male / wei | `brawl` | 牌差 / 利用废牌 | 落英、酒诗、成章 | auto-draft |
-
-### 界曹植（caozhi_jie）
-
-- 定位：牌差 / 利用废牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 副标签：牌差/少弃牌、防御/团队保护
 - 技能：落英（`caozhi_jie_luoying`）、酒诗（`caozhi_jie_jiushi`）、成章（`caozhi_jie_chengzhang`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caozhi_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,7 +39,7 @@ sourceHash: 24fb980fc00fae2e0f1e2abe44be6f7d0f21fa0b456f3d02ce43692789f3e939
 
 - 界曹植（caozhi_jie） · `caozhi_jie_jiushi`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：①当你需要使用【酒】时，若你的武将牌正面朝上，你可以翻面，视为使用一张【酒】；②当你受到伤害后，若你的武将牌背面朝上且于受到此伤害时也背面朝上，你可以翻面并从牌堆中随机获得一张普通锦囊牌或延时锦囊牌。（修改后：②翻面后不再获得牌；③每当你翻面后，你从牌堆中随机获得一张普通锦囊牌或延时锦囊牌）
-  - 引用：实现 6 处（`src/engine/game-actions/caomao-sp-skills.ts`×3、`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/respond-tail.ts`×1）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-caomao-sp.ts`×4、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/caomao-sp-skills.ts`×3、`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/skill-use.ts`×2 等 4 个文件）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-caomao-sp.ts`×6、`checks/repo/_selectors-check.ts`×5、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 成章（caozhi_chengzhang）
@@ -62,7 +51,7 @@ sourceHash: 24fb980fc00fae2e0f1e2abe44be6f7d0f21fa0b456f3d02ce43692789f3e939
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -84,9 +73,9 @@ sourceHash: 24fb980fc00fae2e0f1e2abe44be6f7d0f21fa0b456f3d02ce43692789f3e939
 - 觉醒后回1点体力并摸1张牌，摸到的锦囊优先留给爆发回合；觉醒后酒诗改为任何翻面都摸锦囊，翻面收益提高，可更主动地使用酒诗。（来源：[1]）
 - 酒诗翻面后处于背面朝上，掉血才能翻回；翻面前后要想清楚回合内的爆发和回合外的防御衔接，别翻完被集火。（来源：[2]）
 
-### 成章为觉醒技
+### 成章
 
-- 准备阶段看本局造成与受到伤害之和≥7，可适度参与输出、承接可控卖血加快觉醒；残血被集火时不要硬凑觉醒条件。（来源：[1]）
+- 成章为觉醒技：准备阶段看本局造成与受到伤害之和≥7，可适度参与输出、承接可控卖血加快觉醒；残血被集火时不要硬凑觉醒条件。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

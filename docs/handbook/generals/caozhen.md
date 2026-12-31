@@ -3,7 +3,7 @@ schema: 3
 id: caozhen
 name: 曹真
 status: auto-draft
-sourceHash: a5079ab83762c83ec7eb1cb8041d1250a6c00fef78915b7391f9afe7c8fddc12
+sourceHash: b63d6d6ff4ab57312dbae69c57239d9c48792a6cdc2f933a58e383ecb3de9f8c
 ---
 
 # 曹真（caozhen）
@@ -16,22 +16,14 @@ sourceHash: a5079ab83762c83ec7eb1cb8041d1250a6c00fef78915b7391f9afe7c8fddc12
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a5079ab83762`
-- 同族其他技能组（技能组不同，不合并）：[势曹真（caozhen_shi）](../generals/caozhen_shi.md)
+- 本文件源哈希：`b63d6d6ff4ab`
+- 同族其他技能组（技能组不同，不合并）：[势曹真（caozhen_shi）](../generals/caozhen_shi.md)、[SP曹真（caozhen_sp）](../generals/caozhen_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 曹真（caozhen） | 4 / male / wei | `brawl` | 控制 / 限制出牌 | 镇敌、明伐 | auto-draft |
-
-### 曹真（caozhen）
-
-- 定位：控制 / 限制出牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：镇敌（`caozhen_zhendi`）、明伐（`caozhen_mingfa`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: cangci
 name: 仓慈
 status: auto-draft
-sourceHash: 25622dd1b7b922ee44a36efaf077e646cc198f471ee3a68f93b889c8d711c9a6
+sourceHash: 2924b56cd0cc2d555a4ada26ef58846281c1004e8371eb0dfec25625fd81707b
 ---
 
 # 仓慈（cangci）
@@ -16,21 +16,13 @@ sourceHash: 25622dd1b7b922ee44a36efaf077e646cc198f471ee3a68f93b889c8d711c9a6
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`25622dd1b7b9`
+- 本文件源哈希：`2924b56cd0cc`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 仓慈（cangci） | 3 / male / wei | `brawl` | 控制 / 减少手牌 | 抑挫、清约 | auto-draft |
-
-### 仓慈（cangci）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：抑挫（`cangci_yicuo`）、清约（`cangci_qingyue`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

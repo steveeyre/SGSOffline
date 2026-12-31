@@ -89,7 +89,7 @@ function aiConfirm(s: any, index: number, ctx: any): string {
         skillId: 'luotong_jinjian_def', luotong_jinjian_targetIndex: 0,
         luotong_jinjian_attackerIndex: 3, luotong_jinjian_amount: 1,
     })
-    check('进谏 AI：体力健康时小伤害不急着减伤', light === 'decline', light)
+    check('进谏 AI：减伤后触发仁政摸 2，净赚时应发动', light === 'confirm', light)
     const lethal = aiConfirm(s, 0, {
         skillId: 'luotong_jinjian_def', luotong_jinjian_targetIndex: 0,
         luotong_jinjian_attackerIndex: 3, luotong_jinjian_amount: 3,

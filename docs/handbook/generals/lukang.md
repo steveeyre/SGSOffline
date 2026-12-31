@@ -3,7 +3,8 @@ schema: 3
 id: lukang
 name: 陆抗
 status: auto-draft
-sourceHash: 3622030a5a1f14cda709b23d627600a07d97b41d082d0c14b51294be74132b77
+sourceHash: 00443360433787877e48b23427ccdfb06df55d926d40db4d7381df28c88b72c4
+guideCovers: ["卖血安全线·恪守","代价取舍·恪守"]
 ---
 
 # 陆抗（lukang）
@@ -14,28 +15,16 @@ sourceHash: 3622030a5a1f14cda709b23d627600a07d97b41d082d0c14b51294be74132b77
 - 定位：菜刀 / 加伤
 - 合并形态数：1
 - 审校优先级：8
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`3622030a5a1f`
+- 本文件源哈希：`004433604337`
 - 同族其他技能组（技能组不同，不合并）：[闪陆抗（lukang_shan）](../generals/lukang_shan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 陆抗（lukang） | 4 / male / wu | `brawl` | 菜刀 / 加伤 | 恪守、筑围 | auto-draft |
-
-### 陆抗（lukang）
-
-- 定位：菜刀 / 加伤
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：恪守（`lukang_keshou`）、筑围（`lukang_zhuwei`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/lukang.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,19 +32,19 @@ sourceHash: 3622030a5a1f14cda709b23d627600a07d97b41d082d0c14b51294be74132b77
 
 - 陆抗（lukang） · `lukang_keshou`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到/造成伤害时，你可以弃置两张颜色相同的手牌，令此伤害-1/+1。然后你进行一次判定，若结果为红色，你摸一张牌。
-  - 引用：实现 6 处（`src/engine/game-actions/lukang-skills.ts`×3、`src/engine/game-actions/skill-asks.ts`×1、`src/engine/general-meta.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-engine-rules.ts`×1、`checks/engine/_checks-skills-2.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/lukang-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-brawl-offense-17.ts`×6、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-engine-rules.ts`×1 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ### 筑围（lukang_zhuwei）
 
 - 陆抗（lukang） · `lukang_zhuwei`（被动技（passive）；判定时（on_judge））
   - 权威描述：当你的判定牌生效后，若此牌为【杀】或伤害类锦囊牌，你可以获得之，然后你可以令当前回合角色本回合：出牌阶段内使用【杀】的次数上限+1、手牌上限+1。
-  - 引用：实现 5 处（`src/engine/game-actions/skill-core.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-41.ts`×2、`checks/engine/_skill-confirm-policy.ts`×1、`checks/modes/_checks-oddity.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/skill-core.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-spec-optional-41.ts`×2、`checks/engine/_checks-brawl-offense-17.ts`×1、`checks/engine/_skill-confirm-policy.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -66,19 +55,13 @@ sourceHash: 3622030a5a1f14cda709b23d627600a07d97b41d082d0c14b51294be74132b77
 ### 恪守
 
 - 受到伤害时可弃置两张颜色相同的手牌令此伤害-1；造成伤害时可弃置两张同色手牌令此伤害+1；发动后进行一次判定，结果为红色则摸一张牌。（来源：[1]）
+- **卖血安全线**：受到致命伤害（只剩1血、面对酒杀或多段伤害）时优先用恪守减伤；普通小伤能忍就不要丢两张同色手牌，牌差代价偏大。（来源：[1]）
+- **代价取舍**：发动恪守必须凑出两张同色手牌；先看手牌颜色能否成对，没有成对颜色就不硬发动，避免拆散手牌。（来源：[1]）
 - 判定摸牌是顺手的附加收益，不要为了摸牌而强行发动恪守。（来源：[1]）
 - 恪守是用两张同色手牌换1点伤害增减，属于慢节奏防御技；手牌成对储备比单次减伤更重要，开局留好红、黑成对的牌。（来源：[2]）
 - 筑围增益对象是当前回合角色，恪守的判定条件不依赖队友，两个技能看似联动实则无法直接配合，不要把防守资源压在筑围增益上。（来源：[2]）
 - 恪守相当于花两张同色手牌换一张闪的减伤效果，因此只在这张闪确实挡得住、且手牌颜色成对时才发动。（来源：[3]）
 - 残血被集火时恪守是唯一兜底手段；血线安全、手牌不成对时，宁可掉血也不丢成对手牌。（来源：[3]）
-
-### 卖血安全线
-
-- 受到致命伤害（只剩1血、面对酒杀或多段伤害）时优先用恪守减伤；普通小伤能忍就不要丢两张同色手牌，牌差代价偏大。（来源：[1]）
-
-### 代价取舍
-
-- 发动恪守必须凑出两张同色手牌；先看手牌颜色能否成对，没有成对颜色就不硬发动，避免拆散手牌。（来源：[1]）
 
 ### 其他要点
 

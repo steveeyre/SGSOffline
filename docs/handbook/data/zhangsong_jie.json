@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "affba3340391ed624409f7f3888a0fa56479d7af22ef1527a3debdb28982ebab",
+  "sourceHash": "407b144ec4e6745eb92bbdeefefa692dbdcf8a80de244db9c304d551447c7566",
   "group": {
     "id": "zhangsong_jie",
     "name": "界张松",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "982241e247e619573391888ff580d1c66be9267b47fc750b2b546e1adcca296c",
+      "sourceHash": "da47a9b7ba2ea9c71f7278a6d94a674ce3dd421c550f42ddf03ec226e3521442",
       "general": {
         "id": "zhangsong_jie",
         "name": "界张松",
@@ -50,8 +50,8 @@
             "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
             "implRefs": 11,
-            "aiRefs": 2,
-            "checkRefs": 3,
+            "aiRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -85,6 +85,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
@@ -94,6 +98,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-33.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-38.ts",
                 "count": 2
@@ -119,7 +127,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 2,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -151,6 +159,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-33.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-47.ts",
                 "count": 2
               },
@@ -169,7 +181,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 2,
-        "checkRefs": 7,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -206,6 +218,10 @@
           {
             "file": "checks/engine/_archetypes-check.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-33.ts",
+            "count": 7
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -279,7 +295,7 @@
       "reviewQuestions": [
         "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「张松」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -316,8 +332,8 @@
             "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
             "implRefs": 11,
-            "aiRefs": 2,
-            "checkRefs": 3,
+            "aiRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -351,6 +367,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
@@ -360,6 +380,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-33.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-38.ts",
                 "count": 2
@@ -397,7 +421,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 2,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -428,6 +452,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-33.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-47.ts",
                 "count": 2
@@ -509,79 +537,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀界张松 - 武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/753",
-      "rules": [
-        "强识补牌分配：出牌阶段开始时观看一名其他角色手牌并展示其中一张，本阶段使用与该牌类别相同的牌后可摸一张；先看队友手牌类别再出牌，优先把同类别的牌用在关键目标上，用一张摸一张滚起牌差。",
-        "献图给牌目标：其他角色出牌阶段开始时，摸至多两张牌然后交给其等量牌；牌交给队友辅助，适配其用牌习惯（菜刀给杀、辅助给锦囊装备），别把关键防御牌全交光。",
-        "献图卖血安全线：阶段结束时，若其造成的伤害小于你以此法交给其的牌数，你失去1点体力；给牌前先判断该回合能否打出足够伤害，队友饱满、用牌能力差或对阵卖血盾将时，宁可少献图甚至不献图，避免白白卖血。"
-      ],
-      "covers": [
-        "补牌分配·强识",
-        "给牌目标·献图",
-        "卖血安全线·献图"
-      ]
-    },
-    {
-      "title": "三国杀武将技能评析(张松)（站点：哔哩哔哩）",
-      "source": "https://m.bilibili.com/opus/824066278346981449?bsource=toutiao_bilibilih5",
-      "rules": [
-        "界版献图负面从“未杀死角色”放宽为“未造成伤害”，触发概率明显下降；但献图仍是把双刃剑，给牌后队友必须在本阶段打出伤害，否则自己掉血，残血回合尤其要克制献图冲动。"
-      ],
-      "covers": [
-        "给牌目标·献图",
-        "卖血安全线·献图"
-      ]
-    },
-    {
-      "title": "【斗地主杂谈】张松献图（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/guide-info-64.html",
-      "rules": [
-        "局势偏防守、队友在养状态发育时不需要献图带快攻；队友手牌饱满或用牌能力差时，多给的牌也会被丢弃，不如留牌自保。给牌前先想清楚队友这回合怎么用这些牌。"
-      ],
-      "covers": [
-        "给牌目标·献图"
-      ]
-    },
-    {
-      "title": "咸话详情·界张松献图心得（站点：三国杀咸话社区）",
-      "source": "https://xhgame.sanguosha.cn/newclub/detail.html?id=13036642",
-      "rules": [
-        "强识是添头过牌技，看牌后按类别锁本阶段摸牌；观察敌方手牌可顺带判断其防御结构，出牌时先打已展示类别的牌吃摸牌，再处理其他类别的牌。"
-      ],
-      "covers": [
-        "补牌分配·强识"
-      ]
-    }
-  ],
-  "guideRules": [
-    "强识补牌分配：出牌阶段开始时观看一名其他角色手牌并展示其中一张，本阶段使用与该牌类别相同的牌后可摸一张；先看队友手牌类别再出牌，优先把同类别的牌用在关键目标上，用一张摸一张滚起牌差。",
-    "献图给牌目标：其他角色出牌阶段开始时，摸至多两张牌然后交给其等量牌；牌交给队友辅助，适配其用牌习惯（菜刀给杀、辅助给锦囊装备），别把关键防御牌全交光。",
-    "献图卖血安全线：阶段结束时，若其造成的伤害小于你以此法交给其的牌数，你失去1点体力；给牌前先判断该回合能否打出足够伤害，队友饱满、用牌能力差或对阵卖血盾将时，宁可少献图甚至不献图，避免白白卖血。",
-    "界版献图负面从“未杀死角色”放宽为“未造成伤害”，触发概率明显下降；但献图仍是把双刃剑，给牌后队友必须在本阶段打出伤害，否则自己掉血，残血回合尤其要克制献图冲动。",
-    "局势偏防守、队友在养状态发育时不需要献图带快攻；队友手牌饱满或用牌能力差时，多给的牌也会被丢弃，不如留牌自保。给牌前先想清楚队友这回合怎么用这些牌。",
-    "强识是添头过牌技，看牌后按类别锁本阶段摸牌；观察敌方手牌可顺带判断其防御结构，出牌时先打已展示类别的牌吃摸牌，再处理其他类别的牌。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀界张松 - 武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/753"
-    },
-    {
-      "title": "三国杀武将技能评析(张松)（站点：哔哩哔哩）",
-      "source": "https://m.bilibili.com/opus/824066278346981449?bsource=toutiao_bilibilih5"
-    },
-    {
-      "title": "【斗地主杂谈】张松献图（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/guide-info-64.html"
-    },
-    {
-      "title": "咸话详情·界张松献图心得（站点：三国杀咸话社区）",
-      "source": "https://xhgame.sanguosha.cn/newclub/detail.html?id=13036642"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -611,54 +566,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀界张松 - 武将技能介绍（站点：三国杀OL官网）",
-        "source": "https://www.sanguosha.com/hero/753",
-        "rules": [
-          "强识补牌分配：出牌阶段开始时观看一名其他角色手牌并展示其中一张，本阶段使用与该牌类别相同的牌后可摸一张；先看队友手牌类别再出牌，优先把同类别的牌用在关键目标上，用一张摸一张滚起牌差。",
-          "献图给牌目标：其他角色出牌阶段开始时，摸至多两张牌然后交给其等量牌；牌交给队友辅助，适配其用牌习惯（菜刀给杀、辅助给锦囊装备），别把关键防御牌全交光。",
-          "献图卖血安全线：阶段结束时，若其造成的伤害小于你以此法交给其的牌数，你失去1点体力；给牌前先判断该回合能否打出足够伤害，队友饱满、用牌能力差或对阵卖血盾将时，宁可少献图甚至不献图，避免白白卖血。"
-        ],
-        "covers": [
-          "补牌分配·强识",
-          "给牌目标·献图",
-          "卖血安全线·献图"
-        ]
-      },
-      {
-        "title": "三国杀武将技能评析(张松)（站点：哔哩哔哩）",
-        "source": "https://m.bilibili.com/opus/824066278346981449?bsource=toutiao_bilibilih5",
-        "rules": [
-          "界版献图负面从“未杀死角色”放宽为“未造成伤害”，触发概率明显下降；但献图仍是把双刃剑，给牌后队友必须在本阶段打出伤害，否则自己掉血，残血回合尤其要克制献图冲动。"
-        ],
-        "covers": [
-          "给牌目标·献图",
-          "卖血安全线·献图"
-        ]
-      },
-      {
-        "title": "【斗地主杂谈】张松献图（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/guide-info-64.html",
-        "rules": [
-          "局势偏防守、队友在养状态发育时不需要献图带快攻；队友手牌饱满或用牌能力差时，多给的牌也会被丢弃，不如留牌自保。给牌前先想清楚队友这回合怎么用这些牌。"
-        ],
-        "covers": [
-          "给牌目标·献图"
-        ]
-      },
-      {
-        "title": "咸话详情·界张松献图心得（站点：三国杀咸话社区）",
-        "source": "https://xhgame.sanguosha.cn/newclub/detail.html?id=13036642",
-        "rules": [
-          "强识是添头过牌技，看牌后按类别锁本阶段摸牌；观察敌方手牌可顺带判断其防御结构，出牌时先打已展示类别的牌吃摸牌，再处理其他类别的牌。"
-        ],
-        "covers": [
-          "补牌分配·强识"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

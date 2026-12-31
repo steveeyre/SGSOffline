@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5197cf41cfd49bdd1d28fdfc5ec18f799d6c9eb1a7f8f382d72f28ed07cea5ca",
+  "sourceHash": "ddd7477c7db3ceb1e9501e29a0a791dc395cc5041871b7bbadfd9b24281edbc4",
   "id": "card-giving",
   "title": "给牌",
   "summary": "把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。",
@@ -113,6 +113,11 @@
       "file": "dongyun"
     },
     {
+      "id": "dongyun_xing",
+      "name": "星董允",
+      "file": "dongyun_xing"
+    },
+    {
       "id": "dongzhao_sp",
       "name": "SP董昭",
       "file": "dongzhao_sp"
@@ -126,6 +131,11 @@
       "id": "fuhuanghou_jie",
       "name": "界伏皇后",
       "file": "fuhuanghou_jie"
+    },
+    {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
     },
     {
       "id": "ganning_shen",
@@ -146,6 +156,11 @@
       "id": "guojia_mou",
       "name": "谋郭嘉",
       "file": "guojia_mou"
+    },
+    {
+      "id": "hanfu",
+      "name": "韩馥",
+      "file": "hanfu"
     },
     {
       "id": "hejin",
@@ -226,6 +241,11 @@
       "id": "liubian",
       "name": "刘辩",
       "file": "liubian"
+    },
+    {
+      "id": "liuhong",
+      "name": "刘宏",
+      "file": "liuhong"
     },
     {
       "id": "liuqi",
@@ -396,6 +416,11 @@
       "id": "weizi",
       "name": "卫兹",
       "file": "weizi"
+    },
+    {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
     },
     {
       "id": "xiahoudun",
@@ -583,13 +608,16 @@
     "dongbai",
     "donghe",
     "dongyun",
+    "dongyun_xing",
     "dongzhao_sp",
     "fazheng_jie",
     "fuhuanghou_jie",
+    "fuqian",
     "ganning_shen",
     "guanyu_sp",
     "guojia",
     "guojia_mou",
+    "hanfu",
     "hejin",
     "heyan",
     "huanggai_jie",
@@ -606,6 +634,7 @@
     "liubei",
     "liubei_shan",
     "liubian",
+    "liuhong",
     "liuqi",
     "liuqi_sp",
     "liuxie",
@@ -640,6 +669,7 @@
     "wangyi",
     "weifeng",
     "weizi",
+    "xiahouba",
     "xiahoudun",
     "xuhuang_xing",
     "xujing_sp",

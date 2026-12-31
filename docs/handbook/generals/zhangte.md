@@ -3,7 +3,7 @@ schema: 3
 id: zhangte
 name: 张特
 status: auto-draft
-sourceHash: fbce67905f8017ec05d8d0f06529640808be8eb7db0cb46aa11b603c041618d5
+sourceHash: 4e2a4f1c96825f17d65a73465a00d3c700301d49084fdc83e3347accb48a9148
 ---
 
 # 张特（zhangte）
@@ -16,21 +16,13 @@ sourceHash: fbce67905f8017ec05d8d0f06529640808be8eb7db0cb46aa11b603c041618d5
 - 审校优先级：12（长文本技能：缮垣）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`fbce67905f80`
+- 本文件源哈希：`4e2a4f1c9682`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 张特（zhangte） | 3 / male / wei | `brawl` | 防御 / 肉盾 | 诳城、量资、缮垣 | auto-draft |
-
-### 张特（zhangte）
-
-- 定位：防御 / 肉盾
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：诳城（`zhangte_kuangcheng`）、量资（`zhangte_liangzi`）、缮垣（`zhangte_shanyuan`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

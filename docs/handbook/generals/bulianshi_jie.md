@@ -3,7 +3,8 @@ schema: 3
 id: bulianshi_jie
 name: 界步练师
 status: auto-draft
-sourceHash: 07e9ddbe98ead60a4c16bcdfbd95144f833a6d93a02955de868a11c7d46e3795
+sourceHash: d522d7bf285a3f53674633d31cb4d6fec0575c9321329941afc27fc4c1e7b77a
+guideCovers: ["给牌目标","发动时机","使用时机","补牌分配"]
 ---
 
 # 界步练师（bulianshi_jie）
@@ -14,27 +15,15 @@ sourceHash: 07e9ddbe98ead60a4c16bcdfbd95144f833a6d93a02955de868a11c7d46e3795
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：11（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`07e9ddbe98ea`
+- 本文件源哈希：`d522d7bf285a`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界步练师（bulianshi_jie） | 3 / female / wu | `brawl` | 牌差 / 多摸牌 | 安恤、追忆 | auto-draft |
-
-### 界步练师（bulianshi_jie）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：安恤（`bulianshi_anxu`）、追忆（`bulianshi_zhuiyi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/bulianshi_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,55 +31,43 @@ sourceHash: 07e9ddbe98ead60a4c16bcdfbd95144f833a6d93a02955de868a11c7d46e3795
 
 - 界步练师（bulianshi_jie） · `bulianshi_anxu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以获得两名角色各一张牌。然后你展示一张牌并交给其中手牌较少的角色，若不为♠，你摸一张牌。
-  - 引用：实现 4 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/game-actions/skill-use.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/game-actions/skill-use.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-zero-assert.ts`×3、`checks/engine/_checks-brawl-offense-49.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 追忆（bulianshi_zhuiyi）
 
 - 界步练师（bulianshi_jie） · `bulianshi_zhuiyi`（限定技（limited）；回合结束时（on_turn_end））
   - 权威描述：限定技，结束阶段，你可令一名其他角色摸三张牌并回复1点体力。然后你死亡时，可以对其再次发动本技能。
-  - 引用：实现 8 处（`src/engine/turn-end-phase.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/bulianshi-skills.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-skills-1b.ts`×7、`checks/engine/_limited-offer-check.ts`×2、`checks/engine/_checks-ai.ts`×1）；登记：否
+  - 引用：实现 8 处（`src/engine/turn-end-phase.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/bulianshi-skills.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-skills-1b.ts`×7、`checks/engine/_limited-offer-check.ts`×2、`checks/engine/_checks-ai.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [【界限突破】界步练师攻略：安然体恤，追思回忆（站点：三国杀官方社区）](https://club.sanguosha.com/thread-2348393-1-1.html)
 - [2] [三国杀OL互通版界步练师技能浅析：无冕之后化身辽神重出江湖（站点：九游）](https://www.9game.cn/sgs/12102888.html)
 
-### 安恤（出牌阶段限一次）
+### 安恤
 
-- 选择两名角色，各获得其一张牌（手牌或装备区，不含判定区；自己只能被取装备区牌），随后展示一张并交给其中手牌较少的角色；展示的牌不为♠时你摸一张。（来源：[1]）
+- 安恤（出牌阶段限一次）：选择两名角色，各获得其一张牌（手牌或装备区，不含判定区；自己只能被取装备区牌），随后展示一张并交给其中手牌较少的角色；展示的牌不为♠时你摸一张。（来源：[1]）
+- 安恤尽量对两名敌人发动：优先拿防御坐骑、防具、武器、进攻坐骑，再拿手牌；拿完后两人手牌数若相等则无须交牌，等于纯偷两张。（来源：[1]）
+- 安恤应在出牌阶段尽早发动，先看拿到什么牌再决定【杀】与锦囊的目标；不要先把手牌打空或先装关键装备，避免被安恤取走。（来源：[1]）
+- 安恤选择目标时优先拆敌方核心的防具和距离牌，让队友的【杀】和锦囊更容易命中；手牌能拿则拿，但不要把关键牌还给关键敌人。（来源：[2]）
+- 自己只有3点体力且没有防御技能，安恤后若手牌偏少，先留【闪】和【桃】撑回合外，别把防御牌全交给队友。（来源：[2]）
 
-### 安恤尽量对两名敌人发动
+### 追忆
 
-- 优先拿防御坐骑、防具、武器、进攻坐骑，再拿手牌；拿完后两人手牌数若相等则无须交牌，等于纯偷两张。（来源：[1]）
+- 追忆（限定技，结束阶段）：令一名其他角色摸三张牌并回复1点体力；优先给已受伤或手牌告急的核心队友，不要留给满血、满手牌的人。（来源：[1]）
+- 追忆要尽早第一次发动：自己死亡时还能对同一目标再发动一次；若从未发动过就阵亡，会失去这次“再次发动”的机会。（来源：[1]）
+- 追忆不要机械留到濒死：核心队友已被集火时，提前开追忆补三张并回1点体力，比等其阵亡后再开更稳。（来源：[2]）
 
 ### 其他要点
 
 - 辅助队友时选“手牌比队友多的敌人＋队友”各取一张，把关键牌或防御牌交给手牌较少的队友，既补队友又削弱敌人。（来源：[1]）
 - 自己装备区有两张以上牌时，可以选择自己与一名敌人各拿一张，用来回收装备或凑成不用交牌的手牌结构。（来源：[2]）
-
-### 安恤
-
-- 安恤应在出牌阶段尽早发动，先看拿到什么牌再决定【杀】与锦囊的目标；不要先把手牌打空或先装关键装备，避免被安恤取走。（来源：[1]）
-- 安恤选择目标时优先拆敌方核心的防具和距离牌，让队友的【杀】和锦囊更容易命中；手牌能拿则拿，但不要把关键牌还给关键敌人。（来源：[2]）
-- 自己只有3点体力且没有防御技能，安恤后若手牌偏少，先留【闪】和【桃】撑回合外，别把防御牌全交给队友。（来源：[2]）
-
-### 追忆（限定技，结束阶段）
-
-- 令一名其他角色摸三张牌并回复1点体力；优先给已受伤或手牌告急的核心队友，不要留给满血、满手牌的人。（来源：[1]）
-
-### 追忆要尽早第一次发动
-
-- 自己死亡时还能对同一目标再发动一次；若从未发动过就阵亡，会失去这次“再次发动”的机会。（来源：[1]）
-
-### 追忆不要机械留到濒死
-
-- 核心队友已被集火时，提前开追忆补三张并回1点体力，比等其阵亡后再开更稳。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

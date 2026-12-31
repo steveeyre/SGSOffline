@@ -3,7 +3,8 @@ schema: 3
 id: caojie_jie
 name: 界曹节
 status: auto-draft
-sourceHash: 413d7cb35c5100c5e7a67414d85d9640ac22875785263f34e281acfaeed69f5f
+sourceHash: 162a3dc8883ef213d6d2b3dd94b5a6a8efaa8149280346340044fb43b4103d8a
+guideCovers: ["使用时机","代价取舍","发动时机","补牌分配"]
 ---
 
 # 界曹节（caojie_jie）
@@ -14,27 +15,15 @@ sourceHash: 413d7cb35c5100c5e7a67414d85d9640ac22875785263f34e281acfaeed69f5f
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：11（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`413d7cb35c51`
+- 本文件源哈希：`162a3dc8883e`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界曹节（caojie_jie） | 3 / female / qun | `brawl` | 辅助 / 条件补牌 | 守玺、惠民 | auto-draft |
-
-### 界曹节（caojie_jie）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：守玺（`caojie_jie_shouxi`）、惠民（`caojie_jie_huimin`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caojie_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,19 +31,19 @@ sourceHash: 413d7cb35c5100c5e7a67414d85d9640ac22875785263f34e281acfaeed69f5f
 
 - 界曹节（caojie_jie） · `caojie_jie_shouxi`（被动技（passive）；on_used_as_target）
   - 权威描述：每回合限一次，当你成为伤害牌的目标后，你可弃置包含伤害牌的若干张手牌，对使用者造成1点伤害。然后若此牌未对你造成伤害，你摸牌至手牌上限。
-  - 引用：实现 1 处（`src/engine/game-actions/caojie-jie-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-new-four-20261225.ts`×2、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/caojie-jie-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-77.ts`×3、`checks/engine/_checks-new-four-20261225.ts`×2、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 惠民（caojie_huimin）
 
 - 界曹节（caojie_jie） · `caojie_jie_huimin`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可令你与任意手牌数小于等于体力值的角色摸一张牌，然后你的手牌上限+X至你的下个回合开始（X为这些角色数）。
-  - 引用：实现 2 处（`src/engine/game-actions/caojie-jie-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-new-four-20261225.ts`×4、`checks/engine/ai-wiring-baseline.ts`×2、`checks/engine/_variant-check.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/caojie-jie-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-brawl-offense-77.ts`×4、`checks/engine/_checks-new-four-20261225.ts`×4、`checks/engine/ai-wiring-baseline.ts`×2 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -64,27 +53,15 @@ sourceHash: 413d7cb35c5100c5e7a67414d85d9640ac22875785263f34e281acfaeed69f5f
 ### 守玺
 
 - 成为伤害牌目标后，弃置至少一张伤害牌（通常用杀）对使用者造成1点伤害；若能确认此牌不会造成伤害（有闪/防具/被无效），可放心弃牌反伤并摸至手牌上限。（来源：[1]）
+- 守玺留牌：手里尽量保留至少1张杀+1闪；每回合限一次，不要为小伤害弃掉关键伤害牌，但也不要因怕弃牌而放弃能反伤+补牌的机会。（来源：[1]）
+- 连动：先惠民抬高本回合及下回合手牌上限，再靠回合外守玺把牌摸到上限；回合内先出牌降低手牌数，保证惠民与守玺的收益。（来源：[1]）
+- 特殊过牌：残局且手牌上限较高、确保不会濒死时，可对自己使用火攻等伤害牌触发守玺，弃伤害牌反伤自己后摸至手牌上限。（来源：[1]）
 - 守玺弃牌数已改为任意张，可按需要弃1张触发反伤，再根据是否受到伤害决定能否补牌。（来源：[2]）
-
-### 守玺留牌
-
-- 手里尽量保留至少1张杀+1闪；每回合限一次，不要为小伤害弃掉关键伤害牌，但也不要因怕弃牌而放弃能反伤+补牌的机会。（来源：[1]）
 
 ### 惠民
 
 - 出牌阶段限一次，令自己与手牌数≤体力值的角色各摸1张，手牌上限+X；优先选刚行动完、手牌少的队友和自己，尽量选满能受益目标。（来源：[1]）
-
-### 惠民时机
-
-- 尽量在自己手牌数≤体力值时发动（自己多摸1张），并先用牌/清手牌再惠民；配4血队友可让更多目标受益并抬高X。（来源：[1]）
-
-### 连动
-
-- 先惠民抬高本回合及下回合手牌上限，再靠回合外守玺把牌摸到上限；回合内先出牌降低手牌数，保证惠民与守玺的收益。（来源：[1]）
-
-### 特殊过牌
-
-- 残局且手牌上限较高、确保不会濒死时，可对自己使用火攻等伤害牌触发守玺，弃伤害牌反伤自己后摸至手牌上限。（来源：[1]）
+- 惠民时机：尽量在自己手牌数≤体力值时发动（自己多摸1张），并先用牌/清手牌再惠民；配4血队友可让更多目标受益并抬高X。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

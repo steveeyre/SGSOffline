@@ -36,7 +36,10 @@ import { maybeDouzhenIntercept, useDouzhenCard } from './liyixiejing-skills'
 import { isDamageCard } from './generals-shared'
 import { notifyRecast } from './recast-hooks'
 import { xiahuiBlocksCard } from './dongbai-skills'
-import { jileiLocksCard, zhangbaoLocksCard } from './legal-gates'
+import { caozhenSpSidiBlocksCard, jileiLocksCard, yuanhuanQushuBlocksBasic, zhangbaoLocksCard } from './legal-gates'
+import {
+    maybeLiulingShizuiDefer, resolveFuqianJueyongIntercept,
+} from './liuling-yuanhuan-fuqian-yangzhi-skills'
 import { zhendiBlocks } from './caozhen-skills'
 import { juntunBlocks } from './dengai-sp-skills'
 import { maybeGuanyuMouWeishiDefer, maybeLuotongMouJuceDefer } from './five-new-generals-skills'
@@ -105,7 +108,7 @@ export function handleUseCardImpl(
         card.noAttackLimit = true
     }
     // 节应（韩馥）：目标造成伤害后，本回合无法再使用牌
-    if (general.hanfuJieyingNoUseTurn === state.turnSerial) {
+    if (general.hanfuJieyingNoUseTurn !== undefined && general.hanfuJieyingNoUseTurn === state.turnSerial) {
         return { error: '【节应】：本回合造成伤害后不能再使用牌' }
     }
     // 佐军（谋沮授）：被标记的牌直到其下个回合结束前不能使用
@@ -206,6 +209,10 @@ export function handleUseCardImpl(
     // 授符（张宝）：有“箓”的角色不能使用与“箓”同类型的牌
     if (zhangbaoLocksCard(general, card)) {
         return { error: '【授符】：不能使用与“箓”同类型的牌' }
+    }
+    // 取书（袁涣）：本阶段内不能使用基本牌
+    if (hasSkill(general, 'yuanhuan_qushu') && yuanhuanQushuBlocksBasic(general, card, state)) {
+        return { error: '【取书】：本阶段内不能使用基本牌' }
     }
     // 斗阵（李异谢旌）：自己的回合内，黑色基本牌只能当【决斗】、红色基本牌只能当【杀】
     if (maybeDouzhenIntercept(state, general, card)) {
@@ -315,6 +322,25 @@ export function handleUseCardImpl(
             return
         }
     }
+    // 酾醉（刘伶）：挂起恢复后把被无效的目标剔除
+    const shizuiInvalid = (data.extra?.__liulingShizuiInvalid as number[] | undefined) ?? []
+    if (shizuiInvalid.length > 0) {
+        for (let i = targets.length - 1; i >= 0; i--) {
+            if (shizuiInvalid.includes(state.generals.indexOf(targets[i]))) targets.splice(i, 1)
+        }
+        addLog(state, `【酾醉】${shizuiInvalid.length}名目标对此牌无效`)
+        if (targets.length === 0) {
+            general.hand.splice(cardIdx, 1)
+            if (!card.virtual) {
+                state.discard.push(card)
+                markCentralCard(state, card)
+            }
+            addLog(state, `【酾醉】目标全部被取消，${cardFullName(card)}不产生效果`)
+            return
+        }
+    }
+    // 绝勇（傅佥）：成为唯一目标的非转换非虚拟牌时取消并置于武将牌上
+    if (resolveFuqianJueyongIntercept(state, general, card, targets)) return
     // 连环（界庞统）：首次对连环状态的目标使用牌时，可增加任意名连环状态的目标
     if (!data.extra?.__lianhuanResume
         && deps.maybePangtongLianhuanDefer(state, general, card, targets, data.extra)) return
@@ -478,6 +504,11 @@ export function handleUseCardImpl(
         if ((general.qianxiColor === 'red') === isRed) {
             return { error: `【潜袭】：本回合不能使用${isRed ? '红' : '黑'}色手牌` }
         }
+    }
+
+    if (caozhenSpSidiBlocksCard(general, card)) {
+        const color = general.caozhenSpSidiBanColor === 'red' ? '红' : '黑'
+        return { error: `【司敌】：本阶段不能使用${color}色牌` }
     }
 
     // 拒战（严颜）：本回合不能对指定角色使用牌（可同时有多个：同一回合多次发动累加）
@@ -769,6 +800,9 @@ export function handleUseCardImpl(
     // 挂起点放在无谋 / 顾曲 / 役魂这些「会改状态」的钩子之前，恢复时才只跑一次。
     if (!data.extra?.__hongyaResume
         && maybeHongyaDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
+    // 酾醉（刘伶）：成为基本牌或普通锦囊牌的目标后，可弃一张牌并视为使用【酒】
+    if (!data.extra?.__liulingShizuiResume
+        && maybeLiulingShizuiDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
 
     // 无谋（燔心授予的技能）：使用非延时锦囊须弃1枚“暴怒”，否则此牌无效（判据见 fanxin-predicates）
     const wumouErr = wumouPay(state, general, card)

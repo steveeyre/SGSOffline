@@ -727,22 +727,16 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
             }
             break
         }
-        // 惴恐（界伏皇后）：赢则对方本回合使用牌只能指定自己为目标；否则获得其拼点的牌并被其视为使用【杀】
+        // 惴恐（界伏皇后）：赢则对方本回合使用牌只能指定自己为目标；否则获得其拼点的牌
         case 'fuhuanghou_zhuikong': {
             if (won) {
                 opponent.useOnlySelfTurn = state.turnSerial
                 addLog(state, `【${getGeneralName(initiator)}】【惴恐】拼点赢：【${getGeneralName(opponent)}】本回合使用牌只能指定自己为目标`)
-            } else {
-                if (opponentCard) {
-                    const dcIdx = state.discard.indexOf(opponentCard)
-                    if (dcIdx >= 0) state.discard.splice(dcIdx, 1)
-                    initiator.hand.push(opponentCard)
-                    addLog(state, `【${getGeneralName(initiator)}】【惴恐】拼点没赢：获得【${getGeneralName(opponent)}】拼点的牌（${cardFullName(opponentCard)}）`)
-                }
-                deps.useVirtualSlash(state, opponent, pin.initiatorIndex, {
-                    // 原文「其视为对你使用一张【杀】」：无距离限制且不计入次数
-                    noRange: true, noLimit: true, label: '（惴恐）',
-                })
+            } else if (opponentCard) {
+                const dcIdx = state.discard.indexOf(opponentCard)
+                if (dcIdx >= 0) state.discard.splice(dcIdx, 1)
+                initiator.hand.push(opponentCard)
+                addLog(state, `【${getGeneralName(initiator)}】【惴恐】拼点没赢：获得【${getGeneralName(opponent)}】拼点的牌（${cardFullName(opponentCard)}）`)
             }
             break
         }

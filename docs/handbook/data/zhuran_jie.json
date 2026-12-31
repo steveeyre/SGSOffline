@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5664eb382d2c270599b666007a504d5ba95285e38aaa829881a29877f3236c01",
+  "sourceHash": "7c1dc7d740dc1b938e4edc8c62f2d566f4f858b12b4bada7c1c95aba76a120ec",
   "group": {
     "id": "zhuran_jie",
     "name": "界朱然",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "997773644c7a7632081c2c9e6d70c0696c2634dccd5b63d1a678cd34d1356412",
+      "sourceHash": "42395a3d6edff58369d212cdf8ec4343bbd76857f2f859140c00dc97c2a9c987",
       "general": {
         "id": "zhuran_jie",
         "name": "界朱然",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 7,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -88,11 +88,23 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-30.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-skills-1b.ts",
                 "count": 1
               },
               {
                 "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_client-view-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -102,7 +114,7 @@
       "generalRefs": {
         "implRefs": 14,
         "aiRefs": 1,
-        "checkRefs": 8,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -143,6 +155,14 @@
           {
             "file": "checks/engine/_checks-ai-b.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-ah.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-30.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-skills-1b.ts",
@@ -203,7 +223,7 @@
       "reviewQuestions": [
         "定位：按「控制 / 减少手牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「朱然」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -241,7 +261,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 7,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -277,11 +297,23 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-30.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-skills-1b.ts",
                 "count": 1
               },
               {
                 "file": "checks/engine/_checks-spec-optional-50.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_client-view-check.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
                 "count": 1
               }
             ]
@@ -341,62 +373,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "界朱然体验 不错的突破（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-2369272-1-1.html",
-      "rules": [
-        "胆守发动时机：出牌阶段每项限一次，若你有牌，选择一名角色执行一项：弃置其一张牌、获得其一张牌、对其造成1点伤害、与其各摸两张牌；每项整局只能选一次，选项顺序可自由调整。",
-        "胆守代价取舍：执行后弃置本次执行序号数张牌（不足则全弃）；第1项弃1张、第2项弃2张、第3项弃3张、第4项弃4张。先执行低序号选项保手牌，第4项摸上来的牌基本要全部弃完，注意发动后自己空城的局面。",
-        "突破后只要有牌保底能触发四个选项之一；凑齐四项约需6张牌，手牌不足时优先选2（偷敌牌）或4（给队友补牌），别强行凑到直伤项把自己打空。"
-      ],
-      "covers": [
-        "发动时机·胆守",
-        "代价取舍·胆守"
-      ]
-    },
-    {
-      "title": "界朱然-技能简介与收益分析（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-2348164-1-6.html",
-      "rules": [
-        "只有2张牌时可先选项2偷敌人一张手牌并弃2张，剩1张后再选项4让队友摸2张、自己摸2弃3张（全弃）；需要压敌时也可选项3打直伤，但这样无法为队友补牌，按团队节奏取舍。"
-      ],
-      "covers": [
-        "代价取舍·胆守"
-      ]
-    },
-    {
-      "title": "【新武将评测】界朱然攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2365110",
-      "rules": [
-        "胆守在自己出牌阶段发动，选项顺序相比标版可以自由调整；每一项限一次，规划回合内先拆敌牌、再偷牌、直伤、补队友，按手牌余量决定开到第几项。"
-      ],
-      "covers": [
-        "发动时机·胆守"
-      ]
-    }
-  ],
-  "guideRules": [
-    "胆守发动时机：出牌阶段每项限一次，若你有牌，选择一名角色执行一项：弃置其一张牌、获得其一张牌、对其造成1点伤害、与其各摸两张牌；每项整局只能选一次，选项顺序可自由调整。",
-    "胆守代价取舍：执行后弃置本次执行序号数张牌（不足则全弃）；第1项弃1张、第2项弃2张、第3项弃3张、第4项弃4张。先执行低序号选项保手牌，第4项摸上来的牌基本要全部弃完，注意发动后自己空城的局面。",
-    "突破后只要有牌保底能触发四个选项之一；凑齐四项约需6张牌，手牌不足时优先选2（偷敌牌）或4（给队友补牌），别强行凑到直伤项把自己打空。",
-    "只有2张牌时可先选项2偷敌人一张手牌并弃2张，剩1张后再选项4让队友摸2张、自己摸2弃3张（全弃）；需要压敌时也可选项3打直伤，但这样无法为队友补牌，按团队节奏取舍。",
-    "胆守在自己出牌阶段发动，选项顺序相比标版可以自由调整；每一项限一次，规划回合内先拆敌牌、再偷牌、直伤、补队友，按手牌余量决定开到第几项。"
-  ],
-  "guideSources": [
-    {
-      "title": "界朱然体验 不错的突破（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-2369272-1-1.html"
-    },
-    {
-      "title": "界朱然-技能简介与收益分析（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-2348164-1-6.html"
-    },
-    {
-      "title": "【新武将评测】界朱然攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2365110"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -411,17 +387,17 @@
   ],
   "familyGroups": [
     {
-      "id": "zhuran_mou",
-      "name": "谋朱然",
-      "memberIds": [
-        "zhuran_mou"
-      ]
-    },
-    {
       "id": "zhuran_jie",
       "name": "界朱然",
       "memberIds": [
         "zhuran_jie"
+      ]
+    },
+    {
+      "id": "zhuran_mou",
+      "name": "谋朱然",
+      "memberIds": [
+        "zhuran_mou"
       ]
     }
   ],
@@ -432,42 +408,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "界朱然体验 不错的突破（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-2369272-1-1.html",
-        "rules": [
-          "胆守发动时机：出牌阶段每项限一次，若你有牌，选择一名角色执行一项：弃置其一张牌、获得其一张牌、对其造成1点伤害、与其各摸两张牌；每项整局只能选一次，选项顺序可自由调整。",
-          "胆守代价取舍：执行后弃置本次执行序号数张牌（不足则全弃）；第1项弃1张、第2项弃2张、第3项弃3张、第4项弃4张。先执行低序号选项保手牌，第4项摸上来的牌基本要全部弃完，注意发动后自己空城的局面。",
-          "突破后只要有牌保底能触发四个选项之一；凑齐四项约需6张牌，手牌不足时优先选2（偷敌牌）或4（给队友补牌），别强行凑到直伤项把自己打空。"
-        ],
-        "covers": [
-          "发动时机·胆守",
-          "代价取舍·胆守"
-        ]
-      },
-      {
-        "title": "界朱然-技能简介与收益分析（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-2348164-1-6.html",
-        "rules": [
-          "只有2张牌时可先选项2偷敌人一张手牌并弃2张，剩1张后再选项4让队友摸2张、自己摸2弃3张（全弃）；需要压敌时也可选项3打直伤，但这样无法为队友补牌，按团队节奏取舍。"
-        ],
-        "covers": [
-          "代价取舍·胆守"
-        ]
-      },
-      {
-        "title": "【新武将评测】界朱然攻略（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2365110",
-        "rules": [
-          "胆守在自己出牌阶段发动，选项顺序相比标版可以自由调整；每一项限一次，规划回合内先拆敌牌、再偷牌、直伤、补队友，按手牌余量决定开到第几项。"
-        ],
-        "covers": [
-          "发动时机·胆守"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

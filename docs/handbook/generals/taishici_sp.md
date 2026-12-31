@@ -3,7 +3,7 @@ schema: 3
 id: taishici_sp
 name: SP太史慈
 status: auto-draft
-sourceHash: 04c93e9b8d8dcd72d210715ae82941230e6b8fbe23d7bafd23de2f3dfde9118a
+sourceHash: e5657912719d872d49c56cb1c87b6cced845887d378eaa0924b629fbcaa25b44
 ---
 
 # SP太史慈（taishici_sp）
@@ -16,22 +16,14 @@ sourceHash: 04c93e9b8d8dcd72d210715ae82941230e6b8fbe23d7bafd23de2f3dfde9118a
 - 审校优先级：11（变体（SP）；长文本技能：振锋）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`04c93e9b8d8d`
+- 本文件源哈希：`e5657912719d`
 - 同族其他技能组（技能组不同，不合并）：[界太史慈（taishici_jie）](../generals/taishici_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP太史慈（taishici_sp） | 4 / male / wu | `brawl` | 菜刀 / 加伤 | 振锋、饮战 | auto-draft |
-
-### SP太史慈（taishici_sp）
-
-- 定位：菜刀 / 加伤
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：SP（未找到同名基武将，按独立卡处理）
 - 技能：振锋（`taishici_sp_zhenfeng`）、饮战（`taishici_sp_yinzhan`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

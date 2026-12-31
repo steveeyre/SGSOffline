@@ -50,7 +50,7 @@ export interface Mistake {
 // 注意：不是所有 skill: 都是伤害——skill:rende（卖血）、skill:qingnang（青囊）是回血解围，
 // iron_chain 是改人数解围，它们不该算 missed-kill，所以这里只列显式伤害技能键，不用前缀宽进。
 const BASE_KILL_KEYS = [
-    'slash', 'slash_conduit', 'lihuo', 'longdan', 'wusheng', 'duel', 'fire_attack',
+    'slash', 'slash_conduit', 'lihuo', 'longdan', 'wusheng', 'yiji', 'duel', 'fire_attack',
     'barbarians', 'arrows', 'wine', 'dismantle', 'steal',
 ]
 const KILL_KEYS = new Set([
@@ -58,6 +58,9 @@ const KILL_KEYS = new Set([
     'huomo_slash', 'longnu', 'wolong_huoji',
     'jiaozhao:attack', 'guanyinping_huxiao',
     'skill:qiangxi', 'skill:duwu', 'skill:xianzhou', 'skill:zhuifeng', 'skill:shizhan',
+    // 散谣（界马谡）/ 排异（界钟会）/ 英略失体力（谋鲁肃）：与 KILL_OFFER_KEYS 对齐，
+    // 都是可造成 1 点伤害/体力失去的主动技；补漏前这三类技能斩杀动作会被判成非斩杀。
+    'skill:sanyao', 'skill:paiyi', 'skill:yinglue_hp',
 ])
 // 非伤害但属合法解围/前置的动作键：missed-kill 判定里排除（卖血、青囊回血、铁索改人数）。
 const NON_LETHAL_SETUP_KEYS = new Set(['skill:rende', 'skill:qingnang', 'iron_chain'])

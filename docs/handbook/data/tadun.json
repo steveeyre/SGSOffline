@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "18dcb8792a9845c7de198e5d902a55f4908f5e2bd9c7a1ae0851ac2fbf3c80f0",
+  "sourceHash": "9120ab1d13ef34a46dd0eb667365986af19c7689057081d251205b8c5ed9d4f5",
   "group": {
     "id": "tadun",
     "name": "蹋顿",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5cc4d4aea48c6ca787006db8bd5ec8f07a9925f3e0242e51d5631b66f88c912a",
+      "sourceHash": "6b1df8dc46eb134697dd468d717fa8a3f581c9cc9a6b5e7ddf2f1d141689b04b",
       "general": {
         "id": "tadun",
         "name": "蹋顿",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 0,
+            "checkRefs": 1,
             "registered": false,
             "implFiles": [
               {
@@ -65,14 +65,19 @@
                 "count": 1
               }
             ],
-            "checkFiles": []
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
           }
         }
       ],
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tricks.ts",
@@ -102,8 +107,16 @@
         "aiFiles": [],
         "checkFiles": [
           {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-skills-4.ts",
-            "count": 6
+            "count": 8
           }
         ]
       },
@@ -145,15 +158,13 @@
           "internalized": true
         }
       ],
-      "reviewScore": 7,
+      "reviewScore": 4,
       "reviewReasons": [
-        "无检查引用：乱战",
         "长文本技能：乱战"
       ],
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
-        "技能「乱战」没有检查引用：确认是否补一条最小断言或探针场景。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -191,7 +202,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 0,
+            "checkRefs": 1,
             "registered": false,
             "implFiles": [
               {
@@ -205,7 +216,12 @@
                 "count": 1
               }
             ],
-            "checkFiles": []
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4.ts",
+                "count": 1
+              }
+            ]
           }
         }
       ]
@@ -270,9 +286,6 @@
       "status": "pending"
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
   "reviewQuestions": [
     "「乱战」的卖血/付代价安全线：哪些局面可以吃伤害或付牌换收益，哪些局面绝对不打？"
   ],
@@ -295,16 +308,14 @@
       ]
     }
   ],
-  "reviewScore": 7,
+  "reviewScore": 4,
   "reviewReasons": [
-    "无检查引用：乱战",
     "长文本技能：乱战"
   ],
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": []
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

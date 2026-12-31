@@ -3,7 +3,8 @@ schema: 3
 id: dingfeng
 name: 丁奉 / 界丁奉
 status: auto-draft
-sourceHash: ec7f91dcdcdad7bcca47eb81dc3d20fc9f335a9c8d29728c1c175cf3a55810b0
+sourceHash: 0aeba5cfe88046f2466359e37c619519592d78f887ac56d132c03bfea52bc5eb
+guideCovers: ["形态差异","发动时机·奋迅","转化优先级·奋迅"]
 ---
 
 # 丁奉 / 界丁奉（dingfeng）
@@ -14,9 +15,9 @@ sourceHash: ec7f91dcdcdad7bcca47eb81dc3d20fc9f335a9c8d29728c1c175cf3a55810b0
 - 定位：菜刀 / 多刀
 - 合并形态数：2
 - 审校优先级：11（变体（界）；长文本技能：短兵）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`ec7f91dcdcda`
+- 本文件源哈希：`0aeba5cfe880`
 
 ### 成员一览
 
@@ -27,23 +28,13 @@ sourceHash: ec7f91dcdcdad7bcca47eb81dc3d20fc9f335a9c8d29728c1c175cf3a55810b0
 
 ### 丁奉（dingfeng）
 
-- 定位：菜刀 / 多刀
-- 体力/性别/势力：4 / male / wu
-- 将池：`balance_ext`
 - 变体关系：无
 - 技能：短兵（`dingfeng_duanbing`）、奋迅（`dingfeng_fenxun`）
 
 ### 界丁奉（dingfeng_jie）
 
-- 定位：菜刀 / 多刀
-- 体力/性别/势力：4 / male / wu
-- 将池：`brawl`
 - 变体关系：界（基武将：丁奉（dingfeng））
 - 技能：短兵（`dingfeng_jie_duanbing`）、奋迅（`dingfeng_jie_fenxun`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/dingfeng.json`。
 
 ## 技能组与差异
 
@@ -54,7 +45,7 @@ sourceHash: ec7f91dcdcdad7bcca47eb81dc3d20fc9f335a9c8d29728c1c175cf3a55810b0
   - 引用：实现 6 处（`src/engine/game-actions/card-play.ts`×3、`src/engine/general-meta.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 3 处（`src/engine/local-ai.ts`×2、`src/engine/local-ai-play-candidates.ts`×1）；检查 2 处（`checks/engine/_variant-text-data.ts`×1、`checks/modes/_checks-oddity.ts`×1）；登记：否
 - 界丁奉（dingfeng_jie） · `dingfeng_jie_duanbing`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你使用【杀】时，可以额外选择一名距离为1的角色为目标。当你使用【杀】指定距离为1的角色为目标后，其需使用两张【闪】才能抵消。当你使用牌结算后，若此牌目标与你本回合使用的上一张牌目标不完全相同，你可以对两张牌的重合目标各造成1点伤害。
-  - 引用：实现 11 处（`src/engine/game-actions/card-play.ts`×5、`src/engine/general-meta.ts`×2、`src/engine/hand-tendency.ts`×2 等 5 个文件）；AI 5 处（`src/engine/local-ai.ts`×4、`src/engine/local-ai-play-candidates.ts`×1）；检查 7 处（`checks/engine/_checks-dingfeng-jie.ts`×4、`checks/engine/_variant-text-data.ts`×2、`checks/modes/_checks-oddity.ts`×1）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/card-play.ts`×5、`src/engine/general-meta.ts`×2、`src/engine/hand-tendency.ts`×2 等 5 个文件）；AI 6 处（`src/engine/local-ai.ts`×4、`src/engine/ai-locked-play.ts`×1、`src/engine/local-ai-play-candidates.ts`×1）；检查 7 处（`checks/engine/_checks-dingfeng-jie.ts`×4、`checks/engine/_variant-text-data.ts`×2、`checks/modes/_checks-oddity.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 奋迅（dingfeng_fenxun）
@@ -69,7 +60,7 @@ sourceHash: ec7f91dcdcdad7bcca47eb81dc3d20fc9f335a9c8d29728c1c175cf3a55810b0
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -83,12 +74,9 @@ sourceHash: ec7f91dcdcdad7bcca47eb81dc3d20fc9f335a9c8d29728c1c175cf3a55810b0
 - 有-1马后多名角色距离为1，不必开奋迅也能短兵双杀；奋迅留给距离够不到的远位核心。（来源：[2]）
 - 奋迅只为短兵服务时优先选能双杀的目标；自身回合外无防御技，不要为多开技能打空手牌。（来源：[2]）
 
-### 奋迅出牌阶段限一次
-
-- 先对目标发动奋迅把本回合与其距离视为1，再出杀接短兵，实现一张杀压两个目标。（来源：[1]）
-
 ### 奋迅
 
+- 奋迅出牌阶段限一次：先对目标发动奋迅把本回合与其距离视为1，再出杀接短兵，实现一张杀压两个目标。（来源：[1]）
 - 奋迅也可拉近与被【乐不思蜀】/【兵粮寸断】队友的距离，方便顺手牵羊或解除判定。（来源：[1]）
 - 基丁奉奋迅若回合结束时未对该目标造成伤害，需弃置一张牌；发动前先留好可弃的废牌，别弃掉本回合还要用的关键牌。（来源：[1]）
 

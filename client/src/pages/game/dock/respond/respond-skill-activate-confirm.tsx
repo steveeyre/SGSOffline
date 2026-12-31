@@ -8,8 +8,8 @@ import { getAttackRange } from '../../../../engine/game-state'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { getSkillDefById } from '../../../../engine/generals'
 import { BoardTargetBar, boardTargetPromptOf } from '../board-target'
-import { AmountStepper } from './amount-stepper'
-import { WatchHandPanel } from './watch-hand-panel'
+import { AmountStepper } from '../amount-stepper'
+import { WatchHandPanel } from '../watch-hand-panel'
 
 type ActivateOption = {
     action: string

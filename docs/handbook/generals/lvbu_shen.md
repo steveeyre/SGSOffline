@@ -3,7 +3,8 @@ schema: 3
 id: lvbu_shen
 name: 神吕布
 status: auto-draft
-sourceHash: e4514656765027583cad8bdedffd8ef299bad97f55f967ccab518bb46677426e
+sourceHash: adc8759c57cdcfff7b9b284817dd7f9508e4854140da357850107c1b811a2890
+guideCovers: ["卖血安全线·狂暴","转化优先级·无谋","发动时机·无前","发动时机·神愤","代价取舍·神愤"]
 ---
 
 # 神吕布（lvbu_shen）
@@ -14,28 +15,16 @@ sourceHash: e4514656765027583cad8bdedffd8ef299bad97f55f967ccab518bb46677426e
 - 定位：菜刀 / 强中
 - 合并形态数：1
 - 审校优先级：17（变体（神）；长文本技能：无前）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`e45146567650`
+- 本文件源哈希：`adc8759c57cd`
 - 同族其他技能组（技能组不同，不合并）：[吕布 / 界吕布 / 吕布-竞（lvbu）](../generals/lvbu&lvbu_jie&lvbu_jing.md)、[谋吕布（lvbu_mou）](../generals/lvbu_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 神吕布（lvbu_shen） | 5 / male / qun | `brawl` | 菜刀 / 强中 | 狂暴、无谋、无前、神愤 | auto-draft |
-
-### 神吕布（lvbu_shen）
-
-- 定位：菜刀 / 强中
 - 体力/性别/势力：5 / male / qun
 - 将池：`brawl`
 - 变体关系：神（基武将：吕布（lvbu））
 - 技能：狂暴（`shenlvbu_kuangbao`）、无谋（`lvbu_shen_wumou`）、无前（`lvbu_shen_wuqian`）、神愤（`lvbu_shen_shenfen`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/lvbu_shen.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,7 +39,7 @@ sourceHash: e4514656765027583cad8bdedffd8ef299bad97f55f967ccab518bb46677426e
 
 - 神吕布（lvbu_shen） · `lvbu_shen_wumou`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，你的普通锦囊牌只能当作普通【杀】使用或者打出；你以此法使用的【杀】指定的目标数等同于转化前普通锦囊牌指定的目标。
-  - 引用：实现 2 处（`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/lvbu-shen-skills.ts`×1）；AI 3 处（`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-lvbu-shen.ts`×1、`checks/engine/_import-guard-check.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/lvbu-shen-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×2、`src/engine/local-ai-play.ts`×2、`src/engine/ai-respond-helpers.ts`×1 等 4 个文件）；检查 2 处（`checks/engine/_checks-lvbu-shen.ts`×1、`checks/engine/_import-guard-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 无前（lvbu_shen_wuqian）
@@ -69,7 +58,7 @@ sourceHash: e4514656765027583cad8bdedffd8ef299bad97f55f967ccab518bb46677426e
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -92,19 +81,13 @@ sourceHash: e4514656765027583cad8bdedffd8ef299bad97f55f967ccab518bb46677426e
 ### 神愤
 
 - 攒够 6 个暴怒标记再开；全场残血、敌方手牌装备被拆空时收益最大，出牌阶段对所有其他角色各造成 1 点伤害，然后依次弃光装备区牌并弃四张手牌，最后翻面。（来源：[1]）
-
-### 神愤代价取舍
-
-- 神愤会波及队友装备与手牌，己方抱团残血时慎开；翻面是硬代价，开完后要等翻回再滚雪球；标记不足时优先把标记留给无前单点压血，不要硬攒神愤。（来源：[1]）
+- 神愤代价取舍：神愤会波及队友装备与手牌，己方抱团残血时慎开；翻面是硬代价，开完后要等翻回再滚雪球；标记不足时优先把标记留给无前单点压血，不要硬攒神愤。（来源：[1]）
+- 神愤是主要爆发点：等全场防御牌不多、AOE 能累计更多标记时再打出；打击全场造成的伤害可继续获得标记，翻面翻回后可再次放大招滚雪球。（来源：[2]）
 
 ### 其他要点
 
 - 结束阶段若手牌中没有伤害类卡牌，可从牌堆或弃牌堆获得一张伤害牌，回合外注意保留至少一张伤害牌衔接下回合。（来源：[1]）
 - 暴怒标记相当于一点血，前期标记珍贵；早期可用掉体力换取锦囊使用，标记充足或不追求大招时再扔标记。（来源：[2]）
-
-### 神愤是主要爆发点
-
-- 等全场防御牌不多、AOE 能累计更多标记时再打出；打击全场造成的伤害可继续获得标记，翻面翻回后可再次放大招滚雪球。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

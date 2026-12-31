@@ -30,6 +30,8 @@ import { getGeneralName } from './generals'
 import { discardCardsOf, recoverHp, currentPhaseKey, luansuoBlocksHandDiscard } from './game-actions/base'
 import { registerCardLostHook } from './game-actions/card-loss-hooks'
 import { triggerDuanweiLangmieActionEnd } from './game-actions/duanwei-zhangchunhua-sp-skills'
+import { triggerCaozhenSpSidiActionEnd } from './game-actions/caozhen-sp-skills'
+import { maybeYuanhuanQushuDiscardBasics } from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
 
 /** 固政（界张昭张纮）：其他角色至少两张牌因弃置进入弃牌堆后，每阶段限一次询问 */
 export function maybeZhangzhaoGuzhengDiscard(state: GameState, giver: GeneralInstance, cards: Card[]): void {
@@ -91,6 +93,7 @@ import { maybeZongshiDiscard } from './game-actions/liubiao-skills'
 import { clearSunyiJiqiaoPhaseEnd, maybeCaoxianLingxiEndPhase } from './game-actions/brawl-passive-new-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
 import { loseHp } from './game-actions/damage'
+import { askPickCard } from './game-actions/skill-primitives'
 
 export interface TurnDiscardPhaseDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -178,6 +181,49 @@ export function maybeSkipDiscardPhase(state: GameState, general: GeneralInstance
 }
 
 export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstance): void {
+    // 离魂（界貂蝉）：出牌阶段结束须交还 X 张牌（X 为其体力值，不超过获得张数）。
+    // 人工窗口：由玩家从当前手牌中自选交还的牌；选定后再回到这里继续阶段结束流程。
+    if (general.lihunTargetIndex !== undefined) {
+        const lhIdx = general.lihunTargetIndex
+        const lhDebt = Math.max(0, general.lihunDebt ?? 0)
+        general.lihunTargetIndex = undefined
+        general.lihunDebt = undefined
+        const lhTarget = state.generals[lhIdx]
+        const lhNeed = Math.min(lhDebt, general.hand.length)
+        if (lhNeed > 0 && lhTarget?.alive) {
+            askPickCard(state, general, 'diaochan_jie_lihun_return', '离魂',
+                `选择交还给【${getGeneralName(lhTarget)}】的${lhNeed}张牌`, {
+                    count: lhNeed,
+                    minCount: lhNeed,
+                    mode: 'give',
+                    candidateCardIds: general.hand.map(c => c.id),
+                    extra: {
+                        lihun_owner: state.generals.indexOf(general),
+                        lihun_target: lhIdx,
+                        lihun_debt: lhNeed,
+                        mandatory: true,
+                    },
+                })
+            addLog(state, `【${getGeneralName(general)}】【离魂】选择交还给【${getGeneralName(lhTarget)}】的${lhNeed}张牌`)
+            return
+        }
+        const lhBack: Card[] = []
+        for (const c of [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))) {
+            if (lhBack.length >= lhDebt) break
+            const idx = general.hand.indexOf(c)
+            if (idx < 0) continue
+            lhBack.push(general.hand.splice(idx, 1)[0])
+        }
+        if (lhBack.length > 0) {
+            if (lhTarget?.alive) {
+                lhTarget.hand.push(...lhBack)
+                addLog(state, `【${getGeneralName(general)}】【离魂】将该阶段获得的${lhBack.length}张牌交还给【${getGeneralName(lhTarget)}】`)
+            } else {
+                state.discard.push(...lhBack)
+            }
+            markCardStateBaseline(state, general)
+        }
+    }
     // 激峭（孙翊）：置于武将牌上的“激峭”牌直到此阶段结束
     clearSunyiJiqiaoPhaseEnd(state)
     // 灵犀（曹宪）：出牌阶段结束时可将至多体力上限张牌置于武将牌上（响应后重入本函数续接）
@@ -270,31 +316,6 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
     expirePingjian(state, general, 'action')
     // 博览（钟琰）：出牌阶段结束，收回本阶段授予的技能
     expireBolan(state)
-    // 离魂（界貂蝉）：出牌阶段结束时，将本阶段获得的牌交还 X 张（X 为其体力值，不超过获得张数）。
-    // 为简化自动选牌：按保留价值从低到高交还，不弹询问。
-    if (general.lihunTargetIndex !== undefined) {
-        const lhIdx = general.lihunTargetIndex
-        const lhDebt = Math.max(0, general.lihunDebt ?? 0)
-        general.lihunTargetIndex = undefined
-        general.lihunDebt = undefined
-        const lhTarget = state.generals[lhIdx]
-        const lhBack: Card[] = []
-        for (const c of [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))) {
-            if (lhBack.length >= lhDebt) break
-            const idx = general.hand.indexOf(c)
-            if (idx < 0) continue
-            lhBack.push(general.hand.splice(idx, 1)[0])
-        }
-        if (lhBack.length > 0) {
-            if (lhTarget?.alive) {
-                lhTarget.hand.push(...lhBack)
-                addLog(state, `【${getGeneralName(general)}】【离魂】将该阶段获得的${lhBack.length}张牌交还给【${getGeneralName(lhTarget)}】`)
-            } else {
-                state.discard.push(...lhBack)
-            }
-            markCardStateBaseline(state, general)
-        }
-    }
     // 引兵（祖茂）：出牌阶段结束时，可将若干张非基本牌置于武将牌上
     if (hasSkillById(general, 'zumao_yinbing')
         && !general.skillsUsedThisTurn.includes('zumao_yinbing_asked')
@@ -432,6 +453,8 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
             markCardStateBaseline(state, general)
         }
     }
+    // 司敌（SP曹真）：出牌阶段结束时
+    if (triggerCaozhenSpSidiActionEnd(state, general)) return
     // 观微（潘濬）：出牌阶段结束时，本回合使用过至少两张同花色的牌
     triggerGuanwei(state, general)
     triggerDuanweiLangmieActionEnd(state, general)
@@ -727,6 +750,33 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'luyusheng_runwei_pick', pic
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xingganning_jinfan', confirmJinfan)
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xingganning_jinfan_pick', pickJinfan)
 
+const pickLihunReturn: ResponseHandler = (state, general, pending, data) => {
+    const ctx = pendingCtx(pending) as any
+    const owner = state.generals[(ctx.lihun_owner as number | undefined) ?? state.generals.indexOf(general)] ?? general
+    const target = state.generals[(ctx.lihun_target as number | undefined) ?? -1]
+    const debt = Math.max(0, (ctx.lihun_debt as number | undefined) ?? 0)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    const picked: Card[] = []
+    for (const id of ids) {
+        const c = owner.hand.find(x => x.id === id)
+        if (c && !picked.includes(c)) picked.push(c)
+        if (picked.length >= debt) break
+    }
+    if (picked.length < debt) return { error: `请选择${debt}张手牌交还` }
+    state.pendingResponseQueue.shift()
+    if (!owner.alive) return
+    owner.hand = owner.hand.filter(c => !picked.some(x => x.id === c.id))
+    if (target?.alive) {
+        target.hand.push(...picked)
+        addLog(state, `【${getGeneralName(owner)}】【离魂】将${picked.map(cardFullName).join('、')}交还给【${getGeneralName(target)}】`)
+    } else {
+        state.discard.push(...picked)
+    }
+    markCardStateBaseline(state, owner)
+    enterDiscardPhaseOrSkip(state, owner)
+}
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'diaochan_jie_lihun_return', pickLihunReturn)
+
 export function handleDiscard(
     state: GameState,
     playerId: string,
@@ -924,6 +974,8 @@ export function finishDiscardPhaseTail(state: GameState): void {
     if (state.pendingResponseQueue.length > 0) return
     // 说盟（孙乾）/ 偏宠（闪郭照）：弃牌阶段结束的检查点
     if (maybePianchongPhaseEnd(state, 'discard') || maybeShuomengPhaseEnd(state, 'discard')) return
+    // 取书（袁涣）：本回合的弃牌阶段结束时，依次使用本阶段弃置的基本牌
+    if (maybeYuanhuanQushuDiscardBasics(state, general)) return
     runPhaseEndHooks(state)
     // 溃诛（界孙亮）：本阶段有牌不因使用进入弃牌堆时询问
     if (maybeKuizhuPhaseEnd(state, general)) return
@@ -964,7 +1016,15 @@ export function finishDiscardPhaseTail(state: GameState): void {
                 }
                 const slot = (Object.keys(general.equip) as Array<keyof typeof general.equip>)
                     .find(k => !!general.equip[k])
-                if (!slot) break
+                if (!slot) {
+                    const judgeCard = general.judgeZone.shift()
+                    if (judgeCard) {
+                        state.discard.push(judgeCard)
+                        dropped += 1
+                        continue
+                    }
+                    break
+                }
                 const equipCard = general.equip[slot]
                 if (equipCard) {
                     state.discard.push(equipCard)

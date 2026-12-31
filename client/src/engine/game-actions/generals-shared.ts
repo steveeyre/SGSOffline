@@ -114,6 +114,19 @@ export interface Generals17Deps {
         targetIndices: number[],
         noSelf: boolean,
     ) => void
+    /** 展示牌堆顶四张并逐张使用其中的【杀】（兵临城下） */
+    startBinglin: (
+        state: GameState,
+        caster: GeneralInstance,
+        targetIdx: number,
+        onFinish?: () => void,
+    ) => void
+    /** 询问结束后带恢复标记重新执行这次用牌 */
+    resumeCardUse?: (
+        state: GameState,
+        playerId: string,
+        data: { cardId: string; targetIndices?: number[]; extra?: Record<string, unknown> },
+    ) => { error: string } | void
 }
 
 const deps: Generals17Deps = {
@@ -123,6 +136,8 @@ const deps: Generals17Deps = {
     useVirtualDuel: () => ({ error: '技能依赖未初始化' }),
     useVirtualSlash: () => ({ error: '技能依赖未初始化' }),
     executeVirtualTrick: () => undefined,
+    startBinglin: () => undefined,
+    resumeCardUse: () => ({ error: '技能依赖未初始化' }),
 }
 
 export function initGeneralsShared(d: Partial<Generals17Deps>): void {

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ef4195fceaf7cf42c22d3eb8f939bdcb91747f798e8cb20a5b8a0e058e42eae6",
+  "sourceHash": "d262322935512593689d2ec8312b140cb6c595bf7d99d258e8537a5e7a4c845f",
   "id": "healing-survival",
   "title": "回复与生存",
   "summary": "回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。",
@@ -188,6 +188,16 @@
       "file": "fuhuanghou_sp"
     },
     {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
+    },
+    {
+      "id": "furong",
+      "name": "傅肜",
+      "file": "furong"
+    },
+    {
       "id": "ganfuren",
       "name": "甘夫人",
       "file": "ganfuren"
@@ -231,6 +241,11 @@
       "id": "guozhao_shan",
       "name": "闪郭照",
       "file": "guozhao_shan"
+    },
+    {
+      "id": "hanfu",
+      "name": "韩馥",
+      "file": "hanfu"
     },
     {
       "id": "haozhao",
@@ -281,6 +296,11 @@
       "id": "jiangwei_mou",
       "name": "谋姜维",
       "file": "jiangwei_mou"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jiaxu",
@@ -336,6 +356,11 @@
       "id": "liubian",
       "name": "刘辩",
       "file": "liubian"
+    },
+    {
+      "id": "liuhong",
+      "name": "刘宏",
+      "file": "liuhong"
     },
     {
       "id": "liulanzhi",
@@ -608,6 +633,11 @@
       "file": "wutugu"
     },
     {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
+    },
+    {
       "id": "xiahoujie",
       "name": "夏侯杰",
       "file": "xiahoujie"
@@ -738,6 +768,11 @@
       "file": "yangxiu_zu"
     },
     {
+      "id": "yangzhi",
+      "name": "杨芷",
+      "file": "yangzhi"
+    },
+    {
       "id": "yangzhong_zu",
       "name": "族杨众",
       "file": "yangzhong_zu"
@@ -801,6 +836,11 @@
       "id": "zhangni",
       "name": "张嶷",
       "file": "zhangni"
+    },
+    {
+      "id": "zhangrang_mou",
+      "name": "谋张让",
+      "file": "zhangrang_mou"
     },
     {
       "id": "zhangren",
@@ -891,6 +931,16 @@
       "id": "zhouyu_mou",
       "name": "谋周瑜",
       "file": "zhouyu_mou"
+    },
+    {
+      "id": "zhouyu_shan",
+      "name": "闪周瑜",
+      "file": "zhouyu_shan"
+    },
+    {
+      "id": "zhugedan",
+      "name": "诸葛诞",
+      "file": "zhugedan"
     },
     {
       "id": "zhugedan_shan",
@@ -988,6 +1038,8 @@
     "duyu",
     "feishi",
     "fuhuanghou_sp",
+    "fuqian",
+    "furong",
     "ganfuren",
     "ganning_shen",
     "gongsundu",
@@ -997,6 +1049,7 @@
     "guojia_mou",
     "guotu_jie",
     "guozhao_shan",
+    "hanfu",
     "haozhao",
     "hejin",
     "huanggai_jie",
@@ -1007,6 +1060,7 @@
     "jiangwan_jing",
     "jiangwei",
     "jiangwei_mou",
+    "jiangwei_shen",
     "jiaxu",
     "jushou",
     "kanze",
@@ -1018,6 +1072,7 @@
     "liubei_shen",
     "liubei_sp",
     "liubian",
+    "liuhong",
     "liulanzhi",
     "liushan_jie",
     "liuyan",
@@ -1072,6 +1127,7 @@
     "wufu",
     "wuguotai_jie",
     "wutugu",
+    "xiahouhui",
     "xiahoujie",
     "xiahourong",
     "xiahoushi",
@@ -1098,6 +1154,7 @@
     "yanghuiyu",
     "yangwan_mou",
     "yangxiu_zu",
+    "yangzhi",
     "yangzhong_zu",
     "yanrou",
     "yuanshu",
@@ -1111,6 +1168,7 @@
     "zhangliao_shan",
     "zhangmancheng",
     "zhangni",
+    "zhangrang_mou",
     "zhangren",
     "zhangxuan",
     "zhangyi_sp",
@@ -1129,6 +1187,8 @@
     "zhoufei_jie",
     "zhoutai",
     "zhouyu_mou",
+    "zhouyu_shan",
+    "zhugedan",
     "zhugedan_shan",
     "zhugedan_zu",
     "zhugeguo",

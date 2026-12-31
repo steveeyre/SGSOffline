@@ -3,7 +3,8 @@ schema: 3
 id: caochong_shu
 name: 数曹冲
 status: auto-draft
-sourceHash: 830e9a31fa7828c6314e3cd881026087fd4f02cf07222d30d06e8b2f6c9b6d67
+sourceHash: aab0ea32f91ecaafd6a70b9c0fedf448760a62af73c64e6963ca5c5dfae7cfb6
+guideCovers: ["代价取舍·仁心"]
 ---
 
 # 数曹冲（caochong_shu）
@@ -16,21 +17,13 @@ sourceHash: 830e9a31fa7828c6314e3cd881026087fd4f02cf07222d30d06e8b2f6c9b6d67
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：2 条操作逻辑
-- 本文件源哈希：`830e9a31fa78`
+- 本文件源哈希：`aab0ea32f91e`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 数曹冲（caochong_shu） | 3 / male / wei | `brawl` | 辅助 / 团队保护 | 称象、仁心 | auto-draft |
-
-### 数曹冲（caochong_shu）
-
-- 定位：辅助 / 团队保护
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：称象（`caochong_shu_chengxiang`）、仁心（`caochong_shu_renxin`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -50,12 +43,12 @@ sourceHash: 830e9a31fa7828c6314e3cd881026087fd4f02cf07222d30d06e8b2f6c9b6d67
 
 - 数曹冲（caochong_shu） · `caochong_shu_renxin`（被动技（passive）；濒死时（on_dying））
   - 权威描述：当其他角色进入濒死状态时，你可以翻面并弃置一张装备牌，令其将体力回复至1点。
-  - 引用：实现 6 处（`src/engine/game-actions/caochong-skills.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-b22.ts`×2）；登记：否
+  - 引用：实现 8 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/caochong-skills.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-30.ts`×4、`checks/engine/_checks-b22.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

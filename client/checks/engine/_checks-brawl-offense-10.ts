@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第三十三批·菜刀/多刀主题（SP文鸯 / 伍孚 / 吴景）
- * 攻略规则见 docs/handbook/annotations/groups/{wenyang_sp,wufu,wujing}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：wenyang_sp、wufu、wujing）。
  */
 import { BasicCardName, CardCategory, CardSuit, Faction, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { respondChooseTarget, respondSkillActivateConfirm, respondSkillPickCard } from '../../src/engine/ai-respond-branches'

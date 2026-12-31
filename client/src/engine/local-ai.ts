@@ -25,7 +25,7 @@ import { aiState } from './local-ai-state'
 import { controlsGeneral, getActiveGeneral, checkGameOver, getAttackRange, getHandLimit } from './game-state'
 import { isLordRole } from './lord-role'
 import { getGeneralById, getSkillDefById, skillBaseId, skillMatches } from './generals'
-import { canPlayAsNegate, canUseChengqiAsNegate, canUseGuojiaSpLunshiAsNegate, isBlackCard, isDodgeCard, isPeachCard, isRedCard, isSlashCard } from './card-utils'
+import { canPlayAsNegate, canUseChengqiAsNegate, canUseFanceAsNegate, canUseGuojiaSpLunshiAsNegate, isBlackCard, isDodgeCard, isPeachCard, isRedCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { targetedThisTurn } from './game-actions/target-registry'
 import { canResetChainTarget, slashIgnoresQuota, wineUsableThisTurn } from './game-actions/base'
@@ -65,7 +65,7 @@ import {
     duplicateEquipPenalty, duplicateKeepDelta, equipKeepValue, keepBaseOf, keepTieBreak,
     skillKeepDelta, situationalKeepDelta, trickKeepValue,
 } from './ai-keep'
-import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, macroOf, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, opponentWeights, combineBranches, responseBeliefKind, ismctsBudget, DECISION_NODE_CAP, decisionClassOf, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
+import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, macroOf, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, opponentWeights, combineBranches, responseBeliefKind, ismctsBudget, DECISION_NODE_CAP, decisionClassOf, medianStandardError, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
 import { ismcts, type IsmctsResult } from './ai-ismcts'
 import { PEACH_PLAY_MARGIN } from './ai-peach-keep'
 import { leafScore, valueOf } from './ai-value'
@@ -153,11 +153,12 @@ export const DAMAGE_TRICK_NAMES: string[] = [
  *  口径与 _mistakes.ts 的 KILL_KEYS 对齐：除基础伤害键外，含转化杀、技能杀、锦囊伤害，
  *  以及拆/顺这类压制控制——斩杀窗口里铺牌/拆顺都该让位于补刀。 */
 export const KILL_OFFER_KEYS = new Set([
-    'slash', 'slash_conduit', 'longdan', 'huomo_slash', 'wusheng', 'longnu', 'lihuo', 'wine',
+    'slash', 'slash_conduit', 'longdan', 'huomo_slash', 'wusheng', 'yiji', 'longnu', 'lihuo', 'wine',
     'duel', 'barbarians', 'arrows', 'fire_attack', 'wolong_huoji',
     'dismantle', 'steal',
     'jiaozhao:attack', 'guanyinping_huxiao',
     'skill:qiangxi', 'skill:duwu', 'skill:xianzhou', 'skill:zhuifeng', 'skill:shizhan',
+    'skill:sanyao', 'skill:paiyi', 'skill:yinglue_hp',
 ])
 
 /** 斩杀窗口的一次性加分：覆盖装备与铺牌动作（各键加同一常量，不改变相互排序） */
@@ -187,25 +188,63 @@ function aliveEnemies(state: GameState, playerId: string) {
         .filter(({ g }) => g.alive && isEnemy(state, g, playerId))
 }
 
-/** 盟谟（SP鲁肃）换牌对象：在「手牌数不多于自己」的角色里挑换过来最值钱的那个。 */
+/** 盟谟：目标判定区里的延时锦囊会随交换落到自己头上，按负面负担计；自己判定区的牌换出去则是正收益。 */
+function mengmoJudgeBurden(g: GeneralInstance): number {
+    return (g.judgeZone ?? []).reduce((sum, c) => {
+        if (c.name === TrickCardName.OVERINDULGENCE) return sum + 80
+        if (c.name === TrickCardName.SUPPLY_SHORTAGE) return sum + 65
+        if (c.name === TrickCardName.LIGHTNING) return sum + 45
+        return sum + 35
+    }, 0)
+}
+
+/**
+ * 盟谟（SP鲁肃）换牌的自适应门槛：不再用固定 20 一刀切。
+ * - 基线噪声边际：等量小交换时只留薄边际，避免小幅占优也被「该换不换」；
+ * - 弃牌摩擦：自己要弃到与目标等量的 excess 张牌永久进弃牌堆，牌差越大摩擦越高；
+ * - 核心牌泄漏：自己手里的桃/无懈/闪/防具会随交换落到敌方手里，漏核心时再加一档边际。
+ */
+export function mengmoPartnerGate(self: GeneralInstance, target: GeneralInstance): number {
+    let gate = 12
+    const excess = Math.max(0, self.hand.length - target.hand.length)
+    gate += excess * 6
+    const core = self.hand.filter((c) => isPeachCard(c) || c.name === TrickCardName.NEGATE || isDodgeCard(c)).length
+        + (equippedCards(self).some((c) => c.equipSlot === EquipSlot.ARMOR) ? 1 : 0)
+    gate += core * 4
+    return gate
+}
+
+/** 盟谟（SP鲁肃）换牌对象：在「敌方且手牌数不多于自己」的角色里挑换过来最值钱的那个（含判定区负担）。 */
 export function bestMengmoPartner(
     state: GameState,
     selfIndex: number,
-    minGain = 20,
+    minGain?: number,
 ): { index: number; gain: number } | undefined {
     const self = state.generals[selfIndex]
     if (!self) return undefined
     const pileValue = (g: GeneralInstance) => [
         ...g.hand,
         ...Object.values(g.equip ?? {}).filter(Boolean),
-    ].reduce((sum, c) => sum + keepValue(c as Card), 0)
+    ].reduce((sum, c) => sum + keepValue(c as Card), 0) - mengmoJudgeBurden(g)
     const mine = pileValue(self)
     const best = state.generals
         .map((g, index) => ({ g, index }))
-        .filter(({ g, index }) => g.alive && index !== selfIndex && g.hand.length <= self.hand.length)
-        .map(({ g, index }) => ({ index, gain: pileValue(g) - mine }))
+        .filter(({ g, index }) => g.alive && index !== selfIndex && g.hand.length <= self.hand.length
+            && isEnemy(state, g, self.playerId))
+        .map(({ g, index }) => ({ index, gain: pileValue(g) - mine, gate: mengmoPartnerGate(self, g) }))
         .sort((a, b) => b.gain - a.gain || a.index - b.index)[0]
-    return best && best.gain >= minGain ? best : undefined
+    if (!best) return undefined
+    const gate = minGain ?? best.gate
+    return best.gain >= gate ? { index: best.index, gain: best.gain } : undefined
+}
+
+/** 盟谟（SP鲁肃）要弃的手牌：按牌值从低到高选出与目标等量所需的张数（由 AI 显式交给引擎） */
+export function pickMengmoDiscardIds(general: GeneralInstance, count: number): string[] {
+    if (count <= 0) return []
+    return [...general.hand]
+        .sort((a, b) => keepValue(a) - keepValue(b) || a.id.localeCompare(b.id))
+        .slice(0, count)
+        .map(c => c.id)
 }
 
 export function myGenerals(state: GameState, playerId: string) {
@@ -270,17 +309,29 @@ export let keepCtx: KeepContext | null = null
 /** 出牌入口最近一次建上下文用的状态签名，避免同一阶段被重入时反复重建 */
 let playCtxKey = ''
 
-/** 敌方一回合最多能出几张杀：诸葛连弩、咆哮会突破一张的限制 */
+/** 敌方一回合最多能出几张杀：不限次数的技能/标记与诸葛连弩会突破一张的限制 */
 export function enemySlashAttempts(g: GeneralView, meta: DeckMeta = DECK_META_TONGSHUAI161): number {
     const base = expectedSlashes(g.hand.length, meta)
-    if (knowsSkill(g, 'zhangfei_paoxiao')) return Math.max(base, 2)
+    const unlimited = knowsSkill(g, 'zhangfei_paoxiao') || knowsSkill(g, 'zhangfei_mou_paoxiao')
+        || (knowsSkill(g, 'yuanshao_sp_xiongwang')
+            && (g.xiongwangBasic ?? 0) === (g.xiongwangDrawTwo ?? 0))
+        || !!(g as any).wuyiNoLimit
+    if (unlimited) return Math.max(base, 2)
     if (g.equip.weapon?.name === EquipmentCardName.CROSSBOW) return Math.max(base, 2)
     return base
 }
 
-/** 嚣翻响应是否值得：回合外 X=0 无后续弃置，自己回合 X≥1 时只在残血搏命 */
-function xiaofanResponseWorth(state: GameState, general: GameState['generals'][number]): boolean {
-    return xiaofanCategoryCount(state, general) === 0 || general.hp <= 2
+/** 嚣翻响应是否值得：X=0 无后续弃置；X≥1 时按「待弃区域是否为空」估代价——
+ *  对应区域本来就空的那一步等于无代价，不必等到残血才发动；区域里有牌时维持残血搏命口径。
+ *  代价口径与引擎侧 xiaofanAfter 的前 X 项弃置一一对应：①判定区 ②装备区 ③全部手牌。 */
+export function xiaofanResponseWorth(state: GameState, general: GameState['generals'][number]): boolean {
+    const x = xiaofanCategoryCount(state, general)
+    if (x === 0) return true
+    const hasJudge = general.judgeZone.length > 0
+    const hasEquip = equippedCards(general).length > 0
+    const hasHand = general.hand.length > 0
+    const hasCost = (x >= 1 && hasJudge) || (x >= 2 && hasEquip) || (x >= 3 && hasHand)
+    return hasCost ? general.hp <= 2 : true
 }
 
 /** 保留价值：越高越不想弃掉。subject 用于代价支付时按持牌角色的体力评估 */
@@ -386,29 +437,42 @@ function lowestValueCards(hand: Card[], count: number): string[] {
         .slice(0, count))
 }
 
-/** 手牌 + 已装备牌里价值最低的若干张（救主 / 贯石斧 / 流离等的代价） */
-function lowestValueCardsWithEquip(g: GeneralView | undefined, count: number, excludeIds: string[] = []): string[] {
+/** 手牌 + 已装备牌里价值最低的若干张（救主 / 贯石斧 / 流离等的代价）。
+ *  装备牌占用栏位、弃出后不可收回，代价高于手牌：手牌优先，装备区只在手牌凑不够时兜底。 */
+export function lowestValueCardsWithEquip(g: GeneralView | undefined, count: number, excludeIds: string[] = []): string[] {
     if (!g) return []
-    const pool: Card[] = [...g.hand, ...equippedCards(g)].filter((c) => !excludeIds.includes(c.id))
-    const ctx = keepCtx
-    if (ctx?.payIntent && count > 0 && pool.length > 0) {
-        const picked = payCostList(pool, ctx, count, g, excludeIds)
-        const plain = [...pool].sort((a, b) => keepValue(a, g) - keepValue(b, g)).slice(0, count)
-        if (picked.some((c, i) => c.id !== plain[i]?.id)) noteExperiment('pay_intent')
-        return distinctCardIds(picked)
+    const excluded = new Set(excludeIds)
+    const hand = g.hand.filter((c) => !excluded.has(c.id))
+    const equip = equippedCards(g).filter((c) => !excluded.has(c.id))
+    const pickFrom = (cards: Card[], need: number): string[] => {
+        if (need <= 0) return []
+        const ctx = keepCtx
+        if (ctx?.payIntent && cards.length > 0) {
+            const picked = payCostList(cards, ctx, need, g, excludeIds)
+            const plain = [...cards].sort((a, b) => keepValue(a, g) - keepValue(b, g)).slice(0, need)
+            if (picked.some((c, i) => c.id !== plain[i]?.id)) noteExperiment('pay_intent')
+            return distinctCardIds(picked)
+        }
+        return distinctCardIds([...cards].sort((a, b) => keepValue(a, g) - keepValue(b, g)).slice(0, need))
     }
-    return distinctCardIds(pool
-        .sort((a, b) => keepValue(a, g) - keepValue(b, g))
-        .slice(0, count))
+    const handPicked = pickFrom(hand, count)
+    if (handPicked.length >= count) return handPicked.slice(0, count)
+    const used = new Set(handPicked)
+    const equipPicked = pickFrom(equip.filter((c) => !used.has(c.id)), count - handPicked.length)
+    return [...handPicked, ...equipPicked]
 }
 
 /** 已装备的牌 */
-/** 先著（闪张郃·魏）：从手牌与装备区挑一张保留价值最低的非伤害牌（每个类型限一次） */
+/** 先著（闪张郃·魏）：从手牌与装备区挑一张非伤害牌（每个类型限一次）。
+ *  弃置的牌造成伤害后可收回再用，装备牌不能收回且会丢掉栏位，所以手牌优先、装备兜底。 */
 export function xianzhuCandidateCard(active: GeneralInstance): Card | undefined {
     const used = active.xianzhuCategories ?? []
-    const pool = [...active.hand, ...equippedCards(active)]
-    return pool
-        .filter((c) => !isDamageCardLike(c) && !used.includes(c.category))
+    const matches = (c: Card) => !isDamageCardLike(c) && !used.includes(c.category)
+    const hand = active.hand.filter(matches)
+    if (hand.length > 0) {
+        return [...hand].sort((a, b) => keepValue(a, active) - keepValue(b, active))[0]
+    }
+    return equippedCards(active).filter(matches)
         .sort((a, b) => keepValue(a, active) - keepValue(b, active))[0]
 }
 
@@ -422,14 +486,15 @@ export function equippedCards(g: GeneralView | undefined): Card[] {
     return Object.values(g.equip).filter((c): c is Card => !!c)
 }
 
-/** 超出安全数量的重复牌（第 4 张闪、第 4 张杀等），可用于制衡换牌 */
+/** 超出安全数量的重复牌（第 4 张闪、第 4 张杀、第 2 张酒等），可用于制衡换牌 */
 export function surplusCardIds(hand: Card[]): string[] {
     const counts = new Map<string, number>()
     const out: string[] = []
     for (const c of [...hand].sort((a, b) => keepValue(a) - keepValue(b))) {
-        const key = isPeachCard(c) ? 'peach' : isDodgeCard(c) ? 'dodge' : isSlashCard(c) ? 'slash' : ''
+        const key = isPeachCard(c) ? 'peach' : isDodgeCard(c) ? 'dodge' : isSlashCard(c) ? 'slash'
+            : c.name === BasicCardName.WINE ? 'wine' : ''
         if (!key) continue
-        const limit = key === 'peach' ? 2 : 3
+        const limit = key === 'peach' ? 2 : key === 'wine' ? 1 : 3
         const seen = counts.get(key) ?? 0
         if (seen >= limit) out.push(c.id)
         counts.set(key, seen + 1)
@@ -1087,6 +1152,13 @@ export const SKILL_SCORE: Record<string, number> = {
     zhangrang_mou_lucun: 16, zhangrang_mou_tuisheng: 18,
     duanwei_langmie: 14,
     zhangchunhua_sp_jueqing: 16,
+    caozhen_sp_sidi: 16,
+    liuling_shizui: 14, liuling_xiaoye: 14,
+    yuanhuan_qushu: 16, yuanhuan_liming: 12,
+    fuqian_pojiang: 15, fuqian_jueyong: 15,
+    yangzhi_huaishuang: 12, yangzhi_wanyi: 14,
+    wanniangongzhu_zhenge: 14, wanniangongzhu_xinghan: 14,
+    jiangwei_shen_tianren: 16, jiangwei_shen_jiufa: 16, jiangwei_shen_pingxiang: 18,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */
@@ -1392,12 +1464,26 @@ function sampleMedian(
     seedBase: number,
     samples = ROLLOUT_SAMPLES,
 ): number | null {
+    return sampleMedianStats(run, seedBase, samples).median
+}
+
+/**
+ * 采样中位数 + 它的标准误（`medianStandardError`，MAD 估计；样本 <4 时为 Infinity）。
+ * 响应期显著性门槛（`respond_blend` 口径 2）要用两侧的标准误判断「中位数差是否只是采样噪声」，
+ * 等于把写死的 12 叶分门槛换成随局面噪声浮动的门槛。
+ */
+function sampleMedianStats(
+    run: (seed: number) => number | null,
+    seedBase: number,
+    samples = ROLLOUT_SAMPLES,
+): { median: number | null; se: number } {
     const values: number[] = []
     for (let sample = 0; sample < samples; sample++) {
         const value = run((seedBase + sample * 0x85ebca6b) >>> 0)
         if (value !== null) values.push(value)
     }
-    return medianOf(values)
+    const sd = medianStandardError(values)
+    return { median: medianOf(values), se: sd }
 }
 
 export function medianOf(samples: number[]): number | null {
@@ -1439,6 +1525,24 @@ const RESPOND_SEARCH_PLIES = 32
 const RESPOND_SEARCH_SAMPLES = Math.max(8, Math.floor(DECISION_NODE_CAP.simple / (RESPOND_SEARCH_PLIES * 2)))
 
 /**
+ * 响应分支的「采样标准误显著性门槛」（实验开关 `respond_blend`，口径 2）。
+ *
+ * 口径 1（把规则先验差折进门槛：need = 12 + 先验差）在 100 种子 / 200 局成对 A/B 里
+ * 判了 REJECT（48.0%，p = 0.62，见 `docs/design/ai-strength-roadmap.md` §9）。
+ * 口径 2 回到噪声本身：响应期两侧各有 RESPOND_SEARCH_SAMPLES 个采样世界，
+ * 用中位数标准误（`medianStandardError`，MAD 估计）代替写死的 12 叶分门槛——
+ *   need = z · sqrt(se_当前² + se_对方²)，z = 1.645（单侧 95%，与 sequentialStop 同口径）
+ * 噪声大（采样世界分歧大）时门槛自动抬高，噪声小（多数世界给出同一结论）时门槛自动降低；
+ * 标准误不可用（样本不足 4 / 非有限数）时退回旧的 12 叶分。
+ */
+export const RESPOND_SIG_Z = 1.645
+
+export function respondSignificanceNeed(seCurrent: number, seAlt: number): number {
+    if (!Number.isFinite(seCurrent) || !Number.isFinite(seAlt)) return RESPOND_ROLLOUT_MARGIN
+    return RESPOND_SIG_Z * Math.hypot(Math.max(0, seCurrent), Math.max(0, seAlt))
+}
+
+/**
  * 响应期前瞻：只在“这张闪/杀用掉还是留着”确实影响生存或资源结构时，
  * 对当前选择与放弃各采样若干世界，比较推演值后必要时改写 payload。
  * 返回最终应记入 trace 的候选 key（null 表示未干预）。
@@ -1477,20 +1581,28 @@ function maybeRolloutCardResponse(
     const searchStarted = Date.now()
     const useBelief = experimentOn(faction, 'belief_respond')
     if (useBelief) noteExperiment('belief_respond')
-    const cardValue = sampleMedian(
+    const cardStats = sampleMedianStats(
         (seed) => rolloutRespond(state, playerId, payload, knownIds, seed,
             { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
-    const declineValue = sampleMedian(
+    const declineStats = sampleMedianStats(
         (seed) => rolloutRespond(state, playerId, { action: 'decline' }, knownIds, seed,
             { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
+    const cardValue = cardStats.median
+    const declineValue = declineStats.median
     if (cardValue === null || declineValue === null) return null
-    const swapped = declineValue > cardValue + RESPOND_ROLLOUT_MARGIN
+    let need = RESPOND_ROLLOUT_MARGIN
+    if (experimentOn(faction, 'respond_blend', false)) {
+        // 口径 2（采样标准误显著性门槛）：用两侧中位数的标准误代替写死的 12 叶分
+        need = respondSignificanceNeed(cardStats.se, declineStats.se)
+        noteExperiment('respond_blend')
+    }
+    const swapped = declineValue > cardValue + need
     aiState.lastRespondSearch = {
         window: 'respond',
         reps: 2,
@@ -1502,6 +1614,7 @@ function maybeRolloutCardResponse(
         chosenKey: swapped ? `${pendingType}:decline` : `${pendingType}:card`,
         swapped,
         margin: Math.round(Math.abs(declineValue - cardValue)),
+        need,
         baseValue: cardValue,
         altValue: declineValue,
     }
@@ -1519,8 +1632,16 @@ function maybeRolloutCardResponse(
  * 只有另一条线明显更优才改判：两条线打平时维持规则层结论（±10000 的终局采样就是打平）。
  * 规则层已判「保留」时要多挣 PASS_OVERRIDE_MARGIN 才允许翻盘；已判「打出」时沿用原边际。
  */
-export function decideNegateByValue(current: boolean, playValue: number, passValue: number): boolean {
-    const margin = current ? RESPOND_ROLLOUT_MARGIN : PASS_OVERRIDE_MARGIN
+export function decideNegateByValue(current: boolean, playValue: number, passValue: number, extra = 0): boolean {
+    const margin = (current ? RESPOND_ROLLOUT_MARGIN : PASS_OVERRIDE_MARGIN) + extra
+    return decideNegateByThreshold(current, playValue, passValue, margin)
+}
+
+/**
+ * 按给定门槛判断要不要改判无懈：
+ * 规则判「打出」→ 保留要赢过门槛才翻；规则判「保留」→ 打出要赢过门槛才翻。
+ */
+export function decideNegateByThreshold(current: boolean, playValue: number, passValue: number, margin: number): boolean {
     return current ? !(passValue > playValue + margin) : playValue > passValue + margin
 }
 
@@ -1538,6 +1659,17 @@ export function mengmoChainBlocked(state: GameState): boolean {
     const nw = state.negateWindow
     if (!nw || nw.lastNegateBySkill !== true || nw.lastNegateByIdx === undefined) return false
     return knowsSkill(state.generals[nw.lastNegateByIdx], 'lusu_sp_mengmo')
+}
+
+/**
+ * 被乐（【乐不思蜀】）的代价是否值得留无懈：手牌超出上限越多、身上有武器/防具越该留。
+ * 「手牌偏厚」对齐手牌上限（旧固定 hand>=5 会漏掉低上限武将刚超上限的局面）。
+ */
+export function overindulgenceReserveWorthy(general: GeneralInstance, handLimit: number): boolean {
+    const excess = Math.max(0, general.hand.length - handLimit)
+    return excess >= 2
+        || (excess >= 1 && (!!general.equip.weapon || !!general.equip.armor))
+        || general.hand.length >= handLimit + 1
 }
 
 /** 出牌阶段「留桃 / 吃桃」的推演预算：比响应期窄一档，这只是候选生成里的一次取舍 */
@@ -1606,24 +1738,36 @@ function maybeRolloutNegate(
     const searchStarted = Date.now()
     const useBelief = experimentOn(faction, 'belief_respond')
     if (useBelief) noteExperiment('belief_respond')
-    const playValue = sampleMedian(
+    const playStats = sampleMedianStats(
         (seed) => rolloutNegate(state, playerId, payload, knownIds, seed,
             { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
-    const passValue = sampleMedian(
+    const passStats = sampleMedianStats(
         (seed) => rolloutNegate(state, playerId, { generalIndex: payload.generalIndex }, knownIds, seed,
             { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
+    const playValue = playStats.median
+    const passValue = passStats.median
     if (playValue === null || passValue === null) return current
     // 改判必须是「另一条线明显更优」，不能把两条线打平当成「该保留」的证据：
     // 采样局常常在推演深度内直接分出胜负，两边中位数同为 ±10000，差值 0。
     // 旧写法在打平时恒为 false，规则层的「打出」会被系统性改判成「保留」
     // （seed=7001 step=219：队友被拆，两条线都是 10000，无懈被压掉）。
-    const preferPlay = decideNegateByValue(current, playValue, passValue)
+    const blendOn = experimentOn(faction, 'respond_blend', false)
+    const floor = current ? RESPOND_ROLLOUT_MARGIN : PASS_OVERRIDE_MARGIN
+    let need = floor
+    if (blendOn) {
+        // 口径 2（采样标准误显著性门槛）：规则判「打出」时用 sig 门槛代替 12；
+        // 规则判「保留」时保留 PASS_OVERRIDE_MARGIN 这道保守下限，取两者较大。
+        const sig = respondSignificanceNeed(playStats.se, passStats.se)
+        need = current ? sig : Math.max(PASS_OVERRIDE_MARGIN, sig)
+        noteExperiment('respond_blend')
+    }
+    const preferPlay = decideNegateByThreshold(current, playValue, passValue, need)
     aiState.lastRespondSearch = {
         window: 'negate',
         reps: 2,
@@ -1635,6 +1779,7 @@ function maybeRolloutNegate(
         chosenKey: preferPlay ? 'negate:play' : 'negate:pass',
         swapped: preferPlay !== current,
         margin: Math.round(Math.abs(playValue - passValue)),
+        ...(blendOn ? { need } : {}),
         // baseValue/altValue 要跟着 baseKey/chosenKey 走，否则复盘会把两条线的值读反
         baseValue: current ? playValue : passValue,
         altValue: current ? passValue : playValue,
@@ -2151,11 +2296,14 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         // 论世（SP郭嘉）：黑红手牌数相等时，一张手牌当不可响应无懈
         const lunshiIndex = state.generals.findIndex((g) => controlsGeneral(state, playerId, g) && g.alive
             && knowsSkill(g, 'guojia_sp_lunshi') && canUseGuojiaSpLunshiAsNegate(state, g))
-        // 盟谟（SP鲁肃）：无懈窗口里弃至等量、视为无懈并交换手牌与装备区。
+        // 盟谟（SP鲁肃）：无懈窗口里弃至等量、视为无懈并交换手牌、装备区与判定区。
         // 它不白给——换来的牌可能更差，所以这里按牌价算净差，只选「换过来更值钱」的对象。
         // 不能接着上一条【盟谟】再报一次（原因见 mengmoChainBlocked）。
         const mengmoIndex = state.generals.findIndex((g) => controlsGeneral(state, playerId, g) && g.alive
-            && knowsSkill(g, 'lusu_sp_mengmo') && g.hand.length > 0 && !mengmoChainBlocked(state))
+            && knowsSkill(g, 'lusu_sp_mengmo') && !mengmoChainBlocked(state))
+        // 反侧（昌豨）：当前前半句排列下条件满足时，可用装备区/判定区一张牌当【无懈可击】
+        const fanceIndex = state.generals.findIndex((g) => controlsGeneral(state, playerId, g) && g.alive
+            && knowsSkill(g, 'changxi_fance') && canUseFanceAsNegate(state, g))
         const mengmoPick = mengmoIndex >= 0 ? bestMengmoPartner(state, mengmoIndex) : undefined
         const target = state.generals[nw.trickTargetIndex]
         const trickUser = state.generals[nw.trickUserIndex]
@@ -2263,8 +2411,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
             }
             if (frontIndex < 0) return false
             const front = state.generals[frontIndex]
-            const excess = Math.max(0, front.hand.length - getHandLimit(front, state.generals))
-            return excess >= 2 || (excess >= 1 && (!!front.equip.weapon || !!front.equip.armor)) || front.hand.length >= 5
+            return overindulgenceReserveWorthy(front, getHandLimit(front, state.generals))
         })()
         // 目标自己手里是【无懈+桃】时，用他自己的无懈挡拆/顺会把他的手牌压到只剩【桃】；
         // 敌方若反无懈（明牌无懈 p=1），拆/顺必然命中桃。放行时敌方随机选 n 张中的 1 张，
@@ -2405,12 +2552,38 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
                 }
             }
         }
-        // 盟谟（SP鲁肃）：不花无懈牌，代价是把手牌与装备区跟人换一遍。要求换过来的牌更值钱。
-        if (mengmoIndex >= 0 && mengmoPick && mengmoPick.gain >= 20 && negateValue >= negateThreshold) {
+        // 反侧（昌豨）：用场上一张牌当【无懈可击】（优先判定区的延时锦囊，其次低价值装备）
+        if (fanceIndex >= 0 && negateValue >= negateThreshold) {
+            const fg = state.generals[fanceIndex]
+            const fieldCard = fg.judgeZone[0]
+                ?? Object.values(fg.equip ?? {}).find(c => !!c) as typeof fg.hand[number] | undefined
+            if (fieldCard) {
+                const fanceResult = handleNegateRespond(state, playerId, {
+                    generalIndex: fanceIndex,
+                    skillId: 'changxi_fance',
+                    cardId: fieldCard.id,
+                } as any)
+                if (!fanceResult || !('error' in fanceResult)) {
+                    endDecision(dc, 'negate', 'negate:play', [], {
+                        negateValue, threshold: negateThreshold, trick: name,
+                    })
+                    writeNegateTrace('play')
+                    return true
+                }
+            }
+        }
+        // 盟谟（SP鲁肃）：不花无懈牌，代价是弃至目标等量并把手牌、装备区与判定区跟其换一遍。
+        // 只换敌方（队友间换牌不增团队收益），按牌值挑选要弃的低价值手牌。
+        if (mengmoIndex >= 0 && mengmoPick && negateValue >= negateThreshold) {
+            const mengmoGeneral = state.generals[mengmoIndex]
+            const mengmoTarget = state.generals[mengmoPick.index]
+            const mengmoCardIds = pickMengmoDiscardIds(
+                mengmoGeneral, mengmoGeneral.hand.length - mengmoTarget.hand.length)
             const mengmoResult = handleNegateRespond(state, playerId, {
                 generalIndex: mengmoIndex,
                 skillId: 'lusu_sp_mengmo',
                 targetIndex: mengmoPick.index,
+                cardIds: mengmoCardIds,
             })
             if (!mengmoResult || !('error' in mengmoResult)) {
                 endDecision(dc, 'negate', 'negate:play', [], {

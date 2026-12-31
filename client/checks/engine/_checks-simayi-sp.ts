@@ -5,10 +5,11 @@
  *
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-simayi-sp.ts
  */
-import { BasicCardName, CardCategory, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, finishChecks } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
-import { dispatchCardUse, handleRespond } from '../../src/engine/game-actions'
+import { dispatchCardUse, handleRespond, negateWindowTimeout } from '../../src/engine/game-actions'
+import { recoverHp } from '../../src/engine/game-actions/base'
 import {
     FUXIAO, XUMOU, XUYING, maybeFuxiaoTurnEnd, maybeXumouJudge, maybeXuyingFlipUp,
 } from '../../src/engine/game-actions/simayi-sp-skills'
@@ -49,7 +50,7 @@ console.log('[SP司马懿]')
 }
 
 {
-    // ── 蓄谋：全部置入弃牌堆 ──
+    // ── 蓄谋：逐张处理（弃置堆顶 → 继续询问下一张 → 全部弃置） ──
     const s = build(['simayi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3902)
     s.pendingResponseQueue = []
     s.deck = Array.from({ length: 10 }, (_, i) => card(`dk-a-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
@@ -61,7 +62,14 @@ console.log('[SP司马懿]')
         card('xm-b', BasicCardName.DODGE, CardSuit.HEART, 4),
     ]
     maybeXumouJudge(s, smy)
-    handleRespond(s, smy.playerId, { action: 'dump' } as any)
+    handleRespond(s, smy.playerId, { action: 'discard' } as any)
+    const nextAsk = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === XUMOU
+        && (p.context as any)?.simayi_sp_xumou_cardId === 'xm-a')
+    check('蓄谋：逐张处理——弃置堆顶后继续询问下一张（xm-a 仍在蓄谋区）',
+        (smy.xumouCards ?? []).map(c => c.id).join(',') === 'xm-a'
+        && s.discard.some(c => c.id === 'xm-b') && !!nextAsk,
+        { xumou: (smy.xumouCards ?? []).map(c => c.id), discard: s.discard.map(c => c.id), next: !!nextAsk })
+    handleRespond(s, smy.playerId, { action: 'discard' } as any)
     check('蓄谋：弃牌分支把全部蓄谋牌置入弃牌堆',
         (smy.xumouCards ?? []).length === 0
         && s.discard.some(c => c.id === 'xm-a') && s.discard.some(c => c.id === 'xm-b'),
@@ -87,9 +95,112 @@ console.log('[SP司马懿]')
     if (healAsk) handleRespond(s, smy.playerId, { action: 'decline' } as any)
     check('蓄谋：使用蓄谋牌回血（蓄逆询问照常回复）', smy.hp === 3, smy.hp)
     check('蓄谋：用过的牌名被记下', (smy.xumouUsedNames ?? []).includes(BasicCardName.PEACH), smy.xumouUsedNames)
-    check('蓄谋：剩余蓄谋牌一并置入弃牌堆',
+    // 剩下那张【闪】不可主动使用：逐张询问后只有弃置一个选项，弃置后全部清空
+    handleRespond(s, smy.playerId, { action: 'discard' } as any)
+    check('蓄谋：剩余蓄谋牌逐张弃置后全部清空',
         (smy.xumouCards ?? []).length === 0 && s.discard.some(c => c.id === 'xm-old'),
         { xumou: smy.xumouCards, discard: s.discard.map(c => c.id) })
+}
+
+{
+    // ── 蓄谋：非基本牌（【无中生有】锦囊）可以在判定阶段使用 ──
+    const s = build(['simayi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3908)
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 10 }, (_, i) => card(`dk-c-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
+    const smy = s.generals[3]
+    s.turnPhase = TurnPhase.JUDGE
+    s.activeGeneralIndex = 3
+    const handBefore = smy.hand.length
+    smy.xumouCards = [
+        card('xm-zw', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK, { trickType: TrickType.INSTANT }),
+    ]
+    maybeXumouJudge(s, smy)
+    const ask = s.pendingResponseQueue[0]
+    check('蓄谋：锦囊蓄谋牌给出「使用/弃置」两个选项',
+        ((ask?.context as any)?.options ?? []).some((o: any) => o.action === 'use'),
+        (ask?.context as any)?.options)
+    handleRespond(s, smy.playerId, { action: 'use' } as any)
+    if (s.negateWindow) negateWindowTimeout(s)
+    check('蓄谋：使用【无中生有】摸两张（手牌 +2、牌进弃牌堆、蓄谋区清空）',
+        smy.hand.length === handBefore + 2 && (smy.xumouCards ?? []).length === 0
+        && s.discard.some(c => c.id === 'xm-zw'),
+        { hand: smy.hand.length, xumou: smy.xumouCards, discard: s.discard.map(c => c.id) })
+    check('蓄谋：锦囊牌名也记入同名限制', (smy.xumouUsedNames ?? []).includes(TrickCardName.DRAW_TWO), smy.xumouUsedNames)
+}
+
+{
+    // ── 蓄谋：装备牌可以当蓄谋牌直接使用 ──
+    const s = build(['simayi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3909)
+    s.pendingResponseQueue = []
+    const smy = s.generals[3]
+    s.turnPhase = TurnPhase.JUDGE
+    s.activeGeneralIndex = 3
+    smy.xumouCards = [
+        card('xm-eq', 'zhuge_crossbow', CardSuit.CLUB, 1, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 }),
+    ]
+    maybeXumouJudge(s, smy)
+    handleRespond(s, smy.playerId, { action: 'use' } as any)
+    check('蓄谋：装备蓄谋牌可直接装备到装备区',
+        smy.equip?.weapon?.id === 'xm-eq' && (smy.xumouCards ?? []).length === 0,
+        { weapon: smy.equip?.weapon?.id, xumou: smy.xumouCards })
+}
+
+{
+    // ── 蓄谋：同名蓄谋牌同一判定阶段只能用一次 ──
+    const s = build(['simayi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3910)
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 10 }, (_, i) => card(`dk-d-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
+    const smy = s.generals[3]
+    s.turnPhase = TurnPhase.JUDGE
+    s.activeGeneralIndex = 3
+    smy.hp = 1
+    smy.xumouCards = [
+        card('xm-p1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('xm-p2', BasicCardName.PEACH, CardSuit.HEART, 4),
+    ]
+    maybeXumouJudge(s, smy)
+    handleRespond(s, smy.playerId, { action: 'use' } as any)
+    const healAsk = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === 'simayi_sp_xuying_heal')
+    if (healAsk) handleRespond(s, smy.playerId, { action: 'decline' } as any)
+    const second = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === XUMOU
+        && (p.context as any)?.simayi_sp_xumou_cardId === 'xm-p1')
+    check('蓄谋：同名蓄谋牌用过一次后第二张只剩弃置选项',
+        !!second && ((second.context as any)?.options ?? []).length === 1
+        && ((second.context as any)?.options?.[0]?.action === 'discard'),
+        (second?.context as any)?.options)
+    handleRespond(s, smy.playerId, { action: 'discard' } as any)
+    check('蓄谋：同名第二张置入弃牌堆', (smy.xumouCards ?? []).length === 0 && s.discard.some(c => c.id === 'xm-p1'),
+        { xumou: smy.xumouCards, discard: s.discard.map(c => c.id) })
+}
+
+{
+    // ── 蓄逆①：回复体力改为摸蓄谋牌堆顶的两张（而非从牌堆顶蓄谋） ──
+    const s = build(['simayi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3911)
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 10 }, (_, i) => card(`dk-e-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
+    const smy = s.generals[3]
+    smy.hp = 2
+    smy.xumouCards = [
+        card('xm-low', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+        card('xm-mid', BasicCardName.DODGE, CardSuit.HEART, 6),
+        card('xm-top', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+    ]
+    const handBefore = smy.hand.length
+    // 直接触发回复：蓄逆询问「改为摸蓄谋牌堆顶两张」
+    recoverHp(s, smy, 1)
+    const ask = s.pendingResponseQueue[0]
+    check('蓄逆①：回复体力时弹出「改为摸蓄谋牌堆顶两张」询问',
+        (ask?.context as any)?.skillId === 'simayi_sp_xuying_heal',
+        (ask?.context as any)?.skillId)
+    handleRespond(s, smy.playerId, { action: 'xumou' } as any)
+    check('蓄逆①：改为摸蓄谋牌堆顶两张（堆顶 xm-top/xm-mid 进手牌，体能未回复）',
+        smy.hp === 2 && smy.hand.length === handBefore + 2
+        && smy.hand.some(c => c.id === 'xm-top') && smy.hand.some(c => c.id === 'xm-mid')
+        && (smy.xumouCards ?? []).map(c => c.id).join(',') === 'xm-low',
+        { hp: smy.hp, hand: smy.hand.map(c => c.id), xumou: (smy.xumouCards ?? []).map(c => c.id) })
+    check('蓄逆①：牌堆未被挪用（蓄谋区没被额外塞牌）',
+        s.deck.length === 10 && (smy.xumouCards ?? []).length === 1,
+        { deck: s.deck.length, xumou: (smy.xumouCards ?? []).length })
 }
 
 {

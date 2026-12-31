@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0905a4ee1bbea3d36ec3dd6a7ebde642134be8fad5bfc135dfedd06a04a0f901",
+  "sourceHash": "19b3411b512f772753c8f4cdb453952c343b9e5e247f92ac6a603448686e0f7f",
   "group": {
     "id": "xunchen_zu",
     "name": "族荀谌",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "38a85de7740bca27523e8b745b00928646abaa6361768de6c5b128dc9852bc1e",
+      "sourceHash": "2374cd4a11a21012e14820aae0f58191d79781becb215a6c199ecaf767152535",
       "general": {
         "id": "xunchen_zu",
         "name": "族荀谌",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 0,
+            "checkRefs": 1,
             "registered": false,
             "implFiles": [
               {
@@ -63,7 +63,12 @@
                 "count": 1
               }
             ],
-            "checkFiles": []
+            "checkFiles": [
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
           }
         },
         {
@@ -111,7 +116,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -132,7 +137,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "checks/engine/_legal-check.ts",
@@ -145,7 +150,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 5,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -172,6 +177,10 @@
           },
           {
             "file": "checks/engine/_checks-skills-3.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-xun-zu-audit.ts",
             "count": 2
           }
         ]
@@ -250,18 +259,16 @@
           "internalized": true
         }
       ],
-      "reviewScore": 17,
+      "reviewScore": 14,
       "reviewReasons": [
         "变体（族）",
-        "无检查引用：三恇",
         "无检查引用：卑势"
       ],
       "reviewQuestions": [
         "定位：按「控制 / 减少手牌」归类是否符合你的操作口径？",
-        "技能「三恇」没有检查引用：确认是否补一条最小断言或探针场景。",
         "技能「卑势」没有检查引用：确认是否补一条最小断言或探针场景。",
         "变体：未找到同名基武将；确认把「荀谌」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -299,7 +306,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 0,
+            "checkRefs": 1,
             "registered": false,
             "implFiles": [
               {
@@ -313,7 +320,12 @@
                 "count": 1
               }
             ],
-            "checkFiles": []
+            "checkFiles": [
+              {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 1
+              }
+            ]
           }
         }
       ]
@@ -385,7 +397,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -406,7 +418,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "checks/engine/_legal-check.ts",
@@ -517,63 +529,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【武将攻略】如欲取之，必先予之——族荀谌攻略（站点：TapTap）",
-      "source": "https://www.taptap.cn/moment/453840354613920110",
-      "rules": [
-        "使用时机·三恇：每轮首次使用一种类别的牌后锁定触发，令一名其他角色交给你至少X张牌并获得你使用的牌（X为满足条件数：场上有牌、已受伤、体力值小于手牌数）；牌序很关键，本轮第一张装备牌会先被三恇拿走，想穿装备至少备两张装备过渡。",
-        "给牌目标·三恇：优先选易空城、条件满足多的角色；回合外桃、闪、无懈、借刀出杀也能触发三恇；目标手牌装备区都无牌、用延时锦囊、先触发蹈节收回牌时，对方拿不到你使用的牌。",
-        "卖血安全线·蹈节：每回合第一次使用非伤害普通锦囊牌结算后，失去1点体力或失去一个锁定技，令同族角色获得此牌；三恇与蹈节同时触发时，先蹈节可收回锦囊再三恇，一般掉血保留技能，注意别卖血过度。"
-      ],
-      "covers": [
-        "给牌目标·三恇",
-        "使用时机·三恇",
-        "卖血安全线·蹈节"
-      ]
-    },
-    {
-      "title": "三国杀之族荀谌：三恇牌序与同时机结算技巧（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/943813595854012421",
-      "rules": [
-        "先用兵粮寸断、乐不思蜀等延时锦囊可满足“场上有牌”条件多要一张牌；先打出伤害让目标受伤或手牌大于体力，更容易满足三恇的后两项条件；回合外三恇也能发动。"
-      ],
-      "covers": [
-        "使用时机·三恇"
-      ]
-    },
-    {
-      "title": "三国杀族荀谌武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/523",
-      "rules": [
-        "前期以辅助为主，残局更稳定地夺取牌差；卑势回血选首次被三恇的对象时，优先选容易打空手牌的武将。"
-      ],
-      "covers": [
-        "给牌目标·三恇"
-      ]
-    }
-  ],
-  "guideRules": [
-    "使用时机·三恇：每轮首次使用一种类别的牌后锁定触发，令一名其他角色交给你至少X张牌并获得你使用的牌（X为满足条件数：场上有牌、已受伤、体力值小于手牌数）；牌序很关键，本轮第一张装备牌会先被三恇拿走，想穿装备至少备两张装备过渡。",
-    "给牌目标·三恇：优先选易空城、条件满足多的角色；回合外桃、闪、无懈、借刀出杀也能触发三恇；目标手牌装备区都无牌、用延时锦囊、先触发蹈节收回牌时，对方拿不到你使用的牌。",
-    "卖血安全线·蹈节：每回合第一次使用非伤害普通锦囊牌结算后，失去1点体力或失去一个锁定技，令同族角色获得此牌；三恇与蹈节同时触发时，先蹈节可收回锦囊再三恇，一般掉血保留技能，注意别卖血过度。",
-    "先用兵粮寸断、乐不思蜀等延时锦囊可满足“场上有牌”条件多要一张牌；先打出伤害让目标受伤或手牌大于体力，更容易满足三恇的后两项条件；回合外三恇也能发动。",
-    "前期以辅助为主，残局更稳定地夺取牌差；卑势回血选首次被三恇的对象时，优先选容易打空手牌的武将。"
-  ],
-  "guideSources": [
-    {
-      "title": "【武将攻略】如欲取之，必先予之——族荀谌攻略（站点：TapTap）",
-      "source": "https://www.taptap.cn/moment/453840354613920110"
-    },
-    {
-      "title": "三国杀之族荀谌：三恇牌序与同时机结算技巧（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/943813595854012421"
-    },
-    {
-      "title": "三国杀族荀谌武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/523"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -598,52 +553,15 @@
       ]
     }
   ],
-  "reviewScore": 17,
+  "reviewScore": 14,
   "reviewReasons": [
     "变体（族）",
-    "无检查引用：三恇",
     "无检查引用：卑势"
   ],
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【武将攻略】如欲取之，必先予之——族荀谌攻略（站点：TapTap）",
-        "source": "https://www.taptap.cn/moment/453840354613920110",
-        "rules": [
-          "使用时机·三恇：每轮首次使用一种类别的牌后锁定触发，令一名其他角色交给你至少X张牌并获得你使用的牌（X为满足条件数：场上有牌、已受伤、体力值小于手牌数）；牌序很关键，本轮第一张装备牌会先被三恇拿走，想穿装备至少备两张装备过渡。",
-          "给牌目标·三恇：优先选易空城、条件满足多的角色；回合外桃、闪、无懈、借刀出杀也能触发三恇；目标手牌装备区都无牌、用延时锦囊、先触发蹈节收回牌时，对方拿不到你使用的牌。",
-          "卖血安全线·蹈节：每回合第一次使用非伤害普通锦囊牌结算后，失去1点体力或失去一个锁定技，令同族角色获得此牌；三恇与蹈节同时触发时，先蹈节可收回锦囊再三恇，一般掉血保留技能，注意别卖血过度。"
-        ],
-        "covers": [
-          "给牌目标·三恇",
-          "使用时机·三恇",
-          "卖血安全线·蹈节"
-        ]
-      },
-      {
-        "title": "三国杀之族荀谌：三恇牌序与同时机结算技巧（站点：哔哩哔哩）",
-        "source": "https://www.bilibili.com/opus/943813595854012421",
-        "rules": [
-          "先用兵粮寸断、乐不思蜀等延时锦囊可满足“场上有牌”条件多要一张牌；先打出伤害让目标受伤或手牌大于体力，更容易满足三恇的后两项条件；回合外三恇也能发动。"
-        ],
-        "covers": [
-          "使用时机·三恇"
-        ]
-      },
-      {
-        "title": "三国杀族荀谌武将技能介绍（站点：三国杀OL官网）",
-        "source": "https://www.sanguosha.com/hero/523",
-        "rules": [
-          "前期以辅助为主，残局更稳定地夺取牌差；卑势回血选首次被三恇的对象时，优先选容易打空手牌的武将。"
-        ],
-        "covers": [
-          "给牌目标·三恇"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

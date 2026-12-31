@@ -3,7 +3,8 @@ schema: 3
 id: liaohua
 name: 廖化
 status: auto-draft
-sourceHash: 540a348419eef65e664787dfd2739d76481ae2d3ac8c30ba1e110ff9b83cc84b
+sourceHash: bcdbedba50095472e850d6eb810d491df8eb8b749f505e6af51eb9f1b8612f17
+guideCovers: ["定位与运行逻辑","卖血安全线·当先","转化优先级·伏枥"]
 ---
 
 # 廖化（liaohua）
@@ -14,27 +15,15 @@ sourceHash: 540a348419eef65e664787dfd2739d76481ae2d3ac8c30ba1e110ff9b83cc84b
 - 定位：辅助 / 特殊辅助
 - 合并形态数：1
 - 审校优先级：6
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`540a348419ee`
+- 本文件源哈希：`bcdbedba5009`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 廖化（liaohua） | 4 / male / shu | `brawl` | 辅助 / 特殊辅助 | 当先、伏枥 | auto-draft |
-
-### 廖化（liaohua）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：当先（`liaohua_dangxian`）、伏枥（`liaohua_fuxi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/liaohua.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 540a348419eef65e664787dfd2739d76481ae2d3ac8c30ba1e110ff9b83cc84b
 
 - 廖化（liaohua） · `liaohua_dangxian`（锁定技（locked）；回合开始时（on_turn_start））
   - 权威描述：锁定技，回合开始时，你选择并执行除结束阶段和准备阶段外两个不同的阶段，若你选择的阶段相邻，你失去1点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/liaohua-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-phase.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/liaohua-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-25.ts`×2、`checks/engine/_checks-brawl-phase.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 伏枥（liaohua_fuxi）
@@ -54,31 +43,22 @@ sourceHash: 540a348419eef65e664787dfd2739d76481ae2d3ac8c30ba1e110ff9b83cc84b
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [蜀汉先锋廖化武将攻略（站点：三国杀官方社区）](https://club.sanguosha.com/young/forum.php?filter=heat&mod=viewthread&orderby=heats&tid=171311)
 
-### 定位与运行逻辑
-
-- 4血蜀将，靠回合开始时自选两个阶段拿节奏，再用伏枥交换杀/闪并触发决斗；核心循环是先保手里的杀闪作为伏枥素材，再按阶段选择组织输出。（来源：[1]）
-
 ### 当先
 
 - 回合开始时选择除准备、结束外两个不同阶段执行；优先选不相邻的两个阶段，避免白白失去1点体力；需要过牌和出牌收益时优先摸牌阶段与出牌阶段。（来源：[1]）
-
-### 当先卖血安全线
-
-- 血量健康时相邻阶段失1血可接受；低血线、对面有集火时不要硬选相邻阶段卖血，优先用不相邻组合保血。（来源：[1]）
+- 当先卖血安全线：血量健康时相邻阶段失1血可接受；低血线、对面有集火时不要硬选相邻阶段卖血，优先用不相邻组合保血。（来源：[1]）
 
 ### 伏枥
 
+- **定位与运行逻辑**：4血蜀将，靠回合开始时自选两个阶段拿节奏，再用伏枥交换杀/闪并触发决斗；核心循环是先保手里的杀闪作为伏枥素材，再按阶段选择组织输出。（来源：[1]）
 - 准备/结束阶段与一名其他角色交换手中的闪/杀，优先找手牌多、手里握有杀闪的角色；交换后手牌少的一方可视为对牌多的一方使用决斗，注意自己换完后手少会被决斗。（来源：[1]）
-
-### 伏枥素材优先级
-
-- 只拿杀、闪去交换；桃、无懈、装备等关键牌保留，不要为了换牌把防御裸掉。（来源：[1]）
+- 伏枥素材优先级：只拿杀、闪去交换；桃、无懈、装备等关键牌保留，不要为了换牌把防御裸掉。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

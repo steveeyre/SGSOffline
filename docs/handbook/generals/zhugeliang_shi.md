@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang_shi
 name: 势诸葛亮
 status: auto-draft
-sourceHash: 950aa6a2399452c73e90d7e8337d33754687bfb1cdef7ab4be62a98c7fa7b3e4
+sourceHash: 3712e2b8d30701dfc372a34aa7221841204ff7e540fb665a114fec5f1cad5c37
 ---
 
 # 势诸葛亮（zhugeliang_shi）
@@ -16,22 +16,14 @@ sourceHash: 950aa6a2399452c73e90d7e8337d33754687bfb1cdef7ab4be62a98c7fa7b3e4
 - 审校优先级：12（变体（势）；无检查引用：空城）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`950aa6a23994`
+- 本文件源哈希：`3712e2b8d307`
 - 同族其他技能组（技能组不同，不合并）：[诸葛亮 / 界诸葛亮（zhugeliang）](../generals/zhugeliang&zhugeliang_jie.md)、[SP诸葛亮（zhugeliang_sp）](../generals/zhugeliang_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 势诸葛亮（zhugeliang_shi） | 3 / male / shu | `brawl` | 控制 / 特殊控制 | 空城、远虑 | auto-draft |
-
-### 势诸葛亮（zhugeliang_shi）
-
-- 定位：控制 / 特殊控制
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：势（基武将：诸葛亮（zhugeliang））
 - 技能：空城（`zhugeliang_shi_kongcheng`）、远虑（`zhugeliang_shi_yuanlv`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -52,7 +44,7 @@ sourceHash: 950aa6a2399452c73e90d7e8337d33754687bfb1cdef7ab4be62a98c7fa7b3e4
 
 - 势诸葛亮（zhugeliang_shi） · `zhugeliang_shi_yuanlv`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：一名角色的回合结束时，若你本回合未受到伤害，你可以获得一张本回合内进入弃牌堆的牌（每轮每种牌名限一次）。
-  - 引用：实现 1 处（`src/engine/game-actions/wukuang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/wukuang-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/repo/_client-view-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

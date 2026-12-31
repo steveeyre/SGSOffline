@@ -3,7 +3,8 @@ schema: 3
 id: dongcheng
 name: 董承
 status: auto-draft
-sourceHash: fb99d7e3e018144f1c784f9ab45bed90b10198fc49df80062e009176bbdacddc
+sourceHash: 9e1c7349955c2e45fc705247282f114dd7c6cfe424e545aa40dbcf71f8a1cee4
+guideCovers: ["转化优先级·承诏"]
 ---
 
 # 董承（dongcheng）
@@ -14,27 +15,15 @@ sourceHash: fb99d7e3e018144f1c784f9ab45bed90b10198fc49df80062e009176bbdacddc
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`fb99d7e3e018`
+- 本文件源哈希：`9e1c7349955c`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 董承（dongcheng） | 4 / male / qun | `brawl` | 菜刀 / 多刀 | 承诏 | auto-draft |
-
-### 董承（dongcheng）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：承诏（`dongcheng_chengzhao`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/dongcheng.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: fb99d7e3e018144f1c784f9ab45bed90b10198fc49df80062e009176bbdacddc
 
 - 董承（dongcheng） · `dongcheng_chengzhao`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：一名角色的结束阶段，若你本回合获得过至少两张手牌，则你可以与一名其他角色拼点：若你赢，则视为你对其使用一张无视防具的普通【杀】。
-  - 引用：实现 8 处（`src/engine/turn-finish.ts`×4、`src/engine/game-actions/skill-asks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2）；登记：否
+  - 引用：实现 8 处（`src/engine/turn-finish.ts`×4、`src/engine/game-actions/skill-asks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-2.ts`×3、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -57,22 +46,16 @@ sourceHash: fb99d7e3e018144f1c784f9ab45bed90b10198fc49df80062e009176bbdacddc
 ### 承诏
 
 - 承诏在任何角色的结束阶段都可发动，前提是你于此回合获得过至少两张手牌（可一次性或分次，配合包养、五谷、奇制等）。（来源：[1]）
+- 承诏是额外一刀，别和实体杀抢次数：先正常出杀或酒杀，回合结束再用承诏补刀；拼赢的虚拟杀无视防具，可绕过藤甲、仁王盾。（来源：[1]）
 - 承诏在结束阶段拼点，赢则视为对其使用无视防具的【杀】；突破距离与防具，可打后排核心，适合补刀。（来源：[2]）
-
-### 赢拼后是虚拟【杀】
-
-- 不消耗手牌里的【杀】、无视距离和防具，拼点本身还会拆掉对手一张手牌；优先对残血、无闪、依赖防具的敌人拼。（来源：[1]）
 
 ### 其他要点
 
+- 赢拼后是虚拟【杀】：不消耗手牌里的【杀】、无视距离和防具，拼点本身还会拆掉对手一张手牌；优先对残血、无闪、依赖防具的敌人拼。（来源：[1]）
 - 拼点牌优先用废牌或大点数牌，不要拿闪、桃、无懈等关键防御去拼；自己手牌少时不要强行拼，避免输拼后还要吃对方一刀。（来源：[1]）
 - 回合外触发时优先打敌方核心或残血；对无手牌角色不能拼点，先留意场上谁有手牌。（来源：[1]）
 - 队友给牌、五谷或卖血给牌凑够本回合获得2张手牌，便能多打一刀；自己摸牌白，没包养时手牌要省着用。（来源：[2]）
 - 拼点耗一张手牌换一刀并拆对手一张牌，赢拼收益才大；用大点废牌拼，留好基本防御。（来源：[2]）
-
-### 承诏是额外一刀，别和实体杀抢次数
-
-- 先正常出杀或酒杀，回合结束再用承诏补刀；拼赢的虚拟杀无视防具，可绕过藤甲、仁王盾。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

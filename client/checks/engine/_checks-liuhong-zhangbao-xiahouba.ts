@@ -5,6 +5,7 @@ import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
 import { pendingCtx } from '../../src/engine/pending-context'
+import { getGeneralById } from '../../src/engine/generals'
 import { beginActionPhase } from '../../src/engine/turn-action-phase'
 import { zhangbaoLocksCard } from '../../src/engine/game-actions/legal-gates'
 import {
@@ -54,7 +55,10 @@ console.log('[刘宏·鬻爵/执笏/图兴]')
     check('鬻爵：目标交牌成功', !(r3 && 'error' in r3), JSON.stringify(r3))
     check('鬻爵：装备栏被废除且装备进入弃牌堆', me.abolishedSlots.includes(EquipSlot.WEAPON)
         && s.discard.some((c: any) => c.id === 'lh-wpn'), JSON.stringify(me.abolishedSlots))
-    check('图兴：废除装备栏后加1上限并回复1体力', me.maxHp === 4 && me.hp === 4, `hp=${me.hp}/${me.maxHp}`)
+    check('图兴：废除装备栏后加1上限并回复1体力',
+        me.maxHp === 4 && me.hp === 4
+        && !!getGeneralById('liuhong')?.skills.some(s => s.id === 'liuhong_tuxing'),
+        `hp=${me.hp}/${me.maxHp}`)
     check('鬻爵：刘宏获得交出的手牌', me.hand.some((c: any) => c.id === 'lh-give'), me.hand.map((c: any) => c.id).join(','))
     check('鬻爵：目标获得【执笏】并记录授予者', foe.acquiredSkills.includes('liuhong_zhihu') && foe.liuhongZhihuGrantedBy === 3,
         JSON.stringify(foe.acquiredSkills))

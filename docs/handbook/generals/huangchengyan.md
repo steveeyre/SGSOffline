@@ -3,7 +3,8 @@ schema: 3
 id: huangchengyan
 name: 黄承彦
 status: auto-draft
-sourceHash: e744367e4a59bdf12485aa59cde0f597bed36865609f0ee84e94c94bc377bd25
+sourceHash: 34d0ded4db40ef6adcb4c823d05fe5c938d74754b1436eb3d8a3f3207d5a0a63
+guideCovers: ["定位与运行逻辑","使用时机·解阵","发动时机·解阵","使用时机·择才","卖血安全线·隐世"]
 ---
 
 # 黄承彦（huangchengyan）
@@ -14,27 +15,15 @@ sourceHash: e744367e4a59bdf12485aa59cde0f597bed36865609f0ee84e94c94bc377bd25
 - 定位：控制 / 特殊控制
 - 合并形态数：1
 - 审校优先级：14（长文本技能：解阵）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`e744367e4a59`
+- 本文件源哈希：`34d0ded4db40`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 黄承彦（huangchengyan） | 3 / male / shu | `brawl` | 控制 / 特殊控制 | 解阵、择才、隐世 | auto-draft |
-
-### 黄承彦（huangchengyan）
-
-- 定位：控制 / 特殊控制
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：解阵（`huangchengyan_jiezhen`）、择才（`huangchengyan_zecai`）、隐世（`huangchengyan_yinshi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huangchengyan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: e744367e4a59bdf12485aa59cde0f597bed36865609f0ee84e94c94bc377bd25
 
 - 黄承彦（huangchengyan） · `huangchengyan_jiezhen`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色将其所有技能替换为“八阵”（锁定技、限定技、主公技除外），你的下个回合开始时或当其发动【八卦阵】进行判定后，其失去“八阵”并获得原技能，然后你获得其区域里的一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-70.ts`×3、`checks/engine/_checks-brawl-state.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 择才（huangchengyan_zecai）
@@ -61,7 +50,7 @@ sourceHash: e744367e4a59bdf12485aa59cde0f597bed36865609f0ee84e94c94bc377bd25
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -69,12 +58,9 @@ sourceHash: e744367e4a59bdf12485aa59cde0f597bed36865609f0ee84e94c94bc377bd25
 - [2] [0715十周年新武将制图速递：黄承彦（站点：哔哩哔哩专栏）](https://www.bilibili.com/read/cv17598567/?opus_fallback=1)
 - [3] [4399三国杀十周年 莲影慕夏 新将黄承彦上线（站点：4399手机游戏网）](https://a.4399.cn/gg/33437745_235797.html)
 
-### 定位
-
-- 特殊控制将，解阵封印敌方技能，择才给队友集智爆发，隐世提供减伤；核心循环是出牌阶段解阵压核心，回合外靠隐世减伤，择才留给爆发队友。（来源：[1]）
-
 ### 解阵
 
+- **定位**：特殊控制将，解阵封印敌方技能，择才给队友集智爆发，隐世提供减伤；核心循环是出牌阶段解阵压核心，回合外靠隐世减伤，择才留给爆发队友。（来源：[1]）
 - **使用时机**：出牌阶段限一次，令一名其他角色的非锁定/非限定/非主公技替换为“八阵”；目标优先选敌方技能核心或爆发将，需要保留技能的己方队友不解。（来源：[1]）
 - **发动时机**：替换持续到你的下个回合开始，或其【八卦阵】判定后；其失去八阵拿回原技能时，你获得其区域内一张牌；解阵后留意对方八卦判定触发回收。（来源：[1]）
 - 解阵进可以封印阴间将的技能，退可以让被解目标套八卦阵看天续命；开局先判断哪名敌方核心最需要被技能封印。（来源：[2]）

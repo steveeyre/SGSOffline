@@ -3,7 +3,8 @@ schema: 3
 id: ruanyu
 name: 阮瑀
 status: auto-draft
-sourceHash: a84b5e6f9c9fd4fd8cbb50471d1acf25b8e84cbb03cde9294810260aba5d3380
+sourceHash: 040f7bbda888d525f5f288ec9cb9b0e0e0f511e5c313dfa7a5acf63cc3f9c15b
+guideCovers: ["卖血安全线·兴作","发动时机·兴作","使用时机·妙弦","发动时机·妙弦"]
 ---
 
 # 阮瑀（ruanyu）
@@ -14,27 +15,15 @@ sourceHash: a84b5e6f9c9fd4fd8cbb50471d1acf25b8e84cbb03cde9294810260aba5d3380
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：6
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`a84b5e6f9c9f`
+- 本文件源哈希：`040f7bbda888`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 阮瑀（ruanyu） | 3 / male / wei | `brawl` | 辅助 / 条件补牌 | 兴作、妙弦 | auto-draft |
-
-### 阮瑀（ruanyu）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：兴作（`ruanyu_xingzuo`）、妙弦（`ruanyu_miaoxian`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/ruanyu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,12 +38,12 @@ sourceHash: a84b5e6f9c9fd4fd8cbb50471d1acf25b8e84cbb03cde9294810260aba5d3380
 
 - 阮瑀（ruanyu） · `ruanyu_miaoxian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：锁定技，①当你使用最后一张红色手牌时，你摸一张牌；②每回合限一次，你可以将你的最后一张黑色手牌当任意一种普通锦囊牌使用。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/ruanyu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 15 处（`checks/engine/_checks-ruanyu.ts`×10、`checks/engine/_checks-skills-31.ts`×4、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/ruanyu-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-branches.ts`×1、`src/engine/local-ai.ts`×1）；检查 18 处（`checks/engine/_checks-ruanyu.ts`×10、`checks/engine/_checks-skills-31.ts`×4、`checks/engine/_checks-ai-strategy-i.ts`×3 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -64,14 +53,7 @@ sourceHash: a84b5e6f9c9fd4fd8cbb50471d1acf25b8e84cbb03cde9294810260aba5d3380
 ### 兴作
 
 - 出牌阶段开始时观看牌堆底三张牌，用若干张手牌替换等量牌；结束阶段可令一名有手牌的角色用所有手牌替换牌堆底三张牌，若其替换前手牌数大于3，你失去1点体力。（来源：[1]）
-
-### 发动时机
-
-- 兴作前半段在出牌阶段开始，后半段在自己结束阶段；先换好牌堆底，结束阶段再决定要不要让队友或敌人换底。（来源：[1]）
-
-### 卖血安全线
-
-- 结束阶段换自己的手牌时手牌数大于3也要崩血；3血脆皮，手牌超过3张时别强行发动后半段换底，敌人手牌多也不替其承担崩血。（来源：[1]）
+- **发动时机**：兴作前半段在出牌阶段开始，后半段在自己结束阶段；先换好牌堆底，结束阶段再决定要不要让队友或敌人换底。（来源：[1]）
 
 ### 妙弦
 
@@ -82,6 +64,7 @@ sourceHash: a84b5e6f9c9fd4fd8cbb50471d1acf25b8e84cbb03cde9294810260aba5d3380
 
 ### 其他要点
 
+- **卖血安全线**：结束阶段换自己的手牌时手牌数大于3也要崩血；3血脆皮，手牌超过3张时别强行发动后半段换底，敌人手牌多也不替其承担崩血。（来源：[1]）
 - 黑牌每回合只能转化一次，关键锦囊留给最需要的目标。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）

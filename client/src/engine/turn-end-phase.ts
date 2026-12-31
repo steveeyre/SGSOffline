@@ -33,7 +33,10 @@ import { clearEquipSlot, getCentralCards, isWithinDistanceOne, pushReplacedEquip
 import { maybeJinmingZhaobingXiangxuEndPhase } from './game-actions/laiyinger-skills'
 import { maybeJiangweiSpEndPhase } from './game-actions/jiangwei-sp-skills'
 import { takeCardFromArea } from './game-actions/skill-primitives'
-import { maybeQiaoshiEndPhase, triggerCaoyingFujian } from './game-actions/caoying-skills'
+import { maybeQiaoshiEndPhase } from './game-actions/caoying-skills'
+import {
+    maybeFuqianJueyongEndPhase, maybeLiulingXiaoyeEndPhase, maybeYangzhiHuaishuangEndPhase,
+} from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
 import { maybeWangbiYingying } from './game-actions/wangbi-skills'
 import { maybeXujingBoming, sweepXujingEjianLoss } from './game-actions/zhanghe-xing-skills'
 import { maybeShenpeiBeizhan } from './game-actions/shenpei-skills'
@@ -148,6 +151,12 @@ import { maybeCoopEndPhase } from './game-actions/coop-new-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
+    // 啸野（刘伶）：一名角色的结束阶段开始时，若刘伶本回合使用过【酒】
+    maybeLiulingXiaoyeEndPhase(state, general)
+    // 绝勇②（傅佥）：按置入顺序依次结算“绝”
+    maybeFuqianJueyongEndPhase(state, general)
+    // 怀霜（杨芷）：获得一张【桃】，然后失去1点体力
+    maybeYangzhiHuaishuangEndPhase(state, general)
     // 指誓（吉平）：回合结束时按剩余【杀】次数摸牌或摸至手牌上限并获得一个“指”
     maybeJibenZhishiEnd(state, general)
     // 蜜饴（曹轶）：结束阶段执行另一项
@@ -297,9 +306,9 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
             const jyRank = (g: typeof general) => {
                 const ally = g.faction === general.faction
                 const vine = g.equip?.armor?.name === EquipmentCardName.VINE
-                if (ally && !vine) return g.chained ? 1 : 0
-                if (ally && vine) return 3
-                return g.chained ? 4 : 2
+                if (ally && !vine) return g.chained ? 3 : 0
+                if (ally && vine) return 4
+                return g.chained ? 5 : 2
             }
             return (jyRank(a) - jyRank(b)) || b.hand.length - a.hand.length
         })
@@ -681,8 +690,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     // 备战（审配）：结束阶段可失去1点体力，令一名角色将手牌补至其体力上限（至多5张）
     maybeShenpeiBeizhan(state, general)
 
-    // 伏间（曹婴）：锁定技，随机观看一名其他角色的 X 张手牌
-    triggerCaoyingFujian(state, general)
+    // 伏间（曹婴）已移至准备阶段。
 
     // 盟势（谋鲁肃）：限定技，结束阶段调平两名角色的体力
     if (hasSkillById(general, 'lusu_mou_mengshi')

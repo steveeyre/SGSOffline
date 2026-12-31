@@ -1,12 +1,14 @@
 /**
  * 技能实现：SP司马懿（蓄谋 / 伏枭 / 蓄逆）。
  *
- * 口径与差异（与 generals.ts 的文本一一对应）：
+ * 口径（与 generals.ts 的文本一一对应）：
  *
  * 蓄谋（规则）：蓄谋牌存放在 `general.xumouCards`（与 `judgeZone` 分列，口径上视为「判定区内的蓄谋牌」）。
- *   判定阶段开始时按「后置入先」处理：本实现只弹一次询问——「使用最后置入的那张（仅【杀】/【桃】/【酒】）
- *   或把全部蓄谋牌置入弃牌堆」；同一判定阶段内不能再用同名蓄谋牌的规则用 `xumouUsedNames` 记录。
- *   【差异】不能逐张处理、也不能使用非基本牌的蓄谋牌（锦囊的目标筛选与无懈窗口没有通用入口）；
+ *   判定阶段开始时按「后置入先」逐张处理：每次询问堆顶（最后置入）的那一张——能使用就使用，
+ *   否则（或选择不处理）置入弃牌堆，然后询问下一张；全部处理完才继续判定阶段。
+ *   可用范围走 `cardUseInfoOutsideAction` 的统一口径：基本牌（【杀】/【桃】/【酒】等），
+ *   普通/延时锦囊（【无懈可击】除外），装备牌；锦囊与【杀】的目标由 `cardUseInfoOutsideAction` 给出并人工点选。
+ *   同一判定阶段内不能再用同名蓄谋牌，用 `xumouUsedNames` 记录。
  *   蓄谋牌不占用 `judgeZone`，因此不会被按判定区检索的牌取走，只能通过本模块的接口移动。
  *
  * 伏枭（被动）：其他角色用牌指定司马懿为目标且其正面朝上时询问：翻面并令此牌无效。
@@ -18,8 +20,8 @@
  *      —— 翻面统一走 `flipGeneral`，在翻至正面的分支里调 `maybeXuyingFlipUp`：先收下全部蓄谋牌，
  *      再令选定角色跑一次 `runJudgePhase`（判定其判定区里的牌），期间给司马懿挂 `tempSkills: simayi_guicai`，
  *      到该回合结束再清掉（`maybeFuxiaoTurnEnd` 里处理）。
- *   ① 「你回复体力时，可以改为蓄谋牌堆顶的两张牌」未落地：回复是同步结算（`runHealPreHooks` 只改数值、不能弹询问），
- *      要弹选择必须在每一条回复入口前插询问，本次实现不做。
+ *   ① 「你回复体力时，可以改为蓄谋牌堆顶的两张牌」：通过 `registerHealPreHook` 拦下回复并弹确认，
+ *      选「改为蓄谋牌堆顶两张」时从蓄谋牌堆顶（最后置入的两张）取牌进手牌，不回复体力。
  */
 import {
     BasicCardName,
@@ -35,15 +37,13 @@ import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { runJudgePhase, startJudgePhase } from '../turn-judge-phase'
 import { hasSkill, indexOfGeneral, notifyHpChanged, recoverHp, registerHealPreHook } from './base'
-import { drawCards } from '../deck'
+import { cardFullName } from '../card-utils'
+import { cardUseInfoOutsideAction } from '../legal-actions'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 
 export const XUMOU = 'simayi_sp_xumou'
 export const FUXIAO = 'simayi_sp_fuxiao'
 export const XUYING = 'simayi_sp_xuying'
-
-/** 蓄谋牌可以直接当基本牌用的三种（其余一律进弃牌堆） */
-const XUMOU_USABLE: BasicCardName[] = [BasicCardName.ATTACK, BasicCardName.PEACH, BasicCardName.WINE]
 
 interface SimayiSpDeps {
     /** 伏枭：把这张牌（可能去掉司马懿这个目标）重新进入用牌流程 */
@@ -107,8 +107,55 @@ export function dumpXumou(state: GameState, general: GeneralInstance): Card[] {
     return cards
 }
 
+/** 堆顶（最后置入）的那张蓄谋牌 */
+function xumouTop(general: GeneralInstance): Card | undefined {
+    const cards = general.xumouCards ?? []
+    return cards[cards.length - 1]
+}
+
 /**
- * 判定阶段入口：有蓄谋牌时按「后置入先」询问一次。
+ * 这张蓄谋牌此刻能否使用：返回合法目标下标数组（无目标牌为空数组），不能使用时返回 null。
+ * 口径与出牌阶段一致（`cardUseInfoOutsideAction`），另外套一层「本阶段同名蓄谋牌只能使用一次」。
+ */
+function xumouUseTargets(state: GameState, general: GeneralInstance, card: Card): number[] | null {
+    if ((general.xumouUsedNames ?? []).includes(card.name)) return null
+    const info = cardUseInfoOutsideAction(state, general, card)
+    if (!info.usable) return null
+    return info.targets ?? []
+}
+
+/** 逐张处理蓄谋牌：询问堆顶那一张（后置入先） */
+function askNextXumou(state: GameState, general: GeneralInstance): boolean {
+    const top = xumouTop(general)
+    if (!top) return false
+    const targets = xumouUseTargets(state, general, top)
+    const usable = targets !== null
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: XUMOU, skillName: '蓄谋',
+            description: usable
+                ? `处理蓄谋牌${cardFullName(top)}：使用此牌，或置入弃牌堆`
+                : `处理蓄谋牌${cardFullName(top)}：此刻无法使用，置入弃牌堆`,
+            options: usable
+                ? [{ action: 'use', label: '使用此牌' }, { action: 'discard', label: '置入弃牌堆' }]
+                : [{ action: 'discard', label: '置入弃牌堆' }],
+            simayi_sp_xumou_cardId: top.id,
+        },
+    })
+    return true
+}
+
+/** 处理完一张后：还有蓄谋牌就继续问下一张，否则进入真正的判定阶段 */
+function continueXumou(state: GameState, general: GeneralInstance): void {
+    if ((general.xumouCards?.length ?? 0) > 0 && askNextXumou(state, general)) return
+    dumpXumou(state, general)
+    startJudgePhase(state)
+}
+
+/**
+ * 判定阶段入口：有蓄谋牌时按「后置入先」逐张询问。
  * 返回 true 表示已排队等回答，调用方应立即返回（回答里会重新进入判定阶段）。
  */
 export function maybeXumouJudge(state: GameState, general: GeneralInstance): boolean {
@@ -117,39 +164,25 @@ export function maybeXumouJudge(state: GameState, general: GeneralInstance): boo
     if (general.xumouDoneTurn !== undefined && general.xumouDoneTurn === (state.turnSerial ?? 0)) return false
     general.xumouDoneTurn = state.turnSerial ?? 0
     general.xumouUsedNames = []
-    const last = general.xumouCards![general.xumouCards!.length - 1]
-    const usable = XUMOU_USABLE.includes(last.name as BasicCardName)
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: indexOfGeneral(state, general),
-        context: {
-            skillId: XUMOU, skillName: '蓄谋',
-            description: usable
-                ? `处理蓄谋牌：可使用最后置入的${cardLabel(last.name as BasicCardName)}，或全部置入弃牌堆`
-                : '处理蓄谋牌：本实现只开放基本牌的使用，只能全部置入弃牌堆',
-            options: usable
-                ? [{ action: 'use', label: '使用此牌' }, { action: 'dump', label: '全部置入弃牌堆' }]
-                : [{ action: 'dump', label: '全部置入弃牌堆' }],
-            simayi_sp_xumou_cardId: last.id,
-        },
-    })
-    return true
+    return askNextXumou(state, general)
 }
 
-function cardLabel(name: BasicCardName): string {
-    if (name === BasicCardName.ATTACK) return '【杀】'
-    if (name === BasicCardName.PEACH) return '【桃】'
-    return '【酒】'
-}
-
-/** 把一张蓄谋牌当基本牌用出去（同名限制记进 xumouUsedNames） */
+/** 把一张蓄谋牌用出去（基本牌走 handleBasicCard；锦囊 / 装备走 dispatchCardUse，同名限制记进 xumouUsedNames） */
 function useXumouCard(state: GameState, general: GeneralInstance, card: Card, targets: GeneralInstance[]): void {
-    const source = { ...card, virtual: true, category: CardCategory.BASIC, trickType: undefined, nature: undefined }
-    general.hand.push(card)
-    const handIdx = general.hand.length - 1
-    const outcome = deps.handleBasicCard(state, general, source, handIdx, targets)
+    let outcome: { error: string } | void
+    if (card.category === CardCategory.BASIC) {
+        const source = { ...card, virtual: true, category: CardCategory.BASIC, trickType: undefined, nature: undefined }
+        general.hand.push(card)
+        const handIdx = general.hand.length - 1
+        outcome = deps.handleBasicCard(state, general, source, handIdx, targets)
+        if (outcome && 'error' in outcome && general.hand[handIdx]?.id === card.id) general.hand.splice(handIdx, 1)
+    } else {
+        outcome = deps.dispatchCardUse(state, general, card, -1, targets, { __usedFromNonHand: true })
+    }
     if (outcome && 'error' in outcome) {
-        addLog(state, `【${getGeneralName(general)}】【蓄谋】无法使用：${outcome.error}`)
+        addLog(state, `【${getGeneralName(general)}】【蓄谋】无法使用${cardFullName(card)}：${outcome.error}`)
+        if (!state.discard.some(c => c.id === card.id)) state.discard.push(card)
+        return
     }
     general.xumouUsedNames = [...(general.xumouUsedNames ?? []), card.name]
 }
@@ -160,23 +193,31 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUMOU, ((state, gener
     state.pendingResponseQueue.shift()
     const cards = general.xumouCards ?? []
     const card = cardId ? cards.find(c => c.id === cardId) : undefined
-    if (data.action === 'use' && card) {
-        general.xumouCards = cards.filter(c => c.id !== card.id)
-        if (card.name === BasicCardName.ATTACK) {
-            const cands = deps.slashTargetIndices(state, general)
-            if (cands.length > 0) {
-                deps.askChooseTarget(state, general, `${XUMOU}_target`, '蓄谋', '选择【杀】的目标',
-                    cands, { simayi_sp_xumou_cardId: card.id })
+    const action = String(data.action ?? '')
+    if (card && action === 'use') {
+        const targets = xumouUseTargets(state, general, card)
+        if (targets !== null) {
+            general.xumouCards = cards.filter(c => c.id !== card.id)
+            if (targets.length > 0) {
+                deps.askChooseTarget(state, general, `${XUMOU}_target`, '蓄谋',
+                    `选择${cardFullName(card)}的目标`, targets, { simayi_sp_xumou_cardId: card.id })
                 return
             }
-            addLog(state, `【${getGeneralName(general)}】【蓄谋】没有合法的【杀】目标`)
-            state.discard.push(card)
-        } else {
-            useXumouCard(state, general, card, [general])
+            const targetGenerals = card.name === BasicCardName.PEACH || card.name === BasicCardName.WINE
+                ? [general] : []
+            useXumouCard(state, general, card, targetGenerals)
+            continueXumou(state, general)
+            return
         }
+        addLog(state, `【${getGeneralName(general)}】【蓄谋】${cardFullName(card)}此刻无法使用，置入弃牌堆`)
     }
-    dumpXumou(state, general)
-    startJudgePhase(state)
+    // 其余情况（discard / AI 默认的 decline / 已失效的牌）：把这张置入弃牌堆，继续下一张
+    if (card) {
+        general.xumouCards = cards.filter(c => c.id !== card.id)
+        state.discard.push(card)
+        if (action !== 'use') addLog(state, `【${getGeneralName(general)}】【蓄谋】将${cardFullName(card)}置入弃牌堆`)
+    }
+    continueXumou(state, general)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XUMOU}_target`, ((state, general, pending, data) => {
@@ -186,12 +227,17 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XUMOU}_target`, ((sta
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     const card = cardId ? (general.xumouCards ?? []).find(c => c.id === cardId) : undefined
-    if (target?.alive && card) {
+    if (card && target?.alive) {
         general.xumouCards = (general.xumouCards ?? []).filter(c => c.id !== card.id)
         useXumouCard(state, general, card, [target])
+        continueXumou(state, general)
+        return
     }
-    dumpXumou(state, general)
-    startJudgePhase(state)
+    if (card) {
+        general.xumouCards = (general.xumouCards ?? []).filter(c => c.id !== card.id)
+        state.discard.push(card)
+    }
+    continueXumou(state, general)
 }) as ResponseHandler)
 
 // ═════════════════════════════════════
@@ -340,18 +386,19 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XUYING}_target`, ((st
     }
 }) as ResponseHandler)
 
-// 蓄逆①：回复体力时，可以改为蓄谋牌堆顶的两张牌（先拦下回复，确认后再决定是否改为蓄谋）
+// 蓄逆①：回复体力时，可以改为摸蓄谋牌堆顶的两张牌（先拦下回复，确认后再决定）
 const XUYING_HEAL = 'simayi_sp_xuying_heal'
 registerHealPreHook((state, target, amount) => {
     if (amount <= 0 || !target.alive) return amount
     if (!hasSkill(target, XUYING) || target.xuyingHealBypass) return amount
+    if ((target.xumouCards?.length ?? 0) === 0) return amount
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {
             skillId: XUYING_HEAL, skillName: '蓄逆',
-            description: '你回复体力时，可以改为蓄谋牌堆顶的两张牌？',
-            options: [{ action: 'xumou', label: '改为蓄谋牌堆顶两张' }, { action: 'decline', label: '照常回复体力' }],
+            description: '你回复体力时，可以改为摸蓄谋牌堆顶的两张牌？',
+            options: [{ action: 'xumou', label: '改为摸蓄谋牌堆顶两张' }, { action: 'decline', label: '照常回复体力' }],
             simayi_sp_xuying_heal_amount: amount,
         },
     })
@@ -362,9 +409,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUYING_HEAL, ((state,
     const ctx = skillPendingCtx(pending, XUYING_HEAL)
     const amount = ctx.simayi_sp_xuying_heal_amount ?? 1
     if (String(data.action ?? '') === 'xumou') {
-        const top = drawCards(state, Math.min(2, state.deck.length))
-        placeXumou(state, general, top)
-        addLog(state, `【${getGeneralName(general)}】【蓄逆】改为蓄谋牌堆顶的${top.length}张牌`)
+        const pile = general.xumouCards ?? []
+        const take = Math.min(2, pile.length)
+        const top = pile.slice(pile.length - take)
+        general.xumouCards = pile.slice(0, pile.length - take)
+        general.hand.push(...top)
+        addLog(state, `【${getGeneralName(general)}】【蓄逆】改为摸蓄谋牌堆顶的${top.length}张牌`)
         return
     }
     general.xuyingHealBypass = true

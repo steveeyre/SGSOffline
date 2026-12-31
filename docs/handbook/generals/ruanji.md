@@ -3,7 +3,7 @@ schema: 3
 id: ruanji
 name: 阮籍
 status: auto-draft
-sourceHash: b2796d1777a354276d13e7fd23557414f58cac32f63308bb7d625e01e8cbb799
+sourceHash: 9b1e02d1e0f9db4b7ea96cbd418d658ffa18c6e37d4fd832c62d7be0768d5b7f
 ---
 
 # 阮籍（ruanji）
@@ -16,21 +16,13 @@ sourceHash: b2796d1777a354276d13e7fd23557414f58cac32f63308bb7d625e01e8cbb799
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b2796d1777a3`
+- 本文件源哈希：`9b1e02d1e0f9`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 阮籍（ruanji） | 3 / male / wei | `brawl` | 辅助 / 特殊辅助 | 同醉、咏怀 | auto-draft |
-
-### 阮籍（ruanji）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：同醉（`ruanji_tongzui`）、咏怀（`ruanji_yonghuai`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

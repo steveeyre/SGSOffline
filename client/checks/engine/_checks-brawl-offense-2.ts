@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十五批·菜刀/多刀主题（曹髦 / 曹轶 / 董承）
- * 攻略规则见 docs/handbook/annotations/groups/{caomao,caoyi,dongcheng}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：caomao、caoyi、dongcheng）。
  */
 import { BasicCardName, CardCategory, CardSuit, Faction, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond } from '../../src/engine/game-actions'

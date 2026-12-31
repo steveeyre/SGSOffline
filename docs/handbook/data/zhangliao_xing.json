@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "398ed9e50bc410034b2bb1a473c8061b3da9467a58929d94ba4ec4c8d1f93614",
+  "sourceHash": "080705d945beb63637f5b0c0459aa4a8d7d05239be513bb0446bea2f12dd5864",
   "group": {
     "id": "zhangliao_xing",
     "name": "星张辽",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c6cfa9047e69ab97955b7a3c4a546cca5578fd153e6e8edae4afe02953b70902",
+      "sourceHash": "6e1f17a11b983a033c63844bd9ac35bb89652475195a98d3892d9d4992a2b146",
       "general": {
         "id": "zhangliao_xing",
         "name": "星张辽",
@@ -48,8 +48,8 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -71,11 +71,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-18.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-skills-4b.ts",
                 "count": 1
@@ -87,7 +95,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -110,6 +118,14 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-18.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-20.ts",
             "count": 1
           },
           {
@@ -142,7 +158,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「菜刀 / 加伤」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -179,8 +195,8 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -202,11 +218,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-18.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-skills-4b.ts",
                 "count": 1
@@ -244,50 +268,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "星张辽改版后威风转换技评析（站点：手机网易网）",
-      "source": "http://m.163.com/dy/article/LDQCGFA20546I6UX.html",
-      "rules": [
-        "威风：转换技，使用伤害牌指定目标后，可以：阳，令任意名目标角色下次受到的伤害 +1 直至你下回合开始；阴，获得一名目标角色的一张牌。",
-        "威风触发依赖伤害牌（杀、决斗、火攻、南蛮、万箭等）；每回合触发一次比较容易，转换技阴阳交替，记住当前状态。",
-        "卖血安全线·威风：阳态加伤可存储到下回合开始，即使这一刀打不中，队友也能借加伤效果收人头；加伤可指定任意名目标，不会误伤队友。",
-        "阴态偷取一名目标角色一张牌，可创造两张牌的牌差；自身一回合难以打出多张伤害牌，偷牌是稳定下限，不必强行追求爆发上限。"
-      ],
-      "covers": [
-        "卖血安全线·威风"
-      ]
-    },
-    {
-      "title": "星张辽威风阴阳收益与用法（站点：今日头条）",
-      "source": "http://m.toutiao.com/group/7717620608447693348/",
-      "rules": [
-        "阳态加伤可指定多名目标，开火攻、南万时也可给队友挂上加伤标记，配合属性传导打击敌方。",
-        "阴态拿牌是抢牌下限；手牌与血线优势时优先把伤害牌留给阳态压血线，残血或断牌时靠阴态偷牌补牌差。"
-      ],
-      "covers": [
-        "卖血安全线·威风"
-      ]
-    }
-  ],
-  "guideRules": [
-    "威风：转换技，使用伤害牌指定目标后，可以：阳，令任意名目标角色下次受到的伤害 +1 直至你下回合开始；阴，获得一名目标角色的一张牌。",
-    "威风触发依赖伤害牌（杀、决斗、火攻、南蛮、万箭等）；每回合触发一次比较容易，转换技阴阳交替，记住当前状态。",
-    "卖血安全线·威风：阳态加伤可存储到下回合开始，即使这一刀打不中，队友也能借加伤效果收人头；加伤可指定任意名目标，不会误伤队友。",
-    "阴态偷取一名目标角色一张牌，可创造两张牌的牌差；自身一回合难以打出多张伤害牌，偷牌是稳定下限，不必强行追求爆发上限。",
-    "阳态加伤可指定多名目标，开火攻、南万时也可给队友挂上加伤标记，配合属性传导打击敌方。",
-    "阴态拿牌是抢牌下限；手牌与血线优势时优先把伤害牌留给阳态压血线，残血或断牌时靠阴态偷牌补牌差。"
-  ],
-  "guideSources": [
-    {
-      "title": "星张辽改版后威风转换技评析（站点：手机网易网）",
-      "source": "http://m.163.com/dy/article/LDQCGFA20546I6UX.html"
-    },
-    {
-      "title": "星张辽威风阴阳收益与用法（站点：今日头条）",
-      "source": "http://m.toutiao.com/group/7717620608447693348/"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
@@ -311,33 +291,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "星张辽改版后威风转换技评析（站点：手机网易网）",
-        "source": "http://m.163.com/dy/article/LDQCGFA20546I6UX.html",
-        "rules": [
-          "威风：转换技，使用伤害牌指定目标后，可以：阳，令任意名目标角色下次受到的伤害 +1 直至你下回合开始；阴，获得一名目标角色的一张牌。",
-          "威风触发依赖伤害牌（杀、决斗、火攻、南蛮、万箭等）；每回合触发一次比较容易，转换技阴阳交替，记住当前状态。",
-          "卖血安全线·威风：阳态加伤可存储到下回合开始，即使这一刀打不中，队友也能借加伤效果收人头；加伤可指定任意名目标，不会误伤队友。",
-          "阴态偷取一名目标角色一张牌，可创造两张牌的牌差；自身一回合难以打出多张伤害牌，偷牌是稳定下限，不必强行追求爆发上限。"
-        ],
-        "covers": [
-          "卖血安全线·威风"
-        ]
-      },
-      {
-        "title": "星张辽威风阴阳收益与用法（站点：今日头条）",
-        "source": "http://m.toutiao.com/group/7717620608447693348/",
-        "rules": [
-          "阳态加伤可指定多名目标，开火攻、南万时也可给队友挂上加伤标记，配合属性传导打击敌方。",
-          "阴态拿牌是抢牌下限；手牌与血线优势时优先把伤害牌留给阳态压血线，残血或断牌时靠阴态偷牌补牌差。"
-        ],
-        "covers": [
-          "卖血安全线·威风"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

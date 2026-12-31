@@ -3,7 +3,8 @@ schema: 3
 id: caomao
 name: 曹髦
 status: auto-draft
-sourceHash: 1ce2f88dfa259c1eab1b86271a81b4412c70f15534ee2179e9c19eb46d2f8a8f
+sourceHash: 2d51a758b71baa26642e381c6c4119217e98bd3e861ebe2368a6d05f1fb0d2b3
+guideCovers: ["卖血安全线·潜龙","转化优先级·忿肆","使用时机·决讨","补牌分配·助势"]
 ---
 
 # 曹髦（caomao）
@@ -13,29 +14,17 @@ sourceHash: 1ce2f88dfa259c1eab1b86271a81b4412c70f15534ee2179e9c19eb46d2f8a8f
 - 技能组：曹髦（caomao）
 - 定位：菜刀 / 多刀
 - 合并形态数：1
-- 审校优先级：21（无检查引用：忿肆；主公技模式差异）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 审校优先级：18（主公技模式差异）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`1ce2f88dfa25`
+- 本文件源哈希：`2d51a758b71b`
 - 同族其他技能组（技能组不同，不合并）：[SP曹髦（caomao_sp）](../generals/caomao_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 曹髦（caomao） | 3 / male / wei | `brawl` | 菜刀 / 多刀 | 潜龙、忿肆、决讨、助势 | auto-draft |
-
-### 曹髦（caomao）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：潜龙（`caomao_qianlong`）、忿肆（`caomao_fensi`）、决讨（`caomao_juetao`）、助势（`caomao_zhushi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caomao.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,26 +39,26 @@ sourceHash: 1ce2f88dfa259c1eab1b86271a81b4412c70f15534ee2179e9c19eb46d2f8a8f
 
 - 曹髦（caomao） · `caomao_fensi`（锁定技（locked）；回合开始时（on_turn_start））
   - 权威描述：锁定技，准备阶段，你对一名体力值不小于你的角色造成1点伤害。若该角色不为你，其视为对你使用一张【杀】。
-  - 引用：实现 2 处（`src/engine/hand-tendency.ts`×1、`src/engine/turn-start-phase.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/hand-tendency.ts`×1、`src/engine/turn-start-phase.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-2.ts`×3、`checks/engine/_checks-skills-1b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 决讨（caomao_juetao）
 
 - 曹髦（caomao） · `caomao_juetao`（限定技（limited）；on_action_start）
   - 权威描述：限定技，出牌阶段开始时，若你的体力值为1，你可以选择一名角色，依次使用牌堆底的牌直到不能使用为止（只能指定你或该角色为目标）。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-asks.ts`×3、`src/engine/turn-action-phase.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-1b.ts`×3、`checks/engine/_checks-spec-optional-27.ts`×3）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-asks.ts`×3、`src/engine/turn-action-phase.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 3 处（`src/engine/ai-respond-branches.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-1b.ts`×3、`checks/engine/_checks-spec-optional-27.ts`×3、`checks/engine/_checks-brawl-offense-2.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 助势（caomao_zhushi）
 
 - 曹髦（caomao） · `caomao_zhushi`（被动技（passive）；on_hp_changed；主公技）
   - 权威描述：主公技，每名其他魏势力的角色的回合限一次，当该角色回复体力时，其可以令你摸一张牌。
-  - 引用：实现 4 处（`src/engine/game-actions/lord-more-skills.ts`×4）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/lord-more-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-state.ts`×3、`checks/engine/_checks-brawl-offense-37.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -79,6 +68,7 @@ sourceHash: 1ce2f88dfa259c1eab1b86271a81b4412c70f15534ee2179e9c19eb46d2f8a8f
 ### 潜龙
 
 - 受伤后亮牌堆顶3张，获得其中至多X张（X为已损失体力值），其余任意顺序放牌堆底；受伤越重拿得越多，不用全拿，可把多余输出/废牌控底留给决讨或干扰牌堆底。（来源：[1]）
+- **卖血安全线**：3血，最多接受卖1血换节奏，别连续卖到1血被集火；留闪/桃，没桃时不要为了潜龙硬吃伤害。（来源：[1]）
 
 ### 忿肆
 
@@ -92,16 +82,9 @@ sourceHash: 1ce2f88dfa259c1eab1b86271a81b4412c70f15534ee2179e9c19eb46d2f8a8f
 
 - 主公技，每名其他魏势力角色回合限一次，其回复体力后可令你摸1；无主公位模式不生效。（来源：[1]）
 
-### 卖血安全线
-
-- 3血，最多接受卖1血换节奏，别连续卖到1血被集火；留闪/桃，没桃时不要为了潜龙硬吃伤害。（来源：[1]）
-
-### 若对局中存在道心/进阶技能版本
-
-- 优先靠造成伤害与获得牌叠道心，清正弃自己最扎堆花色、拆目标最多花色；卡距离时优先留过河拆桥/顺手牵羊拆+1马。（来源：[2]）
-
 ### 其他要点
 
+- 若对局中存在道心/进阶技能版本：优先靠造成伤害与获得牌叠道心，清正弃自己最扎堆花色、拆目标最多花色；卡距离时优先留过河拆桥/顺手牵羊拆+1马。（来源：[2]）
 - 手牌不要打空，回合外至少留1张闪；起手无杀时用南蛮、万箭、决斗、火攻等锦囊找伤害。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）

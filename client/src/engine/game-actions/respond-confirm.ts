@@ -1365,6 +1365,19 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
     if (maybeDanlaoDeferredTrick(state, effect, danlaoCard)) return
 
     switch (effect.type) {
+        case 'far_reach': {
+            if (target && target.alive) {
+                const tDrawn = drawForGeneral(state, target, 1)
+                target.hand.push(...tDrawn)
+                addLog(state, `【${getGeneralName(target)}】因【远交近攻】摸了 ${tDrawn.length} 张牌`)
+            }
+            if (user.alive) {
+                const uDrawn = drawForGeneral(state, user, 3)
+                user.hand.push(...uDrawn)
+                addLog(state, `【${getGeneralName(user)}】【远交近攻】摸了 ${uDrawn.length} 张牌`)
+            }
+            break
+        }
         case 'candle': {
             const top = state.deck.splice(0, Math.min(2, state.deck.length))
             state.pendingResponseQueue.unshift({

@@ -4,10 +4,10 @@
 
 ## 当前产物
 
-- 生成时间：2026-12-28T17:10:47.345Z
-- 武将总数：584
-- 乱斗池武将：530
-- 已生成技能组武将卡：529（覆盖 583 名武将/形态）
+- 生成时间：2026-12-31T03:17:13.705Z
+- 武将总数：610
+- 乱斗池武将：556
+- 已生成技能组武将卡：554（覆盖 610 名武将/形态）
 - 已生成通用逻辑卡：23
 - 证据口径：`generals.ts` 为技能文本权威；流派来自 `general-archetypes.ts`；引用为静态 token 扫描，不等同于“规则一定正确”。
 
@@ -50,41 +50,60 @@ npm run handbook:check               # 校验源哈希 / 文件完整性
 
 | 通用逻辑 | 核心口径 | 关联已生成技能组 | 状态 |
 | --- | --- | --- | --- |
-| [给牌](common/card-giving.md) | 把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。 | 109 | auto-draft |
-| [补牌](common/card-draw.md) | 摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。 | 431 | auto-draft |
-| [直伤](common/direct-damage.md) | 技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。 | 325 | auto-draft |
-| [集火](common/focus-fire.md) | 多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。 | 343 | auto-draft |
-| [留牌与防御](common/retain-defense.md) | 回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。 | 260 | auto-draft |
-| [控制与拆牌](common/control-disrupt.md) | 拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。 | 329 | auto-draft |
-| [过牌与牌差](common/card-economy.md) | 过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。 | 188 | auto-draft |
-| [杀与命中](common/slash-hit.md) | 杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。 | 240 | auto-draft |
-| [多刀与连杀](common/multi-slash.md) | 多刀、连杀与额外出杀：先排行动顺序与目标，避免第一刀打空导致后续全废。 | 70 | auto-draft |
-| [锦囊使用](common/trick-usage.md) | 锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。 | 167 | auto-draft |
-| [装备与距离](common/equipment-range.md) | 装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。 | 189 | auto-draft |
-| [延时锦囊与判定](common/delayed-judge.md) | 延时锦囊与判定：先看判定牌/改判与下家行动收益，再决定贴谁、改不改。 | 51 | auto-draft |
-| [回复与生存](common/healing-survival.md) | 回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。 | 187 | auto-draft |
-| [手牌管理与弃牌](common/hand-management.md) | 手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。 | 221 | auto-draft |
-| [卖血与受伤收益](common/hurt-gain.md) | 卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。 | 215 | auto-draft |
-| [转化与虚拟牌](common/card-conversion.md) | 转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。 | 189 | auto-draft |
-| [响应与无懈](common/response-negate.md) | 响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。 | 138 | auto-draft |
-| [目标选择与队友协作](common/team-targeting.md) | 目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。 | 445 | auto-draft |
-| [牌序与动作顺序](common/action-ordering.md) | 牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。 | 480 | auto-draft |
-| [残局与斩杀](common/endgame-lethal.md) | 残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。 | 426 | auto-draft |
-| [蓄爆与节奏](common/burst-tempo.md) | 蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。 | 480 | auto-draft |
+| [给牌](common/card-giving.md) | 把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。 | 114 | auto-draft |
+| [补牌](common/card-draw.md) | 摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。 | 453 | auto-draft |
+| [直伤](common/direct-damage.md) | 技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。 | 339 | auto-draft |
+| [集火](common/focus-fire.md) | 多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。 | 360 | auto-draft |
+| [留牌与防御](common/retain-defense.md) | 回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。 | 272 | auto-draft |
+| [控制与拆牌](common/control-disrupt.md) | 拆牌、偷牌、贴延时与限制行动的通用判断：按对手下回合最痛的行动选目标。 | 340 | auto-draft |
+| [过牌与牌差](common/card-economy.md) | 过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。 | 194 | auto-draft |
+| [杀与命中](common/slash-hit.md) | 杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。 | 252 | auto-draft |
+| [多刀与连杀](common/multi-slash.md) | 多刀、连杀与额外出杀：先排行动顺序与目标，避免第一刀打空导致后续全废。 | 75 | auto-draft |
+| [锦囊使用](common/trick-usage.md) | 锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。 | 176 | auto-draft |
+| [装备与距离](common/equipment-range.md) | 装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。 | 197 | auto-draft |
+| [延时锦囊与判定](common/delayed-judge.md) | 延时锦囊与判定：先看判定牌/改判与下家行动收益，再决定贴谁、改不改。 | 52 | auto-draft |
+| [回复与生存](common/healing-survival.md) | 回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。 | 197 | auto-draft |
+| [手牌管理与弃牌](common/hand-management.md) | 手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。 | 232 | auto-draft |
+| [卖血与受伤收益](common/hurt-gain.md) | 卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。 | 221 | auto-draft |
+| [转化与虚拟牌](common/card-conversion.md) | 转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。 | 199 | auto-draft |
+| [响应与无懈](common/response-negate.md) | 响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。 | 148 | auto-draft |
+| [目标选择与队友协作](common/team-targeting.md) | 目标选择与队友协作：先分清敌我、行动顺序与技能联动，再选主目标/是否误伤。 | 466 | auto-draft |
+| [牌序与动作顺序](common/action-ordering.md) | 牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。 | 504 | auto-draft |
+| [残局与斩杀](common/endgame-lethal.md) | 残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。 | 447 | auto-draft |
+| [蓄爆与节奏](common/burst-tempo.md) | 蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。 | 503 | auto-draft |
 | [模式与主公技](common/mode-commander.md) | 模式与主公技：4v4 有主公位、主公技生效；统率三军 / 2v2 / 斗地主无主公位、主公技不生效。 | 30 | auto-draft |
-| [技能发动与代价](common/skill-activation.md) | 技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。 | 444 | auto-draft |
+| [技能发动与代价](common/skill-activation.md) | 技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。 | 466 | auto-draft |
 
-## 下一步审校队列（未生成条目中优先级最高）
+## 优先审校队列（全部生成中优先级最高）
 
 | 武将 | 技能组 | 定位 | 优先级 | 原因 |
 | --- | --- | --- | --- | --- |
-| 王越（wangyue） | wangyue | 直伤 / 决斗 | 10 | 长文本技能：剑道 |
+| 族王广（wangguang_zu） | wangguang_zu | 牌差 / 利用废牌 | 26 | 变体（族）；零实现引用：中流；无检查引用：中流 |
+| 族王浑（wanghun_zu） | wanghun_zu | 辅助 / 条件补牌 | 26 | 变体（族）；零实现引用：中流；无检查引用：中流 |
+| 族王沦（wanglun_zu） | wanglun_zu | 控制 / 影响手牌 | 26 | 变体（族）；零实现引用：中流；无检查引用：中流 |
+| 族王明山（wangmingshan_zu） | wangmingshan_zu | 直伤 / 技能直伤 | 25 | 变体（族）；长文本技能：剩墨；零实现引用：中流 |
+| 闪司马懿（simayi_shan） | simayi_shan | 牌差 / 蓄势牌差 | 24 | 变体（闪）；无检查引用：鹰视；无检查引用：蜕骨 |
+| SP董昭（dongzhao_sp） | dongzhao_sp | 辅助 / 特殊辅助 | 23 | 变体（SP）；无 AI 引用：先略；长文本技能：先略 |
+| 彭羕（pengyang） | pengyang | 牌差 / 多摸牌 | 23 | 无检查引用：嚣翻；长文本技能：嚣翻；无检查引用：侻失 |
+| 谋袁术（yuanshu_mou） | yuanshu_mou | 辅助 / 特殊辅助 | 23 | 变体（谋）；长文本技能：矜名；零实现引用：伪帝 |
+| 司马昭（simazhao） | simazhao | 控制 / 影响手牌 | 22 | 主公技模式差异 |
+| 族王凌（wangling_zu） | wangling_zu | 菜刀 / 加伤 | 22 | 变体（族）；零实现引用：中流；无检查引用：中流 |
+| 族吴苋（wuxian_zu） | wuxian_zu | 牌差 / 多摸牌 | 21 | 变体（族）；无检查引用：贵相；无检查引用：穆荫 |
+| 界张角（zhangjiao_jie） | zhangjiao | 直伤 / 技能直伤 | 21 | 变体（界）；长文本技能：雷击；主公技模式差异 |
+| 钟琰（zhongyan） | zhongyan | 特殊 | 21 | 特殊/未分类流派；长文本技能：博览；无检查引用：仪法 |
+| 族荀采（xuncai_zu） | xuncai_zu | 直伤 / 技能直伤 | 20 | 变体（族）；无检查引用：还阴 |
+| 张裕（zhangyu） | zhangyu | 特殊 | 20 | 特殊/未分类流派；长文本技能：相谶；长文本技能：命定 |
+| 界曹操（caocao_jie） | caocao | 防御 / 肉盾 | 19 | 变体（界）；主公技模式差异 |
+| SP曹髦（caomao_sp） | caomao_sp | 辅助 / 进攻辅助 | 19 | 变体（SP）；长文本技能：潜龙；主公技模式差异 |
+| 界曹叡（caorui） | caorui | 辅助 / 主动补牌 | 19 | 变体（界）；主公技模式差异 |
+| 花鬘（huaman） | huaman | 防御 / 肉盾 | 19 | 无检查引用：象阵；无检查引用：芳踪；无检查引用：嬉战 |
+| 神刘备（liubei_shen） | liubei_shen | 菜刀 / 多刀 | 19 | 变体（神）；无检查引用：龙怒；长文本技能：龙怒 |
 
 ## 文件结构
 
-- `generals/<memberId&memberId>.md`：同技能组武将及变体合并卡，文件名包含组内全部武将 id（如 `guojia&guojia_jie.md`），便于按任意成员检索；基础口径已内化，只列需要作者确认的进阶操作/定位疑点；
-- `data/<memberId&memberId>.json`：技能组结构化事实与成员事实，可供后续 LLM / 断言生成消费；
+- `generals/<memberId&memberId>.md`：同技能组武将及变体合并卡（唯一人读武将文档，也是攻略的唯一存放处），文件名包含组内全部武将 id（如 `guojia&guojia_jie.md`）；攻略已整合进卡片「攻略整理（多来源整合）」小节（按技能/其他要点归并、跨来源去重、省略与权威描述重复的复述），作者可直接在该 md 内维护，生成时保留不覆盖；基础口径已内化，只列需要作者确认的进阶操作/定位疑点；
+- `data/<memberId&memberId>.json`：技能组结构化事实与成员事实，可供后续 LLM / 断言生成消费（攻略正文只存于 `generals/*.md`，本目录不重复存）；
 - `common/<topic>.md` / `data/common/<topic>.json`：跨武将复用的通用逻辑卡（给牌、补牌、过牌与牌差、直伤、集火、杀与命中、多刀、锦囊、控制、装备、判定、留牌防御、回复生存、手牌管理、卖血、转化、响应、队友协作、牌序、残局、蓄爆、模式、技能发动等）；
 - `manifest.json`：生成索引与源哈希（`inventory` / `entries` / `commonDocs`），不含全量目录；
 - `catalog.json`：全部武将的定位、所属技能组、优先级与是否已生成的目录快照（README 的审校队列取自这里）；
-- `annotations/<id>.json`（单个形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）：作者确认规则与备注，生成时合并、不会被覆盖；`groups` 注解可用 `guides: [{ title, source, rules, covers }]` 写入公开攻略提炼出的专属操作逻辑，`covers` 命中后对应进阶确认项自动收起；`rules` 会同时按来源原样摘录到「攻略原文摘录（按来源引用）」并附原帖链接，供阅读对照。
+- `generals/README.md`、`data/README.md`、`common/README.md`、`data/common/README.md`：各子目录的结构与文件用途说明（随生成器同步写出）；攻略维护方式见 `generals/README.md`。

@@ -3,7 +3,8 @@ schema: 3
 id: zhanghe_xing
 name: 星张郃
 status: auto-draft
-sourceHash: ab403b975b0da23d92244ab3cf336460f0f38e0792226a91efd40bb0ca32ac49
+sourceHash: 8de99883215df1009176d762bd9dd2fe10b716fec53620f8a919b64ec0ef5e41
+guideCovers: ["卖血安全线·知略","转化优先级·知略"]
 ---
 
 # 星张郃（zhanghe_xing）
@@ -14,27 +15,15 @@ sourceHash: ab403b975b0da23d92244ab3cf336460f0f38e0792226a91efd40bb0ca32ac49
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：5 条操作逻辑
-- 本文件源哈希：`ab403b975b0d`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：4 条操作逻辑
+- 本文件源哈希：`8de99883215d`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 星张郃（zhanghe_xing） | 4 / male / wei | `brawl` | 菜刀 / 多刀 | 知略 | auto-draft |
-
-### 星张郃（zhanghe_xing）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：知略（`zhanghe_xing_zhilue`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhanghe_xing.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: ab403b975b0da23d92244ab3cf336460f0f38e0792226a91efd40bb0ca32ac49
 
 - 星张郃（zhanghe_xing） · `zhanghe_xing_zhilue`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段各限一次，你可：1.移动场上的一张牌；2.摸一张牌并视为使用普通【杀】（不计入次数且无距离次数限制）。你于一个阶段内第二次发动“知略”后，手牌上限+1并失去1点体力。
-  - 引用：实现 5 处（`src/engine/game-actions/zhanghe-xing-skills.ts`×4、`src/engine/hand-tendency.ts`×1）；AI 9 处（`src/engine/local-ai-play-tail.ts`×8、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-4b.ts`×4）；登记：是
+  - 引用：实现 5 处（`src/engine/game-actions/zhanghe-xing-skills.ts`×4、`src/engine/hand-tendency.ts`×1）；AI 14 处（`src/engine/local-ai-play-tail.ts`×8、`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-4b.ts`×4、`checks/engine/_checks-brawl-offense-12.ts`×1）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -56,14 +45,10 @@ sourceHash: ab403b975b0da23d92244ab3cf336460f0f38e0792226a91efd40bb0ca32ac49
 
 ### 知略
 
-- 出牌阶段各限一次，你可选择一项：1.移动场上的一张牌；2.摸一张牌并视为使用一张普通【杀】（不计入次数且无距离次数限制）。你于一个阶段内第二次发动知略后，手牌上限+1并失去1点体力。（来源：[1]）
 - **卖血安全线**：一阶段内第二次发动才掉1点体力并加手牌上限；4血将，桃子多、场面安全时可主动两次发动叠上限，血线危险时只发动一次，别硬掉血叠上限。（来源：[1]）
 - **转化优先级**：选项二摸一张牌白嫖一刀无距离杀，保证不断杀；选项一可移动装备牌或判定区牌（乐、兵粮），移动乐不思蜀收益最高。（来源：[1]）
 - 掉血是同一回合第二次发动知略触发，多个出牌阶段也只承受一次负面、只加一次上限；配合能多阶段出牌的队友收益放大。（来源：[1]）
-
-### 知略一攻一守
-
-- 守可把装备移给队友或把延时锦囊移给敌人，攻可无距离杀远位脆弱敌人；按局势发动，保证自己不处在危险状态再追求双刀收益。（来源：[2]）
+- 知略一攻一守：守可把装备移给队友或把延时锦囊移给敌人，攻可无距离杀远位脆弱敌人；按局势发动，保证自己不处在危险状态再追求双刀收益。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

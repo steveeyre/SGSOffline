@@ -3,7 +3,8 @@ schema: 3
 id: simayi
 name: 司马懿 / 司马懿-竞
 status: auto-draft
-sourceHash: e8580f172cf4af71ad579a4e06bfe3fff91f1347ccc880180fd8499ff469cec7
+sourceHash: 022220a430cbe2a22736e69489616c6078bfd6eb775469291b726c68eee35fe3
+guideCovers: ["形态差异","卖血安全线","转化优先级","发动时机"]
 ---
 
 # 司马懿 / 司马懿-竞（simayi）
@@ -14,9 +15,9 @@ sourceHash: e8580f172cf4af71ad579a4e06bfe3fff91f1347ccc880180fd8499ff469cec7
 - 定位：辅助 / 受伤补牌；控制 / 控制判定
 - 合并形态数：2
 - 审校优先级：13（变体（竞））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`e8580f172cf4`
+- 本文件源哈希：`022220a430cb`
 - 同族其他技能组（技能组不同，不合并）：[神司马懿（simayi_shen）](../generals/simayi_shen.md)、[闪司马懿（simayi_shan）](../generals/simayi_shan.md)、[SP司马懿（simayi_sp）](../generals/simayi_sp.md)
 
 ### 成员一览
@@ -28,23 +29,13 @@ sourceHash: e8580f172cf4af71ad579a4e06bfe3fff91f1347ccc880180fd8499ff469cec7
 
 ### 司马懿（simayi）
 
-- 定位：辅助 / 受伤补牌
-- 体力/性别/势力：3 / male / wei
-- 将池：`classic2013`
 - 变体关系：无
 - 技能：反馈（`simayi_fankui`）、鬼才（`simayi_guicai`）
 
 ### 司马懿-竞（simayi_jing）
 
-- 定位：控制 / 控制判定
-- 体力/性别/势力：3 / male / wei
-- 将池：`balance`、`balance_ext`、`brawl`
 - 变体关系：竞（基武将：司马懿（simayi））
 - 技能：鬼才（`simayi_jing_guicai`）、矫诏（`simayi_jing_jiaozhao`）、藏器（`simayi_jing_cangqi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/simayi.json`。
 
 ## 技能组与差异
 
@@ -52,7 +43,7 @@ sourceHash: e8580f172cf4af71ad579a4e06bfe3fff91f1347ccc880180fd8499ff469cec7
 
 - 司马懿（simayi） · `simayi_fankui`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：你受到1点伤害后，可获得伤害来源的一张牌。
-  - 引用：实现 7 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/simayi-skills.ts`×2 等 4 个文件）；AI 4 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-synergy.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-ai.ts`×5、`checks/engine/_checks-skills-2.ts`×1、`checks/engine/_skill-confirm-policy.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/simayi-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 6 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×1、`src/engine/ai-skill-option.ts`×1 等 5 个文件）；检查 8 处（`checks/engine/_checks-ai.ts`×5、`checks/engine/_checks-ai-strategy-i.ts`×1、`checks/engine/_checks-skills-2.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 鬼才（simayi_guicai）
@@ -81,7 +72,7 @@ sourceHash: e8580f172cf4af71ad579a4e06bfe3fff91f1347ccc880180fd8499ff469cec7
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -91,18 +82,12 @@ sourceHash: e8580f172cf4af71ad579a4e06bfe3fff91f1347ccc880180fd8499ff469cec7
 ### 反馈
 
 - 受伤后优先拿伤害来源的关键装备（连弩、防具、距离武器）或关键手牌；界司马懿每受1点伤害可发动一次，多点伤害能多次偷牌，顺序上先拿最能削弱对手或补强自己的牌。（来源：[1]）
+- **卖血安全线**：3血身板不要随意卖到1血；反馈与鬼才都依赖手牌/装备，留足防御牌比贪一次偷牌更重要。（来源：[1]）
 
 ### 鬼才
 
 - 只留给关键判定（乐不思蜀、兵粮寸断、闪电、八卦阵等），用废牌或对应花色改到对己方有利；不要为无关判定浪费桃/闪/关键牌。（来源：[1]）
-
-### 鬼才竞争
-
-- 同一次判定只能改一次，场上多名改判技能按座位顺序依次响应，最后改判者生效；不要在必被覆盖时交出关键牌。（来源：[1]）
-
-### 卖血安全线
-
-- 3血身板不要随意卖到1血；反馈与鬼才都依赖手牌/装备，留足防御牌比贪一次偷牌更重要。（来源：[1]）
+- 鬼才竞争：同一次判定只能改一次，场上多名改判技能按座位顺序依次响应，最后改判者生效；不要在必被覆盖时交出关键牌。（来源：[1]）
 
 ### 矫诏
 

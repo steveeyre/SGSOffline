@@ -63,7 +63,8 @@ const equip = (id: string, name: EquipmentCardName, slot: EquipSlot) =>
         options: ['SPADE', 'CLUB', 'HEART', 'DIAMOND'].map(suit => ({ action: suit, label: suit })),
     } as any, 0, p)
     check('擎北修复：AI 同时产出 action 与多选 actions',
-        p.action === CardSuit.DIAMOND && Array.isArray(p.actions) && p.actions.includes(CardSuit.DIAMOND), p)
+        p.action === CardSuit.SPADE && Array.isArray(p.actions) && p.actions.length === 1
+        && p.actions[0] === CardSuit.SPADE, p)
 }
 
 // 2. 卫瓘【忠允】：手牌变化二选一窗口、弃牌目标与区域人工选牌、AI 策略

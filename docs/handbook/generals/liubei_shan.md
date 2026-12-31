@@ -3,7 +3,8 @@ schema: 3
 id: liubei_shan
 name: 闪刘备
 status: auto-draft
-sourceHash: dbb618f49dcd86af7a1e1d689a94ea6e30d080453aa8290ca94b50570529c077
+sourceHash: f3d2e1aedc6b0fe8c93f734a807b65033d1d52446c8b20f1b618f71ebbf58ccc
+guideCovers: ["卖血安全线·积善","补牌分配·积善"]
 ---
 
 # 闪刘备（liubei_shan）
@@ -14,29 +15,17 @@ sourceHash: dbb618f49dcd86af7a1e1d689a94ea6e30d080453aa8290ca94b50570529c077
 - 定位：防御 / 团队保护
 - 合并形态数：1
 - 审校优先级：14（变体（闪）；长文本技能：积善；无检查引用：振鞘）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`dbb618f49dcd`
+- 本文件源哈希：`f3d2e1aedc6b`
 - 同族其他技能组（技能组不同，不合并）：[刘备 / 界刘备（liubei）](../generals/liubei&liubei_jie.md)、[神刘备（liubei_shen）](../generals/liubei_shen.md)、[SP刘备（liubei_sp）](../generals/liubei_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 闪刘备（liubei_shan） | 4 / male / shu | `brawl` | 防御 / 团队保护 | 积善、振鞘 | auto-draft |
-
-### 闪刘备（liubei_shan）
-
-- 定位：防御 / 团队保护
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：闪（基武将：刘备（liubei））
 - 副标签：给牌
 - 技能：积善（`liubei_shan_jishan`）、振鞘（`liubei_shan_zhenqiao`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/liubei_shan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -44,44 +33,35 @@ sourceHash: dbb618f49dcd86af7a1e1d689a94ea6e30d080453aa8290ca94b50570529c077
 
 - 闪刘备（liubei_shan） · `liubei_shan_jishan`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：每名角色的回合限一次，当一名其他角色受到伤害时，你可以失去1点体力并防止此伤害，然后你与其各摸一张牌。每名角色的回合限一次，当你造成伤害后，你可以在体力值最少的角色中选择一名因“积善”而防止过伤害的角色，令其回复1点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/liubei-shan-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/liubei-shan-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-defense-10.ts`×3、`checks/repo/_skill-spec-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 振鞘（liubei_shan_zhenqiao）
 
 - 闪刘备（liubei_shan） · `liubei_shan_zhenqiao`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，①你的攻击范围+1。②当你使用【杀】指定目标后，若你的武器栏中没有牌，你令此【杀】的结算执行两次。
-  - 引用：实现 2 处（`src/engine/game-actions/liubei-shan-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/liubei-shan-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 2 处（`src/engine/ai-locked-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [三国杀:刘备 武将词条（起刘备·积善/振鞘）（站点：萌娘百科）](https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%88%98%E5%A4%87)
 - [2] [武将修改相关记录页面（江山如故篇·起刘备）（站点：哔哩哔哩游戏WIKI）](https://wiki.biligame.com/msgs/%E6%AD%A6%E5%B0%86%E4%BF%AE%E6%94%B9%E7%9B%B8%E5%85%B3%E8%AE%B0%E5%BD%95%E9%A1%B5%E9%9D%A2%EF%BC%88%E6%B1%9F%E5%B1%B1%E5%A6%82%E6%95%85%E7%AF%87%EF%BC%89)
 
-### 积善卖血安全线
-
-- 其他角色受到伤害时，你可以失去1点体力防止此伤害，然后你与其各摸一张牌；每名角色的回合限一次。自己残血（1血）时不要为了挡刀把自己打进濒死，优先把防伤留给核心队友的关键伤害。（来源：[1]）
-
-### 积善补牌分配
-
-- 防伤后双方各摸一张牌，保核定位下优先挡队友的致命伤；你造成伤害后，可在体力值最少的角色中选择一名曾被积善防过伤害的角色回复1点体力，形成延时回血。（来源：[1]）
-
-### 振鞘为锁定技
-
-- 你的攻击范围+1；武器栏没有武器牌时，你使用的【杀】结算执行两次。空武器栏时双刀收益最高，不要急着装备武器打断双刀节奏。（来源：[1]）
-
-### 积善与振鞘互不联动
-
-- 保核回合不要为了双刀主动卖血；手牌缺口大、队友需要扛伤时再发动积善换双方过牌。（来源：[1]）
-
 ### 积善
 
+- 积善卖血安全线：其他角色受到伤害时，你可以失去1点体力防止此伤害，然后你与其各摸一张牌；每名角色的回合限一次。自己残血（1血）时不要为了挡刀把自己打进濒死，优先把防伤留给核心队友的关键伤害。（来源：[1]）
+- 积善补牌分配：防伤后双方各摸一张牌，保核定位下优先挡队友的致命伤；你造成伤害后，可在体力值最少的角色中选择一名曾被积善防过伤害的角色回复1点体力，形成延时回血。（来源：[1]）
+- 积善与振鞘互不联动：保核回合不要为了双刀主动卖血；手牌缺口大、队友需要扛伤时再发动积善换双方过牌。（来源：[1]）
 - 积善防伤后回血目标必须是体力值最少且曾被积善防过伤害的角色；若场上没有符合条件的角色，回血效果无法触发，不要把回血预期算进团队生存线。（来源：[2]）
+
+### 振鞘
+
+- 振鞘为锁定技：你的攻击范围+1；武器栏没有武器牌时，你使用的【杀】结算执行两次。空武器栏时双刀收益最高，不要急着装备武器打断双刀节奏。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

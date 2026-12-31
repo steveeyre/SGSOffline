@@ -3,7 +3,8 @@ schema: 3
 id: xunxu
 name: 荀勖
 status: auto-draft
-sourceHash: 95761eae4dd491e5b58485ced799b6260da33db9d1ab984c3d3cd58d8212e1f1
+sourceHash: 9c8b32bdd19842ce4380f6834b24f282140b99fba4606c11a37e47815ebad7c5
+guideCovers: ["卖血安全线·笛音","补牌分配·笛音","发动时机·博洽"]
 ---
 
 # 荀勖（xunxu）
@@ -14,27 +15,15 @@ sourceHash: 95761eae4dd491e5b58485ced799b6260da33db9d1ab984c3d3cd58d8212e1f1
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：6
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`95761eae4dd4`
+- 本文件源哈希：`9c8b32bdd198`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 荀勖（xunxu） | 3 / male / wei | `brawl` | 牌差 / 多摸牌 | 笛音、博洽 | auto-draft |
-
-### 荀勖（xunxu）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：笛音（`xunxu_diyin`）、博洽（`xunxu_boqia`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunxu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,12 +38,12 @@ sourceHash: 95761eae4dd491e5b58485ced799b6260da33db9d1ab984c3d3cd58d8212e1f1
 
 - 荀勖（xunxu） · `xunxu_boqia`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合每种牌名限一次，你可以将三张牌当一张基本牌或非伤害普通锦囊牌使用。若这三张牌的花色或类别均不同，则此牌结算结束后你令一名角色将手牌数调整至体力上限，否则你本回合不能再发动此技能。
-  - 引用：实现 1 处（`src/engine/game-actions/brawl-active-new-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/brawl-active-new-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-ai-strategy-p.ts`×1、`checks/engine/_checks-brawl-state.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -71,11 +60,8 @@ sourceHash: 95761eae4dd491e5b58485ced799b6260da33db9d1ab984c3d3cd58d8212e1f1
 
 - 每回合每种牌名限一次，将三张牌当一张基本牌或非伤害普通锦囊牌使用；若三张牌花色或类别均不同，结算后令一名角色将手牌调整至体力上限，否则本回合不能再发动此技能。（来源：[1]）
 - **发动时机**：出牌阶段发动；凑齐三花色或三类别再转化，结算后可再发动；凑不齐就别硬凑，否则本回合博洽锁死。（来源：[1]）
+- 博洽优先转化无中生有：重置手牌结构、清理同花色卡死的低质量牌、加速叠满笛音层数；先手对阵三血将或手握五张低质量牌时优先开无中。（来源：[2]）
 - 博洽三牌花色类别均不同才能节命调整手牌，转化前先盘点手里三张牌的花色和类别，凑不齐就改用其他锦囊。（来源：[2]）
-
-### 博洽优先转化无中生有
-
-- 重置手牌结构、清理同花色卡死的低质量牌、加速叠满笛音层数；先手对阵三血将或手握五张低质量牌时优先开无中。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

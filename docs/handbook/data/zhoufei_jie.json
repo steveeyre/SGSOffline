@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "85f3c038370aa1792993db9f92dc0de3bccb33a0467f49abf5b46df99abf2b7a",
+  "sourceHash": "2ae439e8f35e88932a468af891a24bbba4c7b70f3ae82daf269523a4ef0a771b",
   "group": {
     "id": "zhoufei_jie",
     "name": "界周妃",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d59964939641f013ee3828a8ade670353ae73eeb2f3e0adbe7a9c3e7acac436e",
+      "sourceHash": "9f35e349cde023d9553d6eeeabd07a333dec0ff49c555b50f1e094cf95d3010b",
       "general": {
         "id": "zhoufei_jie",
         "name": "界周妃",
@@ -89,11 +89,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
-            "aiRefs": 1,
-            "checkRefs": 6,
+            "implRefs": 14,
+            "aiRefs": 2,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -101,12 +101,12 @@
                 "count": 6
               },
               {
-                "file": "src/engine/turn-start-phase.ts",
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-confirm-cases.ts",
@@ -127,6 +127,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -135,6 +139,10 @@
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-29.ts",
+                "count": 2
               }
             ]
           }
@@ -143,7 +151,7 @@
       "generalRefs": {
         "implRefs": 19,
         "aiRefs": 2,
-        "checkRefs": 32,
+        "checkRefs": 37,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -174,6 +182,10 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-brawl-offense-29.ts",
+            "count": 3
+          },
+          {
             "file": "checks/engine/_checks-simayi-shen.ts",
             "count": 6
           },
@@ -187,7 +199,7 @@
           },
           {
             "file": "checks/engine/_checks-zhangliao-shen.ts",
-            "count": 13
+            "count": 15
           },
           {
             "file": "checks/modes/_checks-oddity.ts",
@@ -249,7 +261,7 @@
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「周妃」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -339,11 +351,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 13,
+            "literalImplRefs": 14,
             "baseOnlyImplRefs": 0,
-            "implRefs": 13,
-            "aiRefs": 1,
-            "checkRefs": 6,
+            "implRefs": 14,
+            "aiRefs": 2,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -351,12 +363,12 @@
                 "count": 6
               },
               {
-                "file": "src/engine/turn-start-phase.ts",
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-confirm-cases.ts",
@@ -377,6 +389,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -385,6 +401,10 @@
               {
                 "file": "checks/engine/_checks-zero-assert.ts",
                 "count": 6
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-29.ts",
+                "count": 2
               }
             ]
           }
@@ -455,68 +475,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀界周妃技能介绍：良姻/箜声（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/hero-detail-663.html",
-      "rules": [
-        "良姻：①当有牌移出游戏时，你可以令一名手牌数大于你的其他角色摸一张牌；②当有游戏外的牌进入角色的手牌区时，你可以令一名手牌数小于你的其他角色弃置一张牌。",
-        "箜声：准备阶段、当你失去或回复体力时，你可以将当前回合角色的若干张牌扣置于其武将牌上；若如此做，该角色的结束阶段，你可以使用其中一张牌，然后其获得其余的牌。",
-        "代价取舍·良姻：摸牌给手牌比自己多的角色，弃牌压手牌比自己少的角色；不占用自己出牌阶段，留意牌置于武将牌上、武将牌上牌进入手牌区的时机触发。",
-        "补牌分配·良姻：摸牌优先给缺牌队友补防御，弃牌优先压敌人关键手牌；自己手牌紧张时别为触发良姻把防御牌交光。",
-        "卖血安全线·箜声：失去或回复体力都可触发箜声扣牌；3血将，箜声扣置的牌结束阶段自己用一张、其余归还，不要为扣牌卖血；把回合内用不到、想长期保留或想规避次数限制的牌扣置收益最大。"
-      ],
-      "covers": [
-        "代价取舍·良姻",
-        "补牌分配·良姻",
-        "卖血安全线·箜声"
-      ]
-    },
-    {
-      "title": "宣太子妃周妃新版攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1168057",
-      "rules": [
-        "良姻对应牌移出游戏让牌多者摸一张、牌进入手牌区让牌少者弃一张；结合让牌进入/离开武将牌上的技能最大化收益，摸牌给队友、弃牌拆敌人关键牌。"
-      ],
-      "covers": [
-        "代价取舍·良姻",
-        "补牌分配·良姻"
-      ]
-    },
-    {
-      "title": "界周妃强度评析：摸牌存牌拆牌一体（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/L1LTMC8F0546I6UX.html",
-      "rules": [
-        "箜声盖当前回合角色任意张牌，结束阶段周妃可用其中一张，其余归还；盖牌选回合内用不到、希望长期保留的牌，残血时不要为扣置牌反复失去体力。"
-      ],
-      "covers": [
-        "卖血安全线·箜声"
-      ]
-    }
-  ],
-  "guideRules": [
-    "良姻：①当有牌移出游戏时，你可以令一名手牌数大于你的其他角色摸一张牌；②当有游戏外的牌进入角色的手牌区时，你可以令一名手牌数小于你的其他角色弃置一张牌。",
-    "箜声：准备阶段、当你失去或回复体力时，你可以将当前回合角色的若干张牌扣置于其武将牌上；若如此做，该角色的结束阶段，你可以使用其中一张牌，然后其获得其余的牌。",
-    "代价取舍·良姻：摸牌给手牌比自己多的角色，弃牌压手牌比自己少的角色；不占用自己出牌阶段，留意牌置于武将牌上、武将牌上牌进入手牌区的时机触发。",
-    "补牌分配·良姻：摸牌优先给缺牌队友补防御，弃牌优先压敌人关键手牌；自己手牌紧张时别为触发良姻把防御牌交光。",
-    "卖血安全线·箜声：失去或回复体力都可触发箜声扣牌；3血将，箜声扣置的牌结束阶段自己用一张、其余归还，不要为扣牌卖血；把回合内用不到、想长期保留或想规避次数限制的牌扣置收益最大。",
-    "良姻对应牌移出游戏让牌多者摸一张、牌进入手牌区让牌少者弃一张；结合让牌进入/离开武将牌上的技能最大化收益，摸牌给队友、弃牌拆敌人关键牌。",
-    "箜声盖当前回合角色任意张牌，结束阶段周妃可用其中一张，其余归还；盖牌选回合内用不到、希望长期保留的牌，残血时不要为扣置牌反复失去体力。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀界周妃技能介绍：良姻/箜声（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/hero-detail-663.html"
-    },
-    {
-      "title": "宣太子妃周妃新版攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1168057"
-    },
-    {
-      "title": "界周妃强度评析：摸牌存牌拆牌一体（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/L1LTMC8F0546I6UX.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -547,46 +505,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀界周妃技能介绍：良姻/箜声（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/hero-detail-663.html",
-        "rules": [
-          "良姻：①当有牌移出游戏时，你可以令一名手牌数大于你的其他角色摸一张牌；②当有游戏外的牌进入角色的手牌区时，你可以令一名手牌数小于你的其他角色弃置一张牌。",
-          "箜声：准备阶段、当你失去或回复体力时，你可以将当前回合角色的若干张牌扣置于其武将牌上；若如此做，该角色的结束阶段，你可以使用其中一张牌，然后其获得其余的牌。",
-          "代价取舍·良姻：摸牌给手牌比自己多的角色，弃牌压手牌比自己少的角色；不占用自己出牌阶段，留意牌置于武将牌上、武将牌上牌进入手牌区的时机触发。",
-          "补牌分配·良姻：摸牌优先给缺牌队友补防御，弃牌优先压敌人关键手牌；自己手牌紧张时别为触发良姻把防御牌交光。",
-          "卖血安全线·箜声：失去或回复体力都可触发箜声扣牌；3血将，箜声扣置的牌结束阶段自己用一张、其余归还，不要为扣牌卖血；把回合内用不到、想长期保留或想规避次数限制的牌扣置收益最大。"
-        ],
-        "covers": [
-          "代价取舍·良姻",
-          "补牌分配·良姻",
-          "卖血安全线·箜声"
-        ]
-      },
-      {
-        "title": "宣太子妃周妃新版攻略（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?mod=viewthread&tid=1168057",
-        "rules": [
-          "良姻对应牌移出游戏让牌多者摸一张、牌进入手牌区让牌少者弃一张；结合让牌进入/离开武将牌上的技能最大化收益，摸牌给队友、弃牌拆敌人关键牌。"
-        ],
-        "covers": [
-          "代价取舍·良姻",
-          "补牌分配·良姻"
-        ]
-      },
-      {
-        "title": "界周妃强度评析：摸牌存牌拆牌一体（站点：网易订阅）",
-        "source": "https://www.163.com/dy/article/L1LTMC8F0546I6UX.html",
-        "rules": [
-          "箜声盖当前回合角色任意张牌，结束阶段周妃可用其中一张，其余归还；盖牌选回合内用不到、希望长期保留的牌，残血时不要为扣置牌反复失去体力。"
-        ],
-        "covers": [
-          "卖血安全线·箜声"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

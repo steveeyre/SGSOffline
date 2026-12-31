@@ -5,7 +5,7 @@
  * 长期没人发现；映射写错文件名则更隐蔽——`liushan_jie.webp` 在 jpg→webp 那次改名后
  * 就不存在了，界刘禅一直没图，直到逐条核对才暴露。
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { BasicCardName, CardSuit, EquipmentCardName, TrickCardName } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
@@ -14,7 +14,7 @@ import { CARD_IMAGE, HORSE_IMAGE, cardImageOf, horseKey } from '../../src/data/c
 import { check, finishChecks } from '../harness'
 
 const dir = join(process.cwd(), 'public', 'generals')
-const files = new Set(readdirSync(dir))
+const files = new Set(readdirSync(dir).filter((f) => statSync(join(dir, f)).isFile()))
 const entries = Object.entries(GENERAL_IMAGE)
 
 const nonWebpRef = entries.filter(([, p]) => !p.endsWith('.webp'))
@@ -59,7 +59,7 @@ check('共用表的目标文件都存在', fallbackTargetsMissing.length === 0, 
 // 例外只放「武将还没实装、原画先落位」的图：实装那天从这张表删掉、再补 `GENERAL_IMAGE` 条目，
 // 否则这张表就会退化成残骸收容所。
 /** 有图但武将尚未实装时的白名单；谋周瑜 / SP诸葛亮已实装接线，现留谋黄权（原画先落位） */
-const PENDING_GENERAL_ART: ReadonlySet<string> = new Set<string>(['guanyu_shan', 'lvmeng_shan'])
+const PENDING_GENERAL_ART: ReadonlySet<string> = new Set<string>(['guanyu_shan', 'lvmeng_shan', 'niufu'])
 const knownArt = new Set<string>([...entries.map(([id]) => id), ...Object.values(GENERAL_ART_FALLBACK)])
 const orphanArt = [...files]
     .filter((f) => f.endsWith('.webp') && !knownArt.has(artKey(f)) && !PENDING_GENERAL_ART.has(artKey(f)))

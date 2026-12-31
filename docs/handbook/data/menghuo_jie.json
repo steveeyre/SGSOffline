@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "48657260c9f2edfad8f768a6b80afffe2b489a60bba9e4c6ab9e31671eeda3e8",
+  "sourceHash": "a70c05dcb7675f148131a86f0aa0208a885156124e40c78ef9a3251a37ef9567",
   "group": {
     "id": "menghuo_jie",
     "name": "界孟获",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a2fab4ff465c4ddbd5b1aa131f0f6a5a3e5f1c39f9fb9d50db829e883611fd9b",
+      "sourceHash": "42fd9c27b72a724af34a211c5fc36d34736acf8eada29d1028a05a061cf31db6",
       "general": {
         "id": "menghuo_jie",
         "name": "界孟获",
@@ -48,7 +48,7 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -66,6 +66,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -93,16 +97,20 @@
           "baseSkillId": "menghuo_zaiqi",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/weizi-skills.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -125,6 +133,10 @@
                 "count": 1
               },
               {
+                "file": "checks/engine/_skill-confirm-policy.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_variant-check.ts",
                 "count": 1
               }
@@ -135,7 +147,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 2,
-        "checkRefs": 8,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -171,6 +183,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-locked-ai.ts",
             "count": 1
           },
           {
@@ -250,7 +266,7 @@
       "reviewQuestions": [
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
         "变体：确认与基武将「孟获」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -287,7 +303,7 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -305,6 +321,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -344,16 +364,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/weizi-skills.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -373,6 +397,10 @@
               },
               {
                 "file": "checks/engine/_checks-weizi.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 1
               },
               {
@@ -460,71 +488,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "蛮夷之怒——界孟获（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/guide-info-83.html",
-      "rules": [
-        "再起：弃牌阶段结束时，你可以令至多X名角色各选择一项（X为本回合置入弃牌堆的红色牌数量）：摸一张牌，或令你回复1点体力。",
-        "发动时机·再起：触发时点在弃牌阶段结束时；本回合红牌进弃牌堆越多，可选人数越多，无中、红杀、万剑、桃、红拆红顺等都计入红色牌。",
-        "补牌分配·再起：谁最需要牌就给谁摸牌，优先级大致为即将输出位＞手牌利用率高的＞被集火位＞咸鱼位；想回血时选对牌需求不高的队友，由其选择令你回血。",
-        "优势局求稳给牌，劣势局求险回血；选项由被选角色自己决定，不是你代其选择摸牌或回血。"
-      ],
-      "covers": [
-        "发动时机·再起",
-        "补牌分配·再起"
-      ]
-    },
-    {
-      "title": "三国杀：背黑锅我来，送死，你去！孟获解析（站点：搜狐）",
-      "source": "https://www.sohu.com/a/394416230_120676382",
-      "rules": [
-        "祸首为锁定技：南蛮入侵对你无效；他人使用南蛮指定目标后，你代替其成为此牌伤害来源，队友李典等靠南蛮打伤害的武将在你身边是双刃剑。",
-        "再起数不够时优先把名额给缺牌队友；自己血量低、回合外无防御时，再选择让队友选回血项。",
-        "红色牌战略价值高：桃、红杀、红闪、红桃锦囊都会进入弃牌堆，出牌时留意保留红色牌以撑起再起人数。"
-      ],
-      "covers": [
-        "发动时机·再起",
-        "补牌分配·再起"
-      ]
-    },
-    {
-      "title": "孟获 武将技能词条（站点：三国杀 Wiki·Fandom）",
-      "source": "https://sanguosha.fandom.com/zh/wiki/%E5%AD%9F%E8%8E%B7?mobileaction=toggle_view_desktop&section=1&veaction=editsource",
-      "rules": [
-        "界孟获再起在弃牌阶段结束结算，出牌阶段和回合外打进弃牌堆的红牌都计入；被南蛮/决斗打出的杀、被技能弃置的红牌同样计入。",
-        "再起是纯正面技能，划水稳定也能摸到牌或回血；不要为贪摸牌把回血名额留给不缺牌的角色。"
-      ],
-      "covers": [
-        "发动时机·再起"
-      ]
-    }
-  ],
-  "guideRules": [
-    "再起：弃牌阶段结束时，你可以令至多X名角色各选择一项（X为本回合置入弃牌堆的红色牌数量）：摸一张牌，或令你回复1点体力。",
-    "发动时机·再起：触发时点在弃牌阶段结束时；本回合红牌进弃牌堆越多，可选人数越多，无中、红杀、万剑、桃、红拆红顺等都计入红色牌。",
-    "补牌分配·再起：谁最需要牌就给谁摸牌，优先级大致为即将输出位＞手牌利用率高的＞被集火位＞咸鱼位；想回血时选对牌需求不高的队友，由其选择令你回血。",
-    "优势局求稳给牌，劣势局求险回血；选项由被选角色自己决定，不是你代其选择摸牌或回血。",
-    "祸首为锁定技：南蛮入侵对你无效；他人使用南蛮指定目标后，你代替其成为此牌伤害来源，队友李典等靠南蛮打伤害的武将在你身边是双刃剑。",
-    "再起数不够时优先把名额给缺牌队友；自己血量低、回合外无防御时，再选择让队友选回血项。",
-    "红色牌战略价值高：桃、红杀、红闪、红桃锦囊都会进入弃牌堆，出牌时留意保留红色牌以撑起再起人数。",
-    "界孟获再起在弃牌阶段结束结算，出牌阶段和回合外打进弃牌堆的红牌都计入；被南蛮/决斗打出的杀、被技能弃置的红牌同样计入。",
-    "再起是纯正面技能，划水稳定也能摸到牌或回血；不要为贪摸牌把回血名额留给不缺牌的角色。"
-  ],
-  "guideSources": [
-    {
-      "title": "蛮夷之怒——界孟获（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/guide-info-83.html"
-    },
-    {
-      "title": "三国杀：背黑锅我来，送死，你去！孟获解析（站点：搜狐）",
-      "source": "https://www.sohu.com/a/394416230_120676382"
-    },
-    {
-      "title": "孟获 武将技能词条（站点：三国杀 Wiki·Fandom）",
-      "source": "https://sanguosha.fandom.com/zh/wiki/%E5%AD%9F%E8%8E%B7?mobileaction=toggle_view_desktop&section=1&veaction=editsource"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -577,47 +540,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "蛮夷之怒——界孟获（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/guide-info-83.html",
-        "rules": [
-          "再起：弃牌阶段结束时，你可以令至多X名角色各选择一项（X为本回合置入弃牌堆的红色牌数量）：摸一张牌，或令你回复1点体力。",
-          "发动时机·再起：触发时点在弃牌阶段结束时；本回合红牌进弃牌堆越多，可选人数越多，无中、红杀、万剑、桃、红拆红顺等都计入红色牌。",
-          "补牌分配·再起：谁最需要牌就给谁摸牌，优先级大致为即将输出位＞手牌利用率高的＞被集火位＞咸鱼位；想回血时选对牌需求不高的队友，由其选择令你回血。",
-          "优势局求稳给牌，劣势局求险回血；选项由被选角色自己决定，不是你代其选择摸牌或回血。"
-        ],
-        "covers": [
-          "发动时机·再起",
-          "补牌分配·再起"
-        ]
-      },
-      {
-        "title": "三国杀：背黑锅我来，送死，你去！孟获解析（站点：搜狐）",
-        "source": "https://www.sohu.com/a/394416230_120676382",
-        "rules": [
-          "祸首为锁定技：南蛮入侵对你无效；他人使用南蛮指定目标后，你代替其成为此牌伤害来源，队友李典等靠南蛮打伤害的武将在你身边是双刃剑。",
-          "再起数不够时优先把名额给缺牌队友；自己血量低、回合外无防御时，再选择让队友选回血项。",
-          "红色牌战略价值高：桃、红杀、红闪、红桃锦囊都会进入弃牌堆，出牌时留意保留红色牌以撑起再起人数。"
-        ],
-        "covers": [
-          "发动时机·再起",
-          "补牌分配·再起"
-        ]
-      },
-      {
-        "title": "孟获 武将技能词条（站点：三国杀 Wiki·Fandom）",
-        "source": "https://sanguosha.fandom.com/zh/wiki/%E5%AD%9F%E8%8E%B7?mobileaction=toggle_view_desktop&section=1&veaction=editsource",
-        "rules": [
-          "界孟获再起在弃牌阶段结束结算，出牌阶段和回合外打进弃牌堆的红牌都计入；被南蛮/决斗打出的杀、被技能弃置的红牌同样计入。",
-          "再起是纯正面技能，划水稳定也能摸到牌或回血；不要为贪摸牌把回血名额留给不缺牌的角色。"
-        ],
-        "covers": [
-          "发动时机·再起"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

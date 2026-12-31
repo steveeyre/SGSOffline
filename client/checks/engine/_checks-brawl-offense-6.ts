@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十九批·菜刀/多刀主题（神刘备 / 刘焉 / 吕玲绮）
- * 攻略规则见 docs/handbook/annotations/groups/{liubei_shen,liuyan,lvlingqi}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：liubei_shen、liuyan、lvlingqi）。
  */
 import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName, Faction, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'

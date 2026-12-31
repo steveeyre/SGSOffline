@@ -3,7 +3,8 @@ schema: 3
 id: chendeng
 name: 陈登
 status: auto-draft
-sourceHash: 3e34c3ab1de3617c3b9eed68b0ac3f2821398ef6ff54ee572acccbdd51c040da
+sourceHash: a57d346954e1c423a3f138854e39b83e9abc801c018ed0356e1581cab28b7e9e
+guideCovers: ["给牌目标·周旋","发动时机·周旋","补牌分配·丰积"]
 ---
 
 # 陈登（chendeng）
@@ -14,28 +15,16 @@ sourceHash: 3e34c3ab1de3617c3b9eed68b0ac3f2821398ef6ff54ee572acccbdd51c040da
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：11（无检查引用：丰积）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`3e34c3ab1de3`
+- 本文件源哈希：`a57d346954e1`
 - 同族其他技能组（技能组不同，不合并）：[SP陈登（chendeng_sp）](../generals/chendeng_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 陈登（chendeng） | 3 / male / qun | `brawl` | 辅助 / 条件补牌 | 周旋、丰积 | auto-draft |
-
-### 陈登（chendeng）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：周旋（`chendeng_zhouxuan`）、丰积（`chendeng_fengji`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/chendeng.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: 3e34c3ab1de3617c3b9eed68b0ac3f2821398ef6ff54ee572acccbdd51c040da
 
 - 陈登（chendeng） · `chendeng_zhouxuan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置一张牌，选择一名敌方其他角色并记录一种非基本牌的类别或一种基本牌的牌名，然后当该角色下一次使用或打出牌时，若此牌与你记录的牌名相同，你观看牌堆顶的三张牌，并分配给任意角色。
-  - 引用：实现 5 处（`src/engine/game-actions/huanjie-skills.ts`×5）；AI 6 处（`src/engine/local-ai-play.ts`×5、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-ai-b.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4b.ts`×2 等 4 个文件）；登记：是
+  - 引用：实现 5 处（`src/engine/game-actions/huanjie-skills.ts`×5）；AI 6 处（`src/engine/local-ai-play.ts`×5、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-ai-b.ts`×3、`checks/engine/_checks-brawl-offense-40.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2 等 5 个文件）；登记：是
 - 文本一致性：一致
 
 ### 丰积（chendeng_fengji）
@@ -55,7 +44,7 @@ sourceHash: 3e34c3ab1de3617c3b9eed68b0ac3f2821398ef6ff54ee572acccbdd51c040da
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -66,24 +55,15 @@ sourceHash: 3e34c3ab1de3617c3b9eed68b0ac3f2821398ef6ff54ee572acccbdd51c040da
 ### 周旋
 
 - 周旋只能指定敌方角色；记录闪、桃、无懈等防御类牌名或类别，更容易赌中敌方回合外被动打出的牌；记录杀、装备、锦囊时敌方可调整牌序规避。（来源：[1]）
+- 周旋成功后观看牌堆顶3张，牌可任意分配给任意角色：优先补给缺牌的核心队友和自己，关键防御牌留给自己，不要全塞给牌满的角色。（来源：[1]）
 - 出牌阶段限一次，被跳过出牌阶段则无法发动；弃的牌可以是装备，手里无多余牌时可以不发动周旋，不必硬交。（来源：[1]）
+- 周旋赌的是目标下一次使用或打出的第一张牌：回合外被杀出闪、响应南蛮万剑决斗打出的杀闪都算在内，记录防御牌命中面更大。（来源：[2]）
 - 周旋三张分配时记得留一张在自己手里，兼顾下回合丰积的手牌条件；丰积可通过周旋摸牌或队友补牌达成，回合外别被拆空手。（来源：[2]）
-
-### 周旋成功后观看牌堆顶3张，牌可任意分配给任意角色
-
-- 优先补给缺牌的核心队友和自己，关键防御牌留给自己，不要全塞给牌满的角色。（来源：[1]）
-
-### 丰积要求回合开始时手牌数不小于上回合结束时
-
-- 回合外尽量少掉牌，靠周旋收益或队友补牌守住手牌数，才能稳定摸2并把手牌上限提到体力上限。（来源：[1]）
 
 ### 丰积
 
+- 丰积要求回合开始时手牌数不小于上回合结束时：回合外尽量少掉牌，靠周旋收益或队友补牌守住手牌数，才能稳定摸2并把手牌上限提到体力上限。（来源：[1]）
 - 回合外可适度卖血维持手牌结构，但不要被拆光手牌导致丰积断档；丰积摸到的牌优先留防御，多余再进攻。（来源：[1]）
-
-### 周旋赌的是目标下一次使用或打出的第一张牌
-
-- 回合外被杀出闪、响应南蛮万剑决斗打出的杀闪都算在内，记录防御牌命中面更大。（来源：[2]）
 
 ### 其他要点
 

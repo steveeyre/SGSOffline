@@ -3,7 +3,8 @@ schema: 3
 id: xunyou_zu
 name: 族荀攸
 status: auto-draft
-sourceHash: 31d75e84e1b0fe9376ee514d7406a040e8f3067c23c50576f109d289d0640111
+sourceHash: 331f7eed393a8e78a5f5c0a38dfda191b570eefb1638b3e955dbac5904fb70eb
+guideCovers: ["转化优先级·百出","补牌分配·百出","卖血安全线·蹈节"]
 ---
 
 # 族荀攸（xunyou_zu）
@@ -14,28 +15,16 @@ sourceHash: 31d75e84e1b0fe9376ee514d7406a040e8f3067c23c50576f109d289d0640111
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：13（变体（族）；长文本技能：百出）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`31d75e84e1b0`
+- 本文件源哈希：`331f7eed393a`
 - 同族其他技能组（技能组不同，不合并）：[荀攸 / 界荀攸（xunyou）](../generals/xunyou&xunyou_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族荀攸（xunyou_zu） | 3 / male / wei | `brawl` | 牌差 / 多摸牌 | 百出、蹈节 | auto-draft |
-
-### 族荀攸（xunyou_zu）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：族（基武将：荀攸（xunyou））
 - 技能：百出（`xunyou_zu_baichu`）、蹈节（`xunyou_zu_daojie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunyou_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,12 +39,12 @@ sourceHash: 31d75e84e1b0fe9376ee514d7406a040e8f3067c23c50576f109d289d0640111
 
 - 族荀攸（xunyou_zu） · `xunyou_zu_daojie`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。
-  - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-2b.ts`×5、`checks/engine/_legal-check.ts`×1、`checks/repo/_skill-text-lock-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 3 处（`src/engine/ai-play-skill-offers.ts`×1、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-2b.ts`×5、`checks/engine/_legal-check.ts`×1、`checks/repo/_skill-text-lock-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -72,11 +61,8 @@ sourceHash: 31d75e84e1b0fe9376ee514d7406a040e8f3067c23c50576f109d289d0640111
 ### 蹈节
 
 - 拿到奇策后，用全部手牌奇策一张非伤害锦囊（无中、顺手、过拆、铁锁、五谷），配合蹈节可全部回收；奇策出牌阶段限一次。（来源：[1]）
+- 蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；3血将，残局优先选失去锁定技保血线。（来源：[1]）
 - 记录组合优先选非伤害锦囊，方便后续奇策配合蹈节回收；奇策全部手牌转化后不留冗余牌，摸牌回血按场面取舍。（来源：[2]）
-
-### 蹈节卖血安全线
-
-- 每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；3血将，残局优先选失去锁定技保血线。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

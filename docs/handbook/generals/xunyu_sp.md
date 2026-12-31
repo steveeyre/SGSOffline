@@ -3,7 +3,8 @@ schema: 3
 id: xunyu_sp
 name: SP荀彧
 status: auto-draft
-sourceHash: fba4f1531b4da59f9f5c8ba5f286f15194ac2e97cf751ab4938e6c3ebba23c83
+sourceHash: dd4b19a0c21f29ecca3d3a28690535d32d714cd01fb437b0db60156c0aa4c4b4
+guideCovers: ["发动时机·迴策","卖血安全线·异合","补牌分配·异合","使用时机·赍志"]
 ---
 
 # SP荀彧（xunyu_sp）
@@ -14,28 +15,16 @@ sourceHash: fba4f1531b4da59f9f5c8ba5f286f15194ac2e97cf751ab4938e6c3ebba23c83
 - 定位：直伤 / 技能直伤
 - 合并形态数：1
 - 审校优先级：15（变体（SP））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：8 条操作逻辑
-- 本文件源哈希：`fba4f1531b4d`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`dd4b19a0c21f`
 - 同族其他技能组（技能组不同，不合并）：[界荀彧（xunyu）](../generals/xunyu.md)、[族荀彧（xunyu_zu）](../generals/xunyu_zu.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP荀彧（xunyu_sp） | 3 / male / qun | `brawl` | 直伤 / 技能直伤 | 迴策、异合、赍志 | auto-draft |
-
-### SP荀彧（xunyu_sp）
-
-- 定位：直伤 / 技能直伤
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：SP（未找到同名基武将，按独立卡处理）
 - 技能：迴策（`xunyu_sp_huice`）、异合（`xunyu_sp_yihe`）、赍志（`xunyu_sp_jizhi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunyu_sp.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: fba4f1531b4da59f9f5c8ba5f286f15194ac2e97cf751ab4938e6c3ebba23c83
 
 - SP荀彧（xunyu_sp） · `xunyu_sp_huice`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以依次与两名不同的角色拼点，然后每次赢的角色各对另一次拼点中没赢的角色造成1点伤害。
-  - 引用：实现 7 处（`src/engine/game-actions/xunyu-zu-luxun-skills.ts`×5、`src/engine/game-actions/pindian.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 6 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-xunyu-zu-luxun.ts`×5、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：是
+  - 引用：实现 7 处（`src/engine/game-actions/xunyu-zu-luxun-skills.ts`×5、`src/engine/game-actions/pindian.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 6 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-xunyu-zu-luxun.ts`×5、`checks/engine/_checks-brawl-offense-69.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2）；登记：是
 - 文本一致性：一致
 
 ### 异合（xunyu_sp_yihe）
@@ -62,7 +51,7 @@ sourceHash: fba4f1531b4da59f9f5c8ba5f286f15194ac2e97cf751ab4938e6c3ebba23c83
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -71,26 +60,18 @@ sourceHash: fba4f1531b4da59f9f5c8ba5f286f15194ac2e97cf751ab4938e6c3ebba23c83
 
 ### 迴策
 
-- 出牌阶段限一次，依次与两名不同角色拼点，每次赢的角色各对另一次拼点中没赢的角色造成1点伤害。（来源：[1]）
 - **发动时机**：出牌阶段发动；先看第一次拼点情况——倾向找敌人拼，赢了保底收益高，第二次视场上体力手牌数补队友或敌人；输了第二次倾向找队友。（来源：[1]）
+- 迴策交叉直伤：场上不足三人时后半段不执行；两赢可对两个敌人各打1点，一赢一输收益最稳定，双输自己各吃1点。（来源：[2]）
 
 ### 异合
 
-- 回合内各限一次，一名角色受到伤害时，若其与来源的体力值、手牌数大小关系不同，此伤害+1；相同，双方各摸两张牌。（来源：[1]）
 - **卖血安全线**：故意让双方大小关系不同可触发加伤，但自己也可能被反加伤；3血将，双输时自己会吃两位角色各1点伤害，场上无队友时保证自己两血配合赍志生存。（来源：[1]）
 - **补牌分配**：大小关系相同触发双方各摸两张，类似大忘隙；给队友制造同血同牌条件时摸牌收益最大，摸到的牌优先留防御。（来源：[1]）
 
 ### 赍志
 
 - 其他角色不能对你使用桃；每回合首次进入濒死状态时回复1点体力。使用时机：没有桃救兜底，濒死只能靠赍志回1血，血量压到1后不要硬挨第二刀。（来源：[1]）
-
-### 迴策交叉直伤
-
-- 场上不足三人时后半段不执行；两赢可对两个敌人各打1点，一赢一输收益最稳定，双输自己各吃1点。（来源：[2]）
-
-### 赍志拒桃
-
-- 敌方桃不能救你，队友也不能用桃抬你；每回合一次濒死回1血，回合外保留闪桃之外的防御手段。（来源：[2]）
+- 赍志拒桃：敌方桃不能救你，队友也不能用桃抬你；每回合一次濒死回1血，回合外保留闪桃之外的防御手段。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

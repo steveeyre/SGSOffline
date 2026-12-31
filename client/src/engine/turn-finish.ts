@@ -17,7 +17,8 @@ import { getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { maybeYuanlvTurnEnd } from './game-actions/wukuang-skills'
 import { maybeFuxiaoTurnEnd } from './game-actions/simayi-sp-skills'
-import { settleZhenjunEndDraws } from './game-actions/yujin-jie-skills'
+import { maybeZhenjunEndPhase, settleZhenjunEndDraws } from './game-actions/yujin-jie-skills'
+import { maybeCaozhenSpSidiEndPhase } from './game-actions/caozhen-sp-skills'
 import { maybeKuizhuPhaseEnd } from './game-actions/sunliang-jie-skills'
 import { maybeFangzongEndPhase } from './game-actions/huaman-skills'
 import { maybeBeizhuTurnEnd } from './game-actions/sunjun-skills'
@@ -47,6 +48,7 @@ import { duduanAtTurnEnd } from './turn-duduan'
 import { maybeLiaohuaFuxiEnd } from './game-actions/liaohua-skills'
 import { clearHeqiYingjiAtTurnEnd } from './game-actions/brawl-card-skills'
 import { newBatchTurnEnd } from './game-actions/brawl-passive-new-skills'
+import { clearNewBatchTurnEnd, maybeYangzhiWanyiTurnEnd } from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { maybePianchongPhaseEnd } from './pianchong'
 import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
@@ -214,6 +216,8 @@ export function finishTurn(state: GameState): void {
     if (general && state.pendingResponseQueue.length === 0 && maybeHanfuJieyingEndPhase(state, general)) return
     // 香饵（闪周瑜）：目标的下个结束阶段回复2点体力
     if (general) maybeZhouyuShanXiangErEndPhase(state, general)
+    if (general && state.pendingResponseQueue.length === 0 && maybeZhenjunEndPhase(state, general)) return
+    if (general && state.pendingResponseQueue.length === 0 && maybeCaozhenSpSidiEndPhase(state, general)) return
     finishTurnTail(state)
 }
 
@@ -635,6 +639,7 @@ export function finishTurnMeta(state: GameState): void {
     }
     // 绮胄（势贺齐）：每名角色的回合结束后，所有角色将手牌中的“应机”牌置入弃牌堆
     clearHeqiYingjiAtTurnEnd(state)
+    clearNewBatchTurnEnd(state)
     newBatchTurnEnd(state)
     // 延时拼点：本回合仍未公开的拼点作废，拼点牌移回弃牌堆且不执行后续
     expireDelayedPindians(state)
@@ -654,6 +659,8 @@ export function finishTurnMeta(state: GameState): void {
     }
     // 贤膺（秦朗）：当前回合结束时，可视为使用本回合弃置的同名牌
     if (maybeXianyingEnd(state)) return
+    // 婉嫕（杨芷）：回合结束时选择一名其他角色并展示所有手牌直到自己的下回合开始
+    if (zyTurnEnd && maybeYangzhiWanyiTurnEnd(state, zyTurnEnd)) return
     // 盟势（谋鲁肃）：每回合结束时摸一张牌并回复1点体力，直到一名“盟势”角色死亡
     triggerMengshiTurnEnd(state)
     // 识预 / 率俭（王元姬）：识预自动结算，率俭在本回合此时询问（有询问则不推进）

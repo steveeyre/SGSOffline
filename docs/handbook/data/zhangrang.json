@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b1fd5cd85e829d17c5a08f383b3a9e0a045ab0b175e49ef4b4a705b41aa25d98",
+  "sourceHash": "490592cb6dfd26409451a79486641fdd960a98388685310eb279a2f2b7d0b5ff",
   "group": {
     "id": "zhangrang",
     "name": "张让",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a3b037125258ecc27f1b2a5cd43a02c564d5a4b755cf7cd73f9322ead166d9e6",
+      "sourceHash": "3e450ebd03dcee44e8f92cea9062336853ddb64cfabcb22b9c94b84119892400",
       "general": {
         "id": "zhangrang",
         "name": "张让",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -69,11 +69,19 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-p.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 1
               },
               {
-                "file": "checks/repo/_skill-buttons-check.ts",
+                "file": "checks/repo/_client-view-check.ts",
                 "count": 1
               }
             ]
@@ -81,10 +89,14 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 33,
-        "aiRefs": 3,
-        "checkRefs": 8,
+        "implRefs": 63,
+        "aiRefs": 4,
+        "checkRefs": 13,
         "implFiles": [
+          {
+            "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+            "count": 1
+          },
           {
             "file": "src/engine/game-actions/brawl-active-new-skills.ts",
             "count": 14
@@ -94,8 +106,20 @@
             "count": 8
           },
           {
+            "file": "src/engine/game-actions/dodge-response.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
+            "count": 22
+          },
+          {
             "file": "src/engine/game-state.ts",
-            "count": 3
+            "count": 5
           },
           {
             "file": "src/engine/general-archetypes.ts",
@@ -108,9 +132,21 @@
           {
             "file": "src/engine/transient-marks.ts",
             "count": 6
+          },
+          {
+            "file": "src/engine/turn-advance.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-finish.ts",
+            "count": 1
           }
         ],
         "aiFiles": [
+          {
+            "file": "src/engine/ai-reference-variants.ts",
+            "count": 1
+          },
           {
             "file": "src/engine/local-ai-play-candidates.ts",
             "count": 3
@@ -126,8 +162,20 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-ai-strategy-p.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-reference-96.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
+            "count": 3
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
@@ -188,7 +236,7 @@
       ],
       "reviewQuestions": [
         "定位：按「牌差 / 利用废牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -226,7 +274,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 6,
-            "checkRefs": 2,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -246,11 +294,19 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/repo/_skill-buttons-check.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-p.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 1
               },
               {
-                "file": "checks/repo/_skill-buttons-check.ts",
+                "file": "checks/repo/_client-view-check.ts",
                 "count": 1
               }
             ]
@@ -322,106 +378,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "张让滔乱转化与要牌时机解析（站点：今日头条）",
-      "source": "http://m.toutiao.com/group/6850396193256636940/",
-      "rules": [
-        "滔乱：可以将一张牌当任意一张基本牌或普通锦囊牌使用（每种牌名限一次，每种花色每回合限一次），然后此牌结算结束后令一名其他角色选择一项：1.交给你一张与“滔乱”声明的牌类别不同的牌；2.令本回合“滔乱”失效且你于此回合结束时失去 1 点体力。",
-        "给牌目标·滔乱：要牌类别按滔乱转化出的牌类别算，不是原牌面；印基本牌就找队友要锦囊，印锦囊就找队友要基本牌，提前和牌多、质量好的队友对好牌型。",
-        "连续滔乱要牌产生在两张转化牌接连结算后；两张牌类别不同时可能需要找不同队友要牌，找错人被切断就失去继续爆发的机会。",
-        "卖血安全线·滔乱：队友给不出牌就会失去 1 点体力且本回合滔乱失效；三血身板，断牌或队友牌少时不要硬印关键牌，回合结束先留好桃闪。"
-      ],
-      "covers": [
-        "给牌目标·滔乱",
-        "卖血安全线·滔乱"
-      ]
-    },
-    {
-      "title": "张让滔乱连招与定位（站点：三国杀十周年）",
-      "source": "http://sanguosha.game.360.cn/211282862/211290418/211374402.html?channel=617340010&placeid=173410",
-      "rules": [
-        "滔乱连招：手牌中断杀时可借刀+南蛮+决斗；杀量足够时决斗+南蛮；理想顺序无中+火攻+决斗+南蛮；有连弩时万箭+连环+酒+属性杀。",
-        "滔乱自身就是 key 牌库，走爆发流首轮可用 AOE 打残敌方；走 key 牌流在关键时刻拆顺顺无中无懈。",
-        "要牌优先指向回合外手牌宽裕的队友；队友被集火空城时，滔乱容易熄火，别把出牌阶段全压在单一队友身上。"
-      ],
-      "covers": [
-        "给牌目标·滔乱",
-        "卖血安全线·滔乱"
-      ]
-    },
-    {
-      "title": "三血张让农民位滔乱配牌思路（站点：网易新闻客户端）",
-      "source": "https://c.m.163.com/news/a/KGCB89BG0546I6UX.html",
-      "rules": [
-        "滔乱后半段要牌决定张让必须有队友配合；队友回合外牌不能太少，否则印一张牌就熄火。",
-        "对局开局针对主流地主刷保护牌：菜刀/卖血地主刷桃，锦囊爆发型地主刷无懈；张让可印南万配合队友卖血通牌，铁索队友打属性伤害。"
-      ],
-      "covers": [
-        "给牌目标·滔乱",
-        "卖血安全线·滔乱"
-      ]
-    },
-    {
-      "title": "张让滔乱技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/hero-detail-224.html",
-      "rules": [
-        "滔乱转化范围是基本牌与普通锦囊；结算后向合适的队友要牌，可继续发动技能，也可按局势打一波爆发。",
-        "每种牌名限一次、每种花色每回合限一次；规划回合内牌名与花色，避免重复声明同名牌。"
-      ],
-      "covers": [
-        "给牌目标·滔乱"
-      ]
-    },
-    {
-      "title": "武将解析之张让滔乱（站点：九游手机游戏）",
-      "source": "https://www.9game.cn/sgs/10831461.html",
-      "rules": [
-        "滔乱被切断后本回合不能再发动；残血回合优先印自保牌（桃、无懈、闪），别把回合结束的失体力代价硬吃满。",
-        "要不到牌流失体力是即时代价，出牌阶段先确认队友手牌与可给牌型，再依次转化关键牌。"
-      ],
-      "covers": [
-        "卖血安全线·滔乱"
-      ]
-    }
-  ],
-  "guideRules": [
-    "滔乱：可以将一张牌当任意一张基本牌或普通锦囊牌使用（每种牌名限一次，每种花色每回合限一次），然后此牌结算结束后令一名其他角色选择一项：1.交给你一张与“滔乱”声明的牌类别不同的牌；2.令本回合“滔乱”失效且你于此回合结束时失去 1 点体力。",
-    "给牌目标·滔乱：要牌类别按滔乱转化出的牌类别算，不是原牌面；印基本牌就找队友要锦囊，印锦囊就找队友要基本牌，提前和牌多、质量好的队友对好牌型。",
-    "连续滔乱要牌产生在两张转化牌接连结算后；两张牌类别不同时可能需要找不同队友要牌，找错人被切断就失去继续爆发的机会。",
-    "卖血安全线·滔乱：队友给不出牌就会失去 1 点体力且本回合滔乱失效；三血身板，断牌或队友牌少时不要硬印关键牌，回合结束先留好桃闪。",
-    "滔乱连招：手牌中断杀时可借刀+南蛮+决斗；杀量足够时决斗+南蛮；理想顺序无中+火攻+决斗+南蛮；有连弩时万箭+连环+酒+属性杀。",
-    "滔乱自身就是 key 牌库，走爆发流首轮可用 AOE 打残敌方；走 key 牌流在关键时刻拆顺顺无中无懈。",
-    "要牌优先指向回合外手牌宽裕的队友；队友被集火空城时，滔乱容易熄火，别把出牌阶段全压在单一队友身上。",
-    "滔乱后半段要牌决定张让必须有队友配合；队友回合外牌不能太少，否则印一张牌就熄火。",
-    "对局开局针对主流地主刷保护牌：菜刀/卖血地主刷桃，锦囊爆发型地主刷无懈；张让可印南万配合队友卖血通牌，铁索队友打属性伤害。",
-    "滔乱转化范围是基本牌与普通锦囊；结算后向合适的队友要牌，可继续发动技能，也可按局势打一波爆发。",
-    "每种牌名限一次、每种花色每回合限一次；规划回合内牌名与花色，避免重复声明同名牌。",
-    "滔乱被切断后本回合不能再发动；残血回合优先印自保牌（桃、无懈、闪），别把回合结束的失体力代价硬吃满。",
-    "要不到牌流失体力是即时代价，出牌阶段先确认队友手牌与可给牌型，再依次转化关键牌。"
-  ],
-  "guideSources": [
-    {
-      "title": "张让滔乱转化与要牌时机解析（站点：今日头条）",
-      "source": "http://m.toutiao.com/group/6850396193256636940/"
-    },
-    {
-      "title": "张让滔乱连招与定位（站点：三国杀十周年）",
-      "source": "http://sanguosha.game.360.cn/211282862/211290418/211374402.html?channel=617340010&placeid=173410"
-    },
-    {
-      "title": "三血张让农民位滔乱配牌思路（站点：网易新闻客户端）",
-      "source": "https://c.m.163.com/news/a/KGCB89BG0546I6UX.html"
-    },
-    {
-      "title": "张让滔乱技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/hero-detail-224.html"
-    },
-    {
-      "title": "武将解析之张让滔乱（站点：九游手机游戏）",
-      "source": "https://www.9game.cn/sgs/10831461.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -435,6 +391,13 @@
     "skill-activation"
   ],
   "familyGroups": [
+    {
+      "id": "zhangrang_mou",
+      "name": "谋张让",
+      "memberIds": [
+        "zhangrang_mou"
+      ]
+    },
     {
       "id": "zhangrang",
       "name": "张让",
@@ -450,70 +413,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "张让滔乱转化与要牌时机解析（站点：今日头条）",
-        "source": "http://m.toutiao.com/group/6850396193256636940/",
-        "rules": [
-          "滔乱：可以将一张牌当任意一张基本牌或普通锦囊牌使用（每种牌名限一次，每种花色每回合限一次），然后此牌结算结束后令一名其他角色选择一项：1.交给你一张与“滔乱”声明的牌类别不同的牌；2.令本回合“滔乱”失效且你于此回合结束时失去 1 点体力。",
-          "给牌目标·滔乱：要牌类别按滔乱转化出的牌类别算，不是原牌面；印基本牌就找队友要锦囊，印锦囊就找队友要基本牌，提前和牌多、质量好的队友对好牌型。",
-          "连续滔乱要牌产生在两张转化牌接连结算后；两张牌类别不同时可能需要找不同队友要牌，找错人被切断就失去继续爆发的机会。",
-          "卖血安全线·滔乱：队友给不出牌就会失去 1 点体力且本回合滔乱失效；三血身板，断牌或队友牌少时不要硬印关键牌，回合结束先留好桃闪。"
-        ],
-        "covers": [
-          "给牌目标·滔乱",
-          "卖血安全线·滔乱"
-        ]
-      },
-      {
-        "title": "张让滔乱连招与定位（站点：三国杀十周年）",
-        "source": "http://sanguosha.game.360.cn/211282862/211290418/211374402.html?channel=617340010&placeid=173410",
-        "rules": [
-          "滔乱连招：手牌中断杀时可借刀+南蛮+决斗；杀量足够时决斗+南蛮；理想顺序无中+火攻+决斗+南蛮；有连弩时万箭+连环+酒+属性杀。",
-          "滔乱自身就是 key 牌库，走爆发流首轮可用 AOE 打残敌方；走 key 牌流在关键时刻拆顺顺无中无懈。",
-          "要牌优先指向回合外手牌宽裕的队友；队友被集火空城时，滔乱容易熄火，别把出牌阶段全压在单一队友身上。"
-        ],
-        "covers": [
-          "给牌目标·滔乱",
-          "卖血安全线·滔乱"
-        ]
-      },
-      {
-        "title": "三血张让农民位滔乱配牌思路（站点：网易新闻客户端）",
-        "source": "https://c.m.163.com/news/a/KGCB89BG0546I6UX.html",
-        "rules": [
-          "滔乱后半段要牌决定张让必须有队友配合；队友回合外牌不能太少，否则印一张牌就熄火。",
-          "对局开局针对主流地主刷保护牌：菜刀/卖血地主刷桃，锦囊爆发型地主刷无懈；张让可印南万配合队友卖血通牌，铁索队友打属性伤害。"
-        ],
-        "covers": [
-          "给牌目标·滔乱",
-          "卖血安全线·滔乱"
-        ]
-      },
-      {
-        "title": "张让滔乱技能介绍（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/index.php/hero-detail-224.html",
-        "rules": [
-          "滔乱转化范围是基本牌与普通锦囊；结算后向合适的队友要牌，可继续发动技能，也可按局势打一波爆发。",
-          "每种牌名限一次、每种花色每回合限一次；规划回合内牌名与花色，避免重复声明同名牌。"
-        ],
-        "covers": [
-          "给牌目标·滔乱"
-        ]
-      },
-      {
-        "title": "武将解析之张让滔乱（站点：九游手机游戏）",
-        "source": "https://www.9game.cn/sgs/10831461.html",
-        "rules": [
-          "滔乱被切断后本回合不能再发动；残血回合优先印自保牌（桃、无懈、闪），别把回合结束的失体力代价硬吃满。",
-          "要不到牌流失体力是即时代价，出牌阶段先确认队友手牌与可给牌型，再依次转化关键牌。"
-        ],
-        "covers": [
-          "卖血安全线·滔乱"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

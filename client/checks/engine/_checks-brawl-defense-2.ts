@@ -153,7 +153,8 @@ function stateWith(seed: number, cool: string[]) {
 {
     const s = stateWith(9406, ['huaman', 'sunquan', 'huatuo'])
     const hm = s.generals[0]
-    const enemy = s.generals[3]
+    // 3 号位与花鬘距离超出无武器攻击范围；用相邻的 5 号位验证「能打到花鬘的高爆发敌人」
+    const enemy = s.generals[5]
     enemy.hand = Array.from({ length: 5 }, (_, i) =>
         card(`hm-e${i}`, BasicCardName.ATTACK, CardSuit.HEART, i + 2))
     hm.hp = 4
@@ -162,7 +163,7 @@ function stateWith(seed: number, cool: string[]) {
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 0,
         context: {
-            skillId: 'huaman_xizhan_ask', skillName: '嬉战', huaman_xizhan_target: 3,
+            skillId: 'huaman_xizhan_ask', skillName: '嬉战', huaman_xizhan_target: 5,
             options: [
                 { action: 'discard', label: '弃置一张牌' },
                 { action: 'losehp', label: '失去1点体力' },

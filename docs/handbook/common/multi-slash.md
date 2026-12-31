@@ -3,7 +3,7 @@ schema: 3
 id: multi-slash
 title: 多刀与连杀
 status: auto-draft
-sourceHash: 387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608
+sourceHash: 6a170b50d6df8a91ab3e3439c4293326fb1fc41ffa93f1b1f46848a83acb5c50
 ---
 
 # 通用操作逻辑：多刀与连杀
@@ -39,6 +39,7 @@ sourceHash: 387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608
 - [丁奉 / 界丁奉（dingfeng）](../generals/dingfeng&dingfeng_jie.md)
 - [董承（dongcheng）](../generals/dongcheng.md)
 - [星董卓（dongzhuo_xing）](../generals/dongzhuo_xing.md)
+- [傅肜（furong）](../generals/furong.md)
 - [高览（gaolan）](../generals/gaolan.md)
 - [界高顺（gaoshun_jie）](../generals/gaoshun_jie.md)
 - [公孙瓒（gongsunzan）](../generals/gongsunzan.md)
@@ -46,10 +47,12 @@ sourceHash: 387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608
 - [SP关平（guanping_sp）](../generals/guanping_sp.md)
 - [SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
 - [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
+- [谋黄盖（huanggai_mou）](../generals/huanggai_mou.md)
 - [SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 - [霍峻（huojun）](../generals/huojun.md)
 - [胡遵（huzun）](../generals/huzun.md)
 - [谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)
+- [神姜维（jiangwei_shen）](../generals/jiangwei_shen.md)
 - [SP姜维（jiangwei_sp）](../generals/jiangwei_sp.md)
 - [乐綝（lechen）](../generals/lechen.md)
 - [凌操（lingcao）](../generals/lingcao.md)
@@ -77,6 +80,7 @@ sourceHash: 387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608
 - [族吴班（wuban_zu）](../generals/wuban_zu.md)
 - [伍孚（wufu）](../generals/wufu.md)
 - [吴景（wujing）](../generals/wujing.md)
+- [夏侯霸（xiahouba）](../generals/xiahouba.md)
 - [夏侯渊 / 界夏侯渊（xiahouyuan）](../generals/xiahouyuan&xiahouyuan_jie.md)
 - [SP夏侯渊（xiahouyuan_sp）](../generals/xiahouyuan_sp.md)
 - [族荀灌（xunguan_zu）](../generals/xunguan_zu.md)
@@ -99,6 +103,7 @@ sourceHash: 387b30183affed34a1028352ed47db81280ab3d6edd5ec115601e73ac53b2608
 - [周仓 / 界周仓（zhoucang）](../generals/zhoucang&zhoucang_jie.md)
 - [诸葛尚（zhugeshan）](../generals/zhugeshan.md)
 - [朱绩（zhuji）](../generals/zhuji.md)
+- [祖逖（zuti）](../generals/zuti.md)
 
 ## 重新生成
 

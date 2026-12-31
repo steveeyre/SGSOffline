@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fb99d7e3e018144f1c784f9ab45bed90b10198fc49df80062e009176bbdacddc",
+  "sourceHash": "9e1c7349955c2e45fc705247282f114dd7c6cfe424e545aa40dbcf71f8a1cee4",
   "group": {
     "id": "dongcheng",
     "name": "董承",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a48d2a3b911e5ae22a55a222b45467c9968d862169503d11a3af583dfe64d312",
+      "sourceHash": "c0e6604e32221e622a3001f9ae67a3c115edfb95b7b174247eff019d63b1987e",
       "general": {
         "id": "dongcheng",
         "name": "董承",
@@ -48,8 +48,8 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -71,11 +71,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-2.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 2
@@ -91,7 +99,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -106,6 +114,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-2.ts",
             "count": 1
           },
           {
@@ -164,7 +176,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -201,8 +213,8 @@
             "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -224,11 +236,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-2.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 2
@@ -294,54 +314,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "董承——汉室忠臣还是奸国舅？承诏玩法与模式技巧（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/1195705742_1622198691419_13",
-      "rules": [
-        "承诏在任何角色的结束阶段都可发动，前提是你于此回合获得过至少两张手牌（可一次性或分次，配合包养、五谷、奇制等）。",
-        "赢拼后是虚拟【杀】：不消耗手牌里的【杀】、无视距离和防具，拼点本身还会拆掉对手一张手牌；优先对残血、无闪、依赖防具的敌人拼。",
-        "拼点牌优先用废牌或大点数牌，不要拿闪、桃、无懈等关键防御去拼；自己手牌少时不要强行拼，避免输拼后还要吃对方一刀。",
-        "承诏是额外一刀，别和实体杀抢次数：先正常出杀或酒杀，回合结束再用承诏补刀；拼赢的虚拟杀无视防具，可绕过藤甲、仁王盾。",
-        "回合外触发时优先打敌方核心或残血；对无手牌角色不能拼点，先留意场上谁有手牌。"
-      ],
-      "covers": [
-        "转化优先级·承诏"
-      ]
-    },
-    {
-      "title": "三国杀：现版本董承强不强？怎么用？一文读懂（站点：新浪新闻）",
-      "source": "https://k.sina.cn/article_6966801101_19f40f2cd00100u4ot.html?from=game",
-      "rules": [
-        "承诏在结束阶段拼点，赢则视为对其使用无视防具的【杀】；突破距离与防具，可打后排核心，适合补刀。",
-        "队友给牌、五谷或卖血给牌凑够本回合获得2张手牌，便能多打一刀；自己摸牌白，没包养时手牌要省着用。",
-        "拼点耗一张手牌换一刀并拆对手一张牌，赢拼收益才大；用大点废牌拼，留好基本防御。"
-      ],
-      "covers": [
-        "转化优先级·承诏"
-      ]
-    }
-  ],
-  "guideRules": [
-    "承诏在任何角色的结束阶段都可发动，前提是你于此回合获得过至少两张手牌（可一次性或分次，配合包养、五谷、奇制等）。",
-    "赢拼后是虚拟【杀】：不消耗手牌里的【杀】、无视距离和防具，拼点本身还会拆掉对手一张手牌；优先对残血、无闪、依赖防具的敌人拼。",
-    "拼点牌优先用废牌或大点数牌，不要拿闪、桃、无懈等关键防御去拼；自己手牌少时不要强行拼，避免输拼后还要吃对方一刀。",
-    "承诏是额外一刀，别和实体杀抢次数：先正常出杀或酒杀，回合结束再用承诏补刀；拼赢的虚拟杀无视防具，可绕过藤甲、仁王盾。",
-    "回合外触发时优先打敌方核心或残血；对无手牌角色不能拼点，先留意场上谁有手牌。",
-    "承诏在结束阶段拼点，赢则视为对其使用无视防具的【杀】；突破距离与防具，可打后排核心，适合补刀。",
-    "队友给牌、五谷或卖血给牌凑够本回合获得2张手牌，便能多打一刀；自己摸牌白，没包养时手牌要省着用。",
-    "拼点耗一张手牌换一刀并拆对手一张牌，赢拼收益才大；用大点废牌拼，留好基本防御。"
-  ],
-  "guideSources": [
-    {
-      "title": "董承——汉室忠臣还是奸国舅？承诏玩法与模式技巧（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/1195705742_1622198691419_13"
-    },
-    {
-      "title": "三国杀：现版本董承强不强？怎么用？一文读懂（站点：新浪新闻）",
-      "source": "https://k.sina.cn/article_6966801101_19f40f2cd00100u4ot.html?from=game"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "focus-fire",
@@ -369,35 +341,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "董承——汉室忠臣还是奸国舅？承诏玩法与模式技巧（站点：小米游戏中心）",
-        "source": "https://game.xiaomi.com/viewpoint/1195705742_1622198691419_13",
-        "rules": [
-          "承诏在任何角色的结束阶段都可发动，前提是你于此回合获得过至少两张手牌（可一次性或分次，配合包养、五谷、奇制等）。",
-          "赢拼后是虚拟【杀】：不消耗手牌里的【杀】、无视距离和防具，拼点本身还会拆掉对手一张手牌；优先对残血、无闪、依赖防具的敌人拼。",
-          "拼点牌优先用废牌或大点数牌，不要拿闪、桃、无懈等关键防御去拼；自己手牌少时不要强行拼，避免输拼后还要吃对方一刀。",
-          "承诏是额外一刀，别和实体杀抢次数：先正常出杀或酒杀，回合结束再用承诏补刀；拼赢的虚拟杀无视防具，可绕过藤甲、仁王盾。",
-          "回合外触发时优先打敌方核心或残血；对无手牌角色不能拼点，先留意场上谁有手牌。"
-        ],
-        "covers": [
-          "转化优先级·承诏"
-        ]
-      },
-      {
-        "title": "三国杀：现版本董承强不强？怎么用？一文读懂（站点：新浪新闻）",
-        "source": "https://k.sina.cn/article_6966801101_19f40f2cd00100u4ot.html?from=game",
-        "rules": [
-          "承诏在结束阶段拼点，赢则视为对其使用无视防具的【杀】；突破距离与防具，可打后排核心，适合补刀。",
-          "队友给牌、五谷或卖血给牌凑够本回合获得2张手牌，便能多打一刀；自己摸牌白，没包养时手牌要省着用。",
-          "拼点耗一张手牌换一刀并拆对手一张牌，赢拼收益才大；用大点废牌拼，留好基本防御。"
-        ],
-        "covers": [
-          "转化优先级·承诏"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

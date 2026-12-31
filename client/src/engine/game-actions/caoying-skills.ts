@@ -20,6 +20,7 @@ import {
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, loseHp } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathBeforeDiscardHook } from './dying-hooks'
+import { registerRecastHook } from './recast-hooks'
 
 const draw = (state: GameState, general: GeneralInstance, n: number): Card[] => {
     const drawn = drawForGeneral(state, general, n)
@@ -302,22 +303,65 @@ export function expireLingrenSkills(state: GameState, general: GeneralInstance):
     if (general.alive) addLog(state, `【${getGeneralName(general)}】【凌人】获得的临时技能已失效`)
 }
 
-/** 伏间（曹婴）：结束阶段，随机观看一名其他角色的 X 张手牌（X 为全场手牌数最小者） */
-export function triggerCaoyingFujian(state: GameState, general: GeneralInstance): void {
-    if (!hasSkill(general, 'caoying_fujian') || !general.alive) return
+/** 伏间（曹婴）：准备阶段，可观看一名其他角色的 X 张手牌（X 为你的体力值） */
+export function maybeCaoyingFujianPrepare(state: GameState, general: GeneralInstance): boolean {
+    if (!hasSkill(general, 'caoying_fujian') || !general.alive) return false
+    const others = otherAlive(state, general).filter(g => g.hand.length > 0)
+    if (others.length === 0) return false
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'caoying_fujian',
+            skillName: '伏间',
+            description: `准备阶段：是否观看一名其他角色的${Math.max(0, general.hp)}张手牌？`,
+            options: [
+                { action: 'confirm', label: '发动伏间' },
+                { action: 'decline', label: '不发动' },
+            ],
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【伏间】`)
+    return true
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoying_fujian', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') !== 'confirm') return
+    if (!general.alive || !hasSkill(general, 'caoying_fujian')) return
     const others = otherAlive(state, general).filter(g => g.hand.length > 0)
     if (others.length === 0) return
-    const alive = state.generals.filter(g => g.alive)
-    const x = Math.min(...alive.map(g => g.hand.length))
-    if (x <= 0) return
-    const target = others[randomInt(others.length)]
+    if (others.length === 1) {
+        viewFujianTarget(state, general, others[0])
+        return
+    }
+    askChooseTarget(state, general, 'caoying_fujian_target', '伏间',
+        `选择一名其他角色，观看其${Math.max(0, general.hp)}张手牌`,
+        others.map(t => indexOfGeneral(state, t)), undefined, true)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caoying_fujian_target', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const raw = (data.targetIndices as number[] | undefined)
+        ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])
+    const targetIdx = raw.find(i => candidates.includes(i) && state.generals[i]?.alive)
+    if (targetIdx === undefined) return { error: '请选择一名其他角色' }
+    state.pendingResponseQueue.shift()
+    viewFujianTarget(state, general, state.generals[targetIdx])
+}) as ResponseHandler)
+
+function viewFujianTarget(state: GameState, general: GeneralInstance, target: GeneralInstance): void {
+    if (!general.alive || !target?.alive) return
+    const x = Math.max(0, general.hp)
+    if (x <= 0 || target.hand.length === 0) return
     const pool = [...target.hand]
     const shown: Card[] = []
     for (let i = 0; i < x && pool.length > 0; i++) {
         shown.push(pool.splice(randomInt(pool.length), 1)[0])
     }
     target.revealedCardIds = [...new Set([...(target.revealedCardIds ?? []), ...shown.map(c => c.id)])]
-    addLog(state, `【${getGeneralName(general)}】【伏间】随机观看【${getGeneralName(target)}】的${shown.length}张手牌：${shown.map(c => cardFullName(c)).join('、')}`)
+    addLog(state, `【${getGeneralName(general)}】【伏间】观看【${getGeneralName(target)}】的${shown.length}张手牌：${shown.map(c => cardFullName(c)).join('、')}`)
 }
 
 /** 行殇（曹婴临时获得）：其他角色死亡时，可获得其所有牌 */
@@ -390,6 +434,33 @@ export function noteYanyuSlashLost(state: GameState, general: GeneralInstance, c
     }
     general.yanyuLostSlashes = (general.yanyuLostSlashes ?? 0) + 1
 }
+
+/** 燕语（界夏侯氏）：本回合是否已因第三次重铸非【杀】牌而失效 */
+export function yanyuDisabledThisTurn(state: GameState, general: GeneralInstance): boolean {
+    return general.yanyuDisabledTurn !== undefined
+        && general.yanyuDisabledTurn === (state.turnSerial ?? 0)
+}
+
+/**
+ * 燕语（界夏侯氏）：以【燕语】自身重铸非【杀】牌时累计，第三次后本回合此技能失效。
+ * 仅在燕语主动技结算中调用；【铁索连环】等通用重铸不计入。
+ */
+export function noteYanyuNonSlashRecast(state: GameState, general: GeneralInstance): void {
+    if (!hasSkill(general, 'xiahoushi_yanyu')) return
+    if (yanyuDisabledThisTurn(state, general)) return
+    general.yanyuNonSlashRecasts = (general.yanyuNonSlashRecasts ?? 0) + 1
+    if (general.yanyuNonSlashRecasts >= 3) {
+        general.yanyuNonSlashRecasts = 3
+        general.yanyuDisabledTurn = state.turnSerial ?? 0
+        addLog(state, `【${getGeneralName(general)}】【燕语】本回合已第三次重铸非【杀】牌，此技能本回合失效`)
+    }
+}
+
+// 燕语重铸【杀】同样属于“失去【杀】”；通用重铸只记【杀】的失去，不计非【杀】重铸次数
+registerRecastHook((state, general, card) => {
+    if (!hasSkill(general, 'xiahoushi_yanyu')) return
+    if (isSlashCard(card)) noteYanyuSlashLost(state, general, card)
+})
 
 // ─────────────────────────────────────────────────────────────
 // 界陈群 · 品第（横置/重置分支）

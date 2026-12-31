@@ -337,6 +337,20 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     duanwei: ['control', 'support'],
     // SP张春华：绝情失去体力翻倍伤害并转为失去体力，伤逝低手牌补牌
     zhangchunhua_sp: ['damage', 'core'],
+    // SP曹真：司敌开局放置非基本牌封色，阶段结束回头杀或摸牌
+    caozhen_sp: ['control', 'support'],
+    // 刘伶：酾醉弃牌换酒并封锁目标，啸野回收本回合酒后的牌
+    liuling: ['control', 'tank'],
+    // 袁涣：取书弃牌堆回收非基本牌，厉名手牌上限换基本牌
+    yuanhuan: ['support', 'core'],
+    // 傅佥：破降交牌摸牌，绝勇吞牌并于结束阶段返还
+    fuqian: ['tank', 'control'],
+    // 杨芷：怀霜摸桃失血，婉嫕展示手牌供队友代用
+    yangzhi: ['support', 'tank'],
+    // 万年公主：枕戈加攻击范围并令其视为出杀，兴汉第一张杀造成伤害后摸牌
+    wanniangongzhu: ['support', 'control'],
+    // 神姜维：天任攒标记叠体力上限，九伐亮牌获得重复点数牌，平襄减上限多刀并改手牌上限
+    jiangwei_shen: ['damage', 'core'],
 }
 
 /**

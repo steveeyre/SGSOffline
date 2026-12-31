@@ -1360,7 +1360,7 @@ export function respondSkillChooseTarget(
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_GIVE_CARDS,
             targetGeneralIndex: state.generals.indexOf(targetGeneral),
-            // 基础谦雅是「若干张牌」，手牌与装备区都可以交出去；界谦雅是「若干张手牌」，只能交手牌
+            // 基础谦雅是「任意张手牌」，只能交手牌；界谦雅是「若干张牌」，手牌与装备区都可以交出去
             context: { skillId, skillName: '谦雅', toIndex: singleIdx, count: 0, allowEquip: ctx.allowEquip !== false },
         })
         return

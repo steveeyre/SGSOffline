@@ -3,7 +3,7 @@ schema: 3
 id: huoyi
 name: 霍弋
 status: auto-draft
-sourceHash: 0b47df7b6864446b3fc220108a5e9cfc2661d1bd4683c89cfb08ad8f2f896129
+sourceHash: 73aee3e10a46053356f54f9928fab7d2bcb90b62dd46e5f91ef12a35c4dc3673
 ---
 
 # 霍弋（huoyi）
@@ -14,27 +14,15 @@ sourceHash: 0b47df7b6864446b3fc220108a5e9cfc2661d1bd4683c89cfb08ad8f2f896129
 - 定位：菜刀 / 强中
 - 合并形态数：1
 - 审校优先级：2
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`0b47df7b6864`
+- 本文件源哈希：`73aee3e10a46`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 霍弋（huoyi） | 4 / male / shu | `brawl` | 菜刀 / 强中 | 继锋 | auto-draft |
-
-### 霍弋（huoyi）
-
-- 定位：菜刀 / 强中
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：继锋（`huoyi_jifeng`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huoyi.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 

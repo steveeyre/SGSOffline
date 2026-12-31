@@ -2573,7 +2573,9 @@ console.log('[蹋顿：乱战]')
     const s = build(['tadun', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 9101)
     const td = s.generals[3]
     const foe = s.generals[0]
-    check('乱战：初始没有标记', (td.luanzhanMarks ?? 0) === 0, td.luanzhanMarks)
+    check('乱战：初始没有标记',
+        (td.luanzhanMarks ?? 0) === 0
+        && !!getGeneralById('tadun')?.skills.some(s => s.id === 'tadun_luanzhan'), td.luanzhanMarks)
     dealDamage(s, td, foe, 1)
     check('乱战：造成伤害后获得1个标记', td.luanzhanMarks === 1, td.luanzhanMarks)
     dealDamage(s, foe, td, 1)
@@ -2856,6 +2858,7 @@ console.log('[严白虎：雉盗 / 寄篱]')
     const redUse = handleUseCard(s, AI_PLAYER_ID, { cardId: 'jl-red-slash', targetIndices: [2] } as any)
     check('寄篱：红色【杀】指定邻近角色时严白虎成为目标',
         !(redUse && 'error' in redUse)
+        && !!getGeneralById('yanbaihu')?.skills.some(s => s.id === 'yanbaihu_jili')
         && s.pendingResponseQueue.some(p => p.type === ResponseType.DODGE && p.targetGeneralIndex === 3),
         { use: redUse, queue: queue(s) })
 }

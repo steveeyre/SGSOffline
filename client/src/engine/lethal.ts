@@ -10,6 +10,7 @@ import {
 } from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange } from './game-state'
 import { groupAtLeastOne, guessHand, knownSuits } from './ai-memory'
+import { saveChance } from './ai-belief'
 import { predictDuel, evaluateAoe, aoeImmune } from './ai-forecast'
 import { isBlackCard, isSlashCard } from './card-utils'
 import { canCardTarget } from './legal-actions'
@@ -188,21 +189,11 @@ export function landChance(block: number, rescue: number, negate: number): numbe
 /**
  * 打死之后的桃救援概率：同阵营任一存活者手里有桃就算救回。
  *
- * 这群人的手牌是从同一个未知牌池里一次性抽出来的，不是各自独立抽样，
- * 所以按「共 N 张牌里至少一张桃」做无放回联合估计（`groupAtLeastOne`），
- * 而不是把各人的概率连乘——连乘在牌池收缩的残局会明显低估。
+ * 口径已上收到信念层 `ai-belief.saveChance`（无放回联合估计，明牌桃=1），
+ * 这里只保留原来的四位小数取整与导出名，避免调用方各自重算出一套数字。
  */
 export function rescueChance(state: GameState, playerId: string, targetIndex: number): number {
-    const target = state.generals[targetIndex]
-    if (!target?.alive) return 0
-    const members: number[] = []
-    for (let index = 0; index < state.generals.length; index++) {
-        const g = state.generals[index]
-        if (!g?.alive || g.faction !== target.faction || g.hand.length === 0) continue
-        members.push(index)
-    }
-    if (members.length === 0) return 0
-    return Math.round(groupAtLeastOne(state, playerId, members, 'peach') * 10000) / 10000
+    return Math.round(saveChance(state, playerId, targetIndex) * 10000) / 10000
 }
 
 /**

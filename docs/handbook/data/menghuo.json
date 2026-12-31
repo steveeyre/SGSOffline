@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b271e135fcfc0b987019137bfc47b3c7dceec635777d000c74840221bc87f287",
+  "sourceHash": "5c191dc974c183c096d495f0ec46d8719516b043d4d7fc183a7ff39d03c67add",
   "group": {
     "id": "menghuo",
     "name": "孟获",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fb808a88c7784fe1301baea21f1c4c8eb1d47b2619351f24a7ad0afed437b8a8",
+      "sourceHash": "28452843227687c5c5e9592a9b8fd0877a5492878af658366d6a83abb4dbdb5c",
       "general": {
         "id": "menghuo",
         "name": "孟获",
@@ -83,7 +83,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 1,
-        "checkRefs": 6,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -116,6 +116,10 @@
           {
             "file": "checks/engine/_checks-zhongyan-zu.ts",
             "count": 4
+          },
+          {
+            "file": "checks/repo/_selectors-check.ts",
+            "count": 2
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
@@ -156,7 +160,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -266,63 +270,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【OL】群孟获武将攻略—南中蛮王（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?filter=digest&mod=viewthread&orderby=lastpost&tid=1131973",
-      "rules": [
-        "蛮王发动时机：出牌阶段将X张牌置于武将牌上称为蛮，依次执行前X项：1获得叛侵；2摸一张牌；3回复1点体力；4摸两张牌并失去叛侵。项目串联：弃4张四项全发动，弃3张发动前三项，弃2张发动前两项。",
-        "补牌分配·蛮王：项2是两牌换一牌的制衡，项3回血、项4摸两牌；血线稳时走摸牌项，残血走回复项；弃牌不仅可弃手牌，也可弃装备区牌，但注意牌差为负、牌越用越少，别一次掏空。",
-        "节奏选择：觉醒流攒牌让叛侵目标数≥转化牌数以移除末项；稳健流靠低弃牌数摸牌回血，残局再堆牌开南蛮入侵。"
-      ],
-      "covers": [
-        "发动时机·蛮王",
-        "补牌分配·蛮王"
-      ]
-    },
-    {
-      "title": "三国杀：OL武将——SP孟获攻略，看完包会！（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/828056625105338386",
-      "rules": [
-        "蛮王选项串联不可拆分：直接弃4张就是回1血摸3张且不能再放大象；弃3张发动获叛侵、摸一、回一；弃2张只发动获叛侵与摸一，按当回合缺牌还是缺血决定弃几张。"
-      ],
-      "covers": [
-        "发动时机·蛮王",
-        "补牌分配·蛮王"
-      ]
-    },
-    {
-      "title": "【SCL升降级】群孟获武将介绍（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=1595370&mobile=no&mod=viewthread&tid=1303251",
-      "rules": [
-        "即使蛮王后续项被移除，只要弃牌仍能重新获得叛侵，保底每回合有手牌即可开南蛮；项2制衡两换一偏亏，手牌充裕时再用，残血优先项3回血。"
-      ],
-      "covers": [
-        "补牌分配·蛮王"
-      ]
-    }
-  ],
-  "guideRules": [
-    "蛮王发动时机：出牌阶段将X张牌置于武将牌上称为蛮，依次执行前X项：1获得叛侵；2摸一张牌；3回复1点体力；4摸两张牌并失去叛侵。项目串联：弃4张四项全发动，弃3张发动前三项，弃2张发动前两项。",
-    "补牌分配·蛮王：项2是两牌换一牌的制衡，项3回血、项4摸两牌；血线稳时走摸牌项，残血走回复项；弃牌不仅可弃手牌，也可弃装备区牌，但注意牌差为负、牌越用越少，别一次掏空。",
-    "节奏选择：觉醒流攒牌让叛侵目标数≥转化牌数以移除末项；稳健流靠低弃牌数摸牌回血，残局再堆牌开南蛮入侵。",
-    "蛮王选项串联不可拆分：直接弃4张就是回1血摸3张且不能再放大象；弃3张发动获叛侵、摸一、回一；弃2张只发动获叛侵与摸一，按当回合缺牌还是缺血决定弃几张。",
-    "即使蛮王后续项被移除，只要弃牌仍能重新获得叛侵，保底每回合有手牌即可开南蛮；项2制衡两换一偏亏，手牌充裕时再用，残血优先项3回血。"
-  ],
-  "guideSources": [
-    {
-      "title": "【OL】群孟获武将攻略—南中蛮王（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?filter=digest&mod=viewthread&orderby=lastpost&tid=1131973"
-    },
-    {
-      "title": "三国杀：OL武将——SP孟获攻略，看完包会！（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/828056625105338386"
-    },
-    {
-      "title": "【SCL升降级】群孟获武将介绍（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=1595370&mobile=no&mod=viewthread&tid=1303251"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -368,43 +315,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【OL】群孟获武将攻略—南中蛮王（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?filter=digest&mod=viewthread&orderby=lastpost&tid=1131973",
-        "rules": [
-          "蛮王发动时机：出牌阶段将X张牌置于武将牌上称为蛮，依次执行前X项：1获得叛侵；2摸一张牌；3回复1点体力；4摸两张牌并失去叛侵。项目串联：弃4张四项全发动，弃3张发动前三项，弃2张发动前两项。",
-          "补牌分配·蛮王：项2是两牌换一牌的制衡，项3回血、项4摸两牌；血线稳时走摸牌项，残血走回复项；弃牌不仅可弃手牌，也可弃装备区牌，但注意牌差为负、牌越用越少，别一次掏空。",
-          "节奏选择：觉醒流攒牌让叛侵目标数≥转化牌数以移除末项；稳健流靠低弃牌数摸牌回血，残局再堆牌开南蛮入侵。"
-        ],
-        "covers": [
-          "发动时机·蛮王",
-          "补牌分配·蛮王"
-        ]
-      },
-      {
-        "title": "三国杀：OL武将——SP孟获攻略，看完包会！（站点：哔哩哔哩）",
-        "source": "https://www.bilibili.com/opus/828056625105338386",
-        "rules": [
-          "蛮王选项串联不可拆分：直接弃4张就是回1血摸3张且不能再放大象；弃3张发动获叛侵、摸一、回一；弃2张只发动获叛侵与摸一，按当回合缺牌还是缺血决定弃几张。"
-        ],
-        "covers": [
-          "发动时机·蛮王",
-          "补牌分配·蛮王"
-        ]
-      },
-      {
-        "title": "【SCL升降级】群孟获武将介绍（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?authorid=1595370&mobile=no&mod=viewthread&tid=1303251",
-        "rules": [
-          "即使蛮王后续项被移除，只要弃牌仍能重新获得叛侵，保底每回合有手牌即可开南蛮；项2制衡两换一偏亏，手牌充裕时再用，残血优先项3回血。"
-        ],
-        "covers": [
-          "补牌分配·蛮王"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

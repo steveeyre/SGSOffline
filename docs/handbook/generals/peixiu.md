@@ -3,7 +3,8 @@ schema: 3
 id: peixiu
 name: 裴秀
 status: auto-draft
-sourceHash: 767348b98aa25ff1086cfce783897eb1e3ebe8a1a3053ecbb26bd3b2ea8109bb
+sourceHash: a391f3c7a3da0776a274d83b6a67ce9b7c8f094691709015e489b560920e3dbb
+guideCovers: ["补牌分配·行图","发动时机·爵制","代价取舍·爵制"]
 ---
 
 # 裴秀（peixiu）
@@ -14,27 +15,15 @@ sourceHash: 767348b98aa25ff1086cfce783897eb1e3ebe8a1a3053ecbb26bd3b2ea8109bb
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：11（无检查引用：行图）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`767348b98aa2`
+- 本文件源哈希：`a391f3c7a3da`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 裴秀（peixiu） | 3 / male / wei | `brawl` | 菜刀 / 多刀 | 行图、爵制 | auto-draft |
-
-### 裴秀（peixiu）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：行图（`peixiu_xingtu`）、爵制（`peixiu_juezhi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/peixiu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,19 +31,19 @@ sourceHash: 767348b98aa25ff1086cfce783897eb1e3ebe8a1a3053ecbb26bd3b2ea8109bb
 
 - 裴秀（peixiu） · `peixiu_xingtu`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你使用一张牌时，若此牌的点数为你使用的上一张牌的点数的约数，你摸一张牌；若为倍数，你使用此牌不计入次数限制。
-  - 引用：实现 4 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/expansion-cards.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/expansion-cards.ts`×1 等 4 个文件）；AI 3 处（`src/engine/local-ai-play-candidates.ts`×1、`src/engine/local-ai-play-tail.ts`×1、`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ### 爵制（peixiu_juezhi）
 
 - 裴秀（peixiu） · `peixiu_juezhi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以弃置至少两张牌，然后随机获得牌堆中一张点数为X的牌（X为你弃置的牌的点数之和除以13的余数，若余数为0，则X为13）。
-  - 引用：实现 5 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/game-actions/responses/slash.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-peixiu-juezhi.ts`×6、`checks/engine/_checks-ai.ts`×1、`checks/engine/_legal-check.ts`×1）；登记：是
+  - 引用：实现 5 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/game-actions/responses/slash.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-peixiu-juezhi.ts`×6、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-brawl-offense-8.ts`×1 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -66,31 +55,19 @@ sourceHash: 767348b98aa25ff1086cfce783897eb1e3ebe8a1a3053ecbb26bd3b2ea8109bb
 ### 行图
 
 - 锁定技，使用一张牌时，若此牌点数为上一张使用牌点数的约数，摸一张牌；若为倍数，此牌不计入次数限制。（来源：[1]）
+- **补牌分配**：行图摸到的牌优先留回合外防御牌；出牌前先记住上一张牌点数，再挑下一张约数牌或倍数牌出，顺序错了就摸不到牌也不免次数。（来源：[1]）
+- **代价取舍**：弃牌优先选小点数废牌、冗余锦囊；不能丢闪、桃和关键装备；算好余数凑出想要的点数，便于接上行图的约数/倍数判定。（来源：[1]）
 - 牌堆中免次数生效的主要是杀和酒；手牌不充裕时，行图摸一张的实际收益通常大于一次免次数。（来源：[1]）
+- 行图是过牌加爆发技，但过牌条件苛刻：下一张必须是上一张点数的约数才能摸牌，出牌链条断了就不能连续摸牌，不能像稳健过牌将那样乱序出牌。（来源：[2]）
 - 裴秀可通过调整牌序令牌不计入次数或摸一张；爵制弃牌后拿到的点数牌，尽量衔接进行图判定，而不是孤立打出。（来源：[3]）
 - 行图摸牌与免次数二选一触发，手牌紧张时优先争取约数摸牌补资源，倍数免次数留给关键杀。（来源：[4]）
-
-### 补牌分配
-
-- 行图摸到的牌优先留回合外防御牌；出牌前先记住上一张牌点数，再挑下一张约数牌或倍数牌出，顺序错了就摸不到牌也不免次数。（来源：[1]）
 
 ### 爵制
 
 - 出牌阶段，弃至少两张牌，随机获得牌堆中一张点数为X的牌（X为弃牌点数之和除以13的余数，余数为0则X为13）。（来源：[1]）
+- **发动时机**：爵制在出牌阶段发动，一般等手里废牌攒够两张、关键牌已打出后再用，不要开局就弃牌换牌。（来源：[1]）
 - 爵制弃两张牌换一张指定点数范围的牌，属于牌质置换；弃牌前先确认留下的牌能组成下一轮约数/倍数链条，别把衔接用的牌弃掉。（来源：[2]）
 - 爵制一次至少弃两张牌，手牌厚度不足时不要为了换牌把自己打空；换回来的牌优先补输出与防御缺口。（来源：[3]）
-
-### 发动时机
-
-- 爵制在出牌阶段发动，一般等手里废牌攒够两张、关键牌已打出后再用，不要开局就弃牌换牌。（来源：[1]）
-
-### 代价取舍
-
-- 弃牌优先选小点数废牌、冗余锦囊；不能丢闪、桃和关键装备；算好余数凑出想要的点数，便于接上行图的约数/倍数判定。（来源：[1]）
-
-### 行图是过牌加爆发技，但过牌条件苛刻
-
-- 下一张必须是上一张点数的约数才能摸牌，出牌链条断了就不能连续摸牌，不能像稳健过牌将那样乱序出牌。（来源：[2]）
 
 ### 其他要点
 

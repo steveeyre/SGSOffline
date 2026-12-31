@@ -171,7 +171,6 @@ export type PendingContext = {
     zhongyao_zu_chengqi_name?: string
     zhongyao_zu_chengqi_nameLength?: number
     /** 承启：令一名角色摸一张牌的询问（牌名字数等于 X 时） */
-    zhongyao_zu_chengqi_drawAmount?: number
     /** 承启：先选摸牌角色、后继续使用牌的续接参数 */
     zhongyao_zu_chengqi_resumeName?: string
     zhongyao_zu_chengqi_resumeTargetIdx?: number
@@ -553,7 +552,6 @@ chenqun_zu_damage_order_sourceIndex?: number
     /** 惊惧响应链：模式（闪/万箭闪/濒死桃）、濒死者是否为自己、素材牌名 */
     caofang_jingju_response_mode?: string
     caofang_jingju_response_selfDying?: boolean
-    caofang_jingju_response_cardName?: string
     /** 危坠（曹芳）：发动者所针对的曹芳下标 */
     caofang_weizhui_host_index?: number
     lukang_keshou_amount?: number
@@ -891,6 +889,8 @@ chenqun_zu_damage_order_sourceIndex?: number
     /** 镇军（界于禁）：所选目标座位 / 其中非装备牌数 */
     yujin_jie_zhenjun_target?: number
     yujin_jie_zhenjun_nonEquip?: number
+    yujin_jie_zhenjun_phase?: 'prepare' | 'end'
+    yujin_jie_zhenjun_x?: number
     /** 溃诛（界孙亮）：本次可摸牌 / 可造成伤害的数量 */
     sunliang_jie_kuizhu_count?: number
     /** 掣政②（界孙亮）：被弃置一张牌的受伤角色座位 */
@@ -931,6 +931,10 @@ chenqun_zu_damage_order_sourceIndex?: number
     dengzhi_sujian_targetIndex?: number
     lusu_jing_tamo_partnerIndex?: number
     lusu_jing_tamo_stage?: number
+    /** 挟征（司马昭）：依次置顶手牌的发起者座位、剩余待选角色与已置顶张数 */
+    simazhao_xiezheng_ownerIdx?: number
+    simazhao_xiezheng_remaining?: number[]
+    simazhao_xiezheng_placed?: number
     targetCandidates?: number[]
     targetIndex?: number
     targetIndices?: number[]
@@ -1364,6 +1368,7 @@ chenqun_zu_damage_order_sourceIndex?: number
     rogue_binglin_next_cards?: unknown[]
     rogue_binglin_next_index?: number
     rogue_binglin_next_usedIds?: string[]
+    rogue_binglin_next_finishToken?: string
     /** 趁火打劫（爬塔模式）：被展示的手牌 id */
     rogue_chenhuo_cardId?: string
     /** 推心置腹（爬塔模式）：已获得的张数 */
@@ -1489,10 +1494,8 @@ chenqun_zu_damage_order_sourceIndex?: number
     /** 云影：先杀后摸（两项均满足、玩家选择先结算杀时带入目标询问） */
     xunguan_zu_yunying_thenDraw?: boolean
     /** 云影：顺序选择询问记录的两项状态 */
-    xunguan_zu_yunying_hpLost?: boolean
     xunguan_zu_yunying_handLost?: boolean
     xunguan_zu_yunying_ownerIdx?: number
-    xunguan_zu_yunying_targetIdx?: number
     // ── 步骘（窄读取补齐）──
     buzhi_hongde_candidates?: number[]
     buzhi_hongde_action?: string
@@ -1554,7 +1557,6 @@ chenqun_zu_damage_order_sourceIndex?: number
     zhongyan_zu_guangu_sourceIndex?: number
     zhongyan_zu_guangu_viewedIds?: string[]
     /** 观骨：本次最多可观看的牌数（选择“看几张”时用） */
-    zhongyan_zu_guangu_maxCount?: number
     /** 观骨：等待使用的那张牌 */
     /** 观骨：这张牌取走前的原区域（deck / hand）、来源角色下标、原下标（用不出去时复位） */
     zhongyan_zu_guangu_restoreKind?: string
@@ -2027,7 +2029,6 @@ chenqun_zu_damage_order_sourceIndex?: number
     yangyi_xiaan_ownerIndex?: number
     // ── SP鲁肃 / 吴匡 / 势诸葛亮 / 向宠（窄读取补齐）──
     lusu_sp_zhenji_stage?: string
-    lusu_sp_mengmo_targetIndex?: number
     wukuang_lianzhu_target?: number
     zhugeliang_shi_kongcheng_cardId?: string
     zhugeliang_shi_kongcheng_userIndex?: number
@@ -2048,6 +2049,14 @@ chenqun_zu_damage_order_sourceIndex?: number
     simayi_sp_fuxiao_userIndex?: number
     simayi_sp_fuxiao_targetIndices?: number[]
     simayi_sp_xuying_heal_amount?: number
+    // ── 王必（指逆 / 炴营）──
+    wangbi_zhini_recast_targetIndex?: number
+    wangbi_zhini_recast_damageCount?: number
+    wangbi_zhini_recast_recastCount?: number
+    wangbi_zhini_discard_targetIndex?: number
+    wangbi_zhini_discard_damageCount?: number
+    wangbi_yingying_xumou_chosenIds?: string[]
+    wangbi_yingying_use_card_mode?: string
     // ── SP诸葛亮 / 谋周瑜 / 界左慈 / SP甘宁 / 星丁奉 / 星诸葛瑾 / 势赵云（窄读取补齐）──
     zhugeliang_sp_bingqu_ownerIndex?: number
     zhugeliang_sp_bingqu_stage?: 'self' | 'other'
@@ -2143,7 +2152,6 @@ chenqun_zu_damage_order_sourceIndex?: number
     wangchang_zu_kaiji_cardId?: string
     /** 龙魂双牌弃置当前回合角色一张牌（神赵云，人工选牌） */
     zhaoyun_shen_longhun_discard_targetIndex?: number
-    zhaoyun_shen_longhun_discard_ownerIndex?: number
     /** 狭援代价（谋于禁，人工选两张手牌弃置） */
     yujin_mou_xiayuan_cost_targetIndex?: number
     yujin_mou_xiayuan_cost_armor?: number
@@ -2168,7 +2176,6 @@ chenqun_zu_damage_order_sourceIndex?: number
     zhugeguo_zu_fuyao_holderIndex?: number
     zhugeguo_zu_fuyao_needReveal?: number
     zhugezhan_zu_chengwang_suit?: string
-    zhugezhan_zu_chengwang_x?: number
     zhugezhan_zu_chengwang_need?: number
     zhugejin_mou_houde_userIndex?: number
     zhugejin_mou_houde_targets?: number[]
@@ -2243,7 +2250,6 @@ chenqun_zu_damage_order_sourceIndex?: number
     wolong_jie_cangzhuo_cardName?: string
     wolong_jie_cangzhuo_targetIndices?: number[]
     wolong_jie_cangzhuo_extra?: Record<string, unknown>
-    wolong_jie_cangzhuo_cardIdx?: number
     /** 诳城（张特）：阶段 / 来源 / 目标 / 展示牌 / 伤害恢复参数 */
     zhangte_kuangcheng_stage?: string
     zhangte_kuangcheng_owner?: number
@@ -2290,7 +2296,6 @@ chenqun_zu_damage_order_sourceIndex?: number
     /** 王粲·散文：发动者、待弃置的新获得同名牌、展示的手牌 */
     wangcan_sanwen_ownerIndex?: number
     wangcan_sanwen_discardIds?: string[]
-    wangcan_sanwen_showIds?: string[]
     /** 王粲·七哀：发动者与待交牌的其他角色座位 */
     wangcan_qiai_ownerIndex?: number
     wangcan_qiai_givers?: number[]
@@ -2328,6 +2333,11 @@ chenqun_zu_damage_order_sourceIndex?: number
     furong_duanju_use_cardId?: string
     /** 谋黄盖·趋舟：等待选目标的【杀】牌 id */
     huanggai_mou_quzhou_cardId?: string
+
+    /** SP曹真·司敌 */
+    caozhen_sp_sidi_mode?: 'start' | 'end' | 'actionStart'
+    caozhen_sp_sidi_actionIndex?: number
+    caozhen_sp_sidi_phaseKey?: string
 }
 
 /**

@@ -3,7 +3,8 @@ schema: 3
 id: huanjie
 name: 桓阶
 status: auto-draft
-sourceHash: 62b2e94e2c2a2559e2fbf1f35cce22f1ca6a16dcd3b7e77bc4b334ab946386f4
+sourceHash: 8ab1c1f2cc6d985bbe0e30f739e6a7ac1f7a1adc92a739219067f606b625b1f4
+guideCovers: ["定位与运行逻辑","给牌目标·谏立","发动时机·谏立","转化优先级·清政","补牌分配·清政"]
 ---
 
 # 桓阶（huanjie）
@@ -14,28 +15,16 @@ sourceHash: 62b2e94e2c2a2559e2fbf1f35cce22f1ca6a16dcd3b7e77bc4b334ab946386f4
 - 定位：辅助 / 特殊辅助
 - 合并形态数：1
 - 审校优先级：8（长文本技能：清政）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：11 条操作逻辑
-- 本文件源哈希：`62b2e94e2c2a`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：10 条操作逻辑
+- 本文件源哈希：`8ab1c1f2cc6d`
 - 同族其他技能组（技能组不同，不合并）：[势桓阶（huanjie_shi）](../generals/huanjie_shi.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 桓阶（huanjie） | 3 / male / wei | `brawl` | 辅助 / 特殊辅助 | 谏立、清政 | auto-draft |
-
-### 桓阶（huanjie）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：谏立（`huanjie_jianli`）、清政（`huanjie_qingzheng`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huanjie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,19 +32,19 @@ sourceHash: 62b2e94e2c2a2559e2fbf1f35cce22f1ca6a16dcd3b7e77bc4b334ab946386f4
 
 - 桓阶（huanjie） · `huanjie_jianli`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限两次，你可以交给一名其他角色至多两张牌，令其可以使用一张手牌。除非其使用牌且造成了伤害，否则其对你造成1点伤害。
-  - 引用：实现 4 处（`src/engine/game-actions/huanjie-skills.ts`×4）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/repo/_selectors-check.ts`×2、`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-otherwise.ts`×1）；登记：是
+  - 引用：实现 4 处（`src/engine/game-actions/huanjie-skills.ts`×4）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-brawl-offense-38.ts`×5、`checks/repo/_selectors-check.ts`×2、`checks/engine/_checks-ai.ts`×1 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ### 清政（huanjie_qingzheng）
 
 - 桓阶（huanjie） · `huanjie_qingzheng`（被动技（passive）；on_hp_changed）
   - 权威描述：每回合每项限一次，当X增大时（X为你的体力值、手牌数、装备区牌数中为1的数量），你可以选择一项：1.摸X张牌；2.回复X点体力；3.随机将牌堆中的X张装备牌置入装备区。然后若发动此技能时X为3，此技能视为未发动过且你使用当前手牌无次数限制。
-  - 引用：实现 3 处（`src/engine/game-actions/huanjie-skills.ts`×3）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-huanjie.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/huanjie-skills.ts`×3）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-38.ts`×3、`checks/engine/_checks-huanjie.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -63,13 +52,9 @@ sourceHash: 62b2e94e2c2a2559e2fbf1f35cce22f1ca6a16dcd3b7e77bc4b334ab946386f4
 - [2] [1122十周年正式服上线桓阶、崔烈：技能实录（站点：哔哩哔哩专栏）](https://www.bilibili.com/opus/1138055226994982914)
 - [3] [下周有瓜？新武将桓阶技能预告（站点：小米游戏中心）](https://game.xiaomi.com/viewpoint/173427280_1763723461242_16)
 
-### 定位
-
-- 3血魏将，清政提供防御与过牌，谏立把牌传给队友并可能反刺；2v2 配合型武将，军八靠防御发挥，农民局较依赖队友存活。（来源：[1]）
-
 ### 谏立
 
-- 出牌阶段限两次，交给一名其他角色至多两张牌，令其可以使用一张手牌；除非其使用牌且造成伤害，否则其对你造成1点伤害。（来源：[1]）
+- **定位**：3血魏将，清政提供防御与过牌，谏立把牌传给队友并可能反刺；2v2 配合型武将，军八靠防御发挥，农民局较依赖队友存活。（来源：[1]）
 - **给牌目标**：交给能出牌打伤害的队友；目标用牌没造成伤害会反刺你1点，别交给回合外无力出牌的人；至多两张，别交光关键防御。（来源：[1]）
 - **发动时机**：出牌阶段限两次，可配合清政刷新——交牌后手牌数变为1触发清政；先给牌触发清政，再按场面出杀、锦囊。（来源：[1]）
 - 谏立交给队友的牌至多两张，队友能使用一张手牌；队友未造成伤害时桓阶吃1点反伤，选目标前先判断其回合内能否打出去。（来源：[2]）
@@ -80,11 +65,8 @@ sourceHash: 62b2e94e2c2a2559e2fbf1f35cce22f1ca6a16dcd3b7e77bc4b334ab946386f4
 - **转化优先级**：体力、手牌、装备任一变为1即可能触发；残血（体力1）优先选回复，手牌1选摸牌，装备空选补装备；三项皆1（X=3）刷新技能并获得出牌无次数，留好手牌打爆发。（来源：[1]）
 - **补牌分配**：摸到的牌先留闪桃防御；装备选项按空位补；可通过谏立主动交牌凑出手牌数1来刷新清政，交牌对象优先配合自己节奏的队友。（来源：[1]）
 - 清政X为满足条件项数（体力1、手牌1、装备区牌数1各计一项）；X=3时技能本次视为未发动，且当前手牌使用无次数限制，是回合内爆发窗口。（来源：[2]）
+- 清政在出牌阶段可被谏立交牌刷新：把用不出去的牌传给队友，凑出手牌/体力/装备为1的条件，重新触发清政拿牌或回血。（来源：[3]）
 - 对手可以卡2血，用酒杀或加伤直接击杀；残血时不要把防御牌全交出去换清政收益。（来源：[3]）
-
-### 清政在出牌阶段可被谏立交牌刷新
-
-- 把用不出去的牌传给队友，凑出手牌/体力/装备为1的条件，重新触发清政拿牌或回血。（来源：[3]）
 
 ## 已内化通用口径（无需逐条确认）
 

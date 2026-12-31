@@ -3,7 +3,8 @@ schema: 3
 id: kuailiangkuaiyue
 name: 蒯良蒯越
 status: auto-draft
-sourceHash: 33aab6b5141e2187d9c5790005a33b2d88425db40618a9ad6f8857e7d0f45659
+sourceHash: 44d9dec587b6092a8b369d5f5eb95b262c1dbffc757e92986d0dab2a4f08dae4
+guideCovers: ["补牌分配·荐降","发动时机·审时","代价取舍·审时"]
 ---
 
 # 蒯良蒯越（kuailiangkuaiyue）
@@ -14,28 +15,16 @@ sourceHash: 33aab6b5141e2187d9c5790005a33b2d88425db40618a9ad6f8857e7d0f45659
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：6
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`33aab6b5141e`
+- 本文件源哈希：`44d9dec587b6`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 蒯良蒯越（kuailiangkuaiyue） | 3 / male / qun | `brawl` | 辅助 / 条件补牌 | 荐降、审时 | auto-draft |
-
-### 蒯良蒯越（kuailiangkuaiyue）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 副标签：直伤/技能直伤、额外摸牌
 - 技能：荐降（`kuailiang_jiandjiang`）、审时（`kuailiang_shenshi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/kuailiangkuaiyue.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: 33aab6b5141e2187d9c5790005a33b2d88425db40618a9ad6f8857e7d0f45659
 
 - 蒯良蒯越（kuailiangkuaiyue） · `kuailiang_jiandjiang`（被动技（passive）；on_used_as_target）
   - 权威描述：当你成为其他角色使用牌的目标后，你可以令全场手牌数最少的一名角色摸一张牌。
-  - 引用：实现 5 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-skills-1b.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-32.ts`×2、`checks/engine/_checks-skills-1b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 审时（kuailiang_shenshi）
@@ -55,7 +44,7 @@ sourceHash: 33aab6b5141e2187d9c5790005a33b2d88425db40618a9ad6f8857e7d0f45659
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -71,11 +60,8 @@ sourceHash: 33aab6b5141e2187d9c5790005a33b2d88425db40618a9ad6f8857e7d0f45659
 ### 审时
 
 - 审时为转换技，阳用过转阴、阴用过转阳，一回合只能发动一次；阳阶段优先把手牌补到队友身上，阴阶段优先拆敌人关键牌后再结算伤害。（来源：[1]）
+- 审时阴：先弃置任意名角色各一张牌，再对其中手牌数唯一最多的角色造成1点伤害；发动前确认目标手牌数满足「唯一最多」，避免拆完后无人符合伤害条件。（来源：[1]）
 - 审时阴的弃牌优先拆敌人的武器、防具与关键手牌；不要为了凑目标数把队友的装备或防御牌弃掉，所选角色数越少，阳阶段补牌上限 5-X 越高。（来源：[2]）
-
-### 审时阴
-
-- 先弃置任意名角色各一张牌，再对其中手牌数唯一最多的角色造成1点伤害；发动前确认目标手牌数满足「唯一最多」，避免拆完后无人符合伤害条件。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

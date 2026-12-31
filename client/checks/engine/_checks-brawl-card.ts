@@ -883,6 +883,9 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
     const askDiscard = findPending(s, 'zhangbu_chengxiong_discard')
     check('惩凶：选择目标后询问是否弃置其一张牌',
         !!askDiscard && askDiscard.type === ResponseType.SKILL_ACTIVATE_CONFIRM, queue(s))
+    // 队里已有其它响应时，选牌询问必须插到它们之前（原来的 push 排到队尾：轮到它时目标那张牌已被用掉 → 「只能选择该角色的牌」）
+    const zbDummy: any = { type: ResponseType.DODGE, targetGeneralIndex: 4, context: {} }
+    s.pendingResponseQueue.push(zbDummy)
     handleRespond(s, zhangbu.playerId, { action: 'confirm' } as any)
     const pick = findPending(s, 'zhangbu_chengxiong_discard')
     check('惩凶：由张布选择目标的一张牌（手牌/装备）',
@@ -890,6 +893,9 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
             && ((pick.context as any)?.candidateCardIds ?? []).includes('red-card')
             && ((pick.context as any)?.candidateCardIds ?? []).includes('black-card'),
         { queue: queue(s), ctx: pick?.context })
+    check('惩凶：选牌询问插队首（排在已入队的其它响应之前）',
+        !!pick && s.pendingResponseQueue[0] === pick, queue(s))
+    s.pendingResponseQueue = s.pendingResponseQueue.filter((p: any) => p !== zbDummy)
     handleRespond(s, zhangbu.playerId, { cardId: 'red-card' } as any)
     check('惩凶：弃置同颜色牌后对目标造成1点伤害',
         target.hp === 3 && !target.hand.some((c: any) => c.id === 'red-card'),

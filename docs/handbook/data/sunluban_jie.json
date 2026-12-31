@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c628ff93069d89c3495dd8e0f8a5942bcc8e676e45e133250ba8f74a63fef95c",
+  "sourceHash": "84a673698c667a06695a7481005b688962bed941c7bbf93a3967783e0d19febe",
   "group": {
     "id": "sunluban_jie",
     "name": "界孙鲁班",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "eb5c4b39eef3b7562389096cf40bea9325e645b333e1ece9ec5a213e0b762063",
+      "sourceHash": "830d4ec890b1747da22ea478e2a68adf092029d42ce95f4fe8447488cabd50a1",
       "general": {
         "id": "sunluban_jie",
         "name": "界孙鲁班",
@@ -89,16 +89,20 @@
           "baseSkillId": "sunluban_jiaojin",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/sunluban-jie-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -113,6 +117,10 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-81.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_variant-check.ts",
                 "count": 1
               }
@@ -123,7 +131,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 6,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -138,6 +146,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-81.ts",
             "count": 1
           },
           {
@@ -213,7 +225,7 @@
       "reviewQuestions": [
         "定位：按「控制 / 限制出牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「孙鲁班」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -303,16 +315,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/sunluban-jie-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -325,6 +341,10 @@
               {
                 "file": "checks/engine/_checks-sunluban-jie.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-81.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_variant-check.ts",
@@ -411,34 +431,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "孙鲁班各版本技能条目：谮毁骄矜（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%AD%99%E9%B2%81%E7%8F%AD",
-      "rules": [
-        "谮毁：出牌阶段，使用【杀】或黑色普通锦囊牌指定唯一目标时，可令另一名角色选择一项：1.交给你一张牌，然后代替你成为此牌的使用者；2.也成为此牌的目标（本回合此技能失效）。",
-        "给牌目标：选项 1 拿牌并转移使用者，可顺带触发对方武将的对应技能；选项 2 把额外目标拉进来；黑色普通锦囊优先谮毁压敌方核心，顺拆等有距离要求的牌只能谮毁距离内的角色。",
-        "骄矜：成为男性角色使用【杀】或普通锦囊牌的目标后，可弃置一张装备牌，此牌对你无效并获得此牌。",
-        "代价取舍：保持至少一件装备在手，触发骄矜才有牌可弃；拿到的伤害牌按需保留，别把防具、坐骑垫光导致回合外无防御。"
-      ],
-      "covers": [
-        "给牌目标·谮毁",
-        "代价取舍·骄矜"
-      ]
-    }
-  ],
-  "guideRules": [
-    "谮毁：出牌阶段，使用【杀】或黑色普通锦囊牌指定唯一目标时，可令另一名角色选择一项：1.交给你一张牌，然后代替你成为此牌的使用者；2.也成为此牌的目标（本回合此技能失效）。",
-    "给牌目标：选项 1 拿牌并转移使用者，可顺带触发对方武将的对应技能；选项 2 把额外目标拉进来；黑色普通锦囊优先谮毁压敌方核心，顺拆等有距离要求的牌只能谮毁距离内的角色。",
-    "骄矜：成为男性角色使用【杀】或普通锦囊牌的目标后，可弃置一张装备牌，此牌对你无效并获得此牌。",
-    "代价取舍：保持至少一件装备在手，触发骄矜才有牌可弃；拿到的伤害牌按需保留，别把防具、坐骑垫光导致回合外无防御。"
-  ],
-  "guideSources": [
-    {
-      "title": "孙鲁班各版本技能条目：谮毁骄矜（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%AD%99%E9%B2%81%E7%8F%AD"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -471,23 +463,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "孙鲁班各版本技能条目：谮毁骄矜（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%AD%99%E9%B2%81%E7%8F%AD",
-        "rules": [
-          "谮毁：出牌阶段，使用【杀】或黑色普通锦囊牌指定唯一目标时，可令另一名角色选择一项：1.交给你一张牌，然后代替你成为此牌的使用者；2.也成为此牌的目标（本回合此技能失效）。",
-          "给牌目标：选项 1 拿牌并转移使用者，可顺带触发对方武将的对应技能；选项 2 把额外目标拉进来；黑色普通锦囊优先谮毁压敌方核心，顺拆等有距离要求的牌只能谮毁距离内的角色。",
-          "骄矜：成为男性角色使用【杀】或普通锦囊牌的目标后，可弃置一张装备牌，此牌对你无效并获得此牌。",
-          "代价取舍：保持至少一件装备在手，触发骄矜才有牌可弃；拿到的伤害牌按需保留，别把防具、坐骑垫光导致回合外无防御。"
-        ],
-        "covers": [
-          "给牌目标·谮毁",
-          "代价取舍·骄矜"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

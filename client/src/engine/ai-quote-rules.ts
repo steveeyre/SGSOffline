@@ -12,16 +12,19 @@ import { keepValue } from './ai-keep-context'
 import { isDodgeCard, isPeachCard } from './card-utils'
 import { getHandLimit } from './game-state'
 
-/** 反侧（昌豨）两项用法的收益分：桃园结义 / 出其不意 */
+/** 反侧（昌豨）三项用法的收益分：洞烛先机（场牌成本） / 桃园结义 / 出其不意 */
 export function fanceScores(
     active: GeneralInstance,
     woundedAllies: number,
     enemies: GeneralInstance[],
     handLimit: number,
-): { peach: number; chuyi: number } {
+    candleField?: Card | null,
+): { candle: number; peach: number; chuyi: number } {
     const half = Math.ceil(active.hand.length / 2)
     const cost = [...active.hand].sort((a, b) => keepValue(a) - keepValue(b))
         .slice(0, half).reduce((sum, c) => sum + keepValue(c), 0)
+    // 洞烛先机只消耗一张场牌（装备/判定区），卜算 2 再摸 2；按牌本身保留价值折价。
+    const candle = candleField ? Math.max(0, 62 - keepValue(candleField) * 0.6) : 0
     // half > 0 是引擎（changxi-skills 的 options）里的同名条件：手牌为空时
     // 「将 0 张手牌当桃园结义」不可选，报价必须同步，否则报价成功但引擎无用法（seed 2004）。
     const peach = active.hp >= active.maxHp && woundedAllies > 0 && half > 0
@@ -31,7 +34,7 @@ export function fanceScores(
     const chuyi = full && enemies.length > 0
         ? (enemies.some((g) => g.hp <= 2) ? 80 : 45) - cost * 0.7
         : 0
-    return { peach, chuyi }
+    return { candle, peach, chuyi }
 }
 
 /** 反侧（昌豨）的报价分：<=0 时不得报价，否则会与选项分支的放弃构成空转 */
@@ -40,9 +43,10 @@ export function fanceQuoteScore(
     woundedAllies: number,
     enemies: GeneralInstance[],
     handLimit: number,
+    candleField?: Card | null,
 ): number {
-    const { peach, chuyi } = fanceScores(active, woundedAllies, enemies, handLimit)
-    return Math.max(peach, chuyi)
+    const { candle, peach, chuyi } = fanceScores(active, woundedAllies, enemies, handLimit, candleField)
+    return Math.max(candle, peach, chuyi)
 }
 
 /**

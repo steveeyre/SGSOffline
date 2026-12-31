@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第三十批·菜刀/多刀主题（SP马超 / 星马岱 / 谋孟获）
- * 攻略规则见 docs/handbook/annotations/groups/{machao_sp,madai_xing,menghuo_mou}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：machao_sp、madai_xing、menghuo_mou）。
  */
 import { BasicCardName, CardSuit, Faction, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond } from '../../src/engine/game-actions'

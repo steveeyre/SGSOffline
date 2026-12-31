@@ -3,7 +3,8 @@ schema: 3
 id: mengda
 name: 孟达
 status: auto-draft
-sourceHash: a3f2b14b94c435d99c2ed6cdb418e6051377a4adb7a08685c7cb6fc13fb02ea5
+sourceHash: 9ef6c52ef2d35c0e46a133de37868a38c953a0313e61c6749ddd1644e818f872
+guideCovers: ["转化优先级·苟得","代价取舍·苟得"]
 ---
 
 # 孟达（mengda）
@@ -14,27 +15,15 @@ sourceHash: a3f2b14b94c435d99c2ed6cdb418e6051377a4adb7a08685c7cb6fc13fb02ea5
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`a3f2b14b94c4`
+- 本文件源哈希：`9ef6c52ef2d3`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 孟达（mengda） | 4 / male / qun | `brawl` | 牌差 / 多摸牌 | 苟得 | auto-draft |
-
-### 孟达（mengda）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：苟得（`mengda_goude`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/mengda.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: a3f2b14b94c435d99c2ed6cdb418e6051377a4adb7a08685c7cb6fc13fb02ea5
 
 - 孟达（mengda） · `mengda_goude`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：一名角色的回合结束时，若与你势力相同的角色于本回合执行过摸牌、弃置一名角色的手牌、视为使用【杀】、变更势力中的任意项，你可以选择一个未被执行过的项并执行。
-  - 引用：实现 5 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-14.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/base.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-79.ts`×2、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-14.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -55,19 +44,16 @@ sourceHash: a3f2b14b94c435d99c2ed6cdb418e6051377a4adb7a08685c7cb6fc13fb02ea5
 - [2] [【武将解析】孟达-蹭车神将（站点：三国杀官方社区）](https://club.sanguosha.com/thread-1810217-1-6.html)
 - [3] [【武将攻略】反复横跳的墙头草——孟达（站点：TapTap 三国杀OL互通版论坛）](https://www.taptap.cn/moment/454235821747208810)
 
-### 苟得转化优先级
-
-- 一名角色回合结束时，若与你势力相同的角色本回合执行过摸一张牌、弃置一名角色一张手牌、视为使用一张杀、变更势力中的任意项，你可选一个未被执行过的项执行；蹭同势力队友的动作补收益。（来源：[1]）
-
-### 触发口径
-
-- 只认摸一张牌（从牌堆摸，顺手牵羊、获得两张牌不算）、弃一手牌、虚拟杀（技能视为使用，武圣式把牌当杀不算）、变更势力；重铸铁索连环、过河拆桥等可触发。（来源：[1]）
-
 ### 苟得
 
+- 苟得转化优先级：一名角色回合结束时，若与你势力相同的角色本回合执行过摸一张牌、弃置一名角色一张手牌、视为使用一张杀、变更势力中的任意项，你可选一个未被执行过的项执行；蹭同势力队友的动作补收益。（来源：[1]）
 - **代价取舍**：四项里大多数回合选出杀；变更势力用来转去能触发苟得的其他势力做配合；被同势力角色执行过的项不能再选，提前规划好本轮拿哪项收益。（来源：[1]）
 - 苟得可在别人回合发动，前提是同势力角色完成过其中一项；绝大多数回合收益是选出杀，摸牌项只认从牌堆摸一张，拆牌项可借过河拆桥或回合结束弃置触发。（来源：[2]）
 - 苟得发动时机晚于闭月、擅专等结束阶段技能；势力相同角色包含孟达自己，回合内自己执行过的项同样计入，四项未用过的才可在下个回合结束时选取。（来源：[3]）
+
+### 其他要点
+
+- 触发口径：只认摸一张牌（从牌堆摸，顺手牵羊、获得两张牌不算）、弃一手牌、虚拟杀（技能视为使用，武圣式把牌当杀不算）、变更势力；重铸铁索连环、过河拆桥等可触发。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -28,17 +28,17 @@ import { derivedRolesOf, GENERAL_ROLES } from '../../src/engine/general-meta'
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
     特殊: 5,
-    辅助: 103,
-    牌差: 127,
-    菜刀: 104,
-    直伤: 57,
-    控制: 116,
-    防御: 53,
+    辅助: 112,
+    牌差: 131,
+    菜刀: 112,
+    直伤: 60,
+    控制: 119,
+    防御: 57,
     回复: 14,
 }
 
 /** 已登记副标签的武将数与副标签总数，增减副标签时同步改这里 */
-const EXPECTED_TAGS = { generals: 97, tags: 143 }
+const EXPECTED_TAGS = { generals: 98, tags: 144 }
 
 /**
  * 主分类指纹：按列表顺序把 `id|大类|子流派` 拼起来做 FNV-1a。
@@ -47,7 +47,7 @@ const EXPECTED_TAGS = { generals: 97, tags: 143 }
  * 主分类 / 顺序变动后按新表重算此常量：增删武将、改主分类或改武将 id 都会让它变，
  * 具体是哪一次变的不写在源码里，看 git log。
  */
-const PRIMARY_FINGERPRINT = '6a3adf6b'
+const PRIMARY_FINGERPRINT = 'b48e3266'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -191,6 +191,7 @@ const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
     lukang_shan: ['拆装备'],
     dengai_shan: ['拆装备'],
     liuzhang_mou: ['给牌'],
+    tadun: ['群杀'],
 }
 
 function fnv1a(text: string): string {
@@ -205,7 +206,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 579', GENERAL_ARCHETYPE_LIST.length === 579, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 610', GENERAL_ARCHETYPE_LIST.length === 610, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))

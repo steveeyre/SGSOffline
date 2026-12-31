@@ -3,7 +3,8 @@ schema: 3
 id: liuyan
 name: 刘焉
 status: auto-draft
-sourceHash: 6ba66ee03523e47333adb3dd82ae8ff1d2177ab3d90da212df4a6a7d8678e6c6
+sourceHash: 2a8f6ff66d3d51bc9c8f16c492459399030b707175dff65db2c913eaf51cc11c
+guideCovers: ["补牌分配·图射","发动时机·立牧","给牌目标·通绝","发动时机·通绝"]
 ---
 
 # 刘焉（liuyan）
@@ -14,27 +15,15 @@ sourceHash: 6ba66ee03523e47333adb3dd82ae8ff1d2177ab3d90da212df4a6a7d8678e6c6
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：14（主公技模式差异）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：10 条操作逻辑
-- 本文件源哈希：`6ba66ee03523`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：9 条操作逻辑
+- 本文件源哈希：`2a8f6ff66d3d`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 刘焉（liuyan） | 3 / male / qun | `brawl` | 菜刀 / 多刀 | 图射、立牧、通绝 | auto-draft |
-
-### 刘焉（liuyan）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：图射（`liuyan_tuyi`）、立牧（`liuyan_limu`）、通绝（`liuyan_tongjue`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/liuyan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 6ba66ee03523e47333adb3dd82ae8ff1d2177ab3d90da212df4a6a7d8678e6c6
 
 - 刘焉（liuyan） · `liuyan_tuyi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用非装备牌指定目标后，若你没有基本牌，你可以摸X张牌（X为此牌目标数）。
-  - 引用：实现 5 处（`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-skills-2.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 2 处（`src/engine/local-ai-play-candidates.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/repo/_media-check.ts`×2、`checks/engine/_checks-brawl-offense-6.ts`×1、`checks/engine/_checks-skills-2.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 立牧（liuyan_limu）
@@ -61,7 +50,7 @@ sourceHash: 6ba66ee03523e47333adb3dd82ae8ff1d2177ab3d90da212df4a6a7d8678e6c6
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -73,6 +62,7 @@ sourceHash: 6ba66ee03523e47333adb3dd82ae8ff1d2177ab3d90da212df4a6a7d8678e6c6
 
 - 使用非装备牌指定目标后，若你没有基本牌，可以摸X张牌（X为此牌目标数）；闪、无懈不指定目标，使用装备牌都不触发图射。（来源：[1]）
 - **补牌分配**：手牌里不留基本牌（杀、桃、酒、闪）才能稳定摸牌；摸到的牌先留防御再开AOE；回合外出桃等符合条件也能触发。（来源：[1]）
+- 图射摸牌量等于牌的目标数：五谷丰登、万箭齐发、南蛮入侵等多目标锦囊摸牌最多；单体基本牌、单体锦囊只摸一张。（来源：[2]）
 
 ### 立牧
 
@@ -82,14 +72,9 @@ sourceHash: 6ba66ee03523e47333adb3dd82ae8ff1d2177ab3d90da212df4a6a7d8678e6c6
 
 ### 通绝
 
-- 主公技，出牌阶段限一次，将若干张手牌交给等量的其他群势力角色各一张；于此回合内不能选择这些角色为你使用牌的目标。（来源：[1]）
 - **给牌目标**：只交给群势力队友，一名角色至多收一张；被给出的队友本回合不能成为你自己牌的目标，别把要输出的队友给出去。（来源：[1]）
 - **发动时机**：出牌阶段先通绝分配牌，再安排自己的输出牌；分配后留足自己回合外手牌。（来源：[1]）
 - 通绝为群势力主公技，交牌数量与获得牌的群角色数量相等；给牌后这些角色本回合被自己的牌锁定为不可选目标，输出前先核对名单。（来源：[3]）
-
-### 图射摸牌量等于牌的目标数
-
-- 五谷丰登、万箭齐发、南蛮入侵等多目标锦囊摸牌最多；单体基本牌、单体锦囊只摸一张。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -3,7 +3,8 @@ schema: 3
 id: zhoufei_jie
 name: 界周妃
 status: auto-draft
-sourceHash: 85f3c038370aa1792993db9f92dc0de3bccb33a0467f49abf5b46df99abf2b7a
+sourceHash: 2ae439e8f35e88932a468af891a24bbba4c7b70f3ae82daf269523a4ef0a771b
+guideCovers: ["代价取舍·良姻","补牌分配·良姻","卖血安全线·箜声"]
 ---
 
 # 界周妃（zhoufei_jie）
@@ -14,27 +15,15 @@ sourceHash: 85f3c038370aa1792993db9f92dc0de3bccb33a0467f49abf5b46df99abf2b7a
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：7（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：7 条操作逻辑
-- 本文件源哈希：`85f3c038370a`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：5 条操作逻辑
+- 本文件源哈希：`2ae439e8f35e`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界周妃（zhoufei_jie） | 3 / female / wu | `brawl` | 辅助 / 条件补牌 | 良姻、箜声 | auto-draft |
-
-### 界周妃（zhoufei_jie）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：良姻（`zhoufei_liangyin`）、箜声（`zhoufei_kongsheng`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhoufei_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,12 +38,12 @@ sourceHash: 85f3c038370aa1792993db9f92dc0de3bccb33a0467f49abf5b46df99abf2b7a
 
 - 界周妃（zhoufei_jie） · `zhoufei_kongsheng`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段、当你失去或回复体力时，你可以将当前回合角色的若干张牌扣置于其武将牌上。若如此做，该角色的结束阶段，你可以使用其中一张牌，然后其获得其余的牌。
-  - 引用：实现 13 处（`src/engine/game-actions/zhoufei-kongsheng.ts`×6、`src/engine/turn-start-phase.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 7 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-zero-assert.ts`×6）；登记：否
+  - 引用：实现 14 处（`src/engine/game-actions/zhoufei-kongsheng.ts`×6、`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/turn-start-phase.ts`×2 等 7 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-zero-assert.ts`×6、`checks/engine/_checks-brawl-offense-29.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

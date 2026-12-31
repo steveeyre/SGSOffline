@@ -3,7 +3,7 @@ schema: 3
 id: gongsunzan_sp
 name: SP公孙瓒
 status: auto-draft
-sourceHash: c90ae6c850da5d5758aad2de8549fef2ca49d582c2766d1cca17d0a6dde86532
+sourceHash: 06614ad9c0031c714e27f18223a02f0d28798a71b2ddce200fe63c91026b9a9a
 ---
 
 # SP公孙瓒（gongsunzan_sp）
@@ -16,22 +16,14 @@ sourceHash: c90ae6c850da5d5758aad2de8549fef2ca49d582c2766d1cca17d0a6dde86532
 - 审校优先级：5（变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`c90ae6c850da`
+- 本文件源哈希：`06614ad9c003`
 - 同族其他技能组（技能组不同，不合并）：[谋公孙瓒（gongsunzan_mou）](../generals/gongsunzan_mou.md)、[公孙瓒（gongsunzan）](../generals/gongsunzan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP公孙瓒（gongsunzan_sp） | 4 / male / qun | `brawl` | 菜刀 / 强中 | 趫猛 | auto-draft |
-
-### SP公孙瓒（gongsunzan_sp）
-
-- 定位：菜刀 / 强中
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：SP（基武将：公孙瓒（gongsunzan））
 - 技能：趫猛（`gongsunzan_sp_qiaomeng`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

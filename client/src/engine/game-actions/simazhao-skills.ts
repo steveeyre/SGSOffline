@@ -10,7 +10,9 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
-import { dealDamage, loseHp } from './damage'
+import { askChooseTarget, loseHp } from './damage'
+import { registerDamageAftershock } from './damage-aftershock'
+import { engineDeps } from './generals-shared'
 import { askPickCard } from './skill-primitives'
 
 export const SIMAZHAO_QIANTUN = 'simazhao_qiantun'
@@ -20,6 +22,9 @@ export const SIMAZHAO_WEISI = 'simazhao_weisi'
 export const SIMAZHAO_DANGYI = 'simazhao_dangyi'
 
 const XIEZHENG_CONFIRM = 'simazhao_xiezheng_confirm'
+const XIEZHENG_PICK = 'simazhao_xiezheng_pick'
+const XIEZHENG_PLACE = 'simazhao_xiezheng_place'
+const XIEZHENG_TARGET = 'simazhao_xiezheng_target'
 const QT_REVEAL = 'simazhao_qiantun_reveal'
 const QT_OWN = 'simazhao_qiantun_own'
 const QT_TARGET_PICK = 'simazhao_qiantun_target_pick'
@@ -166,34 +171,112 @@ export function maybeSimazhaoXiezhengEnd(state: GameState, _actor: GeneralInstan
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIEZHENG_CONFIRM, ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'yes') return
-    const others = state.generals.filter(g => g.alive && g !== general).slice(0, 3)
-    let stacked = 0
-    for (const t of others) {
-        const c = t.hand.shift()
-        if (!c) continue
-        state.deck.unshift(c)
-        stacked += 1
-    }
     general.xiezhengUsed = true
-    addLog(state, `【${getGeneralName(general)}】【挟征】${stacked}名角色各将一张手牌置于牌堆顶，视为使用【兵临城下】`)
-    // 兵临城下：展示牌堆顶四张，依次对目标使用其中的【杀】；简化按每张【杀】造成1点伤害处理
-    const revealed = state.deck.splice(0, Math.min(4, state.deck.length))
-    const slashes = revealed.filter(c => c.name === 'attack' as any || (c as any).name === 'fire_slash' || (c as any).name === 'thunder_slash')
-    for (const c of revealed) state.deck.push(c)
-    const victims = state.generals.filter(g => g.alive && g !== general)
-    let dmg = 0
-    for (const c of slashes) {
-        const victim = victims[dmg % Math.max(1, victims.length)]
-        if (victim?.alive) {
-            const before = victim.hp
-            dealDamage(state, general, victim, 1, { cardName: String(c.name) } as any)
-            if (victim.hp < before) dmg += 1
+    const cands = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => g.alive && g.hand.length > 0)
+        .map(({ i }) => i)
+    if (cands.length === 0) {
+        askXiezhengBinglinTarget(state, general)
+        return
+    }
+    askChooseTarget(state, general, XIEZHENG_PICK, '挟征',
+        '选择至多三名有手牌的角色，令其依次将一张手牌置于牌堆顶',
+        cands, { minTargets: 1, maxTargets: Math.min(3, cands.length) })
+}) as ResponseHandler)
+
+/** 依次询问被选中的角色各将一张手牌置于牌堆顶 */
+function askXiezhengPlace(state: GameState, ownerIdx: number, remaining: number[], placed: number): void {
+    while (remaining.length > 0) {
+        const tIdx = remaining[0]
+        const target = state.generals[tIdx]
+        if (!target?.alive || target.hand.length === 0) {
+            remaining = remaining.slice(1)
+            continue
         }
+        askPickCard(state, target, XIEZHENG_PLACE, '挟征',
+            `【${getGeneralName(state.generals[ownerIdx])}】发动【挟征】：选择一张手牌置于牌堆顶`, {
+                count: 1, mode: 'select', candidateCardIds: target.hand.map(c => c.id),
+                extra: {
+                    simazhao_xiezheng_ownerIdx: ownerIdx,
+                    simazhao_xiezheng_remaining: remaining.slice(1),
+                    simazhao_xiezheng_placed: placed,
+                },
+            })
+        return
     }
-    if (dmg === 0) {
-        loseHp(state, general, 1)
-        addLog(state, `【${getGeneralName(general)}】【挟征】未造成伤害，失去1点体力`)
+    askXiezhengBinglinTarget(state, state.generals[ownerIdx], placed)
+}
+
+/** 置顶结算完毕后，为视为使用的【兵临城下】选择目标 */
+function askXiezhengBinglinTarget(state: GameState, owner: GeneralInstance | undefined, placed?: number): void {
+    if (!owner?.alive) return
+    const ownerIdx = indexOfGeneral(state, owner)
+    const cands = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => g.alive && g !== owner)
+        .map(({ i }) => i)
+    if (placed !== undefined) {
+        addLog(state, `【${getGeneralName(owner)}】【挟征】${placed}名角色依次将一张手牌置于牌堆顶`)
     }
+    if (cands.length === 0) {
+        loseHp(state, owner, 1)
+        addLog(state, `【${getGeneralName(owner)}】【挟征】没有【兵临城下】目标，失去1点体力`)
+        return
+    }
+    askChooseTarget(state, owner, XIEZHENG_TARGET, '挟征', '选择视为使用【兵临城下】的目标', cands, {
+        simazhao_xiezheng_ownerIdx: ownerIdx,
+    })
+}
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIEZHENG_PICK, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, SIMAZHAO_XIEZHENG)
+    const cands = ctx.candidateIndices ?? []
+    const raw = (data.targetIndices as number[] | undefined)
+        ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])
+    const picked = [...new Set(raw)]
+    if (picked.length === 0 || picked.length > 3) return { error: '请选择至多三名角色' }
+    for (const i of picked) {
+        if (!cands.includes(i) || !state.generals[i]?.alive) return { error: '目标无效' }
+    }
+    state.pendingResponseQueue.shift()
+    askXiezhengPlace(state, indexOfGeneral(state, general), picked, 0)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, XIEZHENG_PLACE, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, SIMAZHAO_XIEZHENG)
+    const id = (data.cardIds ?? [])[0] ?? data.cardId
+    const cardIdx = id ? general.hand.findIndex(c => c.id === id) : -1
+    if (cardIdx < 0) return { error: '请选择一张手牌' }
+    state.pendingResponseQueue.shift()
+    const [card] = general.hand.splice(cardIdx, 1)
+    state.deck.unshift(card)
+    addLog(state, `【${getGeneralName(general)}】将${card.name}置于牌堆顶`)
+    const ownerIdx = Number(ctx.simazhao_xiezheng_ownerIdx ?? indexOfGeneral(state, general))
+    const remaining = (ctx.simazhao_xiezheng_remaining as number[] | undefined) ?? []
+    const placed = Number(ctx.simazhao_xiezheng_placed ?? 0) + 1
+    askXiezhengPlace(state, ownerIdx, remaining, placed)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIEZHENG_TARGET, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, SIMAZHAO_XIEZHENG)
+    const cands = ctx.candidateIndices ?? []
+    const raw = (data.targetIndices as number[] | undefined)
+        ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])
+    const idx = raw[0]
+    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
+    const target = state.generals[idx]
+    if (!target?.alive) return { error: '目标已死亡' }
+    state.pendingResponseQueue.shift()
+    const before = general.damageDealtThisTurn ?? 0
+    addLog(state, `【${getGeneralName(general)}】【挟征】视为使用【兵临城下】`)
+    engineDeps().startBinglin(state, general, idx, () => {
+        if (!general.alive) return
+        if ((general.damageDealtThisTurn ?? 0) <= before) {
+            loseHp(state, general, 1)
+            addLog(state, `【${getGeneralName(general)}】【挟征】未造成过伤害，失去1点体力`)
+        }
+    })
 }) as ResponseHandler)
 
 // ═════════════════════ 昭凶（限定技，准备阶段） ═════════════════════
@@ -293,18 +376,31 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, WS_PICK, ((state, general, _
 
 function resolveWeisiDuel(state: GameState, owner: GeneralInstance, target: GeneralInstance): void {
     const ws = state.pendingSimazhaoWeisi
-    state.pendingSimazhaoWeisi = undefined
-    addLog(state, `【${getGeneralName(owner)}】【威肆】视为对【${getGeneralName(target)}】使用【决斗】`)
-    const before = target.hp
-    // 决斗：简化由目标先受1点伤害
-    dealDamage(state, owner, target, 1, { cardName: '决斗' } as any)
-    if (target.hp < before && target.alive && target.hand.length > 0) {
-        const gains = target.hand.splice(0)
-        owner.hand.push(...gains)
-        addLog(state, `【${getGeneralName(owner)}】【威肆】此牌造成伤害，获得【${getGeneralName(target)}】所有手牌（${gains.length}张）`)
+    if (!ws) return
+    const targetIdx = indexOfGeneral(state, target)
+    const duelCardId = `virtual_duel_${state.log.length}_${targetIdx}`
+    ws.duelCardId = duelCardId
+    state.pendingSimazhaoWeisi = ws
+    const duel = engineDeps().useVirtualDuel(state, owner, targetIdx, '威肆')
+    if (duel && 'error' in duel) {
+        state.pendingSimazhaoWeisi = undefined
+        addLog(state, `【${getGeneralName(owner)}】【威肆】${duel.error}`)
     }
-    void ws
 }
+
+registerDamageAftershock('afterDamage', 290, ({ state, attacker, target, amount, damageCardId }) => {
+    const ws = state.pendingSimazhaoWeisi
+    if (!ws?.duelCardId || !damageCardId || ws.duelCardId !== damageCardId) return
+    if (amount <= 0) return
+    const owner = state.generals[ws.ownerIdx]
+    if (!owner || !attacker || attacker !== owner) return
+    ws.duelCardId = undefined
+    state.pendingSimazhaoWeisi = undefined
+    if (!target.alive || target.hp <= 0 || target.hand.length === 0) return
+    const gains = target.hand.splice(0)
+    owner.hand.push(...gains)
+    addLog(state, `【${getGeneralName(owner)}】【威肆】此牌造成伤害，获得【${getGeneralName(target)}】所有手牌（${gains.length}张）`)
+})
 
 /** 回合结束时：威肆移出游戏的手牌归还其原持有者（当前实现记在目标身上，若目标死亡则置入弃牌堆） */
 export function returnWeisiExiledAtTurnEnd(state: GameState): void {

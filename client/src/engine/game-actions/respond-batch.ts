@@ -5,7 +5,7 @@ import { chizhangBlocksCard } from './legal-gates'
  * 仍留在主干的私有函数与 turn-manager 入口由 initRespondBatch(deps) 注入。
  */
 import { rememberCards } from '../ai-memory'
-import { anyoneHasNegate, canLiuxieZhuitingNegateCard, canRespondNegate, canUseGuojiaSpLunshiAsNegate, canUseQiongtu, cardDisplayName, cardFullName } from '../card-utils'
+import { anyoneHasNegate, canLiuxieZhuitingNegateCard, canRespondNegate, canUseFanceAsNegate, canUseGuojiaSpLunshiAsNegate, canUseQiongtu, cardDisplayName, cardFullName } from '../card-utils'
 import { cardNameLength, cardNameLengthOf } from '../card-name-length'
 import { claimDeckDraws, recordDraws } from '../combat-stats'
 import { drawCards } from '../deck'
@@ -19,10 +19,11 @@ import { randomInt } from '../rng'
 import { applyCardNullifiedHooks, applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
-import { anranCardBlocked, clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, gezhiBlocksCard, gezhiBlocksCategory, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
+import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
+import { anranCardBlocked, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, gezhiBlocksCard, gezhiBlocksCategory, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './weizi-skills'
-import { applyMengmoSwap } from './mengmo-swap'
+import { applyMengmoSwap, validateMengmoDiscard } from './mengmo-swap'
 import { maybeZhujunShanJujiang } from './wangyun-zu-skills'
 import { maybeZhangliaoMouTuxi } from './zhangliao-mou-skills'
 import { runCardGainHooks, runHandIncreaseHooks } from './card-gain-hooks'
@@ -266,6 +267,45 @@ export function handleNegateRespondImpl(
     const nw = state.negateWindow
     if (!nw) return { error: '当前没有无懈可击询问' }
 
+    // ── 反侧（昌豨）：将场上一张牌当【无懈可击】使用（需当前前半句排列下条件满足） ──
+    if (data.skillId === 'changxi_fance') {
+        const general = state.generals[data.generalIndex]
+        if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
+        if (!controlsGeneral(state, playerId, general)) return { error: '不能操作对方武将' }
+        if (!hasSkill(general, 'changxi_fance')) return { error: '你没有此技能' }
+        if (!canUseFanceAsNegate(state, general)) return { error: '【反侧】当前条件不满足或本阶段已发动过' }
+        const rawId = String(data.cardId ?? data.cardIds?.[0] ?? '')
+        const equipCard = Object.values(general.equip ?? {}).find(c => !!c && (c as Card).id === rawId) as Card | undefined
+        const judgeIdx = general.judgeZone.findIndex(c => c.id === rawId)
+        const fieldCard = equipCard ?? (judgeIdx >= 0 ? general.judgeZone[judgeIdx] : undefined)
+        if (!fieldCard) return { error: '请选择你装备区或判定区的一张牌' }
+        if (equipCard) {
+            for (const slot of Object.keys(general.equip ?? {})) {
+                if ((general.equip as any)[slot]?.id === fieldCard.id) (general.equip as any)[slot] = undefined
+            }
+        } else {
+            general.judgeZone.splice(judgeIdx, 1)
+        }
+        state.discard.push(fieldCard)
+        general.fancePhase = currentPhaseKey(state)
+        const fanceCounter = nw.isCurrentlyNegated
+        nw.isCurrentlyNegated = !nw.isCurrentlyNegated
+        noteNegateFx(state, data.generalIndex, fanceCounter)
+        nw.lastNegateByIdx = data.generalIndex
+        nw.negateCount = (nw.negateCount ?? 0) + 1
+        nw.lastNegateBySkill = true
+        nw.lastNegateCardId = fieldCard.id
+        const fanceTrickName = cardDisplayName({ name: nw.trickCardName })
+        addLog(state, nw.isCurrentlyNegated
+            ? `【${getGeneralName(general)}】发动【反侧】，将${cardFullName(fieldCard)}当【无懈可击】使用，抵消了【${fanceTrickName}】对【${nw.trickTargetName}】的效果`
+            : `【${getGeneralName(general)}】发动【反侧】，将${cardFullName(fieldCard)}当【无懈可击】使用，反制无懈，【${fanceTrickName}】继续生效`)
+        noteNegateCardUse(state, general)
+        applyNegateResolvedHooks(state, general)
+        nw.passedPlayerIds = []
+        nw.startedAt = Date.now()
+        nw.anyoneHasNegate = anyoneHasNegate(state)
+        return
+    }
     // ── 盟谟（SP鲁肃）：弃手牌至与一名其他角色等量，视为使用【无懈可击】并与其交换区域内的牌 ──
     if (data.skillId === 'lusu_sp_mengmo' && !data.cardId) {
         const general = state.generals[data.generalIndex]
@@ -283,6 +323,10 @@ export function handleNegateRespondImpl(
         if (target.hand.length > general.hand.length) {
             return { error: '【盟谟】只能在目标手牌数不多于你时发动' }
         }
+        if (hasSkill(general, 'pengyang_tuishi')) return { error: '【侻失】：你不能使用【无懈可击】' }
+        // 弃牌由发动者明确选择（人类在无懈面板自选，AI 传入低价值牌）；先校验再结算，失败不翻窗
+        const discardCheck = validateMengmoDiscard(general, target, data.cardIds)
+        if (!Array.isArray(discardCheck)) return discardCheck
         const mengmoCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, mengmoCounter)
@@ -296,8 +340,8 @@ export function handleNegateRespondImpl(
             : `【${getGeneralName(general)}】发动【盟谟】，视为使用【无懈可击】，反制无懈，【${mengmoTrickName}】继续生效`)
         noteNegateCardUse(state, general)
         applyNegateResolvedHooks(state, general)
-        // 后半段：弃至等量 + 交换手牌与装备区（同一次发动，同步做完）
-        applyMengmoSwap(state, general, target)
+        // 后半段：弃至等量 + 交换手牌、装备区与判定区（同一次发动，同步做完；弃牌按发动者的明确选择）
+        applyMengmoSwap(state, general, target, data.cardIds)
         nw.passedPlayerIds = []
         nw.startedAt = Date.now()
         nw.anyoneHasNegate = anyoneHasNegate(state)
@@ -711,8 +755,10 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
 
     // 藤甲：万箭齐发（普通伤害）无效
     others = others.filter(t => {
-        if (t.equip.armor?.name === EquipmentCardName.VINE) {
+        const tArmor = effectiveArmorOf(state, t)
+        if (tArmor?.card.name === EquipmentCardName.VINE) {
             addLog(state, `【${getGeneralName(t)}】的【藤甲】使【万箭齐发】无效`)
+            noteTongshangArmorEffect(state, t, tArmor.shared)
             noteArmorNullify(state, state.generals.indexOf(t), EquipmentCardName.VINE)
             return false
         }
@@ -839,12 +885,14 @@ export function processAutoExecutePendingImpl(state: GameState): void {
                 handleDodgeResponse(state, target, pending, {} as any)
                 continue
             }
-            if (target?.equip.armor?.name === EquipmentCardName.NIOH_SHIELD
+            const rbArmor = target ? effectiveArmorOf(state, target) : undefined
+            if (target && rbArmor?.card.name === EquipmentCardName.NIOH_SHIELD
                 && attacker?.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD
                 && !xianzhenIgnoresArmor(state, attacker, target)
                 && dodgeCtx.attackCard
                 && (dodgeCtx.attackCard.suit === CardSuit.SPADE || dodgeCtx.attackCard.suit === CardSuit.CLUB)) {
                 addLog(state, `【${getGeneralName(target)}】的仁王盾抵消了黑色【杀】`)
+                noteTongshangArmorEffect(state, target, rbArmor.shared)
                 noteArmorNullify(state, state.generals.indexOf(target), EquipmentCardName.NIOH_SHIELD)
                 applyCardNullifiedHooks(state, dodgeCtx.attackCard.id, state.generals.indexOf(target))
                 handleDodgeSucceeded(state, target, dodgeCtx)

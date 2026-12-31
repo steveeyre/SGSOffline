@@ -3,7 +3,7 @@ schema: 3
 id: shu_zhangliang
 name: 数张梁
 status: auto-draft
-sourceHash: 621db2c51e03a0645677d3f191f3ad7e3c67d3c32b99feb528fd3911e6d9cd2b
+sourceHash: 6073d08fea0583bd2d49ab250a63f71fa95ed8724a8320986ca08b6f8302b70b
 ---
 
 # 数张梁（shu_zhangliang）
@@ -16,21 +16,13 @@ sourceHash: 621db2c51e03a0645677d3f191f3ad7e3c67d3c32b99feb528fd3911e6d9cd2b
 - 审校优先级：6（长文本技能：集军）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`621db2c51e03`
+- 本文件源哈希：`6073d08fea05`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 数张梁（shu_zhangliang） | 4 / male / qun | `brawl` | 牌差 / 多摸牌 | 集军 | auto-draft |
-
-### 数张梁（shu_zhangliang）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：集军（`shu_zhangliang_jijun`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

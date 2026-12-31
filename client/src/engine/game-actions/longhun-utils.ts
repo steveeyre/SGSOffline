@@ -69,7 +69,6 @@ export function beginLonghunDiscardPick(
             extra: {
                 allowEquip: true,
                 zhaoyun_shen_longhun_discard_targetIndex: activeIdx,
-                zhaoyun_shen_longhun_discard_ownerIndex: indexOfGeneral(state, user),
             },
             immediate: true,
         })

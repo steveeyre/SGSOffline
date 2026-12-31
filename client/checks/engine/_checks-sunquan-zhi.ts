@@ -13,7 +13,8 @@ import {
     resetZhenxianPhase, resolveChengfanDrawPhase,
 } from '../../src/engine/game-actions/sunquan-zhi-skills'
 import { getGeneralById } from '../../src/engine/generals'
-import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[志孙权：承帆 / 镇舷]')
@@ -242,6 +243,59 @@ function setup(marks = 2) {
     check('镇舷重铸【闪】相邻：不询问是否失去“志”使用',
         !s2.pendingResponseQueue.some((p: any) => p.context?.skillId === 'sunquan_zhi_zhenxian_use'),
         queue(s2))
+}
+
+// ── ⑦ 镇舷重铸【桃】：按牌规则只能对自己使用，不能选受伤队友当桃目标 ──
+{
+    const { s, g } = setup(3)
+    resetZhenxianPhase(s, g)
+    g.hp = g.maxHp - 1
+    s.generals[4].hp = s.generals[4].maxHp - 1
+    const allyHp = s.generals[4].hp
+    g.hand = [slash('zx-p6', 6), card('zx-peach', BasicCardName.PEACH, CardSuit.HEART, 7)]
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhi_zhenxian', cardIds: ['zx-p6'] } as any)
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhi_zhenxian', cardIds: ['zx-peach'] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('镇舷重铸【桃】：不弹出选目标窗口（只能对自己使用）',
+        !s.pendingResponseQueue.some((p: any) => p.type === ResponseType.SKILL_CHOOSE_TARGET
+            && p.context?.skillId === 'sunquan_zhi_zhenxian_target'), queue(s))
+    check('镇舷重铸【桃】：回复的是志孙权自己，受伤队友不回复',
+        g.hp === g.maxHp - 1 + 1 && s.generals[4].hp === allyHp,
+        `self=${g.hp}/${g.maxHp} ally=${s.generals[4].hp}/${s.generals[4].maxHp}`)
+}
+
+// ── 镇舷 AI：按实际使用的牌选目标（桃只给自己，进攻牌给敌人） ──
+{
+    const s: any = build(['caocao', 'zhenji', 'guojia'], ['sunquan_zhi', 'liubei', 'machao'], 9711)
+    s.generals[0].hp = s.generals[0].maxHp - 1
+    s.generals[0].hand = [card('zx-ai-peach', BasicCardName.PEACH, CardSuit.HEART, 6)]
+    const peachPayload: any = { action: 'decline' }
+    respondChooseTarget(s, AI_PLAYER_ID, {
+        skillId: 'sunquan_zhi_zhenxian_target',
+        sunquan_zhi_zhenxian_cardId: 'zx-ai-peach',
+        candidateIndices: [0, 1, 2],
+    } as any, 0, peachPayload)
+    check('镇舷 AI：视【桃】只选自己，不选受伤队友/敌人', peachPayload.targetIndex === 0, JSON.stringify(peachPayload))
+    // 自己不在候选（例如自己满血而受伤队友在）时放弃，不能把桃给队友
+    const peachAllyOnly: any = { action: 'decline' }
+    respondChooseTarget(s, AI_PLAYER_ID, {
+        skillId: 'sunquan_zhi_zhenxian_target',
+        sunquan_zhi_zhenxian_cardId: 'zx-ai-peach',
+        candidateIndices: [1, 2],
+    } as any, 0, peachAllyOnly)
+    check('镇舷 AI：自己不在候选时放弃【桃】而不是给队友', peachAllyOnly.action === 'decline' && peachAllyOnly.targetIndex === undefined, JSON.stringify(peachAllyOnly))
+
+    s.generals[0].hand = [card('zx-ai-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    s.generals[3].hp = 3
+    s.generals[4].hp = 1
+    s.generals[5].hp = 2
+    const slashPayload: any = {}
+    respondChooseTarget(s, AI_PLAYER_ID, {
+        skillId: 'sunquan_zhi_zhenxian_target',
+        sunquan_zhi_zhenxian_cardId: 'zx-ai-slash',
+        candidateIndices: [1, 3, 4, 5],
+    } as any, 0, slashPayload)
+    check('镇舷 AI：进攻牌优先残血敌人而不是队友/首个候选', slashPayload.targetIndex === 4, JSON.stringify(slashPayload))
 }
 
 void CardCategory

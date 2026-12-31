@@ -806,6 +806,12 @@ export function ismctsSearch(
     const rootActions = new Map(reps.map((rep) => [rep.key, rep.act]))
     let sampleIndex = -1
     let applied = 0
+    /**
+     * 深层节点：`choices()` 刚枚举出的候选表，随后的 `apply()` 直接消费它。
+     * 驱动每层先问 choices 再 apply，同一节点同一次下降里局面没有变化，
+     * 复用枚举结果可以把深层候选枚举从每迭代两次降到一次。
+     */
+    let pendingChoices: Array<CollectedPlayOption & { macro: string }> | null = null
     const savedTraces = deps.snapshotTraces()
     const savedCursor = getRandomCursor()
     deps.bumpRolloutDepth()
@@ -821,11 +827,16 @@ export function ismctsSearch(
                 if (!world) return null
                 setRandomCursor(seed)
                 applied = 0
+                pendingChoices = null
                 return world
             },
             choices: (current) => {
-                if (applied === 0) return reps.map((rep) => ({ key: rep.key, score: rep.final }))
-                return deepMacroChoices(current, playerId).map((choice) => ({
+                if (applied === 0) {
+                    pendingChoices = null
+                    return reps.map((rep) => ({ key: rep.key, score: rep.final }))
+                }
+                pendingChoices = deepMacroChoices(current, playerId)
+                return pendingChoices.map((choice) => ({
                     key: choice.macro,
                     score: choice.score,
                 }))
@@ -835,7 +846,9 @@ export function ismctsSearch(
                     const action = rootActions.get(key)
                     if (!action || !applyPlayAction(current, playerId, action)) return false
                 } else {
-                    const option = deepMacroChoices(current, playerId).find((choice) => choice.macro === key)
+                    const list = pendingChoices ?? deepMacroChoices(current, playerId)
+                    pendingChoices = null
+                    const option = list.find((choice) => choice.macro === key)
                     if (!option || !option.run()) return false
                 }
                 applied++

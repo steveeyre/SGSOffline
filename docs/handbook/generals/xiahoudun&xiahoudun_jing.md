@@ -3,7 +3,8 @@ schema: 3
 id: xiahoudun
 name: 夏侯惇 / 夏侯惇-竞
 status: auto-draft
-sourceHash: e7ae0435cdf828ae105afbe5df02310c77d34e78b99331d824ec9351f2a4d8ab
+sourceHash: 4bc780bb4f5d10d960155ed8da648620588bb42a93d1f5b88ec7cd760821a172
+guideCovers: ["形态差异","卖血安全线·刚烈","代价取舍·刚烈","给牌目标·清俭","使用时机·清俭"]
 ---
 
 # 夏侯惇 / 夏侯惇-竞（xiahoudun）
@@ -14,9 +15,9 @@ sourceHash: e7ae0435cdf828ae105afbe5df02310c77d34e78b99331d824ec9351f2a4d8ab
 - 定位：防御 / 肉盾；辅助 / 条件补牌
 - 合并形态数：2
 - 审校优先级：11（变体（竞））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`e7ae0435cdf8`
+- 本文件源哈希：`4bc780bb4f5d`
 - 同族其他技能组（技能组不同，不合并）：[谋夏侯惇（xiahoudun_mou）](../generals/xiahoudun_mou.md)
 
 ### 成员一览
@@ -28,23 +29,13 @@ sourceHash: e7ae0435cdf828ae105afbe5df02310c77d34e78b99331d824ec9351f2a4d8ab
 
 ### 夏侯惇（xiahoudun）
 
-- 定位：防御 / 肉盾
-- 体力/性别/势力：4 / male / wei
-- 将池：`classic2013`
 - 变体关系：无
 - 技能：刚烈（`xiahoudun_ganglie`）
 
 ### 夏侯惇-竞（xiahoudun_jing）
 
-- 定位：辅助 / 条件补牌
-- 体力/性别/势力：4 / male / wei
-- 将池：`balance`、`balance_ext`、`brawl`
 - 变体关系：竞（基武将：夏侯惇（xiahoudun））
 - 技能：刚烈（`xiahoudun_jing_ganglie`）、清俭（`xiahoudun_qingjian`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xiahoudun.json`。
 
 ## 技能组与差异
 
@@ -52,10 +43,10 @@ sourceHash: e7ae0435cdf828ae105afbe5df02310c77d34e78b99331d824ec9351f2a4d8ab
 
 - 夏侯惇（xiahoudun） · `xiahoudun_ganglie`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：你受到1点伤害后，可判定：非♥则伤害来源须弃两张手牌或受1点伤害。
-  - 引用：实现 8 处（`src/engine/ai-respond/skill-activate-confirm.ts`×3、`src/engine/game-actions/xiahoudun-skills.ts`×2、`src/engine/game-actions/respond-skill-activate.ts`×1 等 5 个文件）；AI 5 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×1、`src/engine/ai-synergy.ts`×1 等 4 个文件）；检查 9 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-1b.ts`×1 等 6 个文件）；登记：否
+  - 引用：实现 8 处（`src/engine/ai-respond/skill-activate-confirm.ts`×3、`src/engine/game-actions/xiahoudun-skills.ts`×2、`src/engine/game-actions/respond-skill-activate.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-synergy.ts`×1 等 4 个文件）；检查 9 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-1b.ts`×1 等 6 个文件）；登记：否
 - 夏侯惇-竞（xiahoudun_jing） · `xiahoudun_jing_ganglie`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到1点伤害后，你可以选择一名其他角色并进行一次判定，若结果为：红色，你对其造成1点伤害；黑色，你弃置其一张牌。
-  - 引用：实现 17 处（`src/engine/ai-respond/skill-activate-confirm.ts`×5、`src/engine/game-actions/xiahoudun-skills.ts`×4、`src/engine/game-actions/respond-skill-activate.ts`×2 等 8 个文件）；AI 11 处（`src/engine/ai-damage.ts`×4、`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-synergy.ts`×2 等 5 个文件）；检查 21 处（`checks/engine/_checks-engine-rules.ts`×10、`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-spec-optional-18.ts`×2 等 7 个文件）；登记：否
+  - 引用：实现 17 处（`src/engine/ai-respond/skill-activate-confirm.ts`×5、`src/engine/game-actions/xiahoudun-skills.ts`×4、`src/engine/game-actions/respond-skill-activate.ts`×2 等 8 个文件）；AI 12 处（`src/engine/ai-damage.ts`×4、`src/engine/ai-respond-helpers.ts`×3、`src/engine/ai-synergy.ts`×2 等 5 个文件）；检查 21 处（`checks/engine/_checks-engine-rules.ts`×10、`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-spec-optional-18.ts`×2 等 7 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 清俭（xiahoudun_qingjian）
@@ -67,41 +58,26 @@ sourceHash: e7ae0435cdf828ae105afbe5df02310c77d34e78b99331d824ec9351f2a4d8ab
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [界限突破武将：夏侯惇攻略文（三国杀OL官网）](http://sanguosha.com/news/20161101_1544_3818)
 - [2] [界夏侯惇使用攻略（3DM手游）](https://shouyou.3dmgame.com/gl/53003.html)
 
-### 刚烈（标/经典）
+### 刚烈
 
-- 受到1点伤害后判定，非红桃则来源选择弃两张手牌或受1点伤害；每点伤害分别触发，酒杀/多点伤害可连续刚烈；对低血/手牌少敌人可主动卖血逼伤，对卖血/桃多/司马懿等反制将慎卖。（来源：[1]）
-
-### 刚烈（夏侯惇-竞）
-
-- 受伤后可选一名其他角色判定，红色你对其造成1点伤害，黑色你弃置其一张牌；红可补刀，黑优先拆关键装备/桃闪；可选伤害来源以外目标，优先敌方核心。（来源：[1]）
+- 刚烈（标/经典）：受到1点伤害后判定，非红桃则来源选择弃两张手牌或受1点伤害；每点伤害分别触发，酒杀/多点伤害可连续刚烈；对低血/手牌少敌人可主动卖血逼伤，对卖血/桃多/司马懿等反制将慎卖。（来源：[1]）
+- 刚烈（夏侯惇-竞）：受伤后可选一名其他角色判定，红色你对其造成1点伤害，黑色你弃置其一张牌；红可补刀，黑优先拆关键装备/桃闪；可选伤害来源以外目标，优先敌方核心。（来源：[1]）
+- **卖血安全线**：4血可适度卖1血，但别连续卖到1-2血；怕体力流失（张春华等）不能触发刚烈；判定可被司马懿/张角改判，注意反制。（来源：[1]）
+- 可用决斗主动触发刚烈：赢则对方掉血，输则对方需面对刚烈判定，相当于半强命锦囊。（来源：[2]）
 
 ### 清俭
 
 - 每回合限一次，摸牌阶段外获得牌后（无中/顺手/五谷/铁索重铸/队友给牌/击杀奖励），可展示任意张交给一名其他角色，当前回合角色本回合手牌上限+X（X为给出牌包含的类别数）。（来源：[1]）
+- 清俭分配：优先给缺牌核心/蓄爆队友，或把废牌交给队友换自己手牌上限；尽量让给出的牌包含基本/锦囊/装备不同类别，上限+X更高；每回合一次，留最有用的牌。（来源：[1]）
+- **定位**：辅助+反伤，清俭是核心；不要只当不动白，主动用无中/顺手/五谷等触发清俭支援团队。（来源：[1]）
 - 清俭送牌可破诸葛亮空城/卡姜维觉醒，也可给核心续航；装备区获得的牌不触发清俭。（来源：[2]）
-
-### 清俭分配
-
-- 优先给缺牌核心/蓄爆队友，或把废牌交给队友换自己手牌上限；尽量让给出的牌包含基本/锦囊/装备不同类别，上限+X更高；每回合一次，留最有用的牌。（来源：[1]）
-
-### 卖血安全线
-
-- 4血可适度卖1血，但别连续卖到1-2血；怕体力流失（张春华等）不能触发刚烈；判定可被司马懿/张角改判，注意反制。（来源：[1]）
-
-### 定位
-
-- 辅助+反伤，清俭是核心；不要只当不动白，主动用无中/顺手/五谷等触发清俭支援团队。（来源：[1]）
-
-### 可用决斗主动触发刚烈
-
-- 赢则对方掉血，输则对方需面对刚烈判定，相当于半强命锦囊。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

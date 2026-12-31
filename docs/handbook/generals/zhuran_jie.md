@@ -3,7 +3,8 @@ schema: 3
 id: zhuran_jie
 name: 界朱然
 status: auto-draft
-sourceHash: 5664eb382d2c270599b666007a504d5ba95285e38aaa829881a29877f3236c01
+sourceHash: 7c1dc7d740dc1b938e4edc8c62f2d566f4f858b12b4bada7c1c95aba76a120ec
+guideCovers: ["发动时机·胆守","代价取舍·胆守"]
 ---
 
 # 界朱然（zhuran_jie）
@@ -14,29 +15,17 @@ sourceHash: 5664eb382d2c270599b666007a504d5ba95285e38aaa829881a29877f3236c01
 - 定位：控制 / 减少手牌
 - 合并形态数：1
 - 审校优先级：7（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`5664eb382d2c`
+- 本文件源哈希：`7c1dc7d740dc`
 - 同族其他技能组（技能组不同，不合并）：[谋朱然（zhuran_mou）](../generals/zhuran_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界朱然（zhuran_jie） | 4 / male / wu | `brawl` | 控制 / 减少手牌 | 胆守 | auto-draft |
-
-### 界朱然（zhuran_jie）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 副标签：牌差/拆牌、牌差/偷牌
 - 技能：胆守（`zhuran_danshou`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhuran_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -44,12 +33,12 @@ sourceHash: 5664eb382d2c270599b666007a504d5ba95285e38aaa829881a29877f3236c01
 
 - 界朱然（zhuran_jie） · `zhuran_danshou`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段每项限一次，若你有牌，你可以选择一名角色执行以下一项：1.你弃置其一张牌；2.你获得其一张牌；3.你对其造成1点伤害；4.你与其各摸两张牌。然后你弃置本次执行序号数张牌（不足则全弃）。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/options.ts`×1、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-1b.ts`×1、`checks/engine/_checks-spec-optional-50.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/options.ts`×1、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-30.ts`×1、`checks/engine/_checks-skills-1b.ts`×1、`checks/engine/_checks-spec-optional-50.ts`×1 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -57,22 +46,16 @@ sourceHash: 5664eb382d2c270599b666007a504d5ba95285e38aaa829881a29877f3236c01
 - [2] [界朱然-技能简介与收益分析（站点：三国杀官方社区）](https://club.sanguosha.com/thread-2348164-1-6.html)
 - [3] [【新武将评测】界朱然攻略（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2365110)
 
-### 胆守发动时机
+### 胆守
 
-- 出牌阶段每项限一次，若你有牌，选择一名角色执行一项：弃置其一张牌、获得其一张牌、对其造成1点伤害、与其各摸两张牌；每项整局只能选一次，选项顺序可自由调整。（来源：[1]）
-
-### 胆守代价取舍
-
-- 执行后弃置本次执行序号数张牌（不足则全弃）；第1项弃1张、第2项弃2张、第3项弃3张、第4项弃4张。先执行低序号选项保手牌，第4项摸上来的牌基本要全部弃完，注意发动后自己空城的局面。（来源：[1]）
+- 胆守发动时机：出牌阶段每项限一次，若你有牌，选择一名角色执行一项：弃置其一张牌、获得其一张牌、对其造成1点伤害、与其各摸两张牌；每项整局只能选一次，选项顺序可自由调整。（来源：[1]）
+- 胆守代价取舍：执行后弃置本次执行序号数张牌（不足则全弃）；第1项弃1张、第2项弃2张、第3项弃3张、第4项弃4张。先执行低序号选项保手牌，第4项摸上来的牌基本要全部弃完，注意发动后自己空城的局面。（来源：[1]）
+- 胆守在自己出牌阶段发动，选项顺序相比标版可以自由调整；每一项限一次，规划回合内先拆敌牌、再偷牌、直伤、补队友，按手牌余量决定开到第几项。（来源：[3]）
 
 ### 其他要点
 
 - 突破后只要有牌保底能触发四个选项之一；凑齐四项约需6张牌，手牌不足时优先选2（偷敌牌）或4（给队友补牌），别强行凑到直伤项把自己打空。（来源：[1]）
 - 只有2张牌时可先选项2偷敌人一张手牌并弃2张，剩1张后再选项4让队友摸2张、自己摸2弃3张（全弃）；需要压敌时也可选项3打直伤，但这样无法为队友补牌，按团队节奏取舍。（来源：[2]）
-
-### 胆守
-
-- 胆守在自己出牌阶段发动，选项顺序相比标版可以自由调整；每一项限一次，规划回合内先拆敌牌、再偷牌、直伤、补队友，按手牌余量决定开到第几项。（来源：[3]）
 
 ## 已内化通用口径（无需逐条确认）
 

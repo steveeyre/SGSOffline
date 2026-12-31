@@ -3,7 +3,7 @@ schema: 3
 id: sunliang_jie
 name: 界孙亮
 status: auto-draft
-sourceHash: 04f84df9b19273497bc779853653b869cf4a09003e22c2e305fcbb39f232934c
+sourceHash: 1db303599d0a3f5bc6e1c808f141e9f56f752fc4399f68c84589ad3a4e64aa89
 ---
 
 # 界孙亮（sunliang_jie）
@@ -16,21 +16,13 @@ sourceHash: 04f84df9b19273497bc779853653b869cf4a09003e22c2e305fcbb39f232934c
 - 审校优先级：7（变体（界））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`04f84df9b192`
+- 本文件源哈希：`1db303599d0a`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界孙亮（sunliang_jie） | 3 / male / wu | `brawl` | 控制 / 减少手牌 | 溃诛、掣政 | auto-draft |
-
-### 界孙亮（sunliang_jie）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：溃诛（`sunliang_jie_kuizhu`）、掣政（`sunliang_jie_chezheng`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

@@ -3,7 +3,7 @@ schema: 3
 id: xiahouyuan_sp
 name: SP夏侯渊
 status: auto-draft
-sourceHash: 78b86ec01882328c753dae197ebc9a76204d57f659482c76b2128bf84fbde294
+sourceHash: 90c248cc69e49846112a276cd2371bffa7411e1a91a2b81fe9bb1a80e3658a14
 ---
 
 # SP夏侯渊（xiahouyuan_sp）
@@ -14,28 +14,16 @@ sourceHash: 78b86ec01882328c753dae197ebc9a76204d57f659482c76b2128bf84fbde294
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：7（变体（SP））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`78b86ec01882`
+- 本文件源哈希：`90c248cc69e4`
 - 同族其他技能组（技能组不同，不合并）：[夏侯渊 / 界夏侯渊（xiahouyuan）](../generals/xiahouyuan&xiahouyuan_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP夏侯渊（xiahouyuan_sp） | 4 / male / wei | `brawl` | 菜刀 / 多刀 | 神速 | auto-draft |
-
-### SP夏侯渊（xiahouyuan_sp）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：SP（基武将：夏侯渊（xiahouyuan））
 - 技能：神速（`xiahouyuan_sp_shensu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xiahouyuan_sp.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 

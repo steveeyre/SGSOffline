@@ -143,4 +143,4 @@ console.log('[闪周瑜·灭虢]')
         `maxHp ${beforeMax}->${me.maxHp}`)
 }
 
-finishChecks()
+finishChecks('严峻·陆逊·闪周瑜')

@@ -26,6 +26,7 @@ import { initXujingShangyuState } from './xujing-sp-skills'
 import { initChengfanMarksState } from './sunquan-zhi-skills'
 import { initQianlongState } from './caomao-sp-skills'
 import { maybePangtongMouYinmouGameStart } from './pangtong-mou-skills'
+import { maybeCaozhenSpSidiGameStart } from './caozhen-sp-skills'
 
 function nameOf(general: GameState['generals'][number]): string {
     return getGeneralById(general.generalId)?.name ?? general.generalId
@@ -113,4 +114,5 @@ export function runGlobalGameStartHooks(state: GameState, onlyIndex?: number): v
     initQianlongState(state, onlyIndex)
     triggerHongyanChoose(state)
     initDongzhaoMiaolueState(state, onlyIndex)
+    maybeCaozhenSpSidiGameStart(state, onlyIndex)
 }

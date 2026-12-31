@@ -3,7 +3,8 @@ schema: 3
 id: wenyang_sp
 name: SP文鸯
 status: auto-draft
-sourceHash: 2daf1ff93648081557e904b6a599a8c77893bbcefdbea0b15b11481358c4e858
+sourceHash: 3aa169533a24516584428e6737787fb743436def1fc3e3f8229a4928f5e51443
+guideCovers: ["卖血安全线·覆阵","转化优先级·覆阵"]
 ---
 
 # SP文鸯（wenyang_sp）
@@ -14,29 +15,17 @@ sourceHash: 2daf1ff93648081557e904b6a599a8c77893bbcefdbea0b15b11481358c4e858
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：9（变体（SP）；长文本技能：覆阵）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：8 条操作逻辑
-- 本文件源哈希：`2daf1ff93648`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`3aa169533a24`
 - 同族其他技能组（技能组不同，不合并）：[文鸯（wenyang）](../generals/wenyang.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP文鸯（wenyang_sp） | 4 / male / wei | `brawl` | 菜刀 / 多刀 | 覆阵 | auto-draft |
-
-### SP文鸯（wenyang_sp）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：SP（基武将：文鸯（wenyang））
 - 副标签：群杀、额外摸牌
 - 技能：覆阵（`wenyang_sp_fuzhen`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/wenyang_sp.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -44,12 +33,12 @@ sourceHash: 2daf1ff93648081557e904b6a599a8c77893bbcefdbea0b15b11481358c4e858
 
 - SP文鸯（wenyang_sp） · `wenyang_sp_fuzhen`（主动技（active）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以失去1点体力，视为使用一张无距离限制的雷【杀】，此【杀】可以额外指定至多两名目标，然后你秘密选择其中一名目标角色。此【杀】结算结束后：你摸造成伤害数张牌；若未对秘密选择的角色造成伤害，你视为对所有目标再使用一张雷【杀】。
-  - 引用：实现 8 处（`src/engine/game-actions/wenyang-sp-skills.ts`×6、`src/engine/activation-preselect.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-wenyang-sp.ts`×1）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/wenyang-sp-skills.ts`×6、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-10.ts`×3、`checks/engine/_checks-wenyang-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -59,23 +48,12 @@ sourceHash: 2daf1ff93648081557e904b6a599a8c77893bbcefdbea0b15b11481358c4e858
 
 ### 覆阵
 
-- 准备阶段可失去 1 点体力，视为使用一张无距离限制的雷【杀】，此杀可额外指定至多两名目标，然后秘密选择其中一名目标角色。（来源：[1]）
+- **卖血安全线**：覆阵固定失 1 点体力，准备阶段交牌前确认血线与保命牌；残血回合不要硬开，避免开局被集火带走。（来源：[1]）
+- **转化优先级**：覆阵转化出的是雷杀、无距离限制；秘密目标要选你最想压血的敌人，确保第一段能打到他，避免被迫二次雷杀补刀空目标。（来源：[1]）
 - 覆阵两段雷杀都不需要实体牌，准备阶段即可起手压制；第一段命中秘密目标就不会触发第二段，先集火同一目标时注意选择对象。（来源：[2]）
 - 失血开局后回合外留好闪桃，避免覆阵卖血成为突破口。（来源：[2]）
 - 覆阵多指两名目标时，优先把能被雷属性传导的角色一起横置/连环；秘密选择放在后排核心，借两段雷杀压血。（来源：[3]）
 - 摸牌按造成伤害数结算，第一段打空时第二段雷杀用于补伤害，牌序上不必为覆阵预留实体杀。（来源：[3]）
-
-### 结算结束后
-
-- 你摸造成伤害数张牌；若未对秘密选择的角色造成伤害，视为对所有目标再使用一张雷【杀】。（来源：[1]）
-
-### 卖血安全线
-
-- 覆阵固定失 1 点体力，准备阶段交牌前确认血线与保命牌；残血回合不要硬开，避免开局被集火带走。（来源：[1]）
-
-### 转化优先级
-
-- 覆阵转化出的是雷杀、无距离限制；秘密目标要选你最想压血的敌人，确保第一段能打到他，避免被迫二次雷杀补刀空目标。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

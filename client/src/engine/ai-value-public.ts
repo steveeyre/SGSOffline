@@ -19,6 +19,7 @@ import {
     Faction, type GameState,
 } from 'sgsoffline-shared'
 import { guessHand, poolView } from './ai-memory'
+import { enemyTeamPeachChance } from './ai-belief'
 import { teamView } from './ai-forecast'
 import { threatLevel } from './ai-taunt'
 import { getGeneralById } from './generals'
@@ -40,6 +41,9 @@ export const PUBLIC_VALUE_FEATURES = [
     'foe_dodge_risk',
     'foe_peach_risk',
     'foe_negate_risk',
+    // 敌方阵营合起来至少一张【桃】的概率（信念层 `enemyTeamPeachChance`）：桃是全队共享资源，
+    // 单人后验的最大值（foe_peach_risk）看不出「队友手里有桃也能救」这笔账
+    'foe_team_peach_risk',
     // 信息量：敌人手牌里已确知的比例（越高越敢做精确决策）
     'known_foe_ratio',
     // 牌堆质量：残局摸到的牌是杀还是闪，直接决定还能不能推进
@@ -80,7 +84,7 @@ function playerIdOf(state: GameState, faction: Faction): string | undefined {
 }
 
 /**
- * 19 维公开信息特征，顺序与 `PUBLIC_VALUE_FEATURES` 一致。
+ * 20 维公开信息特征，顺序与 `PUBLIC_VALUE_FEATURES` 一致。
  * 没有对应玩家（观战 / 未开局）时全 0，与「未知即中性」一致。
  */
 export function publicValueFeatures(state: GameState, faction: Faction): number[] {
@@ -153,6 +157,8 @@ export function publicValueFeatures(state: GameState, faction: Faction): number[
         knownRatio += guess.knownRatio
     }
     if (foes.length > 0) knownRatio /= foes.length
+    // 信念层：敌方全队「可能有桃」的联合概率（同一未知牌池的无放回估计，不是各人连乘）
+    const foeTeamPeach = enemyTeamPeachChance(state, playerId)
 
     // 牌堆质量：残局靠摸牌推进，摸到杀和摸到闪是两种命运。
     // 密度必须按公开的「未知牌池」（牌堆 + 敌方暗牌，见 ai-memory.poolView）算：
@@ -174,12 +180,14 @@ export function publicValueFeatures(state: GameState, faction: Faction): number[
         clampUnit(foeDodge),
         clampUnit(foePeach),
         clampUnit(foeNegate),
+        clampUnit(foeTeamPeach),
         clampUnit(knownRatio),
         clampUnit(deckSlash / deckSize),
         clampUnit(deckDefense / deckSize),
         clampUnit((ourRange - foeRange) / 4),
         clampUnit((ourWoundedArmor - foeWoundedArmor) / 2),
-        clampUnit((ourHand / ourHp) - (foeHand / Math.max(1, foeHp))),
+        // 双方都可能已全员阵亡（终局判定前仍会有快照）；分母至少取 1，避免 0/0 产出 NaN
+        clampUnit((ourHand / Math.max(1, ourHp)) - (foeHand / Math.max(1, foeHp))),
         clampUnit((ourSkills - foeSkills) / 8),
         clampUnit(foeHandWeighted / Math.max(1, foeHpWeighted)),
     ]

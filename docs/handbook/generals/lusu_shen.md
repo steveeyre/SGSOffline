@@ -3,7 +3,8 @@ schema: 3
 id: lusu_shen
 name: 神鲁肃
 status: auto-draft
-sourceHash: 775e7bd20431e6ba0fb8243da41a123952c2fb19a78ea41613394e2b7b00ec44
+sourceHash: b356ac51ae20a3b469a9cdcfa8649c8e875eed3f675c35e1c94e4d8a8da27554
+guideCovers: ["给牌目标·定州","发动时机·定州","使用时机·榻谟","卖血安全线·榻谟"]
 ---
 
 # 神鲁肃（lusu_shen）
@@ -14,29 +15,17 @@ sourceHash: 775e7bd20431e6ba0fb8243da41a123952c2fb19a78ea41613394e2b7b00ec44
 - 定位：辅助 / 进攻辅助
 - 合并形态数：1
 - 审校优先级：13（变体（神））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`775e7bd20431`
+- 本文件源哈希：`b356ac51ae20`
 - 同族其他技能组（技能组不同，不合并）：[界鲁肃（lusu_jie）](../generals/lusu_jie.md)、[谋鲁肃（lusu_mou）](../generals/lusu_mou.md)、[SP鲁肃（lusu_sp）](../generals/lusu_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 神鲁肃（lusu_shen） | 3 / male / wu | `brawl` | 辅助 / 进攻辅助 | 榻谟、定州、智盟 | auto-draft |
-
-### 神鲁肃（lusu_shen）
-
-- 定位：辅助 / 进攻辅助
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
 - 变体关系：神（未找到同名基武将，按独立卡处理）
 - 副标签：给牌、拆装备
 - 技能：榻谟（`lusu_jing_tamo`）、定州（`lusu_jing_dingzhou`）、智盟（`lusu_jing_zhimeng`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/lusu_shen.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -58,39 +47,30 @@ sourceHash: 775e7bd20431e6ba0fb8243da41a123952c2fb19a78ea41613394e2b7b00ec44
 
 - 神鲁肃（lusu_shen） · `lusu_jing_zhimeng`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：回合结束后，你可以选择一名手牌数不大于Y的其他角色（Y为你的手牌数+1），与其交换手牌。
-  - 引用：实现 9 处（`src/engine/game-actions/responses/support.ts`×3、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/activation-preselect.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-skills-4b.ts`×2、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 10 处（`src/engine/game-actions/responses/support.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/skill-hooks.ts`×2 等 6 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-skills-4b.ts`×2、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [神鲁肃玩法解析：定州夺牌与智盟分牌（站点：网易订阅）](https://www.163.com/dy/article/KP4TB14T0546I6UX.html)
 - [2] [三国杀神鲁肃技能介绍（站点：三国杀移动版官网）](https://www.sanguosha.cn/pc/hero-detail-581.html)
 
+### 榻谟
+
+- 榻谟为限定技：出牌阶段失去1点体力后重新排列所有角色座次；3血脆皮，血量低时不要为换位硬开。（来源：[2]）
+- 榻谟时机：残局需要把爆发队友顶到前置位、把敌人压到后置位时再交，本局只此一次，优势局不白交。（来源：[2]）
+
 ### 定州
 
 - 出牌阶段限一次，交给一名场上有牌的其他角色X张牌（X为其场上牌的数量），然后获得其场上所有牌；可解队友的兵粮寸断、乐不思蜀，也可下掉敌方关键装备。（来源：[1]）
+- 定州目标优先：夺敌方装备区、判定区的关键牌；队友被延时锦囊困住时，先交牌再拿回解除负面状态。（来源：[1]）
 - 自己的装备可先给马上行动的队友，实现装备交换；无中生有、桃、无懈等高质量牌可借定州传给队友。（来源：[1]）
+- **发动时机**：出牌阶段先处理定州把关键牌传到位，再出杀收尾；手牌紧时不要空交定州。（来源：[1]）
 - 定州把牌交给目标后必然拿回其区域全部牌，交给敌人时先算清自己余量，别把保命牌拱手让人。（来源：[2]）
-
-### 定州目标优先
-
-- 夺敌方装备区、判定区的关键牌；队友被延时锦囊困住时，先交牌再拿回解除负面状态。（来源：[1]）
-
-### 发动时机
-
-- 出牌阶段先处理定州把关键牌传到位，再出杀收尾；手牌紧时不要空交定州。（来源：[1]）
-
-### 榻谟为限定技
-
-- 出牌阶段失去1点体力后重新排列所有角色座次；3血脆皮，血量低时不要为换位硬开。（来源：[2]）
-
-### 榻谟时机
-
-- 残局需要把爆发队友顶到前置位、把敌人压到后置位时再交，本局只此一次，优势局不白交。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

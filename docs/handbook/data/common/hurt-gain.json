@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007",
+  "sourceHash": "954e1875bc52d449ec155ff9481338ceb666068178fa86b76d86340f88e71b3c",
   "id": "hurt-gain",
   "title": "卖血与受伤收益",
   "summary": "卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。",
@@ -206,6 +206,11 @@
       "id": "fuhuanghou_jie",
       "name": "界伏皇后",
       "file": "fuhuanghou_jie"
+    },
+    {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
     },
     {
       "id": "fuwan",
@@ -703,6 +708,11 @@
       "file": "xiahoudun_mou"
     },
     {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
+    },
+    {
       "id": "xiahoujie",
       "name": "夏侯杰",
       "file": "xiahoujie"
@@ -868,6 +878,11 @@
       "file": "yangyi"
     },
     {
+      "id": "yangzhi",
+      "name": "杨芷",
+      "file": "yangzhi"
+    },
+    {
       "id": "yanrou",
       "name": "阎柔",
       "file": "yanrou"
@@ -898,6 +913,11 @@
       "file": "zerong"
     },
     {
+      "id": "zhangbao",
+      "name": "张宝",
+      "file": "zhangbao"
+    },
+    {
       "id": "zhangbu",
       "name": "张布",
       "file": "zhangbu"
@@ -909,8 +929,8 @@
     },
     {
       "id": "zhangchunhua_jie",
-      "name": "界张春华",
-      "file": "zhangchunhua_jie"
+      "name": "界张春华 / SP张春华",
+      "file": "zhangchunhua_jie&zhangchunhua_sp"
     },
     {
       "id": "zhanghe_xing",
@@ -1048,6 +1068,16 @@
       "file": "zhouyu&zhouyu_jie"
     },
     {
+      "id": "zhouyu_shan",
+      "name": "闪周瑜",
+      "file": "zhouyu_shan"
+    },
+    {
+      "id": "zhugedan",
+      "name": "诸葛诞",
+      "file": "zhugedan"
+    },
+    {
       "id": "zhugedan_zu",
       "name": "族诸葛诞",
       "file": "zhugedan_zu"
@@ -1132,6 +1162,7 @@
     "dongzhuo",
     "fazheng_jie",
     "fuhuanghou_jie",
+    "fuqian",
     "fuwan",
     "gaolan",
     "gongsundu",
@@ -1231,6 +1262,7 @@
     "wutugu",
     "xiahoudun",
     "xiahoudun_mou",
+    "xiahouhui",
     "xiahoujie",
     "xiahourong",
     "xiaoqiao",
@@ -1264,12 +1296,14 @@
     "yanghuiyu",
     "yangxiu",
     "yangyi",
+    "yangzhi",
     "yanrou",
     "yuanshu_mou",
     "yuejin",
     "yufan",
     "yujin_mou",
     "zerong",
+    "zhangbao",
     "zhangbu",
     "zhangchangpu",
     "zhangchunhua_jie",
@@ -1300,6 +1334,8 @@
     "zhoufei_jie",
     "zhoutai",
     "zhouyu",
+    "zhouyu_shan",
+    "zhugedan",
     "zhugedan_zu",
     "zhugejin_mou",
     "zhugeke",

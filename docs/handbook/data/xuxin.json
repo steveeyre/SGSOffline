@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4ba15d3deaef679828e4bf6765528e78a2c9494971b32a2ee16620a4e4fea830",
+  "sourceHash": "a1ea69aa484fd0b7c0b20681cfd52c0d74c480795080902fbced3bc682e9c312",
   "group": {
     "id": "xuxin",
     "name": "徐馨",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5e7015ae1c254a13d65fd31109c5187181d4620c375f6f598f029d4bb9d0f6b4",
+      "sourceHash": "e5fbe9b9c03e28c428f7d50727fa765d0a4c3bebaeb196ec070c7d153716463c",
       "general": {
         "id": "xuxin",
         "name": "徐馨",
@@ -48,8 +48,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -59,6 +59,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -67,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-81.ts",
+                "count": 1
               }
             ]
           }
@@ -81,13 +89,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
@@ -105,6 +117,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-81.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 1
               }
@@ -115,7 +131,7 @@
       "generalRefs": {
         "implRefs": 14,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -138,6 +154,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-81.ts",
             "count": 1
           },
           {
@@ -201,7 +221,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -238,8 +258,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -249,6 +269,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -257,6 +281,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-81.ts",
+                "count": 1
               }
             ]
           }
@@ -283,13 +311,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
@@ -305,6 +337,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-81.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
@@ -379,89 +415,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "武将徐馨育贤愍善分析评价（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891439",
-      "rules": [
-        "育贤：每轮开始时可依次选择至多四张手牌，展示并依次记录花色直到下一轮开始；其他角色于其出牌阶段内使用牌时，若你记录的第 X 个花色与此牌相同（X 为其本阶段使用的牌数），可与其各摸一张牌。",
-        "补牌分配：育贤由队友配合触发，前置位优先启动；观察自己与队友手牌，凑出双方可打出的同花色顺序，把记录位置让给队友跟得上的花色。",
-        "愍善：受到 1 点伤害后，可令一名角色随机获得两张牌堆中的牌（优先获得育贤记录的花色）；1 血换 2 牌的卖血补牌，缺桃闪时定向花色可能拿不到，别把愍善当成定向检索。",
-        "卖血安全线：愍善只受 1 点伤害后触发，残血回合避免主动吃伤害；记录四色时愍善等于随机给 2 张牌。"
-      ],
-      "covers": [
-        "补牌分配·育贤",
-        "卖血安全线·愍善"
-      ]
-    },
-    {
-      "title": "徐馨吴国卖血过牌武将使用方法（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891922",
-      "rules": [
-        "育贤记录的花色顺序按从左到右排在武将牌上，队友可对照花色提示配合出牌；无懈抵消自己判定牌等回合内用牌也计入使用牌数。",
-        "愍善卖血后给牌优先记录花色；记录四色时退化为随机两张，给队友补牌前留意其当前缺什么花色。",
-        "双排或能看队友手牌的模式发挥更好；单排时育贤触发权在队友手里，不要预期每轮都能刷满互相摸牌。"
-      ],
-      "covers": [
-        "补牌分配·育贤",
-        "卖血安全线·愍善"
-      ]
-    },
-    {
-      "title": "徐馨考验队友与自己的花色配合（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891161",
-      "rules": [
-        "育贤先记录自己打出手牌的花色，再由队友按顺序配合；自己回合选记录牌时优先留与队友手牌花色一致的牌。",
-        "愍善兼具防御与补牌，受击后可顺带触发育贤摸牌；适合欢乐成双、斗地主农民等手牌互通模式。"
-      ],
-      "covers": [
-        "补牌分配·育贤"
-      ]
-    },
-    {
-      "title": "徐馨育贤愍善修改后制图速递（站点：哔哩哔哩专栏）",
-      "source": "https://www.bilibili.com/read/cv43152824/?opus_fallback=1",
-      "rules": [
-        "育贤每轮开始自选至多四张手牌展示记录花色；他人回合内前四张牌按顺序对位匹配，花色对上即各摸一张。",
-        "愍善受击后从牌堆给牌两张，优先记录花色；自己残血时愍善是兜底补牌，不要为了卖血刻意接伤害。"
-      ],
-      "covers": [
-        "补牌分配·育贤",
-        "卖血安全线·愍善"
-      ]
-    }
-  ],
-  "guideRules": [
-    "育贤：每轮开始时可依次选择至多四张手牌，展示并依次记录花色直到下一轮开始；其他角色于其出牌阶段内使用牌时，若你记录的第 X 个花色与此牌相同（X 为其本阶段使用的牌数），可与其各摸一张牌。",
-    "补牌分配：育贤由队友配合触发，前置位优先启动；观察自己与队友手牌，凑出双方可打出的同花色顺序，把记录位置让给队友跟得上的花色。",
-    "愍善：受到 1 点伤害后，可令一名角色随机获得两张牌堆中的牌（优先获得育贤记录的花色）；1 血换 2 牌的卖血补牌，缺桃闪时定向花色可能拿不到，别把愍善当成定向检索。",
-    "卖血安全线：愍善只受 1 点伤害后触发，残血回合避免主动吃伤害；记录四色时愍善等于随机给 2 张牌。",
-    "育贤记录的花色顺序按从左到右排在武将牌上，队友可对照花色提示配合出牌；无懈抵消自己判定牌等回合内用牌也计入使用牌数。",
-    "愍善卖血后给牌优先记录花色；记录四色时退化为随机两张，给队友补牌前留意其当前缺什么花色。",
-    "双排或能看队友手牌的模式发挥更好；单排时育贤触发权在队友手里，不要预期每轮都能刷满互相摸牌。",
-    "育贤先记录自己打出手牌的花色，再由队友按顺序配合；自己回合选记录牌时优先留与队友手牌花色一致的牌。",
-    "愍善兼具防御与补牌，受击后可顺带触发育贤摸牌；适合欢乐成双、斗地主农民等手牌互通模式。",
-    "育贤每轮开始自选至多四张手牌展示记录花色；他人回合内前四张牌按顺序对位匹配，花色对上即各摸一张。",
-    "愍善受击后从牌堆给牌两张，优先记录花色；自己残血时愍善是兜底补牌，不要为了卖血刻意接伤害。"
-  ],
-  "guideSources": [
-    {
-      "title": "武将徐馨育贤愍善分析评价（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891439"
-    },
-    {
-      "title": "徐馨吴国卖血过牌武将使用方法（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891922"
-    },
-    {
-      "title": "徐馨考验队友与自己的花色配合（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891161"
-    },
-    {
-      "title": "徐馨育贤愍善修改后制图速递（站点：哔哩哔哩专栏）",
-      "source": "https://www.bilibili.com/read/cv43152824/?opus_fallback=1"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -486,59 +439,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "武将徐馨育贤愍善分析评价（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891439",
-        "rules": [
-          "育贤：每轮开始时可依次选择至多四张手牌，展示并依次记录花色直到下一轮开始；其他角色于其出牌阶段内使用牌时，若你记录的第 X 个花色与此牌相同（X 为其本阶段使用的牌数），可与其各摸一张牌。",
-          "补牌分配：育贤由队友配合触发，前置位优先启动；观察自己与队友手牌，凑出双方可打出的同花色顺序，把记录位置让给队友跟得上的花色。",
-          "愍善：受到 1 点伤害后，可令一名角色随机获得两张牌堆中的牌（优先获得育贤记录的花色）；1 血换 2 牌的卖血补牌，缺桃闪时定向花色可能拿不到，别把愍善当成定向检索。",
-          "卖血安全线：愍善只受 1 点伤害后触发，残血回合避免主动吃伤害；记录四色时愍善等于随机给 2 张牌。"
-        ],
-        "covers": [
-          "补牌分配·育贤",
-          "卖血安全线·愍善"
-        ]
-      },
-      {
-        "title": "徐馨吴国卖血过牌武将使用方法（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891922",
-        "rules": [
-          "育贤记录的花色顺序按从左到右排在武将牌上，队友可对照花色提示配合出牌；无懈抵消自己判定牌等回合内用牌也计入使用牌数。",
-          "愍善卖血后给牌优先记录花色；记录四色时退化为随机两张，给队友补牌前留意其当前缺什么花色。",
-          "双排或能看队友手牌的模式发挥更好；单排时育贤触发权在队友手里，不要预期每轮都能刷满互相摸牌。"
-        ],
-        "covers": [
-          "补牌分配·育贤",
-          "卖血安全线·愍善"
-        ]
-      },
-      {
-        "title": "徐馨考验队友与自己的花色配合（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=1891161",
-        "rules": [
-          "育贤先记录自己打出手牌的花色，再由队友按顺序配合；自己回合选记录牌时优先留与队友手牌花色一致的牌。",
-          "愍善兼具防御与补牌，受击后可顺带触发育贤摸牌；适合欢乐成双、斗地主农民等手牌互通模式。"
-        ],
-        "covers": [
-          "补牌分配·育贤"
-        ]
-      },
-      {
-        "title": "徐馨育贤愍善修改后制图速递（站点：哔哩哔哩专栏）",
-        "source": "https://www.bilibili.com/read/cv43152824/?opus_fallback=1",
-        "rules": [
-          "育贤每轮开始自选至多四张手牌展示记录花色；他人回合内前四张牌按顺序对位匹配，花色对上即各摸一张。",
-          "愍善受击后从牌堆给牌两张，优先记录花色；自己残血时愍善是兜底补牌，不要为了卖血刻意接伤害。"
-        ],
-        "covers": [
-          "补牌分配·育贤",
-          "卖血安全线·愍善"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

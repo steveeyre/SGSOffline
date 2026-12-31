@@ -3,7 +3,7 @@ schema: 3
 id: sunquan_sp
 name: SP孙权
 status: auto-draft
-sourceHash: aeabbcbe840b50c753025b17ca03a691587d79ddcf9e27bb7921880a4eba9be4
+sourceHash: 3c502074e052995b3ab8cc99b4b7806864581d82e2ca09ac7a81b61e4c46542c
 ---
 
 # SP孙权（sunquan_sp）
@@ -16,22 +16,14 @@ sourceHash: aeabbcbe840b50c753025b17ca03a691587d79ddcf9e27bb7921880a4eba9be4
 - 审校优先级：13（变体（SP）；主公技模式差异）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`aeabbcbe840b`
+- 本文件源哈希：`3c502074e052`
 - 同族其他技能组（技能组不同，不合并）：[孙权 / 孙权-竞（sunquan）](../generals/sunquan&sunquan_jing.md)、[神孙权（sunquan_shen）](../generals/sunquan_shen.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP孙权（sunquan_sp） | 4 / male / wu | `brawl` | 牌差 / 利用废牌 | 制衡、任能 | auto-draft |
-
-### SP孙权（sunquan_sp）
-
-- 定位：牌差 / 利用废牌
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：SP（基武将：孙权（sunquan））
 - 技能：制衡（`sunquan_sp_zhiheng`）、任能（`sunquan_sp_renneng`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

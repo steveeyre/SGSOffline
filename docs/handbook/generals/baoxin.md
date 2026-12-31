@@ -3,7 +3,8 @@ schema: 3
 id: baoxin
 name: 鲍信
 status: auto-draft
-sourceHash: 31700ada9842e6fa8f97b8f6a80bb4bcca153275651c13808bbbe8f373c61295
+sourceHash: 6b3f8b054600b9ba645e2f97a93d021e23f026b1ba0219fb1e6a8389bd40e46d
+guideCovers: ["给牌目标·募讨","发动时机·募讨","给牌目标·毅谋","卖血安全线·毅谋"]
 ---
 
 # 鲍信（baoxin）
@@ -14,27 +15,15 @@ sourceHash: 31700ada9842e6fa8f97b8f6a80bb4bcca153275651c13808bbbe8f373c61295
 - 定位：直伤 / 技能直伤
 - 合并形态数：1
 - 审校优先级：8（长文本技能：募讨）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`31700ada9842`
+- 本文件源哈希：`6b3f8b054600`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 鲍信（baoxin） | 4 / male / qun | `brawl` | 直伤 / 技能直伤 | 募讨、毅谋 | auto-draft |
-
-### 鲍信（baoxin）
-
-- 定位：直伤 / 技能直伤
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：募讨（`baoxin_taotao`）、毅谋（`baoxin_yimou`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/baoxin.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,47 +31,37 @@ sourceHash: 31700ada9842e6fa8f97b8f6a80bb4bcca153275651c13808bbbe8f373c61295
 
 - 鲍信（baoxin） · `baoxin_taotao`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名角色，令其将手牌中所有的【杀】置于其武将牌上，然后其依次将这些【杀】随机交给由其下家开始的每一名角色，然后其对最后一名角色造成X点伤害（X为最后一名角色手牌中【杀】的数量且至多为2）。
-  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×4）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_legal-check.ts`×1）；登记：是
+  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×4）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-55.ts`×3、`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ### 毅谋（baoxin_yimou）
 
 - 鲍信（baoxin） · `baoxin_yimou`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当一名角色受到伤害后，若你与其距离1以内，你可以选择一项令其执行之：1.从牌堆中获得一张【杀】；2.将一张手牌交给另一名角色，然后摸一张牌。
-  - 引用：实现 3 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/responses/direct-damage.ts`×1）；AI 3 处（`src/engine/ai-damage.ts`×1、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-engine-rules.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/responses/direct-damage.ts`×1）；AI 3 处（`src/engine/ai-damage.ts`×1、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-55.ts`×5、`checks/engine/_checks-engine-rules.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
-
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [鲍信技能解析丨济北孤忠、先殉的英杰（站点：小米游戏中心）](https://game.xiaomi.com/viewpoint/1624366642_1765419517435_13)
 - [2] [鲍信排位攻略（站点：三国杀咸话）](https://xhgame.sanguosha.cn/detail.html?id=12040359)
 
-### 募讨出牌阶段限一次
-
-- 优先对敌方多杀武将发动，清空其手牌中所有【杀】并由其下家开始随机分发，最后一名获得【杀】的角色受到其手牌【杀】数量（至多2点）伤害；目标手牌无【杀】则无事发生。（来源：[1]）
-
-### 其他要点
-
-- 自己只有1张【杀】时对自己发动，【杀】会发给下家，稳定打下家敌人；手里杀数为奇数时自用更易把伤害打出去，偶数杀自用可能弹回自己，发动前先数清己方与敌方座次。（来源：[1]）
-
-### 毅谋
-
-- 距离1以内的角色受到伤害后二选一——令其从牌堆获得1张【杀】，或令其将一张手牌交给另一名角色再摸一张牌；第二个选项由受伤者选择把牌交给谁，鲍信不能指定受牌人。（来源：[1]）
-- 毅谋只是受伤后的补偿技，不要为了触发它硬吃无意义伤害；自己血线低、手里没桃闪时，优先保防而非卖血换牌。（来源：[1]）
-
 ### 募讨
-
-- 队友受伤选递牌+摸牌项，便于把桃、乐等关键牌在团队内传递；自己受伤选补【杀】项，续上募讨的输出节奏；手牌紧张时优先补杀，不要硬递牌把自己掏空。（来源：[1]）
+- 募讨出牌阶段限一次：优先对敌方多杀武将发动，清空其手牌中所有【杀】并由其下家开始随机分发，最后一名获得【杀】的角色受到其手牌【杀】数量（至多 2 点）伤害；目标手牌无【杀】则无事发生。（来源：[1]）
+- 队友受伤选递牌 + 摸牌项，便于把桃、乐等关键牌在团队内传递；自己受伤选补【杀】项，续上募讨的输出节奏；手牌紧张时优先补杀，不要硬递牌把自己掏空。（来源：[1]）
 - 排位中募讨优先点敌方多杀/多手牌武将；队友手牌可见时可配合控传杀路径，把最后一张杀导向敌人。（来源：[2]）
 - 敌人受伤后同样可选递牌项，夺走其关键手牌；自己受伤后选补杀续募讨。（来源：[2]）
 
-### 鲍信和队友都不要乱挂+1马
+### 毅谋
+- 距离 1 以内的角色受到伤害后二选一——令其从牌堆获得 1 张【杀】，或令其将一张手牌交给另一名角色再摸一张牌；第二个选项由受伤者选择把牌交给谁，鲍信不能指定受牌人。（来源：[1]）
+- 鲍信和队友都不要乱挂 +1 马：距离拉大于 1 后毅谋够不着，卖血补偿直接失效。（来源：[1]）
+- 毅谋只是受伤后的补偿技，不要为了触发它硬吃无意义伤害；自己血线低、手里没桃闪时，优先保防而非卖血换牌。（来源：[1]）
 
-- 距离拉大于1后毅谋够不着，卖血补偿直接失效。（来源：[1]）
+### 其他要点
+- 自己只有 1 张【杀】时对自己发动，【杀】会发给下家，稳定打下家敌人；手里杀数为奇数时自用更易把伤害打出去，偶数杀自用可能弹回自己，发动前先数清己方与敌方座次。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

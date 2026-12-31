@@ -476,10 +476,8 @@ export function maybeYunyingEnd(state: GameState): void {
                         { action: 'slash_first', label: '先将黑色手牌当【杀】使用，再摸牌' },
                         { action: 'draw_first', label: '先摸牌，再将黑色手牌当【杀】使用' },
                     ],
-                    xunguan_zu_yunying_hpLost: true,
                     xunguan_zu_yunying_handLost: true,
                     xunguan_zu_yunying_ownerIdx: ownerIdx,
-                    xunguan_zu_yunying_targetIdx: targetIdx,
                 }, true)
             addLog(state, `【${getGeneralName(owner)}】【云影】两项均满足，选择结算顺序`)
             continue

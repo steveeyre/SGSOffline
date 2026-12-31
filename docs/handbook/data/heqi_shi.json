@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "dfa6f0754fddda7b49ab976f83f99b54775925ef6450b57e8f5a881c57211b3c",
+  "sourceHash": "2448fe9b19ddae12baeb9fe8139c20b30dc2129bf31d8eff0bb36a8b64d9c74e",
   "group": {
     "id": "heqi_shi",
     "name": "势贺齐",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4a4fbc218886e838136bd1a174d493ac85a540c4845c53e05594bb5e901db7e4",
+      "sourceHash": "ff34f93022c68e75c24cfe9dde6108bcef064894bb82a5e0e39478e1559bc092",
       "general": {
         "id": "heqi_shi",
         "name": "势贺齐",
@@ -48,8 +48,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 6,
-            "checkRefs": 5,
+            "aiRefs": 5,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -60,7 +60,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 5
+                "count": 4
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -70,6 +70,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-active.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-63.ts",
                 "count": 3
               },
               {
@@ -97,7 +101,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -131,6 +135,10 @@
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-63.ts",
+                "count": 1
               }
             ]
           }
@@ -139,7 +147,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -167,6 +175,10 @@
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-63.ts",
+            "count": 3
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
@@ -238,7 +250,7 @@
       "reviewQuestions": [
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「贺齐」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -275,8 +287,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 6,
-            "checkRefs": 5,
+            "aiRefs": 5,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -287,7 +299,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 5
+                "count": 4
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -297,6 +309,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-active.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-63.ts",
                 "count": 3
               },
               {
@@ -336,7 +352,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -369,6 +385,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-63.ts",
                 "count": 1
               }
             ]
@@ -452,55 +472,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "直接闪现袭击你！势贺齐这个武将强度如何（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/L6DB10QL0546I6UX.html",
-      "rules": [
-        "闪袭：出牌阶段每名角色限一次，将一张“应机”牌当作【决斗】对一名其他角色使用；决斗拼杀失败自己会掉血，不要用关键防杀死牌去拼。",
-        "转化优先级·闪袭：应机牌里优先拿冗余牌当决斗；来源为【杀】的应机牌会配合绮胄在下一次发动后摸两张，留意保留这类素材。",
-        "发动时机·闪袭：每名角色限一次，先挑对面决斗抵抗力弱（手牌少、无杀）的目标；出牌阶段先上装备、打基本牌，再印决斗压血线。",
-        "绮胄：有牌进入判定区或装备区后，可将一名角色一张手牌标记为应机；摸牌阶段额外摸两张牌并标记为应机；应机牌在每名角色回合结束后从手牌置入弃牌堆。",
-        "补牌分配·绮胄：额外摸的两张应机牌回合结束会自动弃置，留不到回合外；自己留足闪桃后，多余应机牌用于决斗压制敌方。"
-      ],
-      "covers": [
-        "转化优先级·闪袭",
-        "发动时机·闪袭",
-        "补牌分配·绮胄"
-      ]
-    },
-    {
-      "title": "三国杀：直接闪现袭击你！势贺齐技能评析（站点：今日头条）",
-      "source": "http://m.toutiao.com/group/7683458758105694720/",
-      "rules": [
-        "势贺齐靠装备区/判定区进牌触发绮胄拿应机牌，再用闪袭印决斗；上装备、贴延时牌是启动节奏，别把应机素材当作普通手牌留存。",
-        "应机牌可自己用出去也可用于印决斗；绮胄摸到的两张应机牌是一回合内的资源，跨回合留不住，回合内尽量消耗掉。"
-      ],
-      "covers": [
-        "转化优先级·闪袭",
-        "补牌分配·绮胄"
-      ]
-    }
-  ],
-  "guideRules": [
-    "闪袭：出牌阶段每名角色限一次，将一张“应机”牌当作【决斗】对一名其他角色使用；决斗拼杀失败自己会掉血，不要用关键防杀死牌去拼。",
-    "转化优先级·闪袭：应机牌里优先拿冗余牌当决斗；来源为【杀】的应机牌会配合绮胄在下一次发动后摸两张，留意保留这类素材。",
-    "发动时机·闪袭：每名角色限一次，先挑对面决斗抵抗力弱（手牌少、无杀）的目标；出牌阶段先上装备、打基本牌，再印决斗压血线。",
-    "绮胄：有牌进入判定区或装备区后，可将一名角色一张手牌标记为应机；摸牌阶段额外摸两张牌并标记为应机；应机牌在每名角色回合结束后从手牌置入弃牌堆。",
-    "补牌分配·绮胄：额外摸的两张应机牌回合结束会自动弃置，留不到回合外；自己留足闪桃后，多余应机牌用于决斗压制敌方。",
-    "势贺齐靠装备区/判定区进牌触发绮胄拿应机牌，再用闪袭印决斗；上装备、贴延时牌是启动节奏，别把应机素材当作普通手牌留存。",
-    "应机牌可自己用出去也可用于印决斗；绮胄摸到的两张应机牌是一回合内的资源，跨回合留不住，回合内尽量消耗掉。"
-  ],
-  "guideSources": [
-    {
-      "title": "直接闪现袭击你！势贺齐这个武将强度如何（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/L6DB10QL0546I6UX.html"
-    },
-    {
-      "title": "三国杀：直接闪现袭击你！势贺齐技能评析（站点：今日头条）",
-      "source": "http://m.toutiao.com/group/7683458758105694720/"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -536,37 +507,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "直接闪现袭击你！势贺齐这个武将强度如何（站点：网易订阅）",
-        "source": "https://www.163.com/dy/article/L6DB10QL0546I6UX.html",
-        "rules": [
-          "闪袭：出牌阶段每名角色限一次，将一张“应机”牌当作【决斗】对一名其他角色使用；决斗拼杀失败自己会掉血，不要用关键防杀死牌去拼。",
-          "转化优先级·闪袭：应机牌里优先拿冗余牌当决斗；来源为【杀】的应机牌会配合绮胄在下一次发动后摸两张，留意保留这类素材。",
-          "发动时机·闪袭：每名角色限一次，先挑对面决斗抵抗力弱（手牌少、无杀）的目标；出牌阶段先上装备、打基本牌，再印决斗压血线。",
-          "绮胄：有牌进入判定区或装备区后，可将一名角色一张手牌标记为应机；摸牌阶段额外摸两张牌并标记为应机；应机牌在每名角色回合结束后从手牌置入弃牌堆。",
-          "补牌分配·绮胄：额外摸的两张应机牌回合结束会自动弃置，留不到回合外；自己留足闪桃后，多余应机牌用于决斗压制敌方。"
-        ],
-        "covers": [
-          "转化优先级·闪袭",
-          "发动时机·闪袭",
-          "补牌分配·绮胄"
-        ]
-      },
-      {
-        "title": "三国杀：直接闪现袭击你！势贺齐技能评析（站点：今日头条）",
-        "source": "http://m.toutiao.com/group/7683458758105694720/",
-        "rules": [
-          "势贺齐靠装备区/判定区进牌触发绮胄拿应机牌，再用闪袭印决斗；上装备、贴延时牌是启动节奏，别把应机素材当作普通手牌留存。",
-          "应机牌可自己用出去也可用于印决斗；绮胄摸到的两张应机牌是一回合内的资源，跨回合留不住，回合内尽量消耗掉。"
-        ],
-        "covers": [
-          "转化优先级·闪袭",
-          "补牌分配·绮胄"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

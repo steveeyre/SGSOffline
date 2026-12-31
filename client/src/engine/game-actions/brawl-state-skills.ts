@@ -573,8 +573,6 @@ registerDeathRecordedHook(40, (state, dead, killer) => {
             ownerIdx,
             ...(partnerIdx2 >= 0 ? [partnerIdx2] : []),
         ])]
-        addLog(state, `【廉悼】${'/* 简化占位 */'}`)
-        addLog(state, `【暴悼】`)
         addLog(state, `【抚悼】：【${getGeneralName(killer)}】获得“决裂”标记`)
     }
 })

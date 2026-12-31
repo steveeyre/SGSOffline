@@ -3,7 +3,8 @@ schema: 3
 id: zhugedan_zu
 name: 族诸葛诞
 status: auto-draft
-sourceHash: aff086134cb495423c91fa38b9f6b9b4a82b16fc66e73326826cdcf6e1e22ff6
+sourceHash: 9069f410ba8fb20b5d7144ba44a4fdfaad3cc4df08ffacd2d7661cfdf243bbf4
+guideCovers: ["卖血安全线·矫节","给牌目标·抚驭","卖血安全线·抚驭","使用时机·纷势"]
 ---
 
 # 族诸葛诞（zhugedan_zu）
@@ -14,28 +15,16 @@ sourceHash: aff086134cb495423c91fa38b9f6b9b4a82b16fc66e73326826cdcf6e1e22ff6
 - 定位：牌差 / 偷牌
 - 合并形态数：1
 - 审校优先级：13（变体（族））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：10 条操作逻辑
-- 本文件源哈希：`aff086134cb4`
-- 同族其他技能组（技能组不同，不合并）：[闪诸葛诞（zhugedan_shan）](../generals/zhugedan_shan.md)
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`9069f410ba8f`
+- 同族其他技能组（技能组不同，不合并）：[闪诸葛诞（zhugedan_shan）](../generals/zhugedan_shan.md)、[诸葛诞（zhugedan）](../generals/zhugedan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族诸葛诞（zhugedan_zu） | 4 / male / wei | `brawl` | 牌差 / 偷牌 | 矫节、抚驭、纷势 | auto-draft |
-
-### 族诸葛诞（zhugedan_zu）
-
-- 定位：牌差 / 偷牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
-- 变体关系：族（未找到同名基武将，按独立卡处理）
+- 变体关系：族（基武将：诸葛诞（zhugedan））
 - 技能：矫节（`zhugedan_zu_jiaojie`）、抚驭（`zhugedan_zu_fuyu`）、纷势（`zhuge_zu_fenshi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhugedan_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,14 +32,14 @@ sourceHash: aff086134cb495423c91fa38b9f6b9b4a82b16fc66e73326826cdcf6e1e22ff6
 
 - 族诸葛诞（zhugedan_zu） · `zhugedan_zu_jiaojie`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：魏势力技，当你使用牌后，你可以获得其他角色各一张牌。每有一张获得牌与本回合被使用的首张牌类型不同，你便失去1点体力或变更势力至吴。
-  - 引用：实现 1 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-phase.ts`×4、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-phase.ts`×4、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-zhuge-zu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 抚驭（zhugedan_zu_fuyu）
 
 - 族诸葛诞（zhugedan_zu） · `zhugedan_zu_fuyu`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：吴势力技，每回合限一次，当你造成或受到伤害后，你可以交给一名角色一张牌，获得其X张牌（X为你已损失体力值）。若你与其获得牌类型均相同，你回复1点体力或令其摸一张牌。
-  - 引用：实现 3 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×3）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-hand.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-hand.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 纷势（zhuge_zu_fenshi）
@@ -62,7 +51,7 @@ sourceHash: aff086134cb495423c91fa38b9f6b9b4a82b16fc66e73326826cdcf6e1e22ff6
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 3 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -98,7 +87,7 @@ sourceHash: aff086134cb495423c91fa38b9f6b9b4a82b16fc66e73326826cdcf6e1e22ff6
 - **回复 · 抚驭**（族诸葛诞）：回复前确认是否被压到体力上限以下；别让桃/回复溢出。
 - **时机 · 纷势**（族诸葛诞）：触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。
 - **次数 · 纷势**（族诸葛诞）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
-- **复用 · 纷势**（族诸葛诞）：与 族诸葛瞻、族诸葛果 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。
+- **复用 · 纷势**（族诸葛诞）：与 族诸葛果、族诸葛瞻 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。
 
 ## 重新生成
 

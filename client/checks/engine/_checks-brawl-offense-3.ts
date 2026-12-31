@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十六批·菜刀/多刀主题（高览 / 界高顺 / 管亥）
- * 攻略规则见 docs/handbook/annotations/groups/{gaolan,gaoshun_jie,guanhai}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：gaolan、gaoshun_jie、guanhai）。
  */
 import { BasicCardName, CardSuit, Faction, ResponseType, TurnPhase, TrickCardName } from 'sgsoffline-shared'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'

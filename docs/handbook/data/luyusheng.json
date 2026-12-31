@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c781098aeb3ccbd564c0e54bf3ab6a8d590e2f84669bdb4b630fcdb4bfc2bb9d",
+  "sourceHash": "4da782cc3b4537fc274e0261a3a71c915575d9263b8510b762d400454c745a6e",
   "group": {
     "id": "luyusheng",
     "name": "陆郁生",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "41f35e267a232346077e8d68c89228ea0580562e9c3c048b14a4fffb6d907f67",
+      "sourceHash": "61ff14e51b33fc0c9a9b3a8633c0a6ec37e00c1f5294e3816e0001a76fa6df1f",
       "general": {
         "id": "luyusheng",
         "name": "陆郁生",
@@ -45,11 +45,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -58,6 +58,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -72,6 +76,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defense-5.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-buzhi.ts",
                 "count": 2
@@ -126,7 +134,7 @@
       "generalRefs": {
         "implRefs": 8,
         "aiRefs": 2,
-        "checkRefs": 6,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/game-actions/buzhi-skills.ts",
@@ -167,6 +175,10 @@
           {
             "file": "checks/engine/_checks-ai-b.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defense-5.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-buzhi.ts",
@@ -250,7 +262,7 @@
       "reviewQuestions": [
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
         "技能「藏心」没有检查引用：确认是否补一条最小断言或探针场景。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -284,11 +296,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -297,6 +309,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -311,6 +327,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defense-5.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-buzhi.ts",
                 "count": 2
@@ -463,58 +483,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "陆郁生武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/562",
-      "rules": [
-        "润微：已受伤角色的弃牌阶段开始时，二选一：令其摸一张牌且此阶段手牌上限-1；或令其弃置一张牌且此阶段手牌上限+1。",
-        "润微代价取舍：缺牌队友选摸牌（手牌上限下降，注意别被逼着弃关键牌）；手牌溢出或需要压手牌的队友选弃牌（上限+1可留装备）。",
-        "润微补牌分配：只对已受伤角色发动；优先补被拆顺、断防的队友，满血角色不是目标。",
-        "藏心：锁定技，摸牌阶段开始时展示牌堆底三张牌，摸等于其中红桃牌数的牌；受到伤害时再展示牌堆底三张并弃置任意张，若包含红桃牌，防止此伤害。",
-        "藏心卖血安全线：红桃牌在牌堆底即可防伤，每回合受伤都可尝试；无红桃时伤害照受，别把自己当成稳定卖血将。",
-        "藏心代价取舍：防伤靠弃掉牌堆底的红桃，不需要弃自己手牌；摸牌数随底三红桃数量波动，摸到的牌优先留防御。"
-      ],
-      "covers": [
-        "代价取舍·润微",
-        "补牌分配·润微",
-        "卖血安全线·藏心",
-        "代价取舍·藏心"
-      ]
-    },
-    {
-      "title": "【武将攻略】红桃在底，万人敌——陆郁生（站点：TapTap）",
-      "source": "https://www.taptap.cn/moment/469085188333243484",
-      "rules": [
-        "藏心除体力流失外可防任意形式伤害，只要弃置一张底三红桃即可防住；血线紧张时优先靠藏心兜底，不要主动卖血。",
-        "润微可弃装备区的牌换来手牌上限+1，队友有多余防具时优先走弃牌项，把装备留给后续回合。"
-      ],
-      "covers": [
-        "卖血安全线·藏心",
-        "补牌分配·润微"
-      ]
-    }
-  ],
-  "guideRules": [
-    "润微：已受伤角色的弃牌阶段开始时，二选一：令其摸一张牌且此阶段手牌上限-1；或令其弃置一张牌且此阶段手牌上限+1。",
-    "润微代价取舍：缺牌队友选摸牌（手牌上限下降，注意别被逼着弃关键牌）；手牌溢出或需要压手牌的队友选弃牌（上限+1可留装备）。",
-    "润微补牌分配：只对已受伤角色发动；优先补被拆顺、断防的队友，满血角色不是目标。",
-    "藏心：锁定技，摸牌阶段开始时展示牌堆底三张牌，摸等于其中红桃牌数的牌；受到伤害时再展示牌堆底三张并弃置任意张，若包含红桃牌，防止此伤害。",
-    "藏心卖血安全线：红桃牌在牌堆底即可防伤，每回合受伤都可尝试；无红桃时伤害照受，别把自己当成稳定卖血将。",
-    "藏心代价取舍：防伤靠弃掉牌堆底的红桃，不需要弃自己手牌；摸牌数随底三红桃数量波动，摸到的牌优先留防御。",
-    "藏心除体力流失外可防任意形式伤害，只要弃置一张底三红桃即可防住；血线紧张时优先靠藏心兜底，不要主动卖血。",
-    "润微可弃装备区的牌换来手牌上限+1，队友有多余防具时优先走弃牌项，把装备留给后续回合。"
-  ],
-  "guideSources": [
-    {
-      "title": "陆郁生武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/562"
-    },
-    {
-      "title": "【武将攻略】红桃在底，万人敌——陆郁生（站点：TapTap）",
-      "source": "https://www.taptap.cn/moment/469085188333243484"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -551,39 +519,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "陆郁生武将技能介绍（站点：三国杀OL官网）",
-        "source": "https://www.sanguosha.com/hero/562",
-        "rules": [
-          "润微：已受伤角色的弃牌阶段开始时，二选一：令其摸一张牌且此阶段手牌上限-1；或令其弃置一张牌且此阶段手牌上限+1。",
-          "润微代价取舍：缺牌队友选摸牌（手牌上限下降，注意别被逼着弃关键牌）；手牌溢出或需要压手牌的队友选弃牌（上限+1可留装备）。",
-          "润微补牌分配：只对已受伤角色发动；优先补被拆顺、断防的队友，满血角色不是目标。",
-          "藏心：锁定技，摸牌阶段开始时展示牌堆底三张牌，摸等于其中红桃牌数的牌；受到伤害时再展示牌堆底三张并弃置任意张，若包含红桃牌，防止此伤害。",
-          "藏心卖血安全线：红桃牌在牌堆底即可防伤，每回合受伤都可尝试；无红桃时伤害照受，别把自己当成稳定卖血将。",
-          "藏心代价取舍：防伤靠弃掉牌堆底的红桃，不需要弃自己手牌；摸牌数随底三红桃数量波动，摸到的牌优先留防御。"
-        ],
-        "covers": [
-          "代价取舍·润微",
-          "补牌分配·润微",
-          "卖血安全线·藏心",
-          "代价取舍·藏心"
-        ]
-      },
-      {
-        "title": "【武将攻略】红桃在底，万人敌——陆郁生（站点：TapTap）",
-        "source": "https://www.taptap.cn/moment/469085188333243484",
-        "rules": [
-          "藏心除体力流失外可防任意形式伤害，只要弃置一张底三红桃即可防住；血线紧张时优先靠藏心兜底，不要主动卖血。",
-          "润微可弃装备区的牌换来手牌上限+1，队友有多余防具时优先走弃牌项，把装备留给后续回合。"
-        ],
-        "covers": [
-          "卖血安全线·藏心",
-          "补牌分配·润微"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

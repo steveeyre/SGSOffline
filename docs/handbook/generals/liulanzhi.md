@@ -3,7 +3,7 @@ schema: 3
 id: liulanzhi
 name: 刘兰芝
 status: auto-draft
-sourceHash: 44f7fab77e3f0550f406726949463df3a0394cb4681f316f115eaaa6b28ef966
+sourceHash: b60f436dd2829ae09abc1593e56a079f587cc97a036e01f6e11e47ffd69641c9
 ---
 
 # 刘兰芝（liulanzhi）
@@ -16,21 +16,13 @@ sourceHash: 44f7fab77e3f0550f406726949463df3a0394cb4681f316f115eaaa6b28ef966
 - 审校优先级：10（长文本技能：相赴）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`44f7fab77e3f`
+- 本文件源哈希：`b60f436dd282`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 刘兰芝（liulanzhi） | 3 / female / qun | `brawl` | 辅助 / 特殊辅助 | 相赴、一心 | auto-draft |
-
-### 刘兰芝（liulanzhi）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：相赴（`liulanzhi_xiangfu`）、一心（`liulanzhi_yixin`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -45,7 +37,7 @@ sourceHash: 44f7fab77e3f0550f406726949463df3a0394cb4681f316f115eaaa6b28ef966
 
 - 刘兰芝（liulanzhi） · `liulanzhi_xiangfu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合每项限一次，当你需要使用基本牌时，你可以选择一名其他异性角色，与其同时将手牌向对方调整一张，若你与其手牌数之差（你的手牌数减其手牌数）变化符合以下条件，则视为使用之：1.相思·正负性不变，【杀】；2.相逢·变为0，【酒】；3.相失·变为之前的相反数，【闪】；4.相守·未变化，【桃】。
-  - 引用：实现 1 处（`src/engine/game-actions/changxi-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 14 处（`checks/engine/_checks-new-four-20261225.ts`×5、`checks/engine/_checks-xunshu-zu.ts`×5、`checks/engine/_checks-ai-b.ts`×2 等 5 个文件）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/changxi-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-new-four-20261225.ts`×5、`checks/engine/_checks-xunshu-zu.ts`×5、`checks/engine/_checks-ai-b.ts`×2 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### 一心（liulanzhi_yixin）

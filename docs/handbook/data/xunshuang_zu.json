@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cc7c10eb200718ba602ce6a55379c664a7c2028a4c458a9cdc83cdb69f376dca",
+  "sourceHash": "afcfaec70285c8fa1e590e137d21eab4a0c2421dd59896168343c35f325e63ac",
   "group": {
     "id": "xunshuang_zu",
     "name": "族荀爽",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2799943ebb0fc5555ae308aefc15f0e076769ab1ffe02ec872b9dea1c56ae271",
+      "sourceHash": "8846e7fa415c000262bf7623a31da707e18eb16787dfa73aea4619ea393474b9",
       "general": {
         "id": "xunshuang_zu",
         "name": "族荀爽",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -86,6 +86,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-phase.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-xun-zu-audit.ts",
                 "count": 1
               }
             ]
@@ -211,7 +215,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 11,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -243,6 +247,10 @@
           {
             "file": "checks/engine/_checks-brawl-phase.ts",
             "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-xun-zu-audit.ts",
+            "count": 2
           }
         ]
       },
@@ -336,7 +344,7 @@
       "reviewQuestions": [
         "定位：按「牌差 / 多摸牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「荀爽」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -374,7 +382,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -411,6 +419,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-phase.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-xun-zu-audit.ts",
                 "count": 1
               }
             ]
@@ -682,54 +694,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "晏如斗地主九连胜：说说族荀爽的技巧（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=1740638",
-      "rules": [
-        "佯疾：准备阶段，或你已损体力值变化过的阶段结束时，你可以使用一张牌；若此牌未造成伤害，可将一张牌当乐不思蜀对当前回合角色使用。",
-        "多刀过牌思路：准备阶段先出一刀，出牌阶段再出杀，蹈节用锦囊掉血后还能再出一刀，回合结束清励补牌；留黑桃牌方便给对手贴乐。",
-        "耽道：每名角色首次判定后，你的体力上限+1；判定区有乐/兵/闪电时才触发，配合佯疾贴乐后判定可叠加上限增益。",
-        "使用时机·耽道：判定发生在判定阶段，留意场上乐、兵、闪电何时判；自己被贴乐判定后也能触发耽道，上限提升后清励摸牌更多。",
-        "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；缺乏回血能力，红牌卡手时不要反复蹈节掉血。"
-      ],
-      "covers": [
-        "使用时机·耽道",
-        "卖血安全线·蹈节"
-      ]
-    },
-    {
-      "title": "去惑0601OL正式服制图速递：荀爽技能一览（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/1073381819859075081",
-      "rules": [
-        "清励：每回合结束时将手牌摸至已损失体力值（至多5）；佯疾清牌后结束阶段补牌，注意控制手牌上限不要爆牌。",
-        "蹈节为宗族技，把非伤害锦囊送给同族武将或自己；掉血与失锁定技二选一，残局血少时优先保锁定技。"
-      ],
-      "covers": [
-        "使用时机·耽道",
-        "卖血安全线·蹈节"
-      ]
-    }
-  ],
-  "guideRules": [
-    "佯疾：准备阶段，或你已损体力值变化过的阶段结束时，你可以使用一张牌；若此牌未造成伤害，可将一张牌当乐不思蜀对当前回合角色使用。",
-    "多刀过牌思路：准备阶段先出一刀，出牌阶段再出杀，蹈节用锦囊掉血后还能再出一刀，回合结束清励补牌；留黑桃牌方便给对手贴乐。",
-    "耽道：每名角色首次判定后，你的体力上限+1；判定区有乐/兵/闪电时才触发，配合佯疾贴乐后判定可叠加上限增益。",
-    "使用时机·耽道：判定发生在判定阶段，留意场上乐、兵、闪电何时判；自己被贴乐判定后也能触发耽道，上限提升后清励摸牌更多。",
-    "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；缺乏回血能力，红牌卡手时不要反复蹈节掉血。",
-    "清励：每回合结束时将手牌摸至已损失体力值（至多5）；佯疾清牌后结束阶段补牌，注意控制手牌上限不要爆牌。",
-    "蹈节为宗族技，把非伤害锦囊送给同族武将或自己；掉血与失锁定技二选一，残局血少时优先保锁定技。"
-  ],
-  "guideSources": [
-    {
-      "title": "晏如斗地主九连胜：说说族荀爽的技巧（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=1740638"
-    },
-    {
-      "title": "去惑0601OL正式服制图速递：荀爽技能一览（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/1073381819859075081"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -760,36 +724,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "晏如斗地主九连胜：说说族荀爽的技巧（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=1740638",
-        "rules": [
-          "佯疾：准备阶段，或你已损体力值变化过的阶段结束时，你可以使用一张牌；若此牌未造成伤害，可将一张牌当乐不思蜀对当前回合角色使用。",
-          "多刀过牌思路：准备阶段先出一刀，出牌阶段再出杀，蹈节用锦囊掉血后还能再出一刀，回合结束清励补牌；留黑桃牌方便给对手贴乐。",
-          "耽道：每名角色首次判定后，你的体力上限+1；判定区有乐/兵/闪电时才触发，配合佯疾贴乐后判定可叠加上限增益。",
-          "使用时机·耽道：判定发生在判定阶段，留意场上乐、兵、闪电何时判；自己被贴乐判定后也能触发耽道，上限提升后清励摸牌更多。",
-          "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；缺乏回血能力，红牌卡手时不要反复蹈节掉血。"
-        ],
-        "covers": [
-          "使用时机·耽道",
-          "卖血安全线·蹈节"
-        ]
-      },
-      {
-        "title": "去惑0601OL正式服制图速递：荀爽技能一览（站点：哔哩哔哩）",
-        "source": "https://www.bilibili.com/opus/1073381819859075081",
-        "rules": [
-          "清励：每回合结束时将手牌摸至已损失体力值（至多5）；佯疾清牌后结束阶段补牌，注意控制手牌上限不要爆牌。",
-          "蹈节为宗族技，把非伤害锦囊送给同族武将或自己；掉血与失锁定技二选一，残局血少时优先保锁定技。"
-        ],
-        "covers": [
-          "使用时机·耽道",
-          "卖血安全线·蹈节"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -873,8 +873,8 @@
 }
 /* 已生效的转化（龙怒→火杀 等）用朱红印，与可转化但未点开的冷色区分 */
 .chip-conv.active {
-    background: linear-gradient(180deg, #a52a1c, #6f150d);
-    color: #fff6dc;
+    background: linear-gradient(180deg, var(--conv-active-top), var(--conv-active-bottom));
+    color: var(--conv-active-ink);
     box-shadow: inset 0 0 0 1px rgba(255, 222, 148, 0.75);
 }
 
@@ -1477,8 +1477,8 @@ html[data-fx="1"] .play-feed-item {
 .pf-tone-dot.tone-phase_skip { background: var(--gold-300); }
 .pf-tone-dot.tone-status { background: var(--gold-400); }
 .pf-tone-dot.tone-pindian { background: var(--info); }
-.pf-tone-dot.tone-discard { background: #c69763; }
-.pf-tone-dot.tone-gain { background: #6fbfa4; }
+.pf-tone-dot.tone-discard { background: var(--gold-400); }
+.pf-tone-dot.tone-gain { background: var(--tone-respond-line); }
 .pf-tone-dot.tone-info { background: rgba(232, 222, 200, 0.55); }
 .pf-inline-link {
     appearance: none;
@@ -1499,7 +1499,7 @@ html[data-fx="1"] .play-feed-item {
     font-weight: 600;
 }
 .pf-card-token { color: var(--paper-50); }
-.pf-card-token.red { color: #ff9b8a; }
+.pf-card-token.red { color: var(--tone-damage-fg); }
 .pf-body { color: var(--paper-200); }
 .pf-link {
     appearance: none;
@@ -1577,7 +1577,7 @@ html[data-fx="1"] .play-feed-item {
     pointer-events: auto;
     opacity: 0.86;
     filter: saturate(0.85);
-    transition: opacity 160ms ease, filter 160ms ease;
+    transition: opacity var(--t1) ease, filter var(--t1) ease;
 }
 /* 最新一张只加金色描边/提亮，不再放大加高（所有牌同高同宽） */
 .center-play-card.latest {
@@ -1626,13 +1626,13 @@ html[data-fx="1"] .play-feed-item {
     font-weight: 700;
     line-height: 1.16;
     text-align: center;
-    color: #ffe2a8;
-    text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.95);
+    color: var(--tone-awaken-fg);
+    text-shadow: 0 1px 2px var(--ink-950), 0 0 4px rgba(0, 0, 0, 0.95);
     white-space: normal;
     word-break: break-word;
     pointer-events: none;
 }
-.center-play-card.mine .center-play-caption { color: #ffd178; }
+.center-play-card.mine .center-play-caption { color: var(--gold-300); }
 
 /* ── 弃置 / 展示等多张牌动作：同一动作合成一摞「牌面堆叠」牌位 ──
    不再用紧凑小框列牌名：每张都用真实牌面，自左向右依次叠压，
@@ -1711,10 +1711,10 @@ html[data-fx="1"] .play-feed-item {
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.75);
     opacity: 0.86;
     pointer-events: none;
-    animation: centerPromptBreath 1.8s ease-in-out infinite;
+    animation: centerPromptBreath var(--t8) ease-in-out infinite;
 }
 .center-play-prompt.dying-alert {
-    color: #ffb4a6;
+    color: var(--tone-damage-fg);
     background: rgba(120, 18, 14, 0.5);
 }
 @keyframes centerPromptBreath {

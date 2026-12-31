@@ -3,7 +3,8 @@ schema: 3
 id: jiaxu
 name: 贾诩 / 界贾诩 / SP贾诩
 status: auto-draft
-sourceHash: b726507214029666b2797617dc326ee675b5dffd299cccdf18e51c8e867cacbb
+sourceHash: b3222e10ec533ef57a7775f0bd502e3fa8b575677fa9809d7bd45eac25b15e7e
+guideCovers: ["形态差异","使用时机·乱武","卖血安全线·帷幕","卖血安全线·乱武","转化优先级·完杀","补牌分配·完杀"]
 ---
 
 # 贾诩 / 界贾诩 / SP贾诩（jiaxu）
@@ -14,9 +15,9 @@ sourceHash: b726507214029666b2797617dc326ee675b5dffd299cccdf18e51c8e867cacbb
 - 定位：直伤 / 技能直伤
 - 合并形态数：3
 - 审校优先级：13（变体（界）；变体（SP））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`b72650721402`
+- 本文件源哈希：`b3222e10ec53`
 
 ### 成员一览
 
@@ -28,31 +29,18 @@ sourceHash: b726507214029666b2797617dc326ee675b5dffd299cccdf18e51c8e867cacbb
 
 ### 贾诩（jiaxu）
 
-- 定位：直伤 / 技能直伤
-- 体力/性别/势力：3 / male / qun
-- 将池：`classic2013`、`balance`、`balance_ext`
 - 变体关系：无
 - 技能：完杀（`jiaxu_wansha`）、乱武（`jiaxu_luanwu`）、帷幕（`jiaxu_weimu`）
 
 ### 界贾诩（jiaxu_jie）
 
-- 定位：直伤 / 技能直伤
-- 体力/性别/势力：3 / male / qun
-- 将池：`brawl`
 - 变体关系：界（基武将：贾诩（jiaxu））
 - 技能：完杀（`jiaxu_jie_wansha`）、乱武（`jiaxu_jie_luanwu`）、帷幕（`jiaxu_jie_weimu`）
 
 ### SP贾诩（jiaxu_sp）
 
-- 定位：直伤 / 技能直伤
-- 体力/性别/势力：3 / male / qun
-- 将池：`brawl`
 - 变体关系：SP（基武将：贾诩（jiaxu））
 - 技能：完杀（`jiaxu_sp_wansha`）、帷幕（`jiaxu_sp_weimu`）、乱武（`jiaxu_luanwu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/jiaxu.json`。
 
 ## 技能组与差异
 
@@ -70,10 +58,10 @@ sourceHash: b726507214029666b2797617dc326ee675b5dffd299cccdf18e51c8e867cacbb
 
 - 界贾诩（jiaxu_jie） · `jiaxu_jie_luanwu`（限定技（limited）；出牌阶段（主动）（active））
   - 权威描述：限定技，出牌阶段，你可以令所有其他角色依次选择一项：1.对其攻击范围内距离最近的另一名角色使用一张【杀】；2.失去1点体力。所有结算结束后，你可以视为使用一张无距离限制的【杀】。
-  - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×6、`src/engine/game-actions/skill-core.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 9 处（`src/engine/local-ai-play.ts`×7、`src/engine/local-ai.ts`×2）；检查 11 处（`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_checks-skills-1b.ts`×2、`checks/engine/_checks-skills-6.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×6、`src/engine/game-actions/skill-core.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 9 处（`src/engine/local-ai-play.ts`×7、`src/engine/local-ai.ts`×2）；检查 14 处（`checks/engine/_checks-brawl-offense-57.ts`×3、`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_checks-skills-1b.ts`×2 等 7 个文件）；登记：否
 - 贾诩（jiaxu）、SP贾诩（jiaxu_sp） · `jiaxu_luanwu`（限定技（limited）；出牌阶段（主动）（active））
   - 权威描述：限定技，出牌阶段，你可令所有其他角色依次选择：对距离最近的另一名角色使用一张【杀】，或失去1点体力。
-  - 引用：实现 8 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/game-actions/skill-core.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×2）；检查 10 处（`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_checks-skills-1b.ts`×2、`checks/engine/_checks-skills-6.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/game-actions/skill-core.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×2）；检查 13 处（`checks/engine/_checks-brawl-offense-57.ts`×3、`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_checks-skills-1b.ts`×2 等 7 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 帷幕（jiaxu_weimu）
@@ -102,7 +90,7 @@ sourceHash: b726507214029666b2797617dc326ee675b5dffd299cccdf18e51c8e867cacbb
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -110,39 +98,24 @@ sourceHash: b726507214029666b2797617dc326ee675b5dffd299cccdf18e51c8e867cacbb
 - [2] [贾诩乱武使用技巧及身份评析（站点：游侠手游）](https://m.ali213.net/gonglue/140911/105981.html)
 - [3] [贾诩多方位分析及玩法模式（站点：4399手机游戏网）](https://a.4399.cn/gl/34767740_83975.html)
 
-### 完杀只在自己回合内生效
+### 完杀
 
-- 回合内把目标压进濒死后，队友的桃无法施救；回合外不要指望完杀封锁敌方回血。（来源：[1]）
+- 完杀只在自己回合内生效：回合内把目标压进濒死后，队友的桃无法施救；回合外不要指望完杀封锁敌方回血。（来源：[1]）
+- **形态差异**：标贾诩完杀封桃、乱武集体失血、帷幕免黑色锦囊目标；界贾诩帷幕在回合内受伤时防止伤害并摸伤害值两倍的牌，乱武全部结算后还可视为使用一张无距离限制的杀；SP贾诩帷幕可把黑色非锦囊牌当借刀杀人，完杀把回合内其他角色的红色基本牌视为杀。（来源：[1]）
+- SP贾诩完杀：回合内除濒死角色外，其他角色的红色基本牌均视为杀，且其使用时贾诩摸两张；红色闪、桃等先按杀的约束理解，手里留大点牌应对拼点/响应。（来源：[2]）
+- 界贾诩乱武结算后摸到的牌、SP贾诩完杀摸到的两张牌，优先留桃、闪自保并补给残血核心；不要把关键牌再交给被完杀锁定的敌人。（来源：[2]）
+- 完杀对残血目标威胁最大：回合内配合杀、决斗把残血敌人压进濒死，其队友一手桃也救不回来；有技能施救（曹冲仁心、吴国太补益等）的角色除外。（来源：[3]）
 
 ### 乱武
 
 - 乱武是出牌阶段限定技，优先在场上多人残血、距离近、对手普遍缺杀时开启，借互相出杀或失1血收割残局；自己和己方核心血线不健康时不要贸然开。（来源：[1]）
 - 乱武会逼所有其他角色互相出杀或失1血，开之前确认自己不在多人集火线上，避免乱武反打到自己或队友核心。（来源：[1]）
 - 乱武开启后自己也可能成为被出杀的目标；残局残血时先判断敌我距离与杀的存量，再决定是否交出这个限定技。（来源：[2]）
+- 乱武建议在有人残血时使用：对手没有杀则必须失1血，距离最近者不在攻击范围内时同样只能失血；两个角色距离相同时出杀对象由对方自选。（来源：[3]）
 
 ### 帷幕
 
 - 帷幕使自己不能被选为黑色锦囊牌的目标，是被动防御；不要因为有帷幕就主动把自己暴露在敌人的杀与伤害牌集火下。（来源：[1]）
-
-### 形态差异
-
-- 标贾诩完杀封桃、乱武集体失血、帷幕免黑色锦囊目标；界贾诩帷幕在回合内受伤时防止伤害并摸伤害值两倍的牌，乱武全部结算后还可视为使用一张无距离限制的杀；SP贾诩帷幕可把黑色非锦囊牌当借刀杀人，完杀把回合内其他角色的红色基本牌视为杀。（来源：[1]）
-
-### SP贾诩完杀
-
-- 回合内除濒死角色外，其他角色的红色基本牌均视为杀，且其使用时贾诩摸两张；红色闪、桃等先按杀的约束理解，手里留大点牌应对拼点/响应。（来源：[2]）
-
-### 完杀
-
-- 界贾诩乱武结算后摸到的牌、SP贾诩完杀摸到的两张牌，优先留桃、闪自保并补给残血核心；不要把关键牌再交给被完杀锁定的敌人。（来源：[2]）
-
-### 乱武建议在有人残血时使用
-
-- 对手没有杀则必须失1血，距离最近者不在攻击范围内时同样只能失血；两个角色距离相同时出杀对象由对方自选。（来源：[3]）
-
-### 完杀对残血目标威胁最大
-
-- 回合内配合杀、决斗把残血敌人压进濒死，其队友一手桃也救不回来；有技能施救（曹冲仁心、吴国太补益等）的角色除外。（来源：[3]）
 
 ## 已内化通用口径（无需逐条确认）
 

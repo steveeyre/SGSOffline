@@ -3,7 +3,8 @@ schema: 3
 id: liyan
 name: 李严
 status: auto-draft
-sourceHash: 101deb60d80e2aa07a3147e2da9680b669310d8e920e2a30d350d784376d95cb
+sourceHash: 4df1c028ca756e60dddfab48c36effed3ecf979aab77bca30e09e03fb5390cad
+guideCovers: ["发动时机·督粮","补牌分配·督粮"]
 ---
 
 # 李严（liyan）
@@ -14,28 +15,16 @@ sourceHash: 101deb60d80e2aa07a3147e2da9680b669310d8e920e2a30d350d784376d95cb
 - 定位：牌差 / 偷牌
 - 合并形态数：1
 - 审校优先级：6（长文本技能：督粮）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`101deb60d80e`
+- 本文件源哈希：`4df1c028ca75`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 李严（liyan） | 4 / male / shu | `brawl` | 牌差 / 偷牌 | 督粮 | auto-draft |
-
-### 李严（liyan）
-
-- 定位：牌差 / 偷牌
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 副标签：补牌
 - 技能：督粮（`liyan_duliang`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/liyan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,12 +32,12 @@ sourceHash: 101deb60d80e2aa07a3147e2da9680b669310d8e920e2a30d350d784376d95cb
 
 - 李严（liyan） · `liyan_duliang`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：使命技，出牌阶段限一次，你可以获得一名其他角色的一张牌并选择一项：1.观看牌堆顶的三张牌，选择其中的至多三张基本牌并令其获得之；2.令其于其下个回合的摸牌阶段多摸两张牌。成功：若你因“督粮”使其他角色获得的牌不少于三张，则你获得技能“辅汉”。失败：若你失去最后一张手牌，则你获得技能“庸肆”。
-  - 引用：实现 6 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/game-actions/respond-common.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 6 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/card-play-tail.ts`×3、`src/engine/game-actions/respond-common.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 6 处（`src/engine/local-ai-play-tail.ts`×5、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai-strategy-e.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -56,24 +45,15 @@ sourceHash: 101deb60d80e2aa07a3147e2da9680b669310d8e920e2a30d350d784376d95cb
 - [2] [李严：你们没看见我吗？（站点：三国杀移动版官网）](https://www.sanguosha.cn/guide-info-34.html)
 - [3] [三国杀：蜀之周公瑾、骠骑大将——李严（站点：新浪新闻）](https://k.sina.cn/article_7345425624_1b5d24cd800100qx6j.html)
 
-### 督粮（按仓库当前文本）
-
-- 使命技，出牌阶段限一次，获得一名其他角色的一张牌并选择一项：1.观看牌堆顶的三张牌，选择其中至多三张基本牌令其获得之；2.令其于其下个回合的摸牌阶段多摸两张牌。（来源：[1]）
-
 ### 督粮
 
+- 督粮（按仓库当前文本）：使命技，出牌阶段限一次，获得一名其他角色的一张牌并选择一项：1.观看牌堆顶的三张牌，选择其中至多三张基本牌令其获得之；2.令其于其下个回合的摸牌阶段多摸两张牌。（来源：[1]）
 - **发动时机**：出牌阶段限一次；对敌方用是顺手牵羊式拆牌，对队友用是过牌辅助；目标选缺牌、可补基本牌的队友或手牌多的敌方；先督粮再安排其他出牌。（来源：[1]）
 - **补牌分配**：选项1把基本牌（桃、杀、酒等）补给目标，选项2延后到下个摸牌阶段补牌；使命技成功条件是督粮使其他角色获得的牌不少于三张，优先走选项1攒成功进度。（来源：[1]）
+- 使命技失败条件：失去最后一张手牌则获得“庸肆”；别为督粮把自己手牌打空，发动前先算清剩余手牌。（来源：[1]）
+- 督粮无距离、手牌数限制，目标选择灵活：拆敌方手牌压制，或给己方队友补牌；两种用法按场面切换。（来源：[2]）
 - 督粮获得的牌差是李严主要收益来源；队友缺基本牌时优先选补基本牌选项，保证目标拿到能用的牌。（来源：[2]）
 - 督粮兼具创造牌差与限制敌方手牌的作用；回合内先把督粮用掉，再决定是否追出杀或锦囊。（来源：[3]）
-
-### 使命技失败条件
-
-- 失去最后一张手牌则获得“庸肆”；别为督粮把自己手牌打空，发动前先算清剩余手牌。（来源：[1]）
-
-### 督粮无距离、手牌数限制，目标选择灵活
-
-- 拆敌方手牌压制，或给己方队友补牌；两种用法按场面切换。（来源：[2]）
 
 ### 其他要点
 

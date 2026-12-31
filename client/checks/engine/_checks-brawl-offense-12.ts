@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第三十五批·人海/多点主题（SP张飞 / 星张郃 / 张曼成）
- * 攻略规则见 docs/handbook/annotations/groups/{zhangfei_sp,zhanghe_xing,zhangmancheng}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：zhangfei_sp、zhanghe_xing、zhangmancheng）。
  * 覆盖：暴喝/螽集人工选牌窗口、虚势目标唯一、知略无牌不空耗次数、
  * 运行期 AI 确认与选牌/选目标策略。
  */

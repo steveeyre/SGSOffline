@@ -27,6 +27,11 @@ export const PHASE_SUFFIXES = new Set([
     'jiedao_first', 'jiedao_second',
     // 凝准（凌烈）移牌三步窗口：来源 / 去向 / 具体牌；纵横（SP蒋干）查看后选获得牌
     'src', 'dest', 'card', 'gain_card',
+    // 甘宁（奋威/遁世授技）、曹芳（景居响应段）、族陈群（伤害排序）、SP蔡文姬（弃牌续接）、
+    // 星张辽（魏风获得选牌）、族钟琰（贯古计数）子阶段
+    'grant_skill', 'response_use', 'damage_order', 'discard_resume', 'gain_pick', 'guangu_count',
+    // 族钟琰【观骨】选定观看张数后的确认阶段（基技能 zhongyan_zu_guangu + 后缀）
+    'count',
 ])
 
 /** 不属于任何武将技能的机制 id */
@@ -77,6 +82,8 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['chenqun_shi_faen_extra_discard', '法恩追加项：令持有者弃一张牌的选牌询问'],
     ['zelie_extra_discard', '泽烈：额外弃置一张牌的选牌询问'],
     ['xunyu_funing_discard', '抚宁：手牌调整至体力上限的选牌询问'],
+    ['chenqun_zu_damage_order', '族陈群【革制】【明典】同时触发时的结算顺序确认'],
+    ['caiwenji_sp_discard_resume', 'SP蔡文姬【默识】弃牌后继续结算的续接询问'],
 ])
 
 /**

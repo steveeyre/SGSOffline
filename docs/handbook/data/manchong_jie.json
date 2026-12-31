@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2bfb5c4814240e9f078d4678474096f116a21c9c41d8cb87943f5b32276d7bc5",
+  "sourceHash": "c17121860dca93911d8fd70c2dff37557124b59c17140bfc7ccf7436f276f457",
   "group": {
     "id": "manchong_jie",
     "name": "界满宠",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5b24e2d0ee8f3cc3a747cc8feaf630f67ec79a2b1e1c5def3cc55939d0e2edd0",
+      "sourceHash": "e583a678794611f0c516abc1f906cf89d31491b0d8d258d60e96c5c5401a45cb",
       "general": {
         "id": "manchong_jie",
         "name": "界满宠",
@@ -48,8 +48,8 @@
             "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
-            "aiRefs": 5,
-            "checkRefs": 10,
+            "aiRefs": 6,
+            "checkRefs": 11,
             "registered": true,
             "implFiles": [
               {
@@ -71,6 +71,10 @@
                 "count": 4
               },
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -87,6 +91,10 @@
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-41.ts",
+                "count": 1
               }
             ]
           }
@@ -101,11 +109,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -115,6 +123,10 @@
               {
                 "file": "src/engine/game-actions/responses/control.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -128,6 +140,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-41.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
@@ -147,7 +163,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -175,6 +191,14 @@
           {
             "file": "checks/engine/_checks-ai-b.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-s.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-41.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -288,7 +312,7 @@
       "reviewQuestions": [
         "定位：按「控制 / 限制出牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「满宠」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -325,8 +349,8 @@
             "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
-            "aiRefs": 5,
-            "checkRefs": 10,
+            "aiRefs": 6,
+            "checkRefs": 11,
             "registered": true,
             "implFiles": [
               {
@@ -348,6 +372,10 @@
                 "count": 4
               },
               {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -364,6 +392,10 @@
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-41.ts",
+                "count": 1
               }
             ]
           }
@@ -390,11 +422,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -404,6 +436,10 @@
               {
                 "file": "src/engine/game-actions/responses/control.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -417,6 +453,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-41.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
@@ -546,68 +586,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【武将攻略】界满宠—严法尚公，岂分贵贱而异施!（站点：小米游戏中心）",
-      "source": "https://game.wali.com/viewpoint/1195705742_1642595800733_100",
-      "rules": [
-        "峻刑发动时机：出牌阶段限一次，弃若干手牌令一名其他角色选择：①弃等量牌并失去1点体力；②翻面摸等量牌。一般只弃一张逼对方抉择；需要翻面控制时再弃两张。",
-        "峻刑卖血安全线：峻刑目标是弃牌不是弃手牌，注意别得不偿失；对方选弃牌是失去体力，不要峻刑界黄盖这类卖血将；无手牌角色必须翻面，可先用寒冰剑拆掉其手牌再发动。",
-        "御策卖血安全线：受到伤害后展示一张手牌，令伤害来源选：弃一张与展示牌类别不同的手牌，或你回复1点体力；有手牌就能发动，无手牌不能发动；队友误伤也可触发御策回血。",
-        "御策代价取舍：展示牌优先留基本牌、装备牌这类来源较难弃的类别；回合内不要把手牌打空，至少留一张基本牌发动御策；失去体力、没有伤害来源时不能发动御策。"
-      ],
-      "covers": [
-        "卖血安全线·峻刑",
-        "发动时机·峻刑",
-        "卖血安全线·御策",
-        "代价取舍·御策"
-      ]
-    },
-    {
-      "title": "三国杀界·满宠-技能介绍（站点：三国杀移动版官网）",
-      "source": "https://wwwtest.sanguosha.cn/hero-detail-384.html",
-      "rules": [
-        "峻刑让对手在翻面和弃牌失去体力中选择，根据局势选择峻刑弃牌数量；御策可完全无视队友误伤，让敌人在弃牌和你回血之间被迫选择。"
-      ],
-      "covers": [
-        "发动时机·峻刑",
-        "卖血安全线·御策"
-      ]
-    },
-    {
-      "title": "界满宠技能对比与峻刑解析（站点：斗鱼鱼吧）",
-      "source": "https://yuba.douyu.com/postDetail/1782397967412553462",
-      "rules": [
-        "满宠是摸牌白，手牌就是防御；峻刑弃牌过多会让自己变得脆弱、容易一轮游，包养不足时谨慎弃多张；御策展示牌留在手里是主要防御来源，关键回合不要把类别好弃的牌先打出去。"
-      ],
-      "covers": [
-        "卖血安全线·峻刑",
-        "代价取舍·御策"
-      ]
-    }
-  ],
-  "guideRules": [
-    "峻刑发动时机：出牌阶段限一次，弃若干手牌令一名其他角色选择：①弃等量牌并失去1点体力；②翻面摸等量牌。一般只弃一张逼对方抉择；需要翻面控制时再弃两张。",
-    "峻刑卖血安全线：峻刑目标是弃牌不是弃手牌，注意别得不偿失；对方选弃牌是失去体力，不要峻刑界黄盖这类卖血将；无手牌角色必须翻面，可先用寒冰剑拆掉其手牌再发动。",
-    "御策卖血安全线：受到伤害后展示一张手牌，令伤害来源选：弃一张与展示牌类别不同的手牌，或你回复1点体力；有手牌就能发动，无手牌不能发动；队友误伤也可触发御策回血。",
-    "御策代价取舍：展示牌优先留基本牌、装备牌这类来源较难弃的类别；回合内不要把手牌打空，至少留一张基本牌发动御策；失去体力、没有伤害来源时不能发动御策。",
-    "峻刑让对手在翻面和弃牌失去体力中选择，根据局势选择峻刑弃牌数量；御策可完全无视队友误伤，让敌人在弃牌和你回血之间被迫选择。",
-    "满宠是摸牌白，手牌就是防御；峻刑弃牌过多会让自己变得脆弱、容易一轮游，包养不足时谨慎弃多张；御策展示牌留在手里是主要防御来源，关键回合不要把类别好弃的牌先打出去。"
-  ],
-  "guideSources": [
-    {
-      "title": "【武将攻略】界满宠—严法尚公，岂分贵贱而异施!（站点：小米游戏中心）",
-      "source": "https://game.wali.com/viewpoint/1195705742_1642595800733_100"
-    },
-    {
-      "title": "三国杀界·满宠-技能介绍（站点：三国杀移动版官网）",
-      "source": "https://wwwtest.sanguosha.cn/hero-detail-384.html"
-    },
-    {
-      "title": "界满宠技能对比与峻刑解析（站点：斗鱼鱼吧）",
-      "source": "https://yuba.douyu.com/postDetail/1782397967412553462"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
@@ -638,47 +616,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【武将攻略】界满宠—严法尚公，岂分贵贱而异施!（站点：小米游戏中心）",
-        "source": "https://game.wali.com/viewpoint/1195705742_1642595800733_100",
-        "rules": [
-          "峻刑发动时机：出牌阶段限一次，弃若干手牌令一名其他角色选择：①弃等量牌并失去1点体力；②翻面摸等量牌。一般只弃一张逼对方抉择；需要翻面控制时再弃两张。",
-          "峻刑卖血安全线：峻刑目标是弃牌不是弃手牌，注意别得不偿失；对方选弃牌是失去体力，不要峻刑界黄盖这类卖血将；无手牌角色必须翻面，可先用寒冰剑拆掉其手牌再发动。",
-          "御策卖血安全线：受到伤害后展示一张手牌，令伤害来源选：弃一张与展示牌类别不同的手牌，或你回复1点体力；有手牌就能发动，无手牌不能发动；队友误伤也可触发御策回血。",
-          "御策代价取舍：展示牌优先留基本牌、装备牌这类来源较难弃的类别；回合内不要把手牌打空，至少留一张基本牌发动御策；失去体力、没有伤害来源时不能发动御策。"
-        ],
-        "covers": [
-          "卖血安全线·峻刑",
-          "发动时机·峻刑",
-          "卖血安全线·御策",
-          "代价取舍·御策"
-        ]
-      },
-      {
-        "title": "三国杀界·满宠-技能介绍（站点：三国杀移动版官网）",
-        "source": "https://wwwtest.sanguosha.cn/hero-detail-384.html",
-        "rules": [
-          "峻刑让对手在翻面和弃牌失去体力中选择，根据局势选择峻刑弃牌数量；御策可完全无视队友误伤，让敌人在弃牌和你回血之间被迫选择。"
-        ],
-        "covers": [
-          "发动时机·峻刑",
-          "卖血安全线·御策"
-        ]
-      },
-      {
-        "title": "界满宠技能对比与峻刑解析（站点：斗鱼鱼吧）",
-        "source": "https://yuba.douyu.com/postDetail/1782397967412553462",
-        "rules": [
-          "满宠是摸牌白，手牌就是防御；峻刑弃牌过多会让自己变得脆弱、容易一轮游，包养不足时谨慎弃多张；御策展示牌留在手里是主要防御来源，关键回合不要把类别好弃的牌先打出去。"
-        ],
-        "covers": [
-          "卖血安全线·峻刑",
-          "代价取舍·御策"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

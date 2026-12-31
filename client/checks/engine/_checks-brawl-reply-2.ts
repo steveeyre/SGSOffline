@@ -1,7 +1,7 @@
 /**
  * 乱斗池非族系·回复/急救主题（第十批）：糜竺 / 蒋琬-竞 / 神赵云
  *
- * 对照 docs/handbook/annotations/groups/{mizhu,jiangwan_jing,zhaoyun_shen}.json：
+ * 对照 docs/handbook/generals/ 对应武将卡（攻略整理小节：mizhu、jiangwan_jing、zhaoyun_shen）：
  * - 糜竺【资援】AI：不只盯伤员，也考虑满血但手牌空缺的队友（兼顾血线与手牌需求）；
  * - 蒋琬-竞【尽瘁】AI：换位用于把下家敌人压后 / 给下下家队友抢动，下家是队友时不换；
  * - 神赵云【龙魂】：两张红牌转化的【杀】伤害+1 绑定该【杀】牌 id，

@@ -33,6 +33,7 @@ import { maybeGuanyuSpWushengPhaseStart } from './game-actions/guanyu-sp-skills'
 import { maybeGuojiaMouTiandu } from './game-actions/guojia-mou-skills'
 import { maybeDangchenActionStart } from './game-actions/zhugeliang-sp-skills'
 import { maybeYangfengWeimingStart } from './game-actions/yangfeng-skills'
+import { maybeYuanhuanQushuActionStart } from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
 import { maybeXingzuoStart } from './game-actions/ruanyu-skills'
 import { maybeYuxiZhibi } from './game-actions/treasures'
 import { isWithinDistanceOne } from './game-actions/base'
@@ -52,6 +53,7 @@ import { maybeJiangweiSpActionStart } from './game-actions/jiangwei-sp-skills'
 import { maybeXiahoubaTuoxinStart } from './game-actions/liuhong-zhangbao-xiahouba-skills'
 import { maybeFozongActionStart } from './game-actions/zhugeguo-skills'
 import { maybeSunluyuSpActionStart } from './game-actions/sunluyu-sp-skills'
+import { maybeCaozhenSpSidiOtherActionStart } from './game-actions/caozhen-sp-skills'
 
 /** 独锋废除装备栏的顺序（武器/防具/+马/-马/宝物） */
 export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
@@ -256,6 +258,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     state.damageThisActionPhase = 0
     general.infiniteRangePhase = false
     general.gongqiSuit = undefined
+    // 取书（袁涣）：出牌阶段开始时，从弃牌堆获得一张非基本牌
+    if (maybeYuanhuanQushuActionStart(state, general)) return
     // 雄进（星董卓）：出牌阶段开始时（自己① / 他人②，各自每轮限一次）
     maybeXiongjinActionStart(state, general)
     // 切议（族杨赐）/ 间难（族杨彪）：出牌阶段开始时
@@ -573,6 +577,9 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
             })
         }
     }
+
+    // 司敌（SP曹真）：其他角色的出牌阶段开始时
+    maybeCaozhenSpSidiOtherActionStart(state, general)
 
     // 博览（钟琰）：出牌阶段开始时，当前回合角色可发动
     maybeBolanActionPhasePrompt(state, general)

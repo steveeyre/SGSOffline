@@ -3,7 +3,7 @@ schema: 3
 id: zhugeshan
 name: 诸葛尚
 status: auto-draft
-sourceHash: 106bfc301021425486bdd19d7346259cd59393806b743fdddcc579db097daab5
+sourceHash: ffc693154af3a47f3c9fd967ca4aacc4294e440f72ab746dc9f5b97e5d0b2678
 ---
 
 # 诸葛尚（zhugeshan）
@@ -16,21 +16,13 @@ sourceHash: 106bfc301021425486bdd19d7346259cd59393806b743fdddcc579db097daab5
 - 审校优先级：12
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`106bfc301021`
+- 本文件源哈希：`ffc693154af3`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 诸葛尚（zhugeshan） | 3 / male / shu | `brawl` | 菜刀 / 多刀 | 驰阵、死地、捐生 | auto-draft |
-
-### 诸葛尚（zhugeshan）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：驰阵（`zhugeshan_chizhen`）、死地（`zhugeshan_sidi`）、捐生（`zhugeshan_junsheng`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

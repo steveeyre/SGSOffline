@@ -3,7 +3,8 @@ schema: 3
 id: guanhai
 name: 管亥
 status: auto-draft
-sourceHash: 923ad90b83552f18b104167310723e73c3f6f7b1f4d82c893e8ef0112958e0f4
+sourceHash: af9559ffd128f1270a00b82c988d626277f5e9f44e9ae49774fe7b79a779492e
+guideCovers: ["转化优先级·卸尾","发动时机·卸尾","转化优先级·诱阙","发动时机·诱阙"]
 ---
 
 # 管亥（guanhai）
@@ -14,28 +15,16 @@ sourceHash: 923ad90b83552f18b104167310723e73c3f6f7b1f4d82c893e8ef0112958e0f4
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：10（长文本技能：诱阙）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`923ad90b8355`
+- 本文件源哈希：`af9559ffd128`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 管亥（guanhai） | 4 / male / qun | `brawl` | 菜刀 / 多刀 | 卸尾、诱阙 | auto-draft |
-
-### 管亥（guanhai）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 副标签：牌差/破坏手牌
 - 技能：卸尾（`guanhai_xiewan`）、诱阙（`guanhai_youque`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/guanhai.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: 923ad90b83552f18b104167310723e73c3f6f7b1f4d82c893e8ef0112958e0f4
 
 - 管亥（guanhai） · `guanhai_xiewan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以将两张手牌置于你的武将牌上，称为“饵”，视为使用一张【杀】或【闪】。
-  - 引用：实现 5 处（`src/engine/game-actions/guanhai-skills.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-guanhai.ts`×2、`checks/engine/_checks-skills-4b.ts`×2、`checks/repo/_selectors-check.ts`×1）；登记：是
+  - 引用：实现 8 处（`src/engine/game-actions/guanhai-skills.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/dodge-or-aoe.ts`×1 等 6 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-guanhai.ts`×2、`checks/engine/_checks-skills-4b.ts`×2、`checks/repo/_selectors-check.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 诱阙（guanhai_youque）
@@ -55,7 +44,7 @@ sourceHash: 923ad90b83552f18b104167310723e73c3f6f7b1f4d82c893e8ef0112958e0f4
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -69,12 +58,9 @@ sourceHash: 923ad90b83552f18b104167310723e73c3f6f7b1f4d82c893e8ef0112958e0f4
 - 卸尾不限次数、回合内外均可使用，但需一次性放置两张手牌；诱阙只能明牌拼点，用的是饵里点数最小的一张。（来源：[2]）
 - 根据局势适时关注拼点输赢选择收益方向；卸尾印杀印闪兼顾进攻与防御，诱阙兼具拆牌、额外出杀与过牌效果。（来源：[3]）
 
-### 留饵搭配
-
-- 常备一张黑桃“饵”，否则诱阙本阶段失效；再配一张点数较大但小于该黑桃饵的牌；拼点时自动取用点数最小的饵，同点数时可自选用哪一张。（来源：[1]）
-
 ### 诱阙
 
+- 留饵搭配：常备一张黑桃“饵”，否则诱阙本阶段失效；再配一张点数较大但小于该黑桃饵的牌；拼点时自动取用点数最小的饵，同点数时可自选用哪一张。（来源：[1]）
 - 出牌阶段用点数最小的“饵”与一名其他角色拼点；没赢的角色（拼点双方都算）弃置手牌中点数大于其拼点牌的所有手牌，并视为对赢的角色使用一张【杀】，此杀造成伤害后你摸两张牌。（来源：[1]）
 - 优先对敌方多手牌、蓄爆角色拼点拆其手牌；可以主动争取拼输来打出额外杀和摸牌，拼赢则自己要弃掉大点手牌，注意手牌余量；手牌为零时无法发动诱阙。（来源：[1]）
 

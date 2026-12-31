@@ -435,6 +435,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'sunjian_shan_pingtao_give',
     if ('error' in detached) return detached
     owner.hand.push(detached)
     owner.pingtaoExtraTargets = (owner.pingtaoExtraTargets ?? 0) + 1
+    owner.pingtaoTurn = state.turnSerial
     addLog(state, `【${getGeneralName(general)}】交给【${getGeneralName(owner)}】${cardFullName(detached)}，其本回合下一张【杀】可多指定一个目标`)
 })
 
@@ -1234,7 +1235,6 @@ export function maybeAskCangzhuoNullify(
             wolong_jie_cangzhuo_cardName: name,
             wolong_jie_cangzhuo_targetIndices: targets.map(t => indexOfGeneral(state, t)),
             wolong_jie_cangzhuo_extra: extra ?? {},
-            wolong_jie_cangzhuo_cardIdx: cardIdx,
         },
     })
     addLog(state, `【${getGeneralName(state.generals[ownerIdx])}】可发动【藏拙】`)

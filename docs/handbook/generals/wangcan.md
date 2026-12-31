@@ -3,7 +3,7 @@ schema: 3
 id: wangcan
 name: 王粲
 status: auto-draft
-sourceHash: 375d5ffa772311e5610fbb9a2362454423c1441808d3da52d6bf15c22e5dd9cd
+sourceHash: f3b88a93dc19a01be3f16dee2f5f7569f67af9382ebce70a9318362e6b9b97a2
 ---
 
 # 王粲（wangcan）
@@ -16,21 +16,13 @@ sourceHash: 375d5ffa772311e5610fbb9a2362454423c1441808d3da52d6bf15c22e5dd9cd
 - 审校优先级：12
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`375d5ffa7723`
+- 本文件源哈希：`f3b88a93dc19`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 王粲（wangcan） | 3 / male / wei | `brawl` | 辅助 / 条件补牌 | 散文、七哀、登楼 | auto-draft |
-
-### 王粲（wangcan）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：散文（`wangcan_sanwen`）、七哀（`wangcan_qiai`）、登楼（`wangcan_denglou`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

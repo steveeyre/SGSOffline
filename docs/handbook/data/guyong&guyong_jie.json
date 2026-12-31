@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2dd977f0424cc6b59610696f20fcd9e0f565536abc029b2a8014e889346561b2",
+  "sourceHash": "bc6cbde9faee12896c6bfa7518640516269044e199c6a69f27ce51f889068d7d",
   "group": {
     "id": "guyong",
     "name": "顾雍 / 界顾雍",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "badb5444deb12f7ea2335f5a5815fd50d317a6bfd7ef7c03f73198f4cb1d88e6",
+      "sourceHash": "f9c03c6ac2c5a86742b881b4ffb772383bdc1a0ad817678c8ff83a062623d197",
       "general": {
         "id": "guyong",
         "name": "顾雍",
@@ -103,7 +103,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 2,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -139,6 +139,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-52.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 1
               }
@@ -149,7 +153,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 2,
-        "checkRefs": 13,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -178,6 +182,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 12
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-52.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-skills-3.ts",
@@ -227,7 +235,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「牌差 / 利用废牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -242,7 +250,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3773f18be7ba7828371ad0bcd0ade3f3d5a3e112c68d4e35405b92b8fb1ab309",
+      "sourceHash": "2a11c79e591d29f6c757df927711a112fb1c627d0e3f8000906c8a4a7cfea6d2",
       "general": {
         "id": "guyong_jie",
         "name": "界顾雍",
@@ -336,7 +344,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 14,
             "aiRefs": 4,
-            "checkRefs": 14,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -378,6 +386,10 @@
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-52.ts",
+                "count": 1
               }
             ]
           }
@@ -489,7 +501,7 @@
       "reviewQuestions": [
         "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
         "变体：确认与基武将「顾雍」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -657,7 +669,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 2,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -693,6 +705,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-52.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 1
               }
@@ -719,7 +735,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 14,
             "aiRefs": 4,
-            "checkRefs": 14,
+            "checkRefs": 15,
             "registered": false,
             "implFiles": [
               {
@@ -761,6 +777,10 @@
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-52.ts",
+                "count": 1
               }
             ]
           }
@@ -869,59 +889,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【撰稿组】武将攻略·顾雍（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=1135725",
-      "rules": [
-        "形态差异：两版慎行都是出牌阶段弃两张摸一张；秉壹触发时机不同——标顾雍在结束阶段展示所有手牌，颜色均相同则令至多等同手牌数名角色各摸一张；界顾雍在牌因弃置入弃牌堆后每阶段限一次，展示单色手牌后你与至多手牌数名角色各摸一张，自己也参与摸牌。",
-        "慎行发动时机：出牌阶段先用掉手中即时牌，再用慎行换质量差、用不上的牌；手里牌（含装备区）够2张以上即可反复发动。",
-        "慎行代价取舍：宁可弃冗余杀、闪、废装备，留桃、无懈、关键锦囊；别把本回合还要打的牌换掉。",
-        "秉壹使用时机（标）：结束阶段先靠慎行把手牌颜色调成单色，再展示令队友摸牌；手牌颜色不齐就不要强行开。",
-        "秉壹使用时机（界）：慎行弃牌、被过河拆桥或技能效果弃牌都能触发；每阶段限一次，弃牌前先确认手牌是否单色，避免浪费一次机会。",
-        "秉壹代价取舍：展示手牌会暴露防御，给牌目标先看身份，不明身份的可疑角色不补；弃牌换摸牌时别把最后一张防御牌弃光。"
-      ],
-      "covers": [
-        "形态差异",
-        "发动时机·慎行",
-        "代价取舍·慎行",
-        "使用时机·秉壹",
-        "代价取舍·秉壹"
-      ]
-    },
-    {
-      "title": "顾雍界限突破技能设计与联动说明（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-1133747-1-1.html",
-      "rules": [
-        "界顾雍秉壹按“牌因弃置进入弃牌堆”触发，强化了慎行与多人互动的自联动；回合内可利用慎行弃牌连续触发，标顾雍则只在结束阶段结算。",
-        "两版慎行均为弃2摸1的低收益换牌，发动目的是调整手牌颜色和牌质，不要为过牌把防御牌换掉。"
-      ],
-      "covers": [
-        "形态差异",
-        "使用时机·秉壹"
-      ]
-    }
-  ],
-  "guideRules": [
-    "形态差异：两版慎行都是出牌阶段弃两张摸一张；秉壹触发时机不同——标顾雍在结束阶段展示所有手牌，颜色均相同则令至多等同手牌数名角色各摸一张；界顾雍在牌因弃置入弃牌堆后每阶段限一次，展示单色手牌后你与至多手牌数名角色各摸一张，自己也参与摸牌。",
-    "慎行发动时机：出牌阶段先用掉手中即时牌，再用慎行换质量差、用不上的牌；手里牌（含装备区）够2张以上即可反复发动。",
-    "慎行代价取舍：宁可弃冗余杀、闪、废装备，留桃、无懈、关键锦囊；别把本回合还要打的牌换掉。",
-    "秉壹使用时机（标）：结束阶段先靠慎行把手牌颜色调成单色，再展示令队友摸牌；手牌颜色不齐就不要强行开。",
-    "秉壹使用时机（界）：慎行弃牌、被过河拆桥或技能效果弃牌都能触发；每阶段限一次，弃牌前先确认手牌是否单色，避免浪费一次机会。",
-    "秉壹代价取舍：展示手牌会暴露防御，给牌目标先看身份，不明身份的可疑角色不补；弃牌换摸牌时别把最后一张防御牌弃光。",
-    "界顾雍秉壹按“牌因弃置进入弃牌堆”触发，强化了慎行与多人互动的自联动；回合内可利用慎行弃牌连续触发，标顾雍则只在结束阶段结算。",
-    "两版慎行均为弃2摸1的低收益换牌，发动目的是调整手牌颜色和牌质，不要为过牌把防御牌换掉。"
-  ],
-  "guideSources": [
-    {
-      "title": "【撰稿组】武将攻略·顾雍（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=1135725"
-    },
-    {
-      "title": "顾雍界限突破技能设计与联动说明（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-1133747-1-1.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -950,40 +917,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【撰稿组】武将攻略·顾雍（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=1135725",
-        "rules": [
-          "形态差异：两版慎行都是出牌阶段弃两张摸一张；秉壹触发时机不同——标顾雍在结束阶段展示所有手牌，颜色均相同则令至多等同手牌数名角色各摸一张；界顾雍在牌因弃置入弃牌堆后每阶段限一次，展示单色手牌后你与至多手牌数名角色各摸一张，自己也参与摸牌。",
-          "慎行发动时机：出牌阶段先用掉手中即时牌，再用慎行换质量差、用不上的牌；手里牌（含装备区）够2张以上即可反复发动。",
-          "慎行代价取舍：宁可弃冗余杀、闪、废装备，留桃、无懈、关键锦囊；别把本回合还要打的牌换掉。",
-          "秉壹使用时机（标）：结束阶段先靠慎行把手牌颜色调成单色，再展示令队友摸牌；手牌颜色不齐就不要强行开。",
-          "秉壹使用时机（界）：慎行弃牌、被过河拆桥或技能效果弃牌都能触发；每阶段限一次，弃牌前先确认手牌是否单色，避免浪费一次机会。",
-          "秉壹代价取舍：展示手牌会暴露防御，给牌目标先看身份，不明身份的可疑角色不补；弃牌换摸牌时别把最后一张防御牌弃光。"
-        ],
-        "covers": [
-          "形态差异",
-          "发动时机·慎行",
-          "代价取舍·慎行",
-          "使用时机·秉壹",
-          "代价取舍·秉壹"
-        ]
-      },
-      {
-        "title": "顾雍界限突破技能设计与联动说明（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-1133747-1-1.html",
-        "rules": [
-          "界顾雍秉壹按“牌因弃置进入弃牌堆”触发，强化了慎行与多人互动的自联动；回合内可利用慎行弃牌连续触发，标顾雍则只在结束阶段结算。",
-          "两版慎行均为弃2摸1的低收益换牌，发动目的是调整手牌颜色和牌质，不要为过牌把防御牌换掉。"
-        ],
-        "covers": [
-          "形态差异",
-          "使用时机·秉壹"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

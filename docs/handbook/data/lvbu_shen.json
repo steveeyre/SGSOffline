@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e4514656765027583cad8bdedffd8ef299bad97f55f967ccab518bb46677426e",
+  "sourceHash": "adc8759c57cdcfff7b9b284817dd7f9508e4854140da357850107c1b811a2890",
   "group": {
     "id": "lvbu_shen",
     "name": "神吕布",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b2a804d6a8e5449a948dfa1210d9e6629320b84c7a99690a4b2a1602cc2c1405",
+      "sourceHash": "b9240ab835fe4c59880ca4807b8d4197750b8a7ecb75df92e4d65aaba03df822",
       "general": {
         "id": "lvbu_shen",
         "name": "神吕布",
@@ -88,7 +88,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 3,
+            "aiRefs": 6,
             "checkRefs": 2,
             "registered": false,
             "implFiles": [
@@ -103,11 +103,15 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
                 "count": 1
               },
               {
@@ -231,7 +235,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 17,
+        "checkRefs": 25,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -250,6 +254,14 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
+            "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-28.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-35.ts",
             "count": 3
           },
           {
@@ -361,7 +373,7 @@
       "reviewQuestions": [
         "定位：按「菜刀 / 强中」归类是否符合你的操作口径？",
         "变体：确认与基武将「吕布」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -450,7 +462,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 3,
+            "aiRefs": 6,
             "checkRefs": 2,
             "registered": false,
             "implFiles": [
@@ -465,11 +477,15 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 2
               },
               {
                 "file": "src/engine/local-ai-play.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-helpers.ts",
                 "count": 1
               },
               {
@@ -727,62 +743,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "神吕布技能介绍与玩法（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/hero-detail-144.html",
-      "rules": [
-        "狂暴：游戏开始获得 2 个暴怒标记；造成或受到 1 点伤害后再获得 1 个。暴怒是无前、神愤的资源，可适当卖血和打伤害攒标记；但本身是摸牌白，血线不能压得太低。",
-        "无谋：普通锦囊只能当普通杀使用或打出，此杀指定目标数等同于转化前锦囊的目标；南蛮、万箭、顺拆等多目标锦囊转杀可多目标输出，关键单目标锦囊不要硬转。",
-        "无前：移去 2 个暴怒标记，令一名角色防具失效并获得无双，直至下次使用伤害牌未造成伤害；打防具核心前先开无前，再出杀；杀次数 +X（X 为当前被无前的角色数）。",
-        "神愤：攒够 6 个暴怒标记再开；全场残血、敌方手牌装备被拆空时收益最大，出牌阶段对所有其他角色各造成 1 点伤害，然后依次弃光装备区牌并弃四张手牌，最后翻面。",
-        "神愤代价取舍：神愤会波及队友装备与手牌，己方抱团残血时慎开；翻面是硬代价，开完后要等翻回再滚雪球；标记不足时优先把标记留给无前单点压血，不要硬攒神愤。",
-        "结束阶段若手牌中没有伤害类卡牌，可从牌堆或弃牌堆获得一张伤害牌，回合外注意保留至少一张伤害牌衔接下回合。"
-      ],
-      "covers": [
-        "卖血安全线·狂暴",
-        "转化优先级·无谋",
-        "发动时机·无前",
-        "发动时机·神愤",
-        "代价取舍·神愤"
-      ]
-    },
-    {
-      "title": "神之怒火——神吕布核心团攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/thread-1446029-1-1.html",
-      "rules": [
-        "暴怒标记相当于一点血，前期标记珍贵；早期可用掉体力换取锦囊使用，标记充足或不追求大招时再扔标记。",
-        "无前弃两枚标记获得无双并无视防具，除击杀或必要压血外不常用；单点开荒时优先留给高防核心，不要为普通目标浪费标记。",
-        "神愤是主要爆发点：等全场防御牌不多、AOE 能累计更多标记时再打出；打击全场造成的伤害可继续获得标记，翻面翻回后可再次放大招滚雪球。"
-      ],
-      "covers": [
-        "卖血安全线·狂暴",
-        "发动时机·无前",
-        "发动时机·神愤"
-      ]
-    }
-  ],
-  "guideRules": [
-    "狂暴：游戏开始获得 2 个暴怒标记；造成或受到 1 点伤害后再获得 1 个。暴怒是无前、神愤的资源，可适当卖血和打伤害攒标记；但本身是摸牌白，血线不能压得太低。",
-    "无谋：普通锦囊只能当普通杀使用或打出，此杀指定目标数等同于转化前锦囊的目标；南蛮、万箭、顺拆等多目标锦囊转杀可多目标输出，关键单目标锦囊不要硬转。",
-    "无前：移去 2 个暴怒标记，令一名角色防具失效并获得无双，直至下次使用伤害牌未造成伤害；打防具核心前先开无前，再出杀；杀次数 +X（X 为当前被无前的角色数）。",
-    "神愤：攒够 6 个暴怒标记再开；全场残血、敌方手牌装备被拆空时收益最大，出牌阶段对所有其他角色各造成 1 点伤害，然后依次弃光装备区牌并弃四张手牌，最后翻面。",
-    "神愤代价取舍：神愤会波及队友装备与手牌，己方抱团残血时慎开；翻面是硬代价，开完后要等翻回再滚雪球；标记不足时优先把标记留给无前单点压血，不要硬攒神愤。",
-    "结束阶段若手牌中没有伤害类卡牌，可从牌堆或弃牌堆获得一张伤害牌，回合外注意保留至少一张伤害牌衔接下回合。",
-    "暴怒标记相当于一点血，前期标记珍贵；早期可用掉体力换取锦囊使用，标记充足或不追求大招时再扔标记。",
-    "无前弃两枚标记获得无双并无视防具，除击杀或必要压血外不常用；单点开荒时优先留给高防核心，不要为普通目标浪费标记。",
-    "神愤是主要爆发点：等全场防御牌不多、AOE 能累计更多标记时再打出；打击全场造成的伤害可继续获得标记，翻面翻回后可再次放大招滚雪球。"
-  ],
-  "guideSources": [
-    {
-      "title": "神吕布技能介绍与玩法（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/hero-detail-144.html"
-    },
-    {
-      "title": "神之怒火——神吕布核心团攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/thread-1446029-1-1.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -836,42 +796,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "神吕布技能介绍与玩法（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/index.php/hero-detail-144.html",
-        "rules": [
-          "狂暴：游戏开始获得 2 个暴怒标记；造成或受到 1 点伤害后再获得 1 个。暴怒是无前、神愤的资源，可适当卖血和打伤害攒标记；但本身是摸牌白，血线不能压得太低。",
-          "无谋：普通锦囊只能当普通杀使用或打出，此杀指定目标数等同于转化前锦囊的目标；南蛮、万箭、顺拆等多目标锦囊转杀可多目标输出，关键单目标锦囊不要硬转。",
-          "无前：移去 2 个暴怒标记，令一名角色防具失效并获得无双，直至下次使用伤害牌未造成伤害；打防具核心前先开无前，再出杀；杀次数 +X（X 为当前被无前的角色数）。",
-          "神愤：攒够 6 个暴怒标记再开；全场残血、敌方手牌装备被拆空时收益最大，出牌阶段对所有其他角色各造成 1 点伤害，然后依次弃光装备区牌并弃四张手牌，最后翻面。",
-          "神愤代价取舍：神愤会波及队友装备与手牌，己方抱团残血时慎开；翻面是硬代价，开完后要等翻回再滚雪球；标记不足时优先把标记留给无前单点压血，不要硬攒神愤。",
-          "结束阶段若手牌中没有伤害类卡牌，可从牌堆或弃牌堆获得一张伤害牌，回合外注意保留至少一张伤害牌衔接下回合。"
-        ],
-        "covers": [
-          "卖血安全线·狂暴",
-          "转化优先级·无谋",
-          "发动时机·无前",
-          "发动时机·神愤",
-          "代价取舍·神愤"
-        ]
-      },
-      {
-        "title": "神之怒火——神吕布核心团攻略（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/thread-1446029-1-1.html",
-        "rules": [
-          "暴怒标记相当于一点血，前期标记珍贵；早期可用掉体力换取锦囊使用，标记充足或不追求大招时再扔标记。",
-          "无前弃两枚标记获得无双并无视防具，除击杀或必要压血外不常用；单点开荒时优先留给高防核心，不要为普通目标浪费标记。",
-          "神愤是主要爆发点：等全场防御牌不多、AOE 能累计更多标记时再打出；打击全场造成的伤害可继续获得标记，翻面翻回后可再次放大招滚雪球。"
-        ],
-        "covers": [
-          "卖血安全线·狂暴",
-          "发动时机·无前",
-          "发动时机·神愤"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

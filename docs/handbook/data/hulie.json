@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "17c0700579c05b6622c888f9432b0aa9667e3470f364b7953b43d8e720c6cb43",
+  "sourceHash": "a2f187b9106c0d8a2acec32a2e8d4a22fce68f6567effc47f05ee65d11770b8b",
   "group": {
     "id": "hulie",
     "name": "胡烈",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5ba91cd5ba6bfaa71ad97e8fb8eb3caf376a6e0406495831ccca4288d80f8c9d",
+      "sourceHash": "cdf5bf8066bc69e9d7dce3cf65ba702882c40cbef874d660d217465920f39cb9",
       "general": {
         "id": "hulie",
         "name": "胡烈",
@@ -101,11 +101,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 10,
+            "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
-            "implRefs": 10,
+            "implRefs": 11,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -127,6 +127,10 @@
               {
                 "file": "src/engine/game-actions/brawl-state-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -136,6 +140,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-38.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -151,7 +159,7 @@
       "generalRefs": {
         "implRefs": 61,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-active-skills.ts",
@@ -191,6 +199,10 @@
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-38.ts",
+            "count": 6
           },
           {
             "file": "checks/engine/_checks-brawl-phase.ts",
@@ -260,7 +272,7 @@
       ],
       "reviewQuestions": [
         "定位：按「辅助 / 特殊辅助」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -362,11 +374,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 10,
+            "literalImplRefs": 11,
             "baseOnlyImplRefs": 0,
-            "implRefs": 10,
+            "implRefs": 11,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -388,6 +400,10 @@
               {
                 "file": "src/engine/game-actions/brawl-state-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -397,6 +413,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-38.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -486,58 +506,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【武将谋胡烈】会包养的丐版许靖：传舆流通与倚投全交（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2072282",
-      "rules": [
-        "定位：包养型辅助，每轮传一张名为“舆”的牌给队友；舆流通到谁手里，轮末就由谁一起对你指定的一名角色出一张不限距离的杀。",
-        "传舆目标优先给己方菜刀或核心队友；舆必须“因使用进入弃牌堆”才能继续传递，被弃置、拼点等方式进弃牌堆不算流通。",
-        "传舆素材优先给杀这种容易用出去的牌，或高质量锦囊，让舆在本轮内流通起来；闪、桃等防御牌留在自己手里。",
-        "轮末结算：所有拿过舆的角色依次视为出杀，指定同一个敌方目标；提前观察哪些队友能出杀，避免舆传到打不出牌的人手里断掉链条。",
-        "倚投：其他角色出牌阶段开始时，若其手牌数为全场最多，可将所有手牌交给该角色，直到本回合结束；该角色造成伤害后你摸一张牌。",
-        "倚投目标只选手牌全场最多的己方核心或菜刀，不交给敌人；全交手牌后自身回合外无防御，靠对方伤害后摸一张牌补资源，残局血线低时慎用。"
-      ],
-      "covers": [
-        "定位与运行逻辑",
-        "给牌目标·传舆",
-        "转化优先级·传舆",
-        "给牌目标·倚投"
-      ]
-    },
-    {
-      "title": "三国杀:胡烈 武将技能规则词条（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%83%A1%E7%83%88",
-      "rules": [
-        "传舆每轮开始时交一张牌；舆因使用进入弃牌堆后，可再交给本轮未获得过舆的一名角色，轮转对象不要重复。",
-        "每轮结束时弃置所有舆，再令本轮所有获得过舆的角色依次视为对你指定角色出一张无距离限制的杀；出牌目标在轮末统一指定。"
-      ],
-      "covers": [
-        "给牌目标·传舆",
-        "转化优先级·传舆"
-      ]
-    }
-  ],
-  "guideRules": [
-    "定位：包养型辅助，每轮传一张名为“舆”的牌给队友；舆流通到谁手里，轮末就由谁一起对你指定的一名角色出一张不限距离的杀。",
-    "传舆目标优先给己方菜刀或核心队友；舆必须“因使用进入弃牌堆”才能继续传递，被弃置、拼点等方式进弃牌堆不算流通。",
-    "传舆素材优先给杀这种容易用出去的牌，或高质量锦囊，让舆在本轮内流通起来；闪、桃等防御牌留在自己手里。",
-    "轮末结算：所有拿过舆的角色依次视为出杀，指定同一个敌方目标；提前观察哪些队友能出杀，避免舆传到打不出牌的人手里断掉链条。",
-    "倚投：其他角色出牌阶段开始时，若其手牌数为全场最多，可将所有手牌交给该角色，直到本回合结束；该角色造成伤害后你摸一张牌。",
-    "倚投目标只选手牌全场最多的己方核心或菜刀，不交给敌人；全交手牌后自身回合外无防御，靠对方伤害后摸一张牌补资源，残局血线低时慎用。",
-    "传舆每轮开始时交一张牌；舆因使用进入弃牌堆后，可再交给本轮未获得过舆的一名角色，轮转对象不要重复。",
-    "每轮结束时弃置所有舆，再令本轮所有获得过舆的角色依次视为对你指定角色出一张无距离限制的杀；出牌目标在轮末统一指定。"
-  ],
-  "guideSources": [
-    {
-      "title": "【武将谋胡烈】会包养的丐版许靖：传舆流通与倚投全交（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2072282"
-    },
-    {
-      "title": "三国杀:胡烈 武将技能规则词条（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%83%A1%E7%83%88"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -571,39 +539,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【武将谋胡烈】会包养的丐版许靖：传舆流通与倚投全交（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/forum.php?mod=viewthread&tid=2072282",
-        "rules": [
-          "定位：包养型辅助，每轮传一张名为“舆”的牌给队友；舆流通到谁手里，轮末就由谁一起对你指定的一名角色出一张不限距离的杀。",
-          "传舆目标优先给己方菜刀或核心队友；舆必须“因使用进入弃牌堆”才能继续传递，被弃置、拼点等方式进弃牌堆不算流通。",
-          "传舆素材优先给杀这种容易用出去的牌，或高质量锦囊，让舆在本轮内流通起来；闪、桃等防御牌留在自己手里。",
-          "轮末结算：所有拿过舆的角色依次视为出杀，指定同一个敌方目标；提前观察哪些队友能出杀，避免舆传到打不出牌的人手里断掉链条。",
-          "倚投：其他角色出牌阶段开始时，若其手牌数为全场最多，可将所有手牌交给该角色，直到本回合结束；该角色造成伤害后你摸一张牌。",
-          "倚投目标只选手牌全场最多的己方核心或菜刀，不交给敌人；全交手牌后自身回合外无防御，靠对方伤害后摸一张牌补资源，残局血线低时慎用。"
-        ],
-        "covers": [
-          "定位与运行逻辑",
-          "给牌目标·传舆",
-          "转化优先级·传舆",
-          "给牌目标·倚投"
-        ]
-      },
-      {
-        "title": "三国杀:胡烈 武将技能规则词条（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%83%A1%E7%83%88",
-        "rules": [
-          "传舆每轮开始时交一张牌；舆因使用进入弃牌堆后，可再交给本轮未获得过舆的一名角色，轮转对象不要重复。",
-          "每轮结束时弃置所有舆，再令本轮所有获得过舆的角色依次视为对你指定角色出一张无距离限制的杀；出牌目标在轮末统一指定。"
-        ],
-        "covers": [
-          "给牌目标·传舆",
-          "转化优先级·传舆"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

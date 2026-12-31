@@ -3,7 +3,8 @@ schema: 3
 id: shamoke
 name: 沙摩柯
 status: auto-draft
-sourceHash: 9bed6aab8dfe3f33aceeaf849adfa2f39b9f9ec059dc97228f3b6885591ec48f
+sourceHash: 818c481f445ff8ba898d9e1ef6564730292890f2a60d3a356258a9a5bd243e62
+guideCovers: ["补牌分配·蒺藜"]
 ---
 
 # 沙摩柯（shamoke）
@@ -14,27 +15,15 @@ sourceHash: 9bed6aab8dfe3f33aceeaf849adfa2f39b9f9ec059dc97228f3b6885591ec48f
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：2
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`9bed6aab8dfe`
+- 本文件源哈希：`818c481f445f`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 沙摩柯（shamoke） | 4 / male / qun | `brawl` | 牌差 / 多摸牌 | 蒺藜 | auto-draft |
-
-### 沙摩柯（shamoke）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：蒺藜（`shamoke_jili`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/shamoke.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: 9bed6aab8dfe3f33aceeaf849adfa2f39b9f9ec059dc97228f3b6885591ec48f
 
 - 沙摩柯（shamoke） · `shamoke_jili`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你于一回合内使用或打出第X张牌时，你可以摸X张牌（X为你的攻击范围）。
-  - 引用：实现 5 处（`src/engine/game-actions/expansion-cards.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-1b.ts`×4）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/expansion-cards.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1 等 4 个文件）；AI 2 处（`src/engine/local-ai-play.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-1b.ts`×4）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -57,23 +46,14 @@ sourceHash: 9bed6aab8dfe3f33aceeaf849adfa2f39b9f9ec059dc97228f3b6885591ec48f
 ### 蒺藜
 
 - 一回合内使用或打出第X张牌时，可摸X张牌（X为当前攻击范围）；自己回合和他人回合出闪、打无懈、判八卦都计入牌序。（来源：[1]）
+- 不要把武器牌当第一张牌用：使用该武器时攻击范围仍是上一把武器，顶刀牌本身不触发蒺藜；先用一张冗余牌，再上距离更高的刀，分别摸对应张数。（来源：[1]）
 - 蒺藜在牌刚离开手牌、尚未结算后续效果的时机触发，先摸牌后结算；算不清摸几张时，只看当前攻击范围，不算即将装上的刀。（来源：[2]）
 
-### 补牌分配
+### 其他要点
 
-- 摸到的牌优先留闪桃防御，再为下一轮大距离武器续爆；四血基数高，回合外存牌抗压能力强。（来源：[1]）
-
-### 牌序规划
-
-- 攻击范围只算武器栏距离，不含坐骑；未装武器默认距离1，先把武器装上再用牌排序，才能按更高距离摸牌。（来源：[1]）
-
-### 不要把武器牌当第一张牌用
-
-- 使用该武器时攻击范围仍是上一把武器，顶刀牌本身不触发蒺藜；先用一张冗余牌，再上距离更高的刀，分别摸对应张数。（来源：[1]）
-
-### 想多摸牌
-
-- 第一张不用武器牌，再上3/4/5距离的刀，后续牌按高距离排序，收尾任意用牌即可摸到满额牌。（来源：[2]）
+- **补牌分配**：摸到的牌优先留闪桃防御，再为下一轮大距离武器续爆；四血基数高，回合外存牌抗压能力强。（来源：[1]）
+- 牌序规划：攻击范围只算武器栏距离，不含坐骑；未装武器默认距离1，先把武器装上再用牌排序，才能按更高距离摸牌。（来源：[1]）
+- 想多摸牌：第一张不用武器牌，再上3/4/5距离的刀，后续牌按高距离排序，收尾任意用牌即可摸到满额牌。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

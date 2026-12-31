@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "37a63c12808c0fcf417a67644b1f1ff397d80d786d54e1b9d07c99f57be5a84f",
+  "sourceHash": "347a8a9afa95d3db302ec686c3a0af0823b98f1b782c735efb158940f164502d",
   "group": {
     "id": "yangqiu",
     "name": "阳球",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7cbc361d787e4921fed7aa049625705155ee43c90963bb3bbf2db5b17fcb240f",
+      "sourceHash": "94639c49da2ec3892c37640f074eb513b616c89bef491dc4a9301bcb55435791",
       "general": {
         "id": "yangqiu",
         "name": "阳球",
@@ -160,7 +160,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「控制 / 减少手牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -290,45 +290,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀阳球技能是什么-三国杀阳球技能介绍（站点：游侠手游）",
-      "source": "https://m.ali213.net/news/gl2602/1746381.html",
-      "rules": [
-        "扫奸发动时机：出牌阶段限一次，观看一名其他角色的手牌并秘密选择其中一张牌；然后其重复弃置一张手牌，直至弃到你所选的牌，或已弃置五张牌。先观察手牌结构再定点，目标手牌越少越容易逼出所选牌。",
-        "扫奸代价取舍：技能持续压对方手牌密度，最多逼弃五张；选牌优先挑对方关键闪、桃、无懈，拆牌同时削弱其防御；对手手牌很厚时，一次扫奸未必能逼出目标牌，不要为定点拆牌拖光自己回合节奏。"
-      ],
-      "covers": [
-        "发动时机·扫奸",
-        "代价取舍·扫奸"
-      ]
-    },
-    {
-      "title": "三国杀阳球技能台词分享（站点：3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/612727.html",
-      "rules": [
-        "扫奸是单点拆牌压手牌技：至多五次弃置流程，优先针对敌方核心的手牌与关键防御牌；出牌阶段只发动一次，留到关键目标站位明确时再用。"
-      ],
-      "covers": [
-        "代价取舍·扫奸"
-      ]
-    }
-  ],
-  "guideRules": [
-    "扫奸发动时机：出牌阶段限一次，观看一名其他角色的手牌并秘密选择其中一张牌；然后其重复弃置一张手牌，直至弃到你所选的牌，或已弃置五张牌。先观察手牌结构再定点，目标手牌越少越容易逼出所选牌。",
-    "扫奸代价取舍：技能持续压对方手牌密度，最多逼弃五张；选牌优先挑对方关键闪、桃、无懈，拆牌同时削弱其防御；对手手牌很厚时，一次扫奸未必能逼出目标牌，不要为定点拆牌拖光自己回合节奏。",
-    "扫奸是单点拆牌压手牌技：至多五次弃置流程，优先针对敌方核心的手牌与关键防御牌；出牌阶段只发动一次，留到关键目标站位明确时再用。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀阳球技能是什么-三国杀阳球技能介绍（站点：游侠手游）",
-      "source": "https://m.ali213.net/news/gl2602/1746381.html"
-    },
-    {
-      "title": "三国杀阳球技能台词分享（站点：3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/612727.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "control-disrupt",
@@ -352,31 +313,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀阳球技能是什么-三国杀阳球技能介绍（站点：游侠手游）",
-        "source": "https://m.ali213.net/news/gl2602/1746381.html",
-        "rules": [
-          "扫奸发动时机：出牌阶段限一次，观看一名其他角色的手牌并秘密选择其中一张牌；然后其重复弃置一张手牌，直至弃到你所选的牌，或已弃置五张牌。先观察手牌结构再定点，目标手牌越少越容易逼出所选牌。",
-          "扫奸代价取舍：技能持续压对方手牌密度，最多逼弃五张；选牌优先挑对方关键闪、桃、无懈，拆牌同时削弱其防御；对手手牌很厚时，一次扫奸未必能逼出目标牌，不要为定点拆牌拖光自己回合节奏。"
-        ],
-        "covers": [
-          "发动时机·扫奸",
-          "代价取舍·扫奸"
-        ]
-      },
-      {
-        "title": "三国杀阳球技能台词分享（站点：3DM手游）",
-        "source": "https://shouyou.3dmgame.com/gl/612727.html",
-        "rules": [
-          "扫奸是单点拆牌压手牌技：至多五次弃置流程，优先针对敌方核心的手牌与关键防御牌；出牌阶段只发动一次，留到关键目标站位明确时再用。"
-        ],
-        "covers": [
-          "代价取舍·扫奸"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

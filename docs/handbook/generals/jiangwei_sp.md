@@ -3,7 +3,7 @@ schema: 3
 id: jiangwei_sp
 name: SP姜维
 status: auto-draft
-sourceHash: 5908062e7fb009bbe49735facd3894482f2787f52d90a9b9651cd4bc20706302
+sourceHash: 84f3dd22c05f084cc77e436c225c94f36b33e12426a0d8f9366240ff723490c6
 ---
 
 # SP姜维（jiangwei_sp）
@@ -16,22 +16,14 @@ sourceHash: 5908062e7fb009bbe49735facd3894482f2787f52d90a9b9651cd4bc20706302
 - 审校优先级：9（变体（SP））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`5908062e7fb0`
-- 同族其他技能组（技能组不同，不合并）：[姜维 / 界姜维（jiangwei）](../generals/jiangwei&jiangwei_jie.md)、[谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)
+- 本文件源哈希：`84f3dd22c05f`
+- 同族其他技能组（技能组不同，不合并）：[姜维 / 界姜维（jiangwei）](../generals/jiangwei&jiangwei_jie.md)、[谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)、[神姜维（jiangwei_shen）](../generals/jiangwei_shen.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP姜维（jiangwei_sp） | 4 / male / shu | `brawl` | 菜刀 / 多刀 | 幽复、暗计 | auto-draft |
-
-### SP姜维（jiangwei_sp）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：SP（基武将：姜维（jiangwei））
 - 技能：幽复（`jiangwei_sp_youfu`）、暗计（`jiangwei_sp_anji`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

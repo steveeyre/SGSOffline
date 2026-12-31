@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "47a162549b32c919e963d1ce30a8527cfa058eb3ab0d6a059559c316dc708e10",
+  "sourceHash": "2e646a6d8f0b5815d9b7832e1b97f660f031610af8a29f754da4f27002904d4d",
   "group": {
     "id": "caocao",
     "name": "曹操 / 界曹操",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2b4455d317ca4cf132b1e5a8665e82daeca5fbbe2b67a03eece3d2eca98e8c45",
+      "sourceHash": "df7fcf949cfd3c6cce643398604e48d0191403d96af5417656d017dae559acb4",
       "general": {
         "id": "caocao",
         "name": "曹操",
@@ -46,10 +46,10 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 10,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 10,
-            "aiRefs": 6,
+            "implRefs": 9,
+            "aiRefs": 7,
             "checkRefs": 26,
             "registered": false,
             "implFiles": [
@@ -58,12 +58,12 @@
                 "count": 4
               },
               {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/game-actions/damage-triggers.ts",
-                "count": 2
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -81,7 +81,7 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/ai-skill-option.ts",
@@ -196,7 +196,7 @@
       "generalRefs": {
         "implRefs": 22,
         "aiRefs": 2,
-        "checkRefs": 2116,
+        "checkRefs": 2924,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -227,51 +227,51 @@
         ],
         "checkFiles": [
           {
+            "file": "checks/engine/_belief-checks.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_belief-peach-probe.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_bug-report-check.ts",
             "count": 2
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 105
+            "count": 112
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
             "count": 28
           },
           {
-            "file": "checks/engine/_checks-ai.ts",
-            "count": 201
-          },
-          {
-            "file": "checks/engine/_checks-b22.ts",
-            "count": 7
-          },
-          {
-            "file": "checks/engine/_checks-b23.ts",
+            "file": "checks/engine/_checks-ai-strategy-a.ts",
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-bianyue.ts",
-            "count": 2
+            "file": "checks/engine/_checks-ai-strategy-aa.ts",
+            "count": 4
           },
           {
-            "file": "checks/engine/_checks-brawl-1221.ts",
-            "count": 7
+            "file": "checks/engine/_checks-ai-strategy-ab.ts",
+            "count": 8
           },
           {
-            "file": "checks/engine/_checks-brawl-active.ts",
+            "file": "checks/engine/_checks-ai-strategy-ac.ts",
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-brawl-card.ts",
-            "count": 3
-          },
-          {
-            "file": "checks/engine/_checks-brawl-damage.ts",
+            "file": "checks/engine/_checks-ai-strategy-ad.ts",
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-brawl-defs.ts",
+            "file": "checks/engine/_checks-ai-strategy-af.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-ag.ts",
             "count": 1
           }
         ]
@@ -330,7 +330,7 @@
       "reviewQuestions": [
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
         "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -345,7 +345,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "edd7952faf6e9ec8e08a4a37950e9bc8b68a76cae989abaa558c1b1abf5c09e4",
+      "sourceHash": "079fab9cc20aaa926ca3d4acd3fc597b356851f4dde61759b7b464c0aa47c527",
       "general": {
         "id": "caocao_jie",
         "name": "界曹操",
@@ -378,9 +378,9 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 14,
-            "baseOnlyImplRefs": 10,
-            "implRefs": 24,
-            "aiRefs": 11,
+            "baseOnlyImplRefs": 9,
+            "implRefs": 23,
+            "aiRefs": 13,
             "checkRefs": 32,
             "registered": false,
             "implFiles": [
@@ -398,7 +398,7 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 3
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -420,7 +420,7 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 2
+                "count": 4
               },
               {
                 "file": "src/engine/ai-synergy.ts",
@@ -497,7 +497,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 13,
             "aiRefs": 3,
-            "checkRefs": 15,
+            "checkRefs": 17,
             "registered": false,
             "implFiles": [
               {
@@ -538,7 +538,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-1.ts",
-                "count": 7
+                "count": 9
               },
               {
                 "file": "checks/engine/_checks-caomao-sp.ts",
@@ -569,9 +569,9 @@
           "baseSkillId": "caocao_shuzhi",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 2,
             "checkRefs": 8,
             "registered": false,
@@ -579,6 +579,10 @@
               {
                 "file": "src/engine/game-actions/setup.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/options.ts",
@@ -675,7 +679,7 @@
       "generalRefs": {
         "implRefs": 14,
         "aiRefs": 2,
-        "checkRefs": 22,
+        "checkRefs": 23,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -723,7 +727,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-1.ts",
-            "count": 7
+            "count": 8
           },
           {
             "file": "checks/engine/_checks-skills-1b.ts",
@@ -865,7 +869,7 @@
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
         "变体：确认与基武将「曹操」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
         "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -899,10 +903,10 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 10,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 10,
-            "aiRefs": 6,
+            "implRefs": 9,
+            "aiRefs": 7,
             "checkRefs": 26,
             "registered": false,
             "implFiles": [
@@ -911,12 +915,12 @@
                 "count": 4
               },
               {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/game-actions/damage-triggers.ts",
-                "count": 2
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -934,7 +938,7 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/ai-skill-option.ts",
@@ -1014,9 +1018,9 @@
           ],
           "refs": {
             "literalImplRefs": 14,
-            "baseOnlyImplRefs": 10,
-            "implRefs": 24,
-            "aiRefs": 11,
+            "baseOnlyImplRefs": 9,
+            "implRefs": 23,
+            "aiRefs": 13,
             "checkRefs": 32,
             "registered": false,
             "implFiles": [
@@ -1034,7 +1038,7 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 3
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -1056,7 +1060,7 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 2
+                "count": 4
               },
               {
                 "file": "src/engine/ai-synergy.ts",
@@ -1263,7 +1267,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 13,
             "aiRefs": 3,
-            "checkRefs": 15,
+            "checkRefs": 17,
             "registered": false,
             "implFiles": [
               {
@@ -1304,7 +1308,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-1.ts",
-                "count": 7
+                "count": 9
               },
               {
                 "file": "checks/engine/_checks-caomao-sp.ts",
@@ -1347,9 +1351,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 2,
             "checkRefs": 8,
             "registered": false,
@@ -1357,6 +1361,10 @@
               {
                 "file": "src/engine/game-actions/setup.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/options.ts",
@@ -1540,51 +1548,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "界曹操技能分析与玩法教学（三国杀十周年）",
-      "source": "https://sanguosha.youxi.com/211282862/211290422/211378718.html",
-      "rules": [
-        "奸雄卖血：受伤后优先拿关键伤害牌（AOE、决斗、连弩、酒杀）；界曹操还能摸一张且拿伤害牌，面对南蛮万箭时若血量健康可主动不出闪，收牌后在自己回合一次性打出。",
-        "标/界差异：标曹操只能拿造成伤害的牌，被普通杀集火容易收一堆用不掉的杀，需要连弩/距离/丈八蛇矛才好卖；界曹操可选择摸牌或额外获得本回合进入弃牌堆的一张牌，没有进攻牌时优先摸牌找关键牌，受到无实体伤害牌（技能伤害）也能摸牌。",
-        "清正：出牌阶段开始先看自己手牌花色，弃掉数量最少/最不关键的一色；观看一名有手牌角色的手牌后，弃其数量最多或含桃闪无懈的关键一色。只有自己弃牌数大于对方时才造成1点伤害；自己手牌紧张或要拆的牌含防御时不要硬发动。",
-        "述志：开局决定主循环——清正用于先手拆牌/直伤，奸雄用于卖血防御；被改为限定技的那一项只留给关键回合，不要开局随意交掉。",
-        "横槊：主公技，准备阶段可对一名魏势力角色使用无距离限制的杀；优先砍敌方魏将，或与需要受伤的魏将队友配合；无主公位的模式不生效。"
-      ],
-      "covers": [
-        "形态差异",
-        "卖血安全线·奸雄",
-        "代价取舍·清正",
-        "使用时机·述志"
-      ]
-    },
-    {
-      "title": "三国杀界曹操玩法教学（PP助手）",
-      "source": "https://wap.pp.cn/news/151978.html",
-      "rules": [
-        "主公位多利用奸雄刷牌，忠臣可用AOE/杀配合卖血；内奸位可靠卖血蓄牌，回合外不用过度囤防御。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "奸雄卖血：受伤后优先拿关键伤害牌（AOE、决斗、连弩、酒杀）；界曹操还能摸一张且拿伤害牌，面对南蛮万箭时若血量健康可主动不出闪，收牌后在自己回合一次性打出。",
-    "标/界差异：标曹操只能拿造成伤害的牌，被普通杀集火容易收一堆用不掉的杀，需要连弩/距离/丈八蛇矛才好卖；界曹操可选择摸牌或额外获得本回合进入弃牌堆的一张牌，没有进攻牌时优先摸牌找关键牌，受到无实体伤害牌（技能伤害）也能摸牌。",
-    "清正：出牌阶段开始先看自己手牌花色，弃掉数量最少/最不关键的一色；观看一名有手牌角色的手牌后，弃其数量最多或含桃闪无懈的关键一色。只有自己弃牌数大于对方时才造成1点伤害；自己手牌紧张或要拆的牌含防御时不要硬发动。",
-    "述志：开局决定主循环——清正用于先手拆牌/直伤，奸雄用于卖血防御；被改为限定技的那一项只留给关键回合，不要开局随意交掉。",
-    "横槊：主公技，准备阶段可对一名魏势力角色使用无距离限制的杀；优先砍敌方魏将，或与需要受伤的魏将队友配合；无主公位的模式不生效。",
-    "主公位多利用奸雄刷牌，忠臣可用AOE/杀配合卖血；内奸位可靠卖血蓄牌，回合外不用过度囤防御。"
-  ],
-  "guideSources": [
-    {
-      "title": "界曹操技能分析与玩法教学（三国杀十周年）",
-      "source": "https://sanguosha.youxi.com/211282862/211290422/211378718.html"
-    },
-    {
-      "title": "三国杀界曹操玩法教学（PP助手）",
-      "source": "https://wap.pp.cn/news/151978.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
@@ -1620,34 +1583,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "界曹操技能分析与玩法教学（三国杀十周年）",
-        "source": "https://sanguosha.youxi.com/211282862/211290422/211378718.html",
-        "rules": [
-          "奸雄卖血：受伤后优先拿关键伤害牌（AOE、决斗、连弩、酒杀）；界曹操还能摸一张且拿伤害牌，面对南蛮万箭时若血量健康可主动不出闪，收牌后在自己回合一次性打出。",
-          "标/界差异：标曹操只能拿造成伤害的牌，被普通杀集火容易收一堆用不掉的杀，需要连弩/距离/丈八蛇矛才好卖；界曹操可选择摸牌或额外获得本回合进入弃牌堆的一张牌，没有进攻牌时优先摸牌找关键牌，受到无实体伤害牌（技能伤害）也能摸牌。",
-          "清正：出牌阶段开始先看自己手牌花色，弃掉数量最少/最不关键的一色；观看一名有手牌角色的手牌后，弃其数量最多或含桃闪无懈的关键一色。只有自己弃牌数大于对方时才造成1点伤害；自己手牌紧张或要拆的牌含防御时不要硬发动。",
-          "述志：开局决定主循环——清正用于先手拆牌/直伤，奸雄用于卖血防御；被改为限定技的那一项只留给关键回合，不要开局随意交掉。",
-          "横槊：主公技，准备阶段可对一名魏势力角色使用无距离限制的杀；优先砍敌方魏将，或与需要受伤的魏将队友配合；无主公位的模式不生效。"
-        ],
-        "covers": [
-          "形态差异",
-          "卖血安全线·奸雄",
-          "代价取舍·清正",
-          "使用时机·述志"
-        ]
-      },
-      {
-        "title": "三国杀界曹操玩法教学（PP助手）",
-        "source": "https://wap.pp.cn/news/151978.html",
-        "rules": [
-          "主公位多利用奸雄刷牌，忠臣可用AOE/杀配合卖血；内奸位可靠卖血蓄牌，回合外不用过度囤防御。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

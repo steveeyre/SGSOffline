@@ -1,7 +1,7 @@
 /**
  * 乱斗池非族系·回复/急救主题（第九批）：司马朗 / 界吴国太 / 闪赵云
  *
- * 对照 docs/handbook/annotations/groups/{simalang,wuguotai_jie,zhaoyun_shan}.json：
+ * 对照 docs/handbook/generals/ 对应武将卡（攻略整理小节：simalang、wuguotai_jie、zhaoyun_shan）：
  * - 闪赵云【龙临】：只在“该角色自己的出牌阶段内”第一次使用【杀】时触发（回合外响应杀/借刀/南蛮等无效）；
  *   AI 弃牌费用可手牌或装备合计判断。
  * - 界吴国太【甘露】AI：装备差超过已损体力要弃两张手牌，手牌<3 或残血（hp≤1）时不硬换；

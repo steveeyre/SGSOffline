@@ -25,6 +25,10 @@ import { beginLonghunDiscardPick, resolveLonghunPairCards } from './longhun-util
 import { applyGuanhaiXiewanDodge } from './guanhai-response'
 import { applyFutongDuanjuDodge } from './futong-zhugedan-skills'
 import { askCaofangJingjuResponsePick } from './caofang-jingju-response'
+import { huangzhongXingShidiBlocksResponse } from './xing-dongyun-huangzhong-zhangrang-skills'
+import { tryYangzhiWanyiDodge } from './liuling-yuanhuan-fuqian-yangzhi-skills'
+import { consumeYingyingRecastCard, yingyingRecastCardUsable } from './wangbi-skills'
+import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
 
 /** 闪响应用到的 index.ts 私有函数 */
 export interface DodgeResponseDeps {
@@ -141,15 +145,16 @@ export function handleDodgeResponse(
             return { error: '【革制】：本回合只能使用指定类别的牌' }
         }
     }
-    const hasCardPayload = !!(data.cardId || action || (data.cardIds ?? []).length)
+    // 「放弃」也是一种 action（AI 的回退负载就是 { action: 'decline' }）：它没有交牌、也不是响应，
+    // 不算 hasCardPayload。否则「不能响应」类校验会把放弃一并拒掉（4914 两臂 势敌 6 次拒绝的第二条）
+    const isDecline = action === 'decline'
+    const hasCardPayload = !!(data.cardId || (action && !isDecline) || (data.cardIds ?? []).length)
     // 此【杀】不能被响应（伏骑/烈弓/诈降/天义）：只能放弃出【闪】
     if (ctx.unavoidable && hasCardPayload) {
         return { error: '此【杀】不能被【闪】响应' }
     }
     // 势敌②（星黄忠）：你的回合外，你不能响应对你使用的红色【杀】
-    if (hasCardPayload && !ctx.unavoidable && ctx.attackCard && isSlashCard(ctx.attackCard)
-        && (ctx.attackCard.suit === CardSuit.HEART || ctx.attackCard.suit === CardSuit.DIAMOND)
-        && hasSkill(targetGeneral, 'huangzhong_xing_shidi') && !targetGeneral.huangzhongXingOwnTurn) {
+    if (hasCardPayload && !ctx.unavoidable && huangzhongXingShidiBlocksResponse(targetGeneral, ctx.attackCard)) {
         return { error: '【势敌】：你的回合外不能响应对你使用的红色【杀】' }
     }
     // 謇谔①（陆凯）：被其牌生效的角色本回合不能再抵消牌（正在结算的这张牌除外）
@@ -164,7 +169,7 @@ export function handleDodgeResponse(
         && g.zhujun_shan_fendi_targetIndex === state.generals.indexOf(targetGeneral))
     if (fendiOwner) {
         // 「真放弃」= 什么牌也不交、也不选动作；只带 cardId 的响应仍然要过展示校验
-        const giveUp = !action && !data.cardId && (data.cardIds ?? []).length === 0
+        const giveUp = (!action || isDecline) && !data.cardId && (data.cardIds ?? []).length === 0
         const shown = fendiOwner.fendiCardIds ?? []
         if (!giveUp) {
             if (data.cardId) {
@@ -178,9 +183,42 @@ export function handleDodgeResponse(
         }
     }
 
+    // 婉嫕（杨芷）：目标角色于回合外可暗置杨芷的一张明置手牌视为使用【闪】
+    if (data.cardId && tryYangzhiWanyiDodge(state, targetGeneral, data.cardId)) {
+        ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.attackCard?.id ?? ctx.attackCardId ?? ''
+        if (ctx.dodgesReceived >= ctx.requiredDodges) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】成功防御【杀】`)
+            handleDodgeSucceeded(state, targetGeneral, ctx)
+        }
+        return
+    }
+
     // ── 惊惧（曹芳）：移走其他角色判定区的一张牌，随后视为使用【闪】
     if (action === 'caofang_jingju') {
         return askCaofangJingjuResponsePick(state, targetGeneral, 'dodge')
+    }
+
+    // ── 炴营（王必）：使用本次被重铸、留在弃牌堆的牌当【闪】响应
+    if (action === 'yingying_recast') {
+        const id = String(data.cardId ?? '')
+        if (!yingyingRecastCardUsable(state, targetGeneral, id)) {
+            return { error: '只能使用本次【炴营】被重铸的牌响应' }
+        }
+        const di = state.discard.findIndex(c => c.id === id)
+        if (di < 0) return { error: '该牌已不在弃牌堆' }
+        const card = state.discard[di]
+        if (!isCardUsableAsDodge(targetGeneral, card)) return { error: '此牌不能当【闪】使用' }
+        state.discard.splice(di, 1)
+        consumeYingyingRecastCard(targetGeneral, id)
+        ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
+        targetGeneral.wushuangRespondedKey = ctx.attackCard?.id ?? ctx.attackCardId ?? ''
+        addLog(state, `【${getGeneralName(targetGeneral)}】【炴营】使用被重铸的${cardFullName(card)}响应（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
+        if (ctx.dodgesReceived >= ctx.requiredDodges) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】成功防御【杀】`)
+            handleDodgeSucceeded(state, targetGeneral, ctx)
+        }
+        return
     }
 
     // ── 剩墨（族王明山）：需要使用基本牌时，从本回合弃牌堆取牌，视为使用【闪】
@@ -405,7 +443,7 @@ export function handleDodgeResponse(
             if (gezhiBlocksCard(state, targetGeneral, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
             if (yujinBlocks(targetGeneral, state, card)) return { error: '【诱进】：本回合不能打出点数小于拼点牌的手牌' }
             if (wanshaSpConvertsCard(state, targetGeneral, card)) return { error: '【完杀】：红色基本牌视为【杀】，不能当【闪】使用' }
-            if (deps.blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+            if (deps.blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
         }
         for (const card of pair.cards) {
             const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
@@ -432,7 +470,8 @@ export function handleDodgeResponse(
 
     // ── 八卦阵判定 ──
     if (action === 'eight_trigrams') {
-        if (!hasBaguaArmor(targetGeneral)) return { error: '未装备八卦阵' }
+        const dgBagua = effectiveArmorOf(state, targetGeneral)
+        if (dgBagua?.card.name !== EquipmentCardName.EIGHT_TRIGRAMS) return { error: '未装备八卦阵' }
         // 无前（神吕布）：该角色的防具牌失效
         if (armorDisabledByWuqian(state, targetGeneral)) return { error: '【无前】：防具牌失效，无法使用八卦阵' }
         // 青釭剑无视防具
@@ -448,6 +487,7 @@ export function handleDodgeResponse(
         ctx.eightTrigramsUsed = true
         // 记账「这次是用在第几张【闪】上」：判红后 dodgesReceived +1，多闪需求里还能再判一次
         ctx.eightTrigramsJudgedFor = ctx.dodgesReceived ?? 0
+        noteTongshangArmorEffect(state, targetGeneral, dgBagua.shared)
         performSkillJudge(state, targetGeneral, 'eight_trigrams', '八卦阵', {})
         return
     }
@@ -465,7 +505,7 @@ export function handleDodgeResponse(
         if (wanshaSpConvertsCard(state, targetGeneral, card)) {
             return { error: '【完杀】：红色基本牌视为【杀】，不能当【闪】使用' }
         }
-        if (deps.blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+        if (deps.blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
 
         targetGeneral.hand.splice(cardIdx, 1)
         state.discard.push(card)

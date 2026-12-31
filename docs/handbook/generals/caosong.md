@@ -3,7 +3,8 @@ schema: 3
 id: caosong
 name: 曹嵩
 status: auto-draft
-sourceHash: d03edf99666cd80da2816a54ef1a57d000694ab67d10a2453a11aa2c8c599bb7
+sourceHash: 0aaed787ac95fe4e770cfc8b1f0fb08c58686c087b5e37ba24bd3d40b799efad
+guideCovers: ["定位与运行逻辑","给牌目标·礼赂"]
 ---
 
 # 曹嵩（caosong）
@@ -14,27 +15,15 @@ sourceHash: d03edf99666cd80da2816a54ef1a57d000694ab67d10a2453a11aa2c8c599bb7
 - 定位：辅助 / 特殊辅助
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`d03edf99666c`
+- 本文件源哈希：`0aaed787ac95`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 曹嵩（caosong） | 4 / male / wei | `brawl` | 辅助 / 特殊辅助 | 礼赂、翊正 | auto-draft |
-
-### 曹嵩（caosong）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：礼赂（`caosong_lilu`）、翊正（`caosong_yizheng`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caosong.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,51 +31,42 @@ sourceHash: d03edf99666cd80da2816a54ef1a57d000694ab67d10a2453a11aa2c8c599bb7
 
 - 曹嵩（caosong） · `caosong_lilu`（被动技（passive）；摸牌阶段（on_draw_cards））
   - 权威描述：摸牌阶段，你可以改为将手牌摸至体力上限（至多摸至五张），然后交给一名其他角色至少一张手牌。若你给出的牌数大于你上一次以此法给出的牌数，你加1点体力上限并回复1点体力。
-  - 引用：实现 4 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×2、`src/engine/turn-phase-flow.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×2、`src/engine/turn-phase-flow.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-brawl-offense-23.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 翊正（caosong_yizheng）
 
 - 曹嵩（caosong） · `caosong_yizheng`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：结束阶段，你可以选择一名其他角色。直到你的下回合开始，当该角色造成伤害或回复体力时，若其体力上限小于你，你减1点体力上限，然后此伤害值或回复值+1。
-  - 引用：实现 3 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×3）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-brawl-offense-23.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [三国杀曹嵩武将技能介绍：礼赂、翊正（站点：三国杀官网）](https://www.sanguosha.com/hero/438)
 - [2] [《三国杀OL》群张郃首爆曹嵩返场：玩法与配合分析（站点：87G手游网）](https://www.87g.com/zixun/157409.html)
 
-### 定位
-
-- 魏4血辅助多面手，礼赂兼顾补牌与给牌，翊正把自己的体力上限转化为队友伤害/回复加成；个人残局接近白板，需要尽早与队友配合。（来源：[1]）
-
-### 核心循环
-
-- 摸牌阶段发动礼赂把手牌摸至体力上限（至多5张），再交给一名其他角色至少一张；结束阶段用翊正绑定一名队友，直到下回合开始为其加成伤害或回复。（来源：[1]）
-
 ### 礼赂
 
+- **定位**：魏4血辅助多面手，礼赂兼顾补牌与给牌，翊正把自己的体力上限转化为队友伤害/回复加成；个人残局接近白板，需要尽早与队友配合。（来源：[1]）
+- **核心循环**：摸牌阶段发动礼赂把手牌摸至体力上限（至多5张），再交给一名其他角色至少一张；结束阶段用翊正绑定一名队友，直到下回合开始为其加成伤害或回复。（来源：[1]）
 - 礼赂给牌目标优先选急需补牌的核心输出队友；自己至少留够回合外防御的闪、桃，不要把自己打空后被集火。（来源：[1]）
 - 礼赂兼具节命与仁德的效果，能提高自身生存、降低手牌嘲讽；可以有意识地囤积关键牌，必要时再给出，或留作自己爆发。（来源：[2]）
 - 礼赂在摸牌阶段发动，被兵粮寸断或翻面跳过摸牌阶段时无法发动；残局手牌紧张时优先保证自身存活。（来源：[2]）
-
-### 其他要点
-
-- 若本次给出的牌数大于上一次以此法给出的牌数，加1点体力上限并回复1点体力；逐次递增给牌可换取上限成长，但别为凑数硬塞废牌。（来源：[1]）
 
 ### 翊正
 
 - 翊正绑定的队友体力上限小于你时，其造成伤害或回复体力，你减1点体力上限然后该数值+1；优先套给己方输出最强的队友，注意自己上限被消耗的节奏。（来源：[1]）
 - 翊正通常套给己方输出最强的队友，把富余的体力上限换成实打实的伤害加成；队友身份不明时不要过早暴露配合。（来源：[2]）
 
-### 给牌前先分清队友需求
+### 其他要点
 
-- 缺防御就给闪、防具，缺输出就给杀、锦囊；不要把自己仅有的防御牌一次性交出去。（来源：[2]）
+- 若本次给出的牌数大于上一次以此法给出的牌数，加1点体力上限并回复1点体力；逐次递增给牌可换取上限成长，但别为凑数硬塞废牌。（来源：[1]）
+- 给牌前先分清队友需求：缺防御就给闪、防具，缺输出就给杀、锦囊；不要把自己仅有的防御牌一次性交出去。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a991f3320724e301426eff3680c9c9bcf7290b89e92bc5a05b55967e18596f8b",
+  "sourceHash": "411a290ed917882d6a6d90b1ce40c0235060756d27438dee3d0a446dc75af296",
   "id": "slash-hit",
   "title": "杀与命中",
   "summary": "杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。",
@@ -101,6 +101,11 @@
       "id": "caozhang",
       "name": "曹彰",
       "file": "caozhang"
+    },
+    {
+      "id": "caozhen_sp",
+      "name": "SP曹真",
+      "file": "caozhen_sp"
     },
     {
       "id": "caozhi_jie",
@@ -218,14 +223,19 @@
       "file": "fazheng_jie"
     },
     {
-      "id": "fuhuanghou_jie",
-      "name": "界伏皇后",
-      "file": "fuhuanghou_jie"
-    },
-    {
       "id": "fuhuanghou_sp",
       "name": "SP伏皇后",
       "file": "fuhuanghou_sp"
+    },
+    {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
+    },
+    {
+      "id": "furong",
+      "name": "傅肜",
+      "file": "furong"
     },
     {
       "id": "fuwan",
@@ -313,6 +323,11 @@
       "file": "handang_jie"
     },
     {
+      "id": "hanfu",
+      "name": "韩馥",
+      "file": "hanfu"
+    },
+    {
       "id": "hanhaoshihuan",
       "name": "界韩浩史涣",
       "file": "hanhaoshihuan"
@@ -343,9 +358,19 @@
       "file": "huanggai_jie"
     },
     {
+      "id": "huanggai_mou",
+      "name": "谋黄盖",
+      "file": "huanggai_mou"
+    },
+    {
       "id": "huangzhong_jie",
       "name": "界黄忠",
       "file": "huangzhong_jie"
+    },
+    {
+      "id": "huangzhong_xing",
+      "name": "星黄忠",
+      "file": "huangzhong_xing"
     },
     {
       "id": "huangzu",
@@ -386,6 +411,11 @@
       "id": "jiangwei_mou",
       "name": "谋姜维",
       "file": "jiangwei_mou"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jiangwei_sp",
@@ -483,6 +513,11 @@
       "file": "liulanzhi"
     },
     {
+      "id": "liuling",
+      "name": "刘伶",
+      "file": "liuling"
+    },
+    {
       "id": "liushan_jie",
       "name": "界刘禅",
       "file": "liushan_jie"
@@ -556,6 +591,11 @@
       "id": "luzhi",
       "name": "鲁芝",
       "file": "luzhi"
+    },
+    {
+      "id": "luzhi_lu",
+      "name": "卢植",
+      "file": "luzhi_lu"
     },
     {
       "id": "lvboshe",
@@ -803,6 +843,16 @@
       "file": "wangyi&wangyi_jie"
     },
     {
+      "id": "wangyue",
+      "name": "王越",
+      "file": "wangyue"
+    },
+    {
+      "id": "wanniangongzhu",
+      "name": "万年公主",
+      "file": "wanniangongzhu"
+    },
+    {
       "id": "weiyan",
       "name": "魏延",
       "file": "weiyan"
@@ -866,6 +916,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
     },
     {
       "id": "xiahoushi",
@@ -1216,6 +1271,11 @@
       "id": "zumao",
       "name": "祖茂",
       "file": "zumao"
+    },
+    {
+      "id": "zuti",
+      "name": "祖逖",
+      "file": "zuti"
     }
   ],
   "relatedGroupIds": [
@@ -1236,6 +1296,7 @@
     "caoyi",
     "caoying",
     "caozhang",
+    "caozhen_sp",
     "caozhi_jie",
     "changxi",
     "chendeng_sp",
@@ -1259,8 +1320,9 @@
     "dongzhuo_xing",
     "duyu_sp",
     "fazheng_jie",
-    "fuhuanghou_jie",
     "fuhuanghou_sp",
+    "fuqian",
+    "furong",
     "fuwan",
     "ganning_shen",
     "ganning_sp",
@@ -1278,13 +1340,16 @@
     "guanyu_mou",
     "guanyu_sp",
     "handang_jie",
+    "hanfu",
     "hanhaoshihuan",
     "hejin",
     "heqi_shi",
     "hetaihou",
     "huaman",
     "huanggai_jie",
+    "huanggai_mou",
     "huangzhong_jie",
+    "huangzhong_xing",
     "huangzu",
     "huatuo_sp",
     "hulie",
@@ -1293,6 +1358,7 @@
     "huzun",
     "jiangwei",
     "jiangwei_mou",
+    "jiangwei_shen",
     "jiangwei_sp",
     "jiaxu",
     "jiping",
@@ -1312,6 +1378,7 @@
     "liufeng_jie",
     "liufeng_sp",
     "liulanzhi",
+    "liuling",
     "liushan_jie",
     "liuxie",
     "liuyan",
@@ -1327,6 +1394,7 @@
     "luxun_mou",
     "luxun_shan",
     "luzhi",
+    "luzhi_lu",
     "lvboshe",
     "lvbu",
     "lvbu_mou",
@@ -1376,6 +1444,8 @@
     "wangling_zu",
     "wanglun_zu",
     "wangyi",
+    "wangyue",
+    "wanniangongzhu",
     "weiyan",
     "weiyan_shi",
     "wenchou_xing",
@@ -1389,6 +1459,7 @@
     "wujing",
     "wutugu",
     "wuyi",
+    "xiahouba",
     "xiahoushi",
     "xiahouyuan",
     "xiahouyuan_sp",
@@ -1458,7 +1529,8 @@
     "zhurong_jie",
     "zhurong_mou",
     "zhuzhi_jie",
-    "zumao"
+    "zumao",
+    "zuti"
   ],
   "review": {
     "status": "auto-draft",

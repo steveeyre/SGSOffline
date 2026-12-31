@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8fd3c6d27f4981ef82f3aabbd02be6b74ee0e58f1c4e13d10877cb4b594e5f62",
+  "sourceHash": "4eb2c0678b6090260dbb5dabd6522e440557602dd1ecb67fb0357b137f89f05b",
   "group": {
     "id": "bianyue",
     "name": "卞玥",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1ce1c564b3bddc8b7b617fde0cc22f0291568135f1d51bb8dc5b80a6dc2a39e9",
+      "sourceHash": "bf94f9f26203c28d19b57f8ae61346c06b8d1eb5d9b4ca6fd71365f60044756e",
       "general": {
         "id": "bianyue",
         "name": "卞玥",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 4,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": true,
             "implFiles": [
               {
@@ -71,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-bianyue.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-29.ts",
+                "count": 2
               }
             ]
           }
@@ -89,7 +93,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -115,6 +119,10 @@
               {
                 "file": "checks/engine/_checks-bianyue.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-29.ts",
+                "count": 1
               }
             ]
           }
@@ -123,7 +131,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 2,
-        "checkRefs": 7,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -164,6 +172,10 @@
           {
             "file": "checks/engine/_checks-bianyue.ts",
             "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-29.ts",
+            "count": 3
           }
         ]
       },
@@ -209,7 +221,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -247,7 +259,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 4,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": true,
             "implFiles": [
               {
@@ -269,6 +281,10 @@
               {
                 "file": "checks/engine/_checks-bianyue.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-29.ts",
+                "count": 2
               }
             ]
           }
@@ -299,7 +315,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -325,6 +341,10 @@
               {
                 "file": "checks/engine/_checks-bianyue.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-29.ts",
+                "count": 1
               }
             ]
           }
@@ -383,54 +403,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀官方武将展示：卞玥（站点：三国杀一将成名官网）",
-      "source": "https://x.sanguosha.com/hero/1501.html",
-      "rules": [
-        "庇族出牌阶段可多次发动：令所有手牌数与你相同的角色各摸1张牌；若本回合某次发动的目标与此前某次完全相同，本回合此技能失效且你回复1点体力。",
-        "发动前先控自己的手牌数，让手牌数与你相同的队友尽量多、敌方尽量少；手牌数接近时先打或弃几张牌调整数量，避免发动后跟着敌方一起摸牌资敌。",
-        "连续两次选中同一批目标可换1点回血，但本回合不能再靠庇族摸牌；残局保血时再用这条回血线，顺风补牌阶段不要主动触发失效。",
-        "补牌优先给手牌缺口大、需要续爆的队友，自己回合外至少留1张防御牌，不要为了群体过牌把手牌打空。",
-        "无胁（回合结束时）：选择一名其他角色与其交换手牌，随后把自己手牌中所有伤害牌置于牌堆底；一般选敌方菜刀/强命武将，卸掉其下回合输出，交换后留意自己剩下的防御牌。"
-      ],
-      "covers": [
-        "发动时机·庇族",
-        "补牌分配·庇族"
-      ]
-    },
-    {
-      "title": "【武将卞玥】曹髦之妻，团队辅助，为曹髦助力（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mobile=no&mod=viewthread&tid=1643185",
-      "rules": [
-        "庇族人数越多收益越高，理想局面下可通过调整手牌数抹平与队友的手牌差；手牌数尴尬时被迫与对手一起摸牌是主要负面，发动前务必核对同手牌数的敌我名单。",
-        "无胁一般选敌方发动，把双方伤害牌控底，克制马超、黄忠等菜刀武将的下回合输出；对队友使用则需评估交换手牌的得失。"
-      ],
-      "covers": [
-        "发动时机·庇族",
-        "补牌分配·庇族"
-      ]
-    }
-  ],
-  "guideRules": [
-    "庇族出牌阶段可多次发动：令所有手牌数与你相同的角色各摸1张牌；若本回合某次发动的目标与此前某次完全相同，本回合此技能失效且你回复1点体力。",
-    "发动前先控自己的手牌数，让手牌数与你相同的队友尽量多、敌方尽量少；手牌数接近时先打或弃几张牌调整数量，避免发动后跟着敌方一起摸牌资敌。",
-    "连续两次选中同一批目标可换1点回血，但本回合不能再靠庇族摸牌；残局保血时再用这条回血线，顺风补牌阶段不要主动触发失效。",
-    "补牌优先给手牌缺口大、需要续爆的队友，自己回合外至少留1张防御牌，不要为了群体过牌把手牌打空。",
-    "无胁（回合结束时）：选择一名其他角色与其交换手牌，随后把自己手牌中所有伤害牌置于牌堆底；一般选敌方菜刀/强命武将，卸掉其下回合输出，交换后留意自己剩下的防御牌。",
-    "庇族人数越多收益越高，理想局面下可通过调整手牌数抹平与队友的手牌差；手牌数尴尬时被迫与对手一起摸牌是主要负面，发动前务必核对同手牌数的敌我名单。",
-    "无胁一般选敌方发动，把双方伤害牌控底，克制马超、黄忠等菜刀武将的下回合输出；对队友使用则需评估交换手牌的得失。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀官方武将展示：卞玥（站点：三国杀一将成名官网）",
-      "source": "https://x.sanguosha.com/hero/1501.html"
-    },
-    {
-      "title": "【武将卞玥】曹髦之妻，团队辅助，为曹髦助力（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/young/forum.php?mobile=no&mod=viewthread&tid=1643185"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -458,36 +430,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀官方武将展示：卞玥（站点：三国杀一将成名官网）",
-        "source": "https://x.sanguosha.com/hero/1501.html",
-        "rules": [
-          "庇族出牌阶段可多次发动：令所有手牌数与你相同的角色各摸1张牌；若本回合某次发动的目标与此前某次完全相同，本回合此技能失效且你回复1点体力。",
-          "发动前先控自己的手牌数，让手牌数与你相同的队友尽量多、敌方尽量少；手牌数接近时先打或弃几张牌调整数量，避免发动后跟着敌方一起摸牌资敌。",
-          "连续两次选中同一批目标可换1点回血，但本回合不能再靠庇族摸牌；残局保血时再用这条回血线，顺风补牌阶段不要主动触发失效。",
-          "补牌优先给手牌缺口大、需要续爆的队友，自己回合外至少留1张防御牌，不要为了群体过牌把手牌打空。",
-          "无胁（回合结束时）：选择一名其他角色与其交换手牌，随后把自己手牌中所有伤害牌置于牌堆底；一般选敌方菜刀/强命武将，卸掉其下回合输出，交换后留意自己剩下的防御牌。"
-        ],
-        "covers": [
-          "发动时机·庇族",
-          "补牌分配·庇族"
-        ]
-      },
-      {
-        "title": "【武将卞玥】曹髦之妻，团队辅助，为曹髦助力（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/young/forum.php?mobile=no&mod=viewthread&tid=1643185",
-        "rules": [
-          "庇族人数越多收益越高，理想局面下可通过调整手牌数抹平与队友的手牌差；手牌数尴尬时被迫与对手一起摸牌是主要负面，发动前务必核对同手牌数的敌我名单。",
-          "无胁一般选敌方发动，把双方伤害牌控底，克制马超、黄忠等菜刀武将的下回合输出；对队友使用则需评估交换手牌的得失。"
-        ],
-        "covers": [
-          "发动时机·庇族",
-          "补牌分配·庇族"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

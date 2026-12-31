@@ -515,6 +515,7 @@ export function maybeYangwanMouMingxuanStart(state: GameState, general: GeneralI
                 description: '选择一项：1.对谋杨婉使用一张【杀】，然后记录该角色；2.交给谋杨婉一张牌，并令其摸一张牌',
                 mode: 'mingxuan_choose',
                 count: selfIdx,
+                mandatory: true,
                 options,
             },
         })

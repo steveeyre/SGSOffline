@@ -680,7 +680,7 @@ check(
 
 // ── 数值型选项统一用“- 数值 +”步进器，不再把 1..N 摊成一排按钮 ─────────
 {
-    const stepperSrc = read('pages', 'game', 'dock', 'respond', 'amount-stepper.tsx')
+    const stepperSrc = read('pages', 'game', 'dock', 'amount-stepper.tsx')
     const qianlongSrc = read('pages', 'game', 'dock', 'respond', 'respond-skill-qianlong-jue.tsx')
     const qimouSrc = read('pages', 'game', 'dock', 'respond', 'respond-skill-qimou-hp.tsx')
     const activateSrc = read('pages', 'game', 'dock', 'respond', 'respond-skill-activate-confirm.tsx')
@@ -728,7 +728,7 @@ check(
 {
     const pickOther = read('pages', 'game', 'dock', 'respond', 'respond-skill-pick-card-other.tsx')
     const confirmSrc = read('pages', 'game', 'dock', 'respond', 'respond-skill-activate-confirm.tsx')
-    const watchPanel = read('pages', 'game', 'dock', 'respond', 'watch-hand-panel.tsx')
+    const watchPanel = read('pages', 'game', 'dock', 'watch-hand-panel.tsx')
     const cardPick = read('pages', 'game', 'panels', 'card-pick-panel.tsx')
     const qiangshi = read('pages', 'game', 'dock', 'respond', 'respond-skill-pick-card-zhangsong-qiangshi.tsx')
     const tieqiGain = read('pages', 'game', 'dock', 'respond', 'respond-skill-pick-card-machao-mou-tieqi-gain.tsx')

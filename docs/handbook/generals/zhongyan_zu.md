@@ -3,7 +3,8 @@ schema: 3
 id: zhongyan_zu
 name: 族钟琰
 status: auto-draft
-sourceHash: 54f9e4f7669733dd1a3488f3a967978b1ac53f6149ef9b5c793f3004aef3cf87
+sourceHash: fe7f200aa28f04eff5071c73f940cb573712f3bc3f9488dd00526cd19a9fd3a2
+guideCovers: ["发动时机·观骨","补牌分配·观骨","使用时机·啸咏","转化优先级·啸咏","使用时机·保族"]
 ---
 
 # 族钟琰（zhongyan_zu）
@@ -14,28 +15,16 @@ sourceHash: 54f9e4f7669733dd1a3488f3a967978b1ac53f6149ef9b5c793f3004aef3cf87
 - 定位：控制 / 影响手牌
 - 合并形态数：1
 - 审校优先级：15（变体（族））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：8 条操作逻辑
-- 本文件源哈希：`54f9e4f76697`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`fe7f200aa28f`
 - 同族其他技能组（技能组不同，不合并）：[钟琰（zhongyan）](../generals/zhongyan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族钟琰（zhongyan_zu） | 3 / female / wei | `brawl` | 控制 / 影响手牌 | 观骨、啸咏、保族 | auto-draft |
-
-### 族钟琰（zhongyan_zu）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
 - 变体关系：族（基武将：钟琰（zhongyan））
 - 技能：观骨（`zhongyan_zu_guangu`）、啸咏（`zhongyan_zu_xiaoyong`）、保族（`zhongyan_zu_baozu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhongyan_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: 54f9e4f7669733dd1a3488f3a967978b1ac53f6149ef9b5c793f3004aef3cf87
 
 - 族钟琰（zhongyan_zu） · `zhongyan_zu_guangu`（被动技（passive）；出牌阶段（主动）（active））
   - 权威描述：转换技，出牌阶段限一次，阳：你可以观看牌堆顶的至多四张牌；阴：你可以观看一名角色的至多四张手牌。然后你可以使用其中一张牌。
-  - 引用：实现 3 处（`src/engine/game-actions/zhongyan-zu-skills.ts`×2、`src/engine/conversion-skill.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhongyan-zu.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/zhongyan-zu-skills.ts`×2、`src/engine/conversion-skill.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zhong-zu.ts`×1、`checks/engine/_checks-zhongyan-zu.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 啸咏（zhongyan_zu_xiaoyong）
@@ -62,7 +51,7 @@ sourceHash: 54f9e4f7669733dd1a3488f3a967978b1ac53f6149ef9b5c793f3004aef3cf87
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -75,18 +64,15 @@ sourceHash: 54f9e4f7669733dd1a3488f3a967978b1ac53f6149ef9b5c793f3004aef3cf87
 - 优先通过1字、4字牌凑上次观骨观看的张数来刷新观骨；先看手里有几字数的牌，再决定观骨看几张；每个字数的“首次”本回合只触发一次，判定阶段无懈等用牌也会占用首次，注意断节奏。（来源：[1]）
 - 啸咏刷新条件是本回合内第一次用X字牌且X等于上次观骨看牌数；用完一个字数的首次后不能重复刷。（来源：[2]）
 
+### 啸咏
+
+- 锁定技，当你于回合内首次使用牌名字数为X的牌时（X为上次发动观骨时观看的牌数），观骨视为未发动过，从而本回合再次使用观骨。（来源：[1]）
+
 ### 其他要点
 
 - 阴态看别人手牌时，对方手牌不足不能超过其手牌数量；也可以观看自己的手牌，用自己的牌出杀不计普通出杀次数，可借此一回合多杀。（来源：[1]）
 - 阳态看牌堆顶用掉一张后，剩余牌按原顺序置顶，通常只取牌不改变牌堆顺序，也可用掉牌堆顶一张来控下家判定。（来源：[1]）
-
-### 牌名字数参考
-
-- 杀、桃、闪、酒为1字；决斗、火攻、闪电、借刀为2字；多数装备为3字；过河拆桥、无中生有、顺手牵羊等为4字。（来源：[2]）
-
-### 保族
-
-- 限定技，当一名同族角色进入濒死状态时，令其横置并回复1点体力。（来源：[2]）
+- 牌名字数参考：杀、桃、闪、酒为1字；决斗、火攻、闪电、借刀为2字；多数装备为3字；过河拆桥、无中生有、顺手牵羊等为4字。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

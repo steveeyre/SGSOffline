@@ -3,7 +3,8 @@ schema: 3
 id: weiyan_shi
 name: 势魏延
 status: auto-draft
-sourceHash: 75981cc97b4044744c725781972e56f21be120ea95093d2065b88bbe5c62147e
+sourceHash: 0abe9c175173ad1fc3cccea9ecd7dda7b592928c748f769c0abd49b4be01b33d
+guideCovers: ["卖血安全线·壮誓","代价取舍·壮誓","代价取舍·饮战"]
 ---
 
 # 势魏延（weiyan_shi）
@@ -14,28 +15,16 @@ sourceHash: 75981cc97b4044744c725781972e56f21be120ea95093d2065b88bbe5c62147e
 - 定位：菜刀 / 加伤
 - 合并形态数：1
 - 审校优先级：9（变体（势））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`75981cc97b40`
+- 本文件源哈希：`0abe9c175173`
 - 同族其他技能组（技能组不同，不合并）：[魏延（weiyan）](../generals/weiyan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 势魏延（weiyan_shi） | 4 / male / shu | `brawl` | 菜刀 / 加伤 | 壮誓、饮战、孤厉 | auto-draft |
-
-### 势魏延（weiyan_shi）
-
-- 定位：菜刀 / 加伤
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：势（基武将：魏延（weiyan））
 - 技能：壮誓（`weiyan_shi_zhuangshi`）、饮战（`weiyan_shi_yinzhan`）、孤厉（`weiyan_shi_guli`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/weiyan_shi.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,7 +39,7 @@ sourceHash: 75981cc97b4044744c725781972e56f21be120ea95093d2065b88bbe5c62147e
 
 - 势魏延（weiyan_shi） · `weiyan_shi_yinzhan`（锁定技（locked）；on_damage_dealt）
   - 权威描述：锁定技，当你使用【杀】对一名角色造成伤害时，若你的体力值小于等于其，则此伤害+1；牌数小于等于其，则你于此【杀】结算结束后弃置其一张牌。「乘势」：你回复1点体力并获得其以此法弃置的牌。
-  - 引用：实现 2 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/weiyan-shi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-weiyan-shi.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/weiyan-shi-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-weiyan-shi.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 孤厉（weiyan_shi_guli）
@@ -62,7 +51,7 @@ sourceHash: 75981cc97b4044744c725781972e56f21be120ea95093d2065b88bbe5c62147e
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -74,6 +63,7 @@ sourceHash: 75981cc97b4044744c725781972e56f21be120ea95093d2065b88bbe5c62147e
 - 出牌阶段开始时可执行任意项：①弃置任意张手牌，本阶段前等量张牌无距离限制且不可被响应；②失去任意点体力，本阶段前等量张牌不计入次数。（来源：[1]）
 - **卖血安全线**：失体力项直接掉血，4血将；残血时别连开多项掉血，先确认有桃或队友能救，避免直接进濒死触发孤厉/困奋。（来源：[1]）
 - **代价取舍**：弃牌项拿强中效果，掉血项拿多出杀次数；手牌充足先弃牌强中，需要补杀次数再掉血；前等量张牌用完后效果消失，别留冗余牌拖到后面。（来源：[1]）
+- 壮誓两项可叠加：既弃牌强中又掉血增次时，先算清本阶段前几张牌吃增益，避免增益浪费在后续冗余牌上。（来源：[2]）
 
 ### 饮战
 
@@ -84,10 +74,6 @@ sourceHash: 75981cc97b4044744c725781972e56f21be120ea95093d2065b88bbe5c62147e
 ### 孤厉
 
 - 杀死一名角色后获得狂骨；进入濒死状态后获得困奋，然后失去孤厉与壮誓；使命技失败转困奋后按困奋节奏打，不再依赖壮誓爆发。（来源：[1]）
-
-### 壮誓两项可叠加
-
-- 既弃牌强中又掉血增次时，先算清本阶段前几张牌吃增益，避免增益浪费在后续冗余牌上。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

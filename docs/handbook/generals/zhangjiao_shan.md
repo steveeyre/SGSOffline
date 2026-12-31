@@ -3,7 +3,8 @@ schema: 3
 id: zhangjiao_shan
 name: 闪张角
 status: auto-draft
-sourceHash: 4d140627918626d0a58d4167e724e973827bcb54ea3c8a81e4c371cd816f44c4
+sourceHash: 1d9f53fff8d9a1da9f8670168a209337053c455d3e7cb9e0a94fdb5dcefe3429
+guideCovers: ["给牌目标·相濡","卖血安全线·相濡","发动时机·惊雷"]
 ---
 
 # 闪张角（zhangjiao_shan）
@@ -13,30 +14,18 @@ sourceHash: 4d140627918626d0a58d4167e724e973827bcb54ea3c8a81e4c371cd816f44c4
 - 技能组：闪张角（zhangjiao_shan）
 - 定位：防御 / 团队保护
 - 合并形态数：1
-- 审校优先级：18（变体（闪）；无检查引用：相濡；无检查引用：悟道；无检查引用：惊雷）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：6 条操作逻辑
-- 本文件源哈希：`4d1406279186`
+- 审校优先级：15（变体（闪）；无检查引用：悟道；无检查引用：惊雷）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：4 条操作逻辑
+- 本文件源哈希：`1d9f53fff8d9`
 - 同族其他技能组（技能组不同，不合并）：[张角 / 界张角（zhangjiao）](../generals/zhangjiao&zhangjiao_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 闪张角（zhangjiao_shan） | 3 / male / qun | `brawl` | 防御 / 团队保护 | 相濡、悟道、惊雷 | auto-draft |
-
-### 闪张角（zhangjiao_shan）
-
-- 定位：防御 / 团队保护
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：闪（基武将：张角（zhangjiao））
 - 副标签：卖血
 - 技能：相濡（`zhangjiao_shan_xiangru`）、悟道（`zhangjiao_shan_wudao`）、惊雷（`zhangjiao_shan_jinglei`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhangjiao_shan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -44,7 +33,7 @@ sourceHash: 4d140627918626d0a58d4167e724e973827bcb54ea3c8a81e4c371cd816f44c4
 
 - 闪张角（zhangjiao_shan） · `zhangjiao_shan_xiangru`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当一名已受伤其他角色/你受到致命伤害时，你/已受伤其他角色可以交给伤害来源一张牌防止此伤害，然后本回合发动此技能改为弃置两张。
-  - 引用：实现 1 处（`src/engine/game-actions/zhangjiao-shan-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zhangjiao-shan-skills.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defense-12.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 悟道（zhangjiao_shan_wudao）
@@ -63,7 +52,7 @@ sourceHash: 4d140627918626d0a58d4167e724e973827bcb54ea3c8a81e4c371cd816f44c4
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -77,7 +66,6 @@ sourceHash: 4d140627918626d0a58d4167e724e973827bcb54ea3c8a81e4c371cd816f44c4
 
 ### 惊雷
 
-- 准备阶段，或当有角色死亡后，你可以选择一名角色，然后令任意名手牌数之和小于其的角色各对其造成1点雷电伤害。（来源：[1]）
 - **发动时机**：准备阶段或有角色死亡后触发；先统计目标手牌与可联动角色手牌数之和，选出手牌数能被多名角色合力压制的目标打雷电伤害。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）

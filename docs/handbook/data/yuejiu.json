@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a00ea097c6b6b469942f2c3d41eecdd8f4b9a15663ff6f9ecdf167142847f79c",
+  "sourceHash": "42e19d8523e1ae03392b9c454398b3daf0aa725af1a92526aa6cee5d7548dc42",
   "group": {
     "id": "yuejiu",
     "name": "乐就",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "45ed6063b52b2fa188fd0c4ae265aea3582b12bf5f27acfec33abaf1efa6e5e7",
+      "sourceHash": "3262a882d9c60c5c727b33b2aea8fa61e2afc609e50ccab946edf39355e45a15",
       "general": {
         "id": "yuejiu",
         "name": "乐就",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -83,6 +83,10 @@
               {
                 "file": "checks/engine/_checks-brawl-card.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-24.ts",
+                "count": 1
               }
             ]
           }
@@ -91,7 +95,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -115,6 +119,10 @@
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
             "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-24.ts",
+            "count": 2
           }
         ]
       },
@@ -180,7 +188,7 @@
       ],
       "reviewQuestions": [
         "定位：按「辅助 / 进攻辅助」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -218,7 +226,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -251,6 +259,10 @@
               },
               {
                 "file": "checks/engine/_checks-brawl-card.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-24.ts",
                 "count": 1
               }
             ]
@@ -334,68 +346,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀乐就 技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/hero-detail-630.html",
-      "rules": [
-        "催进：当你或你攻击范围内的其他角色使用【杀】或【决斗】时，你可以弃置一张牌，令此牌对目标角色造成的伤害+1；每名目标限一次；此牌被无效或抵消后、或造成的伤害被防止时，你摸两张牌并对使用者造成1点伤害。",
-        "代价取舍：加伤要先弃一张牌，乐就自身摸牌能力弱，别为无关的小伤把关键闪、桃交出去；队友用杀时跟加伤保集火，敌人用杀时先确认自己能防住再发动惩罚。",
-        "补牌分配：催进的补偿摸牌只在牌没打出去或被防住时触发；杀不中时自己摸两张并反打使用者，可配合需要受伤或积累道心值等机制的队友打出收益。"
-      ],
-      "covers": [
-        "代价取舍·催进",
-        "补牌分配·催进"
-      ]
-    },
-    {
-      "title": "三国杀：开局直接就肘击！至于肘到谁那就别管了！（站点：网易）",
-      "source": "https://www.163.com/dy/article/L45MCRGA0546I6UX.html",
-      "rules": [
-        "催进可给攻击范围内队友的杀加伤；队友杀中是正常加伤，杀不中也能触发摸牌并对使用者造成伤害，配合需要受伤层数/标记的队友收益很高。",
-        "乐就本身是四血单技能武将，摸牌能力羸弱，阵容能否成立高度依赖使用者有杀可出；加伤收益与队友输出绑定，残局拉扯能力有限。"
-      ],
-      "covers": [
-        "代价取舍·催进",
-        "补牌分配·催进"
-      ]
-    },
-    {
-      "title": "《三国杀十周年》乐就技能介绍（站点：九游）",
-      "source": "https://a.9game.cn/news/7556480.html",
-      "rules": [
-        "催进：你或攻击范围内的角色使用【杀】时，可弃置一张牌令此【杀】伤害+1；若此杀未造成伤害，你摸一张牌且使用者受到你造成的1点伤害。",
-        "作为队友用杀时可以提供关键加伤，作为对手用杀时如果确认能够防御则予以惩罚；发动前先看自己攻击范围内有哪些角色。"
-      ],
-      "covers": [
-        "代价取舍·催进",
-        "补牌分配·催进"
-      ]
-    }
-  ],
-  "guideRules": [
-    "催进：当你或你攻击范围内的其他角色使用【杀】或【决斗】时，你可以弃置一张牌，令此牌对目标角色造成的伤害+1；每名目标限一次；此牌被无效或抵消后、或造成的伤害被防止时，你摸两张牌并对使用者造成1点伤害。",
-    "代价取舍：加伤要先弃一张牌，乐就自身摸牌能力弱，别为无关的小伤把关键闪、桃交出去；队友用杀时跟加伤保集火，敌人用杀时先确认自己能防住再发动惩罚。",
-    "补牌分配：催进的补偿摸牌只在牌没打出去或被防住时触发；杀不中时自己摸两张并反打使用者，可配合需要受伤或积累道心值等机制的队友打出收益。",
-    "催进可给攻击范围内队友的杀加伤；队友杀中是正常加伤，杀不中也能触发摸牌并对使用者造成伤害，配合需要受伤层数/标记的队友收益很高。",
-    "乐就本身是四血单技能武将，摸牌能力羸弱，阵容能否成立高度依赖使用者有杀可出；加伤收益与队友输出绑定，残局拉扯能力有限。",
-    "催进：你或攻击范围内的角色使用【杀】时，可弃置一张牌令此【杀】伤害+1；若此杀未造成伤害，你摸一张牌且使用者受到你造成的1点伤害。",
-    "作为队友用杀时可以提供关键加伤，作为对手用杀时如果确认能够防御则予以惩罚；发动前先看自己攻击范围内有哪些角色。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀乐就 技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/hero-detail-630.html"
-    },
-    {
-      "title": "三国杀：开局直接就肘击！至于肘到谁那就别管了！（站点：网易）",
-      "source": "https://www.163.com/dy/article/L45MCRGA0546I6UX.html"
-    },
-    {
-      "title": "《三国杀十周年》乐就技能介绍（站点：九游）",
-      "source": "https://a.9game.cn/news/7556480.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -427,46 +377,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀乐就 技能介绍（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/hero-detail-630.html",
-        "rules": [
-          "催进：当你或你攻击范围内的其他角色使用【杀】或【决斗】时，你可以弃置一张牌，令此牌对目标角色造成的伤害+1；每名目标限一次；此牌被无效或抵消后、或造成的伤害被防止时，你摸两张牌并对使用者造成1点伤害。",
-          "代价取舍：加伤要先弃一张牌，乐就自身摸牌能力弱，别为无关的小伤把关键闪、桃交出去；队友用杀时跟加伤保集火，敌人用杀时先确认自己能防住再发动惩罚。",
-          "补牌分配：催进的补偿摸牌只在牌没打出去或被防住时触发；杀不中时自己摸两张并反打使用者，可配合需要受伤或积累道心值等机制的队友打出收益。"
-        ],
-        "covers": [
-          "代价取舍·催进",
-          "补牌分配·催进"
-        ]
-      },
-      {
-        "title": "三国杀：开局直接就肘击！至于肘到谁那就别管了！（站点：网易）",
-        "source": "https://www.163.com/dy/article/L45MCRGA0546I6UX.html",
-        "rules": [
-          "催进可给攻击范围内队友的杀加伤；队友杀中是正常加伤，杀不中也能触发摸牌并对使用者造成伤害，配合需要受伤层数/标记的队友收益很高。",
-          "乐就本身是四血单技能武将，摸牌能力羸弱，阵容能否成立高度依赖使用者有杀可出；加伤收益与队友输出绑定，残局拉扯能力有限。"
-        ],
-        "covers": [
-          "代价取舍·催进",
-          "补牌分配·催进"
-        ]
-      },
-      {
-        "title": "《三国杀十周年》乐就技能介绍（站点：九游）",
-        "source": "https://a.9game.cn/news/7556480.html",
-        "rules": [
-          "催进：你或攻击范围内的角色使用【杀】时，可弃置一张牌令此【杀】伤害+1；若此杀未造成伤害，你摸一张牌且使用者受到你造成的1点伤害。",
-          "作为队友用杀时可以提供关键加伤，作为对手用杀时如果确认能够防御则予以惩罚；发动前先看自己攻击范围内有哪些角色。"
-        ],
-        "covers": [
-          "代价取舍·催进",
-          "补牌分配·催进"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

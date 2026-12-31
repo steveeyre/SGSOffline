@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "975666920fc7781bf700006bd74824d82887d6df5fc90136b1767a8d22a6f625",
+  "sourceHash": "5bfcd9d8dc0b42c6630cebb7d12166a52b82b8c4d24ac698cbfdf2e09f15c263",
   "group": {
     "id": "daqiao",
     "name": "大乔 / 界大乔",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6e94a4c11f7b864eb7adac9ab9072d095eb34fbe69657bd6db5be87c8b102d81",
+      "sourceHash": "c8d001529133d08a5004849bcb5e6ea4bcedd936182754d8b386a2b8465cbb09",
       "general": {
         "id": "daqiao",
         "name": "大乔",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -83,7 +83,7 @@
             "checkFiles": [
               {
                 "file": "checks/repo/_selectors-check.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -106,7 +106,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -142,6 +142,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-59.ts",
+                "count": 4
+              },
+              {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 2
               },
@@ -160,7 +164,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 3,
-        "checkRefs": 24,
+        "checkRefs": 31,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -191,8 +195,16 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-ai-strategy-z.ts",
+            "count": 2
+          },
+          {
             "file": "checks/engine/_checks-ai.ts",
             "count": 18
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-59.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-skills-2.ts",
@@ -200,6 +212,10 @@
           },
           {
             "file": "checks/engine/_position-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_selectors-check.ts",
             "count": 1
           }
         ]
@@ -255,7 +271,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「控制 / 限制出牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -270,7 +286,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "00c1ebee3086b959fab88d7961c5466c4654ed3659f212e95a5a912bc5e0c6d2",
+      "sourceHash": "62ac690b919898fd5b56457d089f8334c9ebb61d35bab04bde6fd5f20e89baeb",
       "general": {
         "id": "daqiao_jie",
         "name": "界大乔",
@@ -306,7 +322,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 12,
             "aiRefs": 11,
-            "checkRefs": 9,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -339,7 +355,7 @@
             "checkFiles": [
               {
                 "file": "checks/repo/_selectors-check.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
@@ -370,7 +386,7 @@
             "baseOnlyImplRefs": 9,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -405,6 +421,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-59.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 2
@@ -560,7 +580,7 @@
       "reviewQuestions": [
         "定位：按「控制 / 限制出牌」归类是否符合你的操作口径？",
         "变体：确认与基武将「大乔」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -598,7 +618,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -631,7 +651,7 @@
             "checkFiles": [
               {
                 "file": "checks/repo/_selectors-check.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -660,7 +680,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 12,
             "aiRefs": 11,
-            "checkRefs": 9,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
@@ -693,7 +713,7 @@
             "checkFiles": [
               {
                 "file": "checks/repo/_selectors-check.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
@@ -736,7 +756,7 @@
             "baseOnlyImplRefs": 9,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 7,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -771,6 +791,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-59.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 2
@@ -810,7 +834,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -845,6 +869,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-59.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 2
@@ -966,53 +994,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "大乔使用技巧（三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-14553-1-1.html",
-      "rules": [
-        "国色：方块牌可当乐不思蜀，优先乐敌方核心/即将行动的输出将，不要乐已经贴了乐或即将行动但收益低的目标；关键方块闪/桃是否当乐要看能否限制对方关键回合。",
-        "界大乔：出牌阶段每项限一次——方块当乐后摸1，或弃方块拆场上的一张乐后摸1；自己/队友被乐时可先用第二项拆乐再摸1，也可给敌方贴乐再摸1，尽量两项都打满。",
-        "流离：成为杀目标时弃1牌把杀转给攻击范围内另一名角色；优先转给敌方核心/卖血队友（郭嘉、曹操）或让队友接刀触发技能；不要转给残血队友/自己人被迫吃伤害。",
-        "流离代价：只能弃1张牌（手牌或装备），没有牌时不能发动；保留至少1张可弃牌防关键杀，别为了输出把牌打光。",
-        "3血脆弱：回合外留闪/桃和至少1张流离牌；国色贴乐后注意下回合收乐，不要被对手先解。"
-      ],
-      "covers": [
-        "形态差异",
-        "发动时机·国色",
-        "代价取舍·国色",
-        "代价取舍·流离"
-      ]
-    },
-    {
-      "title": "界大乔技能解析（91游戏）",
-      "source": "https://www.91.com/gonglue/detail/307912.html",
-      "rules": [
-        "界大乔国色摸牌后手牌更充足，可以更积极贴乐+拆乐；流离转杀优先找有仁王盾/藤甲/卖血技能的队友。",
-        "不要对已有乐的目标重复国色；优先乐没有无懈/解控的核心。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "国色：方块牌可当乐不思蜀，优先乐敌方核心/即将行动的输出将，不要乐已经贴了乐或即将行动但收益低的目标；关键方块闪/桃是否当乐要看能否限制对方关键回合。",
-    "界大乔：出牌阶段每项限一次——方块当乐后摸1，或弃方块拆场上的一张乐后摸1；自己/队友被乐时可先用第二项拆乐再摸1，也可给敌方贴乐再摸1，尽量两项都打满。",
-    "流离：成为杀目标时弃1牌把杀转给攻击范围内另一名角色；优先转给敌方核心/卖血队友（郭嘉、曹操）或让队友接刀触发技能；不要转给残血队友/自己人被迫吃伤害。",
-    "流离代价：只能弃1张牌（手牌或装备），没有牌时不能发动；保留至少1张可弃牌防关键杀，别为了输出把牌打光。",
-    "3血脆弱：回合外留闪/桃和至少1张流离牌；国色贴乐后注意下回合收乐，不要被对手先解。",
-    "界大乔国色摸牌后手牌更充足，可以更积极贴乐+拆乐；流离转杀优先找有仁王盾/藤甲/卖血技能的队友。",
-    "不要对已有乐的目标重复国色；优先乐没有无懈/解控的核心。"
-  ],
-  "guideSources": [
-    {
-      "title": "大乔使用技巧（三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-14553-1-1.html"
-    },
-    {
-      "title": "界大乔技能解析（91游戏）",
-      "source": "https://www.91.com/gonglue/detail/307912.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -1044,35 +1025,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "大乔使用技巧（三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-14553-1-1.html",
-        "rules": [
-          "国色：方块牌可当乐不思蜀，优先乐敌方核心/即将行动的输出将，不要乐已经贴了乐或即将行动但收益低的目标；关键方块闪/桃是否当乐要看能否限制对方关键回合。",
-          "界大乔：出牌阶段每项限一次——方块当乐后摸1，或弃方块拆场上的一张乐后摸1；自己/队友被乐时可先用第二项拆乐再摸1，也可给敌方贴乐再摸1，尽量两项都打满。",
-          "流离：成为杀目标时弃1牌把杀转给攻击范围内另一名角色；优先转给敌方核心/卖血队友（郭嘉、曹操）或让队友接刀触发技能；不要转给残血队友/自己人被迫吃伤害。",
-          "流离代价：只能弃1张牌（手牌或装备），没有牌时不能发动；保留至少1张可弃牌防关键杀，别为了输出把牌打光。",
-          "3血脆弱：回合外留闪/桃和至少1张流离牌；国色贴乐后注意下回合收乐，不要被对手先解。"
-        ],
-        "covers": [
-          "形态差异",
-          "发动时机·国色",
-          "代价取舍·国色",
-          "代价取舍·流离"
-        ]
-      },
-      {
-        "title": "界大乔技能解析（91游戏）",
-        "source": "https://www.91.com/gonglue/detail/307912.html",
-        "rules": [
-          "界大乔国色摸牌后手牌更充足，可以更积极贴乐+拆乐；流离转杀优先找有仁王盾/藤甲/卖血技能的队友。",
-          "不要对已有乐的目标重复国色；优先乐没有无懈/解控的核心。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,8 @@ schema: 3
 id: wangguan
 name: 王瓘
 status: auto-draft
-sourceHash: 91291627d1c46f72f48b037bc6b2c37da8fc6831f1daf435e80658d78620c951
+sourceHash: 2444246b27fede5f2b8870302c0f8b9547f0ae73490dc223e646b618c7ae4326
+guideCovers: ["卖血安全线·失路","转化优先级·失路"]
 ---
 
 # 王瓘（wangguan）
@@ -14,27 +15,15 @@ sourceHash: 91291627d1c46f72f48b037bc6b2c37da8fc6831f1daf435e80658d78620c951
 - 定位：直伤 / 技能直伤
 - 合并形态数：1
 - 审校优先级：9（无检查引用：失路）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`91291627d1c4`
+- 本文件源哈希：`2444246b27fe`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 王瓘（wangguan） | 3 / male / wei | `brawl` | 直伤 / 技能直伤 | 谬焰、失路 | auto-draft |
-
-### 王瓘（wangguan）
-
-- 定位：直伤 / 技能直伤
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：谬焰（`wangguan_miaoyan`）、失路（`wangguan_shilu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/wangguan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 91291627d1c46f72f48b037bc6b2c37da8fc6831f1daf435e80658d78620c951
 
 - 王瓘（wangguan） · `wangguan_miaoyan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：转换技，你可以将一张黑色牌当【火攻】使用，阳：若此牌造成了伤害，你获得本阶段展示过的所有手牌；阴：若此牌没有造成伤害，本轮此技能失效。
-  - 引用：实现 8 处（`src/engine/game-actions/wangyun-zu-skills.ts`×6、`src/engine/conversion-skill.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-zero-assert.ts`×2、`checks/engine/_checks-skills-4b.ts`×1）；登记：是
+  - 引用：实现 8 处（`src/engine/game-actions/wangyun-zu-skills.ts`×6、`src/engine/conversion-skill.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zero-assert.ts`×2、`checks/engine/_checks-ai-strategy-e.ts`×1、`checks/engine/_checks-skills-4b.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 失路（wangguan_shilu）
@@ -54,7 +43,7 @@ sourceHash: 91291627d1c46f72f48b037bc6b2c37da8fc6831f1daf435e80658d78620c951
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -62,24 +51,18 @@ sourceHash: 91291627d1c46f72f48b037bc6b2c37da8fc6831f1daf435e80658d78620c951
 - [2] [三国杀王瓘武将技能介绍（站点：三国杀OL官网）](https://www.sanguosha.com/hero/553)
 - [3] [0509OL爆料制图速递：吴匡、王瓘、界颜良文丑（站点：哔哩哔哩）](https://www.bilibili.com/read/cv23574572/?opus_fallback=1)
 
-### 失路为锁定技
+### 谬焰
 
-- 受到伤害后摸体力值数张牌，然后展示攻击范围内一名其他角色的一张手牌并令此牌视为【杀】。（来源：[1]）
+- 谬焰为转换技：一张黑色牌当【火攻】使用；阳造成伤害则获得本阶段展示过的所有手牌，阴未造成伤害则本轮此技能失效。（来源：[1]）
 
 ### 失路
 
+- 失路为锁定技：受到伤害后摸体力值数张牌，然后展示攻击范围内一名其他角色的一张手牌并令此牌视为【杀】。（来源：[1]）
 - **卖血安全线**：3血身板受伤后摸牌有限，失路强制触发，不要主动找揍卖血；被集火时优先用摸到的牌补防御，展示出的对方手牌只在攻击范围内可利用。（来源：[1]）
 - **转化优先级**：展示的对方手牌直接视为【杀】使用，不占用自己的杀；优先选手牌可被转化、且位于攻击范围内的目标。（来源：[1]）
+- 失路展示的牌与谬焰联动：谬焰阳打中后可回收本阶段展示过的手牌，先攒展示牌再打谬焰收益更高。（来源：[1]）
 - 失路展示手牌转化的【杀】为虚拟牌，先展示后转化，不额外消耗自己的杀；优先在攻击范围内选有可利用手牌的目标。（来源：[2]）
 - 王瓘是3血直伤卖血将，回合外无防御，卖血节奏要谨慎：失路摸牌兜底，被集火时留闪桃自保，不主动卖血找牌。（来源：[3]）
-
-### 谬焰为转换技
-
-- 一张黑色牌当【火攻】使用；阳造成伤害则获得本阶段展示过的所有手牌，阴未造成伤害则本轮此技能失效。（来源：[1]）
-
-### 失路展示的牌与谬焰联动
-
-- 谬焰阳打中后可回收本阶段展示过的手牌，先攒展示牌再打谬焰收益更高。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

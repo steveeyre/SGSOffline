@@ -3,7 +3,8 @@ schema: 3
 id: xujing_sp
 name: SP许靖
 status: auto-draft
-sourceHash: aa97dd879cce6ecb4a83ccf02b8a7afc72d4a86fab5815b7f832901ed96aa926
+sourceHash: b46e9ae7b7cf586a1540e81c8b80152cf0f69235c5b1084da61b563935755c7d
+guideCovers: ["给牌目标·赏誉","卖血安全线·才瑕","补牌分配·才瑕"]
 ---
 
 # SP许靖（xujing_sp）
@@ -14,28 +15,16 @@ sourceHash: aa97dd879cce6ecb4a83ccf02b8a7afc72d4a86fab5815b7f832901ed96aa926
 - 定位：辅助 / 主动补牌
 - 合并形态数：1
 - 审校优先级：9（变体（SP）；长文本技能：赏誉）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`aa97dd879cce`
+- 本文件源哈希：`b46e9ae7b7cf`
 - 同族其他技能组（技能组不同，不合并）：[许靖（xujing）](../generals/xujing.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP许靖（xujing_sp） | 3 / male / shu | `brawl` | 辅助 / 主动补牌 | 赏誉、才瑕 | auto-draft |
-
-### SP许靖（xujing_sp）
-
-- 定位：辅助 / 主动补牌
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：SP（基武将：许靖（xujing））
 - 技能：赏誉（`xujing_sp_shangyu`）、才瑕（`xujing_sp_caixia`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xujing_sp.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -55,7 +44,7 @@ sourceHash: aa97dd879cce6ecb4a83ccf02b8a7afc72d4a86fab5815b7f832901ed96aa926
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

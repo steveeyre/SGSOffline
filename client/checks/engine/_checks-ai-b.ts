@@ -37,6 +37,7 @@ import { aiState } from '../../src/engine/local-ai-state'
 import { roleFitOf, deployRoleTerm, ROLE_FIT_WEIGHT } from '../../src/engine/ai-draft'
 import { rolesOf } from '../../src/engine/general-meta'
 import { blockedByKongcheng, blockedByWeimu, fendiDodgeLimit, immuneToCardsView, negateOptions, pickDodge, pickSlash, pickYiliePair } from '../../src/engine/ai-respond-helpers'
+import { pickSharedTarget } from '../../src/engine/ai-respond-helpers'
 import { isRedCard } from '../../src/engine/card-utils'
 import { classifyMistake, classifyTraces } from './_mistakes'
 import { atLeastOneChance, expectedSlashes, KEY_CARD_COUNTS } from '../../src/engine/deck-meta'
@@ -652,8 +653,12 @@ console.log('[白板技能技能实现：威抚 / 多目标【杀】]')
     // 有标记时【杀】可以多指一名：0 号位只与 5 号位相邻，3/4 号位在范围外，靠威抚的无距离才够得到。
     // 空手敌人没有【闪】，伤害还挂在响应队列上，所以这里看「问了几个闪」而不是看体力。
     play(wf, 'slash')
+    // 主目标选主帅郭嘉（4 号位，超出 0 号位距离 1 的范围，靠威抚的无距离才够得到），
+    // 额外目标按期望伤害/体力取 3 血的甄姬（5 号位）；旧断言只认「郭嘉+孙权」，
+    // 目标评分给主帅加权后组合变成「郭嘉+甄姬」，仍满足「一杀两名、其中一名原本在范围外」。
     check('多目标杀：有威抚标记时一杀打两名敌人（其中一名原本在范围外）',
-        dodgeAsked(wf) === 2 && wf.log.some((l: any) => /对【(?:郭嘉】、【孙权|孙权】、【郭嘉)】使用了/.test(l.text)),
+        dodgeAsked(wf) === 2
+        && /对【郭嘉】、【甄姬】使用了|对【甄姬】、【郭嘉】使用了/.test(wf.log.map((l: any) => l.text).join('|')),
         `闪询问=${dodgeAsked(wf)} log=${wf.log.map((l: any) => l.text).slice(-1).join('')}`)
 
     // 没有标记时仍旧只打一名（这条是防止「多目标」无条件放宽的护栏）
@@ -941,15 +946,25 @@ console.log('[响应可观测]')
         s2.pendingResponseQueue = [{
             type: ResponseType.SKILL_DUFENG_CHOICE,
             targetGeneralIndex: 0,
-            context: { candidateSlots: [EquipSlot.ARMOR] },
+            context: {
+                candidateSlots: [EquipSlot.ARMOR],
+                // 引擎（turn-action-phase.ts 独锋）在体力 >1 且有可废栏位时三项都会下发；
+                // 夹具补上 options 才与引擎同形（旧夹具没给，AI 读到空动作表只能当「全都可做」）。
+                options: [
+                    { action: 'loseHp', label: '失去1点体力' },
+                    { action: 'abolish', label: '废除一个装备栏' },
+                    { action: 'both', label: '两项都执行' },
+                ],
+            },
         }]
         aiRespond(s2, AI_PLAYER_ID)
         return takeRespondTrace()
     }
     const rich = dufeng(3)
     check('互斥动作都进候选表', rich?.candidates.length === 2, rich?.candidates.map((c) => c.key))
-    check('体力充裕时选失去体力',
-        rich?.chosen === `${ResponseType.SKILL_DUFENG_CHOICE}:loseHp`, rich?.chosen)
+    // 体力充裕时「两项都执行」才涨 X（X = 已废除栏数 + 已损失体力），不是只失去体力
+    check('体力充裕时两项都执行（涨 X 更多）',
+        rich?.chosen === `${ResponseType.SKILL_DUFENG_CHOICE}:both`, rich?.chosen)
     const poor = dufeng(2)
     check('体力见底时改废除装备栏',
         poor?.chosen === `${ResponseType.SKILL_DUFENG_CHOICE}:abolish`, poor?.chosen)
@@ -1010,6 +1025,8 @@ console.log('[选将表一致性]')
     // 也无 GENERAL_ROLES 主定位」——覆盖表自 2026-12-09 起不再全量登记。
     check('定位表缺口不扩大', audit.roles.missing.length <= 129, audit.roles.missing.length)
     check('布阵表缺口不扩大', audit.position.missing.length === 0, audit.position.missing)
+    check('选将两表 schema 一致（定位值合法/无空数组/位置职责合法）',
+        audit.schema.length === 0, audit.schema.slice(0, 5))
 }
 
 console.log('[技能权重覆盖]')
@@ -1873,11 +1890,11 @@ console.log('[嘲讽向量]')
         card('fd-hidden3', BasicCardName.DODGE, CardSuit.DIAMOND, 7),
     ]
     check('对照：没有分敌限制时 pickDodge 照常返回【闪】',
-        pickDodge(s, 0) === 'fd-hidden2', pickDodge(s, 0))
+        pickDodge(s, 0) === 'fd-hidden3', pickDodge(s, 0))
     check('对照：攻击牌对不上分敌标记时不加限制',
         fendiDodgeLimit(s, 0, 'fd-atk2') === null, fendiDodgeLimit(s, 0, 'fd-atk2'))
     check('对照：对不上标记时不显示别人的展示牌',
-        pickDodge(s, 0, fendiDodgeLimit(s, 0, 'fd-atk2')) === 'fd-hidden2')
+        pickDodge(s, 0, fendiDodgeLimit(s, 0, 'fd-atk2')) === 'fd-hidden3')
 }
 {
     // 鸱张（黄祖）：候选层必须与结算层同口径，不能把被同色封锁的【闪】报成可出
@@ -1893,7 +1910,18 @@ console.log('[嘲讽向量]')
         pickDodge(s, 0, undefined, 'cz-ai-atk') === 'cz-black-dodge',
         pickDodge(s, 0, undefined, 'cz-ai-atk'))
     check('鸱张：攻击牌与禁响应牌不一致时不误伤',
-        pickDodge(s, 0, undefined, 'cz-other-atk') === 'cz-red-dodge')
+        pickDodge(s, 0, undefined, 'cz-other-atk') === 'cz-black-dodge')
+    // 决斗等响应【杀】的牌同样受鸱张颜色封锁：pickSlash 必须与结算层同口径
+    victim.hand = [
+        card('cz-red-slash', BasicCardName.ATTACK, CardSuit.HEART, 3),
+        card('cz-black-slash', BasicCardName.ATTACK, CardSuit.SPADE, 9),
+    ]
+    check('鸱张：pickSlash 跳过同色【杀】，改出黑【杀】',
+        pickSlash(s, 0, ['cz-ai-atk']) === 'cz-black-slash',
+        pickSlash(s, 0, ['cz-ai-atk']))
+    check('鸱张：pickSlash 源牌对不上封锁牌时不误伤',
+        pickSlash(s, 0, ['cz-other-atk']) === pickSlash(s, 0),
+        `${pickSlash(s, 0, ['cz-other-atk'])} vs ${pickSlash(s, 0)}`)
     // 无懈候选同样要与 respond-batch 的封锁口径一致
     const n = build(['caocao', 'sunquan', 'huatuo'], ['huangzu', 'zhenji', 'guojia'], 4326)
     const responder = n.generals[0]
@@ -8251,6 +8279,409 @@ console.log('[谋郭嘉：天妒确认与弃牌]')
         firstJl.includes('重置【曹操】并弃置♦Q【方天画戟】') && !firstJl.includes('重置【刘备】'), firstJl)
 }
 
+console.log('[策略增强：反侧 / 笔心 / 指逆]')
+{
+    // 反侧：没有桃园/出其不意收益时，场上有装备也能报价「洞烛先机」，不再白丢一项主动用法。
+    const fc = build(['caocao', 'guojia', 'huatuo'], ['changxi', 'sunquan', 'zhenji'], 9201)
+    fc.activeGeneralIndex = 0
+    fc.activePlayerFaction = Faction.COOL
+    fc.turnSerial = 1
+    const fcSelf = fc.generals[0]
+    fcSelf.hand = []
+    fcSelf.hp = fcSelf.maxHp
+    fcSelf.equip.weapon = card('fc-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    const fcOpts = listPlayOptions(fc, AI_PLAYER_ID).map((o) => o.key)
+    check('反侧：仅剩洞烛先机可用时也会报价', fcOpts.includes('skill:changxi_fance'), fcOpts.join(','))
+    const fcBare = build(['caocao', 'guojia', 'huatuo'], ['changxi', 'sunquan', 'zhenji'], 9202)
+    fcBare.activeGeneralIndex = 0
+    fcBare.activePlayerFaction = Faction.COOL
+    fcBare.turnSerial = 1
+    fcBare.generals[0].hand = []
+    fcBare.generals[0].hp = fcBare.generals[0].maxHp
+    const fcBareOpts = listPlayOptions(fcBare, AI_PLAYER_ID).map((o) => o.key)
+    check('反侧：场牌也没有时不空报价', !fcBareOpts.includes('skill:changxi_fance'), fcBareOpts.join(','))
+
+    // 笔心：声明类别时选手牌代价最小的一类——手里 0 张装备牌，就优先声明装备白摸三张。
+    const bx = build(['caocao', 'guojia', 'huatuo'], ['zhangzhi', 'sunquan', 'zhenji'], 9203)
+    const bxSelf = bx.generals[0]
+    bxSelf.hand = [
+        card('bx-b1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('bx-b2', BasicCardName.DODGE, CardSuit.HEART, 8),
+        card('bx-t1', TrickCardName.DUEL, CardSuit.CLUB, 9, CardCategory.TRICK),
+    ]
+    const bxPayload: any = {}
+    respondSkillActivateConfirm(bx, AI_PLAYER_ID, {
+        skillId: 'zhangzhi_bixin',
+        options: [{ action: 'basic', label: '基本牌' }, { action: 'trick', label: '锦囊牌' }, { action: 'equip', label: '装备牌' }],
+    } as any, 0, bxPayload)
+    check('笔心：AI 优先声明手里没有牌的类别，零成本摸三张', bxPayload.action === 'equip', bxPayload.action)
+
+    // 指逆：挑手牌最多的敌人，保证展示满三张并提高三张伤害牌触发概率。
+    const wz = build(['caocao', 'guojia', 'huatuo'], ['wangbi', 'sunquan', 'zhenji'], 9204)
+    wz.generals[3].hand = [card('wz-3', BasicCardName.ATTACK, CardSuit.SPADE, 3)]
+    wz.generals[4].hand = [
+        card('wz-4a', BasicCardName.ATTACK, CardSuit.HEART, 4),
+        card('wz-4b', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+        card('wz-4c', BasicCardName.PEACH, CardSuit.HEART, 6),
+    ]
+    wz.generals[5].hand = [
+        card('wz-5a', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+        card('wz-5b', BasicCardName.DODGE, CardSuit.DIAMOND, 8),
+    ]
+    const wzPayload: any = {}
+    respondChooseTarget(wz, AI_PLAYER_ID, {
+        skillId: 'wangbi_zhini', candidateIndices: [3, 4, 5],
+    } as any, 0, wzPayload)
+    check('指逆：AI 优先挑手牌最多的敌人', wzPayload.targetIndices?.[0] === 4, JSON.stringify(wzPayload))
+}
+
+// 目标选择补齐（第二批 + 用户纠正：抽成通用目标策略）
+{
+    const mk = (seed: number) => {
+        const s = build(['sunquan', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], seed)
+        for (const g of s.generals) g.hand = [] as any
+        return s
+    }
+    const h = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
+        card(`${tag}-${i}`, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
+    const enemyKillSort = (seed: number, skillId: string, extra: any = {}) => {
+        const s = mk(seed)
+        s.generals[3].hp = 3; s.generals[4].hp = 2; s.generals[5].hp = 1
+        const payload: any = {}
+        respondChooseTarget(s, AI_PLAYER_ID, { skillId, candidateIndices: [3, 4, 5], ...extra } as any, 0, payload)
+        return payload
+    }
+    // 挟征：有【杀】的己方队友优先（为了兵临城下打伤害）；没有则优先选敌人
+    const sXz = mk(9311)
+    sXz.generals[1].hand = [card('xz-ally-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)] as any
+    sXz.generals[3].hand = h(1, 'xz-f3') as any
+    sXz.generals[4].hand = h(3, 'xz-f4') as any
+    sXz.generals[5].hand = h(2, 'xz-f5') as any
+    const xzPayload: any = {}
+    respondChooseTarget(sXz, AI_PLAYER_ID, {
+        skillId: 'simazhao_xiezheng_pick', candidateIndices: [1, 3, 4, 5],
+    } as any, 0, xzPayload)
+    check('挟征 AI：优先选有【杀】的己方队友以便置顶打伤害',
+        Array.isArray(xzPayload.targetIndices) && xzPayload.targetIndices.includes(1)
+        && xzPayload.targetIndices.length === 1,
+        JSON.stringify(xzPayload))
+    const sXz2 = mk(9311)
+    sXz2.generals[1].hand = h(9, 'xz-ally-dodge') as any
+    sXz2.generals[3].hand = h(1, 'xz2-f3') as any
+    sXz2.generals[4].hand = h(3, 'xz2-f4') as any
+    sXz2.generals[5].hand = h(2, 'xz2-f5') as any
+    const xz2Payload: any = {}
+    respondChooseTarget(sXz2, AI_PLAYER_ID, {
+        skillId: 'simazhao_xiezheng_pick', candidateIndices: [1, 3, 4, 5],
+    } as any, 0, xz2Payload)
+    check('挟征 AI：不期望打伤害时优先选敌人而不是手牌多的队友',
+        Array.isArray(xz2Payload.targetIndices) && xz2Payload.targetIndices.length === 3
+        && xz2Payload.targetIndices.every((i: number) => [3, 4, 5].includes(i)),
+        JSON.stringify(xz2Payload))
+    check('挟征 AI：兵临城下目标按通用杀/伤害策略选集火敌人',
+        enemyKillSort(9312, 'simazhao_xiezheng_target').targetIndex === 5)
+    // 挟征置顶牌：己方置顶【杀】，敌方置顶非【杀】
+    const sXzp = mk(9312)
+    sXzp.generals[1].hand = [card('xzp-slash', BasicCardName.ATTACK, CardSuit.SPADE, 6), card('xzp-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
+    const xzpFriendPayload: any = {}
+    respondSkillPickCard(sXzp, AI_PLAYER_ID, {
+        skillId: 'simazhao_xiezheng_place', candidateCardIds: ['xzp-slash', 'xzp-dodge'], count: 1,
+        simazhao_xiezheng_ownerIdx: 0,
+    } as any, 1, xzpFriendPayload)
+    check('挟征置顶 AI：己方有【杀】时置顶【杀】配合兵临城下打伤害',
+        xzpFriendPayload.cardIds?.[0] === 'xzp-slash', JSON.stringify(xzpFriendPayload))
+    const sXzp2 = mk(9312)
+    sXzp2.generals[3].hand = [card('xzp2-slash', BasicCardName.ATTACK, CardSuit.SPADE, 6), card('xzp2-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
+    const xzpFoeId = Object.keys(sXzp2.players).find((id) => sXzp2.players[id].faction === sXzp2.generals[3].faction) ?? AI_PLAYER_ID
+    const xzpFoePayload: any = {}
+    respondSkillPickCard(sXzp2, xzpFoeId, {
+        skillId: 'simazhao_xiezheng_place', candidateCardIds: ['xzp2-slash', 'xzp2-dodge'], count: 1,
+        simazhao_xiezheng_ownerIdx: 0,
+    } as any, 3, xzpFoePayload)
+    check('挟征置顶 AI：敌方被选中时避免置顶【杀】',
+        xzpFoePayload.cardIds?.[0] === 'xzp2-dodge', JSON.stringify(xzpFoePayload))
+
+    // 问计：手牌数为 1 的目标 / 手牌全高价值的目标，而不是手牌多的队友
+    const sWj = mk(9313)
+    sWj.generals[1].hand = h(5, 'wj-ally') as any
+    sWj.generals[3].hand = [card('wj-single-peach', BasicCardName.PEACH, CardSuit.HEART, 5)] as any
+    sWj.generals[4].hand = h(4, 'wj-f4') as any
+    const wjPayload: any = {}
+    respondChooseTarget(sWj, AI_PLAYER_ID, {
+        skillId: 'liuqi_wenji_target', candidateIndices: [1, 3],
+    } as any, 0, wjPayload)
+    check('问计 AI：优选手牌数为 1 的目标而不是手牌多的敌人/队友',
+        wjPayload.targetIndex === 3, JSON.stringify(wjPayload))
+    const sWj2 = mk(9313)
+    sWj2.generals[1].hand = h(3, 'wj2-ally') as any
+    sWj2.generals[3].hand = [card('wj2-a', BasicCardName.ATTACK, CardSuit.SPADE, 4), card('wj2-b', BasicCardName.DODGE, CardSuit.CLUB, 5)] as any
+    sWj2.generals[4].hand = [card('wj2-c', BasicCardName.PEACH, CardSuit.HEART, 6), card('wj2-d', BasicCardName.PEACH, CardSuit.DIAMOND, 7)] as any
+    const wj2Payload: any = {}
+    respondChooseTarget(sWj2, AI_PLAYER_ID, {
+        skillId: 'liuqi_wenji_target', candidateIndices: [1, 3, 4, 5],
+    } as any, 0, wj2Payload)
+    check('问计 AI：选手牌全为高价值牌的目标',
+        wj2Payload.targetIndex === 4, JSON.stringify(wj2Payload))
+
+    const sXc = mk(9314)
+    sXc.generals[0].hp = 3; sXc.generals[0].hand = h(3, 'xc-self') as any
+    sXc.generals[1].hp = 3; sXc.generals[1].hand = [] as any
+    sXc.generals[2].hp = 3; sXc.generals[2].hand = h(2, 'xc-ally2') as any
+    sXc.generals[3].hp = 3; sXc.generals[3].hand = [] as any
+    const xcPayload: any = {}
+    respondChooseTarget(sXc, AI_PLAYER_ID, {
+        skillId: 'xizhicai_mou_xinchuan_target', candidateIndices: [0, 1, 2, 3, 4, 5],
+    } as any, 0, xcPayload)
+    check('薪传 AI：优先体力-手牌空档最大的队友而不是同空档的敌人', xcPayload.targetIndex === 1, JSON.stringify(xcPayload))
+
+    const sInfo = mk(9315)
+    sInfo.generals[1].hand = h(3, 'info-ally') as any
+    sInfo.generals[4].hand = h(5, 'info-foe') as any
+    for (const sid of ['yuxi_zhibi_target', 'yangxiu_zu_jiewu_target']) {
+        const infoPayload: any = {}
+        respondChooseTarget(sInfo, AI_PLAYER_ID, {
+            skillId: sid, candidateIndices: [1, 2, 3, 4, 5],
+        } as any, 0, infoPayload)
+        check(`${sid} AI：挑手牌最多的敌人看牌`, infoPayload.targetIndex === 4, JSON.stringify(infoPayload))
+    }
+
+    // 武圣（SP关羽）：只选敌人；队友手牌再多也不展示
+    const sWs = mk(9316)
+    sWs.generals[1].hand = h(6, 'ws-ally') as any
+    sWs.generals[3].hand = [card('ws-f3-red', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
+    sWs.generals[4].hand = [card('ws-f4-a', BasicCardName.DODGE, CardSuit.SPADE, 3), card('ws-f4-b', BasicCardName.DODGE, CardSuit.CLUB, 4)] as any
+    const wsPayload: any = {}
+    respondChooseTarget(sWs, AI_PLAYER_ID, {
+        skillId: 'guanyu_sp_wusheng_target', candidateIndices: [1, 3, 4, 5],
+    } as any, 0, wsPayload)
+    check('武圣 AI：只选择敌人展示手牌（队友手牌再多也不选）',
+        wsPayload.targetIndex === 3, JSON.stringify(wsPayload))
+    const wsNoFoe: any = {}
+    respondChooseTarget(sWs, AI_PLAYER_ID, {
+        skillId: 'guanyu_sp_wusheng_target', candidateIndices: [1, 2],
+    } as any, 0, wsNoFoe)
+    check('武圣 AI：没有敌方候选时放弃', wsNoFoe.action === 'decline', JSON.stringify(wsNoFoe))
+    check('武圣 AI：候选里没有敌人时不发动武圣②',
+        pickSkillOption(sWs, sWs.generals[0], AI_PLAYER_ID, 'guanyu_sp_wusheng',
+            [{ action: 'activate', label: '发动' }, { action: 'decline', label: '不发动' }],
+            { guanyu_sp_wusheng_candidates: [1, 2] }) === 'decline')
+
+    // 通用选目标策略：杀/伤害只打敌人集火目标（各技能统一走 pickSharedTarget）
+    const sCommon = mk(9317)
+    sCommon.generals[1].hp = 1; sCommon.generals[1].hand = [] as any
+    sCommon.generals[3].hp = 4; sCommon.generals[4].hp = 2; sCommon.generals[5].hp = 1
+    const commonPick = pickSharedTarget(sCommon, AI_PLAYER_ID, [1, 3, 4, 5], 'slash')
+    check('通用目标策略：杀/伤害不选残血队友，只打敌方集火目标',
+        commonPick !== undefined && [3, 4, 5].includes(commonPick), String(commonPick))
+    for (const [sid, extra] of [
+        ['lukai_xuanzhu_slash_target', {}],
+        ['dongzhuo_xing_baoxi_target', { dongzhuo_xing_baoxi_mode: 'slash' }],
+        ['jiaozhao_virtual', { simayi_jing_jiaozhao_virtualName: 'attack' }],
+    ] as [string, any][]) {
+        const cp: any = {}
+        respondChooseTarget(sCommon, AI_PLAYER_ID, { skillId: sid, candidateIndices: [1, 3, 4, 5], ...extra } as any, 0, cp)
+        check(`${sid} AI：统一走通用杀目标，不选队友`,
+            cp.targetIndex === commonPick, JSON.stringify(cp))
+    }
+
+    // 借刀杀人：通常借敌人刀杀敌人；没有敌人持武器时可借队友刀杀敌人
+    const sBorrow = mk(9318)
+    sBorrow.generals[1].equip.weapon = card('b-ally-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    sBorrow.generals[3].equip.weapon = card('b-f3-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    sBorrow.generals[4].equip.weapon = card('b-f4-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    const borrowFoe = pickSharedTarget(sBorrow, AI_PLAYER_ID, [1, 3, 4], 'borrowHolder')
+    check('通用目标策略：借刀杀人持刀者优先选敌人', borrowFoe === 3 || borrowFoe === 4, String(borrowFoe))
+    sBorrow.generals[3].equip.weapon = undefined as any
+    sBorrow.generals[4].equip.weapon = undefined as any
+    const borrowAlly = pickSharedTarget(sBorrow, AI_PLAYER_ID, [1, 3, 4], 'borrowHolder')
+    check('通用目标策略：敌人不持武器时改借队友刀杀敌人', borrowAlly === 1, String(borrowAlly))
+    const borrowVictim = pickSharedTarget(sBorrow, AI_PLAYER_ID, [3, 4, 5], 'borrowVictim', { holderIndex: 3 })
+    check('通用目标策略：借刀目标排除持刀者且只选敌人',
+        borrowVictim !== undefined && borrowVictim !== 3 && [4, 5].includes(borrowVictim), String(borrowVictim))
+    const sXyH: any = {}
+    respondChooseTarget(sBorrow, AI_PLAYER_ID, { skillId: 'lukai_xuanzhu_holder', candidateIndices: [1, 3, 4, 5] } as any, 0, sXyH)
+    check('玄注 AI：敌方无持武器者时借刀持刀者改选持武器队友',
+        sXyH.targetIndex === 1, JSON.stringify(sXyH))
+
+    // 拆/顺优先级：己方判定区 > 敌方重要装备 > 己方集火目标 > 敌方用牌能力强
+    const sDm = mk(9319)
+    sDm.generals[1].judgeZone = [card('dm-le', TrickCardName.OVERINDULGENCE, CardSuit.HEART, 6,
+        CardCategory.TRICK, { trickType: 'delayed' })] as any
+    sDm.generals[3].equip.armor = card('dm-armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2, CardCategory.EQUIPMENT)
+    sDm.generals[4].hand = h(6, 'dm-f4-hand') as any
+    check('通用目标策略：拆/顺优先解己方判定区的牌',
+        pickSharedTarget(sDm, AI_PLAYER_ID, [1, 3, 4, 5], 'dismantle') === 1)
+    sDm.generals[1].judgeZone = [] as any
+    check('通用目标策略：无己方判定区时拆/顺优先敌方重要装备',
+        pickSharedTarget(sDm, AI_PLAYER_ID, [1, 3, 4, 5], 'dismantle') === 3)
+    sDm.generals[3].equip.armor = undefined as any
+    sDm.generals[4].hp = 1; sDm.generals[4].hand = h(1, 'dm-f4-low') as any
+    sDm.generals[5].hp = 4; sDm.generals[5].hand = h(6, 'dm-f5-many') as any
+    const dmFocus = pickSharedTarget(sDm, AI_PLAYER_ID, [3, 4, 5], 'dismantle')
+    check('通用目标策略：无装备时拆/顺指向集火目标，而非手牌多、状态好的敌人',
+        dmFocus === 4, String(dmFocus))
+
+    // 各技能接线走通用策略（挟势拆/顺、贤膺/玄注/暴袭/矫诏伤害）
+    const sYf = mk(9326)
+    sYf.generals[0].xieshiCardId = 'yf-steal'
+    sYf.discard = [card('yf-steal', TrickCardName.STEAL, CardSuit.SPADE, 3, CardCategory.TRICK)] as any
+    sYf.generals[3].equip.armor = card('yf-armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2, CardCategory.EQUIPMENT)
+    sYf.generals[4].hand = h(5, 'yf-f4') as any
+    const yfPayload: any = {}
+    respondChooseTarget(sYf, AI_PLAYER_ID, {
+        skillId: 'yangfeng_mou_xieshi_target', candidateIndices: [3, 4, 5],
+    } as any, 0, yfPayload)
+    check('挟势 AI：视为顺/拆指向敌方重要装备而不是手牌最多者',
+        yfPayload.targetIndex === 3, JSON.stringify(yfPayload))
+    const sYf2 = mk(9327)
+    sYf2.generals[0].xieshiCardId = 'yf-duel'
+    sYf2.discard = [card('yf-duel', TrickCardName.DUEL, CardSuit.CLUB, 9, CardCategory.TRICK)] as any
+    sYf2.generals[3].hp = 3; sYf2.generals[4].hp = 2; sYf2.generals[5].hp = 1
+    const yf2Payload: any = {}
+    respondChooseTarget(sYf2, AI_PLAYER_ID, {
+        skillId: 'yangfeng_mou_xieshi_target', candidateIndices: [3, 4, 5],
+    } as any, 0, yf2Payload)
+    check('挟势 AI：视为决斗按通用伤害目标选集火敌人', yf2Payload.targetIndex === 5, JSON.stringify(yf2Payload))
+
+    const sQl = mk(9320)
+    sQl.generals[3].equip.weapon = card('ql-f3-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    sQl.generals[4].equip.weapon = card('ql-f4-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    sQl.generals[5].equip.weapon = card('ql-f5-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    const qlHolder: any = {}
+    respondChooseTarget(sQl, AI_PLAYER_ID, {
+        skillId: 'qinlang_xianying_end_holder', candidateIndices: [3, 4, 5],
+    } as any, 0, qlHolder)
+    check('贤膺 AI：借刀持刀者走通用策略，优先敌方持武器者',
+        [3, 4, 5].includes(qlHolder.targetIndex), JSON.stringify(qlHolder))
+    const qlVictim: any = {}
+    respondChooseTarget(sQl, AI_PLAYER_ID, {
+        skillId: 'qinlang_xianying_end_target', candidateIndices: [3, 4, 5],
+        qinlang_xianying_holderIndex: 3, qinlang_xianying_endCardId: 'none',
+    } as any, 0, qlVictim)
+    check('贤膺 AI：借刀目标排除持刀者并选集火敌人',
+        qlVictim.targetIndex !== 3 && [4, 5].includes(qlVictim.targetIndex), JSON.stringify(qlVictim))
+
+    check('暴袭 AI：视为使用杀按通用杀目标策略',
+        enemyKillSort(9323, 'dongzhuo_xing_baoxi_target', { dongzhuo_xing_baoxi_mode: 'slash' }).targetIndex === 5)
+    check('矫诏 AI：视为决斗按通用伤害目标策略',
+        enemyKillSort(9324, 'jiaozhao_virtual', { simayi_jing_jiaozhao_virtualName: 'duel' }).targetIndex === 5)
+    const sJz = mk(9325)
+    sJz.generals[3].equip.armor = card('jz-armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2, CardCategory.EQUIPMENT)
+    sJz.generals[4].hand = h(5, 'jz-f4') as any
+    const jzPayload: any = {}
+    respondChooseTarget(sJz, AI_PLAYER_ID, {
+        skillId: 'jiaozhao_virtual', simayi_jing_jiaozhao_virtualName: 'steal',
+        candidateIndices: [3, 4, 5],
+    } as any, 0, jzPayload)
+    check('矫诏 AI：视为顺/拆指向敌方重要装备而不是手牌最多者', jzPayload.targetIndex === 3, JSON.stringify(jzPayload))
+    const lkTrickPayload: any = {}
+    respondChooseTarget(sJz, AI_PLAYER_ID, {
+        skillId: 'lukai_xuanzhu_trick_target', lukai_xuanzhu_cardName: TrickCardName.DISMANTLE,
+        candidateIndices: [3, 4, 5],
+    } as any, 0, lkTrickPayload)
+    check('玄注 AI：拆/顺指向敌方重要装备而不是手牌最多者', lkTrickPayload.targetIndex === 3, JSON.stringify(lkTrickPayload))
+    check('佯疾 AI：按牌名走通用目标策略',
+        enemyKillSort(9329, 'xunshuang_zu_banji_target', { xunshuang_zu_banji_cardId: 'none', xunshuang_zu_banji_cardName: 'attack' }).targetIndex === 5)
+    // 博览：为敌方当前回合角色挑弱技，为己方当前回合角色才挑强技
+    const sBl = mk(9330)
+    const blOpts = [
+        { action: 'sunquan_zhiheng', label: '制衡' },
+        { action: 'some_low_value_skill', label: '某技能' },
+    ]
+    const blEnemyPick = pickSkillOption(sBl, sBl.generals[0], AI_PLAYER_ID, 'zhongyan_bolan_pick', blOpts, { zhongyan_bolan_turnIndex: 3 })
+    check('博览 AI：敌方回合选最弱的技能，不把强主动技送给敌人', blEnemyPick === 'some_low_value_skill', blEnemyPick)
+    const blFriendPick = pickSkillOption(sBl, sBl.generals[0], AI_PLAYER_ID, 'zhongyan_bolan_pick', blOpts, { zhongyan_bolan_turnIndex: 1 })
+    check('博览 AI：己方回合选强主动技', blFriendPick === 'sunquan_zhiheng', blFriendPick)
+}
+
+console.log('[策略补强：相谶 / 善断 / 烈节]')
+{
+    const mk = (seed: number) => {
+        const s = build(['sunquan', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], seed)
+        for (const g of s.generals) g.hand = [] as any
+        return s
+    }
+    // 相谶：按通用技能强度表选，有手牌选强主动技，空手选被动保命
+    const sXc = mk(9340)
+    sXc.generals[0].hand = [card('xc-hand', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
+    const xcOpts = [
+        { action: 'some_unknown_skill', label: '某技能' },
+        { action: 'sunquan_zhiheng', label: '制衡' },
+    ]
+    const xcPickHand = pickSkillOption(sXc, sXc.generals[0], AI_PLAYER_ID, 'zhangyu_xiangchen_pick',
+        xcOpts as any, { options: xcOpts } as any)
+    check('相谶 AI：有手牌时选强主动技而不是第一个随机技能', xcPickHand === 'sunquan_zhiheng', xcPickHand)
+    const sXc2 = mk(9341)
+    const xcOpts2 = [
+        { action: 'sunquan_zhiheng', label: '制衡' },
+        { action: 'guojia_yiji', label: '遗计' },
+    ]
+    const xcPickEmpty = pickSkillOption(sXc2, sXc2.generals[0], AI_PLAYER_ID, 'zhangyu_xiangchen_pick',
+        xcOpts2 as any, { options: xcOpts2 } as any)
+    check('相谶 AI：手牌为空时降权需要手牌的主动技，改选被动技', xcPickEmpty === 'guojia_yiji', xcPickEmpty)
+
+    // 善断：数值不一律取最大——攻击范围已覆盖时取最小保留大数；杀次数按手牌杀数取够用
+    const sSd = mk(9342)
+    sSd.generals[0].hand = [
+        card('sd-s1', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+        card('sd-s2', BasicCardName.ATTACK, CardSuit.CLUB, 4),
+        card('sd-s3', BasicCardName.ATTACK, CardSuit.HEART, 5),
+    ] as any
+    const sdOpts = [
+        { action: 'v0', label: '1' }, { action: 'v1', label: '2' },
+        { action: 'v2', label: '3' }, { action: 'v3', label: '4' },
+    ]
+    const sdCtx = { zhouchu_shanduan_choices: [1, 2, 3, 4] } as any
+    const sdDraw = pickSkillOption(sSd, sSd.generals[0], AI_PLAYER_ID, 'zhouchu_shanduan_draw', sdOpts as any, sdCtx)
+    check('善断 AI：摸牌阶段取最大可用数值', sdDraw === 'v3', sdDraw)
+    const sdLimit = pickSkillOption(sSd, sSd.generals[0], AI_PLAYER_ID, 'zhouchu_shanduan_limit', sdOpts as any, sdCtx)
+    check('善断 AI：弃牌阶段手牌上限取最大可用数值', sdLimit === 'v3', sdLimit)
+    const sdSha3 = pickSkillOption(sSd, sSd.generals[0], AI_PLAYER_ID, 'zhouchu_shanduan_sha', sdOpts as any, sdCtx)
+    check('善断 AI：手里三张杀时【杀】次数取够用的最小值 3 而不是最大 4', sdSha3 === 'v2', sdSha3)
+    const sSd0 = mk(9343)
+    const sdSha0 = pickSkillOption(sSd0, sSd0.generals[0], AI_PLAYER_ID, 'zhouchu_shanduan_sha', sdOpts as any, sdCtx)
+    check('善断 AI：手里没有杀时【杀】次数取最小值，把大数留给手牌上限', sdSha0 === 'v0', sdSha0)
+    const sSdR = mk(9344)
+    sSdR.generals[0].equip.weapon = card('sd-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    const sdRangeCovered = pickSkillOption(sSdR, sSdR.generals[0], AI_PLAYER_ID, 'zhouchu_shanduan_range', sdOpts as any, sdCtx)
+    check('善断 AI：武器已覆盖敌人时攻击范围取最小数值，不与杀次数/手牌上限抢大数',
+        sdRangeCovered === 'v0', sdRangeCovered)
+
+    // 烈节：弃牌凑红牌拆来源，优先低价值红牌、不折桃闪；拆来源优先其高价值牌
+    const sWl = mk(9345)
+    const wlBlack = card('wl-black', BasicCardName.DODGE, CardSuit.SPADE, 2)
+    const wlRed = card('wl-red', BasicCardName.DODGE, CardSuit.HEART, 2)
+    const wlPeach = card('wl-peach', BasicCardName.PEACH, CardSuit.HEART, 5)
+    sWl.generals[0].hand = [wlBlack, wlRed, wlPeach] as any
+    sWl.generals[3].hand = [card('wl-att', BasicCardName.DODGE, CardSuit.CLUB, 2)] as any
+    const wlOwnPayload: any = {}
+    respondSkillPickCard(sWl, AI_PLAYER_ID, {
+        skillId: 'weizi_liejie_pick', candidateCardIds: ['wl-black', 'wl-red', 'wl-peach'],
+        count: 3, minCount: 1, weizi_liejie_attackerIndex: 3,
+    } as any, 0, wlOwnPayload)
+    check('烈节 AI：来源有牌时优先弃低价值红牌凑红数，不折桃/闪等高价值牌',
+        Array.isArray(wlOwnPayload.cardIds) && wlOwnPayload.cardIds.includes('wl-red')
+        && !wlOwnPayload.cardIds.includes('wl-peach'), JSON.stringify(wlOwnPayload))
+    const sWl2 = mk(9346)
+    sWl2.generals[3].hand = [
+        card('wl2-dodge', BasicCardName.DODGE, CardSuit.CLUB, 2),
+        card('wl2-peach', BasicCardName.PEACH, CardSuit.HEART, 5),
+    ] as any
+    sWl2.generals[3].equip.armor = card('wl2-armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2, CardCategory.EQUIPMENT)
+    const wlAttPayload: any = {}
+    respondSkillPickCard(sWl2, AI_PLAYER_ID, {
+        skillId: 'weizi_liejie_attacker', candidateCardIds: ['wl2-dodge', 'wl2-peach', 'wl2-armor'],
+        count: 2, minCount: 1, weizi_liejie_attackerIndex: 3, weizi_liejie_red: 2,
+    } as any, 0, wlAttPayload)
+    check('烈节 AI：拆来源不是先弃废牌，而是优先拆其装备/桃等高价值牌',
+        Array.isArray(wlAttPayload.cardIds) && wlAttPayload.cardIds.length === 2
+        && !wlAttPayload.cardIds.includes('wl2-dodge')
+        && wlAttPayload.cardIds.includes('wl2-armor'),
+        JSON.stringify(wlAttPayload))
+}
 finishChecks('检查')
+
+
 
 

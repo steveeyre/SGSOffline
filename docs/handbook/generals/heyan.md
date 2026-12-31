@@ -3,7 +3,8 @@ schema: 3
 id: heyan
 name: 何晏
 status: auto-draft
-sourceHash: c318beda6cbb8f0a269f45945dc41e3791fea3e7a8cd9fb1f3b7d6571bda0fa9
+sourceHash: 643b81d18f35f10e5b7d871fb6a55b48fceaa77686a5c4711bcce7b7c213f8c5
+guideCovers: ["给牌目标·崖柴","卖血安全线·崖柴","发动时机·清谈","代价取舍·清谈"]
 ---
 
 # 何晏（heyan）
@@ -14,27 +15,15 @@ sourceHash: c318beda6cbb8f0a269f45945dc41e3791fea3e7a8cd9fb1f3b7d6571bda0fa9
 - 定位：控制 / 影响手牌
 - 合并形态数：1
 - 审校优先级：8
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`c318beda6cbb`
+- 本文件源哈希：`643b81d18f35`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 何晏（heyan） | 3 / male / wei | `brawl` | 控制 / 影响手牌 | 崖柴、清谈 | auto-draft |
-
-### 何晏（heyan）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：崖柴（`heyan_yaichai`）、清谈（`heyan_qingtan`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/heyan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -54,7 +43,7 @@ sourceHash: c318beda6cbb8f0a269f45945dc41e3791fea3e7a8cd9fb1f3b7d6571bda0fa9
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

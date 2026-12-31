@@ -3,7 +3,7 @@ schema: 3
 id: liuyao
 name: 刘繇
 status: auto-draft
-sourceHash: f316f474a1436cf64a1161461248b9b380913cf182c85e844fe83b52c9d3c27c
+sourceHash: 56b89534ebd858b064751cae2b7b17332bd48d2f70e1f856276cf469a90660e2
 ---
 
 # 刘繇（liuyao）
@@ -16,21 +16,13 @@ sourceHash: f316f474a1436cf64a1161461248b9b380913cf182c85e844fe83b52c9d3c27c
 - 审校优先级：6
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`f316f474a143`
+- 本文件源哈希：`56b89534ebd8`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 刘繇（liuyao） | 3 / male / qun | `brawl` | 辅助 / 特殊辅助 | 野破、狭局 | auto-draft |
-
-### 刘繇（liuyao）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：野破（`liuyao_yepo`）、狭局（`liuyao_xiaju`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -46,7 +38,7 @@ sourceHash: f316f474a1436cf64a1161461248b9b380913cf182c85e844fe83b52c9d3c27c
 
 - 刘繇（liuyao） · `liuyao_yepo`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合限一次，若已受伤角色数等于你的手牌数，你可以将至少一张牌当【桃】或【杀】使用。然后若仍等于，你可以再重铸另一牌名的若干张牌，以分配等量点伤害。
-  - 引用：实现 1 处（`src/engine/game-actions/liuyao-skills.ts`×1）；AI 9 处（`src/engine/local-ai-play-candidates.ts`×8、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-liuyao.ts`×6、`checks/repo/_selectors-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/liuyao-skills.ts`×1）；AI 9 处（`src/engine/local-ai-play-candidates.ts`×8、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-liuyao.ts`×6、`checks/engine/_checks-ai-strategy-p.ts`×1、`checks/repo/_selectors-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 狭局（liuyao_xiaju）

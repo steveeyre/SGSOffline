@@ -3,7 +3,8 @@ schema: 3
 id: bianyue
 name: 卞玥
 status: auto-draft
-sourceHash: 8fd3c6d27f4981ef82f3aabbd02be6b74ee0e58f1c4e13d10877cb4b594e5f62
+sourceHash: 4eb2c0678b6090260dbb5dabd6522e440557602dd1ecb67fb0357b137f89f05b
+guideCovers: ["发动时机·庇族","补牌分配·庇族"]
 ---
 
 # 卞玥（bianyue）
@@ -14,27 +15,15 @@ sourceHash: 8fd3c6d27f4981ef82f3aabbd02be6b74ee0e58f1c4e13d10877cb4b594e5f62
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`8fd3c6d27f49`
+- 本文件源哈希：`4eb2c0678b60`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 卞玥（bianyue） | 3 / female / wei | `brawl` | 辅助 / 条件补牌 | 庇族、无胁 | auto-draft |
-
-### 卞玥（bianyue）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：庇族（`bianyue_bizu`）、无胁（`bianyue_wuxie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/bianyue.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,46 +31,40 @@ sourceHash: 8fd3c6d27f4981ef82f3aabbd02be6b74ee0e58f1c4e13d10877cb4b594e5f62
 
 - 卞玥（bianyue） · `bianyue_bizu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以令所有手牌数与你相同的角色各摸一张牌，然后若此次的目标角色与你本回合任意一次发动此技能的目标角色均相同，本回合此技能失效且你回复1点体力。
-  - 引用：实现 2 处（`src/engine/game-actions/bianyue-skills.ts`×2）；AI 4 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-bianyue.ts`×4）；登记：是
+  - 引用：实现 2 处（`src/engine/game-actions/bianyue-skills.ts`×2）；AI 4 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-bianyue.ts`×4、`checks/engine/_checks-brawl-offense-29.ts`×2）；登记：是
 - 文本一致性：一致
 
 ### 无胁（bianyue_wuxie）
 
 - 卞玥（bianyue） · `bianyue_wuxie`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：回合结束时，你可以选择一名其他角色，与其交换手牌，随后你将手牌中的所有伤害牌均置于牌堆底。
-  - 引用：实现 5 处（`src/engine/game-actions/bianyue-skills.ts`×4、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-bianyue.ts`×2）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/bianyue-skills.ts`×4、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-bianyue.ts`×2、`checks/engine/_checks-brawl-offense-29.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [三国杀官方武将展示：卞玥（站点：三国杀一将成名官网）](https://x.sanguosha.com/hero/1501.html)
 - [2] [【武将卞玥】曹髦之妻，团队辅助，为曹髦助力（站点：三国杀官方社区）](https://club.sanguosha.com/young/forum.php?mobile=no&mod=viewthread&tid=1643185)
 
-### 庇族出牌阶段可多次发动
+### 庇族
 
-- 令所有手牌数与你相同的角色各摸1张牌；若本回合某次发动的目标与此前某次完全相同，本回合此技能失效且你回复1点体力。（来源：[1]）
+- 庇族出牌阶段可多次发动：令所有手牌数与你相同的角色各摸1张牌；若本回合某次发动的目标与此前某次完全相同，本回合此技能失效且你回复1点体力。（来源：[1]）
+- 连续两次选中同一批目标可换1点回血，但本回合不能再靠庇族摸牌；残局保血时再用这条回血线，顺风补牌阶段不要主动触发失效。（来源：[1]）
+- 庇族人数越多收益越高，理想局面下可通过调整手牌数抹平与队友的手牌差；手牌数尴尬时被迫与对手一起摸牌是主要负面，发动前务必核对同手牌数的敌我名单。（来源：[2]）
+
+### 无胁
+
+- 无胁（回合结束时）：选择一名其他角色与其交换手牌，随后把自己手牌中所有伤害牌置于牌堆底；一般选敌方菜刀/强命武将，卸掉其下回合输出，交换后留意自己剩下的防御牌。（来源：[1]）
+- 无胁一般选敌方发动，把双方伤害牌控底，克制马超、黄忠等菜刀武将的下回合输出；对队友使用则需评估交换手牌的得失。（来源：[2]）
 
 ### 其他要点
 
 - 发动前先控自己的手牌数，让手牌数与你相同的队友尽量多、敌方尽量少；手牌数接近时先打或弃几张牌调整数量，避免发动后跟着敌方一起摸牌资敌。（来源：[1]）
 - 补牌优先给手牌缺口大、需要续爆的队友，自己回合外至少留1张防御牌，不要为了群体过牌把手牌打空。（来源：[1]）
-
-### 庇族
-
-- 连续两次选中同一批目标可换1点回血，但本回合不能再靠庇族摸牌；残局保血时再用这条回血线，顺风补牌阶段不要主动触发失效。（来源：[1]）
-- 庇族人数越多收益越高，理想局面下可通过调整手牌数抹平与队友的手牌差；手牌数尴尬时被迫与对手一起摸牌是主要负面，发动前务必核对同手牌数的敌我名单。（来源：[2]）
-
-### 无胁（回合结束时）
-
-- 选择一名其他角色与其交换手牌，随后把自己手牌中所有伤害牌置于牌堆底；一般选敌方菜刀/强命武将，卸掉其下回合输出，交换后留意自己剩下的防御牌。（来源：[1]）
-
-### 无胁
-
-- 无胁一般选敌方发动，把双方伤害牌控底，克制马超、黄忠等菜刀武将的下回合输出；对队友使用则需评估交换手牌的得失。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

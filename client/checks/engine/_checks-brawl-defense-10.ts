@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十一批·防御/团队保护主题（董允 / 闪刘备 / 谋刘璋）
- * 攻略规则见 docs/handbook/annotations/groups/{dongyun,liubei_shan,liuzhang_mou}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：dongyun、liubei_shan、liuzhang_mou）。
  */
 import { BasicCardName, CardCategory, CardSuit, Faction, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'

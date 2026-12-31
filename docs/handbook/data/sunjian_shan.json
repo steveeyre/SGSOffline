@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cabb7ce941c7786016ac1b8247dd0f98db4c716558b43fe10136a3a5890f0d0f",
+  "sourceHash": "9952f068e127888b89b490d2e8e14d54e8db3c9851cf013e095568f009e17a3a",
   "group": {
     "id": "sunjian_shan",
     "name": "闪孙坚",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9af777f69602b664fc70f2877448978343c8f5d27f99ec335e22812d1df196db",
+      "sourceHash": "6c5df970b0e1037f2d1016ae0f078657a419a769a1296d227a0f7d58c9ee234f",
       "general": {
         "id": "sunjian_shan",
         "name": "闪孙坚",
@@ -48,8 +48,8 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 11,
-            "checkRefs": 5,
+            "aiRefs": 9,
+            "checkRefs": 10,
             "registered": true,
             "implFiles": [
               {
@@ -64,11 +64,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 5
-              },
-              {
-                "file": "src/engine/local-ai-play-tail.ts",
-                "count": 5
+                "count": 8
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -76,6 +72,14 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-28.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-35.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
@@ -101,11 +105,11 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -114,6 +118,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -141,6 +149,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-35.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-skills-4b.ts",
                 "count": 2
               }
@@ -151,7 +163,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 16,
+        "checkRefs": 26,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -178,6 +190,18 @@
           },
           {
             "file": "checks/engine/_checks-brawl-1221.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-28.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-35.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-42.ts",
             "count": 1
           },
           {
@@ -254,7 +278,7 @@
       "reviewQuestions": [
         "定位：按「菜刀 / 强中」归类是否符合你的操作口径？",
         "变体：确认与基武将「孙坚」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -291,8 +315,8 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 11,
-            "checkRefs": 5,
+            "aiRefs": 9,
+            "checkRefs": 10,
             "registered": true,
             "implFiles": [
               {
@@ -307,11 +331,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 5
-              },
-              {
-                "file": "src/engine/local-ai-play-tail.ts",
-                "count": 5
+                "count": 8
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -319,6 +339,14 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-28.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-35.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
@@ -356,11 +384,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
+            "implRefs": 8,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -369,6 +397,10 @@
               },
               {
                 "file": "src/engine/activation-preselect.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
@@ -393,6 +425,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-35.ts",
                 "count": 2
               },
               {
@@ -495,70 +531,6 @@
       "status": "pending"
     }
   ],
-  "guides": [
-    {
-      "title": "江东猛虎烈字当头：闪孙坚平讨初体验（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/1624366642_1764916025957_13",
-      "rules": [
-        "平讨：出牌阶段限一次，令一名其他角色选择一项：1.交给你一张牌，然后你本回合使用的下一张【杀】可以多指定一个目标；2.你视为对其使用一张【杀】（有次数限制）。",
-        "给牌目标：优先对敌方手牌质量高、防御弱或核心角色发动，逼对方交牌或直接受击；对队友发动时可递酒、诸葛连弩、延时控制锦囊等关键牌，拿到后直接使用。",
-        "转化优先级：第二选项的虚拟杀受杀次数限制，一般不要在真杀之后再发动，否则浪费多指收益；先平讨拿牌或虚拟出杀，再接真杀打多刀。",
-        "绝烈（按仓库文本）：使用【杀】指定目标后，弃置一至五张牌，令目标弃置等量牌，比较两组牌的牌型：同花顺＞四条＞葫芦＞同花＞顺子＞三条＞两对＞一对＞高牌；牌型较大此杀伤害 +1，相同则摸一张牌；若因此杀杀死一名角色，将手牌摸至体力上限。"
-      ],
-      "covers": [
-        "给牌目标·平讨",
-        "转化优先级·平讨"
-      ]
-    },
-    {
-      "title": "闪孙坚平讨与团队配合（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=19500&mod=viewthread&tid=1830083",
-      "rules": [
-        "平讨一来一回可拉两张牌差，或直接虚拟印杀节约真杀；敌人宁愿吃虚拟杀也不交牌，通常是手牌关键或不想让你多指伤到队友，可据此读牌。",
-        "团队战中配合能利用双杀的队友：先平讨拿牌，再让下一张杀多指敌人；包养型队友给的废牌可留作绝烈拆迁素材。"
-      ],
-      "covers": [
-        "给牌目标·平讨",
-        "转化优先级·平讨"
-      ]
-    },
-    {
-      "title": "闪孙坚多指多刀决策：平讨时机与弃牌节奏（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2187495",
-      "rules": [
-        "有真杀且单刀弃不光对面手牌时，先出真杀弃牌，后平讨拿牌；要拼击杀再考虑弃光打法，否则自己空城后容易被集火。",
-        "双指只有在两个目标都在攻击范围、且本来就要集火后置位敌人、前置位弃光后后置位依旧会被弃光时才大胆开；否则平讨拿高质量手牌更稳。"
-      ],
-      "covers": [
-        "给牌目标·平讨",
-        "转化优先级·平讨"
-      ]
-    }
-  ],
-  "guideRules": [
-    "平讨：出牌阶段限一次，令一名其他角色选择一项：1.交给你一张牌，然后你本回合使用的下一张【杀】可以多指定一个目标；2.你视为对其使用一张【杀】（有次数限制）。",
-    "给牌目标：优先对敌方手牌质量高、防御弱或核心角色发动，逼对方交牌或直接受击；对队友发动时可递酒、诸葛连弩、延时控制锦囊等关键牌，拿到后直接使用。",
-    "转化优先级：第二选项的虚拟杀受杀次数限制，一般不要在真杀之后再发动，否则浪费多指收益；先平讨拿牌或虚拟出杀，再接真杀打多刀。",
-    "绝烈（按仓库文本）：使用【杀】指定目标后，弃置一至五张牌，令目标弃置等量牌，比较两组牌的牌型：同花顺＞四条＞葫芦＞同花＞顺子＞三条＞两对＞一对＞高牌；牌型较大此杀伤害 +1，相同则摸一张牌；若因此杀杀死一名角色，将手牌摸至体力上限。",
-    "平讨一来一回可拉两张牌差，或直接虚拟印杀节约真杀；敌人宁愿吃虚拟杀也不交牌，通常是手牌关键或不想让你多指伤到队友，可据此读牌。",
-    "团队战中配合能利用双杀的队友：先平讨拿牌，再让下一张杀多指敌人；包养型队友给的废牌可留作绝烈拆迁素材。",
-    "有真杀且单刀弃不光对面手牌时，先出真杀弃牌，后平讨拿牌；要拼击杀再考虑弃光打法，否则自己空城后容易被集火。",
-    "双指只有在两个目标都在攻击范围、且本来就要集火后置位敌人、前置位弃光后后置位依旧会被弃光时才大胆开；否则平讨拿高质量手牌更稳。"
-  ],
-  "guideSources": [
-    {
-      "title": "江东猛虎烈字当头：闪孙坚平讨初体验（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/1624366642_1764916025957_13"
-    },
-    {
-      "title": "闪孙坚平讨与团队配合（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=19500&mod=viewthread&tid=1830083"
-    },
-    {
-      "title": "闪孙坚多指多刀决策：平讨时机与弃牌节奏（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2187495"
-    }
-  ],
   "reviewQuestions": [
     "「绝烈」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
     "「绝烈」补牌后的资源分配：优先给谁、自己留多少防御？"
@@ -603,47 +575,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "江东猛虎烈字当头：闪孙坚平讨初体验（站点：小米游戏中心）",
-        "source": "https://game.xiaomi.com/viewpoint/1624366642_1764916025957_13",
-        "rules": [
-          "平讨：出牌阶段限一次，令一名其他角色选择一项：1.交给你一张牌，然后你本回合使用的下一张【杀】可以多指定一个目标；2.你视为对其使用一张【杀】（有次数限制）。",
-          "给牌目标：优先对敌方手牌质量高、防御弱或核心角色发动，逼对方交牌或直接受击；对队友发动时可递酒、诸葛连弩、延时控制锦囊等关键牌，拿到后直接使用。",
-          "转化优先级：第二选项的虚拟杀受杀次数限制，一般不要在真杀之后再发动，否则浪费多指收益；先平讨拿牌或虚拟出杀，再接真杀打多刀。",
-          "绝烈（按仓库文本）：使用【杀】指定目标后，弃置一至五张牌，令目标弃置等量牌，比较两组牌的牌型：同花顺＞四条＞葫芦＞同花＞顺子＞三条＞两对＞一对＞高牌；牌型较大此杀伤害 +1，相同则摸一张牌；若因此杀杀死一名角色，将手牌摸至体力上限。"
-        ],
-        "covers": [
-          "给牌目标·平讨",
-          "转化优先级·平讨"
-        ]
-      },
-      {
-        "title": "闪孙坚平讨与团队配合（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?authorid=19500&mod=viewthread&tid=1830083",
-        "rules": [
-          "平讨一来一回可拉两张牌差，或直接虚拟印杀节约真杀；敌人宁愿吃虚拟杀也不交牌，通常是手牌关键或不想让你多指伤到队友，可据此读牌。",
-          "团队战中配合能利用双杀的队友：先平讨拿牌，再让下一张杀多指敌人；包养型队友给的废牌可留作绝烈拆迁素材。"
-        ],
-        "covers": [
-          "给牌目标·平讨",
-          "转化优先级·平讨"
-        ]
-      },
-      {
-        "title": "闪孙坚多指多刀决策：平讨时机与弃牌节奏（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?mobile=no&mod=viewthread&ordertype=1&tid=2187495",
-        "rules": [
-          "有真杀且单刀弃不光对面手牌时，先出真杀弃牌，后平讨拿牌；要拼击杀再考虑弃光打法，否则自己空城后容易被集火。",
-          "双指只有在两个目标都在攻击范围、且本来就要集火后置位敌人、前置位弃光后后置位依旧会被弃光时才大胆开；否则平讨拿高质量手牌更稳。"
-        ],
-        "covers": [
-          "给牌目标·平讨",
-          "转化优先级·平讨"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

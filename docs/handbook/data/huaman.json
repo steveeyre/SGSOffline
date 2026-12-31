@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7455f9bc3dd89a953c72933be077526d0a6f31d0fe75aa102ac2037168262896",
+  "sourceHash": "dac5362411241e3e43b1729f44388aa56a6b463c02d44a63a88fa7278e0fccc0",
   "group": {
     "id": "huaman",
     "name": "花鬘",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "70a5475cd38b68ace172fcda75f56e664c53d39b75cfe1859a5720bba48ac711",
+      "sourceHash": "dcc8a7642ce10921323db3f6706a86a208ee7b5b57ae6694bda7dc335e9f763b",
       "general": {
         "id": "huaman",
         "name": "花鬘",
@@ -48,7 +48,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
@@ -62,6 +62,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -136,7 +140,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 1,
-        "checkRefs": 9,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play.ts",
@@ -177,6 +181,14 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defense-2.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-locked-ai.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-zero-assert.ts",
@@ -301,7 +313,7 @@
         "技能「象阵」没有检查引用：确认是否补一条最小断言或探针场景。",
         "技能「芳踪」没有检查引用：确认是否补一条最小断言或探针场景。",
         "技能「嬉战」没有检查引用：确认是否补一条最小断言或探针场景。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -338,7 +350,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
@@ -352,6 +364,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -584,53 +600,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "花鬘技能介绍（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/hero-detail-424.html",
-      "rules": [
-        "嬉战：其他角色回合开始必选——弃1张牌令本回合芳踪失效并按花色触发效果，或失去1点体力保芳踪。平时优先弃牌打回合外收益；面对单回合高爆发敌人（怕其直接秒你）且血量足够时，宁可失去1体力保持芳踪防御。",
-        "花色规划：红桃=自己视为无中生有；方块=对当前回合角色火杀（无距离）；梅花=视为对其铁索连环；黑桃=令当前回合角色视为使用酒。留牌时按需要保留对应花色：方块打输出、红桃过牌、黑桃帮队友酒杀、梅花控场。",
-        "芳踪：出牌阶段自己使用伤害牌不能指定攻击范围内角色，因此回合内基本不能主动杀身边人，主要靠回合外嬉战输出；攻击范围含你的敌人也不能指定你，注意维持距离/防具。结束阶段摸至场上存活人数，回合外手牌上限高。",
-        "象阵：南蛮入侵对你无效；南蛮结算造成伤害后你与伤害来源各摸1。南蛮牌/荀攸、张让等能造南蛮的队友能帮你过牌；敌方南蛮则给你一次摸牌机会。",
-        "卖血安全线：4血但不要无脑掉血；残血或被集火时改弃牌保命，避免为了一次花色收益把自己卖进斩杀线。"
-      ],
-      "covers": [
-        "补牌分配·象阵",
-        "补牌分配·芳踪",
-        "卖血安全线·嬉战",
-        "转化优先级·嬉战"
-      ]
-    },
-    {
-      "title": "花鬘技能解析及玩法介绍（3DM网游）",
-      "source": "https://ol.3dmgame.com/gl/245918.html",
-      "rules": [
-        "花鬘是回合外输出/辅助型：不要期待回合内主动杀，规划好每个对手回合开始弃哪张花色牌。",
-        "手牌颜色构成要提前整理，避免关键回合没有想要的花色可弃。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "嬉战：其他角色回合开始必选——弃1张牌令本回合芳踪失效并按花色触发效果，或失去1点体力保芳踪。平时优先弃牌打回合外收益；面对单回合高爆发敌人（怕其直接秒你）且血量足够时，宁可失去1体力保持芳踪防御。",
-    "花色规划：红桃=自己视为无中生有；方块=对当前回合角色火杀（无距离）；梅花=视为对其铁索连环；黑桃=令当前回合角色视为使用酒。留牌时按需要保留对应花色：方块打输出、红桃过牌、黑桃帮队友酒杀、梅花控场。",
-    "芳踪：出牌阶段自己使用伤害牌不能指定攻击范围内角色，因此回合内基本不能主动杀身边人，主要靠回合外嬉战输出；攻击范围含你的敌人也不能指定你，注意维持距离/防具。结束阶段摸至场上存活人数，回合外手牌上限高。",
-    "象阵：南蛮入侵对你无效；南蛮结算造成伤害后你与伤害来源各摸1。南蛮牌/荀攸、张让等能造南蛮的队友能帮你过牌；敌方南蛮则给你一次摸牌机会。",
-    "卖血安全线：4血但不要无脑掉血；残血或被集火时改弃牌保命，避免为了一次花色收益把自己卖进斩杀线。",
-    "花鬘是回合外输出/辅助型：不要期待回合内主动杀，规划好每个对手回合开始弃哪张花色牌。",
-    "手牌颜色构成要提前整理，避免关键回合没有想要的花色可弃。"
-  ],
-  "guideSources": [
-    {
-      "title": "花鬘技能介绍（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/hero-detail-424.html"
-    },
-    {
-      "title": "花鬘技能解析及玩法介绍（3DM网游）",
-      "source": "https://ol.3dmgame.com/gl/245918.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -669,35 +638,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "花鬘技能介绍（三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/index.php/hero-detail-424.html",
-        "rules": [
-          "嬉战：其他角色回合开始必选——弃1张牌令本回合芳踪失效并按花色触发效果，或失去1点体力保芳踪。平时优先弃牌打回合外收益；面对单回合高爆发敌人（怕其直接秒你）且血量足够时，宁可失去1体力保持芳踪防御。",
-          "花色规划：红桃=自己视为无中生有；方块=对当前回合角色火杀（无距离）；梅花=视为对其铁索连环；黑桃=令当前回合角色视为使用酒。留牌时按需要保留对应花色：方块打输出、红桃过牌、黑桃帮队友酒杀、梅花控场。",
-          "芳踪：出牌阶段自己使用伤害牌不能指定攻击范围内角色，因此回合内基本不能主动杀身边人，主要靠回合外嬉战输出；攻击范围含你的敌人也不能指定你，注意维持距离/防具。结束阶段摸至场上存活人数，回合外手牌上限高。",
-          "象阵：南蛮入侵对你无效；南蛮结算造成伤害后你与伤害来源各摸1。南蛮牌/荀攸、张让等能造南蛮的队友能帮你过牌；敌方南蛮则给你一次摸牌机会。",
-          "卖血安全线：4血但不要无脑掉血；残血或被集火时改弃牌保命，避免为了一次花色收益把自己卖进斩杀线。"
-        ],
-        "covers": [
-          "补牌分配·象阵",
-          "补牌分配·芳踪",
-          "卖血安全线·嬉战",
-          "转化优先级·嬉战"
-        ]
-      },
-      {
-        "title": "花鬘技能解析及玩法介绍（3DM网游）",
-        "source": "https://ol.3dmgame.com/gl/245918.html",
-        "rules": [
-          "花鬘是回合外输出/辅助型：不要期待回合内主动杀，规划好每个对手回合开始弃哪张花色牌。",
-          "手牌颜色构成要提前整理，避免关键回合没有想要的花色可弃。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

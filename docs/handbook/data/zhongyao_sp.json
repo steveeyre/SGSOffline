@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "44275c56f07e826d7da6a4e7d127d49190f9b48932e6cd80d432e33cc0c4f4a8",
+  "sourceHash": "c946c17712ae38df5239809a38bddb93ff6ddf05dfbd1cffde7d18df258a2a09",
   "group": {
     "id": "zhongyao_sp",
     "name": "SP钟繇",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8b94cc5782c7e1a9e68264463a42866ff775c96c97268fda55ed203f3e8c9490",
+      "sourceHash": "80176dd873cc8d0d4a763496050441b9d96be7aa9c13e433c01caa0fbbdd2c95",
       "general": {
         "id": "zhongyao_sp",
         "name": "SP钟繇",
@@ -132,13 +132,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zhongyao-sp-skills.ts",
                 "count": 1
@@ -304,7 +308,7 @@
         "技能「佐定」没有检查引用：确认是否补一条最小断言或探针场景。",
         "技能「挥毫」没有检查引用：确认是否补一条最小断言或探针场景。",
         "变体：确认与基武将「钟繇」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -449,13 +453,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/zhongyao-sp-skills.ts",
                 "count": 1
@@ -632,9 +640,6 @@
       "status": "pending"
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
   "reviewQuestions": [
     "SP钟繇 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「活墨」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
@@ -685,8 +690,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": []
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

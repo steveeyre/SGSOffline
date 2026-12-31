@@ -3,6 +3,7 @@ import { BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameSta
 import { cardNameLength, cardNameLengthOf } from './card-name-length'
 import { generalHasSkill as hasSkillId, kingdomOfGeneral, skillKingdomAllowed } from './skill-state'
 import { xiahuiLocksCard, jileiLocksCard } from './game-actions/legal-gates'
+import { currentPhaseKey } from './game-actions/base'
 
 const CARD_DISPLAY: Record<string, string> = {
     attack: '杀', fire_slash: '火杀', thunder_slash: '雷杀', ice_slash: '冰杀', assassinate: '刺杀',
@@ -12,7 +13,7 @@ const CARD_DISPLAY: Record<string, string> = {
     peach_garden: '桃园结义', harvest: '五谷丰登', negate: '无懈可击',
     borrow_sword: '借刀杀人', overindulgence: '乐不思蜀',
     supply_shortage: '兵粮寸断', fire_attack: '火攻', iron_chain: '铁索连环', lightning: '闪电',
-    candle: '洞烛先机', near_far: '逐近弃远',
+    candle: '洞烛先机', near_far: '逐近弃远', far_reach: '远交近攻',
     binglin: '兵临城下', chuyi: '出其不意', shushang: '树上开花',
     shuiyan: '水淹七军', chenhuo: '趁火打劫', tuixin: '推心置腹',
     mantian_guohai: '瞒天过海',
@@ -231,7 +232,43 @@ export function canUseGuojiaSpLunshiAsNegate(state: GameState, general: GeneralI
     return black === red
 }
 
-/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途 / 承启 / 据守 / 坠庭 / 论世） */
+/**
+ * 反侧（昌豨）：无懈窗口可将场上一张牌当【无懈可击】使用。
+ * 条件按当前前半句排列取值：默认排列看 A 组「本阶段没有角色使用/获得牌」，
+ * 交换后看效果组 0 所映射到的条件组（攻击范围外的 B/C 组条件也可能满足）。
+ * 「使用/获得牌」按字面计入当前正在结算的牌，不做排除。
+ */
+export function canUseFanceAsNegate(state: GameState, general: GeneralInstance): boolean {
+    if (!general.alive) return false
+    if (!hasSkillId(general, 'changxi_fance')) return false
+    const phaseKey = currentPhaseKey(state)
+    if (general.fancePhase === phaseKey) return false
+    const quiet = general.fanceActivityUsedPhase !== phaseKey && general.fanceActivityGainedPhase !== phaseKey
+    const hpFull = general.hp >= general.maxHp
+    const handFull = general.hand.length >= Math.max(0, general.hp + (general.handLimitDelta ?? 0))
+    const noWeapon = !state.generals.some(g => g.alive && !!g.equip?.weapon)
+    const noOtherFaction = !state.generals.some(g => g.alive && g !== general && g.faction !== general.faction)
+    const p = general.fanceConditionPerm
+    const perm = Array.isArray(p) && p.length === 3 && new Set(p).size === 3 ? p : [0, 1, 2]
+    const identity = perm[0] === 0 && perm[1] === 1 && perm[2] === 2
+    const condGroup = [quiet, hpFull || handFull, noWeapon || noOtherFaction]
+    const ok = identity ? quiet : condGroup[perm[0]]
+    if (!ok) return false
+    const hasField = Object.values(general.equip ?? {}).some(c => !!c) || general.judgeZone.length > 0
+    return hasField
+}
+
+/** 盟谟（SP鲁肃）：无懈窗口里可弃至与一名其他角色等量，视为使用【无懈可击】并与其交换区域内牌（手牌/装备区/判定区） */
+export function canUseMengmoAsNegate(state: GameState, general: GeneralInstance): boolean {
+    if (!general.alive) return false
+    if (!hasSkillId(general, 'lusu_sp_mengmo')) return false
+    if (hasSkillId(general, 'pengyang_tuishi')) return false
+    const selfIdx = state.generals.indexOf(general)
+    return state.generals.some((other, idx) => other.alive && idx !== selfIdx
+        && other.hand.length <= general.hand.length)
+}
+
+/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途 / 承启 / 盟谟 / 据守 / 坠庭 / 论世） */
 export function canRespondNegate(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive) return false
     if (general.hand.some(c => canPlayAsNegate(general, c))) return true
@@ -240,6 +277,8 @@ export function canRespondNegate(state: GameState, general: GeneralInstance): bo
     if (state.negateWindow?.pibiSeats?.includes(state.generals.indexOf(general))
         && general.hand.some(c => c.name === BasicCardName.DODGE)) return true
     return canUseQiongtu(state, general) || canUseChengqiAsNegate(general)
+        || canUseFanceAsNegate(state, general)
+        || canUseMengmoAsNegate(state, general)
         || canUseJushouAsNegate(general) || canUseGuojiaSpLunshiAsNegate(state, general)
 }
 

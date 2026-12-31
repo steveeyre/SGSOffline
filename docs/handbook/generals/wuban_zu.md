@@ -3,7 +3,8 @@ schema: 3
 id: wuban_zu
 name: 族吴班
 status: auto-draft
-sourceHash: 4cb1b8a55572afe95e6d95b64ec7d57c363e79ab396ba37910ea3561828fd9e6
+sourceHash: cf07a1462be774cd301befabb2715bd0dfc3a36a0ae326082254deabfab82f7b
+guideCovers: ["发动时机·斩钉"]
 ---
 
 # 族吴班（wuban_zu）
@@ -14,28 +15,16 @@ sourceHash: 4cb1b8a55572afe95e6d95b64ec7d57c363e79ab396ba37910ea3561828fd9e6
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：14（变体（族）；无检查引用：穆荫）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：7 条操作逻辑
-- 本文件源哈希：`4cb1b8a55572`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：6 条操作逻辑
+- 本文件源哈希：`cf07a1462be7`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族吴班（wuban_zu） | 4 / male / shu | `brawl` | 牌差 / 多摸牌 | 斩钉、穆荫 | auto-draft |
-
-### 族吴班（wuban_zu）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 副标签：额外摸牌、菜刀/多刀
 - 技能：斩钉（`wuban_zu_zhanding`）、穆荫（`wuban_zu_muyin`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/wuban_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,19 +32,19 @@ sourceHash: 4cb1b8a55572afe95e6d95b64ec7d57c363e79ab396ba37910ea3561828fd9e6
 
 - 族吴班（wuban_zu） · `wuban_zu_zhanding`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：可将若干张牌当【杀】使用并令你本回合手牌上限-1：若造成伤害，你将手牌数调整至手牌上限；若未造成伤害，此【杀】不计入次数限制。
-  - 引用：实现 3 处（`src/engine/game-actions/buzhi-skills.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-ai.ts`×2、`checks/repo/_selectors-check.ts`×2、`checks/engine/_checks-buzhi.ts`×1）；登记：是
+  - 引用：实现 3 处（`src/engine/game-actions/buzhi-skills.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-wu-zu.ts`×5、`checks/engine/_checks-ai.ts`×4、`checks/repo/_selectors-check.ts`×2 等 4 个文件）；登记：是
 - 文本一致性：一致
 
 ### 穆荫（wuban_zu_muyin）
 
 - 族吴班（wuban_zu） · `wuban_zu_muyin`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以令一名手牌上限不为全场最多的同族角色手牌上限+1。
-  - 引用：实现 1 处（`src/engine/game-actions/skill-hooks.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-hooks.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -63,12 +52,9 @@ sourceHash: 4cb1b8a55572afe95e6d95b64ec7d57c363e79ab396ba37910ea3561828fd9e6
 - [2] [族吴班实战定位与同族配合（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?mod=viewthread&ordertype=1&tid=1742518)
 - [3] [族吴班制图与技能拆解（站点：哔哩哔哩专栏）](https://www.bilibili.com/read/cv20876047/?opus_fallback=1)
 
-### 发动时机
-
-- 出牌阶段手牌富余时再斩钉，把多余手牌压出去打伤害；本回合手牌上限已经降低，不要留一堆牌被回合结束弃掉。（来源：[1]）
-
 ### 斩钉
 
+- **发动时机**：出牌阶段手牌富余时再斩钉，把多余手牌压出去打伤害；本回合手牌上限已经降低，不要留一堆牌被回合结束弃掉。（来源：[1]）
 - 未造成伤害的斩钉不计入杀次数限制，可用来试探对手闪、续爆下一刀；造成伤害后手牌调到上限，优先留防御牌。（来源：[1]）
 - 斩钉多牌当杀是一次性爆发，选择满血或能被队友集火的目标，争取打出伤害把手牌调到上限，避免空砍亏手牌上限。（来源：[2]）
 - 斩钉投入的牌越多，本回合手牌上限压得越低；开局手牌少、血线低时先穆荫补上限，别开局就把牌全砍空。（来源：[3]）

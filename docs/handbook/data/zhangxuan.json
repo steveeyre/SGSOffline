@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ef0ad85fdb9fc8b7b7cd8b0d44e9550a30e7de1e1599def0dafe2698f5fc406b",
+  "sourceHash": "ca14242735839f54258e8e6dee375adf4da2644b725d33ac94e9429f5eb06078",
   "group": {
     "id": "zhangxuan",
     "name": "张璇",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0865d0feb65e7803427f901b2760fa76f16983a02b933dd106abb481bc12904c",
+      "sourceHash": "308748582675c6fd7aa7ef690885ece44687985faa6fbac39a2f0b46c0a52bba",
       "general": {
         "id": "zhangxuan",
         "name": "张璇",
@@ -45,9 +45,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 1,
             "registered": false,
@@ -55,6 +55,10 @@
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -206,7 +210,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「控制 / 特殊控制」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -240,9 +244,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 1,
             "registered": false,
@@ -250,6 +254,10 @@
               {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -392,59 +400,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀十周年 武将强度投票 张嫙 同礼/奢葬（站点：虎扑社区）",
-      "source": "https://m.hupu.com/bbs/62543547.html",
-      "rules": [
-        "定位与运行逻辑：张嫙是手牌花色驱动的回合内爆发辅助，同礼靠“本阶段已用牌数=手牌花色数”触发，让本牌效果额外执行X次（X为手牌花色数）；奢葬每轮限一次，自己或回合内有角色濒死时从牌堆底依次获得每种花色各一张牌兜底。",
-        "同礼触发前先数清手牌花色数与本阶段已用牌张数，凑齐等式再出关键牌，才能让锦囊或杀重复结算；奢葬是濒死兜底技，每轮只能用一次，别在平时浪费。"
-      ],
-      "covers": [
-        "定位与运行逻辑"
-      ]
-    },
-    {
-      "title": "[十周年]8.26-9.01 开学季福利 新将张嫙&秦宜禄 上线公告（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/news/20220825_7609_3919",
-      "rules": [
-        "同礼在使用牌指定目标后判断，手牌花色数等于本阶段已使用牌数即额外执行X次；无懈可击抵消其中一次后剩余重复结算仍在，伤害牌导致目标死亡时后续重复伤害不继续结算。"
-      ],
-      "covers": [
-        "定位与运行逻辑"
-      ]
-    },
-    {
-      "title": "《三国杀:一将成名》张嫙武将展示（同礼/奢葬）（站点：三国杀:一将成名官网）",
-      "source": "https://x.sanguosha.com/hero/1017.html",
-      "rules": [
-        "奢葬每轮限一次，触发范围是自己进入濒死，或其他角色于你的回合内进入濒死；两种花色兜底牌帮自己或队友回血续命，配合同礼的花色攒牌规划。"
-      ],
-      "covers": [
-        "定位与运行逻辑"
-      ]
-    }
-  ],
-  "guideRules": [
-    "定位与运行逻辑：张嫙是手牌花色驱动的回合内爆发辅助，同礼靠“本阶段已用牌数=手牌花色数”触发，让本牌效果额外执行X次（X为手牌花色数）；奢葬每轮限一次，自己或回合内有角色濒死时从牌堆底依次获得每种花色各一张牌兜底。",
-    "同礼触发前先数清手牌花色数与本阶段已用牌张数，凑齐等式再出关键牌，才能让锦囊或杀重复结算；奢葬是濒死兜底技，每轮只能用一次，别在平时浪费。",
-    "同礼在使用牌指定目标后判断，手牌花色数等于本阶段已使用牌数即额外执行X次；无懈可击抵消其中一次后剩余重复结算仍在，伤害牌导致目标死亡时后续重复伤害不继续结算。",
-    "奢葬每轮限一次，触发范围是自己进入濒死，或其他角色于你的回合内进入濒死；两种花色兜底牌帮自己或队友回血续命，配合同礼的花色攒牌规划。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀十周年 武将强度投票 张嫙 同礼/奢葬（站点：虎扑社区）",
-      "source": "https://m.hupu.com/bbs/62543547.html"
-    },
-    {
-      "title": "[十周年]8.26-9.01 开学季福利 新将张嫙&秦宜禄 上线公告（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/news/20220825_7609_3919"
-    },
-    {
-      "title": "《三国杀:一将成名》张嫙武将展示（同礼/奢葬）（站点：三国杀:一将成名官网）",
-      "source": "https://x.sanguosha.com/hero/1017.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -471,40 +426,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀十周年 武将强度投票 张嫙 同礼/奢葬（站点：虎扑社区）",
-        "source": "https://m.hupu.com/bbs/62543547.html",
-        "rules": [
-          "定位与运行逻辑：张嫙是手牌花色驱动的回合内爆发辅助，同礼靠“本阶段已用牌数=手牌花色数”触发，让本牌效果额外执行X次（X为手牌花色数）；奢葬每轮限一次，自己或回合内有角色濒死时从牌堆底依次获得每种花色各一张牌兜底。",
-          "同礼触发前先数清手牌花色数与本阶段已用牌张数，凑齐等式再出关键牌，才能让锦囊或杀重复结算；奢葬是濒死兜底技，每轮只能用一次，别在平时浪费。"
-        ],
-        "covers": [
-          "定位与运行逻辑"
-        ]
-      },
-      {
-        "title": "[十周年]8.26-9.01 开学季福利 新将张嫙&秦宜禄 上线公告（站点：三国杀OL官网）",
-        "source": "https://www.sanguosha.com/news/20220825_7609_3919",
-        "rules": [
-          "同礼在使用牌指定目标后判断，手牌花色数等于本阶段已使用牌数即额外执行X次；无懈可击抵消其中一次后剩余重复结算仍在，伤害牌导致目标死亡时后续重复伤害不继续结算。"
-        ],
-        "covers": [
-          "定位与运行逻辑"
-        ]
-      },
-      {
-        "title": "《三国杀:一将成名》张嫙武将展示（同礼/奢葬）（站点：三国杀:一将成名官网）",
-        "source": "https://x.sanguosha.com/hero/1017.html",
-        "rules": [
-          "奢葬每轮限一次，触发范围是自己进入濒死，或其他角色于你的回合内进入濒死；两种花色兜底牌帮自己或队友回血续命，配合同礼的花色攒牌规划。"
-        ],
-        "covers": [
-          "定位与运行逻辑"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

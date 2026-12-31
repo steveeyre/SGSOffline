@@ -3,7 +3,8 @@ schema: 3
 id: xunyu_zu
 name: 族荀彧
 status: auto-draft
-sourceHash: 01c0ede73d5d0a9f8e1e5d4224f07850439231b04da9554cd37dc32f480a4879
+sourceHash: c996db0ba530fb491c7ddba29443009314860f97d2b247f491f75416d57507b5
+guideCovers: ["代价取舍·定安","补牌分配·定安","给牌目标·抚宁","卖血安全线·抚宁","卖血安全线·蹈节"]
 ---
 
 # 族荀彧（xunyu_zu）
@@ -14,28 +15,16 @@ sourceHash: 01c0ede73d5d0a9f8e1e5d4224f07850439231b04da9554cd37dc32f480a4879
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：15（变体（族）；长文本技能：定安）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：9 条操作逻辑
-- 本文件源哈希：`01c0ede73d5d`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：8 条操作逻辑
+- 本文件源哈希：`c996db0ba530`
 - 同族其他技能组（技能组不同，不合并）：[界荀彧（xunyu）](../generals/xunyu.md)、[SP荀彧（xunyu_sp）](../generals/xunyu_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族荀彧（xunyu_zu） | 3 / male / wei | `brawl` | 辅助 / 条件补牌 | 定安、抚宁、蹈节 | auto-draft |
-
-### 族荀彧（xunyu_zu）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 技能：定安（`xunyu_zu_dingan`）、抚宁（`xunyu_zu_funing`）、蹈节（`xunyu_zu_daojie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xunyu_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,26 +32,26 @@ sourceHash: 01c0ede73d5d0a9f8e1e5d4224f07850439231b04da9554cd37dc32f480a4879
 
 - 族荀彧（xunyu_zu） · `xunyu_zu_dingan`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当一个牌名的牌每回合第二次被使用后，若本回合未有角色进入过濒死状态，你与一名非目标角色各摸一张牌（每回合每名角色限一次），然后你对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。
-  - 引用：实现 6 处（`src/engine/game-actions/xunyu-zu-luxun-skills.ts`×5、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-xunyu-zu-luxun.ts`×7）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/xunyu-zu-luxun-skills.ts`×5、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-xunyu-zu-luxun.ts`×7、`checks/engine/_checks-xun-zu-audit.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 抚宁（xunyu_zu_funing）
 
 - 族荀彧（xunyu_zu） · `xunyu_zu_funing`（被动技（passive）；on_hp_changed）
   - 权威描述：每轮你的体力值首次变化后，你可将至少X张牌交给一名角色（X为你已损失体力值）。若你交给的牌颜色均相同，你回复1点体力；若你交给的牌数量大于本回合受到过伤害的角色数，你将手牌数调整至体力上限。
-  - 引用：实现 8 处（`src/engine/game-actions/xunyu-zu-luxun-skills.ts`×6、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 3 处（`src/engine/ai-damage.ts`×1、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-xunyu-zu-luxun.ts`×2、`checks/engine/_checks-ai.ts`×1）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/xunyu-zu-luxun-skills.ts`×6、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 3 处（`src/engine/ai-damage.ts`×1、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-xun-zu-audit.ts`×2、`checks/engine/_checks-xunyu-zu-luxun.ts`×2、`checks/engine/_checks-ai.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 蹈节（xunyu_zu_daojie）
 
 - 族荀彧（xunyu_zu） · `xunyu_zu_daojie`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。
-  - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-xunyu-zu-luxun.ts`×4）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-xunyu-zu-luxun.ts`×5、`checks/engine/_checks-locked-ai.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -71,9 +60,9 @@ sourceHash: 01c0ede73d5d0a9f8e1e5d4224f07850439231b04da9554cd37dc32f480a4879
 
 ### 定安
 
-- 一个牌名的牌每回合第二次被使用后，若本回合未有角色进入过濒死状态，你与一名非目标角色各摸一张牌（每回合每人限一次），然后对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。（来源：[1]）
 - **代价取舍**：伤害与弃牌二选一；敌人手牌关键且数量多时打1点伤害，同类牌囤积时逼其弃同名牌；本回合有人进过濒死则定安不触发。（来源：[1]）
 - **补牌分配**：摸牌的非目标角色优先选缺牌队友；定安是锁定技，记录的牌名第二次被使用就结算，留意场上重复使用的锦囊。（来源：[1]）
+- 三技能限制不同：定安看本回合有无濒死，抚宁看每轮体力首次变化，蹈节看每回合首次非伤害锦囊；按各自身份条件发动，不要混淆回合与轮次。（来源：[2]）
 
 ### 抚宁
 
@@ -82,13 +71,9 @@ sourceHash: 01c0ede73d5d0a9f8e1e5d4224f07850439231b04da9554cd37dc32f480a4879
 - **卖血安全线**：抚宁每轮只在体力首次变化后发动一次，该用不用本轮不能再发；3血将，给牌数量要满足回血/节命门槛，残血时别为凑条件把防御牌交光。（来源：[1]）
 - 抚宁同色回血、牌数大于受伤人数节命；满血无人受伤时给一张即可触发，有一人受伤就要给两张同色牌。（来源：[2]）
 
-### 蹈节卖血安全线
+### 蹈节
 
-- 每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；残血优先选失锁定技。（来源：[1]）
-
-### 三技能限制不同
-
-- 定安看本回合有无濒死，抚宁看每轮体力首次变化，蹈节看每回合首次非伤害锦囊；按各自身份条件发动，不要混淆回合与轮次。（来源：[2]）
+- 蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；残血优先选失锁定技。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

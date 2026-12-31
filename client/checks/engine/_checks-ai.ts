@@ -881,7 +881,7 @@ console.log('[牌序]')
             isCurrentlyNegated: false, hasFollowUpResponse: false, passedPlayerIds: [],
             startedAt: 0, anyoneHasNegate: true,
         } as any
-        handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'lusu_sp_mengmo', targetIndex: 0 } as any)
+        handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'lusu_sp_mengmo', targetIndex: 0, cardIds: ['mm1'] } as any)
         const swapped = ls.hand.length === 2 && cc.hand.length === 2
             && ls.hand.every((c) => ['mm4', 'mm5'].includes(c.id))
             && !!ls.equip.weapon && !cc.equip.weapon
@@ -1064,6 +1064,7 @@ console.log('[牌序]')
         })
         return keys.some((key) => key.includes('zhurong_changbiao'))
     })())
+    console.log('[SP许攸：轻袭在群势力下的出牌报价]')
     // SP许攸【轻袭】：群势力时才可用（默认魏，要靠【离叛】改势力）。这里直接构造群势力，
     // 钉住「手牌比敌人多、差额便宜」时会报价。
     check('SP许攸的【轻袭】在群势力下会进入出牌候选', (() => {
@@ -1222,6 +1223,8 @@ console.log('[牌序]')
         ]
         actionState(hgHand, (s) => {
             s.generals[2] = createGeneralInstance(getGeneralById('huanggai')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            // 黄盖带的是【将计】，【苦肉】由开局将计二选一授予；夹具绕过了 setup，需手动补上
+            s.generals[2].acquiredSkills.push('huanggai_kurou')
             s.generals[2].hand = hgHand
             s.generals[0].hp = 1
             s.generals[1].hp = 1
@@ -1234,6 +1237,8 @@ console.log('[牌序]')
         const hgHand = [card('hgs-d', BasicCardName.DODGE, CardSuit.HEART, 2)]
         actionState(hgHand, (s) => {
             s.generals[2] = createGeneralInstance(getGeneralById('huanggai')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            // 黄盖带的是【将计】，【苦肉】由开局将计二选一授予；夹具绕过了 setup，需手动补上
+            s.generals[2].acquiredSkills.push('huanggai_kurou')
             s.generals[2].hand = hgHand
             for (const idx of [3, 4, 5]) s.generals[idx].hp = 1
             keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
@@ -1248,6 +1253,8 @@ console.log('[牌序]')
         ]
         actionState(hgHand, (s) => {
             s.generals[2] = createGeneralInstance(getGeneralById('huanggai')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            // 黄盖带的是【将计】，【苦肉】由开局将计二选一授予；夹具绕过了 setup，需手动补上
+            s.generals[2].acquiredSkills.push('huanggai_kurou')
             s.generals[2].hand = hgHand
             for (const idx of [3, 4, 5]) s.generals[idx].hp = 1
             keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
@@ -1259,6 +1266,8 @@ console.log('[牌序]')
         const hgHand = [card('hgld-d', BasicCardName.DODGE, CardSuit.HEART, 2)]
         actionState(hgHand, (s) => {
             s.generals[2] = createGeneralInstance(getGeneralById('huanggai')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            // 黄盖带的是【将计】，【苦肉】由开局将计二选一授予；夹具绕过了 setup，需手动补上
+            s.generals[2].acquiredSkills.push('huanggai_kurou')
             s.generals[2].hand = hgHand
             s.generals[0].hp = 1
             s.generals[1].hp = 1
@@ -1730,11 +1739,16 @@ console.log('[牌序]')
         return keys.some((key) => key.includes('caimao_zuolian'))
     })())
     // 桓阶【谏立】：只有把【杀】塞给「射程里有敌人」的队友才发动，否则受牌者不用牌会反咬自己 1 点。
+    // 夹具给两张牌：F-1172 起报价带「不交光手牌」门（hand.length >= 2），只给一张时必然不报价。
     check('桓阶的【谏立】会进入出牌候选', (() => {
         let keys: string[] = []
-        actionState([card('jl1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+        const jlHand = [
+            card('jl1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('jl2', BasicCardName.DODGE, CardSuit.HEART, 5),
+        ]
+        actionState(jlHand, (s) => {
             s.generals[2] = createGeneralInstance(getGeneralById('huanjie')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
-            s.generals[2].hand = [card('jl1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            s.generals[2].hand = jlHand
             s.generals[0].hand = [card('jl0', BasicCardName.DODGE, CardSuit.HEART, 4)]
             keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
         })
@@ -2405,6 +2419,60 @@ console.log('[预测]')
     const selfOnly = predictAoe(s, AI_PLAYER_ID, 'barbarians', barbCard)
     check('群体锦囊不把施放者本人算作己方目标', selfOnly.allyLoss === 0 && selfOnly.net === selfOnly.enemyLoss,
         selfOnly)
+}
+
+console.log('[判定概率按未知牌池花色密度（suit_density_judge，取自 noname-ai deckPredict）]')
+{
+    // ① poolView.suitRate：牌堆四色均分（DECK_SUIT_RATIO）× 大小，扣掉已公开的同花色牌
+    const sd = build(['sunquan', 'huatuo', 'guojia'], ['caocao', 'machao', 'zhenji'], 421)
+    for (const g of sd.generals) g.hand = []
+    const basePool = poolView(sd, AI_PLAYER_ID)
+    check('花色密度：空手开局四色各约 1/4',
+        Math.abs(basePool.suitRate(CardSuit.HEART) - 0.25) < 0.02
+        && Math.abs(basePool.suitRate(CardSuit.CLUB) - 0.25) < 0.02,
+        `${basePool.suitRate(CardSuit.HEART)} / ${basePool.suitRate(CardSuit.CLUB)}`)
+
+    // 弃牌堆亮出 26 张♥ → 未知牌池里♥密度被压到♣之下，四色剩余之和仍覆盖未知牌池
+    sd.discard.push(...Array.from({ length: 26 }, (_, i) =>
+        card('sdh' + i, BasicCardName.DODGE, CardSuit.HEART, (i % 13) + 1)))
+    const heartPool = poolView(sd, AI_PLAYER_ID)
+    check('花色密度：26 张已见♥把♥密度压到♣之下',
+        heartPool.suitRate(CardSuit.HEART) < heartPool.suitRate(CardSuit.CLUB) - 0.1,
+        `${heartPool.suitRate(CardSuit.HEART)} vs ${heartPool.suitRate(CardSuit.CLUB)}`)
+    const suitSum = [CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND]
+        .reduce((sum, suit) => sum + heartPool.suitLeft(suit), 0)
+    check('花色密度：四色剩余张数之和≈未知牌池张数',
+        Math.abs(suitSum - heartPool.unseen) <= 4, `${suitSum} vs ${heartPool.unseen}`)
+
+    const sdTarget = sd.generals[3]  // 暖方孙权：无改判将
+    const plain = delayedSuccessChance(sd, sdTarget, { kind: 'overindulgence', playerId: AI_PLAYER_ID })
+    check('suit_density_judge 默认关：延时生效率仍按 1/4 解除（=0.75）',
+        !experimentOn(Faction.COOL, 'suit_density_judge') && Math.abs(plain - 0.75) < 1e-9, plain)
+
+    loadPatchBank({ cool: { id: 'suit-density-judge', rules: [], experiments: { suit_density_judge: true } } })
+    const denseLeo = delayedSuccessChance(sd, sdTarget, { kind: 'overindulgence', playerId: AI_PLAYER_ID })
+    const denseSupply = delayedSuccessChance(sd, sdTarget, { kind: 'supply_shortage', playerId: AI_PLAYER_ID })
+    check('suit_density_judge：♥被亮空后乐不思蜀更容易生效（= 1 − ♥密度）',
+        denseLeo > plain + 0.05 && Math.abs(denseLeo - (1 - heartPool.suitRate(CardSuit.HEART))) < 1e-9,
+        `${plain} -> ${denseLeo}`)
+    check('suit_density_judge：兵粮寸断看♣，走自己的花色密度（= 1 − ♣密度）',
+        Math.abs(denseSupply - (1 - heartPool.suitRate(CardSuit.CLUB))) < 1e-9 && denseSupply < 0.75,
+        denseSupply)
+
+    // 改判将：手牌数固定时，解除花色越稀薄 → 鬼才越难拿到♥ → 延时越容易生效
+    sd.generals[4] = createGeneralInstance(getGeneralById('simayi')!, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+    sd.generals[4].hand = Array.from({ length: 4 }, (_, i) =>
+        card('sdg' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 13) + 1))
+    loadPatchBank(null)
+    const helperPlain = delayedSuccessChance(sd, sdTarget, { kind: 'overindulgence', playerId: AI_PLAYER_ID })
+    loadPatchBank({ cool: { id: 'suit-density-judge', rules: [], experiments: { suit_density_judge: true } } })
+    const helperDense = delayedSuccessChance(sd, sdTarget, { kind: 'overindulgence', playerId: AI_PLAYER_ID })
+    check('suit_density_judge：有鬼才时♥越稀薄，改判越难、延时越容易生效',
+        helperDense > helperPlain + 0.03, `${helperPlain} -> ${helperDense}`)
+    check('suit_density_judge：不给 playerId 的旧调用不受开关影响（仍 0.25 / 0.75^n）',
+        Math.abs(delayedSuccessChance(sd, sdTarget) - (1 - (1 - 0.75 * Math.pow(0.75, 4)))) < 1e-9,
+        delayedSuccessChance(sd, sdTarget))
+    loadPatchBank(null)
 }
 
 console.log('[群体锦囊的执行路径]')
@@ -4002,6 +4070,34 @@ console.log('[信息集树]')
         evaluate: () => 1,
     }, { iterations: 5, depth: 1 })
     check('采样失败时不返回结论', failed === null)
+
+    // 不同世界里的合法动作集不同（手牌不一样）：按每个世界自己的 choices 展开。
+    // 只按第一次看到的世界建一次候选表时，另一个世界的动作永远进不了树。
+    let world = 0
+    const worlds = ismcts<{ world: number; picked: string[] }>({
+        sample: () => {
+            world = (world + 1) % 2
+            return { world, picked: [] }
+        },
+        choices: (s) => (s.world === 0
+            ? [{ key: 'alpha', score: 10 }]
+            : [{ key: 'beta', score: 9 }]),
+        apply: (s, key) => {
+            if (s.picked.length > 0) return false
+            if (s.world === 0 && key !== 'alpha') return false
+            if (s.world === 1 && key !== 'beta') return false
+            s.picked.push(key)
+            return true
+        },
+        advance: () => false,
+        evaluate: (s) => (s.picked[0] === 'beta' ? 150 : 100),
+    }, { iterations: 20, depth: 1 })
+    const alpha = worlds?.children.find((c) => c.key === 'alpha')
+    const beta = worlds?.children.find((c) => c.key === 'beta')
+    check('不同世界合法动作不同：两个世界的动作都进树并各自拿到访问（availability-aware 展开）',
+        !!alpha && !!beta && alpha.visits === 10 && beta.visits === 10 && Math.abs(beta.value - 150) < 1e-9,
+        worlds?.children)
+    check('visit 数相同时按均值选 beta', worlds?.key === 'beta', worlds?.key)
 }
 
 {
@@ -4812,8 +4908,13 @@ console.log('[操作规则：吕布/马超/庞德/贾诩/貂蝉]')
     }
     {
         const s = build(['caocao', 'zhenji', 'guojia'], ['sunquan', 'huatuo', 'machao'], 311)
-        fresh(s, 0, Faction.COOL, Array.from({ length: 10 }, (_, i) =>
-            card(`bd${i}`, BasicCardName.PEACH, CardSuit.CLUB, ((i % 9) + 1) as any)))
+        // 牌堆用普通的杀/闪混合：原来 10 张全♣桃时，默认开启的宏动作 PIMC 会认定
+        // 【制衡】弃【过河拆桥】必摸回一张桃（median -119 vs 拆 -184），把规则层
+        // 已选对的「拆甄姬的已知桃」翻成制衡；这里要考的是拆的目标口径，不是牌堆
+        // 全是桃时的推演巧合。
+        fresh(s, 0, Faction.COOL, Array.from({ length: 10 }, (_, i) => i < 5
+            ? card(`bd${i}`, BasicCardName.ATTACK, CardSuit.SPADE, ((i % 9) + 1) as any)
+            : card(`bd${i}`, BasicCardName.DODGE, CardSuit.HEART, ((i % 9) + 1) as any)))
         s.generals[3].seatRole = SeatRole.COMMANDER
         s.generals[4].seatRole = SeatRole.FLANK_A
         s.generals[5].seatRole = SeatRole.FLANK_B

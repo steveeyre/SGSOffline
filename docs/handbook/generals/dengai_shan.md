@@ -3,7 +3,7 @@ schema: 3
 id: dengai_shan
 name: 闪邓艾
 status: auto-draft
-sourceHash: b2be60d9dd34083bf91ef595f9a5f9eb906e16dea6ae6a6a654a9ec7167296bb
+sourceHash: bd26c6c59c03a03eb8a7082e02957a4375fced64802b367067629cd5f01dab87
 ---
 
 # 闪邓艾（dengai_shan）
@@ -16,23 +16,15 @@ sourceHash: b2be60d9dd34083bf91ef595f9a5f9eb906e16dea6ae6a6a654a9ec7167296bb
 - 审校优先级：14（变体（闪）；长文本技能：辟奇；无检查引用：骤临）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b2be60d9dd34`
+- 本文件源哈希：`bd26c6c59c03`
 - 同族其他技能组（技能组不同，不合并）：[界邓艾（dengai）](../generals/dengai.md)、[SP邓艾（dengai_sp）](../generals/dengai_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 闪邓艾（dengai_shan） | 4 / male / wei | `brawl` | 控制 / 拆牌控制 | 辟奇、骤临 | auto-draft |
-
-### 闪邓艾（dengai_shan）
-
-- 定位：控制 / 拆牌控制
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：闪（未找到同名基武将，按独立卡处理）
 - 副标签：拆装备
 - 技能：辟奇（`dengai_shan_piqi`）、骤临（`dengai_shan_zhoushuo`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -52,7 +44,7 @@ sourceHash: b2be60d9dd34083bf91ef595f9a5f9eb906e16dea6ae6a6a654a9ec7167296bb
 
 - 闪邓艾（dengai_shan） · `dengai_shan_zhoushuo`（锁定技（locked）；on_damage_dealt）
   - 权威描述：锁定技，当你使用【杀】造成伤害时，若本回合开始时你不在受伤角色的攻击范围内，此伤害+1。
-  - 引用：实现 1 处（`src/engine/game-actions/dengai-shan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/dengai-shan-skills.ts`×1）；AI 2 处（`src/engine/local-ai-play-candidates.ts`×1、`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

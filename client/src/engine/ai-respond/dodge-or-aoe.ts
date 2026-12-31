@@ -14,6 +14,7 @@ import { wanshaSpConvertsCard } from '../game-actions/jiaxu-sp-skills'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
 import { pickShengmoResponseCard, shengmoCanPrintBasic } from '../game-actions/shengmo-utils'
 import { armorIgnoredByHook } from '../game-actions/damage-hooks'
+import { huangzhongXingShidiBlocksResponse } from '../game-actions/xing-dongyun-huangzhong-zhangrang-skills'
 import type { PendingContext } from '../pending-context'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
 import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
@@ -51,6 +52,14 @@ export function respondDodgeOrAoe(
     if (pending.type === ResponseType.DODGE && ctx.unavoidable) {
         traceMeta.unavoidable = true
         traceCandidates.push({ key: declineKey, score: 100, note: '不可闪避' })
+        return
+    }
+    // 势敌②（星黄忠）：回合外不能响应对你使用的红色【杀】——候选层与引擎同一份判定。
+    // 不拦的话 AI 仍会报「出【闪】」，引擎以【势敌】拒掉，回退的 decline 也过不了（4914 两臂 6 次）
+    if (pending.type === ResponseType.DODGE
+        && huangzhongXingShidiBlocksResponse(state.generals[targetIndex], ctx.attackCard as Card | undefined)) {
+        traceMeta.shidi = true
+        traceCandidates.push({ key: declineKey, score: 100, note: '势敌②：回合外不能响应对你使用的红色【杀】' })
         return
     }
     // 謇谔（陆凯）①：本回合不能再抵消牌（正在结算的这张牌除外）
@@ -298,6 +307,23 @@ export function respondDodgeOrAoe(
         traceCandidates.push({ key: declineKey, score: 45 })
         payload.action = 'xiaofan'
         return
+    }
+    // 炴营（王必）：本次被重铸留在弃牌堆的牌可以当【闪】响应
+    if (pending.type === ResponseType.DODGE) {
+        const yySelf = state.generals[targetIndex]
+        if (knowsSkill(yySelf, 'wangbi_yingying') && yySelf
+            && yySelf.yingyingRecastTurn === (state.turnSerial ?? 0)) {
+            const yyCard = (yySelf.yingyingRecastIds ?? [])
+                .map(id => state.discard.find(c => c.id === id))
+                .find((c): c is NonNullable<typeof c> => !!c && c.name === BasicCardName.DODGE)
+            if (yyCard) {
+                traceCandidates.push({ key: `${pending.type}:yingying_recast`, score: 73 })
+                traceCandidates.push({ key: declineKey, score: 45 })
+                payload.action = 'yingying_recast'
+                payload.cardId = yyCard.id
+                return
+            }
+        }
     }
     // 瑰杰（田丰）：弃两张同色手牌 + 摸一张，视为打出【闪】—— 摸牌补回半张成本，优先于义烈
     // 剩墨（族王明山）：需要使用基本牌时从本回合弃牌堆取牌，视为使用【闪】

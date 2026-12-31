@@ -178,18 +178,14 @@ console.log('[结算修复]')
         && kkSelf?.targetGeneralIndex === 5
         && queue(s2).some((q: string) => q.startsWith('dodge')), JSON.stringify({ res: kkUseRes, q: queue(s2) }))
     const kkSelfConfirm = handleRespond(s2, s2.generals[5].playerId, { action: 'confirm' } as any)
-    check('慷忾：曹昂自己成为目标时确认后摸 1 张并进入交牌选择',
+    // 规则：曹昂成为自己使用的【杀】的目标时只结算“摸一张牌”，不进入交牌选择
+    check('慷忾：曹昂自己成为目标时确认后摸 1 张且不进入交牌选择',
         !(kkSelfConfirm && 'error' in kkSelfConfirm)
         && s2.generals[5].hand.length === 2
-        && !!findPending(s2, 'caoang_kangkai')
-        && queue(s2)[0] === 'skill_pick_card/caoang_kangkai', queue(s2))
-    const kkSelfPick = handleRespond(s2, s2.generals[5].playerId, { cardIds: ['kk2-gift'] } as any)
-    check('慷忾：自己交给自己一张牌后牌仍留在手中并继续出闪',
-        !(kkSelfPick && 'error' in kkSelfPick)
-        && s2.generals[5].hand.some(c => c.id === 'kk2-gift')
-        && queue(s2).some((q: string) => q.startsWith('dodge'))
-        && s2.log.some(e => e.text.includes('慷忾') && e.text.includes('♥K【闪】')),
-        JSON.stringify({ res: kkSelfPick, q: queue(s2) }))
+        && !findPending(s2, 'caoang_kangkai')
+        && queue(s2)[0]?.startsWith('dodge')
+        && s2.log.some(e => e.text.includes('慷忾') && e.text.includes('摸一张牌')),
+        JSON.stringify({ res: kkSelfConfirm, q: queue(s2) }))
 }
 
 {
@@ -2299,7 +2295,13 @@ console.log('[装备离场联动]')
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON })
     dealDamage(s, dw, sx, 1)
     dealDamage(s, dw, sx, 1)
-    check('狞恶弃装备触发枭姬询问', !!findPending(s, 'sunshangxiang_xiaoji'), queue(s))
+    // 狞恶“弃置其场上一张牌”由界典韦本人选：先确认选牌询问，再由其选中的牌触发枭姬
+    const ngPick = findPending(s, 'dianwei_jie_ninge_pick')
+    if (ngPick) {
+        s.pendingResponseQueue = [ngPick]
+        handleRespond(s, dw.playerId, { cardIds: ['xj-w'] } as any)
+    }
+    check('狞恶弃装备触发枭姬询问', !!ngPick && !!findPending(s, 'sunshangxiang_xiaoji'), queue(s))
 
     // 狞恶弃置屈晃装备：泥首应在牌进入弃牌堆后询问
     const s2 = build(['dianwei_jie', 'quhuang', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 502)
@@ -2309,7 +2311,12 @@ console.log('[装备离场联动]')
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON })
     dealDamage(s2, dw2, qu, 1)
     dealDamage(s2, dw2, qu, 1)
-    check('狞恶弃装备触发泥首询问', !!findPending(s2, 'quhuang_nishou'), queue(s2))
+    const ngPick2 = findPending(s2, 'dianwei_jie_ninge_pick')
+    if (ngPick2) {
+        s2.pendingResponseQueue = [ngPick2]
+        handleRespond(s2, dw2.playerId, { cardIds: ['ns-w'] } as any)
+    }
+    check('狞恶弃装备触发泥首询问', !!ngPick2 && !!findPending(s2, 'quhuang_nishou'), queue(s2))
 }
 
 {

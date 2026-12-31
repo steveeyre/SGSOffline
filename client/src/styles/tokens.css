@@ -89,6 +89,13 @@
   --accent-amber: #F5B731;
   --signal-red:  #E5484D;
 
+  /* 转化印记 / 手牌整理按钮语义色（原散落在组件 CSS 的局部配色） */
+  --conv-active-top: #A52A1C;
+  --conv-active-bottom: #6F150D;
+  --conv-active-ink: #FFF6DC;
+  --conv-active-soft: #FFE8B5;
+  --conv-cool-ink: #EEF5FF;
+  --conv-cool-soft: #C8DCFF;
   /* ── 势力 ── */
   --faction-wei: #3B6478;
   --faction-shu: #B8232F;

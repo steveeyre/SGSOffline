@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第二十四批·菜刀/多刀主题（SP蔡文姬 / 曹纯 / 曹性）
- * 攻略规则见 docs/handbook/annotations/groups/{caiwenji_sp,caochun,caoxing}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：caiwenji_sp、caochun、caoxing）。
  */
 import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, Faction, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { respondChooseTarget, respondSkillPickCard, respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'

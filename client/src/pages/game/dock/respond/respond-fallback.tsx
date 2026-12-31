@@ -211,6 +211,22 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                         娴婉（横置武将牌视为使用闪）
                     </button>
                 )}
+                {(() => {
+                    const yyIds = (rGeneral as { yingyingRecastIds?: string[] } | undefined)?.yingyingRecastIds ?? []
+                    if (yyIds.length === 0) return null
+                    if ((rGeneral as { yingyingRecastTurn?: number } | undefined)?.yingyingRecastTurn
+                        !== (dock.gameState.turnSerial ?? 0)) return null
+                    const yyCard = (dock.discardPile ?? []).find((c: Card) =>
+                        yyIds.includes(c.id) && c.name === BasicCardName.DODGE)
+                    if (!yyCard) return null
+                    return (
+                        <button className="btn btn-skill"
+                            {...hintProps(dock, '使用本次【炴营】被重铸的【闪】响应')}
+                            onClick={() => emit.respond({ action: 'yingying_recast', cardId: yyCard.id })}>
+                            炴营（重铸的【闪】响应）
+                        </button>
+                    )
+                })()}
                 {hasXiaofan && (
                     <button className="btn btn-skill" disabled={xiaofanBlocked}
                         {...hintProps(dock, xiaofanBlocked ? '此【杀】不能被响应' : '观看牌堆底，取一张可用的【闪】')}

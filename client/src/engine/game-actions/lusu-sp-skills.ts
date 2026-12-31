@@ -10,25 +10,25 @@
  *   其它摸牌阶段末技能，所以跳过的只是通用询问链。获得的牌按「本回合新进弃牌堆」判定，
  *   与远虑共用 `state.turnDiscardBaseline` 快照。
  *
- * 盟谟（SP鲁肃）：出牌阶段主动技。选一名手牌不多于自己的其他角色，先把超出部分弃掉，
- *   再与其交换「区域内的牌」——本实现交换双方手牌与装备区（判定区不动）。
- *   【差异】文本前半「视为使用一张【无懈可击】」未落地：无懈要在锦囊结算的无懈窗口里
- *   才成立，出牌阶段没有稳定的窗口可挂；本次实现只做「弃至等量 + 交换区域牌」这一半。
+ * 盟谟（SP鲁肃）：仅在锦囊结算/判定前的无懈窗口发动（`state.negateWindow`）。
+ *   人类在无懈面板选择目标、若手牌多于目标则在面板自选要弃的牌，提交 `targetIndex + cardIds`；
+ *   引擎在 `respond-batch.ts` 校验并结算：弃至与目标等量 → 视为使用【无懈可击】（翻转抵消状态、
+ *   记入无懈响应链与使用牌记账）→ 交换双方手牌、装备区与判定区。AI 在 `local-ai.ts`
+ *   的无懈分支选择敌方目标并按牌值挑低价值手牌，再调用同一入口。
+ *   出牌阶段没有可响应的锦囊/判定，因此不提供主动发动入口。
  */
 import {
     CardSuit,
     GameState,
     GeneralInstance,
     ResponseType,
-    TurnPhase,
     TrickCardName,
 } from 'sgsoffline-shared'
-import { addLog, getActiveGeneral } from '../game-state'
+import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
-import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { clearCentralMark, getCentralCards, hasSkill, indexOfGeneral } from './base'
-import { swapAreas } from './mengmo-swap'
 
 export const ZHENJI = 'lusu_sp_zhenji'
 export const MENGMO = 'lusu_sp_mengmo'
@@ -48,25 +48,6 @@ interface LusuSpDeps {
     finishDrawPhaseTail: (state: GameState, general: GeneralInstance, skipAction: boolean) => void
     /** 赈济：不发动时按正常摸牌补上 */
     drawForGeneral: (state: GameState, general: GeneralInstance, count: number) => unknown
-    /** 盟谟：选交换对象 */
-    askChooseTarget: (
-        state: GameState,
-        general: GeneralInstance,
-        skillId: string,
-        skillName: string,
-        description: string,
-        candidateIndices: number[],
-        extra?: Record<string, unknown>,
-    ) => void
-    /** 盟谟：弃到与目标等量 */
-    askPickCard: (
-        state: GameState,
-        general: GeneralInstance,
-        skillId: string,
-        skillName: string,
-        description: string,
-        opts?: { count?: number; mode?: string; candidateCardIds?: string[]; extra?: Record<string, unknown> },
-    ) => void
 }
 
 let deps: LusuSpDeps
@@ -150,47 +131,5 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHENJI, ((state, gene
 
 // ═════════════════════════════════════
 // SP鲁肃：盟谟
+// （仅在无懈窗口结算，见 `respond-batch.ts` 的 `lusu_sp_mengmo` 分支）
 // ═════════════════════════════════════
-
-registerSkillHandler(MENGMO, (state, general) => {
-    if (state.turnPhase !== TurnPhase.ACTION || getActiveGeneral(state) !== general) {
-        return { error: '只能在你的出牌阶段发动' }
-    }
-    const cands = state.generals
-        .map((g, i) => ({ g, i }))
-        .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, general) && g.hand.length <= general.hand.length)
-        .map(({ i }) => i)
-    if (cands.length === 0) return { error: '没有手牌数不多于你的其他角色' }
-    deps.askChooseTarget(state, general, `${MENGMO}_target`, '盟谟',
-        '选择交换手牌与装备区的角色', cands)
-})
-
-registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MENGMO}_target`, ((state, general, pending, data) => {
-    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0]
-    state.pendingResponseQueue.shift()
-    const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
-    if (!target?.alive) return
-    const excess = general.hand.length - target.hand.length
-    if (excess > 0) {
-        deps.askPickCard(state, general, `${MENGMO}_discard`, '盟谟',
-            `弃置 ${excess} 张手牌，与【${getGeneralName(target)}】手牌等量`,
-            { count: excess, mode: 'discard', extra: { lusu_sp_mengmo_targetIndex: targetIdx } })
-        return
-    }
-    swapAreas(state, general, target)
-}) as ResponseHandler)
-
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MENGMO}_discard`, ((state, general, pending, data) => {
-    const ids = (data.cardIds as string[] | undefined) ?? []
-    state.pendingResponseQueue.shift()
-    for (const id of ids) {
-        const i = general.hand.findIndex(c => c.id === id)
-        if (i >= 0) state.discard.push(general.hand.splice(i, 1)[0])
-    }
-    const ctx = skillPendingCtx(pending, MENGMO)
-    const targetIdx = ctx.lusu_sp_mengmo_targetIndex
-    if (targetIdx !== undefined) {
-        const target = state.generals[targetIdx]
-        if (target?.alive) swapAreas(state, general, target)
-    }
-}) as ResponseHandler)

@@ -3,7 +3,7 @@ schema: 3
 id: lvlingqi
 name: 吕玲绮
 status: auto-draft
-sourceHash: c3259bc1a8ab2c8cd3bebb15db5d3f00754deea1682795a6a61b8b777ae4befd
+sourceHash: 5f361673f22b83199fe25c164d21f64b96ff4d28568685a618587de6ed2bed1e
 ---
 
 # 吕玲绮（lvlingqi）
@@ -14,27 +14,15 @@ sourceHash: c3259bc1a8ab2c8cd3bebb15db5d3f00754deea1682795a6a61b8b777ae4befd
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`c3259bc1a8ab`
+- 本文件源哈希：`5f361673f22b`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 吕玲绮（lvlingqi） | 4 / female / qun | `brawl` | 菜刀 / 多刀 | 帼武、妆戎 | auto-draft |
-
-### 吕玲绮（lvlingqi）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / female / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：帼武（`lvlingqi_guowu`）、妆戎（`lvlingqi_zhuangrong`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/lvlingqi.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +30,7 @@ sourceHash: c3259bc1a8ab2c8cd3bebb15db5d3f00754deea1682795a6a61b8b777ae4befd
 
 - 吕玲绮（lvlingqi） · `lvlingqi_guowu`（被动技（passive）；on_action_start）
   - 权威描述：出牌阶段开始时，你可以展示所有手牌，若包含的类别数不小于：1，你从弃牌堆中获得一张【杀】；2，你本阶段使用牌无距离限制；3，你本阶段使用【杀】或普通锦囊牌可以多指定至多两个目标。
-  - 引用：实现 1 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-brawl-offense-6.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 妆戎（lvlingqi_zhuangrong）
@@ -54,7 +42,7 @@ sourceHash: c3259bc1a8ab2c8cd3bebb15db5d3f00754deea1682795a6a61b8b777ae4befd
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -66,18 +54,15 @@ sourceHash: c3259bc1a8ab2c8cd3bebb15db5d3f00754deea1682795a6a61b8b777ae4befd
 - 出牌阶段开始时展示所有手牌，按类别数递进获得效果——至少一类从弃牌堆获得一张杀；至少两类本阶段使用牌无距离限制；至少三类杀或普通锦囊可多指定至多两个目标。（来源：[1]）
 - 帼武每回合出牌阶段开始时都可展示手牌；弃牌堆有杀时优先拿杀补菜刀续航。（来源：[2]）
 
+### 妆戎
+
+- 妆戎是觉醒技：一名角色回合结束时，若你的手牌数或体力值为 1，减 1 点体力上限，回复至体力上限并把手牌摸至体力上限，然后获得神威和无双。（来源：[1]）
+- 妆戎觉醒后获得的神威与无双持续生效，残局靠多摸牌与强命压制收尾。（来源：[2]）
+
 ### 其他要点
 
 - 牌序上尽量保留三种类别牌凑齐三目标；手牌类别不足时优先保证有杀可用，再追求无距离与多目标。（来源：[1]）
 - 觉醒前注意血线与手牌，不要在压到 1 血/1 牌前被集火打死；觉醒后神威带来摸牌阶段多摸两张、手牌上限 +2，配合无双的两闪两杀可打爆发。（来源：[1]）
-
-### 妆戎是觉醒技
-
-- 一名角色回合结束时，若你的手牌数或体力值为 1，减 1 点体力上限，回复至体力上限并把手牌摸至体力上限，然后获得神威和无双。（来源：[1]）
-
-### 妆戎
-
-- 妆戎觉醒后获得的神威与无双持续生效，残局靠多摸牌与强命压制收尾。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

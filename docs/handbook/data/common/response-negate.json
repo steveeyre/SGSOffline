@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "395126715962cab8ec920fea20f59806f85ea586ad2653eab92f7c3c3c6ee883",
+  "sourceHash": "8fb0a82b35a9eb2f24822a2990727c8b4a53d86b125de1de7bf3ed681b14b9e2",
   "id": "response-negate",
   "title": "响应与无懈",
   "summary": "响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。",
@@ -31,6 +31,11 @@
       "id": "caozhen",
       "name": "曹真",
       "file": "caozhen"
+    },
+    {
+      "id": "caozhen_sp",
+      "name": "SP曹真",
+      "file": "caozhen_sp"
     },
     {
       "id": "changxi",
@@ -123,9 +128,24 @@
       "file": "dongyun"
     },
     {
+      "id": "dongyun_xing",
+      "name": "星董允",
+      "file": "dongyun_xing"
+    },
+    {
       "id": "dongzhao",
       "name": "董昭",
       "file": "dongzhao"
+    },
+    {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
+    },
+    {
+      "id": "furong",
+      "name": "傅肜",
+      "file": "furong"
     },
     {
       "id": "fuwan",
@@ -208,6 +228,11 @@
       "file": "huangzhong_jie"
     },
     {
+      "id": "huangzhong_xing",
+      "name": "星黄忠",
+      "file": "huangzhong_xing"
+    },
+    {
       "id": "huangzu",
       "name": "黄祖",
       "file": "huangzu"
@@ -216,6 +241,11 @@
       "id": "huatuo",
       "name": "华佗 / 界华佗",
       "file": "huatuo&huatuo_jie"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jiaxu",
@@ -246,6 +276,11 @@
       "id": "liulanzhi",
       "name": "刘兰芝",
       "file": "liulanzhi"
+    },
+    {
+      "id": "liuling",
+      "name": "刘伶",
+      "file": "liuling"
     },
     {
       "id": "liuqi",
@@ -286,6 +321,11 @@
       "id": "lusu_sp",
       "name": "SP鲁肃",
       "file": "lusu_sp"
+    },
+    {
+      "id": "luxun",
+      "name": "陆逊 / 界陆逊",
+      "file": "luxun&luxun_jie"
     },
     {
       "id": "luxun_shan",
@@ -418,11 +458,6 @@
       "file": "sunluyu"
     },
     {
-      "id": "taoqian",
-      "name": "陶谦",
-      "file": "taoqian"
-    },
-    {
       "id": "tianfeng",
       "name": "田丰",
       "file": "tianfeng"
@@ -436,6 +471,11 @@
       "id": "wangyi",
       "name": "王异 / 界王异",
       "file": "wangyi&wangyi_jie"
+    },
+    {
+      "id": "wangyue",
+      "name": "王越",
+      "file": "wangyue"
     },
     {
       "id": "wangyun_zu",
@@ -533,6 +573,11 @@
       "file": "yangyan"
     },
     {
+      "id": "yangzhi",
+      "name": "杨芷",
+      "file": "yangzhi"
+    },
+    {
       "id": "yangzhong_zu",
       "name": "族杨众",
       "file": "yangzhong_zu"
@@ -556,6 +601,11 @@
       "id": "yujin_jie",
       "name": "界于禁",
       "file": "yujin_jie"
+    },
+    {
+      "id": "zhangbao",
+      "name": "张宝",
+      "file": "zhangbao"
     },
     {
       "id": "zhangfei",
@@ -712,6 +762,7 @@
     "caiwenji_sp",
     "caoren_mou",
     "caozhen",
+    "caozhen_sp",
     "changxi",
     "chendeng",
     "chengji",
@@ -730,7 +781,10 @@
     "dongbai",
     "donghe",
     "dongyun",
+    "dongyun_xing",
     "dongzhao",
+    "fuqian",
+    "furong",
     "fuwan",
     "ganning_jie",
     "guanhai",
@@ -747,14 +801,17 @@
     "huanggai_jie",
     "huangquan_mou",
     "huangzhong_jie",
+    "huangzhong_xing",
     "huangzu",
     "huatuo",
+    "jiangwei_shen",
     "jiaxu",
     "lechen",
     "liaohua",
     "liubei_sp",
     "liuchen",
     "liulanzhi",
+    "liuling",
     "liuqi",
     "liushan_jie",
     "liuxie",
@@ -763,6 +820,7 @@
     "lujing_zu",
     "lukai",
     "lusu_sp",
+    "luxun",
     "luxun_shan",
     "luzhi",
     "lvboshe",
@@ -789,10 +847,10 @@
     "sunchen",
     "sunluban_jie",
     "sunluyu",
-    "taoqian",
     "tianfeng",
     "wangbi",
     "wangyi",
+    "wangyue",
     "wangyun_zu",
     "weiguan",
     "weiyan_shi",
@@ -812,11 +870,13 @@
     "yangxiu",
     "yangxiu_zu",
     "yangyan",
+    "yangzhi",
     "yangzhong_zu",
     "yanliang_xing",
     "yanrou",
     "yuejiu",
     "yujin_jie",
+    "zhangbao",
     "zhangfei",
     "zhangfei_sp",
     "zhanghe_shan",

@@ -3,7 +3,8 @@ schema: 3
 id: simazhao
 name: 司马昭
 status: auto-draft
-sourceHash: f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd
+sourceHash: 068ffbd95119b53fda5a9a1cc613ada0fd779e535829f0174bd8734e1210d3ff
+guideCovers: ["发动时机·谦吞","卖血安全线·挟征","转化优先级·挟征","使用时机·昭凶","转化优先级·威肆","发动时机·威肆"]
 ---
 
 # 司马昭（simazhao）
@@ -14,27 +15,15 @@ sourceHash: f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd
 - 定位：控制 / 影响手牌
 - 合并形态数：1
 - 审校优先级：22（主公技模式差异）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`f98b2e25da7d`
+- 本文件源哈希：`068ffbd95119`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 司马昭（simazhao） | 3 / male / wei | `brawl` | 控制 / 影响手牌 | 谦吞、挟征、昭凶、威肆、荡异 | auto-draft |
-
-### 司马昭（simazhao）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：谦吞（`simazhao_qiantun`）、挟征（`simazhao_xiezheng`）、昭凶（`simazhao_zhaoxiong`）、威肆（`simazhao_weisi`）、荡异（`simazhao_dangyi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/simazhao.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd
 
 - 司马昭（simazhao） · `simazhao_qiantun`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色展示至少一张手牌，并与其拼点，其本次拼点牌只能从展示牌中选择。若你赢，你获得其展示的手牌；若你没赢，你获得其未展示的手牌。然后你展示手牌。
-  - 引用：实现 1 处（`src/engine/game-actions/simazhao-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhangfei-sp.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/simazhao-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-80.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 挟征（simazhao_xiezheng）
@@ -56,14 +45,14 @@ sourceHash: f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd
 
 - 司马昭（simazhao） · `simazhao_zhaoxiong`（限定技（limited）；回合开始时（on_turn_start））
   - 权威描述：限定技，准备阶段，若你已受伤且发动过“挟征”，你可以变更势力至晋，失去“谦吞”，然后获得“威肆”“荡异”。
-  - 引用：实现 1 处（`src/engine/game-actions/simazhao-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/simazhao-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-80.ts`×1、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 威肆（simazhao_weisi）
 
 - 司马昭（simazhao） · `simazhao_weisi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名其他角色，令其选择其任意张手牌移出游戏直到回合结束，然后视为对其使用一张【决斗】，此牌对其造成伤害后，你获得其所有手牌。
-  - 引用：实现 1 处（`src/engine/game-actions/simazhao-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×1、`checks/engine/_checks-zhangfei-sp.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/simazhao-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-80.ts`×2、`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_checks-zhangfei-sp.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 荡异（simazhao_dangyi）
@@ -75,7 +64,7 @@ sourceHash: f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -85,10 +74,13 @@ sourceHash: f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd
 ### 谦吞
 
 - 出牌阶段限一次，目标展示至少1张手牌后用展示牌拼点；你赢拿展示的全部牌，没赢拿未展示的全部牌。看到对方只亮1张小牌/亮出K时，用自己小牌或大牌对应选择拼赢/拼没赢来拿牌；自己手里保留A/K应对拼点，拼点会展示自己手牌，注意别暴露关键防御。（来源：[1]）
+- 谦吞是心理博弈但主动权在司马昭：对方全亮用K则用小牌拿未展示，对方只亮小牌则用大牌拿展示。（来源：[2]）
 
 ### 挟征
 
 - 结束阶段令至多三名角色依次将随机1张手牌置于牌堆顶，然后视为使用兵临城下（亮顶4张依次对目标出杀）；若未造成伤害自己失去1点体力。既能拆敌方手牌，也能控顶（把杀/废牌放顶，控下家摸牌/判定）；发动前确认有杀可造成伤害，残血时别白掉血。（来源：[1]）
+- **卖血安全线**：3血无防御，不要主动卖血；挟征未造成伤害掉1血要算好，残血时优先确保伤害或放弃挟征。（来源：[1]）
+- 挟征可当控顶+输出：把队友/自己的杀控到牌堆顶再兵临城下，或把杀拿走降低下家摸牌质量。（来源：[2]）
 
 ### 昭凶
 
@@ -101,18 +93,6 @@ sourceHash: f98b2e25da7d87b6053158004668e34d5fee978dfba9980d70b85cd291937ddd
 ### 荡异
 
 - 主公技，造成伤害时可令伤害+1，每局限X次（获得技能时已损失体力+1）；留给关键伤害/击杀，不要浪费在1点小伤害；无主公位模式不生效。（来源：[1]）
-
-### 卖血安全线
-
-- 3血无防御，不要主动卖血；挟征未造成伤害掉1血要算好，残血时优先确保伤害或放弃挟征。（来源：[1]）
-
-### 挟征可当控顶+输出
-
-- 把队友/自己的杀控到牌堆顶再兵临城下，或把杀拿走降低下家摸牌质量。（来源：[2]）
-
-### 谦吞是心理博弈但主动权在司马昭
-
-- 对方全亮用K则用小牌拿未展示，对方只亮小牌则用大牌拿展示。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

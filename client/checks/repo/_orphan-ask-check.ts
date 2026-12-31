@@ -71,6 +71,14 @@ for (const { text } of files) {
     for (const m of text.matchAll(/['"][A-Z_]{6,}\|([a-z0-9_]+)['"]\s*:/g)) switchCases.add(m[1])
     // `auto-execute.ts` 的映射表键：`'xxx': (state, general, pending, ctx) => {}`
     for (const m of text.matchAll(/^\s*'([a-z0-9_]+)':\s*\(state,\s*general,\s*pending,\s*ctx\)/gm)) switchCases.add(m[1])
+    // `respond-skill-activate.ts` 的技能发动确认表：`const CONFIRM_CASE_HANDLERS = { 'xxx': fn }`
+    const mapStart = text.indexOf('const CONFIRM_CASE_HANDLERS')
+    if (mapStart >= 0) {
+        const mapText = text.slice(mapStart)
+        const mapEnd = mapText.indexOf('\n}')
+        const mapBody = mapEnd >= 0 ? mapText.slice(0, mapEnd) : mapText
+        for (const m of mapBody.matchAll(/^\s{4}['"]([a-z0-9_]+)['"]\s*:/gm)) switchCases.add(m[1])
+    }
 }
 
 const TYPES = [

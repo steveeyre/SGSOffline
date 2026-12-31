@@ -108,6 +108,7 @@ import {
     blockedByWeimu,
     canWeijing,
     cardRiches,
+    cardRichness,
     enemyTargetScore,
     evaluateBorrowAlly,
     firstFilledSlot,
@@ -310,6 +311,34 @@ export function planCaoxingLiushi(
             - ((a.g.liushiPenalty ?? 0) * 5 + aOver * 4 + a.g.hand.length - a.g.hp)
     })[0]
     return lsTarget ? { targetIndex: lsTarget.index, cardId: lsHeart.id } : null
+}
+
+/**
+ * 宴诛（界孙休）选目标。未修改：目标须手里有牌或穿有装备；修改后：无代价直接贴“诛”。
+ * 两版统一按 装备数 → 手牌数 → 体力低（诛标记更易在后续伤害里兑现）→ 座次排序，
+ * 不再继承集火顺位首项。
+ */
+export function yanzhuTargetIndex(
+  foes: readonly { g: GeneralInstance; index: number }[],
+  modified: boolean,
+): number | undefined {
+  const equipCount = (g: GeneralInstance) => Object.values(g.equip ?? {}).filter(Boolean).length
+  const best = foes
+    .filter(({ g }) => g.alive && (modified || g.hand.length > 0 || equipCount(g) > 0))
+    .sort((a, b) =>
+      equipCount(b.g) - equipCount(a.g)
+      || b.g.hand.length - a.g.hand.length
+      || a.g.hp - b.g.hp
+      || a.index - b.index)
+    [0]
+  return best?.index
+}
+
+/** 长标（界祝融）作材料的废牌：70 分以下，杀/闪/桃是核心牌不交；取保留价值最低的一张 */
+export function changbiaoJunkCard(hand: readonly Card[]): Card | undefined {
+  return hand
+    .filter((c) => !isSlashCard(c) && !isDodgeCard(c) && !isPeachCard(c) && keepValue(c) <= 70)
+    .sort((a, b) => keepValue(a) - keepValue(b))[0]
 }
 
 export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
@@ -914,15 +943,21 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             undefined, skillAction('heyan_qingtan', []), false)
     }
     if (knowsSkill(active, 'wufu_zhonge') && !onceUsed('wufu_zhonge') && (enemies[0] ?? inRangeFoes[0])) {
-        // 状态好找敌方对爆压血；残血找队友选摸牌稳过牌
-        const ztEnemy = enemies[0] ?? inRangeFoes[0]
+        // 状态好找敌方对爆压血：显式按杀目标价值挑残血/空手/高威胁敌人，不继承集火顺位首项；
+        // 残血找队友选摸牌稳过牌。
+        const ztEnemyPool = enemies.length > 0 ? enemies : inRangeFoes
+        const ztEnemy = ztEnemyPool
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => slashTargetValue(state, b.g) - slashTargetValue(state, a.g) || a.index - b.index)[0]
         const ztAlly = active.hp <= 2
             ? allies.filter(({ g, index }) => index !== self && g.alive)
                 .sort((a, b) => a.g.hand.length - b.g.hand.length || a.index - b.index)[0]
             : undefined
         const zt = ztAlly ? ztAlly : ztEnemy
-        offer('wufu_zhonge', 46, ['value'], () => useSkill('wufu_zhonge', [zt.index]),
-            undefined, skillAction('wufu_zhonge', [zt.index]), false)
+        if (zt) {
+            offer('wufu_zhonge', 46, ['value'], () => useSkill('wufu_zhonge', [zt.index]),
+                undefined, skillAction('wufu_zhonge', [zt.index]), false)
+        }
     }
     if (knowsSkill(active, 'wufu_juekai') && !active.usedLimitedSkills.includes('wufu_juekai') && !onceUsed('wufu_juekai')) {
         // 忠锷本回合已发动过时，绝忾相当于把限一次的忠锷重置成第二次：给足分数，别为了贴闪电把限定技留烂。
@@ -1060,7 +1095,9 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const low = [...hand]
             .filter((c) => !tlSuitKeys.includes(`${tlTurn}:${c.suit}`))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
-        const foe = inRangeFoes[0]
+        const foe = [...inRangeFoes]
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => slashTargetValue(state, b.g) - slashTargetValue(state, a.g) || a.index - b.index)[0]
         if (low && foe) {
             offer('zhangrang_taoluan', 45, ['value'], () => useSkill('zhangrang_taoluan', [foe.index], [low.id], { taoluanName: BasicCardName.ATTACK }),
                 undefined, skillAction('zhangrang_taoluan', [foe.index], [low.id], { taoluanName: BasicCardName.ATTACK }), false)
@@ -1068,14 +1105,19 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     }
     if (knowsSkill(active, 'zhangrang_xing_lingse') && !onceUsed('zhangrang_xing_lingse')) {
         const low = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
-        const foe = enemies.find(({ g }) => g.hand.length > 0) ?? enemies[0]
+        // 同类型牌不足两张会被对方视为出【杀】，优先挑牌富度高的敌人压低这个风险
+        const foe = enemies.filter(({ g }) => g.hand.length > 0)
+            .sort((a, b) => cardRichness(b.g) - cardRichness(a.g) || a.index - b.index)[0]
+            ?? enemies[0]
         if (low && foe) {
             offer('zhangrang_xing_lingse', 38, ['value'], () => useSkill('zhangrang_xing_lingse', [foe.index], [low.id]),
                 undefined, skillAction('zhangrang_xing_lingse', [foe.index], [low.id]), false)
         }
     }
     if (knowsSkill(active, 'duyu_sp_jianguo') && !onceUsed('duyu_sp_jianguo')) {
-        const foe = enemies.find(({ g }) => g.hand.length > 0)
+        // 弃置一半手牌：挑牌富度高的敌人，逼弃的牌差最大
+        const foe = enemies.filter(({ g }) => g.hand.length > 0)
+            .sort((a, b) => cardRichness(b.g) - cardRichness(a.g) || a.index - b.index)[0]
         if (foe) {
             offer('duyu_sp_jianguo', 36, ['value'], () => useSkill('duyu_sp_jianguo', [foe.index], [], { jianguoMode: 'discard' }),
                 undefined, skillAction('duyu_sp_jianguo', [foe.index], [], { jianguoMode: 'discard' }), false)
@@ -1133,7 +1175,10 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             .sort((a, b) => b.g.hand.filter(c => c.liuyongXi).length
                 - a.g.hand.filter(c => c.liuyongXi).length
                 || b.g.hand.length - a.g.hand.length || a.index - b.index)[0]
-        const foe = inRangeFoes[0] ?? enemies[0]
+        const zFoePool = inRangeFoes.length > 0 ? inRangeFoes : enemies
+        const foe = [...zFoePool]
+            .sort((a, b) => slashTargetValue(state, b.g) - slashTargetValue(state, a.g)
+                || a.index - b.index)[0]
         const zKeepDefense = zSafe.length === 0
         if (low && zAlly && foe && !zKeepDefense) {
             offer('liuyong_zhuning', 46, ['value'],
@@ -1145,7 +1190,10 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const bqTurn = state.turnSerial ?? 0
         const bqNames = active.xunxuBoqiaTurn === bqTurn ? (active.xunxuBoqiaNames ?? []) : []
         const three = [...hand].sort((a, b) => keepValue(a) - keepValue(b)).slice(0, 3)
-        const foe = inRangeFoes[0]
+        // 显式按杀目标价值挑残血/空手/高威胁敌人，不继承集火顺位首项。
+        const foe = [...inRangeFoes]
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => slashTargetValue(state, b.g) - slashTargetValue(state, a.g) || a.index - b.index)[0]
         if (three.length === 3 && foe
             && active.xunxuBoqiaBannedTurn !== bqTurn
             && !bqNames.includes(BasicCardName.ATTACK)
@@ -1161,9 +1209,15 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     }
     // 乱斗池主动技：骁决 / 通绝
     if (knowsSkill(active, 'yanliang_xing_xiaojue') && (enemies[0] ?? inRangeFoes[0])) {
-        const xjFoe = enemies[0] ?? inRangeFoes[0]
-        offer('yanliang_xing_xiaojue', 44, ['value'], () => useSkill('yanliang_xing_xiaojue', [xjFoe.index]),
-            undefined, skillAction('yanliang_xing_xiaojue', [xjFoe.index]), false)
+        // 决斗无距离限制：显式按杀目标价值挑残血/空手/高威胁敌人，不继承集火顺位首项。
+        const xjPool = enemies.length > 0 ? enemies : inRangeFoes
+        const xjFoe = xjPool
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => slashTargetValue(state, b.g) - slashTargetValue(state, a.g) || a.index - b.index)[0]
+        if (xjFoe) {
+            offer('yanliang_xing_xiaojue', 44, ['value'], () => useSkill('yanliang_xing_xiaojue', [xjFoe.index]),
+                undefined, skillAction('yanliang_xing_xiaojue', [xjFoe.index]), false)
+        }
     }
     if (knowsSkill(active, 'liuyan_tongjue') && !onceUsed('liuyan_tongjue') && hand.length > 0) {
         const low = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
@@ -1229,7 +1283,10 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             && ((active.panghongPingzhiWatchMode === 'yang' && active.panghongPingzhiWatchDamaged !== true)
                 || (active.panghongPingzhiWatchMode === 'yin' && active.panghongPingzhiWatchDamaged === true))
         const canUse = active.panghongPingzhiLastPhaseKey !== phaseKey || canAgain
-        const pingzhiFoe = enemies.find(({ g }) => g.alive && g.hand.length > 0)
+        const pingzhiFoe = enemies
+            .filter(({ g }) => g.alive && g.hand.length > 0)
+            .sort((a, b) => cardRichness(b.g) - cardRichness(a.g)
+                || b.g.hand.length - a.g.hand.length || a.index - b.index)[0]
         if (canUse && pingzhiFoe) {
             offer('panghong_pingzhi', 42, ['value'],
                 () => useSkill('panghong_pingzhi', [pingzhiFoe.index], []),
@@ -1311,7 +1368,21 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 : 0
             const wsBonus = wsPending ? wsNoDodge * 18 : 0
             const jiangColor = sunceSlashColorBonus(state, state.generals.indexOf(active), index, c)
+            // 星黄忠【势敌】：自己回合内黑色【杀】不能被响应，同价时优先黑杀（不可闪避的稳定命中）。
+            const shidiBlack = knowsSkill(active, 'huangzhong_xing_shidi') && c && isBlackCard(c) ? 18 : 0
+            // 界于禁【毅重②】：你使用黑色【杀】指定手牌数不大于你的角色后，其不能响应，同价优先黑杀。
+            const yizhongBlack = knowsSkill(active, 'yujin_jie_yizhong') && c && isBlackCard(c)
+                && g.hand.length <= active.hand.length ? 18 : 0
+            // 闪邓艾【骤临】：回合开始时不在目标攻击范围内，本回合对其【杀】伤害 +1，优先挑这类目标。
+            const zhuolinBonus = knowsSkill(active, 'dengai_shan_zhoushuo')
+                && (active as any).zhuolinTurn === state.turnSerial
+                && !((active as any).zhuolinInRange ?? []).includes(index) ? 22 : 0
+            // 闪陆逊【逐北①】：本回合受过伤害/失去最后手牌的角色，伤害 +1 且用牌无次数限制。
+            const zhubeiBonus = knowsSkill(active, 'luxun_shan_zhubei')
+                && (((g as any).damageTakenThisTurn ?? 0) > 0
+                    || (g as any).handEmptiedTurn === state.turnSerial) ? 22 : 0
             return targetValue + Math.min(dmg, 2) * SLASH_DAMAGE_WEIGHT + focus + jiangColor + wsBonus
+                + shidiBlack + yizhongBlack + zhuolinBonus + zhubeiBonus
         }
         // 手里有多张不同【杀】时：默认打出去换牌代价最低的那张（普通杀 < 火杀/雷杀），
         // 只有属性杀对当前目标多出的伤害/连环传导收益压过保留差价时，才改用属性杀；
@@ -1784,7 +1855,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             const starved = target.g.hand.length <= 2
             const plan = planOf(target.index)
             // 判红心即解除；对方有改判将时收益打折，敌方还留着无懈也要扣
-            const success = delayedSuccessChance(state, target.g)
+            const success = delayedSuccessChance(state, target.g, { kind: 'overindulgence', playerId })
             offer('overindulgence', BASE_SCORE.overindulgence + tempo.control -
                 (starved ? 6 : 0) - (strategy.enemySaving ? 6 : 0) +
                 Math.round((success - 0.75) * 24) - Math.round(negateRisk(state, playerId) * 8) +
@@ -1829,7 +1900,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         if (supplyTarget) {
             const starved = supplyTarget.g.hand.length <= 2
             const plan = planOf(supplyTarget.index)
-            const success = delayedSuccessChance(state, supplyTarget.g)
+            const success = delayedSuccessChance(state, supplyTarget.g, { kind: 'supply_shortage', playerId })
             offer('supply_shortage', BASE_SCORE.supply_shortage + tempo.control +
                 (starved ? 10 : 0)
                 + Math.round((success - 0.75) * 24) -
@@ -1876,9 +1947,11 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     }
     // 长标：把手里的废牌整体当一张杀
     if (knowsSkill(active, 'zhurong_changbiao') && !onceUsed('zhurong_changbiao') && canAttack) {
-        const cbJunk = hand.filter((c) => !isSlashCard(c) && !isDodgeCard(c) && !isPeachCard(c) && keepValue(c) <= 3)
-            .sort((a, b) => keepValue(a) - keepValue(b))[0]
-        const cbFoe = slashFoes[0]
+        const cbJunk = changbiaoJunkCard(hand)
+        // 长标当【杀】：显式按杀目标价值挑残血/空手/高威胁敌人，不继承集火顺位首项。
+        const cbFoe = [...slashFoes]
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => slashTargetValue(state, b.g) - slashTargetValue(state, a.g) || a.index - b.index)[0]
         if (cbJunk && cbFoe) {
             offer('zhurong_changbiao', 58, ['burst'], () =>
                 useSkill('zhurong_changbiao', [cbFoe.index], [cbJunk.id]),
@@ -1888,7 +1961,8 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 魄袭（神甘宁）：弃四张不同花色换资源，目标手牌够多时才值得
     if (knowsSkill(active, 'ganning_shen_poxi') && !onceUsed('ganning_shen_poxi')
         && hand.length >= 2 && enemies.length > 0) {
-        const pxFoe = enemies.filter(({ g }) => g.hand.length >= 3)[0]
+        const pxFoe = enemies.filter(({ g }) => g.hand.length >= 3)
+            .sort((a, b) => b.g.hand.length - a.g.hand.length || a.index - b.index)[0]
         if (pxFoe) {
             offer('ganning_shen_poxi', 52, ['control'], () =>
                 useSkill('ganning_shen_poxi', [pxFoe.index]),
@@ -1938,8 +2012,12 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     if (knowsSkill(active, 'liuyao_yepo') && !onceUsed('liuyao_yepo')
         && state.generals.filter((g) => g.alive && g.hp < g.maxHp).length === hand.length && hand.length > 0) {
         const lyaCard = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
-        // 野破当【杀】同样受杀次数限制；次数用尽时只考虑当【桃】自救
-        const lyaFoe = canAttack ? slashFoes[0] : undefined
+        // 野破当【杀】同样受杀次数限制；次数用尽时只考虑当【桃】自救。
+        // 显式按杀目标价值挑残血/空手/高威胁敌人，不继承集火顺位首项。
+        const lyaFoe = canAttack ? [...slashFoes]
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => slashTargetValue(state, b.g) - slashTargetValue(state, a.g) || a.index - b.index)[0]
+            : undefined
         if (lyaFoe) {
             offer('liuyao_yepo', 46, ['value'], () =>
                 useSkill('liuyao_yepo', [lyaFoe.index], [lyaCard.id]),
@@ -2114,14 +2192,10 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 宴诛（界孙休）：逼对方「弃一张牌并吃“诛”（下次受伤 +1）」或「把装备全交给我」。
     // 装备越多的人越难受，两边都是净赚；技能改过之后则无代价直接贴“诛”。
     if (knowsSkill(active, 'sunxiu_yanzhu') && !onceUsed('sunxiu_yanzhu')) {
-        const yzEquip = (g: GeneralInstance) => Object.values(g.equip ?? {}).filter(Boolean).length
-        const yzTarget = active.yanzhuModified
-            ? rankEnemies(state, playerId)[0]
-            : enemies
-                .filter(({ g }) => g.hand.length > 0 || yzEquip(g) > 0)
-                .sort((a, b) => (yzEquip(b.g) - yzEquip(a.g)) || (b.g.hand.length - a.g.hand.length))[0]
-        if (yzTarget) {
-            offer('sunxiu_yanzhu', 45, ['control'], () => useSkill('sunxiu_yanzhu', [yzTarget.index]))
+        const yzTargetIdx = yanzhuTargetIndex(enemies, active.yanzhuModified === true)
+        if (yzTargetIdx !== undefined) {
+            offer('sunxiu_yanzhu', 45, ['control'], () => useSkill('sunxiu_yanzhu', [yzTargetIdx]),
+                skillAction('sunxiu_yanzhu', [yzTargetIdx]))
         }
     }
     // 义绝（界关羽）：弃一张牌看对方一张手牌。红则白拿一张牌（顺带给他回血），
@@ -2250,7 +2324,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         if (dfJunk.length > 0) {
             const dfIds = dfJunk.map((c) => c.id)
             offer('zhoufang_duanfa', 26 + dfJunk.length * 3, ['value'], () =>
-                useSkill('zhoufang_duanfa', undefined, dfIds))
+                useSkill('zhoufang_duanfa', undefined, dfIds), skillAction('zhoufang_duanfa'))
         }
     }
     // 平讨（闪孙坚）：令一名敌人二选一——交给我们一张牌（我们下一张【杀】多一个目标），
@@ -2365,11 +2439,18 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 只能白白掉一件装备，这是零风险的拆牌；手牌少且我们手里有【闪】时也值（他出杀我们躲掉，
     // 他不出就白拆一张）。徐母只有 3 血，没有闪时不为 1~2 张手牌冒这一刀。
     if (knowsSkill(active, 'tiaoxin') && !onceUsed(tiaoxinSkillIdOf(active))) {
-        const txFoe = enemies.find(({ g }) => {
+        const txPool = enemies.filter(({ g }) => {
             if (!g.alive || !getAttackRange(g, active, state.generals).inRange) return false
             if (g.hand.length === 0) return true
             return g.hand.length <= 2 && hand.some(isDodgeCard)
         })
+        const txFoe = txPool
+            .sort((a, b) => {
+                const tierA = a.g.hand.length === 0 ? 0 : 1
+                const tierB = b.g.hand.length === 0 ? 0 : 1
+                return tierA - tierB || a.g.hand.length - b.g.hand.length
+                    || cardRichness(b.g) - cardRichness(a.g) || a.index - b.index
+            })[0]
         if (txFoe) {
             offer('tiaoxin', 38 - txFoe.g.hand.length * 3, ['control'], () => useSkill('tiaoxin', [txFoe.index]),
                 skillAction(tiaoxinSkillIdOf(active), [txFoe.index]))
@@ -2701,10 +2782,13 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     if ((knowsSkill(active, 'lvmeng_jie_gongxin')
         || (active.acquiredSkills ?? []).includes('lvmeng_jie_gongxin'))
         && !onceUsed('lvmeng_jie_gongxin') && enemies.length > 0) {
-        const gxFoe = enemies.filter(({ g }) => g.hand.length > 0)[0]
+        // 观牌弃♥：手牌多的敌人弃到一张♥的概率更高，优先挑牌富度高的
+        const gxFoe = enemies.filter(({ g }) => g.hand.length > 0)
+            .sort((a, b) => cardRichness(b.g) - cardRichness(a.g) || a.index - b.index)[0]
         if (gxFoe) {
             offer('lvmeng_jie_gongxin', 54, ['control'], () =>
-                useSkill('lvmeng_jie_gongxin', [gxFoe.index]))
+                useSkill('lvmeng_jie_gongxin', [gxFoe.index]),
+                skillAction('lvmeng_jie_gongxin', [gxFoe.index]))
         }
     }
     // 流矢（曹性）：拿一张♥牌换一张无距离限制的杀，顺带压目标手牌上限。
@@ -2727,14 +2811,16 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const pdFoe = enemies.filter(({ g, index }) => !pdUsedTargets.includes(index)
             && g.hand.length >= pdCount).sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
         const pdAlly = allies.filter(({ g, index }) => index !== self && !pdUsedTargets.includes(index)
-            && g.hand.length < pdCount && g.hp < g.maxHp)[0]
+            && g.hand.length < pdCount && g.hp < g.maxHp)
+            .sort((a, b) => a.g.hand.length - b.g.hand.length || a.index - b.index)[0]
         if (pdCard && pdFoe) {
             offer('chenqun_pindi_foe', 44, ['control'], () =>
                 useSkill('chenqun_pindi', [pdFoe.index], [pdCard.id]),
                 skillAction('chenqun_pindi', [pdFoe.index], [pdCard.id]))
         } else if (pdCard && pdAlly) {
             offer('chenqun_pindi_ally', 38, ['burst'], () =>
-                useSkill('chenqun_pindi', [pdAlly.index], [pdCard.id]))
+                useSkill('chenqun_pindi', [pdAlly.index], [pdCard.id]),
+                skillAction('chenqun_pindi', [pdAlly.index], [pdCard.id]))
         }
     }
     // 镇舷（志孙权）：重铸低价值牌；剩余次数不用会在阶段结束时掉“志”，所以尽量用满；
@@ -2972,13 +3058,12 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 () => useSkill('jiangwan_jing_jincui', [jcNext.i]), skillAction('jiangwan_jing_jincui', [jcNext.i]))
         }
     }
-    // 力激（留赞）：本阶段可发 X 次（本回合进弃牌堆的牌数 / 8，存活<5 人时 / 4），弃一张打一点。
+    // 力激（留赞）：本阶段可发 X 次（本回合进弃牌堆的牌数 / 6），弃一张打一点。
     // 弃牌堆还没攒够就报 0 次，这里按引擎同一口径算上限。
     if (knowsSkill(active, 'liuzan_liji') && hand.length > 0) {
         const ljPhase = currentPhaseKey(state)
         const ljUsed = active.lijiPhaseKey === ljPhase ? (active.lijiCount ?? 0) : 0
-        const ljDivisor = (state.aliveCountAtTurnStart ?? 6) < 5 ? 4 : 8
-        const ljLimit = Math.floor(cardsDiscardedThisTurn(state).length / ljDivisor)
+        const ljLimit = Math.floor(cardsDiscardedThisTurn(state).length / 6)
         const ljFoe = enemies.filter(({ g }) => g.alive).sort((a, b) => a.g.hp - b.g.hp || a.index - b.index)[0]
         if (ljUsed < ljLimit && ljFoe) {
             offer('liuzan_liji', 52 + (ljFoe.g.hp <= 2 ? 8 : 0), ['burst'], () =>

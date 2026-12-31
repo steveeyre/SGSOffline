@@ -3,7 +3,7 @@ schema: 3
 id: machao_shan
 name: 闪马超
 status: auto-draft
-sourceHash: 896f2ddd2caee0dc9662a851f9aa25d67c779fd1b9c2564a3159fdbdc0684130
+sourceHash: a3415719c108da73a2965479c85736b1484f51da71bc732d02624c8fc28ec49b
 ---
 
 # 闪马超（machao_shan）
@@ -16,22 +16,14 @@ sourceHash: 896f2ddd2caee0dc9662a851f9aa25d67c779fd1b9c2564a3159fdbdc0684130
 - 审校优先级：10（变体（闪）；无检查引用：飏驹）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`896f2ddd2cae`
+- 本文件源哈希：`a3415719c108`
 - 同族其他技能组（技能组不同，不合并）：[马超 / 界马超 / 谋马超（machao）](../generals/machao&machao_jie&machao_mou.md)、[SP马超（machao_sp）](../generals/machao_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 闪马超（machao_shan） | 4 / male / shu | `brawl` | 菜刀 / 强中 | 追命、飏驹 | auto-draft |
-
-### 闪马超（machao_shan）
-
-- 定位：菜刀 / 强中
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：闪（基武将：马超（machao））
 - 技能：追命（`machao_shan_zhuiming`）、飏驹（`machao_shan_yangju`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

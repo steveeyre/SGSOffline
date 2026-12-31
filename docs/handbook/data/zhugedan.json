@@ -1,0 +1,452 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "025d8ddeca7a7a21a89fbf4a96eb628daa43026c7b9ff248b07dd1ff147442e3",
+  "group": {
+    "id": "zhugedan",
+    "name": "诸葛诞",
+    "family": "诸葛诞",
+    "primaryId": "zhugedan",
+    "memberIds": [
+      "zhugedan"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "7aa5f8755061855b2fb42c81b90e8e4591ea93d50e5a5f5120ec04679c228783",
+      "general": {
+        "id": "zhugedan",
+        "name": "诸葛诞",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "wei",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "防御",
+        "sub": "肉盾",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "zhugedan_gongao",
+          "name": "功獒",
+          "description": "锁定技，每当一名其他角色首次进入濒死时，你增加一点体力上限，然后回复一点体力。",
+          "type": "locked",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/futong-zhugedan-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-new-batch-1229.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "zhugedan_juyi",
+          "name": "举义",
+          "description": "觉醒技，准备阶段开始时，若你已受伤且体力上限大于存活角色数，你须将手牌摸至体力上限，然后获得技能“崩坏”和“威重”。",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-new-batch-1229.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 11,
+        "aiRefs": 0,
+        "checkRefs": 8,
+        "implFiles": [
+          {
+            "file": "src/engine/game-actions/dodge-response.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/futong-zhugedan-skills.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/respond-batch.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/setup.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-manager.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-84.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-new-batch-1229.ts",
+            "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-shan18.ts",
+            "count": 1
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhugedan_gongao-locked",
+          "category": "机制",
+          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "skill": "功獒",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhugedan_gongao-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "功獒",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhugedan_gongao-heal",
+          "category": "回复",
+          "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+          "skill": "功獒",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "zhugedan_juyi-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+          "skill": "举义",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 4,
+      "reviewReasons": [],
+      "reviewQuestions": [
+        "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "zhugedan_gongao",
+      "name": "功獒",
+      "variants": [
+        {
+          "id": "zhugedan_gongao",
+          "name": "功獒",
+          "type": "locked",
+          "trigger": "on_dying",
+          "commanderOnly": false,
+          "descriptions": [
+            "锁定技，每当一名其他角色首次进入濒死时，你增加一点体力上限，然后回复一点体力。"
+          ],
+          "owners": [
+            {
+              "id": "zhugedan",
+              "name": "诸葛诞"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/futong-zhugedan-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-new-batch-1229.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "zhugedan_juyi",
+      "name": "举义",
+      "variants": [
+        {
+          "id": "zhugedan_juyi",
+          "name": "举义",
+          "type": "awakened",
+          "trigger": "on_turn_start",
+          "commanderOnly": false,
+          "descriptions": [
+            "觉醒技，准备阶段开始时，若你已受伤且体力上限大于存活角色数，你须将手牌摸至体力上限，然后获得技能“崩坏”和“威重”。"
+          ],
+          "owners": [
+            {
+              "id": "zhugedan",
+              "name": "诸葛诞"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 1,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/turn-start-phase.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-new-batch-1229.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "活着才有收益；低血先保命，不轻易为小收益卖血或吃伤害。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "诸葛诞"
+      ]
+    },
+    {
+      "id": "zhugedan_gongao-locked",
+      "category": "机制",
+      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "skill": "功獒",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "诸葛诞"
+      ]
+    },
+    {
+      "id": "zhugedan_gongao-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "功獒",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "诸葛诞"
+      ]
+    },
+    {
+      "id": "zhugedan_gongao-heal",
+      "category": "回复",
+      "text": "回复前确认是否被压到体力上限以下；别让桃/回复溢出。",
+      "skill": "功獒",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "诸葛诞"
+      ]
+    },
+    {
+      "id": "zhugedan_juyi-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
+      "skill": "举义",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "诸葛诞"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "使用时机",
+      "skill": "功獒",
+      "text": "「功獒」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「功獒」的限次/限定使用时机：什么局面值得交、什么局面应保留？"
+  ],
+  "commonTopicIds": [
+    "retain-defense",
+    "healing-survival",
+    "hurt-gain",
+    "team-targeting",
+    "action-ordering",
+    "endgame-lethal",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "zhugedan_zu",
+      "name": "族诸葛诞",
+      "memberIds": [
+        "zhugedan_zu"
+      ]
+    },
+    {
+      "id": "zhugedan_shan",
+      "name": "闪诸葛诞",
+      "memberIds": [
+        "zhugedan_shan"
+      ]
+    },
+    {
+      "id": "zhugedan",
+      "name": "诸葛诞",
+      "memberIds": [
+        "zhugedan"
+      ]
+    }
+  ],
+  "reviewScore": 4,
+  "reviewReasons": [],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

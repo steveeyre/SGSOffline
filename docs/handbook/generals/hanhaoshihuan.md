@@ -3,7 +3,8 @@ schema: 3
 id: hanhaoshihuan
 name: 界韩浩史涣
 status: auto-draft
-sourceHash: ce996a0d4072fb6ceb8e30cd08230d053606e72c37379209625721abdb8eb732
+sourceHash: 0303889de11e1400385af26c66b1b8a4d8c165fc6d721b0245ad95cc65bc6ebc
+guideCovers: ["代价取舍·慎断","转化优先级·勇略","代价取舍·勇略"]
 ---
 
 # 界韩浩史涣（hanhaoshihuan）
@@ -14,27 +15,15 @@ sourceHash: ce996a0d4072fb6ceb8e30cd08230d053606e72c37379209625721abdb8eb732
 - 定位：控制 / 限制摸牌
 - 合并形态数：1
 - 审校优先级：9（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`ce996a0d4072`
+- 本文件源哈希：`0303889de11e`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界韩浩史涣（hanhaoshihuan） | 4 / male / wei | `brawl` | 控制 / 限制摸牌 | 慎断、勇略 | auto-draft |
-
-### 界韩浩史涣（hanhaoshihuan）
-
-- 定位：控制 / 限制摸牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：慎断（`hanhaoshihuan_shenduan`）、勇略（`hanhaoshihuan_yonglue`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/hanhaoshihuan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,19 +31,19 @@ sourceHash: ce996a0d4072fb6ceb8e30cd08230d053606e72c37379209625721abdb8eb732
 
 - 界韩浩史涣（hanhaoshihuan） · `hanhaoshihuan_shenduan`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当你的黑色非锦囊牌因弃置而置入弃牌堆时，你可以将此牌当无距离限制的【兵粮寸断】使用。
-  - 引用：实现 8 处（`src/engine/game-actions/skill-hooks.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zero-assert.ts`×4）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/skill-hooks.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-confirm-cases.ts`×1 等 6 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-zero-assert.ts`×4、`checks/engine/_checks-brawl-offense-45.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 勇略（hanhaoshihuan_yonglue）
 
 - 界韩浩史涣（hanhaoshihuan） · `hanhaoshihuan_yonglue`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：其他角色的判定阶段开始时，你可以弃置其判定区内的一张牌。若该角色在你的攻击范围内，则你摸一张牌，否则你视为对其使用一张【杀】。
-  - 引用：实现 7 处（`src/engine/game-actions/respond-confirm.ts`×2、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zero-assert.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/respond-confirm.ts`×2、`src/engine/game-actions/skill-hooks.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-45.ts`×1、`checks/engine/_checks-zero-assert.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -67,6 +56,7 @@ sourceHash: ce996a0d4072fb6ceb8e30cd08230d053606e72c37379209625721abdb8eb732
 - 黑色非锦囊牌因弃置入弃牌堆时，可将此牌当无距离限制的【兵粮寸断】使用；弃牌阶段、被拆、技能弃置等因弃置失去牌的窗口都能触发。（来源：[1]）
 - **代价取舍**：留黑色基本牌（黑杀、雷杀、黑酒）作为慎断素材；闪、桃等红色牌与本回合还要用的关键防御牌不拿去转化。（来源：[1]）
 - 被弃牌或弃牌阶段弃牌时，优先选择满足慎断条件的黑色牌，尝试限制敌人摸牌阶段。（来源：[2]）
+- 慎断的素材来自“因弃置进入弃牌堆”的牌：弃牌阶段弃牌、被雌雄双股剑/寒冰剑/过河拆桥/猛进等效果弃牌、贯石斧/火攻等技能效果主动弃牌都算。（来源：[3]）
 - 合理规划手牌，判断是否故意产生弃牌来发动慎断；但装备、防御类关键牌不用于换兵粮。（来源：[3]）
 
 ### 勇略
@@ -76,10 +66,6 @@ sourceHash: ce996a0d4072fb6ceb8e30cd08230d053606e72c37379209625721abdb8eb732
 - **代价取舍**：判定区有牌的队友优先拆掉兵粮、乐不思蜀保队友；敌人头上的延时牌才用于压制；不要无谓拆队友判定区的牌来换收益。（来源：[1]）
 - 勇略既可以为队友消除判定区延时锦囊，也可以对范围外的敌人补刀；先看场上队友头顶的兵乐是否需要解除，再决定弃谁的判定区牌。（来源：[2]）
 - 扩大攻击范围（武器、-1坐骑）能增加勇略可选目标；距离判断先于弃牌决策。（来源：[2]）
-
-### 慎断的素材来自“因弃置进入弃牌堆”的牌
-
-- 弃牌阶段弃牌、被雌雄双股剑/寒冰剑/过河拆桥/猛进等效果弃牌、贯石斧/火攻等技能效果主动弃牌都算。（来源：[3]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -3,7 +3,8 @@ schema: 3
 id: lifeng
 name: 李丰
 status: auto-draft
-sourceHash: 9857456bf55404ed8061ca488295a3d7312821e3815b8ea6360d7535cb6cbeea
+sourceHash: 8dc73fef04a4294ad84a25f5e1f9074616a5c3785e4fc1962f4487b9046e4a0b
+guideCovers: ["补牌分配·输粮"]
 ---
 
 # 李丰（lifeng）
@@ -13,28 +14,16 @@ sourceHash: 9857456bf55404ed8061ca488295a3d7312821e3815b8ea6360d7535cb6cbeea
 - 技能组：李丰（lifeng）
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
-- 审校优先级：9（无检查引用：输粮；长文本技能：输粮）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 审校优先级：6（长文本技能：输粮）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`9857456bf554`
+- 本文件源哈希：`8dc73fef04a4`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 李丰（lifeng） | 3 / male / shu | `brawl` | 牌差 / 多摸牌 | 屯储、输粮 | auto-draft |
-
-### 李丰（lifeng）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：屯储（`lifeng_tunchu`）、输粮（`lifeng_shuliang`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/lifeng.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,19 +31,19 @@ sourceHash: 9857456bf55404ed8061ca488295a3d7312821e3815b8ea6360d7535cb6cbeea
 
 - 李丰（lifeng） · `lifeng_tunchu`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：出牌阶段结束时，你可以将若干张手牌置于你的武将牌上，称为“粮”。
-  - 引用：实现 9 处（`src/engine/game-actions/skill-hooks.ts`×4、`src/engine/game-actions/responses/card-advantage.ts`×3、`src/engine/activation-preselect.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-45.ts`×4）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/skill-hooks.ts`×4、`src/engine/game-actions/responses/card-advantage.ts`×3、`src/engine/activation-preselect.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-spec-optional-45.ts`×4、`checks/engine/_checks-brawl-offense-36.ts`×3、`checks/engine/_checks-brawl-offense-42.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 输粮（lifeng_shuliang）
 
 - 李丰（lifeng） · `lifeng_shuliang`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：一名其他角色的摸牌阶段开始时，若你有“粮”，你可以令其改为获得X张“粮”（X为你的体力值且至多为5，不足则全获得）。一名角色的结束阶段，若该角色的手牌数小于体力值，你可以移去一张“粮”，令其摸两张牌。
-  - 引用：实现 4 处（`src/engine/game-actions/skill-hooks.ts`×3、`src/engine/game-actions/responses/card-advantage.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/skill-hooks.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-36.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -68,17 +57,11 @@ sourceHash: 9857456bf55404ed8061ca488295a3d7312821e3815b8ea6360d7535cb6cbeea
 ### 输粮
 
 - 输粮在一名其他角色摸牌阶段开始时，若有粮可令其改为获得 X 张粮（X 为你的体力值且至多 5，粮不足则全给）；优先补给缺手牌、准备爆发的队友。（来源：[1]）
-
-### 输粮另一时机
-
-- 一名角色结束阶段手牌数小于体力值时，移去一张粮令其摸两张；优先补给残血、低手牌队友，不要把粮集中给一人，尽量让多名队友摸到牌。（来源：[1]）
-
-### 自己留防御
-
-- 存粮前先留好闪桃；粮在武将牌上不算手牌，回合外不要把手牌打空。（来源：[1]）
+- 输粮另一时机：一名角色结束阶段手牌数小于体力值时，移去一张粮令其摸两张；优先补给残血、低手牌队友，不要把粮集中给一人，尽量让多名队友摸到牌。（来源：[1]）
 
 ### 其他要点
 
+- 自己留防御：存粮前先留好闪桃；粮在武将牌上不算手牌，回合外不要把手牌打空。（来源：[1]）
 - 结束阶段手牌小于体力值的角色最适合移粮摸牌；粮是稀缺资源，残局优先保队友血线与手牌，而不是全部囤积在自己身上。（来源：[2]）
 - 粮存多了会卡住自身出杀节奏，按回合用量存粮，够用即可，不要把所有手牌都压成粮。（来源：[2]）
 

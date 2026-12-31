@@ -93,21 +93,21 @@ registerCardStateSyncHook((state) => {
     state.generals.forEach((g, idx) => curHands.set(idx, new Set(g.hand.map(c => c.id))))
     const hb = handBaselines.get(state)
     if (!hb || hb.turn !== turn) {
-        for (const g of state.generals) {
-            g.pangtongMouLostHandTurn = turn
-            g.pangtongMouLostHandCount = 0
-        }
+        // 新回合只重置基线，不往所有武将身上写字段：快照同步钩子会在「点不发动」前也运行，
+        // 无条件写入会让所有武将的 GameState 在拒绝响应时也发生变化。
     } else {
         state.generals.forEach((g, idx) => {
-            if (g.pangtongMouLostHandTurn !== turn) {
-                g.pangtongMouLostHandTurn = turn
-                g.pangtongMouLostHandCount = 0
-            }
             const prev = hb.maps.get(idx) ?? new Set<string>()
             const cur = curHands.get(idx) ?? new Set<string>()
             let lost = 0
             for (const id of prev) if (!cur.has(id)) lost++
-            if (lost > 0) g.pangtongMouLostHandCount = (g.pangtongMouLostHandCount ?? 0) + lost
+            if (lost > 0) {
+                if (g.pangtongMouLostHandTurn !== turn) {
+                    g.pangtongMouLostHandTurn = turn
+                    g.pangtongMouLostHandCount = 0
+                }
+                g.pangtongMouLostHandCount = (g.pangtongMouLostHandCount ?? 0) + lost
+            }
         })
     }
     handBaselines.set(state, { turn, maps: curHands })

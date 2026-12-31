@@ -1,0 +1,514 @@
+{
+  "schema": 3,
+  "generatedBy": "client/scripts/gen-general-handbook.mjs",
+  "sourceHash": "6e7294b4ee64a3cee6210b63a120f90230423d0db8ec4f832ac915be2950e96d",
+  "group": {
+    "id": "dongyun_xing",
+    "name": "星董允",
+    "family": "星董允",
+    "primaryId": "dongyun_xing",
+    "memberIds": [
+      "dongyun_xing"
+    ]
+  },
+  "members": [
+    {
+      "schema": 1,
+      "generatedBy": "client/scripts/gen-general-handbook.mjs",
+      "sourceHash": "a3880b77870b32c4ed84969045696fb04716ef3e21223309e733a4540b7ef2e0",
+      "general": {
+        "id": "dongyun_xing",
+        "name": "星董允",
+        "maxHp": 4,
+        "gender": "male",
+        "kingdom": "shu",
+        "variantPrefix": "",
+        "baseGeneralId": null,
+        "baseGeneralName": null
+      },
+      "archetype": {
+        "category": "辅助",
+        "sub": "进攻辅助",
+        "tags": []
+      },
+      "pools": [
+        "brawl"
+      ],
+      "skills": [
+        {
+          "id": "dongyun_xing_bishi",
+          "name": "弼士",
+          "description": "每轮限一次，一名角色的回合结束时，你可以：交给其任意张牌，然后若其手牌数与体力值相等，其于此回合结束后执行一个仅有出牌阶段的额外回合（此出牌阶段内：1.其使用的第一张牌不能被响应；2.其使用伤害牌时，你摸一张牌）。",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-reference-variants.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-reference-96.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "dongyun_xing_zhengting",
+          "name": "正听",
+          "description": "出牌阶段限一次，你可以与一名其他角色观看对方的手牌，然后你选择一项：1.你与其各选择手牌中每种花色各一张，然后弃置其余的手牌；2.你与其随机获得手牌中每种未包含的花色的牌各一张。",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "baseSkillId": null,
+          "sharedBy": [],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-reference-variants.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/ai-wiring-baseline.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-reference-96.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ],
+      "generalRefs": {
+        "implRefs": 3,
+        "aiRefs": 0,
+        "checkRefs": 4,
+        "implFiles": [
+          {
+            "file": "src/engine/general-archetypes.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-meta.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/general-tags.ts",
+            "count": 1
+          }
+        ],
+        "aiFiles": [],
+        "checkFiles": [
+          {
+            "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-reference-96.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
+            "count": 2
+          }
+        ]
+      },
+      "ruleCandidates": [
+        {
+          "id": "role-core",
+          "category": "定位",
+          "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+          "skill": null,
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongyun_xing_bishi-turn-end",
+          "category": "时机",
+          "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+          "skill": "弼士",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongyun_xing_bishi-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "弼士",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongyun_xing_zhengting-active",
+          "category": "时机",
+          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "skill": "正听",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongyun_xing_zhengting-limit",
+          "category": "次数",
+          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+          "skill": "正听",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongyun_xing_zhengting-discard-cost",
+          "category": "代价",
+          "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+          "skill": "正听",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        },
+        {
+          "id": "dongyun_xing_zhengting-suit",
+          "category": "留牌",
+          "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+          "skill": "正听",
+          "status": "internalized",
+          "confidence": "template",
+          "internalized": true
+        }
+      ],
+      "reviewScore": 10,
+      "reviewReasons": [
+        "长文本技能：弼士"
+      ],
+      "reviewQuestions": [
+        "定位：按「辅助 / 进攻辅助」归类是否符合你的操作口径？",
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
+      ],
+      "review": {
+        "status": "auto-draft",
+        "confirmedRules": [],
+        "notes": ""
+      },
+      "evidence": {
+        "authority": "client/src/engine/generals.ts",
+        "regeneratedBy": "cd client && npm run handbook:gen"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "baseId": "dongyun_xing_bishi",
+      "name": "弼士",
+      "variants": [
+        {
+          "id": "dongyun_xing_bishi",
+          "name": "弼士",
+          "type": "passive",
+          "trigger": "on_turn_end",
+          "commanderOnly": false,
+          "descriptions": [
+            "每轮限一次，一名角色的回合结束时，你可以：交给其任意张牌，然后若其手牌数与体力值相等，其于此回合结束后执行一个仅有出牌阶段的额外回合（此出牌阶段内：1.其使用的第一张牌不能被响应；2.其使用伤害牌时，你摸一张牌）。"
+          ],
+          "owners": [
+            {
+              "id": "dongyun_xing",
+              "name": "星董允"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 2,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-reference-variants.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-reference-96.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "baseId": "dongyun_xing_zhengting",
+      "name": "正听",
+      "variants": [
+        {
+          "id": "dongyun_xing_zhengting",
+          "name": "正听",
+          "type": "active",
+          "trigger": "active",
+          "commanderOnly": false,
+          "descriptions": [
+            "出牌阶段限一次，你可以与一名其他角色观看对方的手牌，然后你选择一项：1.你与其各选择手牌中每种花色各一张，然后弃置其余的手牌；2.你与其随机获得手牌中每种未包含的花色的牌各一张。"
+          ],
+          "owners": [
+            {
+              "id": "dongyun_xing",
+              "name": "星董允"
+            }
+          ],
+          "refs": {
+            "literalImplRefs": 1,
+            "baseOnlyImplRefs": 0,
+            "implRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 5,
+            "registered": false,
+            "implFiles": [
+              {
+                "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
+                "count": 1
+              }
+            ],
+            "aiFiles": [
+              {
+                "file": "src/engine/ai-reference-variants.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/local-ai.ts",
+                "count": 1
+              }
+            ],
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/ai-wiring-baseline.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-reference-96.ts",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ruleCandidates": [
+    {
+      "id": "role-core",
+      "category": "定位",
+      "text": "以保住核心队友与供给链为先；给牌/补牌前先留足自身防御，避免把自己打空后被集火。",
+      "skill": null,
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星董允"
+      ]
+    },
+    {
+      "id": "dongyun_xing_bishi-turn-end",
+      "category": "时机",
+      "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
+      "skill": "弼士",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星董允"
+      ]
+    },
+    {
+      "id": "dongyun_xing_bishi-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "弼士",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星董允"
+      ]
+    },
+    {
+      "id": "dongyun_xing_zhengting-active",
+      "category": "时机",
+      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "skill": "正听",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星董允"
+      ]
+    },
+    {
+      "id": "dongyun_xing_zhengting-limit",
+      "category": "次数",
+      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
+      "skill": "正听",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星董允"
+      ]
+    },
+    {
+      "id": "dongyun_xing_zhengting-discard-cost",
+      "category": "代价",
+      "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
+      "skill": "正听",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星董允"
+      ]
+    },
+    {
+      "id": "dongyun_xing_zhengting-suit",
+      "category": "留牌",
+      "text": "注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。",
+      "skill": "正听",
+      "status": "internalized",
+      "confidence": "template",
+      "internalized": true,
+      "appliesTo": [
+        "星董允"
+      ]
+    }
+  ],
+  "advancedItems": [
+    {
+      "id": "adv-1",
+      "kind": "给牌目标",
+      "skill": "弼士",
+      "text": "「弼士」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-2",
+      "kind": "发动时机",
+      "skill": "正听",
+      "text": "「正听」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+      "status": "pending"
+    },
+    {
+      "id": "adv-3",
+      "kind": "代价取舍",
+      "skill": "正听",
+      "text": "「正听」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「弼士」的给牌/分配目标：给谁、给什么、自己至少留几张？",
+    "「正听」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
+    "「正听」弃牌代价的取舍：宁可弃哪些牌、哪些牌不能动？"
+  ],
+  "commonTopicIds": [
+    "card-giving",
+    "card-draw",
+    "control-disrupt",
+    "hand-management",
+    "response-negate",
+    "team-targeting",
+    "action-ordering",
+    "burst-tempo",
+    "skill-activation"
+  ],
+  "familyGroups": [
+    {
+      "id": "dongyun_xing",
+      "name": "星董允",
+      "memberIds": [
+        "dongyun_xing"
+      ]
+    }
+  ],
+  "reviewScore": 10,
+  "reviewReasons": [
+    "长文本技能：弼士"
+  ],
+  "review": {
+    "status": "auto-draft",
+    "confirmedRules": [],
+    "notes": ""
+  },
+  "evidence": {
+    "authority": "client/src/engine/generals.ts",
+    "regeneratedBy": "cd client && npm run handbook:gen"
+  }
+}

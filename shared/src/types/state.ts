@@ -497,7 +497,7 @@ export interface GameState {
     /** 谦吞（司马昭）：展示与拼点过程 */
     pendingSimazhaoQiantun?: { ownerIdx: number; targetIdx: number; shownIds: string[]; ownerCardId?: string }
     /** 威肆（司马昭）：移出游戏的手牌与结算 */
-    pendingSimazhaoWeisi?: { ownerIdx: number; targetIdx: number; removed: Card[] }
+    pendingSimazhaoWeisi?: { ownerIdx: number; targetIdx: number; removed: Card[]; duelCardId?: string }
     pendingWanglingMibei?: {
         ownerIdx: number
         targetIdx: number

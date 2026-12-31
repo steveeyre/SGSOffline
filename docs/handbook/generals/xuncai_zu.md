@@ -3,63 +3,61 @@ schema: 3
 id: xuncai_zu
 name: 族荀采
 status: auto-draft
-sourceHash: 4de92f00165c6ee3e0b434b7613f4e2e6ae447a9687671a0aec4d3ae72a4ce6c
-created: 2026-1226-1344-09
-modified: 2026-1227-2108-51
+sourceHash: f776bd49c3bcb28bf7ad8747e5700d67aeafd70a5e99f02390784c7d0ca49329
+guideCovers: ["卖血安全线·烈誓","发动时机·烈誓","补牌分配·点盏","补牌分配·还阴","卖血安全线·蹈节"]
 ---
 
 # 族荀采（xuncai_zu）
+
 ## 形态详情
+
 - 技能组：族荀采（xuncai_zu）
 - 定位：直伤 / 技能直伤
 - 合并形态数：1
-- 审校优先级：23（变体（族）；无检查引用：点盏；无检查引用：还阴）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 审校优先级：20（变体（族）；无检查引用：还阴）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`4de92f00165c`
+- 本文件源哈希：`f776bd49c3bc`
 
-### 成员一览
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族荀采（xuncai_zu） | 3 / female / wei | `brawl` | 直伤 / 技能直伤 | 烈誓、点盏、还阴、蹈节 | auto-draft |
-
-### 族荀采（xuncai_zu）
-- 定位：直伤 / 技能直伤
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 技能：烈誓（`xuncai_zu_lieshi`）、点盏（`xuncai_zu_dianzhan`）、还阴（`xuncai_zu_huanyin`）、蹈节（`xuncai_zu_daojie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xuncai_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
+
 ### 烈誓（xuncai_zu_lieshi）
+
 - 族荀采（xuncai_zu） · `xuncai_zu_lieshi`（主动技（active）；出牌阶段（主动）（active））
-  - 权威描述：出牌阶段，你可以选择一项：1.废除判定区并受到 1 点火焰伤害；2.弃置所有【闪】；3.弃置所有【杀】。然后令一名其他角色选择其他两项中的一项。
-  - 引用：实现 8 处（`src/engine/game-actions/xuncai-zu-skills.ts`×4、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/base.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-skills-3.ts`×12、`checks/engine/_checks-spec-optional-17.ts`×3、`checks/engine/_legal-check.ts`×1）；登记：是
+  - 权威描述：出牌阶段，你可以选择一项：1.废除判定区并受到1点火焰伤害；2.弃置所有【闪】；3.弃置所有【杀】。然后令一名其他角色选择其他两项中的一项。
+  - 引用：实现 8 处（`src/engine/game-actions/xuncai-zu-skills.ts`×4、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/base.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 18 处（`checks/engine/_checks-skills-3.ts`×14、`checks/engine/_checks-spec-optional-17.ts`×3、`checks/engine/_legal-check.ts`×1）；登记：是
 - 文本一致性：一致
 
 ### 点盏（xuncai_zu_dianzhan）
+
 - 族荀采（xuncai_zu） · `xuncai_zu_dianzhan`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，当你每轮第一次使用一种花色的牌后，你依次执行以下所有项：1.横置此牌的唯一目标；2.重铸此花色的所有手牌。若你均执行，你摸一张牌。
-  - 引用：实现 2 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/repo/_skill-buttons-check.ts`×2、`checks/repo/_client-view-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 还阴（xuncai_zu_huanyin）
+
 - 族荀采（xuncai_zu） · `xuncai_zu_huanyin`（锁定技（locked）；濒死时（on_dying））
   - 权威描述：锁定技，当你进入濒死状态时，你将手牌摸至四张。
   - 引用：实现 1 处（`src/engine/game-actions/xuncai-zu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ### 蹈节（xuncai_zu_daojie）
+
 - 族荀采（xuncai_zu） · `xuncai_zu_daojie`（锁定技（locked）；使用牌时（on_use_card））
-  - 权威描述：锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去 1 点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。
+  - 权威描述：锁定技，当你每回合第一次使用非伤害普通锦囊牌结算结束后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。
   - 引用：实现 1 处（`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-3.ts`×6、`checks/engine/_checks-skills-2b.ts`×1、`checks/engine/_legal-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -69,22 +67,27 @@ modified: 2026-1227-2108-51
 - [4] [【武将攻略】卡比谈武将——族荀采（站点：TapTap）](https://www.taptap.cn/moment/453116591438040329)
 
 ### 烈誓
-- **发动时机**：出牌阶段三选一：1.废除判定区并受到 1 点火焰伤害；2.弃置所有【闪】；3.弃置所有【杀】；然后令一名其他角色选择另外两项中的一项。选项 1 无法对已废除判定区的角色触发；对方无对应杀闪时该选项无效果。（来源：[1]）
-- **卖血安全线**：自废判定区吃 1 点火伤是卖血换拆对方杀闪；3 血身板不要连续自残，先点盏连环铺场再爆发；观察对方之前被烈誓弃置的牌，下次选同名牌提高成功率。（来源：[1]）
+
+- **发动时机**：出牌阶段三选一：1.废除判定区并受到1点火焰伤害；2.弃置所有【闪】；3.弃置所有【杀】；然后令一名其他角色选择另外两项中的一项。选项1无法对已废除判定区的角色触发；对方无对应杀闪时该选项无效果。（来源：[1]）
+- **卖血安全线**：自废判定区吃1点火伤是卖血换拆对方杀闪；3血身板不要连续自残，先点盏连环铺场再爆发；观察对方之前被烈誓弃置的牌，下次选同名牌提高成功率。（来源：[1]）
 - 烈誓是前期稳定输出技能，配合点盏连环状态打属性伤害；点盏按轮次花色计数，规划好每轮各花色牌的使用顺序。（来源：[2]）
 - 烈誓选项二、三是清空自己全部杀或闪，爆发前确认自己不依赖剩余杀闪；还阴只在濒死触发，血线告急时留好桃和救回机会。（来源：[3]）
 
 ### 点盏
+
 - **补牌分配**：每轮第一次使用一种花色的牌后，横置此牌唯一目标并重铸此花色所有手牌；两项都执行才摸一张；目标已横置、无同花色手牌或多目标牌都不触发补牌；回合外用过的花色，本轮回合内不再触发。（来源：[1]）
 
 ### 还阴
+
 - **补牌分配**：进入濒死状态时手牌摸至四张，是濒死兜底，平时注意别把牌打空。（来源：[1]）
 
 ### 蹈节
-- **卖血安全线**：每回合第一次使用非伤害普通锦囊牌结算后，选择失去 1 点体力或失去一个锁定技，然后令一名同族角色获得此牌；作为半负面宗族技，该丢锁定技时就丢，避免无谓掉血；与点盏同时机时可先蹈节收回锦囊再点盏过牌。（来源：[1]）
+
+- **卖血安全线**：每回合第一次使用非伤害普通锦囊牌结算后，选择失去1点体力或失去一个锁定技，然后令一名同族角色获得此牌；作为半负面宗族技，该丢锁定技时就丢，避免无谓掉血；与点盏同时机时可先蹈节收回锦囊再点盏过牌。（来源：[1]）
 - 蹈节回收锦囊给同族队友，是技能联动点；放弃蹈节保血还是丢锁定技保锦囊，按场上同族与血线取舍。（来源：[4]）
 
 ## 已内化通用口径（无需逐条确认）
+
 > 以下为通用模板/通用逻辑直接内化的基础操作口径；如发现例外，在作者注解里补充，不必逐条确认。
 
 - **定位**（族荀采）：技能伤害优先打残血/无防/关键目标；但不要为输出耗尽救命牌。
@@ -100,6 +103,7 @@ modified: 2026-1227-2108-51
 - **代价 · 蹈节**（族荀采）：失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。
 
 ## 重新生成
+
 ```bash
 cd client
 npm run handbook:gen -- --ids=xuncai_zu

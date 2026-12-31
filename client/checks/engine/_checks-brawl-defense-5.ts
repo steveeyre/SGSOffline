@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第十六批·防御/肉盾主题（陆郁生 / 界孟获 / 陶谦）
- * 攻略规则见 docs/handbook/annotations/groups/{luyusheng,menghuo_jie,taoqian}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：luyusheng、menghuo_jie、taoqian）。
  */
 import {
     BasicCardName, CardCategory, CardSuit, Faction, TurnPhase,

@@ -3,7 +3,8 @@ schema: 3
 id: zhangliao_xing
 name: 星张辽
 status: auto-draft
-sourceHash: 398ed9e50bc410034b2bb1a473c8061b3da9467a58929d94ba4ec4c8d1f93614
+sourceHash: 080705d945beb63637f5b0c0459aa4a8d7d05239be513bb0446bea2f12dd5864
+guideCovers: ["卖血安全线·威风"]
 ---
 
 # 星张辽（zhangliao_xing）
@@ -14,27 +15,15 @@ sourceHash: 398ed9e50bc410034b2bb1a473c8061b3da9467a58929d94ba4ec4c8d1f93614
 - 定位：菜刀 / 加伤
 - 合并形态数：1
 - 审校优先级：2
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：6 条操作逻辑
-- 本文件源哈希：`398ed9e50bc4`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：5 条操作逻辑
+- 本文件源哈希：`080705d945be`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 星张辽（zhangliao_xing） | 4 / male / wei | `brawl` | 菜刀 / 加伤 | 威风 | auto-draft |
-
-### 星张辽（zhangliao_xing）
-
-- 定位：菜刀 / 加伤
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：威风（`zhangliao_xing_weifeng`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhangliao_xing.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: 398ed9e50bc410034b2bb1a473c8061b3da9467a58929d94ba4ec4c8d1f93614
 
 - 星张辽（zhangliao_xing） · `zhangliao_xing_weifeng`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：转换技，你使用伤害牌指定目标后，你可：阳，令任意名目标角色下次受到的伤害+1直至你下回合开始；阴，获得一名目标角色的一张牌。
-  - 引用：实现 8 处（`src/engine/game-actions/zhanghe-xing-skills.ts`×5、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-skills-4b.ts`×1）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/zhanghe-xing-skills.ts`×5、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-18.ts`×3、`checks/engine/_checks-skills-4b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -56,7 +45,6 @@ sourceHash: 398ed9e50bc410034b2bb1a473c8061b3da9467a58929d94ba4ec4c8d1f93614
 
 ### 威风
 
-- 转换技，使用伤害牌指定目标后，可以：阳，令任意名目标角色下次受到的伤害 +1 直至你下回合开始；阴，获得一名目标角色的一张牌。（来源：[1]）
 - 威风触发依赖伤害牌（杀、决斗、火攻、南蛮、万箭等）；每回合触发一次比较容易，转换技阴阳交替，记住当前状态。（来源：[1]）
 - **卖血安全线**：阳态加伤可存储到下回合开始，即使这一刀打不中，队友也能借加伤效果收人头；加伤可指定任意名目标，不会误伤队友。（来源：[1]）
 

@@ -83,6 +83,12 @@ console.log('[诈夺：取牌与选人]')
     check('被拒绝后询问仍在', s.pendingResponseQueue.length > 0)
 
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [2, 4] } as any)
+    // 现在对每名目标依次弹人工选牌：先郭嘉、再孙权
+    check('诈夺：先对第一名目标弹人工选牌', pendingIds(s).includes('zhaoyun_zhaduo_pick'), pendingIds(s).join(','))
+    const pick1 = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['g1'] } as any)
+    check('诈夺：第一名目标的牌已获得', !(pick1 && (pick1 as { error?: string }).error), pick1)
+    const pick2 = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['q1'] } as any)
+    check('诈夺：第二名目标的牌已获得', !(pick2 && (pick2 as { error?: string }).error), pick2)
     check('从两名角色各获得一张牌', s.generals[3].hand.length === before + 2,
         `${before} -> ${s.generals[3].hand.length}`)
     const slashAsk = s.pendingResponseQueue[0] as unknown as { type: string; context: { skillId: string; candidateIndices: number[] } }
@@ -99,6 +105,8 @@ console.log('[诈夺：结算期临时继承技能]')
     keepOnly(s, 'zhaoyun_zhaduo')
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [2, 4] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['g1'] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['q1'] } as any)
     check('结算前赵云没有借来的技能', !generalHasSkill(s.generals[3], 'sunquan_zhiheng'))
 
     // 选 2（郭嘉）承受【杀】→ 结算期继承 4（孙权）的技能

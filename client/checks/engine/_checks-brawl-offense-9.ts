@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第三十二批·菜刀/多刀主题（魏延 / 星文丑 / 文钦）
- * 攻略规则见 docs/handbook/annotations/groups/{weiyan,wenchou_xing,wenqin}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：weiyan、wenchou_xing、wenqin）。
  */
 import { BasicCardName, CardCategory, CardSuit, Faction, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { respondChooseTarget, respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'

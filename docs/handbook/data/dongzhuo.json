@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "892d52fc911e50162c981d7b4de1e8f2b26a96bd81376cf570645e3c60a13590",
+  "sourceHash": "34a0972ba5c482e9999bbcc98fbe63ff68a3a71fe695223567d1b9c0ab7108a1",
   "group": {
     "id": "dongzhuo",
     "name": "界董卓",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c4ddae600b0a032f36bff520c7b866853590343107e1e8768ef951e93d0f5224",
+      "sourceHash": "b602a109c80bc26035412031876054ef3828e9acf8df526f4da7f6a0f0e0feba",
       "general": {
         "id": "dongzhuo",
         "name": "界董卓",
@@ -48,8 +48,8 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 2,
-            "checkRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -67,6 +67,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
                 "file": "src/engine/ai-forecast.ts",
                 "count": 1
               },
@@ -79,6 +83,10 @@
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defense-4.ts",
+                "count": 1
               }
             ]
           }
@@ -97,7 +105,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -119,6 +127,10 @@
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defense-4.ts",
+                "count": 2
               }
             ]
           }
@@ -133,16 +145,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
-            "aiRefs": 2,
-            "checkRefs": 2,
+            "implRefs": 5,
+            "aiRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
-                "count": 2
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/options.ts",
@@ -150,6 +166,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-skill-option.ts",
                 "count": 1
@@ -160,6 +180,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defense-11.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 2
@@ -177,16 +201,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/lord-more-skills.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -196,6 +224,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-61.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 2
@@ -207,7 +239,7 @@
       "generalRefs": {
         "implRefs": 8,
         "aiRefs": 2,
-        "checkRefs": 10,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packages.ts",
@@ -258,12 +290,24 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-brawl-defense-4.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-61.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 3
           },
           {
             "file": "checks/engine/_checks-core.ts",
             "count": 5
+          },
+          {
+            "file": "checks/engine/_checks-locked-ai.ts",
+            "count": 1
           }
         ]
       },
@@ -359,7 +403,7 @@
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「董卓」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
         "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -396,8 +440,8 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 2,
-            "checkRefs": 3,
+            "aiRefs": 6,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -415,6 +459,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
+              {
                 "file": "src/engine/ai-forecast.ts",
                 "count": 1
               },
@@ -427,6 +475,10 @@
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defense-4.ts",
+                "count": 1
               }
             ]
           }
@@ -457,7 +509,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -479,6 +531,10 @@
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defense-4.ts",
+                "count": 2
               }
             ]
           }
@@ -505,16 +561,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
-            "aiRefs": 2,
-            "checkRefs": 2,
+            "implRefs": 5,
+            "aiRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/turn-end-phase.ts",
-                "count": 2
+                "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/options.ts",
@@ -522,6 +582,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-locked-play.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-skill-option.ts",
                 "count": 1
@@ -532,6 +596,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defense-11.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 2
@@ -561,16 +629,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/lord-more-skills.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               }
             ],
             "aiFiles": [
@@ -580,6 +652,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-61.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 2
@@ -701,52 +777,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "董卓技能规则解析（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%91%A3%E5%8D%93",
-      "rules": [
-        "崩坏是锁定技：结束阶段若你不是全场体力值最低的角色，必须选择失去1点体力或减1点体力上限；高上限董卓优先扣体力、保留体力上限，给暴虐回血留空间。",
-        "不要在多人存活、自己明显不是最低血的局面硬吃伤害拖到结束阶段；回合内主动打伤害、控场，避免连续崩坏失血。",
-        "酒色可将一张手牌或女性角色装备区里的一张牌当【酒】；酒杀命中能加快压血、延缓崩坏压力，但别为此把防御牌打光。",
-        "横征：摸牌阶段若无手牌或体力为1，可放弃摸牌改为获得每名其他角色区域内一张牌；空城/残血时开横征补资源，先看清敌我装备与手牌位置。",
-        "暴虐为主公技：其他群势力角色造成伤害后判定，若为黑桃你回复1点体力；配合群势力队友续航，非主公局该技能不生效。"
-      ],
-      "covers": [
-        "卖血安全线·崩坏"
-      ]
-    },
-    {
-      "title": "界董卓攻略点评（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/guide-info-99.html",
-      "rules": [
-        "董卓身板高但时间越久越脆弱，前期要利用高血量主动进攻，不要龟缩等崩坏慢慢磨血。",
-        "崩坏扣上限还是扣体力按场面选：后期需要靠体力上限扛伤时优先失体力；血线健康时可减上限、保留手牌。"
-      ],
-      "covers": [
-        "卖血安全线·崩坏"
-      ]
-    }
-  ],
-  "guideRules": [
-    "崩坏是锁定技：结束阶段若你不是全场体力值最低的角色，必须选择失去1点体力或减1点体力上限；高上限董卓优先扣体力、保留体力上限，给暴虐回血留空间。",
-    "不要在多人存活、自己明显不是最低血的局面硬吃伤害拖到结束阶段；回合内主动打伤害、控场，避免连续崩坏失血。",
-    "酒色可将一张手牌或女性角色装备区里的一张牌当【酒】；酒杀命中能加快压血、延缓崩坏压力，但别为此把防御牌打光。",
-    "横征：摸牌阶段若无手牌或体力为1，可放弃摸牌改为获得每名其他角色区域内一张牌；空城/残血时开横征补资源，先看清敌我装备与手牌位置。",
-    "暴虐为主公技：其他群势力角色造成伤害后判定，若为黑桃你回复1点体力；配合群势力队友续航，非主公局该技能不生效。",
-    "董卓身板高但时间越久越脆弱，前期要利用高血量主动进攻，不要龟缩等崩坏慢慢磨血。",
-    "崩坏扣上限还是扣体力按场面选：后期需要靠体力上限扛伤时优先失体力；血线健康时可减上限、保留手牌。"
-  ],
-  "guideSources": [
-    {
-      "title": "董卓技能规则解析（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%91%A3%E5%8D%93"
-    },
-    {
-      "title": "界董卓攻略点评（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/guide-info-99.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -781,34 +811,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "董卓技能规则解析（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E8%91%A3%E5%8D%93",
-        "rules": [
-          "崩坏是锁定技：结束阶段若你不是全场体力值最低的角色，必须选择失去1点体力或减1点体力上限；高上限董卓优先扣体力、保留体力上限，给暴虐回血留空间。",
-          "不要在多人存活、自己明显不是最低血的局面硬吃伤害拖到结束阶段；回合内主动打伤害、控场，避免连续崩坏失血。",
-          "酒色可将一张手牌或女性角色装备区里的一张牌当【酒】；酒杀命中能加快压血、延缓崩坏压力，但别为此把防御牌打光。",
-          "横征：摸牌阶段若无手牌或体力为1，可放弃摸牌改为获得每名其他角色区域内一张牌；空城/残血时开横征补资源，先看清敌我装备与手牌位置。",
-          "暴虐为主公技：其他群势力角色造成伤害后判定，若为黑桃你回复1点体力；配合群势力队友续航，非主公局该技能不生效。"
-        ],
-        "covers": [
-          "卖血安全线·崩坏"
-        ]
-      },
-      {
-        "title": "界董卓攻略点评（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/guide-info-99.html",
-        "rules": [
-          "董卓身板高但时间越久越脆弱，前期要利用高血量主动进攻，不要龟缩等崩坏慢慢磨血。",
-          "崩坏扣上限还是扣体力按场面选：后期需要靠体力上限扛伤时优先失体力；血线健康时可减上限、保留手牌。"
-        ],
-        "covers": [
-          "卖血安全线·崩坏"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

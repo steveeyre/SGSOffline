@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第十九批·防御/肉盾主题（周泰 / SP朱绩）
- * 攻略规则见 docs/handbook/annotations/groups/{zhoutai,zhuji_sp}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：zhoutai、zhuji_sp）。
  */
 import { BasicCardName, CardCategory, CardSuit, Faction, TurnPhase } from 'sgsoffline-shared'
 import { respondSkillActivateConfirm } from '../../src/engine/ai-respond/skill-activate-confirm'

@@ -68,6 +68,11 @@ export function buildMatch(humanIds: string[], aiIds: string[], seed = 7): GameS
     state.phase = GamePhase.PLAYING
     state.turnPhase = TurnPhase.ACTION
     state.deck = []
+    // 真实对局的首个回合开始就会把 turnSerial 置 1；夹具不设会让 `x === state.turnSerial`
+    // 在字段未初始化（同样是 undefined）时误命中
+    state.turnSerial = 1
+    // 轮次序号故意与 roundState.roundNumber（1）取不同值，实现取错字段时断言才会红
+    state.roundSerial = 0
     const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
     state.generals = [
         ...aiIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
@@ -119,6 +124,9 @@ export function buildBench(seed: number, prefix = 'bench'): GameState {
     const state = createLocalMatch(Faction.WARM, seed)
     state.phase = GamePhase.PLAYING
     state.turnPhase = TurnPhase.ACTION
+    state.turnSerial = 1
+    // 轮次序号故意与 roundState.roundNumber（1）取不同值，实现取错字段时断言才会红
+    state.roundSerial = 0
     const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
     state.generals = [
         ...['zhangfei', 'sunquan', 'huatuo'].map((id, i) =>

@@ -6,7 +6,7 @@
  *
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-wukuang.ts
  */
-import { BasicCardName, CardCategory, CardSuit, EquipSlot, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, finishChecks } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dispatchCardUse, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
@@ -23,6 +23,9 @@ import { reorderGeneralHand } from '../../src/engine/hand-order'
 import { listPlayOptions } from '../../src/engine/local-ai'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { cardUseInfo } from '../../src/engine/legal-actions'
+import { dealDamage } from '../../src/engine/game-actions/damage'
+import { effectiveArmorOf } from '../../src/engine/game-actions/tongshang-utils'
+import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
 
 console.log('[吴匡 / 势诸葛亮 / 向宠]')
 
@@ -352,6 +355,36 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
     handleRespond(s, xc.playerId, { targetIndex: 4 } as any)
     check('同裳：本轮指定了所选的其他角色为伙伴', xc.tongshangPartner === 4, xc.tongshangPartner)
     check('同裳：记下轮次', xc.tongshangRound === 1, xc.tongshangRound)
+
+    // 同裳 AI 目标：只挑己方且优先装备更多/更好的队友，不能按座次落到第一个敌人
+    const tsa = build(['caocao', 'guojia', 'zhenji'], ['xiangchong', 'huatuo', 'sunquan'], 3507)
+    tsa.generals[1].equip.weapon = card('ts-w1', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    tsa.generals[2].equip.weapon = card('ts-w2', EquipmentCardName.CROSSBOW, CardSuit.DIAMOND, 6,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+    tsa.generals[2].equip.armor = card('ts-a2', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    tsa.generals[3].equip.weapon = card('ts-foe', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    const tsAiPayload: any = {}
+    respondChooseTarget(tsa, AI_PLAYER_ID, {
+        skillId: 'xiangchong_tongshang_target', candidateIndices: [1, 2, 3, 4, 5],
+    } as any, 0, tsAiPayload)
+    check('同裳 AI：优先装备最多的队友而不是座次靠前的敌人',
+        tsAiPayload.targetIndex === 2, JSON.stringify(tsAiPayload))
+
+    // 维律 AI 目标：两名队友同样受伤时，优先挑对应装备栏空着的那位（不会被顶掉）
+    const wla = build(['caocao', 'guojia', 'zhenji'], ['xiangchong', 'huatuo', 'sunquan'], 3508)
+    wla.generals[1].hp = wla.generals[1].maxHp - 1
+    wla.generals[2].hp = wla.generals[2].maxHp - 1
+    wla.generals[1].equip.weapon = card('wl-w1', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    const wlAiPayload: any = {}
+    respondChooseTarget(wla, AI_PLAYER_ID, {
+        skillId: 'xiangchong_weilv_target', xiangchong_weilv_slot: EquipSlot.WEAPON,
+        candidateIndices: [1, 2, 3, 4, 5],
+    } as any, 0, wlAiPayload)
+    check('维律 AI：同伤势优先挑装备栏空着的队友', wlAiPayload.targetIndex === 2, JSON.stringify(wlAiPayload))
 }
 
 {
@@ -385,6 +418,59 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
     const ljNo = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
     check('联诛（AI）手牌 5 张时不再报价（否则是纯丢牌）',
         !ljNo.some((k) => k.includes('wukuang_lianzhu')), ljNo)
+}
+
+{
+    // ── 同裳：防具效果双向共享 + 向宠发动伙伴装备效果时摸一张 ──
+    const s = build(['xiangchong', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3515)
+    s.pendingResponseQueue = []
+    s.roundSerial = 3
+    const xc = s.generals[3]
+    const partner = s.generals[4]
+    xc.tongshangPartner = 4
+    xc.tongshangRound = 3
+    partner.equip.armor = card('ts-vine', EquipmentCardName.VINE, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    const eff = effectiveArmorOf(s, xc)
+    check('同裳：向宠共享伙伴的防具（藤甲）',
+        eff?.card.id === 'ts-vine' && eff.shared === true, eff)
+    // 普通【杀】伤害被共享的藤甲免掉
+    xc.hp = 3
+    dealDamage(s, s.generals[0], xc, 1, undefined, { fromSlash: true, nature: 'normal' } as any)
+    check('同裳：共享的藤甲使普通【杀】伤害无效', xc.hp === 3, xc.hp)
+    // 火焰伤害 +1，且向宠因「发动伙伴装备效果」摸一张——先空手牌、牌堆放一张
+    xc.hand = []
+    s.deck = [card('ts-draw', BasicCardName.DODGE, CardSuit.HEART, 9)]
+    xc.hp = 3
+    partner.hp = 3
+    dealDamage(s, s.generals[0], xc, 1, undefined, { nature: 'fire' } as any)
+    check('同裳：共享的藤甲被火焰引燃伤害+1（3→1）', xc.hp === 1, xc.hp)
+    check('同裳：向宠发动伙伴的装备效果时摸一张牌',
+        xc.hand.some(c => c.id === 'ts-draw'), xc.hand.map(c => c.id))
+    // 反方向：向宠自己穿着八卦阵，伙伴也能用它响应【杀】
+    const s2 = build(['xiangchong', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3516)
+    s2.pendingResponseQueue = []
+    s2.roundSerial = 4
+    const xc2 = s2.generals[3]
+    const partner2 = s2.generals[4]
+    xc2.tongshangPartner = 4
+    xc2.tongshangRound = 4
+    xc2.equip.armor = card('ts-bagua', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    s2.deck = Array.from({ length: 4 }, (_, i) => card(`ts2-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
+    const eff2 = effectiveArmorOf(s2, partner2)
+    check('同裳：伙伴同样共享向宠的防具（八卦阵）',
+        eff2?.card.id === 'ts-bagua' && eff2.shared === true, eff2)
+    s2.pendingResponseQueue.unshift({
+        type: ResponseType.DODGE,
+        targetGeneralIndex: 4,
+        context: { attackerGeneralIndex: 0, requiredDodges: 1, dodgesReceived: 0 },
+    })
+    const res = handleRespond(s2, partner2.playerId, { action: 'eight_trigrams' } as any)
+    check('同裳：伙伴可以借向宠的八卦阵发动判定（不报错）',
+        !(res && 'error' in res), res)
+    check('同裳：伙伴发动的是对方的装备，不触发向宠的摸牌',
+        xc2.hand.length === 0, xc2.hand.length)
 }
 
 finishChecks('吴匡 / 势诸葛亮 / 向宠检查')

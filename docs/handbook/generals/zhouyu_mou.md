@@ -3,7 +3,8 @@ schema: 3
 id: zhouyu_mou
 name: 谋周瑜
 status: auto-draft
-sourceHash: 4fd68a187016bef4550e6cf124b843b47daa422f0d7e7374db4dac28549ab269
+sourceHash: a461a68e3c4941f7914ace5940f0399c376dd2da4a944c84f81e337c5a881ec6
+guideCovers: ["发动时机·醉锋","代价取舍·醉锋","补牌分配·顾曲"]
 ---
 
 # 谋周瑜（zhouyu_mou）
@@ -14,28 +15,16 @@ sourceHash: 4fd68a187016bef4550e6cf124b843b47daa422f0d7e7374db4dac28549ab269
 - 定位：控制 / 影响手牌
 - 合并形态数：1
 - 审校优先级：9（变体（谋））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：7 条操作逻辑
-- 本文件源哈希：`4fd68a187016`
-- 同族其他技能组（技能组不同，不合并）：[周瑜 / 界周瑜（zhouyu）](../generals/zhouyu&zhouyu_jie.md)
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：5 条操作逻辑
+- 本文件源哈希：`a461a68e3c49`
+- 同族其他技能组（技能组不同，不合并）：[周瑜 / 界周瑜（zhouyu）](../generals/zhouyu&zhouyu_jie.md)、[闪周瑜（zhouyu_shan）](../generals/zhouyu_shan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 谋周瑜（zhouyu_mou） | 4 / male / wu | `brawl` | 控制 / 影响手牌 | 醉锋、顾曲 | auto-draft |
-
-### 谋周瑜（zhouyu_mou）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：谋（基武将：周瑜（zhouyu））
 - 技能：醉锋（`zhouyu_mou_zuifeng`）、顾曲（`zhouyu_mou_guqu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhouyu_mou.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -55,7 +44,7 @@ sourceHash: 4fd68a187016bef4550e6cf124b843b47daa422f0d7e7374db4dac28549ab269
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

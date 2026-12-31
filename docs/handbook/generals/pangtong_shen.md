@@ -3,7 +3,8 @@ schema: 3
 id: pangtong_shen
 name: 神庞统
 status: auto-draft
-sourceHash: 48ee3f42ea3cca10fa3661048284f547cb8924c016a4330e7e671ba454f4c983
+sourceHash: e34a011fad0e2a51ae306f34ba32a5398e90135d0f2d014807f2d40c9895fe96
+guideCovers: ["转化优先级·鸾锁","代价取舍·鸾锁","补牌分配·凤燎"]
 ---
 
 # 神庞统（pangtong_shen）
@@ -14,28 +15,16 @@ sourceHash: 48ee3f42ea3cca10fa3661048284f547cb8924c016a4330e7e671ba454f4c983
 - 定位：直伤 / 技能直伤
 - 合并形态数：1
 - 审校优先级：11（变体（神））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`48ee3f42ea3c`
+- 本文件源哈希：`e34a011fad0e`
 - 同族其他技能组（技能组不同，不合并）：[SP庞统（pangtong_sp）](../generals/pangtong_sp.md)、[界庞统（pangtong_jie）](../generals/pangtong_jie.md)、[谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 神庞统（pangtong_shen） | 1 / male / shu | `brawl` | 直伤 / 技能直伤 | 鸾锁、凤燎、鹍浴 | auto-draft |
-
-### 神庞统（pangtong_shen）
-
-- 定位：直伤 / 技能直伤
 - 体力/性别/势力：1 / male / shu
 - 将池：`brawl`
 - 变体关系：神（未找到同名基武将，按独立卡处理）
 - 技能：鸾锁（`pangtong_shen_luansuo`）、凤燎（`pangtong_shen_fengliao`）、鹍浴（`pangtong_shen_kunyu`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/pangtong_shen.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -62,7 +51,7 @@ sourceHash: 48ee3f42ea3cca10fa3661048284f547cb8924c016a4330e7e671ba454f4c983
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

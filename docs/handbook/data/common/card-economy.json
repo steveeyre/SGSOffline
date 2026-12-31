@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fee2c8cf6f5a99fe1cb56f77210e5a071d9c5533aab1b2752f48ee67ec038e7d",
+  "sourceHash": "d3af9c06e8362915997aa3e9264cf32f5a010b546161c47e951b9bba5421ebf8",
   "id": "card-economy",
   "title": "过牌与牌差",
   "summary": "过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。",
@@ -178,6 +178,11 @@
       "file": "guohuai_jie"
     },
     {
+      "id": "guohuai_sp",
+      "name": "SP郭淮",
+      "file": "guohuai_sp"
+    },
+    {
       "id": "guotu_jie",
       "name": "界郭图逢纪",
       "file": "guotu_jie"
@@ -293,11 +298,6 @@
       "file": "lingtong&lingtong_jie"
     },
     {
-      "id": "lisu",
-      "name": "李肃",
-      "file": "lisu"
-    },
-    {
       "id": "liuba",
       "name": "刘巴",
       "file": "liuba"
@@ -321,6 +321,11 @@
       "id": "liujinliupei",
       "name": "刘衿刘佩",
       "file": "liujinliupei"
+    },
+    {
+      "id": "liuling",
+      "name": "刘伶",
+      "file": "liuling"
     },
     {
       "id": "liuyao",
@@ -401,6 +406,11 @@
       "id": "luzhi",
       "name": "鲁芝",
       "file": "luzhi"
+    },
+    {
+      "id": "luzhi_lu",
+      "name": "卢植",
+      "file": "luzhi_lu"
     },
     {
       "id": "lvfan",
@@ -648,9 +658,19 @@
       "file": "wuyan"
     },
     {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
+    },
+    {
       "id": "xiahoudun_mou",
       "name": "谋夏侯惇",
       "file": "xiahoudun_mou"
+    },
+    {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
     },
     {
       "id": "xiahoujie",
@@ -768,6 +788,11 @@
       "file": "yangzhong_zu"
     },
     {
+      "id": "yanjun",
+      "name": "严峻",
+      "file": "yanjun"
+    },
+    {
       "id": "yanliang_xing",
       "name": "星颜良",
       "file": "yanliang_xing"
@@ -821,6 +846,11 @@
       "id": "zhangrang",
       "name": "张让",
       "file": "zhangrang"
+    },
+    {
+      "id": "zhangrang_mou",
+      "name": "谋张让",
+      "file": "zhangrang_mou"
     },
     {
       "id": "zhangte",
@@ -991,6 +1021,7 @@
     "gongsundu",
     "gongsunzan",
     "guohuai_jie",
+    "guohuai_sp",
     "guotu_jie",
     "guozhao_shan",
     "guyong",
@@ -1014,12 +1045,12 @@
     "lidian_ji",
     "lifeng",
     "lingtong",
-    "lisu",
     "liuba",
     "liubian",
     "liubiao",
     "liufeng_sp",
     "liujinliupei",
+    "liuling",
     "liuyao",
     "liuzan",
     "liyan",
@@ -1036,6 +1067,7 @@
     "luxun_sp",
     "luyusheng_zu",
     "luzhi",
+    "luzhi_lu",
     "lvfan",
     "lvmeng_jie",
     "lvmeng_mou",
@@ -1085,7 +1117,9 @@
     "wuguotai_jie",
     "wuxian_zu",
     "wuyan",
+    "xiahouba",
     "xiahoudun_mou",
+    "xiahouhui",
     "xiahoujie",
     "xiahoushi",
     "xingganning",
@@ -1109,6 +1143,7 @@
     "yangyan",
     "yangyi",
     "yangzhong_zu",
+    "yanjun",
     "yanliang_xing",
     "yuanshao_sp",
     "yuejin",
@@ -1120,6 +1155,7 @@
     "zhangliao_shan",
     "zhangni",
     "zhangrang",
+    "zhangrang_mou",
     "zhangte",
     "zhangxingcai",
     "zhangzhaozhanghong_jie",

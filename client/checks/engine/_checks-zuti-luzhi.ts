@@ -5,6 +5,7 @@ import { dealDamage, handleRespond, handleUseCard, handleUseSkill } from '../../
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
 import { pendingCtx } from '../../src/engine/pending-context'
+import { getGeneralById } from '../../src/engine/generals'
 import { slashQuota } from '../../src/engine/game-actions/base'
 import { runDeathRecordedHooks } from '../../src/engine/game-actions/dying-hooks'
 import { maybeLuzhiLuKejian, maybeZutiJiguSkipDiscard } from '../../src/engine/game-actions/zuti-luzhi-skills'
@@ -36,7 +37,9 @@ console.log('[祖逖·积谷]')
     ]
     const beforeQuota = slashQuota(s, me)
     const skipped = maybeZutiJiguSkipDiscard(s, me)
-    check('积谷：本出牌阶段未使用【杀】则跳过弃牌阶段', skipped === true, `skipped=${skipped}`)
+    check('积谷：本出牌阶段未使用【杀】则跳过弃牌阶段',
+        skipped === true && !!getGeneralById('zuti')?.skills.some(s => s.id === 'zuti_jigu'),
+        `skipped=${skipped}`)
     check('积谷：之后出牌阶段出杀次数 +1', slashQuota(s, me) === beforeQuota + 1 && me.zutiJiguSlashBonus === 1,
         `${beforeQuota}->${slashQuota(s, me)}`)
 

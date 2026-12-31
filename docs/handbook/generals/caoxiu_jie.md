@@ -3,7 +3,8 @@ schema: 3
 id: caoxiu_jie
 name: 界曹休
 status: auto-draft
-sourceHash: 87842680d1b533d95ba3c8bee179a6e5ad16c1be721c477fc6bd84ddfe79dc55
+sourceHash: 770a866beba30fd759bed160ad645c24ef9ffd79c2871e94ff30449b2296b95b
+guideCovers: ["代价取舍·倾袭"]
 ---
 
 # 界曹休（caoxiu_jie）
@@ -14,27 +15,15 @@ sourceHash: 87842680d1b533d95ba3c8bee179a6e5ad16c1be721c477fc6bd84ddfe79dc55
 - 定位：菜刀 / 加伤
 - 合并形态数：1
 - 审校优先级：10（变体（界）；无检查引用：千驹）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`87842680d1b5`
+- 本文件源哈希：`770a866beba3`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界曹休（caoxiu_jie） | 4 / male / wei | `brawl` | 菜刀 / 加伤 | 千驹、倾袭 | auto-draft |
-
-### 界曹休（caoxiu_jie）
-
-- 定位：菜刀 / 加伤
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：千驹（`caoxiu_qianju`）、倾袭（`caoxiu_jie_qingxi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caoxiu_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,17 +38,22 @@ sourceHash: 87842680d1b533d95ba3c8bee179a6e5ad16c1be721c477fc6bd84ddfe79dc55
 
 - 界曹休（caoxiu_jie） · `caoxiu_jie_qingxi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用【杀】时，你可以令所有目标分别选择一项：1.弃置你攻击范围张牌；2.此【杀】伤害+1。若你的装备区有武器牌，则改为其依次执行这两项，然后弃置此牌。
-  - 引用：实现 13 处（`src/engine/game-actions/options.ts`×4、`src/engine/game-actions/caoxiu-skills.ts`×3、`src/engine/game-actions/respond-target-pick.ts`×3 等 6 个文件）；AI 5 处（`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×2、`src/engine/ai-respond-skill-pick.ts`×1）；检查 7 处（`checks/engine/_checks-core.ts`×5、`checks/engine/_checks-spec-optional-8.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 13 处（`src/engine/game-actions/options.ts`×4、`src/engine/game-actions/caoxiu-skills.ts`×3、`src/engine/game-actions/respond-target-pick.ts`×3 等 6 个文件）；AI 5 处（`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×2、`src/engine/ai-respond-skill-pick.ts`×1）；检查 11 处（`checks/engine/_checks-core.ts`×5、`checks/engine/_checks-brawl-offense-15.ts`×4、`checks/engine/_checks-spec-optional-8.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [界曹休玩法思路：千驹与倾袭的爆发节奏（站点：三国杀官方社区）](https://club.sanguosha.com/thread-2437498-1-1.html)
 - [2] [界曹休技能浅析：倾袭结算与武器消耗（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?mobile=1&mod=viewthread&tid=2440921)
+
+### 千驹
+
+- 千驹为锁定技：每损失1点体力，计算与其他角色距离-1；血量越低越容易打到远位目标，但卖血本身有风险，注意保留防御牌。（来源：[1]）
+- 无武器时二选一：目标牌多选拆牌，目标残血可选加伤；拆牌按你攻击范围张数计，距离被坐骑/千驹改变时先重新确认范围再出杀。（来源：[2]）
 
 ### 倾袭
 
@@ -67,21 +61,10 @@ sourceHash: 87842680d1b533d95ba3c8bee179a6e5ad16c1be721c477fc6bd84ddfe79dc55
 - 装备武器发动倾袭时，即使目标没有牌、即使目标在结算中死亡，结算后武器仍要弃置；选武器目标前先算好这把武器是否值得消耗。（来源：[2]）
 - 诸葛连弩类武器容易被拆，配合倾袭连续出杀时注意武器续航；手牌与武器不足时不要强行卖血换距离。（来源：[2]）
 
-### 弃牌数量按当前攻击范围计算
-
-- 攻击范围越大，要求目标弃的牌越多；打厚手牌或有防具的目标走拆牌压制，打残血目标走伤害+1追斩杀。（来源：[1]）
-
 ### 其他要点
 
+- 弃牌数量按当前攻击范围计算：攻击范围越大，要求目标弃的牌越多；打厚手牌或有防具的目标走拆牌压制，打残血目标走伤害+1追斩杀。（来源：[1]）
 - 有武器打出的那一刀是回合爆发顶点，结算先拆牌再加伤；武器发动后会被弃置，不宜把爆发全押在容易被拆的武器上。（来源：[1]）
-
-### 千驹为锁定技
-
-- 每损失1点体力，计算与其他角色距离-1；血量越低越容易打到远位目标，但卖血本身有风险，注意保留防御牌。（来源：[1]）
-
-### 无武器时二选一
-
-- 目标牌多选拆牌，目标残血可选加伤；拆牌按你攻击范围张数计，距离被坐骑/千驹改变时先重新确认范围再出杀。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

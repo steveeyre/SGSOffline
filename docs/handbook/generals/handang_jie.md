@@ -3,7 +3,8 @@ schema: 3
 id: handang_jie
 name: 界韩当
 status: auto-draft
-sourceHash: ffca88ddc8ca80b244978ee9a06e5e8dd6e33637f44620d6156401679857b255
+sourceHash: 3bb3dc239068743c12b6fcfcb9e0c855133271eb613fbf43e1a08fd4f7c6812d
+guideCovers: ["发动时机·弓骑","代价取舍·弓骑","使用时机·解烦","发动时机·解烦"]
 ---
 
 # 界韩当（handang_jie）
@@ -14,28 +15,16 @@ sourceHash: ffca88ddc8ca80b244978ee9a06e5e8dd6e33637f44620d6156401679857b255
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：11（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`ffca88ddc8ca`
+- 本文件源哈希：`3bb3dc239068`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界韩当（handang_jie） | 4 / male / wu | `brawl` | 牌差 / 多摸牌 | 弓骑、解烦 | auto-draft |
-
-### 界韩当（handang_jie）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 副标签：牌差/拆牌
 - 技能：弓骑（`handang_gongqi`）、解烦（`handang_jiefan`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/handang_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,44 +39,29 @@ sourceHash: ffca88ddc8ca80b244978ee9a06e5e8dd6e33637f44620d6156401679857b255
 
 - 界韩当（handang_jie） · `handang_jiefan`（限定技（limited）；出牌阶段（主动）（active））
   - 权威描述：限定技，出牌阶段，你可以选择一名角色，令所有攻击范围内含有其的角色依次选择一项：1.弃置一张武器牌；2.令其摸一张牌。然后若此时是第一轮，你于此回合结束时复原此技能。
-  - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/game-actions/options.ts`×2、`src/engine/turn-end-phase.ts`×2）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 6 处（`checks/engine/_checks-skills-4b.ts`×3、`checks/engine/_checks-skills-1b.ts`×2、`checks/engine/_checks-spec-optional-50.ts`×1）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/game-actions/options.ts`×2、`src/engine/turn-end-phase.ts`×2）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×4、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 9 处（`checks/engine/_checks-ai-strategy-f.ts`×3、`checks/engine/_checks-skills-4b.ts`×3、`checks/engine/_checks-skills-1b.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [三国杀OL·界韩当武将技能介绍（站点：三国杀OL官网）](https://www.sanguosha.com/hero/676)
 - [2] [春分祈福界韩当技能公告（站点：三国杀OL官网）](https://www.sanguosha.com/news/20250311_7717_3716)
 
-### 弓骑发动时机
-
-- 出牌阶段先挂武器、打常规杀，再开弓骑补距离；本阶段攻击范围无限，且使用与所弃牌花色相同的【杀】不计入次数限制。（来源：[1]）
-
-### 弓骑代价取舍
-
-- 弃牌优先丢废牌、冗余锦囊；想拿同花色杀不计次数就留对应花色杀；弃装备牌发动可同时拆一名其他角色一张牌，优先拆敌方武器、防具、马。（来源：[1]）
-
-### 解烦发动时机
-
-- 优先保即将被集火的己方核心——令所有攻击范围内含其的角色在弃一张武器牌和令其摸一张牌之间二选一；第一轮发动后回合结束时复原此技能，第一轮可放心交。（来源：[1]）
-
-### 解烦目标
-
-- 选血线低、马上会被集火的队友；敌方武器多、靠武器输出的阵容效果最好。（来源：[1]）
-
-### 解烦保留
-
-- 限定技只此一次（第一轮除外可复原），残局队友无人可保、或敌方已无武器可弃时再交；不要在队友状态健康时浪费。（来源：[1]）
-
 ### 弓骑
 
+- 弓骑发动时机：出牌阶段先挂武器、打常规杀，再开弓骑补距离；本阶段攻击范围无限，且使用与所弃牌花色相同的【杀】不计入次数限制。（来源：[1]）
+- 弓骑代价取舍：弃牌优先丢废牌、冗余锦囊；想拿同花色杀不计次数就留对应花色杀；弃装备牌发动可同时拆一名其他角色一张牌，优先拆敌方武器、防具、马。（来源：[1]）
 - 弓骑弃置装备牌才可额外弃置一名其他角色一张牌；弃牌前确认该牌花色与手中杀的花色配合，争取同花色杀不计次数。（来源：[2]）
 
 ### 解烦
 
+- 解烦发动时机：优先保即将被集火的己方核心——令所有攻击范围内含其的角色在弃一张武器牌和令其摸一张牌之间二选一；第一轮发动后回合结束时复原此技能，第一轮可放心交。（来源：[1]）
+- 解烦目标：选血线低、马上会被集火的队友；敌方武器多、靠武器输出的阵容效果最好。（来源：[1]）
+- 解烦保留：限定技只此一次（第一轮除外可复原），残局队友无人可保、或敌方已无武器可弃时再交；不要在队友状态健康时浪费。（来源：[1]）
 - 解烦为限定技，第一轮使用后回合结束时视为未发动过；非第一轮只能交一次，选目标前先判断场上谁最需要保护。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）

@@ -337,9 +337,11 @@ export function calcKillDamage(state: GameState, attacker: GeneralInstance | nul
 
 /** 潜袭（马岱）：该角色本回合不能使用/打出指定颜色的手牌（无色虚拟牌不受限） */
 export function blockedByQianxi(general: GeneralInstance, card: Card): boolean {
-    if (!general.qianxiColor || card.suit === CardSuit.NONE) return false
+    if (card.suit === CardSuit.NONE) return false
     const isRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-    return (general.qianxiColor === 'red') === isRed
+    if (general.qianxiColor && (general.qianxiColor === 'red') === isRed) return true
+    const sidi = (general as { caozhenSpSidiBanColor?: 'red' | 'black' }).caozhenSpSidiBanColor
+    return sidi ? (sidi === 'red') === isRed : false
 }
 
 /** 询问选择一个目标 */

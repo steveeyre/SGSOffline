@@ -3,7 +3,7 @@ schema: 3
 id: zuoci_jie
 name: 界左慈
 status: auto-draft
-sourceHash: 8bff4fbfcb9d74ebcaad9195a54f81d49d91234656ef885eb4836746e3df92fe
+sourceHash: 59a3e52f90328b016670ead98a3dd4122ffb9c3125dc5d44e54d587ac7e213db
 ---
 
 # 界左慈（zuoci_jie）
@@ -16,21 +16,13 @@ sourceHash: 8bff4fbfcb9d74ebcaad9195a54f81d49d91234656ef885eb4836746e3df92fe
 - 审校优先级：11（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`8bff4fbfcb9d`
+- 本文件源哈希：`59a3e52f9032`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界左慈（zuoci_jie） | 3 / male / qun | `brawl` | 牌差 / 多摸牌 | 役魂、新生 | auto-draft |
-
-### 界左慈（zuoci_jie）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：役魂（`zuoci_jie_yihun`）、新生（`zuoci_jie_xinsheng`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

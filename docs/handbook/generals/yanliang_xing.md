@@ -3,7 +3,7 @@ schema: 3
 id: yanliang_xing
 name: 星颜良
 status: auto-draft
-sourceHash: 8fa364fcec6a9b412d6a8ea76230ed85798efb146567561a1d179883713c0452
+sourceHash: 1576ee3ec0acdf463de1ced0ed09e4be4af5b98aa8db7e0be9a8902a182a46e4
 ---
 
 # 星颜良（yanliang_xing）
@@ -16,21 +16,13 @@ sourceHash: 8fa364fcec6a9b412d6a8ea76230ed85798efb146567561a1d179883713c0452
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`8fa364fcec6a`
+- 本文件源哈希：`1576ee3ec0ac`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 星颜良（yanliang_xing） | 4 / male / qun | `brawl` | 直伤 / 决斗 | 骁决、促狭 | auto-draft |
-
-### 星颜良（yanliang_xing）
-
-- 定位：直伤 / 决斗
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：骁决（`yanliang_xing_xiaojue`）、促狭（`yanliang_xing_cuxia`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -45,7 +37,7 @@ sourceHash: 8fa364fcec6a9b412d6a8ea76230ed85798efb146567561a1d179883713c0452
 
 - 星颜良（yanliang_xing） · `yanliang_xing_xiaojue`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限两次，你可视为使用一张【决斗】。你使用【决斗】指定唯一目标后，你可重铸若干张牌，然后你重铸此牌目标等量张牌，且令你与其本回合只能使用或打出因此重铸获得的牌。
-  - 引用：实现 1 处（`src/engine/game-actions/zhugeguo-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-state.ts`×4、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zhugeguo-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-state.ts`×4、`checks/engine/_checks-ai-strategy-p.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 促狭（yanliang_xing_cuxia）

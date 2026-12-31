@@ -106,7 +106,6 @@ export function pushCaofangJingjuResponseOptions(
             caofang_jingju_response_selfDying: dyingGeneralIndex === selfIdx,
             caofang_jingju_suit: moved.suit,
             caofang_jingju_value: moved.value,
-            caofang_jingju_response_cardName: moved.name,
         },
     })
 }

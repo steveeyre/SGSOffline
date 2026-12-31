@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f773f593d99c66c155a262ad4a0ed5fda2ce6fea2ff355e7f3bde9e79c59bf7b",
+  "sourceHash": "f2a58c194a9c1743afe9ffffa98baf2766fabd8fac0c3f18ffa9b34e2ba29ae8",
   "group": {
     "id": "luzhi",
     "name": "鲁芝",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "20bf9af94f555d37bdb02bc5c15f68ccfb2a2b836dc13f85dd4da1d5324e9a8e",
+      "sourceHash": "ef8be3964a9844e2c58c2f470e7811e2051706cf3d94757acc6a5ea110a1e66a",
       "general": {
         "id": "luzhi",
         "name": "鲁芝",
@@ -168,16 +168,28 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 2,
+        "implRefs": 12,
         "aiRefs": 0,
-        "checkRefs": 14,
+        "checkRefs": 41,
         "implFiles": [
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/zuti-luzhi-skills.ts",
+            "count": 8
+          },
           {
             "file": "src/engine/general-archetypes.ts",
             "count": 1
           },
           {
             "file": "src/engine/general-tags.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-discard-phase.ts",
             "count": 1
           }
         ],
@@ -196,19 +208,39 @@
             "count": 6
           },
           {
-            "file": "checks/engine/_checks-ai.ts",
+            "file": "checks/engine/_checks-ai-strategy-a.ts",
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-skills-15.ts",
+            "file": "checks/engine/_checks-ai-strategy-ab.ts",
+            "count": 8
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-ac.ts",
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-skills-4.ts",
-            "count": 3
+            "file": "checks/engine/_checks-ai-strategy-ag.ts",
+            "count": 1
           },
           {
-            "file": "checks/engine/_checks-spec-optional-26.ts",
+            "file": "checks/engine/_checks-ai-strategy-f.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-i.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-l.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-m.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-n.ts",
             "count": 1
           }
         ]
@@ -264,7 +296,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -494,53 +526,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "鲁芝究竟是不是名过其实：清忠与卫境打法解析（站点：网易订阅）",
-      "source": "http://m.163.com/dy/article/J89VI7NA0546I6UX.html",
-      "rules": [
-        "清忠：出牌阶段开始时摸两张牌，本阶段结束时与一名全场手牌数最少的角色交换手牌；发动时机在出牌阶段开始，不受兵粮寸断影响，但会被乐不思蜀跳过回合。",
-        "清忠补牌分配：手里有桃、无懈等回合内消化不掉的牌时，谨慎发动清忠，避免结束阶段把好牌交给敌人资敌；队友手牌最少时换牌助队友调质量。",
-        "清忠牌序：先把回合内要用的牌打出去，结束阶段换牌时自己余量更可控；自己是全场唯一手牌最少时不会触发换牌。",
-        "卫境：每轮限一次，需要使用【杀】或【闪】时可视为使用一张；转化优先级：一轮一次，防守被逼到绝境时当闪用，进攻回合缺杀时当杀用，二者择一不重复。"
-      ],
-      "covers": [
-        "发动时机·清忠",
-        "补牌分配·清忠",
-        "转化优先级·卫境"
-      ]
-    },
-    {
-      "title": "三国杀鲁芝技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-246.html",
-      "rules": [
-        "清忠额外摸牌做爆发，结束阶段换手牌最少角色的牌，可限制敌人也可辅助队友；残局人数越少，卫境的一次杀/闪价值越高。",
-        "卫境一轮一次，刷新节点为一号位回合开始；没当闪用掉可在自己回合出一次杀，不要把转化机会浪费在冗余牌上。"
-      ],
-      "covers": [
-        "发动时机·清忠",
-        "转化优先级·卫境"
-      ]
-    }
-  ],
-  "guideRules": [
-    "清忠：出牌阶段开始时摸两张牌，本阶段结束时与一名全场手牌数最少的角色交换手牌；发动时机在出牌阶段开始，不受兵粮寸断影响，但会被乐不思蜀跳过回合。",
-    "清忠补牌分配：手里有桃、无懈等回合内消化不掉的牌时，谨慎发动清忠，避免结束阶段把好牌交给敌人资敌；队友手牌最少时换牌助队友调质量。",
-    "清忠牌序：先把回合内要用的牌打出去，结束阶段换牌时自己余量更可控；自己是全场唯一手牌最少时不会触发换牌。",
-    "卫境：每轮限一次，需要使用【杀】或【闪】时可视为使用一张；转化优先级：一轮一次，防守被逼到绝境时当闪用，进攻回合缺杀时当杀用，二者择一不重复。",
-    "清忠额外摸牌做爆发，结束阶段换手牌最少角色的牌，可限制敌人也可辅助队友；残局人数越少，卫境的一次杀/闪价值越高。",
-    "卫境一轮一次，刷新节点为一号位回合开始；没当闪用掉可在自己回合出一次杀，不要把转化机会浪费在冗余牌上。"
-  ],
-  "guideSources": [
-    {
-      "title": "鲁芝究竟是不是名过其实：清忠与卫境打法解析（站点：网易订阅）",
-      "source": "http://m.163.com/dy/article/J89VI7NA0546I6UX.html"
-    },
-    {
-      "title": "三国杀鲁芝技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-246.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -571,36 +556,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "鲁芝究竟是不是名过其实：清忠与卫境打法解析（站点：网易订阅）",
-        "source": "http://m.163.com/dy/article/J89VI7NA0546I6UX.html",
-        "rules": [
-          "清忠：出牌阶段开始时摸两张牌，本阶段结束时与一名全场手牌数最少的角色交换手牌；发动时机在出牌阶段开始，不受兵粮寸断影响，但会被乐不思蜀跳过回合。",
-          "清忠补牌分配：手里有桃、无懈等回合内消化不掉的牌时，谨慎发动清忠，避免结束阶段把好牌交给敌人资敌；队友手牌最少时换牌助队友调质量。",
-          "清忠牌序：先把回合内要用的牌打出去，结束阶段换牌时自己余量更可控；自己是全场唯一手牌最少时不会触发换牌。",
-          "卫境：每轮限一次，需要使用【杀】或【闪】时可视为使用一张；转化优先级：一轮一次，防守被逼到绝境时当闪用，进攻回合缺杀时当杀用，二者择一不重复。"
-        ],
-        "covers": [
-          "发动时机·清忠",
-          "补牌分配·清忠",
-          "转化优先级·卫境"
-        ]
-      },
-      {
-        "title": "三国杀鲁芝技能介绍（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/hero-detail-246.html",
-        "rules": [
-          "清忠额外摸牌做爆发，结束阶段换手牌最少角色的牌，可限制敌人也可辅助队友；残局人数越少，卫境的一次杀/闪价值越高。",
-          "卫境一轮一次，刷新节点为一号位回合开始；没当闪用掉可在自己回合出一次杀，不要把转化机会浪费在冗余牌上。"
-        ],
-        "covers": [
-          "发动时机·清忠",
-          "转化优先级·卫境"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

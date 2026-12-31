@@ -242,7 +242,7 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
 | `docs/design/` | 口径与设计 | 描述当前实现，不写日期流水；数字与行号以 HEAD 为准；**不写死计数**（武将数 / 技能数 / 检查片数 / 将池规模 / 表行数随数据变化，正文只写口径与产出命令，实际数字看 `reports/`） |
 | `docs/log/` | 变更记录与实施日志 | 按时间追加，允许写当时的片数、行号与结论 |
 | `docs/reports/` | 命令生成的快照 | 不入库（`.gitignore` 已忽略），只留生成命令 |
-| `docs/handbook/` | 自动生成的武将操作手册草稿 | 机器生成（`client/scripts/gen-general-handbook.mjs`）；作者确认写 `annotations/<id>.json`，不要直接改生成文件 |
+| `docs/handbook/` | 自动生成的武将操作手册草稿 + 作者维护攻略 | 机器生成（`client/scripts/gen-general-handbook.mjs`）；攻略内容直接维护在 `generals/*.md` 的「攻略整理（多来源整合）」小节与 frontmatter 的 `guideCovers`（生成时原样保留、不覆盖），不再有单独的攻略源目录；其余生成内容不要直接改 |
 
 问题修复台账只写在根目录 `CHANGELOG.md`；`docs/general-tags/generals-tags.xlsx` 是手工维护的数据文件，不属于以上三类。
 

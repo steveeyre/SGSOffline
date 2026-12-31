@@ -147,3 +147,10 @@ wanshaResumeCardId
 wanshaUseKey
 wanshaSkillSeq
 onlyHand
+
+areaPickTargetIndex
+areaPickAction
+areaPickAllowDecline
+multiSelect
+daojieCardIds
+wanshaResumeCardIds

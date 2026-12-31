@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "87842680d1b533d95ba3c8bee179a6e5ad16c1be721c477fc6bd84ddfe79dc55",
+  "sourceHash": "770a866beba30fd759bed160ad645c24ef9ffd79c2871e94ff30449b2296b95b",
   "group": {
     "id": "caoxiu_jie",
     "name": "界曹休",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d4b36fdb9adecbac4afda9fb2aa374423678cdc0f73d40350fa7ff21077488a9",
+      "sourceHash": "97e7b001b902a4d73aface0af42922511651c5e33aecb934e124bb18cf93d93c",
       "general": {
         "id": "caoxiu_jie",
         "name": "界曹休",
@@ -80,7 +80,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 13,
             "aiRefs": 5,
-            "checkRefs": 7,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -128,6 +128,10 @@
                 "count": 5
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-15.ts",
+                "count": 4
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-8.ts",
                 "count": 1
               },
@@ -142,7 +146,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 1,
-        "checkRefs": 9,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -171,6 +175,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-15.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -251,7 +259,7 @@
         "定位：按「菜刀 / 加伤」归类是否符合你的操作口径？",
         "技能「千驹」没有检查引用：确认是否补一条最小断言或探针场景。",
         "变体：未找到同名基武将；确认把「曹休」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -332,7 +340,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 13,
             "aiRefs": 5,
-            "checkRefs": 7,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -378,6 +386,10 @@
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-15.ts",
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-spec-optional-8.ts",
@@ -468,52 +480,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "界曹休玩法思路：千驹与倾袭的爆发节奏（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-2437498-1-1.html",
-      "rules": [
-        "倾袭：使用【杀】时令所有目标分别选择弃置你攻击范围张牌，或此【杀】伤害+1；装备区有武器牌时，改为目标依次执行这两项，然后弃置该武器牌。",
-        "弃牌数量按当前攻击范围计算：攻击范围越大，要求目标弃的牌越多；打厚手牌或有防具的目标走拆牌压制，打残血目标走伤害+1追斩杀。",
-        "有武器打出的那一刀是回合爆发顶点，结算先拆牌再加伤；武器发动后会被弃置，不宜把爆发全押在容易被拆的武器上。",
-        "千驹为锁定技：每损失1点体力，计算与其他角色距离-1；血量越低越容易打到远位目标，但卖血本身有风险，注意保留防御牌。"
-      ],
-      "covers": [
-        "代价取舍·倾袭"
-      ]
-    },
-    {
-      "title": "界曹休技能浅析：倾袭结算与武器消耗（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mobile=1&mod=viewthread&tid=2440921",
-      "rules": [
-        "装备武器发动倾袭时，即使目标没有牌、即使目标在结算中死亡，结算后武器仍要弃置；选武器目标前先算好这把武器是否值得消耗。",
-        "无武器时二选一：目标牌多选拆牌，目标残血可选加伤；拆牌按你攻击范围张数计，距离被坐骑/千驹改变时先重新确认范围再出杀。",
-        "诸葛连弩类武器容易被拆，配合倾袭连续出杀时注意武器续航；手牌与武器不足时不要强行卖血换距离。"
-      ],
-      "covers": [
-        "代价取舍·倾袭"
-      ]
-    }
-  ],
-  "guideRules": [
-    "倾袭：使用【杀】时令所有目标分别选择弃置你攻击范围张牌，或此【杀】伤害+1；装备区有武器牌时，改为目标依次执行这两项，然后弃置该武器牌。",
-    "弃牌数量按当前攻击范围计算：攻击范围越大，要求目标弃的牌越多；打厚手牌或有防具的目标走拆牌压制，打残血目标走伤害+1追斩杀。",
-    "有武器打出的那一刀是回合爆发顶点，结算先拆牌再加伤；武器发动后会被弃置，不宜把爆发全押在容易被拆的武器上。",
-    "千驹为锁定技：每损失1点体力，计算与其他角色距离-1；血量越低越容易打到远位目标，但卖血本身有风险，注意保留防御牌。",
-    "装备武器发动倾袭时，即使目标没有牌、即使目标在结算中死亡，结算后武器仍要弃置；选武器目标前先算好这把武器是否值得消耗。",
-    "无武器时二选一：目标牌多选拆牌，目标残血可选加伤；拆牌按你攻击范围张数计，距离被坐骑/千驹改变时先重新确认范围再出杀。",
-    "诸葛连弩类武器容易被拆，配合倾袭连续出杀时注意武器续航；手牌与武器不足时不要强行卖血换距离。"
-  ],
-  "guideSources": [
-    {
-      "title": "界曹休玩法思路：千驹与倾袭的爆发节奏（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-2437498-1-1.html"
-    },
-    {
-      "title": "界曹休技能浅析：倾袭结算与武器消耗（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?mobile=1&mod=viewthread&tid=2440921"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "focus-fire",
@@ -542,34 +508,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "界曹休玩法思路：千驹与倾袭的爆发节奏（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-2437498-1-1.html",
-        "rules": [
-          "倾袭：使用【杀】时令所有目标分别选择弃置你攻击范围张牌，或此【杀】伤害+1；装备区有武器牌时，改为目标依次执行这两项，然后弃置该武器牌。",
-          "弃牌数量按当前攻击范围计算：攻击范围越大，要求目标弃的牌越多；打厚手牌或有防具的目标走拆牌压制，打残血目标走伤害+1追斩杀。",
-          "有武器打出的那一刀是回合爆发顶点，结算先拆牌再加伤；武器发动后会被弃置，不宜把爆发全押在容易被拆的武器上。",
-          "千驹为锁定技：每损失1点体力，计算与其他角色距离-1；血量越低越容易打到远位目标，但卖血本身有风险，注意保留防御牌。"
-        ],
-        "covers": [
-          "代价取舍·倾袭"
-        ]
-      },
-      {
-        "title": "界曹休技能浅析：倾袭结算与武器消耗（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?mobile=1&mod=viewthread&tid=2440921",
-        "rules": [
-          "装备武器发动倾袭时，即使目标没有牌、即使目标在结算中死亡，结算后武器仍要弃置；选武器目标前先算好这把武器是否值得消耗。",
-          "无武器时二选一：目标牌多选拆牌，目标残血可选加伤；拆牌按你攻击范围张数计，距离被坐骑/千驹改变时先重新确认范围再出杀。",
-          "诸葛连弩类武器容易被拆，配合倾袭连续出杀时注意武器续航；手牌与武器不足时不要强行卖血换距离。"
-        ],
-        "covers": [
-          "代价取舍·倾袭"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

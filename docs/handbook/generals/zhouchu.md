@@ -3,7 +3,8 @@ schema: 3
 id: zhouchu
 name: 周处
 status: auto-draft
-sourceHash: 027d58bb68f7e0fb29320eb192fa80813800dff0e43050a6157cc9c5e7f8b6bd
+sourceHash: c9e0d633eb43c5f146d089c15bdb3a86f2f36949e1b2c2d0f8d770119a29070e
+guideCovers: ["卖血安全线·善断"]
 ---
 
 # 周处（zhouchu）
@@ -14,27 +15,15 @@ sourceHash: 027d58bb68f7e0fb29320eb192fa80813800dff0e43050a6157cc9c5e7f8b6bd
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：13（无检查引用：善断；长文本技能：善断）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：5 条操作逻辑
-- 本文件源哈希：`027d58bb68f7`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：3 条操作逻辑
+- 本文件源哈希：`c9e0d633eb43`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 周处（zhouchu） | 4 / male / wu | `brawl` | 牌差 / 多摸牌 | 善断、义烈 | auto-draft |
-
-### 周处（zhouchu）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：善断（`zhouchu_shanduan`）、义烈（`zhouchu_yilie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhouchu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,12 +38,12 @@ sourceHash: 027d58bb68f7e0fb29320eb192fa80813800dff0e43050a6157cc9c5e7f8b6bd
 
 - 周处（zhouchu） · `zhouchu_yilie`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你需要使用基本牌时（每种基本牌每轮限一次），你可以将两张颜色相同的手牌当此牌使用。
-  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/respond-tail.ts`×1）；AI 5 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-4.ts`×2）；登记：是
+  - 引用：实现 5 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1 等 4 个文件）；AI 5 处（`src/engine/local-ai-play-tail.ts`×3、`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-4.ts`×2）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -64,14 +53,11 @@ sourceHash: 027d58bb68f7e0fb29320eb192fa80813800dff0e43050a6157cc9c5e7f8b6bd
 ### 善断
 
 - **卖血安全线**：回合外受伤后下回合分配数值最小值+1，数值递增到9；4血将，善断靠吃伤害叠数值打爆发，但不要为叠数值连续卖血，血线危险时优先把高数值分配到摸牌/手牌上限保防御。（来源：[1]）
+- 善断四个阶段开始时各选一个未用过的数值：摸牌阶段选摸牌数，出牌阶段选攻击范围与杀次数上限，弃牌阶段选手牌上限；受伤后最小数值+1，规划数值顺序，残局优先保摸牌数与手牌上限。（来源：[2]）
 
 ### 义烈
 
 - 义烈两张同色手牌转化一种基本牌，单看亏一张，需要另有摸牌途径配合；每轮每种基本牌限一次，红牌留着转化桃或杀，黑牌按场面取舍。（来源：[1]）
-
-### 善断四个阶段开始时各选一个未用过的数值
-
-- 摸牌阶段选摸牌数，出牌阶段选攻击范围与杀次数上限，弃牌阶段选手牌上限；受伤后最小数值+1，规划数值顺序，残局优先保摸牌数与手牌上限。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cc6c20bd48fc6429560ca1ccbf6446a4ba6234c564b536cae1c7ac3d0a2cf883",
+  "sourceHash": "8f4c69673ef0cb683a1b5c8063a698fd49e67b56cd6061c40d62ff80a1c99c67",
   "group": {
     "id": "liubei",
     "name": "刘备 / 界刘备",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e961988e839070771b9ca81da8b711cb61153b1b95a057158e4bce16d20f6df0",
+      "sourceHash": "77a357c0678625fe7bc2ea914455cbff259fac98952bc4fc392129d23e755055",
       "general": {
         "id": "liubei",
         "name": "刘备",
@@ -49,8 +49,8 @@
             "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
-            "aiRefs": 5,
-            "checkRefs": 7,
+            "aiRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -76,6 +76,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 2
+              },
+              {
                 "file": "src/engine/local-ai-play.ts",
                 "count": 2
               },
@@ -84,15 +88,15 @@
                 "count": 1
               },
               {
-                "file": "src/engine/ai-skill-option.ts",
-                "count": 1
-              },
-              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-70.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
@@ -134,7 +138,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 0,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -167,6 +171,10 @@
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-70.ts",
+                "count": 1
               }
             ]
           }
@@ -175,7 +183,7 @@
       "generalRefs": {
         "implRefs": 42,
         "aiRefs": 3,
-        "checkRefs": 366,
+        "checkRefs": 635,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -243,47 +251,47 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 18
+            "count": 21
           },
           {
-            "file": "checks/engine/_checks-ai.ts",
-            "count": 24
+            "file": "checks/engine/_checks-ai-strategy-aa.ts",
+            "count": 4
           },
           {
-            "file": "checks/engine/_checks-b22.ts",
+            "file": "checks/engine/_checks-ai-strategy-ae.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-c.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-d.ts",
             "count": 7
           },
           {
-            "file": "checks/engine/_checks-b23.ts",
+            "file": "checks/engine/_checks-ai-strategy-g.ts",
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-b24.ts",
-            "count": 1
+            "file": "checks/engine/_checks-ai-strategy-h.ts",
+            "count": 3
           },
           {
-            "file": "checks/engine/_checks-brawl-1221.ts",
-            "count": 5
+            "file": "checks/engine/_checks-ai-strategy-m.ts",
+            "count": 2
           },
           {
-            "file": "checks/engine/_checks-brawl-hand.ts",
-            "count": 6
+            "file": "checks/engine/_checks-ai-strategy-t.ts",
+            "count": 2
           },
           {
-            "file": "checks/engine/_checks-brawl-state.ts",
-            "count": 17
-          },
-          {
-            "file": "checks/engine/_checks-caoren.ts",
-            "count": 5
-          },
-          {
-            "file": "checks/engine/_checks-core.ts",
-            "count": 1
-          },
-          {
-            "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 9
+            "file": "checks/engine/_checks-ai-strategy-u.ts",
+            "count": 3
           }
         ]
       },
@@ -343,7 +351,7 @@
         "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
         "技能「激将」没有 AI 决策引用：确认 AI 是否需要专属操作逻辑。",
         "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -358,7 +366,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7b823f2b8451d888494bb5aad3c0b26401da4cd973573f6a3db4cf316904a5da",
+      "sourceHash": "b056bf356a6a832aae3219473b6fc6e03ef06649020d4784e76f4380b1e4e924",
       "general": {
         "id": "liubei_jie",
         "name": "界刘备",
@@ -390,11 +398,11 @@
           "baseSkillId": "liubei_rende",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 7,
-            "implRefs": 13,
-            "aiRefs": 8,
-            "checkRefs": 15,
+            "implRefs": 14,
+            "aiRefs": 9,
+            "checkRefs": 17,
             "registered": false,
             "implFiles": [
               {
@@ -418,6 +426,10 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
               },
@@ -437,7 +449,7 @@
               },
               {
                 "file": "src/engine/ai-skill-option.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -448,6 +460,10 @@
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-70.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -494,7 +510,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 11,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
@@ -536,6 +552,10 @@
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-70.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
@@ -668,7 +688,7 @@
         "定位：按「辅助 / 主动补牌」归类是否符合你的操作口径？",
         "变体：确认与基武将「刘备」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
         "主公技：确认无主公位模式（统率三军 / 2v2 / 斗地主）按白板处理，并在卡里显式标注。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -702,11 +722,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 7,
-            "implRefs": 13,
-            "aiRefs": 8,
-            "checkRefs": 15,
+            "implRefs": 14,
+            "aiRefs": 9,
+            "checkRefs": 17,
             "registered": false,
             "implFiles": [
               {
@@ -730,6 +750,10 @@
                 "count": 2
               },
               {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
                 "count": 1
               },
@@ -749,7 +773,7 @@
               },
               {
                 "file": "src/engine/ai-skill-option.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -760,6 +784,10 @@
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-70.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -811,8 +839,8 @@
             "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
-            "aiRefs": 5,
-            "checkRefs": 7,
+            "aiRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -838,6 +866,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 2
+              },
+              {
                 "file": "src/engine/local-ai-play.ts",
                 "count": 2
               },
@@ -846,15 +878,15 @@
                 "count": 1
               },
               {
-                "file": "src/engine/ai-skill-option.ts",
-                "count": 1
-              },
-              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-70.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
@@ -908,7 +940,7 @@
             "baseOnlyImplRefs": 6,
             "implRefs": 9,
             "aiRefs": 1,
-            "checkRefs": 11,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
@@ -952,6 +984,10 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-70.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 1
               },
@@ -982,7 +1018,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 0,
-            "checkRefs": 7,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -1015,6 +1051,10 @@
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-70.ts",
+                "count": 1
               }
             ]
           }
@@ -1101,44 +1141,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀刘备使用攻略（3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/50751.html",
-      "rules": [
-        "仁德给牌：把牌集中给最能把牌转化成收益的核心（张飞、黄月英、孙尚香、华佗等），不要平均撒牌；给完后自己至少保留闪/桃/无懈等防御牌。",
-        "界刘备：每名角色每阶段只能给一次，出手前一次想清楚给谁哪些牌，避免先给一张再想补牌时已不能给同一人；把第二张仁德牌留给关键时点（回复体力或视为使用杀/酒等基本牌）。",
-        "标刘备：凑满2张触发回复体力，血线不安全时优先凑2张给核心并回血；满血且无回复需求时再考虑牌效最大化。",
-        "激将：有蜀势力队友时，需要用杀或响应南蛮入侵/决斗时优先发动激将，省下自己的杀；可先把杀给蜀将再激将形成联动；无主公位模式按无此技能处理。"
-      ],
-      "covers": [
-        "形态差异",
-        "给牌目标",
-        "转化优先级"
-      ]
-    },
-    {
-      "title": "三国杀刘备标准版与界限突破攻略（3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/50751.html",
-      "rules": [
-        "激将倾向进攻与防守两端：回合外可用蜀将的杀响应南蛮/决斗，回合内缺杀时也能让蜀将代出。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "仁德给牌：把牌集中给最能把牌转化成收益的核心（张飞、黄月英、孙尚香、华佗等），不要平均撒牌；给完后自己至少保留闪/桃/无懈等防御牌。",
-    "界刘备：每名角色每阶段只能给一次，出手前一次想清楚给谁哪些牌，避免先给一张再想补牌时已不能给同一人；把第二张仁德牌留给关键时点（回复体力或视为使用杀/酒等基本牌）。",
-    "标刘备：凑满2张触发回复体力，血线不安全时优先凑2张给核心并回血；满血且无回复需求时再考虑牌效最大化。",
-    "激将：有蜀势力队友时，需要用杀或响应南蛮入侵/决斗时优先发动激将，省下自己的杀；可先把杀给蜀将再激将形成联动；无主公位模式按无此技能处理。",
-    "激将倾向进攻与防守两端：回合外可用蜀将的杀响应南蛮/决斗，回合内缺杀时也能让蜀将代出。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀刘备使用攻略（3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/50751.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -1195,32 +1197,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀刘备使用攻略（3DM手游）",
-        "source": "https://shouyou.3dmgame.com/gl/50751.html",
-        "rules": [
-          "仁德给牌：把牌集中给最能把牌转化成收益的核心（张飞、黄月英、孙尚香、华佗等），不要平均撒牌；给完后自己至少保留闪/桃/无懈等防御牌。",
-          "界刘备：每名角色每阶段只能给一次，出手前一次想清楚给谁哪些牌，避免先给一张再想补牌时已不能给同一人；把第二张仁德牌留给关键时点（回复体力或视为使用杀/酒等基本牌）。",
-          "标刘备：凑满2张触发回复体力，血线不安全时优先凑2张给核心并回血；满血且无回复需求时再考虑牌效最大化。",
-          "激将：有蜀势力队友时，需要用杀或响应南蛮入侵/决斗时优先发动激将，省下自己的杀；可先把杀给蜀将再激将形成联动；无主公位模式按无此技能处理。"
-        ],
-        "covers": [
-          "形态差异",
-          "给牌目标",
-          "转化优先级"
-        ]
-      },
-      {
-        "title": "三国杀刘备标准版与界限突破攻略（3DM手游）",
-        "source": "https://shouyou.3dmgame.com/gl/50751.html",
-        "rules": [
-          "激将倾向进攻与防守两端：回合外可用蜀将的杀响应南蛮/决斗，回合内缺杀时也能让蜀将代出。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

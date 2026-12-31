@@ -19,7 +19,7 @@ import {
     TrickCardName,
 } from 'sgsoffline-shared'
 import { createDeck } from '../../src/engine/cards'
-import { KEY_CARD_COUNTS, DECK_BLACK_RATIO, JUNZHENG_BLACK_RATIO, KIND_BLACK_SHARE, deckMetaFromDeck, deckMetaOf, keyKindOf } from '../../src/engine/deck-meta'
+import { KEY_CARD_COUNTS, DECK_BLACK_RATIO, JUNZHENG_BLACK_RATIO, DECK_SUIT_RATIO, KIND_BLACK_SHARE, deckMetaFromDeck, deckMetaOf, keyKindOf } from '../../src/engine/deck-meta'
 import { check, finishChecks } from '../harness'
 
 const SUIT_SYMBOL: Record<string, string> = {
@@ -246,6 +246,18 @@ check('基线：优先用本局实际牌堆', deckMetaOf({ mode: GameMode.DOUDIZ
             })
             .map((kind) => `${kind}: 期望 ${KIND_BLACK_SHARE[kind].toFixed(3)}，实际 ${(actualShare[kind] ?? 0).toFixed(3)}`)
         check(`基线：${label} 每类关键牌的黑牌占比与牌堆一致`, wrongShare.length === 0, wrongShare)
+    }
+}
+
+// ── 花色均分基准：判定类概率（乐♥/兵♣解除、八卦红牌生效）按未知牌池花色密度折算 ──
+// `poolView.suitLeft` 用 `round(牌堆大小 × DECK_SUIT_RATIO)` 当单花色总量，这里对实体牌堆逐张核对四色各占 1/4。
+{
+    const suitOf = (d: Card[], suit: CardSuit): number => d.filter((c) => c.suit === suit).length
+    for (const [label, deck] of [['160', deckBase], ['172', deckFull]] as const) {
+        const off = [CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND]
+            .filter((suit) => Math.abs(suitOf(deck, suit) / deck.length - DECK_SUIT_RATIO) > 1e-9)
+            .map((suit) => `${suit}: ${suitOf(deck, suit)}/${deck.length}`)
+        check(`基线：${label} 四花色各占 1/4（DECK_SUIT_RATIO）`, off.length === 0, off)
     }
 }
 

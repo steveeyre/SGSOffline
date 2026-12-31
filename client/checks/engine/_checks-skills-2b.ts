@@ -513,8 +513,24 @@ console.log('[竞版调整：界伏完 / 界刘封 / 界貂蝉 / 张郃-竞]')
     check('离魂本回合已发动过', !!(again && 'error' in again), again)
     s.pendingResponseQueue = []
     enterDiscardPhaseOrSkip(s, dc)
-    check('离魂在该阶段结束时交还体力值张数', zf.hand.length === 2, zf.hand.map((c) => c.id))
-    check('离魂交还后清空记录',
+    const lhPickQ = findPending(s, 'diaochan_jie_lihun_return')
+    check('离魂：阶段结束弹出人工选牌窗口', !!lhPickQ, queue(s))
+    check('离魂：选牌窗口承接后清空旧记录',
+        dc.lihunTargetIndex === undefined && dc.lihunDebt === undefined,
+        `${dc.lihunTargetIndex}/${dc.lihunDebt}`)
+    if (lhPickQ) {
+        const lhAskCtx = pendingCtx(lhPickQ)
+        check('离魂：人工窗口要求交还 2 张手牌并可任选',
+            lhAskCtx.count === 2 && lhAskCtx.minCount === 2 && lhAskCtx.mandatory === true
+            && Array.isArray(lhAskCtx.candidateCardIds) && lhAskCtx.candidateCardIds.length === 3,
+            `${lhAskCtx.count}/${lhAskCtx.minCount}/${JSON.stringify(lhAskCtx.candidateCardIds)}`)
+        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lh2', 'lh_b'] } as any)
+    }
+    check('离魂：按玩家选择交还指定牌', zf.hand.length === 2
+        && zf.hand.some(c => c.id === 'lh2') && zf.hand.some(c => c.id === 'lh_b')
+        && dc.hand.some(c => c.id === 'lh_a'),
+        `zf=${zf.hand.map(c => c.id)}/dc=${dc.hand.map(c => c.id)}`)
+    check('离魂：交还后清空记录',
         dc.lihunTargetIndex === undefined && dc.lihunDebt === undefined,
         `${dc.lihunTargetIndex}/${dc.lihunDebt}`)
 }
@@ -1596,17 +1612,22 @@ console.log('[乱斗扩充：谋曹爽 / 神刘备]')
     const jyOther = s.generals[0]
     jyOther.chained = false
     jyOther.hand = []
-    // 己方孙权已横置：结营的摸牌只该给己方，敌方被横置只是开战，不该跟着摸牌
+    // 己方孙权已横置、己方华佗未横置：结营优先横置未横置的队友（华佗），不走敌方曹操
     const jyAlly = s.generals[4]
     jyAlly.chained = true
     jyAlly.hand = []
+    const jyUnchainedAlly = s.generals[5]
+    jyUnchainedAlly.chained = false
+    jyUnchainedAlly.hand = []
     s.deck = Array.from({ length: 10 }, (_, i) => card('jyd' + i, BasicCardName.PEACH, CardSuit.HEART, 3))
     // 只跑结束阶段：finishTurn 会接着开下一名角色的回合，队友摸牌阶段会混进计数
     runEndPhaseSkills(s, lb)
-    check('结营在结束阶段横置一名其他角色', !!(jyOther.chained as boolean), jyOther.chained)
+    check('结营在结束阶段横置一名未横置队友',
+        !!(jyUnchainedAlly.chained as boolean) && !(jyOther.chained as boolean),
+        `${jyUnchainedAlly.chained}/${jyOther.chained}`)
     check('结营只让己方横置的角色摸一张牌',
-        lb.hand.length === 1 && jyAlly.hand.length === 1 && jyOther.hand.length === 0,
-        `${lb.hand.length}/${jyAlly.hand.length}/${jyOther.hand.length} | ${s.log.slice(-8).map((l: any) => l.text).join(' / ')}`)
+        lb.hand.length === 1 && jyAlly.hand.length === 1 && jyUnchainedAlly.hand.length === 1 && jyOther.hand.length === 0,
+        `${lb.hand.length}/${jyAlly.hand.length}/${jyUnchainedAlly.hand.length}/${jyOther.hand.length} | ${s.log.slice(-8).map((l: any) => l.text).join(' / ')}`)
 }
 
 console.log('[乱斗扩充：神司马懿 / 界许劭]')

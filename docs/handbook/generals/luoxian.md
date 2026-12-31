@@ -3,7 +3,8 @@ schema: 3
 id: luoxian
 name: 罗宪
 status: auto-draft
-sourceHash: 0f706f6eafbe56df183cca84078125fb635187de215f1fa54269ab6741df1eb3
+sourceHash: 8e0b4d08bf6246bf252e64855530a31a84aeb00b635aecadfce7c4be1d983771
+guideCovers: ["补牌分配·带砺"]
 ---
 
 # 罗宪（luoxian）
@@ -14,28 +15,16 @@ sourceHash: 0f706f6eafbe56df183cca84078125fb635187de215f1fa54269ab6741df1eb3
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`0f706f6eafbe`
+- 本文件源哈希：`8e0b4d08bf62`
 - 同族其他技能组（技能组不同，不合并）：[SP罗宪（luoxian_sp）](../generals/luoxian_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 罗宪（luoxian） | 4 / male / shu | `brawl` | 牌差 / 多摸牌 | 带砺 | auto-draft |
-
-### 罗宪（luoxian）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：带砺（`luoxian_daili`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/luoxian.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,12 +32,12 @@ sourceHash: 0f706f6eafbe56df183cca84078125fb635187de215f1fa54269ab6741df1eb3
 
 - 罗宪（luoxian） · `luoxian_daili`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：当你的手牌被展示时，你将此牌标记为“带砺”牌：1.“带砺”牌始终对所有角色可见；2.一名角色的回合结束时，若你的“带砺”牌数为偶数，你可以翻面，摸三张牌并展示之。
-  - 引用：实现 5 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/game-actions/expansion-cards.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-14.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/expansion-cards.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-78.ts`×2、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-14.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -60,22 +49,16 @@ sourceHash: 0f706f6eafbe56df183cca84078125fb635187de215f1fa54269ab6741df1eb3
 ### 带砺
 
 - 手牌被展示过即标记为带砺牌，始终对所有角色可见；一名角色回合结束时，若带砺牌数为偶数，可翻面、摸三张牌并展示之。（来源：[1]）
+- **补牌分配**：摸三张后重新展示，留意新增牌是否改变带砺奇偶；0张也算偶数，空手牌在回合结束时同样能翻面摸三。（来源：[1]）
 - 带砺牌全场可见、藏不住；留牌优先选回合外可用的闪、桃、无懈可击，可见也不影响防御。（来源：[1]）
 - 尽量维持带砺牌数偶数以反复触发过牌；被顺、拆或展示后注意牌数变化，奇数时不要硬翻。（来源：[1]）
 - 带砺牌被摸走、拆走都会改变计数；出牌阶段主动用掉一些牌，把牌数调到偶数再进回合结束。（来源：[2]）
 - 带砺过牌依赖回合外可留的防御牌；摸上来的牌若无法在回合外用，出去后容易变成只能翻面空过，优先留闪、桃这类回合外牌。（来源：[3]）
 - 带砺标记的牌对所有角色可见，计数以展示过的手牌为准；回合结束判断偶数，满足条件才翻面摸三，不满足可选择不翻。（来源：[4]）
 
-### 补牌分配
-
-- 摸三张后重新展示，留意新增牌是否改变带砺奇偶；0张也算偶数，空手牌在回合结束时同样能翻面摸三。（来源：[1]）
-
-### 翻面是代价
-
-- 翻面后下回合跳过；被贴乐不思蜀时翻面可规避弃牌阶段，但不要无脑为摸三张翻面，先评估自己回合被跳过的损失。（来源：[1]）
-
 ### 其他要点
 
+- 翻面是代价：翻面后下回合跳过；被贴乐不思蜀时翻面可规避弃牌阶段，但不要无脑为摸三张翻面，先评估自己回合被跳过的损失。（来源：[1]）
 - 罗宪是发育型过牌将，核心靠回合结束偶数翻面摸三；前期先攒牌维持偶数，手牌外露也不必刻意藏牌。（来源：[2]）
 - 被集火时翻面是硬防御手段（跳过一回合少挨打）；但翻面后手牌公开，注意让队友知道你缺什么牌以便配合补牌。（来源：[2]）
 - 与能展示、查看你手牌的武将配合时，主动配合触发标记；翻面后手牌公开，与队友沟通好补牌方向。（来源：[3]）

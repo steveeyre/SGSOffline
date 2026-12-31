@@ -18,7 +18,7 @@ import { getActiveGeneral, getAttackRange, isSlashLikeCard, zhangteHasMostCatego
 import { qiaomengBlocksCard } from './game-actions/qiaomeng-predicates'
 import { isBlackCard, longnuConvertedSlash } from './card-utils'
 import { currentPhaseKey, expansionCardUseBlocked, gezhiBlocksCard, hasSkill, hasWeimu, huanggaiZhaxiangFreeCard, luansuoCardAsIronChain, slashIgnoresQuota, slashQuota, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenNoLimit } from './game-actions/base'
-import { handCardGateReason, jileiLocksCard, slashConversionFor, zhangbaoLocksCard } from './game-actions/legal-gates'
+import { caozhenSpSidiBlocksCard, handCardGateReason, jileiLocksCard, slashConversionFor, yuanhuanQushuBlocksBasic, zhangbaoLocksCard } from './game-actions/legal-gates'
 import { isDamageCard } from './game-actions/generals-shared'
 import { runLegalTargetGuards, runRangeFreeHooks } from './game-actions/legal-target-hooks'
 import { wumouBlocked } from './fanxin-predicates'
@@ -69,6 +69,7 @@ const OTHER_TARGET_TRICKS = new Set<string>([
     TrickCardName.OVERINDULGENCE,
     TrickCardName.SUPPLY_SHORTAGE,
     TrickCardName.NEAR_FAR,
+    TrickCardName.FAR_REACH,
     TrickCardName.BINGLIN,
     TrickCardName.CHUYI,
     TrickCardName.SHUIYAN,
@@ -115,6 +116,13 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     if (active.qianxiColor && card.suit !== CardSuit.NONE) {
         const isRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
         if ((active.qianxiColor === 'red') === isRed) return `【潜袭】：本回合不能使用${isRed ? '红' : '黑'}色手牌`
+    }
+    if (caozhenSpSidiBlocksCard(active, card)) {
+        const color = active.caozhenSpSidiBanColor === 'red' ? '红' : '黑'
+        return `【司敌】：本阶段不能使用${color}色牌`
+    }
+    if (yuanhuanQushuBlocksBasic(active, card, state)) {
+        return '【取书】：本阶段内不能使用基本牌'
     }
     if (active.handForbiddenTurn !== undefined && active.handForbiddenTurn === state.turnSerial) {
         return '【雄乱】：本回合不能使用或打出手牌'
@@ -440,7 +448,8 @@ function cardUseInfoCore(
         const tianyiNoRange = active.slashNoRangeTurn === true
         // 鸱张（黄祖）：使用伤害类卡牌无距离限制（【杀】候选层与结算层同口径）
         const chizhangNoRange = hasSkill(active, 'huangzu_chizhang')
-        const hanfuNoRange = active.hanfuJieyingActiveTurn === state.turnSerial
+        const hanfuNoRange = active.hanfuJieyingActiveTurn !== undefined
+            && active.hanfuJieyingActiveTurn === state.turnSerial
         const zhaxiangFreeNoRange = huanggaiZhaxiangFreeCard(state, active)
         const wukuangMiddleNoRange = wukuangMiddleNoLimit(state, active, card)
         const targets = state.generals
@@ -529,7 +538,8 @@ function cardUseInfoCore(
             || card.name === TrickCardName.TUIXIN
         // 缮垣（张特）：手牌中装备牌最多时，使用基本或普通锦囊牌可指定攻击范围内所有角色为目标
         const shanyuanEquipMost = zhangteHasMostCategory(active, CardCategory.EQUIPMENT)
-        const hanfuNoRange = active.hanfuJieyingActiveTurn === state.turnSerial
+        const hanfuNoRange = active.hanfuJieyingActiveTurn !== undefined
+            && active.hanfuJieyingActiveTurn === state.turnSerial
         // 爬塔模式单体锦囊的额外目标条件：与 handleTrickCard 的校验同一口径
         const hasEquip = (g: GeneralInstance) => Object.values(g.equip).some(Boolean)
         const hasArea = (g: GeneralInstance) => g.hand.length > 0
@@ -542,6 +552,7 @@ function cardUseInfoCore(
             const g = state.generals[i]
             if (!g || !targetAllowed(state, active, card, i)) return false
             if (checkNear && near && !hanfuNoRange && !nearOnly(state, active, i, card)) return false
+            if (card.name === TrickCardName.FAR_REACH && g.faction === active.faction) return false
             if (card.name === TrickCardName.SHUIYAN) return hasEquip(g)
             if (card.name === TrickCardName.CHENHUO) return g.hand.length > 0
             // 火攻：目标须有手牌（与 handleTrickCard 的校验同一口径）。

@@ -108,6 +108,9 @@ check('暴喝：出牌阶段结束时可用弃两张牌发动', hasSkill(buildMa
     st.turnPhase = TurnPhase.ACTION
     check('张任：伏匿攻击范围为0', hasSkill(zr, 'zhangren_funi') && getAttackRange(zr, st.generals[4], st.generals).range === 0, String(getAttackRange(zr, st.generals[4], st.generals).range))
     maybeZhangrenFuniRoundStart(st)
+    check('张任：伏匿每轮开始由张任逐张选择发影目标',
+        !!findPending(st, 'zhangren_funi_target'), String(st.pendingResponseQueue.length))
+    for (let k = 0; k < 3; k++) handleRespond(st, zr.playerId, { targetIndex: 3 } as any)
     check('张任：伏匿每轮发放影', st.generals.some(g => g.hand.some(c => c.isShadow)), 'shadows')
     check('张任：穿心结束阶段虚拟杀', hasSkill(zr, 'zhangren_chuanxin'), '穿心')
     const cf = buildMatch(['caofang', 'liubei', 'sunquan'], ['zhangfei_sp', 'zhenji', 'guojia'], 1508).generals[3]

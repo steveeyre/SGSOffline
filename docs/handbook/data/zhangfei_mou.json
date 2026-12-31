@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6159054f6ead0574ba412fd4d5687e6c9658b52331827954690842e017d6a4e3",
+  "sourceHash": "f3626dbeeee0f0f5590ffc92b78b95a5330afa75fc89752f291fcb9314e5dc1a",
   "group": {
     "id": "zhangfei_mou",
     "name": "谋张飞",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "165755e14bdf734c8232b4895f464ec65dc8154b9c449e36bfdf6e28e6bd8f2c",
+      "sourceHash": "e9dd008420ce1bd1adacfa7a16c1ce2fcbd68c41762925f9b0d96a4c2ea35a9e",
       "general": {
         "id": "zhangfei_mou",
         "name": "谋张飞",
@@ -48,7 +48,7 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -76,7 +76,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "checkFiles": [
@@ -97,13 +97,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/coop-new-skills.ts",
                 "count": 1
@@ -111,11 +115,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-11.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-coop-new-generals.ts",
                 "count": 3
@@ -127,7 +139,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -151,6 +163,14 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-j.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-11.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-coop-new-generals.ts",
@@ -221,7 +241,7 @@
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
         "变体：确认与基武将「张飞」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -258,7 +278,7 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
@@ -286,7 +306,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai.ts",
-                "count": 1
+                "count": 2
               }
             ],
             "checkFiles": [
@@ -319,13 +339,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 3,
+            "implRefs": 2,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/coop-new-skills.ts",
                 "count": 1
@@ -333,11 +357,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-11.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-coop-new-generals.ts",
                 "count": 3
@@ -423,74 +455,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀谋·张飞武将技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-454.html",
-      "rules": [
-        "转化优先级·协击：准备阶段与一名其他角色协力，然后选择其和至多X名其他角色（X=协力点数和÷9向下取整），视为依次对这些角色使用一张普通【杀】；这些杀全部结算完毕后摸造成伤害数张牌。",
-        "协击选队友达成协力，免费出多刀并按伤害数补牌；咆哮保证杀无次数限制，装备武器后杀无距离限制，围绕杀储备与协力对象规划回合内多刀。"
-      ],
-      "covers": [
-        "转化优先级·协击"
-      ]
-    },
-    {
-      "title": "谋张飞：咆哮怎么输出最赚，伤害最大化技巧（站点：小米游戏中心）",
-      "source": "https://test-game.xiaomi.com/viewpoint/1195705742_1796878874885_100",
-      "rules": [
-        "协击是续航来源：与选定角色（一般是队友）达成协力后，其回合结束阶段可对至多三名角色依次出普通杀，造成伤害后摸等同于伤害数的牌；协力条件较难达成，优先配能稳定凑协力的队友。"
-      ],
-      "covers": [
-        "转化优先级·协击"
-      ]
-    },
-    {
-      "title": "三国杀：谋张飞终于返场，增伤强杀锁技能（站点：旅法师营地）",
-      "source": "https://www.iyingdi.com/tz/post/5311195",
-      "rules": [
-        "协击准备阶段选定协力对象，协力成功后选择至多三名角色依次视为出杀，再按杀造成伤害数摸牌；多刀收割后用补牌维持下一轮输出。"
-      ],
-      "covers": [
-        "转化优先级·协击"
-      ]
-    },
-    {
-      "title": "三国杀谋张飞怎么输出伤害最大（站点：3DM手游）",
-      "source": "https://app.3dmgame.com/gl/624917.html",
-      "rules": [
-        "谋张飞一轮多刀，协击的免费普通杀与咆哮的无次数杀配合攒输出；先找协力队友保障回合外出杀与补牌，再规划回合内多刀收割。"
-      ],
-      "covers": [
-        "转化优先级·协击"
-      ]
-    }
-  ],
-  "guideRules": [
-    "转化优先级·协击：准备阶段与一名其他角色协力，然后选择其和至多X名其他角色（X=协力点数和÷9向下取整），视为依次对这些角色使用一张普通【杀】；这些杀全部结算完毕后摸造成伤害数张牌。",
-    "协击选队友达成协力，免费出多刀并按伤害数补牌；咆哮保证杀无次数限制，装备武器后杀无距离限制，围绕杀储备与协力对象规划回合内多刀。",
-    "协击是续航来源：与选定角色（一般是队友）达成协力后，其回合结束阶段可对至多三名角色依次出普通杀，造成伤害后摸等同于伤害数的牌；协力条件较难达成，优先配能稳定凑协力的队友。",
-    "协击准备阶段选定协力对象，协力成功后选择至多三名角色依次视为出杀，再按杀造成伤害数摸牌；多刀收割后用补牌维持下一轮输出。",
-    "谋张飞一轮多刀，协击的免费普通杀与咆哮的无次数杀配合攒输出；先找协力队友保障回合外出杀与补牌，再规划回合内多刀收割。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀谋·张飞武将技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-454.html"
-    },
-    {
-      "title": "谋张飞：咆哮怎么输出最赚，伤害最大化技巧（站点：小米游戏中心）",
-      "source": "https://test-game.xiaomi.com/viewpoint/1195705742_1796878874885_100"
-    },
-    {
-      "title": "三国杀：谋张飞终于返场，增伤强杀锁技能（站点：旅法师营地）",
-      "source": "https://www.iyingdi.com/tz/post/5311195"
-    },
-    {
-      "title": "三国杀谋张飞怎么输出伤害最大（站点：3DM手游）",
-      "source": "https://app.3dmgame.com/gl/624917.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
@@ -513,17 +477,17 @@
       ]
     },
     {
-      "id": "zhangfei_sp",
-      "name": "SP张飞",
-      "memberIds": [
-        "zhangfei_sp"
-      ]
-    },
-    {
       "id": "zhangfei_mou",
       "name": "谋张飞",
       "memberIds": [
         "zhangfei_mou"
+      ]
+    },
+    {
+      "id": "zhangfei_sp",
+      "name": "SP张飞",
+      "memberIds": [
+        "zhangfei_sp"
       ]
     }
   ],
@@ -534,50 +498,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀谋·张飞武将技能介绍（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/hero-detail-454.html",
-        "rules": [
-          "转化优先级·协击：准备阶段与一名其他角色协力，然后选择其和至多X名其他角色（X=协力点数和÷9向下取整），视为依次对这些角色使用一张普通【杀】；这些杀全部结算完毕后摸造成伤害数张牌。",
-          "协击选队友达成协力，免费出多刀并按伤害数补牌；咆哮保证杀无次数限制，装备武器后杀无距离限制，围绕杀储备与协力对象规划回合内多刀。"
-        ],
-        "covers": [
-          "转化优先级·协击"
-        ]
-      },
-      {
-        "title": "谋张飞：咆哮怎么输出最赚，伤害最大化技巧（站点：小米游戏中心）",
-        "source": "https://test-game.xiaomi.com/viewpoint/1195705742_1796878874885_100",
-        "rules": [
-          "协击是续航来源：与选定角色（一般是队友）达成协力后，其回合结束阶段可对至多三名角色依次出普通杀，造成伤害后摸等同于伤害数的牌；协力条件较难达成，优先配能稳定凑协力的队友。"
-        ],
-        "covers": [
-          "转化优先级·协击"
-        ]
-      },
-      {
-        "title": "三国杀：谋张飞终于返场，增伤强杀锁技能（站点：旅法师营地）",
-        "source": "https://www.iyingdi.com/tz/post/5311195",
-        "rules": [
-          "协击准备阶段选定协力对象，协力成功后选择至多三名角色依次视为出杀，再按杀造成伤害数摸牌；多刀收割后用补牌维持下一轮输出。"
-        ],
-        "covers": [
-          "转化优先级·协击"
-        ]
-      },
-      {
-        "title": "三国杀谋张飞怎么输出伤害最大（站点：3DM手游）",
-        "source": "https://app.3dmgame.com/gl/624917.html",
-        "rules": [
-          "谋张飞一轮多刀，协击的免费普通杀与咆哮的无次数杀配合攒输出；先找协力队友保障回合外出杀与补牌，再规划回合内多刀收割。"
-        ],
-        "covers": [
-          "转化优先级·协击"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

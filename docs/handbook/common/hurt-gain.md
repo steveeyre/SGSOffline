@@ -3,7 +3,7 @@ schema: 3
 id: hurt-gain
 title: 卖血与受伤收益
 status: auto-draft
-sourceHash: 9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007
+sourceHash: 954e1875bc52d449ec155ff9481338ceb666068178fa86b76d86340f88e71b3c
 ---
 
 # 通用操作逻辑：卖血与受伤收益
@@ -67,6 +67,7 @@ sourceHash: 9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007
 - [界董卓（dongzhuo）](../generals/dongzhuo.md)
 - [界法正（fazheng_jie）](../generals/fazheng_jie.md)
 - [界伏皇后（fuhuanghou_jie）](../generals/fuhuanghou_jie.md)
+- [傅佥（fuqian）](../generals/fuqian.md)
 - [伏完 / 界伏完（fuwan）](../generals/fuwan&fuwan_jie.md)
 - [高览（gaolan）](../generals/gaolan.md)
 - [公孙度（gongsundu）](../generals/gongsundu.md)
@@ -166,6 +167,7 @@ sourceHash: 9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007
 - [兀突骨（wutugu）](../generals/wutugu.md)
 - [夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
 - [谋夏侯惇（xiahoudun_mou）](../generals/xiahoudun_mou.md)
+- [夏侯徽（xiahouhui）](../generals/xiahouhui.md)
 - [夏侯杰（xiahoujie）](../generals/xiahoujie.md)
 - [夏侯荣（xiahourong）](../generals/xiahourong.md)
 - [小乔 / 界小乔（xiaoqiao）](../generals/xiaoqiao&xiaoqiao_jie.md)
@@ -199,15 +201,17 @@ sourceHash: 9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007
 - [羊徽瑜（yanghuiyu）](../generals/yanghuiyu.md)
 - [杨修（yangxiu）](../generals/yangxiu.md)
 - [杨仪（yangyi）](../generals/yangyi.md)
+- [杨芷（yangzhi）](../generals/yangzhi.md)
 - [阎柔（yanrou）](../generals/yanrou.md)
 - [谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)
 - [乐进 / 界乐进（yuejin）](../generals/yuejin&yuejin_jie.md)
 - [虞翻 / 界虞翻（yufan）](../generals/yufan&yufan_jie.md)
 - [谋于禁（yujin_mou）](../generals/yujin_mou.md)
 - [笮融（zerong）](../generals/zerong.md)
+- [张宝（zhangbao）](../generals/zhangbao.md)
 - [张布（zhangbu）](../generals/zhangbu.md)
 - [张昌蒲（zhangchangpu）](../generals/zhangchangpu.md)
-- [界张春华（zhangchunhua_jie）](../generals/zhangchunhua_jie.md)
+- [界张春华 / SP张春华（zhangchunhua_jie）](../generals/zhangchunhua_jie&zhangchunhua_sp.md)
 - [星张郃（zhanghe_xing）](../generals/zhanghe_xing.md)
 - [张华（zhanghua）](../generals/zhanghua.md)
 - [闪张角（zhangjiao_shan）](../generals/zhangjiao_shan.md)
@@ -235,6 +239,8 @@ sourceHash: 9073966064d3b5196cac5fa26a34a734338c994c21de7ae6fbe9336983346007
 - [界周妃（zhoufei_jie）](../generals/zhoufei_jie.md)
 - [周泰（zhoutai）](../generals/zhoutai.md)
 - [周瑜 / 界周瑜（zhouyu）](../generals/zhouyu&zhouyu_jie.md)
+- [闪周瑜（zhouyu_shan）](../generals/zhouyu_shan.md)
+- [诸葛诞（zhugedan）](../generals/zhugedan.md)
 - [族诸葛诞（zhugedan_zu）](../generals/zhugedan_zu.md)
 - [谋诸葛瑾（zhugejin_mou）](../generals/zhugejin_mou.md)
 - [诸葛恪 / 界诸葛恪（zhugeke）](../generals/zhugeke&zhugeke_jie.md)

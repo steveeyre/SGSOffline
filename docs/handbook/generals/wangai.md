@@ -3,7 +3,8 @@ schema: 3
 id: wangai
 name: 王皑
 status: auto-draft
-sourceHash: 70ee7d7a743d36df0c245b00a2a3f44b73ee05a0505a3a513b6dd123cad265d7
+sourceHash: fb86d98ba084381c73f12646263a71c08048bd27a05b121c5ac919024a51a416
+guideCovers: ["卖血安全线·勤励","补牌分配·勤励"]
 ---
 
 # 王皑（wangai）
@@ -14,27 +15,15 @@ sourceHash: 70ee7d7a743d36df0c245b00a2a3f44b73ee05a0505a3a513b6dd123cad265d7
 - 定位：防御 / 肉盾
 - 合并形态数：1
 - 审校优先级：7（无检查引用：勤励）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：10 条操作逻辑
-- 本文件源哈希：`70ee7d7a743d`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：9 条操作逻辑
+- 本文件源哈希：`fb86d98ba084`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 王皑（wangai） | 4 / male / wei | `brawl` | 防御 / 肉盾 | 勤励 | auto-draft |
-
-### 王皑（wangai）
-
-- 定位：防御 / 肉盾
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：勤励（`wangai_qinli`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/wangai.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: 70ee7d7a743d36df0c245b00a2a3f44b73ee05a0505a3a513b6dd123cad265d7
 
 - 王皑（wangai） · `wangai_qinli`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段或当你受到1点伤害后，你摸一张牌。每回合结束时，你可将所有“勤励”牌置入弃牌堆，对当前回合角色造成1点伤害；若你因此失去所有手牌，改为对其造成等量伤害。
-  - 引用：实现 4 处（`src/engine/game-actions/wangyun-zu-skills.ts`×2、`src/engine/hand-tendency.ts`×1、`src/engine/turn-start-phase.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/wangyun-zu-skills.ts`×3、`src/engine/hand-tendency.ts`×1、`src/engine/turn-start-phase.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

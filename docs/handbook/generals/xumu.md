@@ -3,7 +3,8 @@ schema: 3
 id: xumu
 name: 徐母
 status: auto-draft
-sourceHash: 4317a5c79305c1f712eb893904f771cd54f4eae0224acd15e080de1dda7e29f6
+sourceHash: abd29f018acec3eae1adb8b195d47ce6f253e30bb8be91d7b84d6cbcbadf9234
+guideCovers: ["发动时机·嚣獚","卖血安全线·舌耕","代价取舍·舌耕","发动时机·☆挑衅","代价取舍·☆挑衅","给牌目标·☆严教"]
 ---
 
 # 徐母（xumu）
@@ -14,27 +15,15 @@ sourceHash: 4317a5c79305c1f712eb893904f771cd54f4eae0224acd15e080de1dda7e29f6
 - 定位：控制 / 影响手牌
 - 合并形态数：1
 - 审校优先级：16（长文本技能：☆严教）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：6 条操作逻辑
-- 本文件源哈希：`4317a5c79305`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：4 条操作逻辑
+- 本文件源哈希：`abd29f018ace`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 徐母（xumu） | 3 / female / wei | `brawl` | 控制 / 影响手牌 | 嚣獚、舌耕、☆挑衅、☆严教 | auto-draft |
-
-### 徐母（xumu）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：嚣獚（`xumu_xiaohuang`）、舌耕（`xumu_shegeng`）、☆挑衅（`tiaoxin`）、☆严教（`xumu_yanjiao`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xumu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -56,7 +45,7 @@ sourceHash: 4317a5c79305c1f712eb893904f771cd54f4eae0224acd15e080de1dda7e29f6
 
 - 徐母（xumu） · `tiaoxin`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名攻击范围内含有你的角色，然后除非该角色对你使用一张【杀】，否则你弃置其一张牌。
-  - 引用：实现 18 处（`src/engine/game-actions/skill-use.ts`×9、`src/engine/game-actions/respond.ts`×3、`src/engine/skill-state.ts`×3 等 5 个文件）；AI 19 处（`src/engine/local-ai-play.ts`×9、`src/engine/local-ai-play-candidates.ts`×6、`src/engine/ai-respond-branches.ts`×3 等 4 个文件）；检查 11 处（`checks/engine/_checks-ai.ts`×6、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-engine-rules.ts`×1 等 5 个文件）；登记：否
+  - 引用：实现 19 处（`src/engine/game-actions/skill-use.ts`×9、`src/engine/game-actions/respond.ts`×4、`src/engine/skill-state.ts`×3 等 5 个文件）；AI 19 处（`src/engine/local-ai-play.ts`×9、`src/engine/local-ai-play-candidates.ts`×6、`src/engine/ai-respond-branches.ts`×3 等 4 个文件）；检查 12 处（`checks/engine/_checks-ai.ts`×6、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai-strategy-k.ts`×1 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### ☆严教（xumu_yanjiao）
@@ -68,16 +57,12 @@ sourceHash: 4317a5c79305c1f712eb893904f771cd54f4eae0224acd15e080de1dda7e29f6
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [徐母武将技能：嚣獚与舌耕（站点：三国杀咸话）](https://xhgame.sanguosha.cn/detail.html?id=11839821)
 - [2] [张昌蒲严教分组解析：亮牌堆顶四张分组分配与手牌上限（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?authorid=2114897&mod=viewthread&tid=2354477)
-
-### 嚣獚
-
-- **发动时机**：出牌阶段限一次，或造成伤害后，可对一名手牌数大于体力值的其他角色发动挑衅；若其因此使用【杀】，你下一次发动严教时额外亮出一张牌。（来源：[1]）
 
 ### 舌耕
 
@@ -86,7 +71,6 @@ sourceHash: 4317a5c79305c1f712eb893904f771cd54f4eae0224acd15e080de1dda7e29f6
 
 ### ☆挑衅
 
-- **发动时机**：出牌阶段限一次，选择一名攻击范围内含有你的角色，除非其对你使用一张【杀】，否则你弃置其一张牌。（来源：[2]）
 - **代价取舍**：挑衅可能逼出对方的杀，回合外留意血线；攻击范围不足时打不到，先凑装备再挑衅。（来源：[2]）
 
 ### ☆严教

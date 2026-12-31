@@ -11,6 +11,7 @@ import { maybeLutanKuquStart, maybeXunshuangBanjiPrep, maybeXunshuangQingliAll }
 import { maybeYangciQieyiStart, maybeYangciJiandzhiEnd, maybeYangbiaoJiannanStart } from '../../src/engine/game-actions/wang-yang-zu-skills'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../../src/engine/turn-judge-phase'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 import { drawForGeneral } from '../../src/engine/game-actions/damage'
 import { runDyingEntryHooks, runDyingQueueHooks } from '../../src/engine/game-actions/dying-hooks'
@@ -25,6 +26,7 @@ import { slashMaxTargets } from '../../src/engine/game-actions/card-play'
 import { recoverHp, currentRound, indexOfGeneral, kingdomOf, hasSkill, markCentralCard } from '../../src/engine/game-actions/base'
 import { maybeGanfurenZhijieActionStart, maybeGanfurenZhijiePhaseEnd } from '../../src/engine/game-actions/ganfuren-skills'
 import { triggerDingfurenFudaoStart } from '../../src/engine/game-actions/brawl-state-skills'
+import { maybeSimazhaoXiezhengEnd } from '../../src/engine/game-actions/simazhao-skills'
 import { maybeFeihuoRoundStart, maybeJinmingXianlveTurnStart, maybeZhuhuanPrepPhase } from '../../src/engine/game-actions/laiyinger-skills'
 import { maybeJiangweiSpActionStart, maybeJiangweiSpEndPhase, maybeJiangweiSpTurnStart, triggerHuangchengyanZecaiRoundEnd, maybeHuangchengyanBaguaJudge } from '../../src/engine/game-actions/jiangwei-sp-skills'
 import { maybeFozongActionStart, maybeCansiPrep, maybeZhugeguoYuhuaEnd } from '../../src/engine/game-actions/zhugeguo-skills'
@@ -34,7 +36,6 @@ import { maybeHulieYitouActionStart, triggerHulieChuanyuRoundStart, triggerHulie
 import { maybeChenshiQingbeiRoundStart, maybeZhujiSpChengyeTurnEnd, maybeSunyiJiqiaoActionStart, clearSunyiJiqiaoPhaseEnd, maybeCaoyiMiyiStart, maybeCaoyiMiyiEnd, maybeXuxinYuxianRoundStart, maybeCaozhenShiSifengEndPhase, maybeCaozhenShiSifengTargetTurnEnd } from '../../src/engine/game-actions/brawl-passive-new-skills'
 import { maybeLvlingqiGuowuActionStart, maybeLvlingqiZhuangrongTurnEnd, maybeMouzhangxiuFuxiActionStart, maybeMouzhangxiuHaoyiEnd, maybeCaosongYizhengEnd, maybeCaosongYizhengOwnerTurnStart, maybeCaoxianLingxiStartPhase, maybeCaoxianLingxiEndPhase, maybeGuanningDunshiActionStart } from '../../src/engine/game-actions/brawl-passive-new-skills'
 import { canPanghongPingzhiAgain, maybePanghongGangjianTurnEnd, maybeXiahoujieLiedanOwnPrep, maybeXiahoujieLiedanOtherPrep, maybeXiahoujieZhuangdanTurnEnd } from '../../src/engine/game-actions/panghong-xiahoujie-skills'
-import { taoqianYixiangBlocksCard } from '../../src/engine/game-actions/base'
 import { getHandLimit, getAttackRange } from '../../src/engine/game-state'
 import { runDrawPhase } from '../../src/engine/turn-phase-flow'
 import { hasWushuangSkill } from '../../src/engine/game-actions/base'
@@ -1880,9 +1881,14 @@ function declineResponses(state: any): void {
     const hj = s4.generals[3]
     hj.hand = [card('hj-a', BasicCardName.ATTACK, CardSuit.HEART, 1), card('hj-b', BasicCardName.DODGE, CardSuit.DIAMOND, 2)] as never
     maybeZhuhuanPrepPhase(s4, hj)
-    check('诛宦：准备阶段弃置所有杀并询问目标',
+    const zhuhuanAsk = findPending(s4, 'hejin_zhuhuan_ask')
+    check('诛宦：准备阶段先给出“发动/不发动”人工确认窗口，不自动弃牌',
         !!getGeneralById('hejin')?.skills.some(x => x.id === 'hejin_zhuhuan')
-        && hj.hand.length === 1 && !!findPending(s4, 'hejin_zhuhuan_target'),
+        && !!zhuhuanAsk && hj.hand.length === 2,
+        { hand: hj.hand.length, ask: !!zhuhuanAsk, q: s4.pendingResponseQueue.map((p: any) => (p.context as any)?.skillId) })
+    if (zhuhuanAsk) handleRespond(s4, hj.playerId, { action: 'confirm' } as any)
+    check('诛宦：确认后展示并弃置所有杀，然后询问一名其他角色',
+        hj.hand.length === 1 && !!findPending(s4, 'hejin_zhuhuan_target'),
         { hand: hj.hand.length, ctx: !!findPending(s4, 'hejin_zhuhuan_target') })
     check('诏兵：定义存在', !!getGeneralById('hejin')?.skills.find(x => x.id === 'hejin_zhaobing'))
     check('延祸：锁定技定义存在', getGeneralById('hejin')?.skills.find(x => x.id === 'hejin_yanhuo')?.type === 'locked')
@@ -2106,6 +2112,64 @@ check('仁德：界刘备新版定义存在', (() => {
         && (wsPick.context as any)?.count === wsTarget.hand.length
         && (wsPick.context as any)?.minCount === 0,
         { res: wsRes, count: (wsPick?.context as any)?.count, min: (wsPick?.context as any)?.minCount, hand: wsTarget.hand.length })
+
+    // 威肆：改为真实虚拟【决斗】，目标放弃出杀后受伤并触发“获得其所有手牌”
+    const sWs2 = setupC('simazhao', 5608)
+    const ws2Actor = sWs2.generals[3]
+    const ws2Target = sWs2.generals[0]
+    ws2Actor.hand = [card('ws2-a', BasicCardName.PEACH, CardSuit.HEART, 5)] as never
+    ws2Target.hand = [card('ws2-dodge', BasicCardName.DODGE, CardSuit.HEART, 6)] as never
+    handleUseSkill(sWs2, ws2Actor.playerId, { skillId: 'simazhao_weisi', targetIndices: [0] } as any)
+    const ws2PickRes = handleRespond(sWs2, ws2Target.playerId, { cardIds: [] } as any)
+    negateWindowTimeout(sWs2)
+    const ws2DuelPending = sWs2.pendingResponseQueue.find((p: any) => p.type === ResponseType.ATTACK_DUEL)
+    check('威肆：目标不扣牌后进入真实【决斗】响应而非直接扣血',
+        !(ws2PickRes && 'error' in ws2PickRes) && !!ws2DuelPending && ws2Target.hp === ws2Target.maxHp,
+        { res: ws2PickRes, pending: sWs2.pendingResponseQueue.map((p: any) => p.type), hp: ws2Target.hp })
+    const ws2DuelRes = handleRespond(sWs2, ws2Target.playerId, {} as any)
+    check('威肆：决斗受伤后获得目标所有手牌',
+        !(ws2DuelRes && 'error' in ws2DuelRes)
+        && ws2Target.hp === ws2Target.maxHp - 1
+        && ws2Target.hand.length === 0
+        && ws2Actor.hand.some((c: any) => c.id === 'ws2-dodge'),
+        { res: ws2DuelRes, hp: ws2Target.hp, targetHand: ws2Target.hand.length, actorHand: ws2Actor.hand.map((c: any) => c.id) })
+
+    // 挟征：选择至多三名角色依次置顶手牌，再选择目标走真实【兵临城下】结算
+    const sXz = setupC('simazhao', 5609)
+    const xzActor = sXz.generals[3]
+    const xzPlaceTarget = sXz.generals[0]
+    const xzBinglinTarget = sXz.generals[1]
+    xzActor.hand = [card('xz-own', BasicCardName.DODGE, CardSuit.HEART, 2)] as never
+    xzPlaceTarget.hand = [card('xz-put', BasicCardName.DODGE, CardSuit.DIAMOND, 3)] as never
+    xzBinglinTarget.hand = [card('xz-dodge', BasicCardName.DODGE, CardSuit.HEART, 4)] as never
+    sXz.deck = [
+        card('xz-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('xz-d1', BasicCardName.DODGE, CardSuit.CLUB, 2),
+        card('xz-d2', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('xz-d3', BasicCardName.DODGE, CardSuit.CLUB, 4),
+    ] as never
+    maybeSimazhaoXiezhengEnd(sXz, xzActor)
+    const xzConfirm = findPending(sXz, 'simazhao_xiezheng_confirm')
+    handleRespond(sXz, xzActor.playerId, { action: 'yes' } as any)
+    const xzPick = findPending(sXz, 'simazhao_xiezheng_pick')
+    check('挟征：确认后先由发动者选择至多三名有手牌的角色',
+        !!xzConfirm && !!xzPick && (xzPick.context as any)?.maxTargets === 3,
+        { confirm: !!xzConfirm, q: sXz.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+    handleRespond(sXz, xzActor.playerId, { targetIndices: [0] } as any)
+    const xzPlace = findPending(sXz, 'simazhao_xiezheng_place')
+    check('挟征：被选中的角色依次选择一张手牌置于牌堆顶',
+        !!xzPlace && xzPlace.targetGeneralIndex === 0,
+        { q: sXz.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+    handleRespond(sXz, xzPlaceTarget.playerId, { cardIds: ['xz-put'] } as any)
+    check('挟征：置顶的牌真实进入牌堆顶',
+        sXz.deck[0]?.id === 'xz-put' && xzPlaceTarget.hand.length === 0,
+        { top: sXz.deck.slice(0, 2).map((c: any) => c.id) })
+    const xzTargetPick = findPending(sXz, 'simazhao_xiezheng_target')
+    handleRespond(sXz, xzActor.playerId, { targetIndices: [1] } as any)
+    check('挟征：选择目标后进入【兵临城下】的真实出【闪】响应',
+        !!xzTargetPick && sXz.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE)
+        && xzBinglinTarget.hp === xzBinglinTarget.maxHp,
+        { q: sXz.pendingResponseQueue.map((p: any) => p.type), hp: xzBinglinTarget.hp })
 
     const sTj = setupC('liuyan', 5602, 'zhangfei', 'zhangjiao')
     const tjActor = sTj.generals[3]
@@ -2580,5 +2644,44 @@ check('暴虐：界董卓主公技定义存在', hasSkillDef('dongzhuo', 'dongzh
     } else {
         check('暴虐：其他群势力角色造成伤害后弹出判定询问', false, '夹具缺少界董卓/张角/刘备')
     }
+}
+// 丁夫人·抚悼 / 讽言 AI 与薛灵芸·暗织 AI：目标选择不再落到座次第一个敌人
+{
+    const fdAi = build(['caocao', 'zhenji', 'guojia'], ['dingfuren', 'liubei', 'machao'], 5810)
+    fdAi.generals[1].hp = 2
+    fdAi.generals[2].hp = 4
+    fdAi.generals[3].hp = 5
+    const fdPayload: any = {}
+    respondChooseTarget(fdAi, AI_PLAYER_ID, {
+        skillId: 'dingfuren_fudao_target', candidateIndices: [1, 2, 3, 4, 5],
+    } as any, 0, fdPayload)
+    check('抚悼 AI：同伴只从己方挑且优先体力厚的队友',
+        fdPayload.targetIndex === 2, JSON.stringify(fdPayload))
+
+    fdAi.generals[1].hand = [card('fy-a1', BasicCardName.ATTACK, CardSuit.SPADE, 1), card('fy-a2', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
+    fdAi.generals[3].hand = [card('fy-e1', BasicCardName.PEACH, CardSuit.HEART, 3)] as any
+    fdAi.generals[4].hand = [
+        card('fy-e2', BasicCardName.PEACH, CardSuit.HEART, 4),
+        card('fy-e3', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+        card('fy-e4', BasicCardName.ATTACK, CardSuit.CLUB, 6),
+    ] as any
+    fdAi.generals[5].hand = [] as any
+    const fyPayload: any = {}
+    respondChooseTarget(fdAi, AI_PLAYER_ID, {
+        skillId: 'dingfuren_fengyan_target', dingfuren_fengyan_mode: 'hand', candidateIndices: [1, 3, 4, 5],
+    } as any, 0, fyPayload)
+    check('讽言 AI：交牌模式优先手牌最多的敌人而不是队友/首个候选',
+        fyPayload.targetIndex === 4, JSON.stringify(fyPayload))
+
+    const azAi = build(['caocao', 'zhenji', 'guojia'], ['xuelingyun', 'liubei', 'machao'], 5811)
+    azAi.generals[1].hand = [card('az-a1', BasicCardName.ATTACK, CardSuit.SPADE, 1), card('az-a2', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
+    azAi.generals[2].hand = [] as any
+    azAi.generals[3].hand = [] as any
+    const azPayload: any = {}
+    respondChooseTarget(azAi, AI_PLAYER_ID, {
+        skillId: 'xuelingyun_anzhi_black_target', candidateIndices: [1, 2, 3, 4, 5],
+    } as any, 0, azPayload)
+    check('暗织 AI：黑判定给的牌优先手牌最少的队友而不是座次靠前的敌人',
+        azPayload.targetIndex === 2, JSON.stringify(azPayload))
 }
 finishChecks('乱斗池机制断言：标记计数状态与技能限制')

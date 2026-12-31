@@ -3,7 +3,8 @@ schema: 3
 id: liuzhang_mou
 name: 谋刘璋
 status: auto-draft
-sourceHash: 30f6b30a02d364b3b711c461a4150ab2f162a3a6071ecad740eb18ba4096488f
+sourceHash: d0e84afb43f73a1ce5b585e5d026e226163959d28effb50ed9a774350641c9d7
+guideCovers: ["卖血安全线·据土","代价取舍·据土","给牌目标·仁善","发动时机·仁善"]
 ---
 
 # 谋刘璋（liuzhang_mou）
@@ -14,28 +15,16 @@ sourceHash: 30f6b30a02d364b3b711c461a4150ab2f162a3a6071ecad740eb18ba4096488f
 - 定位：防御 / 团队保护
 - 合并形态数：1
 - 审校优先级：11（变体（谋））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：10 条操作逻辑
-- 本文件源哈希：`30f6b30a02d3`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：8 条操作逻辑
+- 本文件源哈希：`d0e84afb43f7`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 谋刘璋（liuzhang_mou） | 3 / male / qun | `brawl` | 防御 / 团队保护 | 据土、仁善 | auto-draft |
-
-### 谋刘璋（liuzhang_mou）
-
-- 定位：防御 / 团队保护
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：谋（未找到同名基武将，按独立卡处理）
 - 副标签：给牌
 - 技能：据土（`liuzhang_mou_jutu`）、仁善（`liuzhang_mou_renshan`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/liuzhang_mou.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,12 +39,12 @@ sourceHash: 30f6b30a02d364b3b711c461a4150ab2f162a3a6071ecad740eb18ba4096488f
 
 - 谋刘璋（liuzhang_mou） · `liuzhang_mou_renshan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：每回合限X次，你可以交给一名手牌数不大于你的其他角色一张牌（X为你的体力值）。
-  - 引用：实现 2 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/liuzhang-mou-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-12.ts`×3、`checks/repo/_selectors-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/liuzhang-mou-skills.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-12.ts`×3、`checks/repo/_selectors-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -65,22 +54,17 @@ sourceHash: 30f6b30a02d364b3b711c461a4150ab2f162a3a6071ecad740eb18ba4096488f
 
 ### 据土
 
-- ①若你手牌数大于体力值，受到伤害时可以弃置一张红色牌防止该伤害；②每回合结束时，若本回合未受到过伤害且手牌数小于等于体力值，可以摸两张牌。（来源：[1]）
 - **卖血安全线**：防伤要求手牌数大于体力值且留有红牌；手牌已不大于体力值时无法防伤；残血进斩杀线先求救援，不要硬吃伤害换回合结束摸牌。（来源：[1]）
 - **代价取舍**：防伤弃红牌，红桃桃、红桃锦囊优先保留；黑桃、梅花牌不动；有意识压手牌数，争取回合结束未受伤且手牌≤体力值时摸两张。（来源：[1]）
+- 据土两段条件互斥倾向：手牌多、留红牌时走防伤，手牌少、回合未受伤时走结束摸牌；不要在残血且手牌紧张时强行留牌防伤。（来源：[2]）
 - 据土防伤只认红色牌；留牌时保留红桃/红色花色，黑色废牌可在弃牌阶段正常弃掉。（来源：[3]）
 
 ### 仁善
 
-- 每回合限X次（X为你的体力值），交给一名手牌数不大于你的其他角色一张牌。（来源：[1]）
 - **给牌目标**：只能给手牌数不大于自己的角色，优先选缺牌的队友；每次交一张，次数等于体力值；自己至少留足防御牌再交。（来源：[1]）
 - **发动时机**：出牌阶段主动给牌；先给牌再安排自己的杀、锦囊；次数有限，关键回合再交，不空放。（来源：[1]）
 - 仁善给牌对象手牌数不能多于自己；队友手牌比自己厚时无法交牌，先过牌拉开手牌差距再给。（来源：[2]）
 - 仁善随体力值限定次数，掉血后可交牌次数同步减少；低血回合优先把牌留给最需要补牌的队友。（来源：[3]）
-
-### 据土两段条件互斥倾向
-
-- 手牌多、留红牌时走防伤，手牌少、回合未受伤时走结束摸牌；不要在残血且手牌紧张时强行留牌防伤。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

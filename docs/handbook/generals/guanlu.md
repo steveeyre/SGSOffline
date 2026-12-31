@@ -3,7 +3,7 @@ schema: 3
 id: guanlu
 name: 管辂
 status: auto-draft
-sourceHash: 9149b846866e1dfd97c55170ddd6d0f46108cdfe58298a31b251791ed4c8718d
+sourceHash: 2bef00bf5aaa3efc0403b906b28248d9ca6bfa9cc855cff7868839c4739451cb
 ---
 
 # 管辂（guanlu）
@@ -16,21 +16,13 @@ sourceHash: 9149b846866e1dfd97c55170ddd6d0f46108cdfe58298a31b251791ed4c8718d
 - 审校优先级：8（长文本技能：稽疑）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`9149b846866e`
+- 本文件源哈希：`2bef00bf5aaa`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 管辂（guanlu） | 3 / male / wei | `brawl` | 控制 / 减少手牌 | 稽疑、观象 | auto-draft |
-
-### 管辂（guanlu）
-
-- 定位：控制 / 减少手牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：稽疑（`guanlu_jiyi`）、观象（`guanlu_guanxiang`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

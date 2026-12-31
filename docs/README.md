@@ -115,6 +115,8 @@ modified: 2026-1226-1157-55
 | [2026-12-26-design-docs-trim.md](log/2026-12-26-design-docs-trim.md) | 设计文档整理：待响应上下文三合一、选将附加规则二合一、留牌倾向并回、迁出的改名清单与抓将审计首轮读数 |
 | [2026-12-26-handbook-maintenance.md](log/2026-12-26-handbook-maintenance.md) | 武将操作手册：重生成（577 将）、manifest 去掉重复 catalog、删旧逐技能死代码、`handbook:check` 接入 `npm run check`；基础口径内化、只保留进阶操作待作者确认 |
 | [2026-12-27-handbook-runtime-integration.md](log/2026-12-27-handbook-runtime-integration.md) | 攻略操作技巧运行期内化第一批：族荀氏 9 组的时机、目标、选项与留牌结论接入 AI |
+| [2026-12-30-noname-ai-suit-density-judge.md](log/2026-12-30-noname-ai-suit-density-judge.md) | 移植 noname-ai 判定口径：延时锦囊解除率按未知牌池花色密度折算（乐♥ / 兵♣），开关 `suit_density_judge` 默认关 |
+| [2026-12-31-ai-unadopted-strategy-audit.md](log/2026-12-31-ai-unadopted-strategy-audit.md) | 未采纳策略开关清查：14 个 fast 规则开关全开对冻结旧规则电脑及同引擎 A/B 均无净胜率提升 |
 | `2026-12-05-ai-chain/`（目录） | （已归档）AI 链路四篇逐行走读，1,028 个行号按当时的单文件布局写，现整体失效 |
 
 命名约定：`log/` 新增文档用 `YYYY-MM-DD-<主题>.md`，日期在前、按文件名即按时间排序；同一天的批次记录合成一份，不再出现 `doc-engine-review` 这种“看不出是设计稿还是日志”的名字。人工体检报告统一叫 `*-review.md`；`audit` 一词只留给 `reports/audit/` 的脚本盘点，避免“四份 audit 各指一物”。
@@ -133,12 +135,12 @@ modified: 2026-1226-1157-55
 | `audit/upstream-ai-tables.md` | `node client/scripts/audit/upstream-ai-tables.mjs` |
 
 ## handbook/ — 自动生成的武将操作手册
-机器生成、随源码变更做源哈希校验的武将操作手册草稿（不是设计稿，也不是一次性快照）。生成方式与审校口径见 [ai-general-handbook.md](design/ai-general-handbook.md)；入口为 [handbook/README.md](handbook/README.md)。作者确认写 `handbook/annotations/<id>.json`，不要直接改生成文件。源漂移由 `npm run check` 里的 `checks/repo/_handbook-check.ts`（调用 `handbook:check`）拦截，修复方式是 `cd client && npm run handbook:gen`。
+机器生成、随源码变更做源哈希校验的武将操作手册草稿（不是设计稿，也不是一次性快照），同时是作者维护攻略的存放处。生成方式与审校口径见 [ai-general-handbook.md](design/ai-general-handbook.md)；入口为 [handbook/README.md](handbook/README.md)。攻略直接维护在 `handbook/generals/*.md` 的「攻略整理（多来源整合）」小节（叠加 frontmatter `guideCovers`），生成时原样保留、不再另存攻略源；其他生成内容不要直接改。源漂移由 `npm run check` 里的 `checks/repo/_handbook-check.ts`（调用 `handbook:check`）拦截，修复方式是 `cd client && npm run handbook:gen`。
 
 ## general-tags/ — 手工数据源（不是 design，也不是快照）
 `general-tags/generals-tags.xlsx` 是手工维护的数据文件，既不是设计稿也不是快照；`gen-general-tags.mjs` 读它生成 `client/src/engine/general-tags.ts`，口径写在 [data-position-score.md](design/data-position-score.md)。
 
-同目录的 `backup-*.xlsx`、`generals-calibration-*.xlsx` 与 `~$*.xlsx` 是本地备份与 Excel 锁文件，已忽略。`generals-tags-3v3-suggest.md` / `.xlsx` 是 2026-12-06 的一次性建议值产物：逐将核对后**仍未写回** `generals-tags.xlsx`（如郭嘉 X 建议 4、主表仍为 5），保留为待作者确认的提案，核入或放弃后应删掉，不要当常设文档。
+同目录的 `backup-*.xlsx`、`generals-calibration-*.xlsx` 与 `~$*.xlsx` 是本地备份与 Excel 锁文件，已忽略。
 
 ## ui-assets/ — UI 素材调研
 三国杀 OL 互通版 UI 素材清单、处理后可用候选、动效素材调研与 PC 适配评审方案，配 `ui-assets/previews/` 对比图。入口：[ui-assets/sgsol-ui-inventory.md](ui-assets/sgsol-ui-inventory.md)、[ui-assets/processed-assets-candidates.md](ui-assets/processed-assets-candidates.md)、[ui-assets/pc-adaptation-and-review.md](ui-assets/pc-adaptation-and-review.md)。

@@ -3,7 +3,7 @@ schema: 3
 id: malun
 name: 马伦
 status: auto-draft
-sourceHash: 2d1a631e673bc7c033ba2768a717fee69503c93fc43ab123e8d5ccde064ab2c5
+sourceHash: 5ce76b8220a8e32bf5ca0501726f45a9e7822df3a6cc1e6dc5ed4a58df73f208
 ---
 
 # 马伦（malun）
@@ -16,21 +16,13 @@ sourceHash: 2d1a631e673bc7c033ba2768a717fee69503c93fc43ab123e8d5ccde064ab2c5
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`2d1a631e673b`
+- 本文件源哈希：`5ce76b8220a8`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 马伦（malun） | 3 / female / qun | `brawl` | 牌差 / 利用废牌 | 辩眉、营盈 | auto-draft |
-
-### 马伦（malun）
-
-- 定位：牌差 / 利用废牌
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：辩眉（`malun_bianmei`）、营盈（`malun_yingying`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

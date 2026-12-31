@@ -31,10 +31,12 @@
  *   边界一致）。
  *
  * 同裳（向宠）：每轮开始时询问玩家指定一名其他角色，记 `tongshangPartner` /
- *   `tongshangRound`。共享的装备效果落在 getAttackRange：双方武器攻击范围取大者、
- *   坐骑距离修正取并集（详见 game-state.ts 的补丁）。
- *   【差异】防具效果（八卦阵/藤甲等）没有共享——那需要改所有防具判定点，
- *   本次实现先共享距离与范围；「发动对方装备的效果时可以摸一张牌」暂未落地。
+ *   `tongshangRound`。共享的装备效果：
+ *   - 武器攻击范围取大者、坐骑距离修正取并集（详见 game-state.ts 的补丁）；
+ *   - 防具效果双向共享：所有查防具的结算点走 `tongshang-utils.ts` 的 `effectiveArmorOf`
+ *     （八卦阵 / 藤甲 / 仁王盾 / 白银狮子），没有自己防具时借用伙伴的；
+ *     向宠若借用了伙伴的防具效果，由 `noteTongshangArmorEffect` 摸一张牌
+ *     （「你发动对方装备的效果时可以摸一张牌」）。
  */
 import {
     Card,

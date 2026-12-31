@@ -3,7 +3,8 @@ schema: 3
 id: zhangfei
 name: 张飞 / 界张飞
 status: auto-draft
-sourceHash: 51f17c3f11be5c2c8fad2510c83af4f71cda6e73376af3b2c97cb07bfe98e625
+sourceHash: 9d10c64bd32e7b6bf9258d38595d76970e06038d5e88bc1b9b1ef34b70678104
+guideCovers: ["形态差异","使用时机·替身"]
 ---
 
 # 张飞 / 界张飞（zhangfei）
@@ -14,10 +15,10 @@ sourceHash: 51f17c3f11be5c2c8fad2510c83af4f71cda6e73376af3b2c97cb07bfe98e625
 - 定位：菜刀 / 多刀
 - 合并形态数：2
 - 审校优先级：9（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`51f17c3f11be`
-- 同族其他技能组（技能组不同，不合并）：[SP张飞（zhangfei_sp）](../generals/zhangfei_sp.md)、[谋张飞（zhangfei_mou）](../generals/zhangfei_mou.md)
+- 本文件源哈希：`9d10c64bd32e`
+- 同族其他技能组（技能组不同，不合并）：[谋张飞（zhangfei_mou）](../generals/zhangfei_mou.md)、[SP张飞（zhangfei_sp）](../generals/zhangfei_sp.md)
 
 ### 成员一览
 
@@ -28,23 +29,13 @@ sourceHash: 51f17c3f11be5c2c8fad2510c83af4f71cda6e73376af3b2c97cb07bfe98e625
 
 ### 张飞（zhangfei）
 
-- 定位：菜刀 / 多刀
-- 体力/性别/势力：4 / male / shu
-- 将池：`classic2013`、`balance`、`balance_ext`
 - 变体关系：无
 - 技能：咆哮（`zhangfei_paoxiao`）
 
 ### 界张飞（zhangfei_jie）
 
-- 定位：菜刀 / 多刀
-- 体力/性别/势力：4 / male / shu
-- 将池：`brawl`
 - 变体关系：界（基武将：张飞（zhangfei））
 - 技能：咆哮（`zhangfei_jie_paoxiao`）、替身（`zhangfei_tishen`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhangfei.json`。
 
 ## 技能组与差异
 
@@ -52,10 +43,10 @@ sourceHash: 51f17c3f11be5c2c8fad2510c83af4f71cda6e73376af3b2c97cb07bfe98e625
 
 - 界张飞（zhangfei_jie） · `zhangfei_jie_paoxiao`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，①你使用【杀】不计入次数限制；②当你使用的【杀】被其他角色使用【闪】抵消后，你本回合下一次使用【杀】造成伤害时，此伤害+1。
-  - 引用：实现 12 处（`src/engine/general-meta.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/base.ts`×1 等 8 个文件）；AI 13 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×3、`src/engine/ai-forecast.ts`×2 等 7 个文件）；检查 12 处（`checks/modes/_checks-oddity.ts`×4、`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_variant-text-data.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 11 处（`src/engine/general-meta.ts`×5、`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/dodge-response.ts`×1 等 7 个文件）；AI 14 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×3、`src/engine/ai-forecast.ts`×2 等 8 个文件）；检查 12 处（`checks/modes/_checks-oddity.ts`×4、`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_variant-text-data.ts`×2 等 6 个文件）；登记：否
 - 张飞（zhangfei） · `zhangfei_paoxiao`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，你使用【杀】不计入次数限制。
-  - 引用：实现 11 处（`src/engine/general-meta.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/base.ts`×1 等 7 个文件）；AI 13 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×3、`src/engine/ai-forecast.ts`×2 等 7 个文件）；检查 10 处（`checks/engine/_checks-skills-1.ts`×3、`checks/modes/_checks-oddity.ts`×3、`checks/engine/_checks-engine-rules.ts`×1 等 6 个文件）；登记：否
+  - 引用：实现 10 处（`src/engine/general-meta.ts`×5、`src/engine/game-actions/base.ts`×1、`src/engine/game-actions/dodge-response.ts`×1 等 6 个文件）；AI 13 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×3、`src/engine/ai-forecast.ts`×2 等 7 个文件）；检查 10 处（`checks/engine/_checks-skills-1.ts`×3、`checks/modes/_checks-oddity.ts`×3、`checks/engine/_checks-engine-rules.ts`×1 等 6 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 替身（zhangfei_tishen）
@@ -67,7 +58,7 @@ sourceHash: 51f17c3f11be5c2c8fad2510c83af4f71cda6e73376af3b2c97cb07bfe98e625
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -77,29 +68,17 @@ sourceHash: 51f17c3f11be5c2c8fad2510c83af4f71cda6e73376af3b2c97cb07bfe98e625
 ### 咆哮
 
 - 使用杀无次数限制，但出杀不是锁定的；没有杀/距离/补牌时不要把所有杀一次打光，蓄爆等包养或收人头更赚。（来源：[1]）
-
-### 界张飞咆哮
-
-- 杀被闪抵消后，本回合下一次杀伤害+1；第一刀被闪可继续追击，也可先杀有闪的队友/防具队友触发加伤，再用加伤杀打敌方核心；注意加伤只在本回合。（来源：[1]）
-
-### 替身（限定技）
-
-- 准备阶段回复体力至上限并摸回复值数张牌；尽量掉2~3血后发动，别满血空开；1血濒危或急需手牌击杀时也必须开；上回合结束后的体力影响替身收益。（来源：[1]）
-
-### 武器与距离
-
-- 张飞摸牌白且怕断距离，丈八蛇矛、诸葛连弩、方天画戟很重要；没有杀/蓄爆时别随便挂武器，防被拆顺借刀。（来源：[1]）
-
-### 配合与安全
-
-- 和刘备/曹叡/郭嘉等给牌/卖血将配合；4血无防御，替身没交前有威慑，但别真把自己卖进对方斩杀线，留桃/闪。（来源：[1]）
+- 界张飞咆哮：杀被闪抵消后，本回合下一次杀伤害+1；第一刀被闪可继续追击，也可先杀有闪的队友/防具队友触发加伤，再用加伤杀打敌方核心；注意加伤只在本回合。（来源：[1]）
 
 ### 替身
 
+- 替身（限定技）：准备阶段回复体力至上限并摸回复值数张牌；尽量掉2~3血后发动，别满血空开；1血濒危或急需手牌击杀时也必须开；上回合结束后的体力影响替身收益。（来源：[1]）
+- 配合与安全：和刘备/曹叡/郭嘉等给牌/卖血将配合；4血无防御，替身没交前有威慑，但别真把自己卖进对方斩杀线，留桃/闪。（来源：[1]）
 - 标张飞没有替身，纯靠蓄杀+包养打一波；一波打不下来或手牌被限制就很难再起。（来源：[2]）
 
 ### 其他要点
 
+- 武器与距离：张飞摸牌白且怕断距离，丈八蛇矛、诸葛连弩、方天画戟很重要；没有杀/蓄爆时别随便挂武器，防被拆顺借刀。（来源：[1]）
 - 有酒时先酒杀再连续出杀；方天画戟可在最后一张手牌为杀时多目标。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）

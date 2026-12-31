@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "51c9cc567538c121887d0bbe4abe7e3cd3a5fca43b312cec3dcf396bc80eadf3",
+  "sourceHash": "96a702963afb14b8374df653c17a252a76512235da647306b67999f1177ad498",
   "group": {
     "id": "caoying",
     "name": "曹婴",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ce2d3394f2edd4c986607bf0e0d50653087709b3137b77cfc8ebde3bd9541528",
+      "sourceHash": "ac9588017ce8d4c70dfda112746b1db31089cc3196c514dcbcb29307313b7da3",
       "general": {
         "id": "caoying",
         "name": "曹婴",
@@ -78,22 +78,26 @@
         {
           "id": "caoying_fujian",
           "name": "伏间",
-          "description": "锁定技，结束阶段，你随机观看一名其他角色的X张手牌（X为全场手牌数最小的角色的手牌数）。",
-          "type": "locked",
-          "trigger": "on_turn_end",
+          "description": "准备阶段，你可以观看一名其他角色的X张手牌（X为你的体力值）。",
+          "type": "passive",
+          "trigger": "on_turn_start",
           "commanderOnly": false,
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 0,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caoying-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               }
             ],
@@ -103,14 +107,23 @@
                 "count": 1
               }
             ],
-            "checkFiles": []
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-zero-assert.ts",
+                "count": 1
+              }
+            ]
           }
         }
       ],
       "generalRefs": {
         "implRefs": 13,
         "aiRefs": 0,
-        "checkRefs": 10,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -172,6 +185,14 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-brawl-offense-15.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-skills-4b.ts",
             "count": 4
           },
@@ -214,24 +235,22 @@
           "internalized": true
         },
         {
-          "id": "caoying_fujian-locked",
-          "category": "机制",
-          "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+          "id": "caoying_fujian-start",
+          "category": "时机",
+          "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
           "skill": "伏间",
           "status": "internalized",
           "confidence": "template",
           "internalized": true
         }
       ],
-      "reviewScore": 11,
+      "reviewScore": 8,
       "reviewReasons": [
-        "长文本技能：凌人",
-        "无检查引用：伏间"
+        "长文本技能：凌人"
       ],
       "reviewQuestions": [
         "定位：按「菜刀 / 加伤」归类是否符合你的操作口径？",
-        "技能「伏间」没有检查引用：确认是否补一条最小断言或探针场景。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -304,11 +323,11 @@
         {
           "id": "caoying_fujian",
           "name": "伏间",
-          "type": "locked",
-          "trigger": "on_turn_end",
+          "type": "passive",
+          "trigger": "on_turn_start",
           "commanderOnly": false,
           "descriptions": [
-            "锁定技，结束阶段，你随机观看一名其他角色的X张手牌（X为全场手牌数最小的角色的手牌数）。"
+            "准备阶段，你可以观看一名其他角色的X张手牌（X为你的体力值）。"
           ],
           "owners": [
             {
@@ -317,15 +336,19 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 0,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caoying-skills.ts",
+                "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               }
             ],
@@ -335,7 +358,16 @@
                 "count": 1
               }
             ],
-            "checkFiles": []
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-zero-assert.ts",
+                "count": 1
+              }
+            ]
           }
         }
       ]
@@ -379,9 +411,9 @@
       ]
     },
     {
-      "id": "caoying_fujian-locked",
-      "category": "机制",
-      "text": "锁定技没有“是否发动”的选择：按恒定效果计入收益与克制。",
+      "id": "caoying_fujian-start",
+      "category": "时机",
+      "text": "阶段开始触发：先处理会改变本回合手牌/距离/次数的效果，再进入出牌决策。",
       "skill": "伏间",
       "status": "internalized",
       "confidence": "template",
@@ -392,54 +424,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "SSS级新武将曹婴完整攻略（站点：搜狐）",
-      "source": "https://www.sohu.com/a/298547708_535159",
-      "rules": [
-        "凌人出牌阶段限一次，只有使用【杀】或伤害类锦囊（决斗、火攻、南蛮入侵、万箭齐发）指定目标后才能发动，非伤害牌不能触发。",
-        "猜测目标手牌类型前，先结合伏间观看过的手牌和已知信息判断；未知手牌时优先猜基本牌（杀、闪、桃、酒），残血关键目标可重点猜锦囊、装备争取三项全对。",
-        "猜对1项即本次牌对其伤害+1，优先把加伤打在能命中的目标上；猜对2项摸两张牌，补到的牌先留防御牌（闪、桃、无懈可击），多余的再投入进攻。",
-        "三项全对后获得奸雄、行殇直到自己下个回合开始：本回合可主动卖血收取伤害牌，留意击杀角色并收走其全部牌；效果不延续到回合后，不要拖。",
-        "伏间为锁定技，结束阶段随机观看一名其他角色的X张手牌（X为全场手牌数最少角色的手牌数），把看到的信息记到下回合凌人的猜测上。",
-        "集火优先选敌方核心或脆皮武将；配合包养系队友保证有输出牌可打，配合拆迁系队友压低对方手牌后猜中率更高。"
-      ],
-      "covers": [
-        "补牌分配·凌人"
-      ]
-    },
-    {
-      "title": "曹婴武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/353",
-      "rules": [
-        "凌人按猜对项数结算：1项伤害+1，2项摸两张牌，3项才获得奸雄和行殇；不要把2项效果当成额外出杀次数。",
-        "伏间看到的手牌信息用于下一轮出牌规划，也直接服务凌人猜牌；出牌阶段先想清楚凌人打谁，再决定伤害牌的出手顺序。"
-      ],
-      "covers": [
-        "补牌分配·凌人"
-      ]
-    }
-  ],
-  "guideRules": [
-    "凌人出牌阶段限一次，只有使用【杀】或伤害类锦囊（决斗、火攻、南蛮入侵、万箭齐发）指定目标后才能发动，非伤害牌不能触发。",
-    "猜测目标手牌类型前，先结合伏间观看过的手牌和已知信息判断；未知手牌时优先猜基本牌（杀、闪、桃、酒），残血关键目标可重点猜锦囊、装备争取三项全对。",
-    "猜对1项即本次牌对其伤害+1，优先把加伤打在能命中的目标上；猜对2项摸两张牌，补到的牌先留防御牌（闪、桃、无懈可击），多余的再投入进攻。",
-    "三项全对后获得奸雄、行殇直到自己下个回合开始：本回合可主动卖血收取伤害牌，留意击杀角色并收走其全部牌；效果不延续到回合后，不要拖。",
-    "伏间为锁定技，结束阶段随机观看一名其他角色的X张手牌（X为全场手牌数最少角色的手牌数），把看到的信息记到下回合凌人的猜测上。",
-    "集火优先选敌方核心或脆皮武将；配合包养系队友保证有输出牌可打，配合拆迁系队友压低对方手牌后猜中率更高。",
-    "凌人按猜对项数结算：1项伤害+1，2项摸两张牌，3项才获得奸雄和行殇；不要把2项效果当成额外出杀次数。",
-    "伏间看到的手牌信息用于下一轮出牌规划，也直接服务凌人猜牌；出牌阶段先想清楚凌人打谁，再决定伤害牌的出手顺序。"
-  ],
-  "guideSources": [
-    {
-      "title": "SSS级新武将曹婴完整攻略（站点：搜狐）",
-      "source": "https://www.sohu.com/a/298547708_535159"
-    },
-    {
-      "title": "曹婴武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/353"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -448,7 +432,6 @@
     "slash-hit",
     "trick-usage",
     "equipment-range",
-    "hand-management",
     "team-targeting",
     "action-ordering",
     "endgame-lethal",
@@ -464,43 +447,14 @@
       ]
     }
   ],
-  "reviewScore": 11,
+  "reviewScore": 8,
   "reviewReasons": [
-    "长文本技能：凌人",
-    "无检查引用：伏间"
+    "长文本技能：凌人"
   ],
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "SSS级新武将曹婴完整攻略（站点：搜狐）",
-        "source": "https://www.sohu.com/a/298547708_535159",
-        "rules": [
-          "凌人出牌阶段限一次，只有使用【杀】或伤害类锦囊（决斗、火攻、南蛮入侵、万箭齐发）指定目标后才能发动，非伤害牌不能触发。",
-          "猜测目标手牌类型前，先结合伏间观看过的手牌和已知信息判断；未知手牌时优先猜基本牌（杀、闪、桃、酒），残血关键目标可重点猜锦囊、装备争取三项全对。",
-          "猜对1项即本次牌对其伤害+1，优先把加伤打在能命中的目标上；猜对2项摸两张牌，补到的牌先留防御牌（闪、桃、无懈可击），多余的再投入进攻。",
-          "三项全对后获得奸雄、行殇直到自己下个回合开始：本回合可主动卖血收取伤害牌，留意击杀角色并收走其全部牌；效果不延续到回合后，不要拖。",
-          "伏间为锁定技，结束阶段随机观看一名其他角色的X张手牌（X为全场手牌数最少角色的手牌数），把看到的信息记到下回合凌人的猜测上。",
-          "集火优先选敌方核心或脆皮武将；配合包养系队友保证有输出牌可打，配合拆迁系队友压低对方手牌后猜中率更高。"
-        ],
-        "covers": [
-          "补牌分配·凌人"
-        ]
-      },
-      {
-        "title": "曹婴武将技能介绍（站点：三国杀OL官网）",
-        "source": "https://www.sanguosha.com/hero/353",
-        "rules": [
-          "凌人按猜对项数结算：1项伤害+1，2项摸两张牌，3项才获得奸雄和行殇；不要把2项效果当成额外出杀次数。",
-          "伏间看到的手牌信息用于下一轮出牌规划，也直接服务凌人猜牌；出牌阶段先想清楚凌人打谁，再决定伤害牌的出手顺序。"
-        ],
-        "covers": [
-          "补牌分配·凌人"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

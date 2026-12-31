@@ -64,7 +64,7 @@ import {
     duplicateEquipPenalty, duplicateKeepDelta, equipKeepValue, keepBaseOf, keepTieBreak,
     skillKeepDelta, situationalKeepDelta, trickKeepValue,
 } from './ai-keep'
-import { macroBudget, macroBlendScores, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, ismctsBudget, DECISION_NODE_CAP, decisionClassOf, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
+import { macroBudget, macroBlendScores, macroEvidenceScores, macroPairedScores, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, medianStandardError, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, ismctsBudget, DECISION_NODE_CAP, decisionClassOf, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
 import { ismcts } from './ai-ismcts'
 import { actionFeaturesOf, actionLogit, actionSnapshot, logistic, valueLogit, valueOf } from './ai-value'
 import { enemyPlans, knownHand, guessHand } from './ai-memory'
@@ -90,6 +90,7 @@ import './pending-context'
 import { beginDecision, endDecision } from './ai-audit'
 import { activeTeachTable, isTeachComplex, teachAdjustment } from './ai-teach'
 import { applyPatchToOptions, experimentOn, forcedPlayRule, noteExperiment, noteThresholdDecision, thresholdFor, thresholdVerdictChanged } from './ai-variant'
+import { applyLockedSkillPlayAdjustments } from './ai-locked-play'
 import {
     EQUIP_SLOTS,
     blockedByKongcheng,
@@ -383,35 +384,44 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                 skillAction('caofang_zhaotu', [ztTarget.index], [ztCard.id]))
         }
     }
-    // 惊惧（曹芳）：优先抢敌人的蓄谋牌，其次帮队友挪走判定区延时牌
+    // 惊惧（曹芳）：优先抢敌人价值最高的蓄谋牌；没有蓄谋牌时挑队友判定区里最危险的延时牌，
+    // 而不是固定取列表第一张。目标也按“最需要解控的队友”排序。
     if (knowsSkill(active, 'caofang_jingju')) {
-        const cjFoe = enemies
-            .filter(({ g }) => (g.xumouCards?.length ?? 0) > 0)
-            .sort((a, b) => (b.g.xumouCards?.length ?? 0) - (a.g.xumouCards?.length ?? 0))[0]
-        const cjAlly = !cjFoe
-            ? allies.filter(({ g, index }) => index !== self && g.alive && (g.judgeZone?.length ?? 0) > 0)[0]
-            : undefined
-        const cjSrc = cjFoe ?? cjAlly
-        if (cjSrc) {
-            const cjCard = [...(cjSrc.g.xumouCards ?? []), ...(cjSrc.g.judgeZone ?? [])][0]
-            if (cjCard) {
-                offer('caofang_jingju', 32, ['control'],
-                    () => useSkill('caofang_jingju', [cjSrc.index], [cjCard.id]),
-                    skillAction('caofang_jingju', [cjSrc.index], [cjCard.id]))
-            }
+        const jjJudgeDanger = (c: Card) => c.name === TrickCardName.LIGHTNING ? 80
+            : c.name === TrickCardName.OVERINDULGENCE ? 60
+                : c.name === TrickCardName.SUPPLY_SHORTAGE ? 45 : 20
+        const jjFoeOptions = enemies.flatMap(({ g, index }) =>
+            (g.xumouCards ?? []).map((c) => ({ index, g, card: c, score: keepValue(c, g) })))
+        const jjAllyOptions = allies
+            .filter(({ g, index }) => index !== self && g.alive && (g.judgeZone?.length ?? 0) > 0)
+            .flatMap(({ g, index }) =>
+                (g.judgeZone ?? []).map((c) => ({ index, g, card: c, score: jjJudgeDanger(c) })))
+        const jjFoeBest = jjFoeOptions.sort((a, b) => b.score - a.score || a.index - b.index)[0]
+        const jjAllyBest = jjAllyOptions.sort((a, b) => b.score - a.score || a.index - b.index)[0]
+        const cjBest = jjFoeBest ?? jjAllyBest
+        if (cjBest) {
+            offer('caofang_jingju', 32, ['control'],
+                () => useSkill('caofang_jingju', [cjBest.index], [cjBest.card.id]),
+                skillAction('caofang_jingju', [cjBest.index], [cjBest.card.id]))
         }
     }
     // 过论（SP庞统）：换走对手一张手牌，自己出点数最小的牌（交换前点数小者摸牌）
     if (knowsSkill(active, 'pangtong_sp_guolun') && !onceUsed('pangtong_sp_guolun') && hand.length > 0) {
-        const glFoe = enemies.filter(({ g }) => g.hand.length > 0)[0]
+        const glFoe = enemies
+            .filter(({ g }) => g.hand.length > 0)
+            .sort((a, b) => (b.g.hand.length + equippedCards(b.g).length)
+                - (a.g.hand.length + equippedCards(a.g).length) || a.index - b.index)[0]
         if (glFoe) {
             offer('pangtong_sp_guolun', 38, ['value'],
                 () => useSkill('pangtong_sp_guolun', [glFoe.index]), skillAction('pangtong_sp_guolun', [glFoe.index]))
         }
     }
-    // 督粮（李严）：抢敌方一张牌，再决定给牌堆顶基本牌还是让其多摸
+    // 督粮（李严）：抢敌方一张牌，再决定给牌堆顶基本牌还是让其多摸；挑牌最多的敌人
     if (knowsSkill(active, 'liyan_duliang') && !onceUsed('liyan_duliang')) {
-        const dlFoe = enemies.filter(({ g }) => hasCard(g))[0]
+        const dlRiches = (g: GeneralView) => g.hand.length + equippedCards(g).length + g.judgeZone.length
+        const dlFoe = enemies
+            .filter(({ g }) => hasCard(g))
+            .sort((a, b) => dlRiches(b.g) - dlRiches(a.g) || a.index - b.index)[0]
         if (dlFoe) offer('liyan_duliang', 46, ['value'], () => useSkill('liyan_duliang', [dlFoe.index]), skillAction('liyan_duliang', [dlFoe.index]))
     }
     // 治严（星徐晃）：攻略口径——交牌优先把超过体力值的差额交给缺牌队友，
@@ -476,11 +486,19 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             offer('bulianshi_anxu', 50, ['value'], () => useSkill('bulianshi_anxu', axPool.map(({ index }) => index)))
         }
     }
-    // 直谏：多余的装备换一张手牌
+    // 直谏：多余的装备换一张手牌；受牌方优先选缺该装备槽的队友，其次手牌薄的队友
     if (knowsSkill(active, 'zhangzhao_zhijian')) {
         const zjEquip = hand.filter((c) => c.category === CardCategory.EQUIPMENT)
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
-        const zjReceiver = allies.filter(({ index }) => index !== self)[0]
+        const zjSlot = zjEquip?.equipSlot
+        const zjReceiver = allies
+            .filter(({ index }) => index !== self)
+            .sort((a, b) => {
+                const aMissing = zjSlot ? !(a.g.equip as Record<string, unknown> | undefined)?.[zjSlot] : false
+                const bMissing = zjSlot ? !(b.g.equip as Record<string, unknown> | undefined)?.[zjSlot] : false
+                return Number(bMissing) - Number(aMissing)
+                    || a.g.hand.length - b.g.hand.length || a.index - b.index
+            })[0]
         if (zjEquip && zjReceiver) {
             offer('zhangzhao_zhijian', 34, ['value'], () => useSkill('zhangzhao_zhijian', [zjReceiver.index], [zjEquip.id]), skillAction('zhangzhao_zhijian', [zjReceiver.index], [zjEquip.id]))
         }
@@ -601,19 +619,26 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 断发：黑色废牌换牌由 `local-ai-play-candidates.ts` 统一出价（keepValue ≤ 70，一次把本阶段剩余额度换满）。
     // 这里不要再放一份「只换 keepValue ≤ 3」的兜底：keepValue 是 0–100 分，≤ 3 的牌根本不存在，
     // 那段代码永远不会命中，只会让探针误以为「接线存在」。
-    // 火计：红牌当火攻
-    if (knowsSkill(active, 'wolong_huoji') && inRangeFoes.length > 0) {
-        const hjRed = hand.filter((c) => (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND) && keepValue(c) <= 3)[0]
-        if (hjRed) {
-            offer('wolong_huoji', 42, ['burst'], () => useSkill('wolong_huoji', [inRangeFoes[0].index], [hjRed.id]))
+    // 火计：红牌当火攻；火攻需要目标有手牌，挑手牌最多的敌人（火攻无距离限制）
+    if (knowsSkill(active, 'wolong_huoji') && enemies.length > 0) {
+        const hjRed = hand.filter((c) => (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND) && keepValue(c) <= 70)
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const hjTarget = enemies
+            .filter(({ g }) => g.hand.length > 0)
+            .sort((a, b) => b.g.hand.length - a.g.hand.length || a.index - b.index)[0]
+        if (hjRed && hjTarget) {
+            offer('wolong_huoji', 42, ['burst'], () => useSkill('wolong_huoji', [hjTarget.index], [hjRed.id]), skillAction('wolong_huoji', [hjTarget.index], [hjRed.id]))
         }
     }
 
-    // 谬焰（王瓘）：黑牌当【火攻】
-    if (knowsSkill(active, 'wangguan_miaoyan') && inRangeFoes.length > 0
+    // 谬焰（王瓘）：黑牌当【火攻】；目标同样挑有手牌且牌多的敌人（火攻无距离限制）
+    if (knowsSkill(active, 'wangguan_miaoyan') && enemies.length > 0
         && active.miaoyanDisabledRound === undefined) {
-        const myBlack = hand.filter((c) => (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB) && keepValue(c) <= 3)[0]
-        const myTarget = inRangeFoes.filter(({ g }) => g.hand.length > 0)[0]
+        const myBlack = hand.filter((c) => (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB) && keepValue(c) <= 70)
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const myTarget = enemies
+            .filter(({ g }) => g.hand.length > 0)
+            .sort((a, b) => b.g.hand.length - a.g.hand.length || a.index - b.index)[0]
         if (myBlack && myTarget) {
             offer('wangguan_miaoyan', 42, ['burst'], () => useSkill('wangguan_miaoyan', [myTarget.index], [myBlack.id]), skillAction('wangguan_miaoyan', [myTarget.index], [myBlack.id]))
         }
@@ -664,7 +689,10 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         const rcSlash = getCentralCards(state).filter((c) => isSlashCard(c)).length
         const rcLimit = Math.max(1, rcSlash)
         const rcUsed = active.renchePhaseKey === currentPhaseKey(state) ? (active.renchePhaseUses ?? 0) : 0
-        const rcFoe = [...enemies].filter(({ g }) => g.alive && (g.hand.length > 0 || equippedCards(g).length > 0))[0]
+        const rcRiches = (g: GeneralView) => g.hand.length + equippedCards(g).length + g.judgeZone.length
+        const rcFoe = [...enemies]
+            .filter(({ g }) => g.alive && (g.hand.length > 0 || equippedCards(g).length > 0))
+            .sort((a, b) => rcRiches(b.g) - rcRiches(a.g) || a.index - b.index)[0]
         const rcPool = [...hand, ...equippedCards(active)].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
         if (rcUsed < rcLimit && rcFoe && rcPool.length >= rcLimit) {
             const rcIds = rcPool.slice(0, rcLimit).map((c) => c.id)
@@ -1008,6 +1036,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             }
         }
     }
+    // 锁定技的行动选择层：军屯/咆哮/倾鼎/短兵等没有“是否发动”，但出牌顺序与选牌会决定触发或规避。
+    applyLockedSkillPlayAdjustments(state, active, options)
     // 计划评分：同一条线的前三步按 1 / 0.85 / 0.7 折算，胜出的计划拿到少量加成，
     // 只用来打破跨计划的同分；执行成功后重新评分。低于门槛就留牌结束阶段。
     // 示教层：玩家亲手打出的出牌决策是无失误范例。只在「复杂局面」里给同名武将的候选
@@ -1238,10 +1268,16 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             aiState.rolloutCloneMs = 0
             aiState.rolloutCloneCount = 0
             const samplesByRep = reps.map(() => [] as number[])
+            // 与 samplesByRep 同步、但保留下标对齐（缺失世界记 null）的逐世界原值，
+            // 供 `macro_paired` 计算同一采样世界的配对差（common random numbers）。
+            const pairedSamplesByRep = reps.map(() => [] as Array<number | null>)
             const runSample = (sample: number, targets: number[]) => {
                 const seed = (seedBase + sample * 0x85ebca6b) >>> 0
                 const world = sampleWorld(state, playerId, knownIds, seed, true)
-                if (!world) return
+                if (!world) {
+                    for (let at = 0; at < targets.length; at++) pairedSamplesByRep[targets[at]].push(null)
+                    return
+                }
                 for (let at = 0; at < targets.length; at++) {
                     const index = targets[at]
                     const action = reps[index].entry.item.option.act!
@@ -1264,6 +1300,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                         })
                     // 推演内静音，命中要在这里补记，否则 A/B 报告读不出接线是否生效
                     if (aiState.respondBranchCount > branchesBefore) noteExperiment('opponent_expectimax')
+                    pairedSamplesByRep[index].push(value !== null && Number.isFinite(value) ? value : null)
                     if (value !== null) {
                         samplesByRep[index].push(value)
                         evaluated++
@@ -1296,13 +1333,22 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             }
             // 序贯采样默认关闭：只有补丁显式打开才允许按方差提前停
             const sequential = experimentOn(aiFaction, 'macro_sequential')
-            // `macro_blend` 实验：候选中位叶子分先按行内跨度归一再叠到先验上（默认关，走原 macroScore）
-            const blendSearch = experimentOn(aiFaction, 'macro_blend')
+            // `macro_evidence`（默认开）：叶分差按 MACRO_UNIT 折回规则分、且只给统计显著（中位数标准误
+            // 门槛）的部分加分；`macro_blend` 的旧行内归一（把噪声级中位差拉满 60 分）只留作回退开关。
+            const evidenceSearch = experimentOn(aiFaction, 'macro_evidence', true)
+            const pairedSearch = evidenceSearch && experimentOn(aiFaction, 'macro_paired')
+            const blendSearch = !evidenceSearch && experimentOn(aiFaction, 'macro_blend', true)
             const scoresOfSamples = () => {
                 const medians = reps.map((_, index) => medianOf(samplesByRep[index]))
-                const scores = blendSearch
-                    ? macroBlendScores(reps.map((rep) => rep.entry.final), medians)
-                    : reps.map((rep, index) => macroScore(rep.entry.final, medians[index]))
+                const priorScores = reps.map((rep) => rep.entry.final)
+                const scores = pairedSearch
+                    ? macroPairedScores(priorScores, pairedSamplesByRep)
+                    : evidenceSearch
+                        ? macroEvidenceScores(priorScores, medians,
+                            reps.map((_, index) => medianStandardError(samplesByRep[index])))
+                        : blendSearch
+                            ? macroBlendScores(priorScores, medians)
+                            : reps.map((rep, index) => macroScore(rep.entry.final, medians[index]))
                 return { medians, scores }
             }
             const priors = reps.map((rep) => rep.entry.final)
@@ -1343,7 +1389,9 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                     score: finalScores.scores[index],
                 }))
                 .sort((a, b) => b.score - a.score)
-            if (blendSearch) noteExperiment('macro_blend')
+            if (pairedSearch) noteExperiment('macro_paired')
+            if (evidenceSearch) noteExperiment('macro_evidence')
+            else if (blendSearch) noteExperiment('macro_blend')
             const best = scored[0]
             const second = scored[1]
             let swapped = false
@@ -1388,6 +1436,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                     key: rep.entry.key,
                     prior: Math.round(rep.entry.final),
                     median,
+                    se: medianStandardError(samplesByRep[index]),
                     score: Math.round(score),
                     samples: samplesByRep[index].length,
                     chosen: rep.entry.item.option === chosenOption,
@@ -1502,3 +1551,5 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     endDecision(dc, 'play', 'PASS', finalRecords, { plan, forced: null })
     return false
 }
+
+

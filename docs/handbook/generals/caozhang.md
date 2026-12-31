@@ -3,7 +3,7 @@ schema: 3
 id: caozhang
 name: 曹彰
 status: auto-draft
-sourceHash: eb792fdc0d84825e9499ff72907235ff020ad39bce36f04b35aa779ef8164f3d
+sourceHash: f2f63759d3baa560b2a05b7baf51d97fdb6eb28b35272c70fc1972976fa2bc12
 ---
 
 # 曹彰（caozhang）
@@ -16,21 +16,13 @@ sourceHash: eb792fdc0d84825e9499ff72907235ff020ad39bce36f04b35aa779ef8164f3d
 - 审校优先级：7（无检查引用：将驰）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`eb792fdc0d84`
+- 本文件源哈希：`f2f63759d3ba`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 曹彰（caozhang） | 4 / male / wei | `brawl` | 控制 / 特殊控制 | 将驰 | auto-draft |
-
-### 曹彰（caozhang）
-
-- 定位：控制 / 特殊控制
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：将驰（`caozhang_jiangchi`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

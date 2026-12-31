@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d7ddfce147533bae2d111872e72b31310f62e2160c4f31ac5633ed937c2c41f4",
+  "sourceHash": "f171452d55b41d71e9442fd4179b07ad4d7caf7fb4ff77b48388d9df706a581b",
   "group": {
     "id": "dongyun",
     "name": "董允",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f1de2e1779eb21236cfbef2ab0def3b602b384d2e773150f3aeb24c6083300c4",
+      "sourceHash": "cdd774acece92aea5213e1540e360365d668dfab09d1801cbb965ab8fb6b05d7",
       "general": {
         "id": "dongyun",
         "name": "董允",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 10,
-            "checkRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -79,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-ai-b.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defense-10.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-spec-optional-50.ts",
@@ -137,10 +141,26 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 28,
         "aiRefs": 1,
-        "checkRefs": 6,
+        "checkRefs": 13,
         "implFiles": [
+          {
+            "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/dodge-response.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/skill-packs-load.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills.ts",
+            "count": 19
+          },
           {
             "file": "src/engine/general-archetypes.ts",
             "count": 1
@@ -151,6 +171,18 @@
           },
           {
             "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-advance.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-finish.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
             "count": 1
           }
         ],
@@ -170,12 +202,20 @@
             "count": 2
           },
           {
+            "file": "checks/engine/_checks-brawl-defense-10.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-otherwise.ts",
             "count": 2
           },
           {
             "file": "checks/engine/_checks-spec-optional-50.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-xing-dongyun-huangzhong-zhangrang.ts",
+            "count": 6
           }
         ]
       },
@@ -230,7 +270,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「防御 / 团队保护」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -268,7 +308,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 10,
-            "checkRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -298,6 +338,10 @@
               {
                 "file": "checks/engine/_checks-ai-b.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-brawl-defense-10.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_checks-spec-optional-50.ts",
@@ -432,53 +476,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "董允技能攻略详情（站点：九游）",
-      "source": "https://a.9game.cn/sgs/11347642.html",
-      "rules": [
-        "秉正发动时机为出牌阶段结束时（不是结束阶段）；选一名手牌数不等于体力值的角色，手牌少于体力令其摸一张牌，手牌多于体力可令其弃一张手牌。",
-        "结算后若该角色手牌数等于体力值，你摸一张牌且可以交给其一张牌；优先把手牌与体力持平的队友选为目标，完成补牌循环。",
-        "让敌人弃牌的主动权在对方手里，他可弃废牌；通常给队友补牌收益更高，只有残血手牌少的敌人值得下其牌。",
-        "交给目标的牌可以用手牌或装备区的牌；自己先留一张防御牌，多余牌再交出。"
-      ],
-      "covers": [
-        "给牌目标·秉正",
-        "发动时机·秉正"
-      ]
-    },
-    {
-      "title": "董允秉正、舍宴使用心得（站点：搜狐）",
-      "source": "https://www.sohu.com/a/229355096_119742",
-      "rules": [
-        "秉正是细水长流的牌差技能，只要董允存活我方每轮都能无代价拿收益，不必刻意攒爆发。",
-        "舍宴在自己成为普通锦囊目标时可调整目标：AOE 时可把敌方核心拖成目标、或把己方关键移出目标；自己开的 AOE 不能用舍宴保队友。",
-        "面对桃园结义、五谷丰登这类双方都受益的锦囊，舍宴能威慑对方，不让关键人物吃到牌。"
-      ],
-      "covers": [
-        "发动时机·秉正"
-      ]
-    }
-  ],
-  "guideRules": [
-    "秉正发动时机为出牌阶段结束时（不是结束阶段）；选一名手牌数不等于体力值的角色，手牌少于体力令其摸一张牌，手牌多于体力可令其弃一张手牌。",
-    "结算后若该角色手牌数等于体力值，你摸一张牌且可以交给其一张牌；优先把手牌与体力持平的队友选为目标，完成补牌循环。",
-    "让敌人弃牌的主动权在对方手里，他可弃废牌；通常给队友补牌收益更高，只有残血手牌少的敌人值得下其牌。",
-    "交给目标的牌可以用手牌或装备区的牌；自己先留一张防御牌，多余牌再交出。",
-    "秉正是细水长流的牌差技能，只要董允存活我方每轮都能无代价拿收益，不必刻意攒爆发。",
-    "舍宴在自己成为普通锦囊目标时可调整目标：AOE 时可把敌方核心拖成目标、或把己方关键移出目标；自己开的 AOE 不能用舍宴保队友。",
-    "面对桃园结义、五谷丰登这类双方都受益的锦囊，舍宴能威慑对方，不让关键人物吃到牌。"
-  ],
-  "guideSources": [
-    {
-      "title": "董允技能攻略详情（站点：九游）",
-      "source": "https://a.9game.cn/sgs/11347642.html"
-    },
-    {
-      "title": "董允秉正、舍宴使用心得（站点：搜狐）",
-      "source": "https://www.sohu.com/a/229355096_119742"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -508,35 +505,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "董允技能攻略详情（站点：九游）",
-        "source": "https://a.9game.cn/sgs/11347642.html",
-        "rules": [
-          "秉正发动时机为出牌阶段结束时（不是结束阶段）；选一名手牌数不等于体力值的角色，手牌少于体力令其摸一张牌，手牌多于体力可令其弃一张手牌。",
-          "结算后若该角色手牌数等于体力值，你摸一张牌且可以交给其一张牌；优先把手牌与体力持平的队友选为目标，完成补牌循环。",
-          "让敌人弃牌的主动权在对方手里，他可弃废牌；通常给队友补牌收益更高，只有残血手牌少的敌人值得下其牌。",
-          "交给目标的牌可以用手牌或装备区的牌；自己先留一张防御牌，多余牌再交出。"
-        ],
-        "covers": [
-          "给牌目标·秉正",
-          "发动时机·秉正"
-        ]
-      },
-      {
-        "title": "董允秉正、舍宴使用心得（站点：搜狐）",
-        "source": "https://www.sohu.com/a/229355096_119742",
-        "rules": [
-          "秉正是细水长流的牌差技能，只要董允存活我方每轮都能无代价拿收益，不必刻意攒爆发。",
-          "舍宴在自己成为普通锦囊目标时可调整目标：AOE 时可把敌方核心拖成目标、或把己方关键移出目标；自己开的 AOE 不能用舍宴保队友。",
-          "面对桃园结义、五谷丰登这类双方都受益的锦囊，舍宴能威慑对方，不让关键人物吃到牌。"
-        ],
-        "covers": [
-          "发动时机·秉正"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

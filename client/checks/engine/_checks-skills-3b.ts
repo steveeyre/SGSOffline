@@ -250,12 +250,12 @@ console.log('[修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇醪]')
 }
 
 {
-    // 说盟：基础版与界版都是「每个阶段结束时 + 本阶段失去至少两张牌」；
+    // 说盟：基础版「出牌阶段结束时」；界版「每个阶段结束时 + 本阶段失去至少两张牌」；
     // 另外目标无手牌时取消且不先弃拼点牌
     const baseSq = getGeneralById('sunqian')!.skills.find(s => s.name === '说盟')!
     const jieSq = getGeneralById('sunqian_jie')!.skills.find(s => s.name === '说盟')!
-    check('孙乾 / 界孙乾说盟：每个阶段结束时 + 本阶段失去至少两张牌',
-        baseSq.description.includes('每个阶段结束时') && baseSq.description.includes('至少2张牌')
+    check('说盟文本：基础版出牌阶段结束；界版每阶段失去至少2张',
+        baseSq.description.includes('出牌阶段结束时') && !baseSq.description.includes('至少2张牌')
         && jieSq.description.includes('每个阶段结束时') && jieSq.description.includes('至少2张牌'),
         `${baseSq.description} / ${jieSq.description}`)
 
@@ -595,8 +595,8 @@ console.log('[P1：奇才② / 评鉴 / 谦雅 / 洛神提示 / 咆哮② / 苦�
 }
 
 {
-    // 谦雅②「每阶段限一次」：管的是摸牌那一项，同一阶段只摸一次
-    const s = build(['sunqian', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 309)
+    // 谦雅②「每阶段限一次」：管的是摸牌那一项，同一阶段只摸一次（界孙乾）
+    const s = build(['sunqian_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 309)
     const sq = s.generals[3]
     const phaseKey = currentPhaseKey(s)
     s.deck = Array.from({ length: 6 }, (_, i) => card('qy-m' + i, BasicCardName.PEACH, CardSuit.HEART, 3))
@@ -604,15 +604,15 @@ console.log('[P1：奇才② / 评鉴 / 谦雅 / 洛神提示 / 咆哮② / 苦�
         s.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: 3,
-            context: { skillId: 'sunqian_qianya_draw', skillName: '谦雅', description: '你可以摸一张牌' },
+            context: { skillId: 'sunqian_jie_qianya_draw', skillName: '谦雅', description: '你可以摸一张牌' },
         } as any)
         const before = sq.hand.length
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         return sq.hand.length - before
     }
-    check('谦雅：本阶段首次确认摸一张并记下本阶段',
+    check('界孙乾谦雅：本阶段首次确认摸一张并记下本阶段',
         confirmDraw() === 1 && sq.qianyaDrawPhase === phaseKey, `${sq.hand.length}/${sq.qianyaDrawPhase}`)
-    check('谦雅：同一阶段第二次不再摸牌（每阶段限一次）', confirmDraw() === 0, `${sq.hand.length}`)
+    check('界孙乾谦雅：同一阶段第二次不再摸牌（每阶段限一次）', confirmDraw() === 0, `${sq.hand.length}`)
 }
 
 {
@@ -631,21 +631,21 @@ console.log('[P1：奇才② / 评鉴 / 谦雅 / 洛神提示 / 咆哮② / 苦�
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
     const qyGive = findPending(s, 'sunqian_qianya')
-    check('界孙乾谦雅：只允许交手牌（allowEquip=false）',
-        !!qyGive && pendingCtx(qyGive).allowEquip === false, pendingCtx(qyGive))
+    check('界孙乾谦雅：手牌与装备区都可交出（allowEquip=true）',
+        !!qyGive && pendingCtx(qyGive).allowEquip === true, pendingCtx(qyGive))
     sq.equip.weapon = {
         ...card('qy-eq', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6),
         category: 'equipment', equipSlot: 'weapon', attackRange: 2,
     }
-    const qyEquip = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['qy-eq'] } as any)
-    check('界孙乾谦雅：装备牌不能交出',
-        !!qyEquip && 'error' in qyEquip && sq.equip.weapon?.id === 'qy-eq' && sq.hand.length === 1,
-        `${JSON.stringify(qyEquip)}/${sq.hand.length}/${sq.equip.weapon?.id}`)
-    sq.equip.weapon = undefined
     const qyZero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
     check('界孙乾谦雅：若干张≥1，给 0 张被拒绝',
         !!qyZero && 'error' in qyZero && sq.hand.length === 1, `${JSON.stringify(qyZero)}/${sq.hand.length}`)
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['qy-give'] } as any)
+    const qyEquip = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['qy-give', 'qy-eq'] } as any)
+    check('界孙乾谦雅：手牌与装备区的牌都可以交出',
+        !qyEquip && sq.equip.weapon === undefined
+        && s.generals[4].hand.some((c: any) => c.id === 'qy-eq')
+        && s.generals[4].hand.some((c: any) => c.id === 'qy-give'),
+        `${JSON.stringify(qyEquip)}/${sq.equip.weapon?.id}/${s.generals[4].hand.map((c: any) => c.id)}`)
     check('界孙乾交光手牌后询问是否摸牌',
         !!findPending(s, 'sunqian_jie_qianya_draw') && sq.hand.length === 0, queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)

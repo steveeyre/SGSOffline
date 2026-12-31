@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b2796d1777a354276d13e7fd23557414f58cac32f63308bb7d625e01e8cbb799",
+  "sourceHash": "9b1e02d1e0f9db4b7ea96cbd418d658ffa18c6e37d4fd832c62d7be0768d5b7f",
   "group": {
     "id": "ruanji",
     "name": "阮籍",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e3bab5444cd94706186e8e93dc74e82cb2f4db9b1e2cbf859a5b320f9a26d267",
+      "sourceHash": "ba98576fe41d3a1b25b5fb16c5dde747c449d068c78e644ea4bc541f43205bc2",
       "general": {
         "id": "ruanji",
         "name": "阮籍",
@@ -201,7 +201,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「辅助 / 特殊辅助」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -390,9 +390,6 @@
       "status": "pending"
     }
   ],
-  "guides": [],
-  "guideRules": [],
-  "guideSources": [],
   "reviewQuestions": [
     "阮籍 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「咏怀」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？"
@@ -420,8 +417,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": []
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

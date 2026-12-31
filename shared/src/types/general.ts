@@ -381,6 +381,10 @@ export interface GeneralBrawlMarks {
 
     /** 燕语（夏侯氏）：本阶段重铸【杀】数 */
     yanyuRecast?: number
+    /** 燕语（界夏侯氏）：本回合重铸非【杀】牌数 */
+    yanyuNonSlashRecasts?: number
+    /** 燕语（界夏侯氏）：技能失效的回合序号 */
+    yanyuDisabledTurn?: number
 
     /** 雅俊（崔琰）：本阶段是否已发动②（出牌阶段开始的拼点） */
     cuiyanYajunUsedPhase?: boolean
@@ -613,6 +617,8 @@ export interface GeneralBrawlMarks {
     songciUsedOptions?: string[]
     /** 颂词（陈琳）：上述记录所属的阶段键 */
     songciPhaseKey?: string
+    /** 历史对手快照 v0-2026-12-15 仍使用按目标座位记录的旧字段（当前引擎改用 songciUsedOptions） */
+    songciUsedSeats?: number[]
 
     /** 展骥（SP庞统）：正在由展骥自身摸牌，避免递归 */
     zhanjiDrawing?: boolean
@@ -2582,6 +2588,10 @@ export interface GeneralCommonMarks {
     xumouUsedNames?: string[]
     /** 蓄逆：挂上【鬼才】的回合号，回合结束即收回 */
     xumouGrantGuicaiTurn?: number
+    /** 炴营（王必）：本次被重铸、留在弃牌堆里可供王必用来响应的牌 id */
+    yingyingRecastIds?: string[]
+    /** 炴营：记录所属回合号（仅该回合内可用被重铸的牌响应） */
+    yingyingRecastTurn?: number
     /** 攒和（费诗）：本轮失效的轮次 */
     feishiZanheRound?: number
     /** 攒和：本轮交换前的手牌数（判断「未减少」） */
@@ -2764,6 +2774,13 @@ export interface GeneralCommonMarks {
 
     /** 反侧（昌豨）：本阶段已发动过的阶段键 */
     fancePhase?: string
+    /** 反侧：玩家交换后的「效果组 → 条件组」排列（默认 [0,1,2]） */
+    fanceConditionPerm?: number[]
+    /** 反侧：本阶段已使用过「交换前半句」的阶段键 */
+    fanceExchangePhase?: string
+    /** 反侧：本阶段最后一次「使用牌」/「获得牌」发生的阶段键（条件组 A 的判定依据） */
+    fanceActivityUsedPhase?: string
+    fanceActivityGainedPhase?: string
 
     /** 相赴（刘兰芝）：本轮每项已用记录（轮序号） */
     xiangfuRound?: number
@@ -3357,6 +3374,63 @@ export interface GeneralCommonMarks {
     // SP张春华：绝情（普通态 / 锁定态）
     zhangchunhuaSpJueqingMode?: string
     zhangchunhuaSpJueqingActive?: boolean
+
+    // SP曹真：司敌
+    caozhenSpSidiGameStartDone?: boolean
+    caozhenSpSidiEndPhaseTurn?: number
+    caozhenSpSidiAskActionKey?: string
+    caozhenSpSidiBanColor?: 'red' | 'black'
+    caozhenSpSidiBanOwnerIndex?: number
+    caozhenSpSidiBanPhaseKey?: string
+    caozhenSpSidiSlashPhaseKey?: string
+    caozhenSpSidiTrickPhaseKey?: string
+    caozhenSpSidiSlashCardId?: string
+    caozhenSpSidiSlashResumeKey?: string
+
+    // 界于禁：镇军（结束阶段触发记账）
+    zhenjunEndTurn?: number
+    zhenjunPrepareTurn?: number
+
+    // 刘伶：酾醉 / 啸野
+    liulingShizuiTurn?: number
+    liulingWineTurn?: number
+    liulingXiaoyeAskedTurn?: number
+    liulingShizuiClubPending?: Array<{ cardId: string; turn: number }>
+    // 袁涣：取书 / 厉名
+    yuanhuanQushuPhaseKey?: string
+    yuanhuanQushuTurnSerial?: number
+    yuanhuanQushuActionPhaseSerial?: number
+    yuanhuanQushuTurn?: number
+    yuanhuanQushuDiscardIds?: string[]
+    yuanhuanQushuAskedDiscardTurn?: number
+    yuanhuanLimingTurn?: number
+    yuanhuanLimingPenalty?: number
+    yuanhuanLimingExemptNames?: string[]
+    // 傅佥：破降 / 绝勇
+    fuqianPojianPhaseKey?: string
+    fuqianPojianDrawIds?: string[]
+    fuqianPojianDrawTurn?: number
+    fuqianJueCards?: Card[]
+    fuqianJueOwnerIndices?: number[]
+    fuqianJueyongEndTurn?: number
+    fuqianJueyongResolving?: boolean
+    // 杨芷：怀霜 / 婉嫕
+    yangzhiHuaishuangTurn?: number
+    yangzhiWanyiAskedTurn?: number
+    yangzhiWanyiActive?: boolean
+    yangzhiWanyiOwnerIndex?: number
+    yangzhiWanyiTargetIndex?: number
+    yangzhiRevealedCardIds?: string[]
+    // 万年公主：枕戈 / 兴汉
+    wannianZhengeRange?: number
+    wannianFirstSlashTurn?: number
+    wannianFirstSlashCardId?: string
+    // 神姜维：天任 / 九伐 / 平襄
+    tianrenMarks?: number
+    tianrenDiscardIds?: string[]
+    shenjiangweiJiufaNames?: string[]
+    shenjiangweiJiufaRevealed?: Card[]
+    shenjiangweiHandLimitMaxHp?: boolean
 }
 
 /** 回合的六个阶段（秘会的阶段分摊以此为准） */

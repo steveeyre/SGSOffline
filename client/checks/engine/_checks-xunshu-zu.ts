@@ -10,7 +10,8 @@
 import { BasicCardName, CardSuit, CardCategory, TurnPhase, TrickCardName } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, findPending, finishChecks } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
-import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
+import { dealDamage, handleNegateRespond, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout } from '../../src/engine/game-actions'
+import { canUseFanceAsNegate } from '../../src/engine/card-utils'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
 import { runPhaseEndHooks } from '../../src/engine/game-actions/phase-end-hooks'
 import { runCardStateSyncHooks } from '../../src/engine/game-actions/card-state-sync-hooks'
@@ -745,6 +746,90 @@ console.log('[AI 报价：神君 / 暮锐 会主动发动]')
             { action: 'decline', label: '不发动' },
         ], {})
     check('暮锐：带伤且有【桃】时 AI 会发动', zyPick === 'murui_use', zyPick)
+}
+
+{
+    // 反侧：三组「前半句」交换（作者拍板：A 未用/获牌、B 体力/手牌满、C 无武器/无异势力）
+    const s = build(['changxi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3308)
+    s.pendingResponseQueue = []
+    s.turnSerial = 9
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xc = s.generals[ME]
+    xc.hp = xc.maxHp - 1
+    xc.hand = [card('fc-1', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    const foe0 = s.generals[FOE]
+    foe0.equip = { ...foe0.equip, weapon: card('fc-w', 'zhuge_liannu', CardSuit.CLUB, 1, CardCategory.EQUIPMENT) as any }
+    // 令三组前半句都不满足：本阶段已有用牌、体力/手牌未满、场上有武器且存在异势力角色
+    runCardUsedHooks(s, foe0, card('fc-used', BasicCardName.ATTACK, CardSuit.SPADE, 7))
+    const fcUse = handleUseSkill(s, xc.playerId, { skillId: FANCE, cardIds: [], targetIndices: [], useCard: false } as any)
+    const fcOpts = ((findPending(s, `${FANCE}_use`)?.context as any)?.options ?? []).map((o: any) => o.action)
+    check('反侧：三组前半句皆不满足时提供交换入口', !fcUse?.error && fcOpts.includes('fance_exchange'), fcOpts)
+    handleRespond(s, xc.playerId, { action: 'fance_exchange' } as any)
+    const fcPermPending = findPending(s, `${FANCE}_perm`)
+    check('反侧：交换时提供三组前半句的 6 种排列', !!fcPermPending
+        && ((fcPermPending.context as any)?.options ?? []).length === 6,
+        (fcPermPending?.context as any)?.options)
+    handleRespond(s, xc.playerId, { action: 'perm:1,2,0' } as any)
+    check('反侧：玩家选定的交换排列写入武将继续生效',
+        Array.isArray(xc.fanceConditionPerm) && xc.fanceConditionPerm.join(',') === '1,2,0',
+        xc.fanceConditionPerm)
+}
+
+{
+    // 远交近攻：新锦囊定义/结算 —— 目标摸 1，自己摸 3；只能指定势力不同的其他角色
+    const s = build(['changxi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3309)
+    s.pendingResponseQueue = []
+    s.turnSerial = 10
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xc = s.generals[ME]
+    xc.hand = [card('far-1', TrickCardName.FAR_REACH, CardSuit.HEART, 3, CardCategory.TRICK, { trickType: 'instant' })]
+    s.deck = Array.from({ length: 8 }, (_, i) => card('far-d' + i, BasicCardName.DODGE, CardSuit.HEART, 2))
+    const beforeSelf = xc.hand.length
+    const beforeTarget = s.generals[FOE].hand.length
+    const farRes = handleUseCard(s, xc.playerId, { cardId: 'far-1', targetIndices: [FOE] } as any)
+    negateWindowTimeout(s)
+    check('远交近攻：对异势力目标使用后目标摸1、自己摸3',
+        !farRes?.error && s.generals[FOE].hand.length === beforeTarget + 1 && xc.hand.length === beforeSelf - 1 + 3,
+        `res=${JSON.stringify(farRes)} self=${xc.hand.length} tgt=${s.generals[FOE].hand.length}`)
+    check('远交近攻：结算日志包含双方摸牌',
+        s.log.some(l => (l as any).text.includes('远交近攻') && (l as any).text.includes('摸了 3 张牌')),
+        s.log.slice(-5).map((l: any) => l.text))
+}
+
+{
+    // 反侧：无懈窗口将场上一张牌当【无懈可击】使用（交换后条件组可映射到 B/C 组）
+    const s = build(['changxi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3310)
+    s.pendingResponseQueue = []
+    s.turnSerial = 11
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xc = s.generals[ME]
+    xc.hp = xc.maxHp
+    xc.hand = Array.from({ length: xc.hp }, (_, i) => card('fc-n' + i, BasicCardName.DODGE, CardSuit.DIAMOND, 2))
+    xc.equip = { ...xc.equip, weapon: card('fc-field', 'zhuge_liannu', CardSuit.CLUB, 1, CardCategory.EQUIPMENT) as any }
+    // 默认排列：本阶段已经有角色使用牌 ⇒ A 组条件不满足，不能拿场牌当无懈
+    runCardUsedHooks(s, xc, card('fc-used-neg', BasicCardName.ATTACK, CardSuit.SPADE, 7))
+    check('反侧无懈：默认排列下本阶段已使用牌则条件不满足', !canUseFanceAsNegate(s, xc))
+    // 交换为 [1,0,2]：效果组 0（无懈）改看 B 组条件（体力/手牌满），当前满足
+    xc.fanceConditionPerm = [1, 0, 2]
+    check('反侧无懈：交换后效果组0映射到已满足的B组条件', canUseFanceAsNegate(s, xc))
+    s.negateWindow = {
+        trickCardName: TrickCardName.DUEL, trickUserIndex: 0, trickTargetIndex: ME,
+        trickTargetName: '昌豨', isCurrentlyNegated: false, passedPlayerIds: [],
+        negateCount: 0, startedAt: Date.now(), anyoneHasNegate: true,
+    } as any
+    const negRes: any = handleNegateRespond(s, xc.playerId, { generalIndex: ME, skillId: 'changxi_fance', cardId: 'fc-field' } as any)
+    check('反侧无懈：成功将场牌当【无懈可击】使用并抵消原锦囊',
+        (!negRes || !('error' in negRes))
+        && s.negateWindow?.isCurrentlyNegated === true
+        && !xc.equip.weapon && s.discard.some(c => c.id === 'fc-field')
+        && !!xc.fancePhase,
+        { negRes, negated: s.negateWindow?.isCurrentlyNegated, weapon: xc.equip.weapon, discard: s.discard.map(c => c.id) })
+    check('反侧无懈：发动日志记录场牌当【无懈可击】',
+        s.log.some(l => (l as any).text.includes('反侧') && (l as any).text.includes('无懈可击')),
+        s.log.slice(-3).map((l: any) => l.text))
 }
 
 finishChecks('乱斗池新技能')

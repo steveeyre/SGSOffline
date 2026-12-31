@@ -15,7 +15,7 @@ import {
     DECISION_NODE_CAP, EXPECTIMAX_BRANCHES, MACRO_CLAMP, MACRO_MARGIN,
     MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, MACRO_UNIT,
 } from './ai-pimc'
-import { DECK_SIZE, DECK_BLACK_RATIO } from './deck-meta'
+import { DECK_SIZE, DECK_BLACK_RATIO, DECK_SUIT_RATIO } from './deck-meta'
 import { TENDENCY_CLAMP, TENDENCY_RULES, ROLE_TENDENCY, ROLE_TAG_SHARE, SURPLUS_BOOST, DODGE_ALIAS_RULES } from './hand-tendency'
 import { ATTRIBUTE_SLASH_BONUS, DUPLICATE_EQUIP_PENALTY, SPEND_RATE, USE_VALUE_DEFAULT } from './ai-keep'
 import {
@@ -78,6 +78,8 @@ export function aiConfigEntries(): AiConfigEntry[] {
 
         { name: 'deck.black_ratio', value: DECK_BLACK_RATIO, min: 0.3, max: 0.7, owner: 'deck-meta.ts',
             note: '全牌堆黑牌占比；用来反推未知牌池里还剩多少黑牌（倾国/看破的花色推断基准）' },
+        { name: 'deck.suit_ratio', value: DECK_SUIT_RATIO, min: 0.2, max: 0.3, owner: 'deck-meta.ts',
+            note: '全牌堆单花色占比（四色均分）；反推未知牌池花色密度，供乐/兵解除与八卦判定折算' },
 
         { name: 'keep.attribute_slash_bonus', value: ATTRIBUTE_SLASH_BONUS, min: 0, max: 20, owner: 'ai-keep.ts',
             note: '火杀/雷杀相对普通杀的保留值加成（破藤甲、铁索传导）' },

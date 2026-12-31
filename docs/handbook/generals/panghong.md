@@ -3,7 +3,8 @@ schema: 3
 id: panghong
 name: 庞宏
 status: auto-draft
-sourceHash: 192a50f30e9f13ccf3dc3829b872bffe6e0e6161a6fbc80e60dae2568c5095ff
+sourceHash: 98905c2a8f3692600da1c0c07f4279ae05453d04258a0a75e5111cf0e1232824
+guideCovers: ["定位与运行逻辑","转化优先级·评骘","发动时机·评骘","卖血安全线·刚简","补牌分配·刚简"]
 ---
 
 # 庞宏（panghong）
@@ -14,27 +15,15 @@ sourceHash: 192a50f30e9f13ccf3dc3829b872bffe6e0e6161a6fbc80e60dae2568c5095ff
 - 定位：控制 / 特殊控制
 - 合并形态数：1
 - 审校优先级：8（长文本技能：评骘）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`192a50f30e9f`
+- 本文件源哈希：`98905c2a8f36`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 庞宏（panghong） | 3 / male / shu | `brawl` | 控制 / 特殊控制 | 评骘、刚简 | auto-draft |
-
-### 庞宏（panghong）
-
-- 定位：控制 / 特殊控制
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：评骘（`panghong_pingzhi`）、刚简（`panghong_gangjian`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/panghong.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 192a50f30e9f13ccf3dc3829b872bffe6e0e6161a6fbc80e60dae2568c5095ff
 
 - 庞宏（panghong） · `panghong_pingzhi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：转换技，出牌阶段限一次，你可以观看一名角色的手牌并展示其中一张，阳：你弃置此牌，视为其对你使用一张【火攻】，若未造成伤害，此技能本回合可再次发动；阴：若该角色可以使用此牌，其使用此牌，然后若此牌造成伤害，此技能本回合可再次发动。
-  - 引用：实现 3 处（`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/panghong-xiahoujie-skills.ts`×1、`src/engine/skill-state.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-state.ts`×5、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/conversion-skill.ts`×1、`src/engine/game-actions/panghong-xiahoujie-skills.ts`×1、`src/engine/skill-state.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-state.ts`×5、`checks/engine/_checks-ai-strategy-k.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 刚简（panghong_gangjian）
@@ -54,7 +43,7 @@ sourceHash: 192a50f30e9f13ccf3dc3829b872bffe6e0e6161a6fbc80e60dae2568c5095ff
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -62,12 +51,9 @@ sourceHash: 192a50f30e9f13ccf3dc3829b872bffe6e0e6161a6fbc80e60dae2568c5095ff
 - [2] [三国杀：庞宏 评骘、刚简规则集描述（站点：萌娘百科）](https://mzh.moegirl.tw/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%BA%9E%E5%AE%8F)
 - [3] [New Characters in Sanguosha HL Spring Festival 2025：庞宏（站点：哔哩哔哩专栏）](https://www.bilibili.com/opus/1027072297068920855)
 
-### 定位
-
-- 3血操作型控制将，评骘靠看牌换牌/逼用火攻循环阴阳状态，刚简在本回合未受伤时按展示牌数补牌；核心循环是阳状态观牌弃牌压火攻，阴状态逼目标出伤害牌。（来源：[1]）
-
 ### 评骘
 
+- **定位**：3血操作型控制将，评骘靠看牌换牌/逼用火攻循环阴阳状态，刚简在本回合未受伤时按展示牌数补牌；核心循环是阳状态观牌弃牌压火攻，阴状态逼目标出伤害牌。（来源：[1]）
 - 转换技，出牌阶段限一次，观看一名角色手牌并展示其中一张；阳：你弃置此牌，其视为对你使用一张【火攻】，若未造成伤害则此技能本回合可再次发动；阴：其使用此牌，若此牌造成伤害则此技能本回合可再次发动。（来源：[1]）
 - **转化优先级**：阳状态优先看敌方，弃掉其闪等花色牌保证火攻不中；阴状态大部分展示杀，少部分展示伤害锦囊，注意该角色攻击范围，确保能造成伤害才续上技能。（来源：[1]）
 - **发动时机**：出牌阶段限一次；阳状态火攻未造成伤害、阴状态牌造成伤害均可再次发动，形成“阳弃牌火攻→确定没闪→阴对其出杀→造成伤害”的循环。（来源：[1]）

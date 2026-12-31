@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "75f441640ee7062ba65977b08aa8d5fed902b2619e61cc5627e0cb5a235d14de",
+  "sourceHash": "1a3d01cf19e8c2a44b8454c243cc7777d7a1bfe95332a1719099cd9ddddefe0f",
   "group": {
     "id": "dengai",
     "name": "界邓艾",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7dd65cab60bca522fd9d01f84fa9ece1cd448624a5b1277f25aec7f322ed7830",
+      "sourceHash": "cce644587dc76b957a27698878202cb09a2af9c44523ceed19b9e72f6e386b07",
       "general": {
         "id": "dengai",
         "name": "界邓艾",
@@ -50,7 +50,7 @@
             "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
             "implRefs": 12,
-            "aiRefs": 2,
+            "aiRefs": 3,
             "checkRefs": 14,
             "registered": false,
             "implFiles": [
@@ -88,6 +88,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-synergy.ts",
                 "count": 1
@@ -167,8 +171,8 @@
       ],
       "generalRefs": {
         "implRefs": 21,
-        "aiRefs": 5,
-        "checkRefs": 52,
+        "aiRefs": 6,
+        "checkRefs": 58,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -213,6 +217,10 @@
         ],
         "aiFiles": [
           {
+            "file": "src/engine/ai-locked-play.ts",
+            "count": 1
+          },
+          {
             "file": "src/engine/ai-taunt.ts",
             "count": 4
           },
@@ -225,6 +233,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-ag.ts",
+            "count": 6
           },
           {
             "file": "checks/engine/_checks-ai.ts",
@@ -265,10 +277,6 @@
           {
             "file": "checks/modes/FightTheLandlord/_checks-ddz.ts",
             "count": 1
-          },
-          {
-            "file": "checks/modes/HappyPair/_checks-pair.ts",
-            "count": 6
           }
         ]
       },
@@ -337,7 +345,7 @@
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
         "技能「凿险」没有检查引用：确认是否补一条最小断言或探针场景。",
         "变体：未找到同名基武将；确认把「邓艾」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -374,7 +382,7 @@
             "literalImplRefs": 12,
             "baseOnlyImplRefs": 0,
             "implRefs": 12,
-            "aiRefs": 2,
+            "aiRefs": 3,
             "checkRefs": 14,
             "registered": false,
             "implFiles": [
@@ -412,6 +420,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/ai-synergy.ts",
                 "count": 1
@@ -578,73 +590,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "界·邓艾技能介绍与玩法（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/hero-detail-290.html",
-      "rules": [
-        "屯田在回合外失去牌后、或回合内弃置【杀】后均可触发判定；判定不为红桃才把判定牌留成田，红桃判定牌不入田，别把关键节奏押在一次判定上。",
-        "田同时提供距离-X：田越多打得到、顺得到的人越多；前期优先攒到3田觉醒，不要过早把田当顺手牵羊用掉。",
-        "回合内弃杀可触发屯田，手里多余的杀可在出牌阶段弃置刷田；但闪、桃、无懈等防御牌不要为了屯田主动弃掉。",
-        "回合外被拆、被顺、被弃置都会触发屯田，留在有队友能接应的位置；注意封锁技能类武将可能把自己压成白板。",
-        "凿险准备阶段田≥3才觉醒，减1点体力上限换急袭（田当顺手牵羊）；觉醒前是真空期，没人打你时容易不动白，需主动配合队友用牌刷田。",
-        "觉醒后用田当顺手优先扒敌方关键装备、手牌，完善自身防御；注意田消耗后距离会回落，规划好先顺谁再出杀。",
-        "判定吃运气，连续红桃时不要硬凑觉醒条件；血线安全、田不足3时稳守等队友，不要强行卖血。"
-      ],
-      "covers": [
-        "代价取舍·屯田"
-      ]
-    },
-    {
-      "title": "偷渡阴平——邓艾攻略（站点：4399手机游戏网）",
-      "source": "https://a.4399.cn/gl/41951909_83975.html",
-      "rules": [
-        "每有一张田就相当于自带一匹减一马，攒田扩大攻击范围；急袭转化的顺手牵羊要配合田的数量使用，避免没距离。",
-        "觉醒前若敌方不打你、不拆你，容易陷入不动白；可主动联系队友用牌帮自己失去手牌刷田，但不要为刷田卖掉保命牌。"
-      ],
-      "covers": [
-        "代价取舍·屯田"
-      ]
-    },
-    {
-      "title": "排位组合：杜预配界邓艾（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=2114897&mod=viewthread&tid=2441109",
-      "rules": [
-        "队友技能令自己摸后弃牌属于回合外失去牌，可稳定触发屯田堆田；优先配合能主动让自己弃牌的队友加速觉醒。",
-        "觉醒后大量田转化顺手，先扒光对手手牌和装备；田是消耗品，规划好觉醒回合内的顺牌顺序与出杀顺序。"
-      ],
-      "covers": [
-        "代价取舍·屯田"
-      ]
-    }
-  ],
-  "guideRules": [
-    "屯田在回合外失去牌后、或回合内弃置【杀】后均可触发判定；判定不为红桃才把判定牌留成田，红桃判定牌不入田，别把关键节奏押在一次判定上。",
-    "田同时提供距离-X：田越多打得到、顺得到的人越多；前期优先攒到3田觉醒，不要过早把田当顺手牵羊用掉。",
-    "回合内弃杀可触发屯田，手里多余的杀可在出牌阶段弃置刷田；但闪、桃、无懈等防御牌不要为了屯田主动弃掉。",
-    "回合外被拆、被顺、被弃置都会触发屯田，留在有队友能接应的位置；注意封锁技能类武将可能把自己压成白板。",
-    "凿险准备阶段田≥3才觉醒，减1点体力上限换急袭（田当顺手牵羊）；觉醒前是真空期，没人打你时容易不动白，需主动配合队友用牌刷田。",
-    "觉醒后用田当顺手优先扒敌方关键装备、手牌，完善自身防御；注意田消耗后距离会回落，规划好先顺谁再出杀。",
-    "判定吃运气，连续红桃时不要硬凑觉醒条件；血线安全、田不足3时稳守等队友，不要强行卖血。",
-    "每有一张田就相当于自带一匹减一马，攒田扩大攻击范围；急袭转化的顺手牵羊要配合田的数量使用，避免没距离。",
-    "觉醒前若敌方不打你、不拆你，容易陷入不动白；可主动联系队友用牌帮自己失去手牌刷田，但不要为刷田卖掉保命牌。",
-    "队友技能令自己摸后弃牌属于回合外失去牌，可稳定触发屯田堆田；优先配合能主动让自己弃牌的队友加速觉醒。",
-    "觉醒后大量田转化顺手，先扒光对手手牌和装备；田是消耗品，规划好觉醒回合内的顺牌顺序与出杀顺序。"
-  ],
-  "guideSources": [
-    {
-      "title": "界·邓艾技能介绍与玩法（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/hero-detail-290.html"
-    },
-    {
-      "title": "偷渡阴平——邓艾攻略（站点：4399手机游戏网）",
-      "source": "https://a.4399.cn/gl/41951909_83975.html"
-    },
-    {
-      "title": "排位组合：杜预配界邓艾（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=2114897&mod=viewthread&tid=2441109"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "focus-fire",
@@ -690,47 +635,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "界·邓艾技能介绍与玩法（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/hero-detail-290.html",
-        "rules": [
-          "屯田在回合外失去牌后、或回合内弃置【杀】后均可触发判定；判定不为红桃才把判定牌留成田，红桃判定牌不入田，别把关键节奏押在一次判定上。",
-          "田同时提供距离-X：田越多打得到、顺得到的人越多；前期优先攒到3田觉醒，不要过早把田当顺手牵羊用掉。",
-          "回合内弃杀可触发屯田，手里多余的杀可在出牌阶段弃置刷田；但闪、桃、无懈等防御牌不要为了屯田主动弃掉。",
-          "回合外被拆、被顺、被弃置都会触发屯田，留在有队友能接应的位置；注意封锁技能类武将可能把自己压成白板。",
-          "凿险准备阶段田≥3才觉醒，减1点体力上限换急袭（田当顺手牵羊）；觉醒前是真空期，没人打你时容易不动白，需主动配合队友用牌刷田。",
-          "觉醒后用田当顺手优先扒敌方关键装备、手牌，完善自身防御；注意田消耗后距离会回落，规划好先顺谁再出杀。",
-          "判定吃运气，连续红桃时不要硬凑觉醒条件；血线安全、田不足3时稳守等队友，不要强行卖血。"
-        ],
-        "covers": [
-          "代价取舍·屯田"
-        ]
-      },
-      {
-        "title": "偷渡阴平——邓艾攻略（站点：4399手机游戏网）",
-        "source": "https://a.4399.cn/gl/41951909_83975.html",
-        "rules": [
-          "每有一张田就相当于自带一匹减一马，攒田扩大攻击范围；急袭转化的顺手牵羊要配合田的数量使用，避免没距离。",
-          "觉醒前若敌方不打你、不拆你，容易陷入不动白；可主动联系队友用牌帮自己失去手牌刷田，但不要为刷田卖掉保命牌。"
-        ],
-        "covers": [
-          "代价取舍·屯田"
-        ]
-      },
-      {
-        "title": "排位组合：杜预配界邓艾（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?authorid=2114897&mod=viewthread&tid=2441109",
-        "rules": [
-          "队友技能令自己摸后弃牌属于回合外失去牌，可稳定触发屯田堆田；优先配合能主动让自己弃牌的队友加速觉醒。",
-          "觉醒后大量田转化顺手，先扒光对手手牌和装备；田是消耗品，规划好觉醒回合内的顺牌顺序与出杀顺序。"
-        ],
-        "covers": [
-          "代价取舍·屯田"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

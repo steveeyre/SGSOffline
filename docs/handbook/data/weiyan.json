@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3fe704d4ecefd6ff8ea57f0f6a43fad42ff518fe5c1ee466c349e0b59eaecf9c",
+  "sourceHash": "0b3455d1da3ed4d476a68f5a2b8fa64328df701429ee129347bd3f9772d055c5",
   "group": {
     "id": "weiyan",
     "name": "魏延",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "dd8590c1bd6d92675a13b57574359be95341f3adfb80a38fd882e706081475b5",
+      "sourceHash": "faa84a517acd9e73c312664fbf4d5479017e54a8826307273c9ae5b4f2981332",
       "general": {
         "id": "weiyan",
         "name": "魏延",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 0,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -67,7 +67,12 @@
                 "count": 1
               }
             ],
-            "checkFiles": []
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-9.ts",
+                "count": 3
+              }
+            ]
           }
         },
         {
@@ -84,7 +89,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 5,
-            "checkRefs": 3,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -112,6 +117,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-9.ts",
+                "count": 4
+              },
+              {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 2
               },
@@ -126,7 +135,7 @@
       "generalRefs": {
         "implRefs": 16,
         "aiRefs": 1,
-        "checkRefs": 10,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play.ts",
@@ -173,6 +182,10 @@
             "count": 3
           },
           {
+            "file": "checks/engine/_checks-brawl-offense-9.ts",
+            "count": 7
+          },
+          {
             "file": "checks/engine/_checks-core.ts",
             "count": 1
           },
@@ -186,6 +199,10 @@
           },
           {
             "file": "checks/modes/_checks-oddity.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/repo/_selectors-check.ts",
             "count": 1
           }
         ]
@@ -264,14 +281,11 @@
           "internalized": true
         }
       ],
-      "reviewScore": 9,
-      "reviewReasons": [
-        "无检查引用：狂骨"
-      ],
+      "reviewScore": 6,
+      "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「菜刀 / 多刀」归类是否符合你的操作口径？",
-        "技能「狂骨」没有检查引用：确认是否补一条最小断言或探针场景。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -309,7 +323,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 0,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -327,7 +341,12 @@
                 "count": 1
               }
             ],
-            "checkFiles": []
+            "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-9.ts",
+                "count": 3
+              }
+            ]
           }
         }
       ]
@@ -356,7 +375,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 5,
-            "checkRefs": 3,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -383,6 +402,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-9.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 2
@@ -496,52 +519,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "魏延玩法解析（三国杀十周年）",
-      "source": "https://sanguosha.game.360.cn/211282862/211290402/211290430.html",
-      "rules": [
-        "狂骨：对距离≤1的角色造成1点伤害后，选择摸1或回1；通常优先摸牌找杀/输出，只有不回血就要额外弃牌或濒死时才回血；每次伤害分别触发，酒杀/AOE可多次触发。",
-        "扩大狂骨范围：-1马/进攻马很重要，先提升距离让左右敌人都能被狂骨；先拆/压左右敌人防御再出杀，避免杀不中无法触发。",
-        "奇谋时机：限定技，出牌阶段失去X点体力，摸X张，本回合距离-X、可多出X张杀；尽量在开局1~2回合有输出牌（杀/AOE/连弩/决斗）时开，按集火目标距离定X，手里杀多/AOE多可多失血换额外杀和过牌。",
-        "奇谋安全线：不要无牌无脑自爆，至少留1血/桃并确认不会立刻被补刀；X不能超过当前体力，用完限定后靠狂骨续航；南蛮/万箭是奇谋后最大过牌来源，队友可配合暂不出杀/卖血。",
-        "AOE与牌序：先杀/拆削弱敌方防御，再放AOE多触发狂骨；没有AOE时集中对距离1目标输出，别把杀浪费在摸不到牌的距离外目标。"
-      ],
-      "covers": [
-        "补牌分配·狂骨",
-        "卖血安全线·奇谋",
-        "使用时机·奇谋"
-      ]
-    },
-    {
-      "title": "界魏延技能介绍（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/pc/hero-detail-308.html",
-      "rules": [
-        "留牌可适当放弃防御蓄爆，但有桃/闪时别全打空；4血无防御怕被集火。",
-        "装备-1坐骑后狂骨覆盖范围更大，优先保留。"
-      ],
-      "covers": []
-    }
-  ],
-  "guideRules": [
-    "狂骨：对距离≤1的角色造成1点伤害后，选择摸1或回1；通常优先摸牌找杀/输出，只有不回血就要额外弃牌或濒死时才回血；每次伤害分别触发，酒杀/AOE可多次触发。",
-    "扩大狂骨范围：-1马/进攻马很重要，先提升距离让左右敌人都能被狂骨；先拆/压左右敌人防御再出杀，避免杀不中无法触发。",
-    "奇谋时机：限定技，出牌阶段失去X点体力，摸X张，本回合距离-X、可多出X张杀；尽量在开局1~2回合有输出牌（杀/AOE/连弩/决斗）时开，按集火目标距离定X，手里杀多/AOE多可多失血换额外杀和过牌。",
-    "奇谋安全线：不要无牌无脑自爆，至少留1血/桃并确认不会立刻被补刀；X不能超过当前体力，用完限定后靠狂骨续航；南蛮/万箭是奇谋后最大过牌来源，队友可配合暂不出杀/卖血。",
-    "AOE与牌序：先杀/拆削弱敌方防御，再放AOE多触发狂骨；没有AOE时集中对距离1目标输出，别把杀浪费在摸不到牌的距离外目标。",
-    "留牌可适当放弃防御蓄爆，但有桃/闪时别全打空；4血无防御怕被集火。",
-    "装备-1坐骑后狂骨覆盖范围更大，优先保留。"
-  ],
-  "guideSources": [
-    {
-      "title": "魏延玩法解析（三国杀十周年）",
-      "source": "https://sanguosha.game.360.cn/211282862/211290402/211290430.html"
-    },
-    {
-      "title": "界魏延技能介绍（三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/index.php/pc/hero-detail-308.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -575,41 +552,12 @@
       ]
     }
   ],
-  "reviewScore": 9,
-  "reviewReasons": [
-    "无检查引用：狂骨"
-  ],
+  "reviewScore": 6,
+  "reviewReasons": [],
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "魏延玩法解析（三国杀十周年）",
-        "source": "https://sanguosha.game.360.cn/211282862/211290402/211290430.html",
-        "rules": [
-          "狂骨：对距离≤1的角色造成1点伤害后，选择摸1或回1；通常优先摸牌找杀/输出，只有不回血就要额外弃牌或濒死时才回血；每次伤害分别触发，酒杀/AOE可多次触发。",
-          "扩大狂骨范围：-1马/进攻马很重要，先提升距离让左右敌人都能被狂骨；先拆/压左右敌人防御再出杀，避免杀不中无法触发。",
-          "奇谋时机：限定技，出牌阶段失去X点体力，摸X张，本回合距离-X、可多出X张杀；尽量在开局1~2回合有输出牌（杀/AOE/连弩/决斗）时开，按集火目标距离定X，手里杀多/AOE多可多失血换额外杀和过牌。",
-          "奇谋安全线：不要无牌无脑自爆，至少留1血/桃并确认不会立刻被补刀；X不能超过当前体力，用完限定后靠狂骨续航；南蛮/万箭是奇谋后最大过牌来源，队友可配合暂不出杀/卖血。",
-          "AOE与牌序：先杀/拆削弱敌方防御，再放AOE多触发狂骨；没有AOE时集中对距离1目标输出，别把杀浪费在摸不到牌的距离外目标。"
-        ],
-        "covers": [
-          "补牌分配·狂骨",
-          "卖血安全线·奇谋",
-          "使用时机·奇谋"
-        ]
-      },
-      {
-        "title": "界魏延技能介绍（三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/index.php/pc/hero-detail-308.html",
-        "rules": [
-          "留牌可适当放弃防御蓄爆，但有桃/闪时别全打空；4血无防御怕被集火。",
-          "装备-1坐骑后狂骨覆盖范围更大，优先保留。"
-        ],
-        "covers": []
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,8 @@ schema: 3
 id: dongyuan
 name: 董予安
 status: auto-draft
-sourceHash: 5d125bb5c2f2ae324b02c9ddfe26581e7595bc369edcb52b3fcdafcbcdcb264c
+sourceHash: 98e7c67cfecb0f167d84bd26708cf56f49eb80146bfd16aa083fd42187bc1759
+guideCovers: ["使用时机·泽光"]
 ---
 
 # 董予安（dongyuan）
@@ -14,27 +15,15 @@ sourceHash: 5d125bb5c2f2ae324b02c9ddfe26581e7595bc369edcb52b3fcdafcbcdcb264c
 - 定位：控制 / 影响手牌
 - 合并形态数：1
 - 审校优先级：12
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`5d125bb5c2f2`
+- 本文件源哈希：`98e7c67cfecb`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 董予安（dongyuan） | 3 / female / qun | `brawl` | 控制 / 影响手牌 | 和煦、泽光、承恩 | auto-draft |
-
-### 董予安（dongyuan）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：和煦（`dongyuan_hexu`）、泽光（`dongyuan_zeguang`）、承恩（`dongyuan_chengen`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/dongyuan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -49,19 +38,19 @@ sourceHash: 5d125bb5c2f2ae324b02c9ddfe26581e7595bc369edcb52b3fcdafcbcdcb264c
 
 - 董予安（dongyuan） · `dongyuan_zeguang`（被动技（passive）；on_used_as_target）
   - 权威描述：每回合限一次，当你成为伤害牌的目标后，可重铸三张牌（不足则全部重铸）。然后若此牌造成伤害，你可令一名角色获得重铸牌。
-  - 引用：实现 1 处（`src/engine/game-actions/dongyuan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-new-four-20261225.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/dongyuan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-offense-78.ts`×1、`checks/engine/_checks-new-four-20261225.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 承恩（dongyuan_chengen）
 
 - 董予安（dongyuan） · `dongyuan_chengen`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：每回合结束时，若当前回合角色的手牌数小于等于你，你可与一名角色进行拼点。若你赢，你可使用拼点牌（无距离限制）；若你没赢，拼点角色可对你使用一张【杀】。
-  - 引用：实现 5 处（`src/engine/game-actions/pindian.ts`×4、`src/engine/game-actions/dongyuan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-new-four-20261225.ts`×3）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/pindian.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/dongyuan-skills.ts`×1）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-new-four-20261225.ts`×3、`checks/engine/_checks-brawl-offense-78.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -77,17 +66,14 @@ sourceHash: 5d125bb5c2f2ae324b02c9ddfe26581e7595bc369edcb52b3fcdafcbcdcb264c
 - 泽光时机很早，不受“造成伤害后”类限制，先重铸再决定是否响应，等于免费换牌加可选卖血；给牌对象根据局势选自己或队友。（来源：[2]）
 - 若本回合泽光已触发过，之后对手杀你不再有重铸收益，承恩拼点要更谨慎，尽量拼赢。（来源：[2]）
 
-### 每回合限一次
-
-- 面对本回合第一张伤害牌通常应发动，优先重铸废牌、多余牌；若手里关键牌多且只是低价值伤害，可评估是否留给后续更高伤害，但不要白白放过每回合一次的换牌机会。（来源：[1]）
-
-### 其他要点
-
-- 只有此牌最终造成伤害，才能把重铸得到的牌交给一名角色：给自己等于卖血摸3，给队友等于助爆；未受伤则只完成重铸，不能分牌。（来源：[1]）
-
 ### 承恩
 
 - 给队友等于助爆郭嘉式传牌；给自己等于卖血摸3并加厚手牌，为回合结束的承恩拼点做准备。（来源：[2]）
+
+### 其他要点
+
+- 每回合限一次：面对本回合第一张伤害牌通常应发动，优先重铸废牌、多余牌；若手里关键牌多且只是低价值伤害，可评估是否留给后续更高伤害，但不要白白放过每回合一次的换牌机会。（来源：[1]）
+- 只有此牌最终造成伤害，才能把重铸得到的牌交给一名角色：给自己等于卖血摸3，给队友等于助爆；未受伤则只完成重铸，不能分牌。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

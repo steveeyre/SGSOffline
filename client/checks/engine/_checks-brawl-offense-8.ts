@@ -1,6 +1,6 @@
 /**
  * 乱斗池非族系第三十一批·菜刀/多刀主题（裴秀 / 牵招 / 界太史慈）
- * 攻略规则见 docs/handbook/annotations/groups/{peixiu,qianzhao,taishici_jie}.json。
+ * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：peixiu、qianzhao、taishici_jie）。
  */
 import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName, Faction, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond } from '../../src/engine/game-actions'

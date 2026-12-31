@@ -1045,3 +1045,97 @@ pm run check:selfplay:fast（20 局 failures=0、rejected=0、hashAgg=3ee1a24b9a
 - 诸葛果【羽化】：`zhugeguo-skills.ts` 观顶后进入 `SKILL_GUANXING_ARRANGE(mode='yuhua')`，`respond-simple.ts` 校验并分配置顶/置底，AI 按 keepValue 分配。
 - 断言：`_checks-brawl-offense-84.ts` 24 条（修复前会失败）通过并登记 manifest；更新 `_checks-brawl-state.ts` 羽化旧断言适配人工窗口。
 - 验证：tsc 无新增错误；受影响断言与 offense-78/81/83/84 通过；`brawl-state` 仅余既有“诛宦”失败、`brawl-card` 仅余既有“鸱张/同援/节应”失败（均未改相关代码）；check:regression exit=0（`client/.batch/batch106-regression.log`）；check:selfplay:fast 20 局 failures=0/rejected=0/maxSteps=344/hashAgg=d2eb7305727aaf3c（`client/.batch/batch106-selfplay.log`）；审计报告 `docs/reports/brawl-guide-runtime-inventory.md` 已重新生成并标注四项 F-1223 修复。
+
+## 第一百零七批（遗留失败排查：节应回合标记判空 + 诛宦人工确认断言适配）
+
+- 来源：用户指定排查 `_checks-brawl-state.ts` 的“诛宦”与 `_checks-brawl-card.ts` 的“鸱张/同援/节应”失败；对照 `generals.ts` 权威文本。
+- 根因一（同类排查，引擎） ：【节应】回合标记 `hanfuJieyingNoUseTurn` / `hanfuJieyingActiveTurn` 与 `state.turnSerial` 比较未先判 `undefined`，夹具或未初始化回合序号的场景下 `undefined === undefined` 误触发【节应】，造成禁牌与额外目标。修复 `card-use.ts`、`card-play.ts`、`card-play-tricks.ts`、`legal-actions.ts` 全部相关比较点统一加 `!== undefined` 守卫；真实回合序号行为不变。`_checks-brawl-card.ts` 修复前失败、修复后全绿，断言保留。
+- 根因二（旧断言未适配人工窗口）：【诛宦】实现已按权威文本先弹 `hejin_zhuhuan_ask`（confirm/decline），旧断言直接期待弃杀。改为断言先出现人工确认窗口且手牌未变，confirm 后再弃至 1 张并询问目标；非规则歧义、非引擎缺陷。
+- 并行保护：补回 `shared/src/types/general.ts` 两条并行新增字段间的缺失换行（仅换行），不覆盖字段改动。
+- 验证：brawl-card exit=0、brawl-state exit=0；tsc 无新增错误；check:regression exit=0；check:selfplay:fast 20 局 failures=0/rejected=0/maxSteps=428/hashAgg=1b503467304de2c4；CHANGELOG F-1224，审计报告已标注。
+
+## 覆盖审计口径补充：无攻略武将分类（2026-12-30）
+
+- 用户口径：缺少攻略的武将，若其有同名/同源武将或拥有相同/相近技能的其他武将，可参照那些武将的攻略补全运行期 AI 与实现（“可参照补齐”）；纯 DIY 且没有攻略的武将属于正常情况（“DIY 无攻略正常”），不算缺口、无需强行编造攻略。
+- 当前盘点报告复核：`docs/reports/brawl-guide-runtime-inventory.md` 仅审计乱斗池 550 名中的 412 名有攻略武将，其余 138 名无攻略武将未纳入“已完全内化/存在缺口/待复核/规则歧义”统计，不存在将纯 DIY 无攻略误列为缺口的情况；已在报告头部补充口径说明，后续覆盖审计按“可参照补齐 / DIY 无攻略正常”区分。
+- 逐名补分类（138 名全部逐名判定，清单与逐将依据见报告文末附录）：**可参照补齐 96 名**（同名/同源有攻略武将，或与有攻略武将共享同技能 id/技能名，或明显相近模板技能如星颜良【促狭】参照星文丑【威名】）；**DIY 无攻略正常 42 名**（无同名/同源有攻略武将，且无相同/明显相近技能可参照，按正常情况处理、不算缺口）。
+
+## 第一百零八批（无攻略武将“可参照补齐”96 名：参照同源/同技能有攻略武将内化运行期 AI 与断言）
+
+- 来源：用户要求完成乱斗池 138 名无攻略武将中“可参照补齐”96 名的参照补齐；42 名纯 DIY 无攻略正常保持不变、不计缺口。
+- 逐名审计：96 名均已有权威文本实现、固定检查与至少通用 AI 命中；其中 16 名原先仅命中 `local-ai.ts` 成本表，缺少确认/目标/选牌分支（SP邓艾为锁定技自动结算无需决策），其余 79 名复用同源/同技能 AI 并逐名复核。
+- 实现：新增 `client/src/engine/ai-reference-variants.ts`，覆盖 SP鲁肃【盟谟】、SP袁绍【会盟】、数张梁【集军】、SP公孙瓒【趫猛】、星颜良【骁决】、SP司马懿【伏枭】、SP徐晃【长驱】、星孙尚香【闺忌】、文聘【守御】、SP文聘【庇部】、谋黄盖【烈计】、闪周瑜【劫火】、谋黄盖【灭虢】、谋黄盖【香饵】、星董允【弼士】【正听】、星黄忠【义释】【骑射】、谋张让【赂存】【蜕生】、SP曹真【司敌】（移“司”修复前 `generalPile` 不在手牌候选池导致选牌失败）；三入口分别挂入 `skill-activate-confirm.ts`、`ai-respond-targets.ts`、`ai-respond-skill-pick.ts`。
+- 断言：新增 `client/checks/engine/_checks-brawl-reference-96.ts` 38 条（修复前会失败），`npm run check -- reference-96` 通过并登记 `checks-manifest.json`；新检查片 38/38（`client/.batch/batch109-checkref.log`）。
+- 审计报告：`docs/reports/brawl-guide-runtime-inventory.md` 更新为 96 名“已参照内化”、42 名“DIY 无攻略正常”；待拍板：SP鲁肃【盟谟】“视为使用【无懈可击】”因出牌阶段缺少稳定窗口尚未落地（`lusu-sp-skills.ts` 文件头已注明），集中记录待确认。
+- 验证：`npx tsc --noEmit` 仅既有旧错、本次文件无新增错误；`check:regression` exit=0（`client/.batch/batch109-regression.log`）；`check:selfplay:fast` 20 局 warmWins=10、coolWins=10、failures=0、maxSteps=428、rejected=0、hashAgg=0bc3d1900c46bcd2（`client/.batch/batch109-selfplay-fast.log`）。
+
+## 第一百零九批（SP鲁肃【盟谟】：无懈窗口完整落地“视为使用【无懈可击】”+ 人工选目标/选弃牌 + AI）
+
+- 发动窗口：`lusu-sp-skills.ts` 移除出牌阶段旧主动入口与旧 `_target`/`_discard` 应答，盟谟仅在无懈窗口（`state.negateWindow`）响应；`card-utils.ts` 新增 `canUseMengmoAsNegate` 并纳入 `canRespondNegate` / `anyoneHasNegate`，修复仅 SP鲁肃可无懈时窗口误判无人响应。
+- 响应链：`respond-batch.ts` 校验目标（其他存活、手牌不多于自己、伏骑/侻失）与弃牌后，翻转抵消状态、写入无懈链（`lastNegateByIdx/lastNegateBySkill/negateCount`）、补用牌记账/钩子、清 `passedPlayerIds` 并刷新 `anyoneHasNegate`，再交换手牌与装备区；可继续被实体无懈反制。
+- 人工窗口：`negate-panel.tsx` 盟谟分步选目标 → 手牌多于目标时打开 `CardPickPanel` 手动选恰好差额张弃牌（确认/取消）→ 提交 `targetIndex+cardIds`；引擎 `validateMengmoDiscard` 不再自动代弃，错误不翻窗。移除旧 `lusu_sp_mengmo_targetIndex` 上下文键及 `ctx-stages.tsv` 行。
+- AI：`bestMengmoPartner` 只挑敌方合格目标；新增 `pickMengmoDiscardIds` 显式提交低价值弃牌，`aiAct` 支持 0 手牌按装备收益触发，保留 `mengmoChainBlocked` 防互顶。
+- 断言与验证：`_checks-lusu-sp.ts` 共 27 条通过（新增/改写盟谟 19 条，修复前失败）；`npm run check -- lusu-sp`、`_checks-brawl-reference-96.ts`、`_checks-ai-legality.ts` 通过；tsc 仅既有旧错；`check:regression` exit=0；`check:selfplay:fast` 20 局 failures=0/rejected=0/maxSteps=428/hashAgg=c83b06057efd2707。
+- 审计报告 `docs/reports/brawl-guide-runtime-inventory.md` 已更新 SP鲁肃备注；规则歧义记录：交换范围沿用旧口径（手牌+装备区，判定区不动），如“区域内”应含判定区需作者拍板。
+
+## 第一百一十批（锁定技行动选择层 AI：四类系统审计 + 显式策略补齐 + 断言）
+
+- 口径：锁定技同样需要运行期 AI。没有“是否发动”的自由，但有通过是否行动、行动顺序、选牌、选目标、选项决定触发/规避的自由；按四类归档：自身增益/减益、必须触发但有选项、影响自身出牌策略、全场/他人光环。
+- 审计数据：`client/.batch/locked-brawl.json`（乱斗池 233 条 LOCKED 技能）→ `client/.batch/gen-locked-report.mjs` 生成 `docs/reports/brawl-locked-ai-audit.md`：一类 77、二类 25、三类 101、四类 30；覆盖状态：显式 AI+断言 21、合法性守卫/通用响应链 10、通用询问/选项兜底 26、自动结算/无独立选项 176。
+- 实现：`client/src/engine/ai-locked-skills.ts` 增加【崩坏】、【振鞘】、【兴化】、【象阵/祸首】南蛮加分、【决进】全场光环后处理；`local-ai-play-candidates.ts` 增补【骤临】、【逐北】、【毅重】黑杀/目标评分；`ai-respond-skill-pick.ts` 增补界孟获【祸首】弃牌加伤/放弃分支；`skill-activate-confirm.ts` 增补花鬘【嬉战】敌方攻击范围判断与骆统【进谏】安全血线下 ≥2 伤害主动减伤（触发【仁政】摸 2）。
+- 断言：`client/checks/engine/_checks-locked-ai.ts` 17/17 通过（含本轮新增 10 条，修复前会失败），已登记 `client/checks-manifest.json`。
+- 报告：`docs/reports/brawl-guide-runtime-inventory.md` 更新第一百一十批说明，删除 SP邓艾“自动结算无需决策窗口”旧口径；待拍板项见 F-1228 与审计报告“待拍板/复核”。
+
+- 验证：`npm run check -- locked-ai` 17/17 通过；`npx tsc --noEmit` 仅既有旧错（无本次新增错误）；`check:regression` exit=0；`check:selfplay:fast` 20 局 warmWins=8、coolWins=12、failures=0、maxSteps=407、rejected=0、hashAgg=c4eef5a0756ffc2c。
+
+## 第一百一十一批（锁定技拍板四项落实 + 26 条选项兜底抽检）
+
+- 花鬘【嬉战】/【芳踪】：读取 `knownHand` 明牌 + `guessHand` 预测伤害牌（杀/决斗/火攻/万箭）判断保芳踪价值；新增明牌伤害断言。
+- 骆统【仁政】/【进谏】：默认几乎总是发动，仅自己与队友同时横置时收敛（濒死仍保命）；新增横置收敛断言。
+- SP曹髦【决进】：不新增持久状态字段，沿用 `usedLimitedSkills` 全场光环 AI。
+- 26 条选项兜底逐条核对，补齐谋黄权【推诚】、蒋钦【俭衣】、族荀彧【蹈节】运行期 AI 与断言；更新审计报告统计（通用兜底 0）。
+- 全面待拍板复核：历史批次疑点均已关闭或本轮落实，当前剩余 SP鲁肃【盟谟】交换范围是否含判定区一项待拍板。
+- 断言与验证：`_checks-locked-ai.ts` 22/22 通过；`npm run check -- locked-ai`、`check:regression`、`check:selfplay:fast`、`tsc --noEmit` 结果见 CHANGELOG F-1230。
+
+## 第一百一十二批（SP鲁肃盟谟判定区 + 同类区域技能排查）
+
+- 用户拍板：“区域”按标准术语包含判定区。
+- SP鲁肃【盟谟】：交换实现纳入双方判定区，面板/日志展示同步为手牌、装备区与判定区；AI 换牌收益计入判定区延时锦囊负担（自己的延时锦囊换走计正收益，目标的延时锦囊计负面负担）；补修复前会失败的 4 条断言（判定区对调、日志、AI 两类估值）。
+- 同类排查“区域内/区域里的牌”：修复神张辽【止啼】②遗漏判定区、闪司马懿【鹰视】只取手牌遗漏装备区/判定区；补 2 条修复前会失败断言。其余区域类技能与卡牌（筹策/刚鲠/选备/奇袭/振锋/利驭/制蛮/涅槃/解阵/横征/断鞅/雉盗/推心置腹/瞒天过海）已覆盖判定区；【率俭】按文本仅限手牌区/装备区。
+- 验证：`npm run check -- lusu-sp simayi-shan zhangliao-shen locked-ai` 通过；`doc-links` 通过；`tsc --noEmit` 仅既有旧错；`check:regression` exit 0；`check:selfplay:fast` exit 0（20 局，failures=0，rejected=0，hashAgg=363a454eb97a979d）。
+- 报告更新：`brawl-guide-runtime-inventory.md` 与 `brawl-locked-ai-audit.md` 已关闭 SP鲁肃待拍板项，当前无剩余待拍板项。
+
+## 第一百一十三批（离魂人工选牌 + 秘计无队友不资敌 + 结营优先未横置队友 + 过时注释清理）
+
+- 离魂：`turn-discard-phase.ts` 阶段结束交还改为人工选牌窗口 `diaochan_jie_lihun_return`（全手牌候选、恰好债务张、mandatory），应答后交还目标并重新进入 `enterDiscardPhaseOrSkip` 续接；`ai-respond-skill-pick.ts` 补 AI 交还价值最低的债务张。`_checks-skills-2b.ts` 原同步断言改为窗口断言 4 条。
+- 秘计：`ai-respond-branches.ts` `SKILL_MIJI_GIVE` 只选非敌方队友（手牌最少优先）；无队友可交直接 `decline`，不把牌交给敌人。`_checks-ai-strategy-q.ts` 新增 2 条断言。
+- 注释清理：说盟拼点口径写入注释；星卜 `two` 清理「待确认」并按攻略写明队友手牌降序；`zu-zhuge-misc-skills.ts` 文件头更新为讨州按轮恢复与伤害钩子已落地的现状。
+- 结营：`turn-end-phase.ts` 排序明确未横置队友优先于未横置敌人/已横置队友，避免漏掉同阵营未横置队友；`_checks-skills-2b.ts` 夹具补未横置华佗并断言横置华佗、仅己方横置角色摸牌。
+- 验证：`_checks-skills-2b.ts` 与 `_checks-ai-strategy-q.ts` 通过；`npx tsc --noEmit` 仅既有 7 条旧错；`npm run check:regression` exit 0；`npm run check:selfplay:fast` 20 局 failures=0/rejected=0/maxSteps=497/hashAgg=419cf4e06eb22687。
+- 仍待拍板：昌豨反侧“交换之”、族王允铭戒②连续多张口径、族王凌驳龙酒落点、谋诸葛瑾讨州“选择数字轮”恢复边界；其余第四/五类旧“简化/未改候选”经逐项核对多为并行批次已关闭或属规则边界，未发现新的明确自动代选/AI 敌我错误。
+
+## 第一百一十四批（昌豨反侧交换与远交近攻补齐）
+
+- 反侧：按用户拍板实现三组前半句 6 种排列交换人工窗口（`fance_exchange` → `fance_perm`），排列持久化到 `fanceConditionPerm`，同阶段仅交换一次；补 `fance_far` / `fance_borrow` 目标选择与 AI 选项。
+- 锦囊：新增 `TrickCardName.FAR_REACH`【远交近攻】，补牌名、合法目标（异势力其他角色）、结算（目标摸1、自己摸3）及无懈窗口；修掉摸牌未入手牌问题。
+- 断言与验证：`_checks-xunshu-zu.ts` 新增 5 条全通过；`_checks-wang-zu.ts`、`_checks-zhuge-zu.ts`、`_checks-simayi-shan.ts` 通过；`tsc` 仅既有 7 错；`check:regression` exit 0；`check:selfplay:fast` failures=0/rejected=0。
+- 未完成项（留待下一批）：第 8–12 项所列实现简化（蓄谋/指逆/炴营/同裳/飏驹/矫节/忠允/自矜/间难/中流/巧思、鹰视人工排序、大回合边界、来莺儿/张任曹芳文件头简化）本次未逐项落地；第 3–7 项核对为既已实现并有断言覆盖。
+
+## 第一百一十五批（选将表 schema 自检 + 文档建议产物清理 + AI 候选核对）
+
+- 选将两表：`auditGeneralTables()` 增补 schema 级自检（定位数组/合法枚举/位置职责枚举），`_checks-ai-b.ts` 新增断言并通过。
+- 文档：`docs/README.md` 删除 `generals-tags-3v3-suggest.*` 待确认说明；清理 `.batch` 残留建议产物；`npm run check -- doc-links` 通过。
+- AI 候选：复核 F-1263/1264/1265 候选在并行批次（F-1268/1269/1279/1281/1282）中的关闭情况，未发现新明确缺口，未重复改动。
+- 验证：`_checks-ai-b.ts`、`doc-links`、`check:selfplay:fast`（failures=0/rejected=0）通过；`tsc` 仅余既有 7 条旧错。
+- 未完成：第 1 项剩余实现简化/人工窗口/大回合边界/反侧无懈转化窗口；第 4 项残余候选仅完成核对无新增代码改动。
+
+## 第一百一十六批（昌豨反侧场牌无懈窗口）
+
+- 反侧：新增 `canUseFanceAsNegate`，按 `fanceConditionPerm` 取效果组 0 当前映射的条件组（默认 A 组计入本阶段使用/获得牌，交换后可看 B/C 组）；`changxi-skills.ts` 钩子写 `fanceActivityUsedPhase/GainedPhase`；`canRespondNegate`、`respond-batch.ts` 无懈响应分支与 `local-ai.ts` 无懈候选接入场牌当【无懈可击】、移场牌入弃牌堆并写日志。
+- 断言：`_checks-xunshu-zu.ts` 新增 4 条（默认排列不满足、交换后满足、成功抵消并移牌、日志记录）通过。
+- 验证：`_checks-xunshu-zu.ts` 通过；`tsc` 仅 7 条既有旧错；`check:selfplay:fast` 20 局 failures=0/rejected=0/maxSteps=497/hashAgg=419cf4e06eb22687。
+- 仍未完成：蓄谋/蓄逆①、指逆/炴营人工选择与火攻/火杀转化、同裳防具共享/装备效果摸牌、飏驹反向拼点、鹰视人工排序、大回合边界、来莺儿/张任曹芳文件头简化逐条落地。
+
+## 第一百一十七批（飏驹文本核对）
+
+- 核对 `generals.ts` 飏驹权威文本：只含摸牌阶段多摸 X 张与距离 -1，旧注释中的反向拼点末句不存在，清理过时注释；其余 6 项仍未落地，完整 regression 未补跑。

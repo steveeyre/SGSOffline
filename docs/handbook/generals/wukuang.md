@@ -3,7 +3,7 @@ schema: 3
 id: wukuang
 name: 吴匡
 status: auto-draft
-sourceHash: 01959883e30eb460d16c72e1dfb78b6eeb54c638b9781d25804477c6a6b0ac2b
+sourceHash: 0dfdc2e02cb43cebee4e52e50160a37093bd8af3b09291cea6c62fada0fd0ae6
 ---
 
 # 吴匡（wukuang）
@@ -16,21 +16,13 @@ sourceHash: 01959883e30eb460d16c72e1dfb78b6eeb54c638b9781d25804477c6a6b0ac2b
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`01959883e30e`
+- 本文件源哈希：`0dfdc2e02cb4`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 吴匡（wukuang） | 4 / male / qun | `brawl` | 控制 / 影响手牌 | 联诛 | auto-draft |
-
-### 吴匡（wukuang）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：联诛（`wukuang_lianzhu`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

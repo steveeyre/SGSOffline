@@ -31,7 +31,7 @@ import { maybeKuizhuPhaseEnd } from '../../src/engine/game-actions/sunliang-jie-
 import { maybeMingfangAction, maybeMingfangTurnStart } from '../../src/engine/game-actions/skill-hooks'
 import { noteGainedHandCards } from '../../src/engine/game-actions/respond-batch'
 import { flipGeneral } from '../../src/engine/game-actions/respond-tail'
-import { triggerCaoyingFujian } from '../../src/engine/game-actions/caoying-skills'
+import { maybeCaoyingFujianPrepare } from '../../src/engine/game-actions/caoying-skills'
 import { applyCaorenMouJushouCards } from '../../src/engine/game-actions/skill-asks'
 import { resolveFunan } from '../../src/engine/game-actions/respond-tail'
 import { maybeChendengFengjiEnd, maybeChendengFengjiStart, triggerHuanjieShiGongmou, maybeClearGongmou } from '../../src/engine/game-actions/huanjie-skills'
@@ -234,27 +234,36 @@ console.log('[正朔：限定技，全场弃光手牌再各摸四张]')
         { log: s.log.length - logBefore, again })
 }
 
-console.log('[伏间：X 取全场最小手牌数]')
+console.log('[伏间：准备阶段选择一名其他角色，观看 X 张手牌（X 为曹婴体力值）]')
 {
     const s = build(['caoying', 'caocao', 'huatuo'], [], 8110)
     const cy = s.generals[0]
     s.turnSerial = 809
     s.pendingResponseQueue = []
+    cy.hp = 3
     cy.hand = Array.from({ length: 5 }, (_, i) => card('fj-a' + i, BasicCardName.DODGE, CardSuit.HEART, 2))
     s.generals[1].hand = [card('fj-b1', BasicCardName.DODGE, CardSuit.SPADE, 3)]
     s.generals[2].hand = Array.from({ length: 3 }, (_, i) => card('fj-c' + i, BasicCardName.DODGE, CardSuit.CLUB, 4))
-    triggerCaoyingFujian(s, cy)
-    const revealed1 = s.generals.map(g => (g.revealedCardIds ?? []).length)
-    check('伏间：最小手牌数为 1 ⇒ 只看 1 张', revealed1.reduce((a, b) => a + b, 0) === 1, revealed1)
+    const asked = maybeCaoyingFujianPrepare(s, cy)
+    check('伏间：准备阶段进入发动询问', asked && s.pendingResponseQueue.some((p: any) => p.context?.skillId === 'caoying_fujian'), s.pendingResponseQueue.length)
+    handleRespond(s, cy.playerId, { action: 'confirm' } as any)
+    handleRespond(s, cy.playerId, { targetIndex: 1 } as any)
+    check('伏间：选择手牌只有 1 张的目标 ⇒ 观看 1 张',
+        (s.generals[1].revealedCardIds ?? []).length === 1,
+        (s.generals[1].revealedCardIds ?? []).length)
     const s2 = build(['caoying', 'caocao', 'huatuo'], [], 8111)
     const cy2 = s2.generals[0]
     s2.turnSerial = 810
+    cy2.hp = 2
     cy2.hand = Array.from({ length: 3 }, (_, i) => card('fj2-a' + i, BasicCardName.DODGE, CardSuit.HEART, 2))
     s2.generals[1].hand = Array.from({ length: 2 }, (_, i) => card('fj2-b' + i, BasicCardName.DODGE, CardSuit.SPADE, 3))
     s2.generals[2].hand = Array.from({ length: 4 }, (_, i) => card('fj2-c' + i, BasicCardName.DODGE, CardSuit.CLUB, 4))
-    triggerCaoyingFujian(s2, cy2)
-    const revealed2 = s2.generals.map(g => (g.revealedCardIds ?? []).length)
-    check('伏间：最小手牌数为 2 ⇒ 看 2 张', revealed2.reduce((a, b) => a + b, 0) === 2, revealed2)
+    maybeCaoyingFujianPrepare(s2, cy2)
+    handleRespond(s2, cy2.playerId, { action: 'confirm' } as any)
+    handleRespond(s2, cy2.playerId, { targetIndex: 2 } as any)
+    check('伏间：X 为曹婴体力值（2）且目标手牌足够 ⇒ 观看 2 张',
+        (s2.generals[2].revealedCardIds ?? []).length === 2,
+        (s2.generals[2].revealedCardIds ?? []).length)
 }
 
 console.log('[点虎：己方角色打“筹进”目标后摸牌，每回合两次]')
@@ -625,7 +634,7 @@ console.log('[惴恐①：拼点赢 → 对方本回合只能指定自己为目�
         !!(denied as any)?.error && String((denied as any).error).includes('惴恐'), denied)
 }
 
-console.log('[惴恐②：拼点没赢 → 获得对方的拼点牌，并被其视为使用【杀】]')
+console.log('[惴恐②：拼点没赢 → 获得对方的拼点牌，不产生【杀】]')
 {
     const s = build(['fuhuanghou_jie', 'caocao', 'huatuo'], [], 8128)
     const fh = s.generals[0]
@@ -646,8 +655,8 @@ console.log('[惴恐②：拼点没赢 → 获得对方的拼点牌，并被其�
     check('惴恐：没赢 → 获得对方拼点的牌', fh.hand.some(c => c.id === 'zk2-b'), fh.hand.map(c => c.id))
     check('惴恐：获得的牌不再留在弃牌堆', !s.discard.some(c => c.id === 'zk2-b'), s.discard.map(c => c.id))
     check('惴恐：没赢时不加“只能指定自己”的限制', opp.useOnlySelfTurn !== s.turnSerial, opp.useOnlySelfTurn)
-    check('惴恐：对方视为对伏皇后使用一张【杀】',
-        (s.pendingResponseQueue as any[]).some(p => String(p.type).toLowerCase().includes('dodge')), queue(s))
+    check('惴恐：没赢时不视为使用【杀】',
+        !(s.pendingResponseQueue as any[]).some(p => String(p.type).toLowerCase().includes('dodge')), queue(s))
 }
 
 console.log('[盗书：花色相同则造成伤害且视为未发动过]')
@@ -2491,8 +2500,7 @@ console.log('[镇军：准备阶段弃一名角色 X 张牌，然后二选一]')
         card('zj-c', BasicCardName.PEACH, CardSuit.HEART, 6),
         card('zj-d', BasicCardName.PEACH, CardSuit.HEART, 7),
         card('zj-e', BasicCardName.PEACH, CardSuit.HEART, 8)]
-    lb.equip.weapon = card('zj-w', EquipmentCardName.GUDING_BLADE, CardSuit.SPADE, 9, CardCategory.EQUIPMENT,
-        { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    lb.equip.weapon = undefined
     lb.equip.armor = undefined
     lb.zhenjunEndDraws = undefined
     maybeZhenjunPrepare(s, yj)
@@ -2500,19 +2508,13 @@ console.log('[镇军：准备阶段弃一名角色 X 张牌，然后二选一]')
     handleRespond(s, yj.playerId, { action: 'accept' } as any)
     check('镇军：选择一名有牌的角色', !!findPending(s, 'yujin_jie_zhenjun_target'), queue(s))
     handleRespond(s, yj.playerId, { targetIndices: [1] } as any)
-    const lbArea = lb.hand.length + (lb.equip.weapon ? 1 : 0)
-    check('镇军：X = 手牌数 - 体力值（5-3=2），弃置 2 张', lbArea === 4, lbArea)
-    check('镇军：随后二选一', !!findPending(s, 'yujin_jie_zhenjun_mode'), queue(s))
+    check('镇军：X = 手牌数 - 体力值（5-3=2），弃置 2 张', lb.hand.length === 3, lb.hand.length)
+    check('镇军：无装备牌时随后二选一', !!findPending(s, 'yujin_jie_zhenjun_mode'), queue(s))
     const modeStr = JSON.stringify(s.pendingResponseQueue[0])
-    check('镇军：其中非装备牌 1 张（先弃明牌装备，再弃 1 张手牌）',
-        modeStr.includes('"yujin_jie_zhenjun_nonEquip":1'), modeStr.slice(0, 300))
+    check('镇军：选项二按 X 计算为 2 张', modeStr.includes('"yujin_jie_zhenjun_x":2'), modeStr.slice(0, 300))
     handleRespond(s, yj.playerId, { action: 'endDraw' } as any)
-    check('镇军：选第二项则记账到结束阶段', (yj.zhenjunEndDraws ?? []).length === 1, yj.zhenjunEndDraws)
-    const lbBefore = lb.hand.length
-    settleZhenjunEndDraws(s, yj)
-    check('镇军：结束阶段其摸等量张（1 张）', lb.hand.length === lbBefore + 1, lb.hand.length)
+    check('镇军：选第二项立即摸 X 张牌', lb.hand.length === 5, lb.hand.length)
 }
-
 console.log('[毅重：体力不小于你的角色对你用黑【杀】→ 无效；你用黑【杀】指定手牌不多于你的角色 → 不能响应]')
 {
     const s = build(['yujin_jie', 'liubei'], [], 8373)
@@ -2642,7 +2644,12 @@ console.log('[良姻：有牌移出游戏 / 游戏外的牌进入手牌区，由
     check('良姻②：候选只含手牌数小于周妃的其他角色',
         lyIn.includes('"candidateIndices":[1]'), lyIn.slice(0, 240))
     handleRespond(s, zf.playerId, { targetIndex: 1 } as any)
-    check('良姻②：被选中的角色弃置一张牌', lb.hand.length === 0, lb.hand.length)
+    const lyDiscard = findPending(s, 'zhoufei_liangyin_discard')
+    check('良姻②：选定弃牌角色后由其自己选择弃置一张手牌',
+        !!lyDiscard && lyDiscard.targetGeneralIndex === 1, queue(s))
+    handleRespond(s, lb.playerId, { cardIds: ['ly-l4'] } as any)
+    check('良姻②：被选中的角色弃置一张牌', lb.hand.length === 0 && s.discard.some(c => c.id === 'ly-l4'),
+        JSON.stringify({ hand: lb.hand.map(c => c.id), disc: s.discard.map(c => c.id) }))
 }
 
 console.log('[酣战：拼点开始时令对方随机拼点 / 拼点结束获得点数最大的【杀】]')
@@ -3193,12 +3200,15 @@ console.log('[剿狄：攻击范围为体力值数；【杀】唯一目标时按
     check('剿狄②：范围相等时加伤照常记录', (gs.jiaodiSlashIds ?? []).includes(sl.id),
         JSON.stringify(gs.jiaodiSlashIds))
     handleRespond(s, gs.playerId, { cardIds: ['jd-h1'] } as any)
-    check('剿狄②：弃置后其区域内该牌进入弃牌堆，且接着询问获得其一张手牌',
-        s.discard.some(c => c.id === 'jd-h1') && queue(s).some((q: string) => q.includes('gongsunzan_mou_jiaodi_gain')),
-        JSON.stringify({ disc: s.discard.map(c => c.id), q: queue(s) }))
-    handleRespond(s, gs.playerId, { cardIds: ['jd-h2'] } as any)
-    check('剿狄②：获得其一张手牌', gs.hand.some(c => c.id === 'jd-h2') && !lb.hand.some(c => c.id === 'jd-h2'),
+    check('剿狄②：范围相等时先按不大于分支获得其一张手牌',
+        gs.hand.some(c => c.id === 'jd-h1') && !lb.hand.some(c => c.id === 'jd-h1'),
         JSON.stringify({ gs: gs.hand.map(c => c.id), lb: lb.hand.map(c => c.id) }))
+    check('剿狄②：随后仍按不小于分支询问弃置其区域内一张牌',
+        queue(s).some((q: string) => q.includes('gongsunzan_mou_jiaodi_discard')), queue(s))
+    handleRespond(s, gs.playerId, { cardIds: ['jd-h2'] } as any)
+    check('剿狄②：弃置后其区域内该牌进入弃牌堆',
+        s.discard.some(c => c.id === 'jd-h2') && !lb.hand.some(c => c.id === 'jd-h2'),
+        JSON.stringify({ disc: s.discard.map(c => c.id), lb: lb.hand.map(c => c.id) }))
     s.pendingResponseQueue = []
 }
 {

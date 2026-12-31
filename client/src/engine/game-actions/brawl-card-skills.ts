@@ -1143,13 +1143,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHANGBU_CHENGXIONG_DI
     const ctx = pendingCtx(pending)
     const targetIdx = Number(ctx.zhangbu_chengxiong_target ?? -1)
     const target = state.generals[targetIdx]
-    if (!target?.alive) return { error: '目标已死亡' }
+    if (!target?.alive) return
     const ids = ownPickableIds(target, true)
     if (ids.length === 0) {
         addLog(state, `【${getGeneralName(target)}】没有牌可以弃置`)
         return
     }
-    state.pendingResponseQueue.push({
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
@@ -1168,7 +1168,11 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ZHANGBU_CHENGXIONG_DISCARD, 
     const ctx = pendingCtx(pending)
     const targetIdx = Number(ctx.areaOwnerIndex ?? -1)
     const target = state.generals[targetIdx]
-    if (!target?.alive) return { error: '目标已死亡' }
+    // 确认之后紧接选牌（unshift 排在队首）；仍兜底：目标此刻已不在场/没牌可弃时静默撤下询问
+    if (!target?.alive || ownPickableIds(target, true).length === 0) {
+        state.pendingResponseQueue.shift()
+        return
+    }
     const ids = [...new Set((data as any)?.cardIds ?? ((data as any)?.cardId ? [(data as any).cardId] : []))] as string[]
     if (ids.length !== 1) return { error: '请选择一张牌' }
     const cardId = ids[0]

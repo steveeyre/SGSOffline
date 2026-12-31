@@ -3,7 +3,8 @@ schema: 3
 id: xujing
 name: 许靖
 status: auto-draft
-sourceHash: b08af4c7d0efcb80d827af249fdc69f3c3f082c9b8072149f7f9c7ba73a69176
+sourceHash: c43c4664ba5425dbfefc136d5a17e1847641a7601924aeec9c12aec4c06555ad
+guideCovers: ["补牌分配·博名","卖血安全线·恶荐","补牌分配·恶荐"]
 ---
 
 # 许靖（xujing）
@@ -14,29 +15,17 @@ sourceHash: b08af4c7d0efcb80d827af249fdc69f3c3f082c9b8072149f7f9c7ba73a69176
 - 定位：牌差 / 利用废牌
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`b08af4c7d0ef`
+- 本文件源哈希：`c43c4664ba54`
 - 同族其他技能组（技能组不同，不合并）：[SP许靖（xujing_sp）](../generals/xujing_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 许靖（xujing） | 3 / male / shu | `brawl` | 牌差 / 利用废牌 | 博名、恶荐 | auto-draft |
-
-### 许靖（xujing）
-
-- 定位：牌差 / 利用废牌
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 副标签：牌差/需牌
 - 技能：博名（`xujing_boming`）、恶荐（`xujing_ejian`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xujing.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -56,7 +45,7 @@ sourceHash: b08af4c7d0efcb80d827af249fdc69f3c3f082c9b8072149f7f9c7ba73a69176
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

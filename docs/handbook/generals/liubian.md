@@ -3,7 +3,7 @@ schema: 3
 id: liubian
 name: 刘辩
 status: auto-draft
-sourceHash: 9cf23346a5291d70d8454fdcc30be56f6123143e5c9bd9576f007cc4841c648f
+sourceHash: 534f0f045d0e66dc582c685415950df3aefadf163e69ba23bf3c3889b66a4ca7
 ---
 
 # 刘辩（liubian）
@@ -16,21 +16,13 @@ sourceHash: 9cf23346a5291d70d8454fdcc30be56f6123143e5c9bd9576f007cc4841c648f
 - 审校优先级：7（无检查引用：虚尊）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`9cf23346a529`
+- 本文件源哈希：`534f0f045d0e`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 刘辩（liubian） | 3 / male / qun | `brawl` | 牌差 / 多摸牌 | 辖命、虚尊 | auto-draft |
-
-### 刘辩（liubian）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：辖命（`liubian_xiaming`）、虚尊（`liubian_xuzun`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

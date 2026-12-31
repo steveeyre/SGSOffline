@@ -44,7 +44,8 @@ const peach = (id: string) => card(id, BasicCardName.PEACH, CardSuit.HEART, 6)
             { action: 'decline', label: '不选择' },
         ],
     } as any, 0, p)
-    check('擎北 AI：优先封方块', p.action === CardSuit.DIAMOND, p)
+    check('擎北 AI：手牌花色张数并列时按固定顺序封黑桃',
+        p.action === CardSuit.SPADE && Array.isArray(p.actions) && p.actions[0] === CardSuit.SPADE, p)
 }
 
 // 泽光：确认重铸；分牌给自己；承恩拼点目标选敌人

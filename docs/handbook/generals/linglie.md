@@ -3,7 +3,8 @@ schema: 3
 id: linglie
 name: 凌烈
 status: auto-draft
-sourceHash: 0cec8c653fe08c87bc11527a43a507a160cbba6374d0c3d9ce32ccb3fa62bccd
+sourceHash: 44498ae4a0b4acb2dc15bd041b3799894d86d4a1ad70d842560a36475b4c211c
+guideCovers: ["转化优先级·狩虎","发动时机·狩虎"]
 ---
 
 # 凌烈（linglie）
@@ -14,27 +15,15 @@ sourceHash: 0cec8c653fe08c87bc11527a43a507a160cbba6374d0c3d9ce32ccb3fa62bccd
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：10（长文本技能：狩虎）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`0cec8c653fe0`
+- 本文件源哈希：`44498ae4a0b4`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 凌烈（linglie） | 4 / male / wu | `brawl` | 菜刀 / 多刀 | 狩虎、凝准 | auto-draft |
-
-### 凌烈（linglie）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：狩虎（`linglie_shouhu`）、凝准（`linglie_ningzhun`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/linglie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 0cec8c653fe08c87bc11527a43a507a160cbba6374d0c3d9ce32ccb3fa62bccd
 
 - 凌烈（linglie） · `linglie_shouhu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以视为使用一张无次数限制的【杀】，然后你本回合计算与目标角色的距离+1。若其因此进入濒死状态，你摸体力上限数张牌（因此获得的牌使用时无次数限制）。当其他角色于本阶段进入你的攻击范围后，此技能视为未发动过。
-  - 引用：实现 2 处（`src/engine/game-actions/brawl-active-new-skills.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-state.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/brawl-active-new-skills.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 6 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-5.ts`×1、`checks/engine/_checks-brawl-state.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 凝准（linglie_ningzhun）
@@ -54,7 +43,7 @@ sourceHash: 0cec8c653fe08c87bc11527a43a507a160cbba6374d0c3d9ce32ccb3fa62bccd
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -64,16 +53,10 @@ sourceHash: 0cec8c653fe08c87bc11527a43a507a160cbba6374d0c3d9ce32ccb3fa62bccd
 ### 狩虎
 
 - 狩虎是虚拟杀，不消耗实体手牌；出牌阶段先狩虎一刀，再用普通杀、锦囊配合凝准调整距离，让角色重新进入攻击范围，从而刷新狩虎二次出杀。（来源：[1]）
+- **发动时机**：开局先技能杀近身位；狩虎结算后与目标距离 +1，再用凝准范围 -1 或移动装备把目标拉回攻击范围，打第二刀；缺装备时先算清距离再出手。（来源：[1]）
+- **转化优先级**：狩虎不耗牌，手里的杀留给后续实刀；凝准移动场上的牌优先拆敌方防具、武器，+1 马可转给己方队友。（来源：[1]）
 - 狩虎摸牌触发条件是目标因此进入濒死（非阵亡），摸到的牌使用时无次数限制；残局优先压血线触发，再用获得的无次数限制牌收尾。（来源：[1]）
 - 凝准累计使用两张牌结算后可选范围 -1、范围 +1 或移动场上一张牌；通过缩范围让敌人重新进入攻击范围，是再次发动狩虎的关键。（来源：[2]）
-
-### 发动时机
-
-- 开局先技能杀近身位；狩虎结算后与目标距离 +1，再用凝准范围 -1 或移动装备把目标拉回攻击范围，打第二刀；缺装备时先算清距离再出手。（来源：[1]）
-
-### 转化优先级
-
-- 狩虎不耗牌，手里的杀留给后续实刀；凝准移动场上的牌优先拆敌方防具、武器，+1 马可转给己方队友。（来源：[1]）
 
 ### 凝准
 

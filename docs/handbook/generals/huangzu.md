@@ -3,7 +3,8 @@ schema: 3
 id: huangzu
 name: 黄祖
 status: auto-draft
-sourceHash: ff41f8ee714be020430b9de6434735f402c2e9c3febd89183c0d05fdcaee0dfc
+sourceHash: 36fb80009fb056f38c18fde7f261c91e4bad7a624ed07dbc11d3873dc046e0fc
+guideCovers: ["代价取舍·鸱张","使用时机·断鞅","补牌分配·断鞅"]
 ---
 
 # 黄祖（huangzu）
@@ -14,27 +15,15 @@ sourceHash: ff41f8ee714be020430b9de6434735f402c2e9c3febd89183c0d05fdcaee0dfc
 - 定位：菜刀 / 强中
 - 合并形态数：1
 - 审校优先级：8（长文本技能：断鞅）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`ff41f8ee714b`
+- 本文件源哈希：`36fb80009fb0`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 黄祖（huangzu） | 4 / male / qun | `brawl` | 菜刀 / 强中 | 鸱张、断鞅 | auto-draft |
-
-### 黄祖（huangzu）
-
-- 定位：菜刀 / 强中
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：鸱张（`huangzu_chizhang`）、断鞅（`huangzu_duanyang`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huangzu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: ff41f8ee714be020430b9de6434735f402c2e9c3febd89183c0d05fdcaee0dfc
 
 - 黄祖（huangzu） · `huangzu_chizhang`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你使用伤害类卡牌无距离限制。当你使用手牌中除闪电外的伤害类卡牌指定目标后，你可以弃置若干张手牌，令其他角色不能使用或者打出与你以此法弃置牌颜色相同的牌响应此牌。
-  - 引用：实现 1 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1、`src/engine/legal-actions.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-offense-19.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 断鞅（huangzu_duanyang）
@@ -54,7 +43,7 @@ sourceHash: ff41f8ee714be020430b9de6434735f402c2e9c3febd89183c0d05fdcaee0dfc
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -66,6 +55,7 @@ sourceHash: ff41f8ee714be020430b9de6434735f402c2e9c3febd89183c0d05fdcaee0dfc
 
 - 使用伤害类牌无距离限制；使用手牌中除【闪电】外的伤害类牌指定目标后，可弃若干手牌，令其他角色不能使用/打出与弃置牌颜色相同的牌来响应此牌。（来源：[1]）
 - **代价取舍**：出杀、万箭时弃红牌压红闪，出南蛮时弃黑牌压黑闪；两色都弃则基本无法响应；黄祖摸牌白、手牌宝贵，只在关键命中回合弃牌，平时不硬开。（来源：[1]）
+- 鸱张弃牌颜色与被禁响应颜色对应：弃红则红闪/红无懈不能响应，弃黑则黑闪/黑无懈不能响应；虚拟牌与无颜色牌除外。（来源：[2]）
 - 鸱张让伤害类牌无距离限制，不刚需武器或-1马；但顺手牵羊、兵粮寸断等锦囊仍受距离限制，别混用。（来源：[3]）
 
 ### 断鞅
@@ -73,15 +63,8 @@ sourceHash: ff41f8ee714be020430b9de6434735f402c2e9c3febd89183c0d05fdcaee0dfc
 - 每回合限一次，不因使用失去手牌后，可将其中随机一张【杀】置于武将牌上，本阶段结束时使用（无次数限制）；以此法杀造成伤害后，重铸受伤角色区域至多两张牌，然后摸四张牌。（来源：[1]）
 - **使用时机**：触发包括响应南蛮/决斗打出杀、弃牌阶段弃杀、被拆弃杀、技能弃杀；回合外触发的杀在当前阶段结束时用；每回合一次，有杀进弃置区时留意存杀。（来源：[1]）
 - **补牌分配**：杀中后先重铸受伤角色区域的牌（手牌、装备、判定区均可），再摸四张；也可重铸队友头上的兵乐，利大于弊；多目标命中时分别重铸两张，但总共只摸四张，摸到的牌先留防御。（来源：[1]）
+- 断鞅要求杀是“不因使用”进入弃牌堆：打出、弃置、重铸、置于牌堆/弃牌堆都算；正常出牌阶段使用出去的杀不触发。（来源：[2]）
 - 断鞅杀中后先重铸区域牌再摸牌；重铸队友装备/判定区牌属于辅助操作，残局优先保队友头上的兵乐被清掉。（来源：[3]）
-
-### 鸱张弃牌颜色与被禁响应颜色对应
-
-- 弃红则红闪/红无懈不能响应，弃黑则黑闪/黑无懈不能响应；虚拟牌与无颜色牌除外。（来源：[2]）
-
-### 断鞅要求杀是“不因使用”进入弃牌堆
-
-- 打出、弃置、重铸、置于牌堆/弃牌堆都算；正常出牌阶段使用出去的杀不触发。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

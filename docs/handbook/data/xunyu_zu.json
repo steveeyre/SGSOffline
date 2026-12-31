@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "01c0ede73d5d0a9f8e1e5d4224f07850439231b04da9554cd37dc32f480a4879",
+  "sourceHash": "c996db0ba530fb491c7ddba29443009314860f97d2b247f491f75416d57507b5",
   "group": {
     "id": "xunyu_zu",
     "name": "族荀彧",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "58581bada7535b571b8affaa9fe58ab3d1406be8365e6f6f6b58db994bc5013c",
+      "sourceHash": "ff6d29d5fd94790cc45ca214d3636b2fcad9e357980da3f1f886fb9d3644353c",
       "general": {
         "id": "xunyu_zu",
         "name": "族荀彧",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -75,6 +75,10 @@
               {
                 "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-xun-zu-audit.ts",
+                "count": 2
               }
             ]
           }
@@ -93,7 +97,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 3,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -125,6 +129,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-xun-zu-audit.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
                 "count": 2
               },
@@ -148,8 +156,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -159,6 +167,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -166,7 +178,11 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
-                "count": 4
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-locked-ai.ts",
+                "count": 2
               }
             ]
           }
@@ -175,7 +191,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 2,
-        "checkRefs": 15,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -211,6 +227,14 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-locked-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-xun-zu-audit.ts",
             "count": 2
           },
           {
@@ -319,7 +343,7 @@
       "reviewQuestions": [
         "定位：按「辅助 / 条件补牌」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「荀彧」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -357,7 +381,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -383,6 +407,10 @@
               {
                 "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
                 "count": 7
+              },
+              {
+                "file": "checks/engine/_checks-xun-zu-audit.ts",
+                "count": 2
               }
             ]
           }
@@ -413,7 +441,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 3,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -444,6 +472,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-xun-zu-audit.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
                 "count": 2
@@ -480,8 +512,8 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 1,
-            "checkRefs": 4,
+            "aiRefs": 2,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -491,6 +523,10 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
@@ -498,7 +534,11 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-xunyu-zu-luxun.ts",
-                "count": 4
+                "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-locked-ai.ts",
+                "count": 2
               }
             ]
           }
@@ -629,61 +669,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "消除武将信息差之族荀彧：定安/抚宁（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=22628&mobile=no&mod=viewthread&tid=2313705",
-      "rules": [
-        "定安：一个牌名的牌每回合第二次被使用后，若本回合未有角色进入过濒死状态，你与一名非目标角色各摸一张牌（每回合每人限一次），然后对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。",
-        "代价取舍·定安：伤害与弃牌二选一；敌人手牌关键且数量多时打1点伤害，同类牌囤积时逼其弃同名牌；本回合有人进过濒死则定安不触发。",
-        "补牌分配·定安：摸牌的非目标角色优先选缺牌队友；定安是锁定技，记录的牌名第二次被使用就结算，留意场上重复使用的锦囊。",
-        "抚宁：每轮你的体力值首次变化后，可将至少X张牌交给一名角色（X为已损失体力值）；给牌颜色均相同则回1点体力，给牌数量大于本回合受伤角色数则手牌调整至体力上限。",
-        "给牌目标·抚宁：牌一般交给队友；少数情况下可把闪电、借刀等废牌塞给对手，方便定安砸其手牌。",
-        "卖血安全线·抚宁：抚宁每轮只在体力首次变化后发动一次，该用不用本轮不能再发；3血将，给牌数量要满足回血/节命门槛，残血时别为凑条件把防御牌交光。",
-        "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；残血优先选失锁定技。"
-      ],
-      "covers": [
-        "代价取舍·定安",
-        "补牌分配·定安",
-        "给牌目标·抚宁",
-        "卖血安全线·抚宁",
-        "卖血安全线·蹈节"
-      ]
-    },
-    {
-      "title": "族荀彧攻略：世人皆识时务，文若独为愚者（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/1624366642_1773121446239_13",
-      "rules": [
-        "三技能限制不同：定安看本回合有无濒死，抚宁看每轮体力首次变化，蹈节看每回合首次非伤害锦囊；按各自身份条件发动，不要混淆回合与轮次。",
-        "抚宁同色回血、牌数大于受伤人数节命；满血无人受伤时给一张即可触发，有一人受伤就要给两张同色牌。"
-      ],
-      "covers": [
-        "代价取舍·定安",
-        "给牌目标·抚宁"
-      ]
-    }
-  ],
-  "guideRules": [
-    "定安：一个牌名的牌每回合第二次被使用后，若本回合未有角色进入过濒死状态，你与一名非目标角色各摸一张牌（每回合每人限一次），然后对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。",
-    "代价取舍·定安：伤害与弃牌二选一；敌人手牌关键且数量多时打1点伤害，同类牌囤积时逼其弃同名牌；本回合有人进过濒死则定安不触发。",
-    "补牌分配·定安：摸牌的非目标角色优先选缺牌队友；定安是锁定技，记录的牌名第二次被使用就结算，留意场上重复使用的锦囊。",
-    "抚宁：每轮你的体力值首次变化后，可将至少X张牌交给一名角色（X为已损失体力值）；给牌颜色均相同则回1点体力，给牌数量大于本回合受伤角色数则手牌调整至体力上限。",
-    "给牌目标·抚宁：牌一般交给队友；少数情况下可把闪电、借刀等废牌塞给对手，方便定安砸其手牌。",
-    "卖血安全线·抚宁：抚宁每轮只在体力首次变化后发动一次，该用不用本轮不能再发；3血将，给牌数量要满足回血/节命门槛，残血时别为凑条件把防御牌交光。",
-    "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；残血优先选失锁定技。",
-    "三技能限制不同：定安看本回合有无濒死，抚宁看每轮体力首次变化，蹈节看每回合首次非伤害锦囊；按各自身份条件发动，不要混淆回合与轮次。",
-    "抚宁同色回血、牌数大于受伤人数节命；满血无人受伤时给一张即可触发，有一人受伤就要给两张同色牌。"
-  ],
-  "guideSources": [
-    {
-      "title": "消除武将信息差之族荀彧：定安/抚宁（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/forum.php?authorid=22628&mobile=no&mod=viewthread&tid=2313705"
-    },
-    {
-      "title": "族荀彧攻略：世人皆识时务，文若独为愚者（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/1624366642_1773121446239_13"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -733,41 +718,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "消除武将信息差之族荀彧：定安/抚宁（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/forum.php?authorid=22628&mobile=no&mod=viewthread&tid=2313705",
-        "rules": [
-          "定安：一个牌名的牌每回合第二次被使用后，若本回合未有角色进入过濒死状态，你与一名非目标角色各摸一张牌（每回合每人限一次），然后对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。",
-          "代价取舍·定安：伤害与弃牌二选一；敌人手牌关键且数量多时打1点伤害，同类牌囤积时逼其弃同名牌；本回合有人进过濒死则定安不触发。",
-          "补牌分配·定安：摸牌的非目标角色优先选缺牌队友；定安是锁定技，记录的牌名第二次被使用就结算，留意场上重复使用的锦囊。",
-          "抚宁：每轮你的体力值首次变化后，可将至少X张牌交给一名角色（X为已损失体力值）；给牌颜色均相同则回1点体力，给牌数量大于本回合受伤角色数则手牌调整至体力上限。",
-          "给牌目标·抚宁：牌一般交给队友；少数情况下可把闪电、借刀等废牌塞给对手，方便定安砸其手牌。",
-          "卖血安全线·抚宁：抚宁每轮只在体力首次变化后发动一次，该用不用本轮不能再发；3血将，给牌数量要满足回血/节命门槛，残血时别为凑条件把防御牌交光。",
-          "蹈节卖血安全线：每回合首次使用非伤害锦囊后，失1点体力或失去一个锁定技，再令同族角色获得此牌；残血优先选失锁定技。"
-        ],
-        "covers": [
-          "代价取舍·定安",
-          "补牌分配·定安",
-          "给牌目标·抚宁",
-          "卖血安全线·抚宁",
-          "卖血安全线·蹈节"
-        ]
-      },
-      {
-        "title": "族荀彧攻略：世人皆识时务，文若独为愚者（站点：小米游戏中心）",
-        "source": "https://game.xiaomi.com/viewpoint/1624366642_1773121446239_13",
-        "rules": [
-          "三技能限制不同：定安看本回合有无濒死，抚宁看每轮体力首次变化，蹈节看每回合首次非伤害锦囊；按各自身份条件发动，不要混淆回合与轮次。",
-          "抚宁同色回血、牌数大于受伤人数节命；满血无人受伤时给一张即可触发，有一人受伤就要给两张同色牌。"
-        ],
-        "covers": [
-          "代价取舍·定安",
-          "给牌目标·抚宁"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

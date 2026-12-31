@@ -104,6 +104,28 @@ const attack = (id: string) => card(id, BasicCardName.ATTACK, CardSuit.SPADE, 7)
     const pk: any = {}
     respondSkillPickCard(s2, AI_PLAYER_ID, { skillId: 'caofang_jingju_pick', candidateCardIds: ['judge-x', 'xumou-x'], caofang_jingju_targetIndex: 3 } as any, 0, pk)
     check('惊惧 AI：选牌优先移走敌方蓄谋牌', Array.isArray(pk.cardIds) && pk.cardIds[0] === 'xumou-x', pk)
+    // 敌方多张蓄谋牌时取价值最高的那张，而不是固定第一张
+    const sXm = prep(['liubei', 'guanyu', 'caofang'], ['caocao', 'zhenji', 'guojia'], 1100051)
+    sXm.generals[3].xumouCards = [
+        card('xm-low', BasicCardName.DODGE, CardSuit.DIAMOND, 2, CardCategory.BASIC),
+        card('xm-high', BasicCardName.PEACH, CardSuit.HEART, 5, CardCategory.BASIC),
+    ]
+    const pkXm: any = {}
+    respondSkillPickCard(sXm, AI_PLAYER_ID, {
+        skillId: 'caofang_jingju_pick', candidateCardIds: ['xm-low', 'xm-high'], caofang_jingju_targetIndex: 3,
+    } as any, 0, pkXm)
+    check('惊惧 AI：敌方多张蓄谋牌时挑价值最高的', pkXm.cardIds?.[0] === 'xm-high', pkXm)
+    // 队友判定区多张延时牌时优先解最危险的【乐不思蜀】而非【兵粮寸断】
+    const sJd = prep(['liubei', 'guanyu', 'zhenji'], ['caofang', 'sunquan', 'guojia'], 1100052)
+    sJd.generals[1].judgeZone = [
+        judgeCard('jd-supply', TrickCardName.SUPPLY_SHORTAGE),
+        judgeCard('jd-over', TrickCardName.OVERINDULGENCE),
+    ]
+    const pkJd: any = {}
+    respondSkillPickCard(sJd, AI_PLAYER_ID, {
+        skillId: 'caofang_jingju_pick', candidateCardIds: ['jd-supply', 'jd-over'], caofang_jingju_targetIndex: 1,
+    } as any, 0, pkJd)
+    check('惊惧 AI：队友多张判定牌时优先解【乐不思蜀】', pkJd.cardIds?.[0] === 'jd-over', pkJd)
 }
 {
     const s = build(['caocao', 'zhenji', 'guojia'], ['caofang', 'liubei', 'guanyu'], 110006)

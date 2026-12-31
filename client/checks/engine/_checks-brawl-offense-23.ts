@@ -318,4 +318,38 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     check('晖云选目标 AI：使用输出牌时优先选择残血敌人', pUseTgt.targetIndex === 3, pUseTgt)
 }
 
+// ── 来莺儿·沙舞：「弃两张」的选牌询问必须插在目标的【闪】询问之前（4913 冷臂 4 次「请选择两张手牌」）──
+{
+    const s = prep(['laiyinger', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'guojia'], 99506)
+    const ly = s.generals[0]
+    ly.hand = [
+        card('sw2-a', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('sw2-b', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+    ]
+    // 目标对这张【杀】的【闪】询问已排在队里（原来的 push 会把选牌排在它后面，手牌先用掉一张就只剩 1 张）
+    s.pendingResponseQueue = [
+        {
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0,
+            context: {
+                skillId: 'laiyinger_shawu_ask', skillName: '☆沙舞',
+                laiyinger_shawu_target: 3, laiyinger_shawu_remaining: [],
+                options: [{ action: 'cards', label: '弃置两张手牌，造成1点伤害' }],
+            },
+        },
+        { type: ResponseType.DODGE, targetGeneralIndex: 3, context: {} },
+    ] as any
+    handleRespond(s, AI_PLAYER_ID, { action: 'cards' } as any)
+    const swPick2 = findPending(s, 'laiyinger_shawu_pick')
+    check('沙舞：选「弃两张」后的选牌询问插队首（排在目标【闪】询问之前）',
+        !!swPick2 && s.pendingResponseQueue[0] === swPick2
+        && s.pendingResponseQueue[1]?.type === ResponseType.DODGE,
+        { queue: s.pendingResponseQueue.map((p: any) => p.type + '/' + (p.context?.skillId ?? '')) })
+    // 手牌已不足两张（付不出「弃两张」）：静默撤下询问，不报「请选择两张手牌」触发强制跳过
+    ly.hand = [ly.hand[0]]
+    const rDrop: any = handleRespond(s, AI_PLAYER_ID, {} as any)
+    check('沙舞：手牌不足两张时选牌询问静默撤下（不返回错误）',
+        !(rDrop && 'error' in rDrop) && !findPending(s, 'laiyinger_shawu_pick'),
+        { res: rDrop, queue: s.pendingResponseQueue.map((p: any) => p.type + '/' + (p.context?.skillId ?? '')) })
+}
+
 finishChecks('第四十五批')

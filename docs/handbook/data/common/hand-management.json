@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2549cb116f73db73746413d746e7174a1c793db6f8302a675e72219644ae7a6a",
+  "sourceHash": "312e31c8bb9858a1268ac7ae4f4728eaf1ae6297001b4f47c8b5c3bae7ee5f62",
   "id": "hand-management",
   "title": "手牌管理与弃牌",
   "summary": "手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。",
@@ -71,11 +71,6 @@
       "id": "caoxing",
       "name": "曹性",
       "file": "caoxing"
-    },
-    {
-      "id": "caoying",
-      "name": "曹婴",
-      "file": "caoying"
     },
     {
       "id": "caozhen_shi",
@@ -178,6 +173,11 @@
       "file": "dongyun"
     },
     {
+      "id": "dongyun_xing",
+      "name": "星董允",
+      "file": "dongyun_xing"
+    },
+    {
       "id": "dongzhao",
       "name": "董昭",
       "file": "dongzhao"
@@ -201,6 +201,11 @@
       "id": "feiyi",
       "name": "费祎",
       "file": "feiyi"
+    },
+    {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
     },
     {
       "id": "ganning_shen",
@@ -263,6 +268,11 @@
       "file": "guyong&guyong_jie"
     },
     {
+      "id": "hanfu",
+      "name": "韩馥",
+      "file": "hanfu"
+    },
+    {
       "id": "haozhao",
       "name": "界郝昭",
       "file": "haozhao"
@@ -291,6 +301,11 @@
       "id": "huangzhong_jie",
       "name": "界黄忠",
       "file": "huangzhong_jie"
+    },
+    {
+      "id": "huangzhong_xing",
+      "name": "星黄忠",
+      "file": "huangzhong_xing"
     },
     {
       "id": "huangzu",
@@ -326,6 +341,11 @@
       "id": "jiangwei_mou",
       "name": "谋姜维",
       "file": "jiangwei_mou"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jiping",
@@ -438,9 +458,9 @@
       "file": "lutan_zu"
     },
     {
-      "id": "luxun_jie",
-      "name": "界陆逊",
-      "file": "luxun_jie"
+      "id": "luxun",
+      "name": "陆逊 / 界陆逊",
+      "file": "luxun&luxun_jie"
     },
     {
       "id": "luxun_mou",
@@ -673,6 +693,11 @@
       "file": "wangrong"
     },
     {
+      "id": "wanniangongzhu",
+      "name": "万年公主",
+      "file": "wanniangongzhu"
+    },
+    {
       "id": "weifeng",
       "name": "魏讽",
       "file": "weifeng"
@@ -738,6 +763,11 @@
       "file": "wuyan"
     },
     {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
+    },
+    {
       "id": "xiahoudun",
       "name": "夏侯惇 / 夏侯惇-竞",
       "file": "xiahoudun&xiahoudun_jing"
@@ -746,6 +776,11 @@
       "id": "xiahoudun_mou",
       "name": "谋夏侯惇",
       "file": "xiahoudun_mou"
+    },
+    {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
     },
     {
       "id": "xiahoujie",
@@ -888,6 +923,11 @@
       "file": "yangyi"
     },
     {
+      "id": "yangzhi",
+      "name": "杨芷",
+      "file": "yangzhi"
+    },
+    {
       "id": "yangzhong_zu",
       "name": "族杨众",
       "file": "yangzhong_zu"
@@ -896,6 +936,11 @@
       "id": "yanliang_xing",
       "name": "星颜良",
       "file": "yanliang_xing"
+    },
+    {
+      "id": "yuanhuan",
+      "name": "袁涣",
+      "file": "yuanhuan"
     },
     {
       "id": "yuanshao_jie",
@@ -928,14 +973,19 @@
       "file": "zerong"
     },
     {
+      "id": "zhangbao",
+      "name": "张宝",
+      "file": "zhangbao"
+    },
+    {
       "id": "zhangchangpu",
       "name": "张昌蒲",
       "file": "zhangchangpu"
     },
     {
       "id": "zhangchunhua_jie",
-      "name": "界张春华",
-      "file": "zhangchunhua_jie"
+      "name": "界张春华 / SP张春华",
+      "file": "zhangchunhua_jie&zhangchunhua_sp"
     },
     {
       "id": "zhanghe_jie",
@@ -1121,6 +1171,11 @@
       "id": "zhuzhi_sp",
       "name": "SP朱治",
       "file": "zhuzhi_sp"
+    },
+    {
+      "id": "zuti",
+      "name": "祖逖",
+      "file": "zuti"
     }
   ],
   "relatedGroupIds": [
@@ -1135,7 +1190,6 @@
     "caorui",
     "caoxian",
     "caoxing",
-    "caoying",
     "caozhen_shi",
     "caozhi_jie",
     "cenhun",
@@ -1156,11 +1210,13 @@
     "donghe",
     "dongyuan",
     "dongyun",
+    "dongyun_xing",
     "dongzhao",
     "dongzhuo_xing",
     "duyu_sp",
     "feishi",
     "feiyi",
+    "fuqian",
     "ganning_shen",
     "gaoshun_jie",
     "gongsundu",
@@ -1173,12 +1229,14 @@
     "guotu_jie",
     "guozhao_shan",
     "guyong",
+    "hanfu",
     "haozhao",
     "hejin",
     "hetaihou",
     "heyan",
     "huangyueying",
     "huangzhong_jie",
+    "huangzhong_xing",
     "huangzu",
     "huanjie",
     "huanjie_shi",
@@ -1186,6 +1244,7 @@
     "hulie",
     "jianggan",
     "jiangwei_mou",
+    "jiangwei_shen",
     "jiping",
     "jushou_mou",
     "kuailiangkuaiyue",
@@ -1208,7 +1267,7 @@
     "lusu_mou",
     "lusu_shen",
     "lutan_zu",
-    "luxun_jie",
+    "luxun",
     "luxun_mou",
     "luyusheng",
     "luzhi",
@@ -1255,6 +1314,7 @@
     "wangmingshan_zu",
     "wangping",
     "wangrong",
+    "wanniangongzhu",
     "weifeng",
     "weiguan",
     "weiyan_shi",
@@ -1268,8 +1328,10 @@
     "wukuang",
     "wuxian_zu",
     "wuyan",
+    "xiahouba",
     "xiahoudun",
     "xiahoudun_mou",
+    "xiahouhui",
     "xiahoujie",
     "xiahoushi",
     "xiaoqiao",
@@ -1298,14 +1360,17 @@
     "yangxiu",
     "yangxiu_zu",
     "yangyi",
+    "yangzhi",
     "yangzhong_zu",
     "yanliang_xing",
+    "yuanhuan",
     "yuanshao_jie",
     "yuejin",
     "yujin_jie",
     "yujin_mou",
     "zaozhi",
     "zerong",
+    "zhangbao",
     "zhangchangpu",
     "zhangchunhua_jie",
     "zhanghe_jie",
@@ -1344,7 +1409,8 @@
     "zhupeilan",
     "zhurong_mou",
     "zhurong_sp",
-    "zhuzhi_sp"
+    "zhuzhi_sp",
+    "zuti"
   ],
   "review": {
     "status": "auto-draft",

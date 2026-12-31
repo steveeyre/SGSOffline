@@ -336,7 +336,7 @@ export function handleDuelResponse(
             }
             if (anranCardBlocked(state, card)) return { error: '【岸然】：这张牌本回合不能使用' }
             if (gezhiBlocksCard(state, targetGeneral, card)) return { error: '【革制】：本回合只能使用指定类别的牌' }
-            if (deps.blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+            if (deps.blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
         }
         for (const card of pair.cards) {
             const idx = targetGeneral.hand.findIndex((c) => c.id === card.id)
@@ -384,7 +384,7 @@ export function handleDuelResponse(
         if (!deps.isCardUsableAsAttack(targetGeneral, card) && !wanshaSpAllowsSlash(state, targetGeneral, card)) {
             return { error: '决斗中需要出【杀】' }
         }
-        if (deps.blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+        if (deps.blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
 
         playedSlash = card
         targetGeneral.hand.splice(cardIdx, 1)

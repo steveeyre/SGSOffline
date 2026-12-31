@@ -3,7 +3,8 @@ schema: 3
 id: zhoufang
 name: 周鲂
 status: auto-draft
-sourceHash: 6ed264d735e8a2818c0e69b085bf0bd5821f86ba6031ca353d7b1f9985775b5c
+sourceHash: 32f68fbf7ff73080d2b1376ab5a59461a7d4a00e6a91dfa018852818e16f07ed
+guideCovers: ["发动时机·断发","代价取舍·断发","代价取舍·诱敌","补牌分配·诱敌"]
 ---
 
 # 周鲂（zhoufang）
@@ -14,28 +15,16 @@ sourceHash: 6ed264d735e8a2818c0e69b085bf0bd5821f86ba6031ca353d7b1f9985775b5c
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：9 条操作逻辑
-- 本文件源哈希：`6ed264d735e8`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`32f68fbf7ff7`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 周鲂（zhoufang） | 3 / male / wu | `brawl` | 牌差 / 多摸牌 | 断发、诱敌 | auto-draft |
-
-### 周鲂（zhoufang）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
 - 变体关系：无
 - 副标签：牌差/需牌、额外摸牌
 - 技能：断发（`zhoufang_duanfa`）、诱敌（`zhoufang_youdi`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhoufang.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: 6ed264d735e8a2818c0e69b085bf0bd5821f86ba6031ca353d7b1f9985775b5c
 
 - 周鲂（zhoufang） · `zhoufang_duanfa`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以弃置若干张黑色牌，然后摸等量的牌（本阶段以此法弃置的牌的总数至多为你的体力上限）。
-  - 引用：实现 2 处（`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/skill-use.ts`×1）；AI 4 处（`src/engine/local-ai-play-candidates.ts`×3、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-skills-4.ts`×1、`checks/repo/_selectors-check.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/skill-use.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-skills-4.ts`×1、`checks/repo/_selectors-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 诱敌（zhoufang_youdi）
@@ -55,7 +44,7 @@ sourceHash: 6ed264d735e8a2818c0e69b085bf0bd5821f86ba6031ca353d7b1f9985775b5c
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 2 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -65,7 +54,6 @@ sourceHash: 6ed264d735e8a2818c0e69b085bf0bd5821f86ba6031ca353d7b1f9985775b5c
 
 ### 断发
 
-- 出牌阶段，你可以弃置若干张黑色牌，然后摸等量的牌（本阶段以此法弃置的牌总数至多为你的体力上限）。（来源：[1]）
 - **发动时机**：出牌阶段发动，把用不出去的黑色牌制衡成更好的牌；首轮可拉满弃置，后续黑牌不多时一张一张刷，配合天机图类配合再集中过牌。（来源：[1]）
 - **代价取舍**：弃黑色牌为代价，优先弃冗余黑杀、黑锦囊；不要弃桃、红桃关键防御牌；弃牌总数受体力上限限制，3血将残局别为刷牌把手牌掏空。（来源：[1]）
 - 断发主要功能是消耗手里的杀方便触发诱敌；三血身板脆、容易断杀，被压血线后容易废掉，不要反复制衡把防御牌刷空。（来源：[2]）

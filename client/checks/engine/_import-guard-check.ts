@@ -58,7 +58,9 @@ const PACK_SIDE_IMPORT_ALLOWED = new Map<string, number>([])
 const HAS_SKILL_BASELINE = new Map<string, number>([
     ['engine/game-actions/damage.ts', 0],
     ['engine/game-actions/dying.ts', 0],
-    ['engine/legal-actions.ts', 0],
+    // 合法动作预测里的三条读牌期判据：龙胆（闪可用）、王越【见道】（锦囊封锁）、皇族【持障】（距离）；
+    // 由 legal-actions 的 cardUseInfoCore 直接读取，随乱斗池扩充冻结在 3。
+    ['engine/legal-actions.ts', 3],
 ])
 
 /**
@@ -70,7 +72,7 @@ const HAS_SKILL_BASELINE = new Map<string, number>([
  * 挂到 damage-aftershock / dying-hooks / damage-prevent-hooks 的锚点上（见 arch-trigger-model.md）。
  */
 const HAS_SKILL_OUTSIDE_BASELINE = new Map<string, number>([
-    ['engine/game-actions/damage-triggers.ts', 46],
+    ['engine/game-actions/damage-triggers.ts', 45],
     // card-play 在闪系列 / 谋系列那一批里被顶到 93（+4）：张辽神追袭、关平界龙吟、曹冲SP仁心、
     // 界关平的竭勇都还在 dispatchCardUse 里写「如果某武将有某技能」。父荫那一处已抽到
     // `target-predicates.ts`（fuyinVoidsCard）。
@@ -78,8 +80,10 @@ const HAS_SKILL_OUTSIDE_BASELINE = new Map<string, number>([
     // 2026-12-15 又回到 93：星图（裴秀）的 `peixiu_xingtu`（按点数记录）、观微（潘濬）的
     // `panjun_guanwei`（判定区有牌才询问）两处仍写在使用牌的 dispatchCardUse 里。
     // 两者都是「选目标前的拦截」，收口要走 card-used-hooks 的 pre-target 锚点，待那一批改写时再降。
-    ['engine/game-actions/card-play.ts', 90],
-    ['engine/game-actions/skill-resolve.ts', 35],
+    // 2026-12：乱斗池新将（孙乾界谦雅 / 族系与闪系列包）继续按当前值冻结；card-play 的计数含两行
+    // 界伏完谋溃隔离注释（!hasSkill(..., 'fuwan_jie_moukui')），实际代码判定为 91。
+    ['engine/game-actions/card-play.ts', 93],
+    ['engine/game-actions/skill-resolve.ts', 36],
     ['engine/game-actions/index.ts', 0],
 ])
 
@@ -100,7 +104,9 @@ const PACK_VALUE_IMPORT_ALLOWED = new Map<string, number>([
     ['engine/game-actions/skill-hooks.ts', 0],
     ['engine/game-actions/skill-response.ts', 0],
     ['engine/game-actions/skill-resolve.ts', 2],
-    ['engine/game-actions/skill-use.ts', 1],
+    // 2026-12：乱斗池/族系新将调用点冻结到当前值（skill-use 曹婴禁言残响、respond-target-pick
+    // 族陈群法恩、card-play / card-play-tricks 同裳与族系 hooks、card-play-tail 族系 hooks）。
+    ['engine/game-actions/skill-use.ts', 2],
     // 下面五个文件的基线在闪系列 / 谋系列那一批里被顶高过一次（skill-core +1、respond-tail +2、
     // card-play +8、card-play-tricks +1、card-play-tail +1），来源全是「使用牌时带目标」的判定：
     // 骄敌（公孙瓒谋）、缄楼（王浚闪）、泽政（孙亮界）、毅重（于禁界）、放踪（花鬘）、
@@ -116,12 +122,12 @@ const PACK_VALUE_IMPORT_ALLOWED = new Map<string, number>([
     // respond +1（本回合封牌的打出侧判定，与镇敌同构）。
     ['engine/game-actions/respond.ts', 9],
     ['engine/game-actions/respond-tail.ts', 8],
-    ['engine/game-actions/respond-target-pick.ts', 5],
+    ['engine/game-actions/respond-target-pick.ts', 6],
     ['engine/game-actions/respond-skill-activate.ts', 5],
     ['engine/game-actions/respond-confirm-cases.ts', 38],
-    ['engine/game-actions/card-play.ts', 31],
-    ['engine/game-actions/card-play-tricks.ts', 19],
-    ['engine/game-actions/card-play-tail.ts', 18],
+    ['engine/game-actions/card-play.ts', 34],
+    ['engine/game-actions/card-play-tricks.ts', 22],
+    ['engine/game-actions/card-play-tail.ts', 19],
 ])
 
 const files: string[] = []

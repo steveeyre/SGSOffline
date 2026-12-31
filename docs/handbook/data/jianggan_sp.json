@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "78d400c79061d9b2088bd4f268b35eff949bc4b2687d9b552e7aa1d698a67958",
+  "sourceHash": "33e47ff950b84f6e0d2d9039a055d3fe0ba57eb0a01ce63c9dc9102cc19760f3",
   "group": {
     "id": "jianggan_sp",
     "name": "SP蒋干",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ee190ecd29cec1e11f05419139f83e5aca94980d1af9af47e822e3ad302d9240",
+      "sourceHash": "626f21ec5c8e7f9ceca7dbe85cec58300552e86dbf18aa8f743f35dc34d70b03",
       "general": {
         "id": "jianggan_sp",
         "name": "SP蒋干",
@@ -45,16 +45,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/jianggan-sp-zongheng.ts",
-                "count": 5
+                "count": 7
               }
             ],
             "aiFiles": [
@@ -71,6 +71,10 @@
               {
                 "file": "checks/engine/_checks-jianggan-sp.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-manual-pick.ts",
+                "count": 1
               }
             ]
           }
@@ -115,7 +119,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 1,
-        "checkRefs": 8,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -135,6 +139,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-manual-pick.ts",
             "count": 1
           },
           {
@@ -242,7 +250,7 @@
       "reviewQuestions": [
         "定位：按「控制 / 影响手牌」归类是否符合你的操作口径？",
         "变体：确认与基武将「蒋干」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -276,16 +284,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 7,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/jianggan-sp-zongheng.ts",
-                "count": 5
+                "count": 7
               }
             ],
             "aiFiles": [
@@ -302,6 +310,10 @@
               {
                 "file": "checks/engine/_checks-jianggan-sp.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-manual-pick.ts",
+                "count": 1
               }
             ]
           }
@@ -480,39 +492,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "蚀心入魔疑简评：SP蒋干 纵横/对辩 技能解析（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/1071168477214015495",
-      "rules": [
-        "纵横：准备阶段观看两名其他角色的手牌，展示并获得其中一名角色一张手牌，再弃置另一名角色与展示牌类别、花色、点数相同的各至多一张手牌；优先拿手牌薄、握有桃/闪/无懈的角色，拆迁对象选装备或锦囊多的敌人。",
-        "纵横看牌得到的信息要服务后续对辩拼点：记下两人手牌点数，对辩拼点时挑点数小的目标。",
-        "纵横弃牌宁可弃冗余小牌或装备，不要把闪、桃等防御牌交出去。",
-        "对辩每回合首次受到伤害时才可触发：回合外第一下关键伤害才值得交拼点防伤，同一回合后续连续受伤不再有此防御。",
-        "对辩延时拼点防住伤害后，对方可令你弃其一张牌并公开拼点结果；若其赢，你失去1点体力，拼点要留大点牌去拼，劣势局别硬拼。",
-        "对辩为3体力脆皮技能，拼点失败掉血叠加反噬风险高，血量紧张时不要为防一次小伤强行发动。"
-      ],
-      "covers": [
-        "代价取舍·纵横",
-        "卖血安全线·对辩",
-        "使用时机·对辩"
-      ]
-    }
-  ],
-  "guideRules": [
-    "纵横：准备阶段观看两名其他角色的手牌，展示并获得其中一名角色一张手牌，再弃置另一名角色与展示牌类别、花色、点数相同的各至多一张手牌；优先拿手牌薄、握有桃/闪/无懈的角色，拆迁对象选装备或锦囊多的敌人。",
-    "纵横看牌得到的信息要服务后续对辩拼点：记下两人手牌点数，对辩拼点时挑点数小的目标。",
-    "纵横弃牌宁可弃冗余小牌或装备，不要把闪、桃等防御牌交出去。",
-    "对辩每回合首次受到伤害时才可触发：回合外第一下关键伤害才值得交拼点防伤，同一回合后续连续受伤不再有此防御。",
-    "对辩延时拼点防住伤害后，对方可令你弃其一张牌并公开拼点结果；若其赢，你失去1点体力，拼点要留大点牌去拼，劣势局别硬拼。",
-    "对辩为3体力脆皮技能，拼点失败掉血叠加反噬风险高，血量紧张时不要为防一次小伤强行发动。"
-  ],
-  "guideSources": [
-    {
-      "title": "蚀心入魔疑简评：SP蒋干 纵横/对辩 技能解析（站点：哔哩哔哩）",
-      "source": "https://www.bilibili.com/opus/1071168477214015495"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "direct-damage",
@@ -532,17 +511,17 @@
       ]
     },
     {
-      "id": "jianggan_sp",
-      "name": "SP蒋干",
-      "memberIds": [
-        "jianggan_sp"
-      ]
-    },
-    {
       "id": "jianggan",
       "name": "蒋干",
       "memberIds": [
         "jianggan"
+      ]
+    },
+    {
+      "id": "jianggan_sp",
+      "name": "SP蒋干",
+      "memberIds": [
+        "jianggan_sp"
       ]
     }
   ],
@@ -553,26 +532,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "蚀心入魔疑简评：SP蒋干 纵横/对辩 技能解析（站点：哔哩哔哩）",
-        "source": "https://www.bilibili.com/opus/1071168477214015495",
-        "rules": [
-          "纵横：准备阶段观看两名其他角色的手牌，展示并获得其中一名角色一张手牌，再弃置另一名角色与展示牌类别、花色、点数相同的各至多一张手牌；优先拿手牌薄、握有桃/闪/无懈的角色，拆迁对象选装备或锦囊多的敌人。",
-          "纵横看牌得到的信息要服务后续对辩拼点：记下两人手牌点数，对辩拼点时挑点数小的目标。",
-          "纵横弃牌宁可弃冗余小牌或装备，不要把闪、桃等防御牌交出去。",
-          "对辩每回合首次受到伤害时才可触发：回合外第一下关键伤害才值得交拼点防伤，同一回合后续连续受伤不再有此防御。",
-          "对辩延时拼点防住伤害后，对方可令你弃其一张牌并公开拼点结果；若其赢，你失去1点体力，拼点要留大点牌去拼，劣势局别硬拼。",
-          "对辩为3体力脆皮技能，拼点失败掉血叠加反噬风险高，血量紧张时不要为防一次小伤强行发动。"
-        ],
-        "covers": [
-          "代价取舍·纵横",
-          "卖血安全线·对辩",
-          "使用时机·对辩"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

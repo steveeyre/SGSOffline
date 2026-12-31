@@ -2,9 +2,11 @@
  * 新武将检查：星董允（弼士 / 正听）、星黄忠（势敌 / 义释 / 骑射）、谋张让（赂存 / 蜕生）。
  */
 import { BasicCardName, CardCategory, CardSuit, Faction, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
-import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
+import { dealDamage, handleRespond, handleUseSkill, takeRejectedActions } from '../../src/engine/game-actions'
 import { getAttackRange, getHandLimit } from '../../src/engine/game-state'
-import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { getGeneralById } from '../../src/engine/generals'
+import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { aiRespond } from '../../src/engine/local-ai'
 import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { maybeDongyunXingBishiTurnEnd } from '../../src/engine/game-actions/xing-dongyun-huangzhong-zhangrang-skills'
@@ -34,7 +36,10 @@ console.log('[星黄忠·势敌/骑射]')
     const r1 = getAttackRange(me, s.generals[0], s.generals)
     s.generals[0].huangzhongXingOwnTurn = false
     const r2 = getAttackRange(s.generals[0], me, s.generals)
-    check('势敌：回合内距离-1、回合外对方向其距离+1', r1.distance === base - 1 && r2.distance >= 1, `base=${base} in=${r1.distance} out=${r2.distance}`)
+    check('势敌：回合内距离-1、回合外对方向其距离+1',
+        r1.distance === base - 1 && r2.distance >= 1
+        && !!getGeneralById('huangzhong_xing')?.skills.some(s => s.id === 'huangzhong_xing_shidi'),
+        `base=${base} in=${r1.distance} out=${r2.distance}`)
     s.generals[0].equip.weapon = card('eq-w', TrickCardName.DISMANTLE, CardSuit.SPADE, 1) as any
     s.generals[0].equip.armor = card('eq-a', TrickCardName.DISMANTLE, CardSuit.SPADE, 1) as any
     s.generals[0].equip.weapon.category = CardCategory.EQUIPMENT
@@ -65,6 +70,53 @@ console.log('[星黄忠·义释]')
     const pick = findPending(s, 'huangzhong_xing_yishi_pick', ResponseType.SKILL_PICK_CARD)
     check('义释：确认后弹出获得其装备区牌询问', !(rr && 'error' in rr) && !!pick && target.hp >= 2, JSON.stringify(rr) + queue(s))
 }
+console.log('[星黄忠·义释：选牌询问插队首 + 目标离场静默撤下]')
+{
+    // 4914 两臂 39 次「目标无效」：确认后 askPickCard 被 push 到队尾，轮到它时目标已离场/装备已空，
+    // handler 报错且不 shift → AI 放弃也被拒 → finishRespond 强制跳过
+    const s: any = stateWith(['huangzhong_xing', 'machao', 'zhangfei'], 1708)
+    const me = s.generals[3]
+    const target = s.generals[0]
+    target.hp = 3
+    target.equip.weapon = card('eq-y', TrickCardName.DISMANTLE, CardSuit.SPADE, 1) as any
+    target.equip.weapon.category = CardCategory.EQUIPMENT
+    // 队里已有其它响应（模拟伤害结算期间入队的询问）
+    s.pendingResponseQueue.push({ type: ResponseType.DODGE, targetGeneralIndex: 0, context: {} })
+    dealDamage(s, me, target, 2)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const pick2 = findPending(s, 'huangzhong_xing_yishi_pick', ResponseType.SKILL_PICK_CARD)
+    check('义释：确认后的选牌询问插队首（排在已入队的其它响应之前）',
+        !!pick2 && s.pendingResponseQueue[0] === pick2 && target.hp === 2,
+        `head=${queue(s)[0]} queue=${queue(s)} hp=${target.hp}`)
+    // 目标已离场：静默撤下询问（不报「目标无效」），其余队列不受影响
+    target.alive = false
+    const rDead: any = handleRespond(s, HUMAN_PLAYER_ID, {} as any)
+    const pickAfter = findPending(s, 'huangzhong_xing_yishi_pick', ResponseType.SKILL_PICK_CARD)
+    check('义释：目标离场后选牌询问静默撤下（不返回「目标无效」）',
+        !(rDead && 'error' in rDead) && !pickAfter && s.pendingResponseQueue.length === 1,
+        `res=${JSON.stringify(rDead)} queue=${queue(s)}`)
+}
+console.log('[星黄忠·势敌②：AI 候选与引擎同一份判定]')
+{
+    const s: any = build(['machao', 'zhangfei', 'sunquan'], ['huangzhong_xing', 'caocao', 'liubei'], 1709)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    for (const g of s.generals) g.huangzhongXingOwnTurn = false
+    const star = s.generals[0]
+    star.hp = 3
+    star.hand = [card('sd-dodge', BasicCardName.DODGE, CardSuit.DIAMOND, 6)]
+    const attackCard = card('sd-slash', BasicCardName.ATTACK, CardSuit.HEART, 8)
+    s.pendingResponseQueue.push({
+        type: ResponseType.DODGE, targetGeneralIndex: 0,
+        context: { attackerGeneralIndex: 3, dodgesReceived: 0, requiredDodges: 1, attackCard },
+    })
+    takeRejectedActions()
+    aiRespond(s, AI_PLAYER_ID)
+    const rej = takeRejectedActions()
+    check('势敌②：回合外被红【杀】攻击时 AI 不报价出【闪】（不被引擎拒绝，也不把放弃一并拒掉）',
+        rej.length === 0 && star.hand.some((c: any) => c.id === 'sd-dodge') && s.pendingResponseQueue.length === 0,
+        `rej=${JSON.stringify(rej)} hand=${star.hand.map((c: any) => c.id)} queue=${queue(s)}`)
+}
 console.log('[星董允·正听/弼士]')
 {
     const s: any = stateWith(['dongyun_xing', 'machao', 'zhangfei'], 1703)
@@ -88,7 +140,16 @@ console.log('[星董允·正听/弼士]')
     const bPick = findPending(s2, 'dongyun_xing_bishi_give', ResponseType.SKILL_PICK_CARD)
     check('弼士：确认后弹出选牌交给其', !(rb2 && 'error' in rb2) && !!bPick, JSON.stringify(rb2) + queue(s2))
     const rb3: any = handleRespond(s2, HUMAN_PLAYER_ID, { cardIds: ['bs-give'] } as any)
-    check('弼士：交牌后手牌数等于体力值则准备额外回合', !(rb3 && 'error' in rb3) && ending.hand.length === ending.hp && ending.dongyunXingBishiPendingExtra === true, JSON.stringify(rb3) + ', hand=' + ending.hand.length)
+    // 交牌后队列已空：finishTurnTail 会立刻推进回合并消费 pending 标记进入额外出牌阶段，
+    // 因此直接断言额外出牌阶段已启动（active=目标、仅有出牌阶段、首牌不可响应标记就绪），
+    // 不再断言已被消费的中间态 dongyunXingBishiPendingExtra。
+    check('弼士：交牌后手牌数等于体力值则进入额外出牌阶段',
+        !(rb3 && 'error' in rb3) && ending.hand.length === ending.hp
+        && s2.activeGeneralIndex === 0 && s2.turnPhase === TurnPhase.ACTION
+        && ending.dongyunXingBishiExtraActive === true && ending.dongyunXingBishiExtraFirst === true,
+        JSON.stringify(rb3) + ', hand=' + ending.hand.length + ', active=' + s2.activeGeneralIndex
+        + ', turnPhase=' + s2.turnPhase + ', extraActive=' + ending.dongyunXingBishiExtraActive
+        + ', extraFirst=' + ending.dongyunXingBishiExtraFirst)
 }
 console.log('[谋张让·赂存/蜕生]')
 {
@@ -114,4 +175,4 @@ console.log('[谋张让·赂存/蜕生]')
     const rt2: any = handleRespond(s3, HUMAN_PLAYER_ID, { action: 'opt1' } as any)
     check('蜕生：选择一项并回复1点体力且所有手牌置为赂', !(rt2 && 'error' in rt2) && me3.hp === 3 && me3.hand.every((c: any) => c.zhangrangMouLucunTag === true), JSON.stringify(rt2) + ', hp=' + me3.hp)
 }
-finishChecks()
+finishChecks('星董允·星黄忠·谋张让')

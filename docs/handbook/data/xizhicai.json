@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cee6da23457af43fb730727998090a1b9bfb06dca6e1437e2fe988046de82446",
+  "sourceHash": "11b7842c4f159155a94c35b4bd73c6f24bb080b1fe4ec996f1570b965b02bec0",
   "group": {
     "id": "xizhicai",
     "name": "戏志才",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "74e52789e83f4401542508a65df77422d2da9b48c5c9029a0d432b4d44343aef",
+      "sourceHash": "08a033441028b44dad13f4c3ee21a752cd9184b7846ed825378a2b85444aab3c",
       "general": {
         "id": "xizhicai",
         "name": "戏志才",
@@ -95,7 +95,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -129,6 +129,10 @@
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-24.ts",
+                "count": 1
               }
             ]
           }
@@ -193,7 +197,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 1,
-        "checkRefs": 8,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -225,6 +229,10 @@
           },
           {
             "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-24.ts",
             "count": 1
           },
           {
@@ -328,7 +336,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「辅助 / 受伤补牌」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -422,7 +430,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -456,6 +464,10 @@
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-24.ts",
+                "count": 1
               }
             ]
           }
@@ -642,56 +654,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【待君玄衣踏血来】负俗的天才-戏志才攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-354827-1-1.html",
-      "rules": [
-        "先辅：锁定技，游戏开始时选择一名其他角色；该角色受到伤害后你受到等量无来源非属性伤害，该角色回复体力后你回复等量体力。先辅一般选队友共患难，残局特殊情况也可辅敌做限制。",
-        "筹策：受到1点伤害后可判定，黑色弃置一名角色区域里的一张牌，红色令一名角色摸一张牌（若为先辅角色则改为摸两张）。判红优先补给先辅队友，判黑拆敌方手牌、装备或延时锦囊。",
-        "天妒：判定牌生效后你可以获得之；可装备八卦阵主动刷判定摸牌。",
-        "卖血安全线：先辅对象血量过低时不要硬卖血，连带掉血可能双双濒死；筹策判黑拆牌前确认场上可拆目标，避免场上只有自己区域有牌时被迫拆自己的关键防御牌。"
-      ],
-      "covers": [
-        "卖血安全线·先辅",
-        "卖血安全线·筹策",
-        "代价取舍·筹策"
-      ]
-    },
-    {
-      "title": "三国杀戏志才 技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-215.html",
-      "rules": [
-        "先辅让自己和一名角色共同患难，一般选择队友；特殊情况选敌人作为限制。",
-        "筹策判红补给先辅目标收益更高；判黑弃牌可拆场上延时锦囊，拆敌方关键装备助集火，拆自己的牌是最后选项。",
-        "可适当主动放弃防御或在先辅目标受伤时发动筹策，换取我方摸牌或限制敌人；先辅对象濒死被捞起前，注意自己会同步承担等量伤害。"
-      ],
-      "covers": [
-        "卖血安全线·先辅",
-        "卖血安全线·筹策",
-        "代价取舍·筹策"
-      ]
-    }
-  ],
-  "guideRules": [
-    "先辅：锁定技，游戏开始时选择一名其他角色；该角色受到伤害后你受到等量无来源非属性伤害，该角色回复体力后你回复等量体力。先辅一般选队友共患难，残局特殊情况也可辅敌做限制。",
-    "筹策：受到1点伤害后可判定，黑色弃置一名角色区域里的一张牌，红色令一名角色摸一张牌（若为先辅角色则改为摸两张）。判红优先补给先辅队友，判黑拆敌方手牌、装备或延时锦囊。",
-    "天妒：判定牌生效后你可以获得之；可装备八卦阵主动刷判定摸牌。",
-    "卖血安全线：先辅对象血量过低时不要硬卖血，连带掉血可能双双濒死；筹策判黑拆牌前确认场上可拆目标，避免场上只有自己区域有牌时被迫拆自己的关键防御牌。",
-    "先辅让自己和一名角色共同患难，一般选择队友；特殊情况选敌人作为限制。",
-    "筹策判红补给先辅目标收益更高；判黑弃牌可拆场上延时锦囊，拆敌方关键装备助集火，拆自己的牌是最后选项。",
-    "可适当主动放弃防御或在先辅目标受伤时发动筹策，换取我方摸牌或限制敌人；先辅对象濒死被捞起前，注意自己会同步承担等量伤害。"
-  ],
-  "guideSources": [
-    {
-      "title": "【待君玄衣踏血来】负俗的天才-戏志才攻略（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-354827-1-1.html"
-    },
-    {
-      "title": "三国杀戏志才 技能介绍（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/pc/hero-detail-215.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -727,38 +689,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【待君玄衣踏血来】负俗的天才-戏志才攻略（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-354827-1-1.html",
-        "rules": [
-          "先辅：锁定技，游戏开始时选择一名其他角色；该角色受到伤害后你受到等量无来源非属性伤害，该角色回复体力后你回复等量体力。先辅一般选队友共患难，残局特殊情况也可辅敌做限制。",
-          "筹策：受到1点伤害后可判定，黑色弃置一名角色区域里的一张牌，红色令一名角色摸一张牌（若为先辅角色则改为摸两张）。判红优先补给先辅队友，判黑拆敌方手牌、装备或延时锦囊。",
-          "天妒：判定牌生效后你可以获得之；可装备八卦阵主动刷判定摸牌。",
-          "卖血安全线：先辅对象血量过低时不要硬卖血，连带掉血可能双双濒死；筹策判黑拆牌前确认场上可拆目标，避免场上只有自己区域有牌时被迫拆自己的关键防御牌。"
-        ],
-        "covers": [
-          "卖血安全线·先辅",
-          "卖血安全线·筹策",
-          "代价取舍·筹策"
-        ]
-      },
-      {
-        "title": "三国杀戏志才 技能介绍（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/pc/hero-detail-215.html",
-        "rules": [
-          "先辅让自己和一名角色共同患难，一般选择队友；特殊情况选敌人作为限制。",
-          "筹策判红补给先辅目标收益更高；判黑弃牌可拆场上延时锦囊，拆敌方关键装备助集火，拆自己的牌是最后选项。",
-          "可适当主动放弃防御或在先辅目标受伤时发动筹策，换取我方摸牌或限制敌人；先辅对象濒死被捞起前，注意自己会同步承担等量伤害。"
-        ],
-        "covers": [
-          "卖血安全线·先辅",
-          "卖血安全线·筹策",
-          "代价取舍·筹策"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

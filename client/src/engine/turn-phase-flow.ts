@@ -487,10 +487,10 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
         count += general.yinglueDrawBonus!
         general.yinglueDrawBonus = 0
     }
-    // 止啼①（神张辽）：摸牌阶段多摸 X 张牌（X为场上被废除的装备栏数，至多5）
+    // 止啼①（神张辽）：摸牌阶段多摸 X 张牌（X为场上被废除的装备栏数）
     if (hasSkillById(general, 'zhangliao_shen_zhiti')) {
-        const abolished = state.generals.reduce((n, g) => n + ((g.abolishedSlots ?? []) as unknown[]).length, 0)
-        count += Math.min(5, abolished)
+        const abolished = state.generals.reduce((n, g) => n + (g.alive ? ((g.abolishedSlots ?? []) as unknown[]).length : 0), 0)
+        count += abolished
     }
     // 绮胄②（势贺齐）：摸牌阶段额外摸两张牌且标记为“应机”牌
     const heqiQizhouExtra = hasSkillById(general, 'heqi_shi_qizhou') ? 2 : 0

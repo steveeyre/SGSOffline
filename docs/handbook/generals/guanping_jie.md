@@ -3,7 +3,8 @@ schema: 3
 id: guanping_jie
 name: 界关平
 status: auto-draft
-sourceHash: 3b7d89ab7db139769389cbc8ce4f11a89e34244b4c74a8e74e640a57ef0d10a9
+sourceHash: f07ae5bab666b102de0eee38867264e256c67f3aacce7504192789ff2b778e38
+guideCovers: ["定位与运行逻辑","代价取舍·龙吟","补牌分配·龙吟"]
 ---
 
 # 界关平（guanping_jie）
@@ -14,29 +15,17 @@ sourceHash: 3b7d89ab7db139769389cbc8ce4f11a89e34244b4c74a8e74e640a57ef0d10a9
 - 定位：辅助 / 特殊辅助
 - 合并形态数：1
 - 审校优先级：7（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`3b7d89ab7db1`
+- 本文件源哈希：`f07ae5bab666`
 - 同族其他技能组（技能组不同，不合并）：[SP关平（guanping_sp）](../generals/guanping_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界关平（guanping_jie） | 4 / male / shu | `brawl` | 辅助 / 特殊辅助 | 龙吟、竭勇 | auto-draft |
-
-### 界关平（guanping_jie）
-
-- 定位：辅助 / 特殊辅助
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 副标签：需【杀】
 - 技能：龙吟（`guanping_jie_longyin`）、竭勇（`guanping_jie_jieyong`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/guanping_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -44,7 +33,7 @@ sourceHash: 3b7d89ab7db139769389cbc8ce4f11a89e34244b4c74a8e74e640a57ef0d10a9
 
 - 界关平（guanping_jie） · `guanping_jie_longyin`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当一名角色于其出牌阶段内使用【杀】时，你可以弃置一张牌，令此【杀】不计入此阶段使用次数，若此【杀】为红色，你摸一张牌。
-  - 引用：实现 8 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-guanping-jie.ts`×3、`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-spec-optional-11.ts`×2 等 5 个文件）；登记：否
+  - 引用：实现 8 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-guanping-jie.ts`×3、`checks/engine/_checks-brawl-offense-25.ts`×2、`checks/engine/_checks-core.ts`×2 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### 竭勇（guanping_jieyong）
@@ -56,37 +45,25 @@ sourceHash: 3b7d89ab7db139769389cbc8ce4f11a89e34244b4c74a8e74e640a57ef0d10a9
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [OL界关平技能完整详解（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2272846)
 - [2] [界关平设计简评（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?authorid=1652184&mobile=no&mod=viewthread&tid=2108987)
 
-### 核心循环
-
-- 任意角色在其出牌阶段使用【杀】时，龙吟弃一张牌令此杀不计阶段次数；红杀你再摸一张，靠弃牌摸牌调整手牌结构，竭勇把最后一张红牌当杀，红杀又能触发龙吟。（来源：[1]）
-
 ### 龙吟
 
+- **核心循环**：任意角色在其出牌阶段使用【杀】时，龙吟弃一张牌令此杀不计阶段次数；红杀你再摸一张，靠弃牌摸牌调整手牌结构，竭勇把最后一张红牌当杀，红杀又能触发龙吟。（来源：[1]）
 - 龙吟仅对出牌阶段内使用的杀生效；南蛮入侵、决斗、响应他人杀的出杀不能触发龙吟。（来源：[1]）
+- **代价取舍**：龙吟稳定弃一张牌；黑杀无过牌尽量少开，亏牌；红杀才弃废牌换摸一张，同时保留竭勇要用的最后一张红牌，别提前弃掉。（来源：[1]）
+- **补牌分配**：龙吟摸到的牌优先配合有连弩/多杀的队友爆发，自己也留一张防御；残局敌方出红杀时，也可弃废牌换一张未知牌。（来源：[1]）
+- 界关平是特殊辅助，不再是单纯的连弩挂件：龙吟反复制衡手牌、竭勇自主转化杀，需要预判队友出杀节奏和自己的手牌颜色结构。（来源：[2]）
 - 自己出杀、队友出杀、敌人出杀都能触发龙吟，注意回合外敌方红杀也是弃废牌换牌的机会。（来源：[2]）
-
-### 代价取舍
-
-- 龙吟稳定弃一张牌；黑杀无过牌尽量少开，亏牌；红杀才弃废牌换摸一张，同时保留竭勇要用的最后一张红牌，别提前弃掉。（来源：[1]）
-
-### 补牌分配
-
-- 龙吟摸到的牌优先配合有连弩/多杀的队友爆发，自己也留一张防御；残局敌方出红杀时，也可弃废牌换一张未知牌。（来源：[1]）
 
 ### 竭勇
 
 - 手牌只剩最后一张红牌时可当杀使用或打出，可用于回合内补刀或响应救急。（来源：[1]）
-
-### 界关平是特殊辅助，不再是单纯的连弩挂件
-
-- 龙吟反复制衡手牌、竭勇自主转化杀，需要预判队友出杀节奏和自己的手牌颜色结构。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

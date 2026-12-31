@@ -64,16 +64,16 @@ console.log('[兀突骨 / 谋黄权 / 族荀莳]')
 }
 
 {
-    // ── 悍勇：受伤后用普通【杀】指定目标后三选一，选“伤害+1”真的加伤 ──
+    // ── 悍勇：未受伤也能用火【杀】指定目标后三选一，选“伤害+1”真的加伤 ──
     const s = build(['wutugu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3102)
     s.pendingResponseQueue = []
     const wg = s.generals[3]
-    wg.hp = wg.maxHp - 1
-    const slash = card('hy-slash', BasicCardName.ATTACK, CardSuit.HEART, 7)
+    wg.hp = wg.maxHp
+    const slash = card('hy-slash', BasicCardName.FIRE_SLASH, CardSuit.HEART, 7)
     s.discard = [slash]
     maybeHanyong(s, wg, slash, [s.generals[0]])
     const ask = findPending(s, HANYONG)
-    check('悍勇：受伤后用普通【杀】排上询问', !!ask, s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    check('悍勇：未受伤用火【杀】也排上询问', !!ask, s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
     check('悍勇：三选一（摸两张 / 伤害+1 / 背水）',
         ((ask?.context as any)?.options ?? []).length === 3, (ask?.context as any)?.options)
     const res = handleRespond(s, wg.playerId, { action: 'damage' } as any)

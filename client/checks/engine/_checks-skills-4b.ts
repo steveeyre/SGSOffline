@@ -13,7 +13,7 @@ import { resolvePindian } from '../../src/engine/game-actions/pindian'
 import { maybeChendengZhouxuanOnCard } from '../../src/engine/game-actions/huanjie-skills'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { createLandlordMatch, setupLandlordPlay } from '../../src/modes/FightTheLandlord/landlord-match'
-import { finishJudgePhaseAndContinue, runTurnStart, handleDiscard } from '../../src/engine/turn-manager'
+import { finishJudgePhaseAndContinue, runTurnStart, handleDiscard, handleEndTurn } from '../../src/engine/turn-manager'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { aiRespond } from '../../src/engine/local-ai'
@@ -22,7 +22,8 @@ import { getSkillHandler } from '../../src/engine/skill-registry'
 import { maybeCaoshuangShanzhuanEnd, maybeKuangbiEnd, maybeKuangbiStart, maybeSunjianShanJuelie, maybeZhujunCuipo, maybeZhurongMouYalian, maybeZhujunShanJujiang } from '../../src/engine/game-actions/wangyun-zu-skills'
 import { maybeLiujinQixinOnDraw, maybeZhongyuZhidui, maybeZhurongSpTanluanNegated } from '../../src/engine/game-actions/liujinliupei-skills'
 import { initXujingShangyuState, maybeXujingShangyuPass, maybeXujingSpCaixia, noteXujingSpCaixiaCardUsed } from '../../src/engine/game-actions/xujing-sp-skills'
-import { applyPindiChain, maybeCaoyingLingrenUse, maybeQiaoshiEndPhase, noteYanyuSlashLost } from '../../src/engine/game-actions/caoying-skills'
+import { applyPindiChain, maybeCaoyingLingrenUse, maybeQiaoshiEndPhase, noteYanyuSlashLost, yanyuDisabledThisTurn } from '../../src/engine/game-actions/caoying-skills'
+import { notifyRecast } from '../../src/engine/game-actions/recast-hooks'
 import { duduanAtBoundary, duduanAtTurnEnd, maybeDuduanTurnStart } from '../../src/engine/turn-duduan'
 import { enterDyingState, handleDeath } from '../../src/engine/game-actions/dying'
 import { clearHongyiMarksOf } from '../../src/engine/game-actions/yanghuiyu-hongyi-skills'
@@ -1342,6 +1343,52 @@ console.log('[技能实现：独断 / 英略 / 盟势 / 凌人 / 界夏侯氏 / 
     noteYanyuSlashLost(s, xs, card('yy-s2', BasicCardName.FIRE_SLASH, CardSuit.DIAMOND, 8, CardCategory.BASIC,
         { nature: 'fire' }))
     check('燕语：火【杀】同样计入，达到两张门槛', xs.yanyuLostSlashes === 2, xs.yanyuLostSlashes)
+}
+
+{
+    // 界夏侯氏·燕语：重铸【杀】记为失去【杀】；第三次重铸非【杀】后本回合失效（含结束阶段）
+    const s = build(['xiahoushi', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1411)
+    s.turnSerial = 1411
+    s.turnPhase = TurnPhase.ACTION
+    s.actionPhaseSerial = 1
+    const xs = s.generals[3]
+    xs.yanyuLostSlashes = 0
+    xs.yanyuNonSlashRecasts = 0
+    xs.yanyuDisabledTurn = undefined
+    xs.hand = [card('yy-r1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    s.deck = [card('yy-d1', BasicCardName.PEACH, CardSuit.HEART, 2)]
+    const rYy1 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xiahoushi_yanyu', targetIndices: [], cardIds: ['yy-r1'] } as any)
+    check('燕语：重铸【杀】成功并记入失去【杀】', !(rYy1 && 'error' in rYy1) && xs.yanyuLostSlashes === 1,
+        `${JSON.stringify(rYy1)}/${xs.yanyuLostSlashes}`)
+    notifyRecast(s, xs, card('yy-g1', BasicCardName.PEACH, CardSuit.HEART, 10))
+    check('燕语：通用重铸非【杀】不计入失效计数', (xs.yanyuNonSlashRecasts ?? 0) === 0, xs.yanyuNonSlashRecasts)
+    xs.hand = [
+        card('yy-n1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('yy-n2', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 4),
+        card('yy-n3', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+    ]
+    s.deck.push(
+        card('yy-d2', BasicCardName.PEACH, CardSuit.HEART, 6),
+        card('yy-d3', BasicCardName.PEACH, CardSuit.HEART, 7),
+        card('yy-d4', BasicCardName.PEACH, CardSuit.HEART, 8),
+    )
+    const rn1 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xiahoushi_yanyu', targetIndices: [], cardIds: ['yy-n1'] } as any)
+    const rn2 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xiahoushi_yanyu', targetIndices: [], cardIds: ['yy-n2'] } as any)
+    check('燕语：前两次以此法重铸非【杀】尚未失效',
+        !(rn1 && 'error' in rn1) && !(rn2 && 'error' in rn2) && xs.yanyuNonSlashRecasts === 2 && !yanyuDisabledThisTurn(s, xs),
+        `${JSON.stringify(rn1)}/${JSON.stringify(rn2)}/${xs.yanyuNonSlashRecasts}/${yanyuDisabledThisTurn(s, xs)}`)
+    const rn3 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xiahoushi_yanyu', targetIndices: [], cardIds: ['yy-n3'] } as any)
+    check('燕语：第三次以此法重铸非【杀】后本回合失效',
+        !(rn3 && 'error' in rn3) && xs.yanyuNonSlashRecasts === 3 && yanyuDisabledThisTurn(s, xs),
+        `${JSON.stringify(rn3)}/${xs.yanyuNonSlashRecasts}/${yanyuDisabledThisTurn(s, xs)}`)
+    xs.hand.push(card('yy-r2', BasicCardName.ATTACK, CardSuit.SPADE, 9))
+    s.deck.push(card('yy-d5', BasicCardName.PEACH, CardSuit.HEART, 9))
+    const rYy2 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xiahoushi_yanyu', targetIndices: [], cardIds: ['yy-r2'] } as any)
+    check('燕语：失效后不能再重铸【杀】', !!rYy2 && 'error' in rYy2 && String(rYy2.error).includes('失效'), rYy2)
+    xs.yanyuLostSlashes = 2
+    xs.hand = []
+    handleEndTurn(s, HUMAN_PLAYER_ID)
+    check('燕语：失效后出牌阶段结束也不再询问摸牌目标', !findPending(s, 'xiahoushi_yanyu_end'), queue(s))
 }
 
 {

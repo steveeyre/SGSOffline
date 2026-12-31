@@ -3,7 +3,8 @@ schema: 3
 id: fazheng_jie
 name: 界法正
 status: auto-draft
-sourceHash: 81460a6db3f172fc08a3f0a6b4caf0f6181ac675867a8791f1d553128005dfee
+sourceHash: 69a63d077574f0e19d34e5bf4ff907335f61fb75cefec89df6ca08c9e8e0901b
+guideCovers: ["给牌目标·眩惑","给牌目标·恩怨","卖血安全线·恩怨","转化优先级·眩惑"]
 ---
 
 # 界法正（fazheng_jie）
@@ -14,27 +15,15 @@ sourceHash: 81460a6db3f172fc08a3f0a6b4caf0f6181ac675867a8791f1d553128005dfee
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：11（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`81460a6db3f1`
+- 本文件源哈希：`69a63d077574`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界法正（fazheng_jie） | 3 / male / shu | `brawl` | 辅助 / 条件补牌 | 恩怨、眩惑 | auto-draft |
-
-### 界法正（fazheng_jie）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：恩怨（`fazheng_jie_enyuan`）、眩惑（`fazheng_jie_xuanhuo`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/fazheng_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 81460a6db3f172fc08a3f0a6b4caf0f6181ac675867a8791f1d553128005dfee
 
 - 界法正（fazheng_jie） · `fazheng_jie_enyuan`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：①当你一次性获得一名其他角色的至少两张牌后，你可以令其摸一张牌；②当你受到1点伤害后，你可以令伤害来源选择一项：1.交给你一张手牌，然后若此牌的花色不为♥，你摸一张牌；2.失去1点体力。
-  - 引用：实现 7 处（`src/engine/game-actions/fazheng-skills.ts`×2、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond.ts`×2 等 4 个文件）；AI 4 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-4b.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/fazheng-skills.ts`×2、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond.ts`×2 等 4 个文件）；AI 6 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 4 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-4b.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 眩惑（fazheng_jie_xuanhuo）
@@ -54,38 +43,26 @@ sourceHash: 81460a6db3f172fc08a3f0a6b4caf0f6181ac675867a8791f1d553128005dfee
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [界法正武将攻略（站点：九游）](https://www.9game.cn/sgs/11223280.html)
 - [2] [法正技能规则解析（站点：萌娘百科）](https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E6%B3%95%E6%AD%A3)
 
-### 眩惑在摸牌阶段结束时发动
+### 恩怨
 
-- 先把两张手牌交给一名角色A，再另选一名角色B；队友有杀/决斗时，引导A对B出杀或决斗打配合集火。（来源：[1]）
+- 恩怨①：一次性从一名其他角色获得至少两张牌后，可令其摸一张牌，维持与该角色之间的牌差循环。（来源：[1]）
+- 恩怨②：受到1点伤害后，令伤害来源选择——交一张手牌给你（此牌花色不为♥你再摸一张），或失去1点体力；三血身板不要主动卖血换牌，残血时留桃/闪保命。（来源：[2]）
+- 对方交出红桃牌时你不摸牌，交非红桃你赚一牌差；被集火时恩怨只是威慑，不能当正式防御技。（来源：[2]）
 
 ### 眩惑
 
+- 眩惑在摸牌阶段结束时发动：先把两张手牌交给一名角色A，再另选一名角色B；队友有杀/决斗时，引导A对B出杀或决斗打配合集火。（来源：[1]）
 - A选“将所有手牌交给你”时，优先眩惑无杀、手牌差的敌方角色，直接拿其全部手牌；别把队友残血的闪、菜刀的杀拿走。（来源：[1]）
 - 眩惑交出的两张优先用废牌、多余装备；自己至少留一张红桃防御牌，关键锦囊不交出。（来源：[1]）
+- 眩惑转化优先级：手里红桃桃、闪、无懈优先保留；黑色废杀、多余装备、用不上的锦囊作为交出的两张素材。（来源：[2]）
 - A、B必须为不同角色；眩惑前确认A能否对B出杀，避免A被迫交全部手牌而B不是你想压的目标。（来源：[2]）
-
-### 恩怨①
-
-- 一次性从一名其他角色获得至少两张牌后，可令其摸一张牌，维持与该角色之间的牌差循环。（来源：[1]）
-
-### 恩怨②
-
-- 受到1点伤害后，令伤害来源选择——交一张手牌给你（此牌花色不为♥你再摸一张），或失去1点体力；三血身板不要主动卖血换牌，残血时留桃/闪保命。（来源：[2]）
-
-### 恩怨
-
-- 对方交出红桃牌时你不摸牌，交非红桃你赚一牌差；被集火时恩怨只是威慑，不能当正式防御技。（来源：[2]）
-
-### 眩惑转化优先级
-
-- 手里红桃桃、闪、无懈优先保留；黑色废杀、多余装备、用不上的锦囊作为交出的两张素材。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

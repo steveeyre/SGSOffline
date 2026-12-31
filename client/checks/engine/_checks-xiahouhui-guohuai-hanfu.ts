@@ -5,7 +5,8 @@ import {
     BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName, TrickType, TurnPhase, Faction,
 } from 'sgsoffline-shared'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
-import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
 import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit } from '../../src/engine/game-state'
@@ -111,6 +112,18 @@ console.log('[夏侯徽·追德]')
     check('追德：目标摸四张不同牌名的基本牌', !(r && 'error' in r) && drew.length === 4
         && new Set(drew.map((c: any) => c.name)).size === 4, JSON.stringify(r) + ` drew=${drew.map((c: any) => c.name)}`)
     check('追德：未摸到非基本牌', !other.hand.some((c: any) => c.id === 'zd-7'), other.hand.map((c: any) => c.id).join(','))
+
+    // 追德 AI：若死者是 AI，选目标必须优先己方手牌最少的队友而不是座次靠前的敌人
+    const za = build(['huatuo', 'sunquan', 'machao'], ['xiahouhui', 'zhangfei', 'zhenji'], 14031)
+    za.generals[0].alive = false
+    za.generals[1].hand = [card('zd-a1', BasicCardName.ATTACK, CardSuit.SPADE, 3), card('zd-a2', BasicCardName.DODGE, CardSuit.HEART, 4)] as any
+    za.generals[2].hand = [] as any
+    za.generals[3].hand = [] as any
+    const zaPayload: any = {}
+    respondChooseTarget(za, AI_PLAYER_ID, {
+        skillId: 'xiahouhui_zhuide', candidateIndices: [1, 2, 3, 4, 5],
+    } as any, 0, zaPayload)
+    check('追德 AI：优先手牌最少的队友而非座次靠前的敌人', zaPayload.targetIndex === 2, JSON.stringify(zaPayload))
 }
 
 console.log('[SP郭淮·精策]')

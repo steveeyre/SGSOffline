@@ -20,6 +20,142 @@
     "note": "AI 决策续片：技能决策、弃牌与推断、配置与自对弈"
   },
   {
+    "entry": "checks/engine/_checks-ai-strategy-a.ts",
+    "note": "AI 策略增强 A：目标选择（借刀持刀者对齐通用口径 / 幽复 / 燕语）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-b.ts",
+    "note": "AI 策略增强 B：技能确认（擎北选花色 / 志继 / 奋激敌我 / 曲终范围）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-c.ts",
+    "note": "AI 策略增强 C：选牌（苦肉避桃酒 / 从谏装备 / 驳龙敌我）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-d.ts",
+    "note": "AI 策略增强 D：技能选项（识预猜牌与盲选取牌）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-e.ts",
+    "note": "AI 策略增强 E：出牌报价（拆换逼弃挑牌多敌人 / 火计与谬焰转化）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-f.ts",
+    "note": "AI 策略增强 F：目标选择（解烦 / 火厄 / 乘变 / 稽疑 / 登锋 / 辩眉）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-g.ts",
+    "note": "AI 策略增强 G：确认层（寅谋 / 拒战 / 评荐 / 断肠 / 绡舞方向）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-h.ts",
+    "note": "AI 策略增强 H：选牌报价（直谏 / 令色 / 谏国 / 攻心 / 品第 / 醉锋 / 契心 / cardRichness）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-i.ts",
+    "note": "AI 策略增强 I：响应分支（妙弦② / 延时牌危险度 / 忠勇 / 反馈）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-j.ts",
+    "note": "AI 策略增强 J：主流程（无限杀防御估算 / 先著 / 冗余计酒 / 义继斩杀名单）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-k.ts",
+    "note": "AI 策略增强 K：选牌报价（平指 / 挑衅 / 诛佞 / 检查侧义继杀伤名单）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-l.ts",
+    "note": "AI 策略增强 L：主流程（代价取牌手牌优先 / KILL_OFFER_KEYS 爆发伤害键 / 弃牌上下文口径）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-m.ts",
+    "note": "AI 策略增强 M：响应辅助（刚烈卖血取舍 / 兜底选目标 / 出杀普通杀优先）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-n.ts",
+    "note": "AI 策略增强 N：响应分支（神速目标与弃装备 / 麒麟弓拆位 / 刚烈付牌与目标）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-o.ts",
+    "note": "AI 策略增强 O：出牌主流程（自固 / 飞军 / 界反间 / 剑合）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-p.ts",
+    "note": "AI 策略增强 P：检查侧杀伤名单镜像（散谣/排异/英略失体力）与转化杀/决斗选目标显式化"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-q.ts",
+    "note": "AI 策略增强 Q：响应分支（点虎 / 奇制 / 阵亡奖励 / 独锋 / 忠勇追加杀 / 秘计无队友放弃）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-r.ts",
+    "note": "AI 策略增强 R：主流程（盟谟换牌门槛自适应 / 留无懈挡乐对齐手牌上限）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-s.ts",
+    "note": "AI 策略增强 S：出牌主流程（峻刑 / 强峙 / 势斩 / 厉行 / 离魂）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-t.ts",
+    "note": "AI 策略增强 T：响应辅助（酒自救取便宜 / 激将选杀 / 惊惧同分按牌质）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-u.ts",
+    "note": "AI 策略增强 U：选牌报价（切谏拆敌方取高价值）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-v.ts",
+    "note": "AI 策略增强 V：候选层（宴诛按收益挑目标 / 长标废牌闸门 70 分线）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-w.ts",
+    "note": "AI 策略增强 W：出牌主动技选目标（定叛 / 卸尾 / 领戍 / 奋迅 / 明策）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-x.ts",
+    "note": "AI 策略增强 X：响应辅助（缔盟并列按牌质 / 联动丢装备取最不值）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-y.ts",
+    "note": "AI 策略增强 Y：忠勇（非界）交闪红牌优先 / 同色取低价 + 结算层受理 cardId"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-z.ts",
+    "note": "AI 策略增强 Z：出牌主动技选目标（国色按威胁/判定负担排序 / 辟奇按牌富度排序再限两候选）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-aa.ts",
+    "note": "AI 策略增强 AA：兜底选目标与通用出杀口径回归守卫（helpers 无可修根因）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-ab.ts",
+    "note": "AI 策略增强 AB：嚣翻响应待弃区域为空时不等到残血才发动"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-ac.ts",
+    "note": "AI 策略增强 AC：同裳（向宠）无队友时落到装备最少的候选敌人，不再被引擎驳回"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-ad.ts",
+    "note": "AI 策略增强 AD：普通【闪】按代价分（花色>点数>id）选最便宜，保留分敌/鸱张/复难/雄乱等过滤"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-ae.ts",
+    "note": "AI 策略增强 AE：赈赡按换牌净收益选人（有收益可与敌人换，否则队友/不换）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-af.ts",
+    "note": "AI 策略增强 AF：星卜 three/two/low 目标分流（two 给敌人按威胁与杀依赖排序）"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-ag.ts",
+    "note": "AI 策略增强 AG：说盟拼点兼顾胜率与保留价值（确认层同函数）+ 秘计不资敌、己方缺牌/用牌强优先"
+  },
+  {
+    "entry": "checks/engine/_checks-ai-strategy-ah.ts",
+    "note": "AI 策略增强 AH：捷悟可见目标手牌最多优先+威胁分；胆守首目标按可击杀/有牌可拆获/威胁分排序"
+  },
+  {
     "entry": "checks/engine/_ai-experiments-check.ts",
     "note": "实验开关账本：死名字与空开关"
   },
@@ -69,7 +205,7 @@
   },
   {
     "entry": "checks/engine/_checks-skills-2b.ts",
-    "note": "武将技能 2（后段）"
+    "note": "武将技能 2（后段；含离魂阶段结束人工选牌与结营横置未横置队友）"
   },
   {
     "entry": "checks/engine/_checks-skills-3.ts",
@@ -101,7 +237,7 @@
   },
   {
     "entry": "checks/engine/_checks-zhangliao-shen.ts",
-    "note": "神张辽：夺锐由本人选装备栏、猝袭二选一由被猝袭者决定、跳过摸牌阶段日志归因"
+    "note": "神张辽：夺锐由本人选装备栏、猝袭二选一由被猝袭者决定、跳过摸牌阶段日志归因、止啼区域含判定区"
   },
   {
     "entry": "checks/engine/_checks-simayi-shen.ts",
@@ -197,7 +333,7 @@
   },
   {
     "entry": "checks/engine/_checks-simayi-shan.ts",
-    "note": "鹰视/蜕骨/背誓（闪司马懿）"
+    "note": "鹰视/蜕骨/背誓（闪司马懿；鹰视“区域内”含装备区与判定区）"
   },
   {
     "entry": "checks/engine/_checks-zhangjiao-shan.ts",
@@ -284,6 +420,10 @@
   {
     "entry": "checks/engine/_teacher-checks.ts",
     "note": "教师视角（特权信息）：确定化开关、拆顺盲选、老师 Q 抽取、学生侧公开特征守卫"
+  },
+  {
+    "entry": "checks/engine/_belief-checks.ts",
+    "note": "信念层（ai-belief）与「敌方可能有桃」的规则/特征层显式输入（belief_peach_guard）"
   },
   {
     "entry": "checks/modes/FightTheLandlord/_checks-ddz.ts",
@@ -867,7 +1007,7 @@
   },
   {
     "entry": "checks/engine/_checks-xunshu-zu.ts",
-    "note": "乱斗池第十四批：神君/八龙/蹈节（族荀淑）、遁迹/云影/蹈节（族荀灌）、灼然（荀粲）、相赴/一心（刘兰芝）、暮锐/鏖刃（张翼改版）、弘德/定叛（步骘改版）"
+    "note": "乱斗池第十四批：神君/八龙/蹈节（族荀淑）、遁迹/云影/蹈节（族荀灌）、灼然（荀粲）、反侧交换/远交近攻（昌豨）、相赴/一心（刘兰芝）、暮锐/鏖刃（张翼改版）、弘德/定叛（步骘改版）"
   },
   {
     "entry": "checks/engine/_checks-yuanshao-sp.ts",
@@ -879,7 +1019,7 @@
   },
   {
     "entry": "checks/engine/_checks-lusu-sp.ts",
-    "note": "乱斗池第十四批第三组：赈济/盟谟（SP鲁肃）"
+    "note": "乱斗池第十四批第三组：赈济/盟谟（SP鲁肃；盟谟交换区域含判定区与AI评估）"
   },
   {
     "entry": "checks/engine/_checks-simayi-sp.ts",
@@ -1658,7 +1798,27 @@
     "note": "乱斗第一百零五批：闪诸葛诞坐瞻阑干/诸葛果祈禳/谋诸葛瑾厚德讨州 AI"
   },
   {
+    "entry": "checks/engine/_checks-caozhen-sp-fuhuanghou-yujin-new.ts",
+    "note": "乱斗新增SP曹真司敌 / 修改界伏皇后惴恐 / 界于禁镇军"
+  },  {
     "entry": "checks/engine/_checks-brawl-offense-84.ts",
     "note": "拍板四项规则修复回归：陈式擎北任意花色多选/卫瓘忠允手牌二选一与区域选牌/闪诸葛诞摧冰人工弃场上牌与敌我判定/诸葛果羽化置顶置底人工窗口与AI"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-reference-96.ts",
+    "note": "乱斗第一百零八批：可参照补齐 96 将运行期 AI（SP鲁肃/SP袁绍/数张梁/SP公孙瓒/星颜良/SP司马懿/SP徐晃/星孙尚香/文聘/SP文聘/谋黄盖/闪周瑜/星董允/星黄忠/谋张让/SP曹真等确认/选目标/选牌策略）"
+  },
+  {
+    "entry": "checks/engine/_checks-locked-ai.ts",
+    "note": "乱斗第一百一十批：锁定技行动选择层 AI（军屯/咆哮/短兵/倾鼎/势敌/崩坏/振鞘/骤临/毅重/逐北/兴化/祸首/嬉战芳踪/仁政进谏/决进光环/推诚/俭衣/蹈节）"
+  },
+  {
+    "entry": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",
+    "note": "新增刘伶/袁涣/傅佥/杨芷及其技能，修改曹婴伏间"
+  },
+  {
+    "entry": "checks/engine/_checks-wannian-jiangwei-shen.ts",
+    "note": "新增万年公主（枕戈/兴汉）与神姜维（天任/九伐/平襄），修改兀突骨悍勇与留赞力激"
   }
 ]
+

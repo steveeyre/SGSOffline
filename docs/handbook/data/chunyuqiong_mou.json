@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d337fdf908b9e10d92d363cbfab0d04414ddb7146d96b388cc46f140deda5a1d",
+  "sourceHash": "565b0bfa3996f1473649c10e826eba4cb1f286c8ee1444197d4a59920d0f5cda",
   "group": {
     "id": "chunyuqiong_mou",
     "name": "谋淳于琼",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ea71e037fa3e0f05e275453c5c4dc21cb742050dc83960e9ee73969fcb519ec0",
+      "sourceHash": "eb6d4351d3bb01c99e005d34d46e7ac10c2b85b19242dbee48b545eb97188b93",
       "general": {
         "id": "chunyuqiong_mou",
         "name": "谋淳于琼",
@@ -117,16 +117,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/chunyuqiong-mou-skills.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/skill-asks-branches.ts",
@@ -140,6 +144,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defense-2.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-21.ts",
                 "count": 2
@@ -159,7 +167,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 1,
-        "checkRefs": 6,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -184,6 +192,14 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-w.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defense-2.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-skills-4.ts",
@@ -258,7 +274,7 @@
       "reviewQuestions": [
         "定位：按「防御 / 肉盾」归类是否符合你的操作口径？",
         "变体：未找到同名基武将；确认把「淳于琼」的规则写成独立基卡，还是本武将就是该形态的唯一实现。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -376,16 +392,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/chunyuqiong-mou-skills.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/skill-asks-branches.ts",
@@ -399,6 +419,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-defense-2.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-21.ts",
                 "count": 2
@@ -480,56 +504,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "谋淳于琼爆料：领戍/顽抗技能文本与定位（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/173427280_1772449628791_16",
-      "rules": [
-        "领戍①：当前回合你尚未造成或受到过伤害时，可把一张非基本牌当基本牌使用或打出；回合内先别冲动卖血，保住这次非基本牌当基本牌（杀/闪/桃）的应急机会。",
-        "领戍②：每回合首次造成或受到伤害后，随机获得一张本回合进入弃牌堆的牌；捡牌是随机的，优先看能不能补杀、闪、桃，不要预期拿到特定牌。",
-        "顽抗：进入濒死状态时可回1点体力，获得一个“抗”并摸两张牌；回合结束时可对本回合对你造成伤害的角色使用任意张【杀】，每用一张杀移去一个“抗”（伤害来源死亡则移去所有“抗”）。",
-        "顽抗摸的两张牌优先留杀和距离牌，用于结束阶段反打伤害来源；手里无杀时不要硬开顽抗，“抗”用不掉会在停止用杀后阵亡。",
-        "补牌分配：顽抗摸牌后自己留防御牌和反打杀，多余牌可顺给队友；反打阶段优先集火同一伤害来源，尽快打死以清空所有“抗”，避免阵亡。",
-        "5体力但顽抗是临死反击，不是常规回血手段；血量低时先靠领戍转化和队友桃续命，不要把顽抗当安全线。"
-      ],
-      "covers": [
-        "卖血安全线·领戍",
-        "使用时机·领戍",
-        "补牌分配·顽抗"
-      ]
-    },
-    {
-      "title": "新品武将谋淳于琼上线公告（站点：三国杀一将成名官网）",
-      "source": "https://x.sanguosha.com/news/20260302_9276_4614.html",
-      "rules": [
-        "领戍的非基本牌当基本牌转化只在本回合无伤害记录时可用；一旦回合内先出杀命中或先挨打，这次转化机会当回合即消失。",
-        "领戍受伤后捡的弃牌堆牌来自本回合进入弃牌堆的牌，节奏上配合自己回合内打出的锦囊/装备更容易捡到可用牌。"
-      ],
-      "covers": [
-        "使用时机·领戍"
-      ]
-    }
-  ],
-  "guideRules": [
-    "领戍①：当前回合你尚未造成或受到过伤害时，可把一张非基本牌当基本牌使用或打出；回合内先别冲动卖血，保住这次非基本牌当基本牌（杀/闪/桃）的应急机会。",
-    "领戍②：每回合首次造成或受到伤害后，随机获得一张本回合进入弃牌堆的牌；捡牌是随机的，优先看能不能补杀、闪、桃，不要预期拿到特定牌。",
-    "顽抗：进入濒死状态时可回1点体力，获得一个“抗”并摸两张牌；回合结束时可对本回合对你造成伤害的角色使用任意张【杀】，每用一张杀移去一个“抗”（伤害来源死亡则移去所有“抗”）。",
-    "顽抗摸的两张牌优先留杀和距离牌，用于结束阶段反打伤害来源；手里无杀时不要硬开顽抗，“抗”用不掉会在停止用杀后阵亡。",
-    "补牌分配：顽抗摸牌后自己留防御牌和反打杀，多余牌可顺给队友；反打阶段优先集火同一伤害来源，尽快打死以清空所有“抗”，避免阵亡。",
-    "5体力但顽抗是临死反击，不是常规回血手段；血量低时先靠领戍转化和队友桃续命，不要把顽抗当安全线。",
-    "领戍的非基本牌当基本牌转化只在本回合无伤害记录时可用；一旦回合内先出杀命中或先挨打，这次转化机会当回合即消失。",
-    "领戍受伤后捡的弃牌堆牌来自本回合进入弃牌堆的牌，节奏上配合自己回合内打出的锦囊/装备更容易捡到可用牌。"
-  ],
-  "guideSources": [
-    {
-      "title": "谋淳于琼爆料：领戍/顽抗技能文本与定位（站点：小米游戏中心）",
-      "source": "https://game.xiaomi.com/viewpoint/173427280_1772449628791_16"
-    },
-    {
-      "title": "新品武将谋淳于琼上线公告（站点：三国杀一将成名官网）",
-      "source": "https://x.sanguosha.com/news/20260302_9276_4614.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -562,37 +536,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "谋淳于琼爆料：领戍/顽抗技能文本与定位（站点：小米游戏中心）",
-        "source": "https://game.xiaomi.com/viewpoint/173427280_1772449628791_16",
-        "rules": [
-          "领戍①：当前回合你尚未造成或受到过伤害时，可把一张非基本牌当基本牌使用或打出；回合内先别冲动卖血，保住这次非基本牌当基本牌（杀/闪/桃）的应急机会。",
-          "领戍②：每回合首次造成或受到伤害后，随机获得一张本回合进入弃牌堆的牌；捡牌是随机的，优先看能不能补杀、闪、桃，不要预期拿到特定牌。",
-          "顽抗：进入濒死状态时可回1点体力，获得一个“抗”并摸两张牌；回合结束时可对本回合对你造成伤害的角色使用任意张【杀】，每用一张杀移去一个“抗”（伤害来源死亡则移去所有“抗”）。",
-          "顽抗摸的两张牌优先留杀和距离牌，用于结束阶段反打伤害来源；手里无杀时不要硬开顽抗，“抗”用不掉会在停止用杀后阵亡。",
-          "补牌分配：顽抗摸牌后自己留防御牌和反打杀，多余牌可顺给队友；反打阶段优先集火同一伤害来源，尽快打死以清空所有“抗”，避免阵亡。",
-          "5体力但顽抗是临死反击，不是常规回血手段；血量低时先靠领戍转化和队友桃续命，不要把顽抗当安全线。"
-        ],
-        "covers": [
-          "卖血安全线·领戍",
-          "使用时机·领戍",
-          "补牌分配·顽抗"
-        ]
-      },
-      {
-        "title": "新品武将谋淳于琼上线公告（站点：三国杀一将成名官网）",
-        "source": "https://x.sanguosha.com/news/20260302_9276_4614.html",
-        "rules": [
-          "领戍的非基本牌当基本牌转化只在本回合无伤害记录时可用；一旦回合内先出杀命中或先挨打，这次转化机会当回合即消失。",
-          "领戍受伤后捡的弃牌堆牌来自本回合进入弃牌堆的牌，节奏上配合自己回合内打出的锦囊/装备更容易捡到可用牌。"
-        ],
-        "covers": [
-          "使用时机·领戍"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: card-giving
 title: 给牌
 status: auto-draft
-sourceHash: 5197cf41cfd49bdd1d28fdfc5ec18f799d6c9eb1a7f8f382d72f28ed07cea5ca
+sourceHash: ddd7477c7db3ceb1e9501e29a0a791dc395cc5041871b7bbadfd9b24281edbc4
 ---
 
 # 通用操作逻辑：给牌
@@ -48,13 +48,16 @@ sourceHash: 5197cf41cfd49bdd1d28fdfc5ec18f799d6c9eb1a7f8f382d72f28ed07cea5ca
 - [董白（dongbai）](../generals/dongbai.md)
 - [董和（donghe）](../generals/donghe.md)
 - [董允（dongyun）](../generals/dongyun.md)
+- [星董允（dongyun_xing）](../generals/dongyun_xing.md)
 - [SP董昭（dongzhao_sp）](../generals/dongzhao_sp.md)
 - [界法正（fazheng_jie）](../generals/fazheng_jie.md)
 - [界伏皇后（fuhuanghou_jie）](../generals/fuhuanghou_jie.md)
+- [傅佥（fuqian）](../generals/fuqian.md)
 - [神甘宁（ganning_shen）](../generals/ganning_shen.md)
 - [SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
 - [郭嘉 / 界郭嘉（guojia）](../generals/guojia&guojia_jie.md)
 - [谋郭嘉（guojia_mou）](../generals/guojia_mou.md)
+- [韩馥（hanfu）](../generals/hanfu.md)
 - [何进（hejin）](../generals/hejin.md)
 - [何晏（heyan）](../generals/heyan.md)
 - [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
@@ -71,6 +74,7 @@ sourceHash: 5197cf41cfd49bdd1d28fdfc5ec18f799d6c9eb1a7f8f382d72f28ed07cea5ca
 - [刘备 / 界刘备（liubei）](../generals/liubei&liubei_jie.md)
 - [闪刘备（liubei_shan）](../generals/liubei_shan.md)
 - [刘辩（liubian）](../generals/liubian.md)
+- [刘宏（liuhong）](../generals/liuhong.md)
 - [刘琦（liuqi）](../generals/liuqi.md)
 - [SP刘琦（liuqi_sp）](../generals/liuqi_sp.md)
 - [刘协（liuxie）](../generals/liuxie.md)
@@ -105,6 +109,7 @@ sourceHash: 5197cf41cfd49bdd1d28fdfc5ec18f799d6c9eb1a7f8f382d72f28ed07cea5ca
 - [王异 / 界王异（wangyi）](../generals/wangyi&wangyi_jie.md)
 - [魏讽（weifeng）](../generals/weifeng.md)
 - [卫兹（weizi）](../generals/weizi.md)
+- [夏侯霸（xiahouba）](../generals/xiahouba.md)
 - [夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
 - [星徐晃（xuhuang_xing）](../generals/xuhuang_xing.md)
 - [SP许靖（xujing_sp）](../generals/xujing_sp.md)

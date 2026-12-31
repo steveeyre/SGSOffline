@@ -2333,9 +2333,17 @@ console.log('[扣血尾部记账：狞恶 / 覆斗]')
     ne.deck = [card('ne-d', BasicCardName.DODGE, CardSuit.HEART, 3)]
     const neHand = neOwner.hand.length
     dealDamage(ne, neOwner, neTgt, 1)
-    check('狞恶：第二次受伤后典韦摸一张并弃其装备',
-        neOwner.hand.length === neHand + 1 && !neTgt.equip.weapon && neTgt.damageTimesThisTurn === 2,
-        `hand=${neOwner.hand.length} equip=${!!neTgt.equip.weapon}`)
+    // 「弃置其场上一张牌」由界典韦本人选：先挂在队列里，再按其选择弃置
+    const nePick = findPending(ne, 'dianwei_jie_ninge_pick')
+    check('狞恶：第二次受伤后典韦摸一张并进入选牌',
+        neOwner.hand.length === neHand + 1 && !!nePick && !!neTgt.equip.weapon && neTgt.damageTimesThisTurn === 2,
+        `hand=${neOwner.hand.length} equip=${!!neTgt.equip.weapon} pick=${!!nePick}`)
+    if (nePick) {
+        ne.pendingResponseQueue = [nePick]
+        handleRespond(ne, HUMAN_PLAYER_ID, { cardIds: ['ne-w'] } as any)
+    }
+    check('狞恶：确认后弃置其选中的场上牌',
+        !neTgt.equip.weapon, `equip=${!!neTgt.equip.weapon}`)
 
     // 覆斗（谋曹爽）：受到其他角色伤害后记录来源（覆斗由【返势】授予，夹具按 acquiredSkills 给）
     const fd = build(['sunquan', 'huatuo', 'caocao'], ['caoshuang_mou', 'guojia', 'zhenji'], 3746)

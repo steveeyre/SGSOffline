@@ -3,7 +3,8 @@ schema: 3
 id: xuhuang_xing
 name: 星徐晃
 status: auto-draft
-sourceHash: d4cf231c55537f8ec8862c232ed7cea3db7ecbaed33f8034b1d006feaea8411b
+sourceHash: 5b73f3f8a7b20c459b26b13797f087d895c008b67bd68e7798462078db30b82e
+guideCovers: ["给牌目标·治严","发动时机·治严"]
 ---
 
 # 星徐晃（xuhuang_xing）
@@ -14,27 +15,15 @@ sourceHash: d4cf231c55537f8ec8862c232ed7cea3db7ecbaed33f8034b1d006feaea8411b
 - 定位：辅助 / 主动补牌
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`d4cf231c5553`
+- 本文件源哈希：`5b73f3f8a7b2`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 星徐晃（xuhuang_xing） | 4 / male / wei | `brawl` | 辅助 / 主动补牌 | 治严 | auto-draft |
-
-### 星徐晃（xuhuang_xing）
-
-- 定位：辅助 / 主动补牌
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：治严（`xuhuang_xing_zhiyan`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/xuhuang_xing.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,12 +31,12 @@ sourceHash: d4cf231c55537f8ec8862c232ed7cea3db7ecbaed33f8034b1d006feaea8411b
 
 - 星徐晃（xuhuang_xing） · `xuhuang_xing_zhiyan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段各限一次，你可以将多于体力值的手牌（手牌数−体力值张）交给一名其他角色，或将手牌数补至体力上限。
-  - 引用：实现 2 处（`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/skill-use.ts`×1）；AI 8 处（`src/engine/local-ai-play-tail.ts`×7、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-skills-1.ts`×3）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/card-play-tail.ts`×1、`src/engine/game-actions/skill-use.ts`×1）；AI 8 处（`src/engine/local-ai-play-tail.ts`×7、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-1.ts`×3、`checks/engine/_checks-brawl-offense-30.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -59,10 +48,7 @@ sourceHash: d4cf231c55537f8ec8862c232ed7cea3db7ecbaed33f8034b1d006feaea8411b
 
 - **发动时机**：出牌阶段内两个效果各限一次；交牌只在手牌数大于体力值时可选，给出张数等于手牌数减体力值，必须交足差额；补牌效果把手牌补至体力上限。（来源：[1]）
 - **给牌目标**：交牌优先给缺牌的核心队友；补牌效果留作清不掉冗余牌后的兜底；按公开版本补牌后本阶段不能再对其他角色用牌，规划出牌顺序时先打出手牌再补牌。（来源：[1]）
-
-### 治严交牌是固定差额
-
-- 4体力7手牌需交出3张，不能只交一张两张；先清掉无法使用的冗余牌，再用补牌效果兜底，避免回合内手牌打空。（来源：[2]）
+- 治严交牌是固定差额：4体力7手牌需交出3张，不能只交一张两张；先清掉无法使用的冗余牌，再用补牌效果兜底，避免回合内手牌打空。（来源：[2]）
 
 ### 其他要点
 

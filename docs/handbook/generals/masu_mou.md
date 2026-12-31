@@ -3,7 +3,8 @@ schema: 3
 id: masu_mou
 name: 谋马谡
 status: auto-draft
-sourceHash: a6f3490f910a56ed3522983e910bbb44810f24bee6fe6962c6d569f51bc29f45
+sourceHash: 6670dd524a7642cf05e541458f7820ad160b1201bccb6d026853de237ce9289b
+guideCovers: ["转化优先级·呈策","补牌分配·呈策","使用时机·心战","转化优先级·心战"]
 ---
 
 # 谋马谡（masu_mou）
@@ -14,28 +15,16 @@ sourceHash: a6f3490f910a56ed3522983e910bbb44810f24bee6fe6962c6d569f51bc29f45
 - 定位：控制 / 影响手牌
 - 合并形态数：1
 - 审校优先级：13（变体（谋）；长文本技能：呈策）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`a6f3490f910a`
+- 本文件源哈希：`6670dd524a76`
 - 同族其他技能组（技能组不同，不合并）：[界马谡（masu_jie）](../generals/masu_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 谋马谡（masu_mou） | 3 / male / shu | `brawl` | 控制 / 影响手牌 | 呈策、心战 | auto-draft |
-
-### 谋马谡（masu_mou）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：谋（未找到同名基武将，按独立卡处理）
 - 技能：呈策（`masu_mou_chengce`）、心战（`masu_mou_xinzhan`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/masu_mou.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,44 +32,35 @@ sourceHash: a6f3490f910a56ed3522983e910bbb44810f24bee6fe6962c6d569f51bc29f45
 
 - 谋马谡（masu_mou） · `masu_mou_chengce`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：每轮开始时，你可以观看牌堆顶的两张牌并可以用手牌替换其中的牌，然后你令一名其他角色选择其中一张牌获得。若其本次获得非伤害牌，你获得三张非伤害牌，并令其获得“心战”直到本轮结束；若其本次获得伤害牌，你获得三张伤害牌，并令其随机三张非伤害手牌视为【杀】直到本轮结束。
-  - 引用：实现 2 处（`src/engine/game-actions/mashu-mou-round.ts`×1、`src/engine/game-actions/mashu-mou-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/modes/BloodyBattle/_checks-bloody.ts`×2、`checks/modes/FightTheLandlord/_checks-ddz.ts`×2、`checks/modes/FourVFour/_checks-four.ts`×2 等 5 个文件）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/mashu-mou-round.ts`×1、`src/engine/game-actions/mashu-mou-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 10 处（`checks/modes/BloodyBattle/_checks-bloody.ts`×2、`checks/modes/FightTheLandlord/_checks-ddz.ts`×2、`checks/modes/FourVFour/_checks-four.ts`×2 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### 心战（masu_mou_xinzhan）
 
 - 谋马谡（masu_mou） · `masu_mou_xinzhan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你每回合首次使用【杀】或首次使用普通锦囊牌指定其他角色为唯一目标时，你可以猜测此牌是否会被响应，此牌结算完毕后，若你猜对，你观看此牌目标的手牌并获得其一张手牌；若你猜错，其视为对你使用一张【决斗】。
-  - 引用：实现 2 处（`src/engine/game-actions/mashu-mou-round.ts`×1、`src/engine/game-actions/mashu-mou-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`×6、`checks/modes/Roguelike/_checks-roguelike.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/mashu-mou-round.ts`×1、`src/engine/game-actions/mashu-mou-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-mou-mashu-huangyueying-20261226.ts`×6、`checks/engine/_checks-brawl-offense-79.ts`×3、`checks/modes/Roguelike/_checks-roguelike.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [全民体验｜谋马谡测评报告（站点：三国杀官方社区）](https://club.sanguosha.com/young/forum.php?mod=viewthread&ordertype=1&tid=2323751)
 - [2] [体验武将：谋马谡（呈策/心战）（站点：哔哩哔哩）](https://www.bilibili.com/opus/1220801920864616464)
 
-### 呈策转化优先级
+### 呈策
 
-- 每轮开始观看牌堆顶两张牌，可用手牌替换其中等量牌，再令一名其他角色选一张获得；替换时优先把非伤害牌留给队友、伤害牌导向敌人。（来源：[1]）
+- 呈策转化优先级：每轮开始观看牌堆顶两张牌，可用手牌替换其中等量牌，再令一名其他角色选一张获得；替换时优先把非伤害牌留给队友、伤害牌导向敌人。（来源：[1]）
+- 呈策补牌分配：目标获得非伤害牌时，你获得三张非伤害牌并令其获得心战至本轮结束；目标获得伤害牌时，你获得三张伤害牌并令其随机三张非伤害手牌视为杀；辅助局优先把非伤害牌递给队友，保住团队防御牌。（来源：[1]）
+- 呈策先控牌堆顶两张再分牌：队友需要防御牌时替换出桃、酒、无懈，敌人手上非伤害手牌被视为杀后也会限制其出闪防御，分牌前先判断本轮是保队友还是压敌人。（来源：[2]）
 
-### 呈策补牌分配
+### 心战
 
-- 目标获得非伤害牌时，你获得三张非伤害牌并令其获得心战至本轮结束；目标获得伤害牌时，你获得三张伤害牌并令其随机三张非伤害手牌视为杀；辅助局优先把非伤害牌递给队友，保住团队防御牌。（来源：[1]）
-
-### 心战使用时机
-
-- 每回合首次使用杀或普通锦囊指定唯一目标时可猜是否被响应；关键输出牌先观察目标手牌再猜，猜错其视为对你使用一张决斗，自己残血时不要盲猜。（来源：[1]）
-
-### 心战转化优先级
-
-- 猜对观看目标手牌并获得一张；猜错承受决斗风险；无把握时优先对手牌少、结构透明的目标使用心战。（来源：[1]）
-
-### 呈策先控牌堆顶两张再分牌
-
-- 队友需要防御牌时替换出桃、酒、无懈，敌人手上非伤害手牌被视为杀后也会限制其出闪防御，分牌前先判断本轮是保队友还是压敌人。（来源：[2]）
+- 心战使用时机：每回合首次使用杀或普通锦囊指定唯一目标时可猜是否被响应；关键输出牌先观察目标手牌再猜，猜错其视为对你使用一张决斗，自己残血时不要盲猜。（来源：[1]）
+- 心战转化优先级：猜对观看目标手牌并获得一张；猜错承受决斗风险；无把握时优先对手牌少、结构透明的目标使用心战。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

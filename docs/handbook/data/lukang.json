@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3622030a5a1f14cda709b23d627600a07d97b41d082d0c14b51294be74132b77",
+  "sourceHash": "00443360433787877e48b23427ccdfb06df55d926d40db4d7381df28c88b72c4",
   "group": {
     "id": "lukang",
     "name": "陆抗",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9a515062b6c2aa03a1656d474f6e5e5846168151680a2f007002fcd13928ca2e",
+      "sourceHash": "3981370f94a6ee3feb9dc98781387cfd49fe6c5eadbd0b30575afb381ff5de81",
       "general": {
         "id": "lukang",
         "name": "陆抗",
@@ -45,16 +45,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/lukang-skills.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/skill-asks.ts",
@@ -76,6 +80,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-17.ts",
+                "count": 6
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 2
@@ -109,7 +117,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -141,6 +149,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-17.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_skill-confirm-policy.ts",
                 "count": 1
               },
@@ -155,7 +167,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 1,
-        "checkRefs": 21,
+        "checkRefs": 23,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play.ts",
@@ -196,6 +208,10 @@
           {
             "file": "checks/engine/_checks-ai-b.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-17.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -297,7 +313,7 @@
       "reviewReasons": [],
       "reviewQuestions": [
         "定位：按「菜刀 / 加伤」归类是否符合你的操作口径？",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -331,16 +347,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 6,
+            "literalImplRefs": 7,
             "baseOnlyImplRefs": 0,
-            "implRefs": 6,
+            "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/lukang-skills.ts",
                 "count": 3
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/skill-asks.ts",
@@ -362,6 +382,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-17.ts",
+                "count": 6
+              },
               {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 2
@@ -407,7 +431,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -437,6 +461,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-41.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-17.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",
@@ -551,70 +579,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀陆抗武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/2093",
-      "rules": [
-        "恪守：受到伤害时可弃置两张颜色相同的手牌令此伤害-1；造成伤害时可弃置两张同色手牌令此伤害+1；发动后进行一次判定，结果为红色则摸一张牌。",
-        "卖血安全线：受到致命伤害（只剩1血、面对酒杀或多段伤害）时优先用恪守减伤；普通小伤能忍就不要丢两张同色手牌，牌差代价偏大。",
-        "代价取舍：发动恪守必须凑出两张同色手牌；先看手牌颜色能否成对，没有成对颜色就不硬发动，避免拆散手牌。",
-        "造成伤害时可主动弃同色手牌加伤，用于凑刀带走残血目标；自己手牌紧张时不加伤。",
-        "判定摸牌是顺手的附加收益，不要为了摸牌而强行发动恪守。"
-      ],
-      "covers": [
-        "卖血安全线·恪守",
-        "代价取舍·恪守"
-      ]
-    },
-    {
-      "title": "陆抗技能简析：恪守与筑围的联动边界（站点：旅法师营地）",
-      "source": "https://www.iyingdi.com/tz/post/5265028",
-      "rules": [
-        "恪守是用两张同色手牌换1点伤害增减，属于慢节奏防御技；手牌成对储备比单次减伤更重要，开局留好红、黑成对的牌。",
-        "筑围增益对象是当前回合角色，恪守的判定条件不依赖队友，两个技能看似联动实则无法直接配合，不要把防守资源压在筑围增益上。"
-      ],
-      "covers": [
-        "代价取舍·恪守"
-      ]
-    },
-    {
-      "title": "吴国名门之后：陆抗技能解析（站点：新浪财经）",
-      "source": "http://finance.sina.cn/tech/2025-09-29/detail-infscnsr8268947.d.html",
-      "rules": [
-        "恪守相当于花两张同色手牌换一张闪的减伤效果，因此只在这张闪确实挡得住、且手牌颜色成对时才发动。",
-        "残血被集火时恪守是唯一兜底手段；血线安全、手牌不成对时，宁可掉血也不丢成对手牌。"
-      ],
-      "covers": [
-        "卖血安全线·恪守"
-      ]
-    }
-  ],
-  "guideRules": [
-    "恪守：受到伤害时可弃置两张颜色相同的手牌令此伤害-1；造成伤害时可弃置两张同色手牌令此伤害+1；发动后进行一次判定，结果为红色则摸一张牌。",
-    "卖血安全线：受到致命伤害（只剩1血、面对酒杀或多段伤害）时优先用恪守减伤；普通小伤能忍就不要丢两张同色手牌，牌差代价偏大。",
-    "代价取舍：发动恪守必须凑出两张同色手牌；先看手牌颜色能否成对，没有成对颜色就不硬发动，避免拆散手牌。",
-    "造成伤害时可主动弃同色手牌加伤，用于凑刀带走残血目标；自己手牌紧张时不加伤。",
-    "判定摸牌是顺手的附加收益，不要为了摸牌而强行发动恪守。",
-    "恪守是用两张同色手牌换1点伤害增减，属于慢节奏防御技；手牌成对储备比单次减伤更重要，开局留好红、黑成对的牌。",
-    "筑围增益对象是当前回合角色，恪守的判定条件不依赖队友，两个技能看似联动实则无法直接配合，不要把防守资源压在筑围增益上。",
-    "恪守相当于花两张同色手牌换一张闪的减伤效果，因此只在这张闪确实挡得住、且手牌颜色成对时才发动。",
-    "残血被集火时恪守是唯一兜底手段；血线安全、手牌不成对时，宁可掉血也不丢成对手牌。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀陆抗武将技能介绍（站点：三国杀OL官网）",
-      "source": "https://www.sanguosha.com/hero/2093"
-    },
-    {
-      "title": "陆抗技能简析：恪守与筑围的联动边界（站点：旅法师营地）",
-      "source": "https://www.iyingdi.com/tz/post/5265028"
-    },
-    {
-      "title": "吴国名门之后：陆抗技能解析（站点：新浪财经）",
-      "source": "http://finance.sina.cn/tech/2025-09-29/detail-infscnsr8268947.d.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -653,46 +617,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀陆抗武将技能介绍（站点：三国杀OL官网）",
-        "source": "https://www.sanguosha.com/hero/2093",
-        "rules": [
-          "恪守：受到伤害时可弃置两张颜色相同的手牌令此伤害-1；造成伤害时可弃置两张同色手牌令此伤害+1；发动后进行一次判定，结果为红色则摸一张牌。",
-          "卖血安全线：受到致命伤害（只剩1血、面对酒杀或多段伤害）时优先用恪守减伤；普通小伤能忍就不要丢两张同色手牌，牌差代价偏大。",
-          "代价取舍：发动恪守必须凑出两张同色手牌；先看手牌颜色能否成对，没有成对颜色就不硬发动，避免拆散手牌。",
-          "造成伤害时可主动弃同色手牌加伤，用于凑刀带走残血目标；自己手牌紧张时不加伤。",
-          "判定摸牌是顺手的附加收益，不要为了摸牌而强行发动恪守。"
-        ],
-        "covers": [
-          "卖血安全线·恪守",
-          "代价取舍·恪守"
-        ]
-      },
-      {
-        "title": "陆抗技能简析：恪守与筑围的联动边界（站点：旅法师营地）",
-        "source": "https://www.iyingdi.com/tz/post/5265028",
-        "rules": [
-          "恪守是用两张同色手牌换1点伤害增减，属于慢节奏防御技；手牌成对储备比单次减伤更重要，开局留好红、黑成对的牌。",
-          "筑围增益对象是当前回合角色，恪守的判定条件不依赖队友，两个技能看似联动实则无法直接配合，不要把防守资源压在筑围增益上。"
-        ],
-        "covers": [
-          "代价取舍·恪守"
-        ]
-      },
-      {
-        "title": "吴国名门之后：陆抗技能解析（站点：新浪财经）",
-        "source": "http://finance.sina.cn/tech/2025-09-29/detail-infscnsr8268947.d.html",
-        "rules": [
-          "恪守相当于花两张同色手牌换一张闪的减伤效果，因此只在这张闪确实挡得住、且手牌颜色成对时才发动。",
-          "残血被集火时恪守是唯一兜底手段；血线安全、手牌不成对时，宁可掉血也不丢成对手牌。"
-        ],
-        "covers": [
-          "卖血安全线·恪守"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

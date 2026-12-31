@@ -1,5 +1,5 @@
 /** ai-respond 各块共用的两个本地判定（原 ai-respond-branches.ts 内联）。 */
-import type { GameState, GeneralInstance } from 'sgsoffline-shared'
+import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { keepValue } from '../ai-keep-context'
 import { currentRound } from '../game-actions/base'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
@@ -41,4 +41,30 @@ export function zhimengTarget(
         }
     }
     return best
+}
+
+/**
+ * 说盟拼点出牌评分（选牌层与确认层共用，口径必须一致）。
+ *
+ * 说盟赢 = 视为使用【无中生有】（净赚牌差）；没赢 = 被【过河拆桥】拆一张（亏牌差）。
+ * 拼点牌不论输赢都先离开手牌，所以评分同时算「赢面」和「失牌成本」：
+ * - 赢面项：点数越高越容易赢过对手手牌，沿用通用拼点口径 `点数 × 6`；
+ * - 成本项：这张牌的保留价值（闪/桃/无懈/装备等）越高，亮出后输掉的代价越大，
+ *   按 `keepValue × 0.8` 扣减。
+ * 对手手牌未知时不做额外胜率估计（按牌堆平均点数处理）；已知明牌由确认层结合
+ * knownHand 判断胜算，两边调用的是同一个评分函数。
+ */
+export function shuomengPindianScore(card: Card, self?: GeneralInstance): number {
+    return card.value * 6 - keepValue(card, self) * 0.8
+}
+
+/** 从手牌里挑说盟拼点牌：评分最高；同分按点数、再按牌 id 兜底，结果确定。 */
+export function pickShuomengPindianCard(
+    hand: Card[],
+    self?: GeneralInstance,
+): Card | undefined {
+    return [...hand].sort((a, b) =>
+        shuomengPindianScore(b, self) - shuomengPindianScore(a, self)
+        || b.value - a.value
+        || a.id.localeCompare(b.id))[0]
 }

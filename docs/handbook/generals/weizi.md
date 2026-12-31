@@ -3,7 +3,8 @@ schema: 3
 id: weizi
 name: 卫兹
 status: auto-draft
-sourceHash: 7d01158a27d83c30ae33b802acd445da7c01f7b2dd85ed82739d246f4408a2ae
+sourceHash: d05f53fdcaa913c7ac7c82fd8582294eb78c82b0d65a7f19495b977af6adee2a
+guideCovers: ["给牌目标·援资","发动时机·援资","卖血安全线·烈节","代价取舍·烈节"]
 ---
 
 # 卫兹（weizi）
@@ -14,28 +15,16 @@ sourceHash: 7d01158a27d83c30ae33b802acd445da7c01f7b2dd85ed82739d246f4408a2ae
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：6
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：8 条操作逻辑
-- 本文件源哈希：`7d01158a27d8`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`d05f53fdcaa9`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 卫兹（weizi） | 3 / male / qun | `brawl` | 辅助 / 条件补牌 | 援资、烈节 | auto-draft |
-
-### 卫兹（weizi）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 副标签：给牌
 - 技能：援资（`weizi_yuanzi`）、烈节（`weizi_liejie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/weizi.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,12 +39,12 @@ sourceHash: 7d01158a27d83c30ae33b802acd445da7c01f7b2dd85ed82739d246f4408a2ae
 
 - 卫兹（weizi） · `weizi_liejie`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害后，你可以弃置至多三张牌并摸等量的牌，然后你可以弃置伤害来源至多X张牌（X为你以此法弃置的红色牌数）。
-  - 引用：实现 7 处（`src/engine/game-actions/weizi-skills.ts`×7）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-17.ts`×2、`checks/engine/_checks-weizi.ts`×2）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/weizi-skills.ts`×7、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-spec-optional-17.ts`×2、`checks/engine/_checks-weizi.ts`×2、`checks/engine/_skill-confirm-policy.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 1 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -64,9 +53,9 @@ sourceHash: 7d01158a27d83c30ae33b802acd445da7c01f7b2dd85ed82739d246f4408a2ae
 
 ### 援资
 
-- 每轮限一次，其他角色准备阶段，你可交给其所有手牌；其本回合造成伤害后，若你手牌数不大于其，你摸两张牌。（来源：[1]）
 - **发动时机**：准备阶段发动，乐不思蜀、兵粮寸断拦不住；每轮只一次，挑最能打伤害的爆发队友交牌。（来源：[1]）
 - **给牌目标**：只交手牌不交装备；队友打不出伤害你就空城裸奔，回合外无防御易暴毙，辅助位别把牌交给打不动人的目标。（来源：[1]）
+- 援资摸牌条件：交完牌你是0牌，只要队友手里有牌且打出伤害即满足；体力流失不算伤害，不会触发援资摸牌。（来源：[1]）
 - 援资一轮限一次，先判断主C队友再交牌；被给对象打完关键拆顺、武器后直接输出，援资回收收益最大。（来源：[2]）
 
 ### 烈节
@@ -74,10 +63,6 @@ sourceHash: 7d01158a27d83c30ae33b802acd445da7c01f7b2dd85ed82739d246f4408a2ae
 - **卖血安全线**：受到伤害后可弃至多三张牌摸等量牌，再按弃置红色牌数拆伤害来源手牌；挨打算作小制衡，红牌越多拆得越多，残血时靠烈节换防御牌兜底。（来源：[1]）
 - **代价取舍**：弃牌优先弃冗余小牌，保留红桃方块用来拆来源；拆牌数=弃红牌数，黑牌只换摸牌不拆人，想压敌人就多弃红牌。（来源：[1]）
 - 烈节只在受到伤害后触发，体力流失不触发；自己火攻自己、被刚烈等伤害也能发动，回合内外挨打都可制衡换牌。（来源：[2]）
-
-### 援资摸牌条件
-
-- 交完牌你是0牌，只要队友手里有牌且打出伤害即满足；体力流失不算伤害，不会触发援资摸牌。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

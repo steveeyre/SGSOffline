@@ -355,7 +355,6 @@ export function resolveNegateWindow(state: GameState): void {
                 skillId: 'zhongyao_zu_chengqi_draw', skillName: '承启',
                 description: '此牌牌名字数等于 X：令一名角色摸一张牌',
                 candidateIndices: cands,
-                zhongyao_zu_chengqi_drawAmount: 1,
             },
         })
     }
@@ -1182,6 +1181,30 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
 
 const cardLossBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
 const basicLossBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
+
+/** 跨线程导出「本回合失去牌」的差集基线（否则导入后第一拍只重建基线，漏计一次失去） */
+export function exportCardLossBaselines(state: GameState): {
+    cardLoss: Array<[number, string[]]>
+    basicLoss: Array<[number, string[]]>
+} {
+    const pack = (map: Map<number, Set<string>> | undefined) =>
+        [...(map ?? new Map<number, Set<string>>())].map(([idx, ids]): [number, string[]] => [idx, [...ids]])
+    return {
+        cardLoss: pack(cardLossBaseline.get(state)),
+        basicLoss: pack(basicLossBaseline.get(state)),
+    }
+}
+
+export function importCardLossBaselines(state: GameState, data: {
+    cardLoss: Array<[number, string[]]>
+    basicLoss: Array<[number, string[]]>
+} | null | undefined): void {
+    if (!data) return
+    const toMap = (rows: Array<[number, string[]]>) =>
+        new Map<number, Set<string>>(rows.map(([idx, ids]) => [idx, new Set(ids)]))
+    cardLossBaseline.set(state, toMap(data.cardLoss))
+    basicLossBaseline.set(state, toMap(data.basicLoss))
+}
 
 
 /**

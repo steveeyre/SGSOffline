@@ -3,7 +3,8 @@ schema: 3
 id: sunjian_shan
 name: 闪孙坚
 status: auto-draft
-sourceHash: cabb7ce941c7786016ac1b8247dd0f98db4c716558b43fe10136a3a5890f0d0f
+sourceHash: 9952f068e127888b89b490d2e8e14d54e8db3c9851cf013e095568f009e17a3a
+guideCovers: ["给牌目标·平讨","转化优先级·平讨"]
 ---
 
 # 闪孙坚（sunjian_shan）
@@ -16,22 +17,14 @@ sourceHash: cabb7ce941c7786016ac1b8247dd0f98db4c716558b43fe10136a3a5890f0d0f
 - 审校优先级：11（变体（闪）；长文本技能：绝烈）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`cabb7ce941c7`
+- 本文件源哈希：`9952f068e127`
 - 同族其他技能组（技能组不同，不合并）：[孙坚 / 界孙坚（sunjian）](../generals/sunjian&sunjian_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 闪孙坚（sunjian_shan） | 4 / male / wu | `brawl` | 菜刀 / 强中 | 平讨、绝烈 | auto-draft |
-
-### 闪孙坚（sunjian_shan）
-
-- 定位：菜刀 / 强中
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：闪（基武将：孙坚（sunjian））
 - 技能：平讨（`sunjian_shan_pingtao`）、绝烈（`sunjian_shan_juelie`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 
@@ -44,19 +37,19 @@ sourceHash: cabb7ce941c7786016ac1b8247dd0f98db4c716558b43fe10136a3a5890f0d0f
 
 - 闪孙坚（sunjian_shan） · `sunjian_shan_pingtao`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以令一名其他角色选择一项：1.其交给你一张牌，然后你本回合使用的下一张【杀】可以多指定一个目标；2.你视为对其使用一张【杀】。
-  - 引用：实现 5 处（`src/engine/game-actions/wangyun-zu-skills.ts`×4、`src/engine/hand-tendency.ts`×1）；AI 11 处（`src/engine/local-ai-play-candidates.ts`×5、`src/engine/local-ai-play-tail.ts`×5、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4b.ts`×2、`checks/engine/_checks-ai.ts`×1）；登记：是
+  - 引用：实现 5 处（`src/engine/game-actions/wangyun-zu-skills.ts`×4、`src/engine/hand-tendency.ts`×1）；AI 9 处（`src/engine/local-ai-play-candidates.ts`×8、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-brawl-offense-28.ts`×3、`checks/engine/_checks-brawl-offense-35.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2 等 5 个文件）；登记：是
 - 文本一致性：一致
 
 ### 绝烈（sunjian_shan_juelie）
 
 - 闪孙坚（sunjian_shan） · `sunjian_shan_juelie`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用【杀】指定目标后，你可以弃置一至五张牌，令目标角色弃置等量的牌，比较两组牌的牌型：同花顺＞四条＞葫芦＞同花＞顺子＞三条＞两对＞一对＞高牌。若你的牌型较大，此【杀】伤害 +1；相同，你摸一张牌。若你因此【杀】杀死一名角色，你将手牌摸至体力上限。
-  - 引用：实现 7 处（`src/engine/game-actions/wangyun-zu-skills.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/game-actions/sunjian-shan-skills.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-1221.ts`×2、`checks/engine/_checks-skills-4b.ts`×2）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/wangyun-zu-skills.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-1221.ts`×2、`checks/engine/_checks-brawl-offense-35.ts`×2、`checks/engine/_checks-skills-4b.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -67,25 +60,19 @@ sourceHash: cabb7ce941c7786016ac1b8247dd0f98db4c716558b43fe10136a3a5890f0d0f
 ### 平讨
 
 - 出牌阶段限一次，令一名其他角色选择一项：1.交给你一张牌，然后你本回合使用的下一张【杀】可以多指定一个目标；2.你视为对其使用一张【杀】（有次数限制）。（来源：[1]）
+- **转化优先级**：第二选项的虚拟杀受杀次数限制，一般不要在真杀之后再发动，否则浪费多指收益；先平讨拿牌或虚拟出杀，再接真杀打多刀。（来源：[1]）
 - 平讨一来一回可拉两张牌差，或直接虚拟印杀节约真杀；敌人宁愿吃虚拟杀也不交牌，通常是手牌关键或不想让你多指伤到队友，可据此读牌。（来源：[2]）
+- 团队战中配合能利用双杀的队友：先平讨拿牌，再让下一张杀多指敌人；包养型队友给的废牌可留作绝烈拆迁素材。（来源：[2]）
 - 有真杀且单刀弃不光对面手牌时，先出真杀弃牌，后平讨拿牌；要拼击杀再考虑弃光打法，否则自己空城后容易被集火。（来源：[3]）
 - 双指只有在两个目标都在攻击范围、且本来就要集火后置位敌人、前置位弃光后后置位依旧会被弃光时才大胆开；否则平讨拿高质量手牌更稳。（来源：[3]）
 
-### 给牌目标
+### 绝烈
 
-- 优先对敌方手牌质量高、防御弱或核心角色发动，逼对方交牌或直接受击；对队友发动时可递酒、诸葛连弩、延时控制锦囊等关键牌，拿到后直接使用。（来源：[1]）
+- 绝烈（按仓库文本）：使用【杀】指定目标后，弃置一至五张牌，令目标弃置等量牌，比较两组牌的牌型：同花顺＞四条＞葫芦＞同花＞顺子＞三条＞两对＞一对＞高牌；牌型较大此杀伤害 +1，相同则摸一张牌；若因此杀杀死一名角色，将手牌摸至体力上限。（来源：[1]）
 
-### 转化优先级
+### 其他要点
 
-- 第二选项的虚拟杀受杀次数限制，一般不要在真杀之后再发动，否则浪费多指收益；先平讨拿牌或虚拟出杀，再接真杀打多刀。（来源：[1]）
-
-### 绝烈（按仓库文本）
-
-- 使用【杀】指定目标后，弃置一至五张牌，令目标弃置等量牌，比较两组牌的牌型：同花顺＞四条＞葫芦＞同花＞顺子＞三条＞两对＞一对＞高牌；牌型较大此杀伤害 +1，相同则摸一张牌；若因此杀杀死一名角色，将手牌摸至体力上限。（来源：[1]）
-
-### 团队战中配合能利用双杀的队友
-
-- 先平讨拿牌，再让下一张杀多指敌人；包养型队友给的废牌可留作绝烈拆迁素材。（来源：[2]）
+- **给牌目标**：优先对敌方手牌质量高、防御弱或核心角色发动，逼对方交牌或直接受击；对队友发动时可递酒、诸葛连弩、延时控制锦囊等关键牌，拿到后直接使用。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

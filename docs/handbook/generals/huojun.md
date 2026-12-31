@@ -3,7 +3,7 @@ schema: 3
 id: huojun
 name: 霍峻
 status: auto-draft
-sourceHash: 51c49c935e9b24c26d538a8c3109be4f8567911e62c6abe6149ca8d62fe09587
+sourceHash: 0961edc3bd71a5d9926d77345949a77754e4d26b17035ac3347ddd97b5a5eec3
 ---
 
 # 霍峻（huojun）
@@ -14,27 +14,15 @@ sourceHash: 51c49c935e9b24c26d538a8c3109be4f8567911e62c6abe6149ca8d62fe09587
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`51c49c935e9b`
+- 本文件源哈希：`0961edc3bd71`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 霍峻（huojun） | 4 / male / shu | `brawl` | 菜刀 / 多刀 | 竭御、伺攻 | auto-draft |
-
-### 霍峻（huojun）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：竭御（`huojun_jieyu`）、伺攻（`huojun_sigong`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/huojun.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 

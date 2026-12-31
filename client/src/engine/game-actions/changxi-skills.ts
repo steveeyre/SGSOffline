@@ -4,15 +4,15 @@
  * 口径说明（原文见 generals.ts，差异处在此标注）：
  *
  * 反侧（昌豨）
- *   原文是六组「条件 / 牌名」对。本实现只落地当前牌池能结算的三项，其余两项如实标注不支持：
- *   - ① 若本阶段没有角色使用/获得牌：将你装备区或判定区的一张牌当【洞烛先机】使用；
- *     【无懈可击】需要一个正在结算的锦囊窗口，无法主动使用，暂不提供。
- *   - ② 若你体力值等于上限：将至少半数手牌（本实现代选价值最低的 ceil(手牌/2) 张）当【桃园结义】使用；
- *     若手牌数等于上限：同法当【出其不意】使用（需要目标）。
- *   - ③ 若场上没有武器牌 / 没有与你势力不同的角色：可视为使用【借刀杀人】/【远交近攻】。
- *     没有武器牌时【借刀杀人】没有合法目标，而【远交近攻】不在本作牌表里，这两项暂不提供。
- *   - 「结算后，若上文的所有前半句皆不满足，你交换之」：本实现未落地（交换的双方是哪两组，原文未定义）。
- *   每阶段限一次（fancePhase 记录阶段键）。
+ *   原文是三组「条件 / 效果」（每组前半句含两条并列条件）：
+ *   - A 组：若本阶段没有角色使用/获得牌 → 场上一张牌当【洞烛先机】使用
+ *     （【无懈可击】只能在无懈窗口响应，需走无懈响应通道，不能出牌阶段主动使用）；
+ *   - B 组：若你的体力值/手牌数等于上限 → 将至少半数手牌当【桃园结义】/【出其不意】使用；
+ *   - C 组：若场上没有武器牌/与你势力不同的角色 → 视为使用【借刀杀人】/【远交近攻】。
+ *   - 三组前半句可交换（用户拍板）：当三组条件全不满足时，由玩家在 6 种排列中选择
+ *     「效果组 → 条件组」的映射，保存在 `fanceConditionPerm`；同一阶段限交换一次。
+ *   - 每阶段限一次用牌（fancePhase 记录阶段键）；交换不消耗本次用牌机会。
+ *   - 【远交近攻】已在共享牌表补齐定义与结算（目标摸 1，自己摸 3）。
  *
  * 相赴（刘兰芝）
  *   - 「与其同时将手牌向对方调整一张」按「手牌多的一方给少的一方一张、相等时互换一张」结算，
@@ -93,17 +93,44 @@ const isSlashName = (name: string) => name === BasicCardName.ATTACK
 const phaseActivity = new WeakMap<GameState, { used?: string; gained?: string }>()
 
 registerCardUsedHook((state: GameState): void => {
-    phaseActivity.set(state, { ...(phaseActivity.get(state) ?? {}), used: currentPhaseKey(state) })
+    const phaseKey = currentPhaseKey(state)
+    phaseActivity.set(state, { ...(phaseActivity.get(state) ?? {}), used: phaseKey })
+    for (const g of state.generals) if (hasSkill(g, FANCE)) g.fanceActivityUsedPhase = phaseKey
 })
 
 registerCardGainHook((state: GameState): void => {
-    phaseActivity.set(state, { ...(phaseActivity.get(state) ?? {}), gained: currentPhaseKey(state) })
+    const phaseKey = currentPhaseKey(state)
+    phaseActivity.set(state, { ...(phaseActivity.get(state) ?? {}), gained: phaseKey })
+    for (const g of state.generals) if (hasSkill(g, FANCE)) g.fanceActivityGainedPhase = phaseKey
 })
 
 /** 装备区 / 判定区里的一张牌（反侧①的成本） */
 function fieldCardOf(general: GeneralInstance): Card | undefined {
     for (const slot of Object.values(general.equip ?? {})) if (slot) return slot as Card
     return general.judgeZone[0]
+}
+
+/** 反侧①当前是否可用，以及要拿来当【洞烛先机】的那张场牌；AI 报价与选项共用同一口径 */
+export function fanceCandleFieldCard(state: GameState, general: GeneralInstance): Card | undefined {
+    const phaseKey = currentPhaseKey(state)
+    if (general.fancePhase === phaseKey) return undefined
+    const track = phaseActivity.get(state) ?? {}
+    if (track.used === phaseKey || track.gained === phaseKey) return undefined
+    return fieldCardOf(general)
+}
+
+const FANCE_PERMS: number[][] = [
+    [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0],
+]
+function fancePermOf(general: GeneralInstance): number[] {
+    const p = general.fanceConditionPerm
+    return Array.isArray(p) && p.length === 3 && new Set(p).size === 3 ? p as number[] : [0, 1, 2]
+}
+function fanceHasWeaponOnField(state: GameState): boolean {
+    return state.generals.some(g => g.alive && !!g.equip?.weapon)
+}
+function fanceHasOtherFaction(state: GameState, general: GeneralInstance): boolean {
+    return state.generals.some(g => g.alive && g !== general && g.faction !== general.faction)
 }
 
 const runFance: SkillHandler = (state, general, data) => {
@@ -115,18 +142,47 @@ const runFance: SkillHandler = (state, general, data) => {
     if (general.fancePhase === phaseKey) return { error: '本阶段已发动过【反侧】' }
     const track = phaseActivity.get(state) ?? {}
     const quietPhase = track.used !== phaseKey && track.gained !== phaseKey
+    const hpFull = general.hp >= general.maxHp
+    const handFull = general.hand.length === getHandLimit(general, state.generals)
+    const noWeapon = !fanceHasWeaponOnField(state)
+    const noOtherFaction = !fanceHasOtherFaction(state, general)
+    const perm = fancePermOf(general)
+    const identity = perm[0] === 0 && perm[1] === 1 && perm[2] === 2
+    const condGroup = [quietPhase, hpFull || handFull, noWeapon || noOtherFaction]
+    const activeFor = (effectGroup: number) => identity
+        ? [quietPhase, effectGroup === 1 ? hpFull : handFull, effectGroup === 2 ? noWeapon : noOtherFaction][effectGroup]
+        : condGroup[perm[effectGroup]]
     const half = Math.ceil(general.hand.length / 2)
     const options: Array<{ action: string; label: string }> = []
-    if (quietPhase && fieldCardOf(general)) {
+    // ① 场牌当【洞烛先机】（【无懈可击】只能在无懈窗口响应，见 negate）
+    if (activeFor(0) && fieldCardOf(general)) {
         options.push({ action: 'fance_candle', label: '将场上一张牌当【洞烛先机】使用' })
     }
-    if (general.hp >= general.maxHp && half > 0) {
-        options.push({ action: 'fance_peach', label: `将${half}张手牌当【桃园结义】使用` })
+    // ② 桃园结义 / 出其不意（未交换时分别对应体力满 / 手牌数等于上限；
+    // 交换后整组前半句共用，任一原条件成立即可）
+    const peachOk = half > 0 && (identity ? hpFull : activeFor(1))
+    const chuyiOk = half > 0 && (identity ? handFull : activeFor(1))
+    if (peachOk) options.push({ action: 'fance_peach', label: `将${half}张手牌当【桃园结义】使用` })
+    if (chuyiOk) options.push({ action: 'fance_chuyi', label: `将${half}张手牌当【出其不意】使用` })
+    // ③ 借刀杀人 / 远交近攻
+    if (identity ? noWeapon : activeFor(2)) {
+        const bt = deps.trickTargetIndices(state, general, TrickCardName.BORROW_SWORD)
+        if (bt.length > 0) options.push({ action: 'fance_borrow', label: '视为使用【借刀杀人】' })
     }
-    if (general.hand.length === getHandLimit(general, state.generals) && half > 0) {
-        options.push({ action: 'fance_chuyi', label: `将${half}张手牌当【出其不意】使用` })
+    if (identity ? noOtherFaction : activeFor(2)) {
+        const ft = deps.trickTargetIndices(state, general, TrickCardName.FAR_REACH)
+        if (ft.length > 0) options.push({ action: 'fance_far', label: '视为使用【远交近攻】' })
     }
-    if (options.length === 0) return { error: '当前没有满足条件的【反侧】用法' }
+    if (options.length === 0) {
+        const allHalvesUnsatisfied = !quietPhase && !hpFull && !handFull && !noWeapon && !noOtherFaction
+        if (!allHalvesUnsatisfied) {
+            return { error: '当前没有满足条件的【反侧】用法' }
+        }
+        if (general.fanceExchangePhase === phaseKey) {
+            return { error: '当前没有满足条件的【反侧】用法（本阶段已交换过前半句）' }
+        }
+        options.push({ action: 'fance_exchange', label: '三项前半句皆不满足：交换三组前半句' })
+    }
     options.push({ action: 'decline', label: '不发动' })
     askSkill(state, general, `${FANCE}_use`, '反侧', '选择一项发动【反侧】', { options })
     return
@@ -139,7 +195,28 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${FANCE}_use`, ((sta
     state.pendingResponseQueue.shift()
     if (action === 'decline' || !action.startsWith('fance_')) return
     const phaseKey = currentPhaseKey(state)
+    if (action === 'fance_exchange') {
+        // 三组「逗号前的条件」可在三组效果间任意排列；玩家自选交换结果（6 种排列）
+        general.fanceExchangePhase = phaseKey
+        askSkill(state, general, `${FANCE}_perm`, '反侧',
+            '当前三项前半句皆不满足：选择如何交换三组前半句（A=本阶段未用/获牌，B=体力/手牌满，C=无武器/无异势力）', {
+                options: FANCE_PERMS.map((p) => ({
+                    action: `perm:${p.join(',')}`,
+                    label: `1→${'ABC'[p[0]]} / 2→${'ABC'[p[1]]} / 3→${'ABC'[p[2]]}`,
+                })),
+            })
+        return
+    }
     general.fancePhase = phaseKey
+    if (action === 'fance_far' || action === 'fance_borrow') {
+        const trick = action === 'fance_far' ? TrickCardName.FAR_REACH : TrickCardName.BORROW_SWORD
+        const cands = deps.trickTargetIndices(state, general, trick)
+        if (cands.length === 0) return
+        askChooseTarget(state, general, `${FANCE}_target`, '反侧',
+            action === 'fance_far' ? '选择【远交近攻】的目标' : '选择【借刀杀人】的目标',
+            cands, { changxi_fance_action: action })
+        return
+    }
     if (action === 'fance_candle') {
         const fieldIds = [
             ...Object.values(general.equip ?? {}).filter((c): c is Card => !!c).map(c => c.id),
@@ -231,9 +308,26 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${FANCE}_target`, ((sta
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
+    const action = ctx.changxi_fance_action ?? ''
+    if (action === 'fance_far' || action === 'fance_borrow') {
+        const trick = action === 'fance_far' ? TrickCardName.FAR_REACH : TrickCardName.BORROW_SWORD
+        addLog(state, `【${getGeneralName(general)}】【反侧】视为使用【${action === 'fance_far' ? '远交近攻' : '借刀杀人'}】`)
+        deps.executeVirtualTrick(state, general, trick, CardSuit.HEART, 1, [idx], true)
+        return
+    }
     const suit = ctx.changxi_fance_suit ?? CardSuit.HEART
     const value = ctx.changxi_fance_value ?? 1
     deps.executeVirtualTrick(state, general, TrickCardName.CHUYI, suit, value, [idx], true)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${FANCE}_perm`, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const action = String(data.action ?? '')
+    const body = action.startsWith('perm:') ? action.slice(5) : ''
+    const parts = body.split(',').map((n) => Number(n))
+    if (parts.length !== 3 || new Set(parts).size !== 3 || parts.some((n) => ![0, 1, 2].includes(n))) return
+    general.fanceConditionPerm = parts
+    addLog(state, `【${getGeneralName(general)}】【反侧】交换三组前半句为 ${parts.map((n) => 'ABC'[n]).join('-')}`)
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════

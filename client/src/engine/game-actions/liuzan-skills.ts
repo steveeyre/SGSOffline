@@ -6,8 +6,8 @@
  *   以及技能自身的弃牌结算（都调 `maybeFenyinDraw`），用 `turnDiscardBaseline` 的增量找
  *   本回合新进弃牌堆的牌，同一花色只结算一次（`fenyinSuits`）。
  *
- * 力激——出牌阶段限 X 次：X = 本回合进入弃牌堆的牌数 / 8 向下取整
- *   （本回合开始时存活角色数小于 5 时改为 / 4）。弃一张牌，对一名其他角色造成 1 点伤害。
+ * 力激——出牌阶段限 X 次：X = 本回合进入弃牌堆的牌数 / 6 向下取整。
+ *   弃一张牌，对一名其他角色造成 1 点伤害。
  */
 import { GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
@@ -53,8 +53,7 @@ registerSkillHandler(LIJI, ((state, general) => {
         general.lijiPhaseKey = phaseKey
         general.lijiCount = 0
     }
-    const divisor = (state.aliveCountAtTurnStart ?? 6) < 5 ? 4 : 8
-    const limit = Math.floor(cardsDiscardedThisTurn(state).length / divisor)
+    const limit = Math.floor(cardsDiscardedThisTurn(state).length / 6)
     if ((general.lijiCount ?? 0) >= limit) {
         return { error: `本阶段【力激】已发动${general.lijiCount ?? 0}次（上限${limit}）` }
     }

@@ -447,7 +447,7 @@ console.log('[奋音：每种花色第一次进弃牌堆摸一张]')
     check('奋音：第二种花色再摸一张', lz.hand.length === before + 2, lz.hand.length)
 }
 
-console.log('[力激：弃牌数/8 为次数上限]')
+console.log('[力激：弃牌数/6 为次数上限（不再按存活人数改用/4）]')
 {
     const s = build(['liuzan', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 1715)
     const lz = s.generals[3]
@@ -455,14 +455,14 @@ console.log('[力激：弃牌数/8 为次数上限]')
     s.aliveCountAtTurnStart = 6
     s.turnPhase = TurnPhase.ACTION
     s.turnDiscardBaseline = []
-    s.discard = Array.from({ length: 8 }, (_, i) => card(`lj${i}`, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
+    s.discard = Array.from({ length: 6 }, (_, i) => card(`lj${i}`, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
     s.discard.forEach((c) => markCentralCard(s, c))
     lz.hand = [card('lj-own', BasicCardName.PEACH, CardSuit.HEART, 3)]
     const target = s.generals[0]
     target.hp = 4
     const beforeHp = target.hp
     const use = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: LIJI } as any)
-    check('力激：8 张弃牌 → 本阶段 1 次，可发动', !use, use)
+    check('力激：6 张弃牌 → 本阶段 1 次，可发动', !use, use)
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lj-own'] } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
     check('力激：造成 1 点伤害', target.hp === beforeHp - 1, `${beforeHp}→${target.hp}`)

@@ -8,7 +8,7 @@
  *
  * 判据按 id 注册、按 id 取用：调用点位置保持原样，多条件同时成立时的报错优先级不变。
  */
-import { CardSuit, type Card, type GameState, type GeneralInstance } from 'sgsoffline-shared'
+import { CardCategory, CardSuit, TurnPhase, type Card, type GameState, type GeneralInstance } from 'sgsoffline-shared'
 import { pendingCtx } from '../pending-context'
 
 /** 手牌封锁判据的稳定 id（裸字符串契约，新增一处要同时补 legal-actions 的调用点） */
@@ -59,6 +59,29 @@ export function zhangbaoLocksCard(
 ): boolean {
     if (!holder || !card || !holder.zhangbaoLuCard) return false
     return holder.zhangbaoLuCard.category === card.category
+}
+
+/** 司敌（SP曹真）：本阶段不能使用或打出与此前移去的“司”颜色相同的牌 */
+export function caozhenSpSidiBlocksCard(
+    holder: GeneralInstance | null | undefined,
+    card: Pick<Card, 'suit'> | null | undefined,
+): boolean {
+    if (!holder || !card || !holder.caozhenSpSidiBanColor || card.suit === CardSuit.NONE) return false
+    const isRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+    return (holder.caozhenSpSidiBanColor === 'red') === isRed
+}
+
+/** 取书（袁涣）：发动后的那个出牌阶段内不能使用基本牌 */
+export function yuanhuanQushuBlocksBasic(
+    holder: GeneralInstance | null | undefined,
+    card: Pick<Card, 'category'> | null | undefined,
+    state: GameState,
+): boolean {
+    if (!holder || !card || card.category !== CardCategory.BASIC) return false
+    if (!holder.yuanhuanQushuPhaseKey) return false
+    if (state.turnPhase !== TurnPhase.ACTION) return false
+    return state.turnSerial === holder.yuanhuanQushuTurnSerial
+        && (state.actionPhaseSerial ?? 0) === (holder.yuanhuanQushuActionPhaseSerial ?? 0)
 }
 
 const handCardGates = new Map<HandCardGateId, HandCardGate>()

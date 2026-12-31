@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "910aa89de39653fa48fa98f225ae67bf38f1a0fe21be8289bad1e1d531b81ea7",
+  "sourceHash": "187136170d5eb4df9b2f93ed9f8464503bcd3b1fc3cef2f94e33e6a9d0f44a4d",
   "group": {
     "id": "yangwan_mou",
     "name": "谋杨婉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "73e822c63cb1cac34f7ce253aa013744499bfface085d806f7248c5de167e2a7",
+      "sourceHash": "8706da2056e4d0721283eee461ffa405232eed85047d576d39d3fca4b5ca7788",
       "general": {
         "id": "yangwan_mou",
         "name": "谋杨婉",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/coop-new-skills.ts",
                 "count": 1
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-82.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-coop-new-generals.ts",
                 "count": 1
@@ -81,13 +89,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/coop-new-skills.ts",
                 "count": 1
@@ -101,6 +113,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-brawl-offense-82.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-coop-new-generals.ts",
                 "count": 2
               }
@@ -111,7 +127,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 0,
-        "checkRefs": 3,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -135,6 +151,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-82.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-coop-new-generals.ts",
@@ -225,7 +245,7 @@
       "reviewQuestions": [
         "定位：按「控制 / 伤害节奏」归类是否符合你的操作口径？",
         "变体：确认与基武将「杨婉」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -259,13 +279,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/coop-new-skills.ts",
                 "count": 1
@@ -278,6 +302,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-82.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-coop-new-generals.ts",
                 "count": 1
@@ -307,13 +335,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/coop-new-skills.ts",
                 "count": 1
@@ -326,6 +358,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-82.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-coop-new-generals.ts",
                 "count": 2
@@ -435,64 +471,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "三国杀谋杨婉技能是什么-谋杨婉技能介绍（站点：3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/574642.html",
-      "rules": [
-        "暝眩给牌目标：出牌阶段开始时，选至多X张花色各不相同的手牌（X为未被记录的其他角色数），随机交给等量名未被记录的其他角色，每名一张；这些角色各选一项：对你使用一张杀并被记录，或交你一张牌并令你摸一张。给牌前预判谁更可能交牌反哺，把牌交给能补牌的角色，减少被反打杀的风险。",
-        "陷仇转化优先级：受到其他角色造成的伤害后，选一名伤害来源以外的其他角色，其可弃一张牌，视为对伤害来源使用一张无距离次数限制的普通杀；优先挑有杀、有输出能力的角色借刀，转化出的杀可直接反压伤害来源。",
-        "陷仇代价取舍：被选中的角色选择是否弃一张牌；若弃牌且此杀造成过伤害，其摸一张牌，你回复1点体力；对方不愿弃牌则此技空转，选目标时先看其是否有牌可弃、是否愿意配合。"
-      ],
-      "covers": [
-        "给牌目标·暝眩",
-        "转化优先级·陷仇",
-        "代价取舍·陷仇"
-      ]
-    },
-    {
-      "title": "三国杀:最有意思的谋武将，反向五谷丰登（站点：虎扑社区）",
-      "source": "https://m.hupu.com/bbs/53667866.html",
-      "rules": [
-        "暝眩把牌随机分给未记录角色，被逼出杀的角色会被记录，不再进入下一轮给牌范围；拉开与他人的距离，减少被暝眩反打的可能。陷仇借第三方之手反击伤害来源，无距离次数限制，适合集火同一目标。"
-      ],
-      "covers": [
-        "给牌目标·暝眩",
-        "转化优先级·陷仇"
-      ]
-    },
-    {
-      "title": "三国杀谋·杨婉-技能介绍（站点：三国杀移动版官网）",
-      "source": "https://wwwtest.sanguosha.cn/hero-detail-452.html",
-      "rules": [
-        "受到伤害时选择一名较具杀伤能力的角色对伤害来源出手；陷仇回血依赖这张借刀杀造成伤害，血线紧张时优先选能稳定补刀的队友，别把反击交给没牌输出的角色。"
-      ],
-      "covers": [
-        "代价取舍·陷仇"
-      ]
-    }
-  ],
-  "guideRules": [
-    "暝眩给牌目标：出牌阶段开始时，选至多X张花色各不相同的手牌（X为未被记录的其他角色数），随机交给等量名未被记录的其他角色，每名一张；这些角色各选一项：对你使用一张杀并被记录，或交你一张牌并令你摸一张。给牌前预判谁更可能交牌反哺，把牌交给能补牌的角色，减少被反打杀的风险。",
-    "陷仇转化优先级：受到其他角色造成的伤害后，选一名伤害来源以外的其他角色，其可弃一张牌，视为对伤害来源使用一张无距离次数限制的普通杀；优先挑有杀、有输出能力的角色借刀，转化出的杀可直接反压伤害来源。",
-    "陷仇代价取舍：被选中的角色选择是否弃一张牌；若弃牌且此杀造成过伤害，其摸一张牌，你回复1点体力；对方不愿弃牌则此技空转，选目标时先看其是否有牌可弃、是否愿意配合。",
-    "暝眩把牌随机分给未记录角色，被逼出杀的角色会被记录，不再进入下一轮给牌范围；拉开与他人的距离，减少被暝眩反打的可能。陷仇借第三方之手反击伤害来源，无距离次数限制，适合集火同一目标。",
-    "受到伤害时选择一名较具杀伤能力的角色对伤害来源出手；陷仇回血依赖这张借刀杀造成伤害，血线紧张时优先选能稳定补刀的队友，别把反击交给没牌输出的角色。"
-  ],
-  "guideSources": [
-    {
-      "title": "三国杀谋杨婉技能是什么-谋杨婉技能介绍（站点：3DM手游）",
-      "source": "https://shouyou.3dmgame.com/gl/574642.html"
-    },
-    {
-      "title": "三国杀:最有意思的谋武将，反向五谷丰登（站点：虎扑社区）",
-      "source": "https://m.hupu.com/bbs/53667866.html"
-    },
-    {
-      "title": "三国杀谋·杨婉-技能介绍（站点：三国杀移动版官网）",
-      "source": "https://wwwtest.sanguosha.cn/hero-detail-452.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-giving",
@@ -536,44 +514,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "三国杀谋杨婉技能是什么-谋杨婉技能介绍（站点：3DM手游）",
-        "source": "https://shouyou.3dmgame.com/gl/574642.html",
-        "rules": [
-          "暝眩给牌目标：出牌阶段开始时，选至多X张花色各不相同的手牌（X为未被记录的其他角色数），随机交给等量名未被记录的其他角色，每名一张；这些角色各选一项：对你使用一张杀并被记录，或交你一张牌并令你摸一张。给牌前预判谁更可能交牌反哺，把牌交给能补牌的角色，减少被反打杀的风险。",
-          "陷仇转化优先级：受到其他角色造成的伤害后，选一名伤害来源以外的其他角色，其可弃一张牌，视为对伤害来源使用一张无距离次数限制的普通杀；优先挑有杀、有输出能力的角色借刀，转化出的杀可直接反压伤害来源。",
-          "陷仇代价取舍：被选中的角色选择是否弃一张牌；若弃牌且此杀造成过伤害，其摸一张牌，你回复1点体力；对方不愿弃牌则此技空转，选目标时先看其是否有牌可弃、是否愿意配合。"
-        ],
-        "covers": [
-          "给牌目标·暝眩",
-          "转化优先级·陷仇",
-          "代价取舍·陷仇"
-        ]
-      },
-      {
-        "title": "三国杀:最有意思的谋武将，反向五谷丰登（站点：虎扑社区）",
-        "source": "https://m.hupu.com/bbs/53667866.html",
-        "rules": [
-          "暝眩把牌随机分给未记录角色，被逼出杀的角色会被记录，不再进入下一轮给牌范围；拉开与他人的距离，减少被暝眩反打的可能。陷仇借第三方之手反击伤害来源，无距离次数限制，适合集火同一目标。"
-        ],
-        "covers": [
-          "给牌目标·暝眩",
-          "转化优先级·陷仇"
-        ]
-      },
-      {
-        "title": "三国杀谋·杨婉-技能介绍（站点：三国杀移动版官网）",
-        "source": "https://wwwtest.sanguosha.cn/hero-detail-452.html",
-        "rules": [
-          "受到伤害时选择一名较具杀伤能力的角色对伤害来源出手；陷仇回血依赖这张借刀杀造成伤害，血线紧张时优先选能稳定补刀的队友，别把反击交给没牌输出的角色。"
-        ],
-        "covers": [
-          "代价取舍·陷仇"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

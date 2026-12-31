@@ -26,6 +26,7 @@ import { activeTeachTable, setActiveTeachTable, type TeachTable } from './ai-tea
 import { exportHandBaselines, importHandBaselines } from './game-actions/respond-helpers'
 import { exportDeckDrawInfo, importDeckDrawInfo, type DeckDrawInfo } from './combat-stats'
 import { exportVirtualCardsFor, importVirtualCardsFor } from './game-actions/base'
+import { exportCardLossBaselines, importCardLossBaselines } from './game-actions/skill-core'
 import type { Card } from 'sgsoffline-shared'
 import { getRandomCursor, getRandomSeed, setRandomCursor, setRandomSeed } from './rng'
 
@@ -51,6 +52,11 @@ export interface SessionContext {
     }
     /** 牌堆摸牌归属记录（摸牌阶段保底 / 牌本身效果 / 技能过牌） */
     deckDrawInfo: Array<[string, DeckDrawInfo]>
+    /** 本回合失去牌差集基线（定品 / 共护 / 先谋） */
+    cardLossBaselines?: {
+        cardLoss: Array<[number, string[]]>
+        basicLoss: Array<[number, string[]]>
+    }
     /** 本局仍被局面引用的虚拟牌（跨线程克隆后保持同一对象语义） */
     virtualCards: Array<[string, Card]>
     /** 示教表（全局一份，跨局保留） */
@@ -68,6 +74,7 @@ export function exportSessionContext(state: GameState): SessionContext {
         declines: exportDeclines(state),
         surplus: exportSurplus(state),
         handBaselines: exportHandBaselines(state),
+        cardLossBaselines: exportCardLossBaselines(state),
         deckDrawInfo: exportDeckDrawInfo(state),
         virtualCards: exportVirtualCardsFor(state),
         teach: activeTeachTable(),
@@ -86,6 +93,7 @@ export function importSessionContext(state: GameState, context: SessionContext |
     importDeclines(state, context.declines)
     importSurplus(state, context.surplus)
     importHandBaselines(state, context.handBaselines)
+    importCardLossBaselines(state, context.cardLossBaselines)
     importDeckDrawInfo(state, context.deckDrawInfo)
     importVirtualCardsFor(state, context.virtualCards)
     setActiveTeachTable(context.teach ?? null)

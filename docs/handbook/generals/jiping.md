@@ -3,7 +3,7 @@ schema: 3
 id: jiping
 name: 吉平
 status: auto-draft
-sourceHash: 410de72bfd87c004d54c39743bcb0f9f293e761e82d4f8a1a522914b2997479c
+sourceHash: 1abb29ecbb778ea8cd03bd87856067abea410764e99b8b3bba4b29fc7f99d68f
 ---
 
 # 吉平（jiping）
@@ -16,21 +16,13 @@ sourceHash: 410de72bfd87c004d54c39743bcb0f9f293e761e82d4f8a1a522914b2997479c
 - 审校优先级：8
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`410de72bfd87`
+- 本文件源哈希：`1abb29ecbb77`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 吉平（jiping） | 3 / male / qun | `brawl` | 牌差 / 多摸牌 | 酖毒、指誓 | auto-draft |
-
-### 吉平（jiping）
-
-- 定位：牌差 / 多摸牌
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
 - 变体关系：无
 - 技能：酖毒（`jiping_dandu`）、指誓（`jiping_zhishi`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

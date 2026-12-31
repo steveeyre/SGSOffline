@@ -42,7 +42,8 @@ import './dodge-response'
 import './auto-execute'
 import './card-use'
 import './skill-packs-load'
-import { noteYanyuSlashLost } from './caoying-skills'
+import { noteYanyuNonSlashRecast, yanyuDisabledThisTurn } from './caoying-skills'
+import { notifyRecast } from './recast-hooks'
 import '../turn-phase-flow'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
@@ -62,7 +63,7 @@ import { useCaseSimayiJieJiaozhao } from './respond-simple'
 import { executeDeferredTrickEffect } from './respond-confirm'
 import { applySkillUseInputs } from './respond-tail'
 import { consumeXushaoJieGrant } from './xushao-jie-grants'
-import { getSkillUseCase } from './use-case-registry'
+import { getSkillUseCase, registerSkillUseCase } from './use-case-registry'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 import { useCaseZhuzhiAnguo, useCaseEquipZhangbaSpear, useCaseLiubeiRende } from './respond-batch'
 import {
@@ -1682,17 +1683,19 @@ function useCaseXiahoushiYanyu(a: SkillUseCaseArgs): { error: string } | void {
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'xiahoushi_yanyu')) return { error: '你没有此技能' }
-    if (cardIds.length !== 1) return { error: '请选择一张【杀】重铸' }
+    if (yanyuDisabledThisTurn(state, general)) return { error: '【燕语】本回合已失效' }
+    if (cardIds.length !== 1) return { error: '请选择一张手牌重铸' }
     const yyCard = general.hand.find(c => c.id === cardIds[0])
-    if (!yyCard || !isCardUsableAsAttack(general, yyCard)) return { error: '请选择一张【杀】' }
+    if (!yyCard) return { error: '请选择一张手牌' }
     general.hand.splice(general.hand.indexOf(yyCard), 1)
     state.discard.push(yyCard)
     general.yanyuRecast = (general.yanyuRecast ?? 0) + 1
-    // 重铸同样是“失去【杀】”，计入本阶段的两张门槛
-    noteYanyuSlashLost(state, general, yyCard)
+    notifyRecast(state, general, yyCard)
+    // 只有燕语自身重铸非【杀】牌才计入第三次失效；【杀】由重铸钩子计入本阶段失去数
+    if (!isSlashCard(yyCard)) noteYanyuNonSlashRecast(state, general)
     const yyDrawn = drawForGeneral(state, general, 1)
     general.hand.push(...yyDrawn)
-    addLog(state, `【${name}】发动【燕语】重铸一张【杀】，摸${yyDrawn.length}张牌（本阶段已失去${general.yanyuLostSlashes ?? 0}张【杀】）`)
+    addLog(state, `【${name}】发动【燕语】重铸${cardFullName(yyCard)}，摸${yyDrawn.length}张牌（本阶段已失去${general.yanyuLostSlashes ?? 0}张【杀】）`)
     return
 }
 
@@ -2088,6 +2091,157 @@ function useCaseLiruFencheng(a: SkillUseCaseArgs): { error: string } | void {
 }
 
 
+function useCaseCaozhiJieJiushi(a: SkillUseCaseArgs): { error: string } | void {
+    const { state, general, name } = a
+    if (!hasSkill(general, 'caozhi_jie_jiushi')) return { error: '你没有此技能' }
+    if (general.flipped) return { error: '你的武将牌背面朝上，不能发动【酒诗】' }
+    if (huanshiWineBlocked(general)) return { error: '【还施】：只能在濒死时使用【酒】' }
+    if (!wineUsableThisTurn(state, general)) return { error: '本阶段已饮过酒' }
+    flipGeneral(state, general, '酒诗')
+    drinkVirtualWine(state, general)
+    addLog(state, `【${name}】发动【酒诗】，翻面视为使用一张【酒】，下一张【杀】伤害+1`)
+    return
+}
+
+function useCaseRuanyuMiaoxian(a: SkillUseCaseArgs): { error: string } | void {
+    const { state, general, name, cardIds, checkOncePerTurn, markUsed } = a
+    const mxErr = checkOncePerTurn('ruanyu_miaoxian')
+    if (mxErr) return mxErr
+    if (cardIds.length !== 1) return { error: '请选择你要转化的那张黑色手牌' }
+    const mxCard = general.hand.find(c => c.id === cardIds[0])
+    if (!mxCard) return { error: '手牌中没有此牌' }
+    const mxBlack = general.hand.filter(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
+    if (mxBlack.length !== 1 || mxBlack[0].id !== mxCard.id) {
+        return { error: '【妙弦】：只能将你最后一张黑色手牌转化' }
+    }
+    general.hand.splice(general.hand.indexOf(mxCard), 1)
+    state.discard.push(mxCard)
+    markUsed('ruanyu_miaoxian')
+    addLog(state, `【${name}】【妙弦】将最后一张黑色手牌${cardFullName(mxCard)}当普通锦囊使用`)
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_QICE_PICK,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'ruanyu_miaoxian',
+            skillName: '妙弦',
+            ruanyu_miaoxian_suit: mxCard.suit,
+            ruanyu_miaoxian_value: mxCard.value,
+            miaoxianCardId: mxCard.id,
+        },
+    })
+    return
+}
+
+// 旧 switch 分派统一迁入注册表：这些主动技用例与技能包共用同一条查找路径
+type LegacySkillUseCase = (args: SkillUseCaseArgs) => { error: string } | void
+const LEGACY_SKILL_USE_CASES: Array<[string, LegacySkillUseCase]> = [
+    ["zhaoyun_shen_longhun", useCaseZhaoyunShenLonghun],
+    ["guanyinping_huxiao", useCaseGuanyinpingHuxiao],
+    ["guanyinping_wuji", useCaseGuanyinpingWuji],
+    ["chenqun_pindi", useCaseChenqunPindi],
+    ["xunyu_quhu", useCaseXunyuQuhu],
+    ["taishici_tianyi", useCaseTaishiciTianyi],
+    ["gaoshun_xianzhen", useCaseGaoshunXianzhen],
+    ["zhurong_changbiao", useCaseZhurongChangbiao],
+    ["ganning_shen_poxi", useCaseGanningShenPoxi],
+    ["lvmeng_jie_gongxin", useCaseLvmengJieGongxin],
+    ["caoxing_liushi", useCaseCaoxingLiushi],
+    ["jiangwan_jing_jincui", useCaseJiangwanJincui],
+    ["zhangzhao_zhijian", useCaseZhangzhaoZhijian],
+    ["lusu_dimeng", useCaseLusuDimeng],
+    ["lusu_jie_dimeng", useCaseLusuJieDimeng],
+    ["feiyi_yanru", useCaseFeiyiYanru],
+    ["liyan_duliang", useCaseLiyanDuliang],
+    ["xuhuang_xing_zhiyan", useCaseXuhuangXingZhiyan],
+    ["pangtong_sp_guolun", useCasePangtongSpGuolun],
+    ["xushu_jianyan", useCaseXushuJianyan],
+    ["jianyong_qiaoshuo", useCaseJianyongQiaoshuo],
+    ["bulianshi_anxu", useCaseBulianshiAnxu],
+    ["zhoufang_duanfa", useCaseZhoufangDuanfa],
+    ["dongzhuo_jiuse", useCaseDongzhuoJiuse],
+    ["wolong_huoji", useCaseWolongHuoji],
+    ["wolong_jie_huoji", useCaseWolongHuoji],
+    ["huban_huiyun", useCaseHubanHuiyun],
+    ["xushao_pingjian", useCaseXushaoPingjian],
+    ["simayi_shen_zhiheng", useCaseSimayiShenZhiheng],
+    ["pangtong_jie_lianhuan", useCasePangtongLianhuan],
+    ["pangtong_jie_niepan", useCasePangtongNiepan],
+    ["yanliang_shuangxiong", useCaseYanliangShuangxiong],
+    ["huanggai_kurou", useCaseHuanggaiKurou],
+    ["sunquan_zhiheng", useCaseSunquanZhiheng],
+    ["sunquan_jing_zhiheng", useCaseSunquanZhiheng],
+    ["dongyun_bingzheng", useCaseDongyunBingzheng],
+    ["caoren_weikui", useCaseCaorenWeikui],
+    ["huatuo_qingnang", useCaseHuatuoQingnang],
+    ["sunshangxiang_jieyin", useCaseSunshangxiangJieyin],
+    ["sunshangxiang_jie_jieyin", useCaseSunshangxiangJieJieyin],
+    ["daqiao_jie_guose", useCaseDaqiaoJieGuose],
+    ["daqiao_jie_guose_discard", useCaseDaqiaoJieGuoseDiscard],
+    ["zhouyu_fanjian", useCaseZhouyuFanjian],
+    ["jiangwei_tiaoxin", useCaseJiangweiTiaoxin],
+    ["tiaoxin", useCaseJiangweiTiaoxin],
+    ["diaochan_lijian", useCaseDiaochanLijian],
+    ["diaochan_jie_lihun", useCaseDiaochanJieLihun],
+    ["liufeng_qinling", useCaseLiufengQinling],
+    ["liubei_rende", useCaseLiubeiRende],
+    ["liubei_jie_rende", useCaseLiubeiRende],
+    ["menghuo_sp_manwang", useCaseMenghuoSpManwang],
+    ["caimao_zuolian", useCaseCaimaoZuolian],
+    ["guanyu_jie_yijue", useCaseGuanyuJieYijue],
+    ["guanyu_zhongyi", useCaseGuanyuZhongyi],
+    ["wenyang_zhuifeng", useCaseWenyangZhuifeng],
+    ["huaxiong_shizhan", useCaseHuaxiongShizhan],
+    ["weiyan_qimou", useCaseWeiyanQimou],
+    ["jiaxu_luanwu", useCaseJiaxuLuanwu],
+    ["jiaxu_jie_luanwu", useCaseJiaxuLuanwu],
+    ["ganning_qixi", useCaseGanningQixi],
+    ["chengong_mingce", useCaseChengongMingce],
+    ["xuhuang_jie_duanliang", useCaseXuhuangJieDuanliang],
+    ["xuhuang_duanliang", useCaseXuhuangJieDuanliang],
+    ["yujin_sp_lixing", useCaseYujinSpLixing],
+    ["daqiao_guose", useCaseDaqiaoGuose],
+    ["dianwei_jie_qiangxi", useCaseDianweiJieQiangxi],
+    ["guyong_shenxing", useCaseGuyongShenxing],
+    ["guyong_jie_shenxing", useCaseGuyongShenxing],
+    ["huangquan_jianji", useCaseHuangquanJianji],
+    ["jiangqin_shangyi", useCaseJiangqinShangyi],
+    ["dingfeng_fenxun", useCaseDingfengFenxun],
+    ["dingfeng_jie_fenxun", useCaseDingfengFenxun],
+    ["xunyou_qice", useCaseXunyouQice],
+    ["xunyou_zu_qice", useCaseXunyouZuQice],
+    ["guanqiujian_qingce", useCaseGuanqiujianQingce],
+    ["dengai_jixi", useCaseDengaiJixi],
+    ["zumao_yinbing", useCaseZumaoYinbing],
+    ["xuyou_chenglue", useCaseXuyouChenglue],
+    ["handang_gongqi", useCaseHandangGongqi],
+    ["handang_jiefan", useCaseHandangJiefan],
+    ["masu_sanyao", useCaseMasuSanyao],
+    ["cenhun_jishe", useCaseCenhunJishe],
+    ["simayi_jing_jiaozhao", useCaseSimayiJieJiaozhao],
+    ["simayi_jing_jiaozhao_mod1", useCaseSimayiJieJiaozhao],
+    ["simayi_jing_jiaozhao_mod2", useCaseSimayiJieJiaozhao],
+    ["xiahoushi_yanyu", useCaseXiahoushiYanyu],
+    ["gongsunyuan_jie_huaiyi", useCaseGongsunyuanJieHuaiyi],
+    ["caifuren_xianzhou", useCaseCaifurenXianzhou],
+    ["equip_zhangba_spear", useCaseEquipZhangbaSpear],
+    ["equip_muniu_liuma", useCaseSunxiuYanzhu],
+    ["sunxiu_yanzhu", useCaseSunxiuYanzhu],
+    ["zhuzhi_anguo", useCaseZhuzhiAnguo],
+    ["zhangxiu_xiongluan", useCaseZhangxiuXiongluan],
+    ["zhonghui_paiyi", useCaseZhonghuiPaiyi],
+    ["zhangchunhua_jianmie", useCaseZhangchunhuaJianmie],
+    ["zhuran_danshou", useCaseZhuranDanshou],
+    ["mizhu_ziyuan", useCaseMizhuZiyuan],
+    ["caorui_mingjian", useCaseCaoruiMingjian],
+    ["liru_mieji", useCaseLiruMieji],
+    ["liru_fencheng", useCaseLiruFencheng],
+    ["caozhi_jie_jiushi", useCaseCaozhiJieJiushi],
+    ["ruanyu_miaoxian", useCaseRuanyuMiaoxian],
+]
+for (const [skillId, handler] of LEGACY_SKILL_USE_CASES) {
+    registerSkillUseCase(skillId, handler as unknown as Parameters<typeof registerSkillUseCase>[1])
+}
+
 export function handleUseSkillImpl(
     state: GameState,
     playerId: string,
@@ -2166,409 +2320,10 @@ export function handleUseSkillImpl(
     // 渐营②（界沮授）是主动用法，id 归一化会折成基础版的被动技 jushou_jianying，
     // 走不到下面的 switch，因此在归一化之后、switch 之前单独分派。
     if (requestedSkillId === 'jushou_jie_jianying') return useCaseJushouJieJianying(caseArgs)
-    switch (data.skillId) {
-
-        // ── 龙魂（神赵云）：一至两张同花色的牌当对应牌使用
-        case 'zhaoyun_shen_longhun':
-            return useCaseZhaoyunShenLonghun(caseArgs)
-
-        // ══ 主动技 ══
-        // ── 虎啸（关银屏）：对体力值不小于你的角色造成1点火焰伤害，本回合用牌无距离限制
-        case 'guanyinping_huxiao':
-            return useCaseGuanyinpingHuxiao(caseArgs)
-        // ── 武继（关银屏）：修改【雪恨】直到本阶段结束
-        case 'guanyinping_wuji':
-            return useCaseGuanyinpingWuji(caseArgs)
-        // ── 品第（陈群）：弃一张牌，令一名角色摸/弃X张牌
-        case 'chenqun_pindi':
-            return useCaseChenqunPindi(caseArgs)
-        // ── 驱虎（荀彧）：与体力值大于你的角色拼点
-        case 'xunyu_quhu':
-            return useCaseXunyuQuhu(caseArgs)
-        // ── 天义（太史慈）：与一名角色拼点
-        case 'taishici_tianyi':
-            return useCaseTaishiciTianyi(caseArgs)
-        // ── 陷阵（界高顺）：与一名角色拼点
-        case 'gaoshun_xianzhen':
-            return useCaseGaoshunXianzhen(caseArgs)
-        // ── 长标（界祝融）：任意张手牌当一张无距离限制的【杀】
-        case 'zhurong_changbiao':
-            return useCaseZhurongChangbiao(caseArgs)
-        // ── 魄袭（神甘宁）：观看一名其他角色的手牌，弃置四张不同花色的牌
-        case 'ganning_shen_poxi':
-            return useCaseGanningShenPoxi(caseArgs)
-        // ── 攻心（界吕蒙）：观看一名其他角色的手牌，展示并弃置其中一张♥牌
-        case 'lvmeng_jie_gongxin':
-            return useCaseLvmengJieGongxin(caseArgs)
-        // ── 流矢（曹性）：将一张♥牌置于牌堆顶，视为使用一张无距离与次数限制的【杀】
-        case 'caoxing_liushi':
-            return useCaseCaoxingLiushi(caseArgs)
-        // ── 尽瘁（蒋琬-竞）：与一名其他角色交换位置并失去X点体力
-        case 'jiangwan_jing_jincui':
-            return useCaseJiangwanJincui(caseArgs)
-        // ── 直谏（界张昭张纮）：将装备牌置入其他角色装备区，然后摸一张
-        case 'zhangzhao_zhijian':
-            return useCaseZhangzhaoZhijian(caseArgs)
-        // ── 缔盟（鲁肃）：两名角色交换手牌
-        case 'lusu_dimeng':
-            return useCaseLusuDimeng(caseArgs)
-        // ── 缔盟（界鲁肃）：两名角色交换手牌，代价延后到本阶段结束时弃置
-        case 'lusu_jie_dimeng':
-            return useCaseLusuJieDimeng(caseArgs)
-        // ── 晏如（费祎）：手牌为奇数时摸三张再弃至少半数，为偶数时弃至少半数再摸三张（两种形态各限一次）
-        case 'feiyi_yanru':
-            return useCaseFeiyiYanru(caseArgs)
-        // ── 督粮（李严）：获得一名其他角色一张牌，然后选择一项
-        case 'liyan_duliang':
-            return useCaseLiyanDuliang(caseArgs)
-        // ── 治严（星徐晃）：出牌阶段各限一次，交出手牌或补至体力上限
-        case 'xuhuang_xing_zhiyan':
-            return useCaseXuhuangXingZhiyan(caseArgs)
-        // ── 过论（SP庞统）：展示一名其他角色一张手牌，可与之交换；交换前点数小的一方摸一张
-        case 'pangtong_sp_guolun':
-            return useCasePangtongSpGuolun(caseArgs)
-        // ── 荐言（界徐庶）：出牌阶段限一次，亮出牌堆中一张符合类别/颜色的牌，令一名男性角色获得
-        case 'xushu_jianyan':
-            return useCaseXushuJianyan(caseArgs)
-        // ── 巧说（界简雍）：与一名其他角色拼点
-        case 'jianyong_qiaoshuo':
-            return useCaseJianyongQiaoshuo(caseArgs)
-        // ── 安恤（界步练师）：获得两名角色各一张牌，再交给手牌较少者
-        case 'bulianshi_anxu':
-            return useCaseBulianshiAnxu(caseArgs)
-        // ── 断发（周鲂）：弃置任意张黑色牌，摸等量的牌
-        case 'zhoufang_duanfa':
-            return useCaseZhoufangDuanfa(caseArgs)
-        // ── 酒色（界董卓）：一张手牌或女性角色装备区的一张牌当【酒】
-        case 'dongzhuo_jiuse':
-            return useCaseDongzhuoJiuse(caseArgs)
-        // ── 酒诗（界曹植 / SP曹髦授予）：出牌阶段正面朝上时翻面，视为使用一张【酒】
-        case 'caozhi_jie_jiushi': {
-            if (!hasSkill(general, 'caozhi_jie_jiushi')) return { error: '你没有此技能' }
-            if (general.flipped) return { error: '你的武将牌背面朝上，不能发动【酒诗】' }
-            if (huanshiWineBlocked(general)) return { error: '【还施】：只能在濒死时使用【酒】' }
-            if (!wineUsableThisTurn(state, general)) return { error: '本阶段已饮过酒' }
-            flipGeneral(state, general, '酒诗')
-            drinkVirtualWine(state, general)
-            addLog(state, `【${name}】发动【酒诗】，翻面视为使用一张【酒】，下一张【杀】伤害+1`)
-            return
-        }
-        // ── 火计（卧龙诸葛/界卧龙诸葛）：红色手牌当【火攻】
-        case 'wolong_huoji':
-        case 'wolong_jie_huoji':
-            return useCaseWolongHuoji(caseArgs)
-        // ── 晖云（胡班）：一张牌当【火攻】使用
-        case 'huban_huiyun':
-            return useCaseHubanHuiyun(caseArgs)
-
-        // ── 评荐（许劭）：出牌阶段限一次，随机抽取三个技能并选择一个
-        case 'xushao_pingjian':
-            return useCaseXushaoPingjian(caseArgs)
-
-        // ── 制衡（极略·神司马懿）：移去1枚“忍”，弃任意张牌摸等量牌
-        case 'simayi_shen_zhiheng':
-            return useCaseSimayiShenZhiheng(caseArgs)
-
-        // ── 连环（庞统）：一张手牌当【铁索连环】
-        case 'pangtong_jie_lianhuan':
-            return useCasePangtongLianhuan(caseArgs)
-
-        // ── 涅槃（庞统）：出牌阶段主动发动限定技
-        case 'pangtong_jie_niepan':
-            return useCasePangtongNiepan(caseArgs)
-        // ── 双雄（界颜良文丑）：与弃置牌颜色不同的手牌当【决斗】
-        case 'yanliang_shuangxiong':
-            return useCaseYanliangShuangxiong(caseArgs)
-
-        // ── 苦肉（标黄盖 ☆苦肉）：出牌阶段，失去1体力，摸2张牌
-        case 'huanggai_kurou':
-            return useCaseHuanggaiKurou(caseArgs)
-
-        // ── 制衡（孙权/孙权-竞）：出牌阶段限一次，弃任意张牌摸等量
-        case 'sunquan_zhiheng':
-        case 'sunquan_jing_zhiheng':
-            return useCaseSunquanZhiheng(caseArgs)
-
-        // ── 青囊（华佗）：出牌阶段限一次，弃1张手牌，目标回复1血
-        // ── 秉正（董允）：令一名手牌数≠体力值的角色弃一张手牌或摸一张，之后若相等自己摸一张
-        case 'dongyun_bingzheng':
-            return useCaseDongyunBingzheng(caseArgs)
-
-        // ── 伪溃（SP曹仁）：失去1点体力，观看一名有手牌的其他角色手牌
-        case 'caoren_weikui':
-            return useCaseCaorenWeikui(caseArgs)
-
-        case 'huatuo_qingnang':
-            return useCaseHuatuoQingnang(caseArgs)
-
-        // ── 结姻（孙尚香）：出牌阶段限一次，弃2手牌选一名已受伤男性，各回复1血
-        case 'sunshangxiang_jieyin':
-            return useCaseSunshangxiangJieyin(caseArgs)
-
-        // ── 结姻（界孙尚香）：选一名男性角色，弃一张手牌或将一张装备牌置入其装备区
-        case 'sunshangxiang_jie_jieyin':
-            return useCaseSunshangxiangJieJieyin(caseArgs)
-
-        // ── 国色（界大乔）：方块牌当【乐不思蜀】，或弃♦牌拆场上的【乐不思蜀】；结束后摸一张
-        case 'daqiao_jie_guose':
-            return useCaseDaqiaoJieGuose(caseArgs)
-
-        // ── 国色（界大乔）第二项：弃一张♦牌，并弃置场上的一张【乐不思蜀】；结束后摸一张
-        case 'daqiao_jie_guose_discard':
-            return useCaseDaqiaoJieGuoseDiscard(caseArgs)
-
-        // ── 反间（周瑜）：出牌阶段限一次，目标选花色 → 获得你一牌 → 不同受伤
-        case 'zhouyu_fanjian':
-            return useCaseZhouyuFanjian(caseArgs)
-
-        // ── 挑衅（姜维）：出牌阶段限一次，指定攻击范围内角色（目标须能杀到你），其须对你出杀否则弃其一牌
-        case 'jiangwei_tiaoxin':
-            return useCaseJiangweiTiaoxin(caseArgs)
-        // 徐母的 ☆挑衅与姜维基础挑衅同一份实现（文本一致）
-        case 'tiaoxin':
-            return useCaseJiangweiTiaoxin(caseArgs)
-
-        // ── 离间（貂蝉 / 界貂蝉）：出牌阶段限一次，弃1牌，依次选两名男性角色，视为后者对前者使用【决斗】
-        case 'diaochan_lijian':
-            return useCaseDiaochanLijian(caseArgs)
-
-        // ── 离魂（界貂蝉，巧计获得）：出牌阶段限一次，弃1张牌并翻面，获得一名男性角色的所有手牌
-        //    该（界貂蝉的）出牌阶段结束时须交给其X张牌（X为其体力值，不超过获得的张数），见 turn-manager
-        case 'diaochan_jie_lihun':
-            return useCaseDiaochanJieLihun(caseArgs)
-
-        // ── 侵凌（界刘封）：每回合限一次，弃1牌视为使用【杀】；造成伤害则摸1，否则弃置的牌置为“逆”
-        case 'liufeng_qinling':
-            return useCaseLiufengQinling(caseArgs)
-
-        // ── 仁德（刘备/界刘备）：给牌；界刘备每阶段限制受牌者，并在第二张时视为使用基本牌
-        case 'liubei_rende':
-        case 'liubei_jie_rende':
-            return useCaseLiubeiRende(caseArgs)
-
-        // ── 蛮王（SP孟获）：弃置任意张牌，依次执行等量项
-        case 'menghuo_sp_manwang':
-            return useCaseMenghuoSpManwang(caseArgs)
-
-        // ── 佐练（蔡瑁）：令至多体力值名角色随机展示一张手牌，再从牌堆/弃牌堆找火【杀】随机交换
-        case 'caimao_zuolian':
-            return useCaseCaimaoZuolian(caseArgs)
-
-        // ── 义绝（界关羽）：弃一张牌，令一名其他角色展示一张手牌
-        case 'guanyu_jie_yijue':
-            return useCaseGuanyuJieYijue(caseArgs)
-
-        // ── 忠义（关羽限定技）：将一张红色手牌置于武将牌上至本轮结束，期间己方杀+1伤
-        case 'guanyu_zhongyi':
-            return useCaseGuanyuZhongyi(caseArgs)
-
-        // ── 椎锋（文鸯）：限两次，失去1点体力，视为使用一张【决斗】
-        case 'wenyang_zhuifeng':
-            return useCaseWenyangZhuifeng(caseArgs)
-
-        // ── 势斩（界华雄）：令一名其他角色视为对你使用【决斗】，每阶段限两次
-        case 'huaxiong_shizhan':
-            return useCaseHuaxiongShizhan(caseArgs)
-
-        // ── 奇谋（魏延限定技）：失去任意点体力，换取本回合距离-X、杀次数+X
-        case 'weiyan_qimou':
-            return useCaseWeiyanQimou(caseArgs)
-
-        // ── 乱武（贾诩限定技）：所有其他角色依次选择：对最近角色出杀或失去1血
-        case 'jiaxu_luanwu':
-        case 'jiaxu_jie_luanwu':
-            return useCaseJiaxuLuanwu(caseArgs)
-
-        // ── 奇袭（甘宁）：黑色牌当过河拆桥
-        case 'ganning_qixi':
-            return useCaseGanningQixi(caseArgs)
-
-        // ── 明策（陈宫）：出牌阶段限一次，交给一名其他角色一张装备牌或【杀】，
-        //     然后其选择：视为对其攻击范围内由陈宫指定的一名角色使用【杀】；或摸一张牌
-        case 'chengong_mingce':
-            return useCaseChengongMingce(caseArgs)
-
-        // ── 断粮（徐晃）：黑色基本/装备牌当兵粮寸断
-        case 'xuhuang_jie_duanliang':
-        case 'xuhuang_duanliang':
-            return useCaseXuhuangJieDuanliang(caseArgs)
-
-        // ── 厉行（SP于禁）：黑色基本/装备牌当兵粮寸断，无距离限制、可对自己用
-        case 'yujin_sp_lixing':
-            return useCaseYujinSpLixing(caseArgs)
-
-        // ── 国色（大乔）：方块牌当乐不思蜀
-        case 'daqiao_guose':
-            return useCaseDaqiaoGuose(caseArgs)
-
-        // ── 强袭（界典韦）：限两次，受到1点伤害或弃一张武器牌，对一名其他角色造成1点伤害
-        case 'dianwei_jie_qiangxi':
-            return useCaseDianweiJieQiangxi(caseArgs)
-
-        // ── 慎行（顾雍/界顾雍）：弃置两张牌，摸一张牌
-        case 'guyong_shenxing':
-        case 'guyong_jie_shenxing':
-            return useCaseGuyongShenxing(caseArgs)
-
-        // ── 去疾（司马朗）：弃X张牌，令至多X名角色各回复1点体力
-        // ── 谏计（黄权）：令一名其他角色摸一张牌，然后其可以使用该牌
-        case 'huangquan_jianji':
-            return useCaseHuangquanJianji(caseArgs)
-
-        // ── 尚义（蒋钦）：弃一张牌，令一名有手牌的其他角色观看你的手牌，然后你观看其手牌并获得其中一张
-        case 'jiangqin_shangyi':
-            return useCaseJiangqinShangyi(caseArgs)
-
-        // ── 奋迅（丁奉）：本回合与其距离视为1；若回合结束未对其造成伤害，则弃一张牌
-        case 'dingfeng_fenxun':
-        // ── 奋迅（界丁奉）：同上，但没有未造成伤害的弃牌代价
-        case 'dingfeng_jie_fenxun':
-            return useCaseDingfengFenxun(caseArgs)
-
-        // ── 奇策（荀攸）：将所有手牌当一张普通锦囊使用
-        case 'xunyou_qice':
-            return useCaseXunyouQice(caseArgs)
-
-        // ── 妙弦②（阮瑀）：将最后一张黑色手牌当任意一种普通锦囊使用
-        case 'ruanyu_miaoxian': {
-            const mxErr = checkOncePerTurn('ruanyu_miaoxian')
-            if (mxErr) return mxErr
-            if (cardIds.length !== 1) return { error: '请选择你要转化的那张黑色手牌' }
-            const mxCard = general.hand.find(c => c.id === cardIds[0])
-            if (!mxCard) return { error: '手牌中没有此牌' }
-            const mxBlack = general.hand.filter(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
-            if (mxBlack.length !== 1 || mxBlack[0].id !== mxCard.id) {
-                return { error: '【妙弦】：只能将你最后一张黑色手牌转化' }
-            }
-            general.hand.splice(general.hand.indexOf(mxCard), 1)
-            state.discard.push(mxCard)
-            markUsed('ruanyu_miaoxian')
-            addLog(state, `【${name}】【妙弦】将最后一张黑色手牌${cardFullName(mxCard)}当普通锦囊使用`)
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.SKILL_QICE_PICK,
-                targetGeneralIndex: indexOfGeneral(state, general),
-                context: {
-                    skillId: 'ruanyu_miaoxian',
-                    skillName: '妙弦',
-                    ruanyu_miaoxian_suit: mxCard.suit,
-                    ruanyu_miaoxian_value: mxCard.value,
-                    miaoxianCardId: mxCard.id,
-                },
-            })
-            return
-        }
-
-        // ── 奇策（族荀攸·百出授予）：出牌阶段限一次，将所有手牌当任意一张普通锦囊使用
-        case 'xunyou_zu_qice':
-            return useCaseXunyouZuQice(caseArgs)
-
-        // ── 清侧（毌丘俭）：获得一张“荣”并弃置一张手牌，然后弃置场上的一张牌
-        case 'guanqiujian_qingce':
-            return useCaseGuanqiujianQingce(caseArgs)
-
-        // ── 急袭（邓艾）：将一张“田”当【顺手牵羊】使用
-        case 'dengai_jixi':
-            return useCaseDengaiJixi(caseArgs)
-
-        // ── 引兵（祖茂）：将任意张非基本牌置于武将牌上
-        case 'zumao_yinbing':
-            return useCaseZumaoYinbing(caseArgs)
-
-        // ── 献州（蔡夫人限定技）：将装备区所有牌交给一名其他角色
-        // ── 成略（许攸）：转换技，摸牌后弃牌，弃置牌的花色本回合无距离与次数限制
-        case 'xuyou_chenglue':
-            return useCaseXuyouChenglue(caseArgs)
-
-        // ── 弓骑（韩当）：弃一张牌，本阶段攻击范围无限；弃装备牌可再拆一张
-        case 'handang_gongqi':
-            return useCaseHandangGongqi(caseArgs)
-
-        // ── 解烦（韩当限定技）：攻击范围内含目标者依次弃武器或让目标摸一张
-        case 'handang_jiefan':
-            return useCaseHandangJiefan(caseArgs)
-
-        // ── 散谣（马谡）：弃一张牌，对体力值最多 / 手牌数最多者造成1点伤害
-        case 'masu_sanyao':
-            return useCaseMasuSanyao(caseArgs)
-
-        // ── 极奢（岑昏）：摸一张牌，本回合手牌上限-1
-        case 'cenhun_jishe':
-            return useCaseCenhunJishe(caseArgs)
-
-        // ── 矫诏（司马懿-竞）：将一张牌当任意基本牌；修改一/二为每轮限一次的额外用法
-        case 'simayi_jing_jiaozhao':
-        case 'simayi_jing_jiaozhao_mod1':
-        case 'simayi_jing_jiaozhao_mod2':
-            return useCaseSimayiJieJiaozhao(caseArgs)
-
-
-        // ── 燕语（夏侯氏）：重铸【杀】；本阶段重铸两张后可为一名男性角色摸两张牌
-        case 'xiahoushi_yanyu':
-            return useCaseXiahoushiYanyu(caseArgs)
-
-        // ── 怀异（界公孙渊）：一种颜色 → 摸一张且视为未发动过；两种颜色 → 弃色拿牌
-        case 'gongsunyuan_jie_huaiyi':
-            return useCaseGongsunyuanJieHuaiyi(caseArgs)
-
-        case 'caifuren_xianzhou':
-            return useCaseCaifurenXianzhou(caseArgs)
-
-        case 'equip_zhangba_spear':
-            return useCaseEquipZhangbaSpear(caseArgs)
-
-        // ── 木牛流马（宝物）：扣置一张手牌 / 移交给别人 / 取回扣置的牌
-        case 'equip_muniu_liuma':
-            return useCaseEquipMuniuLiuma(state, general, data)
-
-        // ══ ：新增武将主动技 ══
-        // ── 宴诛（孙休）：令一名有牌的其他角色选择弃一张牌，或令你获得其装备区的所有牌并失去此技能
-        case 'sunxiu_yanzhu':
-            return useCaseSunxiuYanzhu(caseArgs)
-
-        // ── 安国（朱治）：目标每有一项为全场最少，其执行对应效果；未执行的分支由你执行
-        case 'zhuzhi_anguo':
-            return useCaseZhuzhiAnguo(caseArgs)
-
-        // ── 雄乱（张绣）：限定技，废除判定区与装备区并选择一名其他角色
-        case 'zhangxiu_xiongluan':
-            return useCaseZhangxiuXiongluan(caseArgs)
-
-        // ══ ：新增武将主动技 ══
-        // ── 排异（界钟会）：移去一张“权”，令一名角色摸两张牌或受到1点伤害
-        case 'zhonghui_paiyi':
-            return useCaseZhonghuiPaiyi(caseArgs)
-
-        // ── 翦灭（界张春华）：与一名其他角色各选一种颜色并弃置该颜色所有手牌
-        case 'zhangchunhua_jianmie':
-            return useCaseZhangchunhuaJianmie(caseArgs)
-
-        // ── 胆守（界朱然）：本阶段每项限一次，选择一名角色执行一项
-        case 'zhuran_danshou':
-            return useCaseZhuranDanshou(caseArgs)
-
-        // ── 资援（糜竺）：交给一名其他角色任意张点数之和为13的牌
-        case 'mizhu_ziyuan':
-            return useCaseMizhuZiyuan(caseArgs)
-
-        // ── 明鉴（曹叡）：将所有手牌交给一名其他角色
-        case 'caorui_mingjian':
-            return useCaseCaoruiMingjian(caseArgs)
-
-        // ── 灭计（李儒）：将一张黑色锦囊牌置于牌堆顶，令一名有手牌的其他角色弃置一张牌
-        case 'liru_mieji':
-            return useCaseLiruMieji(caseArgs)
-
-        // ── 焚城（李儒）：限定技，从指定角色开始依次弃牌或受到2点火焰伤害
-        case 'liru_fencheng':
-            return useCaseLiruFencheng(caseArgs)
-
-        default: {
-            // 技能包自己登记的主动技（registerSkillUseCase）：核心文件不认具体武将
-            const registered = getSkillUseCase(data.skillId)
-            if (registered) return registered(caseArgs)
-            return { error: `未知技能：${data.skillId}` }
-        }
-    }
+    // 主动技统一走注册表：技能包用 registerSkillUseCase 自登记，旧核心用例也在本文件迁入同一张表
+    const registeredUseCase = getSkillUseCase(data.skillId)
+    if (registeredUseCase) return registeredUseCase(caseArgs)
+    return { error: `未知技能：${data.skillId}` }
 }
 
 

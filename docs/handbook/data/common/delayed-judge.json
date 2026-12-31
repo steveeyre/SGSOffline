@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f5a5b6bbca1f4a9d45907b4aea016544a80d531191df4792b467db44ceca30fe",
+  "sourceHash": "95d7f3cf4351c4358e20b07cf9cd7b1b48f65ab1c0b5ce6e9fca401aa1be89e9",
   "id": "delayed-judge",
   "title": "延时锦囊与判定",
   "summary": "延时锦囊与判定：先看判定牌/改判与下家行动收益，再决定贴谁、改不改。",
@@ -193,6 +193,11 @@
       "file": "xiahoudun&xiahoudun_jing"
     },
     {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
+    },
+    {
       "id": "xiahouyuan",
       "name": "夏侯渊 / 界夏侯渊",
       "file": "xiahouyuan&xiahouyuan_jie"
@@ -309,6 +314,7 @@
     "weiguan",
     "wolong_jie",
     "xiahoudun",
+    "xiahouhui",
     "xiahouyuan",
     "xizhicai",
     "xuelingyun",

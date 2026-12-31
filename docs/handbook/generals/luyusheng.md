@@ -3,7 +3,8 @@ schema: 3
 id: luyusheng
 name: 陆郁生
 status: auto-draft
-sourceHash: c781098aeb3ccbd564c0e54bf3ab6a8d590e2f84669bdb4b630fcdb4bfc2bb9d
+sourceHash: 4da782cc3b4537fc274e0261a3a71c915575d9263b8510b762d400454c745a6e
+guideCovers: ["代价取舍·润微","补牌分配·润微","卖血安全线·藏心","代价取舍·藏心"]
 ---
 
 # 陆郁生（luyusheng）
@@ -14,28 +15,16 @@ sourceHash: c781098aeb3ccbd564c0e54bf3ab6a8d590e2f84669bdb4b630fcdb4bfc2bb9d
 - 定位：防御 / 肉盾
 - 合并形态数：1
 - 审校优先级：9（无检查引用：藏心）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`c781098aeb3c`
+- 本文件源哈希：`4da782cc3b45`
 - 同族其他技能组（技能组不同，不合并）：[族陆郁生（luyusheng_zu）](../generals/luyusheng_zu.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 陆郁生（luyusheng） | 3 / female / wu | `brawl` | 防御 / 肉盾 | 润微、藏心 | auto-draft |
-
-### 陆郁生（luyusheng）
-
-- 定位：防御 / 肉盾
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：润微（`luyusheng_runwei`）、藏心（`luyusheng_cangxin`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/luyusheng.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: c781098aeb3ccbd564c0e54bf3ab6a8d590e2f84669bdb4b630fcdb4bfc2bb9d
 
 - 陆郁生（luyusheng） · `luyusheng_runwei`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：已受伤角色的弃牌阶段开始时，你可以选择一项：1.令其摸一张牌且此阶段手牌上限-1；2.令其弃置一张牌且此阶段手牌上限+1。
-  - 引用：实现 5 处（`src/engine/turn-discard-phase.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-buzhi.ts`×2、`checks/engine/_checks-spec-optional-13.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/turn-discard-phase.ts`×3、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-defense-5.ts`×3、`checks/engine/_checks-buzhi.ts`×2、`checks/engine/_checks-spec-optional-13.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 藏心（luyusheng_cangxin）
@@ -55,7 +44,7 @@ sourceHash: c781098aeb3ccbd564c0e54bf3ab6a8d590e2f84669bdb4b630fcdb4bfc2bb9d
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -65,28 +54,16 @@ sourceHash: c781098aeb3ccbd564c0e54bf3ab6a8d590e2f84669bdb4b630fcdb4bfc2bb9d
 ### 润微
 
 - 已受伤角色的弃牌阶段开始时，二选一：令其摸一张牌且此阶段手牌上限-1；或令其弃置一张牌且此阶段手牌上限+1。（来源：[1]）
+- 润微代价取舍：缺牌队友选摸牌（手牌上限下降，注意别被逼着弃关键牌）；手牌溢出或需要压手牌的队友选弃牌（上限+1可留装备）。（来源：[1]）
+- 润微补牌分配：只对已受伤角色发动；优先补被拆顺、断防的队友，满血角色不是目标。（来源：[1]）
 - 润微可弃装备区的牌换来手牌上限+1，队友有多余防具时优先走弃牌项，把装备留给后续回合。（来源：[2]）
-
-### 润微代价取舍
-
-- 缺牌队友选摸牌（手牌上限下降，注意别被逼着弃关键牌）；手牌溢出或需要压手牌的队友选弃牌（上限+1可留装备）。（来源：[1]）
-
-### 润微补牌分配
-
-- 只对已受伤角色发动；优先补被拆顺、断防的队友，满血角色不是目标。（来源：[1]）
 
 ### 藏心
 
 - 锁定技，摸牌阶段开始时展示牌堆底三张牌，摸等于其中红桃牌数的牌；受到伤害时再展示牌堆底三张并弃置任意张，若包含红桃牌，防止此伤害。（来源：[1]）
+- 藏心卖血安全线：红桃牌在牌堆底即可防伤，每回合受伤都可尝试；无红桃时伤害照受，别把自己当成稳定卖血将。（来源：[1]）
+- 藏心代价取舍：防伤靠弃掉牌堆底的红桃，不需要弃自己手牌；摸牌数随底三红桃数量波动，摸到的牌优先留防御。（来源：[1]）
 - 藏心除体力流失外可防任意形式伤害，只要弃置一张底三红桃即可防住；血线紧张时优先靠藏心兜底，不要主动卖血。（来源：[2]）
-
-### 藏心卖血安全线
-
-- 红桃牌在牌堆底即可防伤，每回合受伤都可尝试；无红桃时伤害照受，别把自己当成稳定卖血将。（来源：[1]）
-
-### 藏心代价取舍
-
-- 防伤靠弃掉牌堆底的红桃，不需要弃自己手牌；摸牌数随底三红桃数量波动，摸到的牌优先留防御。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

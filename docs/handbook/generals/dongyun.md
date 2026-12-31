@@ -3,7 +3,8 @@ schema: 3
 id: dongyun
 name: 董允
 status: auto-draft
-sourceHash: d7ddfce147533bae2d111872e72b31310f62e2160c4f31ac5633ed937c2c41f4
+sourceHash: f171452d55b41d71e9442fd4179b07ad4d7caf7fb4ff77b48388d9df706a581b
+guideCovers: ["给牌目标·秉正","发动时机·秉正"]
 ---
 
 # 董允（dongyun）
@@ -14,27 +15,15 @@ sourceHash: d7ddfce147533bae2d111872e72b31310f62e2160c4f31ac5633ed937c2c41f4
 - 定位：防御 / 团队保护
 - 合并形态数：1
 - 审校优先级：4
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`d7ddfce14753`
+- 本文件源哈希：`f171452d55b4`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 董允（dongyun） | 3 / male / shu | `brawl` | 防御 / 团队保护 | 秉正、舍宴 | auto-draft |
-
-### 董允（dongyun）
-
-- 定位：防御 / 团队保护
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：秉正（`dongyun_bingzheng`）、舍宴（`dongyun_sheyan`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/dongyun.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: d7ddfce147533bae2d111872e72b31310f62e2160c4f31ac5633ed937c2c41f4
 
 - 董允（dongyun） · `dongyun_bingzheng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段结束时，你可以选择一名手牌数不等于体力值的角色并选择一项：1.令其弃置一张手牌；2.令其摸一张牌。然后若该角色的手牌数等于体力值，你摸一张牌，且可以交给其一张牌。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/game-actions/options.ts`×2）；AI 10 处（`src/engine/local-ai-play.ts`×8、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-ai-b.ts`×5、`checks/engine/_checks-spec-optional-50.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/game-actions/options.ts`×2）；AI 10 处（`src/engine/local-ai-play.ts`×8、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-ai-b.ts`×5、`checks/engine/_checks-brawl-defense-10.ts`×3、`checks/engine/_checks-spec-optional-50.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 舍宴（dongyun_sheyan）
@@ -54,7 +43,7 @@ sourceHash: d7ddfce147533bae2d111872e72b31310f62e2160c4f31ac5633ed937c2c41f4
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -66,19 +55,16 @@ sourceHash: d7ddfce147533bae2d111872e72b31310f62e2160c4f31ac5633ed937c2c41f4
 - 秉正发动时机为出牌阶段结束时（不是结束阶段）；选一名手牌数不等于体力值的角色，手牌少于体力令其摸一张牌，手牌多于体力可令其弃一张手牌。（来源：[1]）
 - 秉正是细水长流的牌差技能，只要董允存活我方每轮都能无代价拿收益，不必刻意攒爆发。（来源：[2]）
 
+### 舍宴
+
+- 舍宴在自己成为普通锦囊目标时可调整目标：AOE 时可把敌方核心拖成目标、或把己方关键移出目标；自己开的 AOE 不能用舍宴保队友。（来源：[2]）
+- 面对桃园结义、五谷丰登这类双方都受益的锦囊，舍宴能威慑对方，不让关键人物吃到牌。（来源：[2]）
+
 ### 其他要点
 
 - 结算后若该角色手牌数等于体力值，你摸一张牌且可以交给其一张牌；优先把手牌与体力持平的队友选为目标，完成补牌循环。（来源：[1]）
 - 让敌人弃牌的主动权在对方手里，他可弃废牌；通常给队友补牌收益更高，只有残血手牌少的敌人值得下其牌。（来源：[1]）
 - 交给目标的牌可以用手牌或装备区的牌；自己先留一张防御牌，多余牌再交出。（来源：[1]）
-
-### 舍宴在自己成为普通锦囊目标时可调整目标
-
-- AOE 时可把敌方核心拖成目标、或把己方关键移出目标；自己开的 AOE 不能用舍宴保队友。（来源：[2]）
-
-### 舍宴
-
-- 面对桃园结义、五谷丰登这类双方都受益的锦囊，舍宴能威慑对方，不让关键人物吃到牌。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

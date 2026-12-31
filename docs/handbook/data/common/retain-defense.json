@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d5ba5564daa30af4daabe9d0276fe3272fffd401c7dd0809d813755efcee1ebd",
+  "sourceHash": "bd2163be0fd485df2b67a90619450f42423b5f38a87444f1a36a3a2a428a1b30",
   "id": "retain-defense",
   "title": "留牌与防御",
   "summary": "回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。",
@@ -288,6 +288,16 @@
       "file": "fuhuanghou_jie"
     },
     {
+      "id": "fuqian",
+      "name": "傅佥",
+      "file": "fuqian"
+    },
+    {
+      "id": "furong",
+      "name": "傅肜",
+      "file": "furong"
+    },
+    {
       "id": "fuwan",
       "name": "伏完 / 界伏完",
       "file": "fuwan&fuwan_jie"
@@ -408,6 +418,11 @@
       "file": "huangzhong_shan"
     },
     {
+      "id": "huangzhong_xing",
+      "name": "星黄忠",
+      "file": "huangzhong_xing"
+    },
+    {
       "id": "huangzu",
       "name": "黄祖",
       "file": "huangzu"
@@ -451,6 +466,11 @@
       "id": "jiangwei_mou",
       "name": "谋姜维",
       "file": "jiangwei_mou"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jiaxu",
@@ -508,9 +528,19 @@
       "file": "liufeng_sp"
     },
     {
+      "id": "liuhong",
+      "name": "刘宏",
+      "file": "liuhong"
+    },
+    {
       "id": "liulanzhi",
       "name": "刘兰芝",
       "file": "liulanzhi"
+    },
+    {
+      "id": "liuling",
+      "name": "刘伶",
+      "file": "liuling"
     },
     {
       "id": "liushan_jie",
@@ -888,6 +918,11 @@
       "file": "xiahoudun_mou"
     },
     {
+      "id": "xiahouhui",
+      "name": "夏侯徽",
+      "file": "xiahouhui"
+    },
+    {
       "id": "xiahourong",
       "name": "夏侯荣",
       "file": "xiahourong"
@@ -1033,6 +1068,11 @@
       "file": "yangyan"
     },
     {
+      "id": "yangzhi",
+      "name": "杨芷",
+      "file": "yangzhi"
+    },
+    {
       "id": "yangzhong_zu",
       "name": "族杨众",
       "file": "yangzhong_zu"
@@ -1046,6 +1086,11 @@
       "id": "yanyan",
       "name": "严颜 / 界严颜",
       "file": "yanyan&yanyan_jie"
+    },
+    {
+      "id": "yuanhuan",
+      "name": "袁涣",
+      "file": "yuanhuan"
     },
     {
       "id": "yuanshao_jie",
@@ -1089,8 +1134,8 @@
     },
     {
       "id": "zhangchunhua_jie",
-      "name": "界张春华",
-      "file": "zhangchunhua_jie"
+      "name": "界张春华 / SP张春华",
+      "file": "zhangchunhua_jie&zhangchunhua_sp"
     },
     {
       "id": "zhangfei",
@@ -1131,6 +1176,11 @@
       "id": "zhangliao_shan",
       "name": "闪张辽",
       "file": "zhangliao_shan"
+    },
+    {
+      "id": "zhangrang_mou",
+      "name": "谋张让",
+      "file": "zhangrang_mou"
     },
     {
       "id": "zhangren",
@@ -1258,6 +1308,16 @@
       "file": "zhoutai"
     },
     {
+      "id": "zhouyu_shan",
+      "name": "闪周瑜",
+      "file": "zhouyu_shan"
+    },
+    {
+      "id": "zhugedan",
+      "name": "诸葛诞",
+      "file": "zhugedan"
+    },
+    {
       "id": "zhugedan_shan",
       "name": "闪诸葛诞",
       "file": "zhugedan_shan"
@@ -1373,6 +1433,8 @@
     "dongzhuo_xing",
     "feishi",
     "fuhuanghou_jie",
+    "fuqian",
+    "furong",
     "fuwan",
     "ganfuren",
     "ganning_shen",
@@ -1397,6 +1459,7 @@
     "huangyueying",
     "huangzhong_jie",
     "huangzhong_shan",
+    "huangzhong_xing",
     "huangzu",
     "huanjie",
     "huatuo",
@@ -1406,6 +1469,7 @@
     "jiangwan_jing",
     "jiangwei",
     "jiangwei_mou",
+    "jiangwei_shen",
     "jiaxu",
     "jiping",
     "jushou",
@@ -1417,7 +1481,9 @@
     "liubei_shen",
     "liuchen",
     "liufeng_sp",
+    "liuhong",
     "liulanzhi",
+    "liuling",
     "liushan_jie",
     "liuyan",
     "liuyao",
@@ -1493,6 +1559,7 @@
     "wuxian_zu",
     "xiahoudun",
     "xiahoudun_mou",
+    "xiahouhui",
     "xiahourong",
     "xiahouyuan",
     "xiangchong",
@@ -1522,9 +1589,11 @@
     "yangwan_mou",
     "yangxiu_zu",
     "yangyan",
+    "yangzhi",
     "yangzhong_zu",
     "yanrou",
     "yanyan",
+    "yuanhuan",
     "yuanshao_jie",
     "yuanshu",
     "yuanshu_mou",
@@ -1542,6 +1611,7 @@
     "zhangjiao",
     "zhangjiao_shan",
     "zhangliao_shan",
+    "zhangrang_mou",
     "zhangren",
     "zhangsong_jie",
     "zhangte",
@@ -1567,6 +1637,8 @@
     "zhouchu",
     "zhoufei_jie",
     "zhoutai",
+    "zhouyu_shan",
+    "zhugedan",
     "zhugedan_shan",
     "zhugedan_zu",
     "zhugeguo",

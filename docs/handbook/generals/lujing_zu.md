@@ -3,7 +3,8 @@ schema: 3
 id: lujing_zu
 name: 族陆景
 status: auto-draft
-sourceHash: 423041b27dda7fc94eb612cbfce51095113e6a4779a93606986d924338316029
+sourceHash: c7c4826aecb81030d7c333f5a91b78adc9b1ae8f88665d6debad4c9b8ef158b0
+guideCovers: ["转化优先级·探锋","发动时机·探锋","使用时机·绝围","转化优先级·绝围","补牌分配·泽烈"]
 ---
 
 # 族陆景（lujing_zu）
@@ -14,27 +15,15 @@ sourceHash: 423041b27dda7fc94eb612cbfce51095113e6a4779a93606986d924338316029
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：13（变体（族））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`423041b27dda`
+- 本文件源哈希：`c7c4826aecb8`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族陆景（lujing_zu） | 4 / male / wu | `brawl` | 菜刀 / 多刀 | 探锋、绝围、泽烈 | auto-draft |
-
-### 族陆景（lujing_zu）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 技能：探锋（`lujing_zu_tanfeng`）、绝围（`lujing_zu_juewei`）、泽烈（`lu_zu_zelie`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/lujing_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,26 +31,26 @@ sourceHash: 423041b27dda7fc94eb612cbfce51095113e6a4779a93606986d924338316029
 
 - 族陆景（lujing_zu） · `lujing_zu_tanfeng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以视为使用一张不计入次数限制且无视防具的【杀】。若此【杀】造成伤害，你摸X张牌（X为你与其装备区内牌数之差）；否则其可以视为对你使用一张【杀】。
-  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-skills-4b.ts`×4、`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_checks-phase-limit-95.ts`×2 等 5 个文件）；登记：是
+  - 引用：实现 4 处（`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×4、`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-skills-4b.ts`×4、`checks/engine/_checks-ai-b.ts`×2、`checks/engine/_checks-lu-zu.ts`×2 等 6 个文件）；登记：是
 - 文本一致性：一致
 
 ### 绝围（lujing_zu_juewei）
 
 - 族陆景（lujing_zu） · `lujing_zu_juewei`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：每回合限一次，当你使用伤害牌指定目标后，或成为伤害牌的目标后，你可以选择一项：1.重铸一张装备牌，此牌结算结束后，你视为对其中一个除你以外的目标使用此牌；2.弃置一张装备牌，令此牌无效。
-  - 引用：实现 4 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/game-actions/responses/slash.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-29.ts`×9）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/game-actions/responses/slash.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 14 处（`checks/engine/_checks-skills-29.ts`×9、`checks/engine/_checks-lu-zu.ts`×5）；登记：否
 - 文本一致性：一致
 
 ### 泽烈（lu_zu_zelie）
 
 - 族陆景（lujing_zu） · `lu_zu_zelie`（被动技（passive）；on_lose_equip）
   - 权威描述：当同族角色失去其场上最后一张牌后，你可以令一名角色本回合下一次摸牌/弃牌后，其再摸一张牌/弃一张牌。
-  - 引用：实现 2 处（`src/engine/game-actions/responses/card-advantage.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-28.ts`×2、`checks/engine/_checks-zero-assert.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/responses/card-advantage.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-lu-zu.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2、`checks/engine/_checks-zero-assert.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -69,31 +58,19 @@ sourceHash: 423041b27dda7fc94eb612cbfce51095113e6a4779a93606986d924338316029
 - [2] [0214OL正式服上线新武将族陆景制图速递（站点：哔哩哔哩）](https://www.bilibili.com/opus/1169138356281409541)
 - [3] [三国杀族陆景武将技能介绍（站点：三国杀OL官网）](https://www.sanguosha.com/hero/706)
 
-### 探锋出牌阶段限一次
-
-- 视为使用一张不计入次数、无视防具的杀；造成伤害则摸X张牌（X为你与其装备区内牌数之差），未造成伤害则其可视为对你使用一张杀。（来源：[1]）
-
-### 探锋目标优先选装备少、闪少的敌人
-
-- 自己装备区牌越多，打中后摸到的牌越多；对方装备越多，牌差收益越小。（来源：[1]）
-
 ### 探锋
 
+- 探锋出牌阶段限一次：视为使用一张不计入次数、无视防具的杀；造成伤害则摸X张牌（X为你与其装备区内牌数之差），未造成伤害则其可视为对你使用一张杀。（来源：[1]）
+- 探锋目标优先选装备少、闪少的敌人：自己装备区牌越多，打中后摸到的牌越多；对方装备越多，牌差收益越小。（来源：[1]）
 - 探锋是视为使用，不消耗自己的杀；没打中会被反探杀回来，残血、无闪时不要对高手牌目标强行发动。（来源：[1]）
 - 探锋为无视防具、不计次数的虚拟杀，出牌阶段空闲时点发动；常态是标准双刀，装备齐备时可做到三刀。（来源：[2]）
 - 武将特点为无视距离与防具的多刀效果，可令伤害牌无效或额外结算；探锋打的是虚拟杀，素材压力在装备区而非手牌。（来源：[3]）
 
-### 绝围每回合限一次
-
-- 自己使用伤害牌指定目标后，或成为伤害牌目标后二选一——重铸一张装备牌，此牌结算结束后再对一名除你外的目标使用此牌；或弃置一张装备牌令此牌无效。（来源：[1]）
-
-### 重铸装备路线用于扩大输出
-
-- 己方杀或锦囊结算后追加打另一目标；弃装备路线用于自保，抵消指向自己的高伤害牌。（来源：[1]）
-
 ### 绝围
 
+- 绝围每回合限一次：自己使用伤害牌指定目标后，或成为伤害牌目标后二选一——重铸一张装备牌，此牌结算结束后再对一名除你外的目标使用此牌；或弃置一张装备牌令此牌无效。（来源：[1]）
 - 绝围两种选择都要动装备牌；该武将严重依赖装备，装备紧张时优先留武器、防具保命，不要为追加输出拆光装备。（来源：[1]）
+- 绝围不论自己杀对方还是被对方杀都可发动：要么重铸装备额外结算一次，要么弃装备令伤害牌无效，按场面攻守取舍。（来源：[2]）
 - 绝围重铸/弃置的对象都是装备牌；手牌中的闪、桃、无懈不参与绝围取舍，优先保留。（来源：[3]）
 
 ### 泽烈
@@ -101,9 +78,9 @@ sourceHash: 423041b27dda7fc94eb612cbfce51095113e6a4779a93606986d924338316029
 - 同族角色失去其场上最后一张牌后，可令一名角色本回合下一次摸牌/弃牌后再摸一张/弃一张；补牌优先给缺牌队友，自己留防御牌。（来源：[1]）
 - 弃或重铸装备时联动触发泽烈，可再让一名角色额外摸牌或弃牌；场上有同族角色在场时优先打装备联动。（来源：[1]）
 
-### 绝围不论自己杀对方还是被对方杀都可发动
+### 其他要点
 
-- 要么重铸装备额外结算一次，要么弃装备令伤害牌无效，按场面攻守取舍。（来源：[2]）
+- 重铸装备路线用于扩大输出：己方杀或锦囊结算后追加打另一目标；弃装备路线用于自保，抵消指向自己的高伤害牌。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

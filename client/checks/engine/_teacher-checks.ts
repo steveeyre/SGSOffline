@@ -20,9 +20,9 @@ import {
     summarizeTeacherDecisions, teacherDecisionOf, teacherTarget, TEACHER_MIN_MARGIN, type TeacherTraceLike,
 } from '../../src/engine/ai-teacher'
 import { sampleWorld } from '../../src/engine/ai-sim'
-import { macroBlendScores } from '../../src/engine/ai-pimc'
+import { macroBlendScores, medianStandardError } from '../../src/engine/ai-pimc'
 // 仅初始化 ai-sim 的注入依赖（local-ai 顶层调用 initAiMcts），供 sampleWorld 使用
-import '../../src/engine/local-ai'
+import { respondSignificanceNeed, decideNegateByThreshold, decideNegateByValue } from '../../src/engine/local-ai'
 import { buildBench as build, card, check, finishChecks } from '../harness'
 import { logLoss } from './value-fit'
 import { parseTeacherTrace, splitTeacherGames } from './teacher-value-samples'
@@ -321,6 +321,33 @@ console.log('[macro_blend：归一量纲让搜索能改写]')
         blend[0] === 70 && blend[1] === 90 && blend[2] === 110, blend)
     const nulls = macroBlendScores([70, 60], [50, null])
     check('macro_blend：median 缺失的候选不加分', nulls[0] === 70 && nulls[1] === 60, nulls)
+}
+
+console.log('[respond_blend：响应期采样标准误显著性门槛（口径 2）]')
+{
+    // 单侧 95%：z = 1.645，两侧标准误按平方和开根合成（3, 4 → 1.645×5 = 8.225）
+    const sig = respondSignificanceNeed(3, 4)
+    check('respondSignificanceNeed：z=1.645 合成两侧标准误（3, 4 → 8.225）',
+        Math.abs(sig - 1.645 * 5) < 1e-9, sig)
+    // 采样无分歧（MAD=0）→ 标准误 0 → 门槛 0：任何正的优势都算显著
+    check('respondSignificanceNeed：两侧标准误为 0 时门槛为 0',
+        respondSignificanceNeed(0, 0) === 0, respondSignificanceNeed(0, 0))
+    // 标准误不可用（样本不足 4 → Infinity，或 NaN）退回旧的 12 叶分
+    check('respondSignificanceNeed：标准误不可用时退回 12 叶分',
+        respondSignificanceNeed(Infinity, 2) === 12 && respondSignificanceNeed(2, NaN) === 12,
+        { inf: respondSignificanceNeed(Infinity, 2), nan: respondSignificanceNeed(2, NaN) })
+    // medianStandardError 用 MAD：样本 [10,20,30,40] → 中位数 25、MAD 10、se = 1.253×10/2
+    const se = medianStandardError([10, 20, 30, 40])
+    check('medianStandardError：按 MAD 估计（1.253×MAD/√n），样本 <4 给 Infinity',
+        Math.abs(se - 1.253 * 10 / 2) < 1e-9 && medianStandardError([1, 2, 3]) === Infinity, { se })
+    // 无懈改判：15 叶分优势在默认 12 门槛下翻盘；标准误门槛 18.2 时不翻 → 决定权在门槛
+    check('decideNegateByThreshold：15 叶分优势在 12 门槛下翻盘、18.2 门槛下不翻',
+        decideNegateByThreshold(true, 100, 115, 12) === false && decideNegateByThreshold(true, 100, 115, 18.2) === true,
+        { m12: decideNegateByThreshold(true, 100, 115, 12), m18: decideNegateByThreshold(true, 100, 115, 18.2) })
+    // 旧式 extra 签名仍按「12 + extra」工作（口径 1 的断言保留作向后兼容）
+    check('decideNegateByValue：12 + extra 的旧口径不变',
+        decideNegateByValue(true, 100, 115, 0) === false && decideNegateByValue(true, 100, 115, 76) === true,
+        { noExtra: decideNegateByValue(true, 100, 115, 0), extra76: decideNegateByValue(true, 100, 115, 76) })
 }
 
 finishChecks('教师-学生检查')

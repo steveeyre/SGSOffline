@@ -3,7 +3,8 @@ schema: 3
 id: yangwan_mou
 name: 谋杨婉
 status: auto-draft
-sourceHash: 910aa89de39653fa48fa98f225ae67bf38f1a0fe21be8289bad1e1d531b81ea7
+sourceHash: 187136170d5eb4df9b2f93ed9f8464503bcd3b1fc3cef2f94e33e6a9d0f44a4d
+guideCovers: ["给牌目标·暝眩","转化优先级·陷仇","代价取舍·陷仇"]
 ---
 
 # 谋杨婉（yangwan_mou）
@@ -14,28 +15,16 @@ sourceHash: 910aa89de39653fa48fa98f225ae67bf38f1a0fe21be8289bad1e1d531b81ea7
 - 定位：控制 / 伤害节奏
 - 合并形态数：1
 - 审校优先级：15（变体（谋）；长文本技能：暝眩；长文本技能：陷仇）
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`910aa89de396`
+- 本文件源哈希：`187136170d5e`
 - 同族其他技能组（技能组不同，不合并）：[杨婉（yangwan）](../generals/yangwan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 谋杨婉（yangwan_mou） | 3 / female / qun | `brawl` | 控制 / 伤害节奏 | 暝眩、陷仇 | auto-draft |
-
-### 谋杨婉（yangwan_mou）
-
-- 定位：控制 / 伤害节奏
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：谋（基武将：杨婉（yangwan））
 - 技能：暝眩（`yangwan_mou_mingxuan`）、陷仇（`yangwan_mou_xianchou`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/yangwan_mou.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,19 +32,19 @@ sourceHash: 910aa89de39653fa48fa98f225ae67bf38f1a0fe21be8289bad1e1d531b81ea7
 
 - 谋杨婉（yangwan_mou） · `yangwan_mou_mingxuan`（锁定技（locked）；on_action_start）
   - 权威描述：锁定技，出牌阶段开始时，若你有手牌且有未被“暝眩”记录的其他角色，你选择至多X张花色各不相同的手牌（X为场上未被“暝眩”记录的其他角色数），将这些牌随机交给等量名未被“暝眩”记录的其他角色（每名角色各一张牌）。然后依次令这些角色依次选择一项：1.对你使用一张【杀】，然后记录该角色；2.交给你一张牌，并令你摸一张牌。
-  - 引用：实现 1 处（`src/engine/game-actions/coop-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-coop-new-generals.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/coop-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-82.ts`×2、`checks/engine/_checks-coop-new-generals.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 陷仇（yangwan_mou_xianchou）
 
 - 谋杨婉（yangwan_mou） · `yangwan_mou_xianchou`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到其他角色造成的伤害后，你可以选择一名其他角色（伤害来源除外）并令其选择是否弃置一张牌，然后令其视为对伤害来源使用一张无距离次数限制的普通【杀】。若其选择是，则此牌结算完毕后，若此牌造成过伤害，其摸一张牌，你回复1点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/coop-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-coop-new-generals.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/coop-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-offense-82.ts`×2、`checks/engine/_checks-coop-new-generals.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -63,24 +52,15 @@ sourceHash: 910aa89de39653fa48fa98f225ae67bf38f1a0fe21be8289bad1e1d531b81ea7
 - [2] [三国杀:最有意思的谋武将，反向五谷丰登（站点：虎扑社区）](https://m.hupu.com/bbs/53667866.html)
 - [3] [三国杀谋·杨婉-技能介绍（站点：三国杀移动版官网）](https://wwwtest.sanguosha.cn/hero-detail-452.html)
 
-### 暝眩给牌目标
-
-- 出牌阶段开始时，选至多X张花色各不相同的手牌（X为未被记录的其他角色数），随机交给等量名未被记录的其他角色，每名一张；这些角色各选一项：对你使用一张杀并被记录，或交你一张牌并令你摸一张。给牌前预判谁更可能交牌反哺，把牌交给能补牌的角色，减少被反打杀的风险。（来源：[1]）
-
-### 陷仇转化优先级
-
-- 受到其他角色造成的伤害后，选一名伤害来源以外的其他角色，其可弃一张牌，视为对伤害来源使用一张无距离次数限制的普通杀；优先挑有杀、有输出能力的角色借刀，转化出的杀可直接反压伤害来源。（来源：[1]）
-
-### 陷仇代价取舍
-
-- 被选中的角色选择是否弃一张牌；若弃牌且此杀造成过伤害，其摸一张牌，你回复1点体力；对方不愿弃牌则此技空转，选目标时先看其是否有牌可弃、是否愿意配合。（来源：[1]）
-
 ### 暝眩
 
+- 暝眩给牌目标：出牌阶段开始时，选至多X张花色各不相同的手牌（X为未被记录的其他角色数），随机交给等量名未被记录的其他角色，每名一张；这些角色各选一项：对你使用一张杀并被记录，或交你一张牌并令你摸一张。给牌前预判谁更可能交牌反哺，把牌交给能补牌的角色，减少被反打杀的风险。（来源：[1]）
 - 暝眩把牌随机分给未记录角色，被逼出杀的角色会被记录，不再进入下一轮给牌范围；拉开与他人的距离，减少被暝眩反打的可能。陷仇借第三方之手反击伤害来源，无距离次数限制，适合集火同一目标。（来源：[2]）
 
 ### 陷仇
 
+- 陷仇转化优先级：受到其他角色造成的伤害后，选一名伤害来源以外的其他角色，其可弃一张牌，视为对伤害来源使用一张无距离次数限制的普通杀；优先挑有杀、有输出能力的角色借刀，转化出的杀可直接反压伤害来源。（来源：[1]）
+- 陷仇代价取舍：被选中的角色选择是否弃一张牌；若弃牌且此杀造成过伤害，其摸一张牌，你回复1点体力；对方不愿弃牌则此技空转，选目标时先看其是否有牌可弃、是否愿意配合。（来源：[1]）
 - 受到伤害时选择一名较具杀伤能力的角色对伤害来源出手；陷仇回血依赖这张借刀杀造成伤害，血线紧张时优先选能稳定补刀的队友，别把反击交给没牌输出的角色。（来源：[3]）
 
 ## 已内化通用口径（无需逐条确认）

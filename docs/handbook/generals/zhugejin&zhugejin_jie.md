@@ -3,7 +3,8 @@ schema: 3
 id: zhugejin
 name: 诸葛瑾 / 界诸葛瑾
 status: auto-draft
-sourceHash: 4ed70233873eb30b96b00a5fff87a7c643b25954a8ed3b8f2889efebe074df7c
+sourceHash: e0b9158de22ba72c2cad951a9987da232515a1c28aea3952b5b57e14cf163661
+guideCovers: ["判定与控顶·缓释","给牌目标·弘援","使用时机·弘援","代价取舍·明哲","补牌分配·明哲","形态差异"]
 ---
 
 # 诸葛瑾 / 界诸葛瑾（zhugejin）
@@ -14,9 +15,9 @@ sourceHash: 4ed70233873eb30b96b00a5fff87a7c643b25954a8ed3b8f2889efebe074df7c
 - 定位：辅助 / 条件补牌；控制 / 控制判定
 - 合并形态数：2
 - 审校优先级：13（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：14 条操作逻辑
-- 本文件源哈希：`4ed70233873e`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：11 条操作逻辑
+- 本文件源哈希：`e0b9158de22b`
 - 同族其他技能组（技能组不同，不合并）：[谋诸葛瑾（zhugejin_mou）](../generals/zhugejin_mou.md)
 
 ### 成员一览
@@ -28,23 +29,13 @@ sourceHash: 4ed70233873eb30b96b00a5fff87a7c643b25954a8ed3b8f2889efebe074df7c
 
 ### 诸葛瑾（zhugejin）
 
-- 定位：辅助 / 条件补牌
-- 体力/性别/势力：3 / male / wu
-- 将池：`classic2013`、`balance`、`balance_ext`
 - 变体关系：无
 - 技能：缓释（`zhugejin_huanshi`）、弘援（`zhugejin_hongyuan`）、明哲（`zhugejin_mingzhe`）
 
 ### 界诸葛瑾（zhugejin_jie）
 
-- 定位：控制 / 控制判定
-- 体力/性别/势力：3 / male / wu
-- 将池：`brawl`
 - 变体关系：界（基武将：诸葛瑾（zhugejin））
 - 技能：明哲（`zhugejin_jie_mingzhe`）、缓释（`zhugejin_jie_huanshi`）、弘援（`zhugejin_jie_hongyuan`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhugejin.json`。
 
 ## 技能组与差异
 
@@ -52,10 +43,10 @@ sourceHash: 4ed70233873eb30b96b00a5fff87a7c643b25954a8ed3b8f2889efebe074df7c
 
 - 诸葛瑾（zhugejin） · `zhugejin_huanshi`（被动技（passive）；判定时（on_judge））
   - 权威描述：当一名角色的判定牌生效前，你可以令其观看你的手牌和装备区，并选择你的一张牌，然后你打出此牌代替判定牌。
-  - 引用：实现 7 处（`src/engine/turn-judge-phase.ts`×3、`src/engine/game-actions/respond-simple.ts`×2、`src/engine/game-actions/judge.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/turn-judge-phase.ts`×3、`src/engine/game-actions/respond-simple.ts`×2、`src/engine/game-actions/judge.ts`×1 等 4 个文件）；AI 3 处（`src/engine/ai-forecast.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-text-data.ts`×1）；登记：否
 - 界诸葛瑾（zhugejin_jie） · `zhugejin_jie_huanshi`（被动技（passive）；判定时（on_judge））
   - 权威描述：当一名角色的判定牌生效前，你可以令其观看你的手牌和装备区，并选择你的一张牌，然后你用此牌代替判定牌。
-  - 引用：实现 7 处（`src/engine/turn-judge-phase.ts`×3、`src/engine/game-actions/respond-simple.ts`×2、`src/engine/game-actions/judge.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-forecast.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_variant-coverage-check.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/turn-judge-phase.ts`×3、`src/engine/game-actions/respond-simple.ts`×2、`src/engine/game-actions/judge.ts`×1 等 4 个文件）；AI 3 处（`src/engine/ai-forecast.ts`×1、`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_variant-coverage-check.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 弘援（zhugejin_hongyuan）
@@ -80,7 +71,7 @@ sourceHash: 4ed70233873eb30b96b00a5fff87a7c643b25954a8ed3b8f2889efebe074df7c
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 3 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -91,26 +82,23 @@ sourceHash: 4ed70233873eb30b96b00a5fff87a7c643b25954a8ed3b8f2889efebe074df7c
 
 ### 缓释
 
-- 当一名角色的判定牌生效前，可以令其观看你的手牌和装备区，并选择你的一张牌，然后你打出此牌代替判定牌。（来源：[1]）
 - **判定与控顶**：队友判定（兵乐、闪电、观星类）生效前主动发动；让队友选牌，把不利判定换成需要的花色点数，自己保留关键牌。（来源：[1]）
 - 缓释告知队友自己手牌情况，由队友按需要修改判定结果；诸葛瑾后置位发挥优于前置位。（来源：[2]）
 - 弘援帮助队友获得额外的牌；友方需要判定时发动缓释调整结果，回合外用红色牌发动明哲保证手牌数量。（来源：[2]）
+- 界版与标准版差异：缓释无变化；界版弘援改为每阶段限一次，当你一次获得至少两张牌后，你可以交给至多两名其他角色各一张牌。（来源：[3]）
 - 缓释改判选择自己的手牌或装备区牌；发动前先挑好可交出的牌，别把闪桃无懈交出去。（来源：[4]）
 
 ### 弘援
 
-- 摸牌阶段，可以少摸一张牌，令至多两名其他角色各摸一张牌。（来源：[1]）
 - **给牌目标**：优先把补牌给有输出和用牌能力的队友；队友状态良好、手牌充足时，可以把弘援留给自己补空虚的手牌，造成有闪的假象，避免成为突破口。（来源：[1]）
 - **使用时机**：摸牌阶段发动，回合外不再补牌；回合内先观察全场手牌与血线，再决定补队友还是自留。（来源：[1]）
+- 弘援不是无脑发动：队友手牌充足时可少摸一张自留；回合外失去红牌触发明哲摸牌，避免自己成为反贼团队突破口。（来源：[4]）
 
 ### 明哲
 
 - **代价取舍**：回合外失去红牌有摸牌震慑，保留红色闪桃与关键红锦囊；明哲是回合外防御威慑，别在回合内把红牌一次性打空。（来源：[1]）
 - **补牌分配**：明哲摸回的牌优先续作防御牌；自己手牌紧张时，弘援优先留给队友，避免两头落空。（来源：[1]）
-
-### 弘援不是无脑发动
-
-- 队友手牌充足时可少摸一张自留；回合外失去红牌触发明哲摸牌，避免自己成为反贼团队突破口。（来源：[4]）
+- 界版明哲为锁定技，当你于出牌阶段外失去红色牌后，你展示之并摸一张牌；标准版明哲是回合外因使用、打出或弃置失去红色牌后可以摸一张牌，非锁定、不展示。（来源：[3]）
 
 ## 已内化通用口径（无需逐条确认）
 

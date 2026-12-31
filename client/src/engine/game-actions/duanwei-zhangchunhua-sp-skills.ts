@@ -202,7 +202,7 @@ registerDamagePreventHook('lixun', 1, (ctx) => {
 })
 
 /** 普通态：造成伤害时可以失去等量体力，令此伤害值翻倍 */
-registerDamagePreventHook('lixun', 10, (ctx) => {
+registerDamagePreventHook('lixun', 11, (ctx) => {
     const { state, attacker, target, amount, opts } = ctx
     if (opts?.skipZhangchunhuaSpJueqing || amount <= 0) return false
     if (!attacker || !attacker.alive || attacker === target) return false

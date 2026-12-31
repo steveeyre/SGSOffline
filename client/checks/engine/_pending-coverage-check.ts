@@ -43,10 +43,12 @@ const ASK_RE = /skillId\s*:\s*(['"])([a-z][a-z0-9_]{2,})\1/g
 const HANDLER_RES: RegExp[] = [
     /(['"])([A-Z_]+)\|([a-z0-9_]+)\1\s*:/g,
     /registerSkill(?:Handler|Option|UseCase)\(\s*(['"])([a-z0-9_]+)\1/g,
-    /registerSkillResponse(?:Matched)?\(\s*[A-Za-z0-9_.]+\s*,\s*(['"])([a-z0-9_]+)\1/g,
+    /registerSkillResponse(?:Matched)?\(\s*(?:['"][a-z_]+['"]\s+as\s+any|[A-Za-z0-9_.]+)\s*,\s*(['"])([a-z0-9_]+)\1/g,
     /registerAutoExecute\(\s*(['"])([a-z0-9_]+)\1/g,
     /case\s+(['"])([a-z0-9_]+)\1\s*:/g,
     /skillId\s*===\s*(['"])([a-z0-9_]+)\1/g,
+    // 主动技旧 switch 迁入的数组注册表：`["ganning_shen_poxi", useCaseGanningShenPoxi]`
+    /^\s*\[(['"])([a-z0-9_]+)\1\s*,\s*[A-Za-z_$]/g,
 ]
 
 /**
@@ -58,6 +60,7 @@ const TABLE_MARKERS: Array<{ marker: string; indent: number }> = [
     { marker: 'const SKILL_OPTION_HANDLERS', indent: 4 },
     { marker: 'const AUTO_EXECUTE_HANDLERS', indent: 4 },
     { marker: 'export function createOptionHandlers', indent: 8 },
+    { marker: 'const CONFIRM_CASE_HANDLERS', indent: 4 },
 ]
 
 const files: string[] = []

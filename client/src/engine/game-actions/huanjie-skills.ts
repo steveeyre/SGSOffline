@@ -620,10 +620,10 @@ const pushCuxiChoice = (state: GameState, owner: GeneralInstance, targetIdx: num
         context: {
             skillId: 'zhangliao_shen_cuxi_choice',
             skillName: '猝袭',
-            description: '选择一项：①跳过本回合的摸牌阶段（令神张辽摸两张牌）②受到1点伤害',
+            description: '选择一项：①跳过本回合的摸牌阶段②受到1点伤害',
             zhangliao_shen_cuxi_ownerIndex: indexOfGeneral(state, owner),
             options: [
-                { action: 'cuxi_skip', label: '①跳过摸牌阶段，令神张辽摸两张牌' },
+                { action: 'cuxi_skip', label: '①跳过摸牌阶段' },
                 { action: 'cuxi_damage', label: '②受到1点伤害' },
             ],
         },
@@ -674,10 +674,6 @@ const confirmZhangliaoShenCuxiChoice: ResponseHandler = (state, general, pending
         general.skipDrawNextTurn = true
         general.skipDrawReason = '猝袭'
         addLog(state, `【${getGeneralName(general)}】【猝袭】选择跳过本回合的摸牌阶段`)
-        if (owner?.alive) {
-            const got = draw(state, owner, 2)
-            addLog(state, `【${getGeneralName(owner)}】因【猝袭】摸${got}张牌`)
-        }
         return
     }
     addLog(state, `【${getGeneralName(general)}】【猝袭】选择受到1点伤害`)
@@ -773,11 +769,10 @@ export function maybeRestoreDuorui(state: GameState, general: GeneralInstance): 
     if (restored > 0) addLog(state, `【${getGeneralName(general)}】【夺锐】恢复${restored}个装备栏`)
 }
 
-/** 止啼①：摸牌阶段多摸 X 张（X为场上被废除的装备栏数，至多5） */
+/** 止啼①：摸牌阶段多摸 X 张（X为场上被废除的装备栏数） */
 export function zhangliaoShenZhitiDrawBonus(state: GameState): number {
     // 阵亡角色的装备栏随之消失，不能继续给止啼供数
-    const n = state.generals.reduce((sum, g) => sum + (g.alive ? ((g.abolishedSlots ?? []) as string[]).length : 0), 0)
-    return Math.min(5, n)
+    return state.generals.reduce((sum, g) => sum + (g.alive ? ((g.abolishedSlots ?? []) as string[]).length : 0), 0)
 }
 
 // ─────────────────────────────────────────────────────────────

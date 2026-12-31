@@ -229,8 +229,105 @@ export function macroBlendScores(priors: readonly number[], medians: readonly (n
     })
 }
 
+/** 搜索证据门槛的置信倍数：单侧 95%（与 sequentialStop / respondSignificanceNeed 同口径） */
+export const MACRO_SIG_Z = 1.645
+
+/**
+ * `macro_evidence`（默认）：按「证据强度」把搜索中位叶分折算到先验量纲，替代行内 min-max 归一。
+ *
+ * 旧 `macroBlendScores` 只看候选间的行内跨度：哪怕中位只差 0.3 叶分（采样噪声量级）也把
+ * 最好的候选直接抬满 `MACRO_BLEND_W=60` 分，足以整条翻掉 44–50 分的规则先验差
+ * （考题8 拆连弩被翻成杀、考题26 顺手牵羊被翻成无中生有、考题27 顺南蛮被翻成吃桃）。
+ * 这里的两条约束：
+ *  1. 先验量纲：叶分差按 `MACRO_UNIT` 折回规则分（10 叶分 = 1 规则分），不再行内归一放大；
+ *  2. 统计显著：候选相对最差候选的中位优势必须超过 `MACRO_SIG_Z × hypot(se_i, se_min)`，
+ *     否则视为采样噪声，一分不加（标准误缺失/样本不足时为 Infinity → 不加分）。
+ * 满足两条才把可信的叶分优势（上限 `MACRO_BLEND_W`）叠到先验上；否则保持规则层排序。
+ */
+export function macroEvidenceScores(
+    priors: readonly number[],
+    medians: readonly (number | null)[],
+    standardErrors: readonly (number | null)[],
+): number[] {
+    const finite: Array<{ index: number; median: number }> = []
+    medians.forEach((median, index) => {
+        if (median !== null && median !== undefined && Number.isFinite(median)) finite.push({ index, median })
+    })
+    if (finite.length < 2) return [...priors]
+    let baseline = finite[0]
+    for (const entry of finite) if (entry.median < baseline.median) baseline = entry
+    const seOf = (index: number): number => {
+        const se = standardErrors[index]
+        return se === null || se === undefined || Number.isNaN(se) ? Infinity : Math.max(0, se)
+    }
+    const seBase = seOf(baseline.index)
+    return priors.map((prior, index) => {
+        const median = medians[index]
+        if (median === null || median === undefined || !Number.isFinite(median)) return prior
+        const delta = median - baseline.median
+        if (!(delta > 0)) return prior
+        const se = seOf(index)
+        if (!Number.isFinite(se) || !Number.isFinite(seBase)) return prior
+        if (delta <= MACRO_SIG_Z * Math.hypot(se, seBase)) return prior
+        return prior + Math.min(MACRO_BLEND_W, delta / MACRO_UNIT)
+    })
+}
+
 /** 宏线之间要拉开的分差：小于它以规则先验为准，避免有偏采样制造抖动 */
 export const MACRO_MARGIN = 8
+
+/** 配对证据最少需要的共同采样世界数：低于它不判 */
+export const MACRO_PAIRED_MIN = 8
+
+/**
+ * `macro_paired`：用**同一采样世界的逐世界配对差**估计证据，替代两条线各自的中位数标准误。
+ *
+ * `macroEvidenceScores` 把候选 i 与基准当成两条独立样本，用 `hypot(se_i, se_base)` 算门槛；
+ * 但宏动作 PIMC 在同一个世界种子里依次推演所有代表（common random numbers），两侧噪声高度正相关，
+ * 独立假设把标准误算大，真实差异也被判成“不显著”（26 种子 A/B 中改写率仅 0.4%）。
+ * 这里逐世界取 `d = 候选 − 先验首选`（先验首选为下标 0，`pickMacroReps` 已按先验降序返回），
+ * 只保留两侧都有效的配对世界，用配对差的均值与样本标准误做单侧 `z=MACRO_SIG_Z` 检验：
+ *   - 配对样本不足 `MACRO_PAIRED_MIN`、有变数的世界不足 2、或配对均值不为正 → 不加分；
+ *   - 通过 `mean > z·sem` 才把配对均值按 `MACRO_UNIT` 折回规则分（封顶 `MACRO_BLEND_W`）。
+ * 配对差不改变规则先验差，所以搜索仍只做微调；但它能在世界方差被抵消后识别出更小的真实优势。
+ */
+export function macroPairedScores(
+    priors: readonly number[],
+    samples: readonly (readonly (number | null | undefined)[])[],
+    z = MACRO_SIG_Z,
+): number[] {
+    if (priors.length < 2 || samples.length !== priors.length) return [...priors]
+    const reference = samples[0]
+    if (!reference) return [...priors]
+    return priors.map((prior, index) => {
+        if (index === 0) return prior
+        const alternative = samples[index]
+        if (!alternative) return prior
+        const n = Math.min(reference.length, alternative.length)
+        let count = 0
+        let sum = 0
+        let square = 0
+        let changes = 0
+        for (let t = 0; t < n; t++) {
+            const a = reference[t]
+            const b = alternative[t]
+            if (a === null || a === undefined || b === null || b === undefined) continue
+            if (!Number.isFinite(a) || !Number.isFinite(b)) continue
+            const diff = b - a
+            count++
+            sum += diff
+            square += diff * diff
+            if (diff !== 0) changes++
+        }
+        if (count < MACRO_PAIRED_MIN || changes < 2) return prior
+        const mean = sum / count
+        if (!(mean > 0)) return prior
+        const variance = Math.max(0, (square - (sum * sum) / count) / (count - 1))
+        const sem = Math.sqrt(variance / count)
+        if (!(mean > z * sem)) return prior
+        return prior + Math.min(MACRO_BLEND_W, mean / MACRO_UNIT)
+    })
+}
 
 /** 同一条宏线内的第二个目标，先验最多落后本线首选多少分才值得一起搜索 */
 export const MACRO_REP_SPREAD = 12
@@ -243,7 +340,7 @@ function medianOfValues(values: readonly number[]): number | null {
 }
 
 /** 中位数标准误：用中位数绝对偏差估计，比均值的标准误抗离群值 */
-function medianStandardError(values: readonly number[]): number {
+export function medianStandardError(values: readonly number[]): number {
     if (values.length < 4) return Infinity
     const median = medianOfValues(values)!
     const deviations = values.map((value) => Math.abs(value - median)).sort((a, b) => a - b)

@@ -3,7 +3,8 @@ schema: 3
 id: zhugejin_xing
 name: 星诸葛瑾
 status: auto-draft
-sourceHash: e19f680d17b957de4af77e3fa87f56c571b969cd24672ef4154d0154d2d2d0dd
+sourceHash: 0bd168b7168d2b552e07dc453396627a958f9ebc2d28a025cf9481603c66fe10
+guideCovers: ["给牌目标·尊谏","发动时机·尊谏","使用时机·弘雅","补牌分配·弘雅"]
 ---
 
 # 星诸葛瑾（zhugejin_xing）
@@ -14,27 +15,15 @@ sourceHash: e19f680d17b957de4af77e3fa87f56c571b969cd24672ef4154d0154d2d2d0dd
 - 定位：辅助 / 主动补牌
 - 合并形态数：1
 - 审校优先级：8
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`e19f680d17b9`
+- 本文件源哈希：`0bd168b7168d`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 星诸葛瑾（zhugejin_xing） | 3 / male / wu | `brawl` | 辅助 / 主动补牌 | 尊谏、弘雅 | auto-draft |
-
-### 星诸葛瑾（zhugejin_xing）
-
-- 定位：辅助 / 主动补牌
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
 - 变体关系：无
 - 技能：尊谏（`zhugejin_xing_zunjian`）、弘雅（`zhugejin_xing_hongya`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhugejin_xing.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: e19f680d17b957de4af77e3fa87f56c571b969cd24672ef4154d0154d2d2d0dd
 
 - 星诸葛瑾（zhugejin_xing） · `zhugejin_xing_zunjian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段每种花色限一次，你可以弃置一种花色的所有手牌并令一名角色摸X张牌（X为4减去你手牌中包含的花色数）。若其手牌数为全场唯一最多，本回合此技能失效且其可以交给你至多两张手牌。
-  - 引用：实现 2 处（`src/engine/game-actions/zhugeliang-sp-skills.ts`×1、`src/engine/skill-state.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zhugeliang-sp.ts`×2）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/zhugeliang-sp-skills.ts`×1、`src/engine/skill-state.ts`×1）；AI 4 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-zhugeliang-sp.ts`×2、`checks/repo/_client-view-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 弘雅（zhugejin_xing_hongya）
@@ -54,7 +43,7 @@ sourceHash: e19f680d17b957de4af77e3fa87f56c571b969cd24672ef4154d0154d2d2d0dd
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

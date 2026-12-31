@@ -35,10 +35,14 @@ export type NegatePanelProps = {
 /** 承启正在为哪名武将挑代价牌（`ids` 为已选手牌） */
 type ChengqiPick = { idx: number; ids: string[] }
 
+/** 盟谟正在为哪名武将、与谁换牌挑弃牌（`ids` 为已选手牌） */
+type MengmoPick = { idx: number; targetIndex: number; ids: string[] }
+
 export function NegatePanel({ window: nw, generals, myFaction, onRespond }: NegatePanelProps) {
     const [chengqiPick, setChengqiPick] = useState<ChengqiPick | null>(null)
     const [lunshiPick, setLunshiPick] = useState<number | null>(null)
     const [longhunPick, setLonghunPick] = useState<ChengqiPick | null>(null)
+    const [mengmoPick, setMengmoPick] = useState<MengmoPick | null>(null)
     const trickName = cardNameOf(nw.trickCardName)
     // 反制链编号：窗口里已经打出的无懈次数（0 = 首次询问，1 = 第一次反制……）
     const negateChain = nw.negateCount ?? 0
@@ -90,7 +94,6 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
     const mengmoPartners = (g: GeneralClientView, idx: number): number[] => {
         if (!hasSkillOf(g, 'lusu_sp_mengmo')) return []
         const myHand = (g.hand ?? []).length
-        if (myHand === 0) return []
         return generals
             .map((o, j) => (o.alive && j !== idx && (o.hand ?? []).length <= myHand ? j : -1))
             .filter((j) => j >= 0)
@@ -310,27 +313,89 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                                 {name} - 穷途（视为无懈并摸一张）
                             </button>
                         ) : null
+                        const mengmoActive = mengmoPick?.idx === idx ? mengmoPick : null
+                        const mengmoTarget = mengmoActive ? generals[mengmoActive.targetIndex] : undefined
+                        const mengmoExcess = mengmoActive && mengmoTarget
+                            ? (g.hand ?? []).length - (mengmoTarget.hand ?? []).length
+                            : 0
+                        const mengmoPickedIds = mengmoActive
+                            ? (g.hand ?? []).filter((c) => mengmoActive.ids.includes(c.id)).map((c) => c.id)
+                            : []
+                        const mengmoPickPanel = mengmoActive && mengmoTarget ? (() => {
+                            const partnerName = GENERAL_NAMES[mengmoTarget.generalId] ?? mengmoTarget.generalId
+                            return (
+                                <div key={`${idx}-mengmo-pick`} className="negate-chengqi-pick">
+                                    <div className="negate-chengqi-hint">
+                                        盟谟：与{partnerName}交换手牌、装备区与判定区，需弃置 {mengmoExcess} 张手牌（已选 {mengmoPickedIds.length}/{mengmoExcess}）
+                                    </div>
+                                    <CardPickPanel
+                                        title={`${name}·盟谟：选择弃置的 ${mengmoExcess} 张手牌`}
+                                        hint={`与${partnerName}手牌等量后视为使用【无懈可击】并交换区域内牌（手牌、装备区、判定区）`}>
+                                        {(g.hand ?? []).map((c) => {
+                                            const picked = mengmoPickedIds.includes(c.id)
+                                            return (
+                                                <CardPickFace key={c.id} card={c}
+                                                    tag={`${suitSymbol(c.suit)}${valueName(c.value)} ${cardNameOf(c.name)}`}
+                                                    selected={picked}
+                                                    onClick={() => {
+                                                        const cur = mengmoActive.ids
+                                                        if (picked) {
+                                                            setMengmoPick({ ...mengmoActive, ids: cur.filter((id) => id !== c.id) })
+                                                        } else if (cur.length < mengmoExcess) {
+                                                            setMengmoPick({ ...mengmoActive, ids: [...cur, c.id] })
+                                                        }
+                                                    }} />
+                                            )
+                                        })}
+                                    </CardPickPanel>
+                                    <button className="btn btn-primary"
+                                        disabled={mengmoPickedIds.length !== mengmoExcess}
+                                        onClick={() => {
+                                            onRespond({
+                                                generalIndex: idx,
+                                                skillId: 'lusu_sp_mengmo',
+                                                targetIndex: mengmoActive.targetIndex,
+                                                cardIds: mengmoPickedIds,
+                                            })
+                                            setMengmoPick(null)
+                                        }}>
+                                        确认盟谟
+                                    </button>
+                                    <button className="btn btn-secondary"
+                                        onClick={() => setMengmoPick(null)}>取消</button>
+                                </div>
+                            )
+                        })() : null
                         const mengmoButtons = mengmoPartners(g, idx).map((partnerIdx) => {
                             const partner = generals[partnerIdx]
                             const partnerName = GENERAL_NAMES[partner.generalId] ?? partner.generalId
+                            const excess = (g.hand ?? []).length - (partner.hand ?? []).length
                             return (
                                 <button key={`${idx}-mengmo-${partnerIdx}`} className="btn btn-skill"
-                                    onClick={() => onRespond({
-                                        generalIndex: idx,
-                                        skillId: 'lusu_sp_mengmo',
-                                        targetIndex: partnerIdx,
-                                    })}>
-                                    {name} - 盟谟（与{partnerName}换手牌与装备）
+                                    onClick={() => {
+                                        if (excess > 0) {
+                                            setMengmoPick({ idx, targetIndex: partnerIdx, ids: [] })
+                                        } else {
+                                            onRespond({
+                                                generalIndex: idx,
+                                                skillId: 'lusu_sp_mengmo',
+                                                targetIndex: partnerIdx,
+                                                cardIds: [],
+                                            })
+                                        }
+                                    }}>
+                                    {name} - 盟谟（与{partnerName}换手牌与装备{excess > 0 ? `，需弃${excess}张` : ''}）
                                 </button>
                             )
                         })
+                        const mengmoControls = mengmoPickPanel ? [mengmoPickPanel] : mengmoButtons
                         if (negateCards.length === 1) {
                             return [
                                 qiongtuButton,
                                 chengqiButton,
                                 longhunPairButton,
                                 lunshiButton,
-                                ...mengmoButtons,
+                                ...mengmoControls,
                                 ...jushouButtons,
                                 <button key={idx} className="btn btn-skill"
                                     onClick={() => onRespond({
@@ -347,7 +412,7 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                             chengqiButton,
                             longhunPairButton,
                             lunshiButton,
-                            ...mengmoButtons,
+                            ...mengmoControls,
                             ...jushouButtons,
                             ...negateCards.map(({ card, label }) => (
                                 <button key={card.id} className="btn btn-skill"

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "77cc55f6239fe43f3aa1023a6570621ca7088422454155ea4d12e2b73d04e46e",
+  "sourceHash": "a8194ef098b7f36919503d56bd92c540b720916df8201bea2b5e51435c6257e4",
   "id": "card-conversion",
   "title": "转化与虚拟牌",
   "summary": "转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。",
@@ -66,6 +66,11 @@
       "id": "caoyi",
       "name": "曹轶",
       "file": "caoyi"
+    },
+    {
+      "id": "caozhen_sp",
+      "name": "SP曹真",
+      "file": "caozhen_sp"
     },
     {
       "id": "caozhi_jie",
@@ -163,14 +168,14 @@
       "file": "feishi"
     },
     {
-      "id": "fuhuanghou_jie",
-      "name": "界伏皇后",
-      "file": "fuhuanghou_jie"
-    },
-    {
       "id": "fuhuanghou_sp",
       "name": "SP伏皇后",
       "file": "fuhuanghou_sp"
+    },
+    {
+      "id": "furong",
+      "name": "傅肜",
+      "file": "furong"
     },
     {
       "id": "gaoding",
@@ -273,6 +278,11 @@
       "file": "huangzhong_shan"
     },
     {
+      "id": "huangzhong_xing",
+      "name": "星黄忠",
+      "file": "huangzhong_xing"
+    },
+    {
       "id": "huangzu",
       "name": "黄祖",
       "file": "huangzu"
@@ -311,6 +321,11 @@
       "id": "jianggan",
       "name": "蒋干",
       "file": "jianggan"
+    },
+    {
+      "id": "jiangwei_shen",
+      "name": "神姜维",
+      "file": "jiangwei_shen"
     },
     {
       "id": "jiaxu",
@@ -383,6 +398,11 @@
       "file": "liulanzhi"
     },
     {
+      "id": "liuling",
+      "name": "刘伶",
+      "file": "liuling"
+    },
+    {
       "id": "liuqi_sp",
       "name": "SP刘琦",
       "file": "liuqi_sp"
@@ -426,6 +446,11 @@
       "id": "lusu_sp",
       "name": "SP鲁肃",
       "file": "lusu_sp"
+    },
+    {
+      "id": "luxun",
+      "name": "陆逊 / 界陆逊",
+      "file": "luxun&luxun_jie"
     },
     {
       "id": "luxun_mou",
@@ -658,9 +683,19 @@
       "file": "wangmingshan_zu"
     },
     {
+      "id": "wangyue",
+      "name": "王越",
+      "file": "wangyue"
+    },
+    {
       "id": "wangyun_zu",
       "name": "族王允",
       "file": "wangyun_zu"
+    },
+    {
+      "id": "wanniangongzhu",
+      "name": "万年公主",
+      "file": "wanniangongzhu"
     },
     {
       "id": "wenchou_xing",
@@ -696,6 +731,11 @@
       "id": "wuyi",
       "name": "吴懿",
       "file": "wuyi"
+    },
+    {
+      "id": "xiahouba",
+      "name": "夏侯霸",
+      "file": "xiahouba"
     },
     {
       "id": "xiahourong",
@@ -788,6 +828,11 @@
       "file": "yangyi"
     },
     {
+      "id": "yangzhi",
+      "name": "杨芷",
+      "file": "yangzhi"
+    },
+    {
       "id": "yangzhong_zu",
       "name": "族杨众",
       "file": "yangzhong_zu"
@@ -814,8 +859,8 @@
     },
     {
       "id": "zhangchunhua_jie",
-      "name": "界张春华",
-      "file": "zhangchunhua_jie"
+      "name": "界张春华 / SP张春华",
+      "file": "zhangchunhua_jie&zhangchunhua_sp"
     },
     {
       "id": "zhangfei_mou",
@@ -851,6 +896,11 @@
       "id": "zhangliao_shan",
       "name": "闪张辽",
       "file": "zhangliao_shan"
+    },
+    {
+      "id": "zhangrang_mou",
+      "name": "谋张让",
+      "file": "zhangrang_mou"
     },
     {
       "id": "zhangrang_xing",
@@ -974,6 +1024,7 @@
     "caoshuang_mou",
     "caoxing",
     "caoyi",
+    "caozhen_sp",
     "caozhi_jie",
     "changxi",
     "chengji",
@@ -993,8 +1044,8 @@
     "duyu",
     "fazheng_jie",
     "feishi",
-    "fuhuanghou_jie",
     "fuhuanghou_sp",
+    "furong",
     "gaoding",
     "gaolan",
     "gaoshun_jie",
@@ -1015,6 +1066,7 @@
     "huangyueying",
     "huangyueying_mou",
     "huangzhong_shan",
+    "huangzhong_xing",
     "huangzu",
     "huanjie",
     "huatuo",
@@ -1023,6 +1075,7 @@
     "hulie",
     "huzun",
     "jianggan",
+    "jiangwei_shen",
     "jiaxu",
     "jiping",
     "jushou",
@@ -1037,6 +1090,7 @@
     "liufeng_jie",
     "liujinliupei",
     "liulanzhi",
+    "liuling",
     "liuqi_sp",
     "liuxie",
     "liuyao",
@@ -1046,6 +1100,7 @@
     "lukang_shan",
     "luotong_mou",
     "lusu_sp",
+    "luxun",
     "luxun_mou",
     "luxun_shan",
     "luyusheng_zu",
@@ -1092,7 +1147,9 @@
     "wangling_zu",
     "wanglun_zu",
     "wangmingshan_zu",
+    "wangyue",
     "wangyun_zu",
+    "wanniangongzhu",
     "wenchou_xing",
     "wenyang",
     "wenyang_sp",
@@ -1100,6 +1157,7 @@
     "wufu",
     "wujing",
     "wuyi",
+    "xiahouba",
     "xiahourong",
     "xiahoushi",
     "xiahouyuan",
@@ -1118,6 +1176,7 @@
     "yangwan_mou",
     "yangyan",
     "yangyi",
+    "yangzhi",
     "yangzhong_zu",
     "yanliang_xing",
     "yuanshao_sp",
@@ -1131,6 +1190,7 @@
     "zhanghua",
     "zhangliao_mou",
     "zhangliao_shan",
+    "zhangrang_mou",
     "zhangrang_xing",
     "zhangxiu_mou",
     "zhaoyan_sp",

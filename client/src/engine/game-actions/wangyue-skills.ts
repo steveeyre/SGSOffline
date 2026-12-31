@@ -190,7 +190,3 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, WANGYUE_JIANDAO, ((state, ge
         return
     }
 }) as ResponseHandler)
-
-export function initWangyueSkills(_state?: GameState): void {
-    // 模块副作用已登记钩子与响应处理器；保留初始化入口便于检查/装配复用
-}

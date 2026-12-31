@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4d0f01b676c9b3bc30083735b90d3abba77d1782435871f887f979f5690f8edc",
+  "sourceHash": "12753a9f7431b324644e0ef1027dc5c0878bd3b1ba9ff074889134e9d30b9a66",
   "group": {
     "id": "sunluyu",
     "name": "孙鲁育",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "925711a2a2cd80573777a0d782193981068766573c2eee3fe13bcef880d928a1",
+      "sourceHash": "ea6aeb67758a80c01f0e7aafa6cf29ae4e17e04cc35c652268e122ec42afcc91",
       "general": {
         "id": "sunluyu",
         "name": "孙鲁育",
@@ -157,13 +157,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/expansion-cards.ts",
                 "count": 1
@@ -340,7 +344,7 @@
       "reviewQuestions": [
         "定位：按「控制 / 限制出牌」归类是否符合你的操作口径？",
         "技能「☆止息」没有检查引用：确认是否补一条最小断言或探针场景。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -510,13 +514,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 3,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/expansion-cards.ts",
                 "count": 1
@@ -649,66 +657,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "止战止息——新版孙鲁育攻略（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/guide-info-78.html",
-      "rules": [
-        "魅步转化优先级：其他角色出牌阶段开始时，若你在其攻击范围内，可弃一张牌令其本阶段视为拥有止息；弃非杀、非黑色锦囊牌时，其本阶段与你距离视为1。优先用冗余牌触发，想保住距离联动就别弃杀和黑色锦囊。",
-        "魅步代价取舍：回合外防御靠弃牌止息，注意手里留一张可弃的冗余牌；别把闪、桃等防御关键牌弃掉，止息只限制其本阶段用牌次数，不消耗自己手上的牌。",
-        "穆穆代价取舍：出牌阶段开始二选一：弃置场上一张装备牌，或获得场上一张防具牌（本阶段不能使用或打出杀）；拆敌方关键装备（+1马、武器）优先；拿防具则本阶段放弃输出，需要补刀的回合不要选获防具。"
-      ],
-      "covers": [
-        "转化优先级·魅步",
-        "代价取舍·魅步",
-        "代价取舍·穆穆"
-      ]
-    },
-    {
-      "title": "三国杀:孙鲁育 武将词条（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%AD%99%E9%B2%81%E8%82%B2",
-      "rules": [
-        "魅步是回合外防御技，让过牌一般的对手头疼；对+1马的获取要谨慎，因为魅步发动前提是你在其攻击范围内，装备位置与距离关系要先算清。",
-        "穆穆是博弈技能，按场上局面和手牌决定拆装备还是拿防具；拆敌方进攻装备保护队友，抢防具自保，但拿防具的回合不再出杀，别把防守和输出混在同一回合。"
-      ],
-      "covers": [
-        "代价取舍·魅步",
-        "代价取舍·穆穆"
-      ]
-    },
-    {
-      "title": "三国杀:游戏里控制欲最强的女人！小虎现状究竟如何？（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/KRC9F8T20546I6UX.html",
-      "rules": [
-        "魅步在对方能打得到你时才发动；弃牌不为杀或黑锦囊时双方距离视为1，可借此拉近与下家队友的配合距离，出牌前先确认自己的攻击位置。"
-      ],
-      "covers": [
-        "转化优先级·魅步"
-      ]
-    }
-  ],
-  "guideRules": [
-    "魅步转化优先级：其他角色出牌阶段开始时，若你在其攻击范围内，可弃一张牌令其本阶段视为拥有止息；弃非杀、非黑色锦囊牌时，其本阶段与你距离视为1。优先用冗余牌触发，想保住距离联动就别弃杀和黑色锦囊。",
-    "魅步代价取舍：回合外防御靠弃牌止息，注意手里留一张可弃的冗余牌；别把闪、桃等防御关键牌弃掉，止息只限制其本阶段用牌次数，不消耗自己手上的牌。",
-    "穆穆代价取舍：出牌阶段开始二选一：弃置场上一张装备牌，或获得场上一张防具牌（本阶段不能使用或打出杀）；拆敌方关键装备（+1马、武器）优先；拿防具则本阶段放弃输出，需要补刀的回合不要选获防具。",
-    "魅步是回合外防御技，让过牌一般的对手头疼；对+1马的获取要谨慎，因为魅步发动前提是你在其攻击范围内，装备位置与距离关系要先算清。",
-    "穆穆是博弈技能，按场上局面和手牌决定拆装备还是拿防具；拆敌方进攻装备保护队友，抢防具自保，但拿防具的回合不再出杀，别把防守和输出混在同一回合。",
-    "魅步在对方能打得到你时才发动；弃牌不为杀或黑锦囊时双方距离视为1，可借此拉近与下家队友的配合距离，出牌前先确认自己的攻击位置。"
-  ],
-  "guideSources": [
-    {
-      "title": "止战止息——新版孙鲁育攻略（站点：三国杀移动版官网）",
-      "source": "https://www.sanguosha.cn/guide-info-78.html"
-    },
-    {
-      "title": "三国杀:孙鲁育 武将词条（站点：萌娘百科）",
-      "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%AD%99%E9%B2%81%E8%82%B2"
-    },
-    {
-      "title": "三国杀:游戏里控制欲最强的女人！小虎现状究竟如何？（站点：网易订阅）",
-      "source": "https://www.163.com/dy/article/KRC9F8T20546I6UX.html"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "focus-fire",
@@ -748,45 +696,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "止战止息——新版孙鲁育攻略（站点：三国杀移动版官网）",
-        "source": "https://www.sanguosha.cn/guide-info-78.html",
-        "rules": [
-          "魅步转化优先级：其他角色出牌阶段开始时，若你在其攻击范围内，可弃一张牌令其本阶段视为拥有止息；弃非杀、非黑色锦囊牌时，其本阶段与你距离视为1。优先用冗余牌触发，想保住距离联动就别弃杀和黑色锦囊。",
-          "魅步代价取舍：回合外防御靠弃牌止息，注意手里留一张可弃的冗余牌；别把闪、桃等防御关键牌弃掉，止息只限制其本阶段用牌次数，不消耗自己手上的牌。",
-          "穆穆代价取舍：出牌阶段开始二选一：弃置场上一张装备牌，或获得场上一张防具牌（本阶段不能使用或打出杀）；拆敌方关键装备（+1马、武器）优先；拿防具则本阶段放弃输出，需要补刀的回合不要选获防具。"
-        ],
-        "covers": [
-          "转化优先级·魅步",
-          "代价取舍·魅步",
-          "代价取舍·穆穆"
-        ]
-      },
-      {
-        "title": "三国杀:孙鲁育 武将词条（站点：萌娘百科）",
-        "source": "https://mzh.moegirl.org.cn/%E4%B8%89%E5%9B%BD%E6%9D%80:%E5%AD%99%E9%B2%81%E8%82%B2",
-        "rules": [
-          "魅步是回合外防御技，让过牌一般的对手头疼；对+1马的获取要谨慎，因为魅步发动前提是你在其攻击范围内，装备位置与距离关系要先算清。",
-          "穆穆是博弈技能，按场上局面和手牌决定拆装备还是拿防具；拆敌方进攻装备保护队友，抢防具自保，但拿防具的回合不再出杀，别把防守和输出混在同一回合。"
-        ],
-        "covers": [
-          "代价取舍·魅步",
-          "代价取舍·穆穆"
-        ]
-      },
-      {
-        "title": "三国杀:游戏里控制欲最强的女人！小虎现状究竟如何？（站点：网易订阅）",
-        "source": "https://www.163.com/dy/article/KRC9F8T20546I6UX.html",
-        "rules": [
-          "魅步在对方能打得到你时才发动；弃牌不为杀或黑锦囊时双方距离视为1，可借此拉近与下家队友的配合距离，出牌前先确认自己的攻击位置。"
-        ],
-        "covers": [
-          "转化优先级·魅步"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

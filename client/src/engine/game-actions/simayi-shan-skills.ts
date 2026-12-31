@@ -2,9 +2,10 @@
  * 闪司马懿：鹰视 / 蜕骨 / 背誓。
  *
  * 鹰视——当你翻面时：观看牌堆底 3 张，用其中的牌蓄谋 0 次（每有一名角色死亡，数字 +1，每个数字至多 +2），
- *   然后将其余牌与你区域内的一张牌以任意顺序放回牌堆顶和底。
- *   口径（用户确认）：蓄谋张数 = 已死亡角色数，上限 2。本轮实现取「最高的 N 张」进蓄谋区，
- *   剩下的回牌堆底，自己区域里最没用的那张放到牌堆顶（无询问，属简化）。
+ *   然后将其余牌与你区域内（手牌 / 装备区 / 判定区）最没用的一张共 1+ 张牌，
+ *   进入 `SKILL_GUANXING_ARRANGE(mode='yingshi')` 人工排序窗口，由玩家自行决定哪些「置于牌堆顶」、
+ *   哪些「置于牌堆底」以及顺序（与羽化 / 观星同一个面板）。
+ *   口径（用户确认）：蓄谋张数 = 已死亡角色数，上限 2；取观到的牌里价值最高的 N 张蓄谋。
  *
  * 蜕骨——回合开始时，你可以翻面：摸 X 张（X = 存活势力数）、本回合手牌上限 +X，
  *   然后可选一名装备区有牌的角色，令其获得其装备区的所有牌（收回手牌）。
@@ -15,13 +16,13 @@
  *   挂在 `clearEquipSlot`（与翦羽同一个出口），伤害加成在 `dealDamage` 里结算。
  */
 import {
-    GameState, GeneralInstance, ResponseType, TurnPhase,
+    Card, EquipSlot, GameState, GeneralInstance, ResponseType, TurnPhase,
 } from 'sgsoffline-shared'
 import { addFx, addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { skillPendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { cardKeepValue, hasSkill, indexOfGeneral, kingdomCount, recoverHp } from './base'
+import { cardKeepValue, clearEquipSlot, hasSkill, indexOfGeneral, kingdomCount, recoverHp } from './base'
 import { askChooseTarget, drawForGeneral } from './damage'
 
 export const YINGSHI = 'simayi_shan_yingshi'
@@ -51,16 +52,65 @@ export function maybeYingshiFlip(state: GameState, general: GeneralInstance): vo
         addLog(state, `【${getGeneralName(general)}】【蓄谋】将 ${toXumou.length} 张牌扣置于判定区`)
     }
     addLog(state, `【${getGeneralName(general)}】【鹰视】观看牌堆底${viewCount}张，其中${toXumou.length}张蓄谋`)
-    // 区域内最没用的一张放牌堆顶
-    const area = [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
-    if (area) {
-        general.hand = general.hand.filter((c) => c.id !== area.id)
-        state.deck.push(area)
-        addLog(state, `【${getGeneralName(general)}】【鹰视】将${area.name}放回牌堆顶`)
+    // 区域内（手牌/装备区/判定区）最没用的一张放牌堆顶
+    const areaCandidates: { card: Card; take: () => Card | undefined }[] = []
+    for (const c of general.hand) {
+        areaCandidates.push({
+            card: c,
+            take: () => {
+                const i = general.hand.findIndex((x) => x.id === c.id)
+                return i >= 0 ? general.hand.splice(i, 1)[0] : undefined
+            },
+        })
     }
-    // 其余牌回牌堆底
-    state.deck.unshift(...rest)
+    for (const slot of Object.values(EquipSlot)) {
+        const eq = general.equip[slot]
+        if (eq) areaCandidates.push({ card: eq, take: () => clearEquipSlot(state, general, slot) })
+    }
+    for (const c of general.judgeZone ?? []) {
+        areaCandidates.push({
+            card: c,
+            take: () => {
+                const i = general.judgeZone.findIndex((x) => x.id === c.id)
+                return i >= 0 ? general.judgeZone.splice(i, 1)[0] : undefined
+            },
+        })
+    }
+    const chosen = [...areaCandidates].sort((a, b) => cardKeepValue(a.card) - cardKeepValue(b.card))[0]
+    const area = chosen?.take()
+    const arrangeCards: Card[] = [...rest, ...(area ? [area] : [])]
+    if (arrangeCards.length === 0) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_GUANXING_ARRANGE,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: YINGSHI, skillName: '鹰视',
+            mode: 'yingshi',
+            guanxingCards: arrangeCards,
+            guanxingTopLabel: '置于牌堆顶',
+            guanxingBottomLabel: '置于牌堆底',
+        },
+    })
 }
+
+registerSkillResponse(ResponseType.SKILL_GUANXING_ARRANGE, YINGSHI, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const cards = ctx.guanxingCards ?? []
+    const topIds = (data.topCardIds as string[] | undefined) ?? []
+    const bottomIds = (data.bottomCardIds as string[] | undefined) ?? []
+    const allIds = cards.map(c => c.id)
+    const submitted = [...topIds, ...bottomIds]
+    if (submitted.length !== allIds.length || new Set(submitted).size !== submitted.length
+        || !submitted.every(id => allIds.includes(id))) {
+        return { error: '请将所有牌分配到牌堆顶或牌堆底' }
+    }
+    state.pendingResponseQueue.shift()
+    const topCards = topIds.map(id => cards.find(c => c.id === id)!).filter(Boolean)
+    const bottomCards = bottomIds.map(id => cards.find(c => c.id === id)!).filter(Boolean)
+    state.deck.unshift(...topCards)
+    state.deck.push(...bottomCards)
+    addLog(state, `【${getGeneralName(general)}】【鹰视】将${topCards.length}张牌置于牌堆顶、${bottomCards.length}张牌置于牌堆底`)
+}) as ResponseHandler)
 
 // ── 蜕骨 ────────────────────────────────────────────────────
 

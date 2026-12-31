@@ -3,7 +3,8 @@ schema: 3
 id: jianggan_sp
 name: SP蒋干
 status: auto-draft
-sourceHash: 78d400c79061d9b2088bd4f268b35eff949bc4b2687d9b552e7aa1d698a67958
+sourceHash: 33e47ff950b84f6e0d2d9039a055d3fe0ba57eb0a01ce63c9dc9102cc19760f3
+guideCovers: ["代价取舍·纵横","卖血安全线·对辩","使用时机·对辩"]
 ---
 
 # SP蒋干（jianggan_sp）
@@ -14,28 +15,16 @@ sourceHash: 78d400c79061d9b2088bd4f268b35eff949bc4b2687d9b552e7aa1d698a67958
 - 定位：控制 / 影响手牌
 - 合并形态数：1
 - 审校优先级：11（变体（SP））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`78d400c79061`
+- 本文件源哈希：`33e47ff950b8`
 - 同族其他技能组（技能组不同，不合并）：[谋蒋干（jianggan_mou）](../generals/jianggan_mou.md)、[蒋干（jianggan）](../generals/jianggan.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| SP蒋干（jianggan_sp） | 3 / male / wei | `brawl` | 控制 / 影响手牌 | 纵横、对辩 | auto-draft |
-
-### SP蒋干（jianggan_sp）
-
-- 定位：控制 / 影响手牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：SP（基武将：蒋干（jianggan））
 - 技能：纵横（`jianggan_sp_zongheng`）、对辩（`jianggan_sp_duibian`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/jianggan_sp.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: 78d400c79061d9b2088bd4f268b35eff949bc4b2687d9b552e7aa1d698a67958
 
 - SP蒋干（jianggan_sp） · `jianggan_sp_zongheng`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，你可以观看两名其他角色的手牌，你展示并获得其中一名角色一张手牌，然后你弃置另一名角色与展示牌类别、花色、点数相同的至多各一张手牌。
-  - 引用：实现 5 处（`src/engine/game-actions/jianggan-sp-zongheng.ts`×5）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-jianggan-sp.ts`×2）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/jianggan-sp-zongheng.ts`×7）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-jianggan-sp.ts`×2、`checks/engine/_checks-brawl-manual-pick.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 对辩（jianggan_sp_duibian）
@@ -55,7 +44,7 @@ sourceHash: 78d400c79061d9b2088bd4f268b35eff949bc4b2687d9b552e7aa1d698a67958
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -64,18 +53,12 @@ sourceHash: 78d400c79061d9b2088bd4f268b35eff949bc4b2687d9b552e7aa1d698a67958
 ### 纵横
 
 - 准备阶段观看两名其他角色的手牌，展示并获得其中一名角色一张手牌，再弃置另一名角色与展示牌类别、花色、点数相同的各至多一张手牌；优先拿手牌薄、握有桃/闪/无懈的角色，拆迁对象选装备或锦囊多的敌人。（来源：[1]）
+- 纵横看牌得到的信息要服务后续对辩拼点：记下两人手牌点数，对辩拼点时挑点数小的目标。（来源：[1]）
 - 纵横弃牌宁可弃冗余小牌或装备，不要把闪、桃等防御牌交出去。（来源：[1]）
-
-### 纵横看牌得到的信息要服务后续对辩拼点
-
-- 记下两人手牌点数，对辩拼点时挑点数小的目标。（来源：[1]）
-
-### 对辩每回合首次受到伤害时才可触发
-
-- 回合外第一下关键伤害才值得交拼点防伤，同一回合后续连续受伤不再有此防御。（来源：[1]）
 
 ### 对辩
 
+- 对辩每回合首次受到伤害时才可触发：回合外第一下关键伤害才值得交拼点防伤，同一回合后续连续受伤不再有此防御。（来源：[1]）
 - 对辩延时拼点防住伤害后，对方可令你弃其一张牌并公开拼点结果；若其赢，你失去1点体力，拼点要留大点牌去拼，劣势局别硬拼。（来源：[1]）
 - 对辩为3体力脆皮技能，拼点失败掉血叠加反噬风险高，血量紧张时不要为防一次小伤强行发动。（来源：[1]）
 

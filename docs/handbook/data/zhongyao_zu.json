@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b201eb30a8b770c3063547e22fa8c6a4ce26723052fe871416f4afca5bb510fb",
+  "sourceHash": "38f7694b93abdcee252ca1367dcfdea7ad6d331a7db7fe98e74d2207f0d648e8",
   "group": {
     "id": "zhongyao_zu",
     "name": "族钟繇",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e6f327dc10f2bf22b6728c7c4ecd23d0b9c4ce04b9af113a941f0d32e5a1c7b3",
+      "sourceHash": "f43f3460e3640310587f28f6374bfb959f48ff922b6e6a3b2f420bec2d2e9e64",
       "general": {
         "id": "zhongyao_zu",
         "name": "族钟繇",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 10,
             "registered": true,
             "implFiles": [
               {
@@ -100,6 +100,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-zhong-zu.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_legal-check.ts",
                 "count": 2
               },
@@ -124,7 +128,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -149,6 +153,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-spec-optional-15.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-zhong-zu.ts",
                 "count": 2
               },
               {
@@ -201,7 +209,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -245,6 +253,10 @@
           {
             "file": "checks/engine/_checks-virtual-limits.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-zhong-zu.ts",
+            "count": 5
           },
           {
             "file": "checks/engine/_legal-check.ts",
@@ -336,7 +348,7 @@
         "定位：按「牌差 / 利用废牌」归类是否符合你的操作口径？",
         "技能「保族」没有检查引用：确认是否补一条最小断言或探针场景。",
         "变体：确认与基武将「钟繇」的技能/数值差异，哪些操作卡可继承、哪些必须单独写。",
-        "审校方式：确认后的文本写入 `docs/handbook/annotations/<id>.json` 的 `confirmedRules`，再为每条规则补断言/探针；不要直接改生成文件。"
+        "审校方式：攻略内容直接写入本卡「攻略整理（多来源整合）」小节，并在 frontmatter 的 `guideCovers` 登记已覆盖的确认项，再为每条规则补断言/探针；不要依赖外部攻略 JSON。"
       ],
       "review": {
         "status": "auto-draft",
@@ -374,7 +386,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 5,
-            "checkRefs": 8,
+            "checkRefs": 10,
             "registered": true,
             "implFiles": [
               {
@@ -422,6 +434,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-zhong-zu.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_legal-check.ts",
                 "count": 2
               },
@@ -458,7 +474,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -483,6 +499,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-spec-optional-15.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-zhong-zu.ts",
                 "count": 2
               },
               {
@@ -645,56 +665,6 @@
     }
   ],
   "advancedItems": [],
-  "guides": [
-    {
-      "title": "【族钟繇武将攻略】承启挥笔书奇策，诫厉亦有观星才（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-1332594-1-1.html",
-      "rules": [
-        "承启：将至少两张手牌当任意一张牌名字数不大于X的基本牌或普通锦囊牌使用（本回合使用过的基本牌或普通锦囊牌除外；X为这些牌转化前的牌名字数之和）；使用此牌时若牌名字数等于X，令一名角色摸一张牌。",
-        "承启印的牌必须是本回合未使用过的牌：本回合已用过的基本/锦囊不能再承启；凑牌名字数之和恰好等于目标牌字数时，额外给一名角色摸一牌。",
-        "诫厉：结束阶段，观看一名角色牌名字数最大的手牌，然后用其中任意张牌交换牌堆顶Y张牌中的等量张（Y为本回合使用过的牌中牌名字数的最大值）。",
-        "只要回合内使用过牌即可触发诫厉，不一定非要发动承启；符合条件的手牌不止一张时可全部观看；交换后注意牌堆顶顺序，影响下家摸牌与延时锦囊判定。",
-        "保族：限定技，当一名同族角色进入濒死状态时，令其横置并回复1点体力；结算顺序在进入濒死时、求桃之前；自己已处于连环状态无法发动保族。"
-      ],
-      "covers": [
-        "发动时机·承启",
-        "补牌分配·承启",
-        "发动时机·诫厉",
-        "使用时机·保族"
-      ]
-    },
-    {
-      "title": "【武将攻略】承启挥笔书奇策，诫厉亦有观星才（站点：TapTap）",
-      "source": "https://www.taptap.cn/moment/564427281892641379",
-      "rules": [
-        "诫厉在结束阶段发动：同族座次相同时，相同时机技能按座次逆时针结算；回合内哪怕只挂一张装备没发动承启，结束阶段照样能发动诫厉，Y取本回合所用牌的最大字数。",
-        "承启转化的基本/锦囊为无花色虚拟牌，选目标与印牌范围按当前场次扩展包；多牌凑字数印大锦囊时，优先保证恰好等于X以摸牌收益。"
-      ],
-      "covers": [
-        "发动时机·诫厉",
-        "补牌分配·承启"
-      ]
-    }
-  ],
-  "guideRules": [
-    "承启：将至少两张手牌当任意一张牌名字数不大于X的基本牌或普通锦囊牌使用（本回合使用过的基本牌或普通锦囊牌除外；X为这些牌转化前的牌名字数之和）；使用此牌时若牌名字数等于X，令一名角色摸一张牌。",
-    "承启印的牌必须是本回合未使用过的牌：本回合已用过的基本/锦囊不能再承启；凑牌名字数之和恰好等于目标牌字数时，额外给一名角色摸一牌。",
-    "诫厉：结束阶段，观看一名角色牌名字数最大的手牌，然后用其中任意张牌交换牌堆顶Y张牌中的等量张（Y为本回合使用过的牌中牌名字数的最大值）。",
-    "只要回合内使用过牌即可触发诫厉，不一定非要发动承启；符合条件的手牌不止一张时可全部观看；交换后注意牌堆顶顺序，影响下家摸牌与延时锦囊判定。",
-    "保族：限定技，当一名同族角色进入濒死状态时，令其横置并回复1点体力；结算顺序在进入濒死时、求桃之前；自己已处于连环状态无法发动保族。",
-    "诫厉在结束阶段发动：同族座次相同时，相同时机技能按座次逆时针结算；回合内哪怕只挂一张装备没发动承启，结束阶段照样能发动诫厉，Y取本回合所用牌的最大字数。",
-    "承启转化的基本/锦囊为无花色虚拟牌，选目标与印牌范围按当前场次扩展包；多牌凑字数印大锦囊时，优先保证恰好等于X以摸牌收益。"
-  ],
-  "guideSources": [
-    {
-      "title": "【族钟繇武将攻略】承启挥笔书奇策，诫厉亦有观星才（站点：三国杀官方社区）",
-      "source": "https://club.sanguosha.com/thread-1332594-1-1.html"
-    },
-    {
-      "title": "【武将攻略】承启挥笔书奇策，诫厉亦有观星才（站点：TapTap）",
-      "source": "https://www.taptap.cn/moment/564427281892641379"
-    }
-  ],
   "reviewQuestions": [],
   "commonTopicIds": [
     "card-draw",
@@ -741,38 +711,7 @@
   "review": {
     "status": "auto-draft",
     "confirmedRules": [],
-    "notes": "",
-    "guides": [
-      {
-        "title": "【族钟繇武将攻略】承启挥笔书奇策，诫厉亦有观星才（站点：三国杀官方社区）",
-        "source": "https://club.sanguosha.com/thread-1332594-1-1.html",
-        "rules": [
-          "承启：将至少两张手牌当任意一张牌名字数不大于X的基本牌或普通锦囊牌使用（本回合使用过的基本牌或普通锦囊牌除外；X为这些牌转化前的牌名字数之和）；使用此牌时若牌名字数等于X，令一名角色摸一张牌。",
-          "承启印的牌必须是本回合未使用过的牌：本回合已用过的基本/锦囊不能再承启；凑牌名字数之和恰好等于目标牌字数时，额外给一名角色摸一牌。",
-          "诫厉：结束阶段，观看一名角色牌名字数最大的手牌，然后用其中任意张牌交换牌堆顶Y张牌中的等量张（Y为本回合使用过的牌中牌名字数的最大值）。",
-          "只要回合内使用过牌即可触发诫厉，不一定非要发动承启；符合条件的手牌不止一张时可全部观看；交换后注意牌堆顶顺序，影响下家摸牌与延时锦囊判定。",
-          "保族：限定技，当一名同族角色进入濒死状态时，令其横置并回复1点体力；结算顺序在进入濒死时、求桃之前；自己已处于连环状态无法发动保族。"
-        ],
-        "covers": [
-          "发动时机·承启",
-          "补牌分配·承启",
-          "发动时机·诫厉",
-          "使用时机·保族"
-        ]
-      },
-      {
-        "title": "【武将攻略】承启挥笔书奇策，诫厉亦有观星才（站点：TapTap）",
-        "source": "https://www.taptap.cn/moment/564427281892641379",
-        "rules": [
-          "诫厉在结束阶段发动：同族座次相同时，相同时机技能按座次逆时针结算；回合内哪怕只挂一张装备没发动承启，结束阶段照样能发动诫厉，Y取本回合所用牌的最大字数。",
-          "承启转化的基本/锦囊为无花色虚拟牌，选目标与印牌范围按当前场次扩展包；多牌凑字数印大锦囊时，优先保证恰好等于X以摸牌收益。"
-        ],
-        "covers": [
-          "发动时机·诫厉",
-          "补牌分配·承启"
-        ]
-      }
-    ]
+    "notes": ""
   },
   "evidence": {
     "authority": "client/src/engine/generals.ts",

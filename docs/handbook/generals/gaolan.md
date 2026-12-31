@@ -3,7 +3,8 @@ schema: 3
 id: gaolan
 name: 高览
 status: auto-draft
-sourceHash: 001a61174f1143b45b2ecdce47dffd28eeb1599445c1b2b253c6394ead350172
+sourceHash: 3d428a05e8597636c4be459cb21e579dc3e4e8545415af622f5f1e92a18d5ae8
+guideCovers: ["卖血安全线·峻攻","转化优先级·峻攻","补牌分配·等力"]
 ---
 
 # 高览（gaolan）
@@ -14,27 +15,15 @@ sourceHash: 001a61174f1143b45b2ecdce47dffd28eeb1599445c1b2b253c6394ead350172
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：6
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`001a61174f11`
+- 本文件源哈希：`3d428a05e859`
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 高览（gaolan） | 4 / male / wei | `brawl` | 菜刀 / 多刀 | 峻攻、等力 | auto-draft |
-
-### 高览（gaolan）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：无
 - 技能：峻攻（`gaolan_jungong`）、等力（`gaolan_dengli`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/gaolan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -42,7 +31,7 @@ sourceHash: 001a61174f1143b45b2ecdce47dffd28eeb1599445c1b2b253c6394ead350172
 
 - 高览（gaolan） · `gaolan_jungong`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以弃置X张牌或者失去X点体力，视为使用一张无距离次数限制的【杀】（X为你本阶段此前发动过此技能的次数+1），然后当此【杀】造成伤害后，此技能失效直至本回合结束。
-  - 引用：实现 8 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/general-meta.ts`×2、`src/engine/game-actions/responses/slash.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-2b.ts`×6、`checks/engine/_checks-spec-optional-50.ts`×1、`checks/engine/_legal-check.ts`×1 等 4 个文件）；登记：是
+  - 引用：实现 8 处（`src/engine/game-actions/skill-resolve.ts`×3、`src/engine/general-meta.ts`×2、`src/engine/game-actions/responses/slash.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-skills-2b.ts`×6、`checks/engine/_checks-brawl-offense-3.ts`×1、`checks/engine/_checks-spec-optional-50.ts`×1 等 5 个文件）；登记：是
 - 文本一致性：一致
 
 ### 等力（gaolan_dengli）
@@ -54,29 +43,20 @@ sourceHash: 001a61174f1143b45b2ecdce47dffd28eeb1599445c1b2b253c6394ead350172
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [高览峻攻与等力武将攻略（站点：TapTap）](https://m.taptap.cn/moment/298835853453557903)
 - [2] [高览技能介绍与玩法（站点：三国杀移动版官网）](https://www.sanguosha.cn/index.php/pc/hero-detail-426.html)
 
-### 峻攻代价随次数递增
-
-- 第一次代价 1 张牌或 1 点体力，之后每次+1；一般优先弃牌，流失体力超过一点太伤，血线低时不选失血。（来源：[1]）
-
 ### 峻攻
 
+- 峻攻代价随次数递增：第一次代价 1 张牌或 1 点体力，之后每次+1；一般优先弃牌，流失体力超过一点太伤，血线低时不选失血。（来源：[1]）
 - 峻攻出的是无距离、无次数限制的虚拟杀，不怕+1马与仁王盾；虚拟杀实体牌不在弃牌堆，曹操等技能拿不到这张牌。（来源：[1]）
+- **卖血安全线**：峻攻一旦造成伤害，本回合此技能失效，不要再堆代价追刀；低血线统一走弃牌选项，不要连续失血把自己崩残。（来源：[1]）
+- **转化优先级**：弃牌优先用无用小点牌与废装备，保留杀、闪、桃、酒；可借峻攻调整体力，凑到与目标体力相等触发等力过牌。（来源：[1]）
 - 峻攻按局势调整自身与目标血量，便于自己进攻并触发等力；关键时刻再打爆发奠定局势，不要前期把牌和血线都耗空。（来源：[2]）
-
-### 卖血安全线
-
-- 峻攻一旦造成伤害，本回合此技能失效，不要再堆代价追刀；低血线统一走弃牌选项，不要连续失血把自己崩残。（来源：[1]）
-
-### 转化优先级
-
-- 弃牌优先用无用小点牌与废装备，保留杀、闪、桃、酒；可借峻攻调整体力，凑到与目标体力相等触发等力过牌。（来源：[1]）
 
 ### 等力
 

@@ -3,7 +3,8 @@ schema: 3
 id: chenqun_zu
 name: 族陈群
 status: auto-draft
-sourceHash: c8d343b69d45241ccc4b3a154bd5da0027e7114c6e7da8dc94ad4deb5b1c1a54
+sourceHash: 6ad3c65059732705c18098dd707c7cec3837da6ea108b9d04935755da06c6403
+guideCovers: ["卖血安全线·革制","使用时机·革制","卖血安全线·明典","发动时机·明典","卖血安全线·士则","使用时机·士则"]
 ---
 
 # 族陈群（chenqun_zu）
@@ -14,28 +15,16 @@ sourceHash: c8d343b69d45241ccc4b3a154bd5da0027e7114c6e7da8dc94ad4deb5b1c1a54
 - 定位：辅助 / 条件补牌
 - 合并形态数：1
 - 审校优先级：13（变体（族））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`c8d343b69d45`
-- 同族其他技能组（技能组不同，不合并）：[界陈群（chenqun）](../generals/chenqun.md)、[SP陈群（chenqun_sp）](../generals/chenqun_sp.md)、[势陈群（chenqun_shi）](../generals/chenqun_shi.md)
+- 本文件源哈希：`6ad3c6505973`
+- 同族其他技能组（技能组不同，不合并）：[界陈群（chenqun）](../generals/chenqun.md)、[势陈群（chenqun_shi）](../generals/chenqun_shi.md)、[SP陈群（chenqun_sp）](../generals/chenqun_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 族陈群（chenqun_zu） | 3 / male / wei | `brawl` | 辅助 / 条件补牌 | 革制、明典、士则 | auto-draft |
-
-### 族陈群（chenqun_zu）
-
-- 定位：辅助 / 条件补牌
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
 - 变体关系：族（未找到同名基武将，按独立卡处理）
 - 技能：革制（`chenqun_zu_gezhi`）、明典（`chenqun_zu_mingdian`）、士则（`chen_zu_shize`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/chenqun_zu.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,14 +32,14 @@ sourceHash: c8d343b69d45241ccc4b3a154bd5da0027e7114c6e7da8dc94ad4deb5b1c1a54
 
 - 族陈群（chenqun_zu） · `chenqun_zu_gezhi`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：每回合限一次，当你或你攻击范围内的角色受到伤害后，若伤害来源不为你，你可以弃置你与伤害来源各一张牌，且可分配这些牌。若以此法弃置的两张牌类别不同，你与伤害来源本回合只能使用这些类别的牌。
-  - 引用：实现 5 处（`src/engine/game-actions/damage-triggers.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/support.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-16.ts`×2、`checks/engine/_checks-skills-3.ts`×1、`checks/engine/_legal-check.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/damage-triggers.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/support.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-chen-zu.ts`×7、`checks/engine/_checks-skills-16.ts`×2、`checks/engine/_checks-skills-3.ts`×1 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### 明典（chenqun_zu_mingdian）
 
 - 族陈群（chenqun_zu） · `chenqun_zu_mingdian`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段或当你受到伤害后，你可以重铸若干张基本牌（每轮每个牌名限一次）。若你重铸了你本回合使用过的牌名，你获得一张手牌中未拥有牌名的基本牌。
-  - 引用：实现 7 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/skill-resolve.ts`×2、`src/engine/activation-preselect.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-3.ts`×2、`checks/engine/_legal-check.ts`×2、`checks/repo/_selectors-check.ts`×1）；登记：是
+  - 引用：实现 9 处（`src/engine/game-actions/responses/support.ts`×3、`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/skill-resolve.ts`×2 等 5 个文件）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-chen-zu.ts`×4、`checks/engine/_checks-skills-3.ts`×2、`checks/engine/_legal-check.ts`×2 等 6 个文件）；登记：是
 - 文本一致性：一致
 
 ### 士则（chen_zu_shize）
@@ -62,44 +51,32 @@ sourceHash: c8d343b69d45241ccc4b3a154bd5da0027e7114c6e7da8dc94ad4deb5b1c1a54
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
 - [1] [消除武将信息差之族陈群：革制、明典、士则机制盘点（站点：三国杀官方社区）](https://club.sanguosha.com/forum.php?action=printable&mobile=no&mod=viewthread&tid=2311265)
 
-### 革制每回合限一次
-
-- 你或攻击范围内角色受到其他角色伤害后，可弃置你与伤害来源各一张牌并可分配；弃置的两张类别不同时，你与伤害来源本回合只能使用这些类别的牌。（来源：[1]）
-
 ### 革制
 
+- 革制每回合限一次：你或攻击范围内角色受到其他角色伤害后，可弃置你与伤害来源各一张牌并可分配；弃置的两张类别不同时，你与伤害来源本回合只能使用这些类别的牌。（来源：[1]）
 - 革制的弃牌对象是伤害来源和自己，不是受伤对象；自己造成的伤害不触发，受伤对象也须在你攻击范围内。（来源：[1]）
+- 分配革制牌时点确认：若分配时点取消，牌直接弃入弃牌堆，不会默认留给自己（与郭嘉遗计不同）。（来源：[1]）
+- 受伤后革制与明典同时机触发，可自选先后：先明典找牌再用新牌去革制，或先革制拿敌人基本牌一起明典。（来源：[1]）
 - 士则扩大攻击范围后革制可及的目标更多；同族队友在阵位上时优先给其加范围，配合武安国、界华雄等决斗/卖血同族收益更稳。（来源：[1]）
-
-### 封牌会把自己也封住
-
-- 弃装备+锦囊后，本回合自己或队友濒死时也用不了对应类别；救人、自保优先时不要乱封类别。（来源：[1]）
-
-### 分配革制牌时点确认
-
-- 若分配时点取消，牌直接弃入弃牌堆，不会默认留给自己（与郭嘉遗计不同）。（来源：[1]）
 
 ### 明典
 
 - 出牌阶段或受伤后可重铸若干基本牌，每轮每个牌名限一次；重铸了本回合使用过的牌名，可获得一张手牌中未拥有牌名的基本牌。（来源：[1]）
+- 明典找牌思路：吃过桃、用过杀后再重铸同名牌，更容易摸到未拥有的基本牌；断杀时手里多桃酒闪，先吃桃再重铸桃，就大概率摸到杀。（来源：[1]）
 
-### 明典找牌思路
+### 士则
 
-- 吃过桃、用过杀后再重铸同名牌，更容易摸到未拥有的基本牌；断杀时手里多桃酒闪，先吃桃再重铸桃，就大概率摸到杀。（来源：[1]）
+- 士则是锁定技：你回合内使用牌首次被响应后，令一名同族角色攻击范围+1，直到其下次受到伤害；每回合只加一次，自己一直不受伤则加成持续在场。（来源：[1]）
 
-### 受伤后革制与明典同时机触发，可自选先后
+### 其他要点
 
-- 先明典找牌再用新牌去革制，或先革制拿敌人基本牌一起明典。（来源：[1]）
-
-### 士则是锁定技
-
-- 你回合内使用牌首次被响应后，令一名同族角色攻击范围+1，直到其下次受到伤害；每回合只加一次，自己一直不受伤则加成持续在场。（来源：[1]）
+- 封牌会把自己也封住：弃装备+锦囊后，本回合自己或队友濒死时也用不了对应类别；救人、自保优先时不要乱封类别。（来源：[1]）
 
 ## 已内化通用口径（无需逐条确认）
 

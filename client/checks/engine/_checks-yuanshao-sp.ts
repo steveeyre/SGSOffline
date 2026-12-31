@@ -278,7 +278,6 @@ console.log('[SP袁绍 / 公孙瓒 / 袁术]')
     drawForGeneral(s, ysh, 2)
     const healed2 = recoverHp(s, ysh, 1)
     check('倾鼎：本轮“多执行一次”只给一次（回复翻倍）', healed2 === 2 && ysh.hp === 3, { healed2, hp: ysh.hp })
-    s.turnSerial = 0
     drawForGeneral(s, ysh, 2)
     recoverHp(s, ysh, 1)
     const target = s.generals[1]

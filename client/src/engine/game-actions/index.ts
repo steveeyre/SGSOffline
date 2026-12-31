@@ -24,7 +24,7 @@ import '../transient-marks'
 import '../damage-opts'
 import { DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
-import { continueJudgePhase, continueTurnFromJudge, continueFromPrepPhase, findJudgeIntervenor, judgeInterveneSkillName, finishTurn, beginActionPhase, finishDrawPhaseAfterXunxun, proceedAfterShuomeng, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, startJudgePhase, continueEndPhase, finishDiscardPhaseTail, resumeShuomengPhase } from '../turn-manager'
+import { continueJudgePhase, continueTurnFromJudge, continueFromPrepPhase, findJudgeIntervenor, judgeInterveneSkillName, finishTurn, beginActionPhase, finishDrawPhaseAfterXunxun, proceedAfterShuomeng, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, startJudgePhase, continueEndPhase, finishDiscardPhaseTail, resumeShuomengPhase, finishTurnTail } from '../turn-manager'
 import { KINGDOM_NAMES, applyFieldMove, discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, kingdomOf, maybeTianfengSijian, registerDiscardBatchHook, renjieMarksOf, sameClan, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, wineUsableThisTurn } from './base'
 import { dropLuoyingAskFor, gainedHandBaseline, ownershipBaseline, pushHuiyunOptions, tuxiPickCap, tuxiShownCard, validateTuxiRequestedCard } from './respond-helpers'
 import { askChooseTarget, askLuoying, chainGeneral, checkKuanshiPrevent, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybeHuaiyuanDeathTransfer, maybePingjian, maybeShanduanDamage, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, triggerChenqing, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerNishou, triggerXianfuDamage, triggerYimou, triggerZhendanDraw } from './damage';
@@ -336,6 +336,7 @@ const SKILL_PACKAGE_DEPS: SkillPackageDeps = {
     endTurnAfterDailao: (state, general) => enterDiscardPhaseOrSkip(state, general),
     // 暴喝 / 闺忌（SP张飞 / 星孙尚香）：询问结束后回到当前出牌阶段结束流程
     resumeActionEnd: (state, general) => enterDiscardPhaseOrSkip(state, general),
+    resumeTurnEndTail: (state: GameState) => finishTurnTail(state),
     // 辖命②/虚尊（刘辩）：结束出牌阶段、进入弃牌阶段
     enterDiscardPhase: (state, general) => enterDiscardPhaseOrSkip(state, general),
     useVirtualSlashMulti,
@@ -359,6 +360,7 @@ const SKILL_PACKAGE_DEPS: SkillPackageDeps = {
     cardUsableNow: (state, general, card) => xiaofanCardUsable(state, general, card),
     // 巧对（谋黄权）：额外结算一次走与狭策同一套入口
     handleSlashUse,
+    startBinglin,
 }
 
 /**

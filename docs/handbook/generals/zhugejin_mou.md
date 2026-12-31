@@ -3,7 +3,8 @@ schema: 3
 id: zhugejin_mou
 name: 谋诸葛瑾
 status: auto-draft
-sourceHash: ffb7f38e08b056f7be6c3f93d1e1cd683887ef44b571c14aba744fc7a4d1dd8b
+sourceHash: 18cd59af69dd64ce23858016704e32ff4421342218cc1d27479b514c9e2caf58
+guideCovers: ["定位与运行逻辑","代价取舍·厚德","给牌目标·讨州","卖血安全线·讨州","卖血安全线·☆自矜","代价取舍·☆自矜"]
 ---
 
 # 谋诸葛瑾（zhugejin_mou）
@@ -14,28 +15,16 @@ sourceHash: ffb7f38e08b056f7be6c3f93d1e1cd683887ef44b571c14aba744fc7a4d1dd8b
 - 定位：控制 / 特殊控制
 - 合并形态数：1
 - 审校优先级：11（变体（谋）；长文本技能：讨州）
-- 需作者确认：无必须确认项（基础口径已内化）
-- 攻略内化：16 条操作逻辑
-- 本文件源哈希：`ffb7f38e08b0`
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 攻略内化：13 条操作逻辑
+- 本文件源哈希：`18cd59af69dd`
 - 同族其他技能组（技能组不同，不合并）：[诸葛瑾 / 界诸葛瑾（zhugejin）](../generals/zhugejin&zhugejin_jie.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 谋诸葛瑾（zhugejin_mou） | 3 / male / wu | `brawl` | 控制 / 特殊控制 | 厚德、讨州、☆自矜 | auto-draft |
-
-### 谋诸葛瑾（zhugejin_mou）
-
-- 定位：控制 / 特殊控制
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
 - 变体关系：谋（基武将：诸葛瑾（zhugejin））
 - 技能：厚德（`zhugejin_mou_houde`）、讨州（`zhugejin_mou_taozhou`）、☆自矜（`zhugejin_mou_ziqing`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/zhugejin_mou.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,7 +32,7 @@ sourceHash: ffb7f38e08b056f7be6c3f93d1e1cd683887ef44b571c14aba744fc7a4d1dd8b
 
 - 谋诸葛瑾（zhugejin_mou） · `zhugejin_mou_houde`（被动技（passive）；on_used_as_target）
   - 权威描述：当你于其他角色出牌阶段内第一次成为红色【杀】/黑色普通锦囊牌的目标后，你可以弃置你/其的一张牌，令此牌对你无效。
-  - 引用：实现 2 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-card.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-card.ts`×1、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-offense-83.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 讨州（zhugejin_mou_taozhou）
@@ -62,7 +51,7 @@ sourceHash: ffb7f38e08b056f7be6c3f93d1e1cd683887ef44b571c14aba744fc7a4d1dd8b
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容，并省略与上方权威描述重复的复述 3 条；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -81,23 +70,16 @@ sourceHash: ffb7f38e08b056f7be6c3f93d1e1cd683887ef44b571c14aba744fc7a4d1dd8b
 
 ### 讨州
 
-- 出牌阶段，选择一名有手牌的其他角色并选择一个不大于 3 的正整数（选择的数字其他角色不可见），令其交给你任意张手牌（至多三张），此技能失效直到接下来选择数字轮游戏开始。（来源：[1]）
 - **给牌目标**：讨州可对队友用，传递手牌并互相摸牌；更多是对敌方使用套负面。给出牌数不小于所选数字，则你与其各摸一张牌；否则其下 X 次受到的伤害 +1（X 为你选择的数字减去其给出的牌数），若 X 不小于 2，其获得技能【自矜】。（来源：[1]）
 - **卖血安全线**：数字选大、对方不给牌就套上加伤；对手手牌只剩 1 张时必然落入圈套，可放心选大数字；队友牌少或需要过牌时选小数字，避免互相摸不到牌。（来源：[1]）
+- 讨州由双方共同选择：对方给出两张牌即可让加伤效果无法执行；只剩 1 张手牌的目标必然被套 X 次受伤 +1。（来源：[2]）
+- 讨州秘密选 1-3：给出牌数不小于所选数字则双方各摸一张牌；否则其下 X 次受到伤害 +1，X 不小于 2 时其获得【自矜】。（来源：[3]）
 - 自矜是锁定技，无法再成为讨州目标；使用牌未造成伤害后须弃一张牌或失 1 点体力，出牌阶段先规划伤害牌顺序。（来源：[3]）
 
 ### ☆自矜
 
 - **卖血安全线**：被套上自矜的角色用牌打不出伤害要弃牌或失体力；己方被控自矜后别硬出无伤害的牌（锦囊、装备），优先打出伤害牌。（来源：[1]）
 - **代价取舍**：自矜角色弃牌或失体力二选一；手牌紧张时失体力止损，留牌保下一轮输出。（来源：[1]）
-
-### 讨州由双方共同选择
-
-- 对方给出两张牌即可让加伤效果无法执行；只剩 1 张手牌的目标必然被套 X 次受伤 +1。（来源：[2]）
-
-### 讨州秘密选 1-3
-
-- 给出牌数不小于所选数字则双方各摸一张牌；否则其下 X 次受到伤害 +1，X 不小于 2 时其获得【自矜】。（来源：[3]）
 
 ### 其他要点
 

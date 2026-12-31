@@ -322,6 +322,20 @@ registerCardUseUnavoidableHook((state, general, card) => {
     card.unavoidable = true
 })
 
+/**
+ * 势敌②（星黄忠）：你的回合外，不能响应对你使用的红色【杀】。
+ * 引擎校验（dodge-response）与 AI 候选（ai-respond/dodge-or-aoe）共用这一份判定，
+ * 避免「AI 报价出闪、引擎拒绝」两边口径漂移。
+ */
+export function huangzhongXingShidiBlocksResponse(
+    general: GeneralInstance | undefined | null,
+    attackCard: Card | undefined | null,
+): boolean {
+    if (!general || !hasSkill(general, HUANGZHONG_XING_SHIDI) || general.huangzhongXingOwnTurn) return false
+    if (!attackCard || !isSlashCard(attackCard)) return false
+    return attackCard.suit === CardSuit.HEART || attackCard.suit === CardSuit.DIAMOND
+}
+
 // ─────────────────────────────────────────────────────────────
 // 星黄忠 · 义释
 // ─────────────────────────────────────────────────────────────
@@ -377,6 +391,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUANGZHONG_XING_YISHI
                 mode: 'gain',
                 candidateCardIds: equipCards(target).map(c => c.id),
                 extra: { allowEquip: true, huangzhong_xing_yishi_target: targetIdx },
+                // 减伤后紧接着拿装备：必须排在队里已有的响应之前。原来 push 到队尾，
+                // 轮到它时目标可能已死/装备已空 → handler 报「目标无效」→ AI 放弃也被拒（4914 两臂 39 次拒绝）
+                immediate: true,
             })
     }
 })
@@ -385,7 +402,16 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUANGZHONG_XING_YISHI}_pi
     const ctx = pendingCtx(pending)
     const targetIdx = Number(ctx.huangzhong_xing_yishi_target ?? -1)
     const target = state.generals[targetIdx]
-    if (!target?.alive) return { error: '目标无效' }
+    if (!general?.alive) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    if (!target?.alive || equipCards(target).length === 0) {
+        // 排队期间目标离场/装备区被清空：静默撤下这条询问（不报错），效果作废
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(general)}】【义释】目标已无装备可拿`)
+        return
+    }
     const ids = readIds(data)
     const eq = equipCards(target)
     if (ids.length !== 1 || !eq.some(c => c.id === ids[0])) return { error: '请选择其装备区里的一张牌' }

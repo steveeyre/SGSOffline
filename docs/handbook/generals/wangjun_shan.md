@@ -3,7 +3,8 @@ schema: 3
 id: wangjun_shan
 name: 闪王濬
 status: auto-draft
-sourceHash: ae0ae8f012b9514b09523a4712fd8ad847faa64a80ff05111ddabaabf756abd1
+sourceHash: cba546195e86ae519c9e609afa83bdf3ea3bf920f0561307043deebb4fe42b55
+guideCovers: ["转化优先级·乘流","发动时机·乘流","代价取舍·舰楼","补牌分配·舰楼"]
 ---
 
 # 闪王濬（wangjun_shan）
@@ -14,28 +15,16 @@ sourceHash: ae0ae8f012b9514b09523a4712fd8ad847faa64a80ff05111ddabaabf756abd1
 - 定位：直伤 / 循环直伤
 - 合并形态数：1
 - 审校优先级：11（变体（闪））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`ae0ae8f012b9`
+- 本文件源哈希：`cba546195e86`
 - 同族其他技能组（技能组不同，不合并）：[王濬（wangjun）](../generals/wangjun.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 闪王濬（wangjun_shan） | 4 / male / qun | `brawl` | 直伤 / 循环直伤 | 乘流、舰楼 | auto-draft |
-
-### 闪王濬（wangjun_shan）
-
-- 定位：直伤 / 循环直伤
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
 - 变体关系：闪（基武将：王濬（wangjun））
 - 技能：乘流（`wangjun_shan_chengliu`）、舰楼（`wangjun_shan_jianlou`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/wangjun_shan.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -50,12 +39,12 @@ sourceHash: ae0ae8f012b9514b09523a4712fd8ad847faa64a80ff05111ddabaabf756abd1
 
 - 闪王濬（wangjun_shan） · `wangjun_shan_jianlou`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用装备牌时，你可以摸一张牌。每回合每个副类别限一次，当一张装备牌进入弃牌堆时，你可以获得之，若不为本回合第一次，你弃置一张牌，然后若此牌对应的装备栏中没有牌，你使用之。
-  - 引用：实现 1 处（`src/engine/game-actions/wangjun-shan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/wangjun-shan-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/repo/_client-view-check.ts`×1、`checks/repo/_skill-buttons-check.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 

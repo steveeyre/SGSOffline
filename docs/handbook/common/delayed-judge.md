@@ -3,7 +3,7 @@ schema: 3
 id: delayed-judge
 title: 延时锦囊与判定
 status: auto-draft
-sourceHash: f5a5b6bbca1f4a9d45907b4aea016544a80d531191df4792b467db44ceca30fe
+sourceHash: 95d7f3cf4351c4358e20b07cf9cd7b1b48f65ab1c0b5ce6e9fca401aa1be89e9
 ---
 
 # 通用操作逻辑：延时锦囊与判定
@@ -64,6 +64,7 @@ sourceHash: f5a5b6bbca1f4a9d45907b4aea016544a80d531191df4792b467db44ceca30fe
 - [卫瓘（weiguan）](../generals/weiguan.md)
 - [界卧龙诸葛（wolong_jie）](../generals/wolong_jie.md)
 - [夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
+- [夏侯徽（xiahouhui）](../generals/xiahouhui.md)
 - [夏侯渊 / 界夏侯渊（xiahouyuan）](../generals/xiahouyuan&xiahouyuan_jie.md)
 - [戏志才（xizhicai）](../generals/xizhicai.md)
 - [薛灵芸（xuelingyun）](../generals/xuelingyun.md)

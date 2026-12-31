@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_shi
 name: 势赵云
 status: auto-draft
-sourceHash: 45a12618a5df63865228188e10e43007dce83d3298c71aa4284dfbc050d1e8fd
+sourceHash: 09f43abc6682d0a5d2f95e973e72f0a170b8b1af098e80930a0c69f1465209e1
 ---
 
 # 势赵云（zhaoyun_shi）
@@ -16,22 +16,14 @@ sourceHash: 45a12618a5df63865228188e10e43007dce83d3298c71aa4284dfbc050d1e8fd
 - 审校优先级：12（变体（势）；无检查引用：武翊）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`45a12618a5df`
-- 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)
+- 本文件源哈希：`09f43abc6682`
+- 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 势赵云（zhaoyun_shi） | 4 / male / shu | `brawl` | 菜刀 / 多刀 | 武翊、振翼 | auto-draft |
-
-### 势赵云（zhaoyun_shi）
-
-- 定位：菜刀 / 多刀
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
 - 变体关系：势（基武将：赵云（zhaoyun））
 - 技能：武翊（`zhaoyun_shi_wuyi`）、振翼（`zhaoyun_shi_zhenyi`）
+- 审校状态：auto-draft
 
 ## 需作者确认：进阶操作 / 定位疑点
 

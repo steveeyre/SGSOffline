@@ -1142,6 +1142,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_opp', ((st
                 count: 1,
                 mode: 'tieqi_gain',
                 candidateCardIds: general.hand.map((c) => c.id),
+                watchHandCards: general.hand,
+                watchHandOwnerIndex: state.generals.indexOf(general),
                 machao_mou_tieqi_victimIndex: state.generals.indexOf(general),
             },
         })
@@ -1448,9 +1450,9 @@ export function confirmCaseSunqianQianya({
         context: {
             skillId: "sunqian_qianya",
             skillName: "谦雅",
-            description: jie ? "选择一名其他角色，将若干张手牌交给其" : "选择一名其他角色，将若干张牌交给其",
+            description: jie ? "选择一名其他角色，将若干张牌交给其" : "选择一名其他角色，将任意张手牌交给其",
             candidateIndices: ctx.candidateIndices ?? [],
-            allowEquip: ctx.allowEquip !== false && !jie,
+            allowEquip: jie,
         }
     });
     return;

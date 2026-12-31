@@ -3,7 +3,8 @@ schema: 3
 id: caiwenji_jie
 name: 界蔡文姬
 status: auto-draft
-sourceHash: ed6f016d1b9b429deb1594f5069b4c9bc41535e31ff1a1eacf3dafa1b4de2857
+sourceHash: fd5227eeb747e0751d8e1940b6e23784501c0cbb7f1e3b6846c07f4e6d2f75ed
+guideCovers: ["代价取舍·悲歌","补牌分配·悲歌","代价取舍·断肠"]
 ---
 
 # 界蔡文姬（caiwenji_jie）
@@ -14,28 +15,16 @@ sourceHash: ed6f016d1b9b429deb1594f5069b4c9bc41535e31ff1a1eacf3dafa1b4de2857
 - 定位：防御 / 团队保护
 - 合并形态数：1
 - 审校优先级：9（变体（界））
-- 需作者确认：无必须确认项（基础口径已内化）
+- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`ed6f016d1b9b`
+- 本文件源哈希：`fd5227eeb747`
 - 同族其他技能组（技能组不同，不合并）：[SP蔡文姬（caiwenji_sp）](../generals/caiwenji_sp.md)
 
-### 成员一览
-
-| 武将 | 体力/性别/势力 | 将池 | 定位 | 技能 | 审校状态 |
-| --- | --- | --- | --- | --- | --- |
-| 界蔡文姬（caiwenji_jie） | 3 / female / qun | `brawl` | 防御 / 团队保护 | 悲歌、断肠 | auto-draft |
-
-### 界蔡文姬（caiwenji_jie）
-
-- 定位：防御 / 团队保护
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
 - 技能：悲歌（`caiwenji_jie_beige`）、断肠（`caiwenji_jie_duanchang`）
-
-## 需作者确认：进阶操作 / 定位疑点
-
-- 暂无必须确认项：基础口径已内化到「已内化通用口径」与 `common/` 通用逻辑。若复盘发现未覆盖的进阶操作，写入 `annotations/groups/caiwenji_jie.json`。
+- 审校状态：auto-draft
 
 ## 技能组与差异
 
@@ -43,19 +32,19 @@ sourceHash: ed6f016d1b9b429deb1594f5069b4c9bc41535e31ff1a1eacf3dafa1b4de2857
 
 - 界蔡文姬（caiwenji_jie） · `caiwenji_jie_beige`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当一名角色受到【杀】造成的伤害后，你可以弃置一张牌，令其进行判定：♥，其回复1点体力；♦，其摸三张牌；♣，伤害来源弃置两张牌；♠，伤害来源翻面。若你因此判定过四种花色，你获得“曲终”。
-  - 引用：实现 5 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/caiwenji-jie-skills.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-engine-rules.ts`×2、`checks/engine/_skill-confirm-policy.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 5 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/caiwenji-jie-skills.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 14 处（`checks/engine/_checks-brawl-defense-3.ts`×4、`checks/engine/_checks-core.ts`×4、`checks/engine/_skill-confirm-policy.ts`×3 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ### 断肠（caiwenji_duanchang）
 
 - 界蔡文姬（caiwenji_jie） · `caiwenji_jie_duanchang`（锁定技（locked）；on_killed）
   - 权威描述：锁定技，当你死亡时，你选择一项：①杀死你的角色选择失去一个技能；②杀死你的角色弃置所有牌。
-  - 引用：实现 5 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/caiwenji-jie-skills.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-skills-1b.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/caiwenji-jie-skills.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai-strategy-g.ts`×2、`checks/engine/_checks-skills-1b.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
 
-> 已将多篇攻略中相同的技巧合并整理，并保留来源编号；与技能文本冲突时以 `generals.ts` 为准。
+> 已按技能/其他要点归并多篇攻略、合并跨来源重复内容；与技能文本冲突时以 `generals.ts` 为准。
 
 **攻略来源**
 
@@ -65,33 +54,21 @@ sourceHash: ed6f016d1b9b429deb1594f5069b4c9bc41535e31ff1a1eacf3dafa1b4de2857
 ### 悲歌
 
 - 悲歌只在“一名角色受到【杀】造成的伤害后”触发，锦囊伤害、技能伤害不触发；发动时弃一张牌并令受伤角色判定。（来源：[1]）
+- 被悲歌的目标判定♦摸三张牌归受伤角色而不是你：给队友创造摸牌后先留防御牌，不要立刻把闪、桃打空。（来源：[1]）
+- 获得【曲终】后：每个结束阶段可将本回合弃置的一张牌当【杀】使用；拥有曲终时悲歌判定中的“其”与“伤害来源”互换，之后发动前要重新确认受益对象，别把回血/摸牌送给敌人。（来源：[1]）
 - 悲歌的判定受【杀】伤害触发，每次触发都可以选择是否弃牌发动；队友被集火时优先覆盖其受到的每一刀【杀】，但手里要留至少一张防御牌。（来源：[2]）
 
-### 判定结果（仓库当前文本）
+### 断肠
 
-- ♥其回复1点体力；♦其摸三张牌；♣伤害来源弃置两张牌；♠伤害来源翻面；四种花色各判过一次后你获得【曲终】。（来源：[1]）
+- 断肠（锁定技，死亡时由你二选一）：①杀死你的角色失去一个技能；②杀死你的角色弃置所有牌。（来源：[2]）
+- 选断肠前先看击杀者：其依赖核心技能或技能数量少时，选①拆掉关键技能；其手牌、装备多（尤其连弩、防具）时，选②清空所有牌；击杀者已空城时只能选①。（来源：[2]）
 
 ### 其他要点
 
+- 判定结果（仓库当前文本）：♥其回复1点体力；♦其摸三张牌；♣伤害来源弃置两张牌；♠伤害来源翻面；四种花色各判过一次后你获得【曲终】。（来源：[1]）
 - 目标是自己或队友受到敌方【杀】伤害时，四种判定都对己方有利，可积极发动；若是敌人受伤，不要发动，避免帮敌人回血、摸牌，或让伤害来源（己方）弃牌、翻面。（来源：[1]）
 - 弃牌代价先弃多余【杀】、重复装备或低价值牌，保留【闪】【桃】【无懈可击】；自己残血时不要为了贪判定把最后一张防御牌弃掉。（来源：[1]）
 - 击杀者既有核心技能又有大量关键牌时，优先选②弃光其牌，通常比随机失去一个技能更能阻止其下回合反打；若其空手但技能关键，则选①。（来源：[2]）
-
-### 被悲歌的目标判定♦摸三张牌归受伤角色而不是你
-
-- 给队友创造摸牌后先留防御牌，不要立刻把闪、桃打空。（来源：[1]）
-
-### 获得【曲终】后
-
-- 每个结束阶段可将本回合弃置的一张牌当【杀】使用；拥有曲终时悲歌判定中的“其”与“伤害来源”互换，之后发动前要重新确认受益对象，别把回血/摸牌送给敌人。（来源：[1]）
-
-### 断肠（锁定技，死亡时由你二选一）
-
-- ①杀死你的角色失去一个技能；②杀死你的角色弃置所有牌。（来源：[2]）
-
-### 选断肠前先看击杀者
-
-- 其依赖核心技能或技能数量少时，选①拆掉关键技能；其手牌、装备多（尤其连弩、防具）时，选②清空所有牌；击杀者已空城时只能选①。（来源：[2]）
 
 ## 已内化通用口径（无需逐条确认）
 

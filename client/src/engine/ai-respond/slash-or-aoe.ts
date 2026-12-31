@@ -38,7 +38,16 @@ export function respondSlashOrAoe(
         traceCandidates.push({ key: declineKey, score: 78, note: '卖血收益高于 1 点体力' })
         return
     }
-    const cardId = pickSlash(state, targetIndex)
+    // 鸱张（黄祖）：按结算层 chizhangBlocks 同口径取源牌 id，避免报出被同色封锁的【杀】被引擎拒绝
+    const legacyCardId: unknown = Reflect.get(ctx, 'cardId')
+    const chizhangSourceIds = [
+        ctx.sourceCardId,
+        ctx.attackCardId,
+        ctx.duelCardId,
+        typeof legacyCardId === 'string' ? legacyCardId : undefined,
+        ctx.attackCard?.id,
+    ]
+    const cardId = pickSlash(state, targetIndex, chizhangSourceIds)
     traceMeta.slashAvailable = !!cardId
     // 卖血主动放弃响应：奸雄拿高价值牌 / 刚烈反伤（南蛮等有杀可响应时）
     if (cardId && isAoe) {
